@@ -2621,8 +2621,11 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   point to a held line, it is handed back and rests `Own.AIM_COOL` (30) s. `Engine.Recalibrate`
   (the guide menu's "Recalibrate the arrow" and `/polestar recalibrate`) drops the held line,
   the rests and the saved heading, reads the player and the log again and polls once more
-  at once. A pick-up, a hand-in, a flight master and the sell, repair
-  and gathering lines never do. The guide, its steps and its saved progress do not change; a
+  at once. Before the objectives, `Own.hereAutoStop` takes a shown hand-in or pick-up line
+  whose NPC is within the line's own seconds out of the way (`e.budget`), the least out of the
+  way first, and holds it until the line goes or the player walks `Own.AIM_DEVIATE` yards off
+  (`Own.hereAutoStopHold`). A line that shows only because the player rests in a town is left to
+  the player. A flight master and the sell, repair and gathering lines never take the arrow. The guide, its steps and its saved progress do not change; a
   click, a row the player chose or a dismissed line (`Own.hereDismiss`) wins over it. Messages:
   `WHILE_HERE_CHANGED` (a line came, its count changed, it went) and
   `WHILE_HERE_MOVED(yards, i)`. The window draws them between the step's goals and

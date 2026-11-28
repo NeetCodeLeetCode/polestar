@@ -7,6 +7,14 @@
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
 -- for each place and level. A Hardcore character gets the filter of Core/NextStop.lua.
 --
+-- The guide first: on the trip, when the guide's own arrow points at a quest goal (NSC.GUIDE_FIRST: a pick-up, a
+-- hand-in or the work) that is near or little out of the way, the trip waits and the arrow takes that goal. Near and
+-- little are the While-here seconds: behavior.whileHereTurninSeconds for a pick-up or a hand-in, else
+-- behavior.whileHereAimSeconds. The hand-in of a finished quest may cost more: the time its XP is worth at the
+-- place's own rate (XP for each minute), so a hand-in that pays more than the minutes it costs comes first. Once
+-- the goal is done, or no longer worth it, the trip goes on. A point the player picks while it waits, or
+-- NSC.WAIT_MAX seconds, ends the trip.
+--
 --   UI.NextStopCard.Look()     work out the ranking now and show the card when it is due
 --   UI.NextStopCard.Enabled() -> bool   the setting, Fastest XP on and a level-range guide
 --   UI.NextStopCard.Model(entry) -> card model   entry: an entry of NextStop.Rank's ranked list
@@ -26,10 +34,19 @@ NSC.NEAR_SECS = 300 -- the guide's arrow this near: the guide has work here, so 
 
 ns.RegisterDefaults("behavior", { nextStop = true })
 
+NSC.HOLD_EVERY = 1 -- seconds between looks at the guide's arrow while a trip is on or waits (from Go on)
+NSC.WAIT_MAX = 900 -- seconds a trip waits for the guide at most
+NSC.GUIDE_FIRST = { accept = true, turnin = true, complete = true, kill = true, collect = true, interact = true, use = true }
+
 local told = {} -- "level:place" -> true: the places already shown
+local trip -- the trip Go started: { place, rate, target, waiting = GetTime() while it waits for the guide }
+local holding -- NSC.Hold's ticker while a trip is on, or nil: with no trip it does not tick
 
 -- Forget the places told (a new session of the card; the tests).
-function NSC.Reset() told = {} end
+function NSC.Reset()
+	told = {}
+	trip = nil
+end
 
 -- The places told at this level, "level:place" keys (the routing report).
 function NSC.ToldKeys()
@@ -51,12 +68,15 @@ local function turnOff()
 	ns.Print(L["Next-stop tips are off. Turn them back on under Settings > Guide > Automation > Fastest XP."])
 end
 
-local function go(place)
+-- rate: the place's percent of a level for each minute (an entry's rate), or nil.
+local function go(place, rate)
 	local Nav = ns.Nav
 	if not (Nav and Nav.SetTarget and Nav.StartTrip) then return false end
 	local target = Nav.SetTarget(place.map, place.x, place.y, place.name, place.f)
 	if not target then return false end
-	Nav.StartTrip(target, place.name, L["Next stop"])
+	if not Nav.StartTrip(target, place.name, L["Next stop"]) then return false end
+	trip = { place = place, rate = rate, target = target }
+	if not holding then holding = ns.NewTicker(NSC.HOLD_EVERY, NSC.Hold) end
 	local T = CT()
 	if T and T.Hide then T.Hide() end
 	return true
@@ -78,7 +98,7 @@ function NSC.Model(e)
 	else
 		m.route = L["Nothing near you pays more for the time."]
 	end
-	m.act = { label = L["Go"], run = function() return go(place) end }
+	m.act = { label = L["Go"], run = function() return go(place, e.rate) end }
 	m.off = { label = L["Turn these off"], run = turnOff }
 	return m
 end
@@ -140,8 +160,157 @@ function NSC.Look()
 	end
 end
 
+-- Seconds the hand-in of finished quest q is worth on a trip whose place pays `rate` (percent of a level for each
+-- minute): its XP as a percent of the level's bar, at that rate. 0 when a figure is missing.
+local function worth(q, rate)
+	if not (q and rate and rate > 0 and type(GetQuestLogRewardXP) == "function") then return 0 end
+	local C = ns.Compat
+	if not (C.IsQuestReadyForTurnIn and C.IsQuestReadyForTurnIn(q)) then return 0 end
+	local ok, xp = pcall(GetQuestLogRewardXP, q)
+	local lv = ns.Levels
+	local bar = lv and lv.LEVEL_XP and lv.LEVEL_XP[ns.Lookup.PlayerInfo().level]
+	if not (ok and type(xp) == "number" and xp > 0 and bar and bar > 0) then return 0 end
+	return xp / bar * 100 / rate * 60
+end
+
+-- The guide's own arrow when it points at a quest goal (NSC.GUIDE_FIRST) within its seconds of the player, or that
+-- many seconds out of the way to the trip's place; else nil. Its seconds: the While-here seconds, and for the
+-- hand-in of a finished quest the time its XP is worth when that is more.
+local function guideFirst(t)
+	local E = ns.Engine
+	local wp = E and E.GetWaypoint and E.GetWaypoint()
+	if not (wp and wp.map and wp.x and wp.y and NSC.GUIDE_FIRST[wp.kind]) then return nil end
+	local talk = wp.kind == "accept" or wp.kind == "turnin"
+	local budget = tonumber(ns.Get(talk and "behavior.whileHereTurninSeconds" or "behavior.whileHereAimSeconds")) or 0
+	if wp.kind == "turnin" then budget = math.max(budget, worth(wp.quest, t.rate)) end
+	local place = t.place
+	local at = { map = wp.map, x = wp.x, y = wp.y, f = wp.f }
+	local near = ns.TravelCost(nil, at)
+	if not near then return nil end
+	if near <= budget then return wp end
+	local to = { map = place.map, x = place.x, y = place.y, f = place.f }
+	local after, direct = ns.TravelCost(at, to), ns.TravelCost(nil, to)
+	if after and direct and near + after - direct <= budget then return wp end
+	return nil
+end
+
+-- The trip and the guide: wait for a quest goal of the guide's on the way, go on once it is done.
+function NSC.Hold()
+	if not trip then
+		if holding then holding:Cancel() end
+		holding = nil
+		return
+	end
+	local Nav = ns.Nav
+	if trip.waiting then
+		-- The player picked a point of their own, or it waited long enough: the trip is over.
+		if Nav.IsOverride() or GetTime() - trip.waiting > NSC.WAIT_MAX then
+			trip = nil
+			return
+		end
+		if guideFirst(trip) then return end
+		local place, rate = trip.place, trip.rate
+		trip = nil
+		if go(place, rate) then ns.Print(format(L["Back on the way to %s (Next stop)."], place.name)) end
+		return
+	end
+	local on = Nav.Trip()
+	-- Ended: at the place, Back to the guide, or another point.
+	if not (on and on.target == trip.target) then
+		trip = nil
+		return
+	end
+	local wp = guideFirst(trip)
+	if not wp then return end
+	trip.waiting = GetTime()
+	Nav.EndTrip()
+	ns.Print(format(L["The guide first: %s. Then the arrow goes on to %s."], wp.label or L["its next goal"], trip.place.name))
+end
+
 -- The next look: on a level up (the scan is for a level), a Recalibrate, a new zone and every NSC.EVERY seconds.
 ns.On("RECALIBRATED", NSC.Look)
 ns.RegisterEvent("PLAYER_LEVEL_UP", function() ns.After(1, NSC.Look) end)
 ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", function() ns.After(1, NSC.Look) end)
 ns.OnInit(function() ns.NewTicker(NSC.EVERY, NSC.Look) end)
+
+---------------------------------------------------------------------------
+-- UI.RerouteCard, in this file with the Next stop card: the first-login card of a character that has played
+-- (Core/Reroute.lua's pick). When Polestar opened the guide that
+-- holds the character's log quests (Engine.StartingGuide: the login with no guide open, Start guide), a card on the
+-- guide window says what Polestar read and where the character goes on, with the choice of another guide. It is
+-- the Next stop card's kind of card.
+--
+--   Go on here            keeps the guide; the card goes
+--   Choose another guide  the guide menu (UI.ShowPicker)
+--   Later                 as on every card
+--
+-- Due for RC.WINDOW seconds after the pick, while the guide open is the pick, and shown once for each character
+-- (CharState().rerouteCard). Never in combat, while Polestar is hidden, over the install window or over another card.
+--
+--   UI.RerouteCard.Look()                show the card when it is due
+--   UI.RerouteCard.Model(pick, facts) -> card model
+--       pick: Reroute.Last()'s { id, held, share }; facts = { level, zone, log, title }
+--       log: the quests in the character's log; title: the guide's name
+---------------------------------------------------------------------------
+
+local RC = {}
+UI.RerouteCard = RC
+
+RC.KIND = "reroute"
+RC.EVERY = 5 -- seconds between looks while a pick is due
+RC.WINDOW = 300 -- seconds after the pick the card can still show
+
+-- A guide's name for the card: its title, or its zone's name when the title still holds a token.
+local function nameOf(g)
+	local t = g and g.title
+	if type(t) == "string" and t ~= "" and not t:find("{", 1, true) then return t end
+	local zone = g and g.zone and ns.Compat.GetMapName(g.zone)
+	return zone or L["this guide"]
+end
+
+function RC.Model(pick, facts)
+	local m = { kind = RC.KIND, icon = NSC.ICON, iconColor = "accent", titleColor = "text", head = L["WHERE TO START"] }
+	if facts.zone then
+		m.facts = format(L["Level %d, %s, %d quests in your log"], facts.level, facts.zone, facts.log)
+	else
+		m.facts = format(L["Level %d, %d quests in your log"], facts.level, facts.log)
+	end
+	m.title = format(L["Go on in %s"], facts.title)
+	m.giver = format(L["%d of your quests are in this guide, so Polestar opened it for you."], pick.held)
+	m.route = format(L["You have done about %d%% of it. Starting from your first zone would send you back for quests you left."],
+		math.floor((pick.share or 0) * 100 + 0.5))
+	m.act = { label = L["Go on here"], run = function()
+		CT().Hide()
+		return true
+	end }
+	m.more = { label = L["Choose another guide"], run = function()
+		CT().Hide()
+		if UI.ShowPicker then UI.ShowPicker() end
+		return true
+	end }
+	return m
+end
+
+-- The card's look: the pick still due, the guide open is the pick, nothing in the way.
+function RC.Look()
+	local R, E = ns.Reroute, ns.Engine
+	local pick = R and R.Last()
+	if not pick or pick.told or GetTime() - pick.at > RC.WINDOW then return end
+	local st = ns.CharState()
+	if st.rerouteCard then return end
+	local g = E and E.GetGuide and E.GetGuide()
+	if not (g and g.id == pick.id) then return end
+	local T = CT()
+	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() or T.current then return end
+	local welcome = _G.PolestarWelcome
+	if welcome and welcome:IsShown() then return end
+	local level = ns.Compat.GetPlayerInfo().level or 1
+	local facts = { level = level, zone = ns.Compat.GetZoneText(), log = #ns.Compat.GetLogQuests(), title = nameOf(g) }
+	if facts.zone == "" then facts.zone = nil end
+	if T.ShowCard(RC.Model(pick, facts)) then
+		pick.told = true
+		st.rerouteCard = true
+	end
+end
+
+ns.OnInit(function() ns.NewTicker(RC.EVERY, RC.Look) end)
