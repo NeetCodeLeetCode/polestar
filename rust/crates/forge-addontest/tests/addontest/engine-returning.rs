@@ -14,10 +14,13 @@
 //!
 //! `returning` plays every start. SCENARIO_SNAPS=<dir> keeps the snapshots (one JSON file each), so every build plays
 //! the same starts. SCENARIO_OUT=<file> gets one JSON line a run. SCENARIO_ONLY=<part of a name>, SCENARIO_SEEDS=0-2,
-//! SCENARIO_PLACE=city|left, SCENARIO_ARMS=D,F.
+//! SCENARIO_PLACE=city|left, SCENARIO_ARMS=D,F, SCENARIO_OPEN=login|suggest|own (login, the default: the guide the
+//! addon opens by itself at the login; suggest: its first suggestion; own: the guide the character's own run was in,
+//! as a player who goes on where they were), SCENARIO_ACCOUNT=new|old (old: a profile saved before, Skip grey quests
+//! off; new, the default: Polestar's first install).
 
 use super::engine_live_speed::Rng;
-use super::engine_scenarios::{play, Scene, CHARS, FASTEST, SUGGEST};
+use super::engine_scenarios::{assert_rules, play, Scene, CHARS, FASTEST, LOGIN, SUGGEST};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 
@@ -104,12 +107,12 @@ fn snapshot(start: &(&str, &str, u32)) -> Value {
 }
 
 /// The character's mess on a seed: the quests it has done and its log, from the snapshot. -> (done, log, dropped)
-/// done: quest ids; log: { q, title, lines } entries; dropped: how many of the recent quests it did not do.
-fn mess(snap: &Value, seed: u64) -> (Vec<u64>, Vec<Value>, usize) {
+/// done: quest ids; log: { q, title, lines } entries; dropped: the recent quests it did not do.
+fn mess(snap: &Value, seed: u64) -> (Vec<u64>, Vec<Value>, Vec<u64>) {
 	let mut log = list(&snap["log"]);
 	let mut done = ids(&snap["done"]);
 	if seed == 0 {
-		return (done, log, 0);
+		return (done, log, vec![]);
 	}
 	let recent = list(&snap["recent"]);
 	// The quests in the log and the quests they need stay done: the log has them for a reason.
@@ -150,7 +153,9 @@ fn mess(snap: &Value, seed: u64) -> (Vec<u64>, Vec<Value>, usize) {
 		held += 1;
 	}
 	done.retain(|q| !dropped.contains(q));
-	(done, log, dropped.len())
+	let mut dropped: Vec<u64> = dropped.into_iter().collect();
+	dropped.sort_unstable();
+	(done, log, dropped)
 }
 
 /// The capital a character comes back to: the inn its Hearthstone is bound at there.
@@ -165,11 +170,20 @@ fn capital(race: &str) -> &'static str {
 	}
 }
 
-/// The returning character's scene on a seed: its state before the login, in its capital (`city`) or where it stopped.
-fn scene(start: &(&str, &str, u32), snap: &Value, seed: u64, city: bool) -> (Scene, usize, usize) {
+/// How a returning character's guide opens: SCENARIO_OPEN.
+#[derive(Clone, Copy, PartialEq)]
+enum Open {
+	Login,
+	Suggest,
+	Own,
+}
+
+/// The returning character's scene on a seed: its state before the login, in its capital (`city`) or where it stopped,
+/// and its guide (`open`). -> (scene, dropped, held)
+fn scene(start: &(&str, &str, u32), snap: &Value, seed: u64, city: bool, open: Open) -> (Scene, Vec<u64>, Vec<u64>) {
 	let c = character(start.1);
 	let (done, log, dropped) = mess(snap, seed);
-	let held = log.len() - list(&snap["log"]).len();
+	let held: Vec<u64> = log[list(&snap["log"]).len()..].iter().filter_map(|e| e["q"].as_u64()).collect();
 	let log: Vec<Value> = log.iter().map(|e| json!([e["q"], e["title"], e["lines"]])).collect();
 	let bound = snap["bound"]["names"][0].as_str().map(String::from);
 	let place = if city {
@@ -205,8 +219,14 @@ end
 		log = lua(&json!(log)),
 		items = lua(&snap["items"]),
 	);
-	let mut s = Scene::new(c.1, c.2, c.3, start.2, SUGGEST);
+	let guide = match (open, snap["guide"].as_str()) {
+		(Open::Own, Some(g)) => Box::leak(g.to_string().into_boxed_str()),
+		(Open::Suggest, _) => SUGGEST,
+		_ => LOGIN,
+	};
+	let mut s = Scene::new(c.1, c.2, c.3, start.2, guide);
 	s.returning = true;
+	s.first_install = std::env::var("SCENARIO_ACCOUNT").map_or(true, |v| v != "old");
 	s.world = world;
 	s.seconds = SECONDS;
 	s.stop_level = start.2 + SPAN;
@@ -231,12 +251,22 @@ fn returning() {
 	let city = std::env::var("SCENARIO_PLACE").map_or(true, |p| p != "left");
 	let arms = std::env::var("SCENARIO_ARMS").unwrap_or_else(|_| "D,F".into());
 	let out = std::env::var("SCENARIO_OUT").ok();
+	let open = match std::env::var("SCENARIO_OPEN").as_deref() {
+		Ok("own") => Open::Own,
+		Ok("suggest") => Open::Suggest,
+		_ => Open::Login,
+	};
+	let open_name = match open {
+		Open::Own => "own",
+		Open::Suggest => "suggest",
+		Open::Login => "login",
+	};
 	for start in STARTS.iter().filter(|s| only.is_empty() || s.0.contains(&only)) {
 		let snapshot = snapshot(start);
 		let snap = &snapshot["snap"];
 		let reference = num(&snapshot, "ref");
 		for seed in lo..=hi {
-			let (s, dropped, held) = scene(start, snap, seed, city);
+			let (s, dropped, held) = scene(start, snap, seed, city, open);
 			for arm in arms.split(',').map(str::trim) {
 				let m = play(&if arm == "F" { s.clone().with(FASTEST) } else { s.clone() });
 				let secs = num(&m, "seconds");
@@ -248,8 +278,8 @@ fn returning() {
 					reference,
 					secs / reference.max(1.0),
 					m["level"],
-					dropped,
-					held,
+					dropped.len(),
+					held.len(),
 					m["guide0"],
 					m["step0"],
 					m["arrow0"],
@@ -274,6 +304,7 @@ fn returning() {
 							("ref", json!(reference)),
 							("dropped", json!(dropped)),
 							("held", json!(held)),
+							("open", json!(open_name)),
 						] {
 							o.insert(k.into(), v);
 						}
@@ -284,4 +315,20 @@ fn returning() {
 			}
 		}
 	}
+}
+
+/// A level 5 character that skipped some of its quests and installs Polestar in Orgrimmar: the addon opens a guide by
+/// itself at the login and the player follows the arrow to level 10, keeping the rules, near the time of its own run.
+#[test]
+fn a_returning_character_opens_the_suggested_guide_and_keeps_the_rules() {
+	let start = ("orc-warrior-5", "orc-warrior-1", 5);
+	let snapshot = snapshot(&start);
+	let (s, dropped, held) = scene(&start, &snapshot["snap"], 1, true, Open::Login);
+	assert!(!dropped.is_empty(), "the seed skips quests");
+	let m = play(&s.with(FASTEST));
+	assert_rules("returning", &m);
+	assert_eq!(m["level"], 10, "{held:?}");
+	assert!(m["guide0"].is_string());
+	let reference = num(&snapshot, "ref");
+	assert!(num(&m, "seconds") < 1.5 * reference, "{} s against {reference} s of its own run", num(&m, "seconds"));
 }

@@ -37,16 +37,20 @@ pub(crate) struct Scene {
 	pub world: String,
 	/// More options of ARROW.run, as Lua table fields: "snapAt = 34, known = { 1, 2 },".
 	pub opts: String,
+	/// No saved variables: Polestar's first install on the account, with today's defaults (Skip grey quests on).
+	pub first_install: bool,
 }
 
 /// The guide the addon suggests first (Guides.Suggest), opened as a player who clicks the first suggestion does.
 pub(crate) const SUGGEST: &str = "suggest";
+/// The guide the addon opened by itself at the login (behavior.autoSelectGuide: Engine.StartingGuide), kept.
+pub(crate) const LOGIN: &str = "login";
 
 impl Scene {
 	pub fn new(faction: &'static str, race: &'static str, class: &'static str, level: u32, guide: &'static str) -> Scene {
 		// Mounted from level 40, as players are (SCENARIO_MOUNT=0: on foot).
 		let mount = std::env::var("SCENARIO_MOUNT").map_or(true, |v| v != "0");
-		Scene { faction, race, class, level, guide, settings: vec![], events: "{}".into(), seconds: 1800, stop_level: 0, hardcore: false, mount, lua: String::new(), explain: false, returning: false, world: String::new(), opts: String::new() }
+		Scene { faction, race, class, level, guide, settings: vec![], events: "{}".into(), seconds: 1800, stop_level: 0, hardcore: false, mount, lua: String::new(), explain: false, returning: false, world: String::new(), opts: String::new(), first_install: false }
 	}
 	pub fn with(mut self, settings: &[(&'static str, &'static str)]) -> Scene {
 		self.settings.extend_from_slice(settings);
@@ -80,7 +84,7 @@ C_GameRules = {{ IsHardcoreActive = function() return hardcoreOn end }}
 			s.race, s.faction, s.class, s.class, s.level, s.hardcore
 		),
 		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(guides, dir.join(guides))],
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { behavior = { suggestFrom = \"guides\" } } }".into())],
+		saved: if s.first_install { vec![] } else { vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { behavior = { suggestFrom = \"guides\" } } }".into())] },
 		script: format!(
 			r#"
 E = Polestar.Engine
@@ -115,6 +119,8 @@ emit(ARROW.run({{ seconds = {seconds}, {stop} mount = {mount}, explain = {explai
 "#,
 			open = if s.guide == SUGGEST {
 				"E.SetGuide(Polestar.Guides.Suggest()); stub.advance(0.25)".to_string()
+			} else if s.guide == LOGIN {
+				String::new()
 			} else {
 				format!("E.SetGuide(\"{}\"); stub.advance(0.25)", s.guide)
 			},
@@ -245,7 +251,7 @@ fn flag(m: &Value) -> String {
 
 /// The rules every run keeps, in both arms: the player is never stuck, no quest is taken without the quests it needs,
 /// no class step is left out for the mode, and the arrow does not flip back and forth.
-fn assert_rules(name: &str, m: &Value) {
+pub(crate) fn assert_rules(name: &str, m: &Value) {
 	assert!(m["stuck"].is_null(), "{name}: stuck {}", m["stuck"]);
 	assert!(m["breaks"].as_object().map_or(0, |b| b.len()) + m["breaks"].as_array().map_or(0, |b| b.len()) == 0, "{name}: breaks {}", m["breaks"]);
 	assert!(num(m, "reversals") <= 1.0, "{name}: {} reversals", num(m, "reversals"));
