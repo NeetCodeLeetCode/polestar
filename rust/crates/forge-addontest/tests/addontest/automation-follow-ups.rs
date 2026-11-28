@@ -1,0 +1,159 @@
+//! Follow-up pick-up (Core/FollowUps.lua): after a quest is handed in, the game opens the NPC's next window. When it
+//! offers a follow-up of that quest that no guide takes, and the quest database says the character can take it now,
+//! Automation accepts it instead of closing it (behavior.closeSkipped). Each rule is one test; `w.questDetail` after
+//! the turn-in stands for the window the game opens, `stub.runTimers()` for the next frame.
+
+use forge_addontest::{emitted, questdb::ADD_RECORDS_LUA, RunAddon, TEST_PACK, TEST_SOURCE};
+use serde_json::{json, Value};
+
+// A level-5 character at Northshire. 476 is handed in at NPC 2078; 483 is its follow-up (level 5, same NPC).
+// Layout of a record: title, level, minLevel, races, classes, faction, start (NPC ids), finish, start item, pre.
+const RECORDS: &str = r#"
+AddRecords("quests", {
+	[476] = { "The First Step", 5, 1, nil, nil, nil, { 2078 } },
+	[483] = { "The Second Step", 5, 1, nil, nil, nil, { 2078 }, nil, nil, { 476 } },
+	[484] = { "Too High", 9, 1, nil, nil, nil, { 2078 }, nil, nil, { 476 } },
+	[485] = { "Elsewhere", 5, 1, nil, nil, nil, { 3100 }, nil, nil, { 476 } },
+	[486] = { "Timed", 5, 1, nil, nil, nil, { 2078 }, nil, nil, { 476 }, nil, nil, nil, nil, nil, nil, nil, nil, nil, 300 },
+	[487] = { "Unrelated", 5, 1, nil, nil, nil, { 2078 } },
+})
+Polestar.QuestDB.SetMeta({})
+"#;
+
+fn guide() -> String {
+	// The route hands in 476 and goes on at another NPC: it never takes 483 to 487.
+	r#"
+Polestar.RegisterGuide({
+	id = "test/follow", pack = "test", title = "Follow", minLevel = 1, maxLevel = 20,
+	steps = {
+		{ goals = { { t = "turnin", quest = 476, title = "The First Step" } } },
+		{ goals = { { t = "accept", quest = 33, title = "Quest 33" } } },
+	},
+})"#
+	.to_string()
+}
+
+const TAIL: &str = r#"
+			local c = {}
+			for i, x in ipairs(w.calls) do c[i] = table.concat({ tostring(x[1]), tostring(x[2]), tostring(x[3]) }, " ") end
+			emit({ calls = c, open = w.frame and (w.frame.kind .. " " .. tostring(w.frame.questID)) or "none" })"#;
+
+fn run(before: &str, script: &str) -> Value {
+	emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: format!(
+			"w = stub.world; w.addMap(1429, {{ name = \"Elwynn Forest\", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }}); w.moveTo(1429, 48, 42); w.level = 5\n{before}"
+		),
+		addons: vec!["Polestar".into()],
+		script: [TEST_PACK, TEST_SOURCE, ADD_RECORDS_LUA, RECORDS, &guide(), "stub.login()", script, TAIL].join("\n"),
+		..Default::default()
+	})
+	.remove(0)
+}
+
+fn l(items: &[&str]) -> Vec<String> {
+	items.iter().map(|s| s.to_string()).collect()
+}
+
+// 476 is in the log and handed in at NPC 2078 through its progress window, in the script.
+const IN_LOG: &str = "w.onQuest(476, {})";
+const HAND_IN: &str = "w.questProgress(2078, 476)";
+
+fn hand_in(rest: &str) -> String {
+	format!("{HAND_IN}\n{rest}")
+}
+
+// The calls of the hand-in and then `extra`, and no window open.
+fn closed_after(extra: &str) -> Value {
+	let calls = [hand_in_calls(), l(&[extra])].concat();
+	json!({ "calls": calls, "open": "none" })
+}
+
+fn hand_in_calls() -> Vec<String> {
+	l(&["CompleteQuest 476 nil", "GetQuestReward 476 0"])
+}
+
+#[test]
+fn the_follow_up_of_the_quest_handed_in_is_taken_where_the_player_stands() {
+	let out = run(
+		IN_LOG,
+		&hand_in(r#"
+			w.questDetail(2078, 483, { title = "The Second Step" })
+			stub.runTimers()"#),
+	);
+	assert_eq!(out, closed_after("AcceptQuest 483 nil"));
+}
+
+#[test]
+fn a_follow_up_above_the_characters_level_is_closed_as_before() {
+	let out = run(
+		IN_LOG,
+		&hand_in(r#"
+			w.questDetail(2078, 484, { title = "Too High" })
+			stub.runTimers()"#),
+	);
+	assert_eq!(out, closed_after("CloseQuest 484 nil"));
+}
+
+#[test]
+fn a_timed_follow_up_and_one_another_npc_starts_are_closed_as_before() {
+	for q in [486, 485] {
+		let out = run(
+			IN_LOG,
+			&hand_in(&format!(
+				r#"
+			w.questDetail(2078, {q}, {{ title = "Quest {q}" }})
+			stub.runTimers()"#
+			)),
+		);
+		assert_eq!(out, closed_after(&format!("CloseQuest {q} nil")), "quest {q}");
+	}
+}
+
+#[test]
+fn a_quest_that_does_not_follow_the_one_handed_in_is_closed_as_before() {
+	let out = run(
+		IN_LOG,
+		&hand_in(r#"
+			w.questDetail(2078, 487, { title = "Unrelated" })
+			stub.runTimers()"#),
+	);
+	assert_eq!(out, closed_after("CloseQuest 487 nil"));
+}
+
+#[test]
+fn a_window_the_player_opens_long_after_the_hand_in_is_left_alone() {
+	let out = run(
+		IN_LOG,
+		&hand_in(r#"
+			stub.advance(20)
+			w.questDetail(2078, 483, { title = "The Second Step" })
+			stub.runTimers()"#),
+	);
+	assert_eq!(out["calls"], json!(hand_in_calls()));
+	assert_eq!(out["open"], "detail 483");
+}
+
+#[test]
+fn with_auto_accept_off_the_follow_up_stays_open_for_the_player() {
+	let out = run(
+		IN_LOG,
+		&hand_in(r#"
+			Polestar.Set("behavior.autoAccept", false)
+			w.questDetail(2078, 483, { title = "The Second Step" })
+			stub.runTimers()"#),
+	);
+	assert_eq!(out["open"], "detail 483");
+}
+
+#[test]
+fn the_feature_switch_turns_it_off() {
+	let out = run(
+		IN_LOG,
+		&hand_in(r#"
+			Polestar.ForkFlags = { IsOn = function(name) return name ~= "followUps" end }
+			w.questDetail(2078, 483, { title = "The Second Step" })
+			stub.runTimers()"#),
+	);
+	assert_eq!(out, closed_after("CloseQuest 483 nil"));
+}

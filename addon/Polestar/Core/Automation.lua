@@ -73,8 +73,13 @@ local function canTurnIn()
 	return ns.Get("behavior.autoTurnin") and not suppressed() and not automationPaused()
 end
 
+-- The follow-up of the quest just handed in that no guide takes (Core/FollowUps.lua).
+local function followUp(q)
+	return ns.FollowUps and ns.FollowUps.Wants(q) or false
+end
+
 local function wantsAccept(q)
-	return q and q ~= 0 and ns.Engine.WantsQuest("accept", q)
+	return q and q ~= 0 and (ns.Engine.WantsQuest("accept", q) or followUp(q))
 end
 
 -- A `turnin ... direct`: handed in straight from the giver's window with no
@@ -154,7 +159,7 @@ local function guideTakes(q)
 	local C, E = ns.Compat, ns.Engine
 	if C.IsOnQuest(q) then return E.WantsQuest("turnin", q) end
 	if E.WantsQuest("direct", q) then return true end
-	return E.WantsQuest("accept", q) and not C.IsQuestCompleted(q)
+	return (E.WantsQuest("accept", q) or followUp(q)) and not C.IsQuestCompleted(q)
 end
 
 local function anyTaken(list, key)
@@ -237,6 +242,7 @@ local function onDetail()
 	-- loaded guide's own accepts stay silent).
 	local later, named
 	if ns.Engine.LaterAcceptGuide then later, named = ns.Engine.LaterAcceptGuide(q) end
+	local follows = not later and not ns.Engine.WantsQuest("accept", q)
 	if QuestGetAutoAccept and QuestGetAutoAccept() then
 		if AcknowledgeAutoAcceptQuest then AcknowledgeAutoAcceptQuest() end
 	elseif AcceptQuest then
@@ -246,6 +252,8 @@ local function onDetail()
 		local title = GetTitleText and GetTitleText()
 		if not title or title == "" then title = named or tostring(q) end
 		ns.Print(L["Took %s now for %s, later on your route: this saves a trip back."]:format(ns.Quoted(title), later.title or later.id))
+	elseif follows then
+		ns.FollowUps.Tell(q, GetTitleText and GetTitleText())
 	end
 	return true
 end
