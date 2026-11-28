@@ -202,6 +202,42 @@ test('ClearLog forgets the decisions and keeps the claim; Clear forgets both', (
 	assert.deepEqual(out, { n1: 0, held1: true, n2: 0, held2: false });
 });
 
+test('a rest is shared: the step it was made at ends a step rest, a second rest in the zone lasts for the zone', () => {
+	const [out] = run(`
+		local STEP, ZONE = 5, "The Barrens"
+		Polestar.Engine.GetStepIndex = function() return STEP end
+		GetRealZoneText = function() return ZONE end
+		local id = "q:95494:work"
+		local none = C.Rested(id)
+		C.Rest(id, "step", "walked away")
+		local r1, scope1 = C.Rested(id)
+		STEP = 6
+		local afterStep = C.Rested(id)
+		C.Rest(id, "step", "walked away")
+		C.Rest(id, "step", "walked away")
+		STEP = 7
+		local r2, scope2 = C.Rested(id)
+		ZONE = "Durotar"
+		local afterZone = C.Rested(id)
+		C.Rest(id, "step")
+		STEP = 8
+		local fresh = C.Rested(id)
+		emit({ none = none, r1 = r1, scope1 = scope1, afterStep = afterStep, r2 = r2, scope2 = scope2, afterZone = afterZone, fresh = fresh,
+			rested = C.Last("course").result })`);
+	assert.deepEqual(out, { none: false, r1: true, scope1: 'step', afterStep: false, r2: true, scope2: 'area', afterZone: false, fresh: false, rested: 'rested' });
+});
+
+test('with the claims switch off nothing rests, and a Recalibrate clears every rest', () => {
+	const [off] = run('C.Rest("q:1:work", "step") emit({ rested = C.Rested("q:1:work") })', 'courseClaims = false');
+	assert.equal(off.rested, false);
+	const [on] = run(`
+		C.Rest("q:1:work", "area")
+		local before = C.Rested("q:1:work")
+		Polestar.Fire("RECALIBRATED")
+		emit({ before = before, after = C.Rested("q:1:work") })`);
+	assert.deepEqual(on, { before: true, after: false });
+});
+
 test('the claims switch and the Course switch start on', () => {
 	const [out] = run('emit({ course = Polestar.Fork.On("course"), claims = Polestar.Fork.On("courseClaims") })');
 	assert.deepEqual(out, { course: true, claims: true });

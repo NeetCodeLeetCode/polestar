@@ -180,6 +180,39 @@ fn the_arrow_that_takes_a_line_logs_the_lines_it_scored() {
 	assert!(e["score"]["best"].as_f64().unwrap() > 0.0, "{out:?}");
 }
 
+// From a real report: the arrow took a line, the player walked away from it, and 30 s later (the arrow's own rest)
+// it took the same line again, four times in seven minutes. The walk-away now rests the line in the Course, for every
+// planner, until the live step changes. With the claims switch off the old 30 s rest is all there is.
+const WALK_AWAY: &str = r#"
+	Polestar.Set("behavior.whileHereAim", true); stub.advance(3)
+	at(47.6, 45.1); at(47.6, 45.1)
+	local function takes()
+		local n = 0
+		for _, e in ipairs(Polestar.Course.Log()) do
+			if e.who == "aim" and e.result == "done" then n = n + 1 end
+		end
+		return n
+	end
+	local first = takes()
+	-- Far from the line: it is handed back and rests.
+	at(47.6, 49); at(47.6, 49); at(47.6, 49)
+	local rested = Polestar.Course.Rested("q:7:work")
+	-- Back beside the line, a minute on (the arrow's own rest is 30 s).
+	at(47.6, 45.1); stub.advance(60); at(47.6, 45.1); at(47.6, 45.1)
+	local why = {}
+	for _, e in ipairs(Polestar.Course.Log()) do why[#why + 1] = e.who .. " " .. tostring(e.result) .. " " .. tostring(e.why) end
+	emit({ first = first, rested = rested, again = takes(), why = why })"#;
+
+#[test]
+fn a_line_the_player_walked_away_from_stays_rested_past_the_arrows_own_rest() {
+	let near = guide(&format!("{}{}", kill("Wolves", 33, 299, 47.6, 85.0), kill("Vermin", 7, 6, 47.6, 43.0)), r#"["1:1"] = 33, ["2:1"] = 7"#);
+	let out = run("", &near, "", WALK_AWAY);
+	assert_eq!((&out[0]["first"], &out[0]["rested"], &out[0]["again"]), (&json!(1), &json!(true), &json!(1)), "{out:?}");
+	let old = run("courseClaims = false", &near, "", WALK_AWAY);
+	assert_eq!(old[0]["first"], 1, "{old:?}");
+	assert_eq!(old[0]["again"], 2, "with the claims off the line comes back after 30 s: {old:?}");
+}
+
 // The invariant of the Course: the arrow leads to a goal of the step on screen, at every poll of a walk. A planner
 // that moves the step (the reorder) moves it with the arrow, so the text and the arrow cannot name two places.
 #[test]

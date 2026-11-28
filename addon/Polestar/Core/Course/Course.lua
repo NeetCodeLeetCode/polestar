@@ -15,10 +15,15 @@
 --     With the claims on, a planner that moves while another holds the arrow is refused (apply does not run). The
 --     player is never refused, and a release always runs.
 --   Course.Note(who, why, detail, result)    a decision that moved nothing: the planner kept things as they are, and why
+--   Course.Rest(id, scope, why)      the player walked off an offer, or said "not now": it rests. scope "step" rests it
+--                                    until the live step changes, "area" until the zone changes. A second rest of the
+--                                    same offer in the same zone makes it "area". Every planner reads it, so one
+--                                    planner's rest holds for all (only with the claims switch on)
+--   Course.Rested(id) -> rested, scope   whether offer `id` rests now ("q:<quest>:<role>" or a line key)
 --   Course.Last(who) -> entry | nil   the latest decision of one planner
 --   Course.Log() -> { entry, ... }   oldest first, the last Course.MAX decisions
 --       entry = { at, clock, who, what, arg, why, result, heldBy, n, offers, score, wrote }
---       result: "done" | "failed" | "refused" | "released" | "kept" | "offered"
+--       result: "done" | "failed" | "refused" | "released" | "kept" | "offered" | "rested"
 --       n       how many polls in a row gave this same answer ("kept" entries fold into one)
 --
 -- A decision (the `detail` of Move and Note, copied into the entry; numbers and ids only, never a name):
@@ -188,6 +193,54 @@ function Course.Move(who, what, arg, why, apply, alive, detail)
 	return true, res
 end
 
+-- Rests: offer id -> { scope, step, zone }; strikes: offer id -> rests in this zone. One list for every planner.
+local rests, strikes = {}, {}
+local zoneOf
+
+local function zone()
+	return GetRealZoneText and GetRealZoneText() or ""
+end
+
+local function liveStep()
+	local E = ns.Engine
+	return E and E.GetStepIndex and E.GetStepIndex() or nil
+end
+
+function Course.Rest(id, scope, why)
+	if type(id) ~= "string" or not Course.ClaimsOn() then return false end
+	local z = zone()
+	-- A new zone starts the counts again.
+	if zoneOf ~= z then
+		zoneOf = z
+		for k in pairs(strikes) do strikes[k] = nil end
+		for k, r in pairs(rests) do
+			if r.scope == "area" then rests[k] = nil end
+		end
+	end
+	local n = (strikes[id] or 0) + 1
+	strikes[id] = n
+	scope = (n >= 2 or scope == "area") and "area" or "step"
+	rests[id] = { scope = scope, step = liveStep(), zone = z }
+	Course.Note("course", ("%s rests until the %s changes%s"):format(id, scope == "area" and "zone" or "step", why and (": " .. why) or ""),
+		{ offers = { { id = id, verdict = "rested" } }, score = { strikes = n } }, "rested")
+	return true
+end
+
+function Course.Rested(id)
+	local r = id and rests[id]
+	if not r then return false end
+	if r.scope == "area" then
+		if zone() ~= r.zone then
+			rests[id] = nil
+			return false
+		end
+	elseif liveStep() ~= r.step then
+		rests[id] = nil
+		return false
+	end
+	return true, r.scope
+end
+
 -- The latest entry of one planner, or nil.
 function Course.Last(who)
 	for i = count, 1, -1 do
@@ -211,7 +264,12 @@ end
 function Course.Clear()
 	Course.ClearLog()
 	claim = nil
+	for k in pairs(rests) do rests[k] = nil end
+	for k in pairs(strikes) do strikes[k] = nil end
 end
 
--- A Recalibrate chooses again from scratch: nobody holds the arrow.
-ns.On("RECALIBRATED", function() claim = nil end)
+-- A Recalibrate chooses again from scratch: nobody holds the arrow and nothing rests.
+ns.On("RECALIBRATED", function()
+	claim = nil
+	for k in pairs(rests) do rests[k] = nil end
+end)

@@ -17212,7 +17212,8 @@ function Own.hereAutoAim(c, px, py)
 		-- would fight the reorder.
 		local isMine = mine and e.goal == mine
 		if Own.AIM_KINDS[e.kind] and n < Plan.MAX and e.s ~= current and e.s ~= shown
-			and (isMine or (not (cool and now < cool) and (e.kind == "work" or (e.budget and not e.soon)))) then
+			and (isMine or (not (cool and now < cool) and not Own.hereQuiet[e.goal] and not Own.lineRests(e)
+				and (e.kind == "work" or (e.budget and not e.soon)))) then
 			local gx, gy = Own.hereWorkPlace(e, c)
 			if gx then
 				n = n + 1
@@ -17232,7 +17233,11 @@ function Own.hereAutoAim(c, px, py)
 			if tc == c then d = ((tx - px) ^ 2 + (ty - py) ^ 2) ^ 0.5 end
 		end
 		if d and (not Own.autoMinD or d < Own.autoMinD) then Own.autoMinD = d end
-		if d and d > Own.autoMinD + Own.AIM_DEVIATE then return Own.hereAutoRelease(true, "went back to the guide: you walked away from the line, it rests") end
+		if d and d > Own.autoMinD + Own.AIM_DEVIATE then
+			-- The rest is the Course's, so every planner keeps it: until the live step changes, the zone after a second time.
+			if ns.Course then ns.Course.Rest(Own.lineId(Own.autoE[held]), "step", "you walked away from it") end
+			return Own.hereAutoRelease(true, "went back to the guide: you walked away from the line, it rests")
+		end
 	end
 	Own.hereOwners(Plan, m, n)
 	-- The step reorder orders the guide's own stops; the arrow that takes lines adds other work to that order.
@@ -17363,6 +17368,22 @@ function Engine.SkipHeldLine()
 	if not i then return false end
 	Own.hereAutoRelease(false, "went back to the guide: you skipped the line")
 	return Engine.DismissWhileHere(i)
+end
+
+-- The Course's id of a line: "q:<quest>:<role>" for a quest's line, else its key. Kept on the line.
+function Own.lineId(e)
+	local id = e.courseId
+	if not id then
+		local q = e.goal and e.goal.quest
+		id = q and ("q:" .. q .. ":" .. (e.kind == "work" and "work" or tostring(e.kind))) or e.key or "line"
+		e.courseId = id
+	end
+	return id
+end
+
+-- Whether the Course says line e rests (a walk away from it, or the player's "not now").
+function Own.lineRests(e)
+	return ns.Course ~= nil and ns.Course.Rested(Own.lineId(e)) or false
 end
 
 -- A line's goal rests AIM_COOL seconds, and so does its line's key (another step's copy of it).
