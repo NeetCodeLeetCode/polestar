@@ -67,9 +67,10 @@ end
 -- runs it moved.
 function GuideOrder.Apply(def, steps)
 	applied[def.id] = nil
-	if not ns.Fork.On("guideOrder") then return 0 end
-	local info = ns.Compat.GetPlayerInfo()
-	local moved = GuideOrder.Runs(def.id, info and info.race, steps)
+	if not (ns.GuideOrderData and ns.GuideOrderData[def.id]) or not ns.Fork.On("guideOrder") then return 0 end
+	-- A registration before the game knows the character (or in a test world without one) keeps the written order.
+	local ok, info = pcall(ns.Compat.GetPlayerInfo)
+	local moved = ok and info and GuideOrder.Runs(def.id, info.race, steps) or {}
 	for _, run in ipairs(moved) do
 		local first = {}
 		for k = 1, #run.order do first[k] = steps[run.order[k]] end
