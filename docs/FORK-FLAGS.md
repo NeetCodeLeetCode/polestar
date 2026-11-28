@@ -32,6 +32,9 @@ and the page row to `settings-controls.json`.
 | objectivesFirst | Arrow leads to an open objective before the hand-in | `findWaypoint` |
 | followUps | Take the follow-up of the quest just handed in | `enabled` in `Core/FollowUps.lua` |
 | capitalHandins | Hand-ins across a capital in While you are here | `Own.hereDistance` |
+| travelShown | A walk to a flight master the arrow does not take reads as not needed | `Own.flyShown` (goalView) |
+| passedWork | Work of a quest in the log whose step the route passed comes back on the way | `Own.passedWork`, `Own.leftOutOnWay` (Own.hereCollect, Own.hereFits) |
+| onTheWayToast | A toast says why the arrow leaves the guide's next stop, with Take and Skip | `OnTheWay.Due` (Core/OnTheWay.lua), UI/OnTheWayToast.lua |
 | deathskipCap | Deathskips stop at level 10 | `Own.deathskips` |
 | placementHistory | Place by quest history, quests skipped earlier | `place`, `Own.applyEarlier`, `Engine.SkippedEarlier` |
 | placeWhilePlaying | Place again on a new zone or a tab return | `Own.placeIfMoved` |

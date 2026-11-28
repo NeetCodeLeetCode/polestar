@@ -1,0 +1,54 @@
+'use strict';
+// The routing report's "On the way" section (addon/Polestar/UI/RoutingReportOnTheWay.lua, fork): how many While
+// you're here candidates come from steps the route passed, with their quest ids and the two switches, and the XP the
+// quest of the line the arrow holds opens (ChainValue.Of). Against the real Core, Theme and UI and the fakes of
+// tests/lua/stub_ui.lua: uistub's Engine is a fake, so the test gives it the candidates and the held line.
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { runAddon } = require('./helpers/lua');
+
+const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
+
+function report(setup) {
+	const [out] = runAddon({
+		stubs: ['stub_ui.lua'],
+		addons: [{ name: 'Polestar', files: FILES }],
+		script: `uistub.install()
+stub.login()
+uistub.setGuide(uistub.elwynn, 3)
+local E = Polestar.Engine
+E.RoutingState = function()
+	return { reorder = { on = false, live = 3, take = 20, switch = 30, release = 5 },
+		aim = { on = true, limit = 15, trigger = 3, release = 1.5, margin = 1.3, free = 3, held = HELD }, arrowFrom = HELD and "auto" or "guide" }
+end
+E.GetWhileHereCandidates = function() return CANDIDATES end
+E.GetGuide = function() return { id = "test/barrens", steps = {} } end
+Polestar.ChainValue.Of = function(q, level, g) return q == 844 and g.id == "test/barrens" and 6620 or 0, q == 844 and 7 or 0 end
+${setup}
+emit({ lines = Polestar.UI.RoutingReport.Lines() })`,
+	}).emitted;
+	return out.lines;
+}
+
+const CANDIDATES = `CANDIDATES = {
+	{ step = 9, index = 1, kind = "work", left = 2, quest = 888, passed = true },
+	{ step = 12, index = 1, kind = "work", left = 1, quest = 899 },
+	{ step = 14, index = 2, kind = "turnin", left = 0, quest = 905 },
+}`;
+
+test('the report counts the candidates from steps the route passed, with their quests and the switches', () => {
+	const lines = report(CANDIDATES);
+	const line = lines.find((l) => l.startsWith('On the way: '));
+	assert.equal(line, 'On the way: 3 While you\'re here candidates, 1 from steps the route passed (quests 888) · passed quests on the way on · flight step shown on', lines.join('\n'));
+	assert.ok(!lines.some((l) => l.startsWith('Held line: ')), 'no held line without one');
+});
+
+test('the line the arrow holds says what its quest opens, and a switch turned off reads off', () => {
+	const lines = report(`${CANDIDATES}
+HELD = { quest = 844, step = 3 }
+uistub.player.level = 20
+Polestar.Set("fork.passedWork", false)`);
+	assert.ok(lines.includes('Held line: quest 844 opens 6620 XP over 7 quests at level 20'), lines.join('\n'));
+	assert.ok(lines.find((l) => l.startsWith('On the way: ')).includes('passed quests on the way off'), lines.join('\n'));
+});

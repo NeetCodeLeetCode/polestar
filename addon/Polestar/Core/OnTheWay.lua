@@ -1,0 +1,76 @@
+-- On the way (fork): what the arrow that takes lines (Engine Own.hereAutoAim) took and why, for the toast
+-- (UI/OnTheWayToast.lua) and the routing report. The Engine calls OTW.Took(d) when the arrow takes a line and
+-- OTW.Let(why) when the arrow goes back to the guide. Plain tables: no frames, no settings but the switch.
+--
+--   d = { quest, step, kind, source, xp, secs, view }
+--     kind    "work" (an objective), "turnin" or "take" (a pick-up)
+--     source  "later" (a later step of the guide), "passed" (a step the route passed, Own.passedWork),
+--             "log" (a quest in the log that no step of the guide has), "next" (an accept of a later guide)
+--     xp      the XP the line adds (an objective's share of its quest's reward, a hand-in's whole reward), or nil
+--     secs    the seconds its path adds to the guide's way: extra walking, and work the route would not do
+--     view    the line's view (Engine.GetWhileHereList's shape), for its words
+--   OTW.Took(d)          record d; when OTW.Due, mark it told and fire ON_THE_WAY with it. While a toast is up
+--                        (told less than OTW.SECONDS ago, not let go), a new line replaces it on screen.
+--   OTW.Let(why)         the arrow went back to the guide: fire ON_THE_WAY_DONE with the reason
+--   OTW.Due(d, now)      whether the toast tells d now (below)
+--   OTW.Last() -> d      the last decision, with `at`, `told` and, once let go, `let` and `why`; or nil
+--   OTW.Reset()          forget what was told (Recalibrate)
+--
+-- The toast tells a decision when the switch fork.onTheWayToast is on, the player is not in combat, Polestar is
+-- neither hidden nor paused, at least OTW.GAP seconds passed since the last toast, and its quest was not told
+-- before, or its line now adds at least OTW.GROW times the XP it was told with.
+
+local ADDON, ns = ...
+
+local OTW = {}
+ns.OnTheWay = OTW
+
+OTW.GAP = 20 -- seconds from one toast to the next
+OTW.GROW = 1.5 -- a quest told before is told again when its line adds this many times the XP
+OTW.SECONDS = 10 -- seconds the toast stays (held while the cursor is on it)
+
+local last
+local toldAt = -math.huge
+local told = {} -- quest -> the XP it was told with (0: not known)
+
+local function quiet()
+	if InCombatLockdown and InCombatLockdown() then return true end
+	return (ns.Hidden and ns.Hidden()) or (ns.PauseHides and ns.PauseHides("nagging")) or false
+end
+
+function OTW.Due(d, now)
+	if not (ns.Fork and ns.Fork.On("onTheWayToast")) or quiet() then return false end
+	if now - toldAt < OTW.GAP then return false end
+	local before = d.quest and told[d.quest]
+	if before and not (d.xp and before > 0 and d.xp >= before * OTW.GROW) then return false end
+	return true
+end
+
+function OTW.Took(d)
+	local now, prev = GetTime(), last
+	d.at, last = now, d
+	if not OTW.Due(d, now) then
+		-- The arrow moved to another line while the toast is up: the toast follows it.
+		if prev and prev.told and not prev.let and now - prev.toldAt < OTW.SECONDS and ns.Fork.On("onTheWayToast") then
+			d.told, d.toldAt = true, prev.toldAt
+			ns.Fire("ON_THE_WAY", d)
+		end
+		return
+	end
+	d.told, d.toldAt, toldAt = true, now, now
+	if d.quest then told[d.quest] = d.xp or 0 end
+	ns.Fire("ON_THE_WAY", d)
+end
+
+function OTW.Let(why)
+	if not last or last.let then return end
+	last.let, last.why = GetTime(), why
+	ns.Fire("ON_THE_WAY_DONE", why)
+end
+
+function OTW.Last() return last end
+
+function OTW.Reset()
+	last, toldAt = nil, -math.huge
+	for q in pairs(told) do told[q] = nil end
+end

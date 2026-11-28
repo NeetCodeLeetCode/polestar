@@ -41,6 +41,8 @@ pub(crate) const STARTS: &[(&str, &str, u32)] = &[
 	("human-paladin-15", "human-paladin-1", 15),
 	("human-paladin-30", "human-paladin-1", 30),
 	("human-paladin-45", "human-paladin-1", 45),
+	// The Barrens report (2026-11-28): a Tauren Druid in The Barrens with quests in its log the route passed.
+	("tauren-druid-21", "tauren-druid-1", 21),
 ];
 
 /// The levels a returning character plays.

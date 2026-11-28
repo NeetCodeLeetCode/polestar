@@ -52,7 +52,25 @@ impl Scene {
 	pub fn new(faction: &'static str, race: &'static str, class: &'static str, level: u32, guide: &'static str) -> Scene {
 		// Mounted from level 40, as players are (SCENARIO_MOUNT=0: on foot).
 		let mount = std::env::var("SCENARIO_MOUNT").map_or(true, |v| v != "0");
-		Scene { faction, race, class, level, guide, settings: vec![], events: "{}".into(), seconds: 1800, stop_level: 0, hardcore: false, mount, lua: String::new(), explain: false, returning: false, world: String::new(), opts: String::new(), first_install: false }
+		Scene {
+			faction,
+			race,
+			class,
+			level,
+			guide,
+			settings: vec![],
+			events: "{}".into(),
+			seconds: 1800,
+			stop_level: 0,
+			hardcore: false,
+			mount,
+			lua: String::new(),
+			explain: false,
+			returning: false,
+			world: String::new(),
+			opts: String::new(),
+			first_install: false,
+		}
 	}
 	pub fn with(mut self, settings: &[(&'static str, &'static str)]) -> Scene {
 		self.settings.extend_from_slice(settings);

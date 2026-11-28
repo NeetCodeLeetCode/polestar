@@ -32,6 +32,9 @@ return {
 		["fork.objectivesFirst"] = { probe = on("objectivesFirst") },
 		["fork.capitalHandins"] = { probe = on("capitalHandins") },
 		["fork.followUps"] = { probe = on("followUps") },
+		["fork.travelShown"] = { probe = on("travelShown") },
+		["fork.passedWork"] = { probe = on("passedWork") },
+		["fork.onTheWayToast"] = { probe = on("onTheWayToast") },
 		["fork.deathskipCap"] = { with = { ["behavior.deathskips"] = true }, probe = function()
 			stub.advance(1.1)
 			return E.GetStepIndex()
