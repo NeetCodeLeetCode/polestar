@@ -106,7 +106,11 @@ C_GameRules = {{ IsHardcoreActive = function() return hardcoreOn end }}
 			s.race, s.faction, s.class, s.class, s.level, s.hardcore
 		),
 		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(guides, dir.join(guides))],
-		saved: if s.first_install { vec![] } else { vec![("Polestar".into(), format!("PolestarDB = {{ schema = 1, settings = {{ behavior = {{ suggestFrom = \"guides\" }}, fork = {{ {fork} }} }} }}"))] },
+		saved: if s.first_install {
+			vec![]
+		} else {
+			vec![("Polestar".into(), format!("PolestarDB = {{ schema = 1, settings = {{ behavior = {{ suggestFrom = \"guides\" }}, fork = {{ {fork} }} }} }}"))]
+		},
 		script: format!(
 			r#"
 E = Polestar.Engine
