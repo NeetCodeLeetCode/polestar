@@ -33,7 +33,9 @@ pub(crate) struct Scene {
 
 impl Scene {
 	pub fn new(faction: &'static str, race: &'static str, class: &'static str, level: u32, guide: &'static str) -> Scene {
-		Scene { faction, race, class, level, guide, settings: vec![], events: "{}".into(), seconds: 1800, stop_level: 0, hardcore: false, mount: false, lua: String::new(), explain: false }
+		// Mounted from level 40, as players are (SCENARIO_MOUNT=0: on foot).
+		let mount = std::env::var("SCENARIO_MOUNT").map_or(true, |v| v != "0");
+		Scene { faction, race, class, level, guide, settings: vec![], events: "{}".into(), seconds: 1800, stop_level: 0, hardcore: false, mount, lua: String::new(), explain: false }
 	}
 	pub fn with(mut self, settings: &[(&'static str, &'static str)]) -> Scene {
 		self.settings.extend_from_slice(settings);
@@ -296,7 +298,7 @@ fn probe_ablation() {
 			s
 		};
 		let mut arms: Vec<(String, Scene)> = vec![("defaults".into(), base.clone()), ("mode".into(), base.clone().with(FASTEST))];
-		for group in ["here", "aim", "reorder", "automation", "skips", "deathskips", "travel"] {
+		for group in ["here", "aim", "reorder", "reorderXp", "automation", "skips", "advice", "deathskips", "travel"] {
 			let mut s = base.clone();
 			s.lua = super::engine_live_ablation::without(group);
 			arms.push((format!("mode minus {group}"), s));
@@ -313,6 +315,19 @@ fn probe_ablation() {
 		let want: Vec<String> = std::env::var("SCENARIO_ARMS").map(|v| v.split(',').map(String::from).collect()).unwrap_or_default();
 		for (name, s) in arms.into_iter().filter(|(n, _)| want.is_empty() || want.iter().any(|w| n == w || (w != "mode" && n.contains(w.as_str())))) {
 			let m = play(&s);
+			if let Ok(path) = std::env::var("SCENARIO_OUT") {
+				// One JSON line a run, as the campaign writes them, with the arm's name.
+				use std::io::Write;
+				let mut row = m.clone();
+				if let Some(o) = row.as_object_mut() {
+					o.remove("trace");
+					o.insert("name".into(), c.0.into());
+					o.insert("seed".into(), seed.into());
+					o.insert("arm".into(), name.clone().into());
+				}
+				let mut file = std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
+				writeln!(file, "{row}").unwrap();
+			}
 			eprintln!(
 				"{:<18} {:<24} {:>5.0}s lv{} xp {:>7.0} yd {:>6.0} hand-ins {:>3.0} kills {:>4.0} grind {:>5.0} xp  {}",
 				c.0,
@@ -356,7 +371,8 @@ fn target_level(level: u32) -> u32 {
 pub(crate) fn seeded(c: &(&'static str, &'static str, &'static str, &'static str, u32, &'static str), seed: u64, secs: u32, kinds: &[&str]) -> Scene {
 	let mut s = Scene::new(c.1, c.2, c.3, c.4, c.5);
 	s.seconds = secs;
-	s.stop_level = target_level(c.4);
+	// SCENARIO_LEVEL=60 with a long SCENARIO_SECONDS plays a whole run to that level (the guides hand over to the next).
+	s.stop_level = std::env::var("SCENARIO_LEVEL").ok().and_then(|v| v.parse().ok()).unwrap_or_else(|| target_level(c.4));
 	let mut ev = events(seed, secs, kinds);
 	if seed > 1 {
 		let shift = format!("{{ at = 1, kind = \"shift\", yards = {}, angle = {} }}, ", 100 + seed * 130 % 600, seed as f64 * 1.3);
@@ -367,7 +383,9 @@ pub(crate) fn seeded(c: &(&'static str, &'static str, &'static str, &'static str
 }
 
 /// Every character, `seeds` seeds each, the guide's order against Fastest XP, one JSON line a run in $SCENARIO_OUT.
-/// SCENARIO_FAMILY=calm|life|levels|toggle|chaos, SCENARIO_SEEDS=1-3, SCENARIO_ONLY=<part of a name>, SCENARIO_SECONDS.
+/// SCENARIO_FAMILY=calm|life|levels|toggle|chaos, SCENARIO_SEEDS=1-3, SCENARIO_ONLY=<part of a name>, SCENARIO_SECONDS,
+/// SCENARIO_LEVEL (play to that level), SCENARIO_ARMS=F (one arm), SCENARIO_WITHOUT=<lever group> (the F arm without it),
+/// SCENARIO_F_LUA (Lua for the F arm after its settings).
 #[test]
 #[ignore = "campaign"]
 fn campaign() {
@@ -380,12 +398,24 @@ fn campaign() {
 	let secs: u32 = std::env::var("SCENARIO_SECONDS").ok().and_then(|v| v.parse().ok()).unwrap_or(7200);
 	let only = std::env::var("SCENARIO_ONLY").unwrap_or_default();
 	let out = std::env::var("SCENARIO_OUT").ok();
+	// SCENARIO_ARMS=F (or D): play only that arm; the other one's row is left out.
+	let arms = std::env::var("SCENARIO_ARMS").unwrap_or_else(|_| "D,F".into());
+	let want = |arm: &str| arms.split(',').any(|a| a.trim() == arm);
 	let kinds = family_kinds(&family);
 	for c in CHARS.iter().filter(|c| only.is_empty() || c.0.contains(&only)) {
 		for seed in lo..=hi {
 			let s = seeded(c, seed, secs, &kinds);
-			let d = play(&s);
-			let f = play(&s.clone().with(FASTEST));
+			let d = if want("D") { play(&s) } else { serde_json::Value::Null };
+			// SCENARIO_WITHOUT=<lever group>: the F arm is the mode with that group at its defaults.
+			let mut fs = s.clone().with(FASTEST);
+			if let Ok(group) = std::env::var("SCENARIO_WITHOUT") {
+				fs.lua = super::engine_live_ablation::without(&group);
+			}
+			// SCENARIO_F_LUA: Lua run after the F arm's settings (a sweep: Polestar.Set(key, value); stub.advance(0.6)).
+			if let Ok(lua) = std::env::var("SCENARIO_F_LUA") {
+				fs.lua = format!("{}\n{lua}\n", fs.lua);
+			}
+			let f = if want("F") { play(&fs) } else { serde_json::Value::Null };
 			let (sd, sf) = (num(&d, "seconds"), num(&f, "seconds"));
 			eprintln!(
 				"{:<18} {family} seed {seed}: D {:>5.0}s lv{} {:>4.0} hand-ins {:>6.0} yd | F {:>5.0}s lv{} {:>4.0} hand-ins {:>6.0} yd | F/D time {:.2} | D: {} | F: {}",
@@ -405,7 +435,7 @@ fn campaign() {
 			if let Some(path) = &out {
 				use std::io::Write;
 				let mut file = std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
-				for (arm, m) in [("D", &d), ("F", &f)] {
+				for (arm, m) in [("D", &d), ("F", &f)].into_iter().filter(|(arm, _)| want(arm)) {
 					let mut row = m.clone();
 					if let Some(o) = row.as_object_mut() {
 						o.remove("trace");
