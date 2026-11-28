@@ -1,7 +1,9 @@
 //! The first-login pick of a character that has played (addon/Polestar/Core/Reroute.lua): a first install on a
 //! level 34 opens the leveling guide that holds the most of its log quests, in reach of its level, instead of the
 //! race's first guide caught up from there. A guide it has outgrown is not in reach. With fewer than three of one
-//! guide's quests in the log, the addon's own pick stands. Real Core manifest, stub world.
+//! guide's quests in the log, a character past its race's first guide opens the guide for its level (the catch-up from
+//! the first guide stops in an outgrown guide that holds a finished quest of the log); else the addon's own pick
+//! stands. Real Core manifest, stub world.
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
@@ -11,7 +13,7 @@ local w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 50, 50)
 w.race, w.raceName, w.faction, w.class, w.className = "Human", "Human", "Alliance", "WARLOCK", "Warlock"
-w.level = 34
+w.level = LEVEL
 w.complete({ 101 })
 "#;
 
@@ -34,10 +36,14 @@ guide("test/thorn", 33, 36, { 401, 402, 403 })
 
 // A first install: no saved variables (Skip grey quests on), the login picks the guide.
 fn first_login(log: &[u32]) -> Value {
+	first_login_at(34, log)
+}
+
+fn first_login_at(level: u32, log: &[u32]) -> Value {
 	let held: String = log.iter().map(|q| format!("stub.world.onQuest({q}, {{ {{ required = 5 }} }})\n")).collect();
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		before: format!("{WORLD}{held}"),
+		before: format!("LEVEL = {level}\n{WORLD}{held}"),
 		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
 		script: format!(
 			r#"{TEST_PACK}
@@ -66,8 +72,18 @@ fn a_first_install_goes_on_in_the_guide_that_holds_its_log_quests() {
 }
 
 #[test]
-fn with_fewer_than_three_of_one_guides_quests_in_the_log_the_addons_own_pick_stands() {
-	let out = first_login(&[301, 302, 401]);
+fn with_fewer_than_three_of_one_guides_quests_in_the_log_a_character_past_its_first_guide_opens_the_guide_for_its_level() {
+	// Two of Hills's quests, one of the level's guide, and a finished one of the outgrown guide: the catch-up from the
+	// first guide would stop there, for its hand-in.
+	let out = first_login(&[301, 302, 401, 201]);
+	assert_eq!(out["opened"], "test/thorn", "the guide for level 34, not the race's first guide caught up from there");
+	assert_eq!(out["start"], "test/thorn");
+}
+
+#[test]
+fn a_character_still_in_reach_of_its_first_guide_keeps_the_addons_own_pick() {
+	// Level 11: the first guide (1-10) is not outgrown until 13.
+	let out = first_login_at(11, &[102]);
 	assert_eq!(out["opened"], "test/first", "the race's first guide, caught up from there");
 	assert_eq!(out["start"], "test/first");
 }

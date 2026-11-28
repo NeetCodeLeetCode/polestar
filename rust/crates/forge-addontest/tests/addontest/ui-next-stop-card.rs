@@ -157,6 +157,43 @@ fn go_takes_a_trip_to_the_hub_of_the_place() {
 	assert_eq!(out["map"], 9002);
 }
 
+// An outgrown guide (5-15 at level 20) and the leveling guide of Merrow Fields (map 9002) for the level, with the
+// test pack as the suggestions' source.
+const OUTGROWN: &str = r#"
+Polestar.Set("behavior.suggestFrom", "test")
+Polestar.RegisterGuide({ id = "test/low", pack = "test", title = "Low", minLevel = 5, maxLevel = 15, steps = {
+	{ title = "Far away", goals = { { t = "goto", map = 9001, x = 95, y = 10, text = "Far camp" } } },
+} })
+Polestar.RegisterGuide({ id = "test/merrow", pack = "test", title = "Merrow", zone = 9002, minLevel = 18, maxLevel = 25, steps = {
+	{ title = "Fields", goals = { { t = "goto", map = 9002, x = 50, y = 50, text = "Fields" } } },
+} })
+"#;
+
+#[test]
+fn go_with_an_outgrown_guide_open_also_opens_the_guide_of_the_places_zone_and_a_guide_in_range_stays() {
+	let play = |open: &str| {
+		run(&format!(
+			r#"
+		{OUTGROWN}
+		E.SetGuide("{open}"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local title = card() and card().title
+		local ok = CT.current and CT.current.act.run()
+		stub.advance(1)
+		local t = Polestar.Nav.GetTarget and Polestar.Nav.GetTarget()
+		emit({{ title = title, ok = ok, guide = E.GetGuide().id, map = t and t.map }})"#
+		))
+	};
+	let low = play("test/low");
+	assert_eq!(low["title"], "Go to Merrow Fields");
+	assert_eq!(low["ok"], true);
+	assert_eq!(low["guide"], "test/merrow", "the guide for the level of the place's zone opens: {low}");
+	assert_eq!(low["map"], 9002, "and the arrow takes the trip");
+	let far = play("test/far");
+	assert_eq!(far["guide"], "test/far", "a guide in range stays: {far}");
+}
+
 // A dungeon the character can run for its quests: 120 percent of a level in quests ready, at an entrance in Merrow
 // Fields. The dungeon list is the maintainer's: only its three calls are stood in for.
 const DUNGEON: &str = r#"
