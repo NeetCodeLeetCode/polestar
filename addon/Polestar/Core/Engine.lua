@@ -17270,12 +17270,49 @@ end
 -- Line e becomes the arrow's aim by Own.hereAutoAim, with the m next stops of the guide in ns.StopPlanner
 -- (gx, gy) kept: its scores are measured through them until the arrow goes back.
 function Own.hereAutoTake(e, c, m)
+	-- The guide's own stop before the arrow leaves it (fork, the advisor): kept while the arrow holds lines.
+	local head = Own.autoGoal and Own.autoHead or waypoint
 	if not Own.hereAimAt(e) then return false end
 	local Plan = ns.StopPlanner
 	Own.autoGoal, Own.autoStep, Own.autoC, Own.autoM, Own.autoMinD, Own.autoKind = e.goal, current, c, m, nil, e.kind
 	for k = 1, m do Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] = Plan.gx[k], Plan.gy[k], Own.autoGG[k] end
+	Own.autoHead = head
 	Own.onTheWayTook(e)
 	return true
+end
+
+-- The advisor's words for line e (fork, Core/Advice.lua): what the guide's arrow led to (its label), and the better
+-- way in short: the line, then the guide's stop, then the guide's next stops (Own.autoChain), each by its subject
+-- ("Kobold Vermin", "Young Wolf"), at most Advice.STOPS. A stop that repeats the one before it, and a bare place
+-- (a "Go to" with no name: its subject is its coordinates), is left out.
+function Own.adviceWay(e, head)
+	local A = ns.Advice
+	local stops, most = {}, A and A.STOPS or 3
+	local function add(goal, s)
+		if not goal or #stops >= most then return end
+		-- A line of the log or of the next guide has no step of this guide (Own.OFF_STEP, Own.NEXT_STEP).
+		local _, subject = describe(goal, s and guide and guide.steps[s] and s or current)
+		if type(subject) ~= "string" or subject == "" or subject == stops[#stops] or subject:find("^[%d%.]+, [%d%.]+$") then return end
+		stops[#stops + 1] = subject
+	end
+	add(e.goal, e.s)
+	local hs = head and head.stepIndex
+	local hg = hs and guide and guide.steps[hs] and guide.steps[hs].goals[head.goalIndex]
+	add(hg, hs)
+	for _, p in ipairs(Own.autoChain or NONE) do
+		if #stops >= most then break end
+		local goal = p[4]
+		if goal ~= hg and goal ~= e.goal then
+			local at
+			for _, s in ipairs(Own.routeSteps) do
+				local st = guide.steps[s]
+				for _, gl in ipairs(st and st.goals or NONE) do if gl == goal then at = s break end end
+				if at then break end
+			end
+			add(goal, at)
+		end
+	end
+	return head and head.label or nil, stops
 end
 
 -- What the arrow took and why, for the toast (Core/OnTheWay.lua, fork): line e's quest, step, kind and source, the
@@ -17296,7 +17333,10 @@ function Own.onTheWayTook(e)
 		xp = Own.questXp(q)
 	end
 	local source = e.passed and "passed" or (e.s == Own.OFF_STEP and "log") or (e.s == Own.NEXT_STEP and "next") or "later"
-	OTW.Took({ quest = q, step = e.s, kind = e.kind, source = source, xp = xp, secs = secs, view = Own.hereViewOf(e) })
+	local head = Own.autoHead
+	local says, stops = Own.adviceWay(e, head)
+	OTW.Took({ quest = q, step = e.s, kind = e.kind, source = source, xp = xp, secs = secs, view = Own.hereViewOf(e),
+		guide = says, stops = stops, guideStep = head and head.stepIndex, guideGoal = head and head.goalIndex })
 end
 
 -- The toast's answers (UI/OnTheWayToast.lua, fork). Take: the line the arrow took becomes the player's pick, held
@@ -17349,7 +17389,7 @@ end
 -- Forget what the arrow that takes objectives holds or kept: the held line, its rest, the values
 -- and the guide's next stops it kept (Engine.Recalibrate).
 function Own.autoReset()
-	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM = nil, nil, nil, 0
+	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM, Own.autoHead = nil, nil, nil, 0, nil
 	if ns.OnTheWay then ns.OnTheWay.Reset() end
 	for goal in pairs(Own.autoCool) do Own.autoCool[goal] = nil end
 	for key in pairs(Own.autoCoolKey) do Own.autoCoolKey[key] = nil end

@@ -132,6 +132,9 @@ Fork.Add({ id = "passedWork", group = "routing", order = 28, label = L["Passed q
 Fork.Add({ id = "onTheWayToast", group = "routing", order = 29, label = L["Say on screen why the arrow leaves the guide"],
 	help = L["When the arrow leaves the guide's next stop for work on the way, a toast says what the work is, why, the XP and the extra walking, with Take and Skip. Off: the arrow takes it without a word."],
 	search = "toast, on the way, why, detour, while you're here, take, skip, arrow" })
+Fork.Add({ id = "betterWay", group = "routing", order = 30, label = L["Say what the guide says and the better way"],
+	help = L["The toast for work on the way and the Next stop card say what the guide says, the better way with its next 2 or 3 stops, and why. Off: they say only what they take."],
+	search = "advice, advisor, better way, guide says, why, next stops, toast, next stop, reroute" })
 Fork.Add({ id = "deathskipCap", group = "routing", order = 23, label = L["Deathskips stop at level 10"],
 	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
 	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })
