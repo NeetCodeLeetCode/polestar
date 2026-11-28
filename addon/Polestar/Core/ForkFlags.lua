@@ -141,6 +141,9 @@ Fork.Add({ id = "landSpeed", group = "routing", order = 32, label = L["Count you
 Fork.Add({ id = "deathskipCap", group = "routing", order = 23, label = L["Deathskips stop at level 10"],
 	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
 	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })
+Fork.Add({ id = "guideOrder", group = "routing", order = 31, label = L["Improved guide order"],
+	help = L["Runs of steps in the leveling guides are done in a shorter order that keeps every quest rule. Takes effect when the guide is read in again (a reload). Off: the written order."],
+	search = "guide order, step order, reorder, back and forth, walking, route" })
 Fork.Add({ id = "placementHistory", group = "placement", order = 30, label = L["Place by quest history"],
 	help = L["A guide starts where your turned-in quests reach, and lists the quests placement passed as skipped earlier. Off: placement as before."],
 	search = "placement, quest history, skipped earlier, start, where am I" })

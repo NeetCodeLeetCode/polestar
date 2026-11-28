@@ -91,6 +91,8 @@ pub(crate) fn play(s: &Scene) -> Value {
 	let dir = forge_addontest::run::addons_dir();
 	let guides = if s.faction == "Horde" { "Polestar_Guides_Horde" } else { "Polestar_Guides_Alliance" };
 	let set: String = s.settings.iter().map(|(k, v)| format!("Polestar.Set(\"{k}\", {v}); stub.advance(0.3)\n")).collect();
+	// A fork switch is also in the saved settings, for a feature that reads it as its guide registers (guide order).
+	let fork: String = s.settings.iter().filter_map(|(k, v)| k.strip_prefix("fork.").map(|id| format!("{id} = {v}, "))).collect();
 	let stop = if s.stop_level > 0 { format!("level = {},", s.stop_level) } else { String::new() };
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
@@ -104,7 +106,11 @@ C_GameRules = {{ IsHardcoreActive = function() return hardcoreOn end }}
 			s.race, s.faction, s.class, s.class, s.level, s.hardcore
 		),
 		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(guides, dir.join(guides))],
-		saved: if s.first_install { vec![] } else { vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { behavior = { suggestFrom = \"guides\" } } }".into())] },
+		saved: if s.first_install {
+			vec![]
+		} else {
+			vec![("Polestar".into(), format!("PolestarDB = {{ schema = 1, settings = {{ behavior = {{ suggestFrom = \"guides\" }}, fork = {{ {fork} }} }} }}"))]
+		},
 		script: format!(
 			r#"
 E = Polestar.Engine

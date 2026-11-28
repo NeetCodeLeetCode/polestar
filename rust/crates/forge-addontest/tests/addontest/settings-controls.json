@@ -2529,6 +2529,14 @@
    ]
   },
   {
+   "id": "fork.guideOrder",
+   "kind": "toggle",
+   "label": "Improved guide order",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "fork.placementHistory",
    "kind": "toggle",
    "label": "Place by quest history",
