@@ -1,5 +1,5 @@
 {
-	"about": "Scenario simulator verdicts (engine_guide_order_sim probe, 2026-11-28). A guide is kept when the overlay is never slower with the guide order or Fastest XP and faster in one. The tool writes only kept guides. Rerun the probe and update this list when the data changes. Second run (2026-11-28): the simulator player stops when the arrow points at a later guide, so a Fastest XP arm that ended at once (Stranglethorn 30-40, Silithus, Felwood 50-60) shows no result; those guides are kept on their guide-order arm.",
+	"about": "Scenario simulator verdicts (engine_guide_order_sim probe, 2026-11-28). A guide is kept when the overlay is never slower with the guide order or Fastest XP and faster in one. The tool writes only kept guides. Rerun the probe and update this list when the data changes. The simulator player takes the pick-up lines of a later guide that the arrow leads to, so every arm plays to the end of the guide.",
 	"keep": {
 		"forever/alliance/30-40/03-ashenvale": {
 			"guide": -42,
@@ -43,7 +43,7 @@
 		},
 		"forever/horde/30-40/03-stranglethorn-vale": {
 			"guide": -91,
-			"fastest": 0
+			"fastest": -54
 		},
 		"forever/horde/30-40/05-arathi-highlands": {
 			"guide": -48,
@@ -59,11 +59,7 @@
 		},
 		"forever/horde/50-60/02-felwood": {
 			"guide": -114,
-			"fastest": -155
-		},
-		"forever/horde/50-60/06-silithus": {
-			"guide": -29,
-			"fastest": 0
+			"fastest": -112
 		},
 		"forever/horde/50-60/07-felwood": {
 			"guide": -78,
@@ -146,6 +142,10 @@
 		"forever/horde/50-60/05-eastern-plaguelands": {
 			"guide": 0,
 			"fastest": 0
+		},
+		"forever/horde/50-60/06-silithus": {
+			"guide": -29,
+			"fastest": 29
 		},
 		"forever/horde/skyborne/01-zephras-isle": {
 			"guide": 0,

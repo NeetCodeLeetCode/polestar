@@ -336,11 +336,6 @@ function ARROW.run(o)
 				end
 			end
 			same = same + 1
-		elseif not g.steps[wp.stepIndex] then
-			-- An arrow with no step of this guide (the pick-up of a later guide's quest after the last step): the
-			-- guide is done; the player does not follow it.
-			m.ended = true
-			break
 		else
 			m.arrows = m.arrows + 1
 			local key = wp.stepIndex .. ":" .. wp.goalIndex
@@ -390,19 +385,30 @@ function ARROW.run(o)
 				if d <= r then
 					-- Arrived: the work is done at once, before the engine's next look (a point that is only checked
 					-- moves the arrow on the moment the player is on it).
-					local goal = g.steps[wp.stepIndex].goals[wp.goalIndex]
-					local view = E.GetStepView(wp.stepIndex)
-					local vg = view and view.goals[wp.goalIndex]
-					local secs = act(goal, vg, wp.stepIndex)
-					finished[key] = true
-					spend(secs, "work")
-					-- A check-off the game gives no event for (learn new spells): the player ticks it.
-					view = E.GetStepView(wp.stepIndex)
-					vg = view and view.goals[wp.goalIndex]
-					if vg and vg.manual and vg.status ~= "done" then
-						E.ToggleGoal(wp.stepIndex, wp.goalIndex)
+					-- An arrow with no step of this guide (the pick-up of a later guide's quest, Own.NEXT_STEP): the player
+					-- takes the quest and the arrow moves on.
+					if not g.steps[wp.stepIndex] then
+						m.lines = (m.lines or 0) + 1
+						trace(("took the line %s %s q%s"):format(key, tostring(wp.kind), tostring(wp.quest)))
+						if wp.kind ~= "accept" or m.lines > 200 then m.ended = true; break end
+						finished[key] = true
+						spend(act({ t = "accept", quest = wp.quest }, nil, wp.stepIndex), "work")
 						tick(0.6)
-						trace(("ticked %s: %s"):format(key, E.GetStepView(wp.stepIndex).goals[wp.goalIndex].status))
+					else
+						local goal = g.steps[wp.stepIndex].goals[wp.goalIndex]
+						local view = E.GetStepView(wp.stepIndex)
+						local vg = view and view.goals[wp.goalIndex]
+						local secs = act(goal, vg, wp.stepIndex)
+						finished[key] = true
+						spend(secs, "work")
+						-- A check-off the game gives no event for (learn new spells): the player ticks it.
+						view = E.GetStepView(wp.stepIndex)
+						vg = view and view.goals[wp.goalIndex]
+						if vg and vg.manual and vg.status ~= "done" then
+							E.ToggleGoal(wp.stepIndex, wp.goalIndex)
+							tick(0.6)
+							trace(("ticked %s: %s"):format(key, E.GetStepView(wp.stepIndex).goals[wp.goalIndex].status))
+						end
 					end
 					same = same + 1
 				else

@@ -109,11 +109,6 @@ ns.GuideOrderData = {
 			order = { 50, 49, 51, 52 },
 			sig = 191916606 },
 	} },
-	["forever/horde/50-60/06-silithus"] = { n = 66, runs = {
-		{ from = 18, seconds = 93, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
-			order = { 18, 19, 20, 21, 22, 24, 23, 25, 27, 26, 28, 29 },
-			sig = 1381081045 },
-	} },
 	["forever/horde/50-60/07-felwood"] = { n = 44, runs = {
 		{ from = 37, seconds = 84, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
 			order = { 38, 37 },

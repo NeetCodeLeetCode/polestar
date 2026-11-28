@@ -85,6 +85,9 @@ fn probe() {
 				continue;
 			}
 			let (off, on) = (&res[0], &res[1]);
+			if let Some(by) = off["endedBy"].as_str() {
+				eprintln!("GO {id} {race} {arm}: the run ended: {by}");
+			}
 			eprintln!(
 				"GO {id} {race} {arm}: off {:.0}s {:.0}yd lv{:.0} | on {:.0}s {:.0}yd lv{:.0} | delta {:+.0}s {:+.0}yd stuck {}/{}",
 				num(off, "seconds"),
