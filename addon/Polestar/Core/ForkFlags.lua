@@ -126,7 +126,7 @@ Fork.Add({ id = "capitalHandins", group = "routing", order = 22, label = L["Hand
 Fork.Add({ id = "deathskipCap", group = "routing", order = 23, label = L["Deathskips stop at level 10"],
 	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
 	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })
-Fork.Add({ id = "guideOrder", group = "routing", order = 27, label = L["Improved guide order"],
+Fork.Add({ id = "guideOrder", group = "routing", order = 28, label = L["Improved guide order"],
 	help = L["Runs of steps in the leveling guides are done in a shorter order that keeps every quest rule. Takes effect when the guide is read in again (a reload). Off: the written order."],
 	search = "guide order, step order, reorder, back and forth, walking, route" })
 Fork.Add({ id = "placementHistory", group = "placement", order = 30, label = L["Place by quest history"],
