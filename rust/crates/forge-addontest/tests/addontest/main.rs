@@ -215,6 +215,8 @@ mod engine_route_advice_reads;
 mod engine_route_picks;
 #[path = "engine-routes.rs"]
 mod engine_routes;
+#[path = "engine-reroute.rs"]
+mod engine_reroute;
 #[path = "engine-routing-state.rs"]
 mod engine_routing_state;
 #[path = "engine-scenarios.rs"]

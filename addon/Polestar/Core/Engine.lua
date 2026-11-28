@@ -10464,6 +10464,9 @@ end
 -- the guide for their level (Guides.Suggest).
 function Engine.StartingGuide()
 	if not player then refreshPlayer() end
+	-- A character that has played goes on where its quest log is (Core/Reroute.lua).
+	local back = ns.Reroute and ns.Reroute.Start(player, Engine, Guides)
+	if back then return back end
 	local first = ns.Get("behavior.skipGrey") and Guides.FirstGuide()
 	local g = first and Guides.Get(first)
 	if g and Own.doneIn(g) > 0 then return first end
