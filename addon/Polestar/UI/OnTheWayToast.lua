@@ -1,0 +1,177 @@
+-- The "On the way" toast (fork, PolestarOnTheWayToast): when the arrow that takes lines (Engine Own.hereAutoAim)
+-- leaves the guide's next stop for work on the way, this card says what the work is, why the arrow took it, the
+-- XP it adds and the time it adds (extra walking, and the work of a quest the route would not do), with Take and
+-- Skip. It shows whether or not the guide window is open, for OTW.SECONDS (held while the cursor is on it), and
+-- goes as soon as the arrow lets the line go. The decision and its pacing are Core/OnTheWay.lua's (ON_THE_WAY,
+-- ON_THE_WAY_DONE).
+--
+--   Take  the line becomes the player's pick (Engine.TakeHeldLine): the arrow holds it until it is done or goes.
+--   Skip  the line goes, muted near here, twice: for the zone (Engine.SkipHeldLine).
+--
+-- It wears the shared toast look (UI/Toasts.lua, kind "whilehere", `shared`) and lines up with the alerts while
+-- they stack; else it sits under the While you're here toast's place.
+--
+--   UI.OnTheWayToast.Show(d), .Hide(), .Text(d) -> head, body, .frame (once built)
+
+local ADDON, ns = ...
+local UI, Theme, W, Anim = ns.UI, ns.Theme, ns.Widgets, ns.Anim
+local L = ns.L
+local floor, max, ceil = math.floor, math.max, math.ceil
+
+local T = {}
+UI.OnTheWayToast = T
+
+local WIDTH, PAD, ICON, BUTTON_H, BUTTON_W = 340, 12, 16, 22, 72
+local TEXT_X = PAD + 2 + ICON + 10
+local TOP_Y = -214 -- under the While you're here toast (its TOP_Y -150, 56 tall at most in its card look)
+local ON_WAY = 3 -- seconds of extra walking at most for a line that is right on the way (Engine Own.AIM_FREE)
+
+local HEADS = {
+	later = L["Later in the guide, on your way"],
+	passed = L["Passed earlier, on your way"],
+	log = L["Not in the guide, on your way"],
+	next = L["From the next guide, on your way"],
+}
+
+local f
+local token = 0 -- the current show; a timer or fade of an older one does nothing
+
+-- The toast's two lines for decision d: its header (why), and what to do with what it pays and costs.
+function T.Text(d)
+	local head = HEADS[d.source] or HEADS.later
+	local what = d.view and UI.HereText and UI.HereText(d.view) or ""
+	local onWay, xp = (d.secs or 0) <= ON_WAY, d.xp and d.xp > 0 and d.xp
+	local cost
+	if onWay then
+		cost = xp and L["about %d XP, right on your way"]:format(xp) or L["right on your way"]
+	else
+		local secs = floor(d.secs + 0.5)
+		local time = secs < 90 and L["%d s"]:format(secs) or L["%d min"]:format(floor(secs / 60 + 0.5))
+		cost = xp and L["about %d XP for %s more"]:format(xp, time) or L["%s more"]:format(time)
+	end
+	return head, what ~= "" and (what .. "  \194\183  " .. cost) or cost
+end
+
+local function layout(c)
+	local d = c.psDecision
+	if not d then return end
+	local head, body = T.Text(d)
+	c.Head:SetText(head)
+	c.Text:SetText(body)
+	c.Icon:SetTexture(Theme.VerbIcon(d.kind == "turnin" and "turnin" or (d.view and d.view.t) or "goto"))
+	local h = 8 + c.Head:GetStringHeight() + 4 + c.Text:GetStringHeight() + 8 + BUTTON_H + 8
+	c:SetSize(WIDTH, max(72, ceil(h)))
+end
+
+local function looks() return UI.Toasts end
+
+local function ownPlace()
+	Anim.Anchor(f, "TOP", UIParent, "TOP", 0, TOP_Y)
+end
+
+local function place()
+	local TS = looks()
+	if TS and TS.Place("whilehere", f, ownPlace) then return end
+	ownPlace()
+end
+
+local function answer(take)
+	local E = ns.Engine
+	if E then
+		if take and E.TakeHeldLine then E.TakeHeldLine() elseif not take and E.SkipHeldLine then E.SkipHeldLine() end
+	end
+	T.Hide()
+end
+
+local function build()
+	local c = CreateFrame("Frame", "PolestarOnTheWayToast", ns.UIParent)
+	c:SetSize(WIDTH, 72)
+	c.psLight = true
+	Theme.Skin(c, "window")
+	c:SetFrameStrata("HIGH")
+	c:SetClampedToScreen(true)
+	c:EnableMouse(true)
+	c.Edge = W.Tex(c, "ARTWORK", nil, "accent")
+	c.Edge:SetPoint("TOPLEFT", c, "TOPLEFT", 1, -1)
+	c.Edge:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", 1, 1)
+	c.Edge:SetWidth(2)
+	c.Icon = c:CreateTexture(nil, "ARTWORK")
+	c.Icon:SetSize(ICON, ICON)
+	W.Color(c.Icon, "accent")
+	c.Icon:SetPoint("TOPLEFT", c, "TOPLEFT", PAD + 2, -10)
+	c.Head = W.Text(c, "small", "accent")
+	c.Head:SetPoint("TOPLEFT", c, "TOPLEFT", TEXT_X, -8)
+	c.Head:SetWidth(WIDTH - TEXT_X - PAD)
+	c.Text = W.Text(c, "label", "text")
+	c.Text:SetPoint("TOPLEFT", c.Head, "BOTTOMLEFT", 0, -4)
+	c.Text:SetWidth(WIDTH - TEXT_X - PAD)
+	c.Text:SetWordWrap(true)
+	c.Text:SetMaxLines(3)
+	c.Skip = W.Button(c, L["Skip"], function() answer(false) end, { ghost = true, width = BUTTON_W, height = BUTTON_H })
+	c.Skip:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", -PAD, 8)
+	c.Take = W.Button(c, L["Take"], function() answer(true) end, { primary = true, width = BUTTON_W, height = BUTTON_H })
+	c.Take:SetPoint("RIGHT", c.Skip, "LEFT", -8, 0)
+	local TS = looks()
+	if TS then TS.Attach("whilehere", c, { shared = true, hide = function() T.Hide() end, relayout = layout }) end
+	c:Hide()
+	f = c
+	T.frame = c
+	place()
+end
+
+local function expire(mine)
+	if mine ~= token or not (f and f:IsShown()) then return end
+	if f:IsMouseOver() then
+		ns.After(2, function() expire(mine) end)
+		return
+	end
+	T.Hide()
+end
+
+function T.Show(d)
+	if not f then build() end
+	token = token + 1
+	local mine = token
+	f.psDecision = d
+	layout(f)
+	local was = f:IsShown()
+	place()
+	f:Show()
+	-- The While you're here toast would say the same line with less: this one stands for it.
+	if UI.WhileHereToast and UI.WhileHereToast.Hide then UI.WhileHereToast.Hide() end
+	local TS = looks()
+	if TS then
+		TS.Enter("whilehere", f, 8, Anim.BASE, was and f:GetAlpha() or 0)
+	else
+		Anim.To(f, "alpha", was and f:GetAlpha() or 0, 1, Anim.BASE, "out")
+	end
+	local OTW = ns.OnTheWay
+	ns.After(OTW and OTW.SECONDS or 10, function() expire(mine) end)
+end
+
+function T.Hide()
+	if not (f and f:IsShown()) then return end
+	token = token + 1
+	local mine = token
+	local function gone()
+		if mine == token then f:Hide() end
+	end
+	local TS = looks()
+	if TS then
+		TS.Leave("whilehere", f, 6, Anim.FAST, gone)
+		return
+	end
+	Anim.To(f, "alpha", f:GetAlpha(), 0, Anim.FAST, "out", gone)
+end
+
+ns.On("ON_THE_WAY", function(d) T.Show(d) end)
+ns.On("ON_THE_WAY_DONE", function() T.Hide() end)
+
+-- Hiding or pausing Polestar takes the toast down at once.
+local function drop()
+	if not (f and f:IsShown()) then return end
+	token = token + 1
+	f:Hide()
+end
+ns.On("POLESTAR_HIDDEN", function(hidden) if hidden then drop() end end)
+ns.On("POLESTAR_PAUSED", function() if ns.PauseHides("nagging") then drop() end end)

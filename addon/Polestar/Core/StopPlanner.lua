@@ -17,20 +17,23 @@ Plan.MAX, Plan.AHEAD = MAX, AHEAD
 --   value[i]      what visiting it is worth (any one unit: the Engine uses percent of a level)
 --   allow[i]      the extra walking, in seconds, a path that visits it may add, when that is more than the
 --                 limit (a hand-in's own seconds); nil: the limit
+--   work[i]       the seconds of work a path that visits it adds (fork: work the route would not do otherwise,
+--                 such as a passed step's, Engine Own.passedWork); nil or 0: none, the route does that work anyway
 --   gx[k], gy[k]  where the guide's k-th next stop is, in order (the first is where the arrow leads now)
 --   gown[k]       the stop i whose work the guide's k-th stop is (0: none): a path that visits i
 --                 leaves the guide's stop out, as the guide then reads it done
-Plan.x, Plan.y, Plan.value, Plan.allow = {}, {}, {}, {}
+Plan.x, Plan.y, Plan.value, Plan.allow, Plan.work = {}, {}, {}, {}, {}
 -- ownFirst: whether a stop that is one of the guide's next stops (gown) may come first. The Engine sets it false
 -- while the step reorder orders the guide's own stops, so the two do not take turns with the arrow.
 Plan.ownFirst = true
 Plan.gx, Plan.gy, Plan.gown = {}, {}, {}
 -- The result for each first stop i of a path done now: the best such path, or nil when none fits the limit.
 --   score[i]  its value for each minute of extra walking
---   secs[i]   the extra walking, in seconds
+--   secs[i]   the extra walking, in seconds, and the work of its stops (Plan.work)
 Plan.score, Plan.secs = {}, {}
 
 local X, Y, V, ALLOW, GX, GY, GOWN, SCORE, SECS = Plan.x, Plan.y, Plan.value, Plan.allow, Plan.gx, Plan.gy, Plan.gown, Plan.score, Plan.secs
+local WORK = Plan.work
 local USED, OWNED, FX, FY, PL, SL = {}, {}, {}, {}, {}, {}
 local N, M, PX, PY, PER, FLOOR, LIMIT, BASE
 local bestFirst, bestScore, bestSecs, laterScore
@@ -44,8 +47,9 @@ end
 -- the path visits (Plan.gown) are left out of the way on, which is walked as it stands without the path:
 -- doing a stop of the guide early saves going back for it. Extra walking under 0 counts as none.
 -- Headed nowhere (M = 0) the path comes back to the player, as a hand-in's detour counts it.
--- `limit`: the most extra seconds the path may add (LIMIT, or more for a stop with its own allow).
-local function close(first, last, inner, value, limit)
+-- `limit`: the most extra seconds of walking the path may add (LIMIT, or more for a stop with its own allow).
+-- `work`: the seconds of work its stops add (Plan.work); they count in its score and its seconds, not in the limit.
+local function close(first, last, inner, value, limit, work)
 	local f = 0
 	for k = 1, M do
 		local own = GOWN[k]
@@ -73,6 +77,7 @@ local function close(first, last, inner, value, limit)
 		if extra < 0 then extra = 0 end
 		local secs = extra * PER
 		if secs <= limit then
+			secs = secs + work
 			local score = value / ((secs + FLOOR) / 60)
 			if k == 0 then
 				-- Strictly better only: of equal paths the one found first (fewer stops, then lower index) stays.
@@ -85,13 +90,13 @@ local function close(first, last, inner, value, limit)
 	end
 end
 
-local function extend(first, last, inner, value, limit)
-	close(first, last, inner, value, limit)
+local function extend(first, last, inner, value, limit, work)
+	close(first, last, inner, value, limit, work)
 	for j = 1, N do
 		if not USED[j] then
 			USED[j] = true
 			local a = ALLOW[j]
-			extend(first, j, inner + leg(X[last], Y[last], X[j], Y[j]), value + V[j], a and a > limit and a or limit)
+			extend(first, j, inner + leg(X[last], Y[last], X[j], Y[j]), value + V[j], a and a > limit and a or limit, work + (WORK[j] or 0))
 			USED[j] = false
 		end
 	end
@@ -122,7 +127,7 @@ function Plan.Best(n, m, px, py, perYard, floor, limit)
 		if not OWNED[i] then
 			USED[i] = true
 			local a = ALLOW[i]
-			extend(i, i, 0, V[i], a and a > limit and a or limit)
+			extend(i, i, 0, V[i], a and a > limit and a or limit, WORK[i] or 0)
 			USED[i] = false
 		end
 	end

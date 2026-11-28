@@ -20,6 +20,7 @@
 	<Script file="Launcher.lua"/>
 	<Script file="GameMenu.lua"/>
 	<Script file="WhileHere.lua"/>
+	<Script file="OnTheWayToast.lua"/>
 	<Script file="PartyPanel.lua"/>
 	<Script file="PartyLoot.lua"/>
 	<Script file="ClassRewards.lua"/>
@@ -58,6 +59,7 @@
 	<Script file="RoutingReportArrow.lua"/>
 	<Script file="RoutingReportNextStop.lua"/>
 	<Script file="RoutingReportPace.lua"/>
+	<Script file="RoutingReportOnTheWay.lua"/>
 	<Script file="Packs.lua"/>
 	<Script file="Import.lua"/>
 	<Script file="Thanks.lua"/>
