@@ -45,6 +45,18 @@ function toast()
 	if not (t and t:IsShown()) then return false end
 	return plain(t.Head:GetText()) .. " / " .. plain(t.Text:GetText())
 end
+-- The advisor's two lines on the toast (fork.betterWay, Core/Advice.lua); false for one that is hidden.
+function advice()
+	local t = PolestarOnTheWayToast
+	local function line(fs) return t ~= nil and fs:IsShown() and plain(fs:GetText()) or false end
+	return { says = t and line(t.Says) or false, better = t and line(t.Better) or false }
+end
+-- The routing report's Advice lines (UI/RoutingReportAdvice.lua): the count line, then one for each notice.
+function report()
+	local out = {}
+	for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do if l:find("^Advice") then out[#out + 1] = l end end
+	return out
+end
 "#;
 
 fn run(setup: &str, script: &str) -> Vec<Value> {
@@ -113,4 +125,69 @@ fn with_the_switch_off_the_arrow_takes_the_line_without_a_word() {
 		emit({ from = E.RoutingState().arrowFrom, toast = toast() })"#,
 	);
 	assert_eq!(out[0], json!({ "from": "auto", "toast": false }), "My features > Say on screen why the arrow leaves the guide, off");
+}
+
+#[test]
+fn the_advisor_says_what_the_guide_says_and_the_better_way_and_the_report_keeps_the_answer() {
+	let out = run(
+		"",
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		emit({ advice = advice(), report = report() })
+		PolestarOnTheWayToast.Take:Click()
+		stub.advance(1)
+		emit(report())"#,
+	);
+	// The guide's own stop is the wolves; the better way: the vermin first, then the wolves. The three goto steps
+	// between have no name, so they are not said.
+	assert_eq!(out[0]["advice"], json!({ "says": "The guide says: Kill Young Wolf", "better": "Better: Kobold Vermin, then Young Wolf" }), "{out:?}");
+	assert_eq!(
+		out[0]["report"],
+		json!([
+			"Advice: on · 1 in the log: 0 taken, 0 skipped, 0 timed out, 0 let go, 0 replaced, 1 open",
+			"Advice 1, just now: choice from later, reason later, quest 7 step 5, the guide's stop step 1 goal 1, about 20 XP for 0 s, 2 stops, words shown · open"
+		])
+	);
+	assert_eq!(out[1][0], "Advice: on · 1 in the log: 1 taken, 0 skipped, 0 timed out, 0 let go, 0 replaced, 0 open", "{out:?}");
+	let entry = out[1][1].as_str().unwrap_or_default();
+	assert!(entry.ends_with(" · take after 1 s"), "{entry}");
+}
+
+#[test]
+fn a_toast_nobody_presses_is_logged_as_timed_out_and_skip_as_skipped() {
+	let out = run(
+		"",
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(11)
+		emit({ toast = toast(), report = report() })"#,
+	);
+	assert_eq!(out[0]["toast"], false, "{out:?}");
+	let entry = out[0]["report"][1].as_str().unwrap_or_default();
+	assert!(entry.ends_with(" · timeout after 10 s"), "{entry}");
+	let skip = run(
+		"",
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		PolestarOnTheWayToast.Skip:Click()
+		stub.advance(1.2)
+		emit(report())"#,
+	);
+	let entry = skip[0][1].as_str().unwrap_or_default();
+	assert!(entry.contains(" · skip after "), "{entry}");
+}
+
+#[test]
+fn with_the_advisor_off_the_toast_says_only_what_it_takes() {
+	let out = run(
+		r#"Polestar.Set("fork.betterWay", false); stub.advance(0.6)"#,
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		emit({ advice = advice(), shown = toast() ~= false, report = report() })"#,
+	);
+	assert_eq!(out[0]["advice"], json!({ "says": false, "better": false }), "My features > Say what the guide says and the better way, off");
+	assert_eq!(out[0]["shown"], true);
+	// The log still has the toast, without the advisor's words.
+	let entry = out[0]["report"][1].as_str().unwrap_or_default();
+	assert!(entry.contains(", 2 stops, no words (switch off or none to say) · open"), "{entry}");
 }

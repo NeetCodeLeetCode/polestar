@@ -35,6 +35,7 @@ return {
 		["fork.travelShown"] = { probe = on("travelShown") },
 		["fork.passedWork"] = { probe = on("passedWork") },
 		["fork.onTheWayToast"] = { probe = on("onTheWayToast") },
+		["fork.betterWay"] = { probe = on("betterWay") },
 		["fork.deathskipCap"] = { with = { ["behavior.deathskips"] = true }, probe = function()
 			stub.advance(1.1)
 			return E.GetStepIndex()

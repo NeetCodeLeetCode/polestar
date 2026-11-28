@@ -24,7 +24,13 @@
 --
 --   UI.NextStopCard.Look()     work out the ranking now and show the card when it is due
 --   UI.NextStopCard.Enabled() -> bool   the setting, Fastest XP on and a level-range guide
---   UI.NextStopCard.Model(entry) -> card model   entry: an entry of NextStop.Rank's ranked list
+--   UI.NextStopCard.Model(entry, stay?) -> card model   entry: an entry of NextStop.Rank's ranked list; stay: its
+--                                                         `stay` entry (the rate of staying here), for the advisor
+--   UI.NextStopCard.Change(entry, stay?) -> change        the advisor's change (Core/Advice.lua): the guide's own
+--                                                         stop and how far, the place and its best givers, and why
+--                                                         with its numbers. Its words lead the card with the switch
+--                                                         fork.betterWay on; every card shown goes in its log.
+--   UI.NextStopCard.Stops(place) -> { place, giver, ... } the place, then the givers of its best-paying quests
 
 local ADDON, ns = ...
 local UI = ns.UI
@@ -68,6 +74,14 @@ local function CT() return UI.ClassToast end
 local function duration(seconds)
 	local Q = ns.QoL
 	return Q and Q.Duration and Q.Duration(seconds) or format(L["%ds"], seconds)
+end
+
+-- The guide's own arrow and the seconds to it, or nil.
+local function guideStop()
+	local E = ns.Engine
+	local wp = E and E.GetWaypoint and E.GetWaypoint()
+	if not (wp and wp.map and wp.x and wp.y) then return nil end
+	return wp, ns.TravelCost and ns.TravelCost(nil, { map = wp.map, x = wp.x, y = wp.y, f = wp.f })
 end
 
 local function turnOff()
@@ -132,9 +146,41 @@ local function go(place, rate)
 	return true
 end
 
-function NSC.Model(e)
+function NSC.Stops(place)
+	local A = ns.Advice
+	local most, stops, seen, list = A and A.STOPS or 3, { place.name }, { [place.name] = true }, {}
+	for _, q in ipairs(place.quests or {}) do
+		if q.giver and q.giver.name and (q.xp or 0) > 0 then list[#list + 1] = q end
+	end
+	table.sort(list, function(a, b)
+		if a.xp ~= b.xp then return a.xp > b.xp end
+		return (a.id or 0) < (b.id or 0)
+	end)
+	for _, q in ipairs(list) do
+		if #stops >= most then break end
+		local name = q.giver.name
+		if not seen[name] then seen[name], stops[#stops + 1] = true, name end
+	end
+	return stops
+end
+
+function NSC.Change(e, stay)
+	local A, NS = ns.Advice, ns.NextStop
+	local wp, secs = guideStop()
+	local says = wp and wp.label and (secs and A and L["%s, %s away"]:format(wp.label, A.Span(secs)) or wp.label) or nil
+	local reason = { code = "nothing" }
+	if e.reason == NS.LEAVE then
+		reason = { code = "pays", ratio = stay and stay.rate and stay.rate > 0 and e.rate and e.rate / stay.rate or nil }
+	end
+	return { size = "course", source = "nextstop", guide = says, stops = NSC.Stops(e.place), reason = reason,
+		place = e.place.id, secs = secs, guideStep = wp and wp.stepIndex, guideGoal = wp and wp.goalIndex }
+end
+
+function NSC.Model(e, stay)
 	local place, NS = e.place, ns.NextStop
 	local m = { kind = NSC.KIND, icon = NSC.ICON, iconColor = "accent", titleColor = "text", head = L["NEXT STOP"] }
+	local A, change = ns.Advice, NSC.Change(e, stay)
+	local advice = A and A.On() and change or nil -- the advisor's words lead the card (fork.betterWay)
 	if place.kind == "dungeon" then
 		m.title = format(L["Go do %s now"], place.name)
 		m.giver = format(L["%d quests inside are ready for you. About %.0f%% of a level in %s, not counting kills."], place.count or e.quests, e.xp, duration(e.minutes * 60))
@@ -144,7 +190,7 @@ function NSC.Model(e)
 		m.giver = format(L["%d quests for your level at %s. About %.0f%% of a level in %s."], e.quests, where, e.xp, duration(e.minutes * 60))
 	end
 	if e.reason == NS.LEAVE then
-		m.route = L["This pays much better than staying here."]
+		m.route = advice and A.Why(advice) or L["This pays much better than staying here."]
 	else
 		m.route = L["Nothing near you pays more for the time."]
 	end
@@ -159,8 +205,19 @@ function NSC.Model(e)
 			m.route = m.route .. " " .. format(L["Go opens %s, the guide for your level there."], to.title or to.id)
 		end
 	end
-	m.act = { label = L["Go"], run = function() return go(place, e.rate) end }
-	m.off = { label = L["Turn these off"], run = turnOff }
+	-- The advisor: what the guide says and the better way lead the card (fork.betterWay).
+	local says, better = advice and A.Says(advice), advice and A.Better(advice)
+	if better then m.giver = better .. ". " .. m.giver end
+	if says then m.giver = says .. ". " .. m.giver end
+	m.advice, m.said = change, advice ~= nil
+	m.act = { label = L["Go"], run = function()
+		if A then A.Answer("take", nil, m.logged) end
+		return go(place, e.rate)
+	end }
+	m.off = { label = L["Turn these off"], run = function()
+		if A then A.Answer("skip", nil, m.logged) end
+		return turnOff()
+	end }
 	return m
 end
 
@@ -194,10 +251,8 @@ end
 
 -- Seconds to the guide's own arrow, nil without one.
 local function guideSecs()
-	local E = ns.Engine
-	local wp = E and E.GetWaypoint and E.GetWaypoint()
-	if not (wp and wp.map and wp.x and wp.y) then return nil end
-	return ns.TravelCost and ns.TravelCost(nil, { map = wp.map, x = wp.x, y = wp.y, f = wp.f })
+	local _, secs = guideStop()
+	return secs
 end
 
 local function hideOurs()
@@ -236,8 +291,10 @@ function NSC.Look()
 	if told[key] then return note("no card: this place was shown at this level", ctx) end
 	local cur = T.current
 	if cur and cur.kind ~= NSC.KIND then return note("no card: another card is showing", ctx) end
-	if T.ShowCard(NSC.Model(top)) then
+	local m = NSC.Model(top, r.stay)
+	if T.ShowCard(m) then
 		told[key] = true
+		if ns.Advice then m.logged = ns.Advice.Told(m.advice, m.said) end
 		note("card shown", ctx, true)
 	else
 		note("the card was refused", ctx)

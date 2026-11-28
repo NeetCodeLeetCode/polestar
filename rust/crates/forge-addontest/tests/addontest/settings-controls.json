@@ -2521,6 +2521,14 @@
    ]
   },
   {
+   "id": "fork.betterWay",
+   "kind": "toggle",
+   "label": "Say what the guide says and the better way",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "fork.deathskipCap",
    "kind": "toggle",
    "label": "Deathskips stop at level 10",

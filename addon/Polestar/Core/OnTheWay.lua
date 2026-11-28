@@ -2,13 +2,16 @@
 -- (UI/OnTheWayToast.lua) and the routing report. The Engine calls OTW.Took(d) when the arrow takes a line and
 -- OTW.Let(why) when the arrow goes back to the guide. Plain tables: no frames, no settings but the switch.
 --
---   d = { quest, step, kind, source, xp, secs, view }
+--   d = { quest, step, kind, source, xp, secs, view, guide, stops, guideStep, guideGoal }
 --     kind    "work" (an objective), "turnin" or "take" (a pick-up)
 --     source  "later" (a later step of the guide), "passed" (a step the route passed, Own.passedWork),
 --             "log" (a quest in the log that no step of the guide has), "next" (an accept of a later guide)
 --     xp      the XP the line adds (an objective's share of its quest's reward, a hand-in's whole reward), or nil
 --     secs    the seconds its path adds to the guide's way: extra walking, and work the route would not do
 --     view    the line's view (Engine.GetWhileHereList's shape), for its words
+--     guide   the label of the guide's own stop the arrow left (the advisor, Core/Advice.lua), or nil
+--     stops   the better way in short: the line, then the guide's stop and its next stops (Engine Own.adviceWay)
+--     guideStep, guideGoal   the step and goal index of that guide's stop (the advisor's log)
 --   OTW.Took(d)          record d; when OTW.Due, mark it told and fire ON_THE_WAY with it. While a toast is up
 --                        (told less than OTW.SECONDS ago, not let go), a new line replaces it on screen.
 --   OTW.Let(why)         the arrow went back to the guide: fire ON_THE_WAY_DONE with the reason
