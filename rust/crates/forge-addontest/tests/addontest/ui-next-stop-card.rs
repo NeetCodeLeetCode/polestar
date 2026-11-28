@@ -54,6 +54,8 @@ Polestar.RegisterGuide({ id = "test/dungeon", pack = "test", title = "Dungeon", 
 
 const PRELUDE: &str = r#"
 local E, CT, NSC, FX = Polestar.Engine, Polestar.UI.ClassToast, Polestar.UI.NextStopCard, Polestar.FastestXP
+-- The card's own words; the advisor's lines (fork.betterWay) have their own tests.
+Polestar.Set("fork.betterWay", false)
 function card()
 	local m = CT.current
 	if not m then return false end
@@ -372,4 +374,42 @@ fn a_finished_hand_in_off_the_way_comes_first_when_its_xp_pays_for_the_detour() 
 	assert_eq!(rich["go"], json!({ "trip": false, "guide": "turnin" }));
 	let unknown = run(&script("nil"));
 	assert_eq!(unknown["go"], json!({ "trip": "Merrow Fields", "guide": "turnin" }));
+}
+
+#[test]
+fn the_advisor_says_what_the_guide_says_how_far_and_the_better_way_with_the_places_givers() {
+	let out = run(r#"
+		Polestar.Set("fork.betterWay", true)
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local a = Polestar.Advice.Last()
+		local last = a and { size = a.size, source = a.source, code = a.code, stops = a.stops, guide = a.guide, said = a.said } or false
+		local shown = card()
+		CT.current.act.run()
+		emit({ card = shown, last = last, answer = a and a.answer or false })"#);
+	let lines = out["card"]["lines"].as_str().unwrap_or_default();
+	// The guide's own arrow leads to the Far Isle camp; the place's best-paying givers follow the place.
+	assert!(lines.starts_with("The guide says: Go to Far camp, "), "{lines}");
+	assert!(lines.contains(" min away. Better: Merrow Fields, then Scout Merrow, then Farmer Oake. 4 quests for your level at Merrow Fields. About "), "{lines}");
+	assert_eq!(out["card"]["route"], "Nothing near you pays more for the time.", "{out}");
+	assert_eq!(out["last"]["size"], "course", "{out}");
+	assert_eq!(out["last"]["source"], "nextstop", "{out}");
+	assert_eq!(out["last"]["code"], "nothing", "{out}");
+	assert_eq!(out["last"]["guide"], true, "{out}");
+	assert_eq!(out["last"]["said"], true, "{out}");
+	assert_eq!(out["answer"], "take", "Go: the log says the player took it: {out}");
+}
+
+#[test]
+fn the_advisors_better_way_names_the_givers_of_the_best_paying_quests_and_why_says_how_much_more_it_pays() {
+	let out = run(r#"
+		Polestar.Set("fork.betterWay", true)
+		local place = { id = 1, name = "Merrow Fields", quests = {
+			{ id = 1, xp = 5, giver = { name = "Scout Merrow" } }, { id = 2, xp = 9, giver = { name = "Farmer Bell" } },
+			{ id = 3, xp = 7, giver = { name = "Scout Merrow" } }, { id = 4, xp = 6, giver = { name = "Merrow Fields" } },
+			{ id = 5, xp = 0, giver = { name = "Grey Giver" } } } }
+		local c = NSC.Change({ place = place, rate = 3, reason = Polestar.NextStop.LEAVE }, { rate = 1.5 })
+		emit({ stops = c.stops, why = Polestar.Advice.Why(c), code = c.reason.code, ratio = c.reason.ratio })"#);
+	assert_eq!(out, json!({ "stops": ["Merrow Fields", "Farmer Bell", "Scout Merrow"], "why": "It pays 2.0 times the XP a minute of staying here.", "code": "pays", "ratio": 2 }));
 }

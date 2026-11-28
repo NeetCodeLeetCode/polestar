@@ -8,10 +8,13 @@
 --   Take  the line becomes the player's pick (Engine.TakeHeldLine): the arrow holds it until it is done or goes.
 --   Skip  the line goes, muted near here, twice: for the zone (Engine.SkipHeldLine).
 --
+-- With the advisor's switch on (fork.betterWay, Core/Advice.lua), two lines follow: what the guide says (its own
+-- stop the arrow left) and the better way with its next stops: "Better: Kobold Vermin, then Young Wolf".
+--
 -- It wears the shared toast look (UI/Toasts.lua, kind "whilehere", `shared`) and lines up with the alerts while
 -- they stack; else it sits under the While you're here toast's place.
 --
---   UI.OnTheWayToast.Show(d), .Hide(), .Text(d) -> head, body, .frame (once built)
+--   UI.OnTheWayToast.Show(d), .Hide(), .Text(d) -> head, body, .Advice(d) -> change, .frame (once built)
 
 local ADDON, ns = ...
 local UI, Theme, W, Anim = ns.UI, ns.Theme, ns.Widgets, ns.Anim
@@ -52,6 +55,26 @@ function T.Text(d)
 	return head, what ~= "" and (what .. "  \194\183  " .. cost) or cost
 end
 
+-- Decision d as the advisor's change (Core/Advice.lua): a Choice, its reason the line's source.
+function T.Advice(d)
+	return { size = "choice", source = d.source, guide = d.guide, stops = d.stops, reason = { code = d.source },
+		xp = d.xp, secs = d.secs, quest = d.quest, step = d.step, guideStep = d.guideStep, guideGoal = d.guideGoal }
+end
+
+-- The advisor's two lines, or nil for each one it has no words for (or with its switch off).
+local function adviceLines(d)
+	local A = ns.Advice
+	if not (A and A.On()) then return nil, nil end
+	local c = T.Advice(d)
+	return A.Says(c), A.Better(c)
+end
+
+local function setLine(fs, text)
+	fs:SetText(text or "")
+	fs:SetShown(text ~= nil)
+	return text and (4 + fs:GetStringHeight()) or 0
+end
+
 local function layout(c)
 	local d = c.psDecision
 	if not d then return end
@@ -59,7 +82,9 @@ local function layout(c)
 	c.Head:SetText(head)
 	c.Text:SetText(body)
 	c.Icon:SetTexture(Theme.VerbIcon(d.kind == "turnin" and "turnin" or (d.view and d.view.t) or "goto"))
-	local h = 8 + c.Head:GetStringHeight() + 4 + c.Text:GetStringHeight() + 8 + BUTTON_H + 8
+	local says, better = adviceLines(d)
+	local extra = setLine(c.Says, says) + setLine(c.Better, better)
+	local h = 8 + c.Head:GetStringHeight() + 4 + c.Text:GetStringHeight() + extra + 8 + BUTTON_H + 8
 	c:SetSize(WIDTH, max(72, ceil(h)))
 end
 
@@ -75,7 +100,13 @@ local function place()
 	ownPlace()
 end
 
+local function answered(how, why)
+	local A = ns.Advice
+	if A and f then A.Answer(how, why, f.psLogged) end
+end
+
 local function answer(take)
+	answered(take and "take" or "skip")
 	local E = ns.Engine
 	if E then
 		if take and E.TakeHeldLine then E.TakeHeldLine() elseif not take and E.SkipHeldLine then E.SkipHeldLine() end
@@ -107,6 +138,16 @@ local function build()
 	c.Text:SetWidth(WIDTH - TEXT_X - PAD)
 	c.Text:SetWordWrap(true)
 	c.Text:SetMaxLines(3)
+	c.Says = W.Text(c, "small", "textDim")
+	c.Says:SetPoint("TOPLEFT", c.Text, "BOTTOMLEFT", 0, -4)
+	c.Says:SetWidth(WIDTH - TEXT_X - PAD)
+	c.Says:SetWordWrap(true)
+	c.Says:SetMaxLines(2)
+	c.Better = W.Text(c, "small", "text")
+	c.Better:SetPoint("TOPLEFT", c.Says, "BOTTOMLEFT", 0, -4)
+	c.Better:SetWidth(WIDTH - TEXT_X - PAD)
+	c.Better:SetWordWrap(true)
+	c.Better:SetMaxLines(2)
 	c.Skip = W.Button(c, L["Skip"], function() answer(false) end, { ghost = true, width = BUTTON_W, height = BUTTON_H })
 	c.Skip:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", -PAD, 8)
 	c.Take = W.Button(c, L["Take"], function() answer(true) end, { primary = true, width = BUTTON_W, height = BUTTON_H })
@@ -125,6 +166,7 @@ local function expire(mine)
 		ns.After(2, function() expire(mine) end)
 		return
 	end
+	answered("timeout")
 	T.Hide()
 end
 
@@ -134,6 +176,9 @@ function T.Show(d)
 	local mine = token
 	f.psDecision = d
 	layout(f)
+	-- Every toast goes in the advisor's log (the routing report), with whether its words were on it.
+	local A = ns.Advice
+	if A then f.psLogged = A.Told(T.Advice(d), A.On() and (f.Says:IsShown() or f.Better:IsShown())) end
 	local was = f:IsShown()
 	place()
 	f:Show()
@@ -165,7 +210,10 @@ function T.Hide()
 end
 
 ns.On("ON_THE_WAY", function(d) T.Show(d) end)
-ns.On("ON_THE_WAY_DONE", function() T.Hide() end)
+ns.On("ON_THE_WAY_DONE", function(why)
+	if f and f:IsShown() then answered("let go", why) end
+	T.Hide()
+end)
 
 -- Hiding or pausing Polestar takes the toast down at once.
 local function drop()
