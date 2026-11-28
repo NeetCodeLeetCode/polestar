@@ -1,9 +1,12 @@
 -- The next-stop heads-up (behavior.nextStop; the ranking: Core/NextStop.lua, the places: Core/NextStopPlaces.lua).
 -- A card on the guide window, as the Liminal Passage card's, that names the best place for XP for each minute
 -- when there is nothing left to do here, with "Go": the arrow takes the trip (Nav.StartTrip, so "Back to the
--- guide" ends it). It never changes the player's ticks, and never moves the arrow by itself. It changes the guide
--- only on Go with an outgrown guide open (Engine.Outgrown): then the place's zone guide for the level opens too
--- (NSC.ZoneGuide), as the trip would end with the arrow leading back to the outgrown guide's work.
+-- guide" ends it). It never changes the player's ticks, and never moves the arrow by itself. Go switches the guide
+-- and the route together when the place is in another zone than the open guide's, or the open guide is outgrown
+-- (Engine.Outgrown): the place's zone guide for the level opens (NSC.SwitchTo), and its own arrow leads there, so
+-- the arrow never leads back to the old guide's work. The card says so, with the reason, before Go. Quests left in
+-- the old guide come back only on the way: the While-here lines of finished and open log quests (Engine.lua,
+-- Own.hereStranded and Own.hereOffRoute), which the arrow that takes objectives weighs like any other.
 --
 -- Shown only while Fastest XP is on, in a level-range guide, with the guide's own arrow at least
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
@@ -75,18 +78,29 @@ function NSC.ZoneGuide(place)
 	return nil
 end
 
--- With an outgrown guide open, the place's zone guide opens before the trip.
-local function openFor(place)
+-- The guide Go switches to for a place, and whether the open guide is outgrown: the place's zone guide for the level
+-- (NSC.ZoneGuide) when it is not the open guide, and the place is in another zone than the open guide's or the open
+-- guide is outgrown. nil (no switch) else. -> id, outgrown
+function NSC.SwitchTo(place)
 	local E = ns.Engine
 	local g = E.GetGuide and E.GetGuide()
-	if not (g and E.Outgrown(g, ns.Compat.GetPlayerInfo())) then return end
 	local id = NSC.ZoneGuide(place)
-	if id and id ~= g.id and E.OpenTab then E.OpenTab(id) end
+	if not (g and id and id ~= g.id) then return nil end
+	local outgrown = E.Outgrown(g, ns.Compat.GetPlayerInfo())
+	if not outgrown and g.zone == place.map then return nil end
+	return id, outgrown
 end
 
--- rate: the place's percent of a level for each minute (an entry's rate), or nil.
+-- rate: the place's percent of a level for each minute (an entry's rate), or nil. With a guide to switch to, Go opens
+-- it and its arrow leads: no trip.
 local function go(place, rate)
-	openFor(place)
+	local E = ns.Engine
+	local switch = NSC.SwitchTo(place)
+	if switch and E.OpenTab and E.OpenTab(switch) then
+		local T = CT()
+		if T and T.Hide then T.Hide() end
+		return true
+	end
 	local Nav = ns.Nav
 	if not (Nav and Nav.SetTarget and Nav.StartTrip) then return false end
 	local target = Nav.SetTarget(place.map, place.x, place.y, place.name, place.f)
@@ -114,6 +128,17 @@ function NSC.Model(e)
 		m.route = L["This pays much better than staying here."]
 	else
 		m.route = L["Nothing near you pays more for the time."]
+	end
+	local switch, outgrown = NSC.SwitchTo(place)
+	local to = switch and ns.Guides.Get(switch)
+	if to then
+		local E = ns.Engine
+		local from = E.GetGuide()
+		if outgrown then
+			m.route = format(L["You have outleveled %s. Go opens %s, the guide for your level there."], from.title or from.id, to.title or to.id)
+		else
+			m.route = m.route .. " " .. format(L["Go opens %s, the guide for your level there."], to.title or to.id)
+		end
 	end
 	m.act = { label = L["Go"], run = function() return go(place, e.rate) end }
 	m.off = { label = L["Turn these off"], run = turnOff }

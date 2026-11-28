@@ -1,5 +1,5 @@
 //! ns.NextStop (addon/Polestar/Core/NextStop.lua): ranks hubs, zones and dungeons by XP for each minute, trip and work
-//! together. Plain numbers: finish the hub before leaving it (the next place must be 1.3 times as good), a dungeon only
+//! together. Plain numbers: finish the hub before leaving it (the next place must be 1.5 times as good), a dungeon only
 //! for a group of 3 or a route that takes dungeons, the Hardcore filter forced. Real Core manifest, stub world.
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
@@ -44,11 +44,11 @@ fn a_place_is_ranked_by_xp_for_each_minute_of_trip_and_work() {
 }
 
 #[test]
-fn the_hub_is_finished_before_leaving_unless_the_next_place_is_30_percent_better() {
+fn the_hub_is_finished_before_leaving_unless_the_next_place_is_50_percent_better() {
 	let out = run(r#"
 		local here = place("here", "hub", 0, 10, 600)           -- 1.00 for each minute
-		local a = place("a", "zone", 0, 12.9, 600)               -- 1.29: not enough
-		local b = place("b", "zone", 0, 13.0, 600)               -- 1.30: enough
+		local a = place("a", "zone", 0, 14.9, 600)               -- 1.49: not enough
+		local b = place("b", "zone", 0, 15.0, 600)               -- 1.50: enough
 		local r1 = NS.Rank({ level = 20, here = here }, { a })
 		local r2 = NS.Rank({ level = 20, here = here }, { a, b })
 		emit({ stay = ids(r1), leave = ids(r2), top = r2.top.place.id })
