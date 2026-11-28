@@ -147,6 +147,25 @@ emit(DONE)"#;
 	assert_eq!(out, vec![json!([7, 33])]);
 }
 
+// A step done only by items in the bags (no quest) is never shown: a look at a done step stays on it (as a step the
+// player looks back at does), so the arrow would lead nowhere. The arrow stays on the guide's step. (In the scenario
+// runs the reorder showed such a step in the same poll its last items came, and the arrow stayed empty for hours.)
+#[test]
+fn a_step_done_since_the_window_was_built_is_not_shown() {
+	let candles = r#"{ title = "Candles", goals = { { t = "collect", item = 772, itemName = "Large Candle", count = 3, map = 1429, x = 47.6, y = 70.0 } } },"#;
+	let g = guide(&format!("{}{}", kill("Wolves", 33, 299, 47.6, 85.0), candles), r#"["1:1"] = 33"#);
+	let script = r#"
+		at(47.6, 95); at(47.6, 95)
+		local before = shown()
+		w.addItem(772, 3); flush()
+		at(47.6, 60); at(47.6, 60)
+		local x = E.GetWaypoint()
+		emit({ before, shown(), x and (x.stepIndex .. ":" .. x.goalIndex) or false })"#;
+	let out = run(&g, ON, script);
+	// South of the wolves the guide's order walks least; north of the candles it would show them first.
+	assert_eq!(out, vec![json!([1, 1, "1:1"])]);
+}
+
 #[test]
 fn a_step_the_player_looks_at_is_theirs_and_stays() {
 	let g = guide(&format!("{}{}", kill("Wolves", 33, 299, 47.6, 70.0), kill("Vermin", 7, 6, 47.6, 85.0)), r#"["1:1"] = 33, ["2:1"] = 7"#);

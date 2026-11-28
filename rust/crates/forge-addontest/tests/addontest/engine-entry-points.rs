@@ -159,3 +159,23 @@ fn a_placement_the_player_undid_stays_undone_in_a_new_zone_and_a_tab_switch() {
 	assert_eq!(out["after"]["live"], out["undone"]["live"], "{out}");
 	assert_eq!(out["after"]["line"], false, "{out}");
 }
+
+#[test]
+fn a_new_zone_that_places_the_guide_again_keeps_the_arrows_pick() {
+	// The player points the arrow at the second of two places of the step; a quest event and a new zone place the
+	// guide again without moving it. The arrow stays on the place the player picked.
+	let out = run(r#"
+		Polestar.RegisterGuide({ id = "test/pick", pack = "test", title = "Pick", faction = "Alliance", minLevel = 1, maxLevel = 30, steps = {
+			{ goals = { { t = "goto", map = 1429, x = 60, y = 60, label = "Mill" }, { t = "goto", map = 1429, x = 40, y = 40, label = "Well" } } },
+			{ goals = { { t = "goto", map = 1429, x = 30, y = 30, label = "Camp" } } },
+		} })
+		E.OpenTab("test/pick", true); stub.advance(11)
+		local function at() local wp = E.GetWaypoint(); return wp and (wp.stepIndex .. ":" .. wp.goalIndex) or false end
+		local first = at()
+		local ok = E.AimGoal(1, 2); flush()
+		local picked = at()
+		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+		stub.fire("ZONE_CHANGED_NEW_AREA"); stub.advance(1)
+		emit({ first = first, ok = ok, picked = picked, after = at() })"#);
+	assert_eq!(out, json!({ "first": "1:1", "ok": true, "picked": "1:2", "after": "1:2" }));
+}

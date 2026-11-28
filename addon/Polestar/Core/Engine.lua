@@ -17113,16 +17113,19 @@ function Own.hereAutoAim(c, px, py)
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
 		local cool = Own.autoCool[e.goal] or (e.key and Own.autoCoolKey[e.key])
-		-- A line of the step the arrow leads to now (the live step, or the one the step reorder shows) is the guide's own
-		-- stop: the guide's arrow already leads there, and taking it would fight the reorder.
-		if Own.AIM_KINDS[e.kind] and n < Plan.MAX and e.s ~= current and e.s ~= shown and not (cool and now < cool and not (mine and e.goal == mine))
-			and (e.kind == "work" or (e.budget and not e.soon)) then
+		-- The held line stays while it shows: aimed at, a hand-in reads as one the route reaches anyway (soon), and
+		-- dropping it for that would flip the arrow. A line of the step the arrow leads to now (the live step, or the
+		-- one the step reorder shows) is the guide's own stop: the guide's arrow already leads there, and taking it
+		-- would fight the reorder.
+		local isMine = mine and e.goal == mine
+		if Own.AIM_KINDS[e.kind] and n < Plan.MAX and e.s ~= current and e.s ~= shown
+			and (isMine or (not (cool and now < cool) and (e.kind == "work" or (e.budget and not e.soon)))) then
 			local gx, gy = Own.hereWorkPlace(e, c)
 			if gx then
 				n = n + 1
 				Own.autoE[n], Plan.x[n], Plan.y[n], Plan.value[n] = e, gx, gy, Own.hereValue(e, now)
 				Plan.allow[n] = e.kind ~= "work" and e.budget or nil
-				if mine and e.goal == mine then held = n end
+				if isMine then held = n end
 			end
 		end
 	end
@@ -17462,6 +17465,8 @@ end
 -- Put step s on screen first (the plan is in `plan`, the steps in the order to do them), the player
 -- being `d` yards from where it is entered.
 function Own.orderTake(s, plan, d)
+	-- A done step on screen would hold the arrow on nothing (Own.view latches it as done).
+	if stepDone(s) then return false end
 	local st = Own.orderOf()
 	st.pin, st.min = s, d
 	st.plan, st.rest = st.plan or {}, st.rest or {}
@@ -17503,6 +17508,12 @@ function Own.orderTick(c, px, py)
 		st.pin, st.plan = nil, nil
 		st.why = "a step you picked (Next, Prev or Goto) is on screen"
 		return moved
+	end
+	-- The step it shows is done but the view stays on it: it was done when shown (a view of a done step does not
+	-- follow forward, as a step the player looks back at), so nothing would lead the arrow. Back to the live step.
+	if st.pin and pin == st.pin and stepDone(st.pin) then
+		Own.orderRelease(false)
+		moved = true
 	end
 	local blocked = placing and "the guide is being placed" or Own.hereBlocked()
 	if blocked or (UnitAffectingCombat and UnitAffectingCombat("player")) then
@@ -19540,10 +19551,12 @@ function Own.takeBackPlacement(id)
 end
 
 -- Works the loaded guide out again from the quest log, as when it was just
--- opened (placement runs again in the evaluation).
-function Own.placeAgain(keepTraining)
+-- opened (placement runs again in the evaluation). With keepAim the arrow's
+-- pick stays (a row, a click, the line Take nearby objectives holds): the
+-- evaluation drops it if it no longer leads anywhere.
+function Own.placeAgain(keepTraining, keepAim)
 	refreshPlayer()
-	pin, pinDone, aim, passedUpTo, placing = nil, nil, nil, 0, GetTime() + PLACE_SECONDS
+	pin, pinDone, aim, passedUpTo, placing = nil, nil, keepAim and aim or nil, 0, GetTime() + PLACE_SECONDS
 	Own.keepTraining[guide.id] = keepTraining and placing or nil
 	evaluate()
 end
@@ -19602,10 +19615,11 @@ end
 -- play in another guide (Engine.SelectTab), a new zone (ZONE_CHANGED_NEW_AREA).
 -- The player's own ticks and skips stay and it marks only what place() always
 -- marks, so it is silent when the guide is where the quest log puts the
--- player. An undone placement stays undone (place). True if it evaluated.
+-- player. An undone placement stays undone (place). The arrow's pick stays
+-- too, so walking into a new area does not drop it. True if it evaluated.
 function Own.placeIfMoved()
 	if not Own.placementStale() then return false end
-	Own.placeAgain(true)
+	Own.placeAgain(true, true)
 	return true
 end
 ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", Own.placeIfMoved)
