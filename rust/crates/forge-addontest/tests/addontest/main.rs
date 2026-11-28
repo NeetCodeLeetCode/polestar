@@ -95,6 +95,8 @@ mod engine_carried_work;
 mod engine_cast;
 #[path = "engine-catchup.rs"]
 mod engine_catchup;
+#[path = "engine-chain-value.rs"]
+mod engine_chain_value;
 #[path = "engine-current-log.rs"]
 mod engine_current_log;
 #[path = "engine-die.rs"]
@@ -127,6 +129,8 @@ mod engine_failed_quest;
 mod engine_feeders;
 #[path = "engine-field-route.rs"]
 mod engine_field_route;
+#[path = "engine-flight-shown.rs"]
+mod engine_flight_shown;
 #[path = "engine-flights.rs"]
 mod engine_flights;
 #[path = "engine-focus.rs"]
@@ -199,6 +203,8 @@ mod engine_npc_arrival;
 mod engine_objectives_first;
 #[path = "engine-packs.rs"]
 mod engine_packs;
+#[path = "engine-passed-work.rs"]
+mod engine_passed_work;
 #[path = "engine-pin.rs"]
 mod engine_pin;
 #[path = "engine-placement-sync.rs"]
@@ -215,6 +221,8 @@ mod engine_repeatable;
 mod engine_reroute;
 #[path = "engine-reset.rs"]
 mod engine_reset;
+#[path = "engine-returning.rs"]
+mod engine_returning;
 #[path = "engine-review.rs"]
 mod engine_review;
 #[path = "engine-route-advice-reads.rs"]
@@ -597,6 +605,8 @@ mod ui_materials;
 mod ui_movers;
 #[path = "ui-next-stop-card.rs"]
 mod ui_next_stop_card;
+#[path = "ui-on-the-way.rs"]
+mod ui_on_the_way;
 #[path = "ui-options.rs"]
 mod ui_options;
 #[path = "ui-packs.rs"]

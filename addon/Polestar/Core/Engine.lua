@@ -374,6 +374,9 @@ function Own.chainOf(g)
 	return c.chain
 end
 
+-- Guide g's chain as Own.chainOf builds it (its accepts and their prerequisites), for Core/ChainValue.lua (fork).
+function Engine.ChainOf(g) return g and g.steps and Own.chainOf(g) or nil end
+
 -- The quests the accepts in `open` need, down their prerequisites, each
 -- mapped to the accept of `open` it leads to. Breadth first from every open
 -- accept at once: a quest's nearest open accept is the one that reached it
@@ -7050,6 +7053,9 @@ local function goalView(s, g, goal, stepStatus, group)
 	else
 		status, cur, max, label, pkind = goalStatus(s, g, goal, stepStatus == "current")
 	end
+	-- The way the arrow takes on a flight step (Own.flyShown, fork): view only.
+	local flySkip, flyText = Own.flyShown(s, g, goal, status, stepStatus)
+	if flySkip then status = "skipped" end
 	local progress = (cur and max) and { cur = cur, max = max, label = label, kind = pkind or "count" } or nil
 	local verb, subject, kind, detail = describe(goal, s)
 	local npc, npcName = npcOf(goal)
@@ -7121,7 +7127,7 @@ local function goalView(s, g, goal, stepStatus, group)
 		-- An open accept the game does not confirm: ticked but not in the
 		-- quest log, or not listed by its giver (Own.acceptNotice); a goal
 		-- of a quest that left the log (Own.lostGoal), greyed while asked.
-		noticeText = Own.acceptNotice(s, g, goal, status) or (lost and (Own.failedQuest(goal.quest)
+		noticeText = flyText or Own.acceptNotice(s, g, goal, status) or (lost and (Own.failedQuest(goal.quest)
 			and L["%s failed: abandon it and take it again"] or L["%s isn't in your quest log"]):format(ns.Quoted(questTitle(goal)))) or nil,
 		lost = lost or nil,
 		skippedGrey = need == false or nil,
@@ -10465,7 +10471,7 @@ end
 function Engine.StartingGuide()
 	if not player then refreshPlayer() end
 	-- A character that has played goes on where its quest log is (Core/Reroute.lua).
-	local back = ns.Reroute and ns.Reroute.Start(player, Engine, Guides)
+	local back = ns.Reroute and ns.Fork.On("firstLoginPick") and ns.Reroute.Start(player, Engine, Guides)
 	if back then return back end
 	local first = ns.Get("behavior.skipGrey") and Guides.FirstGuide()
 	local g = first and Guides.Get(first)
@@ -13515,6 +13521,43 @@ function Own.flyAim(s)
 	}
 end
 
+-- Fork (My features > Show the way the arrow takes on a flight step): on the live flight step whose arrow leads to
+-- the flight's end (Own.flyAimed), the travel route chooses the way there. When that route does not fly from the
+-- flight master the guide names, the goto to that flight master reads as skipped, with why: the route walks straight
+-- there, or flies from another flight master. When the route walks, the flight's own line says so. View only:
+-- nothing is skipped or ticked, and the step still ends on the landing. -> skip, text; nil when the step reads
+-- as written. FLY_NAMED_NEAR: yards from the named goto within which the route's flight master is that one.
+Own.FLY_NAMED_NEAR = 60
+function Own.flyShown(s, g, goal, status, stepStatus)
+	if stepStatus ~= "current" or (goal.t ~= "goto" and goal.t ~= "fly") or (status ~= "active" and status ~= "pending") then return nil end
+	if not ns.Fork.On("travelShown") then return nil end
+	local fly, fg = Own.flyAimed(s)
+	if not fly or (goal.t == "goto" and g > fg) or (goal.t == "fly" and g ~= fg) then return nil end
+	local wp = waypoint
+	if not (wp and wp.stepIndex == s and wp.goalIndex == fg) then return nil end
+	local N = ns.Nav
+	local legs, ci
+	if N and N.GetRoute then legs, ci = N.GetRoute() end
+	local flight
+	for i = ci or 1, legs and #legs or 0 do
+		if legs[i].kind == "fly" then flight = legs[i] break end
+	end
+	if goal.t == "fly" then
+		if flight then return nil end
+		return false, L["The arrow walks there: from here that is faster than this flight."]
+	end
+	local from = flight and type(flight.stops) == "table" and flight.stops[1]
+	if flight then
+		local fc, fx, fy
+		if from and from.map then fc, fx, fy = Compat().MapToWorld(from.map, from.x, from.y, from.f) end
+		local gc, gx, gy = goalWorld(goal)
+		if not (fc and gc) or (fc == gc and ((fx - gx) ^ 2 + (fy - gy) ^ 2) ^ 0.5 <= Own.FLY_NAMED_NEAR) then return nil end
+		local name = type(from.name) == "string" and from.name:match("^([^,]+)") or from.name
+		return true, L["Not needed: the arrow flies from %s instead."]:format(tostring(name))
+	end
+	return true, L["Not needed: from here, walking to %s is faster than this flight."]:format(tostring(fly.location or fly.text or "?"))
+end
+
 -- With TomTom's arrow leading (Own.plannerFlies is off for it; the travel
 -- route on), a flight step holds as written: its goto leads to the flight
 -- master the guide names, where the route expected the player to be.
@@ -15467,7 +15510,7 @@ function Own.hereFits(s, g, goal, live, shown, nearTo)
 		end
 		return "take", 0, Own.hereSoonOf(s, goal, live)
 	end
-	if not (goalApplies(goal) or Own.behindGoal(goal)) or Own.goalSkipped(s, g) or unavailableFor(goal) then return nil end
+	if not (goalApplies(goal) or Own.behindGoal(goal) or Own.leftOutOnWay(goal)) or Own.goalSkipped(s, g) or unavailableFor(goal) then return nil end
 	if t == "turnin" then
 		if not Own.hereTurnins or not C.IsQuestReadyForTurnIn(q) or goalDone(s, g, goal) then return nil end
 		for _, other in ipairs(liveGoals) do
@@ -15993,6 +16036,45 @@ function Own.hereBuild()
 	return aimed
 end
 
+-- Fork (My features > Passed quests come back on the way): work goal `goal` of step s, behind the live step, of a
+-- quest still in the log that the route passed (a placement, a catch-up, a `when` or a jump took it past the step)
+-- and works nowhere from the live step on (Own.workedAhead). It is a While you're here candidate like a later
+-- step's, so it shows when the player comes near it and the arrow can take it on the way; the route never goes back
+-- for it. Not for a quest the player skipped (Engine.SkipQuest), nor a step they skipped by hand: hand skips stay
+-- skipped. A step a `when` passed carries its whenPassed mark; a jump's skip reads "jump".
+function Own.passedWork(s, goal, live)
+	local q = goal.quest
+	if not (q and goal.map and Own.HERE_VERBS[goal.t]) or not ns.Fork.On("passedWork") or not stepApplies(guide.steps[s]) then return false end
+	local C = Compat()
+	if not C.IsOnQuest(q) or C.IsQuestReadyForTurnIn(q) or C.IsQuestFailed(q) or Own.questSkipped(q) then return false end
+	local sk = skippedFor(guide.id)
+	if sk and sk[s] == true then
+		local passedBy = ns.CharState().whenPassed[guide.id]
+		if not (passedBy and passedBy[s]) then return false end
+	end
+	return not Own.workedAhead(q, live) and Own.handedInLater(q, live)
+end
+
+-- Whether a step of the loaded guide from the live step on hands quest q in once it is done: a hand-in that
+-- applies now, or one the catch-up left out with its quest in the log (Own.leftOut "log": it applies once the
+-- quest is ready). Passed work with no hand-in ahead would finish a quest the route never hands in.
+function Own.handedInLater(q, live)
+	local out = guide and Own.leftOut[guide.id]
+	local kept = out and out[q] == "log"
+	for _, t in ipairs(layoutOf(guide).turnins[q] or NONE) do
+		if t.s >= live and stepApplies(t.step) and not isSkipped(t.s) and (kept or goalApplies(t.goal)) then return true end
+	end
+	return false
+end
+
+-- The same switch: work of a quest in the log the catch-up left out as a detour ("log", Own.catchUp) is a candidate
+-- too. The catch-up judged the trip there from the route; on the way, the arrow weighs it as any other line.
+function Own.leftOutOnWay(goal)
+	local out = goal.quest and Own.HERE_VERBS[goal.t] and guide and Own.leftOut[guide.id]
+	if not out or out[goal.quest] ~= "log" then return false end
+	return ns.Fork.On("passedWork") and Compat().IsOnQuest(goal.quest) or false
+end
+
 -- Own.hereBuild's candidates for the active tab's live step `live`, the
 -- player at continent `pc`, into `list` (route order) -> how many.
 function Own.hereCollect(list, live, pc)
@@ -16065,7 +16147,9 @@ function Own.hereCollect(list, live, pc)
 			-- skip moves the route past the step, not past the other quests' items in it (#3385).
 			local leftWork = s < live and not back and not carried and Own.skipLeftWork(s, goal, live)
 			local fresh = s < live and not back and opened ~= nil and goal.t == "accept" and opened[q] == true
-			if (back and Own.behindApplies(steps[s], goal)) or (not back and (s > live or carried or leftWork or fresh)) then
+			-- Work of a quest in the log whose step the route passed (Own.passedWork, fork): it comes back on the way.
+			local passed = s < live and not (back or carried or leftWork or fresh) and Own.passedWork(s, goal, live)
+			if (back and Own.behindApplies(steps[s], goal)) or (not back and (s > live or carried or leftWork or fresh or passed)) then
 				local g = idx[i + 1]
 				local on = C.IsOnQuest(q)
 				local take = not on and takes and goal.t == "accept" and (s > live or carried or fresh) and not goal.limit and not goal.optional and not goal.either
@@ -16077,7 +16161,7 @@ function Own.hereCollect(list, live, pc)
 				if (on and not C.IsQuestFailed(q)) or take then
 					if s ~= at then at, ok = s, stepApplies(steps[s]) and not isSkipped(s) end
 					local kind, left, soon, wait = nil, nil, false, false
-					if ok or back or leftWork or fresh then kind, left, soon, wait = Own.hereFits(s, g, goal, live, shown, nearTo) end
+					if ok or back or leftWork or fresh or passed then kind, left, soon, wait = Own.hereFits(s, g, goal, live, shown, nearTo) end
 					if kind then
 						n = n + 1
 						-- places: where the target spawns on the map (Own.hereTick
@@ -16094,7 +16178,8 @@ function Own.hereCollect(list, live, pc)
 						if visit and budget > 0 then budget = budget + visit.credit end
 						list[n] = { s = s, g = g, goal = goal, kind = kind, left = left, places = spots and #spots or 1,
 							npcs = kind == "work" and Own.hereNpcsOf(goal), wait = wait, seen = false, spot = false, d = false, pick = 0,
-							budget = budget, xp = xp or false, soon = soon or false, visit = visit, detour = 0, town = false, city = false, near = back or s <= nearTo,
+							budget = budget, xp = xp or false, soon = soon or false, visit = visit, detour = 0, town = false, city = false, near = back or passed or s <= nearTo,
+							passed = passed or nil,
 							-- opened: a pick-up a profession learned since opened behind the player (Own.noteOpened).
 							opened = fresh,
 							-- A shown line's: on, since (its time), yards (shown), serial (`appeared`), view.
@@ -17131,6 +17216,8 @@ function Own.hereAutoAim(c, px, py)
 				n = n + 1
 				Own.autoE[n], Plan.x[n], Plan.y[n], Plan.value[n] = e, gx, gy, Own.hereValue(e, now)
 				Plan.allow[n] = e.kind ~= "work" and e.budget or nil
+				-- Work the route would not do otherwise costs its time (fork, Own.passedWork).
+				Plan.work[n] = e.passed and Own.orderWork(e.left or 1, 0) or 0
 				if isMine then held = n end
 			end
 		end
@@ -17187,7 +17274,52 @@ function Own.hereAutoTake(e, c, m)
 	local Plan = ns.StopPlanner
 	Own.autoGoal, Own.autoStep, Own.autoC, Own.autoM, Own.autoMinD, Own.autoKind = e.goal, current, c, m, nil, e.kind
 	for k = 1, m do Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] = Plan.gx[k], Plan.gy[k], Own.autoGG[k] end
+	Own.onTheWayTook(e)
 	return true
+end
+
+-- What the arrow took and why, for the toast (Core/OnTheWay.lua, fork): line e's quest, step, kind and source, the
+-- XP it adds and the seconds of extra walking its path costs (the last Plan.Best's numbers for it).
+function Own.onTheWayTook(e)
+	local OTW = ns.OnTheWay
+	if not OTW then return end
+	local Plan, last = ns.StopPlanner, Own.autoLast
+	local value, secs
+	for i = 1, last.n or 0 do
+		if Own.autoE[i] == e then value, secs = Plan.value[i], Plan.secs[i] break end
+	end
+	local q, max = e.goal.quest, player.xpMax or 0
+	local xp
+	if e.kind == "work" and value and max > 0 then
+		xp = math.floor(value * max / 100 + 0.5)
+	elseif e.kind == "turnin" and q then
+		xp = Own.questXp(q)
+	end
+	local source = e.passed and "passed" or (e.s == Own.OFF_STEP and "log") or (e.s == Own.NEXT_STEP and "next") or "later"
+	OTW.Took({ quest = q, step = e.s, kind = e.kind, source = source, xp = xp, secs = secs, view = Own.hereViewOf(e) })
+end
+
+-- The toast's answers (UI/OnTheWayToast.lua, fork). Take: the line the arrow took becomes the player's pick, held
+-- until it is done or goes, as a click on its row does. Skip: it goes, muted near here (twice: for the zone), as a
+-- right-click on its row does. False when the arrow holds no line.
+function Own.heldIndex()
+	local goal = Own.autoGoal
+	if not goal then return nil end
+	for i = 1, Own.hereOnN do
+		if Own.hereOn[i].goal == goal then return i end
+	end
+	return nil
+end
+function Engine.TakeHeldLine()
+	if not (Own.autoGoal and aim == Own.autoGoal) then return false end
+	Own.autoGoal = nil
+	return true
+end
+function Engine.SkipHeldLine()
+	local i = Own.heldIndex()
+	if not i then return false end
+	Own.hereAutoRelease(false, "went back to the guide: you skipped the line")
+	return Engine.DismissWhileHere(i)
 end
 
 -- A line's goal rests AIM_COOL seconds, and so does its line's key (another step's copy of it).
@@ -17210,6 +17342,7 @@ function Own.hereAutoRelease(cool, why)
 	local goal = Own.autoGoal
 	if cool and goal then Own.hereAutoRest(goal) end
 	Own.autoGoal, Own.autoMinD, aim = nil, nil, nil
+	if ns.OnTheWay then ns.OnTheWay.Let(why) end
 	return Own.autoNote(why or "went back to the guide", true)
 end
 
@@ -17217,6 +17350,7 @@ end
 -- and the guide's next stops it kept (Engine.Recalibrate).
 function Own.autoReset()
 	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM = nil, nil, nil, 0
+	if ns.OnTheWay then ns.OnTheWay.Reset() end
 	for goal in pairs(Own.autoCool) do Own.autoCool[goal] = nil end
 	for key in pairs(Own.autoCoolKey) do Own.autoCoolKey[key] = nil end
 	for i = 1, Own.hereAllN do Own.hereAll[i].aimAt = nil end
@@ -17666,7 +17800,7 @@ function Engine.GetWhileHereCandidates()
 	for i = 1, Own.hereAllN do
 		local e = Own.hereAll[i]
 		out[i] = { step = e.s, index = e.g, kind = e.kind, left = e.left, measured = not cut or (Own.hereN > 0 and e.pick == serial),
-			soon = e.soon, credit = e.visit and e.visit.credit or nil, first = e.first }
+			soon = e.soon, credit = e.visit and e.visit.credit or nil, first = e.first, quest = e.goal and e.goal.quest, passed = e.passed }
 	end
 	return out
 end

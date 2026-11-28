@@ -33,10 +33,14 @@ and the page row to `settings-controls.json`.
 | followUps | Take the follow-up of the quest just handed in | `enabled` in `Core/FollowUps.lua` |
 | guideOrder | Improved guide order: runs of plain steps in a shorter order | `GuideOrder.Apply` (from `RegisterGuide` and `Guides.Steps`) and `GuideOrder.Legs` (from `Guides.Legs`) |
 | capitalHandins | Hand-ins across a capital in While you are here | `Own.hereDistance` |
+| travelShown | A walk to a flight master the arrow does not take reads as not needed | `Own.flyShown` (goalView) |
+| passedWork | Work of a quest in the log whose step the route passed comes back on the way | `Own.passedWork`, `Own.leftOutOnWay` (Own.hereCollect, Own.hereFits) |
+| onTheWayToast | A toast says why the arrow leaves the guide's next stop, with Take and Skip | `OnTheWay.Due` (Core/OnTheWay.lua), UI/OnTheWayToast.lua |
 | deathskipCap | Deathskips stop at level 10 | `Own.deathskips` |
 | placementHistory | Place by quest history, quests skipped earlier | `place`, `Own.applyEarlier`, `Engine.SkippedEarlier` |
 | placeWhilePlaying | Place again on a new zone or a tab return | `Own.placeIfMoved` |
 | placementTools | Placement line with Undo, Sync with my quests | `Own.notePlacement`, `Own.placementUndone`, the menu row, two commands |
 | prereqHandoff | Open the earlier guide at the first step you can start | `Engine.OpenFreshSource` |
+| firstLoginPick | Start where the quest log is, with the first-login card | `Engine.StartingGuide` |
 | resetEverything | Reset everything | `Engine.ResetProgress`, the menu row |
 | routingReport | Copy routing report | the menu row, `/polestar routing` |

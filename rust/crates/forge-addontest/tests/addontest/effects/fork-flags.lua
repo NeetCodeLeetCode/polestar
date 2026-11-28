@@ -33,6 +33,9 @@ return {
 		["fork.capitalHandins"] = { probe = on("capitalHandins") },
 		["fork.followUps"] = { probe = on("followUps") },
 		["fork.guideOrder"] = { probe = on("guideOrder") },
+		["fork.travelShown"] = { probe = on("travelShown") },
+		["fork.passedWork"] = { probe = on("passedWork") },
+		["fork.onTheWayToast"] = { probe = on("onTheWayToast") },
 		["fork.deathskipCap"] = { with = { ["behavior.deathskips"] = true }, probe = function()
 			stub.advance(1.1)
 			return E.GetStepIndex()
@@ -41,6 +44,7 @@ return {
 		["fork.placeWhilePlaying"] = { probe = on("placeWhilePlaying") },
 		["fork.placementTools"] = { probe = on("placementTools") },
 		["fork.prereqHandoff"] = { probe = on("prereqHandoff") },
+		["fork.firstLoginPick"] = { probe = on("firstLoginPick") },
 		["fork.resetEverything"] = { probe = on("resetEverything") },
 		["fork.routingReport"] = { probe = on("routingReport") },
 		["My features:All my features off"] = { press = true, probe = count },

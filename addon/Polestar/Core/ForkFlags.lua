@@ -123,10 +123,19 @@ Fork.Add({ id = "followUps", group = "routing", order = 24, label = L["Take the 
 Fork.Add({ id = "capitalHandins", group = "routing", order = 22, label = L["Hand-ins across a capital"],
 	help = L["In a capital, While you are here shows a hand-in or a pick-up anywhere in the city. Off: only within 250 yards."],
 	search = "while you are here, capital, city, hand-in, pick-up" })
+Fork.Add({ id = "travelShown", group = "routing", order = 27, label = L["Show the way the arrow takes on a flight step"],
+	help = L["On a flight step, a walk to a flight master the arrow does not take reads as not needed, with why. Off: the step reads as the guide writes it."],
+	search = "flight, fly, flight master, walk, travel, route, not needed" })
+Fork.Add({ id = "passedWork", group = "routing", order = 28, label = L["Passed quests come back on the way"],
+	help = L["Work of a quest in your log whose step the route already passed shows in While you're here when you come near it, so the arrow can take it on the way. Quests you skipped by hand stay skipped. Off: the route leaves it."],
+	search = "passed, left out, quest log, on the way, while you're here, catch-up" })
+Fork.Add({ id = "onTheWayToast", group = "routing", order = 29, label = L["Say on screen why the arrow leaves the guide"],
+	help = L["When the arrow leaves the guide's next stop for work on the way, a toast says what the work is, why, the XP and the extra walking, with Take and Skip. Off: the arrow takes it without a word."],
+	search = "toast, on the way, why, detour, while you're here, take, skip, arrow" })
 Fork.Add({ id = "deathskipCap", group = "routing", order = 23, label = L["Deathskips stop at level 10"],
 	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
 	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })
-Fork.Add({ id = "guideOrder", group = "routing", order = 28, label = L["Improved guide order"],
+Fork.Add({ id = "guideOrder", group = "routing", order = 31, label = L["Improved guide order"],
 	help = L["Runs of steps in the leveling guides are done in a shorter order that keeps every quest rule. Takes effect when the guide is read in again (a reload). Off: the written order."],
 	search = "guide order, step order, reorder, back and forth, walking, route" })
 Fork.Add({ id = "placementHistory", group = "placement", order = 30, label = L["Place by quest history"],
@@ -141,6 +150,9 @@ Fork.Add({ id = "placementTools", group = "placement", order = 32, label = L["Pl
 Fork.Add({ id = "prereqHandoff", group = "placement", order = 33, label = L["Open the earlier guide at the right step"],
 	help = L["The link in the note about a guide that follows another, and /polestar prereq, open the earlier guide at the first step you can start. Off: at its first step."],
 	search = "prerequisite, earlier guide, hand-off, prereq, fresh start" })
+Fork.Add({ id = "firstLoginPick", group = "placement", order = 34, label = L["Start where your quest log is"],
+	help = L["With no guide open, the login and Start guide open the guide that holds the most of your log quests, and a card says why. Off: the addon's own pick, from the first guide."],
+	search = "start guide, first login, quest log, where to start, returning character, reroute" })
 Fork.Add({ id = "resetEverything", group = "window", order = 41, label = L["Reset everything"],
 	help = L["The guide menu has a Reset everything row, and /ps reset means it. Off: /ps reset is Reset from here, as before."],
 	search = "reset, reset everything, reset from here, clear progress" })

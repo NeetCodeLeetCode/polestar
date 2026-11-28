@@ -73,7 +73,7 @@ fn turning_it_on_writes_the_value_of_every_lever() {
 	assert_eq!(out["reorder"], true);
 	assert_eq!(out["slow"], true);
 	assert_eq!(out["rare"], "hide");
-	assert_eq!(out["death"], true);
+	assert_eq!(out["death"], false, "no dying on purpose in the fastest route");
 }
 
 #[test]

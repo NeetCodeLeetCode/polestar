@@ -27,6 +27,8 @@
 	<Script file="StepOrder.lua"/>
 	<Script file="Engine.lua"/>
 	<Script file="Reroute.lua"/>
+	<Script file="ChainValue.lua"/>
+	<Script file="OnTheWay.lua"/>
 	<Script file="API.lua"/>
 	<Script file="Materials.lua"/>
 	<Script file="Gather.lua"/>

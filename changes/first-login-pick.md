@@ -20,3 +20,6 @@ section: players
 - With an outleveled guide open, Go on the Next stop card also opens the
   leveling guide of the zone it sends you to. Before, the arrow pointed back
   to the old guide once the trip ended.
+- The pick and its card have a switch on the My features page: "Start
+  where your quest log is". With the switch off, Start guide and the login
+  use the old pick.

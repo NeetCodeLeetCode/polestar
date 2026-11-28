@@ -11,6 +11,9 @@
 --   speed     yards a second on foot (default 7; x1.6 at level 40 and up with o.mount)
 --   events    { { at = seconds, kind = "die" | "wander" | "afk" | "abandon" | "set" | "recalibrate" | "level" | "xp" |
 --             "call", ... } } (see EVENTS below)
+--   known     flight masters the character knows from before (node ids), for a returning character
+--   bound     the inn its Hearthstone is bound to from before (a SIM_TRAVEL inn)
+--   snapAt    take m.snap (the state, as m.final) when the character reaches this level
 -- The metrics are in `m` below: time, XP, yards, the arrow's reversals, stuck states, rule breaks, CPU and memory.
 local E, w, C = Polestar.Engine, stub.world, Polestar.Compat
 local LV = Polestar.Levels
@@ -18,9 +21,53 @@ local FRAMES = Polestar.MapFrames.era
 
 ARROW = ARROW or {}
 
-local WORK = { kill = 9, collect = 12, use = 5, interact = 5, talk = 5 } -- seconds for each kill or item
-local ACT = { accept = 4, turnin = 5, vendor = 25, train = 20, sethome = 8 } -- seconds a stop takes
+-- The costs are the priors of Forge's time model (docs/forge/model.md, rust/crates/forge-sim/src/params.rs), so the
+-- simulated hours read on the same ruler as the guides' model hours: a kill takes 11 s at level 1 to 30 s at level 60
+-- for a mob of the character's level (10% more for each level above, 5% less for each below, never under half), plus
+-- the walk to the next mob and 4.3% extra pulls; a talk 6 s, an object 8 s, a training stop 60 s. Walking is the
+-- straight line times DETOUR at 7 yards a second (1.6 times that mounted, from level 40). Grinding at a level step
+-- kills mobs of the character's level at GRIND_EFF of that rate. An item from mobs needs 1 / 0.6 kills (no drop
+-- chances are known here).
+local COST = {
+	killSec1 = 11, killSec60 = 30, killUp = 0.1, killDown = 0.05, extraKill = 0.043, gap = 10,
+	talk = 6, interact = 8, train = 60, vendor = 25, drop = 0.6,
+}
+local WORK = { kill = true, collect = true, use = true, interact = true, talk = true } -- the quest work a goal can be
+local ACT = { accept = COST.talk, turnin = COST.talk, vendor = COST.vendor, train = COST.train, sethome = COST.talk, getfp = COST.talk } -- a stop
+local DETOUR, GRIND_EFF = 1.3, 0.7
 local DEATHSKIP_SECONDS = 60 -- release, the Spirit Healer's wait and the stone's cast: what a deathskip costs instead of the walk
+local HEARTH_COOLDOWN = 3600
+
+-- Seconds of one kill of a level-M mob at character level L.
+local function killSecs(L, M)
+	local base = COST.killSec1 + (COST.killSec60 - COST.killSec1) * (math.max(1, L) - 1) / 59
+	local d = (M or L) - L
+	local f = d >= 0 and (1 + COST.killUp * d) or math.max(0.5, 1 + COST.killDown * d)
+	return base * f + COST.gap / 7
+end
+-- The buckets of the clock (m.buckets), by what the player does in that second:
+--   walk.<purpose>  on foot to the arrow's goal; purpose is accept, work, turnin, service (vendor, trainer, inn, flight
+--                   master), travel (goto, fly, hearth, enter) or other
+--   flight          on a flight path; hearth: the Hearthstone's cast and loading; boat: a boat, zeppelin or airship
+--                   with its wait; jump: another continent the travel data has no ride for; deathskip: a deathskip
+--   wait.hearth     waiting for the Hearthstone's cooldown at a hearth step
+--   talk.accept, talk.turnin   at the quest's NPC
+--   work            kills, loot and uses of quest work; work.slow: the extra time of a quest of the slow list
+--   gate            grinding at a level step until the level is there
+--   wait            no arrow and nothing open: grinding until a level or a quest turns up
+--   service.<t>     the act at a vendor, trainer, inn or flight master; travel.act: the act of a travel goal
+--   event.<kind>    the scenario's events (a death's run back, a detour, time away)
+--   engine          the rest: ticks while the arrow has no place, check-offs, answers
+local SERVICE = { vendor = true, train = true, sethome = true, getfp = true, buy = true }
+local TRAVEL = { ["goto"] = true, fly = true, hearth = true, enter = true, die = true, explore = true }
+local function purposeOf(t)
+	if t == "accept" or t == "turnin" then return t end
+	if WORK[t] or t == "level" then return "work" end
+	if SERVICE[t] then return "service" end
+	if TRAVEL[t] then return "travel" end
+	return "other"
+end
+local BACK_NEAR, BACK_AWAY = 100, 600 -- a leg goes back: to within this of a place done before and left by that much
 local KIND = { kill = "monster", collect = "item", interact = "object", talk = "monster" }
 
 -- The full reward of a quest of level `lv`: a share of the level's XP, more for a low level (the client's tables are
@@ -35,12 +82,25 @@ local speed0 -- set in run: the yards a second on foot now
 
 function ARROW.run(o)
 	local dt, limit = o.dt or 1, o.seconds or 3600
+	-- The travel data, and the frames of the maps the era frames do not hold (Forever's zones), so the player can stand
+	-- and walk there.
+	SIM_TRAVEL.load(TRAVEL_DATA_FILE)
+	-- Experiments switched from the environment: SIM_BIND_BACK=1 (bindBack below).
+	if o.bindBack == nil and os and os.getenv then o.bindBack = os.getenv("SIM_BIND_BACK") == "1" end
+	if o.npcVisit == nil and os and os.getenv then o.npcVisit = os.getenv("SIM_NPC_VISIT") ~= "0" end
+	for id, fr in pairs(SIM_TRAVEL.zones()) do
+		if not w.maps[id] then w.addMap(id, fr) end
+	end
 	local now, yards = 0, 0
 	local m = {
-		xp = 0, kills = 0, level0 = w.level, quests = {}, handins = 0, stuck = nil, breaks = {}, reversals = 0, arrows = 0,
+		xp = 0, kills = 0, level0 = w.level, quests = {}, questLevels = {}, levelAt = {}, handins = 0, stuck = nil, breaks = {}, reversals = 0, arrows = 0,
 		cpuMax = 0, cpu = 0, ticks = 0, jumps = 0, work = 0, idle = 0, events = {}, trace = {}, left = nil,
+		-- Where the time went: every second of the clock is in exactly one bucket (BUCKETS below), so they add up to
+		-- `seconds`. `back` is an overlay, not a bucket: the walking seconds of legs that go back to a place the player
+		-- did a goal at and then left (more than BACK_AWAY yards away), within BACK_NEAR yards of it.
+		buckets = {}, back = 0, backLegs = 0, legs = 0,
 	}
-	local qlvl, qxp, objs, kinds, preOf = {}, {}, {}, {}, {}
+	local qlvl, qxp, objs, kinds, preOf, handAt = {}, {}, {}, {}, {}, {}
 	local G
 	local function trace(s)
 		local t = m.trace
@@ -49,15 +109,43 @@ function ARROW.run(o)
 	end
 
 	-- What the open guide tells about its quests: objectives for the log, the level and the prerequisites.
+	-- The open guide's goals with a place, in cells of PASS_CELL yards, for the passes (m.passes below).
+	-- SIM_PASS_NEAR=<yards> measures the passes at another distance.
+	local PASS_NEAR, PASS_CELL = tonumber(os and os.getenv and os.getenv("SIM_PASS_NEAR") or "") or 50, 100
+	local PASS_SPAN = math.ceil(PASS_NEAR / PASS_CELL)
+	local cells = {}
+	local atNpc = {} -- npc -> { { step, goal index, goal }, ... }: the open guide's accepts and hand-ins at that NPC
+	local function cellKey(c, a, b) return c .. ":" .. math.floor(a / PASS_CELL) .. ":" .. math.floor(b / PASS_CELL) end
 	local function learn(g)
 		if G == g then return end
 		G = g
+		cells, atNpc = {}, {}
+		for si, st in ipairs(g.steps) do
+			for gi, goal in ipairs(st.goals) do
+				if goal.quest and goal.npc and (goal.t == "accept" or goal.t == "turnin") then
+					atNpc[goal.npc] = atNpc[goal.npc] or {}
+					table.insert(atNpc[goal.npc], { si, gi, goal })
+				end
+				if goal.quest and goal.map and goal.x and (goal.t == "accept" or goal.t == "turnin" or WORK[goal.t]) then
+					local c, a, b = C.MapToWorld(goal.map, goal.x, goal.y, goal.f)
+					if c then
+						local k = cellKey(c, a, b)
+						cells[k] = cells[k] or {}
+						table.insert(cells[k], { si, gi, c, a, b, goal })
+					end
+				end
+			end
+		end
 		for _, s in ipairs(g.steps) do
 			for _, goal in ipairs(s.goals) do
 				local q = goal.quest
 				if q then
 					if goal.qlvl then qlvl[q] = tonumber(goal.qlvl) end
 					if goal.t == "accept" then preOf[q] = preOf[q] or goal end
+					if goal.t == "turnin" and goal.map and goal.x then
+						local c, a, b = C.MapToWorld(goal.map, goal.x, goal.y, goal.f)
+						if c then handAt[q] = { c, a, b } end
+					end
 					if goal.oi then
 						objs[q] = objs[q] or {}
 						objs[q][goal.oi] = math.max(objs[q][goal.oi] or 1, goal.count or 1)
@@ -74,6 +162,19 @@ function ARROW.run(o)
 		for i = 1, n do list[i] = { required = objs[q][i] or 1, type = kinds[q][i] or "event" } end
 		return list
 	end
+	-- A quest taken in an earlier guide that did not write its objective lines has fewer lines in the log than the game
+	-- gives it: the lines a later guide writes are added when that guide opens (as the game had them all along).
+	local function fillLog()
+		local grew = false
+		for q, e in pairs(w.log) do
+			local want = objectivesFor(q)
+			for i = #e.objectives + 1, #want do
+				e.objectives[i] = { text = "Objective " .. i, type = want[i].type, numRequired = want[i].required, numFulfilled = 0, finished = false }
+				grew = true
+			end
+		end
+		if grew then stub.fire("QUEST_LOG_UPDATE") end
+	end
 
 	-- XP: it levels the character as the client does, and the clock of the rate counts it.
 	local function gain(n)
@@ -85,6 +186,7 @@ function ARROW.run(o)
 			xp = xp - w.xpMax
 			w.setLevel(w.level + 1)
 			w.xpMax = LV.LEVEL_XP[w.level] or w.xpMax
+			m.levelAt[w.level] = math.floor(now)
 			trace("level " .. w.level)
 		end
 		w.setXP(xp)
@@ -100,32 +202,48 @@ function ARROW.run(o)
 		if c then pc, pa, pb = c, a, b end
 		return pc, pa, pb
 	end
+	-- A map's frame: the era frames, the travel data's (Forever's zones), else a frame of its own (a zone no shipped
+	-- data places in the world: Forever's Shen'dralas, Mount Hyjal): SIZE yards wide, alone on a continent of its own,
+	-- so its goals are walked at a plausible scale and reaching it is a ride (m.ownFrames counts them).
+	local OWN_SIZE = { 3000, 2000 }
+	local own = {}
+	local function frameOf(map)
+		local fr = map and (FRAMES[map] or SIM_TRAVEL.zones()[map] or own[map])
+		if fr or not map then return fr end
+		fr = { name = "Map " .. map, c = 9000 + map, top = 0, bottom = -OWN_SIZE[2], left = 0, right = -OWN_SIZE[1] }
+		own[map] = fr
+		w.addMap(map, fr)
+		m.ownFrames = (m.ownFrames or 0) + 1
+		return fr
+	end
 	local function put(map, a, b)
-		local fr = FRAMES[map]
+		local fr = frameOf(map)
 		if not fr then return end
 		local x = (b - fr.left) / (fr.right - fr.left) * 100
 		local y = (a - fr.top) / (fr.bottom - fr.top) * 100
 		w.moveTo(map, x, y)
 		pa, pb = a, b
 	end
-	local function tick(secs)
-		local t0 = os.clock()
-		stub.advance(secs)
-		local used = os.clock() - t0
-		m.cpu, m.ticks = m.cpu + used, m.ticks + 1
-		if used > m.cpuMax then m.cpuMax = used end
-		now = now + secs
-	end
-	local function spend(secs, kind)
-		m[kind or "work"] = m[kind or "work"] + secs
-		local left = secs
-		while left > 0 do
-			local s = math.min(left, 5)
-			tick(s)
-			left = left - s
+	-- The places goals were done at, for the overlay of legs that go back (m.back): each is { continent, a, b, left },
+	-- left once an arrival BACK_AWAY yards from it came after it.
+	local places, legBack, legPurpose, legWalk = {}, false, "other", 0
+	-- The walking seconds of legs by how long each leg's walk took (m.legHist, m.backHist: "<1m", "1-3m", "3-6m", "6m+").
+	local function closeLeg()
+		if legWalk > 0 then
+			local k = legWalk < 60 and "<1m" or legWalk < 180 and "1-3m" or legWalk < 360 and "3-6m" or "6m+"
+			m.legHist = m.legHist or {}
+			m.legHist[k] = (m.legHist[k] or 0) + legWalk
+			if legBack then
+				m.backHist = m.backHist or {}
+				m.backHist[k] = (m.backHist[k] or 0) + legWalk
+			end
 		end
+		legWalk = 0
 	end
-
+	-- Passes: the player walks within PASS_NEAR yards of a goal it could do then (an accept it may take, work of a
+	-- quest in the log, a hand-in of a finished one) and goes BACK_AWAY yards away with it still not done (m.passes).
+	-- When the player later comes back for it, the walk of that leg counts in m.passBack: time a pass cost, at most.
+	local passed = {} -- "guide|step:goal" -> { c, a, b, left, goal }
 	-- The prerequisites an accept needs, as the guide writes them.
 	local function preMet(goal)
 		if type(goal.preAll) == "table" then
@@ -137,17 +255,165 @@ function ARROW.run(o)
 		end
 		return true
 	end
+	local function doable(goal)
+		local q, l = goal.quest, w.log[goal.quest]
+		if goal.t == "accept" then return not l and not w.completed[q] and preMet(goal) end
+		if not l then return false end
+		if goal.t == "turnin" then
+			for _, ob in ipairs(l.objectives) do if not ob.finished then return false end end
+			return true
+		end
+		local ob = goal.oi and l.objectives[goal.oi]
+		return ob ~= nil and not ob.finished
+	end
+	local function bump(t, k, v)
+		m[t] = m[t] or {}
+		m[t][k] = (m[t][k] or 0) + (v or 1)
+	end
+	local function notePasses(gid, targetKey)
+		if not pa then return end
+		local views = {}
+		for da = -PASS_SPAN, PASS_SPAN do
+			for db = -PASS_SPAN, PASS_SPAN do
+				for _, e in ipairs(cells[cellKey(pc, pa + da * PASS_CELL, pb + db * PASS_CELL)] or {}) do
+					local key = e[1] .. ":" .. e[2]
+					local id = gid .. "|" .. key
+					if key ~= targetKey and not passed[id] and hypot(e[4] - pa, e[5] - pb) <= PASS_NEAR and doable(e[6]) then
+						views[e[1]] = views[e[1]] or E.GetStepView(e[1])
+						local vg = views[e[1]] and views[e[1]].goals[e[2]]
+						local st = vg and vg.status
+						if vg and not vg.unavailable and st ~= "done" and st ~= "skipped" and st ~= "na" and not vg.optional then
+							passed[id] = { e[3], e[4], e[5], false, e[6] }
+						end
+					end
+				end
+			end
+		end
+	end
+	-- A goal passed and then done before the player went far is no pass; one still open when the player is BACK_AWAY
+	-- yards from it is.
+	local function settlePasses(a, b)
+		for id, p in pairs(passed) do
+			if not p[4] then
+				if not doable(p[5]) then
+					passed[id] = nil
+				elseif p[1] ~= pc or hypot(a - p[2], b - p[3]) > BACK_AWAY then
+					p[4] = true
+					m.passes = (m.passes or 0) + 1
+					trace(("passed %s %s q%s"):format(id, tostring(p[5].t), tostring(p[5].quest)))
+					bump("passesBy", p[5].t == "accept" and "accept" or p[5].t == "turnin" and "turnin" or "work")
+				end
+			end
+		end
+	end
+	-- A goal the player is at now: if it was passed and left, the leg that came back for it is the pass's cost.
+	local function passReturn(id, t)
+		local p = passed[id]
+		if not p then return end
+		passed[id] = nil
+		if not p[4] then return end
+		local k = t == "accept" and "accept" or t == "turnin" and "turnin" or "work"
+		m.passBack = (m.passBack or 0) + legWalk
+		m.passBackLegs = (m.passBackLegs or 0) + 1
+		bump("passBackBy", k, legWalk)
+	end
+	-- On a new guide: the passes left in the old one that the player never came back for.
+	local function dropPasses()
+		for _, p in pairs(passed) do
+			if p[4] then m.passedNever = (m.passedNever or 0) + 1 end
+		end
+		passed = {}
+	end
+	local function arrivedAt(a, b)
+		for _, p in ipairs(places) do
+			if not p[4] and p[1] == pc and hypot(a - p[2], b - p[3]) > BACK_AWAY then p[4] = true end
+		end
+		places[#places + 1] = { pc, a, b, false }
+		if #places > 400 then table.remove(places, 1) end
+		settlePasses(a, b)
+	end
+	local function goesBack(c, a, b)
+		for _, p in ipairs(places) do
+			if p[4] and p[1] == c and hypot(a - p[2], b - p[3]) <= BACK_NEAR then return true end
+		end
+		return false
+	end
+	local function tick(secs, bucket)
+		local b = bucket or "engine"
+		m.buckets[b] = (m.buckets[b] or 0) + secs
+		local t0 = os.clock()
+		stub.advance(secs)
+		local used = os.clock() - t0
+		m.cpu, m.ticks = m.cpu + used, m.ticks + 1
+		if used > m.cpuMax then m.cpuMax = used end
+		now = now + secs
+	end
+	local function spend(secs, kind, bucket)
+		m[kind or "work"] = m[kind or "work"] + secs
+		local left = secs
+		while left > 0 do
+			local s = math.min(left, 5)
+			tick(s, bucket or kind)
+			left = left - s
+		end
+	end
 
-	-- What a goal does where it is. -> seconds of work. Accepting, handing in and the field work are played here (they
+	-- A flight the guide writes (`fly <place>`, node = its landing): from the flight master the player stands at, the
+	-- shortest chain of flights at its yards, then the player stands at the landing. False when the travel data has
+	-- no such flight: the goal is done as before, in place.
+	local bound, hearthReady, known = o.bound, 0, {}
+	for _, id in ipairs(o.known or {}) do known[id] = true end
+	local function fly(goal)
+		local c, a, b = here()
+		local yd, land = SIM_TRAVEL.flight(c, a, b, goal.node, w.faction)
+		if not yd then
+			m.flightsMissed = (m.flightsMissed or 0) + 1
+			return false
+		end
+		spend(yd / SIM_TRAVEL.FLIGHT_SPEED + SIM_TRAVEL.FLIGHT_OVERHEAD, "work", "flight")
+		put(land.map, land.wx, land.wy)
+		pc = land.c
+		known[land.id] = true
+		m.flights = (m.flights or 0) + 1
+		trace(("flew %.0f yd to node %s"):format(yd, tostring(goal.node)))
+		return true
+	end
+	-- A hearth step: the Hearthstone takes the player to the inn it is bound at (the guide's place names it), after
+	-- the cooldown if it is not ready. False when no inn is known: done as before, in place.
+	local function hearth(goal)
+		local inn = SIM_TRAVEL.inn(goal.location, goal.area) or bound
+		if not inn then
+			m.hearthsMissed = (m.hearthsMissed or 0) + 1
+			return false
+		end
+		if now < hearthReady then spend(hearthReady - now, "idle", "wait.hearth") end
+		spend(SIM_TRAVEL.HEARTH_CAST + SIM_TRAVEL.LOADING, "work", "hearth")
+		hearthReady = now + HEARTH_COOLDOWN
+		w.moveTo(inn.map, inn.x, inn.y)
+		pc, pa, pb = inn.c, inn.wx, inn.wy
+		m.hearths = (m.hearths or 0) + 1
+		return true
+	end
+
+
+	-- What a goal does where it is. -> seconds of work, and the bucket they go to. Accepting, handing in and the field work are played here (they
 	-- carry the clock, the XP and the checks); the rest is the simulated player's own act (tests/lua/simulate.lua).
 	-- `view` is the goal as the step's view gives it (the NPC the engine picked), `i` its step.
 	local function act(goal, view, i)
 		local t, q = goal.t, goal.quest
 		local secs = ACT[t] or 2
+		local bucket = SERVICE[t] and ("service." .. t) or TRAVEL[t] and "travel.act" or "engine"
+		-- A flight or a hearth moves the player (its time is spent there), then the goal is done in place as before.
+		if t == "fly" and fly(goal) then secs, bucket = 0, "flight" end
+		if t == "hearth" and hearth(goal) then secs, bucket = 0, "hearth" end
+		if t == "sethome" then bound = SIM_TRAVEL.inn(goal.location, goal.area) or bound end
+		if t == "getfp" and goal.node then known[goal.node] = true end
 		if t == "accept" then
+			bucket = "talk.accept"
 			if not preMet(goal) then m.breaks[#m.breaks + 1] = ("t=%d accept %s with its prerequisites not handed in"):format(now, tostring(q)) end
 			if not w.log[q] and not w.completed[q] then w.accept(q, objectivesFor(q), goal.subject) end
 		elseif t == "turnin" then
+			bucket = "talk.turnin"
 			-- A quest that is offered and taken back in one talk was never in the log.
 			if not w.completed[q] then
 				local xp = math.floor(reward(qlvl[q] or w.level) * LV.Share(w.level, qlvl[q] or w.level))
@@ -155,28 +421,32 @@ function ARROW.run(o)
 				w.turnIn(q, xp)
 				m.handins = m.handins + 1
 				m.quests[#m.quests + 1] = q
+				m.questLevels[#m.quests] = w.level
 				gain(xp)
 			end
 		elseif t == "level" then
 			-- A hold until a level: the player grinds kills at their own level until it is there.
 			local want = tonumber((goal.subject or ""):match("%d+")) or (w.level + 1)
+			bucket = "gate"
 			while w.level < want and now < limit do
-				spend(10, "work")
+				spend(killSecs(w.level, w.level) / GRIND_EFF, "work", "gate")
 				gain(mobXp(w.level, 1))
 				m.kills = m.kills + 1
 			end
 		elseif WORK[t] and (not q or w.log[q]) then
 			-- Kills and loot: the work takes time and pays kill XP; the quest's line (or the bags) fill.
 			local n = goal.count or 1
-			secs = WORK[t] * n
+			local mobLv = qlvl[q] or w.level
+			local fromMobs = t == "kill" or (t == "collect" and goal.fromKind ~= "object")
+			local kills = t == "collect" and fromMobs and math.ceil(n / COST.drop) or t == "kill" and n or 0
+			secs = fromMobs and kills * (1 + COST.extraKill) * killSecs(w.level, tonumber(goal.lvl) or mobLv) or n * (t == "talk" and COST.talk or COST.interact)
+			bucket = "work"
 			-- A quest of the slow list pays its price here too: slow respawns and rare drops cost a multiple of the time.
 			local List = Polestar.SlowQuestList
 			local why = q and List and List.Slow(q)
-			if why == "slow-respawn" or why == "low-drop" then secs = secs * (SLOW_FACTOR or 3) end
-			local mobLv = qlvl[q] or w.level
-			local kills = t == "collect" and math.ceil(n / 0.6) or n
+			if why == "slow-respawn" or why == "low-drop" then spend(secs * ((SLOW_FACTOR or 3) - 1), "work", "work.slow") end
 			m.kills = m.kills + kills
-			gain(mobXp(mobLv, kills))
+			gain(mobXp(tonumber(goal.lvl) or mobLv, kills))
 			if goal.item and t == "collect" then w.addItem(goal.item, n) end
 			if q then
 				if goal.oi and w.log[q].objectives[goal.oi] then w.progress(q, goal.oi, w.log[q].objectives[goal.oi].numRequired) else w.finish(q) end
@@ -184,14 +454,52 @@ function ARROW.run(o)
 		else
 			SIM_ACT(i, view or { index = 0, t = t, quest = q, npc = goal.npc, subject = goal.location or goal.subject }, goal)
 		end
-		return secs
+		return secs, bucket
 	end
 
 	-- Flights, boats, the Hearthstone: the arrow leads to another continent, or the guide has a `fly` there. The
 	-- player arrives after a time that goes with the distance.
+	-- The way of a new leg, as the travel planner leads in the game (SIM_TRAVEL.plan): on foot, by known flights, or by
+	-- the Hearthstone. A flight or a hearth moves the player at once (its time spent); the walk on is the loop's.
+	local function jumpCost(c)
+		return SIM_TRAVEL.crossing(pc, pa, pb, c, w.faction) or 300
+	end
+	local function travelLeg(c, a, b)
+		local p = SIM_TRAVEL.plan({ c = pc, a = pa, b = pb, tc = c, ta = a, tb = b, speed = speed0(), known = known, inn = bound, wait = math.max(0, hearthReady - now), other = pc ~= c and jumpCost(c) or nil, faction = w.faction })
+		if not p then return end
+		if p.mode == "fly" then
+			yards = yards + p.walk1 * speed0() / SIM_TRAVEL.WALK_DETOUR
+			spend(p.walk1, "work", "walk." .. legPurpose)
+			spend(p.yd / SIM_TRAVEL.FLIGHT_SPEED + SIM_TRAVEL.FLIGHT_OVERHEAD, "work", "flight")
+			put(p.to.map, p.to.wx, p.to.wy)
+			pc = p.to.c
+			m.flights = (m.flights or 0) + 1
+			trace(("planned a flight of %.0f yd to node %s"):format(p.yd, tostring(p.to.id)))
+		elseif p.mode == "hearth" then
+			if p.wait > 0 then spend(p.wait, "idle", "wait.hearth") end
+			spend(SIM_TRAVEL.HEARTH_SECONDS, "work", "hearth")
+			hearthReady = now + HEARTH_COOLDOWN
+			local inn = bound
+			if inn.f == "e" then put(inn.map, inn.wx, inn.wy) else w.moveTo(inn.map, inn.x, inn.y); pa, pb = inn.wx, inn.wy end
+			pc = inn.c
+			m.hearths = (m.hearths or 0) + 1
+			trace(("hearthed to %s"):format(tostring(inn.names and inn.names[1])))
+		end
+	end
+
 	local function jump(c, a, b, map)
 		m.jumps = m.jumps + 1
-		spend(60 + math.min(240, (pa and hypot(a - pa, b - pb) or 2000) / 25), "work")
+		-- A boat, zeppelin or airship that leaves near the player for that continent: its wait and ride, then the
+		-- player walks on from its landing.
+		local secs, land = SIM_TRAVEL.crossing(pc, pa, pb, c, w.faction)
+		if secs then
+			spend(secs, "work", "boat")
+			trace(("rode %.0f s to map %s"):format(secs, tostring(land.map)))
+			if land.f == "e" then put(land.map, land.wx, land.wy) else w.moveTo(land.map, land.x, land.y); pa, pb = land.wx, land.wy end
+			pc = land.c
+			return
+		end
+		spend(60 + math.min(240, (pa and hypot(a - pa, b - pb) or 2000) / 25), "work", "jump")
 		trace(("jump to map %s (frame %s) zone before %s"):format(tostring(map), tostring(FRAMES[map] ~= nil), tostring(w.zone)))
 		put(map, a, b)
 		pc = c
@@ -213,20 +521,20 @@ function ARROW.run(o)
 		local gy = ev.yards or 700
 		local angle = (ev.angle or 0.7)
 		put(map, ca + math.sin(angle) * gy, cb + math.cos(angle) * gy)
-		tick(2)
+		tick(2, "event.die")
 		local left = gy
 		while left > 0 do
 			local s = math.min(left, speed0() * 2)
 			left = left - s
 			put(map, pa - math.sin(angle) * s, pb - math.cos(angle) * s)
 			yards = yards + s
-			tick(2)
+			tick(2, "event.die")
 		end
 		put(map, ca, cb)
 		DEAD = false
 		stub.fire("PLAYER_UNGHOST")
 		stub.fire("PLAYER_ALIVE")
-		tick(1)
+		tick(1, "event.die")
 		m.deaths = (m.deaths or 0) + 1
 	end
 	function EVENTS.wander(ev)
@@ -241,16 +549,16 @@ function ARROW.run(o)
 			left = left - s
 			put(map, pa + math.sin(angle) * s, pb + math.cos(angle) * s)
 			yards = yards + s
-			tick(2)
+			tick(2, "event.wander")
 		end
-		spend(ev.secs or 60, "idle")
+		spend(ev.secs or 60, "idle", "event.wander")
 		left = gy
 		while left > 0 do
 			local s = math.min(left, speed0() * 2)
 			left = left - s
 			put(map, pa - math.sin(angle) * s, pb - math.cos(angle) * s)
 			yards = yards + s
-			tick(2)
+			tick(2, "event.wander")
 		end
 	end
 	function EVENTS.shift(ev)
@@ -258,9 +566,9 @@ function ARROW.run(o)
 		local map = w.map
 		here()
 		put(map, pa + math.sin(ev.angle or 1) * (ev.yards or 300), pb + math.cos(ev.angle or 1) * (ev.yards or 300))
-		tick(1)
+		tick(1, "event.other")
 	end
-	function EVENTS.afk(ev) spend(ev.secs or 300, "idle") end
+	function EVENTS.afk(ev) spend(ev.secs or 300, "idle", "event.afk") end
 	function EVENTS.abandon(ev)
 		-- The quest in the log that the seed names (the ev.n-th of the sorted ids).
 		local ids = {}
@@ -273,22 +581,154 @@ function ARROW.run(o)
 			trace("abandon " .. q)
 		end
 	end
-	function EVENTS.set(ev) Polestar.Set(ev.key, ev.value); tick(1) end
-	function EVENTS.recalibrate(ev) for _ = 1, ev.n or 1 do E.Recalibrate(); tick(ev.gap or 0.3) end end
+	function EVENTS.set(ev) Polestar.Set(ev.key, ev.value); tick(1, "event.other") end
+	function EVENTS.recalibrate(ev) for _ = 1, ev.n or 1 do E.Recalibrate(); tick(ev.gap or 0.3, "event.other") end end
 	function EVENTS.level(ev) for _ = 1, ev.n or 1 do gain(w.xpMax - w.xp) end end
 	function EVENTS.xp(ev) gain(ev.n or 1000) end
-	function EVENTS.call(ev) ARROW.say = trace; ev.fn(); tick(1) end
+	function EVENTS.call(ev) ARROW.say = trace; ev.fn(); tick(1, "event.other") end
 
 
 	-- The run.
 	local last, before, finished = nil, nil, {}
+	-- At the arrow's place: do its goal, then tick a check-off the game gives no event for (learn new spells).
+	-- Experiment (o.bindBack): at an inn, bind there when BIND_QUESTS or more quests in the log are handed in within
+	-- BIND_NEAR yards of it, so the travel planner's Hearthstone brings the player back for them.
+	local BIND_AT, BIND_NEAR, BIND_QUESTS = 60, 250, 2
+	local function bindBack()
+		local inn = SIM_TRAVEL.innNear(pc, pa, pb, BIND_AT)
+		if not inn or inn == bound then return end
+		local n = 0
+		for q in pairs(w.log) do
+			local h = handAt[q]
+			if h and h[1] == inn.c and hypot(h[2] - inn.wx, h[3] - inn.wy) <= BIND_NEAR then n = n + 1 end
+		end
+		if n < BIND_QUESTS then return end
+		spend(COST.talk, "work", "service.sethome")
+		bound = inn
+		m.binds = (m.binds or 0) + 1
+		trace(("bound at %s for %d hand-ins"):format(tostring(inn.names and inn.names[1]), n))
+	end
+	-- At an NPC, the addon's automation does more than the arrow's goal (Core/Automation.lua): with auto-accept on it
+	-- takes every quest of the NPC that Engine.WantsQuest wants (the live step's, the next steps' within their
+	-- guards), and with auto turn-in on it hands in each finished quest of the NPC that it wants (a While-here line).
+	-- The player does the same here, at the same talk price each, so a later visit for them is not needed.
+	-- SIM_NPC_VISIT=0 turns it off.
+	local function npcVisit(g, npc)
+		local list = atNpc[npc]
+		if not list or o.npcVisit == false then return end
+		local takes, hands = Polestar.Get("behavior.autoAccept"), Polestar.Get("behavior.autoTurnin")
+		if not (takes or hands) then return end
+		w.units.npc = w.npcGUID(npc)
+		for _, e in ipairs(list) do
+			local si, gi, goal = e[1], e[2], e[3]
+			local q = goal.quest
+			if E.GetGuide() ~= g then break end
+			local on = goal.t == "accept" and takes or goal.t == "turnin" and hands
+			if on and doable(goal) and E.WantsQuest(goal.t, q) then
+				local view = E.GetStepView(si)
+				local secs, bucket = act(goal, view and view.goals[gi], si)
+				spend(secs, "work", bucket)
+				bump("npcVisit", goal.t)
+				trace(("at npc %s also %s q%s (step %d)"):format(tostring(npc), goal.t, tostring(q), si))
+			end
+		end
+		w.units.npc = nil
+	end
+	local function arrive(g, wp, key, a, b)
+		-- The time a flight or a hearth spent on the way may have moved the guide on: act only on the arrow as it is.
+		local now_wp = E.GetWaypoint()
+		if E.GetGuide() ~= g or not now_wp or now_wp.stepIndex ~= wp.stepIndex or now_wp.goalIndex ~= wp.goalIndex then return end
+		local goal = g.steps[wp.stepIndex] and g.steps[wp.stepIndex].goals[wp.goalIndex]
+		-- A While-here line that no step of the guide holds (a stranded hand-in, a later guide's pick-up, a held
+		-- quest's work off the route: a step below 1): the goal is what the arrow says.
+		if not goal and wp.stepIndex < 1 and wp.quest and (wp.kind == "accept" or wp.kind == "turnin" or WORK[wp.kind]) then
+			goal = { t = wp.kind, quest = wp.quest, map = wp.map, x = wp.x, y = wp.y }
+			m.lineGoals = (m.lineGoals or 0) + 1
+		end
+		if not goal then return end
+		local view = wp.stepIndex >= 1 and E.GetStepView(wp.stepIndex) or nil
+		local vg = view and view.goals[wp.goalIndex]
+		-- Work of a quest whose accept has no place (an item that starts it, used from the bags): the player takes it
+		-- here first.
+		if goal.quest and WORK[goal.t] and not w.log[goal.quest] and not w.completed[goal.quest] then
+			for gi, other in ipairs(g.steps[wp.stepIndex].goals) do
+				local ov = view and view.goals[gi]
+				if other.t == "accept" and other.quest == goal.quest and not (other.map and other.x) and ov and ov.status ~= "done" then
+					local secs, bucket = act(other, ov, wp.stepIndex)
+					spend(secs, "work", bucket)
+					break
+				end
+			end
+		end
+		local acted = false
+		passReturn(g.id .. "|" .. key, goal.t)
+		local secs, bucket = act(goal, vg, wp.stepIndex)
+		finished[key] = true
+		if a then arrivedAt(a, b) end
+		spend(secs, "work", bucket)
+		acted = true
+		if (goal.t == "accept" or goal.t == "turnin") and (vg and vg.npc or goal.npc) then npcVisit(g, vg and vg.npc or goal.npc) end
+		if o.bindBack then bindBack() end
+		view = wp.stepIndex >= 1 and E.GetStepView(wp.stepIndex) or nil
+		vg = view and view.goals[wp.goalIndex]
+		if vg and vg.manual and vg.status ~= "done" then
+			E.ToggleGoal(wp.stepIndex, wp.goalIndex)
+			tick(0.6, "engine")
+			-- The check-off may have moved the guide on: the view of the step may be gone.
+			local v2 = E.GetStepView(wp.stepIndex)
+			trace(("ticked %s: %s"):format(key, tostring(v2 and v2.goals[wp.goalIndex] and v2.goals[wp.goalIndex].status)))
+		end
+		return acted
+	end
 	local same, lastProgress = 0, 0
 	local lastTarget
 	local mem0
 	collectgarbage(); collectgarbage()
 	mem0 = collectgarbage("count")
-	local progressKey = ""
+	local progressKey, realKey, revAt = "", "", 0
+	-- The character's state now, for a later start from it (a returning character, engine-returning.rs): the level,
+	-- the place, the quests done, the log with each line's count, the bags, the flight masters and the inn, and the
+	-- hand-ins of the last RECENT levels with their objective lines (the ones a returning character may not have done).
+	-- Where the run starts: the guide, its step and the arrow's first place (a returning character's first login).
+	do
+		local g, wp = E.GetGuide(), E.GetWaypoint()
+		m.guide0, m.step0, m.arrow0 = g and g.id, E.GetStepIndex(), wp and wp.label
+	end
+	local RECENT = 6
+	-- The quests a quest needs, as its accept in the guides gives them (all of them and any one of them, in one list).
+	local function needs(q)
+		local g, out = preOf[q], {}
+		for _, key in ipairs({ "preAll", "pre" }) do
+			if g and type(g[key]) == "table" then for _, p in ipairs(g[key]) do out[#out + 1] = p end end
+		end
+		return out
+	end
+	local function snap()
+		local s = { level = w.level, xp = w.xp, xpMax = w.xpMax, map = w.map, x = w.x, y = w.y, at = math.floor(now),
+			done = {}, log = {}, items = {}, known = {}, recent = {}, bound = bound, guide = E.GetGuide() and E.GetGuide().id, step = E.GetStepIndex() }
+		for q in pairs(w.completed) do s.done[#s.done + 1] = q end
+		table.sort(s.done)
+		for q, e in pairs(w.log) do
+			local lines = {}
+			for i, ob in ipairs(e.objectives) do lines[i] = { ob.numFulfilled or 0, ob.numRequired or 1, ob.type or "event" } end
+			s.log[#s.log + 1] = { q = q, title = e.title, lines = lines, pre = needs(q) }
+		end
+		table.sort(s.log, function(a, b) return a.q < b.q end)
+		for id, n in pairs(w.items) do if n > 0 then s.items[#s.items + 1] = { id, n } end end
+		table.sort(s.items, function(a, b) return a[1] < b[1] end)
+		for id in pairs(known) do s.known[#s.known + 1] = id end
+		table.sort(s.known, function(a, b) return tostring(a) < tostring(b) end)
+		for i, q in ipairs(m.quests) do
+			if (m.questLevels[i] or 0) > w.level - RECENT and not w.repeatable[q] then
+				local lines = {}
+				for k, l in ipairs(objectivesFor(q)) do lines[k] = { 0, l.required, l.type } end
+				s.recent[#s.recent + 1] = { q = q, level = m.questLevels[i], lines = lines, pre = needs(q), title = w.titles[q] }
+			end
+		end
+		return s
+	end
 	while now < limit do
+		if o.snapAt and not m.snap and w.level >= o.snapAt then m.snap = snap() end
 		if o.level and w.level >= o.level then m.reachedLevel = true; break end
 		while events[nextEvent] and events[nextEvent].at <= now do
 			local ev = events[nextEvent]
@@ -299,7 +739,7 @@ function ARROW.run(o)
 		end
 		local g = E.GetGuide()
 		if not g then m.left = "no guide"; break end
-		learn(g)
+		if G ~= g then dropPasses(); learn(g); fillLog() end
 		local wp = E.GetWaypoint()
 		if not wp then
 			-- No arrow: a goal without a place (a level to reach, a check-off), or the guide is at its end.
@@ -319,7 +759,8 @@ function ARROW.run(o)
 					if goal.status ~= "done" and goal.status ~= "na" and goal.status ~= "skipped" and not goal.optional and not goal.side and goal.t ~= "note" then open = goal; break end
 				end
 				if open and not open.unavailable and open.t ~= "goto" then
-					spend(act(g.steps[i].goals[open.index], open, i), "work")
+					local secs, bucket = act(g.steps[i].goals[open.index], open, i)
+					spend(secs, "work", bucket)
 				else
 					-- Nothing to do here until a level or a quest turns up: grind.
 					m.grinds = (m.grinds or 0) + 1
@@ -329,10 +770,10 @@ function ARROW.run(o)
 						m.grindWhy = (m.grindWhy or "") .. ("[t=%d step %s: %s] "):format(now, tostring(i), table.concat(why, "; "))
 					end
 					local g0 = m.xp
-					gain(mobXp(w.level, 1) * 0.8)
+					gain(mobXp(w.level, 1))
 					m.grindXp = (m.grindXp or 0) + (m.xp - g0)
 					m.kills = m.kills + 1
-					spend(10, "idle")
+					spend(killSecs(w.level, w.level) / GRIND_EFF, "idle", "wait")
 				end
 			end
 			same = same + 1
@@ -352,6 +793,8 @@ function ARROW.run(o)
 					trace(("   reorder live=%s shown=%s rest=%s: %s | aim: %s | arrow from %s"):format(tostring(r.reorder.live), tostring(r.reorder.shown), tostring(r.reorder.rest), tostring(r.reorder.why), tostring(r.aim.why), tostring(r.arrowFrom)))
 				end
 			end
+			frameOf(wp.map)
+			frameOf(w.map)
 			local c, a, b = C.MapToWorld(wp.map, wp.x, wp.y, wp.f)
 			local pc0 = here()
 			if c and (not lastTarget or hypot(a - lastTarget[1], b - lastTarget[2]) > 5) then
@@ -360,24 +803,36 @@ function ARROW.run(o)
 					trace(("target %s moved to %.0f,%.0f, %.0f yd from me, r %s"):format(key, a, b, hypot(a - pa, b - pb), tostring(wp.r)))
 				end
 				lastTarget = { a, b }
+				closeLeg()
+				legBack = goesBack(c, a, b)
+				local tg = g.steps[wp.stepIndex] and g.steps[wp.stepIndex].goals[wp.goalIndex]
+				legPurpose = purposeOf(tg and tg.t)
+				m.legs = m.legs + 1
+				if legBack then m.backLegs = m.backLegs + 1 end
+				if pa and wp.kind ~= "die" then travelLeg(c, a, b) end
+				pc0 = here()
 			end
 			if not c then
-				-- A place the map cannot place: go there as it is.
+				-- A place the map cannot place (a zone the era frames do not hold): go there as it is and do the goal.
 				w.moveTo(wp.map, wp.x, wp.y)
-				tick(dt)
+				tick(dt, "engine")
+				if E.GetWaypoint() and E.GetWaypoint().stepIndex == wp.stepIndex and E.GetWaypoint().goalIndex == wp.goalIndex then
+					if not arrive(g, wp, key, nil, nil) then tick(dt, "engine") end
+				end
+				same = same + 1
 			elseif pc0 and pc0 ~= c then
 				jump(c, a, b, wp.map)
 			elseif wp.kind == "die" and hypot(a - pa, b - pb) > 40 then
 				-- A deathskip: the player dies where they stand and wakes at the Spirit Healer, after the corpse-free
 				-- release and the healer's wait. Nothing is walked.
 				m.deathskips = (m.deathskips or 0) + 1
-				spend(DEATHSKIP_SECONDS, "work")
+				spend(DEATHSKIP_SECONDS, "work", "deathskip")
 				put(wp.map, a, b)
 			else
 				local d = hypot(a - pa, b - pb)
 				local r = math.max(4, math.min(wp.r or 10, 25))
 				if d > r then
-					local step = math.min(d - r + 1, speed0() * dt)
+					local step = math.min(d - r + 1, speed0() * dt / DETOUR)
 					put(wp.map, pa + (a - pa) / d * step, pb + (b - pb) / d * step)
 					yards = yards + step
 					d = hypot(a - pa, b - pb)
@@ -385,40 +840,28 @@ function ARROW.run(o)
 				if d <= r then
 					-- Arrived: the work is done at once, before the engine's next look (a point that is only checked
 					-- moves the arrow on the moment the player is on it).
-					-- An arrow with no step of this guide (the pick-up of a later guide's quest, Own.NEXT_STEP): the player
-					-- takes the quest and the arrow moves on.
-					if not g.steps[wp.stepIndex] then
-						m.lines = (m.lines or 0) + 1
-						trace(("took the line %s %s q%s"):format(key, tostring(wp.kind), tostring(wp.quest)))
-						if wp.kind ~= "accept" or m.lines > 200 then m.ended = true; break end
-						finished[key] = true
-						spend(act({ t = "accept", quest = wp.quest }, nil, wp.stepIndex), "work")
-						tick(0.6)
-					else
-						local goal = g.steps[wp.stepIndex].goals[wp.goalIndex]
-						local view = E.GetStepView(wp.stepIndex)
-						local vg = view and view.goals[wp.goalIndex]
-						local secs = act(goal, vg, wp.stepIndex)
-						finished[key] = true
-						spend(secs, "work")
-						-- A check-off the game gives no event for (learn new spells): the player ticks it.
-						view = E.GetStepView(wp.stepIndex)
-						vg = view and view.goals[wp.goalIndex]
-						if vg and vg.manual and vg.status ~= "done" then
-							E.ToggleGoal(wp.stepIndex, wp.goalIndex)
-							tick(0.6)
-							trace(("ticked %s: %s"):format(key, E.GetStepView(wp.stepIndex).goals[wp.goalIndex].status))
-						end
-					end
+					-- Nothing done there (the arrow moved on meanwhile, or leads to what the player cannot do): the
+					-- clock still runs, so a loop on it ends as stuck.
+					if not arrive(g, wp, key, a, b) then tick(dt, "engine") end
 					same = same + 1
 				else
-					tick(dt)
+					tick(dt, "walk." .. legPurpose)
+					legWalk = legWalk + dt
+					notePasses(g.id, key)
+					if legBack then
+						m.back = m.back + dt
+						m.backBy = m.backBy or {}
+						m.backBy[legPurpose] = (m.backBy[legPurpose] or 0) + dt
+					end
 				end
 			end
 		end
 		-- Progress: XP, a hand-in, a step, or 300 yards walked. Nothing of these for a long time is stuck (a long walk is
 		-- not; an arrow that sends the player back and forth is the reversals count).
-		local pk = m.xp .. ":" .. m.handins .. ":" .. tostring(E.GetStepIndex()) .. ":" .. tostring(E.GetGuide() and E.GetGuide().id) .. ":" .. math.floor(yards / 300)
+		-- Walking back and forth between two goals (reversals) is no progress, however far it walks.
+		local real = m.xp .. ":" .. m.handins .. ":" .. tostring(E.GetStepIndex()) .. ":" .. tostring(E.GetGuide() and E.GetGuide().id)
+		if real ~= realKey then realKey, revAt = real, m.reversals end
+		local pk = real .. ":" .. (m.reversals - revAt > 10 and "flip" or tostring(math.floor(yards / 300)))
 		if pk ~= progressKey then progressKey, lastProgress = pk, now end
 		if now - lastProgress > (o.stuckSecs or 900) then
 			local i = E.GetStepIndex()
@@ -486,9 +929,14 @@ function ARROW.run(o)
 	end
 	collectgarbage(); collectgarbage()
 	m.mem = collectgarbage("count") - mem0
+	closeLeg()
+	dropPasses()
 	m.seconds, m.yards, m.level = math.floor(now), math.floor(yards), w.level
 	m.xpPerMin = m.xp / math.max(1, now / 60)
 	m.guide = E.GetGuide() and E.GetGuide().id
 	m.step = E.GetStepIndex()
+	if o.snapAt then m.final = snap() end
+	-- A returning character's start, as the scene set it (engine-returning.rs: the wander).
+	m.wander = o.wander
 	return m
 end
