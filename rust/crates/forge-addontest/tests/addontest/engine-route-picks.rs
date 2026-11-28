@@ -45,11 +45,16 @@ fn goto(y: u32) -> String {
 }
 
 fn run(g: &str, script: &str) -> Vec<Value> {
+	run_with(g, script, "")
+}
+
+// `fork`: the body of the saved fork table (the switches this run puts off).
+fn run_with(g: &str, script: &str, fork: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
 		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/pick" }"#.into())],
+		saved: vec![("Polestar".into(), format!(r#"PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; PolestarCharDB = {{ schema = 1, guide = "test/pick" }}"#))],
 		script: [TEST_PACK, TEST_SOURCE, g, "E = Polestar.Engine", "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -179,4 +184,13 @@ fn route_plans_are_made_only_to_choose_between_candidates() {
 	assert_eq!(two["again"], 0, "a pick is kept: {two}");
 	// Both rank from where the player stands (one plan each); only two candidates price legs, three plans each.
 	assert_eq!(two["first"].as_u64().unwrap() - one["first"].as_u64().unwrap(), 1 + 2 * 3, "{one} {two}");
+}
+
+// The fork's switch (Core/ForkFlags.lua, "Route-aware vendor, inn and trainer picks"): off, the nearest one wins.
+#[test]
+fn with_route_aware_picks_off_the_nearest_candidate_wins_whichever_way_the_route_goes() {
+	for kind in KINDS {
+		let south = run_with(&guide(kind, &[NORTH, SOUTH], &[&goto(90)]), PICK, "routePicks = false").remove(0);
+		assert_eq!(south["pick"], "North", "{kind}, the way goes south: {south}");
+	}
 }

@@ -84,6 +84,7 @@ const GROUPS: &[Group] = &[
 	Group { name: "guide_whilehere_aim", src: include_str!("effects/guide-whilehere-aim.lua") },
 	Group { name: "guide_step_reorder", src: include_str!("effects/guide-step-reorder.lua") },
 	Group { name: "guide_step_reorder_xp", src: include_str!("effects/guide-step-reorder-xp.lua") },
+	Group { name: "fork_flags", src: include_str!("effects/fork-flags.lua") },
 	Group { name: "guide_automation", src: include_str!("effects/guide-automation.lua") },
 	Group { name: "guide_professions", src: include_str!("effects/guide-professions.lua") },
 	Group { name: "guide_route", src: include_str!("effects/guide-route.lua") },
@@ -759,6 +760,11 @@ fn guide_step_reorder() {
 #[test]
 fn guide_step_reorder_xp() {
 	check("guide_step_reorder_xp");
+}
+
+#[test]
+fn fork_flags() {
+	check("fork_flags");
 }
 
 #[test]

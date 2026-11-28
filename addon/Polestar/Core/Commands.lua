@@ -78,6 +78,13 @@ local function needGuide()
 	return false
 end
 
+-- A fork feature the player switched off (Settings > My features): the chat says so.
+local function forkOn(id)
+	if ns.Fork.On(id) then return true end
+	ns.Print(L["That feature is off. Switch it on in Settings > My features."])
+	return false
+end
+
 ns.RegisterCommand("show", function() ns.Fire("SHOW_FRAME") end, L["Show the guide window"])
 -- Quiet: it toggles the hidden state itself (Polestar.SetHidden).
 ns.RegisterCommand("hide", function(rest)
@@ -127,7 +134,7 @@ end, L["Reset from here: clear ticks and skips from your last quest progress on"
 -- What placement marked in the current guide, with its undo (Engine.PlacementReport).
 -- `placement undo` takes it back, `placement redo` places the guide again.
 ns.RegisterCommand("placement", function(rest)
-	if not needGuide() then return end
+	if not (needGuide() and forkOn("placementTools")) then return end
 	local word = rest and rest:match("^%s*(%S+)")
 	if word == "undo" then
 		ns.Print(Engine.UndoPlacement() and L["Placement undone. The guide starts from your own marks."] or L["Placement has nothing to undo here."])
@@ -152,7 +159,7 @@ end, L["Show what placement marked in this guide; undo or redo it"])
 
 -- Sync with my quests (Engine.SyncPlacement): the guide is placed again from the quest log as it is now.
 ns.RegisterCommand("sync", function()
-	if not needGuide() then return end
+	if not (needGuide() and forkOn("placementTools")) then return end
 	local line = Engine.SyncPlacement()
 	if line then ns.Print(line) end
 end, L["Place the current guide again from your quest log"])
@@ -297,7 +304,10 @@ end, L["Print your map and position as guide lines"])
 ns.RegisterCommand("questlog", function() ns.Fire("SHOW_QUEST_ROOM") end, L["List the quests in your log the route never hands in"])
 
 ns.RegisterCommand("report", function() ns.Fire("SHOW_REPORT") end, L["Report a problem with the step on screen"])
-ns.RegisterCommand("routing", function() ns.Fire("SHOW_ROUTING_REPORT") end, L["Copy a report of why the arrow and the steps were chosen"])
+ns.RegisterCommand("routing", function(rest)
+	if not forkOn("routingReport") then return end
+	if (rest or ""):lower():match("^%s*clear%s*$") then ns.Fire("CLEAR_ROUTING_REPORT") else ns.Fire("SHOW_ROUTING_REPORT") end
+end, L["Copy a report of why the arrow and the steps were chosen; routing clear forgets its history"])
 ns.RegisterCommand("discord", function() ns.Fire("SHOW_DISCORD") end, L["The invite to the Polestar Discord"])
 
 -- What Polestar's addons hold in memory, as the client counts it, before and

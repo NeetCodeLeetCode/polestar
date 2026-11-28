@@ -300,7 +300,7 @@ never in saved variables.
 | `AuctionBuys.lua` | `UI.AuctionBuys` | Auction house buys on screen: the card when a guide opens, the reminder in a town with an auction house, the list (`/polestar ah`, the guide window's menu) with the profession guide's materials, beside the Auction House while it is open |
 | `Materials.lua` | `UI.Materials` | Gather, buy or mix on screen: the card a profession guide shows once, the Materials window (`/polestar materials`), the guide window's menu rows |
 | `Report.lua` | `UI.Report` | "Report a problem" (the guide window's bug button, `/polestar report`): a report on the step on screen to copy for the Polestar Discord; `UI.ShowDiscord`, the invite on its own |
-| `RoutingReport.lua` | `UI.RoutingReport` | "Copy routing report" (the guide window's menu, `/polestar routing`): why the arrow and the steps were chosen, with the bug report's details and no player names, in the copy window |
+| `RoutingReport.lua` | `UI.RoutingReport` | "Copy routing report" (the guide window's menu, `/polestar routing`): why the arrow and the steps were chosen, with the bug report's details and no player names, in the copy window; "Clear routing report" and `/polestar routing clear` forget its history |
 | `Packs.lua` | `UI.Packs` | The Community guides page of the options window |
 | `OptionsLoader.lua` | `UI.ShowOptions` | The settings window's door: loads `Polestar_Options` the first time the settings open |
 

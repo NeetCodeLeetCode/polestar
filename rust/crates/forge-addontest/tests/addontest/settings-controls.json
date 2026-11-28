@@ -2447,6 +2447,110 @@
    "at": [
     "Guide > Window > Dynamic Questing"
    ]
+  },
+  {
+   "id": "fork.routePicks",
+   "kind": "toggle",
+   "label": "Route-aware vendor, inn and trainer picks",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
+   "id": "fork.objectivesFirst",
+   "kind": "toggle",
+   "label": "Objectives before the hand-in",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
+   "id": "fork.followUps",
+   "kind": "toggle",
+   "label": "Take the follow-up of the quest you just handed in",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
+   "id": "fork.capitalHandins",
+   "kind": "toggle",
+   "label": "Hand-ins across a capital",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
+   "id": "fork.deathskipCap",
+   "kind": "toggle",
+   "label": "Deathskips stop at level 10",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
+   "id": "fork.placementHistory",
+   "kind": "toggle",
+   "label": "Place by quest history",
+   "at": [
+    "My features > Placement"
+   ]
+  },
+  {
+   "id": "fork.placeWhilePlaying",
+   "kind": "toggle",
+   "label": "Place again while you play",
+   "at": [
+    "My features > Placement"
+   ]
+  },
+  {
+   "id": "fork.placementTools",
+   "kind": "toggle",
+   "label": "Placement Undo and Sync with my quests",
+   "at": [
+    "My features > Placement"
+   ]
+  },
+  {
+   "id": "fork.prereqHandoff",
+   "kind": "toggle",
+   "label": "Open the earlier guide at the right step",
+   "at": [
+    "My features > Placement"
+   ]
+  },
+  {
+   "id": "fork.resetEverything",
+   "kind": "toggle",
+   "label": "Reset everything",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
+   "id": "fork.routingReport",
+   "kind": "toggle",
+   "label": "Routing report",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
+   "id": "label:All my features off",
+   "kind": "button",
+   "label": "All my features off",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
+   "id": "label:Back to the defaults",
+   "kind": "button",
+   "label": "Back to the defaults",
+   "at": [
+    "My features > Guide window and tools"
+   ]
   }
  ]
 }

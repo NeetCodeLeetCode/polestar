@@ -2589,12 +2589,17 @@ const CAPITAL_WORLD: &str = r#"stub.world.addMap(1453, { name = "Stormwind City"
 
 // The lines shown, sorted, with the player at 50,50 of map `map`, after the arrival poll.
 fn capital_lines(map: u32, turnin_x: f64, accept_x: f64, resting: bool) -> Vec<String> {
+	capital_lines_with(map, turnin_x, accept_x, resting, "")
+}
+
+// `setup`: Lua that runs once the guide is open (a switch put off).
+fn capital_lines_with(map: u32, turnin_x: f64, accept_x: f64, resting: bool, setup: &str) -> Vec<String> {
 	let guide = CAPITAL_GUIDE.replace("MAP", &map.to_string()).replace("TURNIN_X", &turnin_x.to_string()).replace("ACCEPT_X", &accept_x.to_string());
 	let guide = format!("{CAPITAL_WORLD}\nstub.world.resting = {resting}; stub.world.moveTo({map}, 50, 50)\n{guide}");
 	let mut out = run_guide_with(
 		&guide,
 		"test/capital",
-		"",
+		setup,
 		r#"
 		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 		local seen = {}
@@ -2613,6 +2618,13 @@ fn in_a_capital_a_hand_in_and_a_pick_up_across_the_city_show() {
 	assert!(far[0].contains("Far NPC") && far[1].contains("Far Giver"), "{far:?}");
 	// Standing there needs no rest flag: the city is the place, as it is for the walking router.
 	assert_eq!(capital_lines(1453, 73.3, 60.0, false).len(), 2);
+}
+
+// The fork's switch (Core/ForkFlags.lua, "Hand-ins across a capital"): off, the 250 yd limit holds in a capital too.
+#[test]
+fn with_hand_ins_across_a_capital_off_the_city_is_no_town_and_the_limit_holds() {
+	let far = capital_lines_with(1453, 73.3, 60.0, true, r#"Polestar.Set("fork.capitalHandins", false); stub.advance(0.6)"#);
+	assert!(far.is_empty(), "{far:?}");
 }
 
 #[test]

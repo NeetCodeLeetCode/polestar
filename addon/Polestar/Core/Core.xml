@@ -15,10 +15,12 @@
 	<Script file="Levels.lua"/>
 	<Script file="Import.lua"/>
 	<Script file="Search.lua"/>
+	<Script file="ForkFlags.lua"/>
 	<Script file="FieldRoute.lua"/>
 	<Script file="StopPlanner.lua"/>
 	<Script file="NextStop.lua"/>
 	<Script file="NextStopPlaces.lua"/>
+	<Script file="NextStopLog.lua"/>
 	<Script file="RouteAdvice.lua"/>
 	<Script file="StepOrder.lua"/>
 	<Script file="Engine.lua"/>
@@ -35,6 +37,7 @@
 	<Script file="ProfessionTrainers.lua"/>
 	<Script file="Closes.lua"/>
 	<Script file="Unlocks.lua"/>
+	<Script file="FollowUps.lua"/>
 	<Script file="Automation.lua"/>
 	<Script file="Commands.lua"/>
 	<Script file="Pause.lua"/>

@@ -1172,7 +1172,7 @@ function Own.deathskips()
 	local rules = C_GameRules
 	if rules and rules.IsHardcoreActive and rules.IsHardcoreActive() then return false end
 	local level = player and player.level or UnitLevel and UnitLevel("player") or 1
-	return level <= Own.DEATHSKIP_LEVEL
+	return level <= Own.DEATHSKIP_LEVEL or not ns.Fork.On("deathskipCap")
 end
 
 -- `when upgrade`: Polestar's gear advice (Gear.IsUpgrade: wearable now and at
@@ -3515,7 +3515,7 @@ local function pickFor(goal)
 		end
 		table.sort(list, better)
 		-- A vendor, an inn or a trainer on the guide's way beats a nearer one off it.
-		if Own.ROUTE_PICKED[goal.t] and not goal.byPlace then Own.routeFirst(list, tier, goal) end
+		if Own.ROUTE_PICKED[goal.t] and not goal.byPlace and ns.Fork.On("routePicks") then Own.routeFirst(list, tier, goal) end
 	end
 	p = { list = list, i = #list > 0 and 1 or 0, gen = contextGen, tier = tier }
 	if not Own.routing then picks[goal] = p end -- a pick made while a route is read is not the goal's own
@@ -5805,7 +5805,7 @@ end
 -- beside the catch-up's own.
 function Own.applyEarlier(id)
 	local mine = ns.CharState().earlier[id]
-	if not mine then return end
+	if not mine or not ns.Fork.On("placementHistory") then return end
 	local out = Own.leftOut[id] or {}
 	Own.leftOut[id] = out
 	for q, state in pairs(mine) do
@@ -5922,7 +5922,7 @@ local function place()
 	local keepTraining = placing ~= nil and Own.keepTraining[guide.id] == placing
 	local anchor = anchorStep(added, fromTab)
 	-- After Reset everything (#4111) the placing it began starts the guide at the first quest the player can take: nothing is passed as skipped earlier.
-	local mark = Own.freshPlacing[guide.id] ~= placing and logReady and not Own.everyStep(guide) and anchorStep(added, fromTab, true) or 0
+	local mark = ns.Fork.On("placementHistory") and Own.freshPlacing[guide.id] ~= placing and logReady and not Own.everyStep(guide) and anchorStep(added, fromTab, true) or 0
 	if fromTab then
 		Own.logPlaced[guide.id], Own.reworkedOrder[guide.id] = nil, nil
 		added = Own.noteMovedBehind(anchor) or added
@@ -7633,7 +7633,7 @@ local function findWaypoint()
 	local cg, header = Own.currentGoal(current, groups, focus)
 	if cg and goals[cg].t == "turnin" then
 		local q = goals[cg].quest
-		local wp = Own.alongAim(q) or Own.behindAim(q) or Own.objectiveAim(q)
+		local wp = Own.alongAim(q) or Own.behindAim(q) or (ns.Fork.On("objectivesFirst") and Own.objectiveAim(q) or nil)
 		if wp then return wp end
 	end
 	local wp = cg and waypointOf(cg, goals[cg])
@@ -12914,7 +12914,7 @@ function Engine.OpenFreshSource(id)
 	local opened = tabIndexOf(from.id) == nil
 	local index = Engine.OpenTab(from.id, true)
 	if not (index and opened and guide and guide.id == from.id) then return index end
-	local start = Own.chainStart(left)
+	local start = ns.Fork.On("prereqHandoff") and Own.chainStart(left)
 	if start and start > 1 then
 		local sk = skippedFor(guide.id, true)
 		for s = 1, start - 1 do
@@ -16273,7 +16273,7 @@ function Own.hereDistance(e, c, px, py)
 	if gc ~= c then return nil end
 	local d = ((gx - px) ^ 2 + (gy - py) ^ 2) ^ 0.5
 	e.detour = Own.hereDetour(c, px, py, gx, gy, d)
-	e.city = not Own.HERE_STOPS[e.kind] and goal.map ~= nil and goal.map == Own.hereCapital()
+	e.city = ns.Fork.On("capitalHandins") and not Own.HERE_STOPS[e.kind] and goal.map ~= nil and goal.map == Own.hereCapital()
 	e.town = e.city or (d <= Own.HERE_TOWN and Own.hereResting())
 	return d
 end
@@ -17804,6 +17804,17 @@ function Engine.RoutingState()
 	out.arrowFrom = (Own.autoGoal and aim == Own.autoGoal) and "auto" or aim and "picked" or "guide"
 	if Own.recalAt then out.recalibrated = { count = Own.recalN, ago = math.floor(now - Own.recalAt + 0.5) } end
 	return out
+end
+
+-- Clear routing report: forgets what the report shows of the past, never what the arrow does. The Recalibrate count,
+-- what the last poll of the arrow that takes objectives weighed, and each guide's last step-order measurement go; the
+-- line the arrow holds, its rests, the step on screen and every setting stay as they are.
+function Engine.ClearRoutingHistory()
+	Own.recalAt, Own.recalN = nil, nil
+	local last = Own.autoLast
+	last.n, last.m, last.first, last.score0, last.secs0, last.later, last.held, last.limit = 0, nil, nil, nil, nil, nil, nil, nil
+	last.why, last.at = nil, nil
+	for _, st in pairs(Own.orderStates) do st.last = nil end
 end
 
 -- One arrival poll's work for the line, from world position c, px, py (tests).
@@ -19370,7 +19381,7 @@ end
 Own.earlierCache = { gen = nil, guide = nil, list = nil }
 function Engine.SkippedEarlier()
 	local mine = guide and ns.CharState().earlier[guide.id]
-	if not mine then return {} end
+	if not mine or not ns.Fork.On("placementHistory") then return {} end
 	local cache = Own.earlierCache
 	if cache.gen == generation and cache.guide == guide then return cache.list end
 	local C = Compat()
@@ -19484,12 +19495,13 @@ end
 
 function Own.placementUndone(id)
 	local rec = ns.CharState().placementUndo[id]
-	return rec ~= nil and rec.undone == true
+	return rec ~= nil and rec.undone == true and ns.Fork.On("placementTools")
 end
 
 -- Keeps what place() added to guide `id` since `before` (Own.placementMarks)
 -- with the guide's earlier placements.
 function Own.notePlacement(id, before)
+	if not ns.Fork.On("placementTools") then return end
 	local added = {}
 	for f, marks in pairs(Own.placementMarks(id)) do
 		for k, v in pairs(marks) do
@@ -19641,7 +19653,7 @@ end
 -- player. An undone placement stays undone (place). The arrow's pick stays
 -- too, so walking into a new area does not drop it. True if it evaluated.
 function Own.placeIfMoved()
-	if not Own.placementStale() then return false end
+	if not (ns.Fork.On("placeWhilePlaying") and Own.placementStale()) then return false end
 	Own.placeAgain(true, true)
 	return true
 end
@@ -20141,6 +20153,7 @@ end
 -- as well.
 function Engine.ResetProgress(everything)
 	if not guide then return end
+	everything = everything and ns.Fork.On("resetEverything")
 	refreshPlayer()
 	local state = ns.CharState()
 	local id = guide.id
@@ -20289,6 +20302,8 @@ ns.On("SETTING_CHANGED", function(path)
 		if guide then Own.applyEarlier(guide.id) end
 	end
 	if path == "behavior.groupQuests" or path == "behavior.deathskips" or path == "behavior.skipGrey" or path == "behavior.skipSlow" then requestUpdate() end
+	-- A switch of the fork's features (Core/ForkFlags.lua) the engine reads.
+	if type(path) == "string" and path:sub(1, 5) == "fork." then requestUpdate() end
 end)
 
 -- A quest that left the log while the window asks (Engine.LostQuestion) is

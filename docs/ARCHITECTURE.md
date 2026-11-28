@@ -1861,6 +1861,7 @@ Polestar.Engine.SkipGoal(stepIndex, goalIndex) -> bool     -- skip an optional g
 -- sources, a review date and a code; the build judges no kill count, drop chance or time). Never
 -- in a Class guide, for a goal for some classes only, or for a class quest (Own.classQuest); never a quest in the log or
 -- done, nor one a quest not slow needs (slowNeeds, Own.needsFrom). Engine.LeftOutHere lists it with kind "slow".
+-- ns.Fork (Core/ForkFlags.lua, docs/FORK-FLAGS.md): one switch for each feature the fork adds, shown on the "My features" page (Polestar_Options/UI/ForkFeatures.lua). A feature with a setting of its own is off when that setting is off; the others read fork.<id> (on by default) through ns.Fork.On(id), one line at the feature's entry point.
 -- behavior.fastestXp (toggle, off): "Fastest XP", one switch that writes the fastest value of each leveling setting (Core/FastestXP.lua, docs/FASTEST-XP.md). The engine does not read it.
 -- ns.RouteAdvice (Core/RouteAdvice.lua, docs/ROUTE-ADVICE.md): judges the quests the player picked up or passed by from route distance alone (Engine.QuestDetour, PickupDetour, AdviceHold, AdviceNeeded). Plain numbers. UI/RouteAdviceCard.lua shows one card (behavior.routeAdvice, off by default, written on by Fastest XP): abandon an off-course or listed quest, take or leave a missed pickup. It never acts by itself.
 -- ns.NextStop (Core/NextStop.lua, docs/NEXT-STOP.md): ranks hubs, zones and dungeons by XP for each minute. Plain numbers, no game calls. Its places come from Core/NextStopPlaces.lua; UI/NextStopCard.lua shows the top one (behavior.nextStop, on by default, used only while Fastest XP is on).
@@ -8291,14 +8292,16 @@ screen; Options > Keybindings binds it.
 
 ### Breath warning — QoL/Breath
 
-Behind `qol.breathWarning` (off by default; Quality of Life → Travel →
-Death), registered only while on (`QoL.WhileOn`): `MIRROR_TIMER_START` for
-`"BREATH"` running down (scale below 0) starts a 0.25 s ticker reading
-`GetMirrorTimerProgress("BREATH")`; with 10 seconds left, and again with 4,
-it plays `SOUNDKIT.RAID_WARNING`, flashes the taskbar (`FlashClientIcon`) and
-shows a red edge round the screen that pulses (still under
-`ui.reduceMotion`). Breath filling back up says nothing; `MIRROR_TIMER_STOP`
-or the setting turned off clears it.
+`qol.breathWarning` is off by default (Quality of Life → Travel → Death).
+`QoL.WhileOn` registers the events while the setting is on. A draining
+`MIRROR_TIMER_START` for `"BREATH"` supplies the current value in milliseconds
+and a negative drain rate. A 0.25 s ticker checks the time to empty using
+that value, the drain rate and elapsed time on the client clock.
+`MIRROR_TIMER_PAUSE` freezes or resumes the countdown. With 10 seconds left,
+and again with 4, the addon plays `SOUNDKIT.RAID_WARNING`, flashes the taskbar
+(`FlashClientIcon`) and shows a pulsing red screen edge. The edge stays still
+under `ui.reduceMotion`. Refill, `MIRROR_TIMER_STOP`, leaving the world or
+turning the setting off clears the warning.
 
 ### A death in a dungeon — QoL/Death
 

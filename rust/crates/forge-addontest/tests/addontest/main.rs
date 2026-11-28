@@ -10,6 +10,8 @@ mod automation;
 mod automation_accept_off;
 #[path = "automation-close-skipped.rs"]
 mod automation_close_skipped;
+#[path = "automation-follow-ups.rs"]
+mod automation_follow_ups;
 #[path = "automation-profession-quests.rs"]
 mod automation_profession_quests;
 #[path = "automation-spoken.rs"]
@@ -285,6 +287,8 @@ mod faction_guides;
 mod fastest_xp;
 #[path = "flight-map-notice.rs"]
 mod flight_map_notice;
+#[path = "fork-flags.rs"]
+mod fork_flags;
 #[path = "free-mode.rs"]
 mod free_mode;
 mod gamepad;

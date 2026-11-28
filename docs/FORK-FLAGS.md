@@ -1,0 +1,41 @@
+# My features
+
+Each feature this copy of Polestar adds has one switch. The switches are on the "My features" page of the settings window.
+If a switch is off, the game acts as the original Polestar acts. The code is `addon/Polestar/Core/ForkFlags.lua`.
+
+## Two kinds of switch
+
+- A feature with a setting of its own (`key`): the row on the page is a reference to that setting.
+  The feature is off when the setting is off. The code has no hook.
+- A feature that always ran: the setting `fork.<id>`, on by default. The code asks `ns.Fork.On("<id>")` and
+  keeps the original behavior when it reads false.
+
+## The API
+
+- `ns.Fork.Add{ id, group, label, help, search, order, key?, off?, kind? }` adds a switch.
+- `ns.Fork.On(id)` is true when the feature is on. An id nobody added reads on.
+- `ns.Fork.List(group?)` lists the switches in order. `ns.Fork.GROUPS` lists the page's sections.
+- `ns.Fork.AllOff()` and `ns.Fork.Defaults()` are the page's two buttons.
+
+## Rule for new features
+
+If you add a feature to this copy, add its switch in the same change.
+Add a test that runs the feature with the switch off. Add the setting key to `tests/fixtures/settings/registered-keys.json`
+and the page row to `settings-controls.json`.
+
+## The switches
+
+| Id | Feature | Hook |
+|---|---|---|
+| fastestXp, nextStop, routeAdvice, stepReorder, stepReorderXp, whileHereAim, skipSlow, rareDrops, liminalScroll, hideButtonsWithGuide | Settings that already existed | none |
+| routePicks | Vendor, inn and trainer picks that favor the route | `Own.routeFirst` call in `Engine.lua` |
+| objectivesFirst | Arrow leads to an open objective before the hand-in | `findWaypoint` |
+| followUps | Take the follow-up of the quest just handed in | `enabled` in `Core/FollowUps.lua` |
+| capitalHandins | Hand-ins across a capital in While you are here | `Own.hereDistance` |
+| deathskipCap | Deathskips stop at level 10 | `Own.deathskips` |
+| placementHistory | Place by quest history, quests skipped earlier | `place`, `Own.applyEarlier`, `Engine.SkippedEarlier` |
+| placeWhilePlaying | Place again on a new zone or a tab return | `Own.placeIfMoved` |
+| placementTools | Placement line with Undo, Sync with my quests | `Own.notePlacement`, `Own.placementUndone`, the menu row, two commands |
+| prereqHandoff | Open the earlier guide at the first step you can start | `Engine.OpenFreshSource` |
+| resetEverything | Reset everything | `Engine.ResetProgress`, the menu row |
+| routingReport | Copy routing report | the menu row, `/polestar routing` |

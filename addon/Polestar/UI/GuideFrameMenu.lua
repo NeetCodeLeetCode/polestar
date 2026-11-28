@@ -95,11 +95,11 @@ ns.UI.GuideFrame.Part(function(GF)
 			add({ text = L["Skip this step"], icon = "skip", disabled = not (hasGuide and E.GetStepIndex and E.GetStepIndex()), onClick = function() GF.SkipStep() end })
 		end
 		-- Place the guide again from the quest log as it is now (Engine.SyncPlacement). With something marked, the window's banner says what; otherwise the chat does.
-		add({ text = L["Sync with my quests"], icon = "flag", disabled = not (hasGuide and E.SyncPlacement), tip = L["Places this guide again from your quest log: it marks what your quests show you passed and moves you to the work you have started. Your own check-offs and skips stay. The window offers an Undo."],
+		if ns.Fork.On("placementTools") then add({ text = L["Sync with my quests"], icon = "flag", disabled = not (hasGuide and E.SyncPlacement), tip = L["Places this guide again from your quest log: it marks what your quests show you passed and moves you to the work you have started. Your own check-offs and skips stay. The window offers an Undo."],
 			onClick = function()
 				local line, marked = E.SyncPlacement()
 				if line and not marked then ns.Print(line) end
-			end })
+			end }) end
 		-- The arrow chooses its target again from where the player stands (Engine.Recalibrate): the held objective, its rest and the kept values go.
 		add({ text = L["Recalibrate the arrow"], icon = "reset", disabled = not (hasGuide and E.Recalibrate), tip = L["Makes the arrow choose its target again from where you stand: it forgets the objective it holds and reads your level, quest log and position anew. The guide, your check-offs and your skips stay."],
 			onClick = function()
@@ -148,9 +148,13 @@ ns.UI.GuideFrame.Part(function(GF)
 			add({ text = L["Report a problem"], icon = "bug", onClick = function() UI.ShowReport() end })
 		end
 		-- Why the arrow and the window chose what they did, as text to copy (UI/RoutingReport.lua).
-		add({ text = L["Copy routing report"], icon = "layers", disabled = not UI.ShowRoutingReport,
+		if ns.Fork.On("routingReport") then add({ text = L["Copy routing report"], icon = "layers", disabled = not UI.ShowRoutingReport,
 			tip = L["Opens a report of what the arrow and the step order weighed, with your settings, selected for Ctrl+C. It holds no character name, realm, guild, account, party names or chat."],
 			onClick = function() UI.ShowRoutingReport() end })
+		-- Forget what the report shows of the past (the arrow's changes, Next stop's looks, the Recalibrate count).
+		add({ text = L["Clear routing report"], icon = "reset", disabled = not (UI.RoutingReport and UI.RoutingReport.Clear),
+			tip = L["Forgets the arrow's recent changes, Next stop's looks and the Recalibrate count in the routing report. The arrow, the guide and your settings stay as they are."],
+			onClick = function() UI.RoutingReport.Clear() end }) end
 		-- The flight games (Maps/Arcade.lua): the chosen one, else the first there.
 		local game = ns.Arcade and ns.Arcade.MenuGame()
 		if game then
@@ -166,8 +170,10 @@ ns.UI.GuideFrame.Part(function(GF)
 			{ text = L["Reset from here"], tip = L["Clears your manual check-offs and skipped steps in this guide from your last quest progress on. The guide stays where your quests put you."] },
 			{ text = L["Reset everything"], everything = true, tip = L["Clears every check-off, skipped step and saved step in this guide, also those before your last quest progress. The guide starts at the first quest you can take."] },
 		}) do
-			add({ text = reset.text, icon = "reset", color = "danger", confirm = true, disabled = not hasGuide, tip = reset.tip,
-				onClick = function() if E and E.ResetProgress then E.ResetProgress(reset.everything) end end })
+			if not reset.everything or ns.Fork.On("resetEverything") then
+				add({ text = reset.text, icon = "reset", color = "danger", confirm = true, disabled = not hasGuide, tip = reset.tip,
+					onClick = function() if E and E.ResetProgress then E.ResetProgress(reset.everything) end end })
+			end
 		end
 		-- A skin's own entries (Skin API 2, hooks.guideMenu(items, button)): it
 		-- may add, remove or reorder them; the list is made anew at each opening.
