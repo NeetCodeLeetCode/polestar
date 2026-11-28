@@ -195,29 +195,48 @@ Polestar.RegisterGuide({ id = "test/merrow", pack = "test", title = "Merrow", zo
 } })
 "#;
 
+// A guide in range whose zone is Merrow Fields, with its arrow far off there.
+const FIELDS: &str = r#"
+Polestar.RegisterGuide({ id = "test/fields", pack = "test", title = "Fields", zone = 9002, minLevel = 18, maxLevel = 25, steps = {
+	{ title = "Far end", goals = { { t = "goto", map = 9002, x = 90, y = 90, text = "Far end" } } },
+} })
+"#;
+
 #[test]
-fn go_with_an_outgrown_guide_open_also_opens_the_guide_of_the_places_zone_and_a_guide_in_range_stays() {
+fn go_switches_the_guide_and_the_route_for_a_place_in_another_zone_or_an_outgrown_guide_and_the_card_says_so() {
 	let play = |open: &str| {
 		run(&format!(
 			r#"
 		{OUTGROWN}
+		{FIELDS}
 		E.SetGuide("{open}"); stub.advance(1)
 		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
 		look()
-		local title = card() and card().title
+		local c = card()
 		local ok = CT.current and CT.current.act.run()
 		stub.advance(1)
-		local t = Polestar.Nav.GetTarget and Polestar.Nav.GetTarget()
-		emit({{ title = title, ok = ok, guide = E.GetGuide().id, map = t and t.map }})"#
+		local wp, trip = E.GetWaypoint(), Polestar.Nav.Trip()
+		emit({{ title = c and c.title, route = c and c.route, ok = ok, guide = E.GetGuide().id, map = wp and wp.map,
+			trip = trip and trip.name or false }})"#
 		))
 	};
+	// Outgrown: the card says so and names the guide Go opens; its own arrow leads there, with no trip.
 	let low = play("test/low");
 	assert_eq!(low["title"], "Go to Merrow Fields");
+	assert_eq!(low["route"], "You have outleveled Low. Go opens Merrow, the guide for your level there.");
 	assert_eq!(low["ok"], true);
 	assert_eq!(low["guide"], "test/merrow", "the guide for the level of the place's zone opens: {low}");
-	assert_eq!(low["map"], 9002, "and the arrow takes the trip");
+	assert_eq!(low["map"], 9002, "and its arrow leads there");
+	assert_eq!(low["trip"], false);
+	// In range, with its next goal in another zone than the place's: the same switch, after the reason.
 	let far = play("test/far");
-	assert_eq!(far["guide"], "test/far", "a guide in range stays: {far}");
+	assert_eq!(far["route"], "Nothing near you pays more for the time. Go opens Merrow, the guide for your level there.");
+	assert_eq!(far["guide"], "test/merrow", "{far}");
+	// In range, and the guide of the place's zone: it stays, and Go takes the trip.
+	let fields = play("test/fields");
+	assert_eq!(fields["route"], "Nothing near you pays more for the time.");
+	assert_eq!(fields["guide"], "test/fields", "{fields}");
+	assert_eq!(fields["trip"], "Merrow Fields");
 }
 
 // A dungeon the character can run for its quests: 120 percent of a level in quests ready, at an entrance in Merrow

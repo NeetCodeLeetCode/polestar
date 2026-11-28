@@ -21,6 +21,9 @@ A key that no module registers is passed over.
 
 `behavior.routeAdvice` is a lever: the cards of docs/ROUTE-ADVICE.md come on with the mode.
 
+`behavior.deathskips` is a lever with the value off. The fastest route walks and does not die on purpose.
+If you turn deathskips on by hand, the state reads "customized".
+
 The mode never writes these settings: group quests, dungeons, gathering spots, missable warnings,
 the guide end, the zone choice, class teleports and the Shortest Path Forever hand-off.
 
