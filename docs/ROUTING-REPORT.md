@@ -21,6 +21,10 @@ A section that raises an error is named in the report, and the other sections st
 
 If your section keeps a history, call `UI.RoutingReport.AddClearer(name, fn)` in the same file. `fn()` must forget only what the report shows. It must not change the arrow, the guide or a setting.
 
+## Switches
+
+The report, its menu row and `/polestar routing` share the fork switch `routingReport` (docs/FORK-FLAGS.md). Clear routing report shares it. A new report line needs no switch of its own: it prints only while the report is on. A new command or menu row of your own needs its own switch.
+
 ## Logs that exist
 
 | Log | File | Cleared by |
