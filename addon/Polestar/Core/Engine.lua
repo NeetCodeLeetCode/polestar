@@ -16951,6 +16951,7 @@ Own.AIM_KEEP = 5 -- seconds a line's value is kept
 Own.AIM_DEVIATE, Own.AIM_COOL = 60, 30 -- yards past the nearest the player got to a held line that hand it back; seconds it then rests
 Own.AIM_KINDS = { work = true, turnin = true, take = true } -- the lines the arrow takes by itself
 Own.autoE = {} -- the lines of the path being scored, by the index Plan.x, y and value use
+Own.autoKind = nil -- the kind of the line the arrow holds (Own.AIM_KINDS)
 Own.autoCool = setmetatable({}, { __mode = "k" }) -- goal -> when the arrow may take its line again
 Own.autoCoolKey = {} -- a line's key (Own.hereKey) -> when the arrow may take it again (another step's copy of it)
 Own.autoGX, Own.autoGY, Own.autoGG, Own.autoHG, Own.autoM = {}, {}, {}, {}, 0 -- the guide's next stops (where, goal) a held line's scores are measured through (Own.autoGG: this poll's, Own.autoHG: from when it was taken)
@@ -17097,7 +17098,9 @@ function Own.hereAutoAim(c, px, py)
 	local mine = Own.autoGoal
 	if mine and aim ~= mine then
 		-- The player, a row or the guide took the arrow, or the line went: it rests, so it is not taken again at once.
-		Own.hereAutoRest(mine)
+		-- An objective out of sight (a flight, a hearth: the arrow let it go) is taken again once it shows; it rests
+		-- when the player walks off it (AIM_DEVIATE).
+		if aim ~= nil or Own.autoKind ~= "work" then Own.hereAutoRest(mine) end
 		mine, Own.autoGoal = nil, nil
 	end
 	if aim and not mine then return Own.autoNote("the arrow is aimed elsewhere (a row, a click or the guide's pick)") end
@@ -17151,8 +17154,10 @@ function Own.hereAutoAim(c, px, py)
 	end
 	if mine then
 		if not held then
-			-- Done, or no longer shown: it rests, so a line that comes and goes is not taken again at once.
-			return Own.hereAutoRelease(true, "went back to the guide: the held line went")
+			-- Done, or no longer shown. A hand-in or a pick-up rests, so a line that comes and goes is not taken
+			-- again at once. An objective rests only when the player walks off it (AIM_DEVIATE): one out of sight
+			-- (a flight, a hearth) is taken again once it shows.
+			return Own.hereAutoRelease(Own.autoKind ~= "work", "went back to the guide: the held line went")
 		end
 		local keep = Plan.score[held]
 		if not keep or (keep < Own.AIM_RELEASE and Plan.secs[held] > Own.AIM_FREE) then
@@ -17177,7 +17182,7 @@ end
 function Own.hereAutoTake(e, c, m)
 	if not Own.hereAimAt(e) then return false end
 	local Plan = ns.StopPlanner
-	Own.autoGoal, Own.autoStep, Own.autoC, Own.autoM, Own.autoMinD = e.goal, current, c, m, nil
+	Own.autoGoal, Own.autoStep, Own.autoC, Own.autoM, Own.autoMinD, Own.autoKind = e.goal, current, c, m, nil, e.kind
 	for k = 1, m do Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] = Plan.gx[k], Plan.gy[k], Own.autoGG[k] end
 	return true
 end
