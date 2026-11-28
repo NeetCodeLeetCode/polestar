@@ -40,6 +40,7 @@ return {
 		["fork.placeWhilePlaying"] = { probe = on("placeWhilePlaying") },
 		["fork.placementTools"] = { probe = on("placementTools") },
 		["fork.prereqHandoff"] = { probe = on("prereqHandoff") },
+		["fork.firstLoginPick"] = { probe = on("firstLoginPick") },
 		["fork.resetEverything"] = { probe = on("resetEverything") },
 		["fork.routingReport"] = { probe = on("routingReport") },
 		["My features:All my features off"] = { press = true, probe = count },

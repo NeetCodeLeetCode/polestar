@@ -37,5 +37,6 @@ and the page row to `settings-controls.json`.
 | placeWhilePlaying | Place again on a new zone or a tab return | `Own.placeIfMoved` |
 | placementTools | Placement line with Undo, Sync with my quests | `Own.notePlacement`, `Own.placementUndone`, the menu row, two commands |
 | prereqHandoff | Open the earlier guide at the first step you can start | `Engine.OpenFreshSource` |
+| firstLoginPick | Start where the quest log is, with the first-login card | `Engine.StartingGuide` |
 | resetEverything | Reset everything | `Engine.ResetProgress`, the menu row |
 | routingReport | Copy routing report | the menu row, `/polestar routing` |

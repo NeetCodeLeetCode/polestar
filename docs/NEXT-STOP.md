@@ -11,13 +11,13 @@ The reasons are `stay`, `leave`, `best` and `next`.
 
 ## Rules
 
-- Finish the hub before leaving it. The top is another place only when its rate is 1.3 times the rate of staying, or more.
+- Finish the hub before leaving it. The top is another place only when its rate is 1.5 times the rate of staying, or more.
 - If nothing is left to do here, any place with a rate beats staying.
 - A dungeon is a candidate with a group of 3 or more, or when "Dungeons in my route" is not "Skip them".
 - A Hardcore character gets no escort and no quest more than 2 levels above the player.
 - A tie goes to the shorter trip, then to the id.
 
-The numbers (1.3, 3 players, 2 levels) are first guesses. The speed test and the in-game test set them.
+The numbers (1.5, 3 players, 2 levels) are first guesses. The speed test and the in-game test set them.
 
 ## The card
 
@@ -26,8 +26,14 @@ The numbers (1.3, 3 players, 2 levels) are first guesses. The speed test and the
 
 - Fastest XP must be on, in a level-range guide, and "Suggest the next stop" (`behavior.nextStop`, on by default) must be on.
 - The guide's own arrow must be 5 minutes away or more. Nearer, the guide has work here.
+- No card while the open guide fits your level and its arrow is in your zone, however far its next goal is.
 - The card shows once for each place and level. Never in combat or while Polestar is hidden.
 - Go starts a trip to the place's hub (`Nav.StartTrip`). "Back to the guide" ends it. The card never moves the arrow by itself.
+- Go switches the guide and the route together when the place is in another zone than the open guide's, or the open
+  guide is outgrown. Go then opens the guide for your level in the place's zone (`NSC.SwitchTo`), and its own arrow
+  leads there. There is no trip. The card names that guide, and says "You have outleveled (guide)" when that is the reason.
+- After a switch, the quests left in the old guide come back only on the way: as While-here lines for a finished
+  quest's hand-in and an open quest's objective nearby, which the arrow that takes objectives weighs as any other line.
 - A zone is a place with all its quests for the level. In the zone you stand in, each hub is a place.
 - Work is 4 minutes for each quest: the Codex has no times. This is a first guess.
 - The Codex has no escort flag, so the Hardcore escort filter does nothing here. The level filter works.
