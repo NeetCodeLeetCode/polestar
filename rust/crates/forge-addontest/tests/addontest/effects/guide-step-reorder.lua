@@ -28,8 +28,10 @@ return {
 		["behavior.stepReorder"] = { probe = function()
 			at(75.0, 80.0)
 			at(40.0, 35.1)
-			-- A step handed back for the walk away from it rests 30 s: the reload run took it before the walk.
-			stub.advance(35)
+			-- A step handed back for the walk away from it stays out until the live step changes (the reload run took it
+			-- before the walk): Recalibrate chooses again from where the player stands.
+			E.Recalibrate()
+			stub.advance(1.2)
 			return E.GetStepIndex()
 		end },
 	},

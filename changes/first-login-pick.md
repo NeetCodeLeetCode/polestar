@@ -13,9 +13,10 @@ section: players
   "Choose another guide" opens the guide menu. The card shows once for each
   character.
 - Start guide on a character past its first zones opens the guide for its
-  level when no guide holds three of its log quests. Before, it replayed the
-  guides from the race's first one, and the replay could stop in a guide the
-  character had outleveled, for one finished quest to hand in.
+  level when no guide holds three of its log quests and a guide it outleveled
+  still holds one. Before, it replayed the guides from the race's first one,
+  and the replay stopped in that outleveled guide, for one finished quest to
+  hand in.
 - With an outleveled guide open, Go on the Next stop card also opens the
   leveling guide of the zone it sends you to. Before, the arrow pointed back
   to the old guide once the trip ended.
