@@ -5,7 +5,7 @@
 //! its seed, so a failure is a repro: run the test with `SCENARIO_SEED=<n>`.
 
 use super::engine_live_speed::Rng;
-use forge_addontest::arrowplayer::ARROW_PLAYER;
+use forge_addontest::arrowplayer::{ARROW_PLAYER, SIM_TRAVEL};
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::Value;
 
@@ -29,13 +29,24 @@ pub(crate) struct Scene {
 	pub lua: String,
 	/// Trace why the engine chose each arrow (its routing report).
 	pub explain: bool,
+	/// A character that played before (engine-returning.rs): `world` sets its level, quests and place before the
+	/// login, the player starts where it stands, and the guide is the one the addon suggests first when `guide` is
+	/// SUGGEST.
+	pub returning: bool,
+	/// Lua run before the login of a returning character, with SIM_TRAVEL loaded (tests/lua/sim_travel.lua).
+	pub world: String,
+	/// More options of ARROW.run, as Lua table fields: "snapAt = 34, known = { 1, 2 },".
+	pub opts: String,
 }
+
+/// The guide the addon suggests first (Guides.Suggest), opened as a player who clicks the first suggestion does.
+pub(crate) const SUGGEST: &str = "suggest";
 
 impl Scene {
 	pub fn new(faction: &'static str, race: &'static str, class: &'static str, level: u32, guide: &'static str) -> Scene {
 		// Mounted from level 40, as players are (SCENARIO_MOUNT=0: on foot).
 		let mount = std::env::var("SCENARIO_MOUNT").map_or(true, |v| v != "0");
-		Scene { faction, race, class, level, guide, settings: vec![], events: "{}".into(), seconds: 1800, stop_level: 0, hardcore: false, mount, lua: String::new(), explain: false }
+		Scene { faction, race, class, level, guide, settings: vec![], events: "{}".into(), seconds: 1800, stop_level: 0, hardcore: false, mount, lua: String::new(), explain: false, returning: false, world: String::new(), opts: String::new() }
 	}
 	pub fn with(mut self, settings: &[(&'static str, &'static str)]) -> Scene {
 		self.settings.extend_from_slice(settings);
@@ -84,13 +95,14 @@ do
 		if map ~= ZONEMAP then ZONEMAP = map; if name ~= w.zone then w.setZone(name, "") end end
 	end
 end
+{early}
 stub.login(); stub.advance(0.25)
 Polestar.Set("behavior.guideEnd", "continue")
 {set}
 {lua}
-E.SetGuide("{guide}"); stub.advance(0.25)
+{open}
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
-do -- the player stands at the first place of the guide
+if not {returning} then -- the player stands at the first place of the guide
 	local g = E.GetGuide()
 	for _, st in ipairs(g.steps) do
 		local goal = st.goals[1]
@@ -99,12 +111,20 @@ do -- the player stands at the first place of the guide
 	stub.advance(2)
 end
 {player}
-emit(ARROW.run({{ seconds = {seconds}, {stop} mount = {mount}, explain = {explain}, events = {events} }}))
+emit(ARROW.run({{ seconds = {seconds}, {stop} mount = {mount}, explain = {explain}, events = {events}, {opts} }}))
 "#,
-			guide = s.guide,
+			open = if s.guide == SUGGEST {
+				"E.SetGuide(Polestar.Guides.Suggest()); stub.advance(0.25)".to_string()
+			} else {
+				format!("E.SetGuide(\"{}\"); stub.advance(0.25)", s.guide)
+			},
+			returning = s.returning,
+			// A returning character's state is in place before the login, as the game has it for an addon new to it.
+			early = if s.returning { format!("{}\n{}", SIM_TRAVEL.as_str(), s.world) } else { String::new() },
+			player = ARROW_PLAYER.as_str(),
+			opts = s.opts,
 			lua = s.lua,
 			explain = s.explain,
-			player = ARROW_PLAYER.as_str(),
 			seconds = s.seconds,
 			mount = s.mount,
 			events = s.events,

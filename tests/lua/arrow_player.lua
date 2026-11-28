@@ -11,6 +11,9 @@
 --   speed     yards a second on foot (default 7; x1.6 at level 40 and up with o.mount)
 --   events    { { at = seconds, kind = "die" | "wander" | "afk" | "abandon" | "set" | "recalibrate" | "level" | "xp" |
 --             "call", ... } } (see EVENTS below)
+--   known     flight masters the character knows from before (node ids), for a returning character
+--   bound     the inn its Hearthstone is bound to from before (a SIM_TRAVEL inn)
+--   snapAt    take m.snap (the state, as m.final) when the character reaches this level
 -- The metrics are in `m` below: time, XP, yards, the arrow's reversals, stuck states, rule breaks, CPU and memory.
 local E, w, C = Polestar.Engine, stub.world, Polestar.Compat
 local LV = Polestar.Levels
@@ -90,7 +93,7 @@ function ARROW.run(o)
 	end
 	local now, yards = 0, 0
 	local m = {
-		xp = 0, kills = 0, level0 = w.level, quests = {}, handins = 0, stuck = nil, breaks = {}, reversals = 0, arrows = 0,
+		xp = 0, kills = 0, level0 = w.level, quests = {}, questLevels = {}, levelAt = {}, handins = 0, stuck = nil, breaks = {}, reversals = 0, arrows = 0,
 		cpuMax = 0, cpu = 0, ticks = 0, jumps = 0, work = 0, idle = 0, events = {}, trace = {}, left = nil,
 		-- Where the time went: every second of the clock is in exactly one bucket (BUCKETS below), so they add up to
 		-- `seconds`. `back` is an overlay, not a bucket: the walking seconds of legs that go back to a place the player
@@ -183,6 +186,7 @@ function ARROW.run(o)
 			xp = xp - w.xpMax
 			w.setLevel(w.level + 1)
 			w.xpMax = LV.LEVEL_XP[w.level] or w.xpMax
+			m.levelAt[w.level] = math.floor(now)
 			trace("level " .. w.level)
 		end
 		w.setXP(xp)
@@ -357,7 +361,8 @@ function ARROW.run(o)
 	-- A flight the guide writes (`fly <place>`, node = its landing): from the flight master the player stands at, the
 	-- shortest chain of flights at its yards, then the player stands at the landing. False when the travel data has
 	-- no such flight: the goal is done as before, in place.
-	local bound, hearthReady, known = nil, 0, {}
+	local bound, hearthReady, known = o.bound, 0, {}
+	for _, id in ipairs(o.known or {}) do known[id] = true end
 	local function fly(goal)
 		local c, a, b = here()
 		local yd, land = SIM_TRAVEL.flight(c, a, b, goal.node, w.faction)
@@ -416,6 +421,7 @@ function ARROW.run(o)
 				w.turnIn(q, xp)
 				m.handins = m.handins + 1
 				m.quests[#m.quests + 1] = q
+				m.questLevels[#m.quests] = w.level
 				gain(xp)
 			end
 		elseif t == "level" then
@@ -680,7 +686,49 @@ function ARROW.run(o)
 	collectgarbage(); collectgarbage()
 	mem0 = collectgarbage("count")
 	local progressKey, realKey, revAt = "", "", 0
+	-- The character's state now, for a later start from it (a returning character, engine-returning.rs): the level,
+	-- the place, the quests done, the log with each line's count, the bags, the flight masters and the inn, and the
+	-- hand-ins of the last RECENT levels with their objective lines (the ones a returning character may not have done).
+	-- Where the run starts: the guide, its step and the arrow's first place (a returning character's first login).
+	do
+		local g, wp = E.GetGuide(), E.GetWaypoint()
+		m.guide0, m.step0, m.arrow0 = g and g.id, E.GetStepIndex(), wp and wp.label
+	end
+	local RECENT = 6
+	-- The quests a quest needs, as its accept in the guides gives them (all of them and any one of them, in one list).
+	local function needs(q)
+		local g, out = preOf[q], {}
+		for _, key in ipairs({ "preAll", "pre" }) do
+			if g and type(g[key]) == "table" then for _, p in ipairs(g[key]) do out[#out + 1] = p end end
+		end
+		return out
+	end
+	local function snap()
+		local s = { level = w.level, xp = w.xp, xpMax = w.xpMax, map = w.map, x = w.x, y = w.y, at = math.floor(now),
+			done = {}, log = {}, items = {}, known = {}, recent = {}, bound = bound, guide = E.GetGuide() and E.GetGuide().id, step = E.GetStepIndex() }
+		for q in pairs(w.completed) do s.done[#s.done + 1] = q end
+		table.sort(s.done)
+		for q, e in pairs(w.log) do
+			local lines = {}
+			for i, ob in ipairs(e.objectives) do lines[i] = { ob.numFulfilled or 0, ob.numRequired or 1, ob.type or "event" } end
+			s.log[#s.log + 1] = { q = q, title = e.title, lines = lines, pre = needs(q) }
+		end
+		table.sort(s.log, function(a, b) return a.q < b.q end)
+		for id, n in pairs(w.items) do if n > 0 then s.items[#s.items + 1] = { id, n } end end
+		table.sort(s.items, function(a, b) return a[1] < b[1] end)
+		for id in pairs(known) do s.known[#s.known + 1] = id end
+		table.sort(s.known, function(a, b) return tostring(a) < tostring(b) end)
+		for i, q in ipairs(m.quests) do
+			if (m.questLevels[i] or 0) > w.level - RECENT and not w.repeatable[q] then
+				local lines = {}
+				for k, l in ipairs(objectivesFor(q)) do lines[k] = { 0, l.required, l.type } end
+				s.recent[#s.recent + 1] = { q = q, level = m.questLevels[i], lines = lines, pre = needs(q), title = w.titles[q] }
+			end
+		end
+		return s
+	end
 	while now < limit do
+		if o.snapAt and not m.snap and w.level >= o.snapAt then m.snap = snap() end
 		if o.level and w.level >= o.level then m.reachedLevel = true; break end
 		while events[nextEvent] and events[nextEvent].at <= now do
 			local ev = events[nextEvent]
@@ -887,5 +935,6 @@ function ARROW.run(o)
 	m.xpPerMin = m.xp / math.max(1, now / 60)
 	m.guide = E.GetGuide() and E.GetGuide().id
 	m.step = E.GetStepIndex()
+	if o.snapAt then m.final = snap() end
 	return m
 end

@@ -10,12 +10,18 @@ use crate::playtest::SIMULATE;
 /// ([`crate::run::root`]), not baked in when they are built.
 /// Flights, boats and the Hearthstone come from tests/lua/sim_travel.lua, which reads the shipped travel data
 /// (addon/Polestar/Nav/TravelData.lua) as data.
-pub static ARROW_PLAYER: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
-	let read = |rel: &str| {
-		let file = crate::run::root().join(rel);
-		std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()))
-	};
-	let (player, travel) = (read("tests/lua/arrow_player.lua"), read("tests/lua/sim_travel.lua"));
+pub static ARROW_PLAYER: std::sync::LazyLock<String> =
+	std::sync::LazyLock::new(|| format!("SIM_ACT_ONLY = true\n(function()\n{}\nend)()\nSIM_ACT_ONLY = nil\n{}\n{}", SIMULATE.as_str(), SIM_TRAVEL.as_str(), read("tests/lua/arrow_player.lua")));
+
+/// Lua defining `SIM_TRAVEL` (tests/lua/sim_travel.lua: flights, boats, inns) and `TRAVEL_DATA_FILE`, the shipped
+/// travel data it loads. Part of [`ARROW_PLAYER`]; alone, it needs no open guide (a returning character's state is
+/// set with it before the login).
+pub static SIM_TRAVEL: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
 	let data = crate::run::addons_dir().join("Polestar/Nav/TravelData.lua");
-	format!("SIM_ACT_ONLY = true\n(function()\n{}\nend)()\nSIM_ACT_ONLY = nil\n{travel}\nTRAVEL_DATA_FILE = {:?}\n{player}", SIMULATE.as_str(), data.display().to_string())
+	format!("{}\nTRAVEL_DATA_FILE = {:?}", read("tests/lua/sim_travel.lua"), data.display().to_string())
 });
+
+fn read(rel: &str) -> String {
+	let file = crate::run::root().join(rel);
+	std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()))
+}
