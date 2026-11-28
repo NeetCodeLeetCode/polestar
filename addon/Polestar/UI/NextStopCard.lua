@@ -121,3 +121,85 @@ ns.On("RECALIBRATED", NSC.Look)
 ns.RegisterEvent("PLAYER_LEVEL_UP", function() ns.After(1, NSC.Look) end)
 ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", function() ns.After(1, NSC.Look) end)
 ns.OnInit(function() ns.NewTicker(NSC.EVERY, NSC.Look) end)
+
+---------------------------------------------------------------------------
+-- UI.RerouteCard, in this file with the Next stop card: the first-login card of a character that has played
+-- (Core/Reroute.lua's pick). When Polestar opened the guide that
+-- holds the character's log quests (Engine.StartingGuide: the login with no guide open, Start guide), a card on the
+-- guide window says what Polestar read and where the character goes on, with the choice of another guide. It is
+-- the Next stop card's kind of card.
+--
+--   Go on here            keeps the guide; the card goes
+--   Choose another guide  the guide menu (UI.ShowPicker)
+--   Later                 as on every card
+--
+-- Due for RC.WINDOW seconds after the pick, while the guide open is the pick, and shown once for each character
+-- (CharState().rerouteCard). Never in combat, while Polestar is hidden, over the install window or over another card.
+--
+--   UI.RerouteCard.Look()                show the card when it is due
+--   UI.RerouteCard.Model(pick, facts) -> card model
+--       pick: Reroute.Last()'s { id, held, share }; facts = { level, zone, log, title }
+--       log: the quests in the character's log; title: the guide's name
+---------------------------------------------------------------------------
+
+local RC = {}
+UI.RerouteCard = RC
+
+RC.KIND = "reroute"
+RC.EVERY = 5 -- seconds between looks while a pick is due
+RC.WINDOW = 300 -- seconds after the pick the card can still show
+
+-- A guide's name for the card: its title, or its zone's name when the title still holds a token.
+local function nameOf(g)
+	local t = g and g.title
+	if type(t) == "string" and t ~= "" and not t:find("{", 1, true) then return t end
+	local zone = g and g.zone and ns.Compat.GetMapName(g.zone)
+	return zone or L["this guide"]
+end
+
+function RC.Model(pick, facts)
+	local m = { kind = RC.KIND, icon = NSC.ICON, iconColor = "accent", titleColor = "text", head = L["WHERE TO START"] }
+	if facts.zone then
+		m.facts = format(L["Level %d, %s, %d quests in your log"], facts.level, facts.zone, facts.log)
+	else
+		m.facts = format(L["Level %d, %d quests in your log"], facts.level, facts.log)
+	end
+	m.title = format(L["Go on in %s"], facts.title)
+	m.giver = format(L["%d of your quests are in this guide, so Polestar opened it for you."], pick.held)
+	m.route = format(L["You have done about %d%% of it. Starting from your first zone would send you back for quests you left."],
+		math.floor((pick.share or 0) * 100 + 0.5))
+	m.act = { label = L["Go on here"], run = function()
+		CT().Hide()
+		return true
+	end }
+	m.more = { label = L["Choose another guide"], run = function()
+		CT().Hide()
+		if UI.ShowPicker then UI.ShowPicker() end
+		return true
+	end }
+	return m
+end
+
+-- The card's look: the pick still due, the guide open is the pick, nothing in the way.
+function RC.Look()
+	local R, E = ns.Reroute, ns.Engine
+	local pick = R and R.Last()
+	if not pick or pick.told or GetTime() - pick.at > RC.WINDOW then return end
+	local st = ns.CharState()
+	if st.rerouteCard then return end
+	local g = E and E.GetGuide and E.GetGuide()
+	if not (g and g.id == pick.id) then return end
+	local T = CT()
+	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() or T.current then return end
+	local welcome = _G.PolestarWelcome
+	if welcome and welcome:IsShown() then return end
+	local level = ns.Compat.GetPlayerInfo().level or 1
+	local facts = { level = level, zone = ns.Compat.GetZoneText(), log = #ns.Compat.GetLogQuests(), title = nameOf(g) }
+	if facts.zone == "" then facts.zone = nil end
+	if T.ShowCard(RC.Model(pick, facts)) then
+		pick.told = true
+		st.rerouteCard = true
+	end
+end
+
+ns.OnInit(function() ns.NewTicker(RC.EVERY, RC.Look) end)

@@ -7,6 +7,7 @@
 --
 --   R.Starts(player, engine, guides) -> { entry, ... }   most held first, then the most left to do
 --   R.Start(player, engine, guides) -> id | nil          the first of Starts when it holds R.MIN_HELD quests or more
+--   R.Last() -> entry | nil   the last pick of Start, with `at` (GetTime()): the first-login card tells it
 --
 -- player: Compat.GetPlayerInfo()'s { level, faction, race, class }. engine, guides: the Engine (its ProgressOf and
 -- Outgrown) and the guide registry (Guides), as the Engine holds them.
@@ -80,8 +81,14 @@ function R.Starts(player, E, G)
 	return out
 end
 
+local last
+
 function R.Start(player, engine, guides)
 	local top = R.Starts(player, engine, guides)[1]
-	if top and top.held >= R.MIN_HELD then return top.id end
-	return nil
+	if not (top and top.held >= R.MIN_HELD) then return nil end
+	top.at = GetTime()
+	last = top
+	return top.id
 end
+
+function R.Last() return last end
