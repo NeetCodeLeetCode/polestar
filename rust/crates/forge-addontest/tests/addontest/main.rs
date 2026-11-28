@@ -205,6 +205,8 @@ mod engine_professions;
 mod engine_rare_drops;
 #[path = "engine-repeatable.rs"]
 mod engine_repeatable;
+#[path = "engine-reroute.rs"]
+mod engine_reroute;
 #[path = "engine-reset.rs"]
 mod engine_reset;
 #[path = "engine-review.rs"]
@@ -215,8 +217,6 @@ mod engine_route_advice_reads;
 mod engine_route_picks;
 #[path = "engine-routes.rs"]
 mod engine_routes;
-#[path = "engine-reroute.rs"]
-mod engine_reroute;
 #[path = "engine-routing-state.rs"]
 mod engine_routing_state;
 #[path = "engine-scenarios.rs"]
@@ -587,8 +587,6 @@ mod ui_lookup;
 mod ui_materials;
 #[path = "ui-movers.rs"]
 mod ui_movers;
-#[path = "ui-reroute-card.rs"]
-mod ui_reroute_card;
 #[path = "ui-next-stop-card.rs"]
 mod ui_next_stop_card;
 #[path = "ui-options.rs"]
@@ -615,6 +613,8 @@ mod ui_quest_unlocks;
 mod ui_quick_settings;
 #[path = "ui-report-settings.rs"]
 mod ui_report_settings;
+#[path = "ui-reroute-card.rs"]
+mod ui_reroute_card;
 #[path = "ui-route.rs"]
 mod ui_route;
 #[path = "ui-route-advice-card.rs"]
