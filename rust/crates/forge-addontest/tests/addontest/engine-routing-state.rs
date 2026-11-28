@@ -140,3 +140,26 @@ fn recalibrate_is_counted() {
 	);
 	assert_eq!(out, vec![json!([2, 7])]);
 }
+
+// Clear routing report: the report forgets the past (the Recalibrate count, the last weighings, the reorder's last
+// measurement); the arrow, the setting and the guide stay as they were.
+#[test]
+fn clearing_the_history_forgets_the_report_and_leaves_the_arrow_alone() {
+	let out = run(
+		&guide(0),
+		r#"Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHereAim", true); flush(); E.Recalibrate(); stub.advance(3)"#,
+		r#"
+		local before = E.RoutingState()
+		local step = E.GetStepIndex()
+		local had = { recal = before.recalibrated ~= nil, last = before.reorder.last ~= nil }
+		E.ClearRoutingHistory()
+		local s = E.RoutingState()
+		emit({ had, { s.recalibrated == nil, s.reorder.last == nil, s.aim.last == nil, s.aim.why == nil, s.reorder.on, s.aim.on, E.GetStepIndex() == step } })
+		-- The next Recalibrate counts from one again.
+		E.Recalibrate()
+		emit(E.RoutingState().recalibrated.count)"#,
+	);
+	assert_eq!(out[0][0], json!({ "recal": true, "last": true }));
+	assert_eq!(out[0][1], json!([true, true, true, true, true, true, true]));
+	assert_eq!(out[1], json!(1));
+}

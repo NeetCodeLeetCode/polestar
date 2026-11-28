@@ -129,3 +129,7 @@ local function section(add)
 end
 
 RR.AddSection("next stop", section, "before")
+
+RR.AddClearer("Next stop looks", function()
+	if ns.NextStopLog then ns.NextStopLog.Clear() end
+end)

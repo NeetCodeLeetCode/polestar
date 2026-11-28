@@ -191,6 +191,7 @@ Good to know:
   opens the window too, and [issues](https://github.com/fitzforge/polestar/issues)
   are welcome as well. **Copy routing report** in the guide menu (or `/polestar routing`)
   copies why the arrow and the steps were chosen, with no player names.
+  **Clear routing report** (or `/polestar routing clear`) forgets its history.
   The release's `SHA256SUMS` holds the zips' checksums.
 
 ## What it is

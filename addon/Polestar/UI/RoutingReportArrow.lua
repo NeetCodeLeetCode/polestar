@@ -159,3 +159,8 @@ RR.AddSection("arrow", function(add)
 	bannerLine(add)
 	logLines(add)
 end, "before")
+
+RR.AddClearer("arrow log", function()
+	local AL = log()
+	if AL then AL.Clear() end
+end)
