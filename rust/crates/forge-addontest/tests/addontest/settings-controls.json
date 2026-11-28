@@ -2497,6 +2497,30 @@
    ]
   },
   {
+   "id": "fork.travelShown",
+   "kind": "toggle",
+   "label": "Show the way the arrow takes on a flight step",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
+   "id": "fork.passedWork",
+   "kind": "toggle",
+   "label": "Passed quests come back on the way",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
+   "id": "fork.onTheWayToast",
+   "kind": "toggle",
+   "label": "Say on screen why the arrow leaves the guide",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "fork.deathskipCap",
    "kind": "toggle",
    "label": "Deathskips stop at level 10",
