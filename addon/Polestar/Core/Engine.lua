@@ -16901,7 +16901,7 @@ end
 function Engine.AimWhileHere(i)
 	local cur = Own.hereOn[i or 1]
 	if not (cur and guide and current) then return false end
-	if not Own.hereAimAt(cur) then return false end
+	if not Own.move("player", "aim", cur.goal, "clicked a line", function() return Own.hereAimAt(cur) end, function() return aim == cur.goal end, { wrote = { step = cur.s, yards = cur.d } }) then return false end
 	evaluate()
 	return true
 end
@@ -16966,6 +16966,8 @@ Own.autoLast = { n = 0, quest = {}, value = {}, score = {}, secs = {} }
 function Own.autoNote(why, took)
 	local last = Own.autoLast
 	last.why, last.at = why, GetTime()
+	-- A move is in the Course log already; an answer that moved nothing goes there too.
+	if not took and ns.Course then ns.Course.Note("aim", why, Own.autoDetail()) end
 	return took or false
 end
 
@@ -17152,6 +17154,7 @@ function Own.hereAutoAim(c, px, py)
 	local first, score, secs, later = Plan.Best(n, m, px, py, Own.HERE_WINDING / Own.HERE_SPEED, Own.AIM_FLOOR, limit)
 	local last = Own.autoLast
 	last.n, last.m, last.first, last.score0, last.secs0, last.later, last.held, last.limit = n, m, first, score, secs, later, held, limit
+	last.scored = now
 	for i = 1, n do
 		last.quest[i], last.value[i], last.score[i], last.secs[i] = Own.autoE[i].goal.quest, Plan.value[i], Plan.score[i], Plan.secs[i]
 	end
@@ -17183,7 +17186,7 @@ end
 -- Line e becomes the arrow's aim by Own.hereAutoAim, with the m next stops of the guide in ns.StopPlanner
 -- (gx, gy) kept: its scores are measured through them until the arrow goes back.
 function Own.hereAutoTake(e, c, m)
-	if not Own.hereAimAt(e) then return false end
+	if not Own.move("aim", "aim", e.goal, "took a line", function() return Own.hereAimAt(e) end, function() return Own.autoGoal ~= nil end, Own.autoDetail(e)) then return false end
 	local Plan = ns.StopPlanner
 	Own.autoGoal, Own.autoStep, Own.autoC, Own.autoM, Own.autoMinD, Own.autoKind = e.goal, current, c, m, nil, e.kind
 	for k = 1, m do Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] = Plan.gx[k], Plan.gy[k], Own.autoGG[k] end
@@ -17209,7 +17212,8 @@ end
 function Own.hereAutoRelease(cool, why)
 	local goal = Own.autoGoal
 	if cool and goal then Own.hereAutoRest(goal) end
-	Own.autoGoal, Own.autoMinD, aim = nil, nil, nil
+	Own.autoGoal, Own.autoMinD = nil, nil
+	Own.move("aim", "aim", nil, why, function() aim = nil end, nil, Own.autoDetail())
 	return Own.autoNote(why or "went back to the guide", true)
 end
 
@@ -17432,7 +17436,7 @@ function Own.orderRelease(cool)
 		st.drop, st.dropLive = was, computed
 	end
 	if was and pin == was then
-		Own.view(nil)
+		Own.move("reorder", "view", nil, st.why, function() Own.view(nil) end, nil, Own.orderDetail(st))
 		return true
 	end
 	return false
@@ -17487,21 +17491,23 @@ function Own.orderTake(s, plan, d)
 	-- A done step on screen would hold the arrow on nothing (Own.view latches it as done).
 	if stepDone(s) then return false end
 	local st = Own.orderOf()
-	st.pin, st.min = s, d
-	st.plan, st.rest = st.plan or {}, st.rest or {}
-	st.restXp = ns.StepOrder.mode == "xp"
-	for k = 1, math.max(#st.plan, #st.rest) do st.plan[k], st.rest[k] = nil, nil end
-	for k = 1, #plan do st.plan[k], st.rest[k] = plan[k], plan[k] end
-	Own.view(s)
-	Own.hereDirty = true
-	return true
+	return (Own.move("reorder", "view", s, st.why, function()
+		st.pin, st.min = s, d
+		st.plan, st.rest = st.plan or {}, st.rest or {}
+		st.restXp = ns.StepOrder.mode == "xp"
+		for k = 1, math.max(#st.plan, #st.rest) do st.plan[k], st.rest[k] = nil, nil end
+		for k = 1, #plan do st.plan[k], st.rest[k] = plan[k], plan[k] end
+		Own.view(s)
+		Own.hereDirty = true
+		return true
+	end, function() return Own.orderOf().pin ~= nil end, Own.orderDetail(st, d)))
 end
 
 -- One arrival poll of the reorder, from world position c, px, py: take, keep, switch or hand back the
 -- step on screen. Outside combat, with nothing blocking (Own.hereBlocked), no step of the player's
 -- own on screen (Next, Prev and Goto stay theirs) and no arrow target of theirs. True when the step on
 -- screen changed.
-function Own.orderTick(c, px, py)
+function Own.orderPoll(c, px, py)
 	local Order = ns.StepOrder
 	local st = guide and Own.orderOf()
 	-- Only a leveling guide moves: a class, dungeon or attunement guide is done in its own order (Own.everyStep).
@@ -17519,7 +17525,7 @@ function Own.orderTick(c, px, py)
 	if st.pin and pin ~= st.pin and stepDone(st.pin) and (pin == nil or pin > st.pin) then
 		st.pin, st.plan, st.min = nil, nil, nil
 		if pin then
-			Own.view(nil)
+			Own.move("reorder", "view", nil, "the step shown was done", function() Own.view(nil) end, nil, Own.orderDetail(st))
 			moved = true
 		end
 	end
@@ -17618,6 +17624,18 @@ function Own.orderTick(c, px, py)
 	for k = 1, n do plan[k] = win[Order.order[k]].s end
 	st.why = "showing the step that walks least"
 	return Own.orderTake(win[best].s, plan, Own.orderFar(Order, best, px, py))
+end
+
+-- The poll above, and the answer that moved nothing goes in the Course log with what the poll measured.
+function Own.orderTick(c, px, py)
+	local t0 = GetTime()
+	local moved = Own.orderPoll(c, px, py)
+	local C, st = ns.Course, guide and Own.orderOf()
+	if C and st and st.why and st.why ~= "off" and not moved then
+		local last = C.Last("reorder")
+		if not (last and last.at >= t0) then C.Note("reorder", st.why, Own.orderDetail(st)) end
+	end
+	return moved
 end
 
 -- The steps the route plays from the live one, in the order shown: the reorder's plan while the
@@ -17813,7 +17831,7 @@ function Engine.ClearRoutingHistory()
 	Own.recalAt, Own.recalN = nil, nil
 	local last = Own.autoLast
 	last.n, last.m, last.first, last.score0, last.secs0, last.later, last.held, last.limit = 0, nil, nil, nil, nil, nil, nil, nil
-	last.why, last.at = nil, nil
+	last.why, last.at, last.scored = nil, nil, nil
 	for _, st in pairs(Own.orderStates) do st.last = nil end
 end
 
@@ -19142,6 +19160,59 @@ function Engine.StartGate(id)
 		preTitle = gate.pre and titleOfQuest(gate.pre, gate.preTitles) or nil,
 		giver = a and (ns.Names.Npc(a.npc) or a.npcName or ns.Names.Object(a.object) or a.objName or ns.Names.Item(a.item) or a.itemName) or nil,
 		map = a and a.map or nil,
+	}
+end
+
+-- The one door for the fork's planned moves of the step on screen and of the arrow's aim (Core/Course/Course.lua):
+-- the Course records the move and, with its claims on, lets one planner at a time hold the arrow. Without the
+-- Course it runs `apply`. -> ok, what apply returned
+function Own.move(who, what, arg, why, apply, alive, detail)
+	local C = ns.Course
+	if C and C.Move then return C.Move(who, what, arg, why, apply, alive, detail) end
+	local r = apply()
+	return r ~= false, r
+end
+
+-- What the arrow that takes objectives weighed in its last poll, for the Course log (Core/Course/Course.lua): each
+-- line with its value, the seconds it adds, its score, and the best path's score through the guide's next stops.
+function Own.autoDetail(e)
+	local last = Own.autoLast
+	if not last.scored or last.n == 0 then return nil end
+	local offers = {}
+	for i = 1, last.n do
+		offers[i] = {
+			source = "aim", id = "q:" .. tostring(last.quest[i]), xp = last.value[i], walk = last.secs[i], score = last.score[i],
+			chain = i == last.first and last.later or nil, verdict = i == last.first and "won" or i == last.held and "held" or "lost",
+		}
+	end
+	return {
+		offers = offers,
+		wrote = e and { step = e.s, line = e.kind, yards = e.d and math.floor(e.d + 0.5) or nil } or nil,
+		score = {
+			best = last.score0, secs = last.secs0, later = last.later, limit = last.limit, lines = last.n, stops = last.m,
+			trigger = Own.AIM_TRIGGER, release = Own.AIM_RELEASE, margin = Own.AIM_MARGIN, age = math.floor(GetTime() - last.scored + 0.5),
+		},
+	}
+end
+
+-- What the step reorder measured in its last poll, for the Course log: each step of the window (the guide's order)
+-- with its XP and work seconds and its place in the best order, and the walking of the best order and the guide's own.
+function Own.orderDetail(st, yards)
+	local last, win = st and st.last, st and st.win
+	if not (last and win and last.at) then return nil end
+	local per, rank, offers = last.per or 0, {}, {}
+	for k = 1, last.n do rank[last.order[k]] = k end
+	for i = 1, math.min(win.n or 0, 8) do
+		local w = win[i]
+		offers[i] = { source = "reorder", id = "s:" .. tostring(w.s), xp = w.xp, work = w.work, rank = rank[w.s], verdict = rank[w.s] == 1 and "first" or "later" }
+	end
+	return {
+		offers = offers,
+		wrote = yards and { yards = math.floor(yards + 0.5) } or nil,
+		score = {
+			own = last.base * per, best = last.cost * per, saved = last.saved, steps = last.n, xpOrder = last.xp and true or false,
+			take = Own.ORDER_TAKE, release = Own.ORDER_RELEASE, switch = Own.ORDER_SWITCH, age = math.floor(GetTime() - last.at + 0.5),
+		},
 	}
 end
 

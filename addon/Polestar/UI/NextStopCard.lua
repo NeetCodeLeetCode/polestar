@@ -111,10 +111,21 @@ local function go(place, rate)
 	end
 	local Nav = ns.Nav
 	if not (Nav and Nav.SetTarget and Nav.StartTrip) then return false end
-	local target = Nav.SetTarget(place.map, place.x, place.y, place.name, place.f)
-	if not target then return false end
-	if not Nav.StartTrip(target, place.name, L["Next stop"]) then return false end
-	trip = { place = place, rate = rate, target = target }
+	local function start()
+		local target = Nav.SetTarget(place.map, place.x, place.y, place.name, place.f)
+		if not target then return false end
+		if not Nav.StartTrip(target, place.name, L["Next stop"]) then return false end
+		trip = { place = place, rate = rate, target = target }
+		return true
+	end
+	-- Go is the player's word: the Course records it and never refuses it (Core/Course/Course.lua).
+	local started
+	if ns.Course then
+		started = ns.Course.Move("player", "trip", place, "Go on the Next stop card", start, function() return Nav.Trip and Nav.Trip() ~= nil end)
+	else
+		started = start()
+	end
+	if not started then return false end
 	if not holding then holding = ns.NewTicker(NSC.HOLD_EVERY, NSC.Hold) end
 	local T = CT()
 	if T and T.Hide then T.Hide() end

@@ -1,0 +1,253 @@
+//! The Course (addon/Polestar/Core/Course/Course.lua) at the Engine's writers: the step reorder moves the step on
+//! screen through Own.move, so the Course logs each move and, with fork.courseClaims on, refuses a planner while
+//! another holds the arrow. With the claims off (the default) nothing about the walk changes: engine-live-order.rs
+//! holds the walks. Real Core manifest, stub world, a simulated player that follows only the arrow.
+//!
+//! Elwynn here is 3000 yd across (30 yd per map percent on x) and 2000 yd high (20 yd per percent on y).
+
+use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
+use serde_json::{json, Value};
+
+const WORLD: &str = r#"
+local w = stub.world
+w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+w.level = 5
+w.zone, w.subzone = "Elwynn Forest", ""
+w.moveTo(1429, 47.6, 45.1)
+w.onQuest(33, { 8 }, "Wolves Across the Border")
+w.onQuest(7, { { required = 10, fulfilled = 8 } }, "Kobold Camp Cleanup")
+w.onQuest(60, { { required = 5, fulfilled = 1 } }, "Candles")
+"#;
+
+// QUEST maps a step's "step:goal" to the quest whose work is done there.
+const HELPERS: &str = r#"
+E = Polestar.Engine
+w = stub.world
+function flush() stub.advance(0.6) end
+function at(x, y) w.moveTo(1429, x, y); stub.advance(1.2) end
+-- The step on screen, and the one the guide is live on.
+function shown() return E.GetStepIndex() end
+-- Walk to what the arrow leads to, 3.5 yd every 0.5 s (7 yd/s); at its place the quest's work is done.
+function follow(limit)
+	local secs, yards, seen, last = 0, 0, {}, nil
+	while secs < limit do
+		local x = E.GetWaypoint()
+		if not x then break end
+		local key = x.stepIndex .. ":" .. x.goalIndex
+		if key ~= last and QUEST[key] then seen[#seen + 1] = key end
+		last = key
+		local dx, dy = (x.x - w.x) * 30, (x.y - w.y) * 20
+		local d = math.sqrt(dx * dx + dy * dy)
+		if d <= 5 then
+			if QUEST[key] then w.finish(QUEST[key]) end
+			stub.advance(0.6)
+			secs = secs + 0.6
+		else
+			local step = math.min(d, 3.5)
+			w.moveTo(1429, w.x + dx / d * step / 30, w.y + dy / d * step / 20)
+			stub.advance(0.5)
+			yards, secs = yards + step, secs + 0.5
+		end
+	end
+	return { table.concat(seen, " "), math.floor(yards / 10 + 0.5) * 10 }
+end
+"#;
+
+fn kill(title: &str, quest: u32, npc: u32, x: f64, y: f64) -> String {
+	format!(r#"{{ title = "{title}", goals = {{ {{ t = "kill", target = "{title}", npc = {npc}, count = 8, quest = {quest}, oi = 1, map = 1429, x = {x}, y = {y} }} }} }},"#)
+}
+
+fn guide(steps: &str, quests: &str) -> String {
+	format!(
+		r#"
+Polestar.RegisterGuide({{ id = "test/order", pack = "test", title = "Order", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})
+QUEST = {{ {quests} }}
+"#
+	)
+}
+
+fn run(fork: &str, guide: &str, setup: &str, script: &str) -> Vec<Value> {
+	let saved = format!(r#"PolestarCharDB = {{ schema = 1, guide = "test/order" }}; PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}"#);
+	emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: WORLD.into(),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		saved: vec![("Polestar".into(), saved)],
+		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, setup, script].join("\n"),
+		..Default::default()
+	})
+}
+
+const ON: &str = r#"Polestar.Set("behavior.stepReorder", true); flush()"#;
+
+// The wolves 800 yd south of the player, then the vermin 500 yd south on the way: the guide walks past them.
+fn way_back() -> String {
+	guide(&format!("{}{}", kill("Wolves", 33, 299, 47.6, 85.0), kill("Vermin", 7, 6, 47.6, 70.0)), r#"["1:1"] = 33, ["2:1"] = 7"#)
+}
+
+// The Course's moves as `who what result arg` lines (the decisions that moved nothing are left out).
+const LOG: &str = r#"
+function moves()
+	local out = {}
+	for _, e in ipairs(Polestar.Course.Log()) do
+		if e.what then out[#out + 1] = table.concat({ e.who, e.what, e.result, e.arg or "nil" }, " ") end
+	end
+	return out
+end"#;
+
+#[test]
+fn the_reorder_moves_the_step_through_the_course_and_the_log_says_so() {
+	let out = run("", &way_back(), &format!("{LOG}\n{ON}"), r#"emit(shown()); emit(moves())"#);
+	assert_eq!(out, vec![json!(2), json!(["reorder view done 2"])]);
+}
+
+#[test]
+fn a_walk_with_the_claims_on_and_no_other_planner_is_the_same_walk() {
+	let out = run("courseClaims = true", &way_back(), &format!("{LOG}\n{ON}"), r#"emit(shown()); emit(follow(300))"#);
+	assert_eq!(out, vec![json!(2), json!(["2:1 1:1", 790])]);
+}
+
+#[test]
+fn with_the_claims_on_the_reorder_does_not_take_the_arrow_from_another_planner() {
+	// The objective arrow holds the arrow (a claim that stays up while its move holds): the reorder is refused.
+	let hold = r#"Polestar.Course.Move("aim", "aim", { quest = 7 }, "took a line", function() end, function() return true end)"#;
+	let out = run("courseClaims = true", &way_back(), &format!("{LOG}\n{hold}\n{ON}"), r#"emit(shown()); emit(moves())"#);
+	assert_eq!(out, vec![json!(1), json!(["aim aim done quest 7", "reorder view refused 2"])]);
+}
+
+#[test]
+fn with_the_claims_off_the_reorder_takes_the_step_whoever_held_the_arrow() {
+	let hold = r#"Polestar.Course.Move("aim", "aim", { quest = 7 }, "took a line", function() end, function() return true end)"#;
+	let out = run("", &way_back(), &format!("{LOG}\n{hold}\n{ON}"), r#"emit(shown()); emit(moves())"#);
+	assert_eq!(out, vec![json!(2), json!(["aim aim done quest 7", "reorder view done 2"])]);
+}
+
+#[test]
+fn the_step_goes_back_to_the_live_one_through_the_course_too() {
+	// Walking far from the step shown hands it back: the release goes through the door as well.
+	let out = run("", &way_back(), &format!("{LOG}\n{ON}"), r#"at(47.6, 5); at(47.6, 5); emit(moves())"#);
+	let moves = out[0].as_array().unwrap();
+	assert_eq!(moves[0], json!("reorder view done 2"), "{out:?}");
+	assert!(moves.iter().any(|m| m.as_str().unwrap().starts_with("reorder view released")), "{out:?}");
+}
+
+// The log holds what the reorder weighed: each step of the window with its place in the best order, the walking of
+// the best order against the guide's own, and what it wrote. A poll that moves nothing is logged as kept.
+#[test]
+fn the_reorder_logs_what_it_weighed_and_why_it_kept_the_step() {
+	let script = r#"
+		local took
+		for _, e in ipairs(Polestar.Course.Log()) do
+			if e.result == "done" then took = took or e end
+		end
+		at(47.6, 44); at(47.6, 43)
+		local kept = Polestar.Course.Last("reorder")
+		emit({ result = took.result, wrote = took.wrote, offers = took.offers, saved = took.score.saved > 0, own = took.score.own > took.score.best, kept = kept.result, keptWhy = kept.why, keptOffers = #kept.offers })"#;
+	let out = run("", &way_back(), &format!("{LOG}\n{ON}"), script);
+	let o = &out[0];
+	assert_eq!(o["result"], "done");
+	assert_eq!(o["wrote"]["step"], 2);
+	assert_eq!(o["offers"][0]["id"], "s:1");
+	assert_eq!(o["offers"][0]["verdict"], "later");
+	assert_eq!(o["offers"][1]["id"], "s:2");
+	assert_eq!(o["offers"][1]["verdict"], "first");
+	assert_eq!(o["offers"][1]["rank"], 1);
+	assert_eq!(o["saved"], true);
+	assert_eq!(o["own"], true);
+	assert_eq!(o["kept"], "kept");
+	assert_eq!(o["keptOffers"], 2);
+}
+
+// The arrow that takes objectives logs the lines it scored, the best one's score and what it took.
+#[test]
+fn the_arrow_that_takes_a_line_logs_the_lines_it_scored() {
+	let script = r#"
+		Polestar.Set("behavior.whileHereAim", true); stub.advance(3)
+		at(47.6, 45.1); at(47.6, 45.1)
+		local took
+		for _, e in ipairs(Polestar.Course.Log()) do
+			if e.who == "aim" and e.result == "done" then took = took or e end
+		end
+		emit(took or Polestar.Course.Log())"#;
+	let near = guide(&format!("{}{}", kill("Wolves", 33, 299, 47.6, 85.0), kill("Vermin", 7, 6, 47.6, 43.0)), r#"["1:1"] = 33, ["2:1"] = 7"#);
+	let out = run("", &near, "", script);
+	let e = &out[0];
+	assert_eq!(e["what"], "aim", "{out:?}");
+	assert_eq!(e["wrote"]["quest"], 7, "{out:?}");
+	assert_eq!(e["offers"][0]["id"], "q:7", "{out:?}");
+	assert_eq!(e["offers"][0]["verdict"], "won", "{out:?}");
+	assert!(e["offers"][0]["score"].as_f64().unwrap() > 0.0, "{out:?}");
+	assert!(e["score"]["best"].as_f64().unwrap() > 0.0, "{out:?}");
+}
+
+// The invariant of the Course: the arrow leads to a goal of the step on screen, at every poll of a walk. A planner
+// that moves the step (the reorder) moves it with the arrow, so the text and the arrow cannot name two places.
+#[test]
+fn the_arrow_leads_in_the_step_on_screen_at_every_poll_of_the_walk() {
+	let script = r#"
+		local disagree, polls = 0, 0
+		for _ = 1, 600 do
+			local x = E.GetWaypoint()
+			if not x then break end
+			polls = polls + 1
+			if x.stepIndex ~= E.GetStepIndex() then disagree = disagree + 1 end
+			local dx, dy = (x.x - w.x) * 30, (x.y - w.y) * 20
+			local d = math.sqrt(dx * dx + dy * dy)
+			if d <= 5 then
+				local key = x.stepIndex .. ":" .. x.goalIndex
+				if QUEST[key] then w.finish(QUEST[key]) end
+				stub.advance(0.6)
+			else
+				local step = math.min(d, 3.5)
+				w.moveTo(1429, w.x + dx / d * step / 30, w.y + dy / d * step / 20)
+				stub.advance(0.5)
+			end
+		end
+		emit({ disagree = disagree, walked = polls > 100 })"#;
+	let out = run("", &way_back(), ON, script);
+	assert_eq!(out, vec![json!({ "disagree": 0, "walked": true })]);
+}
+
+/// Parity probe for fork.courseClaims: every character, the guide's order and Fastest XP, claims off against on.
+/// SCENARIO_FAMILY=calm|life|levels|toggle|chaos, SCENARIO_SEEDS=1-3, SCENARIO_ONLY=<part of a name>, SCENARIO_SECONDS.
+#[test]
+#[ignore = "probe"]
+fn probe_claims_parity() {
+	use super::engine_scenarios::{play, seeded, CHARS, FASTEST};
+	let family = std::env::var("SCENARIO_FAMILY").unwrap_or_else(|_| "calm".into());
+	let kinds: Vec<&str> = match family.as_str() {
+		"calm" => vec![],
+		"life" => vec!["die", "wander", "afk", "abandon"],
+		"chaos" => vec!["die", "wander", "afk", "abandon", "level", "toggle", "recalibrate"],
+		other => panic!("unknown family {other}"),
+	};
+	let (lo, hi) = {
+		let v = std::env::var("SCENARIO_SEEDS").unwrap_or_else(|_| "1-1".into());
+		let (a, b) = v.split_once('-').unwrap_or((&v, &v));
+		(a.parse::<u64>().unwrap(), b.parse::<u64>().unwrap())
+	};
+	let secs: u32 = std::env::var("SCENARIO_SECONDS").ok().and_then(|v| v.parse().ok()).unwrap_or(3600);
+	let only = std::env::var("SCENARIO_ONLY").unwrap_or_default();
+	let n = |m: &Value, k: &str| m[k].as_f64().unwrap_or(0.0);
+	for c in CHARS.iter().filter(|c| only.is_empty() || c.0.contains(&only)) {
+		for seed in lo..=hi {
+			for (arm, base) in [("D", seeded(c, seed, secs, &kinds)), ("F", seeded(c, seed, secs, &kinds).with(FASTEST))] {
+				let off = play(&base);
+				let on = play(&base.clone().with(&[("fork.courseClaims", "true")]));
+				eprintln!(
+					"{:<18} {family} seed {seed} {arm}: off {:>5.0}s lv{} {:>6.0} yd {} rev | on {:>5.0}s lv{} {:>6.0} yd {} rev | on/off time {:.3}",
+					c.0,
+					n(&off, "seconds"),
+					n(&off, "level"),
+					n(&off, "yards"),
+					n(&off, "reversals"),
+					n(&on, "seconds"),
+					n(&on, "level"),
+					n(&on, "yards"),
+					n(&on, "reversals"),
+					n(&on, "seconds") / n(&off, "seconds").max(1.0)
+				);
+			}
+		}
+	}
+}
