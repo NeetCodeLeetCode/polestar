@@ -60,6 +60,7 @@
 	<Script file="RoutingReportNextStop.lua"/>
 	<Script file="RoutingReportCourse.lua"/>
 	<Script file="RoutingReportPace.lua"/>
+	<Script file="RoutingReportGuideOrder.lua"/>
 	<Script file="RoutingReportOnTheWay.lua"/>
 	<Script file="RoutingReportAdvice.lua"/>
 	<Script file="Packs.lua"/>
