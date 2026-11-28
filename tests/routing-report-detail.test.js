@@ -248,5 +248,17 @@ test('the guide order section says whether the order is on and lists the guides 
 		Polestar.GuideOrder.Apply({ id = "forever/none" }, {})
 		emit({ text = before })`);
 	assert.ok(lineWith(out.text, 'Improved guide order: on'), out.text);
-	assert.ok(lineWith(out.text, 'no guide moved this session'), out.text);
+	assert.ok(lineWith(out.text, 'applied to no guide when the guides were read in'), out.text);
+});
+
+test('the guide order section shows the saving for the guide in use only', () => {
+	const [out] = run(`
+		uistub.setGuide(uistub.elwynn, 3)
+		Polestar.GuideOrder.Moved = function() return { { id = "other/guide", runs = 1, seconds = 526 }, { id = "this/guide", runs = 2, seconds = 90 } } end
+		Polestar.Engine.GetGuide = function() return { id = "this/guide" } end
+		emit({ text = report() })`);
+	assert.ok(lineWith(out.text, 'applied to 2 guide(s) when the guides were read in'), out.text);
+	assert.ok(lineWith(out.text, 'Guide order, this guide: 2 run(s) moved, about 90 s'), out.text);
+	assert.ok(lineWith(out.text, 'Guide order, applied at load: other/guide, 1 run(s) moved'), out.text);
+	assert.ok(!out.text.includes('526'), out.text);
 });
