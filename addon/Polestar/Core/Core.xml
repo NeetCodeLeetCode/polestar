@@ -16,6 +16,8 @@
 	<Script file="Import.lua"/>
 	<Script file="Search.lua"/>
 	<Script file="ForkFlags.lua"/>
+	<Script file="GuideOrderData.lua"/>
+	<Script file="GuideOrder.lua"/>
 	<Script file="FieldRoute.lua"/>
 	<Script file="StopPlanner.lua"/>
 	<Script file="NextStop.lua"/>

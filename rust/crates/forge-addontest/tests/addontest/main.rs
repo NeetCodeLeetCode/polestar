@@ -143,6 +143,10 @@ mod engine_grind;
 mod engine_group_default;
 #[path = "engine-guide-end.rs"]
 mod engine_guide_end;
+#[path = "engine-guide-order.rs"]
+mod engine_guide_order;
+#[path = "engine-guide-order-sim.rs"]
+mod engine_guide_order_sim;
 #[path = "engine-heights.rs"]
 mod engine_heights;
 #[path = "engine-held-quests.rs"]

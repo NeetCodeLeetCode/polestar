@@ -240,3 +240,13 @@ test('the guide window\'s menu has a Clear routing report row next to Copy routi
 	assert.equal(out.enabled, true);
 	assert.equal(out.tip, true);
 });
+
+test('the guide order section says whether the order is on and lists the guides it moved', () => {
+	const [out] = run(`
+		uistub.setGuide(uistub.elwynn, 3)
+		local before = report()
+		Polestar.GuideOrder.Apply({ id = "forever/none" }, {})
+		emit({ text = before })`);
+	assert.ok(lineWith(out.text, 'Improved guide order: on'), out.text);
+	assert.ok(lineWith(out.text, 'no guide moved this session'), out.text);
+});
