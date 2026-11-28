@@ -45,6 +45,8 @@ pub(crate) struct Scene {
 pub(crate) const SUGGEST: &str = "suggest";
 /// The guide the addon opened by itself at the login (behavior.autoSelectGuide: Engine.StartingGuide), kept.
 pub(crate) const LOGIN: &str = "login";
+/// The guide of the area a returning character wandered into (engine-returning.rs: WANDER.guide).
+pub(crate) const WANDER: &str = "wander";
 
 impl Scene {
 	pub fn new(faction: &'static str, race: &'static str, class: &'static str, level: u32, guide: &'static str) -> Scene {
@@ -121,6 +123,8 @@ emit(ARROW.run({{ seconds = {seconds}, {stop} mount = {mount}, explain = {explai
 				"E.SetGuide(Polestar.Guides.Suggest()); stub.advance(0.25)".to_string()
 			} else if s.guide == LOGIN {
 				String::new()
+			} else if s.guide == WANDER {
+				"E.SetGuide(WANDER.guide); stub.advance(0.25)".to_string()
 			} else {
 				format!("E.SetGuide(\"{}\"); stub.advance(0.25)", s.guide)
 			},

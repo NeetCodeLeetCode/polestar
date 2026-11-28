@@ -936,5 +936,7 @@ function ARROW.run(o)
 	m.guide = E.GetGuide() and E.GetGuide().id
 	m.step = E.GetStepIndex()
 	if o.snapAt then m.final = snap() end
+	-- A returning character's start, as the scene set it (engine-returning.rs: the wander).
+	m.wander = o.wander
 	return m
 end
