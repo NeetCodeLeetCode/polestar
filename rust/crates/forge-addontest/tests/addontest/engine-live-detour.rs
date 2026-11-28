@@ -215,12 +215,31 @@ fn mobs_above_the_players_level_are_not_taken() {
 	assert_eq!(out, vec![json!("1:1")]);
 }
 
+// A hand-in or a pick-up line that shows takes the arrow before any objective (Own.hereAutoStop): the talk saves the
+// walk back to that NPC. The wolves are 460 yd south of the player; step 6 is the NPC's.
+fn stop_at(x: &str, goal: &str, script: &str) -> Vec<Value> {
+	let step = format!(r#"{{ title = "Maybell", goals = {{ {{ {goal}, npc = 251, npcName = "Maybell Maclure", qlvl = 5, map = 1429, x = {x}, y = 70 }} }} }}"#);
+	run(&guide("", "x = 47.6, y = 20", &step), ON, &format!("{script}\nat(47.6, 62); at(47.6, 62); stub.advance(2); emit(wp())"))
+}
+
 #[test]
-fn a_pick_up_is_never_taken() {
-	let pickup = r#"{ title = "Maybell", goals = { { t = "accept", quest = 106, title = "Young Lovers", npc = 251, npcName = "Maybell Maclure", qlvl = 5, map = 1429, x = 47.6, y = 70 } } }"#;
-	let g = guide("", "x = 47.6, y = 20", pickup);
-	let out = run(&g, ON, r#"at(47.6, 62); at(47.6, 62); stub.advance(2); emit(wp())"#);
+fn a_pick_up_on_the_way_is_taken_and_one_far_off_the_way_is_not() {
+	let take = r#"t = "accept", quest = 106, title = "Young Lovers""#;
+	// 160 yd south, on the way to the wolves: no walk out of the way.
+	assert_eq!(stop_at("47.6", take, ""), vec![json!("6:1")]);
+	// 370 yd east: about 75 s out of the way, over the line's 20 s.
+	assert_eq!(stop_at("60", take, ""), vec![json!("1:1")]);
+}
+
+#[test]
+fn a_hand_in_on_the_way_is_taken_and_the_arrow_goes_back_to_the_guide_once_it_is_done() {
+	let hand = r#"t = "turnin", quest = 60, title = "Candles""#;
+	assert_eq!(stop_at("47.6", hand, "w.finish(60); stub.fire(\"QUEST_LOG_UPDATE\"); flush()"), vec![json!("6:1")]);
+	// Handed in there, the line goes and the arrow leads to the wolves again.
+	let out = stop_at("47.6", hand, "w.finish(60); stub.fire(\"QUEST_LOG_UPDATE\"); flush()\nat(47.6, 62); at(47.6, 62); stub.advance(2)\nat(47.6, 70); w.turnIn(60); stub.advance(2)");
 	assert_eq!(out, vec![json!("1:1")]);
+	// Not finished yet: there is nothing to hand in.
+	assert_eq!(stop_at("47.6", hand, ""), vec![json!("1:1")]);
 }
 
 // What a line is worth, the order of several, and when the arrow lets one go. The detour of OFF_THE_WAY is 20 s when its

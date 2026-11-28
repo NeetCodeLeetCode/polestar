@@ -17061,8 +17061,9 @@ function Engine.IsLeveling() return guide ~= nil and Own.leveling(guide) end
 -- path when that scores AIM_TRIGGER or more (or lies on the way: AIM_FREE seconds) and no path done
 -- after one of the guide's next stops scores AIM_MARGIN times as much, and only while no goal
 -- is aimed (the player's click, a row, an earlier pick stays), outside combat (Own.hereTick) and
--- with no timed quest running. It adds no accept, so the quest log and the escort and level
--- rules of the lines hold as before.
+-- with no timed quest running. Before any objective it takes a hand-in or a pick-up line that
+-- shows (Own.hereAutoStop): the line's own rules already say that its NPC is little out of the
+-- way, and the pick-up's guards (Own.aheadOk, the log's room) hold as for the line.
 -- A line it holds is scored again each poll, through the guide's stops from when the line
 -- was taken (the arrow itself leads to the line now). It goes back to the guide (Own.hereAutoRelease)
 -- when the path scores under AIM_RELEASE, the player walks AIM_DEVIATE yards farther from it than
@@ -17080,6 +17081,11 @@ function Own.hereAutoAim(c, px, py)
 	if mine and aim ~= mine then mine, Own.autoGoal = nil, nil end -- the player, a row or the guide took the arrow
 	if aim and not mine then return Own.autoNote("the arrow is aimed elsewhere (a row, a click or the guide's pick)") end
 	if mine and (Own.autoStep ~= current or Own.autoC ~= c) then return Own.hereAutoRelease(false, "went back to the guide: its step or the continent changed") end
+	if mine and Own.autoStop then return Own.hereAutoStopHold(mine, c, px, py) end
+	if not mine then
+		local stop = Own.hereAutoStop(GetTime())
+		if stop and Own.hereAutoTake(stop, c, 0) then return Own.autoNote("took a hand-in or a pick-up on the way", true) end
+	end
 	local now, m, n, held = GetTime(), 0, 0, nil
 	if mine then
 		m = Own.autoM
@@ -17137,8 +17143,49 @@ function Own.hereAutoTake(e, c, m)
 	if not Own.hereAimAt(e) then return false end
 	local Plan = ns.StopPlanner
 	Own.autoGoal, Own.autoStep, Own.autoC, Own.autoM, Own.autoMinD = e.goal, current, c, m, nil
+	Own.autoStop = Own.AIM_STOP[e.kind] or false
 	for k = 1, m do Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] = Plan.gx[k], Plan.gy[k], Own.autoGG[k] end
 	return true
+end
+
+-- A hand-in or a pick-up on the way, for the arrow that takes objectives: of the "hand in" and
+-- "take" lines that show (Own.hereOn), the one least out of the way, when that is within the
+-- line's own seconds (e.budget: behavior.whileHereTurninSeconds, more when waiting costs XP or the
+-- visit saves a trip back). A line that shows only because the player rests in a town is left to
+-- the player. Nil when there is none.
+Own.AIM_STOP = { turnin = true, take = true }
+function Own.hereAutoStop(now)
+	local best
+	for i = 1, Own.hereOnN do
+		local e = Own.hereOn[i]
+		local cool = Own.autoCool[e.goal]
+		if Own.AIM_STOP[e.kind] and e.d and e.budget and e.detour <= e.budget and not (cool and now < cool)
+			and (not best or e.detour < best.detour) then
+			best = e
+		end
+	end
+	return best
+end
+
+-- The hand-in or pick-up the arrow took holds until its line goes (done, or it no longer shows)
+-- or the player at c, px, py walks AIM_DEVIATE yards farther from it than they got (it then rests
+-- AIM_COOL). The yards are to where the arrow leads (the NPC it picked), not to the goal's own
+-- place: the two can be far apart, and walking to one would look like walking off the other.
+function Own.hereAutoStopHold(goal, c, px, py)
+	local d
+	for i = 1, Own.hereOnN do
+		local e = Own.hereOn[i]
+		if e.goal == goal then
+			d = e.d or false
+			break
+		end
+	end
+	if d == nil then return Own.hereAutoRelease(false, "went back to the guide: the hand-in or pick-up line went") end
+	local tc, tx, ty = Own.hereHeading()
+	if d and tc == c then d = ((tx - px) ^ 2 + (ty - py) ^ 2) ^ 0.5 end
+	if d and (not Own.autoMinD or d < Own.autoMinD) then Own.autoMinD = d end
+	if d and d > Own.autoMinD + Own.AIM_DEVIATE then return Own.hereAutoRelease(true, "went back to the guide: you walked away from the stop, it rests") end
+	return Own.autoNote("holding the hand-in or pick-up it took")
 end
 
 -- The arrow goes back to the guide: the held line is let go; with `cool` it rests Own.AIM_COOL
@@ -17146,14 +17193,14 @@ end
 function Own.hereAutoRelease(cool, why)
 	local goal = Own.autoGoal
 	if cool and goal then Own.autoCool[goal] = GetTime() + Own.AIM_COOL end
-	Own.autoGoal, Own.autoMinD, aim = nil, nil, nil
+	Own.autoGoal, Own.autoMinD, Own.autoStop, aim = nil, nil, false, nil
 	return Own.autoNote(why or "went back to the guide", true)
 end
 
 -- Forget what the arrow that takes objectives holds or kept: the held line, its rest, the values
 -- and the guide's next stops it kept (Engine.Recalibrate).
 function Own.autoReset()
-	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM = nil, nil, nil, 0
+	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM, Own.autoStop = nil, nil, nil, 0, false
 	for goal in pairs(Own.autoCool) do Own.autoCool[goal] = nil end
 	for i = 1, Own.hereAllN do Own.hereAll[i].aimAt = nil end
 	for i = 1, Own.hereOnN do Own.hereOn[i].aimAt = nil end
