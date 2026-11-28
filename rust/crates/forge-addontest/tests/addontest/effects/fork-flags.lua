@@ -32,6 +32,7 @@ return {
 		["fork.objectivesFirst"] = { probe = on("objectivesFirst") },
 		["fork.capitalHandins"] = { probe = on("capitalHandins") },
 		["fork.followUps"] = { probe = on("followUps") },
+		["fork.guideOrder"] = { probe = on("guideOrder") },
 		["fork.travelShown"] = { probe = on("travelShown") },
 		["fork.passedWork"] = { probe = on("passedWork") },
 		["fork.onTheWayToast"] = { probe = on("onTheWayToast") },

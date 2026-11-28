@@ -71,6 +71,7 @@
 	"fork.deathskipCap",
 	"fork.firstLoginPick",
 	"fork.followUps",
+	"fork.guideOrder",
 	"fork.objectivesFirst",
 	"fork.onTheWayToast",
 	"fork.passedWork",
