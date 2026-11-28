@@ -17238,7 +17238,7 @@ function Engine.Recalibrate()
 	-- With the reorder on, the steps are chosen again too: the step on screen goes back to the live one.
 	if ns.Get("behavior.stepReorder") then
 		local st = Own.orderOf()
-		st.pin, st.plan, st.min, st.cool, st.key, st.rest = nil, nil, nil, 0, nil, nil
+		st.pin, st.plan, st.min, st.cool, st.key, st.rest, st.drop = nil, nil, nil, 0, nil, nil, nil
 		if pin then Own.view(nil) end
 	end
 	evaluate()
@@ -17265,7 +17265,8 @@ end
 -- escort, timed quest, group or dungeon question, `when` or `skipto` step, nothing on another
 -- continent, and a step stays after any step it shares a quest with and after every step when
 -- one of its accepts or hand-ins cannot be done now (Own.aheadOk with no prerequisite handed
--- in first, the quest in the log). ns.StepOrder tries every order of at most 5 steps.
+-- in first, the quest in the log). ns.StepOrder tries every order of at most 5 steps. A step the
+-- player walked away from is not shown again until the live step changes (Own.orderDropped).
 ---------------------------------------------------------------------------
 Own.ORDER_TAKE = 20 -- seconds of walking the best order must save over the guide's own to be shown
 Own.ORDER_SWITCH = 30 -- seconds more than the order that starts with the shown step, to show another
@@ -17278,6 +17279,7 @@ Own.ORDER_KINDS = { accept = true, turnin = true, kill = true, collect = true, i
 --   key, win  the window of steps and what it was built for
 --   rest  the plan taken last, kept after its first step is done: the XP order takes no longer in all than it
 --   keep, seen  that plan as an order of the window (reused)
+--   drop, dropLive  the step the player walked away from and the live step then (Own.orderDropped)
 Own.orderStates = setmetatable({}, { __mode = "k" })
 function Own.orderOf()
 	local st = Own.orderStates[guide]
@@ -17425,12 +17427,21 @@ function Own.orderRelease(cool)
 	local st = Own.orderOf()
 	local was = st.pin
 	st.pin, st.plan, st.min, st.rest = nil, nil, nil, nil
-	if cool then st.cool = GetTime() + Own.AIM_COOL end
+	if cool then
+		st.cool = GetTime() + Own.AIM_COOL
+		st.drop, st.dropLive = was, computed
+	end
 	if was and pin == was then
 		Own.view(nil)
 		return true
 	end
 	return false
+end
+
+-- Whether step s is the one the player walked away from while the guide is still live on the same step: it is
+-- not shown again until the live step changes or Recalibrate, so the window does not go back and forth.
+function Own.orderDropped(st, s)
+	return st.drop == s and st.dropLive == computed
 end
 
 -- Yards from the player to where window step i is entered.
@@ -17575,7 +17586,7 @@ function Own.orderTick(c, px, py)
 		end
 		-- Another first step only for one that saves ORDER_SWITCH seconds more than this one does.
 		if not mine or (mine - Order.cost) * per >= Own.ORDER_SWITCH or (Order.base - mine) * per < Own.ORDER_RELEASE then
-			if best ~= 1 and saved >= Own.ORDER_TAKE then
+			if best ~= 1 and saved >= Own.ORDER_TAKE and not Own.orderDropped(st, win[best].s) then
 				local plan = {}
 				for k = 1, n do plan[k] = win[Order.order[k]].s end
 				st.why = "moved to another first step: it saves more than the shown one"
@@ -17593,6 +17604,10 @@ function Own.orderTick(c, px, py)
 	end
 	if GetTime() < st.cool then
 		st.why = "resting after a hand-back"
+		return moved
+	end
+	if Own.orderDropped(st, win[best].s) then
+		st.why = "you walked away from the step that walks least: it comes back when the live step changes"
 		return moved
 	end
 	if aim then

@@ -1,11 +1,15 @@
 -- The next-stop heads-up (behavior.nextStop; the ranking: Core/NextStop.lua, the places: Core/NextStopPlaces.lua).
 -- A card on the guide window, as the Liminal Passage card's, that names the best place for XP for each minute
 -- when there is nothing left to do here, with "Go": the arrow takes the trip (Nav.StartTrip, so "Back to the
--- guide" ends it). It never changes the guide or the player's ticks, and never moves the arrow by itself.
+-- guide" ends it). It never changes the player's ticks, and never moves the arrow by itself. It changes the guide
+-- only on Go with an outgrown guide open (Engine.Outgrown): then the place's zone guide for the level opens too
+-- (NSC.ZoneGuide), as the trip would end with the arrow leading back to the outgrown guide's work.
 --
 -- Shown only while Fastest XP is on, in a level-range guide, with the guide's own arrow at least
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
--- for each place and level. A Hardcore character gets the filter of Core/NextStop.lua.
+-- for each place and level. A Hardcore character gets the filter of Core/NextStop.lua. Never while the guide
+-- leads on in the player's zone (NSC.GuideLeads): it still fits the level and its arrow is in this zone, however
+-- far its next goal is.
 --
 -- The guide first: on the trip, when the guide's own arrow points at a quest goal (NSC.GUIDE_FIRST: a pick-up, a
 -- hand-in or the work) that is near or little out of the way, the trip waits and the arrow takes that goal. Near and
@@ -68,8 +72,29 @@ local function turnOff()
 	ns.Print(L["Next-stop tips are off. Turn them back on under Settings > Guide > Automation > Fastest XP."])
 end
 
+-- The leveling guide of a place's zone that fits the character (the first of Guides.Suggestions there), or nil.
+function NSC.ZoneGuide(place)
+	if place.kind == "dungeon" then return nil end
+	local G = ns.Guides
+	for _, id in ipairs(G.Suggestions()) do
+		local g = G.Get(id)
+		if g and g.zone == place.map then return id end
+	end
+	return nil
+end
+
+-- With an outgrown guide open, the place's zone guide opens before the trip.
+local function openFor(place)
+	local E = ns.Engine
+	local g = E.GetGuide and E.GetGuide()
+	if not (g and E.Outgrown(g, ns.Compat.GetPlayerInfo())) then return end
+	local id = NSC.ZoneGuide(place)
+	if id and id ~= g.id and E.OpenTab then E.OpenTab(id) end
+end
+
 -- rate: the place's percent of a level for each minute (an entry's rate), or nil.
 local function go(place, rate)
+	openFor(place)
 	local Nav = ns.Nav
 	if not (Nav and Nav.SetTarget and Nav.StartTrip) then return false end
 	local target = Nav.SetTarget(place.map, place.x, place.y, place.name, place.f)
@@ -109,6 +134,28 @@ function NSC.Enabled()
 	return ns.Get("behavior.nextStop") == true and FX ~= nil and FX.On() and E ~= nil and E.IsLeveling ~= nil and E.IsLeveling() == true
 end
 
+-- The zone a map is in: the map, or the zone above a cave, a town or another micro map (Compat.GetUnitZone's climb).
+local function zoneOf(map)
+	for _ = 1, 12 do
+		local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+		if not info or (info.mapType or 3) <= 3 or not info.parentMapID or info.parentMapID == 0 then break end
+		map = info.parentMapID
+	end
+	return map
+end
+
+-- Whether the guide leads on here: it still fits the character's level (Engine.Outgrown) and its own arrow is in the
+-- zone the player stands in. Its order is then the plan, however far its next goal is: the card is for a guide with
+-- nothing here (outgrown, or its next goal in another zone).
+function NSC.GuideLeads()
+	local E, C = ns.Engine, ns.Compat
+	local g = E and E.GetGuide and E.GetGuide()
+	local wp = g and E.GetWaypoint and E.GetWaypoint()
+	if not (wp and wp.map) or E.Outgrown(g, C.GetPlayerInfo()) then return false end
+	local zone = C.GetUnitZone and C.GetUnitZone("player")
+	return zone ~= nil and zoneOf(wp.map) == zone
+end
+
 -- Seconds to the guide's own arrow, nil without one.
 local function guideSecs()
 	local E = ns.Engine
@@ -132,10 +179,11 @@ function NSC.Look()
 	if not NSC.Enabled() then note("off") return hideOurs() end
 	local T = CT()
 	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() then return note("waiting: Polestar is hidden or you are in combat") end
-	-- The guide's own arrow is near: its work is here.
+	-- The guide's own arrow is near, or the guide leads on in this zone: its work is here.
 	local secs = guideSecs()
 	local ctx = { guideSecs = secs }
 	if secs ~= nil and secs < NSC.NEAR_SECS then note("no card: the guide has work here", ctx) return hideOurs() end
+	if NSC.GuideLeads() then note("no card: the guide fits your level and its next goal is in this zone", ctx) return hideOurs() end
 	local Places, NS = ns.NextStop.Places, ns.NextStop
 	if not Places.Ready() then note("scanning the Codex for places", ctx) return Places.Scan(NSC.Look) end
 	local places, here = Places.Build()
@@ -235,8 +283,8 @@ ns.OnInit(function() ns.NewTicker(NSC.EVERY, NSC.Look) end)
 
 ---------------------------------------------------------------------------
 -- UI.RerouteCard, in this file with the Next stop card: the first-login card of a character that has played
--- (Core/Reroute.lua's pick). When Polestar opened the guide that
--- holds the character's log quests (Engine.StartingGuide: the login with no guide open, Start guide), a card on the
+-- (Core/Reroute.lua's pick). When Polestar opened the guide that holds the character's log quests, or the guide
+-- for its level past its first zones (Engine.StartingGuide: the login with no guide open, Start guide), a card on the
 -- guide window says what Polestar read and where the character goes on, with the choice of another guide. It is
 -- the Next stop card's kind of card.
 --
@@ -249,7 +297,7 @@ ns.OnInit(function() ns.NewTicker(NSC.EVERY, NSC.Look) end)
 --
 --   UI.RerouteCard.Look()                show the card when it is due
 --   UI.RerouteCard.Model(pick, facts) -> card model
---       pick: Reroute.Last()'s { id, held, share }; facts = { level, zone, log, title }
+--       pick: Reroute.Last()'s { id, held, share, level }; facts = { level, zone, log, title }
 --       log: the quests in the character's log; title: the guide's name
 ---------------------------------------------------------------------------
 
@@ -270,15 +318,17 @@ end
 
 function RC.Model(pick, facts)
 	local m = { kind = RC.KIND, icon = NSC.ICON, iconColor = "accent", titleColor = "text", head = L["WHERE TO START"] }
-	if facts.zone then
-		m.facts = format(L["Level %d, %s, %d quests in your log"], facts.level, facts.zone, facts.log)
-	else
-		m.facts = format(L["Level %d, %d quests in your log"], facts.level, facts.log)
-	end
+	local log = facts.log == 1 and L["1 quest in your log"] or format(L["%d quests in your log"], facts.log)
+	m.facts = facts.zone and format(L["Level %d, %s, %s"], facts.level, facts.zone, log) or format(L["Level %d, %s"], facts.level, log)
 	m.title = format(L["Go on in %s"], facts.title)
-	m.giver = format(L["%d of your quests are in this guide, so Polestar opened it for you."], pick.held)
-	m.route = format(L["You have done about %d%% of it. Starting from your first zone would send you back for quests you left."],
-		math.floor((pick.share or 0) * 100 + 0.5))
+	if pick.level then
+		m.giver = format(L["You are past your first zones, and this guide fits level %d, so Polestar opened it for you."], facts.level)
+	else
+		m.giver = format(L["%d of your quests are in this guide, so Polestar opened it for you."], pick.held)
+	end
+	local done = math.floor((pick.share or 0) * 100 + 0.5)
+	local back = L["Starting from your first zone would send you back for quests you left."]
+	m.route = done > 0 and format(L["You have done about %d%% of it."], done) .. " " .. back or back
 	m.act = { label = L["Go on here"], run = function()
 		CT().Hide()
 		return true
