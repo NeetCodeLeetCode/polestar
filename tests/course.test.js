@@ -45,7 +45,7 @@ test('with the claims off, two planners both move and the log names the earlier 
 	const [out] = run(`
 		C.Move("reorder", "view", 5, "a", function() end)
 		local ok = C.Move("aim", "aim", { quest = 1 }, "b", function() end)
-		emit({ ok = ok, claims = C.ClaimsOn(), e = C.Log()[2] })`);
+		emit({ ok = ok, claims = C.ClaimsOn(), e = C.Log()[2] })`, 'courseClaims = false');
 	assert.equal(out.claims, false);
 	assert.equal(out.ok, true);
 	assert.equal(out.e.heldBy, 'reorder');
@@ -202,11 +202,11 @@ test('ClearLog forgets the decisions and keeps the claim; Clear forgets both', (
 	assert.deepEqual(out, { n1: 0, held1: true, n2: 0, held2: false });
 });
 
-test('the claims switch starts off and the Course switch starts on', () => {
+test('the claims switch and the Course switch start on', () => {
 	const [out] = run('emit({ course = Polestar.Fork.On("course"), claims = Polestar.Fork.On("courseClaims") })');
-	assert.deepEqual(out, { course: true, claims: false });
-	const [on] = run('emit({ claims = Polestar.Fork.On("courseClaims") })', 'courseClaims = true');
-	assert.equal(on.claims, true);
+	assert.deepEqual(out, { course: true, claims: true });
+	const [off] = run('emit({ claims = Polestar.Fork.On("courseClaims") })', 'courseClaims = false');
+	assert.equal(off.claims, false);
 });
 
 const GUIDE = `
@@ -269,6 +269,8 @@ test('sources add offers; a switch that is off and a source that errors are left
 		local offers = C.Collect({}, {})
 		C.AddSource({ id = "a", collect = function(snap, idx, out) out[#out + 1] = { id = "q:3:work" } end })
 		emit({ bad = bad == nil, ids = (function() local t = {} for i, o in ipairs(offers) do t[i] = o.id .. ":" .. o.source end return t end)(), n = #C.Sources(), again = C.Collect({}, {})[1].id })`
+,
+		'courseClaims = false'
 	);
 	assert.equal(out.bad, true);
 	assert.deepEqual(out.ids, ['q:1:work:a']);

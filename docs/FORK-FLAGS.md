@@ -41,4 +41,4 @@ and the page row to `settings-controls.json`.
 | resetEverything | Reset everything | `Engine.ResetProgress`, the menu row |
 | routingReport | Copy routing report | the menu row, `/polestar routing` |
 | course | The routing report lists who moved the arrow and the step | `Course.Move` log in `Core/Course/Course.lua` |
-| courseClaims | One planner holds the arrow (off by default) | `Own.move` in `Engine.lua` |
+| courseClaims | One planner holds the arrow | `Own.move` in `Engine.lua` |

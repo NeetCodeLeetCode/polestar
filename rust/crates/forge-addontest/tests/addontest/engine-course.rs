@@ -1,7 +1,7 @@
 //! The Course (addon/Polestar/Core/Course/Course.lua) at the Engine's writers: the step reorder moves the step on
-//! screen through Own.move, so the Course logs each move and, with fork.courseClaims on, refuses a planner while
-//! another holds the arrow. With the claims off (the default) nothing about the walk changes: engine-live-order.rs
-//! holds the walks. Real Core manifest, stub world, a simulated player that follows only the arrow.
+//! screen through Own.move, so the Course logs each move and, with fork.courseClaims on (the default), refuses a
+//! planner while another holds the arrow. With no other planner holding it nothing about the walk changes:
+//! engine-live-order.rs holds the walks. Real Core manifest, stub world, a simulated player that follows only the arrow.
 //!
 //! Elwynn here is 3000 yd across (30 yd per map percent on x) and 2000 yd high (20 yd per percent on y).
 
@@ -103,7 +103,7 @@ fn the_reorder_moves_the_step_through_the_course_and_the_log_says_so() {
 
 #[test]
 fn a_walk_with_the_claims_on_and_no_other_planner_is_the_same_walk() {
-	let out = run("courseClaims = true", &way_back(), &format!("{LOG}\n{ON}"), r#"emit(shown()); emit(follow(300))"#);
+	let out = run("", &way_back(), &format!("{LOG}\n{ON}"), r#"emit(shown()); emit(follow(300))"#);
 	assert_eq!(out, vec![json!(2), json!(["2:1 1:1", 790])]);
 }
 
@@ -111,14 +111,14 @@ fn a_walk_with_the_claims_on_and_no_other_planner_is_the_same_walk() {
 fn with_the_claims_on_the_reorder_does_not_take_the_arrow_from_another_planner() {
 	// The objective arrow holds the arrow (a claim that stays up while its move holds): the reorder is refused.
 	let hold = r#"Polestar.Course.Move("aim", "aim", { quest = 7 }, "took a line", function() end, function() return true end)"#;
-	let out = run("courseClaims = true", &way_back(), &format!("{LOG}\n{hold}\n{ON}"), r#"emit(shown()); emit(moves())"#);
+	let out = run("", &way_back(), &format!("{LOG}\n{hold}\n{ON}"), r#"emit(shown()); emit(moves())"#);
 	assert_eq!(out, vec![json!(1), json!(["aim aim done quest 7", "reorder view refused 2"])]);
 }
 
 #[test]
 fn with_the_claims_off_the_reorder_takes_the_step_whoever_held_the_arrow() {
 	let hold = r#"Polestar.Course.Move("aim", "aim", { quest = 7 }, "took a line", function() end, function() return true end)"#;
-	let out = run("", &way_back(), &format!("{LOG}\n{hold}\n{ON}"), r#"emit(shown()); emit(moves())"#);
+	let out = run("courseClaims = false", &way_back(), &format!("{LOG}\n{hold}\n{ON}"), r#"emit(shown()); emit(moves())"#);
 	assert_eq!(out, vec![json!(2), json!(["aim aim done quest 7", "reorder view done 2"])]);
 }
 
@@ -208,7 +208,7 @@ fn the_arrow_leads_in_the_step_on_screen_at_every_poll_of_the_walk() {
 	assert_eq!(out, vec![json!({ "disagree": 0, "walked": true })]);
 }
 
-/// Parity probe for fork.courseClaims: every character, the guide's order and Fastest XP, claims off against on.
+/// Parity probe for fork.courseClaims: every character, the guide's order and Fastest XP, claims on (the default) against off.
 /// SCENARIO_FAMILY=calm|life|levels|toggle|chaos, SCENARIO_SEEDS=1-3, SCENARIO_ONLY=<part of a name>, SCENARIO_SECONDS.
 #[test]
 #[ignore = "probe"]
@@ -232,8 +232,8 @@ fn probe_claims_parity() {
 	for c in CHARS.iter().filter(|c| only.is_empty() || c.0.contains(&only)) {
 		for seed in lo..=hi {
 			for (arm, base) in [("D", seeded(c, seed, secs, &kinds)), ("F", seeded(c, seed, secs, &kinds).with(FASTEST))] {
-				let off = play(&base);
-				let on = play(&base.clone().with(&[("fork.courseClaims", "true")]));
+				let on = play(&base);
+				let off = play(&base.clone().with(&[("fork.courseClaims", "false")]));
 				eprintln!(
 					"{:<18} {family} seed {seed} {arm}: off {:>5.0}s lv{} {:>6.0} yd {} rev | on {:>5.0}s lv{} {:>6.0} yd {} rev | on/off time {:.3}",
 					c.0,

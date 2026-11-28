@@ -26,7 +26,7 @@ The player is never refused. A release always runs.
 
 If `fork.courseClaims` is on, one planner at a time holds the arrow. A second planner that moves while the first holds
 it is refused, and its write does not run. A claim ends when the holder lets go, when the move is gone, after 60
-seconds, or on Recalibrate. The switch is off by default. With it off, every planner moves as before and the log shows
+seconds, or on Recalibrate. The switch is on by default. With it off, every planner moves as before and the log shows
 who held the arrow at the time.
 
 ## Add a planned move
