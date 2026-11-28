@@ -30,6 +30,7 @@ and the page row to `settings-controls.json`.
 | fastestXp, nextStop, routeAdvice, stepReorder, stepReorderXp, whileHereAim, skipSlow, rareDrops, liminalScroll, hideButtonsWithGuide | Settings that already existed | none |
 | routePicks | Vendor, inn and trainer picks that favor the route | `Own.routeFirst` call in `Engine.lua` |
 | objectivesFirst | Arrow leads to an open objective before the hand-in | `findWaypoint` |
+| followUps | Take the follow-up of the quest just handed in | `enabled` in `Core/FollowUps.lua` |
 | capitalHandins | Hand-ins across a capital in While you are here | `Own.hereDistance` |
 | deathskipCap | Deathskips stop at level 10 | `Own.deathskips` |
 | placementHistory | Place by quest history, quests skipped earlier | `place`, `Own.applyEarlier`, `Engine.SkippedEarlier` |

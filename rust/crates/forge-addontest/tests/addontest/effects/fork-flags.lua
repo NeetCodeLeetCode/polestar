@@ -31,6 +31,7 @@ return {
 		["fork.routePicks"] = { probe = on("routePicks") },
 		["fork.objectivesFirst"] = { probe = on("objectivesFirst") },
 		["fork.capitalHandins"] = { probe = on("capitalHandins") },
+		["fork.followUps"] = { probe = on("followUps") },
 		["fork.deathskipCap"] = { with = { ["behavior.deathskips"] = true }, probe = function()
 			stub.advance(1.1)
 			return E.GetStepIndex()

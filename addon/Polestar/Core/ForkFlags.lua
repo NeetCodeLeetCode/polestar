@@ -117,6 +117,9 @@ Fork.Add({ id = "routePicks", group = "routing", order = 20, label = L["Route-aw
 Fork.Add({ id = "objectivesFirst", group = "routing", order = 21, label = L["Objectives before the hand-in"],
 	help = L["Before a hand-in that is not ready, the arrow leads to any open objective of the quest in your log. Off: only to work the guide lists along the way."],
 	search = "arrow, objective, hand-in, turn in, open objective" })
+Fork.Add({ id = "followUps", group = "routing", order = 24, label = L["Take the follow-up of the quest you just handed in"],
+	help = L["After a hand-in, the guide takes the quest's follow-up from the same giver if no guide step does. Off: only the guide's own steps."],
+	search = "follow-up, follow up, next quest, hand-in, chain, pick up" })
 Fork.Add({ id = "capitalHandins", group = "routing", order = 22, label = L["Hand-ins across a capital"],
 	help = L["In a capital, While you are here shows a hand-in or a pick-up anywhere in the city. Off: only within 250 yards."],
 	search = "while you are here, capital, city, hand-in, pick-up" })

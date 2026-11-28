@@ -160,7 +160,7 @@ fn the_feature_switch_turns_it_off() {
 		IN_LOG,
 		&hand_in(
 			r#"
-			Polestar.ForkFlags = { IsOn = function(name) return name ~= "followUps" end }
+			Polestar.Set("fork.followUps", false)
 			w.questDetail(2078, 483, { title = "The Second Step" })
 			stub.runTimers()"#,
 		),

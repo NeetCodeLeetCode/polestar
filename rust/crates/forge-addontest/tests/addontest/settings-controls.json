@@ -2465,6 +2465,14 @@
    ]
   },
   {
+   "id": "fork.followUps",
+   "kind": "toggle",
+   "label": "Take the follow-up of the quest you just handed in",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "fork.capitalHandins",
    "kind": "toggle",
    "label": "Hand-ins across a capital",
