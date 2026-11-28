@@ -2133,8 +2133,9 @@ local function recordTaxiMap()
 end
 
 -- Fork (My features > Count your speed on land in walk times, Nav/LandSpeed.lua): the speeds the player keeps on
--- land, for the plan's walks (Nav.PlanRoute's p.land); nil: every walk at RUN_SPEED.
-local function landSpeeds()
+-- land, for the plan's walks (Nav.PlanRoute's p.land); nil: every walk at RUN_SPEED. A field, not a local: the main
+-- chunk keeps its spare locals (syntax.rs).
+function Travel.LandSpeeds()
 	local LS = Nav.LandSpeed
 	return LS and LS.Speeds and LS.Speeds() or nil
 end
@@ -2669,7 +2670,7 @@ local function plan(target, held)
 		-- mount's speed would make swimming a sea look faster than the boat.
 		-- planSpeed (the live speed) only scales the ETA of the current walk.
 		speed = RUN_SPEED,
-		land = landSpeeds(),
+		land = Travel.LandSpeeds(),
 		hearth = inn,
 		hearthName = bindName,
 		hearthWait = inn and wait and wait > 0 and wait or nil,
@@ -2928,7 +2929,7 @@ function Nav.EstimateTravel(from, to, budgeted, noHearth, work)
 		known = knownNodes(),
 		seen = seenSet(), level = Nav.danger and Nav.danger.Level(), maybe = maybeTaxi,
 		speed = RUN_SPEED,
-		land = landSpeeds(),
+		land = Travel.LandSpeeds(),
 		hearth = inn,
 		hearthName = bindName,
 		hearthWait = inn and wait and wait > 0 and wait or nil,
@@ -2978,7 +2979,7 @@ function Nav.WouldCastTeleport(from, to, t)
 		known = knownNodes(),
 		seen = seenSet(), level = Nav.danger and Nav.danger.Level(), maybe = maybeTaxi,
 		speed = RUN_SPEED,
-		land = landSpeeds(),
+		land = Travel.LandSpeeds(),
 		hearth = inn,
 		hearthName = bindName,
 		hearthWait = inn and wait and wait > 0 and wait or nil,
