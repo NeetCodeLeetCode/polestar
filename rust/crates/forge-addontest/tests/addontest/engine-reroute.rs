@@ -3,7 +3,8 @@
 //! race's first guide caught up from there. A guide it has outgrown is not in reach. With fewer than three of one
 //! guide's quests in the log, a character past its race's first guide with a log quest of a guide it outgrew opens the
 //! guide for its level (the catch-up from the first guide would stop in that outgrown guide, for a finished quest of the
-//! log); else the addon's own pick stands. Real Core manifest, stub world.
+//! log); else the addon's own pick stands. The switch fork.firstLoginPick (My features) off: the addon's own pick.
+//! Real Core manifest, stub world.
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
@@ -40,6 +41,11 @@ fn first_login(log: &[u32]) -> Value {
 }
 
 fn first_login_at(level: u32, log: &[u32]) -> Value {
+	first_login_then(level, log, "")
+}
+
+// The same, with `then` run after the login and before the pick is read.
+fn first_login_then(level: u32, log: &[u32], then: &str) -> Value {
 	let held: String = log.iter().map(|q| format!("stub.world.onQuest({q}, {{ {{ required = 5 }} }})\n")).collect();
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
@@ -52,6 +58,7 @@ fn first_login_at(level: u32, log: &[u32]) -> Value {
 E = Polestar.Engine
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+{then}
 local starts = {{}}
 for i, e in ipairs(Polestar.Reroute.Starts(Polestar.Compat.GetPlayerInfo(), E, Polestar.Guides)) do starts[i] = e.id .. ":" .. e.held end
 emit({{ opened = E.GetGuide() and E.GetGuide().id or false, start = E.StartingGuide(), starts = starts }})"#
@@ -93,4 +100,11 @@ fn a_character_still_in_reach_of_its_first_guide_keeps_the_addons_own_pick() {
 	let out = first_login_at(11, &[102]);
 	assert_eq!(out["opened"], "test/first", "the race's first guide, caught up from there");
 	assert_eq!(out["start"], "test/first");
+}
+
+#[test]
+fn with_its_switch_off_the_addons_own_pick_stands() {
+	// The log of the first test: Start guide goes back to the race's first guide, caught up from there.
+	let out = first_login_then(34, &[301, 302, 303, 201, 202, 203, 204, 401], r#"Polestar.Set("fork.firstLoginPick", false)"#);
+	assert_eq!(out["start"], "test/first", "My features > Start where your quest log is, off");
 }

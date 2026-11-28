@@ -2521,6 +2521,14 @@
    ]
   },
   {
+   "id": "fork.firstLoginPick",
+   "kind": "toggle",
+   "label": "Start where your quest log is",
+   "at": [
+    "My features > Placement"
+   ]
+  },
+  {
    "id": "fork.resetEverything",
    "kind": "toggle",
    "label": "Reset everything",

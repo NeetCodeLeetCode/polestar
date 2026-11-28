@@ -138,6 +138,9 @@ Fork.Add({ id = "placementTools", group = "placement", order = 32, label = L["Pl
 Fork.Add({ id = "prereqHandoff", group = "placement", order = 33, label = L["Open the earlier guide at the right step"],
 	help = L["The link in the note about a guide that follows another, and /polestar prereq, open the earlier guide at the first step you can start. Off: at its first step."],
 	search = "prerequisite, earlier guide, hand-off, prereq, fresh start" })
+Fork.Add({ id = "firstLoginPick", group = "placement", order = 34, label = L["Start where your quest log is"],
+	help = L["With no guide open, the login and Start guide open the guide that holds the most of your log quests, and a card says why. Off: the addon's own pick, from the first guide."],
+	search = "start guide, first login, quest log, where to start, returning character, reroute" })
 Fork.Add({ id = "resetEverything", group = "window", order = 41, label = L["Reset everything"],
 	help = L["The guide menu has a Reset everything row, and /ps reset means it. Off: /ps reset is Reset from here, as before."],
 	search = "reset, reset everything, reset from here, clear progress" })
