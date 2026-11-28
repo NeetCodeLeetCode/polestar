@@ -456,6 +456,8 @@ end
 --       faction = 1 Alliance | 2 Horde | 0 other,
 --       known = { [taxiNodeID] = true },
 --       speed = yd/s,
+--       land = { walk, straight } (fork, Nav/LandSpeed.lua): yd/s on land, for measured walks; for straight lines
+--         and learned paths, which can cross water; nil: every walk at speed,
 --       hearth = inn point or nil, hearthName = bind location, noHearth = true: leave it out,
 --       hearthWait = seconds until the Hearthstone is off cooldown (nil: ready),
 --       hearthHeld = true: the live route hearths for this target already (the
@@ -842,7 +844,12 @@ local function planBody(p, S)
 	local t0 = clock and clock()
 	local tg = p.target
 	local speed = p.speed or RUN_SPEED
-	local walkRate = WALK_DETOUR / speed
+	-- Fork (Nav/LandSpeed.lua): p.land = { walk, straight }, the speed the player keeps on land. The walking engine's
+	-- measured walks keep to land and take walk; straight lines and learned paths can cross water and take straight.
+	local land = p.land
+	local pathSpeed = land and land.straight or speed
+	if land then speed = land.walk end
+	local walkRate = WALK_DETOUR / pathSpeed
 	local faction = p.faction or 0
 	local known = p.known or {}
 	local zoned = next(covered) ~= nil
@@ -1499,7 +1506,7 @@ local function planBody(p, S)
 					for i = 1, #adj - 1, 2 do
 						local v = pathV[adj[i]]
 						if v then
-							local s = adj[i + 1] / speed
+							local s = adj[i + 1] / pathSpeed
 							walk(u, v, s, s, du, tu)
 						end
 					end
@@ -2125,6 +2132,13 @@ local function recordTaxiMap()
 	return added
 end
 
+-- Fork (My features > Count your speed on land in walk times, Nav/LandSpeed.lua): the speeds the player keeps on
+-- land, for the plan's walks (Nav.PlanRoute's p.land); nil: every walk at RUN_SPEED.
+local function landSpeeds()
+	local LS = Nav.LandSpeed
+	return LS and LS.Speeds and LS.Speeds() or nil
+end
+
 -- The player's run speed for the plan's walks (Compat.GetRunSpeed: never a
 -- secret value, #2533); the usual run speed while the client does not say.
 local function runSpeed()
@@ -2655,6 +2669,7 @@ local function plan(target, held)
 		-- mount's speed would make swimming a sea look faster than the boat.
 		-- planSpeed (the live speed) only scales the ETA of the current walk.
 		speed = RUN_SPEED,
+		land = landSpeeds(),
 		hearth = inn,
 		hearthName = bindName,
 		hearthWait = inn and wait and wait > 0 and wait or nil,
@@ -2913,6 +2928,7 @@ function Nav.EstimateTravel(from, to, budgeted, noHearth, work)
 		known = knownNodes(),
 		seen = seenSet(), level = Nav.danger and Nav.danger.Level(), maybe = maybeTaxi,
 		speed = RUN_SPEED,
+		land = landSpeeds(),
 		hearth = inn,
 		hearthName = bindName,
 		hearthWait = inn and wait and wait > 0 and wait or nil,
@@ -2962,6 +2978,7 @@ function Nav.WouldCastTeleport(from, to, t)
 		known = knownNodes(),
 		seen = seenSet(), level = Nav.danger and Nav.danger.Level(), maybe = maybeTaxi,
 		speed = RUN_SPEED,
+		land = landSpeeds(),
 		hearth = inn,
 		hearthName = bindName,
 		hearthWait = inn and wait and wait > 0 and wait or nil,

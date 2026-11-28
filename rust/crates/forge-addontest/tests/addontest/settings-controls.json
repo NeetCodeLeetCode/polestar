@@ -2513,6 +2513,14 @@
    ]
   },
   {
+   "id": "fork.landSpeed",
+   "kind": "toggle",
+   "label": "Count your speed on land in walk times",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "fork.deathskipCap",
    "kind": "toggle",
    "label": "Deathskips stop at level 10",
