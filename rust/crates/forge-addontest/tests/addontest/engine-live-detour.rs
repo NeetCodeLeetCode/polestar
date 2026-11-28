@@ -215,8 +215,9 @@ fn mobs_above_the_players_level_are_not_taken() {
 	assert_eq!(out, vec![json!("1:1")]);
 }
 
-// A hand-in or a pick-up line that shows takes the arrow before any objective (Own.hereAutoStop): the talk saves the
-// walk back to that NPC. The wolves are 460 yd south of the player; step 6 is the NPC's.
+// A hand-in or a pick-up line on the way takes the arrow: it joins the objective lines in one path search, worth the
+// seconds its own line allows (Own.hereStopValue). The talk saves the walk back to that NPC. The wolves are 460 yd
+// south of the player; step 6 is the NPC's.
 fn stop_at(x: &str, goal: &str, script: &str) -> Vec<Value> {
 	let step = format!(r#"{{ title = "Maybell", goals = {{ {{ {goal}, npc = 251, npcName = "Maybell Maclure", qlvl = 5, map = 1429, x = {x}, y = 70 }} }} }}"#);
 	run(&guide("", "x = 47.6, y = 20", &step), ON, &format!("{script}\nat(47.6, 62); at(47.6, 62); stub.advance(2); emit(wp())"))
@@ -285,6 +286,23 @@ fn the_planner_weighs_value_against_walking_and_drops_what_passes_the_limit() {
 	);
 	// 60 s: the worthwhile stop first. 20 s: only the cheap stop fits. 5 s: nothing fits.
 	assert_eq!(out, vec![json!([2, 1, "none", true])]);
+}
+
+#[test]
+fn the_planner_lets_a_stop_with_its_own_seconds_pass_the_limit() {
+	// The stop is 50 s out of the way: over a 20 s limit, unless it allows 60 s of its own (a hand-in's seconds).
+	let out = planner(
+		r#"
+		local P = Polestar.StopPlanner
+		P.x[1], P.y[1], P.value[1] = 400, 500, 10
+		P.gx[1], P.gy[1], P.gown[1] = 0, 1000, 0
+		local a = P.Best(1, 1, 0, 0, 1.25 / 7, 10, 20)
+		P.allow[1] = 60
+		local b, _, secs = P.Best(1, 1, 0, 0, 1.25 / 7, 10, 20)
+		P.allow[1] = nil
+		emit({ a or "none", b, math.floor(secs + 0.5) })"#,
+	);
+	assert_eq!(out, vec![json!(["none", 1, 50])]);
 }
 
 #[test]
