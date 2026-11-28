@@ -587,6 +587,8 @@ mod ui_lookup;
 mod ui_materials;
 #[path = "ui-movers.rs"]
 mod ui_movers;
+#[path = "ui-reroute-card.rs"]
+mod ui_reroute_card;
 #[path = "ui-next-stop-card.rs"]
 mod ui_next_stop_card;
 #[path = "ui-options.rs"]
