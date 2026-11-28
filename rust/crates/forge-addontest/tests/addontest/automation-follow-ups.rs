@@ -41,9 +41,7 @@ const TAIL: &str = r#"
 fn run(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		before: format!(
-			"w = stub.world; w.addMap(1429, {{ name = \"Elwynn Forest\", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }}); w.moveTo(1429, 48, 42); w.level = 5\n{before}"
-		),
+		before: format!("w = stub.world; w.addMap(1429, {{ name = \"Elwynn Forest\", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }}); w.moveTo(1429, 48, 42); w.level = 5\n{before}"),
 		addons: vec!["Polestar".into()],
 		script: [TEST_PACK, TEST_SOURCE, ADD_RECORDS_LUA, RECORDS, &guide(), "stub.login()", script, TAIL].join("\n"),
 		..Default::default()
@@ -77,9 +75,11 @@ fn hand_in_calls() -> Vec<String> {
 fn the_follow_up_of_the_quest_handed_in_is_taken_where_the_player_stands() {
 	let out = run(
 		IN_LOG,
-		&hand_in(r#"
+		&hand_in(
+			r#"
 			w.questDetail(2078, 483, { title = "The Second Step" })
-			stub.runTimers()"#),
+			stub.runTimers()"#,
+		),
 	);
 	assert_eq!(out, closed_after("AcceptQuest 483 nil"));
 }
@@ -88,9 +88,11 @@ fn the_follow_up_of_the_quest_handed_in_is_taken_where_the_player_stands() {
 fn a_follow_up_above_the_characters_level_is_closed_as_before() {
 	let out = run(
 		IN_LOG,
-		&hand_in(r#"
+		&hand_in(
+			r#"
 			w.questDetail(2078, 484, { title = "Too High" })
-			stub.runTimers()"#),
+			stub.runTimers()"#,
+		),
 	);
 	assert_eq!(out, closed_after("CloseQuest 484 nil"));
 }
@@ -114,9 +116,11 @@ fn a_timed_follow_up_and_one_another_npc_starts_are_closed_as_before() {
 fn a_quest_that_does_not_follow_the_one_handed_in_is_closed_as_before() {
 	let out = run(
 		IN_LOG,
-		&hand_in(r#"
+		&hand_in(
+			r#"
 			w.questDetail(2078, 487, { title = "Unrelated" })
-			stub.runTimers()"#),
+			stub.runTimers()"#,
+		),
 	);
 	assert_eq!(out, closed_after("CloseQuest 487 nil"));
 }
@@ -125,10 +129,12 @@ fn a_quest_that_does_not_follow_the_one_handed_in_is_closed_as_before() {
 fn a_window_the_player_opens_long_after_the_hand_in_is_left_alone() {
 	let out = run(
 		IN_LOG,
-		&hand_in(r#"
+		&hand_in(
+			r#"
 			stub.advance(20)
 			w.questDetail(2078, 483, { title = "The Second Step" })
-			stub.runTimers()"#),
+			stub.runTimers()"#,
+		),
 	);
 	assert_eq!(out["calls"], json!(hand_in_calls()));
 	assert_eq!(out["open"], "detail 483");
@@ -138,10 +144,12 @@ fn a_window_the_player_opens_long_after_the_hand_in_is_left_alone() {
 fn with_auto_accept_off_the_follow_up_stays_open_for_the_player() {
 	let out = run(
 		IN_LOG,
-		&hand_in(r#"
+		&hand_in(
+			r#"
 			Polestar.Set("behavior.autoAccept", false)
 			w.questDetail(2078, 483, { title = "The Second Step" })
-			stub.runTimers()"#),
+			stub.runTimers()"#,
+		),
 	);
 	assert_eq!(out["open"], "detail 483");
 }
@@ -150,10 +158,12 @@ fn with_auto_accept_off_the_follow_up_stays_open_for_the_player() {
 fn the_feature_switch_turns_it_off() {
 	let out = run(
 		IN_LOG,
-		&hand_in(r#"
+		&hand_in(
+			r#"
 			Polestar.ForkFlags = { IsOn = function(name) return name ~= "followUps" end }
 			w.questDetail(2078, 483, { title = "The Second Step" })
-			stub.runTimers()"#),
+			stub.runTimers()"#,
+		),
 	);
 	assert_eq!(out, closed_after("CloseQuest 483 nil"));
 }
