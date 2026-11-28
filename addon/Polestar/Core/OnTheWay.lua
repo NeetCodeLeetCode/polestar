@@ -14,6 +14,7 @@
 --   OTW.Let(why)         the arrow went back to the guide: fire ON_THE_WAY_DONE with the reason
 --   OTW.Due(d, now)      whether the toast tells d now (below)
 --   OTW.Last() -> d      the last decision, with `at`, `told` and, once let go, `let` and `why`; or nil
+--   OTW.ClearLast()      forget the last decision only (Clear routing report)
 --   OTW.Reset()          forget what was told (Recalibrate)
 --
 -- The toast tells a decision when the switch fork.onTheWayToast is on, the player is not in combat, Polestar is
@@ -69,6 +70,9 @@ function OTW.Let(why)
 end
 
 function OTW.Last() return last end
+
+-- Clear routing report: the record goes; what was told and when stay, so the toast's pacing holds.
+function OTW.ClearLast() last = nil end
 
 function OTW.Reset()
 	last, toldAt = nil, -math.huge

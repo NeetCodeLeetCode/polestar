@@ -4,10 +4,12 @@
 --   On the way: 6 While you're here candidates, 1 from steps the route passed (quests 888) · passed quests on the
 --     way on · flight step shown on
 --   Held line: quest 844 opens 6620 XP over 7 quests at level 20
+--   Last line taken: quest 888 (passed), about 350 XP for 64 s · toast shown · let go 12 s ago: you skipped the line
 
 local ADDON, ns = ...
 local UI = ns.UI
 local RR = UI.RoutingReport
+local F = UI.ReportFormat
 local ipairs, tostring, type = ipairs, tostring, type
 
 local SEP = " \194\183 "
@@ -42,7 +44,27 @@ local function heldLine(add)
 	add(("Held line: quest %s opens %d XP over %d quests at level %d"):format(tostring(q), xp, quests, level))
 end
 
+-- The last line the arrow took (Core/OnTheWay.lua's record), whether the toast told it, and how it ended.
+local function lastLine(add)
+	local OTW = ns.OnTheWay
+	local d = OTW and OTW.Last and OTW.Last()
+	if not d then return end
+	local parts = { ("Last line taken: quest %s (%s)"):format(tostring(d.quest), tostring(d.source)) }
+	local secs = math.floor((d.secs or 0) + 0.5)
+	parts[1] = parts[1] .. (d.xp and (", about %d XP for %d s"):format(d.xp, secs) or (", %d s"):format(secs))
+	parts[#parts + 1] = d.told and "toast shown" or "no toast"
+	if d.let then parts[#parts + 1] = "let go " .. F.ago(d.let) .. (d.why and (": " .. tostring(d.why)) or "") end
+	add(table.concat(parts, SEP))
+end
+
 RR.AddSection("on the way", function(add)
 	candidateLine(add)
 	heldLine(add)
+	lastLine(add)
 end, "after")
+
+-- Clear routing report forgets the last line taken, never what the toast has told (its pacing).
+RR.AddClearer("on the way", function()
+	local OTW = ns.OnTheWay
+	if OTW and OTW.ClearLast then OTW.ClearLast() end
+end)

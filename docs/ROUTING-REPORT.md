@@ -32,6 +32,7 @@ The report, its menu row and `/polestar routing` share the fork switch `routingR
 | Arrow changes with the event behind each | `Nav/ArrowLog.lua` | arrow log |
 | Next stop looks and the places weighed | `Core/NextStopLog.lua` | Next stop looks |
 | Recalibrate count, last objective and step-order weighings | `Engine.RoutingState` | arrow weighings (`Engine.ClearRoutingHistory`) |
+| The last line the arrow took, its toast and how it ended | `Core/OnTheWay.lua` | on the way (`OnTheWay.ClearLast`) |
 
 ## Tests
 

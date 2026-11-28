@@ -26,8 +26,9 @@ E.GetWhileHereCandidates = function() return CANDIDATES end
 E.GetGuide = function() return { id = "test/barrens", steps = {} } end
 Polestar.ChainValue.Of = function(q, level, g) return q == 844 and g.id == "test/barrens" and 6620 or 0, q == 844 and 7 or 0 end
 ${setup}
-emit({ lines = Polestar.UI.RoutingReport.Lines() })`,
+emit({ lines = LINES or Polestar.UI.RoutingReport.Lines(), after = Polestar.UI.RoutingReport.Lines() })`,
 	}).emitted;
+	report.after = out.after;
 	return out.lines;
 }
 
@@ -51,4 +52,17 @@ uistub.player.level = 20
 Polestar.Set("fork.passedWork", false)`);
 	assert.ok(lines.includes('Held line: quest 844 opens 6620 XP over 7 quests at level 20'), lines.join('\n'));
 	assert.ok(lines.find((l) => l.startsWith('On the way: ')).includes('passed quests on the way off'), lines.join('\n'));
+});
+
+test('the last line the arrow took says its quest, source, XP, time, the toast and how it ended, until the report is cleared', () => {
+	const lines = report(`${CANDIDATES}
+Polestar.OnTheWay.Took({ quest = 888, step = 9, kind = "work", source = "passed", xp = 350, secs = 64 })
+Polestar.OnTheWay.Let("went back to the guide: you skipped the line")
+LINES = Polestar.UI.RoutingReport.Lines()
+Polestar.UI.RoutingReport.Clear()`);
+	const last = lines.find((l) => l.startsWith('Last line taken: '));
+	assert.ok(last && last.startsWith('Last line taken: quest 888 (passed), about 350 XP for 64 s \u00b7 toast shown \u00b7 let go '), lines.join('\n'));
+	assert.ok(last.endsWith(': went back to the guide: you skipped the line'), last);
+	assert.ok(!report.after.some((l) => l.startsWith('Last line taken: ')), 'Clear routing report forgets it');
+	assert.ok(report.after.some((l) => l.startsWith('On the way: ')), 'the live lines stay');
 });
