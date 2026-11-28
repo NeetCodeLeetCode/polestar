@@ -679,7 +679,7 @@ function ARROW.run(o)
 	local mem0
 	collectgarbage(); collectgarbage()
 	mem0 = collectgarbage("count")
-	local progressKey = ""
+	local progressKey, realKey, revAt = "", "", 0
 	while now < limit do
 		if o.level and w.level >= o.level then m.reachedLevel = true; break end
 		while events[nextEvent] and events[nextEvent].at <= now do
@@ -810,7 +810,10 @@ function ARROW.run(o)
 		end
 		-- Progress: XP, a hand-in, a step, or 300 yards walked. Nothing of these for a long time is stuck (a long walk is
 		-- not; an arrow that sends the player back and forth is the reversals count).
-		local pk = m.xp .. ":" .. m.handins .. ":" .. tostring(E.GetStepIndex()) .. ":" .. tostring(E.GetGuide() and E.GetGuide().id) .. ":" .. math.floor(yards / 300)
+		-- Walking back and forth between two goals (reversals) is no progress, however far it walks.
+		local real = m.xp .. ":" .. m.handins .. ":" .. tostring(E.GetStepIndex()) .. ":" .. tostring(E.GetGuide() and E.GetGuide().id)
+		if real ~= realKey then realKey, revAt = real, m.reversals end
+		local pk = real .. ":" .. (m.reversals - revAt > 10 and "flip" or tostring(math.floor(yards / 300)))
 		if pk ~= progressKey then progressKey, lastProgress = pk, now end
 		if now - lastProgress > (o.stuckSecs or 900) then
 			local i = E.GetStepIndex()

@@ -88,3 +88,5 @@ within 250 yards of it. The travel planner then uses the Hearthstone for the tri
 - The player always flies the guide's own flight steps. In the game the planner can use the Hearthstone instead.
 - The player kills nothing on the way, and dies only in a scenario with deaths.
 - The simulator hours are lower than Forge's hours for the same guides. Compare arms with each other, not with Forge.
+- A run stops as stuck after 900 seconds with no XP, hand-in, step change or new guide.
+  Walking counts as progress, but not after more than 10 reversals between two goals.
