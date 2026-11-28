@@ -67,6 +67,8 @@
 	"dungeons.enabled",
 	"dungeons.headsUp",
 	"fork.capitalHandins",
+	"fork.course",
+	"fork.courseClaims",
 	"fork.deathskipCap",
 	"fork.firstLoginPick",
 	"fork.followUps",

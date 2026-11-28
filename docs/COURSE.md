@@ -1,0 +1,65 @@
+# The Course
+
+The Course is the one door for the fork's planned moves of the arrow and of the step on screen. It is new code in
+`addon/Polestar/Core/Course/`. The design is in the project notes (routing architecture, 2026-11-28).
+
+## What exists now
+
+- `Course.Move(who, what, arg, why, apply, alive, detail)` runs a planned write and records it with what the planner weighed.
+- `Course.Note(who, why, detail)` records an answer that moved nothing.
+- `Course.Index.Of(guide)` lists each quest's accept, work and hand-in, the walls, and a stable key for each step.
+- `Course.AddSource{ id, switch, collect }` registers a source of offers. Nothing reads the offers yet.
+- `Course.Snapshot.Take()` reads the game once for a source.
+
+## Who moves
+
+| Who | What | Where |
+|---|---|---|
+| reorder | the step on screen | `Own.orderTake`, `Own.orderRelease`, `Own.orderTick` |
+| aim | the goal the arrow leads to | `Own.hereAutoTake`, `Own.hereAutoRelease` |
+| trip | a place the arrow is led to | the Go button of the Next stop card |
+| player | any of the three, by a click | `Engine.AimWhileHere`, the Next stop Go button |
+
+The player is never refused. A release always runs.
+
+## The claim
+
+If `fork.courseClaims` is on, one planner at a time holds the arrow. A second planner that moves while the first holds
+it is refused, and its write does not run. A claim ends when the holder lets go, when the move is gone, after 60
+seconds, or on Recalibrate. The switch is off by default. With it off, every planner moves as before and the log shows
+who held the arrow at the time.
+
+## Add a planned move
+
+If your change picks where the arrow or the step goes, call `Own.move` (in `Engine.lua`) or `Course.Move`. Do not
+write `aim`, `pin` or the arrow's override yourself.
+
+`tests/course-writers.test.js` lists every write of the arrow and the step by file and function. A new write fails the
+test. If the write is the player's own word or the maintainer's code, run the test with `COURSE_WRITERS_UPDATE=1` and
+commit the new list in `tests/fixtures/course/writers.json`.
+
+## Add a source
+
+Call `Course.AddSource` with an id, an optional switch id and a `collect(snapshot, index, out)` function. Append offers
+to `out`. The offer shape is in `Core/Course/Sources.lua`. A source never writes the arrow.
+
+## The decision log
+
+The Course keeps the last 32 decisions. A decision is a move that ran, was refused, failed or released, or an answer that
+moved nothing ("kept"). Each entry holds:
+
+- who decided, what it moved, the result, and who held the arrow at the time;
+- the offers it weighed: the source, the id (`q:<quest>` or `s:<step>`), the XP value, the work seconds, the seconds of
+  walking, the score, the score after one of the guide's next stops (chain), the place in the order chosen, and whether
+  the offer won, lost or was held;
+- the numbers of the choice as a whole (the best score, the trigger and release levels, the seconds the best order saves);
+- what it wrote: the step, the quest, the goal kind, the yards to it, or "went back to the guide".
+
+A planner that gives the same answer poll after poll folds into one entry that counts the polls, so the ring keeps the
+moves. A planner passes its numbers in the `detail` table. The Course copies only numbers and words from it.
+
+## The report
+
+The routing report prints a Course section: the switches, the holder and the decisions, newest first, each with its
+numbers, its offers (with why one lost) and what it wrote. Clear routing report forgets the decisions and keeps the
+holder.

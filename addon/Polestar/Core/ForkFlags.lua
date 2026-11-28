@@ -6,7 +6,8 @@
 --   a feature that always runs: a setting fork.<id> (on by default). Its hook asks Fork.On("<id>") and
 --   keeps the behavior of upstream when it reads false.
 --
---   Fork.Add(spec) -> spec   spec = { id, group, label, help, search, order, key?, off?, kind? }
+--   Fork.Add(spec) -> spec   spec = { id, group, label, help, search, order, key?, off?, kind?, default? }
+--                            default = false: a switch with no setting of its own that starts off
 --   Fork.On(id) -> bool      the feature is on; an id nobody registered reads on
 --   Fork.List(group?) -> { spec, ... }   in order, all or one group's
 --   Fork.GROUPS              { { key, label }, ... } the page's sections
@@ -37,7 +38,7 @@ function Fork.Add(spec)
 	spec.kind = spec.kind or "toggle"
 	if not spec.key then
 		spec.path = pathOf(spec)
-		ns.RegisterDefaults("fork", { [spec.id] = true })
+		ns.RegisterDefaults("fork", { [spec.id] = spec.default ~= false })
 	else
 		spec.path = spec.key
 	end
@@ -61,6 +62,7 @@ function Fork.On(id)
 		if s.off ~= nil then return v ~= s.off end
 		return v and true or false
 	end
+	if s.default == false then return v == true end
 	return v ~= false
 end
 
@@ -147,3 +149,9 @@ Fork.Add({ id = "resetEverything", group = "window", order = 41, label = L["Rese
 Fork.Add({ id = "routingReport", group = "window", order = 42, label = L["Routing report"],
 	help = L["Copy routing report in the guide menu and /polestar routing. Off: neither is there."],
 	search = "routing report, report, arrow log, next stop log, debug, copy" })
+Fork.Add({ id = "course", group = "routing", order = 25, label = L["Course log"],
+	help = L["The routing report lists who moved the arrow and the step, and why. It changes nothing in the game. Off: no list."],
+	search = "course, who moved the arrow, arrow, step, log, routing report" })
+Fork.Add({ id = "courseClaims", group = "routing", order = 26, default = false, label = L["One planner holds the arrow"],
+	help = L["While one planner (the step reorder, the objective arrow) holds the arrow, another does not take it. Off: each moves it as it did."],
+	search = "course, claim, planner, reorder, flip, arrow, hold" })

@@ -25,6 +25,10 @@
 	<Script file="StepOrder.lua"/>
 	<Script file="Engine.lua"/>
 	<Script file="Reroute.lua"/>
+	<Script file="Course/Course.lua"/>
+	<Script file="Course/Index.lua"/>
+	<Script file="Course/Snapshot.lua"/>
+	<Script file="Course/Sources.lua"/>
 	<Script file="API.lua"/>
 	<Script file="Materials.lua"/>
 	<Script file="Gather.lua"/>

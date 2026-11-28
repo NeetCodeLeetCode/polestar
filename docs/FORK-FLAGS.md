@@ -40,3 +40,5 @@ and the page row to `settings-controls.json`.
 | firstLoginPick | Start where the quest log is, with the first-login card | `Engine.StartingGuide` |
 | resetEverything | Reset everything | `Engine.ResetProgress`, the menu row |
 | routingReport | Copy routing report | the menu row, `/polestar routing` |
+| course | The routing report lists who moved the arrow and the step | `Course.Move` log in `Core/Course/Course.lua` |
+| courseClaims | One planner holds the arrow (off by default) | `Own.move` in `Engine.lua` |
