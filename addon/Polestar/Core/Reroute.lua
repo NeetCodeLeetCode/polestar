@@ -4,13 +4,15 @@
 -- character's level, is where it was, and it goes on there. The addon's own pick (the race's first guide, caught up
 -- from there, or the guide for the level) starts a character like that in a zone it left long ago, and it walks back
 -- for quests it skipped. With fewer than R.MIN_HELD quests of one guide in the log, a character past its race's first
--- guide (Engine.Outgrown) starts in the guide for its level (Guides.Suggest): the addon's own pick starts from the first
--- guide, and its catch-up stops in any guide the character outgrew that still holds a quest of its log (a finished one
--- to hand in), so the arrow leads back there. Else the addon's own pick stands.
+-- guide (Engine.Outgrown) with a log quest of a guide it outgrew starts in the guide for its level (Guides.Suggest):
+-- the addon's own pick starts from the first guide, and its catch-up stops in that outgrown guide (a finished quest to
+-- hand in), so the arrow leads back there. Else the addon's own pick stands, and its catch-up goes through the guides
+-- to where the character is.
 --
 --   R.Starts(player, engine, guides) -> { entry, ... }   most held first, then the most left to do
 --   R.Start(player, engine, guides) -> id | nil          the first of Starts when it holds R.MIN_HELD quests or more,
 --                                                         else the guide for the level when the first guide is outgrown
+--                                                         and an outgrown guide holds a log quest
 --   R.Last() -> entry | nil   the last pick of Start, with `at` (GetTime()) and `level` (the guide for the level):
 --                             the first-login card tells it
 --
@@ -54,12 +56,31 @@ local function quests(g, player, G)
 	return list
 end
 
-local function inReach(g, player, source, E, G)
+-- A leveling guide for the character, of the suggestions' pack or of ours.
+local function leveling(g, player, source, G)
 	if g.pack ~= source and g.pack ~= "guides" then return false end
-	if not (g.category == nil or g.category == "Leveling") or not G.GuideMatches(g, player) then return false end
+	return (g.category == nil or g.category == "Leveling") and G.GuideMatches(g, player)
+end
+
+local function inReach(g, player, source, E, G)
+	if not leveling(g, player, source, G) then return false end
 	local lo = G.Levels(g, player.faction)
 	if (lo or 1) > (player.level or 1) + R.ABOVE then return false end
 	return not E.Outgrown(g, player)
+end
+
+-- Whether a leveling guide the character outgrew has a goal for a quest in its log: the catch-up would stop there.
+local function outgrownHolds(player, E, G)
+	local C, source = ns.Compat, G.SuggestSource()
+	for _, h in ipairs(G.List()) do
+		local g = G.Get(h.id)
+		if g and leveling(g, player, source, G) and E.Outgrown(g, player) then
+			for _, q in ipairs(quests(g, player, G)) do
+				if C.IsOnQuest(q) then return true end
+			end
+		end
+	end
+	return false
 end
 
 function R.Starts(player, E, G)
@@ -93,7 +114,7 @@ function R.Start(player, engine, guides)
 	local top = list[1]
 	if not (top and top.held >= R.MIN_HELD) then
 		local first = guides.Get(guides.FirstGuide() or "")
-		local fit = first and engine.Outgrown(first, player) and guides.Suggest()
+		local fit = first and engine.Outgrown(first, player) and outgrownHolds(player, engine, guides) and guides.Suggest()
 		local g = fit and guides.Get(fit)
 		if not g then return nil end
 		top = nil

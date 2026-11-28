@@ -1,9 +1,9 @@
 //! The first-login pick of a character that has played (addon/Polestar/Core/Reroute.lua): a first install on a
 //! level 34 opens the leveling guide that holds the most of its log quests, in reach of its level, instead of the
 //! race's first guide caught up from there. A guide it has outgrown is not in reach. With fewer than three of one
-//! guide's quests in the log, a character past its race's first guide opens the guide for its level (the catch-up from
-//! the first guide stops in an outgrown guide that holds a finished quest of the log); else the addon's own pick
-//! stands. Real Core manifest, stub world.
+//! guide's quests in the log, a character past its race's first guide with a log quest of a guide it outgrew opens the
+//! guide for its level (the catch-up from the first guide would stop in that outgrown guide, for a finished quest of the
+//! log); else the addon's own pick stands. Real Core manifest, stub world.
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
@@ -78,6 +78,13 @@ fn with_fewer_than_three_of_one_guides_quests_in_the_log_a_character_past_its_fi
 	let out = first_login(&[301, 302, 401, 201]);
 	assert_eq!(out["opened"], "test/thorn", "the guide for level 34, not the race's first guide caught up from there");
 	assert_eq!(out["start"], "test/thorn");
+}
+
+#[test]
+fn past_its_first_guide_with_no_log_quest_of_an_outgrown_guide_the_addons_own_pick_and_its_catch_up_stand() {
+	// Two of Hills's quests and one of the level's guide: the catch-up from the first guide stops nowhere on the way.
+	let out = first_login(&[301, 302, 401]);
+	assert_eq!(out["start"], "test/first", "the race's first guide, caught up from there");
 }
 
 #[test]
