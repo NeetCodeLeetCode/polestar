@@ -95,10 +95,10 @@ mod engine_carried_work;
 mod engine_cast;
 #[path = "engine-catchup.rs"]
 mod engine_catchup;
-#[path = "engine-course.rs"]
-mod engine_course;
 #[path = "engine-chain-value.rs"]
 mod engine_chain_value;
+#[path = "engine-course.rs"]
+mod engine_course;
 #[path = "engine-current-log.rs"]
 mod engine_current_log;
 #[path = "engine-die.rs"]
