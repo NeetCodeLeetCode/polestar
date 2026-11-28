@@ -7,7 +7,9 @@
 --
 -- Shown only while Fastest XP is on, in a level-range guide, with the guide's own arrow at least
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
--- for each place and level. A Hardcore character gets the filter of Core/NextStop.lua.
+-- for each place and level. A Hardcore character gets the filter of Core/NextStop.lua. Never while the guide
+-- leads on in the player's zone (NSC.GuideLeads): it still fits the level and its arrow is in this zone, however
+-- far its next goal is.
 --
 -- The guide first: on the trip, when the guide's own arrow points at a quest goal (NSC.GUIDE_FIRST: a pick-up, a
 -- hand-in or the work) that is near or little out of the way, the trip waits and the arrow takes that goal. Near and
@@ -124,8 +126,31 @@ function NSC.Enabled()
 	return ns.Get("behavior.nextStop") == true and FX ~= nil and FX.On() and E ~= nil and E.IsLeveling ~= nil and E.IsLeveling() == true
 end
 
--- The guide's own arrow is near: its work is here.
+-- The zone a map is in: the map, or the zone above a cave, a town or another micro map (Compat.GetUnitZone's climb).
+local function zoneOf(map)
+	for _ = 1, 12 do
+		local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+		if not info or (info.mapType or 3) <= 3 or not info.parentMapID or info.parentMapID == 0 then break end
+		map = info.parentMapID
+	end
+	return map
+end
+
+-- Whether the guide leads on here: it still fits the character's level (Engine.Outgrown) and its own arrow is in the
+-- zone the player stands in. Its order is then the plan, however far its next goal is: the card is for a guide with
+-- nothing here (outgrown, or its next goal in another zone).
+function NSC.GuideLeads()
+	local E, C = ns.Engine, ns.Compat
+	local g = E and E.GetGuide and E.GetGuide()
+	local wp = g and E.GetWaypoint and E.GetWaypoint()
+	if not (wp and wp.map) or E.Outgrown(g, C.GetPlayerInfo()) then return false end
+	local zone = C.GetUnitZone and C.GetUnitZone("player")
+	return zone ~= nil and zoneOf(wp.map) == zone
+end
+
+-- The guide's own arrow is near, or the guide leads on in this zone: its work is here.
 local function guideHasWork()
+	if NSC.GuideLeads() then return true end
 	local E = ns.Engine
 	local wp = E and E.GetWaypoint and E.GetWaypoint()
 	if not (wp and wp.map and wp.x and wp.y) then return false end

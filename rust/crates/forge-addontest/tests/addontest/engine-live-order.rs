@@ -174,27 +174,33 @@ fn a_step_the_player_looks_at_is_theirs_and_stays() {
 }
 
 #[test]
-fn the_step_is_held_and_handed_back_for_a_walk_away_and_recalibrate_takes_it_again() {
+fn the_step_is_held_handed_back_for_a_walk_away_and_stays_out_until_the_live_step_changes_or_recalibrate() {
 	let out = run(
 		&way_back(),
 		ON,
 		r#"
 		emit(shown())
-		-- Far off to the east: more than 60 yd past the nearest the player got to the step shown. It goes, and rests.
+		-- Far off to the east: more than 60 yd past the nearest the player got to the step shown. It goes.
 		at(90.0, 10.0)
 		emit(shown())
+		-- Past the rest, and back where it was first shown: the guide is live on the same step, so it stays out (no
+		-- going back and forth between the two steps).
 		stub.advance(35)
 		emit(shown())
 		at(47.6, 45.1)
-		emit(shown())
-		at(90.0, 10.0)
+		stub.advance(35)
 		emit(shown())
 		E.Recalibrate()
+		emit(shown())
+		-- Handed back again, then the live step is done: the window is a new one, and it may show a step again.
+		at(90.0, 10.0)
+		emit(shown())
+		w.finish(33); stub.fire("QUEST_LOG_UPDATE"); stub.advance(1.2)
 		emit(shown())"#,
 	);
-	// Taken, handed back for the walk away, taken again after the rest; kept on the walk back; handed back again:
-	// Recalibrate takes it at once, with no rest.
-	assert_eq!(out, vec![json!(2), json!(1), json!(2), json!(2), json!(1), json!(2)]);
+	// Taken; handed back for the walk away; out after the rest and on the walk back; Recalibrate takes it at once;
+	// handed back again; with the wolves done, the vermin are the live step.
+	assert_eq!(out, vec![json!(2), json!(1), json!(1), json!(1), json!(2), json!(1), json!(2)]);
 }
 
 #[test]

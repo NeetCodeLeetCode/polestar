@@ -1,6 +1,7 @@
 //! The next-stop heads-up (addon/Polestar/UI/NextStopCard.lua, behavior.nextStop) and its places (Core/NextStopPlaces.lua):
-//! with Fastest XP on in a level-range guide, and the guide's own arrow far off, a card names the best place for XP for
-//! each minute, told once for each place and level, with Go (a trip) and Turn these off. The whole addon on the stub
+//! with Fastest XP on in a level-range guide, and the guide's own arrow far off in another zone (or the guide outgrown), a
+//! card names the best place for XP for each minute, told once for each place and level, with Go (a trip) and Turn these
+//! off. A guide that fits the level with its arrow in the player's zone leads on: no card, however far its next goal is. The whole addon on the stub
 //! world, with the synthetic Codex tests/fixtures/codex/free-mode.json (the same one as free-mode.rs): a Human Warrior at
 //! level 20 in Hale's Reach (map 9001), whose quests are done, so Merrow Fields (map 9002) has four to take (three at
 //! Scout Merrow's hub, one across the fields).
@@ -34,10 +35,14 @@ fn maps() -> String {
 		.join("\n")
 }
 
-// A level-range guide whose arrow is far off (over five minutes), and one that is not a level-range guide.
+// A level-range guide whose arrow is far off in another zone (Far Isle), one whose arrow is far off (over five minutes)
+// in the player's zone, one whose arrow is near, and one that is not a level-range guide.
 const GUIDES: &str = r#"
 Polestar.RegisterGuide({ id = "test/far", pack = "test", title = "Far", minLevel = 1, maxLevel = 60, steps = {
-	{ title = "Far away", goals = { { t = "goto", map = 9001, x = 95, y = 10, text = "Far camp" } } },
+	{ title = "Far away", goals = { { t = "goto", map = 9003, x = 50, y = 50, text = "Far camp" } } },
+} })
+Polestar.RegisterGuide({ id = "test/zone", pack = "test", title = "Zone", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "Across the zone", goals = { { t = "goto", map = 9001, x = 95, y = 10, text = "Far camp" } } },
 } })
 Polestar.RegisterGuide({ id = "test/near", pack = "test", title = "Near", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Next door", goals = { { t = "goto", map = 9001, x = 12, y = 88, text = "Near camp" } } },
@@ -131,6 +136,27 @@ fn no_card_while_the_guides_own_arrow_is_near() {
 		look()
 		emit({ card = card() })"#);
 	assert_eq!(out["card"], false);
+}
+
+#[test]
+fn no_card_while_the_guide_fits_the_level_and_its_arrow_is_in_this_zone_however_far() {
+	// The arrow is 2,400 yd off in Hale's Reach, over five minutes: the guide leads on. The outgrown guide with its arrow
+	// at the same point gets the card.
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		local r = {{}}
+		E.SetGuide("test/zone"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		r.zone = card()
+		E.SetGuide("test/low"); stub.advance(1)
+		look()
+		r.low = card() and card().title
+		emit(r)"#
+	));
+	assert_eq!(out["zone"], false);
+	assert_eq!(out["low"], "Go to Merrow Fields");
 }
 
 #[test]
@@ -234,10 +260,11 @@ fn a_dungeon_is_offered_only_to_a_group_of_three_or_when_the_route_takes_dungeon
 	assert_eq!(out["route"], "Go do Test Dungeon now");
 }
 
-// The guide first: a finished quest's hand-in far off when Go is pressed (2300 yd), then a goto. On the trip, the
-// player walks up to the hand-in: the trip waits and the arrow takes it; once it is handed in, the trip goes on.
+// The guide first: a finished quest's hand-in far off when Go is pressed (2300 yd), then a goto, in a guide the level-20
+// character has outgrown (so the card shows with the guide's arrow in this zone). On the trip, the player walks up to the
+// hand-in: the trip waits and the arrow takes it; once it is handed in, the trip goes on.
 const HAND_IN: &str = r#"
-Polestar.RegisterGuide({ id = "test/hand", pack = "test", title = "Hand", minLevel = 1, maxLevel = 60, steps = {
+Polestar.RegisterGuide({ id = "test/hand", pack = "test", title = "Hand", minLevel = 1, maxLevel = 15, steps = {
 	{ title = "Far errand", goals = { { t = "turnin", quest = 7201, title = "Far Errand", npc = 5001, npcName = "Marshal Hale", map = 9001, x = 95, y = 10 } } },
 	{ title = "Far away", goals = { { t = "goto", map = 9001, x = 95, y = 95, text = "Far camp" } } },
 } })
