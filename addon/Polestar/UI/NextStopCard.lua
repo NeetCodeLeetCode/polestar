@@ -7,6 +7,14 @@
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
 -- for each place and level. A Hardcore character gets the filter of Core/NextStop.lua.
 --
+-- The guide first: on the trip, when the guide's own arrow points at a quest goal (NSC.GUIDE_FIRST: a pick-up, a
+-- hand-in or the work) that is near or little out of the way, the trip waits and the arrow takes that goal. Near and
+-- little are the While-here seconds: behavior.whileHereTurninSeconds for a pick-up or a hand-in, else
+-- behavior.whileHereAimSeconds. The hand-in of a finished quest may cost more: the time its XP is worth at the
+-- place's own rate (XP for each minute), so a hand-in that pays more than the minutes it costs comes first. Once
+-- the goal is done, or no longer worth it, the trip goes on. A point the player picks while it waits, or
+-- NSC.WAIT_MAX seconds, ends the trip.
+--
 --   UI.NextStopCard.Look()     work out the ranking now and show the card when it is due
 --   UI.NextStopCard.Enabled() -> bool   the setting, Fastest XP on and a level-range guide
 --   UI.NextStopCard.Model(entry) -> card model   entry: an entry of NextStop.Rank's ranked list
@@ -26,10 +34,18 @@ NSC.NEAR_SECS = 300 -- the guide's arrow this near: the guide has work here, so 
 
 ns.RegisterDefaults("behavior", { nextStop = true })
 
+NSC.HOLD_EVERY = 1 -- seconds between looks at the guide's arrow while a trip is on or waits
+NSC.WAIT_MAX = 900 -- seconds a trip waits for the guide at most
+NSC.GUIDE_FIRST = { accept = true, turnin = true, complete = true, kill = true, collect = true, interact = true, use = true }
+
 local told = {} -- "level:place" -> true: the places already shown
+local trip -- the trip Go started: { place, rate, target, waiting = GetTime() while it waits for the guide }
 
 -- Forget the places told (a new session of the card; the tests).
-function NSC.Reset() told = {} end
+function NSC.Reset()
+	told = {}
+	trip = nil
+end
 
 local function CT() return UI.ClassToast end
 
@@ -43,12 +59,14 @@ local function turnOff()
 	ns.Print(L["Next-stop tips are off. Turn them back on under Settings > Guide > Automation > Fastest XP."])
 end
 
-local function go(place)
+-- rate: the place's percent of a level for each minute (an entry's rate), or nil.
+local function go(place, rate)
 	local Nav = ns.Nav
 	if not (Nav and Nav.SetTarget and Nav.StartTrip) then return false end
 	local target = Nav.SetTarget(place.map, place.x, place.y, place.name, place.f)
 	if not target then return false end
-	Nav.StartTrip(target, place.name, L["Next stop"])
+	if not Nav.StartTrip(target, place.name, L["Next stop"]) then return false end
+	trip = { place = place, rate = rate, target = target }
 	local T = CT()
 	if T and T.Hide then T.Hide() end
 	return true
@@ -70,7 +88,7 @@ function NSC.Model(e)
 	else
 		m.route = L["Nothing near you pays more for the time."]
 	end
-	m.act = { label = L["Go"], run = function() return go(place) end }
+	m.act = { label = L["Go"], run = function() return go(place, e.rate) end }
 	m.off = { label = L["Turn these off"], run = turnOff }
 	return m
 end
@@ -116,8 +134,74 @@ function NSC.Look()
 	if T.ShowCard(NSC.Model(top)) then told[key] = true end
 end
 
+-- Seconds the hand-in of finished quest q is worth on a trip whose place pays `rate` (percent of a level for each
+-- minute): its XP as a percent of the level's bar, at that rate. 0 when a figure is missing.
+local function worth(q, rate)
+	if not (q and rate and rate > 0 and type(GetQuestLogRewardXP) == "function") then return 0 end
+	local C = ns.Compat
+	if not (C.IsQuestReadyForTurnIn and C.IsQuestReadyForTurnIn(q)) then return 0 end
+	local ok, xp = pcall(GetQuestLogRewardXP, q)
+	local lv = ns.Levels
+	local bar = lv and lv.LEVEL_XP and lv.LEVEL_XP[ns.Lookup.PlayerInfo().level]
+	if not (ok and type(xp) == "number" and xp > 0 and bar and bar > 0) then return 0 end
+	return xp / bar * 100 / rate * 60
+end
+
+-- The guide's own arrow when it points at a quest goal (NSC.GUIDE_FIRST) within its seconds of the player, or that
+-- many seconds out of the way to the trip's place; else nil. Its seconds: the While-here seconds, and for the
+-- hand-in of a finished quest the time its XP is worth when that is more.
+local function guideFirst(t)
+	local E = ns.Engine
+	local wp = E and E.GetWaypoint and E.GetWaypoint()
+	if not (wp and wp.map and wp.x and wp.y and NSC.GUIDE_FIRST[wp.kind]) then return nil end
+	local talk = wp.kind == "accept" or wp.kind == "turnin"
+	local budget = tonumber(ns.Get(talk and "behavior.whileHereTurninSeconds" or "behavior.whileHereAimSeconds")) or 0
+	if wp.kind == "turnin" then budget = math.max(budget, worth(wp.quest, t.rate)) end
+	local place = t.place
+	local at = { map = wp.map, x = wp.x, y = wp.y, f = wp.f }
+	local near = ns.TravelCost(nil, at)
+	if not near then return nil end
+	if near <= budget then return wp end
+	local to = { map = place.map, x = place.x, y = place.y, f = place.f }
+	local after, direct = ns.TravelCost(at, to), ns.TravelCost(nil, to)
+	if after and direct and near + after - direct <= budget then return wp end
+	return nil
+end
+
+-- The trip and the guide: wait for a quest goal of the guide's on the way, go on once it is done.
+function NSC.Hold()
+	if not trip then return end
+	local Nav = ns.Nav
+	if trip.waiting then
+		-- The player picked a point of their own, or it waited long enough: the trip is over.
+		if Nav.IsOverride() or GetTime() - trip.waiting > NSC.WAIT_MAX then
+			trip = nil
+			return
+		end
+		if guideFirst(trip) then return end
+		local place, rate = trip.place, trip.rate
+		trip = nil
+		if go(place, rate) then ns.Print(format(L["Back on the way to %s (Next stop)."], place.name)) end
+		return
+	end
+	local on = Nav.Trip()
+	-- Ended: at the place, Back to the guide, or another point.
+	if not (on and on.target == trip.target) then
+		trip = nil
+		return
+	end
+	local wp = guideFirst(trip)
+	if not wp then return end
+	trip.waiting = GetTime()
+	Nav.EndTrip()
+	ns.Print(format(L["The guide first: %s. Then the arrow goes on to %s."], wp.label or L["its next goal"], trip.place.name))
+end
+
 -- The next look: on a level up (the scan is for a level), a Recalibrate, a new zone and every NSC.EVERY seconds.
 ns.On("RECALIBRATED", NSC.Look)
 ns.RegisterEvent("PLAYER_LEVEL_UP", function() ns.After(1, NSC.Look) end)
 ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", function() ns.After(1, NSC.Look) end)
-ns.OnInit(function() ns.NewTicker(NSC.EVERY, NSC.Look) end)
+ns.OnInit(function()
+	ns.NewTicker(NSC.EVERY, NSC.Look)
+	ns.NewTicker(NSC.HOLD_EVERY, NSC.Hold)
+end)
