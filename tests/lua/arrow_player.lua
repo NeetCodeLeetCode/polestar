@@ -336,6 +336,11 @@ function ARROW.run(o)
 				end
 			end
 			same = same + 1
+		elseif not g.steps[wp.stepIndex] then
+			-- An arrow with no step of this guide (the pick-up of a later guide's quest after the last step): the
+			-- guide is done; the player does not follow it.
+			m.ended = true
+			break
 		else
 			m.arrows = m.arrows + 1
 			local key = wp.stepIndex .. ":" .. wp.goalIndex

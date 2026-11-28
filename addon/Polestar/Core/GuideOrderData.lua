@@ -51,6 +51,14 @@ ns.GuideOrderData = {
 			order = { 63, 64, 66, 65, 67, 68 },
 			sig = 576846842 },
 	} },
+	["forever/alliance/nightelf/02-darkshore"] = { n = 46, runs = {
+		{ from = 16, seconds = 55, races = { "NightElf" },
+			order = { 16, 17, 19, 18, 20 },
+			sig = 1699333315 },
+		{ from = 24, seconds = 70, races = { "NightElf" },
+			order = { 24, 25, 27, 28, 29, 26 },
+			sig = 356666729 },
+	} },
 	["forever/horde/03-silverpine-forest"] = { n = 72, runs = {
 		{ from = 32, seconds = 35, races = { "Orc", "Scourge", "Troll" },
 			order = { 33, 34, 35, 36, 37, 38, 32, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 48, 50 },
@@ -63,6 +71,14 @@ ns.GuideOrderData = {
 		{ from = 7, seconds = 97, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
 			order = { 9, 8, 7, 10 },
 			sig = 1429795925 },
+	} },
+	["forever/horde/30-40/03-stranglethorn-vale"] = { n = 37, runs = {
+		{ from = 11, seconds = 122, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
+			order = { 11, 12, 13, 14, 18, 15, 19, 20, 21, 16, 17, 22, 23, 24 },
+			sig = 1786578164 },
+		{ from = 29, seconds = 75, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
+			order = { 30, 29 },
+			sig = 1835807997 },
 	} },
 	["forever/horde/30-40/05-arathi-highlands"] = { n = 44, runs = {
 		{ from = 24, seconds = 59, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
@@ -82,6 +98,22 @@ ns.GuideOrderData = {
 			order = { 37, 38, 39, 40, 41, 42, 44, 46, 45, 43 },
 			sig = 1850346547 },
 	} },
+	["forever/horde/50-60/02-felwood"] = { n = 57, runs = {
+		{ from = 1, seconds = 116, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
+			order = { 1, 2, 4, 3, 5 },
+			sig = 915194354 },
+		{ from = 12, seconds = 32, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
+			order = { 13, 12 },
+			sig = 485480039 },
+		{ from = 49, seconds = 64, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
+			order = { 50, 49, 51, 52 },
+			sig = 191916606 },
+	} },
+	["forever/horde/50-60/06-silithus"] = { n = 66, runs = {
+		{ from = 18, seconds = 93, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
+			order = { 18, 19, 20, 21, 22, 24, 23, 25, 27, 26, 28, 29 },
+			sig = 1381081045 },
+	} },
 	["forever/horde/50-60/07-felwood"] = { n = 44, runs = {
 		{ from = 37, seconds = 84, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
 			order = { 38, 37 },
@@ -91,6 +123,11 @@ ns.GuideOrderData = {
 		{ from = 43, seconds = 70, races = { "Orc" },
 			order = { 43, 47, 45, 46, 44 },
 			sig = 94282445 },
+	} },
+	["forever/horde/tauren/01-mulgore"] = { n = 98, runs = {
+		{ from = 35, seconds = 77, races = { "Tauren" },
+			order = { 35, 36, 37, 38, 39, 41, 40, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51 },
+			sig = 1524462304 },
 	} },
 	["forever/horde/troll/01-durotar"] = { n = 108, runs = {
 		{ from = 45, seconds = 70, races = { "Troll" },

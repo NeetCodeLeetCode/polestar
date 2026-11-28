@@ -1,5 +1,5 @@
 {
-	"about": "Scenario simulator verdicts (engine_guide_order_sim probe, 2026-11-28). A guide is kept when the overlay is never slower with the guide order or Fastest XP and faster in one. The tool writes only kept guides. Rerun the probe and update this list when the data changes.",
+	"about": "Scenario simulator verdicts (engine_guide_order_sim probe, 2026-11-28). A guide is kept when the overlay is never slower with the guide order or Fastest XP and faster in one. The tool writes only kept guides. Rerun the probe and update this list when the data changes. Second run (2026-11-28): the simulator player stops when the arrow points at a later guide, so a Fastest XP arm that ended at once (Stranglethorn 30-40, Silithus, Felwood 50-60) shows no result; those guides are kept on their guide-order arm.",
 	"keep": {
 		"forever/alliance/30-40/03-ashenvale": {
 			"guide": -42,
@@ -29,6 +29,10 @@
 			"guide": -58,
 			"fastest": -102
 		},
+		"forever/alliance/nightelf/02-darkshore": {
+			"guide": -26,
+			"fastest": 0
+		},
 		"forever/horde/03-silverpine-forest": {
 			"guide": -27,
 			"fastest": -21
@@ -36,6 +40,10 @@
 		"forever/horde/07-ashenvale": {
 			"guide": -48,
 			"fastest": -51
+		},
+		"forever/horde/30-40/03-stranglethorn-vale": {
+			"guide": -91,
+			"fastest": 0
 		},
 		"forever/horde/30-40/05-arathi-highlands": {
 			"guide": -48,
@@ -49,6 +57,14 @@
 			"guide": -48,
 			"fastest": -101
 		},
+		"forever/horde/50-60/02-felwood": {
+			"guide": -114,
+			"fastest": -155
+		},
+		"forever/horde/50-60/06-silithus": {
+			"guide": -29,
+			"fastest": 0
+		},
 		"forever/horde/50-60/07-felwood": {
 			"guide": -78,
 			"fastest": -78
@@ -56,6 +72,10 @@
 		"forever/horde/orc/01-durotar": {
 			"guide": -57,
 			"fastest": -111
+		},
+		"forever/horde/tauren/01-mulgore": {
+			"guide": -46,
+			"fastest": -48
 		},
 		"forever/horde/troll/01-durotar": {
 			"guide": -74,
@@ -67,7 +87,10 @@
 			"guide": 0,
 			"fastest": 0
 		},
-		"forever/alliance/04-redridge-mountains": "scene failed",
+		"forever/alliance/04-redridge-mountains": {
+			"guide": 51,
+			"fastest": 3
+		},
 		"forever/alliance/06-ashenvale": {
 			"guide": 53,
 			"fastest": -9
@@ -100,13 +123,14 @@
 			"guide": -43,
 			"fastest": 176
 		},
-		"forever/alliance/nightelf/02-darkshore": "scene failed",
-		"forever/horde/02-the-barrens": "scene failed",
+		"forever/horde/02-the-barrens": {
+			"guide": 0,
+			"fastest": 0
+		},
 		"forever/horde/06-hillsbrad-foothills": {
 			"guide": 6,
 			"fastest": -175
 		},
-		"forever/horde/30-40/03-stranglethorn-vale": "scene failed",
 		"forever/horde/30-40/04-dustwallow-marsh": {
 			"guide": 0,
 			"fastest": 0
@@ -119,16 +143,13 @@
 			"guide": 11,
 			"fastest": 32
 		},
-		"forever/horde/50-60/02-felwood": "scene failed",
 		"forever/horde/50-60/05-eastern-plaguelands": {
 			"guide": 0,
 			"fastest": 0
 		},
-		"forever/horde/50-60/06-silithus": "scene failed",
 		"forever/horde/skyborne/01-zephras-isle": {
 			"guide": 0,
 			"fastest": 0
-		},
-		"forever/horde/tauren/01-mulgore": "scene failed"
+		}
 	}
 }
