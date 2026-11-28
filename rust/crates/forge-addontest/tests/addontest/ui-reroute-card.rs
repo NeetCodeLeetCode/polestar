@@ -85,16 +85,17 @@ fn a_first_login_that_picked_the_guide_of_the_log_quests_says_what_it_read_and_w
 
 #[test]
 fn past_its_first_zones_with_few_log_quests_it_opens_the_guide_for_the_level_and_says_so() {
-	// The race's first guide (1-10) is outgrown at 34, and no guide holds three of the log's quests.
+	// The race's first guide (1-10) is outgrown at 34 and one of its quests is still in the log (the catch-up from it would
+	// stop there), and no guide holds three of the log's quests.
 	let first = r#"Polestar.RegisterGuide({ id = "test/first", pack = "test", title = "Elwynn Forest", faction = "Alliance", minLevel = 1, maxLevel = 10,
-		steps = { { goals = { { t = "accept", quest = 101, title = "Quest 101", qlvl = 1 } } } } })"#;
-	let out = run_with(first, &[302, 401], "RC.Look(); emit({ guide = E.GetGuide().id, card = card() })");
+		steps = { { goals = { { t = "accept", quest = 101, title = "Quest 101", qlvl = 1 } } }, { goals = { { t = "accept", quest = 102, title = "Quest 102", qlvl = 1 } } } } })"#;
+	let out = run_with(first, &[302, 401, 102], "RC.Look(); emit({ guide = E.GetGuide().id, card = card() })");
 	assert_eq!(out["guide"], "test/thorn");
 	assert_eq!(
 		out["card"],
 		json!({
 			"kind": "reroute",
-			"facts": "Level 34, Hillsbrad Foothills, 2 quests in your log",
+			"facts": "Level 34, Hillsbrad Foothills, 3 quests in your log",
 			"title": "Go on in Stranglethorn Vale",
 			"lines": "You are past your first zones, and this guide fits level 34, so Polestar opened it for you.",
 			"route": "You have done about 33% of it. Starting from your first zone would send you back for quests you left.",
