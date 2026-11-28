@@ -34,12 +34,13 @@ NSC.NEAR_SECS = 300 -- the guide's arrow this near: the guide has work here, so 
 
 ns.RegisterDefaults("behavior", { nextStop = true })
 
-NSC.HOLD_EVERY = 1 -- seconds between looks at the guide's arrow while a trip is on or waits
+NSC.HOLD_EVERY = 1 -- seconds between looks at the guide's arrow while a trip is on or waits (from Go on)
 NSC.WAIT_MAX = 900 -- seconds a trip waits for the guide at most
 NSC.GUIDE_FIRST = { accept = true, turnin = true, complete = true, kill = true, collect = true, interact = true, use = true }
 
 local told = {} -- "level:place" -> true: the places already shown
 local trip -- the trip Go started: { place, rate, target, waiting = GetTime() while it waits for the guide }
+local holding -- NSC.Hold's ticker while a trip is on, or nil: with no trip it does not tick
 
 -- Forget the places told (a new session of the card; the tests).
 function NSC.Reset()
@@ -67,6 +68,7 @@ local function go(place, rate)
 	if not target then return false end
 	if not Nav.StartTrip(target, place.name, L["Next stop"]) then return false end
 	trip = { place = place, rate = rate, target = target }
+	if not holding then holding = ns.NewTicker(NSC.HOLD_EVERY, NSC.Hold) end
 	local T = CT()
 	if T and T.Hide then T.Hide() end
 	return true
@@ -170,7 +172,11 @@ end
 
 -- The trip and the guide: wait for a quest goal of the guide's on the way, go on once it is done.
 function NSC.Hold()
-	if not trip then return end
+	if not trip then
+		if holding then holding:Cancel() end
+		holding = nil
+		return
+	end
 	local Nav = ns.Nav
 	if trip.waiting then
 		-- The player picked a point of their own, or it waited long enough: the trip is over.
@@ -201,10 +207,7 @@ end
 ns.On("RECALIBRATED", NSC.Look)
 ns.RegisterEvent("PLAYER_LEVEL_UP", function() ns.After(1, NSC.Look) end)
 ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", function() ns.After(1, NSC.Look) end)
-ns.OnInit(function()
-	ns.NewTicker(NSC.EVERY, NSC.Look)
-	ns.NewTicker(NSC.HOLD_EVERY, NSC.Hold)
-end)
+ns.OnInit(function() ns.NewTicker(NSC.EVERY, NSC.Look) end)
 
 ---------------------------------------------------------------------------
 -- UI.RerouteCard, in this file with the Next stop card: the first-login card of a character that has played
