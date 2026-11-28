@@ -52,7 +52,8 @@ const BUDGETS: &[(&str, f64, f64)] = &[
 	// session's one dropdown is now Trackers' flight time format, 33.4 KiB a pick (as it was before), and a fifth.
 	("dropdown pick", 6.0, 40.0),
 	("slider step", 2.7, 2.0),
-	("slider release", 6.7, 44.0),
+	// 44 KiB on next. The fork's "My features" page (20 more rows the release walks) took it to 44.5 KiB: 46.
+	("slider release", 6.7, 46.0),
 	("colour open", 0.2, 2.2),
 	("colour drag", 17.0, 2.0),
 	("colour close", 0.3, 2.0),

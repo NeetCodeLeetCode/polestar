@@ -1,0 +1,47 @@
+-- env: world
+-- The My features page (Polestar_Options/UI/ForkFeatures.lua, Core/ForkFlags.lua): each switch of a feature that
+-- always ran is read where its hook reads it (Polestar.Fork.On). What each hook does with the switch off is checked
+-- in fork-flags.rs and in the engine tests the hook belongs to (engine-route-picks.rs, engine-objectives-first.rs,
+-- engine-while-here.rs). The deathskip cap is also read as the step it passes (engine-die.rs's guide, level 20).
+local w, E
+local function on(id) return function() return Polestar.Fork.On(id) end end
+-- How many switches read on.
+local function count()
+	local n = 0
+	for _, s in ipairs(Polestar.Fork.List()) do if Polestar.Fork.On(s.id) then n = n + 1 end end
+	return n
+end
+return {
+	setup = function()
+		w, E = stub.world, Polestar.Engine
+		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+		w.setLevel(20)
+		w.moveTo(1429, 48, 42)
+		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		Polestar.RegisterGuide({ id = "test/die", pack = "test", title = "Die", minLevel = 1, maxLevel = 30, steps = {
+			{ title = "Deathskip", goals = { { t = "die", location = "Sen'jin Village", map = 1429, x = 57.2, y = 73.3, f = "e" } } },
+			{ title = "Next", goals = { { t = "goto", map = 1429, x = 20, y = 20, label = "Town" } } },
+		} })
+		E.SetGuide("test/die")
+		stub.fire("QUEST_LOG_UPDATE")
+		stub.advance(1.1)
+	end,
+	settle = 0.3,
+	probes = {
+		["fork.routePicks"] = { probe = on("routePicks") },
+		["fork.objectivesFirst"] = { probe = on("objectivesFirst") },
+		["fork.capitalHandins"] = { probe = on("capitalHandins") },
+		["fork.deathskipCap"] = { with = { ["behavior.deathskips"] = true }, probe = function()
+			stub.advance(1.1)
+			return E.GetStepIndex()
+		end },
+		["fork.placementHistory"] = { probe = on("placementHistory") },
+		["fork.placeWhilePlaying"] = { probe = on("placeWhilePlaying") },
+		["fork.placementTools"] = { probe = on("placementTools") },
+		["fork.prereqHandoff"] = { probe = on("prereqHandoff") },
+		["fork.resetEverything"] = { probe = on("resetEverything") },
+		["fork.routingReport"] = { probe = on("routingReport") },
+		["My features:All my features off"] = { press = true, probe = count },
+		["My features:Back to the defaults"] = { press = true, prepare = function() Polestar.Set("fork.routePicks", false) end, probe = count },
+	},
+}

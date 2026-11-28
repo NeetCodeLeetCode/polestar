@@ -285,6 +285,8 @@ mod faction_guides;
 mod fastest_xp;
 #[path = "flight-map-notice.rs"]
 mod flight_map_notice;
+#[path = "fork-flags.rs"]
+mod fork_flags;
 #[path = "free-mode.rs"]
 mod free_mode;
 mod gamepad;

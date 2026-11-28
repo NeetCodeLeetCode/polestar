@@ -161,6 +161,8 @@ local PAGES = {
 	-- A section per addon Polestar works with.
 	integrations = { "quests", sections = { EllesmereUI = "skin", TomTom = "arrow", ["Shortest Path Forever"] = "routes" } },
 	gamepad = "window",
+	-- The fork's switches (Core/ForkFlags.lua) go with the guide's automation.
+	myfeatures = "quests",
 	-- The update notices' switch (Install & updates), the guide window's.
 	profiles = "window",
 }

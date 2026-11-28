@@ -48,12 +48,17 @@ fn fixture() -> QuestDb {
 }
 
 fn run_with(db: Option<&QuestDb>, g: &str, script: &str) -> Vec<Value> {
+	run_off(db, g, script, "")
+}
+
+// `fork`: the body of the saved fork table (the switches this run puts off).
+fn run_off(db: Option<&QuestDb>, g: &str, script: &str, fork: &str) -> Vec<Value> {
 	let before = db.map_or(String::new(), |db| format!("stub.quests.dbFiles = {}\n", db.lua_files()));
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_quests.lua"],
 		before: format!("{before}{WORLD}"),
 		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/ofirst" }"#.into())],
+		saved: vec![("Polestar".into(), format!(r#"PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; PolestarCharDB = {{ schema = 1, guide = "test/ofirst" }}"#))],
 		script: [TEST_PACK, TEST_SOURCE, g, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -172,4 +177,20 @@ fn work_and_hand_in_in_one_step_keep_their_order() {
 	"#,
 	);
 	assert_eq!(out, vec![json!([2, "2:1:kill"]), json!([2, "2:2:turnin"])]);
+}
+
+// The fork's switch (Core/ForkFlags.lua, "Objectives before the hand-in"): off, a skipped work step no longer holds the arrow.
+#[test]
+fn with_objectives_before_the_hand_in_off_a_skipped_work_step_leaves_the_arrow_on_the_hand_in() {
+	let out = run_off(
+		None,
+		&three_steps(""),
+		r#"
+		stub.world.accept(7, { 10 }); flush()
+		E.Skip(); flush()
+		emit({ E.GetLiveStep(), wp() })
+	"#,
+		"objectivesFirst = false",
+	);
+	assert_eq!(out, vec![json!([3, "3:1:turnin"])]);
 }
