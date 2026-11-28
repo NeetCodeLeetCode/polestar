@@ -49,9 +49,7 @@ fn run(fork: &str, script: &str) -> Value {
 }
 
 fn run_in(extra: &str, fork: &str, script: &str) -> Value {
-	let saved = format!(
-		"PolestarDB = {{ schema = 1, settings = {{ behavior = {{ skipGrey = false, autoSelectGuide = false }}, fork = {{ {fork} }} }} }}; PolestarCharDB = nil"
-	);
+	let saved = format!("PolestarDB = {{ schema = 1, settings = {{ behavior = {{ skipGrey = false, autoSelectGuide = false }}, fork = {{ {fork} }} }} }}; PolestarCharDB = nil");
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{extra}"),
@@ -65,27 +63,28 @@ fn run_in(extra: &str, fork: &str, script: &str) -> Value {
 
 #[test]
 fn every_switch_is_on_by_default_and_an_unknown_one_reads_on() {
-	let out = run("", r#"
+	let out = run(
+		"",
+		r#"
 		local off = {}
 		for _, s in ipairs(Fork.List()) do if not Fork.On(s.id) then off[#off + 1] = s.id end end
 		table.sort(off)
 		-- The test loads Core only: the Nav, QoL and UI modules' own defaults (liminalScroll, nextStop) are not registered.
 		local shown = {}
 		for _, id in ipairs(off) do if id ~= "liminalScroll" and id ~= "nextStop" then shown[#shown + 1] = id end end
-		emit({ off = shown, unknown = Fork.On("nobody-registered-this"), count = #Fork.List() })"#);
-	// The ones with a setting of their own follow it: off by default as their setting is, or the setting's default.
-	assert_eq!(
-		out["off"],
-		json!(["fastestXp", "rareDrops", "routeAdvice", "skipSlow", "stepReorder", "stepReorderXp", "whileHereAim"]),
-		"{out}"
+		emit({ off = shown, unknown = Fork.On("nobody-registered-this"), count = #Fork.List() })"#,
 	);
+	// The ones with a setting of their own follow it: off by default as their setting is, or the setting's default.
+	assert_eq!(out["off"], json!(["fastestXp", "rareDrops", "routeAdvice", "skipSlow", "stepReorder", "stepReorderXp", "whileHereAim"]), "{out}");
 	assert_eq!(out["unknown"], true);
 	assert_eq!(out["count"], 20, "{out}");
 }
 
 #[test]
 fn all_off_puts_every_feature_to_the_upstream_value_and_defaults_puts_them_back() {
-	let out = run("", r#"
+	let out = run(
+		"",
+		r#"
 		Polestar.Set("behavior.stepReorder", true)
 		Polestar.Set("behavior.rareDrops", "hide")
 		Polestar.Set("qol.hideButtonsWithGuide", false)  -- a setting QoL registers: the test loads Core only
@@ -95,7 +94,8 @@ fn all_off_puts_every_feature_to_the_upstream_value_and_defaults_puts_them_back(
 		for _, s in ipairs(Fork.List()) do if Fork.On(s.id) then on[#on + 1] = s.id end end
 		local mid = { rare = Polestar.Get("behavior.rareDrops"), hide = Polestar.Get("qol.hideButtonsWithGuide"), picks = Polestar.Get("fork.routePicks") }
 		Fork.Defaults()
-		emit({ before = before, on = #on, mid = mid, rare = Polestar.Get("behavior.rareDrops"), picks = Polestar.Get("fork.routePicks") })"#);
+		emit({ before = before, on = #on, mid = mid, rare = Polestar.Get("behavior.rareDrops"), picks = Polestar.Get("fork.routePicks") })"#,
+	);
 	assert_eq!(out["before"], json!([true, true, true]), "{out}");
 	assert_eq!(out["on"], 0, "{out}");
 	assert_eq!(out["mid"], json!({ "rare": "optional", "hide": true, "picks": false }), "{out}");
@@ -152,11 +152,7 @@ Polestar.RegisterGuide({
 
 #[test]
 fn with_reset_everything_off_the_call_with_true_is_reset_from_here() {
-	let saved = |fork: &str| {
-		format!(
-			r#"PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; PolestarCharDB = {{ schema = 1, guide = "test/reset" }}"#
-		)
-	};
+	let saved = |fork: &str| format!(r#"PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; PolestarCharDB = {{ schema = 1, guide = "test/reset" }}"#);
 	let script = r#"
 		E = Polestar.Engine
 		function flush() stub.advance(0.25) end
