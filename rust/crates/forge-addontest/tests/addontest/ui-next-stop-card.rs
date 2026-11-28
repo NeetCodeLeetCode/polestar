@@ -196,3 +196,97 @@ fn a_dungeon_is_offered_only_to_a_group_of_three_or_when_the_route_takes_dungeon
 	assert!(lines.ends_with(", not counting kills."), "{lines}");
 	assert_eq!(out["route"], "Go do Test Dungeon now");
 }
+
+// The guide first: a finished quest's hand-in far off when Go is pressed (2300 yd), then a goto. On the trip, the
+// player walks up to the hand-in: the trip waits and the arrow takes it; once it is handed in, the trip goes on.
+const HAND_IN: &str = r#"
+Polestar.RegisterGuide({ id = "test/hand", pack = "test", title = "Hand", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "Far errand", goals = { { t = "turnin", quest = 7201, title = "Far Errand", npc = 5001, npcName = "Marshal Hale", map = 9001, x = 95, y = 10 } } },
+	{ title = "Far away", goals = { { t = "goto", map = 9001, x = 95, y = 95, text = "Far camp" } } },
+} })
+w.accept(7201, {}, "Far Errand"); w.finish(7201)
+"#;
+
+fn trip_state() -> &'static str {
+	r#"local function trip()
+		local t = Polestar.Nav.Trip()
+		local wp = E.GetWaypoint()
+		return { trip = t and t.name or false, guide = wp and wp.kind or false }
+	end"#
+}
+
+#[test]
+fn on_the_trip_a_hand_in_of_the_guides_on_the_way_comes_first_and_the_trip_goes_on_after_it() {
+	let out = run(&format!(
+		r#"
+		{HAND_IN}
+		{}
+		local r = {{}}
+		E.SetGuide("test/hand"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		r.card = card() and card().title
+		CT.current.act.run()
+		stub.advance(1.5)
+		r.go = trip()
+		w.moveTo(9001, 94.5, 10.5); stub.advance(1.5)
+		r.near = trip()
+		w.turnIn(7201); stub.fire("QUEST_LOG_UPDATE"); stub.advance(2)
+		r.after = trip()
+		emit(r)"#,
+		trip_state()
+	));
+	assert_eq!(out["card"], "Go to Merrow Fields");
+	assert_eq!(out["go"], json!({ "trip": "Merrow Fields", "guide": "turnin" }));
+	assert_eq!(out["near"], json!({ "trip": false, "guide": "turnin" }));
+	assert_eq!(out["after"], json!({ "trip": "Merrow Fields", "guide": "goto" }));
+}
+
+#[test]
+fn back_to_the_guide_ends_the_trip_and_it_does_not_come_back() {
+	let out = run(&format!(
+		r#"
+		{HAND_IN}
+		{}
+		local r = {{}}
+		E.SetGuide("test/hand"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		CT.current.act.run()
+		stub.advance(1.5)
+		Polestar.Nav.BackToGuide(); stub.advance(1.5)
+		w.moveTo(9001, 94.5, 10.5); stub.advance(1.5)
+		w.turnIn(7201); stub.fire("QUEST_LOG_UPDATE"); stub.advance(2)
+		r.after = trip()
+		emit(r)"#,
+		trip_state()
+	));
+	assert_eq!(out["after"], json!({ "trip": false, "guide": "goto" }));
+}
+
+#[test]
+fn a_finished_hand_in_off_the_way_comes_first_when_its_xp_pays_for_the_detour() {
+	// The hand-in is about 85 s out of the way to Merrow Fields. Worth a level's bar of XP, it pays for that at any
+	// rate the place has; with no XP figure, only the While-here 20 s count and the trip goes on.
+	let script = |xp: &str| {
+		format!(
+			r#"
+		{HAND_IN}
+		{}
+		GetQuestLogRewardXP = function(q) return {xp} end
+		local r = {{}}
+		E.SetGuide("test/hand"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		CT.current.act.run()
+		stub.advance(1.5)
+		r.go = trip()
+		emit(r)"#,
+			trip_state()
+		)
+	};
+	let rich = run(&script("Polestar.Levels.LEVEL_XP[20]"));
+	assert_eq!(rich["go"], json!({ "trip": false, "guide": "turnin" }));
+	let unknown = run(&script("nil"));
+	assert_eq!(unknown["go"], json!({ "trip": "Merrow Fields", "guide": "turnin" }));
+}
