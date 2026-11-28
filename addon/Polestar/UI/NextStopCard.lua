@@ -1,7 +1,9 @@
 -- The next-stop heads-up (behavior.nextStop; the ranking: Core/NextStop.lua, the places: Core/NextStopPlaces.lua).
 -- A card on the guide window, as the Liminal Passage card's, that names the best place for XP for each minute
 -- when there is nothing left to do here, with "Go": the arrow takes the trip (Nav.StartTrip, so "Back to the
--- guide" ends it). It never changes the guide or the player's ticks, and never moves the arrow by itself.
+-- guide" ends it). It never changes the player's ticks, and never moves the arrow by itself. It changes the guide
+-- only on Go with an outgrown guide open (Engine.Outgrown): then the place's zone guide for the level opens too
+-- (NSC.ZoneGuide), as the trip would end with the arrow leading back to the outgrown guide's work.
 --
 -- Shown only while Fastest XP is on, in a level-range guide, with the guide's own arrow at least
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
@@ -60,8 +62,29 @@ local function turnOff()
 	ns.Print(L["Next-stop tips are off. Turn them back on under Settings > Guide > Automation > Fastest XP."])
 end
 
+-- The leveling guide of a place's zone that fits the character (the first of Guides.Suggestions there), or nil.
+function NSC.ZoneGuide(place)
+	if place.kind == "dungeon" then return nil end
+	local G = ns.Guides
+	for _, id in ipairs(G.Suggestions()) do
+		local g = G.Get(id)
+		if g and g.zone == place.map then return id end
+	end
+	return nil
+end
+
+-- With an outgrown guide open, the place's zone guide opens before the trip.
+local function openFor(place)
+	local E = ns.Engine
+	local g = E.GetGuide and E.GetGuide()
+	if not (g and E.Outgrown(g, ns.Compat.GetPlayerInfo())) then return end
+	local id = NSC.ZoneGuide(place)
+	if id and id ~= g.id and E.OpenTab then E.OpenTab(id) end
+end
+
 -- rate: the place's percent of a level for each minute (an entry's rate), or nil.
 local function go(place, rate)
+	openFor(place)
 	local Nav = ns.Nav
 	if not (Nav and Nav.SetTarget and Nav.StartTrip) then return false end
 	local target = Nav.SetTarget(place.map, place.x, place.y, place.name, place.f)
@@ -211,8 +234,8 @@ ns.OnInit(function() ns.NewTicker(NSC.EVERY, NSC.Look) end)
 
 ---------------------------------------------------------------------------
 -- UI.RerouteCard, in this file with the Next stop card: the first-login card of a character that has played
--- (Core/Reroute.lua's pick). When Polestar opened the guide that
--- holds the character's log quests (Engine.StartingGuide: the login with no guide open, Start guide), a card on the
+-- (Core/Reroute.lua's pick). When Polestar opened the guide that holds the character's log quests, or the guide
+-- for its level past its first zones (Engine.StartingGuide: the login with no guide open, Start guide), a card on the
 -- guide window says what Polestar read and where the character goes on, with the choice of another guide. It is
 -- the Next stop card's kind of card.
 --
@@ -225,7 +248,7 @@ ns.OnInit(function() ns.NewTicker(NSC.EVERY, NSC.Look) end)
 --
 --   UI.RerouteCard.Look()                show the card when it is due
 --   UI.RerouteCard.Model(pick, facts) -> card model
---       pick: Reroute.Last()'s { id, held, share }; facts = { level, zone, log, title }
+--       pick: Reroute.Last()'s { id, held, share, level }; facts = { level, zone, log, title }
 --       log: the quests in the character's log; title: the guide's name
 ---------------------------------------------------------------------------
 
@@ -246,15 +269,17 @@ end
 
 function RC.Model(pick, facts)
 	local m = { kind = RC.KIND, icon = NSC.ICON, iconColor = "accent", titleColor = "text", head = L["WHERE TO START"] }
-	if facts.zone then
-		m.facts = format(L["Level %d, %s, %d quests in your log"], facts.level, facts.zone, facts.log)
-	else
-		m.facts = format(L["Level %d, %d quests in your log"], facts.level, facts.log)
-	end
+	local log = facts.log == 1 and L["1 quest in your log"] or format(L["%d quests in your log"], facts.log)
+	m.facts = facts.zone and format(L["Level %d, %s, %s"], facts.level, facts.zone, log) or format(L["Level %d, %s"], facts.level, log)
 	m.title = format(L["Go on in %s"], facts.title)
-	m.giver = format(L["%d of your quests are in this guide, so Polestar opened it for you."], pick.held)
-	m.route = format(L["You have done about %d%% of it. Starting from your first zone would send you back for quests you left."],
-		math.floor((pick.share or 0) * 100 + 0.5))
+	if pick.level then
+		m.giver = format(L["You are past your first zones, and this guide fits level %d, so Polestar opened it for you."], facts.level)
+	else
+		m.giver = format(L["%d of your quests are in this guide, so Polestar opened it for you."], pick.held)
+	end
+	local done = math.floor((pick.share or 0) * 100 + 0.5)
+	local back = L["Starting from your first zone would send you back for quests you left."]
+	m.route = done > 0 and format(L["You have done about %d%% of it."], done) .. " " .. back or back
 	m.act = { label = L["Go on here"], run = function()
 		CT().Hide()
 		return true

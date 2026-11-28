@@ -3,11 +3,16 @@
 -- or a return after a while, has quests in its log. The leveling guide that holds the most of them, in reach of the
 -- character's level, is where it was, and it goes on there. The addon's own pick (the race's first guide, caught up
 -- from there, or the guide for the level) starts a character like that in a zone it left long ago, and it walks back
--- for quests it skipped. With fewer than R.MIN_HELD quests of one guide in the log, the addon's own pick stands.
+-- for quests it skipped. With fewer than R.MIN_HELD quests of one guide in the log, a character past its race's first
+-- guide (Engine.Outgrown) starts in the guide for its level (Guides.Suggest): the addon's own pick starts from the first
+-- guide, and its catch-up stops in any guide the character outgrew that still holds a quest of its log (a finished one
+-- to hand in), so the arrow leads back there. Else the addon's own pick stands.
 --
 --   R.Starts(player, engine, guides) -> { entry, ... }   most held first, then the most left to do
---   R.Start(player, engine, guides) -> id | nil          the first of Starts when it holds R.MIN_HELD quests or more
---   R.Last() -> entry | nil   the last pick of Start, with `at` (GetTime()): the first-login card tells it
+--   R.Start(player, engine, guides) -> id | nil          the first of Starts when it holds R.MIN_HELD quests or more,
+--                                                         else the guide for the level when the first guide is outgrown
+--   R.Last() -> entry | nil   the last pick of Start, with `at` (GetTime()) and `level` (the guide for the level):
+--                             the first-login card tells it
 --
 -- player: Compat.GetPlayerInfo()'s { level, faction, race, class }. engine, guides: the Engine (its ProgressOf and
 -- Outgrown) and the guide registry (Guides), as the Engine holds them.
@@ -84,8 +89,20 @@ end
 local last
 
 function R.Start(player, engine, guides)
-	local top = R.Starts(player, engine, guides)[1]
-	if not (top and top.held >= R.MIN_HELD) then return nil end
+	local list = R.Starts(player, engine, guides)
+	local top = list[1]
+	if not (top and top.held >= R.MIN_HELD) then
+		local first = guides.Get(guides.FirstGuide() or "")
+		local fit = first and engine.Outgrown(first, player) and guides.Suggest()
+		local g = fit and guides.Get(fit)
+		if not g then return nil end
+		top = nil
+		for _, e in ipairs(list) do
+			if e.id == fit then top = e end
+		end
+		top = top or { id = fit, held = 0, share = (engine.ProgressOf(g)) }
+		top.level = true
+	end
 	top.at = GetTime()
 	last = top
 	return top.id
