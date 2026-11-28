@@ -77,7 +77,7 @@ fn every_switch_is_on_by_default_and_an_unknown_one_reads_on() {
 	// The ones with a setting of their own follow it: off by default as their setting is, or the setting's default.
 	assert_eq!(out["off"], json!(["fastestXp", "rareDrops", "routeAdvice", "skipSlow", "stepReorder", "stepReorderXp", "whileHereAim"]), "{out}");
 	assert_eq!(out["unknown"], true);
-	assert_eq!(out["count"], 25, "{out}");
+	assert_eq!(out["count"], 26, "{out}");
 }
 
 #[test]

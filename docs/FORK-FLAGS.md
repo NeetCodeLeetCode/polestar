@@ -35,6 +35,7 @@ and the page row to `settings-controls.json`.
 | travelShown | A walk to a flight master the arrow does not take reads as not needed | `Own.flyShown` (goalView) |
 | passedWork | Work of a quest in the log whose step the route passed comes back on the way | `Own.passedWork`, `Own.leftOutOnWay` (Own.hereCollect, Own.hereFits) |
 | onTheWayToast | A toast says why the arrow leaves the guide's next stop, with Take and Skip | `OnTheWay.Due` (Core/OnTheWay.lua), UI/OnTheWayToast.lua |
+| betterWay | The toast for work on the way and the Next stop card say what the guide says, the better way with its next stops, and why | `Core/Advice.lua` (UI/OnTheWayToast.lua, UI/NextStopCard.lua `NSC.Model`) |
 | deathskipCap | Deathskips stop at level 10 | `Own.deathskips` |
 | placementHistory | Place by quest history, quests skipped earlier | `place`, `Own.applyEarlier`, `Engine.SkippedEarlier` |
 | placeWhilePlaying | Place again on a new zone or a tab return | `Own.placeIfMoved` |
