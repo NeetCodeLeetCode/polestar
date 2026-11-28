@@ -17719,6 +17719,17 @@ function Engine.RoutingState()
 	return out
 end
 
+-- Clear routing report: forgets what the report shows of the past, never what the arrow does. The Recalibrate count,
+-- what the last poll of the arrow that takes objectives weighed, and each guide's last step-order measurement go; the
+-- line the arrow holds, its rests, the step on screen and every setting stay as they are.
+function Engine.ClearRoutingHistory()
+	Own.recalAt, Own.recalN = nil, nil
+	local last = Own.autoLast
+	last.n, last.m, last.first, last.score0, last.secs0, last.later, last.held, last.limit = 0, nil, nil, nil, nil, nil, nil, nil
+	last.why, last.at = nil, nil
+	for _, st in pairs(Own.orderStates) do st.last = nil end
+end
+
 -- One arrival poll's work for the line, from world position c, px, py (tests).
 function Engine.WhileHereTick(c, px, py)
 	local moved = Own.orderTick(c, px, py)

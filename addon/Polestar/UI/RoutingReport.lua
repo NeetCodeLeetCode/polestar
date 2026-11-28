@@ -60,6 +60,31 @@ local function runSections(place, add)
 	end
 end
 
+-- What "Clear routing report" forgets: RR.AddClearer(name, fn) with `fn()` that drops the history of one part. The
+-- clearers of Polestar's own parts are added below and in the section files; a section with a history of its own adds
+-- one too. Settings, the held objective and the guide are never cleared: the report forgets, the arrow does not.
+RR.clearers = {}
+function RR.AddClearer(name, fn)
+	RR.clearers[#RR.clearers + 1] = { name = name, fn = fn }
+end
+
+-- Runs every clearer (a failing one is named, the rest still run) and says what went. -> how many cleared
+function RR.Clear()
+	local done, failed = {}, {}
+	for _, c in ipairs(RR.clearers) do
+		local ok = pcall(c.fn)
+		if ok then done[#done + 1] = c.name else failed[#failed + 1] = c.name end
+	end
+	ns.Print(L["Routing report cleared. The next report starts from now."])
+	if #failed > 0 then ns.Print(("Not cleared: %s"):format(table.concat(failed, ", "))) end
+	return #done
+end
+
+RR.AddClearer("arrow weighings", function()
+	local E = ns.Engine
+	if E and E.ClearRoutingHistory then E.ClearRoutingHistory() end
+end)
+
 ---------------------------------------------------------------------------
 -- Keeping names out
 ---------------------------------------------------------------------------
@@ -317,3 +342,4 @@ function UI.ShowRoutingReport()
 end
 
 ns.On("SHOW_ROUTING_REPORT", function() UI.ShowRoutingReport() end)
+ns.On("CLEAR_ROUTING_REPORT", function() RR.Clear() end)

@@ -178,3 +178,65 @@ test('RouteAdvice.Why names the rule that keeps an entry from drawing advice, an
 		'you chose Keep it', 'no detour measured', 'a later accept of the guide needs it', false, 'more than half done', false]);
 	assert.deepEqual(out.map((r) => r.judged), [0, 1, 0, 0, 0, 0, 0, 1, 0, 1], 'advice is due exactly where there is no reason against it');
 });
+
+test('/polestar routing clear forgets the arrow log, Next stop\'s looks and the Engine\'s history, and nothing else', () => {
+	const [out] = run(`
+		uistub.setGuide(uistub.elwynn, 3)
+		local cleared = 0
+		Polestar.Engine.ClearRoutingHistory = function() cleared = cleared + 1 end
+		local AL = N.ArrowLog
+		local t = N.SetTarget(1429, 50, 50, "The Barrens")
+		N.StartTrip(t, "The Barrens", "Next stop")
+		stub.advance(1)
+		Polestar.NextStopLog.Look("card shown", { level = 12 }, true)
+		Polestar.Set("behavior.stepReorder", true)
+		local before = { log = #AL.Entries(), last = Polestar.NextStopLog.Last() ~= nil, shown = Polestar.NextStopLog.Shown() ~= nil }
+		Polestar.RunCommand("routing clear")
+		stub.advance(1)
+		emit({ before = before, log = #AL.Entries(), last = Polestar.NextStopLog.Last() == nil, shown = Polestar.NextStopLog.Shown() == nil,
+			cleared = cleared, trip = N.Trip() ~= nil, setting = Polestar.Get("behavior.stepReorder"), copyShown = PolestarCopy ~= nil and PolestarCopy:IsShown() })`);
+	assert.ok(out.before.log >= 1 && out.before.last && out.before.shown, 'there was history to clear');
+	assert.deepEqual([out.log, out.last, out.shown, out.cleared], [0, true, true, 1]);
+	assert.equal(out.trip, true, 'the trip the arrow is on stays');
+	assert.equal(out.setting, true, 'settings stay');
+	assert.notEqual(out.copyShown, true, 'clearing opens no window');
+});
+
+test('a section can register a clearer of its own, and a clearer that fails is named while the rest run', () => {
+	const [out] = run(`
+		uistub.setGuide(uistub.elwynn, 3)
+		local RR = UI.RoutingReport
+		local ran = {}
+		RR.AddClearer("mine", function() ran[#ran + 1] = "mine" end)
+		RR.AddClearer("broken", function() error("boom") end)
+		RR.AddClearer("last", function() ran[#ran + 1] = "last" end)
+		local said = {}
+		local print = Polestar.Print
+		Polestar.Print = function(...) said[#said + 1] = table.concat({ ... }, " ") end
+		local n = RR.Clear()
+		Polestar.Print = print
+		emit({ n = n, ran = ran, said = said })`);
+	assert.deepEqual(out.ran, ['mine', 'last']);
+	assert.ok(out.said.some((l) => l.includes('Routing report cleared')), JSON.stringify(out.said));
+	assert.ok(out.said.some((l) => l.includes('Not cleared: broken')), JSON.stringify(out.said));
+});
+
+test('the guide window\'s menu has a Clear routing report row next to Copy routing report', () => {
+	const [out] = run(`
+		uistub.setGuide(uistub.elwynn, 3)
+		local W = Polestar.Widgets
+		local got
+		local show = W.ShowMenu
+		W.ShowMenu = function(_, items) got = items end
+		GF.OpenMenu(GF.menuButton)
+		W.ShowMenu = show
+		local copy, clear
+		for i, it in ipairs(got) do
+			if it.text == "Copy routing report" then copy = i end
+			if it.text == "Clear routing report" then clear = i end
+		end
+		emit({ copy = copy, clear = clear, enabled = clear and got[clear].disabled ~= true, tip = clear and got[clear].tip ~= nil })`);
+	assert.equal(out.clear, out.copy + 1);
+	assert.equal(out.enabled, true);
+	assert.equal(out.tip, true);
+});
