@@ -15936,8 +15936,9 @@ function Own.hereBuild()
 	-- Each line stays on its goal while that is a candidate (its count may
 	-- have changed; it takes over the new entry), else on another step's copy
 	-- of its objective (Own.hereKey: the step it measured to was done or
-	-- skipped; not while the player's click leads the arrow to it); a goal
-	-- done or no longer one ends it.
+	-- skipped; not while the player's click leads the arrow to it, but while
+	-- Own.hereAutoAim's does, and its aim moves with it); a goal done or no
+	-- longer one ends it.
 	local on, changed = Own.hereOn, false
 	local i = 1
 	while i <= Own.hereOnN do
@@ -15948,7 +15949,8 @@ function Own.hereBuild()
 				break
 			end
 		end
-		if not e and cur.key and aim ~= cur.goal then
+		local auto = aim == cur.goal and Own.autoGoal == cur.goal
+		if not e and cur.key and (aim ~= cur.goal or auto) then
 			for j = 1, n do
 				local o = list[j]
 				if o.key == cur.key and not o.on then
@@ -15959,7 +15961,10 @@ function Own.hereBuild()
 		end
 		if e then
 			e.on, e.since, e.yards, e.serial, e.view, e.spot, e.seen = true, cur.since, cur.yards, cur.serial, cur.view, cur.spot, cur.seen
-			if e.goal ~= cur.goal then e.spot, e.view, changed = false, false, true end
+			if e.goal ~= cur.goal then
+				e.spot, e.view, changed = false, false, true
+				if auto then aim, Own.autoGoal = e.goal, e.goal end
+			end
 			if e.first ~= cur.first or e.near ~= cur.near then e.view, changed = false, true end
 			if e.left ~= cur.left then
 				-- Worked on: its time starts again.
@@ -16942,6 +16947,7 @@ Own.AIM_KEEP = 5 -- seconds a line's value is kept
 Own.AIM_DEVIATE, Own.AIM_COOL = 60, 30 -- yards past the nearest the player got to a held line that hand it back; seconds it then rests
 Own.autoE = {} -- the lines of the path being scored, by the index Plan.x, y and value use
 Own.autoCool = setmetatable({}, { __mode = "k" }) -- goal -> when the arrow may take its line again
+Own.autoCoolKey = {} -- a stop's line key (Own.hereKey) -> when the arrow may take it again (another step's copy)
 Own.autoGX, Own.autoGY, Own.autoGG, Own.autoHG, Own.autoM = {}, {}, {}, {}, 0 -- the guide's next stops (where, goal) a held line's scores are measured through (Own.autoGG: this poll's, Own.autoHG: from when it was taken)
 Own.autoChain, Own.autoChainKey = {}, nil -- the world points of the guide's steps after the live one: { continent, x, y }
 -- What the last poll of the arrow that takes objectives weighed and decided, for the routing report (Engine.RoutingState):
@@ -17078,7 +17084,12 @@ function Own.hereAutoAim(c, px, py)
 		return false
 	end
 	local mine = Own.autoGoal
-	if mine and aim ~= mine then mine, Own.autoGoal = nil, nil end -- the player, a row or the guide took the arrow
+	if mine and aim ~= mine then
+		-- The player, a row or the guide took the arrow. A hand-in or pick-up lost that way rests, so it is
+		-- not taken again at once.
+		if Own.autoStop then Own.hereAutoRest(mine) end
+		mine, Own.autoGoal, Own.autoStop = nil, nil, false
+	end
 	if aim and not mine then return Own.autoNote("the arrow is aimed elsewhere (a row, a click or the guide's pick)") end
 	if mine and (Own.autoStep ~= current or Own.autoC ~= c) then return Own.hereAutoRelease(false, "went back to the guide: its step or the continent changed") end
 	if mine and Own.autoStop then return Own.hereAutoStopHold(mine, c, px, py) end
@@ -17158,13 +17169,27 @@ function Own.hereAutoStop(now)
 	local best
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
-		local cool = Own.autoCool[e.goal]
+		local cool = Own.autoCool[e.goal] or (e.key and Own.autoCoolKey[e.key])
 		if Own.AIM_STOP[e.kind] and e.d and e.budget and e.detour <= e.budget and not (cool and now < cool)
 			and (not best or e.detour < best.detour) then
 			best = e
 		end
 	end
 	return best
+end
+
+-- A stop's goal rests AIM_COOL seconds, and so does its line's key (another step's copy of it).
+function Own.hereAutoRest(goal)
+	local until_ = GetTime() + Own.AIM_COOL
+	Own.autoCool[goal] = until_
+	for i = 1, Own.hereAllN do
+		local e = Own.hereAll[i]
+		if e.goal == goal and e.key then Own.autoCoolKey[e.key] = until_ end
+	end
+	for i = 1, Own.hereOnN do
+		local e = Own.hereOn[i]
+		if e.goal == goal and e.key then Own.autoCoolKey[e.key] = until_ end
+	end
 end
 
 -- The hand-in or pick-up the arrow took holds until its line goes (done, or it no longer shows)
@@ -17180,7 +17205,11 @@ function Own.hereAutoStopHold(goal, c, px, py)
 			break
 		end
 	end
-	if d == nil then return Own.hereAutoRelease(false, "went back to the guide: the hand-in or pick-up line went") end
+	if d == nil then
+		-- Done, or no longer shown: it rests too, so a line that comes and goes is not taken again at once.
+		Own.hereAutoRest(goal)
+		return Own.hereAutoRelease(false, "went back to the guide: the hand-in or pick-up line went")
+	end
 	local tc, tx, ty = Own.hereHeading()
 	if d and tc == c then d = ((tx - px) ^ 2 + (ty - py) ^ 2) ^ 0.5 end
 	if d and (not Own.autoMinD or d < Own.autoMinD) then Own.autoMinD = d end
@@ -17202,6 +17231,7 @@ end
 function Own.autoReset()
 	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM, Own.autoStop = nil, nil, nil, 0, false
 	for goal in pairs(Own.autoCool) do Own.autoCool[goal] = nil end
+	for key in pairs(Own.autoCoolKey) do Own.autoCoolKey[key] = nil end
 	for i = 1, Own.hereAllN do Own.hereAll[i].aimAt = nil end
 	for i = 1, Own.hereOnN do Own.hereOn[i].aimAt = nil end
 end
