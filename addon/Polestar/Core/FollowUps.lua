@@ -33,11 +33,9 @@ ns.RegisterEvent("QUEST_TURNED_IN", function(_, questID)
 	last = { quest = questID, at = GetTime() }
 end)
 
--- The feature switch (Core/ForkFlags.lua, once it is there): on unless it says off.
+-- The feature switch (Core/ForkFlags.lua, "My features").
 local function enabled()
-	local flags = ns.ForkFlags
-	if flags and flags.IsOn then return flags.IsOn("followUps") ~= false end
-	return true
+	return ns.Fork.On("followUps")
 end
 
 local function has(list, v)
