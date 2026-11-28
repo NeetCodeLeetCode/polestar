@@ -35,6 +35,7 @@
 	<Script file="ProfessionTrainers.lua"/>
 	<Script file="Closes.lua"/>
 	<Script file="Unlocks.lua"/>
+	<Script file="FollowUps.lua"/>
 	<Script file="Automation.lua"/>
 	<Script file="Commands.lua"/>
 	<Script file="Pause.lua"/>

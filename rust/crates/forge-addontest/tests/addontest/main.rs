@@ -10,6 +10,8 @@ mod automation;
 mod automation_accept_off;
 #[path = "automation-close-skipped.rs"]
 mod automation_close_skipped;
+#[path = "automation-follow-ups.rs"]
+mod automation_follow_ups;
 #[path = "automation-profession-quests.rs"]
 mod automation_profession_quests;
 #[path = "automation-spoken.rs"]
