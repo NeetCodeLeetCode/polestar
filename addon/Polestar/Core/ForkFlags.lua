@@ -1,0 +1,143 @@
+-- The fork's own features, each behind one switch (the "My features" page of the settings window).
+--
+-- Two kinds of entry:
+--   a feature with a setting of its own (`key`): the page's row writes that same setting, so the feature is
+--   off when the setting is off and no hook is needed. `off` is the value that means off (default false).
+--   a feature that always runs: a setting fork.<id> (on by default). Its hook asks Fork.On("<id>") and
+--   keeps the behavior of upstream when it reads false.
+--
+--   Fork.Add(spec) -> spec   spec = { id, group, label, help, search, order, key?, off?, kind? }
+--   Fork.On(id) -> bool      the feature is on; an id nobody registered reads on
+--   Fork.List(group?) -> { spec, ... }   in order, all or one group's
+--   Fork.GROUPS              { { key, label }, ... } the page's sections
+--   Fork.AllOff() / Fork.Defaults()      the page's two buttons
+--
+-- A new fork feature registers its switch in the same change that adds the feature.
+
+local ADDON, ns = ...
+local L = ns.L
+local ipairs, type, table = ipairs, type, table
+
+local Fork = {}
+ns.Fork = Fork
+
+Fork.GROUPS = {
+	{ key = "routing", label = L["Routing and arrow"] },
+	{ key = "placement", label = L["Placement"] },
+	{ key = "window", label = L["Guide window and tools"] },
+}
+
+local list, byId = {}, {}
+
+-- The setting a flag without a `key` of its own keeps.
+local function pathOf(spec) return "fork." .. spec.id end
+
+function Fork.Add(spec)
+	if type(spec) ~= "table" or type(spec.id) ~= "string" then return nil end
+	spec.kind = spec.kind or "toggle"
+	if not spec.key then
+		spec.path = pathOf(spec)
+		ns.RegisterDefaults("fork", { [spec.id] = true })
+	else
+		spec.path = spec.key
+	end
+	if byId[spec.id] then
+		for i, s in ipairs(list) do if s == byId[spec.id] then table.remove(list, i) break end end
+	end
+	byId[spec.id] = spec
+	list[#list + 1] = spec
+	table.sort(list, function(a, b)
+		if (a.order or 50) ~= (b.order or 50) then return (a.order or 50) < (b.order or 50) end
+		return a.id < b.id
+	end)
+	return spec
+end
+
+function Fork.On(id)
+	local s = byId[id]
+	if not s then return true end
+	local v = ns.Get(s.path)
+	if s.key then
+		if s.off ~= nil then return v ~= s.off end
+		return v and true or false
+	end
+	return v ~= false
+end
+
+function Fork.List(group)
+	if not group then return list end
+	local out = {}
+	for _, s in ipairs(list) do
+		if s.group == group then out[#out + 1] = s end
+	end
+	return out
+end
+
+-- Every switch off: the game acts as upstream acts. Fastest XP goes first, so it puts back what it wrote
+-- before the settings it wrote are switched off one by one.
+function Fork.AllOff()
+	ns.Batch(function()
+		for _, s in ipairs(list) do
+			if s.key then
+				if s.off ~= nil then ns.Set(s.key, s.off) else ns.Set(s.key, false) end
+			else
+				ns.Set(s.path, false)
+			end
+		end
+	end)
+end
+
+-- Every switch back to the default its setting has.
+function Fork.Defaults()
+	ns.Batch(function()
+		for _, s in ipairs(list) do ns.Set(s.path, nil) end
+	end)
+end
+
+---------------------------------------------------------------------------
+-- The fork's features. Order puts a feature's own setting before the ones that depend on it.
+---------------------------------------------------------------------------
+
+-- With a setting of their own: the row is a reference to the home of that setting.
+Fork.Add({ id = "fastestXp", group = "routing", order = 10, key = "behavior.fastestXp" })
+Fork.Add({ id = "nextStop", group = "routing", order = 11, key = "behavior.nextStop" })
+Fork.Add({ id = "routeAdvice", group = "routing", order = 12, key = "behavior.routeAdvice" })
+Fork.Add({ id = "stepReorder", group = "routing", order = 13, key = "behavior.stepReorder" })
+Fork.Add({ id = "stepReorderXp", group = "routing", order = 14, key = "behavior.stepReorderXp" })
+Fork.Add({ id = "whileHereAim", group = "routing", order = 15, key = "behavior.whileHereAim" })
+Fork.Add({ id = "skipSlow", group = "routing", order = 16, key = "behavior.skipSlow" })
+Fork.Add({ id = "rareDrops", group = "routing", order = 17, key = "behavior.rareDrops", kind = "dropdown", off = "optional" })
+Fork.Add({ id = "liminalScroll", group = "routing", order = 18, key = "nav.liminalScroll" })
+Fork.Add({ id = "hideButtonsWithGuide", group = "window", order = 40, key = "qol.hideButtonsWithGuide", off = true })
+
+-- Always on: a setting fork.<id>, read by the hook named in the help text's feature.
+Fork.Add({ id = "routePicks", group = "routing", order = 20, label = L["Route-aware vendor, inn and trainer picks"],
+	help = L["A vendor, inn or trainer the guide leaves to the nearest one is the one on your way. Off: the nearest one."],
+	search = "vendor, inn, trainer, nearest, on the way, route, pick" })
+Fork.Add({ id = "objectivesFirst", group = "routing", order = 21, label = L["Objectives before the hand-in"],
+	help = L["Before a hand-in that is not ready, the arrow leads to any open objective of the quest in your log. Off: only to work the guide lists along the way."],
+	search = "arrow, objective, hand-in, turn in, open objective" })
+Fork.Add({ id = "capitalHandins", group = "routing", order = 22, label = L["Hand-ins across a capital"],
+	help = L["In a capital, While you are here shows a hand-in or a pick-up anywhere in the city. Off: only within 250 yards."],
+	search = "while you are here, capital, city, hand-in, pick-up" })
+Fork.Add({ id = "deathskipCap", group = "routing", order = 23, label = L["Deathskips stop at level 10"],
+	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
+	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })
+Fork.Add({ id = "placementHistory", group = "placement", order = 30, label = L["Place by quest history"],
+	help = L["A guide starts where your turned-in quests reach, and lists the quests placement passed as skipped earlier. Off: placement as before."],
+	search = "placement, quest history, skipped earlier, start, where am I" })
+Fork.Add({ id = "placeWhilePlaying", group = "placement", order = 31, label = L["Place again while you play"],
+	help = L["A tab you come back to and the open guide in a new zone are placed again from your quest log. Off: only a login, a reload or a reset places a guide."],
+	search = "placement, zone change, tab, place again, quest log" })
+Fork.Add({ id = "placementTools", group = "placement", order = 32, label = L["Placement Undo and Sync with my quests"],
+	help = L["The window says what placement marked, with an Undo. Sync with my quests places the guide again. Off: neither shows."],
+	search = "placement, undo, redo, sync, my quests, marked" })
+Fork.Add({ id = "prereqHandoff", group = "placement", order = 33, label = L["Open the earlier guide at the right step"],
+	help = L["The link in the note about a guide that follows another, and /polestar prereq, open the earlier guide at the first step you can start. Off: at its first step."],
+	search = "prerequisite, earlier guide, hand-off, prereq, fresh start" })
+Fork.Add({ id = "resetEverything", group = "window", order = 41, label = L["Reset everything"],
+	help = L["The guide menu has a Reset everything row, and /ps reset means it. Off: /ps reset is Reset from here, as before."],
+	search = "reset, reset everything, reset from here, clear progress" })
+Fork.Add({ id = "routingReport", group = "window", order = 42, label = L["Routing report"],
+	help = L["Copy routing report in the guide menu and /polestar routing. Off: neither is there."],
+	search = "routing report, report, arrow log, next stop log, debug, copy" })

@@ -281,6 +281,8 @@ mod engine_zone_walk;
 mod faction_guides;
 #[path = "fastest-xp.rs"]
 mod fastest_xp;
+#[path = "fork-flags.rs"]
+mod fork_flags;
 #[path = "flight-map-notice.rs"]
 mod flight_map_notice;
 #[path = "free-mode.rs"]

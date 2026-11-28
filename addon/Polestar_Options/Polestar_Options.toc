@@ -43,6 +43,7 @@ Talents\Options.lua
 Alts\Options.lua
 Quests\Options.lua
 UI\FastestXPOptions.lua
+UI\ForkFeatures.lua
 Gear\Options.lua
 Theme\SkinPicker.lua
 UI\Options.lua
