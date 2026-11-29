@@ -26,7 +26,7 @@ With `--log`, the tool adds one JSON line for each report. If the log already ho
 | Flips | The arrow went from target A to target B and back to A. The move that came back gets the blame. |
 | Off the guide's goal | Seconds the arrow pointed somewhere other than the guide's own goal. Split into the addon's moves and your moves (your trips and picks). |
 | Arrow now | The planner's gap, in seconds, between the arrow's target and the guide's goal. |
-| Next stop | The place chosen, its XP a minute, and how far it leads the runner-up. If a Next stop trip runs, the trip time against the guide's goal time. A trip is worse than the guide when it is farther and the guide still fits the level. |
+| Next stop | The place chosen, its XP a minute, and how far it leads the runner-up. If a Next stop trip runs, the trip time against the guide's goal time. A trip is worse than the guide when it is farther and either the guide still fits the level or the guide's goal is on the same map. |
 | Held or stuck | A step that is done but does not advance. A step with work and no guide goal. A session with no XP and no quest for five minutes. A Course decision kept for ten polls or more. |
 | Moved by | Guide changes and step changes, by you or by the addon. |
 | Errors | Lua errors, and log lines that are not an unknown event. |
@@ -35,7 +35,7 @@ With `--log`, the tool adds one JSON line for each report. If the log already ho
 ## Limits
 
 - A report covers a few minutes. The arrow log keeps the last 16 changes. Compare builds over many reports, not one.
-- The log has no entry for an arrival. The last target runs until the moment of the report.
+- An entry with no arrow ends the target before it. If the log holds none, the last target runs until the moment of the report.
 - A flip can be right. A new quest in reach can change the best target.
 
 ## What the report lacks
@@ -44,8 +44,6 @@ The tool lists these under "Missing from the report". Each one needs a new repor
 
 - A build hash. Pass `--build` instead.
 - The finished quests. A replay in the simulator needs them. The quest log lists open quests only.
-- An entry when the arrow ends. Without it, time on the last target is a guess.
-- XP events. The pace lines read 0 when the counters hear nothing.
 - The guide's own XP a minute at a Next stop look. Without it, the tool compares seconds, not XP.
 
 ## For tool authors

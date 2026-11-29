@@ -69,7 +69,10 @@ function num(text) {
 // What kind of arrow target a change line names.
 function classifyKind(text) {
 	const t = String(text || '').toLowerCase();
+	if (t.startsWith('no arrow')) return 'none';
 	if (t.startsWith("the guide's own")) return 'guide';
+	if (t.startsWith('your own waypoint')) return 'waypoint';
+	if (t.startsWith('a point set')) return 'point';
 	if (t.startsWith('an objective')) return 'objective';
 	if (t.startsWith('a trip')) return 'trip';
 	if (t.includes('corpse') || t.includes('held on a point')) return 'held';

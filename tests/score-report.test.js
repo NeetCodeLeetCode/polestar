@@ -132,6 +132,20 @@ test('an arrow that went A to B to C is no flip', () => {
 	assert.equal(scoreReport(edited).card.arrow.flips, 0);
 });
 
+test('an entry with no arrow ends a target and is no flip', () => {
+	const text = `Polestar routing report
+Arrow changes, oldest first (the last 16 kept):
+  10:00:00 (30 s ago) · the guide's own next goal · Go to A · Zone (map 1 @1.00,1.00 live) · step 1 goal 1 · set by the addon on its own via x
+  10:00:10 (20 s ago) · no arrow · set by the addon on its own via x
+  10:00:20 (10 s ago) · the guide's own next goal · Go to A · Zone (map 1 @1.00,1.00 live) · step 1 goal 1 · set by the addon on its own via x
+Arrow target: A · 100 yd straight, 20 s (0:20) by the travel planner`;
+	const { card } = scoreReport(text);
+	assert.equal(card.arrow.flips, 0);
+	assert.deepEqual(card.arrow.byKind, { guide: 2, none: 1 });
+	assert.equal(card.arrow.onGuideSeconds, 20);
+	assert.equal(card.arrow.offGuideSeconds, 0);
+});
+
 test('a time past midnight stays in order', () => {
 	const text = `Polestar routing report
 Arrow changes, oldest first (the last 16 kept):
@@ -152,6 +166,7 @@ test('the card text names the numbers', () => {
 	assert.match(text, /addon 55 s, you 9 s/);
 	assert.match(text, /\+429 s/);
 	assert.match(text, /Missing from the report: .*finished quests/);
+	assert.doesNotMatch(text, /arrow ended|XP events/);
 });
 
 test('without a build the card says what is missing', () => {

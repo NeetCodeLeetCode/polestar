@@ -38,20 +38,23 @@ function scoreArrow(r) {
 	}
 
 	// A flip: the arrow goes from A to B and back to A. The move that returned it is the one that gets the blame.
+	// An entry with no arrow is no target: the arrow ended there, so A, no arrow, A is no flip.
 	const key = (c) => `${c.kind}|${c.target}`;
 	const flips = [];
 	for (let i = 2; i < changes.length; i++) {
 		const [a, b, c] = [changes[i - 2], changes[i - 1], changes[i]];
-		if (key(a) === key(c) && key(a) !== key(b)) flips.push({ at: c.time, seconds: c.at - a.at, via: b.kind, by: c.who });
+		if (a.kind !== 'none' && b.kind !== 'none' && key(a) === key(c) && key(a) !== key(b)) flips.push({ at: c.time, seconds: c.at - a.at, via: b.kind, by: c.who });
 	}
 
 	// Time on each target runs from its change to the next change, and the last one to the moment of the report.
-	// The log has no entry for an arrow that ended (an arrival), so a report with no arrow leaves its last target out.
+	// An entry with no arrow ends the target before it and holds no time. A report with no arrow leaves the last
+	// target out when no such entry follows it.
 	const seconds = { guide: 0, offYou: 0, offAddon: 0, offOther: 0 };
 	changes.forEach((c, i) => {
 		const end = i + 1 < changes.length ? changes[i + 1].at : (r.arrow.none ? null : r.reportAt);
 		if (end == null) return;
 		const d = Math.max(0, end - c.at);
+		if (c.kind === 'none') return;
 		if (c.kind === 'guide') seconds.guide += d;
 		else seconds[c.who === 'you' ? 'offYou' : c.who === 'addon' ? 'offAddon' : 'offOther'] += d;
 	});
@@ -141,8 +144,6 @@ function missingFields(r, opts) {
 	const missing = [];
 	if (!opts.build) missing.push({ field: 'build hash', blocks: 'comparing builds (the report has a version and a client only; pass --build)' });
 	missing.push({ field: 'finished quests', blocks: 'replaying the report in the simulator (the quest log lists open quests only)' });
-	if (r.changes.arrow.length) missing.push({ field: 'arrow ended entries', blocks: 'exact time on a target (an arrival leaves no entry, so the last target runs to the report)' });
-	if (r.xpEvents === 0) missing.push({ field: 'XP events', blocks: 'XP a minute (the report heard none, so the pace lines read 0)' });
 	if (r.nextStop.weighed) missing.push({ field: "the guide's own rate at a Next stop look", blocks: 'scoring a trip against the guide in XP a minute (only seconds are known)' });
 	return missing;
 }
