@@ -59,6 +59,21 @@ fn the_hub_is_finished_before_leaving_unless_the_next_place_is_50_percent_better
 }
 
 #[test]
+fn a_far_place_must_pay_one_and_a_half_times_the_best_near_place() {
+	let out = run(r#"
+		local near = place("near", "hub", 120, 8, 360)           -- 8 minutes, 1.00 for each minute
+		local short = place("far", "zone", 600, 29, 600)         -- 20 minutes, 1.45: not enough
+		local enough = place("far", "zone", 600, 30, 600)        -- 20 minutes, 1.50: enough
+		local r1 = NS.Rank({ level = 20 }, { short, near })
+		local r2 = NS.Rank({ level = 20 }, { enough, near })
+		local far = place("far2", "zone", 400, 3, 60)            -- 3 minutes of nothing near: no near place to weigh
+		local r3 = NS.Rank({ level = 20 }, { far })
+		emit({ short = r1.top.place.id, enough = r2.top.place.id, alone = r3.top.place.id })
+		"#);
+	assert_eq!(out, json!({ "short": "near", "enough": "far", "alone": "far2" }));
+}
+
+#[test]
 fn a_hub_with_nothing_left_is_not_a_reason_to_stay() {
 	let out = run(r#"
 		local here = { id = "here", kind = "hub", tripSecs = 0, quests = { { xp = 0, secs = 60, level = 5 } } } -- grey

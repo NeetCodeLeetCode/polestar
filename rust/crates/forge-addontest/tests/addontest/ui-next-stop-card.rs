@@ -130,6 +130,27 @@ fn it_is_told_once_for_a_place_and_level_and_not_at_all_when_the_mode_the_settin
 	assert_eq!(out["dungeonGuide"], false);
 }
 
+// The ranking moves as the player walks, so a second place can come up soon after the first card. It waits NSC.GAP
+// seconds, unless the level or the zone changed.
+#[test]
+fn a_card_for_another_place_waits_ten_minutes() {
+	let out = run(r#"
+		local r = {}
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		r.first = card() and card().kind
+		CT.Hide()
+		Polestar.CharState().nextStop.shown = {}
+		look()
+		r.soon = card()
+		stub.advance(Polestar.UI.NextStopCard.GAP + 1)
+		look()
+		r.later = card() and card().kind
+		emit(r)"#);
+	assert_eq!(out, json!({ "first": "nextstop", "soon": false, "later": "nextstop" }));
+}
+
 #[test]
 fn no_card_while_the_guides_own_arrow_is_near() {
 	let out = run(r#"
