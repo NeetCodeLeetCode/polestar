@@ -137,6 +137,9 @@ Fork.Add({ id = "onTheWayToast", group = "routing", order = 29, label = L["Say o
 Fork.Add({ id = "betterWay", group = "routing", order = 30, label = L["Say what the guide says and the better way"],
 	help = L["The toast for work on the way and the Next stop card say what the guide says, the better way with its next 2 or 3 stops, and why. Off: they say only what they take."],
 	search = "advice, advisor, better way, guide says, why, next stops, toast, next stop, reroute" })
+Fork.Add({ id = "landSpeed", group = "routing", order = 32, label = L["Count your speed on land in walk times"],
+	help = L["The arrow's travel planner times its walks at the speed you keep on land: cat form, travel form, an aspect or a mount. Walks it measured count that speed in full. Straight lines, which can cross water, count at most 40% faster than a plain run. Off: every walk counts a plain run."],
+	search = "speed, run speed, travel form, cat form, feline swiftness, ghost wolf, cheetah, mount, walk, fly, travel planner" })
 Fork.Add({ id = "deathskipCap", group = "routing", order = 23, label = L["Deathskips stop at level 10"],
 	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
 	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })

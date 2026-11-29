@@ -13524,7 +13524,8 @@ end
 -- Fork (My features > Show the way the arrow takes on a flight step): on the live flight step whose arrow leads to
 -- the flight's end (Own.flyAimed), the travel route chooses the way there. When that route does not fly from the
 -- flight master the guide names, the goto to that flight master reads as skipped, with why: the route walks straight
--- there, or flies from another flight master. When the route walks, the flight's own line says so. View only:
+-- there (faster, or the landing's flight point is not learned yet), or flies from another flight master. When the
+-- route walks, the flight's own line says so. View only:
 -- nothing is skipped or ticked, and the step still ends on the landing. -> skip, text; nil when the step reads
 -- as written. FLY_NAMED_NEAR: yards from the named goto within which the route's flight master is that one.
 Own.FLY_NAMED_NEAR = 60
@@ -13542,8 +13543,11 @@ function Own.flyShown(s, g, goal, status, stepStatus)
 	for i = ci or 1, legs and #legs or 0 do
 		if legs[i].kind == "fly" then flight = legs[i] break end
 	end
+	-- A landing not learned yet is never flown to (the planner's learnV): the route walks for that, not for speed.
+	local unlearned = Own.unknownLanding(fly) ~= nil
 	if goal.t == "fly" then
 		if flight then return nil end
+		if unlearned then return false, L["The arrow walks there: you have not learned this flight point yet."] end
 		return false, L["The arrow walks there: from here that is faster than this flight."]
 	end
 	local from = flight and type(flight.stops) == "table" and flight.stops[1]
@@ -13555,7 +13559,9 @@ function Own.flyShown(s, g, goal, status, stepStatus)
 		local name = type(from.name) == "string" and from.name:match("^([^,]+)") or from.name
 		return true, L["Not needed: the arrow flies from %s instead."]:format(tostring(name))
 	end
-	return true, L["Not needed: from here, walking to %s is faster than this flight."]:format(tostring(fly.location or fly.text or "?"))
+	local where = tostring(fly.location or fly.text or "?")
+	if unlearned then return true, L["Not needed: you have not learned the flight point at %s yet, so the arrow walks there."]:format(where) end
+	return true, L["Not needed: from here, walking to %s is faster than this flight."]:format(where)
 end
 
 -- With TomTom's arrow leading (Own.plannerFlies is off for it; the travel

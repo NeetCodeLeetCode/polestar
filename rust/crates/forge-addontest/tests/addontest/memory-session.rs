@@ -33,8 +33,13 @@ use serde_json::Value;
 use std::sync::LazyLock;
 
 const KEPT_GROWTH: f64 = 1024.0;
-// Fork: 75,000 until the Course switch (each My features switch builds about 30 KiB of settings rows in this stub).
-const ONE_TIME: f64 = 76_000.0;
+const ONE_TIME: f64 = 75_000.0;
+// The fork's "My features" page (Polestar_Options/UI/ForkFeatures.lua): the settings round opens each of its rows,
+// about 31 KiB a row in this stub (its frames and textures are Lua tables here). ONE_TIME holds the 27 rows of fork
+// next b354ca18f (74,980 KiB at the runner's checkout path); each row past those adds FORK_ROW_KIB to the budget, so a
+// new switch does not take the headroom of the rest of the session (landSpeed's row: 75,012).
+const FORK_ROWS: f64 = 27.0;
+const FORK_ROW_KIB: f64 = 32.0;
 const HUB_KIB: f64 = 680.0;
 const STEPS_KIB: f64 = 28_000.0;
 const MENU_KIB: f64 = 265.0;
@@ -151,7 +156,7 @@ for r = 1, 3 do
 	row.kept = full()
 	rounds[r] = row
 end
-emit({ login = login, rounds = rounds, dungeons = dungeons, step = E.GetStepIndex() })
+emit({ login = login, rounds = rounds, dungeons = dungeons, step = E.GetStepIndex(), forkRows = Polestar.Fork and #Polestar.Fork.List() or 0 })
 "#;
 
 static SESSION: LazyLock<Value> = LazyLock::new(|| {
@@ -181,9 +186,10 @@ fn a_session_round_repeated_keeps_no_more_and_what_it_builds_once_stays_within_b
 	assert_eq!(out["step"], 1, "the step changes end where they began: {out}");
 	let growth = num(&r[2]["kept"]) - num(&r[1]["kept"]);
 	let once = num(&r[1]["kept"]) - num(&out["login"]);
-	eprintln!("memory session: two rounds built {once:.0} KiB over login (budget {ONE_TIME}); the third kept {growth:.0} over the second (budget {KEPT_GROWTH})");
+	let budget = ONE_TIME + FORK_ROW_KIB * (num(&out["forkRows"]) - FORK_ROWS).max(0.0);
+	eprintln!("memory session: two rounds built {once:.0} KiB over login (budget {budget}); the third kept {growth:.0} over the second (budget {KEPT_GROWTH})");
 	assert!(growth <= KEPT_GROWTH, "the third round kept {growth:.0} KiB over the second (budget {KEPT_GROWTH}): {out}");
-	assert!(once <= ONE_TIME, "two rounds built {once:.0} KiB over login (budget {ONE_TIME}): {out}");
+	assert!(once <= budget, "two rounds built {once:.0} KiB over login (budget {budget}): {out}");
 }
 
 #[test]
