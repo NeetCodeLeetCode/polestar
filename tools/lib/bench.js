@@ -7,7 +7,7 @@ const KEY_FIELDS = ['name', 'kind', 'seed', 'arm'];
 // What the baseline keeps of a row: plain numbers that do not depend on the machine.
 const KEEP = ['name', 'kind', 'seed', 'arm', 'target', 'reached', 'ref', 'seconds', 'level', 'xp', 'xpPerMin', 'yards', 'handins', 'kills', 'back', 'backLegs', 'legs', 'passes', 'passedNever', 'reversals', 'stuck', 'breaks'];
 // The limits of the table. A mode's median this much slower, or one scenario this much slower, is a warning.
-const LIMITS = { median: 0.5, scenario: 3 };
+const LIMITS = { median: 0.5, scenario: 3, allowMissing: false };
 // The rules every run keeps (engine-scenarios.rs assert_rules): a run that breaks one fails, when its base did not.
 const MAX_REVERSALS = 1;
 
@@ -42,19 +42,26 @@ const median = (xs) => {
 	return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
-// How much slower the head's run is than the base's: head over base for the seconds to the level, or, when a run did
-// not reach it, base over head for the XP it had at its cap. Above 1 is slower.
+// How much slower the head's run is than the base's: head over base for the seconds. When neither run reached the level
+// the seconds are the cap, so the XP at the end decides: base over head. Above 1 is slower.
 function ratio(base, head) {
-	if (base.reached && head.reached) return head.seconds / Math.max(1, base.seconds);
-	return base.xp / Math.max(1, head.xp);
+	if (!base.reached && !head.reached) return base.xp / Math.max(1, head.xp);
+	return head.seconds / Math.max(1, base.seconds);
 }
 
-// The rules a row breaks, in words.
+// The rules a row breaks: { stuck, breaks, reversals } as how much each is over its limit.
 function broken(r) {
+	return { stuck: r.stuck ? 1 : 0, breaks: r.breaks || 0, reversals: Math.max(0, (r.reversals || 0) - MAX_REVERSALS) };
+}
+
+// The words for what the head breaks that the base did not: a rule that is over its limit by more than the base's was.
+function newBreaks(base, head) {
+	const b = broken(base);
+	const h = broken(head);
 	const out = [];
-	if (r.stuck) out.push(`stuck at ${r.stuckAt ?? '?'}`);
-	if (r.breaks > 0) out.push(`${r.breaks} rule break${r.breaks === 1 ? '' : 's'}`);
-	if (r.reversals > MAX_REVERSALS) out.push(`${r.reversals} arrow reversals`);
+	if (h.stuck > b.stuck) out.push(`stuck at ${head.stuckAt ?? '?'}`);
+	if (h.breaks > b.breaks) out.push(`${head.breaks} rule break${head.breaks === 1 ? '' : 's'}`);
+	if (h.reversals > b.reversals) out.push(`${head.reversals} arrow reversals`);
 	return out;
 }
 
@@ -73,13 +80,17 @@ function compare(baseRows, headRows, limits = {}) {
 		if (b) pairs.push({ key: k, base: b, head: h, ratio: ratio(b, h) });
 		else missing.push(`${k} (not in the base)`);
 	}
-	for (const k of base.keys()) if (!head.has(k)) missing.push(`${k} (not in the head)`);
+	// A mode the head did not play (a pull request plays D, F and L; the baseline also holds O and the upstream modes) is not missing.
+	const played = new Set(headRows.map((r) => r.arm));
+	for (const [k, b] of base) if (!head.has(k) && played.has(b.arm)) missing.push(`${k} (not in the head)`);
 
 	const failures = [];
+	// A run the base has and the head, which played that mode, does not: a typo in --only, a dropped scenario, an empty run.
+	if (!headRows.length) failures.push('the head has no runs');
+	if (!lim.allowMissing) for (const m of missing) if (m.endsWith('(not in the head)')) failures.push(m);
 	for (const p of pairs) {
-		const now = broken(p.head);
-		const before = broken(p.base);
-		if (now.length && now.join() !== before.join()) failures.push(`${p.key}: ${now.join(', ')}`);
+		const now = newBreaks(p.base, p.head);
+		if (now.length) failures.push(`${p.key}: ${now.join(', ')}`);
 	}
 
 	// A scenario in one mode is the median of its seeds, so one lucky or unlucky seed does not decide.
@@ -138,12 +149,48 @@ function markdown(c, lim) {
 		out.push(`| ${name} | ${mine[0].kind} | ${arms.map(cell).join(' | ')} |`);
 	}
 	out.push('');
-	if (c.failures.length) out.push('Rules broken:', ...c.failures.map((f) => `- ${f}`), '');
+	if (c.failures.length) out.push('Failed:', ...c.failures.map((f) => `- ${f}`), '');
 	if (c.warnings.length) out.push('Warnings:', ...c.warnings.map((w) => `- ${w}`), '');
 	if (c.missing.length) out.push('Not compared:', ...c.missing.slice(0, 20).map((m) => `- ${m}`), c.missing.length > 20 ? `- and ${c.missing.length - 20} more` : '', '');
-	if (!c.failures.length && !c.warnings.length) out.push(`No rule broken and no limit passed (median ${lim.median}%, scenario ${lim.scenario}%).`, '');
+	if (!c.failures.length && !c.warnings.length) out.push(`No rule broken, no run missing and no limit passed (median ${lim.median}%, scenario ${lim.scenario}%).`, '');
 	out.push('A scenario marked xp has no level to reach (deep starts play two hours) or did not reach it in one of the runs: its number is the XP at the end.');
 	return out.join('\n');
+}
+
+// The comparisons of the scorecard: [label, base mode, head mode]. UD is upstream's own addon (tools/bench.js scorecard;
+// it has no Fastest XP, no step reorder and no Live order, so it has one mode), D, F and L the fork's modes, O the fork
+// with every switch off.
+const PAIRS = [
+	['Fork defaults against upstream', 'UD', 'D'],
+	['Fork Fastest XP against upstream', 'UD', 'F'],
+	['Fork Fastest XP with Live order against upstream', 'UD', 'L'],
+	['Fork with every switch off against upstream (the two must match)', 'UD', 'O'],
+];
+
+// Each pair of PAIRS that the rows can answer, as the compare reads it. -> { pairs, markdown }
+function scorecard(rows) {
+	const pairs = [];
+	for (const [label, baseArm, headArm] of PAIRS) {
+		const retag = (arm) => rows.filter((r) => r.arm === arm).map((r) => ({ ...r, arm: label }));
+		const base = retag(baseArm);
+		const head = retag(headArm);
+		if (!base.length || !head.length) continue;
+		const c = compare(base, head);
+		const m = c.modes[0];
+		if (!m) continue;
+		const kinds = {};
+		for (const kind of ['fresh', 'mid', 'returning']) {
+			const mine = c.scenarios.filter((s) => s.kind === kind);
+			if (mine.length) kinds[kind] = median(mine.map((s) => s.ratio));
+		}
+		pairs.push({ label, baseArm, headArm, runs: m.runs, median: m.median, faster: m.faster, slower: m.slower, scenarios: m.scenarios, yards: m.yards, back: m.back, kinds, failures: c.failures });
+	}
+	const out = ['## Scorecard', '', 'Time to the target level of each fork mode against upstream next, and of the fork against itself. Below +0.0% is faster. A scenario is the median of its seeds; a row is the median of the scenarios.', ''];
+	out.push('| Comparison | Scenarios | Median | Fresh | Deep (XP) | Returning | Faster | Slower | Yards | Back-walk |', '|---|---|---|---|---|---|---|---|---|---|');
+	const k = (p, kind) => (p.kinds[kind] === undefined ? '-' : pct(p.kinds[kind]));
+	for (const p of pairs) out.push(`| ${p.label} | ${p.scenarios} | ${pct(p.median)} | ${k(p, 'fresh')} | ${k(p, 'mid')} | ${k(p, 'returning')} | ${p.faster} | ${p.slower} | ${pct(p.yards)} | ${pct(p.back)} |`);
+	out.push('', 'Upstream is the pinned commit of fitzforge/polestar next that the fork last merged (tests/fixtures/bench/upstream.txt). It plays with the fork\'s player and test code, so the only difference is the addon. Upstream has one mode: Fastest XP, the step reorder and Live order are the fork\'s.');
+	return { pairs, markdown: out.join('\n') };
 }
 
 // A row's levelAt as a list by level: the Lua table comes as a list from level 1 or as fields.
@@ -183,6 +230,7 @@ function divergeText(a, b) {
 	const label = (r) => `${r.name} seed ${r.seed} mode ${r.arm}`;
 	const out = [`A: ${label(a)}, ${a.seconds} s, level ${a.level}`, `B: ${label(b)}, ${b.seconds} s, level ${b.level}`];
 	if (!(a.arrowLog || []).length || !(b.arrowLog || []).length) return [...out, 'A run has no arrow log: play the bench with --trace.'].join('\n');
+	if (a.arrowLogCapped || b.arrowLogCapped) out.push('A run has more arrow changes than the log keeps: a divergence at the end of the log may be the log\'s end.');
 	const d = diverge(a, b);
 	if (!d) out.push('The arrow went to the same places in the same order in both runs.');
 	else {
@@ -205,4 +253,7 @@ function divergeText(a, b) {
 	return out.join('\n');
 }
 
-module.exports = { KEEP, LIMITS, parse, baselineText, compare, diverge, divergeText, keyOf, ratio, broken, median, pct };
+// The rules one row breaks on its own, for a baseline that must not hold a broken run.
+const newBreaksOf = (r) => newBreaks({}, r);
+
+module.exports = { newBreaksOf, newBreaks, KEEP, LIMITS, PAIRS, parse, baselineText, compare, scorecard, diverge, divergeText, keyOf, ratio, broken, median, pct };

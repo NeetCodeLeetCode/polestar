@@ -804,6 +804,7 @@ function ARROW.run(o)
 				end
 				before, last = last, key
 				trace("arrow " .. key .. " " .. tostring(wp.kind) .. " q" .. tostring(wp.quest))
+				if o.arrowLog and #m.arrowLog >= ARROW_LOG_CAP then m.arrowLogCapped = true end
 				if o.arrowLog and #m.arrowLog < ARROW_LOG_CAP then
 					-- The bench's trace (docs/BENCH.md): every change of the arrow, in plain words and numbers, whole.
 					local st = E.RoutingState and E.RoutingState()

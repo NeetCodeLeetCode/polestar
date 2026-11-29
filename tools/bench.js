@@ -7,12 +7,16 @@
 //       plays the set (rust/crates/forge-addontest/tests/addontest/engine-bench.rs) and writes one JSON line a run.
 //       --bin plays a built test binary (a copy that a rebuild leaves alone) in place of cargo. The binary reads the
 //       addon and the Lua stubs of the checkout it runs in: --cwd names another checkout (the base of a pull request).
-//   node tools/bench.js compare BASE HEAD [--md FILE] [--median 0.5] [--scenario 3]
-//       a table of HEAD against BASE (a run or the baseline). Exit 1 when HEAD breaks a rule that BASE kept.
+//   node tools/bench.js compare BASE HEAD [--md FILE] [--median 0.5] [--scenario 3] [--allow-missing]
+//       a table of HEAD against BASE (a run or the baseline). Exit 1 when HEAD breaks a rule that BASE kept, has no runs,
+//       or lacks a run that BASE has in a mode HEAD played (--allow-missing: only list it).
 //   node tools/bench.js baseline [RUNS.jsonl]
 //       writes tests/fixtures/bench/baseline.json from RUNS.jsonl, or from a new run of the set.
 //   node tools/bench.js whatif --set behavior.key=value [--set ...] [--lua LUA] [--arms F,L] [--only NAME]
 //       plays the set with settings changed and compares it with the baseline. Nothing in the addon changes.
+//   node tools/bench.js scorecard [--out all.jsonl] [--md FILE] [--bin PATH]
+//       plays the fork's modes (D, F, L and O, every fork switch off) and upstream next's own addon (UD) on the same
+//       scenarios, and prints the fork against upstream. The upstream commit is in tests/fixtures/bench/upstream.txt.
 //   node tools/bench.js diverge A B --name NAME [--seed 1] [--arm F] [--arm-b L]
 //       the first change of the arrow that A and B do not share, with the reasons. A and B are runs made with --trace.
 //
@@ -27,13 +31,16 @@ const ROOT = path.resolve(__dirname, '..');
 const FIXTURES = path.join(ROOT, 'tests', 'fixtures', 'bench');
 const BASELINE = path.join(FIXTURES, 'baseline.json');
 const SNAPS = path.join(FIXTURES, 'snaps');
+// The commit of fitzforge/polestar next that the fork last merged: the scorecard's upstream.
+const UPSTREAM = path.join(FIXTURES, 'upstream.txt');
+const SCORECARD = path.join(FIXTURES, 'scorecard.md');
 
 function args(argv) {
 	const out = { _: [], set: [] };
 	for (let i = 0; i < argv.length; i++) {
 		const a = argv[i];
 		if (!a.startsWith('--')) out._.push(a);
-		else if (a === '--trace') out.trace = true;
+		else if (a === '--trace' || a === '--allow-missing') out[a.slice(2)] = true;
 		else if (a === '--set') out.set.push(argv[++i]);
 		else out[a.slice(2)] = argv[++i];
 	}
@@ -66,6 +73,7 @@ function play(o) {
 		...(lua && { BENCH_LUA: lua }),
 	};
 	const test = ['engine_bench::bench', '--ignored', '--exact', '--nocapture'];
+	if (o.cwd && !o.bin) throw new Error('--cwd plays a built test binary: name it with --bin');
 	const r = o.bin
 		? spawnSync(path.resolve(o.bin), test, { cwd: o.cwd ? path.resolve(o.cwd) : ROOT, env, stdio: ['ignore', 'inherit', 'inherit'] })
 		: spawnSync('cargo', ['test', '--release', '-p', 'forge-addontest', '--test', 'addontest', ...test.slice(0, 1), '--', ...test.slice(1)], { cwd: path.join(ROOT, 'rust'), env, stdio: ['ignore', 'inherit', 'inherit'] });
@@ -73,10 +81,42 @@ function play(o) {
 	return out;
 }
 
+// The test binary: --bin, or the one cargo builds.
+function binary(o) {
+	if (o.bin) return path.resolve(o.bin);
+	const r = spawnSync('cargo', ['test', '--release', '-p', 'forge-addontest', '--test', 'addontest', '--no-run', '--message-format=json'], { cwd: path.join(ROOT, 'rust'), encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] });
+	if (r.status !== 0) throw new Error('cargo could not build the test binary');
+	const line = r.stdout.split('\n').filter(Boolean).map((l) => JSON.parse(l)).find((m) => m.reason === 'compiler-artifact' && m.target && m.target.name === 'addontest' && m.executable);
+	if (!line) throw new Error('no addontest binary in the cargo output');
+	return line.executable;
+}
+
+// A checkout of HEAD whose addon/ is upstream's at `sha`: the fork's player, test code and data with upstream's addon.
+function upstreamCheckout(sha) {
+	const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'bench-upstream-'));
+	const git = (...a) => {
+		const r = spawnSync('git', a, { cwd: ROOT, encoding: 'utf8' });
+		if (r.status !== 0) throw new Error(`git ${a.join(' ')}: ${r.stderr.trim()}`);
+	};
+	git('worktree', 'add', '--detach', dir, 'HEAD');
+	const remove = () => spawnSync('git', ['worktree', 'remove', '--force', dir], { cwd: ROOT });
+	try {
+		spawnSync('git', ['-C', dir, 'rm', '-rq', 'addon'], { encoding: 'utf8' });
+		const r = spawnSync('git', ['-C', dir, 'checkout', sha, '--', 'addon'], { encoding: 'utf8' });
+		if (r.status !== 0) throw new Error(`the upstream commit ${sha} is not in this checkout: ${r.stderr.trim()}`);
+		// The player and the stubs are this checkout's, as they are (also uncommitted): the only difference is the addon.
+		fs.cpSync(path.join(ROOT, 'tests', 'lua'), path.join(dir, 'tests', 'lua'), { recursive: true });
+	} catch (e) {
+		remove();
+		throw e;
+	}
+	return { dir, remove };
+}
+
 const read = (file) => bench.parse(fs.readFileSync(file, 'utf8'));
 
 function report(baseRows, headRows, o) {
-	const c = bench.compare(baseRows, headRows, { ...(o.median && { median: Number(o.median) }), ...(o.scenario && { scenario: Number(o.scenario) }) });
+	const c = bench.compare(baseRows, headRows, { ...(o['allow-missing'] && { allowMissing: true }), ...(o.median && { median: Number(o.median) }), ...(o.scenario && { scenario: Number(o.scenario) }) });
 	console.log(c.markdown);
 	if (o.md) fs.writeFileSync(o.md, c.markdown + '\n');
 	return c.failures.length ? 1 : 0;
@@ -96,10 +136,21 @@ function main(argv) {
 			return report(read(o._[0]), read(o._[1]), o);
 		}
 		case 'baseline': {
-			const rows = o._[0] ? read(o._[0]) : read(play({ ...o, set: [] }));
+			// The baseline is the whole set: a narrower run is a what-if, not a baseline.
+			const partial = ['arms', 'only', 'seeds', 'kinds', 'lua'].filter((k) => o[k]);
+			if (partial.length) throw new Error(`baseline saves the whole set: leave out --${partial.join(', --')}`);
+			const rows = o._[0] ? read(o._[0]) : read(play({ ...o, set: [], arms: 'D,F,L,O' }));
+			const bad = rows.filter((r) => bench.newBreaksOf(r).length);
+			if (bad.length) throw new Error(`not saved: ${bad.length} run(s) break a rule, first ${bench.keyOf(bad[0])}: ${bench.newBreaksOf(bad[0]).join(', ')}`);
 			fs.mkdirSync(FIXTURES, { recursive: true });
 			fs.writeFileSync(BASELINE, bench.baselineText(rows));
 			console.log(`wrote ${path.relative(ROOT, BASELINE)}: ${rows.length} runs`);
+			// The comparison with upstream is kept beside the baseline when the runs have it (a scorecard run).
+			const card = bench.scorecard(rows);
+			if (card.pairs.length) {
+				fs.writeFileSync(SCORECARD, card.markdown + '\n');
+				console.log(`wrote ${path.relative(ROOT, SCORECARD)}`);
+			}
 			return 0;
 		}
 		case 'whatif': {
@@ -108,6 +159,25 @@ function main(argv) {
 			// Only what was played is compared: a narrower --only, --arms or --seeds leaves the rest of the baseline out.
 			const keys = new Set(head.map(bench.keyOf));
 			return report(read(BASELINE).filter((r) => keys.has(bench.keyOf(r))), head, o);
+		}
+		case 'scorecard': {
+			const sha = fs.readFileSync(UPSTREAM, 'utf8').trim().split(/\s+/)[0];
+			const bin = binary(o);
+			const tmp = require('node:os').tmpdir();
+			const fork = read(play({ ...o, set: [], bin, arms: o.arms || 'D,F,L,O', out: path.join(tmp, `score-fork-${process.pid}.jsonl`) }));
+			const up = upstreamCheckout(sha);
+			let upstream;
+			try {
+				upstream = read(play({ ...o, set: [], bin, cwd: up.dir, arms: 'D', out: path.join(tmp, `score-upstream-${process.pid}.jsonl`) })).map((r) => ({ ...r, arm: `U${r.arm}` }));
+			} finally {
+				up.remove();
+			}
+			const rows = [...fork, ...upstream];
+			if (o.out) fs.writeFileSync(o.out, rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+			const card = bench.scorecard(rows);
+			console.log(card.markdown);
+			if (o.md) fs.writeFileSync(o.md, card.markdown + '\n');
+			return 0;
 		}
 		case 'diverge': {
 			if (o._.length !== 2 || !o.name) throw new Error('diverge wants A, B and --name');

@@ -5,6 +5,8 @@
 //! - D: the guide's order.
 //! - F: Fastest XP.
 //! - L: Fastest XP with Live order (fork.liveOrder).
+//! - O: every fork switch off, as upstream acts. On a tree whose addon is upstream's, D and F are upstream's own modes
+//!   (tools/bench.js scorecard plays them there).
 //!
 //! `bench` writes one JSON line a run in $BENCH_OUT. Play it with `tools/bench.js run`, which sets the variables:
 //! BENCH_SEEDS=1-3, BENCH_ARMS=D,F,L, BENCH_KINDS=fresh,mid,returning, BENCH_ONLY=<part of a name>, BENCH_JOBS=<threads>,
@@ -43,8 +45,10 @@ fn seeds() -> (u64, u64) {
 	(a.parse().expect("BENCH_SEEDS is a number or a range"), b.parse().expect("BENCH_SEEDS is a number or a range"))
 }
 
+/// Whether `name` is one of the comma separated names in `list` (an empty list wants everything).
 fn wanted(list: &str, name: &str) -> bool {
-	list.is_empty() || list.split(',').any(|p| name.contains(p.trim()))
+	let names: Vec<&str> = list.split(',').map(str::trim).filter(|n| !n.is_empty()).collect();
+	names.is_empty() || names.contains(&name)
 }
 
 /// The cases of the set that BENCH_KINDS, BENCH_ONLY and BENCH_SEEDS ask for, in a fixed order.
@@ -86,13 +90,33 @@ fn cases() -> Vec<Case> {
 	out
 }
 
-/// The settings of a mode, or None for a name the bench does not know.
-fn mode(arm: &str) -> &'static [(&'static str, &'static str)] {
+/// Every switch of the fork's My features page off, as upstream acts (Core/ForkFlags.lua AllOff). The switches that have no
+/// setting of their own are also in the saved settings, so they are off before the login places the character (and the guide
+/// order, which reads its switch as the guide is read in). The ones with a setting of their own are off by default or follow
+/// AllOff. A tree without the switches (upstream) has no Fork.
+const ALL_OFF: &str = "if Polestar.Fork then Polestar.Fork.AllOff(); stub.advance(0.6) end";
+
+/// `fork.<id>` = false for each switch of ForkFlags.lua that is a setting of its own `fork.<id>` (the spec names no `key`).
+fn all_off_settings() -> &'static [(&'static str, &'static str)] {
+	static OFF: std::sync::OnceLock<Vec<(&'static str, &'static str)>> = std::sync::OnceLock::new();
+	OFF.get_or_init(|| {
+		let text = std::fs::read_to_string(forge_addontest::run::addons_dir().join("Polestar/Core/ForkFlags.lua")).unwrap_or_default();
+		text.lines()
+			.filter(|l| l.starts_with("Fork.Add({ id = \"") && !l.contains(" key = "))
+			.filter_map(|l| l.split('"').nth(1))
+			.map(|id| (&*Box::leak(format!("fork.{id}").into_boxed_str()), "false"))
+			.collect()
+	})
+}
+
+/// The settings and the Lua of a mode.
+fn mode(arm: &str) -> (&'static [(&'static str, &'static str)], &'static str) {
 	match arm {
-		"D" => &[],
-		"F" => FASTEST,
-		"L" => LIVE,
-		other => panic!("unknown arm {other}: D, F or L"),
+		"D" => (&[], ""),
+		"F" => (FASTEST, ""),
+		"L" => (LIVE, ""),
+		"O" => (all_off_settings(), ALL_OFF),
+		other => panic!("unknown arm {other}: D, F, L or O"),
 	}
 }
 
@@ -122,16 +146,16 @@ fn row(case: &Case, arm: &str, m: &Value, trace: bool) -> Value {
 	}
 	if trace {
 		out["arrowLog"] = m["arrowLog"].clone();
+		out["arrowLogCapped"] = m["arrowLogCapped"].clone();
 	}
 	out
 }
 
 /// Plays one case in one mode. BENCH_LUA runs after the mode's settings (a what-if).
 fn run(case: &Case, arm: &str, lua: &str, trace: bool) -> Value {
-	let mut s = case.scene.clone().with(mode(arm));
-	if !lua.is_empty() {
-		s.lua = format!("{}\n{lua}\n", s.lua);
-	}
+	let (settings, arm_lua) = mode(arm);
+	let mut s = case.scene.clone().with(settings);
+	s.lua = format!("{}\n{arm_lua}\n{lua}\n", s.lua);
 	if trace {
 		s.opts = format!("{} arrowLog = true,", s.opts);
 	}
@@ -142,11 +166,12 @@ fn run(case: &Case, arm: &str, lua: &str, trace: bool) -> Value {
 #[test]
 #[ignore = "campaign"]
 fn bench() {
-	let arms: Vec<String> = std::env::var("BENCH_ARMS").unwrap_or_else(|_| "D,F,L".into()).split(',').map(|a| a.trim().to_string()).collect();
+	let arms: Vec<String> = std::env::var("BENCH_ARMS").unwrap_or_else(|_| "D,F,L".into()).split(',').map(|a| a.trim().to_string()).filter(|a| !a.is_empty()).collect();
 	let lua = std::env::var("BENCH_LUA").unwrap_or_default();
 	let trace = std::env::var("BENCH_TRACE").is_ok_and(|v| v == "1");
 	let jobs = std::env::var("BENCH_JOBS").ok().and_then(|v| v.parse().ok()).unwrap_or_else(|| std::thread::available_parallelism().map_or(1, |n| n.get()).min(4));
 	let cases = cases();
+	assert!(!cases.is_empty() && !arms.is_empty(), "the bench plays no run: check BENCH_ONLY, BENCH_KINDS, BENCH_SEEDS and BENCH_ARMS");
 	let work: Vec<(usize, &Case, &str)> = cases.iter().flat_map(|c| arms.iter().map(move |a| (c, a.as_str()))).enumerate().map(|(i, (c, a))| (i, c, a)).collect();
 	let next = Mutex::new(0usize);
 	let done: Mutex<Vec<(usize, Value)>> = Mutex::new(Vec::new());
@@ -205,6 +230,15 @@ fn a_bench_run_repeats_and_has_its_fields() {
 	}
 	let log = a["arrowLog"].as_array().unwrap();
 	assert!(!log.is_empty() && log[0]["key"].is_string() && log[0]["t"].is_number(), "the arrow log has no entries");
+	// The trace only reads: a run with the arrow log plays as one without it.
+	let plain = run(&case, "D", "", false);
+	assert!(plain["arrowLog"].is_null());
+	let mut traced = strip(a.clone());
+	for k in ["arrowLog", "arrowLogCapped"] {
+		traced.as_object_mut().unwrap().remove(k);
+	}
+	assert_eq!(strip(plain), traced, "the arrow log changes the run");
+	assert!(all_off_settings().len() >= 15 && all_off_settings().iter().any(|s| s.0 == "fork.guideOrder"), "the switches are read from ForkFlags.lua: {:?}", all_off_settings());
 	let live = run(&case, "L", "", false);
 	assert_eq!(live["arm"], "L");
 	assert!(live["arrowLog"].is_null(), "the arrow log is kept only with BENCH_TRACE");

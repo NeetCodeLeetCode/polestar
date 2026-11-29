@@ -104,7 +104,10 @@ jobs:
       # Lua stubs of the folder it runs in. Both play the head's snapshots of the returning starts.
       - name: Play the set on the base
         if: inputs.base != ''
-        run: node tools/bench.js run --bin rust/target/addontest-bin/addontest --cwd base --trace --out "$RUNNER_TEMP/base.jsonl"
+        run: |
+          # The base plays with the head's player and stubs, so a change to the player is not read as a routing change.
+          cp -r tests/lua/. base/tests/lua/
+          node tools/bench.js run --bin rust/target/addontest-bin/addontest --cwd base --trace --out "$RUNNER_TEMP/base.jsonl"
 
       - name: Compare
         env:
