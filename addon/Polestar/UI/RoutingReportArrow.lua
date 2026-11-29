@@ -146,6 +146,7 @@ local function logLines(add)
 		if e.map then parts[#parts + 1] = F.point(e.map, e.x, e.y) end
 		if e.step then parts[#parts + 1] = RR.StepName(e.step) .. (e.goal and (" goal " .. e.goal) or "") end
 		if e.why then parts[#parts + 1] = "because " .. e.why end
+		if e.who then parts[#parts + 1] = "set by " .. F.by(e.who, e.via) end
 		if (e.count or 1) > 1 then parts[#parts + 1] = ("announced %d times, last %s"):format(e.count, F.ago(e.last)) end
 		add("  " .. table.concat(parts, SEP))
 	end

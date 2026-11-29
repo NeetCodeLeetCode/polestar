@@ -44,6 +44,9 @@ local function xpLines(add)
 		SEP, F.clock(stats.levelSeconds or 0)))
 	add(("Averages: a kill pays %s XP%sa quest pays %s XP"):format(stats.avgKillXP and floor(stats.avgKillXP + 0.5) or "?", SEP,
 		stats.avgQuestXP and floor(stats.avgQuestXP + 0.5) or "?"))
+	-- 0 XP can be a session with no XP or counters that heard nothing: the events the counters saw tell which.
+	add(("XP counters: %d XP event%s heard this session%s"):format(stats.xpEvents or 0, stats.xpEvents == 1 and "" or "s",
+		stats.xpEventAt and (", the last " .. F.ago(stats.xpEventAt)) or ", none yet (nothing gave XP, or the counters do not run)"))
 	local text = paceText(stats)
 	if text then add("Guide pace: " .. text) end
 	local L = ns.Levels
@@ -68,6 +71,23 @@ local function fastestLines(add)
 	end
 	if FX.Hardcore and FX.Hardcore() then line = line .. SEP .. "Hardcore: the arrow's own pick and deathskips keep your values" end
 	add(line)
+end
+
+-- The setting is the player's choice for the guide's `die` steps. The route planners (the reorder, Live order, Next stop,
+-- the arrow that takes objectives, the travel planner) never plan a death: a `die` goal is a guide step, and it counts
+-- only while the setting is in force.
+local function deathskipLines(add)
+	local E = ns.Engine
+	if not (E and E.DeathskipsOn) then return end
+	local set = ns.Get("behavior.deathskips") == true
+	local force = E.DeathskipsOn() and true or false
+	local why = ""
+	if set and not force then
+		local C = _G.C_GameRules
+		if C and C.IsHardcoreActive and C.IsHardcoreActive() then why = ", Hardcore"
+		else why = (", above level %d (Deathskips stop at level 10 is %s)"):format(E.DEATHSKIP_LEVEL or 10, F.onOff(ns.Fork and ns.Fork.On("deathskipCap"))) end
+	end
+	add(("Deathskips: setting %s%sin force %s%s%sno route planner plans a death"):format(F.onOff(set), SEP, force and "yes" or "no", why, SEP))
 end
 
 local function adviceLines(add)
@@ -115,5 +135,6 @@ end
 RR.AddSection("pace", function(add)
 	xpLines(add)
 	fastestLines(add)
+	deathskipLines(add)
 	adviceLines(add)
 end, "after")

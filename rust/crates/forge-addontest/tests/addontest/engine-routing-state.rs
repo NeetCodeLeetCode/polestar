@@ -102,6 +102,28 @@ Polestar.RegisterGuide({ id = "test/state", pack = "test", title = "State", minL
 }
 
 #[test]
+fn a_guide_that_is_not_a_leveling_one_is_not_polled_for_the_reorder_and_the_report_still_says_why() {
+	let g = r#"
+Polestar.RegisterGuide({ id = "test/state", pack = "test", title = "State", category = "Dungeons", minLevel = 1, maxLevel = 10, steps = {
+	{ title = "Vermin", goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 50 } } },
+	{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 60 } } },
+} })
+"#;
+	let out = run(
+		g,
+		r#"Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHere", false); flush()"#,
+		r#"
+		local before = Polestar.Course.Stats.Rows()
+		stub.advance(5)
+		local after = Polestar.Course.Stats.Rows()
+		local function polls(rows) for _, r in ipairs(rows) do if r.name == "reorder poll" then return r.n end end return 0 end
+		local r = E.RoutingState().reorder
+		emit({ r.on, r.why, polls(after) - polls(before) })"#,
+	);
+	assert_eq!(out, vec![json!([true, "this guide keeps its own order (not a leveling guide)", 0])]);
+}
+
+#[test]
 fn the_arrow_says_which_objective_it_took_and_how_it_scored_the_lines() {
 	let out = run(
 		&guide(3),

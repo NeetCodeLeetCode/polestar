@@ -99,7 +99,7 @@ local function reasonNow(t, source)
 end
 
 -- Writes the entry of a change of target that happened at time `t`.
-local function record(target, t)
+local function record(target, t, w)
 	local d = AL.Describe(target)
 	local k = key(d)
 	local last = log[count]
@@ -109,6 +109,7 @@ local function record(target, t)
 	end
 	d.key, d.at, d.last, d.count = k, t, t, 1
 	d.why = reasonNow(t, d.source)
+	d.who, d.via = w and w.who, w and w.via
 	d.clock = date and date("%H:%M:%S") or nil
 	if count >= AL.MAX then
 		table.remove(log, 1)
@@ -121,9 +122,25 @@ end
 -- A change of target: one entry, or one more count on the entry it repeats. Written a frame later: describing the
 -- arrow asks Nav.Trip, which drops a trip another target replaced without saying so, and Nav's own check for that
 -- (it fires NAV_TRIP) comes right after this call. A trip is set as a point first, so by then it is a trip.
+-- Who set it (you or the addon: Core/GuideLog.lua) is read now, while the call stack is there, and only for a target
+-- that differs from the last one set: the same target set again folds into its entry without a look at the stack.
+local seen = {}
+local function sameTarget(target)
+	if not target then return seen.none end
+	return seen.map == target.map and seen.x == target.x and seen.y == target.y and seen.label == target.label
+		and seen.kind == target.kind and seen.step == target.stepIndex and seen.goal == target.goalIndex and seen.none == false
+end
 function AL.OnTarget(target)
 	local t = now()
-	ns.After(0, function() record(target, t) end)
+	local w
+	if not sameTarget(target) then
+		local GL = ns.GuideLog
+		w = GL and GL.On() and GL.Who() or nil
+	end
+	seen.none = target == nil
+	seen.map, seen.x, seen.y, seen.label = target and target.map, target and target.x, target and target.y, target and target.label
+	seen.kind, seen.step, seen.goal = target and target.kind, target and target.stepIndex, target and target.goalIndex
+	ns.After(0, function() record(target, t, w) end)
 end
 
 function AL.Because(text)
@@ -156,7 +173,11 @@ ns.On("NAV_TRIP", function(trip)
 		AL.Because("the trip ended (arrived, or Back to the guide)")
 	end
 end)
-ns.On("STEP_CHANGED", function(step) AL.Because("the guide moved to step " .. tostring(step)) end)
+ns.On("STEP_CHANGED", function(step)
+	local GL = ns.GuideLog
+	local changed = GL and GL.Recent()
+	AL.Because("the guide moved to step " .. tostring(step) .. (changed and (" after the guide changed: " .. GL.Describe(changed)) or ""))
+end)
 ns.On("RECALIBRATED", function() AL.Because("Recalibrate") end)
 ns.On("PLAYER_SKIPPED_STEP", function() AL.Because("a step was skipped") end)
 

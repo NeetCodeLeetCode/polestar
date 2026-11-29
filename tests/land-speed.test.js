@@ -92,6 +92,16 @@ emit(s)`);
 	});
 });
 
+test('a speed held for 8 readings in a row is the speed kept at once; the median holds until then', () => {
+	const [out] = land(`local s = {}
+RUN = 7; walk(60)
+RUN = 9.1; walk(7); s.seven = LS.Get() -- a form held for 7 readings: the median still says a plain run
+walk(1); s.eight = LS.Get() -- the 8th: cat form counts
+RUN = 7; walk(8); s.back = LS.Get() -- out of the form for 8 readings: a plain run again
+emit(s)`);
+	assert.deepEqual(out, { seven: 7, eight: 9.1, back: 7 });
+});
+
 test('the switch off keeps the readings but counts a plain run', () => {
 	const [out] = land(`local s = {}
 RUN = 9.1; walk(20)
@@ -136,10 +146,13 @@ test('the report says the run speed now, the speed kept on land and what the pla
 	assert.equal(reportLine('RUN = 9.1; walk(4)'),
 		'Land speed: on · run speed now 9.1 yd/s · 3 of 15 readings so far · the planner counts a plain run, 7.0 yd/s');
 	assert.equal(reportLine('RUN = 9.1; walk(20)'),
-		'Land speed: on · run speed now 9.1 yd/s · kept on land 9.1 yd/s (19 readings) · the planner counts 9.1 yd/s on measured walks and 9.1 yd/s on straight lines (plain run 7.0 yd/s, straight lines at most 9.8 yd/s)');
+		'Land speed: on · run speed now 9.1 yd/s · kept on land 9.1 yd/s (19 readings, 19 faster than a plain run) · the latest 9.1 yd/s held 19 readings in a row, so it counts at once · the planner counts 9.1 yd/s on measured walks and 9.1 yd/s on straight lines (plain run 7.0 yd/s, straight lines at most 9.8 yd/s)');
 	assert.equal(reportLine('RUN = 11.2; walk(20); RUN = 7'),
-		'Land speed: on · run speed now 7.0 yd/s · kept on land 11.2 yd/s (19 readings) · the planner counts 11.2 yd/s on measured walks and 9.8 yd/s on straight lines (plain run 7.0 yd/s, straight lines at most 9.8 yd/s)');
+		'Land speed: on · run speed now 7.0 yd/s · kept on land 11.2 yd/s (19 readings, 19 faster than a plain run) · the latest 11.2 yd/s held 19 readings in a row, so it counts at once · the planner counts 11.2 yd/s on measured walks and 9.8 yd/s on straight lines (plain run 7.0 yd/s, straight lines at most 9.8 yd/s)');
 	assert.equal(reportLine('RUN = 7; walk(20)'),
-		'Land speed: on · run speed now 7.0 yd/s · kept on land 7.0 yd/s (19 readings) · the planner counts a plain run, 7.0 yd/s');
+		'Land speed: on · run speed now 7.0 yd/s · kept on land 7.0 yd/s (19 readings, 0 faster than a plain run) · the latest 7.0 yd/s held 19 readings in a row, so it counts at once · the planner counts a plain run, 7.0 yd/s');
+	// The report of 2026-11-29: ninety plain readings, then cat form. The median holds back; a form held for 8 readings counts.
+	assert.equal(reportLine('RUN = 7; walk(91); RUN = 9.1; walk(3)'),
+		'Land speed: on · run speed now 9.1 yd/s · kept on land 7.0 yd/s (90 readings, 3 faster than a plain run) · the latest 9.1 yd/s held 3 readings in a row, the median counts until it holds 8 · the planner counts a plain run, 7.0 yd/s');
 	assert.equal(reportLine('Polestar.Set("fork.landSpeed", false)'), 'Land speed: off · the planner counts a plain run, 7.0 yd/s');
 });

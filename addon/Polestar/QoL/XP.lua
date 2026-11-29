@@ -94,7 +94,7 @@ end
 -- State
 ---------------------------------------------------------------------------
 
-local session = { start = nil, xp = 0, kills = 0, quests = 0 }
+local session = { start = nil, xp = 0, kills = 0, quests = 0, heard = 0, heardAt = nil } -- heard: XP events seen (the routing report)
 local last = { level = nil, xp = 0, xpMax = 0 }
 local lastTick
 local pendingQuest, pendingAt = 0, 0      -- quest XP announced, not yet seen as a gain
@@ -199,6 +199,7 @@ local function classify(d)
 end
 
 local function onXP()
+	session.heard, session.heardAt = session.heard + 1, now()
 	local level, xp, xpMax = readClient()
 	if not (level and xp and xpMax) then return end
 	tick()
@@ -323,6 +324,7 @@ function XP.GetStats()
 	stats.sessionRate, stats.rollingRate, stats.rate = sessionRate, rollingRate, rate
 	stats.timeToLevel = (not maxed and rate > 0) and remaining / rate * 3600 or nil
 	stats.sessionKills, stats.sessionQuests = session.kills, session.quests
+	stats.xpEvents, stats.xpEventAt = session.heard, session.heardAt
 	stats.avgKillXP, stats.avgQuestXP = avgKill, avgQuest
 	stats.killsToLevel = (not maxed and avgKill and avgKill > 0) and ceil(remaining / avgKill) or nil
 	stats.questsToLevel = (not maxed and avgQuest and avgQuest > 0) and ceil(remaining / avgQuest) or nil
@@ -337,7 +339,7 @@ function QoL.GetXPStats()
 end
 
 function XP.ResetSession()
-	session.start, session.xp, session.kills, session.quests = now(), 0, 0, 0
+	session.start, session.xp, session.kills, session.quests, session.heard, session.heardAt = now(), 0, 0, 0, 0, nil
 	gainHead, gainN = 0, 0
 	fireUpdate()
 end
