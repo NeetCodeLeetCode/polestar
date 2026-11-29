@@ -42,9 +42,12 @@ With `--log`, the tool adds one JSON line for each report. If the log already ho
 
 The tool lists these under "Missing from the report". Each one needs a new report line. No line is added without a decision.
 
-- A build hash. Pass `--build` instead.
-- The finished quests. A replay in the simulator needs them. The quest log lists open quests only.
 - The guide's own XP a minute at a Next stop look. Without it, the tool compares seconds, not XP.
+
+Reports from before the build stamp lack two more. For these, pass `--build`, and a replay in the simulator cannot use the quest history.
+
+- The build. A report now holds `Build stamp:`, the TOC field `X-Build`. The repository holds `dev`. The step that builds a test zip must write the commit hash there.
+- The finished quests. A report now lists them as ids and ranges under `Finished quests:`.
 
 ## For tool authors
 

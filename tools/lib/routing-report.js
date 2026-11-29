@@ -207,6 +207,24 @@ function parseQuestLog(lines) {
 	return { used: Number(m[1]), cap: Number(m[2]), entries, cut: /\.\.\.\s*$/.test(m[3]) };
 }
 
+// "Finished quests: 9 · ids and ranges" and the indented lines under it: "1-3, 9, 12-14".
+function parseFinished(lines) {
+	const i = lines.findIndex((l) => l.startsWith('Finished quests: '));
+	if (i < 0) return null;
+	const m = /^Finished quests: (\d+)/.exec(lines[i]);
+	if (!m) return { count: null, ids: [] };
+	const ids = [];
+	for (const l of blockAfter(lines, i)) {
+		for (const piece of l.split(',')) {
+			const r = /^\s*(\d+)(?:-(\d+))?\s*$/.exec(piece);
+			if (!r) continue;
+			const [a, b] = [Number(r[1]), Number(r[2] || r[1])];
+			for (let q = a; q <= b && q - a < 100000; q++) ids.push(q);
+		}
+	}
+	return { count: Number(m[1]), ids };
+}
+
 function parseIdentity(lines) {
 	const i = lines.findIndex((l) => /^.+ · level \d+ \(\d+%\)/.test(l));
 	if (i < 0) return null;
@@ -264,6 +282,7 @@ function parseReport(text) {
 	const arrowTarget = get('Arrow target: ');
 	const guideGoalText = get('Guide goal: ');
 	const farther = /the arrow's target is (\d+) s (farther|closer)/.exec(lines.join('\n'));
+	const stamp = get('Build stamp: ');
 	const trip = get('Trip: ');
 	const tripTarget = get('Trip target: ');
 	const standing = get('Course standing: ');
@@ -287,7 +306,8 @@ function parseReport(text) {
 	return {
 		lines,
 		title: lines[0] || null,
-		build: version ? { version: version[1], client: version[2], locale: version[3] } : null,
+		build: version ? { version: version[1], client: version[2], locale: version[3], stamp: stamp && stamp !== 'unknown' && stamp !== 'dev' ? stamp : null } : null,
+		finishedQuests: parseFinished(lines),
 		who: parseIdentity(lines),
 		guide: guideLine ? { title: guideLine[1], key: guideLine[2], pack: guideLine[3] || null } : null,
 		step: parseStep(lines),
