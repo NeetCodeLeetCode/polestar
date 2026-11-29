@@ -32,7 +32,7 @@ local R = {}
 ns.Reroute = R
 
 R.MIN_HELD = 3
-R.ABOVE = 1
+R.ABOVE = ns.Course.Standing.AHEAD -- levels above the character a guide may start (Course/Standing.lua)
 
 -- The quests a guide has a goal for, for the character: { quest, ... }, kept per guide and character.
 local questsOf = setmetatable({}, { __mode = "k" })
@@ -63,10 +63,7 @@ local function leveling(g, player, source, G)
 end
 
 local function inReach(g, player, source, E, G)
-	if not leveling(g, player, source, G) then return false end
-	local lo = G.Levels(g, player.faction)
-	if (lo or 1) > (player.level or 1) + R.ABOVE then return false end
-	return not E.Outgrown(g, player)
+	return leveling(g, player, source, G) and ns.Course.Standing.InReach(g, player, E, G)
 end
 
 -- Whether a leveling guide the character outgrew has a goal for a quest in its log: the catch-up would stop there.
