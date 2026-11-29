@@ -9,7 +9,8 @@
 --   Skip  the line goes, muted near here, twice: for the zone (Engine.SkipHeldLine).
 --
 -- With the advisor's switch on (fork.betterWay, Core/Advice.lua), two lines follow: what the guide says (its own
--- stop the arrow left) and the better way with its next stops: "Better: Kobold Vermin, then Young Wolf".
+-- stop the arrow left) and the better way with its next stops: "Better: Kobold Vermin, then Young Wolf". The line
+-- that names the work is then a click that opens the map at its place (UI/AdviceLink.lua).
 --
 -- It wears the shared toast look (UI/Toasts.lua, kind "whilehere", `shared`) and lines up with the alerts while
 -- they stack; else it sits under the While you're here toast's place.
@@ -58,7 +59,8 @@ end
 -- Decision d as the advisor's change (Core/Advice.lua): a Choice, its reason the line's source.
 function T.Advice(d)
 	return { size = "choice", source = d.source, guide = d.guide, stops = d.stops, reason = { code = d.source },
-		xp = d.xp, secs = d.secs, quest = d.quest, step = d.step, guideStep = d.guideStep, guideGoal = d.guideGoal }
+		xp = d.xp, secs = d.secs, quest = d.quest, step = d.step, guideStep = d.guideStep, guideGoal = d.guideGoal,
+		where = d.where }
 end
 
 -- The advisor's two lines, or nil for each one it has no words for (or with its switch off).
@@ -81,6 +83,8 @@ local function layout(c)
 	local head, body = T.Text(d)
 	c.Head:SetText(head)
 	c.Text:SetText(body)
+	local A, AL = ns.Advice, UI.AdviceLink
+	if A and AL then AL.Bind(c, c.Text, A.Where(T.Advice(d))) end
 	c.Icon:SetTexture(Theme.VerbIcon(d.kind == "turnin" and "turnin" or (d.view and d.view.t) or "goto"))
 	local says, better = adviceLines(d)
 	local extra = setLine(c.Says, says) + setLine(c.Better, better)

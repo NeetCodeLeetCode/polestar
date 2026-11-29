@@ -269,3 +269,34 @@ fn a_far_pickup_that_a_later_accept_needs_is_not_told_to_be_left() {
 	);
 	assert_eq!(out["card"], false);
 }
+
+// The advisor's clickable name (fork.betterWay, UI/AdviceLink.lua): the quest's name in the card's title opens the
+// world map at its place, with a marker. The pack has no quest database, so the quest's place is stood in, as its
+// detour is; without a place the quest log opens at the quest.
+#[test]
+fn the_quests_name_in_the_title_opens_the_map_at_its_place() {
+	let out = run(
+		FAR_QUEST,
+		r#"
+		local opened, logged = {}, {}
+		C_Map.OpenWorldMap = function(map) opened[#opened + 1] = map end
+		Polestar.ShowInQuestLog = function(q) logged[#logged + 1] = q; return true end
+		local AL = Polestar.UI.AdviceLink
+		local place = { map = 7003, x = 40, y = 60, quest = 7003 }
+		E.QuestPlace = function(q) return place and q == 7003 and { map = place.map, x = place.x, y = place.y, quest = q } or nil end
+		ready(); look()
+		local b = PolestarClassToast.Title.psLink
+		local r = { link = b:IsShown() }
+		b:Click()
+		local s = AL.Shown()
+		r.opened, r.marker = opened, s and { s.map, s.x, s.y, s.label } or false
+		place = nil; AL.Clear(); opened = {}
+		b:Click()
+		r.noPlace = { opened = opened, logged = logged }
+		emit(r)"#,
+	);
+	assert_eq!(out["link"], true, "{out}");
+	assert_eq!(out["opened"], json!([7003]), "{out}");
+	assert_eq!(out["marker"], json!([7003, 40, 60, "Lurkers in the Marsh"]), "{out}");
+	assert_eq!(out["noPlace"], json!({ "opened": {}, "logged": [7003] }), "no place: the quest log at the quest (an empty list emits as {{}}): {out}");
+}

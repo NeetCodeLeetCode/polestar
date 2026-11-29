@@ -12,10 +12,13 @@
 --     xp      the XP the change adds; secs: the seconds it costs (extra walking and work)
 --     quest, step              the quest and the step of what it suggests (the log's ids, for the routing report)
 --     guideStep, guideGoal     the step and goal index of the guide's own stop; place: a Next stop place's id
+--     where   the place its name stands for, { map, x, y, f, quest?, label? }, or nil: its quest's place
+--             (UI/AdviceLink.lua makes the name a click that opens the map there); label: the name, for the marker
 --   Advice.Says(change) -> "The guide says: Kill Young Wolf" | nil
 --   Advice.Better(change) -> "Better: Kobold Vermin, then Young Wolf, then Goldshire" | nil (fewer than 2 stops)
 --   Advice.Why(change) -> a sentence | nil
 --   Advice.Lines(change) -> { says, better, why }
+--   Advice.Where(change) -> where | nil   change.where, else { quest, label } for its quest, else nil
 --   Advice.On() -> bool                the switch
 --
 -- The log, for the routing report (UI/RoutingReportAdvice.lua): every advice said, newest last, at most Advice.LOG.
@@ -99,6 +102,12 @@ function Advice.Why(c)
 	local r = type(c) == "table" and c.reason
 	local say = type(r) == "table" and Advice.WHY[r.code]
 	return say and say(r, c) or nil
+end
+
+function Advice.Where(c)
+	if type(c) ~= "table" then return nil end
+	if type(c.where) == "table" then return c.where end
+	return type(c.quest) == "number" and { quest = c.quest, label = c.label } or nil
 end
 
 function Advice.Lines(c)

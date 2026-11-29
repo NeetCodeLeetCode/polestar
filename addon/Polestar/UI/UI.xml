@@ -21,6 +21,7 @@
 	<Script file="GameMenu.lua"/>
 	<Script file="WhileHere.lua"/>
 	<Script file="OnTheWayToast.lua"/>
+	<Script file="AdviceLink.lua"/>
 	<Script file="PartyPanel.lua"/>
 	<Script file="PartyLoot.lua"/>
 	<Script file="ClassRewards.lua"/>
