@@ -12,7 +12,8 @@
 --   * it is open to the character now (QuestDB.CheckAvailable: race, class, level, prerequisites, not grey) and
 --     its level is at most the character's level plus ABOVE;
 --   * it is no timed quest, no escort the guide knows and not on the slow list (data/codex/slow-quests.json);
---   * the log keeps SPARE free places after it.
+--   * the log keeps SPARE free places after it;
+--   * the open guide is not Free mode: there the player picks their own quests.
 -- The quest database has no group or elite flag: the level cap is what keeps group quests out.
 
 local ADDON, ns = ...
@@ -45,11 +46,19 @@ local function has(list, v)
 	return false
 end
 
+-- Free mode (Lookup/Free.lua) is the player's own pick of quests: nothing is taken for them there.
+local function inFree()
+	local E, F = ns.Engine, ns.Free
+	local g = E and E.GetGuide and E.GetGuide()
+	return F ~= nil and g ~= nil and F.IsGuide(g.id) == true
+end
+
 -- Whether quest q, offered at the NPC the player talks to, is the follow-up of the quest just handed in and fits
 -- the character. Second result: why not, for the debug log.
 function FollowUps.Wants(q)
 	if not (q and q ~= 0) then return false, "no quest" end
 	if not enabled() then return false, "switched off" end
+	if inFree() then return false, "Free mode is the open guide" end
 	if not last or GetTime() - last.at > WINDOW then return false, "no hand-in just now" end
 	local C, Q = ns.Compat, ns.QuestDB
 	if not (Q and Q.IsLoaded and Q.IsLoaded()) then return false, "no quest database" end

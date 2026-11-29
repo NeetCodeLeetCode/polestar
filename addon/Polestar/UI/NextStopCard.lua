@@ -11,7 +11,7 @@
 -- way in (place.viaGuide, Core/NextStopPlaces.lua): the trip's seconds are the guide's own, and Go starts no trip, so
 -- the arrow stays on the guide.
 --
--- Shown only while Fastest XP is on, in a level-range guide, with the guide's own arrow at least
+-- Shown only while Autopilot is on, in a level-range guide, with the guide's own arrow at least
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
 -- for each place and level. An answer holds longer: Go, Later or the close button for a place holds for the levels of
 -- the place's zone guide (NSC.Band), so the card does not ask again at the next level. What was shown and answered
@@ -29,7 +29,7 @@
 -- NSC.WAIT_MAX seconds, ends the trip.
 --
 --   UI.NextStopCard.Look()     work out the ranking now and show the card when it is due
---   UI.NextStopCard.Enabled() -> bool   the setting, Fastest XP on and a level-range guide
+--   UI.NextStopCard.Enabled() -> bool   the setting, Autopilot on and a level-range guide
 --   UI.NextStopCard.Model(entry, stay?) -> card model   entry: an entry of NextStop.Rank's ranked list; stay: its
 --                                                         `stay` entry (the rate of staying here), for the advisor
 --   UI.NextStopCard.Change(entry, stay?) -> change        the advisor's change (Core/Advice.lua): the guide's own
@@ -115,7 +115,7 @@ end
 
 local function turnOff()
 	ns.Set("behavior.nextStop", false)
-	ns.Print(L["Next-stop tips are off. Turn them back on under Settings > Guide > Automation > Fastest XP."])
+	ns.Print(L["Next-stop tips are off. Turn them back on under Settings > Guide > Automation > Autopilot."])
 end
 
 -- The leveling guide of a place's zone that fits the character (the first of Guides.Suggestions there), or nil.
