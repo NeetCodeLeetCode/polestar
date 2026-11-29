@@ -5,7 +5,7 @@
 -- with the Course, its Render. Advice only words them.
 --
 --   change = { size, source, guide, stops, reason, xp, secs, quest?, step?, guideStep?, guideGoal?, place? }
---     size    "free" (a reason line), "choice" (the toast, with Take and Skip), "course" (a card, with Go and Stay)
+--     size    "free" (a reason line), "choice" (the toast, with Skip), "course" (a card, with Go and Stay)
 --     guide   what the guide says now: its next stop, a short text; nil when it says nothing here
 --     stops   the better way, in order, short texts (its first is what to do now); at most Advice.STOPS are said
 --     reason  { code = <one of Advice.CODES>, ... }: the code's numbers, as Advice.WHY says (an unknown code: no words)

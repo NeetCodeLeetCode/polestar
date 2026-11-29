@@ -414,3 +414,23 @@ fn the_modified_route_has_its_own_colour_and_the_arrow_wears_it_far_away_only() 
 	);
 	assert_eq!(out[0], json!({ "apart": true, "tinted": true, "moved": true, "nearKept": true, "ownWins": true }), "{out:?}");
 }
+
+// The routing report says what the player sees of the modified route now, and the gates (UI/RoutingReportOnTheWay.lua).
+#[test]
+fn the_report_says_whether_the_strip_and_the_arrow_color_show_and_the_gates() {
+	let out = run(
+		"",
+		r#"
+		local function cues()
+			for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do if l:find("^Route cues") then return l end end
+			return false
+		end
+		emit(cues())
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		emit(cues())"#,
+	);
+	let gates = "strip from -1 s of extra walking, held 2 s \u{b7} toast over -1 s and 0% of a level";
+	assert_eq!(out[0], format!("Route cues: none showing \u{b7} {gates}"), "{out:?}");
+	assert_eq!(out[1], format!("Route cues: showing quest 7, 0 s extra \u{b7} strip on screen \u{b7} arrow color detour \u{b7} {gates}"), "{out:?}");
+}
