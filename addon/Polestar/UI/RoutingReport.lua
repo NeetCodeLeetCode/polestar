@@ -259,6 +259,17 @@ function RR.WhyObjective(i, line, last, a)
 	return " · lost: another path scores more"
 end
 
+-- Whose goal the arrow leads to now. A point above the Engine's goal (a trip, a point set by hand, a hold) wins over
+-- what the Engine says (`from`: "auto", "picked" or "guide"), as in Nav.apply; the arrow log words it.
+local ABOVE = { held = true, trip = true, waypoint = true, point = true }
+function RR.ArrowFollows(from)
+	local N = ns.Nav
+	local AL = N and N.ArrowLog
+	local d = AL and N.GetTarget and AL.Describe(N.GetTarget())
+	if d and ABOVE[d.source] then return d.text end
+	return from == "auto" and "an objective it took by itself" or from == "picked" and "a goal picked by a row, a click or a waypoint key" or "the guide's own next goal"
+end
+
 -- The arrow that takes nearby objectives: its setting, what it weighed in its last poll
 -- (each line's value in percent of a level, its score for each minute of extra walking,
 -- the seconds it adds) and what it did.
@@ -270,7 +281,7 @@ local function aimLines(a, from, add)
 		if a.why then head = head .. " · " .. a.why .. (a.ago and (" (%d s ago)"):format(a.ago) or "") end
 	end
 	add(head)
-	add("Arrow follows: " .. (from == "auto" and "an objective it took by itself" or from == "picked" and "a goal picked by a row, a click or a waypoint key" or "the guide's own next goal"))
+	add("Arrow follows: " .. RR.ArrowFollows(from))
 	local last = a.on and a.last
 	if not last then return end
 	for i, line in ipairs(last.lines) do

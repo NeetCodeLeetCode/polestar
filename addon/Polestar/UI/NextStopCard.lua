@@ -7,6 +7,9 @@
 -- the arrow never leads back to the old guide's work. The card says so, with the reason, before Go. Quests left in
 -- the old guide come back only on the way: the While-here lines of finished and open log quests (Engine.lua,
 -- Own.hereStranded and Own.hereOffRoute), which the arrow that takes objectives weighs like any other.
+-- When the guide's own arrow is already in the place's zone and nearer than the zone's richest hub, that arrow is the
+-- way in (place.viaGuide, Core/NextStopPlaces.lua): the trip's seconds are the guide's own, and Go starts no trip, so
+-- the arrow stays on the guide.
 --
 -- Shown only while Fastest XP is on, in a level-range guide, with the guide's own arrow at least
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
@@ -113,6 +116,25 @@ function NSC.SwitchTo(place)
 	return id, outgrown
 end
 
+-- Go for a place the guide's own arrow already leads into: no trip. A point or trip that holds the arrow lets go, so the
+-- arrow is on the guide (the player's word, recorded by the Course).
+local function goGuide(place)
+	local Nav = ns.Nav
+	local function apply()
+		if Nav.BackToGuide then Nav.BackToGuide() end
+		return true
+	end
+	if ns.Course then
+		ns.Course.Move("player", "guide", place, "Go on the Next stop card: the guide's own arrow already leads into the zone", apply, function() return false end)
+	else
+		apply()
+	end
+	ns.Print(format(L["The guide's own arrow already leads into %s. It stays on the guide."], place.name))
+	local T = CT()
+	if T and T.Hide then T.Hide() end
+	return true
+end
+
 -- rate: the place's percent of a level for each minute (an entry's rate), or nil. With a guide to switch to, Go opens
 -- it and its arrow leads: no trip.
 local function go(place, rate)
@@ -125,6 +147,7 @@ local function go(place, rate)
 		return true
 	end
 	local Nav = ns.Nav
+	if place.viaGuide and Nav then return goGuide(place) end
 	if not (Nav and Nav.SetTarget and Nav.StartTrip) then return false end
 	local function start()
 		local target = Nav.SetTarget(place.map, place.x, place.y, place.name, place.f)
@@ -209,6 +232,7 @@ function NSC.Model(e, stay)
 			m.route = m.route .. " " .. format(L["Go opens %s, the guide for your level there."], to.title or to.id)
 		end
 	end
+	if place.viaGuide and not switch then m.route = m.route .. " " .. L["The guide's own arrow is on the way in, so Go keeps it."] end
 	-- The advisor: what the guide says and the better way lead the card (fork.betterWay).
 	local says, better = advice and A.Says(advice), advice and A.Better(advice)
 	if better then m.giver = better .. ". " .. m.giver end
@@ -241,12 +265,6 @@ function NSC.GuideLeads()
 	return (ns.Course.Standing.Leads(g, C.GetPlayerInfo(), wp, C.GetUnitZone and C.GetUnitZone("player"), E))
 end
 
--- Seconds to the guide's own arrow, nil without one.
-local function guideSecs()
-	local _, secs = guideStop()
-	return secs
-end
-
 local function hideOurs()
 	local T = CT()
 	if T and T.current and T.current.kind == NSC.KIND then T.Hide() end
@@ -263,13 +281,13 @@ function NSC.Look()
 	local T = CT()
 	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() then return note("waiting: Polestar is hidden or you are in combat") end
 	-- The guide's own arrow is near, or the guide leads on in this zone: its work is here.
-	local secs = guideSecs()
+	local gwp, secs = guideStop()
 	local ctx = { guideSecs = secs }
 	if secs ~= nil and secs < NSC.NEAR_SECS then note("no card: the guide has work here", ctx) return hideOurs() end
 	if NSC.GuideLeads() then note("no card: the guide fits your level and its next goal is in this zone", ctx) return hideOurs() end
 	local Places, NS = ns.NextStop.Places, ns.NextStop
 	if not Places.Ready() then note("scanning the Codex for places", ctx) return Places.Scan(NSC.Look) end
-	local places, here = Places.Build()
+	local places, here = Places.Build(nil, gwp and secs and { map = gwp.map, x = gwp.x, y = gwp.y, f = gwp.f, secs = secs } or nil)
 	if not places then return note("no places built", ctx) end
 	local p = ns.Lookup.PlayerInfo()
 	local state = { level = p.level, hardcore = ns.FastestXP.Hardcore(), group = GetNumGroupMembers and GetNumGroupMembers() or 1,

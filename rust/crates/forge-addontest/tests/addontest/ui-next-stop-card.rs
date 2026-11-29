@@ -241,6 +241,69 @@ fn go_switches_the_guide_and_the_route_for_a_place_in_another_zone_or_an_outgrow
 	assert_eq!(fields["trip"], "Merrow Fields");
 }
 
+// A guide in range whose zone is Merrow Fields, with its arrow near the player's side of the zone: nearer than Scout
+// Merrow's hub, the richest, and still over the five minutes that keep the card away.
+const FIELDS_NEAR: &str = r#"
+Polestar.RegisterGuide({ id = "test/fieldsnear", pack = "test", title = "Fields near", zone = 9002, minLevel = 18, maxLevel = 25, steps = {
+	{ title = "Near end", goals = { { t = "goto", map = 9002, x = 25, y = 70, text = "Near end" } } },
+} })
+"#;
+
+#[test]
+fn the_guides_own_arrow_in_the_zone_is_its_way_in_when_it_is_nearer_than_the_richest_hub() {
+	let out = run(&format!(
+		r#"
+		{FIELDS_NEAR}
+		E.SetGuide("test/fieldsnear"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local P = Polestar.NextStop.Places
+		local function zone(guide)
+			for _, p in ipairs(P.Build(nil, guide)) do
+				if p.id == "zone:9002" then return {{ x = p.x, y = p.y, secs = p.tripSecs, via = p.viaGuide or false }} end
+			end
+		end
+		local wp, secs = E.GetWaypoint(), Polestar.TravelCost(nil, E.GetWaypoint())
+		emit({{ hub = zone(nil), near = zone({{ map = 9002, x = 25, y = 70, secs = 100 }}), far = zone({{ map = 9002, x = 25, y = 70, secs = 99999 }}),
+			elsewhere = zone({{ map = 9003, x = 25, y = 70, secs = 100 }}), guideSecs = secs }})"#
+	));
+	// No guide, a guide point that is dearer than the hub, or one in another zone: the richest hub (Scout Merrow, 60, 40).
+	for key in ["hub", "far", "elsewhere"] {
+		assert_eq!(out[key]["via"], false, "{key}: {out}");
+		assert_eq!((out[key]["x"].as_f64(), out[key]["y"].as_f64()), (Some(60.0), Some(40.0)), "{key}: {out}");
+	}
+	// The guide's point in the zone, nearer than the hub: its place and its seconds.
+	assert_eq!(out["near"]["via"], true, "{out}");
+	assert_eq!((out["near"]["x"].as_f64(), out["near"]["y"].as_f64()), (Some(25.0), Some(70.0)), "{out}");
+	assert_eq!(out["near"]["secs"].as_f64(), Some(100.0), "{out}");
+	assert!(out["guideSecs"].as_f64().unwrap() < out["hub"]["secs"].as_f64().unwrap(), "the test point is nearer than the hub: {out}");
+}
+
+#[test]
+fn go_keeps_the_arrow_on_the_guide_when_its_own_arrow_already_leads_into_the_zone() {
+	let out = run(&format!(
+		r#"
+		{FIELDS_NEAR}
+		E.SetGuide("test/fieldsnear"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local c = card()
+		local ok = CT.current and CT.current.act.run()
+		stub.advance(1)
+		local t, wp = Polestar.Nav.GetTarget(), E.GetWaypoint()
+		emit({{ title = c and c.title, route = c and c.route, ok = ok, trip = Polestar.Nav.Trip() ~= nil, override = Polestar.Nav.IsOverride(),
+			map = t and t.map, x = t and t.x, y = t and t.y, wx = wp and wp.x, wy = wp and wp.y, shown = CT.current ~= nil and CT.current.kind == "nextstop" }})"#
+	));
+	assert_eq!(out["title"], "Go to Merrow Fields");
+	assert_eq!(out["route"], "Nothing near you pays more for the time. The guide's own arrow is on the way in, so Go keeps it.");
+	assert_eq!(out["ok"], true);
+	assert_eq!(out["trip"], false, "no trip: {out}");
+	assert_eq!(out["override"], false, "{out}");
+	assert_eq!(out["map"], 9002);
+	assert_eq!((out["x"].as_f64(), out["y"].as_f64()), (out["wx"].as_f64(), out["wy"].as_f64()), "the arrow is on the guide's goal: {out}");
+	assert_eq!(out["shown"], false, "the card is gone");
+}
+
 // A dungeon the character can run for its quests: 120 percent of a level in quests ready, at an entrance in Merrow
 // Fields. The dungeon list is the maintainer's: only its three calls are stood in for.
 const DUNGEON: &str = r#"

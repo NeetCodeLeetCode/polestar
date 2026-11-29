@@ -39,6 +39,30 @@ test('a Next stop trip reads as a trip with its age, not as the player\'s own wa
 	assert.ok(!lineWith(out.text, 'Arrow:').includes('your own waypoint'));
 });
 
+// uistub's Engine is a fake with no RoutingState: this is one with the objective arrow off.
+const STATE = `
+local state = { reorder = { on = false, live = 3, take = 20, switch = 30, release = 5 },
+	aim = { on = false, limit = 15, trigger = 3, release = 1.5, margin = 1.3, free = 3 }, arrowFrom = "guide" }
+Polestar.Engine.RoutingState = function() return state end
+`;
+
+test('"Arrow follows" names the trip or the point that holds the arrow, not the guide\'s own goal', () => {
+	const [out] = run(`
+		uistub.setGuide(uistub.elwynn, 3)
+		${STATE}
+		local guide = report()
+		local t = N.SetTarget(1429, 50, 50, "The Barrens")
+		N.StartTrip(t, "The Barrens", "Next stop")
+		local trip = report()
+		N.EndTrip()
+		local own = N.SetTarget(1429, 60, 60, "Spot")
+		own.mine = true
+		emit({ guide = guide, trip = trip, own = report() })`);
+	assert.equal(lineWith(out.guide, 'Arrow follows:'), "Arrow follows: the guide's own next goal");
+	assert.equal(lineWith(out.trip, 'Arrow follows:'), 'Arrow follows: a trip: Next stop to The Barrens');
+	assert.equal(lineWith(out.own, 'Arrow follows:'), 'Arrow follows: your own waypoint (a point you picked)');
+});
+
 test('a point the player picked reads as their own waypoint, with the guide\'s own goal and its distance beside it', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
