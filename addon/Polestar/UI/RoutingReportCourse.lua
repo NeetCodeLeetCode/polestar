@@ -62,6 +62,9 @@ RR.AddSection("Course", function(add)
 	add(("Course: log %s, one planner holds the arrow %s"):format(F.onOff(C.On()), F.onOff(C.ClaimsOn())))
 	local held = C.Holder()
 	if held then add(("Course holder: %s (%s), %s"):format(held.who, held.what, F.ago(held.since))) end
+	for _, r in ipairs(C.Rests()) do
+		add(("Course rest: %s, %s"):format(r.id, r.scope == "time" and ("%d s left"):format(r.secs) or r.scope == "step" and "until the live step changes" or "until the zone changes"))
+	end
 	local log = C.Log()
 	if #log == 0 then
 		add("Course decisions: none yet")

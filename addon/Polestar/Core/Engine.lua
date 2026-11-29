@@ -4759,17 +4759,7 @@ end
 -- the client's own figure (GetQuestLogRewardXP, which Forever's UI calls),
 -- else the Codex's reward at the character's share (Levels.Share), else nil.
 function Own.questXp(q)
-	if type(GetQuestLogRewardXP) == "function" then
-		local ok, n = pcall(GetQuestLogRewardXP, q)
-		if ok and type(n) == "number" and n > 0 then return n end
-	end
-	local Cx, Lv = ns.Codex, ns.Levels
-	local rec = Cx and Cx.IsLoaded and Cx.IsLoaded() and Cx.Quest and Cx.Quest(q)
-	if type(rec) == "table" and type(rec.xp) == "number" and rec.xp > 0 then
-		local share = Lv and Lv.Share and Lv.Share(player.level or 1, Lv.QuestLevel(q, guide)) or 1
-		return math.floor(rec.xp * share)
-	end
-	return nil
+	return ns.Course.Score.QuestXp(q, player.level, guide)
 end
 
 -- For `level` goal `goal` of step s: the XP of the finished quests in the
@@ -17027,7 +17017,7 @@ end
 -- walking is measured through the guide's next stops (the lookahead), and a path that scores
 -- AIM_MARGIN times as much done after one of them (cheaper on the way later) waits for it. A line it holds goes back to the guide below
 -- AIM_RELEASE (the player walked away), when the player moves AIM_DEVIATE yards farther from it than
--- they have been (it then rests AIM_COOL seconds), or when the guide's step or the continent changes; and another line takes its place
+-- they have been (it then rests, Course.Walked), or when the guide's step or the continent changes; and another line takes its place
 -- only when its path scores AIM_MARGIN times as much. Values are percent of a level.
 Own.AIM_TRIGGER, Own.AIM_RELEASE, Own.AIM_MARGIN = 3, 1.5, 1.3
 Own.AIM_FLOOR = 10 -- seconds
@@ -17036,18 +17026,16 @@ Own.AIM_NEUTRAL = 5 -- the value of a line whose quest's XP is not known
 Own.AIM_CHAIN = 1.25 -- a line that finishes a quest whose follow-up the guide takes within Own.AHEAD steps counts this much more
 Own.AIM_TIGHT, Own.AIM_FINISH = 3, 1.5 -- with this many quest slots or fewer left (Own.logRoom), a line that finishes its quest counts this much more
 Own.AIM_KEEP = 5 -- seconds a line's value is kept
-Own.AIM_DEVIATE, Own.AIM_COOL = 60, 30 -- yards past the nearest the player got to a held line that hand it back; seconds it then rests
+Own.AIM_DEVIATE = 60 -- yards past the nearest the player got to a held line that hand it back (it then rests: Course.REST_SECS)
 Own.AIM_KINDS = { work = true, turnin = true, take = true } -- the lines the arrow takes by itself
 Own.autoE = {} -- the lines of the path being scored, by the index Plan.x, y and value use
 Own.autoKind = nil -- the kind of the line the arrow holds (Own.AIM_KINDS)
-Own.autoCool = setmetatable({}, { __mode = "k" }) -- goal -> when the arrow may take its line again
-Own.autoCoolKey = {} -- a line's key (Own.hereKey) -> when the arrow may take it again (another step's copy of it)
 Own.autoGX, Own.autoGY, Own.autoGG, Own.autoHG, Own.autoM = {}, {}, {}, {}, 0 -- the guide's next stops (where, goal) a held line's scores are measured through (Own.autoGG: this poll's, Own.autoHG: from when it was taken)
 Own.autoChain, Own.autoChainKey = {}, nil -- the world points of the guide's steps after the live one: { continent, x, y }
 -- What the last poll of the arrow that takes objectives weighed and decided, for the routing report (Engine.RoutingState):
 -- n lines (quest, value, score, secs by line), the best path's first line, score, extra seconds and its score
 -- after a later stop, the held line's index, and `why`: what it did, in words, as of `at`. Reused, never rebuilt.
-Own.autoLast = { n = 0, quest = {}, value = {}, score = {}, secs = {} }
+Own.autoLast = { n = 0, quest = {}, id = {}, value = {}, score = {}, secs = {}, work = {} }
 function Own.autoNote(why, took)
 	local last = Own.autoLast
 	last.why, last.at = why, GetTime()
@@ -17093,15 +17081,13 @@ function Own.hereValue(e, now)
 	if e.kind ~= "work" then return Own.hereStopValue(e) end
 	if e.aimAt and now - e.aimAt < Own.AIM_KEEP then return e.aimValue end
 	local q = e.goal.quest
-	local value, max = Own.AIM_NEUTRAL, player.xpMax or 0
-	local xp = q and Own.questXp(q)
-	if xp and max > 0 then value = xp / max * 100 end
 	local left = q and Own.hereLinesLeft(q) or 1
-	value = value / left
+	local chain, finish
 	if q and left == 1 then
-		if Own.hereChainAhead(q) then value = value * Own.AIM_CHAIN end
-		if Own.logRoom() <= Own.AIM_TIGHT then value = value * Own.AIM_FINISH end
+		chain = Own.hereChainAhead(q) and Own.AIM_CHAIN or nil
+		finish = Own.logRoom() <= Own.AIM_TIGHT and Own.AIM_FINISH or nil
 	end
+	local value = ns.Course.Score.Value(q and Own.questXp(q), player.xpMax or 0, left, Own.AIM_NEUTRAL, chain, finish)
 	e.aimAt, e.aimValue = now, value
 	return value
 end
@@ -17205,22 +17191,21 @@ function Own.hereAutoAim(c, px, py)
 	end
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
-		local cool = Own.autoCool[e.goal] or (e.key and Own.autoCoolKey[e.key])
 		-- The held line stays while it shows: aimed at, a hand-in reads as one the route reaches anyway (soon), and
 		-- dropping it for that would flip the arrow. A line of the step the arrow leads to now (the live step, or the
 		-- one the step reorder shows) is the guide's own stop: the guide's arrow already leads there, and taking it
 		-- would fight the reorder.
 		local isMine = mine and e.goal == mine
 		if Own.AIM_KINDS[e.kind] and n < Plan.MAX and e.s ~= current and e.s ~= shown
-			and (isMine or (not (cool and now < cool) and not Own.hereQuiet[e.goal] and not Own.lineRests(e)
+			and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e)
 				and (e.kind == "work" or (e.budget and not e.soon)))) then
 			local gx, gy = Own.hereWorkPlace(e, c)
 			if gx then
 				n = n + 1
 				Own.autoE[n], Plan.x[n], Plan.y[n], Plan.value[n] = e, gx, gy, Own.hereValue(e, now)
 				Plan.allow[n] = e.kind ~= "work" and e.budget or nil
-				-- Work the route would not do otherwise costs its time (fork, Own.passedWork).
-				Plan.work[n] = e.passed and Own.orderWork(e.left or 1, 0) or 0
+				-- Work the route would not do otherwise costs its time (Own.hereWork).
+				Plan.work[n] = Own.hereWork(e, now)
 				if isMine then held = n end
 			end
 		end
@@ -17234,9 +17219,7 @@ function Own.hereAutoAim(c, px, py)
 		end
 		if d and (not Own.autoMinD or d < Own.autoMinD) then Own.autoMinD = d end
 		if d and d > Own.autoMinD + Own.AIM_DEVIATE then
-			-- The rest is the Course's, so every planner keeps it: until the live step changes, the zone after a second time.
-			if ns.Course then ns.Course.Rest(Own.lineId(Own.autoE[held]), "step", "you walked away from it") end
-			return Own.hereAutoRelease(true, "went back to the guide: you walked away from the line, it rests")
+			return Own.hereAutoRelease(true, "went back to the guide: you walked away from the line, it rests", true)
 		end
 	end
 	Own.hereOwners(Plan, m, n)
@@ -17248,7 +17231,7 @@ function Own.hereAutoAim(c, px, py)
 	last.n, last.m, last.first, last.score0, last.secs0, last.later, last.held, last.limit = n, m, first, score, secs, later, held, limit
 	last.scored = now
 	for i = 1, n do
-		last.quest[i], last.value[i], last.score[i], last.secs[i] = Own.autoE[i].goal.quest, Plan.value[i], Plan.score[i], Plan.secs[i]
+		last.quest[i], last.id[i], last.value[i], last.score[i], last.secs[i], last.work[i] = Own.autoE[i].goal.quest, Own.goalId(Own.autoE[i].goal), Plan.value[i], Plan.score[i], Plan.secs[i], Plan.work[i]
 	end
 	if mine then
 		if not held then
@@ -17370,41 +17353,53 @@ function Engine.SkipHeldLine()
 	return Engine.DismissWhileHere(i)
 end
 
--- The Course's id of a line: "q:<quest>:<role>" for a quest's line, else its key. Kept on the line.
-function Own.lineId(e)
-	local id = e.courseId
+-- The Course's id of a goal: "q:<quest>:<role>" (role: accept, turnin or work), so a line and another step's copy of
+-- it are one offer. Kept on the goal.
+Own.goalIds = setmetatable({}, { __mode = "k" })
+function Own.goalId(goal)
+	local id = Own.goalIds[goal]
 	if not id then
-		local q = e.goal and e.goal.quest
-		id = q and ("q:" .. q .. ":" .. (e.kind == "work" and "work" or tostring(e.kind))) or e.key or "line"
-		e.courseId = id
+		local q = goal.quest
+		id = q and ("q:" .. q .. ":" .. (goal.t == "accept" and "accept" or goal.t == "turnin" and "turnin" or "work")) or ("g:" .. tostring(goal))
+		Own.goalIds[goal] = id
 	end
 	return id
 end
 
--- Whether the Course says line e rests (a walk away from it, or the player's "not now").
+-- Whether the Course says line e rests (the arrow let it go, a walk away from it, or the player's "not now").
 function Own.lineRests(e)
-	return ns.Course ~= nil and ns.Course.Rested(Own.lineId(e)) or false
+	return ns.Course.Rested(Own.goalId(e.goal))
 end
 
--- A line's goal rests AIM_COOL seconds, and so does its line's key (another step's copy of it).
-function Own.hereAutoRest(goal)
-	local until_ = GetTime() + Own.AIM_COOL
-	Own.autoCool[goal] = until_
-	for i = 1, Own.hereAllN do
-		local e = Own.hereAll[i]
-		if e.goal == goal and e.key then Own.autoCoolKey[e.key] = until_ end
-	end
-	for i = 1, Own.hereOnN do
-		local e = Own.hereOn[i]
-		if e.goal == goal and e.key then Own.autoCoolKey[e.key] = until_ end
-	end
+-- A line the arrow let go rests Course.REST_SECS before it may take it again; walked away from, the Course's rule
+-- (Course.Walked) holds it longer.
+function Own.hereAutoRest(goal, walked)
+	local C, id = ns.Course, Own.goalId(goal)
+	if walked then C.Walked(id, "you walked away from it") else C.Rest(id, "time") end
 end
 
--- The arrow goes back to the guide: the held line is let go; with `cool` it rests Own.AIM_COOL
--- seconds before the arrow may take it again. True (the caller asks for an evaluation).
-function Own.hereAutoRelease(cool, why)
+-- Whether the route does line e's work anyway: a line of a guide step ahead is the guide's own work, and taking it
+-- early only moves it. Work of a passed step, of a quest the guide does not hold, or of any step before the live
+-- one is extra.
+function Own.hereOnRoute(e)
+	return e.s ~= nil and e.s > (current or 0)
+end
+
+-- The seconds of work a line adds to the way the guide leads (Course.Score): its open units at the codex's minutes
+-- a unit, none when the route does that work anyway. Kept like the line's value (Own.AIM_KEEP).
+function Own.hereWork(e, now)
+	if e.kind ~= "work" or Own.hereOnRoute(e) then return 0 end
+	if e.workAt and now - e.workAt < Own.AIM_KEEP then return e.workSecs end
+	local q = e.goal.quest
+	e.workAt, e.workSecs = now, ns.Course.Score.Work(q and ns.Course.Score.Remaining(Compat().GetQuestObjectives(q)) or e.left or 1, 0)
+	return e.workSecs
+end
+
+-- The arrow goes back to the guide: the held line is let go; with `cool` it rests (Own.hereAutoRest) before the
+-- arrow may take it again; `walked`: the player walked away from it. True (the caller asks for an evaluation).
+function Own.hereAutoRelease(cool, why, walked)
 	local goal = Own.autoGoal
-	if cool and goal then Own.hereAutoRest(goal) end
+	if cool and goal then Own.hereAutoRest(goal, walked) end
 	Own.autoGoal, Own.autoMinD = nil, nil
 	Own.move("aim", "aim", nil, why, function() aim = nil end, nil, Own.autoDetail())
 	if ns.OnTheWay then ns.OnTheWay.Let(why) end
@@ -17416,10 +17411,8 @@ end
 function Own.autoReset()
 	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM, Own.autoHead = nil, nil, nil, 0, nil
 	if ns.OnTheWay then ns.OnTheWay.Reset() end
-	for goal in pairs(Own.autoCool) do Own.autoCool[goal] = nil end
-	for key in pairs(Own.autoCoolKey) do Own.autoCoolKey[key] = nil end
-	for i = 1, Own.hereAllN do Own.hereAll[i].aimAt = nil end
-	for i = 1, Own.hereOnN do Own.hereOn[i].aimAt = nil end
+	for i = 1, Own.hereAllN do Own.hereAll[i].aimAt, Own.hereAll[i].workAt = nil, nil end
+	for i = 1, Own.hereOnN do Own.hereOn[i].aimAt, Own.hereOn[i].workAt = nil, nil end
 end
 
 -- Recalibrate: the arrow chooses again from scratch, now. The held line, its rest and the kept
@@ -17496,6 +17489,7 @@ function Own.orderPoints(s, c, quests)
 	local step = guide.steps[s]
 	if step.when ~= nil or step.skipto ~= nil or not Own.lookable(s) or Own.groupPending(step) or Own.dungeonPending(step) then return nil end
 	local C, ex, ey, ox, oy, ready = Compat(), nil, nil, nil, nil, true
+	local Score = ns.Course.Score
 	local accepted, xp, kills, ends = {}, 0, 0, 0
 	for q in pairs(quests) do quests[q] = nil end
 	for g, goal in ipairs(step.goals) do
@@ -17503,12 +17497,8 @@ function Own.orderPoints(s, c, quests)
 			if not Own.ORDER_KINDS[goal.t] or goal.escort or goal.limit or goal.group or goal.either then return nil end
 			local q = goal.quest
 			local kind = goal.t
-			if kind == "accept" or kind == "turnin" then ends = ends + 1 end
-			if kind == "kill" or kind == "collect" then
-				kills = kills + (tonumber(goal.count) or 1)
-			elseif kind == "use" or kind == "interact" or kind == "complete" then
-				kills = kills + 1
-			end
+			local k, n = Score.Units(kind, goal.count)
+			kills, ends = kills + k, ends + n
 			if kind == "turnin" and q then xp = xp + (Own.questXp(q) or Own.AIM_NEUTRAL / 100 * (player.xpMax or 0)) end
 			if q then
 				quests[q] = true
@@ -17528,16 +17518,7 @@ function Own.orderPoints(s, c, quests)
 		end
 	end
 	if not ex then return nil end
-	return ex, ey, ox, oy, ready, xp, Own.orderWork(kills, ends)
-end
-
--- The seconds the work of a step takes: kills (and what counts as one: an item, a use, a click) at the
--- minutes a kill takes, and the talk at each end of a quest at half the minutes a quest takes in all: the
--- time model of data/codex/slow-quests.json (`time`, via Core/SlowQuestList.lua).
-function Own.orderWork(kills, ends)
-	local List = ns.SlowQuestList
-	local kill, base = List and List.KILL_MINUTES or 0.25, List and List.BASE_MINUTES or 1
-	return (kills * kill + ends * base / 2) * 60
+	return ex, ey, ox, oy, ready, xp, Score.Work(kills, ends)
 end
 
 -- Where goal is done: its own point, else the candidate picked for the character (a smart goal such
@@ -17627,7 +17608,7 @@ function Own.orderRelease(cool)
 	local was = st.pin
 	st.pin, st.plan, st.min, st.rest = nil, nil, nil, nil
 	if cool then
-		st.cool = GetTime() + Own.AIM_COOL
+		st.cool = GetTime() + ns.Course.REST_SECS
 		st.drop, st.dropLive = was, computed
 	end
 	if was and pin == was then
@@ -19376,7 +19357,7 @@ function Own.autoDetail(e)
 	local offers = {}
 	for i = 1, last.n do
 		offers[i] = {
-			source = "aim", id = "q:" .. tostring(last.quest[i]), xp = last.value[i], walk = last.secs[i], score = last.score[i],
+			source = "aim", id = last.id[i], xp = last.value[i], walk = math.max(0, (last.secs[i] or 0) - (last.work[i] or 0)), work = last.work[i], score = last.score[i],
 			chain = i == last.first and last.later or nil, verdict = i == last.first and "won" or i == last.held and "held" or "lost",
 		}
 	end

@@ -15,11 +15,12 @@
 --     With the claims on, a planner that moves while another holds the arrow is refused (apply does not run). The
 --     player is never refused, and a release always runs.
 --   Course.Note(who, why, detail, result)    a decision that moved nothing: the planner kept things as they are, and why
---   Course.Rest(id, scope, why)      the player walked off an offer, or said "not now": it rests. scope "step" rests it
---                                    until the live step changes, "area" until the zone changes. A second rest of the
---                                    same offer in the same zone makes it "area". Every planner reads it, so one
---                                    planner's rest holds for all (only with the claims switch on)
+--   Course.Rest(id, scope, why, secs)   offer `id` rests. scope "time" (secs, default REST_SECS), "step" (until the live
+--                                        step changes) or "area" (until the zone changes); a rest never gets weaker
+--   Course.Walked(id, why)               the player walked away from offer `id`: with the claims on it rests until the
+--                                        live step changes, and for the zone after a second time; off: REST_SECS only
 --   Course.Rested(id) -> rested, scope   whether offer `id` rests now ("q:<quest>:<role>" or a line key)
+--   Course.Rests() -> { { id, scope, secs } }   what rests now
 --   Course.Last(who) -> entry | nil   the latest decision of one planner
 --   Course.Log() -> { entry, ... }   oldest first, the last Course.MAX decisions
 --       entry = { at, clock, who, what, arg, why, result, heldBy, n, offers, score, wrote }
@@ -194,9 +195,11 @@ function Course.Move(who, what, arg, why, apply, alive, detail)
 	return true, res
 end
 
--- Rests: offer id -> { scope, step, zone }; strikes: offer id -> rests in this zone. One list for every planner.
+-- Rests: offer id -> { scope, step, zone, till }; strikes: offer id -> walk-aways in this zone. One store for every
+-- planner. Scopes: "time" (till a time), "step" (till the live step changes), "area" (till the zone changes).
 local rests, strikes = {}, {}
 local zoneOf
+Course.REST_SECS = 30 -- how long a "time" rest holds when nothing else is said (the arrow's and the reorder's own rest)
 
 local function zone()
 	return GetRealZoneText and GetRealZoneText() or ""
@@ -207,39 +210,72 @@ local function liveStep()
 	return E and E.GetStepIndex and E.GetStepIndex() or nil
 end
 
-function Course.Rest(id, scope, why)
-	if type(id) ~= "string" or not Course.ClaimsOn() then return false end
-	local z = zone()
-	-- A new zone starts the counts again.
-	if zoneOf ~= z then
-		zoneOf = z
-		for k in pairs(strikes) do strikes[k] = nil end
-		for k, r in pairs(rests) do
-			if r.scope == "area" then rests[k] = nil end
-		end
+-- A new zone starts the counts again and ends the area rests.
+local function enter(z)
+	if zoneOf == z then return end
+	zoneOf = z
+	for k in pairs(strikes) do strikes[k] = nil end
+	for k, r in pairs(rests) do
+		if r.scope == "area" then rests[k] = nil end
 	end
+end
+
+local STRENGTH = { time = 1, step = 2, area = 3 }
+
+-- Offer `id` rests: Course.Rest(id, "time", why, secs), Course.Rest(id, "step", why) or Course.Rest(id, "area", why).
+-- A rest never gets weaker: a "time" rest does not replace a "step" one.
+function Course.Rest(id, scope, why, secs)
+	if type(id) ~= "string" or not STRENGTH[scope] then return false end
+	local z = zone()
+	enter(z)
+	local old = rests[id]
+	if old and Course.Rested(id) and STRENGTH[old.scope] > STRENGTH[scope] then return false end
+	rests[id] = {
+		scope = scope, step = scope == "step" and liveStep() or nil, zone = z,
+		till = scope == "time" and now() + (secs or Course.REST_SECS) or nil,
+	}
+	Course.Note("course", ("%s rests %s%s"):format(id, scope == "time" and ("for %d s"):format(secs or Course.REST_SECS) or scope == "step" and "until the live step changes" or "until the zone changes", why and (": " .. why) or ""),
+		{ offers = { { id = id, verdict = "rested" } }, score = { strikes = strikes[id] or 0 } }, "rested")
+	return true
+end
+
+-- The player walked away from offer `id`. With the claims on it rests until the live step changes, and for the zone
+-- after a second time; with them off it rests for REST_SECS only, as it did.
+function Course.Walked(id, why)
+	if not Course.ClaimsOn() then return Course.Rest(id, "time", why) end
+	enter(zone())
 	local n = (strikes[id] or 0) + 1
 	strikes[id] = n
-	scope = (n >= 2 or scope == "area") and "area" or "step"
-	rests[id] = { scope = scope, step = liveStep(), zone = z }
-	Course.Note("course", ("%s rests until the %s changes%s"):format(id, scope == "area" and "zone" or "step", why and (": " .. why) or ""),
-		{ offers = { { id = id, verdict = "rested" } }, score = { strikes = n } }, "rested")
-	return true
+	return Course.Rest(id, n >= 2 and "area" or "step", why)
 end
 
 function Course.Rested(id)
 	local r = id and rests[id]
 	if not r then return false end
-	if r.scope == "area" then
-		if zone() ~= r.zone then
-			rests[id] = nil
-			return false
-		end
-	elseif liveStep() ~= r.step then
+	local over
+	if r.scope == "time" then
+		over = now() >= r.till
+	elseif r.scope == "area" then
+		over = zone() ~= r.zone
+	else
+		over = liveStep() ~= r.step
+	end
+	if over then
 		rests[id] = nil
 		return false
 	end
 	return true, r.scope
+end
+
+-- What rests now, for the routing report: { { id, scope, secs }, ... } sorted by id.
+function Course.Rests()
+	local out = {}
+	for id in pairs(rests) do
+		local on, scope = Course.Rested(id)
+		if on then out[#out + 1] = { id = id, scope = scope, secs = scope == "time" and math.max(0, math.floor(rests[id].till - now() + 0.5)) or nil } end
+	end
+	table.sort(out, function(a, b) return a.id < b.id end)
+	return out
 end
 
 -- The latest entry of one planner, or nil.
