@@ -68,6 +68,7 @@
 	<Script file="RoutingReportAdvice.lua"/>
 	<Script file="RoutingReportSpeed.lua"/>
 	<Script file="RoutingReportCost.lua"/>
+	<Script file="RoutingReportBuild.lua"/>
 	<Script file="Packs.lua"/>
 	<Script file="Import.lua"/>
 	<Script file="Thanks.lua"/>
