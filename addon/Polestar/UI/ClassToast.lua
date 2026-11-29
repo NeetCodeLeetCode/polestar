@@ -1166,6 +1166,7 @@ local function fillCard(c, m)
 	c.Head:SetText(factsOf(m))
 	W.Color(c.Title, m.titleColor or "personName")
 	c.Title:SetText(m.title)
+	if UI.AdviceLink then UI.AdviceLink.Bind(c, c.Title, m.where) end -- fork: the advisor's clickable name
 	c.Giver:SetText(m.giver or "")
 	c.Giver:SetShown(m.giver ~= nil)
 	c.Route:SetText(m.route or "")
