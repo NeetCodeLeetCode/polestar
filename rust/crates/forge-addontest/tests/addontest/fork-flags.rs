@@ -209,3 +209,32 @@ Polestar.RegisterGuide({ id = "test/die", pack = "test", title = "Die", minLevel
 	assert_eq!(go(""), 2, "level 20: the step passes");
 	assert_eq!(go("deathskipCap = false"), 1, "off, deathskips run at any level");
 }
+
+#[test]
+fn the_page_lists_the_route_switches_first_and_the_small_fixes_in_their_own_section() {
+	let out = run(
+		"",
+		r#"
+		local function ids(group)
+			local out = {}
+			for _, s in ipairs(Fork.List(group)) do out[#out + 1] = s.id end
+			table.sort(out)
+			return out
+		end
+		local groups = {}
+		for _, g in ipairs(Fork.GROUPS) do groups[#groups + 1] = g.key end
+		emit({ groups = groups, routing = ids("routing"), fixes = ids("fixes"), count = #Fork.List() })"#,
+	);
+	assert_eq!(out["groups"], json!(["routing", "fixes", "placement", "window"]), "{out}");
+	assert_eq!(
+		out["routing"],
+		json!(["betterWay", "fastestXp", "landSpeed", "liveOrder", "nextStop", "onTheWayToast", "rareDrops", "routeAdvice", "skipSlow", "stepReorder", "stepReorderXp", "whileHereAim"]),
+		"{out}"
+	);
+	assert_eq!(
+		out["fixes"],
+		json!(["capitalHandins", "courseClaims", "deathskipCap", "followUps", "guideOrder", "liminalScroll", "objectivesFirst", "passedWork", "routePicks", "travelShown"]),
+		"{out}"
+	);
+	assert_eq!(out["count"], 30, "{out}");
+}

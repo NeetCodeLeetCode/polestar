@@ -24,6 +24,7 @@ ns.Fork = Fork
 
 Fork.GROUPS = {
 	{ key = "routing", label = L["Routing and arrow"] },
+	{ key = "fixes", label = L["Small fixes, on by default"] },
 	{ key = "placement", label = L["Placement"] },
 	{ key = "window", label = L["Guide window and tools"] },
 }
@@ -118,26 +119,26 @@ Fork.Add({ id = "stepReorderXp", group = "routing", order = 14, key = "behavior.
 Fork.Add({ id = "whileHereAim", group = "routing", order = 15, key = "behavior.whileHereAim" })
 Fork.Add({ id = "skipSlow", group = "routing", order = 16, key = "behavior.skipSlow" })
 Fork.Add({ id = "rareDrops", group = "routing", order = 17, key = "behavior.rareDrops", kind = "dropdown", off = "optional" })
-Fork.Add({ id = "liminalScroll", group = "routing", order = 18, key = "nav.liminalScroll" })
+Fork.Add({ id = "liminalScroll", group = "fixes", order = 18, key = "nav.liminalScroll" })
 Fork.Add({ id = "hideButtonsWithGuide", group = "window", order = 40, key = "qol.hideButtonsWithGuide", off = true })
 
 -- Always on: a setting fork.<id>, read by the hook named in the help text's feature.
-Fork.Add({ id = "routePicks", group = "routing", order = 20, label = L["Route-aware vendor, inn and trainer picks"],
+Fork.Add({ id = "routePicks", group = "fixes", order = 20, label = L["Route-aware vendor, inn and trainer picks"],
 	help = L["A vendor, inn or trainer the guide leaves to the nearest one is the one on your way. Off: the nearest one."],
 	search = "vendor, inn, trainer, nearest, on the way, route, pick" })
-Fork.Add({ id = "objectivesFirst", group = "routing", order = 21, label = L["Objectives before the hand-in"],
+Fork.Add({ id = "objectivesFirst", group = "fixes", order = 21, label = L["Objectives before the hand-in"],
 	help = L["Before a hand-in that is not ready, the arrow leads to any open objective of the quest in your log. Off: only to work the guide lists along the way."],
 	search = "arrow, objective, hand-in, turn in, open objective" })
-Fork.Add({ id = "followUps", group = "routing", order = 24, label = L["Take the follow-up of the quest you just handed in"],
+Fork.Add({ id = "followUps", group = "fixes", order = 24, label = L["Take the follow-up of the quest you just handed in"],
 	help = L["After a hand-in, the guide takes the quest's follow-up from the same giver if no guide step does. Off: only the guide's own steps."],
 	search = "follow-up, follow up, next quest, hand-in, chain, pick up" })
-Fork.Add({ id = "capitalHandins", group = "routing", order = 22, label = L["Hand-ins across a capital"],
+Fork.Add({ id = "capitalHandins", group = "fixes", order = 22, label = L["Hand-ins across a capital"],
 	help = L["In a capital, While you are here shows a hand-in or a pick-up anywhere in the city. Off: only within 250 yards."],
 	search = "while you are here, capital, city, hand-in, pick-up" })
-Fork.Add({ id = "travelShown", group = "routing", order = 27, label = L["Show the way the arrow takes on a flight step"],
+Fork.Add({ id = "travelShown", group = "fixes", order = 27, label = L["Show the way the arrow takes on a flight step"],
 	help = L["On a flight step, a walk to a flight master the arrow does not take reads as not needed, with why. Off: the step reads as the guide writes it."],
 	search = "flight, fly, flight master, walk, travel, route, not needed" })
-Fork.Add({ id = "passedWork", group = "routing", order = 28, label = L["Passed quests come back on the way"],
+Fork.Add({ id = "passedWork", group = "fixes", order = 28, label = L["Passed quests come back on the way"],
 	help = L["Work of a quest in your log whose step the route already passed shows in While you're here when you come near it, so the arrow can take it on the way. Quests you skipped by hand stay skipped. Off: the route leaves it."],
 	search = "passed, left out, quest log, on the way, while you're here, catch-up" })
 Fork.Add({ id = "onTheWayToast", group = "routing", order = 29, label = L["Say on screen why the arrow leaves the guide"],
@@ -149,10 +150,10 @@ Fork.Add({ id = "betterWay", group = "routing", order = 30, label = L["Say what 
 Fork.Add({ id = "landSpeed", group = "routing", order = 32, label = L["Count your speed on land in walk times"],
 	help = L["The arrow's travel planner times its walks at the speed you keep on land: cat form, travel form, an aspect or a mount. Walks it measured count that speed in full. Straight lines, which can cross water, count at most 40% faster than a plain run. Off: every walk counts a plain run."],
 	search = "speed, run speed, travel form, cat form, feline swiftness, ghost wolf, cheetah, mount, walk, fly, travel planner" })
-Fork.Add({ id = "deathskipCap", group = "routing", order = 23, label = L["Deathskips stop at level 10"],
+Fork.Add({ id = "deathskipCap", group = "fixes", order = 23, label = L["Deathskips stop at level 10"],
 	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
 	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })
-Fork.Add({ id = "guideOrder", group = "routing", order = 31, label = L["Improved guide order"],
+Fork.Add({ id = "guideOrder", group = "fixes", order = 31, label = L["Improved guide order"],
 	help = L["Runs of steps in the leveling guides are done in a shorter order that keeps every quest rule. Takes effect when the guide is read in again (a reload). Off: the written order."],
 	search = "guide order, step order, reorder, back and forth, walking, route" })
 Fork.Add({ id = "liveOrder", group = "routing", order = 33, default = false, label = L["Live order"],
@@ -179,6 +180,6 @@ Fork.Add({ id = "resetEverything", group = "window", order = 41, label = L["Rese
 Fork.Add({ id = "routingReport", group = "window", order = 42, label = L["Routing report"],
 	help = L["Copy routing report in the guide menu and /polestar routing. Off: neither is there."],
 	search = "routing report, report, arrow log, next stop log, debug, copy" })
-Fork.Add({ id = "courseClaims", group = "routing", order = 26, label = L["One planner holds the arrow"],
+Fork.Add({ id = "courseClaims", group = "fixes", order = 26, label = L["One planner holds the arrow"],
 	help = L["While one planner (the step reorder, the objective arrow) holds the arrow, another does not take it. Off: each moves it as it did."],
 	search = "course, claim, planner, reorder, flip, arrow, hold" })
