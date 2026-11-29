@@ -191,3 +191,57 @@ fn with_the_advisor_off_the_toast_says_only_what_it_takes() {
 	let entry = out[0]["report"][1].as_str().unwrap_or_default();
 	assert!(entry.contains(", 2 stops, no words (switch off or none to say) · open"), "{entry}");
 }
+
+// The advisor's clickable name (UI/AdviceLink.lua): the toast's line opens the world map at the line's place, with a
+// marker there; with the advisor's switch off, or in combat, the map stays shut.
+const MAP_LINK: &str = r#"
+opened = {}
+C_Map.OpenWorldMap = function(map) opened[#opened + 1] = map end
+AL = Polestar.UI.AdviceLink
+function link()
+	local b = PolestarOnTheWayToast and PolestarOnTheWayToast.Text.psLink
+	return b ~= nil and b:IsShown()
+end
+function marker()
+	local s = AL.Shown()
+	local pins = Polestar.Pins.GetLayer(AL.LAYER)
+	return s and { map = s.map, x = s.x, y = s.y, quest = s.quest, pins = pins and #pins or 0, tip = pins and pins[1] and pins[1].tooltip } or false
+end
+"#;
+
+#[test]
+fn the_toasts_name_opens_the_map_at_the_lines_place_with_a_marker() {
+	let out = run(
+		"",
+		&format!(
+			r#"{MAP_LINK}
+		at(47.6, 62); at(47.6, 62)
+		local shown = link()
+		PolestarOnTheWayToast.Text.psLink:Click()
+		emit({{ link = shown, opened = opened, marker = marker() }})
+		stub.inCombat = true
+		AL.Clear(); opened = {{}}
+		PolestarOnTheWayToast.Text.psLink:Click()
+		emit({{ opened = opened, marker = marker() }})"#
+		),
+	);
+	assert_eq!(out[0]["link"], true, "{out:?}");
+	assert_eq!(out[0]["opened"], json!([1429]), "{out:?}");
+	assert_eq!(out[0]["marker"], json!({ "map": 1429, "x": 47.6, "y": 70, "quest": 7, "pins": 1, "tip": "Kobold Camp Cleanup" }), "the vermin's place, named by its quest");
+	assert_eq!(out[1], json!({ "opened": {}, "marker": false }), "in combat the map stays shut (an empty list emits as {{}}): {out:?}");
+}
+
+#[test]
+fn with_the_advisor_off_the_toasts_name_is_no_link() {
+	let out = run(
+		r#"Polestar.Set("fork.betterWay", false); stub.advance(0.6)"#,
+		&format!(
+			r#"{MAP_LINK}
+		at(47.6, 62); at(47.6, 62)
+		local shown = link()
+		AL.Show({{ map = 1429, x = 47.6, y = 70 }})
+		emit({{ toast = toast() ~= false, link = shown, opened = opened, marker = marker() }})"#
+		),
+	);
+	assert_eq!(out[0], json!({ "toast": true, "link": false, "opened": {}, "marker": false }), "an empty list emits as {{}}");
+}

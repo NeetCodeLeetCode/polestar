@@ -172,8 +172,10 @@ function NSC.Change(e, stay)
 	if e.reason == NS.LEAVE then
 		reason = { code = "pays", ratio = stay and stay.rate and stay.rate > 0 and e.rate and e.rate / stay.rate or nil }
 	end
-	return { size = "course", source = "nextstop", guide = says, stops = NSC.Stops(e.place), reason = reason,
-		place = e.place.id, secs = secs, guideStep = wp and wp.stepIndex, guideGoal = wp and wp.goalIndex }
+	local p = e.place
+	return { size = "course", source = "nextstop", guide = says, stops = NSC.Stops(p), reason = reason,
+		place = p.id, secs = secs, guideStep = wp and wp.stepIndex, guideGoal = wp and wp.goalIndex,
+		where = p.map and p.x and p.y and { map = p.map, x = p.x, y = p.y, f = p.f, label = p.name } or nil }
 end
 
 function NSC.Model(e, stay)
@@ -181,6 +183,7 @@ function NSC.Model(e, stay)
 	local m = { kind = NSC.KIND, icon = NSC.ICON, iconColor = "accent", titleColor = "text", head = L["NEXT STOP"] }
 	local A, change = ns.Advice, NSC.Change(e, stay)
 	local advice = A and A.On() and change or nil -- the advisor's words lead the card (fork.betterWay)
+	m.where = A and A.Where(change) -- the place's name opens the map there (UI/AdviceLink.lua)
 	if place.kind == "dungeon" then
 		m.title = format(L["Go do %s now"], place.name)
 		m.giver = format(L["%d quests inside are ready for you. About %.0f%% of a level in %s, not counting kills."], place.count or e.quests, e.xp, duration(e.minutes * 60))
