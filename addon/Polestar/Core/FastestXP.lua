@@ -30,6 +30,9 @@ ns.RegisterDefaults("behavior", { fastestXp = false })
 -- The settings the mode writes, in the order the chat lists them. group: what the speed test takes out together.
 -- hardcore = "leave": a Hardcore character keeps its own value. A key no module registered (its addon is not
 -- loaded) is passed over.
+-- The switch's help, the one text Quick settings and the Options row both show.
+FX.HELP = L["Sets up your leveling for speed. The arrow takes nearby objectives and puts your next steps in the order that pays XP soonest. Slow and grey quests are skipped, and a card suggests where to go next. Off puts back what it changed."]
+
 FX.LEVERS = {
 	{ key = "behavior.whileHere", value = true, group = "here", label = L["Dynamic Questing"] },
 	{ key = "behavior.whileHereRadius", value = 180, group = "here", label = L["How close"] },
@@ -162,8 +165,7 @@ local function say(done)
 	if #done == 0 then
 		ns.Print(L["Autopilot is on. Every setting it sets already had its value."])
 	else
-		ns.Print((L["Autopilot is on. It changed %d settings:"]):format(#done))
-		lines(done)
+		ns.Print((L["Autopilot is on. It changed %d settings. /polestar autopilot lists them."]):format(#done))
 	end
 	if hardcore() then
 		ns.Print(L["Hardcore character: Autopilot leaves Take nearby objectives and Use deathskips as they are."])
@@ -179,22 +181,32 @@ function FX.SayScope()
 	end
 end
 
+-- Every setting the mode writes, with its value now (and the mode's value where a hand change differs).
+local function listLevers()
+	for _, lv in ipairs(levers()) do
+		local now = ns.Get(lv.key)
+		if now == lv.value then
+			ns.Print(("  %s: %s"):format(lv.label, valueText(lv, now)))
+		else
+			ns.Print(("  %s: %s (Autopilot: %s)"):format(lv.label, valueText(lv, now), valueText(lv, lv.value)))
+		end
+	end
+end
+
 function FX.Status()
 	local state = FX.State()
 	if state == "off" then
 		ns.Print(L["Autopilot is off. /polestar autopilot on sets the leveling settings to their fastest values."])
 		return
 	end
-	local changed = FX.Changed()
 	if state == "on" then
 		ns.Print(L["Autopilot is on. Every setting it sets has its value."])
 		FX.SayScope()
+		listLevers()
 		return
 	end
-	ns.Print((L["Autopilot is on, with %d settings you changed:"]):format(#changed))
-	for _, lv in ipairs(changed) do
-		ns.Print(("  %s: %s (Autopilot: %s)"):format(lv.label, valueText(lv, ns.Get(lv.key)), valueText(lv, lv.value)))
-	end
+	ns.Print((L["Autopilot is on, with %d settings you changed:"]):format(#FX.Changed()))
+	listLevers()
 	ns.Print(L["/polestar autopilot restore puts them back."])
 	FX.SayScope()
 end
@@ -211,13 +223,12 @@ ns.On("SETTING_CHANGED", function(path, value)
 		say(FX.Apply(true))
 	else
 		local saved = type(ns.Get(UNDO)) == "table"
-		local done = FX.Release()
+		FX.Release()
 		if saved then
 			ns.Print(L["Autopilot is off. The settings it changed are back as they were, except the ones you changed since."])
 		else
 			ns.Print(L["Autopilot is off. It has no saved values (the switch came with a profile), so the settings stay as they are."])
 		end
-		if #done > 0 then lines(done) end
 	end
 end)
 
@@ -248,7 +259,7 @@ ns.OnInit(function()
 	local QS = ns.UI and ns.UI.QuickSettings
 	if not (QS and QS.ROWS) then return end
 	table.insert(QS.ROWS, 1, { kind = "toggle", key = "behavior.fastestXp", label = L["Autopilot"],
-		help = L["Sets the leveling settings to their fastest values. Off puts back what it changed."] })
+		help = FX.HELP })
 	table.insert(QS.ROWS, 2, { kind = "button", id = "recalibrate", label = L["Recalibrate the arrow"], onClick = function()
 		local E = ns.Engine
 		local line = E and E.Recalibrate and E.Recalibrate()

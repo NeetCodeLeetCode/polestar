@@ -209,3 +209,19 @@ fn nothing_is_taken_while_free_mode_is_the_open_guide() {
 	);
 	assert!(!out["calls"].as_array().unwrap().iter().any(|c| c == "AcceptQuest 483 nil"), "{out}");
 }
+
+#[test]
+fn the_line_that_says_a_follow_up_was_taken_follows_the_chat_messages_switch() {
+	let out = run(
+		"",
+		r#"
+		stub.messages = {}
+		Polestar.FollowUps.Tell(483, "The Second Step")
+		local on = #stub.messages
+		Polestar.Set("ui.chatMessages", false)
+		stub.messages = {}
+		Polestar.FollowUps.Tell(484, "Too High")
+		emit({ on = on, off = #stub.messages })"#,
+	);
+	assert_eq!(out, json!({ "on": 1, "off": 0 }));
+}

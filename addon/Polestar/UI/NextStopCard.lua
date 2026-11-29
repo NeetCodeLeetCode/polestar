@@ -435,7 +435,7 @@ function NSC.Hold()
 		if guideFirst(trip) then return end
 		local place, rate = trip.place, trip.rate
 		trip = nil
-		if go(place, rate) then ns.Print(format(L["Back on the way to %s (Next stop)."], place.name)) end
+		if go(place, rate) then ns.Notice(format(L["Back on the way to %s (Next stop)."], place.name)) end
 		return
 	end
 	local on = Nav.Trip()
@@ -448,7 +448,7 @@ function NSC.Hold()
 	if not wp then return end
 	trip.waiting = GetTime()
 	Nav.EndTrip()
-	ns.Print(format(L["The guide first: %s. Then the arrow goes on to %s."], wp.label or L["its next goal"], trip.place.name))
+	ns.Notice(format(L["The guide first: %s. Then the arrow goes on to %s."], wp.label or L["its next goal"], trip.place.name))
 end
 
 -- The next look: on a level up (the scan is for a level), a Recalibrate, a new zone and every NSC.EVERY seconds.

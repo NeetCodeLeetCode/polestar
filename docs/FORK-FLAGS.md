@@ -46,12 +46,12 @@ and the page row to `settings-controls.json`.
 | betterWay | The toast for work on the way and the Next stop card say what the guide says, the better way with its next stops, and why | `Core/Advice.lua` (UI/OnTheWayToast.lua, UI/NextStopCard.lua `NSC.Model`) |
 | landSpeed | The travel planner times its walks at the speed the player keeps on land; straight lines count at most 40% faster | `Nav/LandSpeed.lua` (Nav/Travel.lua `Travel.LandSpeeds`, `p.land` in `Nav.PlanRoute`) |
 | deathskipCap | Deathskips stop at level 10 | `Own.deathskips` |
-| placementHistory | Place by quest history, quests skipped earlier | `place`, `Own.applyEarlier`, `Engine.SkippedEarlier` |
+| placementHistory | Start guides where your finished quests leave off, quests skipped earlier | `place`, `Own.applyEarlier`, `Engine.SkippedEarlier` |
 | placeWhilePlaying | Place again on a new zone or a tab return | `Own.placeIfMoved` |
 | placementTools | Placement line with Undo, Sync with my quests | `Own.notePlacement`, `Own.placementUndone`, the menu row, two commands |
 | prereqHandoff | Open the earlier guide at the first step you can start | `Engine.OpenFreshSource` |
 | firstLoginPick | Start where the quest log is, with the first-login card | `Engine.StartingGuide` |
 | resetEverything | Reset everything | `Engine.ResetProgress`, the menu row |
 | routingReport | Copy routing report | the menu row, `/polestar routing`, the Course decision log, the guide, step and arrow change logs (`Core/GuideLog.lua`), `Course.Stats` |
-| courseClaims | One planner holds the arrow | `Own.move` in `Engine.lua` |
+| courseClaims | Only one feature moves the arrow at a time | `Own.move` in `Engine.lua` |
 | liveOrder | The next goals of the guide in the order that pays XP soonest, built from the character as it is now | `Own.liveOn` in `Own.orderFill` and `Own.orderPoll`, `Core/Course/Solve.lua` |

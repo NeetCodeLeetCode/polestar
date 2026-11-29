@@ -101,5 +101,5 @@ function FollowUps.Tell(q, title)
 	if told[q] then return end
 	told[q] = true
 	if not title or title == "" then title = tostring(q) end
-	ns.Print(L["Took %s: it follows the quest you just handed in, and the guide does not take it."]:format(ns.Quoted(title)))
+	ns.Notice(L["Took %s: it follows the quest you just handed in, and the guide does not take it."]:format(ns.Quoted(title)))
 end

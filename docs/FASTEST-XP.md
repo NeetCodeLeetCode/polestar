@@ -33,6 +33,8 @@ the guide end, the zone choice, class teleports and the Shortest Path Forever ha
 - Options, Guide, Automation, section "Fastest XP", and first among the Guide Essentials.
 - Quick settings, first row.
 - `/polestar fast` (state), `/polestar fast on`, `off` and `restore`.
+- If you turn it on, chat says one line with the number of settings it changed. `/polestar autopilot` lists every setting it writes.
+- The help text is one string, `FX.HELP`, that Quick settings and the Options row both show.
 
 ## Safety that does not depend on this file
 

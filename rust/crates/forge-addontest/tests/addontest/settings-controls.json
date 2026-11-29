@@ -2475,7 +2475,7 @@
   {
    "id": "fork.courseClaims",
    "kind": "toggle",
-   "label": "One planner holds the arrow",
+   "label": "Only one feature moves the arrow at a time",
    "at": [
     "My features > Small fixes, on by default"
    ]
@@ -2555,7 +2555,7 @@
   {
    "id": "fork.placementHistory",
    "kind": "toggle",
-   "label": "Place by quest history",
+   "label": "Start guides where your finished quests leave off",
    "at": [
     "My features > Placement"
    ]

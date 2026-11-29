@@ -278,3 +278,43 @@ fn all_off_and_defaults_put_back_what_fastest_xp_wrote() {
 	assert_eq!(out["fastDefaults"], false, "{out}");
 	assert_eq!(out["undoDefaults"], false, "Defaults leaves no saved values behind: {out}");
 }
+
+#[test]
+fn turning_it_on_or_off_says_one_line_and_the_command_lists_the_settings() {
+	let out = run(
+		"",
+		r#"
+		local levers = 0
+		for _ in pairs(FX.Values()) do levers = levers + 1 end
+		stub.messages = {}
+		Polestar.Set("behavior.fastestXp", true)
+		local on, first = #stub.messages, stub.messages[1] or ""
+		stub.messages = {}
+		Polestar.RunCommand("autopilot")
+		local listed = #stub.messages
+		stub.messages = {}
+		Polestar.Set("behavior.fastestXp", false)
+		emit({ on = on, says = first:find("It changed", 1, true) ~= nil and first:find("/polestar autopilot lists them", 1, true) ~= nil,
+			listedAll = listed >= levers + 1, off = #stub.messages })"#,
+	);
+	assert_eq!(out, json!({ "on": 1, "says": true, "listedAll": true, "off": 1 }));
+}
+
+#[test]
+fn the_next_stop_row_is_unavailable_while_autopilot_is_off() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		addons: vec![Addon::name("Polestar")],
+		login: true,
+		script: r#"stub.advance(1)
+assert(Polestar.UI.LoadOptions())
+local c = Polestar.UI.Options.HomeControl("behavior.nextStop")
+local off = c.disabled()
+Polestar.Set("behavior.fastestXp", true)
+emit({ off = off, on = c.disabled() })"#
+			.into(),
+		..Default::default()
+	})
+	.remove(0);
+	assert_eq!(out, json!({ "off": true, "on": false }));
+}
