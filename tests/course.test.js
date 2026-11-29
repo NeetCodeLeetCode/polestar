@@ -424,12 +424,13 @@ test('the routing report lists the Course switches, the holder and the latest de
 	);
 	const line = (t, needle) => t.split('\n').find((l) => l.includes(needle));
 	assert.ok(line(out.before, 'Course: log on, one planner holds the arrow on'), out.before);
-	assert.ok(line(out.before, 'Course holder: reorder (view)'), out.before);
+	assert.ok(line(out.before, 'Course head: reorder (view)'), out.before);
+	assert.ok(line(out.before, 'showing the step that walks least, step 5'), out.before);
 	assert.ok(line(out.before, 'reorder view done 5: showing the step that walks least'), out.before);
 	assert.ok(line(out.before, 'aim aim refused quest 7: took a line (held by reorder)'), out.before);
 	assert.ok(line(out.after, 'Course decisions: none yet'), out.after);
 	// The claim is what the arrow does, not history: Clear routing report leaves it.
-	assert.ok(line(out.after, 'Course holder: reorder (view)'), out.after);
+	assert.ok(line(out.after, 'Course head: reorder (view)'), out.after);
 });
 
 test('the routing report shows each decision with its numbers, offers, why one lost and what was written', () => {
@@ -458,4 +459,24 @@ test('the routing report shows each decision with its numbers, offers, why one l
 	has('wrote: the arrow and the step went back to the guide\'s live step');
 	// Newest first.
 	assert.ok(out.text.indexOf('reorder view released') < out.text.indexOf('aim aim done'), out.text);
+});
+
+test('the head is the move that holds the arrow: a copy with its reason and what it wrote, whatever the log and the claims say', () => {
+	for (const fork of ['courseClaims = true', 'courseClaims = false', 'routingReport = false']) {
+		const [out, out2] = run(
+			`
+			local none = C.Head()
+			C.Move("aim", "aim", { quest = 7, t = "kill" }, "took a line", function() end, nil, { wrote = { line = "work", yards = 40 } })
+			local head = C.Head()
+			head.why = "changed"
+			emit({ none = none == nil, head = C.Head(), log = #C.Log() })
+			C.Move("aim", "aim", nil, "let go", function() end)
+			emit({ gone = C.Head() == nil })`,
+			fork
+		);
+		assert.equal(out.none, true, fork);
+		assert.equal(out2.gone, true, fork);
+		assert.deepEqual([out.head.who, out.head.what, out.head.why, out.head.quest, out.head.kind, out.head.line, out.head.yards], ['aim', 'aim', 'took a line', 7, 'kill', 'work', 40], fork);
+		assert.equal(out.log, fork === 'routingReport = false' ? 0 : 1, fork);
+	}
 });
