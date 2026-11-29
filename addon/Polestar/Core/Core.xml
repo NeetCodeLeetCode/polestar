@@ -25,12 +25,13 @@
 	<Script file="NextStopLog.lua"/>
 	<Script file="RouteAdvice.lua"/>
 	<Script file="StepOrder.lua"/>
-	<Script file="Engine.lua"/>
-	<Script file="Reroute.lua"/>
 	<Script file="Course/Course.lua"/>
 	<Script file="Course/Index.lua"/>
 	<Script file="Course/Snapshot.lua"/>
 	<Script file="Course/Sources.lua"/>
+	<Script file="Course/Score.lua"/>
+	<Script file="Engine.lua"/>
+	<Script file="Reroute.lua"/>
 	<Script file="ChainValue.lua"/>
 	<Script file="OnTheWay.lua"/>
 	<Script file="Advice.lua"/>

@@ -3295,7 +3295,7 @@ the same person never splits that person's group.
     reorder on). The score is the seconds an XP point waits on average, XP
     weighted: the sum over steps of the step's XP times the time it is done
     at, over the XP in all (`Own.orderPoints` gives each step its hand-in XP,
-    `Own.questXp`, and its work seconds, `Own.orderWork`). The time of a step
+    `Own.questXp`, and its work seconds, `Course.Score.Work`). The time of a step
     is the walk to it, the walk inside it and its work. The work is the model
     of the skip-slow-quests setting: `List.KILL_MINUTES` for a kill and
     `List.BASE_MINUTES` for each end of a quest, written to

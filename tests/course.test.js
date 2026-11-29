@@ -202,40 +202,91 @@ test('ClearLog forgets the decisions and keeps the claim; Clear forgets both', (
 	assert.deepEqual(out, { n1: 0, held1: true, n2: 0, held2: false });
 });
 
-test('a rest is shared: the step it was made at ends a step rest, a second rest in the zone lasts for the zone', () => {
+test('a walk-away rests an offer until the live step changes, a second one in the zone for the zone', () => {
 	const [out] = run(`
 		local STEP, ZONE = 5, "The Barrens"
 		Polestar.Engine.GetStepIndex = function() return STEP end
 		GetRealZoneText = function() return ZONE end
 		local id = "q:95494:work"
 		local none = C.Rested(id)
-		C.Rest(id, "step", "walked away")
+		C.Walked(id, "walked away")
 		local r1, scope1 = C.Rested(id)
 		STEP = 6
 		local afterStep = C.Rested(id)
-		C.Rest(id, "step", "walked away")
-		C.Rest(id, "step", "walked away")
+		C.Walked(id, "walked away")
 		STEP = 7
 		local r2, scope2 = C.Rested(id)
 		ZONE = "Durotar"
 		local afterZone = C.Rested(id)
-		C.Rest(id, "step")
+		C.Walked(id)
 		STEP = 8
 		local fresh = C.Rested(id)
 		emit({ none = none, r1 = r1, scope1 = scope1, afterStep = afterStep, r2 = r2, scope2 = scope2, afterZone = afterZone, fresh = fresh,
-			rested = C.Last("course").result })`);
-	assert.deepEqual(out, { none: false, r1: true, scope1: 'step', afterStep: false, r2: true, scope2: 'area', afterZone: false, fresh: false, rested: 'rested' });
+			rested = C.Last("course").result, list = C.Rests() })`);
+	assert.deepEqual(out, { none: false, r1: true, scope1: 'step', afterStep: false, r2: true, scope2: 'area', afterZone: false, fresh: false, rested: 'rested', list: {} });
 });
 
-test('with the claims switch off nothing rests, and a Recalibrate clears every rest', () => {
-	const [off] = run('C.Rest("q:1:work", "step") emit({ rested = C.Rested("q:1:work") })', 'courseClaims = false');
-	assert.equal(off.rested, false);
+test('a timed rest ends on time, and a weaker rest never replaces a stronger one', () => {
+	const [out] = run(`
+		Polestar.Engine.GetStepIndex = function() return 5 end
+		C.Rest("q:1:work", "time", nil, 30)
+		local a = C.Rested("q:1:work")
+		stub.advance(29)
+		local b = C.Rested("q:1:work")
+		stub.advance(2)
+		local c = C.Rested("q:1:work")
+		C.Rest("q:2:work", "area")
+		local weaker = C.Rest("q:2:work", "time")
+		local _, scope = C.Rested("q:2:work")
+		emit({ a = a, b = b, c = c, weaker = weaker, scope = scope, bad = C.Rest(5, "time"), nope = C.Rest("x", "forever") })`);
+	assert.deepEqual(out, { a: true, b: true, c: false, weaker: false, scope: 'area', bad: false, nope: false });
+});
+
+test('with the claims switch off a walk-away rests for the REST_SECS only, and a Recalibrate clears every rest', () => {
+	const [off] = run(
+		`
+		C.Walked("q:1:work")
+		local a, scope = C.Rested("q:1:work")
+		stub.advance(C.REST_SECS + 1)
+		emit({ a = a, scope = scope, b = C.Rested("q:1:work") })`,
+		'courseClaims = false'
+	);
+	assert.deepEqual(off, { a: true, scope: 'time', b: false });
 	const [on] = run(`
 		C.Rest("q:1:work", "area")
 		local before = C.Rested("q:1:work")
 		Polestar.Fire("RECALIBRATED")
 		emit({ before = before, after = C.Rested("q:1:work") })`);
 	assert.deepEqual(on, { before: true, after: false });
+});
+
+test('the scorer: one work model for every kind of work, the units left of an objective, and the value split', () => {
+	const [out] = run(`
+		local S = C.Score
+		local k, e = S.Units("kill", 10)
+		local k2 = S.Units("collect")
+		local k3 = S.Units("use")
+		local k4, e4 = S.Units("turnin")
+		local k5, e5 = S.Units("goto")
+		emit({
+			work = { S.Work(10, 0), S.Work(0, 2), S.Work(1, 0) },
+			units = { k, e, k2, k3, k4, e4, k5, e5 },
+			left = { S.Remaining({ { numRequired = 10, numFulfilled = 8 }, { numRequired = 1, numFulfilled = 0 } }),
+				S.Remaining({ { numRequired = 5, numFulfilled = 5, finished = true } }), S.Remaining(nil) },
+			value = { S.Value(1350, 29500, 1, 2.5), S.Value(1350, 29500, 3, 2.5), S.Value(nil, 100, 1, 2.5), S.Value(1000, 10000, 1, 2.5, 1.25, 1.5) },
+			share = select(2, S.Value(1000, 10000, 3, 2.5, 1.25, 1.5)),
+			noXp = S.QuestXp(7, 20) == nil, xp = (function() GetQuestLogRewardXP = function() return 1350 end return S.QuestXp(7, 20) end)(),
+		})`);
+	assert.deepEqual(out.work, [150, 60, 15]);
+	assert.deepEqual(out.units, [10, 0, 1, 1, 0, 1, 0, 0]);
+	assert.deepEqual(out.left, [3, 1, 1]);
+	assert.ok(Math.abs(out.value[0] - 4.576) < 0.01, out.value);
+	assert.ok(Math.abs(out.value[1] - 1.525) < 0.01, out.value);
+	assert.equal(out.value[2], 2.5);
+	assert.ok(Math.abs(out.value[3] - 18.75) < 0.01, out.value);
+	assert.equal(out.share, 10, 'the share alone: no split, no multiplier');
+	assert.equal(out.noXp, true);
+	assert.equal(out.xp, 1350);
 });
 
 test('the claims switch starts on and the log follows the routing report switch', () => {

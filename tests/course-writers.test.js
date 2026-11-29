@@ -94,3 +94,16 @@ test('the list of writers holds no place that is gone', () => {
 	const gone = Object.keys(known).filter((k) => !(k in now) || now[k] < known[k]);
 	assert.deepEqual(gone, [], 'a writer was removed or moved: run the test with COURSE_WRITERS_UPDATE=1 and commit the shorter list');
 });
+
+// A second `function Own.<name>` in Engine.lua silently replaces the first one: the later definition wins for every
+// caller, the older callers included. A new helper must have a name of its own.
+test('Engine.lua defines each Own function once', () => {
+	const src = fs.readFileSync(path.join(ADDON, 'Polestar', 'Core', 'Engine.lua'), 'utf8');
+	const seen = new Map();
+	const twice = [];
+	for (const m of src.matchAll(/^function (Own[.:][A-Za-z0-9_.:]+)\s*\(/gm)) {
+		if (seen.has(m[1])) twice.push(m[1]);
+		seen.set(m[1], true);
+	}
+	assert.deepEqual(twice, []);
+});

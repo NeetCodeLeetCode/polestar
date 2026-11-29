@@ -174,7 +174,7 @@ fn the_arrow_that_takes_a_line_logs_the_lines_it_scored() {
 	let e = &out[0];
 	assert_eq!(e["what"], "aim", "{out:?}");
 	assert_eq!(e["wrote"]["quest"], 7, "{out:?}");
-	assert_eq!(e["offers"][0]["id"], "q:7", "{out:?}");
+	assert_eq!(e["offers"][0]["id"], "q:7:work", "{out:?}");
 	assert_eq!(e["offers"][0]["verdict"], "won", "{out:?}");
 	assert!(e["offers"][0]["score"].as_f64().unwrap() > 0.0, "{out:?}");
 	assert!(e["score"]["best"].as_f64().unwrap() > 0.0, "{out:?}");

@@ -105,3 +105,43 @@ emit({ first, math.floor(score + 0.5), math.floor(secs + 0.5) })"#
 	assert_eq!(out[0], json!([1, 30, 0, 120]), "{out:?}");
 	assert_eq!(out[1], json!([1, 66, 0]), "{out:?}");
 }
+
+// The seconds of work the arrow that takes objectives adds for a line the route would not do (Own.hereWork,
+// Course.Score): every unit the quest still needs at the codex's 15 s, so eight blossoms cost 120 s and one costs 15 s,
+// whatever the kind of work. It is what the Course log's offer shows as `work`.
+fn aim_work(fulfilled: u32) -> Value {
+	let setup = format!(
+		r#"w = stub.world; w.onQuest(156, {{ {{ type = "item", required = 8, fulfilled = {fulfilled} }} }}); stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#
+	);
+	emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: WORLD.to_string(),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { behavior = { skipGrey = true } } }; PolestarCharDB = nil".into())],
+		script: format!(
+			r#"{TEST_PACK}
+{TEST_SOURCE}
+{GUIDE}
+E = Polestar.Engine
+stub.login()
+stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+E.SetGuide(nil); E.OpenTab("test/dusk", true, true); stub.advance(1.5)
+{setup}
+for _ = 1, 4 do stub.advance(1.2) end
+local last = Polestar.Course.Last("aim")
+local offer = last and last.offers and last.offers[1]
+emit({{ why = last and last.why, work = offer and offer.work, id = offer and offer.id }})"#
+		),
+		..Default::default()
+	})
+	.remove(0)
+}
+
+#[test]
+fn the_arrow_counts_the_work_of_every_unit_a_line_off_the_route_still_needs() {
+	let eight = aim_work(0);
+	assert_eq!((&eight["id"], &eight["work"]), (&json!("q:156:work"), &json!(120)), "eight blossoms to gather: {eight}");
+	let one = aim_work(7);
+	assert_eq!(one["work"], 15, "one blossom to gather: {one}");
+}
