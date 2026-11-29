@@ -75,9 +75,17 @@ function Fork.List(group)
 	return out
 end
 
+-- Fastest XP writes settings no row of this page names, and puts them back only when its own switch changes alone:
+-- a batch of many settings reports an empty path, which it does not read. So it goes off first, outside the batch.
+local function fastestOff()
+	local FX = ns.FastestXP
+	if FX and FX.On() then ns.Set("behavior.fastestXp", false) end
+end
+
 -- Every switch off: the game acts as upstream acts. Fastest XP goes first, so it puts back what it wrote
 -- before the settings it wrote are switched off one by one.
 function Fork.AllOff()
+	fastestOff()
 	ns.Batch(function()
 		for _, s in ipairs(list) do
 			if s.key then
@@ -91,6 +99,7 @@ end
 
 -- Every switch back to the default its setting has.
 function Fork.Defaults()
+	fastestOff()
 	ns.Batch(function()
 		for _, s in ipairs(list) do ns.Set(s.path, nil) end
 	end)

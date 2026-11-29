@@ -474,3 +474,23 @@ emit({ page = c.page.key, tab = c.tab, hints = rows["free.hints"] ~= nil, detail
 	assert_eq!(text(&o["guide"]), "lookup/free/log");
 	assert!(!truthy(&o["after"]));
 }
+
+#[test]
+fn recalibrate_plans_the_order_again_from_where_the_player_stands() {
+	let out = run(r#"
+take(7001, 7002, 7003)
+assert(F.Start())
+stub.advance(1)
+emit({ live = live() })
+-- Walked to the Boar Hunt's hills in the same zone: nothing the plan reads moved, so it stays as it was.
+w.moveTo(9001, 31, 50)
+stub.advance(1)
+emit({ live = live() })
+Polestar.Engine.Recalibrate()
+stub.advance(1)
+emit({ live = live(), titles = titles() })
+"#);
+	assert_eq!(text(&out[0]["live"]), "Gnoll Trouble");
+	assert_eq!(text(&out[1]["live"]), "Gnoll Trouble");
+	assert_eq!(text(&out[2]["live"]), "Boar Hunt", "{out:?}");
+}
