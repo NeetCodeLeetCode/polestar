@@ -103,9 +103,15 @@ local function section(add)
 	local NSC, Log, NS = UI.NextStopCard, ns.NextStopLog, ns.NextStop
 	if not (NSC and Log and NS) then return end
 	local FX, E = ns.FastestXP, ns.Engine
-	add(("Next stop: %s%sFastest XP %s%slevel-range guide %s%splaces shown this session: %s"):format(
+	add(("Next stop: %s%sFastest XP %s%slevel-range guide %s%splaces shown: %s"):format(
 		F.onOff(ns.Get("behavior.nextStop") == true), SEP, F.onOff(FX and FX.On()), SEP, (E and E.IsLeveling and E.IsLeveling()) and "yes" or "no", SEP,
 		#NSC.ToldKeys()))
+	local answers = NSC.Answers()
+	if #answers > 0 then
+		local parts = {}
+		for _, a in ipairs(answers) do parts[#parts + 1] = ("%s %s, levels %d to %d"):format(tostring(a.id), tostring(a.how), a.lo or 0, a.hi or 0) end
+		add("Next stop answers kept: " .. table.concat(parts, SEP))
+	end
 	local last, shown = Log.Last(), Log.Shown()
 	if not last then
 		add(("Next stop looks: none yet (it looks every %d s once the card is on)"):format(NSC.EVERY))

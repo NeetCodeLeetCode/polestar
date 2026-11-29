@@ -172,6 +172,90 @@ fn off_hides_the_card_and_sets_the_setting_off() {
 	assert_eq!(out, json!({ "on": false }));
 }
 
+// A guide in range whose zone is Merrow Fields, so Go takes the trip and the answer holds for its levels (18 to 25).
+#[test]
+fn a_go_holds_for_the_levels_of_the_zone_guide_and_is_kept_for_the_character() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		local r = {{}}
+		E.SetGuide("test/fields"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		r.first = card() and card().title
+		r.ok = CT.current.act.run()
+		CT.Hide()
+		local saved = PolestarCharDB.nextStop
+		r.shown = saved.shown["zone:9002"]
+		r.answered = saved.answered["zone:9002"]
+		-- The next level, still inside the zone guide's levels: no card, and the log says why.
+		w.level = 22; stub.fire("PLAYER_LEVEL_UP"); stub.advance(3)
+		look()
+		r.nextLevel = card()
+		r.why = Polestar.NextStopLog.Last().why
+		local place = {{ id = "zone:9002", kind = "zone", map = 9002 }}
+		r.inside = NSC.Heard(place, 25) == "answered"
+		r.outside = NSC.Heard(place, 26) == nil
+		emit(r)"#
+	));
+	assert_eq!(out["first"], "Go to Merrow Fields");
+	assert_eq!(out["ok"], true);
+	assert_eq!(out["shown"], 20);
+	assert_eq!(out["answered"], json!({ "lo": 18, "hi": 25, "how": "go" }));
+	assert_eq!(out["nextLevel"], false, "{out}");
+	assert_eq!(out["why"], "no card: you answered (go) for this place, good for levels 18 to 25");
+	assert_eq!(out["inside"], true);
+	assert_eq!(out["outside"], true);
+}
+
+#[test]
+fn later_and_the_close_button_hold_for_the_zone_guides_levels_too() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		local r = {{}}
+		E.SetGuide("test/fields"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		r.first = card() and card().title
+		CT.Later()
+		r.answered = PolestarCharDB.nextStop.answered["zone:9002"]
+		w.level = 23; stub.fire("PLAYER_LEVEL_UP"); stub.advance(3)
+		look()
+		r.nextLevel = card()
+		r.why = Polestar.NextStopLog.Last().why
+		emit(r)"#
+	));
+	assert_eq!(out["first"], "Go to Merrow Fields");
+	assert_eq!(out["answered"], json!({ "lo": 18, "hi": 25, "how": "later" }));
+	assert_eq!(out["why"], "no card: you answered (later) for this place, good for levels 18 to 25");
+	assert_eq!(out["nextLevel"], false, "{out}");
+}
+
+#[test]
+fn a_card_that_ran_out_without_an_answer_is_told_again_only_at_the_next_level() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		local r = {{}}
+		E.SetGuide("test/fields"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		CT.Hide()
+		r.answered = PolestarCharDB.nextStop.answered["zone:9002"]
+		look()
+		r.sameLevel = card()
+		r.why = Polestar.NextStopLog.Last().why
+		emit(r)"#
+	));
+	assert_eq!(out["answered"], Value::Null);
+	assert_eq!(out["sameLevel"], false);
+	assert_eq!(out["why"], "no card: this place was shown at this level");
+}
+
 #[test]
 fn go_takes_a_trip_to_the_hub_of_the_place() {
 	let out = run(r#"
