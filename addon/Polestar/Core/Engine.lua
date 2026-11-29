@@ -17362,12 +17362,11 @@ function Own.onTheWayTook(e)
 	local source = e.passed and "passed" or (e.s == Own.OFF_STEP and "log") or (e.s == Own.NEXT_STEP and "next") or "later"
 	local head = Own.autoHead
 	local says, stops = Own.adviceWay(e, head)
-	OTW.Took({ quest = q, step = e.s, kind = e.kind, source = source, xp = xp, secs = secs, view = Own.hereViewOf(e),
+	OTW.Took({ goal = e.goal, quest = q, step = e.s, kind = e.kind, source = source, xp = xp, secs = secs, view = Own.hereViewOf(e),
 		guide = says, stops = stops, guideStep = head and head.stepIndex, guideGoal = head and head.goalIndex, where = Own.placeOf(e.goal, q) })
 end
 
--- The toast's answers (UI/OnTheWayToast.lua, fork). Take: the line the arrow took becomes the player's pick, held
--- until it is done or goes, as a click on its row does. Skip: it goes, muted near here (twice: for the zone), as a
+-- The toast's answer (UI/OnTheWayToast.lua, fork). Skip: the line goes, muted near here (twice: for the zone), as a
 -- right-click on its row does. False when the arrow holds no line.
 function Own.heldIndex()
 	local goal = Own.autoGoal
@@ -17377,10 +17376,13 @@ function Own.heldIndex()
 	end
 	return nil
 end
-function Engine.TakeHeldLine()
-	if not (Own.autoGoal and aim == Own.autoGoal) then return false end
-	Own.autoGoal = nil
-	return true
+-- The line the arrow holds off the guide's own stop, for the guide window's strip (UI/RouteStrip.lua): the arrow's
+-- last On the way record (Core/OnTheWay.lua) while the arrow is still aimed at its goal, else nil. Read only.
+function Engine.HeldLine()
+	local OTW = ns.OnTheWay
+	local d = OTW and OTW.Last()
+	if d and not d.let and d.goal ~= nil and aim == d.goal then return d end
+	return nil
 end
 function Engine.SkipHeldLine()
 	local i = Own.heldIndex()

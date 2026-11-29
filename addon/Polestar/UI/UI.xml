@@ -20,6 +20,8 @@
 	<Script file="Launcher.lua"/>
 	<Script file="GameMenu.lua"/>
 	<Script file="WhileHere.lua"/>
+	<Script file="AdviceStyle.lua"/>
+	<Script file="RouteStrip.lua"/>
 	<Script file="OnTheWayToast.lua"/>
 	<Script file="AdviceLink.lua"/>
 	<Script file="PartyPanel.lua"/>

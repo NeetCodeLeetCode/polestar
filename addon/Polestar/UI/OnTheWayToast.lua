@@ -1,16 +1,17 @@
 -- The "On the way" toast (fork, PolestarOnTheWayToast): when the arrow that takes lines (Engine Own.hereAutoAim)
 -- leaves the guide's next stop for work on the way, this card says what the work is, why the arrow took it, the
--- XP it adds and the time it adds (extra walking, and the work of a quest the route would not do), with Take and
--- Skip. It shows whether or not the guide window is open, for OTW.SECONDS (held while the cursor is on it), and
--- goes as soon as the arrow lets the line go. The decision and its pacing are Core/OnTheWay.lua's (ON_THE_WAY,
--- ON_THE_WAY_DONE).
+-- XP it adds and the time it adds (extra walking, and the work of a quest the route would not do), with Skip. The
+-- arrow has taken the line already: the toast tells, and nothing needs a press. It shows whether or not the guide
+-- window is open, for OTW.SECONDS (held while the cursor is on it), and goes as soon as the arrow lets the line go.
+-- The decision and its pacing are Core/OnTheWay.lua's (ON_THE_WAY, ON_THE_WAY_DONE): a small line gets no toast.
 --
---   Take  the line becomes the player's pick (Engine.TakeHeldLine): the arrow holds it until it is done or goes.
 --   Skip  the line goes, muted near here, twice: for the zone (Engine.SkipHeldLine).
 --
 -- With the advisor's switch on (fork.betterWay, Core/Advice.lua), two lines follow: what the guide says (its own
--- stop the arrow left) and the better way with its next stops: "Better: Kobold Vermin, then Young Wolf". The line
--- that names the work is then a click that opens the map at its place (UI/AdviceLink.lua).
+-- stop the arrow left) and the better way with its next stops: "Better: Kobold Vermin, then Young Wolf". The guide
+-- window's strip (UI/RouteStrip.lua) says the same stops, so while the window is open the toast leaves them out. The
+-- line that names the work is a click that opens the map at its place (UI/AdviceLink.lua). The gain is in the
+-- advisor's colour (UI/AdviceStyle.lua).
 --
 -- It wears the shared toast look (UI/Toasts.lua, kind "whilehere", `shared`) and lines up with the alerts while
 -- they stack; else it sits under the While you're here toast's place.
@@ -20,6 +21,7 @@
 local ADDON, ns = ...
 local UI, Theme, W, Anim = ns.UI, ns.Theme, ns.Widgets, ns.Anim
 local L = ns.L
+local AS = UI.AdviceStyle
 local max, ceil = math.max, math.ceil
 
 local T = {}
@@ -47,10 +49,10 @@ function T.Text(d)
 	local onWay, xp = (d.secs or 0) <= ON_WAY, d.xp and d.xp > 0 and d.xp
 	local cost
 	if onWay then
-		cost = xp and L["about %d XP, right on your way"]:format(xp) or L["right on your way"]
+		cost = xp and AS.Mark(L["about %d XP, right on your way"]:format(xp), xp) or L["right on your way"]
 	else
 		local time = ns.Advice.Span(d.secs)
-		cost = xp and L["about %d XP for %s more"]:format(xp, time) or L["%s more"]:format(time)
+		cost = xp and AS.Mark(L["about %d XP for %s more"]:format(xp, time), xp) or L["%s more"]:format(time)
 	end
 	return head, what ~= "" and (what .. "  \194\183  " .. cost) or cost
 end
@@ -67,7 +69,10 @@ local function adviceLines(d)
 	local A = ns.Advice
 	if not (A and A.On()) then return nil, nil end
 	local c = T.Advice(d)
-	return A.Says(c), A.Better(c)
+	-- The strip in the open window says the same stops.
+	local RS = UI.RouteStrip
+	if RS and RS.Wants() then return nil, nil end
+	return A.Says(c), AS.Gain(A.Better(c))
 end
 
 local function setLine(fs, text)
@@ -108,12 +113,11 @@ local function answered(how, why)
 	if A and f then A.Answer(how, why, f.psLogged) end
 end
 
-local function answer(take)
-	answered(take and "take" or "skip")
+local function skip()
+	answered("skip")
 	local E = ns.Engine
-	if E then
-		if take and E.TakeHeldLine then E.TakeHeldLine() elseif not take and E.SkipHeldLine then E.SkipHeldLine() end
-	end
+	if E and E.SkipHeldLine then E.SkipHeldLine() end
+	if ns.Detour then ns.Detour.Clear() end
 	T.Hide()
 end
 
@@ -125,7 +129,7 @@ local function build()
 	c:SetFrameStrata("HIGH")
 	c:SetClampedToScreen(true)
 	c:EnableMouse(true)
-	c.Edge = W.Tex(c, "ARTWORK", nil, "accent")
+	c.Edge = W.Tex(c, "ARTWORK", nil, "detour") -- the modified route's colour (Core/Detour.lua)
 	c.Edge:SetPoint("TOPLEFT", c, "TOPLEFT", 1, -1)
 	c.Edge:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", 1, 1)
 	c.Edge:SetWidth(2)
@@ -151,10 +155,8 @@ local function build()
 	c.Better:SetWidth(WIDTH - TEXT_X - PAD)
 	c.Better:SetWordWrap(true)
 	c.Better:SetMaxLines(2)
-	c.Skip = W.Button(c, L["Skip"], function() answer(false) end, { ghost = true, width = BUTTON_W, height = BUTTON_H })
+	c.Skip = W.Button(c, L["Skip"], skip, { ghost = true, width = BUTTON_W, height = BUTTON_H })
 	c.Skip:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", -PAD, 8)
-	c.Take = W.Button(c, L["Take"], function() answer(true) end, { primary = true, width = BUTTON_W, height = BUTTON_H })
-	c.Take:SetPoint("RIGHT", c.Skip, "LEFT", -8, 0)
 	local TS = looks()
 	if TS then TS.Attach("whilehere", c, { shared = true, hide = function() T.Hide() end, relayout = layout }) end
 	c:Hide()

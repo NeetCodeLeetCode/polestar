@@ -538,7 +538,8 @@ fn the_advisor_says_what_the_guide_says_how_far_and_the_better_way_with_the_plac
 	let lines = out["card"]["lines"].as_str().unwrap_or_default();
 	// The guide's own arrow leads to the Far Isle camp; the place's best-paying givers follow the place.
 	assert!(lines.starts_with("The guide says: Go to Far camp, "), "{lines}");
-	assert!(lines.contains(" min away. Better: Merrow Fields, then Scout Merrow, then Farmer Oake. 4 quests for your level at Merrow Fields. About "), "{lines}");
+	// "Better: ..." is the gain, in the success colour (UI/AdviceStyle.lua).
+	assert!(lines.contains(" min away. |cff6bd999Better: Merrow Fields, then Scout Merrow, then Farmer Oake|r. 4 quests for your level at Merrow Fields. About "), "{lines}");
 	assert_eq!(out["card"]["route"], "Nothing near you pays more for the time.", "{out}");
 	assert_eq!(out["last"]["size"], "course", "{out}");
 	assert_eq!(out["last"]["source"], "nextstop", "{out}");

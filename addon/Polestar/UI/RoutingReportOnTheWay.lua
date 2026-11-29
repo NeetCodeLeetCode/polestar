@@ -52,7 +52,7 @@ local function lastLine(add)
 	local parts = { ("Last line taken: quest %s (%s)"):format(tostring(d.quest), tostring(d.source)) }
 	local secs = math.floor((d.secs or 0) + 0.5)
 	parts[1] = parts[1] .. (d.xp and (", about %d XP for %d s"):format(d.xp, secs) or (", %d s"):format(secs))
-	parts[#parts + 1] = d.told and "toast shown" or "no toast"
+	parts[#parts + 1] = d.told and "toast shown" or (d.quiet and ("no toast: " .. d.quiet) or "no toast")
 	if d.let then parts[#parts + 1] = "let go " .. F.ago(d.let) .. (d.why and (": " .. tostring(d.why)) or "") end
 	add(table.concat(parts, SEP))
 end
