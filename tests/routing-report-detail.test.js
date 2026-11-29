@@ -190,6 +190,9 @@ test('RouteAdvice.Why names the rule that keeps an entry from drawing advice, an
 			{ kind = "missed", seconds = 900 },
 			{ kind = "listed", age = 9999, progress = 0.8 },
 			{ kind = "listed", age = 9999, progress = 0.1 },
+			{ kind = "missed", seconds = 30 },
+			{ kind = "missed", seconds = 120 },
+			{ kind = "off", seconds = 300, age = 9999, pct = 5 },
 		}
 		local res = {}
 		for i, e in ipairs(cases) do
@@ -199,8 +202,9 @@ test('RouteAdvice.Why names the rule that keeps an entry from drawing advice, an
 		emit(res)`);
 	const why = out.map((r) => r.why);
 	assert.deepEqual(why, ['its detour is within the limit', false, 'finished: it is handed in, never abandoned', 'taken less than 600 s ago',
-		'you chose Keep it', 'no detour measured', 'a later accept of the guide needs it', false, 'more than half done', false]);
-	assert.deepEqual(out.map((r) => r.judged), [0, 1, 0, 0, 0, 0, 0, 1, 0, 1], 'advice is due exactly where there is no reason against it');
+		'you chose Keep it', 'no detour measured', 'its giver is far: leaving it needs no card', 'its giver is far: leaving it needs no card',
+		'more than half done', false, false, 'its giver is not close and not far', 'it pays for its detour']);
+	assert.deepEqual(out.map((r) => r.judged), [0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0], 'advice is due exactly where there is no reason against it');
 });
 
 test('/polestar routing clear forgets the arrow log, Next stop\'s looks and the Engine\'s history, and nothing else', () => {
