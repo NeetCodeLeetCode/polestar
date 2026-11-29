@@ -14,12 +14,16 @@
 --   known     flight masters the character knows from before (node ids), for a returning character
 --   bound     the inn its Hearthstone is bound to from before (a SIM_TRAVEL inn)
 --   snapAt    take m.snap (the state, as m.final) when the character reaches this level
+--   arrowLog  keep every change of the arrow in m.arrowLog (the bench's trace, docs/BENCH.md)
 -- The metrics are in `m` below: time, XP, yards, the arrow's reversals, stuck states, rule breaks, CPU and memory.
 local E, w, C = Polestar.Engine, stub.world, Polestar.Compat
 local LV = Polestar.Levels
 local FRAMES = Polestar.MapFrames.era
 
 ARROW = ARROW or {}
+
+-- The most arrow changes `o.arrowLog` keeps (m.arrowLog).
+ARROW_LOG_CAP = 5000
 
 -- The costs are the priors of Forge's time model (docs/forge/model.md, rust/crates/forge-sim/src/params.rs), so the
 -- simulated hours read on the same ruler as the guides' model hours: a kill takes 11 s at level 1 to 30 s at level 60
@@ -99,6 +103,7 @@ function ARROW.run(o)
 		-- `seconds`. `back` is an overlay, not a bucket: the walking seconds of legs that go back to a place the player
 		-- did a goal at and then left (more than BACK_AWAY yards away), within BACK_NEAR yards of it.
 		buckets = {}, back = 0, backLegs = 0, legs = 0,
+		arrowLog = {},
 	}
 	local qlvl, qxp, objs, kinds, preOf, handAt = {}, {}, {}, {}, {}, {}
 	local G
@@ -799,6 +804,17 @@ function ARROW.run(o)
 				end
 				before, last = last, key
 				trace("arrow " .. key .. " " .. tostring(wp.kind) .. " q" .. tostring(wp.quest))
+				if o.arrowLog and #m.arrowLog >= ARROW_LOG_CAP then m.arrowLogCapped = true end
+				if o.arrowLog and #m.arrowLog < ARROW_LOG_CAP then
+					-- The bench's trace (docs/BENCH.md): every change of the arrow, in plain words and numbers, whole.
+					local st = E.RoutingState and E.RoutingState()
+					local head = Polestar.Course and Polestar.Course.Head and Polestar.Course.Head()
+					m.arrowLog[#m.arrowLog + 1] = {
+						t = math.floor(now), key = key, kind = wp.kind, quest = wp.quest, level = w.level,
+						from = st and st.arrowFrom, who = head and head.who, why = head and head.why,
+						reorder = st and st.reorder and st.reorder.why, aim = st and st.aim and st.aim.why,
+					}
+				end
 				if o.explain and E.RoutingState then
 					-- Why the engine chose it: the reorder's and the aim's own words (the routing report).
 					local r = E.RoutingState()

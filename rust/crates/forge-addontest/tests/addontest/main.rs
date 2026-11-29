@@ -87,6 +87,8 @@ mod engine_already_across;
 mod engine_alt_start;
 #[path = "engine-arrival-height.rs"]
 mod engine_arrival_height;
+#[path = "engine-bench.rs"]
+mod engine_bench;
 #[path = "engine-carried.rs"]
 mod engine_carried;
 #[path = "engine-carried-work.rs"]

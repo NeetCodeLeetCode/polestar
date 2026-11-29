@@ -95,7 +95,7 @@ fn character(name: &str) -> &'static (&'static str, &'static str, &'static str, 
 
 /// The state of a start's character at its level and the seconds its own run took from there to SPAN levels on:
 /// { snap, levelAt, ref }. Kept in SCENARIO_SNAPS when it is set, and read from there when it is there.
-fn snapshot(start: &(&str, &str, u32)) -> Value {
+pub(crate) fn snapshot(start: &(&str, &str, u32)) -> Value {
 	let file = std::env::var("SCENARIO_SNAPS").ok().map(|d| std::path::Path::new(&d).join(format!("{}.json", start.0)));
 	if let Some(text) = file.as_ref().and_then(|f| std::fs::read_to_string(f).ok()) {
 		return serde_json::from_str(&text).expect("a snapshot file is JSON");
@@ -183,7 +183,7 @@ fn capital(race: &str) -> &'static str {
 
 /// How a returning character's guide opens: SCENARIO_OPEN.
 #[derive(Clone, Copy, PartialEq)]
-enum Open {
+pub(crate) enum Open {
 	Login,
 	Suggest,
 	Own,
@@ -192,7 +192,7 @@ enum Open {
 
 /// Where a returning character stands: SCENARIO_PLACE.
 #[derive(Clone, Copy, PartialEq)]
-enum Place {
+pub(crate) enum Place {
 	/// At the inn of its capital.
 	City,
 	/// Where it stopped.
@@ -295,7 +295,7 @@ end
 
 /// The returning character's scene on a seed: its state before the login, where `place` puts it,
 /// and its guide (`open`). -> (scene, dropped, held)
-fn scene(start: &(&str, &str, u32), snap: &Value, seed: u64, place: Place, open: Open) -> (Scene, Vec<u64>, Vec<u64>) {
+pub(crate) fn scene(start: &(&str, &str, u32), snap: &Value, seed: u64, place: Place, open: Open) -> (Scene, Vec<u64>, Vec<u64>) {
 	let c = character(start.1);
 	// A wander is the run's own state: the seed picks the area, not a mess.
 	let (done, log, dropped) = mess(snap, if place == Place::Wander { 0 } else { seed });
