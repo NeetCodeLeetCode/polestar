@@ -179,6 +179,8 @@ mod engine_level_wait;
 mod engine_live_ablation;
 #[path = "engine-live-detour.rs"]
 mod engine_live_detour;
+#[path = "engine-live-goals.rs"]
+mod engine_live_goals;
 #[path = "engine-live-order.rs"]
 mod engine_live_order;
 #[path = "engine-live-speed.rs"]

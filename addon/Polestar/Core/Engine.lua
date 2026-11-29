@@ -7617,6 +7617,15 @@ local function findWaypoint()
 		wp = here and waypointOf(here.g, aim, nil, here.s)
 		if wp then return wp end
 	end
+	-- The live order (Own.liveFill) leads the arrow to one goal of the step it put on screen.
+	if Own.liveGoal and Own.liveStep == current then
+		for g, goal in ipairs(goals) do
+			if goal == Own.liveGoal and not goalDone(current, g, goal) and not Own.acceptFirst(current, goal) then
+				local wp = waypointOf(g, goal)
+				if wp then return wp end
+			end
+		end
+	end
 	if current == computed then
 		local wp = Own.lostAim() or Own.partyAim(current) or Own.timedAim()
 		if wp then return wp end
@@ -10008,7 +10017,7 @@ local function updateTicker()
 	-- evaluation, as when the build ran inside it, and runs that build first
 	-- if it comes before it (Own.hereTick).
 	-- The reorder looks at where the player is for as long as the guide has steps to move (Own.orderTick).
-	if not need then need = guide ~= nil and computed ~= nil and ns.Get("behavior.stepReorder") == true end
+	if not need then need = guide ~= nil and computed ~= nil and Own.reorderOn() end
 	if not need then need = Own.hereQueued or Own.hereAllN > 0 or Own.hereOnN > 0 or Own.hereFlyN > 0 or Own.hereGatherN > 0 or Own.hereVendorN > 0 end
 	if need and not ticker then
 		ticker = ns.NewTicker(ARRIVAL_POLL, checkArrival)
@@ -17230,7 +17239,7 @@ function Own.hereAutoAim(c, px, py)
 	end
 	Own.hereOwners(Plan, m, n)
 	-- The step reorder orders the guide's own stops; the arrow that takes lines adds other work to that order.
-	Plan.ownFirst = not ns.Get("behavior.stepReorder")
+	Plan.ownFirst = not Own.reorderOn()
 	local limit = tonumber(ns.Get("behavior.whileHereAimSeconds")) or 15
 	local first, score, secs, later = Plan.Best(n, m, px, py, Own.HERE_WINDING / Own.HERE_SPEED, Own.AIM_FLOOR, limit)
 	local last = Own.autoLast
@@ -17432,9 +17441,10 @@ function Engine.Recalibrate()
 	Own.herePickC = nil
 	Own.hereDirty = true
 	-- With the reorder on, the steps are chosen again too: the step on screen goes back to the live one.
-	if ns.Get("behavior.stepReorder") then
+	if Own.reorderOn() then
 		local st = Own.orderOf()
 		st.pin, st.plan, st.min, st.cool, st.key, st.rest, st.drop = nil, nil, nil, 0, nil, nil, nil
+		Own.liveGoal, Own.liveStep = nil, nil
 		if pin then Own.view(nil) end
 	end
 	evaluate()
@@ -17540,6 +17550,7 @@ end
 -- needs (StepOrder.need), filled into ns.StepOrder; kept until the step, the quest log or the
 -- level changes. -> how many steps; the first is the live step.
 function Own.orderFill(Order, c)
+	if Own.liveOn() then return Own.liveFill(Order, c) end
 	local st = Own.orderOf()
 	local key = table.concat({ guide.id, tostring(computed), tostring(Own.logStamp), tostring(Own.arriveStamp), tostring(player and player.level), tostring(c) }, ":")
 	local win = st.win
@@ -17606,11 +17617,115 @@ function Own.orderFill(Order, c)
 	return win.n
 end
 
+---------------------------------------------------------------------------
+-- Live order (fork.liveOrder, My features > Routing and arrow). The reorder's poll and hold rules (Own.orderPoll), with
+-- units of one goal instead of one step, and the Course's solver (Core/Course/Solve.lua) in place of the exact search
+-- over 8 steps. From the live step on, the open goals of the steps that can move (the reorder's rules: no flight,
+-- hearth, level wait, training, escort, timed quest, group or dungeon question, `when` or `skipto` step, nothing on
+-- another continent), at most Solve.MAX of them, are put in the order that pays XP soonest, built from the character
+-- as it is now: the level, the quests done and in the log, the place. Each quest's accept stays before its work and its
+-- work before its hand-in, an accept that cannot be taken yet waits for what comes before it, and the log stays under
+-- its room. The order takes no longer in all than the guide's own and the guide's order wins every tie. The arrow leads
+-- to the best order's first goal: its step is put on screen (the reorder's view), and in that step the arrow leads to
+-- the goal (Own.liveGoal, findWaypoint). The guide, its steps and its saved progress never change.
+---------------------------------------------------------------------------
+function Own.liveOn() return ns.Fork ~= nil and ns.Fork.On("liveOrder") end
+function Own.reorderOn() return ns.Get("behavior.stepReorder") == true or Own.liveOn() end
+Own.liveGoal, Own.liveStep = nil, nil -- the goal the live order leads the arrow to, and the step on screen it is in
+
+-- The window of units (at most Solve.MAX) from the live step, filled into ns.Course.Solve like Own.orderFill fills
+-- ns.StepOrder; kept until the step, the quest log, an arrival or the level changes. -> how many units.
+function Own.liveFill(Order, c)
+	local st = Own.orderOf()
+	local key = table.concat({ "live", guide.id, tostring(computed), tostring(Own.logStamp), tostring(Own.arriveStamp), tostring(player and player.level), tostring(c) }, ":")
+	local win = st.win
+	if st.key ~= key then
+		st.key, win.n = key, 0
+		local C, Score = Compat(), ns.Course.Score
+		local xpMax = player and player.xpMax or 0
+		local accepted = {} -- the quests an earlier unit of the window takes
+		local s, n = computed, 0
+		while s and n < Order.MAX do
+			local step = guide.steps[s]
+			if step.when ~= nil or step.skipto ~= nil or not Own.lookable(s) or Own.groupPending(step) or Own.dungeonPending(step) then break end
+			local first, wall = n, false
+			for g, goal in ipairs(step.goals) do
+				if goalApplies(goal) and blocks(goal) and not goalDone(s, g, goal) and not Own.goalSkipped(s, g) and not unavailableFor(goal) then
+					if not Own.ORDER_KINDS[goal.t] or goal.escort or goal.limit or goal.group or goal.either then
+						wall = true
+						break
+					end
+					if goal.map and goal.x and goal.y and n < Order.MAX then
+						local pc, wx, wy = C.MapToWorld(goal.map, goal.x, goal.y, goal.f)
+						if pc ~= c then
+							wall = true
+							break
+						end
+						n = n + 1
+						local w = win[n] or { quests = {} }
+						win[n] = w
+						for q in pairs(w.quests) do w.quests[q] = nil end
+						local q, kind = goal.quest, goal.t
+						local kills, ends = Score.Units(kind, goal.count)
+						w.s, w.g, w.goal, w.kind = s, g, goal, kind
+						w.ex, w.ey, w.ox, w.oy = wx, wy, wx, wy
+						w.work, w.ready, w.delta = Score.Work(kills, ends), true, 0
+						w.xp = (kind == "turnin" and q) and (Own.questXp(q) or Own.AIM_NEUTRAL / 100 * xpMax) or 0
+						if q then
+							w.quests[q] = true
+							if kind == "accept" then
+								if not Own.aheadOk(s, g, goal, Own.READY_NONE, true) then w.ready = false end
+								accepted[q], w.delta = true, 1
+							else
+								if not (accepted[q] or C.IsOnQuest(q) or questDone(q)) then w.ready = false end
+								if kind == "turnin" then w.delta = -1 end
+							end
+						end
+					end
+				end
+			end
+			-- A step that cannot move, or that has no place to go to, ends the window; its goals are not taken.
+			if wall or n == first then
+				n = first
+				break
+			end
+			s = nextOpen(s)
+		end
+		win.n, win.tail = n, nil
+		-- What each unit has to follow: everything before it when it cannot be done yet, the same quest's accept
+		-- and work before a hand-in, its accept before its work.
+		for j = 1, n do
+			local wj, need = win[j], Order.need[j] or {}
+			Order.need[j] = need
+			for i = 1, Order.MAX do need[i] = false end
+			for i = 1, j - 1 do
+				local wi, follows = win[i], not wj.ready
+				if not follows and wj.goal.quest and wi.goal.quest == wj.goal.quest then
+					follows = wi.kind == "accept" or wj.kind == "turnin"
+				end
+				need[i] = follows
+			end
+		end
+	end
+	Order.tx, Order.ty = nil, nil
+	Order.stamp, Order.now = st.key, GetTime()
+	-- Walks are timed at the speed the player keeps on land when that switch is on (Nav/LandSpeed.lua).
+	local LS = ns.Nav and ns.Nav.LandSpeed
+	Order.per, Order.byXp, Order.room = Own.HERE_WINDING / ((LS and LS.Get and LS.Get()) or Own.HERE_SPEED), true, Own.logRoom()
+	for i = 1, win.n do
+		local w = win[i]
+		Order.ex[i], Order.ey[i], Order.ox[i], Order.oy[i] = w.ex, w.ey, w.ox, w.oy
+		Order.xp[i], Order.work[i], Order.delta[i] = w.xp, w.work, w.delta
+	end
+	return win.n
+end
+
 -- Back to the live step: the step this module showed goes, the plan with it.
 function Own.orderRelease(cool)
 	local st = Own.orderOf()
 	local was = st.pin
 	st.pin, st.plan, st.min, st.rest = nil, nil, nil, nil
+	Own.liveGoal, Own.liveStep = nil, nil
 	if cool then
 		st.cool = GetTime() + ns.Course.REST_SECS
 		st.drop, st.dropLive = was, computed
@@ -17631,6 +17746,30 @@ end
 -- Yards from the player to where window step i is entered.
 function Own.orderFar(Order, i, px, py)
 	return ((px - Order.ex[i]) ^ 2 + (py - Order.ey[i]) ^ 2) ^ 0.5
+end
+
+-- The window's steps in the order the best order does them, as a list. The live order's units are goals, so a step
+-- that holds several of them counts once, at its first.
+function Own.orderPlan(win, order, n, live)
+	local plan, seen = {}, {}
+	for k = 1, n do
+		local s = win[order[k]].s
+		if not (live and seen[s]) then
+			seen[s] = true
+			plan[#plan + 1] = s
+		end
+	end
+	return plan
+end
+
+-- Whether the goal the live order leads the arrow to is one of the window's units: not once it is done.
+function Own.liveUnit(win, n)
+	local goal = Own.liveGoal
+	if not goal then return false end
+	for i = 1, n do
+		if win[i].goal == goal then return true end
+	end
+	return false
 end
 
 -- The plan taken last, as an order of the window (its steps still open in its order, then the others in the
@@ -17667,12 +17806,13 @@ end
 
 -- Put step s on screen first (the plan is in `plan`, the steps in the order to do them), the player
 -- being `d` yards from where it is entered.
-function Own.orderTake(s, plan, d)
+function Own.orderTake(s, plan, d, goal)
 	-- A done step on screen would hold the arrow on nothing (Own.view latches it as done).
 	if stepDone(s) then return false end
 	local st = Own.orderOf()
 	return (Own.move("reorder", "view", s, st.why, function()
 		st.pin, st.min = s, d
+		Own.liveGoal, Own.liveStep = goal, goal and s or nil
 		st.plan, st.rest = st.plan or {}, st.rest or {}
 		st.restXp = ns.StepOrder.mode == "xp"
 		for k = 1, math.max(#st.plan, #st.rest) do st.plan[k], st.rest[k] = nil, nil end
@@ -17688,14 +17828,16 @@ end
 -- own on screen (Next, Prev and Goto stay theirs) and no arrow target of theirs. True when the step on
 -- screen changed.
 function Own.orderPoll(c, px, py)
-	local Order = ns.StepOrder
+	-- The live order (fork.liveOrder) has the reorder's poll and hold rules with the Course's solver and goals for units.
+	local live = Own.liveOn()
+	local Order = live and ns.Course.Solve or ns.StepOrder
 	local st = guide and Own.orderOf()
 	-- Only a leveling guide moves: a class, dungeon or attunement guide is done in its own order (Own.everyStep).
-	local on = Order and guide and computed and c and ns.Get("behavior.stepReorder") and not Own.everyStep(guide)
+	local on = Order and guide and computed and c and Own.reorderOn() and not Own.everyStep(guide)
 	if not on then
 		if st then
 			st.rest = nil
-			st.why = ns.Get("behavior.stepReorder") and "this guide keeps its own order (not a leveling guide)" or "off"
+			st.why = Own.reorderOn() and "this guide keeps its own order (not a leveling guide)" or "off"
 		end
 		return st and st.pin ~= nil and Own.orderRelease(false) or false
 	end
@@ -17731,16 +17873,24 @@ function Own.orderPoll(c, px, py)
 		st.why = "fewer than two steps can move"
 		return (st.pin ~= nil and Own.orderRelease(false)) or moved
 	end
-	Order.keep = Own.orderKeep(Order, st, win, n)
+	-- The unit the step on screen is held by: the one the arrow is led to, else the first of the step.
+	local held
+	for i = 1, n do
+		if win[i].s == st.pin and (not held or (live and win[i].goal == Own.liveGoal)) then held = i end
+	end
+	Order.held = live and held or nil
+	Order.keep = not live and Own.orderKeep(Order, st, win, n) or nil
 	Order.Best(n, px, py)
 	local per = Order.per
 	local best = Order.order[1]
 	-- Seconds the best order saves over the guide's own; the guide's own order taking longer in all than the plan
 	-- gone by (Order.forced) is no order to fall back to: the best is shown whatever it saves.
 	local saved = Order.forced and math.huge or (Order.base - Order.cost) * per
-	local held
-	for i = 1, n do
-		if win[i].s == st.pin then held = i end
+	-- The live order leads the arrow to a goal of the step on screen: the best order's first when that is one of its goals.
+	-- The goal it led to is done: the next one of the step on screen, and the walk toward it is measured again.
+	if live and st.pin and not Own.liveUnit(win, n) then
+		Own.liveGoal, Own.liveStep, st.min = nil, nil, nil
+		if win[best].s == st.pin then Own.liveGoal, Own.liveStep = win[best].goal, st.pin end
 	end
 	-- What this poll measured, for the routing report (Engine.RoutingState): the window's steps in the best order,
 	-- the walking of the best order and of the guide's own, in yards (with the XP order, the seconds an XP point
@@ -17766,17 +17916,20 @@ function Own.orderPoll(c, px, py)
 			return Own.orderRelease(true) or moved
 		end
 		local mine = Order.first[held]
-		if best == held and saved >= Own.ORDER_RELEASE then
+		-- The live order keeps the goal it leads to for as long as the best order starts with it: what the best order
+		-- saves over the guide's also counts the units after the first, which jump as the player moves, so it cannot
+		-- decide whether to let go of the first (the arrow went back and forth between two goals).
+		if best == held and (live or saved >= Own.ORDER_RELEASE) then
 			st.why = "showing the step that walks least"
 			return moved
 		end
 		-- Another first step only for one that saves ORDER_SWITCH seconds more than this one does.
-		if not mine or (mine - Order.cost) * per >= Own.ORDER_SWITCH or (Order.base - mine) * per < Own.ORDER_RELEASE then
-			if best ~= 1 and saved >= Own.ORDER_TAKE and not Own.orderDropped(st, win[best].s) then
-				local plan = {}
-				for k = 1, n do plan[k] = win[Order.order[k]].s end
+		-- The live order lets the goal go only for a better first one (what the order that starts with this goal saves over
+		-- the guide's also counts the units after it, so it cannot say that the guide's order is as good).
+		if not mine or (mine - Order.cost) * per >= Own.ORDER_SWITCH or (not live and (Order.base - mine) * per < Own.ORDER_RELEASE) then
+			if best ~= 1 and not (live and win[best].s == computed) and saved >= Own.ORDER_TAKE and not Own.orderDropped(st, win[best].s) then
 				st.why = "moved to another first step: it saves more than the shown one"
-				return Own.orderTake(win[best].s, plan, Own.orderFar(Order, best, px, py))
+				return Own.orderTake(win[best].s, Own.orderPlan(win, Order.order, n, live), Own.orderFar(Order, best, px, py), live and win[best].goal or nil)
 			end
 			st.why = "went back to the live step: the guide's order is as good"
 			return Own.orderRelease(false) or moved
@@ -17784,8 +17937,8 @@ function Own.orderPoll(c, px, py)
 		st.why = "keeping the shown step: another first step saves too little more"
 		return moved
 	end
-	if best == 1 or saved < Own.ORDER_TAKE then
-		st.why = best == 1 and "the guide's own order walks least" or "the best order saves too little"
+	if best == 1 or (live and win[best].s == computed) or saved < Own.ORDER_TAKE then
+		st.why = (best == 1 or (live and win[best].s == computed)) and "the guide's own order walks least" or "the best order saves too little"
 		return moved
 	end
 	if GetTime() < st.cool then
@@ -17800,10 +17953,8 @@ function Own.orderPoll(c, px, py)
 		st.why = "the arrow is aimed at a goal of its own"
 		return moved
 	end
-	local plan = {}
-	for k = 1, n do plan[k] = win[Order.order[k]].s end
 	st.why = "showing the step that walks least"
-	return Own.orderTake(win[best].s, plan, Own.orderFar(Order, best, px, py))
+	return Own.orderTake(win[best].s, Own.orderPlan(win, Order.order, n, live), Own.orderFar(Order, best, px, py), live and win[best].goal or nil)
 end
 
 -- The poll above, and the answer that moved nothing goes in the Course log with what the poll measured.
@@ -17964,7 +18115,7 @@ function Engine.RoutingState()
 	local now = GetTime()
 	local out = {}
 	local st = guide and Own.orderOf()
-	local r = { on = ns.Get("behavior.stepReorder") == true, why = st and st.why, live = computed,
+	local r = { on = Own.reorderOn(), liveOrder = Own.liveOn(), why = st and st.why, live = computed,
 		take = Own.ORDER_TAKE, switch = Own.ORDER_SWITCH, release = Own.ORDER_RELEASE }
 	if st then
 		r.shown = st.pin
@@ -19381,10 +19532,10 @@ function Own.orderDetail(st, yards)
 	local last, win = st and st.last, st and st.win
 	if not (last and win and last.at) then return nil end
 	local per, rank, offers = last.per or 0, {}, {}
-	for k = 1, last.n do rank[last.order[k]] = k end
+	for k = 1, last.n do rank[last.order[k]] = rank[last.order[k]] or k end
 	for i = 1, math.min(win.n or 0, 8) do
 		local w = win[i]
-		offers[i] = { source = "reorder", id = "s:" .. tostring(w.s), xp = w.xp, work = w.work, rank = rank[w.s], verdict = rank[w.s] == 1 and "first" or "later" }
+		offers[i] = { source = w.goal and "live" or "reorder", id = w.goal and Own.lineId(w.goal) or "s:" .. tostring(w.s), xp = w.xp, work = w.work, rank = rank[w.s], verdict = rank[w.s] == 1 and "first" or "later" }
 	end
 	return {
 		offers = offers,

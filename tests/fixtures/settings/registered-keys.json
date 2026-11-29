@@ -74,6 +74,7 @@
 	"fork.followUps",
 	"fork.guideOrder",
 	"fork.landSpeed",
+	"fork.liveOrder",
 	"fork.objectivesFirst",
 	"fork.onTheWayToast",
 	"fork.passedWork",
