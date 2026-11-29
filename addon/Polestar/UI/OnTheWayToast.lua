@@ -20,7 +20,7 @@
 local ADDON, ns = ...
 local UI, Theme, W, Anim = ns.UI, ns.Theme, ns.Widgets, ns.Anim
 local L = ns.L
-local floor, max, ceil = math.floor, math.max, math.ceil
+local max, ceil = math.max, math.ceil
 
 local T = {}
 UI.OnTheWayToast = T
@@ -49,8 +49,7 @@ function T.Text(d)
 	if onWay then
 		cost = xp and L["about %d XP, right on your way"]:format(xp) or L["right on your way"]
 	else
-		local secs = floor(d.secs + 0.5)
-		local time = secs < 90 and L["%d s"]:format(secs) or L["%d min"]:format(floor(secs / 60 + 0.5))
+		local time = ns.Advice.Span(d.secs)
 		cost = xp and L["about %d XP for %s more"]:format(xp, time) or L["%s more"]:format(time)
 	end
 	return head, what ~= "" and (what .. "  \194\183  " .. cost) or cost

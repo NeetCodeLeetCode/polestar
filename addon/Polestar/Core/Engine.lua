@@ -17318,17 +17318,15 @@ function Own.onTheWayTook(e)
 	local OTW = ns.OnTheWay
 	if not OTW then return end
 	local Plan, last = ns.StopPlanner, Own.autoLast
-	local value, secs
+	local secs
 	for i = 1, last.n or 0 do
-		if Own.autoE[i] == e then value, secs = Plan.value[i], Plan.secs[i] break end
+		if Own.autoE[i] == e then secs = Plan.secs[i] break end
 	end
-	local q, max = e.goal.quest, player.xpMax or 0
-	local xp
-	if e.kind == "work" and value and max > 0 then
-		xp = math.floor(value * max / 100 + 0.5)
-	elseif e.kind == "turnin" and q then
-		xp = Own.questXp(q)
-	end
+	-- The XP the line adds, as the quest pays it (Course.Score.QuestXp): an objective's share of its quest's reward,
+	-- a hand-in's whole reward. Not the arrow's weighted value, which also counts a chain and a full log.
+	local q = e.goal.quest
+	local xp = q and (e.kind == "work" or e.kind == "turnin") and Own.questXp(q) or nil
+	if xp and e.kind == "work" then xp = math.floor(xp / Own.hereLinesLeft(q) + 0.5) end
 	local source = e.passed and "passed" or (e.s == Own.OFF_STEP and "log") or (e.s == Own.NEXT_STEP and "next") or "later"
 	local head = Own.autoHead
 	local says, stops = Own.adviceWay(e, head)
