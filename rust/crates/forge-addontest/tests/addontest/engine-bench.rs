@@ -96,6 +96,8 @@ fn cases() -> Vec<Case> {
 /// AllOff. A tree without the switches (upstream) has no Fork.
 const ALL_OFF: &str = "if Polestar.Fork then Polestar.Fork.AllOff(); stub.advance(0.6) end";
 
+const ALL_OFF_BEFORE_LOGIN: &str = "if Polestar.Fork then Polestar.Fork.AllOff() end";
+
 /// `fork.<id>` = false for each switch of ForkFlags.lua that is a setting of its own `fork.<id>` (the spec names no `key`).
 fn all_off_settings() -> &'static [(&'static str, &'static str)] {
 	static OFF: std::sync::OnceLock<Vec<(&'static str, &'static str)>> = std::sync::OnceLock::new();
@@ -155,6 +157,11 @@ fn row(case: &Case, arm: &str, m: &Value, trace: bool) -> Value {
 fn run(case: &Case, arm: &str, lua: &str, trace: bool) -> Value {
 	let (settings, arm_lua) = mode(arm);
 	let mut s = case.scene.clone().with(settings);
+	// A returning character plays on a first install, which has no saved settings (engine-scenarios.rs `first_install`), so
+	// the saved switches above reach nothing. Its switches go off before the login, as a player's saved ones are.
+	if arm == "O" && s.returning {
+		s.world = format!("{}\n{ALL_OFF_BEFORE_LOGIN}\n", s.world);
+	}
 	s.lua = format!("{}\n{arm_lua}\n{lua}\n", s.lua);
 	if trace {
 		s.opts = format!("{} arrowLog = true,", s.opts);

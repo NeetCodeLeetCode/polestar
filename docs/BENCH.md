@@ -17,7 +17,7 @@ Each character plays on seeds 1 to 3, in these modes:
 - D: the guide's order, with the fork's switches at their defaults.
 - F: Fastest XP.
 - L: Fastest XP with Live order (`fork.liveOrder`).
-- O: every switch of the My features page off, as upstream acts (`Fork.AllOff`).
+- O: every switch of the My features page off, as upstream acts (`Fork.AllOff`). A returning start has no saved settings at the login, so mode O turns the switches off in the world setup, before the login.
 - UD: upstream's own addon (see Scorecard). Upstream has no Fastest XP, step reorder or Live order, so it has one mode.
 
 A pull request plays D, F and L. The baseline also holds O and UD.
