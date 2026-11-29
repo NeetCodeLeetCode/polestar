@@ -2453,7 +2453,7 @@
    "kind": "toggle",
    "label": "Route-aware vendor, inn and trainer picks",
    "at": [
-    "My features > Routing and arrow"
+    "My features > Small fixes, on by default"
    ]
   },
   {
@@ -2461,7 +2461,7 @@
    "kind": "toggle",
    "label": "Objectives before the hand-in",
    "at": [
-    "My features > Routing and arrow"
+    "My features > Small fixes, on by default"
    ]
   },
   {
@@ -2469,7 +2469,7 @@
    "kind": "toggle",
    "label": "Take the follow-up of the quest you just handed in",
    "at": [
-    "My features > Routing and arrow"
+    "My features > Small fixes, on by default"
    ]
   },
   {
@@ -2477,7 +2477,7 @@
    "kind": "toggle",
    "label": "One planner holds the arrow",
    "at": [
-    "My features > Routing and arrow"
+    "My features > Small fixes, on by default"
    ]
   },
   {
@@ -2485,7 +2485,7 @@
    "kind": "toggle",
    "label": "Hand-ins across a capital",
    "at": [
-    "My features > Routing and arrow"
+    "My features > Small fixes, on by default"
    ]
   },
   {
@@ -2493,7 +2493,7 @@
    "kind": "toggle",
    "label": "Show the way the arrow takes on a flight step",
    "at": [
-    "My features > Routing and arrow"
+    "My features > Small fixes, on by default"
    ]
   },
   {
@@ -2501,7 +2501,7 @@
    "kind": "toggle",
    "label": "Passed quests come back on the way",
    "at": [
-    "My features > Routing and arrow"
+    "My features > Small fixes, on by default"
    ]
   },
   {
@@ -2541,7 +2541,7 @@
    "kind": "toggle",
    "label": "Deathskips stop at level 10",
    "at": [
-    "My features > Routing and arrow"
+    "My features > Small fixes, on by default"
    ]
   },
   {
@@ -2549,7 +2549,7 @@
    "kind": "toggle",
    "label": "Improved guide order",
    "at": [
-    "My features > Routing and arrow"
+    "My features > Small fixes, on by default"
    ]
   },
   {

@@ -3,6 +3,13 @@
 Each feature this copy of Polestar adds has one switch. The switches are on the "My features" page of the settings window.
 If a switch is off, the game acts as the original Polestar acts. The code is `addon/Polestar/Core/ForkFlags.lua`.
 
+## The page
+
+The page has four sections: "Routing and arrow" (the switches that change the route you drive: Fastest XP, the order of
+the next steps, the arrow that takes nearby objectives, the toast and advisor words, the cards, skip slow quests, rare
+drops, land speed), "Small fixes, on by default", "Placement" and "Guide window and tools". A switch moves between
+sections by its `group` in `Core/ForkFlags.lua`. Its id and its setting do not change.
+
 ## Two kinds of switch
 
 - A feature with a setting of its own (`key`): the row on the page is a reference to that setting.
