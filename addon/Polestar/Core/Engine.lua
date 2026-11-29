@@ -19913,9 +19913,10 @@ function Engine.QuestPlace(q)
 end
 
 -- Why no advice may be given about quest q, or nil: "class" (a class chain), "timed", "escort", "dungeon" (a dungeon's
--- quest or one that leads to it).
+-- quest or one that leads to it), "follow-up" (Core/FollowUps.lua took it after a hand-in).
 function Engine.AdviceHold(q)
 	if Own.classQuest(q) or Own.optionalClass(q) then return "class" end
+	if ns.FollowUps and ns.FollowUps.Took(q) then return "follow-up" end
 	local Q = ns.QuestDB
 	if Q and Q.TimeLimit and Q.TimeLimit(q) then return "timed" end
 	if Own.escortChoice(q) then return "escort" end

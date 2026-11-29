@@ -84,6 +84,33 @@ fn the_follow_up_of_the_quest_handed_in_is_taken_where_the_player_stands() {
 	assert_eq!(out, closed_after("AcceptQuest 483 nil"));
 }
 
+// Route advice must not call off course a quest this file took a moment ago (Engine.AdviceHold).
+#[test]
+fn route_advice_says_nothing_about_a_quest_the_follow_up_took() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: format!("w = stub.world; w.addMap(1429, {{ name = \"Elwynn Forest\", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }}); w.moveTo(1429, 48, 42); w.level = 5\n{IN_LOG}"),
+		addons: vec!["Polestar".into()],
+		script: [
+			TEST_PACK,
+			TEST_SOURCE,
+			ADD_RECORDS_LUA,
+			RECORDS,
+			&guide(),
+			"stub.login()",
+			&hand_in(
+				r#"
+			w.questDetail(2078, 483, { title = "The Second Step" })
+			stub.runTimers()
+			emit({ took = Polestar.FollowUps.Took(483), hold = Polestar.Engine.AdviceHold(483) or "none", other = Polestar.Engine.AdviceHold(999) or "none" })"#,
+			),
+		]
+		.join("\n"),
+		..Default::default()
+	});
+	assert_eq!(out[0], json!({ "took": true, "hold": "follow-up", "other": "none" }), "{out:?}");
+}
+
 #[test]
 fn a_follow_up_above_the_characters_level_is_closed_as_before() {
 	let out = run(
