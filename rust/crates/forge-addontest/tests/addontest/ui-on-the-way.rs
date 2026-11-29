@@ -227,11 +227,7 @@ fn the_toasts_name_opens_the_map_at_the_lines_place_with_a_marker() {
 	);
 	assert_eq!(out[0]["link"], true, "{out:?}");
 	assert_eq!(out[0]["opened"], json!([1429]), "{out:?}");
-	assert_eq!(
-		out[0]["marker"],
-		json!({ "map": 1429, "x": 47.6, "y": 70, "quest": 7, "pins": 1, "tip": "Kobold Camp Cleanup" }),
-		"the vermin's place, named by its quest"
-	);
+	assert_eq!(out[0]["marker"], json!({ "map": 1429, "x": 47.6, "y": 70, "quest": 7, "pins": 1, "tip": "Kobold Camp Cleanup" }), "the vermin's place, named by its quest");
 	assert_eq!(out[1], json!({ "opened": {}, "marker": false }), "in combat the map stays shut (an empty list emits as {{}}): {out:?}");
 }
 
