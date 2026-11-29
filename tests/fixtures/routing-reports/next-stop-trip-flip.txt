@@ -1,0 +1,133 @@
+Polestar routing report
+Arrow source: a trip: Next stop to Ashenvale · started 0:09 ago
+Arrow target: Ashenvale · Ashenvale (map 1440 @11.80,34.50 live) · 8582 yd straight, 791 s (13:11) by the travel planner · step 2 (guide step 3) (manual)
+Arrow state: instruction
+Guide goal: step 2 (guide step 3) goal 1 (goto) · Go to The road north to Splintertree Post · Ashenvale (map 1440 @71.10,68.10) · 7011 yd straight, 362 s (6:02) by the travel planner
+The arrow is NOT on the guide's goal · the arrow's target is 429 s farther than the guide's goal by the travel planner
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: a trip: Next stop to Ashenvale, started 0:09 ago · THE ARROW FOLLOWS THIS
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: none
+Arrow chain 4, an objective the arrow took: none
+Arrow chain 5, the guide's own goal: step 2 (guide step 3) goal 1 (goto)
+Trip: Next stop to Ashenvale · ends on arrival · also on Back to the guide, or any other target the arrow takes
+Trip started: 0:09 ago
+Trip target: Ashenvale · Ashenvale (map 1440 @11.80,34.50 live) · 8582 yd straight, 791 s (13:11) by the travel planner
+Guide window banner: trip
+Arrow changes, oldest first (the last 16 kept):
+  03:35:53 (92 s ago) · the guide's own next goal · Go to The road north to Splintertree Post · Ashenvale (map 1440 @71.10,68.10 live) · step 2 (guide step 3) goal 1 · because the guide moved to step 3 after the guide changed: no guide to forever/horde/05-stonetalon-mountains, the addon on its own, from Core/Engine.lua:21722 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget ...
+  03:35:54 (87 s ago) · an objective the arrow took by itself (Take nearby objectives) · Accept “Message to Freewind Post” · Thousand Needles (map 1441 @32.15,22.11 live) · step 28 (guide step -3) goal 4542 · because took the first line of the best path · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:213
+  03:36:49 (31 s ago) · the guide's own next goal · Go to The road north to Splintertree Post · Ashenvale (map 1440 @71.10,68.10 live) · step 2 (guide step 3) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:213
+  03:37:11 (9 s ago) · a trip: Next stop to Ashenvale · Ashenvale · Ashenvale (map 1440 @11.80,34.50 live) · step 2 (guide step 3) · because a trip started: Next stop to Ashenvale · set by you (a click) via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:213
+Who moved things: guide changes: 1 by the addon on its own · step changes: 1 by the addon on its own
+Guide changes, oldest first (the last 16 kept):
+  03:35:52 (92 s ago) · no guide to forever/horde/05-stonetalon-mountains · the addon on its own via Core/Engine.lua:21722
+Step changes, oldest first (the last 16 kept):
+  03:35:52 (92 s ago) · forever/horde/05-stonetalon-mountains: no step to step 3 · the addon on its own via Core/Engine.lua:11628 < Core/Engine.lua:11804 < Core/Engine.lua:21723
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is on
+Next stop: on · Fastest XP on · level-range guide yes · places shown this session: 1
+Next stop latest look: 12 s ago · card shown
+Next stop guide check: the guide's own arrow is 362 s away; the card stays quiet when it is under 300 s
+Next stop trip: to Ashenvale · started 0:09 ago · from the card shown 12 s ago
+Next stop weighed when the card showed (12 s ago) · level 25 · standing at no hub with quests · 0 players · dungeons skip · 17 places built, 14 ranked
+  1. Ashenvale (zone) · trip 791 s + work 3120 s = 65.2 min · 13 quests · 90.2% of a level · 1.38% a minute · chosen: nothing is left to do here, so the best rate wins
+  2. Duskwood (zone) · trip 760 s + work 4320 s = 84.7 min · 18 quests · 108.4% of a level · 1.28% a minute · lost: 1.28 a minute against the best's 1.38 (93%)
+  3. Hagar Lightninghoof (hub, in Thousand Needles) · trip 149 s + work 480 s = 10.5 min · 2 quests · 12.1% of a level · 1.15% a minute · lost: 1.15 a minute against the best's 1.38 (83%)
+  4. The Barrens (zone) · trip 64 s + work 1200 s = 21.1 min · 5 quests · 21.6% of a level · 1.03% a minute · lost: 1.03 a minute against the best's 1.38 (74%)
+  5. Silverpine Forest (zone) · trip 833 s + work 480 s = 21.9 min · 2 quests · 20.9% of a level · 0.95% a minute · lost: 0.95 a minute against the best's 1.38 (69%)
+  6. Stonetalon Mountains (zone) · trip 569 s + work 2880 s = 57.5 min · 12 quests · 52.7% of a level · 0.92% a minute · lost: 0.92 a minute against the best's 1.38 (66%)
+  7. Thunder Bluff (zone) · trip 216 s + work 960 s = 19.6 min · 4 quests · 15.9% of a level · 0.81% a minute · lost: 0.81 a minute against the best's 1.38 (58%)
+  8. Alterac Mountains (zone) · trip 1018 s + work 1200 s = 37.0 min · 5 quests · 25.2% of a level · 0.68% a minute · lost: 0.68 a minute against the best's 1.38 (49%)
+  9. Orgrimmar (zone) · trip 204 s + work 720 s = 15.4 min · 3 quests · 9.3% of a level · 0.60% a minute · lost: 0.60 a minute against the best's 1.38 (44%)
+  10. Dorn Plainstalker (hub, in Thousand Needles) · trip 191 s + work 240 s = 7.2 min · 1 quest · 3.1% of a level · 0.43% a minute · lost: 0.43 a minute against the best's 1.38 (31%)
+  and 4 more ranked below
+  Left out, dungeons: Shadowfang Keep, Blackfathom Deeps, Excavation Site: Wetlands · needs a group of 3 (you are 0) or Dungeons in my route not on Skip (it is skip)
+Course: log on, one planner holds the arrow on
+Course head: player (trip), 9 s ago, Go on the Next stop card
+Course standing: forever/horde/05-stonetalon-mountains is past at level 25 (guide levels 22 to 23), leads here: elsewhere
+Course decisions: the last 9, newest first (the log keeps 32)
+  03:37:11 player trip done place: Go on the Next stop card
+      wrote: nothing more
+  03:37:20 aim kept: no objective lines to weigh (62 polls in a row)
+  03:37:20 reorder kept: fewer than two steps can move (109 polls in a row)
+  03:36:25 reorder kept: in combat (38 polls in a row)
+  03:36:49 aim kept: the arrow is aimed elsewhere (a row, a click or the guide's pick) (59 polls in a row)
+      numbers: age 49, best 7.1, limit 15, lines 1, margin 1.3, release 1.5, secs 2.7, stops 4, trigger 3
+      won q:4542:accept (aim): xp 1.5, work 0s, walk 2.7s, score 7.1
+  03:36:00 aim kept: holding the line it took (13 polls in a row)
+      numbers: age 0, best 7.1, limit 15, lines 1, margin 1.3, release 1.5, secs 2.7, stops 4, trigger 3
+      won q:4542:accept (aim): xp 1.5, work 0s, walk 2.7s, score 7.1
+  03:35:54 aim aim done quest 4542: took a line
+      numbers: age 0, best 7.1, limit 15, lines 1, margin 1.3, release 1.5, secs 2.7, stops 4, trigger 3
+      won q:4542:accept (aim): xp 1.5, work 0s, walk 2.7s, score 7.1
+      wrote: step -3, quest 4542, goal accept, line take, 217 yd away
+  03:35:54 aim kept: no objective lines to weigh
+  03:36:06 reorder kept: fewer than two steps can move (27 polls in a row)
+Step reorder: on · live step 2 (guide step 3) · on screen the live step · fewer than two steps can move
+Reorder needs: a saving of 20 s to show a step, 30 s more to switch, under 5 s to go back
+Reorder window: step 2 (guide step 3), 0 quests
+Take nearby objectives: on · up to 15 s of extra walking · no objective lines to weigh (0 s ago)
+Arrow follows: the guide's own next goal
+Level pace: level 25, 73.3% into it · 0 XP/h now, 0 for the session
+Session: 1:32 long · 0 XP · 0 quests · 0 kills · 82:21 a level so far
+Averages: a kill pays ? XP · a quest pays ? XP
+XP counters: 0 XP events heard this session, none yet (nothing gave XP, or the counters do not run)
+Guide pace: On pace for level 26.1 by step 27
+Guide pace numbers: target level 23 at step 27 (guide step 39) · the steps up to it leave you at level 26.10 · 0.00 levels short (0 bars, 0 XP) · kind end
+Fastest XP: on
+Deathskips: setting off · in force no · no route planner plans a death
+Route advice: on · card can show
+Route advice pacing: no card yet · 0 cards in the last hour (at most 2) · at least 600 s apart · 0 quests told this session · quest log 21, so a detour over 240 s is off course
+  quest 3924 (off) · detour not measured · no advice: no detour measured
+  quest 6543 (off) · detour not measured · no advice: no detour measured
+  quest 1069 (off) · detour not measured · no advice: you chose Keep it
+  quest 1221 (off) · detour not measured · no advice: held: dungeon
+  quest 1013 (off) · detour not measured · no advice: held: dungeon
+  quest 1014 (off) · detour not measured · no advice: held: dungeon
+Improved guide order: on, applied to 9 guide(s) when the guides were read in
+Guide order, applied at load: forever/horde/03-silverpine-forest, 1 run(s) moved
+Guide order, applied at load: forever/horde/07-ashenvale, 1 run(s) moved
+Guide order, applied at load: forever/horde/30-40/03-stranglethorn-vale, 2 run(s) moved
+Guide order, applied at load: forever/horde/30-40/05-arathi-highlands, 1 run(s) moved
+Guide order, applied at load: forever/horde/40-50/01-stranglethorn-vale, 1 run(s) moved
+Guide order, applied at load: forever/horde/40-50/04-tanaris, 2 run(s) moved
+On the way: 22 While you're here candidates, 0 from steps the route passed · passed quests on the way on · flight step shown on
+Last line taken: quest 4542 (next), 3 s · toast shown
+Advice: on · 2 in the log: 2 taken, 0 skipped, 0 timed out, 0 let go, 0 replaced, 0 open
+Advice 2, 12 s ago: course from nextstop, reason nothing, place zone:1440, the guide's stop step 3 goal 1, 362 s away, 3 stops, words shown · take after 2 s
+Advice 1, 87 s ago: choice from next, reason next, quest 4542 step -3, the guide's stop step 3 goal 1, 3 s away, 3 stops, words shown · take after 7 s
+Land speed: on · run speed now 9.1 yd/s · kept on land 9.1 yd/s (38 readings, 28 faster than a plain run) · the latest 9.1 yd/s held 27 readings in a row, so it counts at once · the planner counts 9.1 yd/s on measured walks and 9.1 yd/s on straight lines (plain run 7.0 yd/s, straight lines at most 9.8 yd/s)
+Planner cost (ms; a slow run is over 4 ms):
+  While-here poll: 174 runs, 0.48 ms each, longest 3.05 ms, 0 slow
+  reorder poll: 174 runs, 0.05 ms each, longest 0.38 ms, 0 slow
+Routing settings: behavior.whileHere=on behavior.whileHereRadius=180 behavior.whileHereTurnins=on
+  behavior.whileHereTurninSeconds=20 behavior.whileHereAim=on behavior.whileHereAimSeconds=15
+  behavior.whileHereDungeons=on behavior.whileHereFlights=on behavior.whileHereGather=off
+  behavior.whileHereVendors=on behavior.stepReorder=on behavior.skipSlow=on behavior.skipGrey=on
+  behavior.dungeons=skip behavior.groupQuests=ask behavior.rareDrops=hide behavior.lostQuests=ask
+  behavior.routeChoice=ask nav.routeStyle=balanced nav.navRouting=on nav.travel=on
+Polestar 0.4.3.1 Beta · client 1.60.1 (71139) · enUS
+Tauren Druid · level 25 (73%) · Horde
+Guide: Ashenvale & Silverpine Forest (forever/horde/05-stonetalon-mountains) · pack Polestar Gui...
+Step 2 of 27 (guide step 3): Into Ashenvale
+[>] Go to The road north to Splintertree Post · map 1440 @71.10,68.10
+Arrow: Ashenvale · 8582 yd · a trip: Next stop to Ashenvale map 1440 @11.80,34.50 live
+Where: Thousand Needles · map 1441 @22.10,31.31 live · height zero
+Routes: balanced
+Travel: Hearth to The Crossroads: saves 5 min 0:15 · Walk to Ashenvale 3:34 · Walk to Ashenvale 1:10 · Ashenvale 11:48 · faster with the flight path at Zoram'gar Outpost, Ashenvale
+Walked where the map says blocked: map 1441 @31.05,29.87 live (1 steps)
+Flight paths: 6 known here · flight map opened here · Camp Taurajo, The Barrens, Crossroads, The Barrens, Moonglade, Orgrimmar, Durotar, Ratchet, The Barrens, Thunder Bluff, Mulgore
+While here: none · radius 180 yd · hand-ins 20 s · 22 candidates · nearest quest 1131, sell or repair, 387 yd: out of radius
+Errors: none
+Quest log 21/40: 888 0/2, 907 done, 3924 0/1, 6543 0/3, 4021 0/1, 1069 0/1, 95774 0/1, 1060 done, 6382 done, 1483 done, 868 0/1, 843 0/3, 97250 0/2, 893 0/3, 879 0/3, 1131 0/1, 1221 3/4, 1013 0/1, ...
+Settings: profile Default (account) · 25 changed
+behavior.fastestXp=on behavior.rareDrops=optional->hide behavior.routeAdvice=on behavior.skipSlow=on
+behavior.stepReorder=on behavior.stepReorderXp=on behavior.whileHereAim=on
+behavior.whileHereDungeons=on party.panel=off qol.pingTarget=on gear.spec.MAGE=auto->arcane
+arcade.game=freedoom->skyjewels free.pick=near->xp mobMarkers.enabled=off
+looks: skin=aurora scheme=aurora · 4 positions moved · 5 other looks
+Log:
+> 03:35:48 unknown event LEARNED_SPELL_IN_TAB
+> 03:35:48 unknown event PHASE_SHIFT_CHANGED
+> 03:35:48 ground: client build 71139 is newer than the enemy-town data (70532, 70959); the arrow s...
+> 03:35:48 unknown event LEARNED_SPELL_IN_TAB
+> 03:35:54 Arrival: no player height from the game (zero): a point with a height is reached by map ...
