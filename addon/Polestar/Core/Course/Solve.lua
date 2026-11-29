@@ -119,7 +119,9 @@ end
 -- guide's and scores lower. `lock`: the first unit stays where it is (an order that starts with it).
 local function improve(n, cap, lock)
 	local cur, cand = CUR, CAND
-	local score = measure(cur, n)
+	local score, t0 = measure(cur, n)
+	-- A start that takes longer than `cap` is no answer yet: any order within it, found by a move, beats it.
+	if score and t0 > cap + 1e-9 then score = math.huge end
 	local lo = lock and 2 or 1
 	for _ = 1, Solve.PASSES do
 		local better = false
@@ -139,7 +141,7 @@ local function improve(n, cap, lock)
 						for k = n, j + len + 1, -1 do cand[k] = cand[k - len] end
 						for k = 1, len do cand[j + k] = cur[i + k - 1] end
 						local s, t = measure(cand, n)
-						if s and t <= cap + 1e-9 and s < score - Solve.EPS * (1 + score) then
+						if s and t <= cap + 1e-9 and (score == math.huge or s < score - Solve.EPS * (1 + score)) then
 							for k = 1, n do cur[k] = cand[k] end
 							score, better = s, true
 						end
@@ -202,20 +204,17 @@ local function startingWith(n, h, cap)
 			CUR[m] = i
 		end
 	end
-	local s, t = measure(CUR, n)
-	if not s then
-		-- The guide's order with h first breaks a rule: put h after what it needs (the lowest valid place), else none.
-		return nil
-	end
-	if t > cap + 1e-9 then return nil end
-	return improve(n, cap, true)
+	-- The guide's order with h first breaks a rule, or no order that starts with h takes no longer than `cap`: none.
+	if not measure(CUR, n) then return nil end
+	local s = improve(n, cap, true)
+	return s < math.huge and s or nil
 end
 
 function Solve.Best(n, px, py)
 	if n > Solve.MAX then n = Solve.MAX end
-	for i = 1, Solve.MAX do FIRST[i] = nil end
 	Solve.mode, Solve.forced, Solve.evals = "walk", false, 0
 	if n < 2 then
+		for i = 1, Solve.MAX do FIRST[i] = nil end
 		Solve.cost, Solve.base = 0, 0
 		return nil
 	end
@@ -223,8 +222,9 @@ function Solve.Best(n, px, py)
 	if stamp and LAST.stamp == stamp and LAST.n == n and LAST.held == held and Solve.now - LAST.at < Solve.AGE
 		and dist(px, py, LAST.px, LAST.py) < Solve.MOVE then
 		Solve.mode = LAST.mode
-		return ORDER[1]
+		return ORDER[1] -- Solve.first, cost and base stand as the last solve left them (the same `held`)
 	end
+	for i = 1, Solve.MAX do FIRST[i] = nil end
 	LAST.stamp, LAST.n, LAST.held, LAST.px, LAST.py, LAST.at = stamp, n, held, px, py, Solve.now
 	prepare(n, px, py)
 	local per = Solve.per or 1

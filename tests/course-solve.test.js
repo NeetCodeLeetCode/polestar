@@ -153,3 +153,17 @@ test('twelve units solve fast enough to run in a poll', () => {
 		emit({ ms = (os.clock() - t0) / 5 * 1000, evals = S.evals })`);
 	assert.ok(out.ms < 60, `${out.ms} ms for ${out.evals} orders`);
 });
+
+test('a cached answer keeps the score of the order that starts with the held unit', () => {
+	const [out] = run(`
+		fill(8, false)
+		S.held, S.stamp, S.now = 3, 'a', 100
+		S.Best(8, 0, 0)
+		local first = S.first[3]
+		S.now = 101
+		S.Best(8, 5, 5)
+		emit({ first = first, again = S.first[3], evals = S.evals })`);
+	assert.ok(out.first != null, 'the first solve scores an order that starts with unit 3');
+	assert.equal(out.evals, 0, 'the second call answered from the last solve');
+	assert.equal(out.again, out.first, 'and left the held unit\'s score as it was');
+});

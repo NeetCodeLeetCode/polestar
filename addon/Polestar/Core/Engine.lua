@@ -17916,12 +17916,17 @@ function Own.orderPoll(c, px, py)
 			return Own.orderRelease(true) or moved
 		end
 		local mine = Order.first[held]
-		if best == held and saved >= Own.ORDER_RELEASE then
+		-- The live order keeps the goal it leads to for as long as the best order starts with it: what the best order
+		-- saves over the guide's also counts the units after the first, which jump as the player moves, so it cannot
+		-- decide whether to let go of the first (the arrow went back and forth between two goals).
+		if best == held and (live or saved >= Own.ORDER_RELEASE) then
 			st.why = "showing the step that walks least"
 			return moved
 		end
 		-- Another first step only for one that saves ORDER_SWITCH seconds more than this one does.
-		if not mine or (mine - Order.cost) * per >= Own.ORDER_SWITCH or (Order.base - mine) * per < Own.ORDER_RELEASE then
+		-- The live order lets the goal go only for a better first one (what the order that starts with this goal saves over
+		-- the guide's also counts the units after it, so it cannot say that the guide's order is as good).
+		if not mine or (mine - Order.cost) * per >= Own.ORDER_SWITCH or (not live and (Order.base - mine) * per < Own.ORDER_RELEASE) then
 			if best ~= 1 and not (live and win[best].s == computed) and saved >= Own.ORDER_TAKE and not Own.orderDropped(st, win[best].s) then
 				st.why = "moved to another first step: it saves more than the shown one"
 				return Own.orderTake(win[best].s, Own.orderPlan(win, Order.order, n, live), Own.orderFar(Order, best, px, py), live and win[best].goal or nil)
