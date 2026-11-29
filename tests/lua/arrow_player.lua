@@ -464,6 +464,14 @@ function ARROW.run(o)
 	local function jumpCost(c)
 		return SIM_TRAVEL.crossing(pc, pa, pb, c, w.faction) or 300
 	end
+	-- The game gives the player control again after a flight, a boat or zeppelin ride, a jump or a hearth:
+	-- PLAYER_CONTROL_GAINED, on which the Engine picks the goals' places again from where the player stands (Engine.lua,
+	-- contextGen). SIM_NO_LANDING=1: not fired, as before.
+	local function landed()
+		if os and os.getenv and os.getenv("SIM_NO_LANDING") == "1" then return end
+		m.landings = (m.landings or 0) + 1
+		stub.fire("PLAYER_CONTROL_GAINED")
+	end
 	local function travelLeg(c, a, b)
 		local p = SIM_TRAVEL.plan({ c = pc, a = pa, b = pb, tc = c, ta = a, tb = b, speed = speed0(), known = known, inn = bound, wait = math.max(0, hearthReady - now), other = pc ~= c and jumpCost(c) or nil, faction = w.faction })
 		if not p then return end
@@ -472,6 +480,7 @@ function ARROW.run(o)
 			spend(p.walk1, "work", "walk." .. legPurpose)
 			spend(p.yd / SIM_TRAVEL.FLIGHT_SPEED + SIM_TRAVEL.FLIGHT_OVERHEAD, "work", "flight")
 			put(p.to.map, p.to.wx, p.to.wy)
+			landed()
 			pc = p.to.c
 			m.flights = (m.flights or 0) + 1
 			trace(("planned a flight of %.0f yd to node %s"):format(p.yd, tostring(p.to.id)))
@@ -481,6 +490,7 @@ function ARROW.run(o)
 			hearthReady = now + HEARTH_COOLDOWN
 			local inn = bound
 			if inn.f == "e" then put(inn.map, inn.wx, inn.wy) else w.moveTo(inn.map, inn.x, inn.y); pa, pb = inn.wx, inn.wy end
+			landed()
 			pc = inn.c
 			m.hearths = (m.hearths or 0) + 1
 			trace(("hearthed to %s"):format(tostring(inn.names and inn.names[1])))
@@ -496,12 +506,14 @@ function ARROW.run(o)
 			spend(secs, "work", "boat")
 			trace(("rode %.0f s to map %s"):format(secs, tostring(land.map)))
 			if land.f == "e" then put(land.map, land.wx, land.wy) else w.moveTo(land.map, land.x, land.y); pa, pb = land.wx, land.wy end
+			landed()
 			pc = land.c
 			return
 		end
 		spend(60 + math.min(240, (pa and hypot(a - pa, b - pb) or 2000) / 25), "work", "jump")
 		trace(("jump to map %s (frame %s) zone before %s"):format(tostring(map), tostring(FRAMES[map] ~= nil), tostring(w.zone)))
 		put(map, a, b)
+		landed()
 		pc = c
 	end
 
