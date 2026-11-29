@@ -103,3 +103,17 @@ fn the_step_reads_as_written_when_the_route_flies_from_the_named_flight_master_o
 	assert_eq!(lines(&flies_from(80)), written, "the route flies from Ratchet, as the guide says");
 	assert_eq!(lines(r#"Polestar.Set("fork.travelShown", false)"#), written, "My features > Show the way the arrow takes on a flight step, off");
 }
+
+#[test]
+fn a_landing_not_learned_yet_says_so_instead_of_faster() {
+	// The Crossroads flight point not learned: the planner never flies to it, so the route walks, and the lines say
+	// why: not that walking is faster.
+	assert_eq!(
+		lines("KNOWN[25] = nil"),
+		json!({
+			"arrow": [2, "fly"],
+			"goto": ["skipped", "Not needed: you have not learned the flight point at Crossroads yet, so the arrow walks there."],
+			"fly": ["active", "The arrow walks there: you have not learned this flight point yet."],
+		})
+	);
+}
