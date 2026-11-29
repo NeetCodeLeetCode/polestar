@@ -500,9 +500,7 @@ pub fn place_ride(model: &Model, walks: &dyn Walks, seed: &Order, events: &[Even
 		return (seed.clone(), None);
 	}
 	// v1's riding line: its event (the first of a trainer of the start's).
-	let Some((k, &(npc, pt))) =
-		events.iter().enumerate().find_map(|(k, e)| (e.t == crate::seq::Ev::Ride).then_some(k).and_then(|k| e.npc.and_then(|n| run.riding.iter().find(|r| r.0 == n)).map(|r| (k, r))))
-	else {
+	let Some((k, &(npc, pt))) = events.iter().enumerate().find_map(|(k, e)| (e.t == crate::seq::Ev::Ride).then_some(k).zip(e.npc.and_then(|n| run.riding.iter().find(|r| r.0 == n)))) else {
 		return (seed.clone(), None);
 	};
 	let ride = crate::Step { kind: K_RIDE, q: 0, task: npc as i32, pt };
