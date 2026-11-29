@@ -461,6 +461,38 @@ test('the routing report shows each decision with its numbers, offers, why one l
 	assert.ok(out.text.indexOf('reorder view released') < out.text.indexOf('aim aim done'), out.text);
 });
 
+test('Standing reads the level facts of a guide once: ahead, in range, past the top, outgrown', () => {
+	const [out] = run(`
+		local S = C.Standing
+		local G = { Levels = function(g) return g.lo, g.top end }
+		local E = { Outgrown = function(g, p) return g.top ~= nil and (p.level or 1) >= g.top + 3 end }
+		local function state(lo, top, level)
+			local g = { lo = lo, top = top }
+			local s = S.Level(g, { level = level }, E, G)
+			return s .. (S.InReach(g, { level = level }, E, G) and "+" or "-")
+		end
+		emit({
+			ahead = state(20, 30, 10), edge = state(11, 20, 10), inside = state(10, 20, 15),
+			past = state(10, 20, 21), outgrown = state(10, 20, 23), none = state(nil, nil, 5),
+		})`);
+	assert.deepEqual(out, { ahead: 'ahead-', edge: 'in+', inside: 'in+', past: 'past+', outgrown: 'outgrown-', none: 'in+' });
+});
+
+test('Standing says whether a guide leads on here: outgrown, no arrow, another zone, or fits', () => {
+	const [out] = run(`
+		local S = C.Standing
+		local E = { Outgrown = function(g, p) return g.old == true end }
+		local function leads(g, wp, zone)
+			local ok, code = S.Leads(g, { level = 20 }, wp, zone, E)
+			return tostring(ok) .. ":" .. code
+		end
+		emit({
+			fits = leads({}, { map = 1429 }, 1429), elsewhere = leads({}, { map = 1429 }, 1411), noZone = leads({}, { map = 1429 }, nil),
+			old = leads({ old = true }, { map = 1429 }, 1429), nothing = leads({}, nil, 1429), noMap = leads({}, {}, 1429),
+		})`);
+	assert.deepEqual(out, { fits: 'true:fits', elsewhere: 'false:elsewhere', noZone: 'false:elsewhere', old: 'false:outgrown', nothing: 'false:nothing', noMap: 'false:nothing' });
+});
+
 test('the head is the move that holds the arrow: a copy with its reason and what it wrote, whatever the log and the claims say', () => {
 	for (const fork of ['courseClaims = true', 'courseClaims = false', 'routingReport = false']) {
 		const [out, out2] = run(

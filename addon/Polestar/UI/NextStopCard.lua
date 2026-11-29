@@ -230,26 +230,14 @@ function NSC.Enabled()
 	return ns.Get("behavior.nextStop") == true and FX ~= nil and FX.On() and E ~= nil and E.IsLeveling ~= nil and E.IsLeveling() == true
 end
 
--- The zone a map is in: the map, or the zone above a cave, a town or another micro map (Compat.GetUnitZone's climb).
-local function zoneOf(map)
-	for _ = 1, 12 do
-		local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
-		if not info or (info.mapType or 3) <= 3 or not info.parentMapID or info.parentMapID == 0 then break end
-		map = info.parentMapID
-	end
-	return map
-end
-
--- Whether the guide leads on here: it still fits the character's level (Engine.Outgrown) and its own arrow is in the
--- zone the player stands in. Its order is then the plan, however far its next goal is: the card is for a guide with
--- nothing here (outgrown, or its next goal in another zone).
+-- Whether the guide leads on here: it still fits the character's level and its own arrow is in the zone the player
+-- stands in (Course.Standing.Leads). Its order is then the plan, however far its next goal is: the card is for a
+-- guide with nothing here (outgrown, or its next goal in another zone).
 function NSC.GuideLeads()
 	local E, C = ns.Engine, ns.Compat
 	local g = E and E.GetGuide and E.GetGuide()
 	local wp = g and E.GetWaypoint and E.GetWaypoint()
-	if not (wp and wp.map) or E.Outgrown(g, C.GetPlayerInfo()) then return false end
-	local zone = C.GetUnitZone and C.GetUnitZone("player")
-	return zone ~= nil and zoneOf(wp.map) == zone
+	return (ns.Course.Standing.Leads(g, C.GetPlayerInfo(), wp, C.GetUnitZone and C.GetUnitZone("player"), E))
 end
 
 -- Seconds to the guide's own arrow, nil without one.
