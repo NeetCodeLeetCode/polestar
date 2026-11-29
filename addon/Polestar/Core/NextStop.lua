@@ -18,6 +18,8 @@
 -- Rules:
 --   Finish the hub before leaving it: the top is another place only when its rate is NS.LEAVE_MARGIN times the rate of
 --   staying or more. With nothing left to do here, any place with a rate beats staying.
+--   A place within NS.NEAR_SECS of walking counts like staying: a far best place is the top only when its rate is
+--   NS.LEAVE_MARGIN times the rate of the best near place or more.
 --   A dungeon is a candidate only with NS.GROUP_MIN players, or when `dungeons` is not "skip".
 --   Hardcore: the filter above, forced, whatever the caller passes.
 -- The numbers are first guesses. The speed test and the in-game test set them.
@@ -29,6 +31,7 @@ local NS = {}
 ns.NextStop = NS
 
 NS.LEAVE_MARGIN = 1.5 -- the next place must be this many times as good as staying
+NS.NEAR_SECS = 180 -- a place this near (the trip in seconds) is not left for a far one that pays less than the margin
 NS.GROUP_MIN = 3 -- players that make a dungeon a candidate by themselves
 NS.HC_ABOVE = 2 -- levels above the player a Hardcore character takes at most
 
@@ -61,6 +64,18 @@ local function entry(state, place, trip)
 	return { place = place, xp = xp, minutes = minutes, rate = minutes > 0 and xp / minutes or 0, quests = n }
 end
 
+-- The best place, or the best near place when the best is far and does not pay NS.LEAVE_MARGIN times as much.
+local function nearer(ranked, best)
+	if not best or (best.place.tripSecs or 0) <= NS.NEAR_SECS then return best end
+	for _, e in ipairs(ranked) do
+		if e ~= best and (e.place.tripSecs or 0) <= NS.NEAR_SECS then
+			if best.rate < e.rate * NS.LEAVE_MARGIN then return e end
+			break
+		end
+	end
+	return best
+end
+
 function NS.Rank(state, places)
 	local ranked = {}
 	for _, place in ipairs(places or {}) do
@@ -80,7 +95,7 @@ function NS.Rank(state, places)
 	local top
 	if stay then
 		stay.reason = NS.STAY
-		local best = ranked[1]
+		local best = nearer(ranked, ranked[1])
 		if best and best.rate >= stay.rate * NS.LEAVE_MARGIN then
 			best.reason = NS.LEAVE
 			top = best
@@ -88,7 +103,7 @@ function NS.Rank(state, places)
 			top = stay
 		end
 	else
-		top = ranked[1]
+		top = nearer(ranked, ranked[1])
 		if top then top.reason = NS.BEST end
 	end
 	for _, e in ipairs(ranked) do

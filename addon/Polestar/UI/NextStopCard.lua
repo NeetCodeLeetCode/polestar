@@ -13,7 +13,8 @@
 --
 -- Shown only while Fastest XP is on, in a level-range guide, with the guide's own arrow at least
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
--- for each place and level. An answer holds longer: Go, Later or the close button for a place holds for the levels of
+-- for each place and level, and not within NSC.GAP seconds of a card for another place (unless the level or the zone
+-- changed). An answer holds longer: Go, Later or the close button for a place holds for the levels of
 -- the place's zone guide (NSC.Band), so the card does not ask again at the next level. What was shown and answered
 -- is kept for the character (CharState().nextStop), so a reload or a new login does not ask again either.
 -- A Hardcore character gets the filter of Core/NextStop.lua. Never while the guide
@@ -50,6 +51,7 @@ NSC.KIND = "nextstop"
 NSC.ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Map\\icon-flightmaster"
 NSC.EVERY = 20 -- seconds between looks
 NSC.NEAR_SECS = 300 -- the guide's arrow this near: the guide has work here, so no card
+NSC.GAP = 600 -- seconds after a card before the card for another place, unless the level or the zone changed
 
 ns.RegisterDefaults("behavior", { nextStop = true })
 
@@ -57,6 +59,7 @@ NSC.HOLD_EVERY = 1 -- seconds between looks at the guide's arrow while a trip is
 NSC.WAIT_MAX = 900 -- seconds a trip waits for the guide at most
 NSC.GUIDE_FIRST = { accept = true, turnin = true, complete = true, kill = true, collect = true, interact = true, use = true }
 
+local lastCard -- the last card shown this session: { at, level, zone }
 local trip -- the trip Go started: { place, rate, target, waiting = GetTime() while it waits for the guide }
 local holding -- NSC.Hold's ticker while a trip is on, or nil: with no trip it does not tick
 
@@ -79,7 +82,7 @@ end
 function NSC.Reset()
 	local st = ns.CharState()
 	st.nextStop = nil
-	trip = nil
+	trip, lastCard = nil, nil
 end
 
 -- The places shown, "level:place" keys (the routing report).
@@ -365,8 +368,14 @@ function NSC.Look()
 	if heard == "shown" then return note("no card: this place was shown at this level", ctx) end
 	local cur = T.current
 	if cur and cur.kind ~= NSC.KIND then return note("no card: another card is showing", ctx) end
+	-- The ranking moves as the player walks: one card for a place, then a wait, so two places do not take turns.
+	local zone = ns.Compat.GetUnitZone and ns.Compat.GetUnitZone("player")
+	if lastCard and lastCard.level == p.level and lastCard.zone == zone and GetTime() - lastCard.at < NSC.GAP then
+		return note(format("no card: another place was shown %d s ago", math.floor(GetTime() - lastCard.at)), ctx)
+	end
 	local m = NSC.Model(top, r.stay)
 	if T.ShowCard(m) then
+		lastCard = { at = GetTime(), level = p.level, zone = zone }
 		store().shown[top.place.id] = p.level
 		if ns.Advice then m.logged = ns.Advice.Told(m.advice, m.said) end
 		note("card shown", ctx, true)

@@ -21,8 +21,8 @@ A quest is "slow" only when the hand-written list names it (`data/codex/slow-que
 
 | Card | When | Buttons |
 |---|---|---|
-| Off course | A quest in the log that no guide of the route uses adds more than 240 seconds (120 with 36 quests in the log). | Abandon, Keep it |
-| Missed pickup | A quest placement passed as skipped earlier. Its giver adds 240 seconds or less: "We recommend taking it". More: "We recommend leaving it". | Take it, Leave it |
+| Off course | A quest in the log that no guide of the route uses adds more than 240 seconds (120 with 36 quests in the log), and the quest pays less than 1% of a level for each minute of the detour. | Abandon, Keep it |
+| Missed pickup | A quest placement passed as skipped earlier. Its giver adds 60 seconds or less: "We recommend taking it". More than 240 seconds: "We recommend leaving it". Between the two: no card. | Take it, Leave it |
 | Slow quest | A quest in the log that the hand-written list names. | Abandon, Keep it |
 
 Abandon asks the game's own confirmation (`Compat.AskAbandonQuest`).

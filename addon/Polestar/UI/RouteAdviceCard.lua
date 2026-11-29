@@ -68,6 +68,15 @@ local function progressOf(q)
 	return need > 0 and have / need or 0
 end
 
+-- What quest q pays, percent of the level's bar, or nil when the client and the Codex have no figure.
+local function pctOf(q)
+	local lv, level = ns.Levels, ns.Lookup.PlayerInfo().level
+	local bar = lv and lv.LEVEL_XP and lv.LEVEL_XP[level]
+	local xp = ns.Course and ns.Course.Score and ns.Course.Score.QuestXp(q, level, ns.Engine.GetGuide and ns.Engine.GetGuide())
+	if not (xp and bar and bar > 0) then return nil end
+	return xp / bar * 100
+end
+
 local function ageOf(q)
 	return taken[q] and now() - taken[q] or nil
 end
@@ -86,7 +95,7 @@ function RAC.Entries()
 		local q = r.quest
 		local e = { kind = "off", quest = q, title = r.title or C.GetQuestTitle(q) or "", ready = r.ready, kept = mine[q] == true,
 			progress = progressOf(q), age = ageOf(q), hold = E.AdviceHold(q) }
-		if not (e.ready or e.kept or e.hold) then e.seconds = E.QuestDetour(q) end
+		if not (e.ready or e.kept or e.hold) then e.seconds, e.pct = E.QuestDetour(q), pctOf(q) end
 		out[#out + 1] = e
 	end
 	for _, q in ipairs(List and List.Slow and C.GetLogQuests() or {}) do
