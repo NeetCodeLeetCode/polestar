@@ -212,7 +212,7 @@ end
 -- The step reorder's lines: whether it is on, what it chose and why, the walking it
 -- measured and what it needs to move a step.
 local function reorderLines(r, add)
-	local head = "Step reorder: " .. onOff(r.on)
+	local head = (r.liveOrder and "Live order: " or "Step reorder: ") .. onOff(r.on)
 	if r.on then
 		head = head .. (" · live %s"):format(r.live and stepName(r.live) or "none")
 		head = head .. (" · on screen %s"):format(r.shown and stepName(r.shown) or "the live step")
@@ -232,6 +232,7 @@ local function reorderLines(r, add)
 			stepList(last.order), fixed(last.saved), floor((last.cost or 0) + 0.5), floor((last.base or 0) + 0.5), last.ago))
 	end
 	add(("Reorder needs: a saving of %d s to show a step, %d s more to switch, under %d s to go back"):format(r.take, r.switch, r.release))
+	if r.liveOrder then add(("Live order: %d goals in the window, in the order of their steps; the arrow leads to the best order's first goal"):format(#(r.window or {}))) end
 	if r.plan then add("Reorder plan: " .. stepList(r.plan)) end
 	local win = {}
 	for i, w in ipairs(r.window or {}) do

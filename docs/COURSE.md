@@ -58,6 +58,20 @@ moved nothing ("kept"). Each entry holds:
 A planner that gives the same answer poll after poll folds into one entry that counts the polls, so the ring keeps the
 moves. A planner passes its numbers in the `detail` table. The Course copies only numbers and words from it.
 
+## Live order
+
+`fork.liveOrder` (My features, off by default) builds the order of the next goals from the character as it is now.
+It is the step reorder's poll and hold rules with two changes: a unit is one goal of a step, and the solver is
+`Core/Course/Solve.lua`. Solve moves runs of one to three goals to better places, starting from the guide's order.
+It scores an order by the seconds an XP point waits, keeps each quest's accept before its work and its work before its
+hand-in, keeps the log under its room, and takes no longer in all than the guide's order. The guide's order wins every tie.
+
+- The window is the open goals, up to `Solve.MAX`, of the steps from the live step on that can move. A flight, hearth, level
+  wait, training step, escort, timed quest, group question, `when` or `skipto` step, or another continent ends the window.
+- The arrow leads to the best order's first goal. Its step goes on screen with the reorder's view, and `Own.liveGoal`
+  tells `findWaypoint` which goal of that step to lead to. The guide, its steps and its saved progress never change.
+- Walks are timed at the speed the player keeps on land when `fork.landSpeed` is on.
+
 ## The report
 
 The routing report prints a Course section: the switches, the holder and the decisions, newest first, each with its

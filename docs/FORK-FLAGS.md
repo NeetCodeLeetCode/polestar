@@ -47,3 +47,4 @@ and the page row to `settings-controls.json`.
 | resetEverything | Reset everything | `Engine.ResetProgress`, the menu row |
 | routingReport | Copy routing report | the menu row, `/polestar routing`, the Course decision log |
 | courseClaims | One planner holds the arrow | `Own.move` in `Engine.lua` |
+| liveOrder | The next goals of the guide in the order that pays XP soonest, built from the character as it is now | `Own.liveOn` in `Own.orderFill` and `Own.orderPoll`, `Core/Course/Solve.lua` |

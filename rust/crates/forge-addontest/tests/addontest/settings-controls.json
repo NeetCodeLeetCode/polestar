@@ -2529,6 +2529,14 @@
    ]
   },
   {
+   "id": "fork.liveOrder",
+   "kind": "toggle",
+   "label": "Live order",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "fork.deathskipCap",
    "kind": "toggle",
    "label": "Deathskips stop at level 10",
