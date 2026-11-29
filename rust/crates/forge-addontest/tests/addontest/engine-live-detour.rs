@@ -439,13 +439,12 @@ fn lowering_the_seconds_limit_hands_the_line_back() {
 	assert_eq!(out, vec![json!(V), json!("1:1")]);
 }
 
-#[test]
-fn walking_away_from_a_held_line_hands_it_back_and_it_rests() {
-	// With a wide reach, the player walks 75 yd back from the vermin after getting to 155 yd of them: past the 60 yd
-	// the arrow tolerates, so it goes back to the guide and does not take the line again for 30 s.
-	let out = run(
+// With a wide reach, the player walks 75 yd back from the vermin after getting to 155 yd of them: past the 60 yd
+// the arrow tolerates, so it goes back to the guide.
+fn walk_away(fork_claims: &str) -> Vec<Value> {
+	run(
 		&guide("", OFF_THE_WAY, ""),
-		&format!("{ON}\n{WIDE}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400"),
+		&format!("{ON}\n{WIDE}\nPolestar.Set(\"behavior.whileHereRadius\", 400); Polestar.Set(\"fork.courseClaims\", {fork_claims}); flush()\n{XP}; XP[7] = 400"),
 		&format!(
 			r#"
 		{ABREAST}
@@ -457,8 +456,18 @@ fn walking_away_from_a_held_line_hands_it_back_and_it_rests() {
 		stub.advance(30)
 		emit(wp())"#
 		),
-	);
-	assert_eq!(out, vec![json!(V), json!("1:1"), json!("1:1"), json!(V)]);
+	)
+}
+
+#[test]
+fn walking_away_from_a_held_line_hands_it_back_and_it_rests_until_the_step_changes() {
+	// The Course rests the line until the live step changes: 40 s later it is still not taken.
+	assert_eq!(walk_away("true"), vec![json!(V), json!("1:1"), json!("1:1"), json!("1:1")]);
+}
+
+#[test]
+fn with_one_planner_holding_the_arrow_off_the_line_rests_for_30_s_only() {
+	assert_eq!(walk_away("false"), vec![json!(V), json!("1:1"), json!("1:1"), json!(V)]);
 }
 
 #[test]

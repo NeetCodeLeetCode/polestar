@@ -2473,6 +2473,14 @@
    ]
   },
   {
+   "id": "fork.courseClaims",
+   "kind": "toggle",
+   "label": "One planner holds the arrow",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "fork.capitalHandins",
    "kind": "toggle",
    "label": "Hand-ins across a capital",
