@@ -4,6 +4,7 @@
 -- cue). Plain strings in, strings with a colour escape out: no frames.
 --
 --   UI.AdviceStyle.Gain(text) -> text in the success colour; nil for nil or ""
+--   UI.AdviceStyle.Detour(text) -> text in the detour colour (a modified route: Core/Detour.lua); nil for nil or ""
 --   UI.AdviceStyle.Mark(text, part) -> text with its first plain part in the success colour; text itself when it has
 --                                      none (a number a language wrote another way)
 
@@ -13,13 +14,18 @@ local UI, Theme = ns.UI, ns.Theme
 local AS = {}
 UI.AdviceStyle = AS
 
-local function wrap(text)
-	return "|c" .. Theme.Hex("success") .. text .. "|r"
+local function wrap(text, token)
+	return "|c" .. Theme.Hex(token or "success") .. text .. "|r"
 end
 
 function AS.Gain(text)
 	if type(text) ~= "string" or text == "" then return nil end
 	return wrap(text)
+end
+
+function AS.Detour(text)
+	if type(text) ~= "string" or text == "" then return nil end
+	return wrap(text, "detour")
 end
 
 function AS.Mark(text, part)

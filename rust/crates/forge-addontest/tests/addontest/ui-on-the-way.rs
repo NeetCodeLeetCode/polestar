@@ -67,7 +67,7 @@ end
 
 // The toast's rule for a small line (OTW.Small) is off in most tests: the stub world's line is on the way, 0 s off the
 // guide's path, which the real rule takes without a toast. The tests of that rule use run_real.
-const LOUD: &str = r#"Polestar.OnTheWay.QUIET_SECS, Polestar.OnTheWay.MIN_PCT = -1, 0"#;
+const LOUD: &str = r#"Polestar.OnTheWay.QUIET_SECS, Polestar.OnTheWay.MIN_PCT, Polestar.Detour.MIN_SECS = -1, 0, -1"#;
 
 fn run(setup: &str, script: &str) -> Vec<Value> {
 	run_with(&format!("{LOUD}\n{setup}"), script)
@@ -121,10 +121,10 @@ fn the_toast_says_what_the_arrow_took_and_why_and_asks_for_no_press() {
 	assert_eq!(out[1], json!({ "from": "auto", "toast": false, "held": 7 }), "nobody pressed: the toast goes, the arrow keeps the line");
 }
 
-// A line with little walking, or that pays a small share of the level, is taken without a toast (OTW.Small); the
-// strip in the guide window still says where the arrow leads.
+// A line with little walking is taken without a toast (OTW.Small) and without a strip: the arrow's path is the same
+// (Detour.MIN_SECS). The record still says why there was no toast.
 #[test]
-fn a_small_line_is_taken_without_a_toast_and_the_strip_says_it() {
+fn a_small_line_is_taken_without_a_toast_or_a_strip() {
 	let out = run_real(
 		"",
 		r#"
@@ -137,7 +137,7 @@ fn a_small_line_is_taken_without_a_toast_and_the_strip_says_it() {
 	assert_eq!(out[0]["toast"], false, "{out:?}");
 	assert_eq!(out[0]["told"], false, "{out:?}");
 	assert_eq!(out[0]["why"], "10 s or less of extra walking", "{out:?}");
-	assert_eq!(out[0]["strip"], "Route now: Kobold Vermin, then Young Wolf", "{out:?}");
+	assert_eq!(out[0]["strip"], false, "a line that adds under 3 s changes nothing to show: {out:?}");
 }
 
 #[test]
@@ -369,4 +369,48 @@ fn the_toast_says_the_xp_the_quest_pays_not_the_arrows_weight() {
 	assert!(out[0]["toast"].as_str().unwrap_or_default().contains("about 450 XP"), "{out:?}");
 	let unknown = run("", r#"at(47.6, 62); at(47.6, 62); emit({ xp = Polestar.OnTheWay.Last().xp or false })"#);
 	assert_eq!(unknown[0]["xp"], false, "no reward known, no XP said: {unknown:?}");
+}
+
+// Lines taken one after the other read as one modified route: a line the arrow lets go stays said for Detour.HOLD.
+#[test]
+fn a_line_let_go_stays_said_for_a_moment_so_the_strip_does_not_blink() {
+	let out = run(
+		"",
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		Polestar.OnTheWay.Let("test")
+		stub.advance(0.5)
+		emit({ held = E.HeldLine() ~= nil, strip = strip() })
+		stub.advance(2.5)
+		emit({ strip = strip(), active = Polestar.Detour.Active() ~= nil })"#,
+	);
+	assert_eq!(out[0], json!({ "held": false, "strip": "Route now: Kobold Vermin, then Young Wolf" }), "{out:?}");
+	assert_eq!(out[1], json!({ "strip": false, "active": false }), "{out:?}");
+}
+
+// One colour for a modified route, its own: not the gain's green, not the arrow's gold, not its near green.
+#[test]
+fn the_modified_route_has_its_own_colour_and_the_arrow_wears_it_far_away_only() {
+	let out = run(
+		"",
+		r#"
+		local T, N = Polestar.Theme, Polestar.Nav
+		local function same(a, b) return math.abs(a[1] - b[1]) < 0.01 and math.abs(a[2] - b[2]) < 0.01 and math.abs(a[3] - b[3]) < 0.01 end
+		local pal = T.Palette()
+		local function c(name) return { T.Color(name) } end
+		local before = { N.RGB("arrow") }
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local tinted = { N.RGB("arrow") }
+		local near = { N.RGB("arrowNear") }
+		Polestar.Set("nav.arrowColor", { 0.2, 0.4, 0.9 })
+		local own = { N.RGB("arrow") }
+		emit({
+			apart = not same(c("detour"), c("success")) and not same(c("detour"), c("accent")) and not same(c("detour"), pal.arrowNear),
+			tinted = same(tinted, c("detour")), moved = not same(before, tinted),
+			nearKept = same(near, pal.arrowNear), ownWins = same(own, { 0.2, 0.4, 0.9 }),
+		})"#,
+	);
+	assert_eq!(out[0], json!({ "apart": true, "tinted": true, "moved": true, "nearKept": true, "ownWins": true }), "{out:?}");
 }

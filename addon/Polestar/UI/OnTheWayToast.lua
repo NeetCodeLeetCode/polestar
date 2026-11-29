@@ -117,6 +117,7 @@ local function skip()
 	answered("skip")
 	local E = ns.Engine
 	if E and E.SkipHeldLine then E.SkipHeldLine() end
+	if ns.Detour then ns.Detour.Clear() end
 	T.Hide()
 end
 
@@ -128,7 +129,7 @@ local function build()
 	c:SetFrameStrata("HIGH")
 	c:SetClampedToScreen(true)
 	c:EnableMouse(true)
-	c.Edge = W.Tex(c, "ARTWORK", nil, "accent")
+	c.Edge = W.Tex(c, "ARTWORK", nil, "detour") -- the modified route's colour (Core/Detour.lua)
 	c.Edge:SetPoint("TOPLEFT", c, "TOPLEFT", 1, -1)
 	c.Edge:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", 1, 1)
 	c.Edge:SetWidth(2)
