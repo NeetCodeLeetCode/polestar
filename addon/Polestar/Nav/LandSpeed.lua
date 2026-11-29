@@ -2,7 +2,8 @@
 -- (Nav/Travel.lua hands it to Nav.PlanRoute as p.land). Every SAMPLE seconds while the player moves on land (not on
 -- a taxi, not swimming, not a ghost), it reads the run speed the client gives (Compat.GetRunSpeed). That speed has
 -- cat form and Feline Swiftness, travel form, an aspect, a mount and boots in it. The median of the last KEEP
--- readings is the speed kept on land, so a short dash or a slow spell does not move it.
+-- readings is the speed kept on land, so a short dash or a slow spell does not move it. The run speed, its plain
+-- figure and its top are the travel planner's (Nav/Travel.lua: Travel.RunSpeed, RUN_SPEED, MAX_SPEED).
 --
 -- The walking engine's measured walks keep to land (water blocks them, Nav/Walk.lua), so they take that speed in full.
 -- Straight lines and learned paths can cross water, so they take at most STRAIGHT_MAX times the plain run speed. That
@@ -21,8 +22,9 @@ local type, sort = type, table.sort
 
 local LandSpeed = {}
 Nav.LandSpeed = LandSpeed
+local Travel = Nav.travel
 
-LandSpeed.RUN, LandSpeed.MAX = 7, 14 -- yd/s: the plain run speed (Travel's RUN_SPEED) and the top the planner takes
+LandSpeed.RUN = Travel.RUN_SPEED -- yd/s: the plain run speed (Nav/Travel.lua loads first)
 LandSpeed.STRAIGHT_MAX = 1.4 -- straight lines and learned paths: at most 40% faster than a plain run
 LandSpeed.SAMPLE, LandSpeed.KEEP, LandSpeed.MIN = 2, 90, 15 -- a reading every 2 s; the last 3 min of moving; 30 s first
 LandSpeed.MOVED = 3 -- yards between two readings that count as moving
@@ -57,9 +59,8 @@ function LandSpeed.Sample()
 	if dx * dx + dy * dy < LandSpeed.MOVED * LandSpeed.MOVED then return end
 	if (C.IsOnTaxi and C.IsOnTaxi()) or (C.IsSwimming and C.IsSwimming()) then return end
 	if UnitIsGhost and UnitIsGhost("player") then return end
-	local run = C.GetRunSpeed and C.GetRunSpeed()
-	if type(run) ~= "number" then return end
-	if run < LandSpeed.RUN then run = LandSpeed.RUN elseif run > LandSpeed.MAX then run = LandSpeed.MAX end
+	local run = Travel.RunSpeed() -- the client's run speed, at most the planner's top; a plain run while unknown
+	if run < LandSpeed.RUN then run = LandSpeed.RUN end
 	head = head % LandSpeed.KEEP + 1
 	readings[head] = run
 	if count < LandSpeed.KEEP then count = count + 1 end

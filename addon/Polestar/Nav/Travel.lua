@@ -72,6 +72,7 @@ local RUN_SPEED = 7          -- yd/s, unmounted run speed
 local MIN_SPEED, MAX_SPEED = 4, 14
 local WALK_DETOUR = 1.25     -- straight lines are not walkable; learned paths are
 Travel.WALK_DETOUR = WALK_DETOUR -- Nav/Walk.lua's floor for the player's measured walk
+Travel.RUN_SPEED, Travel.MAX_SPEED = RUN_SPEED, MAX_SPEED -- fork: Nav/LandSpeed.lua's floor and top
 local HEARTH_ITEM = 6948
 -- The Hearthstone's hour-long cooldown is spent once a trip is long enough
 -- for it to clearly pay (Fitz, #1096: hearth a trip over 3 minutes that it
@@ -2150,6 +2151,7 @@ local function runSpeed()
 	if s > MAX_SPEED then return MAX_SPEED end
 	return s
 end
+Travel.RunSpeed = runSpeed -- fork: Nav/LandSpeed.lua reads the run speed as the plan does
 
 -- Seconds until the Hearthstone is off cooldown (0: ready now; the global
 -- cooldown does not count), or nil: none in the bags.

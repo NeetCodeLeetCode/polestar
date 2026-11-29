@@ -62,7 +62,7 @@ w.moveTo(1413, 52.15, 31.0)
 RUN, SWIM = 7, false
 function GetUnitSpeed(unit) if unit == "player" then return RUN, RUN, 0, 4.72 end end
 function IsSwimming() return SWIM end`,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Nav/Nav.lua', 'Nav/LandSpeed.lua'] }],
+		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Nav/Nav.xml'] }],
 		script: `stub.login()
 LS = Polestar.Nav.LandSpeed
 X = 52.15
@@ -111,7 +111,7 @@ emit(s)`);
 function reportLine(script) {
 	const [out] = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml', 'Nav/Nav.lua', 'Nav/LandSpeed.lua'] }],
+		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml', 'Nav/Nav.xml'] }],
 		script: `local LS = Polestar.Nav.LandSpeed
 uistub.install() -- its own Nav fake: the real LandSpeed goes on it
 stub.login()
