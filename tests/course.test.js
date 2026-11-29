@@ -491,6 +491,7 @@ test('Standing says whether a guide leads on here: outgrown, no arrow, another z
 			old = leads({ old = true }, { map = 1429 }, 1429), nothing = leads({}, nil, 1429), noMap = leads({}, {}, 1429),
 		})`);
 	assert.deepEqual(out, { fits: 'true:fits', elsewhere: 'false:elsewhere', noZone: 'false:elsewhere', old: 'false:outgrown', nothing: 'false:nothing', noMap: 'false:nothing' });
+});
 
 test('the head is the move that holds the arrow: a copy with its reason and what it wrote, whatever the log and the claims say', () => {
 	for (const fork of ['courseClaims = true', 'courseClaims = false', 'routingReport = false']) {
