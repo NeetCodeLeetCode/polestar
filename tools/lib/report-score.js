@@ -142,8 +142,8 @@ function scoreErrors(r) {
 // What the report cannot tell. Each entry names the field and what it blocks.
 function missingFields(r, opts) {
 	const missing = [];
-	if (!opts.build) missing.push({ field: 'build hash', blocks: 'comparing builds (the report has a version and a client only; pass --build)' });
-	missing.push({ field: 'finished quests', blocks: 'replaying the report in the simulator (the quest log lists open quests only)' });
+	if (!opts.build && !(r.build && r.build.stamp)) missing.push({ field: 'build hash', blocks: 'comparing builds (the report has a version and a client only; pass --build)' });
+	if (!(r.finishedQuests && r.finishedQuests.ids.length)) missing.push({ field: 'finished quests', blocks: 'replaying the report in the simulator (the quest log lists open quests only)' });
 	if (r.nextStop.weighed) missing.push({ field: "the guide's own rate at a Next stop look", blocks: 'scoring a trip against the guide in XP a minute (only seconds are known)' });
 	return missing;
 }
@@ -152,7 +152,7 @@ function scoreReport(text, opts = {}) {
 	const r = typeof text === 'string' ? parseReport(text) : text;
 	const card = {
 		v: VERSION,
-		build: opts.build || 'unknown',
+		build: opts.build || (r.build && r.build.stamp) || 'unknown',
 		game: r.build ? { version: r.build.version, client: r.build.client } : null,
 		who: r.who ? { race: r.who.race, class: r.who.class, level: r.who.level, levelPct: r.who.levelPct } : null,
 		guide: r.guide ? r.guide.key : null,
