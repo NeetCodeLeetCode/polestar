@@ -17237,7 +17237,7 @@ function Own.hereAutoAim(c, px, py)
 	last.n, last.m, last.first, last.score0, last.secs0, last.later, last.held, last.limit = n, m, first, score, secs, later, held, limit
 	last.scored = now
 	for i = 1, n do
-		last.quest[i], last.id[i], last.value[i], last.score[i], last.secs[i], last.work[i] = Own.autoE[i].goal.quest, Own.goalId(Own.autoE[i].goal), Plan.value[i], Plan.score[i], Plan.secs[i], Plan.work[i]
+		last.quest[i], last.id[i], last.value[i], last.score[i], last.secs[i], last.work[i] = Own.autoE[i].goal.quest, Own.lineId(Own.autoE[i].goal), Plan.value[i], Plan.score[i], Plan.secs[i], Plan.work[i]
 	end
 	if mine then
 		if not held then
@@ -17361,26 +17361,26 @@ end
 
 -- The Course's id of a goal: "q:<quest>:<role>" (role: accept, turnin or work), so a line and another step's copy of
 -- it are one offer. Kept on the goal.
-Own.goalIds = setmetatable({}, { __mode = "k" })
-function Own.goalId(goal)
-	local id = Own.goalIds[goal]
+Own.lineIds = setmetatable({}, { __mode = "k" })
+function Own.lineId(goal)
+	local id = Own.lineIds[goal]
 	if not id then
 		local q = goal.quest
 		id = q and ("q:" .. q .. ":" .. (goal.t == "accept" and "accept" or goal.t == "turnin" and "turnin" or "work")) or ("g:" .. tostring(goal))
-		Own.goalIds[goal] = id
+		Own.lineIds[goal] = id
 	end
 	return id
 end
 
 -- Whether the Course says line e rests (the arrow let it go, a walk away from it, or the player's "not now").
 function Own.lineRests(e)
-	return ns.Course.Rested(Own.goalId(e.goal))
+	return ns.Course.Rested(Own.lineId(e.goal))
 end
 
 -- A line the arrow let go rests Course.REST_SECS before it may take it again; walked away from, the Course's rule
 -- (Course.Walked) holds it longer.
 function Own.hereAutoRest(goal, walked)
-	local C, id = ns.Course, Own.goalId(goal)
+	local C, id = ns.Course, Own.lineId(goal)
 	if walked then C.Walked(id, "you walked away from it") else C.Rest(id, "time") end
 end
 
