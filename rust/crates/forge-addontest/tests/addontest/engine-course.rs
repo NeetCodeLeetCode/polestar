@@ -284,3 +284,15 @@ fn probe_claims_parity() {
 		}
 	}
 }
+
+#[test]
+fn the_standing_of_the_open_guide_reads_its_levels_against_the_character() {
+	// Level 5 in a guide of levels 1 to 10: in range. At 10 the guide's top is reached, not yet outgrown.
+	let out = run("", &way_back(), "", r#"
+local S = Polestar.Course.Standing
+local a = S.Now()
+w.level = 10; stub.fire("PLAYER_LEVEL_UP", 10); stub.advance(0.6)
+local b = S.Now()
+emit({ a.guide, a.state, a.level, a.lo, a.top }); emit({ b.state, b.level })"#);
+	assert_eq!(out, vec![json!(["test/order", "in", 5, 1, 10]), json!(["past", 10])]);
+}

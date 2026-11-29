@@ -65,6 +65,11 @@ RR.AddSection("Course", function(add)
 	for _, r in ipairs(C.Rests()) do
 		add(("Course rest: %s, %s"):format(r.id, r.scope == "time" and ("%d s left"):format(r.secs) or r.scope == "step" and "until the live step changes" or "until the zone changes"))
 	end
+	local st = C.Standing and C.Standing.Now()
+	if st then
+		add(("Course standing: %s is %s at level %s (guide levels %s to %s), leads here: %s"):format(
+			st.guide, st.state, tostring(st.level or "?"), tostring(st.lo or "?"), tostring(st.top or "?"), st.code))
+	end
 	local log = C.Log()
 	if #log == 0 then
 		add("Course decisions: none yet")

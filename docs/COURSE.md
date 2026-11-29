@@ -43,6 +43,14 @@ commit the new list in `tests/fixtures/course/writers.json`.
 Call `Course.AddSource` with an id, an optional switch id and a `collect(snapshot, index, out)` function. Append offers
 to `out`. The offer shape is in `Core/Course/Sources.lua`. A source never writes the arrow.
 
+## Standing
+
+`Course.Standing` (Core/Course/Standing.lua) is where the level facts of a guide are read once: `Level` says "ahead",
+"in", "past" or "outgrown"; `InReach` says whether a guide may start a character (the returning-character pick,
+Core/Reroute.lua); `Leads` says whether the open guide leads on in the zone the player stands in (the Next stop card
+hides while it does). The routing report prints `Course standing` for the open guide. No writes. The Start guide card
+and the rejoin card still render their own text from the picks of Reroute.
+
 ## The decision log
 
 The Course keeps the last 32 decisions. A decision is a move that ran, was refused, failed or released, or an answer that
