@@ -80,6 +80,23 @@ The row "every switch off against upstream" is the check on the switches: with e
 
 `baseline` also writes `tests/fixtures/bench/scorecard.md`, the scorecard of the saved runs, so the comparison with upstream stays in the repository.
 
+## Replay
+
+`replay-report.js` plays a pasted routing report in the simulator: the character as the report found it, on the build you have checked out.
+
+```
+node tools/replay-report.js report.txt [--arms D,F,L,O] [--open own|login] [--bin PATH] [--out rows.jsonl] [--start start.json]
+```
+
+The tool reads the report with the reader of `score-report.js` (`tools/lib/routing-report.js`). The start holds the race, class and level, the share of the level bar, the finished quests, the quest log, the guide and the place. It plays each mode, prints the time to 3 levels on with the first divergence from the guide's order, and lists what the report could not say.
+
+- A report that has no "Finished quests" line cannot be replayed: the tool says so. Builds from the report line onward have it.
+- A quest log line holds one count for each quest, so the replay gives each quest one objective.
+- A report has no hearthstone inn, flight masters or items. The replay starts without them.
+- `--open own` keeps the guide that the report names. `--open login` plays the guide that the login picks.
+- The start is one character, so the replay plays one seed.
+- The replay file is the same file `engine-bench.rs` reads from `BENCH_REPLAY`.
+
 ## What if
 
 `whatif` plays the set with settings changed and compares it with the baseline. Each `--set key=value` becomes `Polestar.Set` after the mode's own settings. Use `--lua` for anything else, such as a change to a constant. Use `--arms F` or `--only` to play less. The compare then covers only what was played.

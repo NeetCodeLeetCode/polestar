@@ -13,7 +13,7 @@
 //! BENCH_LUA=<Lua run after each arm's settings: a what-if>, BENCH_TRACE=1 (keeps the arrow log of every run) and
 //! SCENARIO_SNAPS=<the folder of the returning snapshots> (tests/fixtures/bench/snaps).
 
-use super::engine_returning::{scene as returning_scene, snapshot, Open, Place, STARTS};
+use super::engine_returning::{scene as returning_scene, scene_of, snapshot, Char, Open, Place, STARTS};
 use super::engine_scenarios::{play, seeded, Scene, CHARS, FASTEST};
 use serde_json::{json, Value};
 use std::sync::Mutex;
@@ -51,8 +51,35 @@ fn wanted(list: &str, name: &str) -> bool {
 	names.is_empty() || names.contains(&name)
 }
 
-/// The cases of the set that BENCH_KINDS, BENCH_ONLY and BENCH_SEEDS ask for, in a fixed order.
+const RACES: &[(&str, &str)] =
+	&[("Human", "Alliance"), ("Dwarf", "Alliance"), ("Gnome", "Alliance"), ("NightElf", "Alliance"), ("Orc", "Horde"), ("Undead", "Horde"), ("Tauren", "Horde"), ("Troll", "Horde")];
+const CLASSES: &[&str] = &["WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID"];
+
+/// The character of a replay file: a start that tools/replay-report.js built from a pasted routing report.
+/// BENCH_REPLAY names the JSON file: { name, race, class, level, open ("own" or "login"), snap }. The start is the
+/// character as the report found it, so there is one start and no seed makes a mess: it plays seed 0.
+fn replay_case(path: &str) -> Case {
+	let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("BENCH_REPLAY {path}: {e}"));
+	let v: Value = serde_json::from_str(&text).expect("a replay file is JSON");
+	let text_of = |k: &str| v[k].as_str().unwrap_or_else(|| panic!("the replay file has no {k}"));
+	let (race, faction) = RACES.iter().find(|r| r.0 == text_of("race")).unwrap_or_else(|| panic!("no race {}", text_of("race")));
+	let class = CLASSES.iter().find(|c| **c == text_of("class")).unwrap_or_else(|| panic!("no class {}", text_of("class")));
+	let level = v["level"].as_u64().expect("the replay file has a level") as u32;
+	let name: &'static str = Box::leak(text_of("name").to_string().into_boxed_str());
+	let start = (name, name, level);
+	let c: &'static Char = Box::leak(Box::new((name, *faction, *race, *class, level, "")));
+	let open = if v["open"].as_str() == Some("login") { Open::Login } else { Open::Own };
+	let (mut scene, _, _) = scene_of(c, &start, &v["snap"], 0, Place::Left, open);
+	scene.stop_level = level + RETURNING_LEVELS;
+	Case { name, kind: "replay", seed: 0, scene, reference: 0.0 }
+}
+
+/// The cases of the set that BENCH_KINDS, BENCH_ONLY and BENCH_SEEDS ask for, in a fixed order. With BENCH_REPLAY
+/// set, the one start of that replay file.
 fn cases() -> Vec<Case> {
+	if let Ok(path) = std::env::var("BENCH_REPLAY") {
+		return vec![replay_case(&path)];
+	}
 	let kinds = std::env::var("BENCH_KINDS").unwrap_or_else(|_| "fresh,mid,returning".into());
 	let only = std::env::var("BENCH_ONLY").unwrap_or_default();
 	let (lo, hi) = seeds();
@@ -249,4 +276,17 @@ fn a_bench_run_repeats_and_has_its_fields() {
 	let live = run(&case, "L", "", false);
 	assert_eq!(live["arm"], "L");
 	assert!(live["arrowLog"].is_null(), "the arrow log is kept only with BENCH_TRACE");
+}
+
+/// A replay file (tools/replay-report.js) makes one case of kind "replay": the character of the file, three levels on.
+#[test]
+fn a_replay_file_makes_one_case_for_its_character() {
+	let file = std::env::temp_dir().join(format!("bench-replay-{}.json", std::process::id()));
+	let snap = json!({ "xp": 100, "xpMax": 900, "map": 1424, "x": 51.2, "y": 58.8, "done": [1, 2], "log": [], "items": [], "known": [], "recent": [], "guide": "forever/alliance/30-40/01-hillsbrad-foothills" });
+	std::fs::write(&file, json!({ "name": "replay-gnome-warlock-34", "race": "Gnome", "class": "WARLOCK", "level": 34, "open": "own", "snap": snap }).to_string()).unwrap();
+	let case = replay_case(file.to_str().unwrap());
+	std::fs::remove_file(&file).ok();
+	assert_eq!((case.name, case.kind, case.seed), ("replay-gnome-warlock-34", "replay", 0));
+	assert_eq!((case.scene.race, case.scene.class, case.scene.faction, case.scene.stop_level), ("Gnome", "WARLOCK", "Alliance", 34 + RETURNING_LEVELS));
+	assert!(case.scene.world.contains("w.completed[q] = true") && case.scene.world.contains("1424"), "the world sets the place and the finished quests");
 }
