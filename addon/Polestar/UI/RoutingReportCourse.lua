@@ -60,8 +60,16 @@ RR.AddSection("Course", function(add)
 	local C = ns.Course
 	if not (C and C.Log) then return end
 	add(("Course: log %s, one planner holds the arrow %s"):format(F.onOff(C.On()), F.onOff(C.ClaimsOn())))
-	local held = C.Holder()
-	if held then add(("Course holder: %s (%s), %s"):format(held.who, held.what, F.ago(held.since))) end
+	local head = C.Head and C.Head()
+	if head then
+		local at = {}
+		if head.step then at[#at + 1] = "step " .. head.step end
+		if head.quest then at[#at + 1] = "quest " .. head.quest end
+		if head.kind then at[#at + 1] = "goal " .. tostring(head.kind) end
+		if head.line then at[#at + 1] = "line " .. tostring(head.line) end
+		if head.yards then at[#at + 1] = head.yards .. " yd away" end
+		add(("Course head: %s (%s), %s, %s%s"):format(head.who, head.what, F.ago(head.since), head.why or "no reason given", #at > 0 and (", " .. concat(at, ", ")) or ""))
+	end
 	for _, r in ipairs(C.Rests()) do
 		add(("Course rest: %s, %s"):format(r.id, r.scope == "time" and ("%d s left"):format(r.secs) or r.scope == "step" and "until the live step changes" or "until the zone changes"))
 	end

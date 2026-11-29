@@ -41,6 +41,8 @@
 --   score   the numbers of the choice as a whole (best, saved, base, cost, later, limit ...)
 --   wrote   what was written, filled by the Course from `arg` and `detail.wrote`: { step, quest, kind, released }
 --   Course.Holder() -> { who, what, since } | nil   the claim now
+--   Course.Head() -> { who, what, since, why, step, quest, kind, line, yards } | nil   where the Course leads now and why
+--                                    (a copy of the holder's last move; the same with the log or the claims switched off)
 --   Course.ClearLog()                forget the decisions (Clear routing report); the claim stays
 --   Course.Clear()                   forget the decisions and the claim (the tests)
 --   Course.On() / Course.ClaimsOn()  the switches fork.routingReport (the log) and fork.courseClaims
@@ -173,6 +175,16 @@ function Course.Holder()
 	return claim
 end
 
+-- The head: what the Course leads the player to now and why, from the move that holds the arrow. Plain numbers and
+-- words, a copy: { who, what, since, why, step, quest, kind, line, yards }. nil when no planned move holds. It does
+-- not depend on the log, so the routing report switch does not change it.
+function Course.Head()
+	local c = Course.Holder()
+	if not c then return nil end
+	local w = c.wrote or {}
+	return { who = c.who, what = c.what, since = c.since, why = c.why, step = w.step, quest = w.quest, kind = w.kind, line = w.line, yards = w.yards }
+end
+
 function Course.Move(who, what, arg, why, apply, alive, detail)
 	local release = arg == nil
 	local held = Course.Holder()
@@ -189,7 +201,7 @@ function Course.Move(who, what, arg, why, apply, alive, detail)
 		if claim and claim.who == who then claim = nil end
 		record(who, what, arg, why, "released", nil, detail)
 	else
-		claim = { who = who, what = what, since = now(), alive = alive }
+		claim = { who = who, what = what, since = now(), alive = alive, why = why, wrote = wroteOf(arg, detail) }
 		record(who, what, arg, why, "done", held and held.who ~= who and held.who or nil, detail)
 	end
 	return true, res
