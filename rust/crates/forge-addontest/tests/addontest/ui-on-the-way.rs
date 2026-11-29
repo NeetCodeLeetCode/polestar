@@ -127,10 +127,13 @@ fn with_the_switch_off_the_arrow_takes_the_line_without_a_word() {
 	assert_eq!(out[0], json!({ "from": "auto", "toast": false }), "My features > Say on screen why the arrow leaves the guide, off");
 }
 
+// The XP the quest pays (Course.Score.QuestXp reads the client's reward for a quest in the log).
+const REWARD: &str = r#"function GetQuestLogRewardXP(q) return q == 7 and 450 or 0 end"#;
+
 #[test]
 fn the_advisor_says_what_the_guide_says_and_the_better_way_and_the_report_keeps_the_answer() {
 	let out = run(
-		"",
+		REWARD,
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		emit({ advice = advice(), report = report() })
@@ -145,7 +148,7 @@ fn the_advisor_says_what_the_guide_says_and_the_better_way_and_the_report_keeps_
 		out[0]["report"],
 		json!([
 			"Advice: on · 1 in the log: 0 taken, 0 skipped, 0 timed out, 0 let go, 0 replaced, 1 open",
-			"Advice 1, just now: choice from later, reason later, quest 7 step 5, the guide's stop step 1 goal 1, about 20 XP for 0 s, 2 stops, words shown · open"
+			"Advice 1, just now: choice from later, reason later, quest 7 step 5, the guide's stop step 1 goal 1, about 450 XP for 0 s, 2 stops, words shown · open"
 		])
 	);
 	assert_eq!(out[1][0], "Advice: on · 1 in the log: 1 taken, 0 skipped, 0 timed out, 0 let go, 0 replaced, 0 open", "{out:?}");
@@ -244,4 +247,24 @@ fn with_the_advisor_off_the_toasts_name_is_no_link() {
 		),
 	);
 	assert_eq!(out[0], json!({ "toast": true, "link": false, "opened": {}, "marker": false }), "an empty list emits as {{}}");
+}
+
+// The toast says the XP the quest pays, not the arrow's weight for the line: with the log nearly full the arrow counts
+// a line that finishes its quest 1.5 times (Own.AIM_FINISH), and before the shared scorer the toast said 675 XP here.
+// With no reward known it names no XP at all (it said a guess, 5% of a level, before).
+#[test]
+fn the_toast_says_the_xp_the_quest_pays_not_the_arrows_weight() {
+	let out = run(
+		&format!(
+			r#"{REWARD}
+		Polestar.Compat.GetLogCap = function() return 4 end"#
+		),
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		emit({ toast = toast(), xp = Polestar.OnTheWay.Last().xp })"#,
+	);
+	assert_eq!(out[0]["xp"], 450, "{out:?}");
+	assert!(out[0]["toast"].as_str().unwrap_or_default().contains("about 450 XP"), "{out:?}");
+	let unknown = run("", r#"at(47.6, 62); at(47.6, 62); emit({ xp = Polestar.OnTheWay.Last().xp or false })"#);
+	assert_eq!(unknown[0]["xp"], false, "no reward known, no XP said: {unknown:?}");
 }

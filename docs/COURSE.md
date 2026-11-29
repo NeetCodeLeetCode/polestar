@@ -29,6 +29,12 @@ it is refused, and its write does not run. A claim ends when the holder lets go,
 seconds, or on Recalibrate. The switch is on by default. With it off, every planner moves as before and the log shows
 who held the arrow at the time.
 
+## The head
+
+`Course.Head()` tells where the Course leads the player now and why: who moved, what it set, since when, its reason, and
+what it wrote (a step, a quest, a goal kind, a line, the yards). It is a copy of the holder's last move. It does not
+depend on the log or on the claims switch. A source, the report and the Standing offer read it; nothing writes to it.
+
 ## Add a planned move
 
 If your change picks where the arrow or the step goes, call `Own.move` (in `Engine.lua`) or `Course.Move`. Do not
@@ -68,6 +74,6 @@ moves. A planner passes its numbers in the `detail` table. The Course copies onl
 
 ## The report
 
-The routing report prints a Course section: the switches, the holder and the decisions, newest first, each with its
-numbers, its offers (with why one lost) and what it wrote. Clear routing report forgets the decisions and keeps the
-holder.
+The routing report prints a Course section: the switches, the head and the decisions, newest first, each with its
+numbers, its offers (with why one lost) and what it wrote. The head line says where the arrow leads and why. Clear
+routing report forgets the decisions and keeps the head.
