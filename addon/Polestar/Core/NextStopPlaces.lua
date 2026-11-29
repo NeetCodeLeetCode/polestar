@@ -3,8 +3,11 @@
 --   Places.Scan(done?)       judge the Codex quests for the character's level, a slice a frame (done() when it ends)
 --   Places.Ready() -> bool   the scan for the character's level has ended
 --   Places.Reset()           forget it (a level up, or another character)
---   Places.Build(from?) -> places, here   the places for ns.NextStop.Rank: a zone each, and in the zone the player is
---                            in a hub each; `here`: the hub the player stands at (an entry of `places`), or nil
+--   Places.Build(from?, guide?) -> places, here   the places for ns.NextStop.Rank: a zone each, and in the zone the
+--                            player is in a hub each; `here`: the hub the player stands at (an entry of `places`), or nil
+--                            guide: { map, x, y, f, secs } the guide's own arrow and the seconds to it. A zone place
+--                            the guide's arrow is in takes it as its way in when it is nearer than the richest hub
+--                            (place.viaGuide): the guide already leads into the zone, so no trip is needed.
 --
 -- A quest counts when the character may take it now (not grey, up to Places.ABOVE levels above the character,
 -- its prerequisites done, not in the log, not blocked by race, class or faction) and its giver stands on a map.
@@ -227,7 +230,7 @@ local function dungeonPlaces(p, from)
 	return out
 end
 
-function Places.Build(from)
+function Places.Build(from, guide)
 	if not Places.Ready() then return nil end
 	from = from or ns.PlayerPoint()
 	local out, here = {}, nil
@@ -260,10 +263,13 @@ function Places.Build(from)
 		else
 			local at = hubs[1].at
 			local secs = i <= Places.NEAREST and trip(from, at) or e.d
+			-- The guide's own arrow is in this zone and nearer than the richest hub: it is the way in.
+			local via = guide and guide.map == z.map and located(guide) and guide.secs and (not secs or guide.secs < secs)
+			if via then at, secs = guide, guide.secs end
 			if secs then
 				out[#out + 1] = {
 					id = "zone:" .. z.map, kind = "zone", name = mapName(z.map), map = z.map, x = at.x, y = at.y, f = at.f,
-					tripSecs = secs, quests = z.quests, zone = mapName(z.map),
+					tripSecs = secs, quests = z.quests, zone = mapName(z.map), viaGuide = via or nil,
 				}
 			end
 		end
