@@ -243,6 +243,12 @@ function parseSeconds(text) {
 	return m ? Number(m[1]) : null;
 }
 
+// The map id of the first "(map 1440 @71.10,68.10" in a text.
+function parseMap(text) {
+	const m = /\(map (\d+) @/.exec(text || '');
+	return m ? Number(m[1]) : null;
+}
+
 function parseYards(text) {
 	const m = /(\d+) yd/.exec(text || '');
 	return m ? Number(m[1]) : null;
@@ -293,8 +299,8 @@ function parseReport(text) {
 			offGuide: lines.some((l) => l.startsWith("The arrow is NOT on the guide's goal")),
 			farther: farther ? (farther[2] === 'farther' ? 1 : -1) * Number(farther[1]) : null,
 		},
-		guideGoal: { none: !guideGoalText || /^none\b/.test(guideGoalText), text: guideGoalText, seconds: parseSeconds(guideGoalText), yards: parseYards(guideGoalText) },
-		trip: trip ? { text: trip, target: tripTarget, seconds: parseSeconds(tripTarget), startedAgo: agoSeconds(get('Trip started: ') || '') } : null,
+		guideGoal: { none: !guideGoalText || /^none\b/.test(guideGoalText), text: guideGoalText, seconds: parseSeconds(guideGoalText), yards: parseYards(guideGoalText), map: parseMap(guideGoalText) },
+		trip: trip ? { text: trip, target: tripTarget, seconds: parseSeconds(tripTarget), map: parseMap(tripTarget), startedAgo: agoSeconds(get('Trip started: ') || '') } : null,
 		changes: { arrow: arrowChanges, guide: guideChanges, step: stepChanges },
 		moved: parseMoved(get('Who moved things: ')),
 		reportAt,

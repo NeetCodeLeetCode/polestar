@@ -88,16 +88,22 @@ test('the scorecard of the trip report counts the flip and the time off the guid
 	assert.equal(card.arrow.fartherNowSeconds, 429);
 });
 
-test('a Next stop trip is worse than the guide only when the guide still fits', () => {
-	const fits = scoreReport(TRIP).card.nextStop;
-	assert.equal(fits.choice, 'Ashenvale');
-	assert.equal(fits.extraSeconds, 429);
-	assert.equal(fits.guidePast, true);
-	assert.equal(fits.worseThanGuide, false);
-	assert.equal(fits.margin, 1.08);
-	const notPast = scoreReport(TRIP.replace('is past at level 25', 'covers level 25')).card.nextStop;
-	assert.equal(notPast.worseThanGuide, true);
-	assert.ok(scoreReport(TRIP.replace('is past at level 25', 'covers level 25')).card.flags.some((f) => /Next stop trip is 429 s farther/.test(f)));
+test('a Next stop trip is worse when it is farther on the same map, or farther while the guide fits', () => {
+	const same = scoreReport(TRIP).card.nextStop;
+	assert.equal(same.choice, 'Ashenvale');
+	assert.equal(same.extraSeconds, 429);
+	assert.equal(same.guidePast, true);
+	assert.equal(same.sameMapAsGuide, true);
+	assert.equal(same.worseThanGuide, true);
+	assert.equal(same.margin, 1.08);
+	assert.ok(scoreReport(TRIP).card.flags.some((f) => /Next stop trip is 429 s farther than the guide's goal on the same map/.test(f)));
+	// The guide is past and its goal is on another map: the trip is no loss.
+	const elsewhere = TRIP.replace('Go to The road north to Splintertree Post · Ashenvale (map 1440 @71.10,68.10)', 'Go to X · Ashenvale (map 1411 @71.10,68.10)');
+	assert.equal(scoreReport(elsewhere).card.nextStop.worseThanGuide, false);
+	// The guide still fits the level and its goal is on another map: the trip is a loss.
+	const fits = elsewhere.replace('is past at level 25', 'covers level 25');
+	assert.equal(scoreReport(fits).card.nextStop.worseThanGuide, true);
+	assert.ok(scoreReport(fits).card.flags.some((f) => /429 s farther than the guide's goal, which still fits/.test(f)));
 });
 
 test('the scorecard of the first report holds the done step', () => {

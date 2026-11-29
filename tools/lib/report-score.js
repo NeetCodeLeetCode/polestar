@@ -76,7 +76,9 @@ function scoreArrow(r) {
 	};
 }
 
-// A Next stop trip against the guide's own goal. Worse means farther than the guide while the guide still fits the level.
+// A Next stop trip against the guide's own goal. Worse means farther than the guide's goal when the guide still fits
+// the level, or when the guide's goal is on the same map as the trip (the guide's point was nearer, so the trip walks
+// farther for the same place).
 function scoreNextStop(r) {
 	const w = r.nextStop.weighed;
 	const places = w ? w.places : [];
@@ -85,7 +87,8 @@ function scoreNextStop(r) {
 	const trip = r.trip && /Next stop/.test(r.trip.text) ? r.trip : null;
 	const guideSeconds = r.guideGoal.seconds;
 	const extra = trip && trip.seconds != null && guideSeconds != null ? trip.seconds - guideSeconds : null;
-	const worse = extra == null ? null : extra > 0 && !r.course.past;
+	const sameMap = trip && trip.map != null && trip.map === r.guideGoal.map;
+	const worse = extra == null ? null : extra > 0 && (!r.course.past || Boolean(sameMap));
 	return {
 		cardShown: r.nextStop.cardShown,
 		places: w && w.ranked != null ? w.ranked : places.length,
@@ -99,6 +102,7 @@ function scoreNextStop(r) {
 		guideSeconds,
 		extraSeconds: extra,
 		guidePast: r.course.past,
+		sameMapAsGuide: Boolean(sameMap),
 		worseThanGuide: worse,
 	};
 }
@@ -175,7 +179,7 @@ function flagsOf(card) {
 	}
 	if (a.flips) flags.push(`the arrow turned back ${a.flips} time${a.flips === 1 ? '' : 's'}${a.flipList.some((f) => f.by === 'addon') ? ' (the addon turned it back)' : ''}`);
 	if (a.offGuideByAddonSeconds >= 30) flags.push(`the addon kept the arrow off the guide for ${a.offGuideByAddonSeconds} s`);
-	if (card.nextStop.worseThanGuide) flags.push(`the Next stop trip is ${card.nextStop.extraSeconds} s farther than the guide, which still fits`);
+	if (card.nextStop.worseThanGuide) flags.push(`the Next stop trip is ${card.nextStop.extraSeconds} s farther than the guide's goal${card.nextStop.sameMapAsGuide ? ' on the same map' : ', which still fits'}`);
 	if (card.errors.lua) flags.push(`${card.errors.lua} Lua error${card.errors.lua === 1 ? '' : 's'}`);
 	return flags;
 }
@@ -197,7 +201,7 @@ function formatCard(card, id) {
 	else lines.push('Off the guide\'s goal: no time measured (no arrow change, or no arrow now)');
 	if (a.fartherNowSeconds != null) lines.push(`Arrow now: ${Math.abs(a.fartherNowSeconds)} s ${a.fartherNowSeconds >= 0 ? 'farther' : 'closer'} than the guide's goal by the travel planner`);
 	if (n.choice) {
-		const tripText = n.trip ? ` · trip ${seconds(n.tripSeconds)} against the guide's ${seconds(n.guideSeconds)} (${n.extraSeconds >= 0 ? '+' : ''}${n.extraSeconds} s) · guide past this level: ${n.guidePast ? 'yes' : 'no'} · ${n.worseThanGuide ? 'WORSE than the guide' : 'fits'}` : ` · card ${n.cardShown ? 'shown' : 'not shown'}`;
+		const tripText = n.trip ? ` · trip ${seconds(n.tripSeconds)} against the guide's ${seconds(n.guideSeconds)} (${n.extraSeconds >= 0 ? '+' : ''}${n.extraSeconds} s) · guide past this level: ${n.guidePast ? 'yes' : 'no'} · same map as the guide's goal: ${n.sameMapAsGuide ? 'yes' : 'no'} · ${n.worseThanGuide ? 'WORSE than the guide' : 'fits'}` : ` · card ${n.cardShown ? 'shown' : 'not shown'}`;
 		lines.push(`Next stop: ${n.choice} at ${n.rate}% a minute${n.margin ? `, ${n.margin}x ${n.runnerUp}` : ''} · ${n.places} places ranked${tripText}`);
 	} else {
 		lines.push('Next stop: no look in the report');
