@@ -70,6 +70,7 @@ function play(o) {
 		...(o.only && { BENCH_ONLY: o.only }),
 		...(o.jobs && { BENCH_JOBS: o.jobs }),
 		...(o.trace && { BENCH_TRACE: '1' }),
+		...(o.replay && { BENCH_REPLAY: path.resolve(o.replay) }),
 		...(lua && { BENCH_LUA: lua }),
 	};
 	const test = ['engine_bench::bench', '--ignored', '--exact', '--nocapture'];
@@ -204,4 +205,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { args, setLua };
+module.exports = { args, setLua, play, binary };

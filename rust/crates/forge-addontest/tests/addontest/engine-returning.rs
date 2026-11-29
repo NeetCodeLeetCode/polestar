@@ -296,7 +296,12 @@ end
 /// The returning character's scene on a seed: its state before the login, where `place` puts it,
 /// and its guide (`open`). -> (scene, dropped, held)
 pub(crate) fn scene(start: &(&str, &str, u32), snap: &Value, seed: u64, place: Place, open: Open) -> (Scene, Vec<u64>, Vec<u64>) {
-	let c = character(start.1);
+	scene_of(character(start.1), start, snap, seed, place, open)
+}
+
+/// `scene` for a character that is not in CHARS (a replay of a pasted report): its faction, race and class are `c`'s.
+pub(crate) type Char = (&'static str, &'static str, &'static str, &'static str, u32, &'static str);
+pub(crate) fn scene_of(c: &Char, start: &(&str, &str, u32), snap: &Value, seed: u64, place: Place, open: Open) -> (Scene, Vec<u64>, Vec<u64>) {
 	// A wander is the run's own state: the seed picks the area, not a mess.
 	let (done, log, dropped) = mess(snap, if place == Place::Wander { 0 } else { seed });
 	let held: Vec<u64> = log[list(&snap["log"]).len()..].iter().filter_map(|e| e["q"].as_u64()).collect();
