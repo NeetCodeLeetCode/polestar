@@ -87,7 +87,7 @@ RR.AddSection("Course", function(add)
 	for i = #log, 1, -1 do
 		local e = log[i]
 		local what = e.what and (" " .. e.what) or ""
-		local line = ("  %s %s%s %s%s: %s"):format(e.clock or "--:--:--", e.who, what, e.result, e.arg and (" " .. e.arg) or "", e.why or "no reason given")
+		local line = ("  %s %s%s %s%s: %s"):format(C.Clock(e) or "--:--:--", e.who, what, e.result, e.arg and (" " .. e.arg) or "", e.why or "no reason given")
 		if e.heldBy then line = line .. (" (held by %s)"):format(e.heldBy) end
 		if (e.n or 1) > 1 then line = line .. (" (%d polls in a row)"):format(e.n) end
 		add(line)

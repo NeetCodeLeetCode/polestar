@@ -28,7 +28,10 @@ RR.AddSection("landSpeed", function(add)
 		parts[#parts + 1] = ("%d of %d readings so far"):format(s.samples, s.need)
 		parts[#parts + 1] = plain
 	else
-		parts[#parts + 1] = ("kept on land %s (%d readings)"):format(yds(s.land), s.samples)
+		parts[#parts + 1] = ("kept on land %s (%d readings, %d faster than a plain run)"):format(yds(s.land), s.samples, s.faster or 0)
+		-- The speed of the latest readings, held STREAK in a row, is the speed kept; before that, the median of all of them.
+		parts[#parts + 1] = ("the latest %s held %d reading%s in a row%s"):format(yds(s.streakSpeed), s.streak or 0, s.streak == 1 and "" or "s",
+			(s.streak or 0) >= LS.STREAK and ", so it counts at once" or (", the median counts until it holds " .. LS.STREAK))
 		if s.walk > LS.RUN then
 			parts[#parts + 1] = ("the planner counts %s on measured walks and %s on straight lines (plain run %s, straight lines at most %s)")
 				:format(yds(s.walk), yds(s.straight), yds(LS.RUN), yds(LS.RUN * LS.STRAIGHT_MAX))

@@ -1,0 +1,192 @@
+-- The change log (fork; follows the switch fork.routingReport): the last times the guide on screen changed, the last
+-- times the step changed, and for each one WHO caused it: you (a click on a window, a typed command or a key) or the
+-- addon on its own (a timer, a game event), and which part of the addon it was.
+--
+-- Every way to change the guide (a tab click, the guide picker, a hand-off at the guide's end, a route choice, a Next
+-- stop Go, a pack that reloaded, the login) fires GUIDE_CHANGED, and every step change fires STEP_CHANGED, so one
+-- listener sees them all. Who caused it is read from the call stack, once per change (a change is rare, so the log costs
+-- nothing between changes):
+--   click    the outermost Polestar code on the stack is a window, a widget or a map (UI, Theme, Maps, Lookup, QoL):
+--            the game called it because you used the mouse or a key on that window
+--   command  the outermost code is the slash commands or a key binding (Core/Commands.lua)
+--   auto     the outermost code is Core/Init.lua: a game event or a timer ran it, no input from you
+-- A caller that knows more says so with GuideLog.Because(text), set just before the change.
+-- The routing report reads the log (UI/RoutingReportGuides.lua). Ids and file names only, never a name.
+--
+--   GuideLog.Who() -> { who, via }       who: "click" | "command" | "auto"; via: "UI/GuideFrameTabs.lua:46 < Core/Engine.lua:11940 SelectTab"
+--   GuideLog.WhoText(who) -> text        "you (a click)" | "you (a command or a key)" | "the addon on its own"
+--   GuideLog.Because(text)               what the next change is for ("the guide ended, the next one opened by itself")
+--   GuideLog.Entries() -> { entry, ... } guide changes, oldest first, the last GuideLog.MAX
+--       entry = { at (GetTime), wall (time()), from, to (guide ids; from is nil for the first), who, via, why, n }
+--   GuideLog.StepEntries() -> { entry, ... }   step changes, same shape: { at, wall, guide, from, to (step numbers), who, via, why, n }
+--   GuideLog.Recent() -> entry | nil     the guide change of the last REASON_SECS seconds
+--   GuideLog.Describe(entry) -> text     "<from> to <to>, <who>, <why or via>"
+--   GuideLog.Clear()                     forget both logs (Clear routing report; the tests)
+--
+-- Plain tables only.
+
+local ADDON, ns = ...
+local type, tostring = type, tostring
+local concat, remove = table.concat, table.remove
+
+local GL = {}
+ns.GuideLog = GL
+
+GL.MAX = 16 -- changes kept in each log
+GL.REASON_SECS = 2 -- a reason older than this belongs to an earlier change
+GL.FRAMES = 3 -- frames of the call stack kept in `via`
+
+local function now() return GetTime and GetTime() or 0 end
+local function wall() return time and time() or nil end
+
+function GL.On() return ns.Fork == nil or ns.Fork.On("routingReport") end
+
+---------------------------------------------------------------------------
+-- Who
+---------------------------------------------------------------------------
+
+-- The folders whose code answers to the mouse and the keyboard.
+local INPUT = { UI = true, Theme = true, Maps = true, Lookup = true, QoL = true, Dungeons = true, Rares = true, Talents = true, Alts = true }
+local SKIP = { [ADDON .. "/Core/Init.lua"] = true, [ADDON .. "/Core/GuideLog.lua"] = true }
+
+-- The Polestar frames of a debugstack() text, innermost first: { path ("UI/GuideFrameTabs.lua"), line, fn }. A function the
+-- stack names comes in `fn`.
+function GL.Frames(stack)
+	local out, n = {}, 0
+	for line in (stack or ""):gmatch("[^\n]+") do
+		local path, row = line:match("AddOns[/\\](Polestar[%w_]*[/\\][^:\"%]]-%.lua)\"?%]?:(%d+)")
+		if path then
+			path = path:gsub("\\", "/")
+			n = n + 1
+			out[n] = { path = path, line = row, fn = line:match("in function [`'<]([%w_%.:]+)[`'>]") }
+		end
+	end
+	return out
+end
+
+-- Who caused the change running now, from the frames of a stack: see the header. `via` lists the first FRAMES lines of
+-- Polestar's code past the files that only pass a change on.
+function GL.Classify(frames)
+	local n = #frames
+	if n == 0 then return { who = "auto" } end
+	local outer = frames[n].path
+	local who = "auto"
+	if outer == ADDON .. "/Core/Commands.lua" then
+		who = "command"
+	elseif outer ~= ADDON .. "/Core/Init.lua" then
+		local folder = outer:match("^Polestar[%w_]*/([%w_]+)/")
+		if folder and INPUT[folder] then who = "click" end
+	end
+	local out, k = {}, 0
+	for _, f in ipairs(frames) do
+		if not SKIP[f.path] then
+			k = k + 1
+			out[k] = f.path:gsub("^" .. ADDON .. "/", "") .. ":" .. f.line .. (f.fn and (" " .. f.fn) or "")
+			if k >= GL.FRAMES then break end
+		end
+	end
+	return { who = who, via = k > 0 and concat(out, " < ") or nil }
+end
+
+function GL.Who()
+	if type(debugstack) ~= "function" then return { who = "auto" } end
+	return GL.Classify(GL.Frames(debugstack(1, 30, 0)))
+end
+
+local WORDS = { click = "you (a click)", command = "you (a command or a key)", auto = "the addon on its own" }
+function GL.WhoText(who) return WORDS[who] or WORDS.auto end
+
+---------------------------------------------------------------------------
+-- The logs: two rings of the same shape
+---------------------------------------------------------------------------
+
+local because = { at = nil, text = nil }
+
+function GL.Because(text)
+	because.at, because.text = now(), text
+end
+
+local function newRing()
+	return { log = {}, count = 0 }
+end
+local guides, steps = newRing(), newRing()
+
+-- One more change in `ring`; the same change again and again folds into one entry (n). -> the entry
+local function push(ring, e)
+	local log, count = ring.log, ring.count
+	local last = log[count]
+	if last and last.from == e.from and last.to == e.to and last.guide == e.guide and last.who == e.who and last.via == e.via and last.why == e.why then
+		last.n, last.at, last.wall = last.n + 1, e.at, e.wall
+		return last
+	end
+	if count >= GL.MAX then
+		remove(log, 1)
+		count = count - 1
+	end
+	count = count + 1
+	log[count], ring.count = e, count
+	return e
+end
+
+local function entries(ring)
+	local out = {}
+	for i = 1, ring.count do out[i] = ring.log[i] end
+	return out
+end
+
+function GL.Entries() return entries(guides) end
+function GL.StepEntries() return entries(steps) end
+
+function GL.Recent()
+	local e = guides.log[guides.count]
+	if e and now() - e.at <= GL.REASON_SECS then return e end
+	return nil
+end
+
+function GL.Describe(e)
+	return ("%s to %s, %s%s"):format(e.from or "no guide", e.to or "no guide", GL.WhoText(e.who), e.why and (", " .. e.why) or (e.via and (", from " .. e.via) or ""))
+end
+
+function GL.Clear()
+	for _, r in ipairs({ guides, steps }) do
+		for i = 1, r.count do r.log[i] = nil end
+		r.count = 0
+	end
+	because.at, because.text = nil, nil
+end
+
+-- The caller's reason when it is fresh, taken (it belongs to one change).
+local function reason()
+	local why = because.text and because.at and now() - because.at <= GL.REASON_SECS and because.text or nil
+	because.at, because.text = nil, nil
+	return why
+end
+
+---------------------------------------------------------------------------
+-- The listeners
+---------------------------------------------------------------------------
+
+local lastGuide, lastStep, lastStepGuide
+
+ns.On("GUIDE_CHANGED", function(id)
+	local from = lastGuide
+	lastGuide = id
+	if not GL.On() then return end
+	local w = GL.Who()
+	local e = push(guides, { at = now(), wall = wall(), from = from, to = id, who = w.who, via = w.via, why = reason(), n = 1 })
+	-- The arrow goes without a target while the guide is placed: its log says what the change was.
+	local AL = ns.Nav and ns.Nav.ArrowLog
+	if AL and AL.Because then AL.Because("the guide changed: " .. GL.Describe(e)) end
+end)
+
+ns.On("STEP_CHANGED", function(step)
+	local E = ns.Engine
+	local g = E and E.GetGuide and E.GetGuide()
+	local gid = g and g.id
+	local from = lastStepGuide == gid and lastStep or nil
+	lastStep, lastStepGuide = step, gid
+	if not GL.On() then return end
+	local w = GL.Who()
+	-- A step that changed because the guide did is the guide's change, not a second one to explain.
+	push(steps, { at = now(), wall = wall(), guide = gid, from = from, to = step, who = w.who, via = w.via, why = nil, n = 1 })
+end)

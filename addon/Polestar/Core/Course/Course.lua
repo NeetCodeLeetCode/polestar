@@ -14,7 +14,10 @@
 --       detail optional: what the planner weighed, see "A decision" below
 --     With the claims on, a planner that moves while another holds the arrow is refused (apply does not run). The
 --     player is never refused, and a release always runs.
---   Course.Note(who, why, detail, result)    a decision that moved nothing: the planner kept things as they are, and why
+--   Course.Note(who, why, detail, result, arg)    a decision that moved nothing: the planner kept things as they are, and why.
+--                                        `detail` may be a function, called as detail(arg) only when the numbers are
+--                                        wanted: for a new entry, and for a repeat at most every DETAIL_SECS. A planner
+--                                        asked twice a second builds nothing between.
 --   Course.Rest(id, scope, why, secs)   offer `id` rests. scope "time" (secs, default REST_SECS), "step" (until the live
 --                                        step changes) or "area" (until the zone changes); a rest never gets weaker
 --   Course.Walked(id, why)               the player walked away from offer `id`: with the claims on it rests until the
@@ -23,7 +26,8 @@
 --   Course.Rests() -> { { id, scope, secs } }   what rests now
 --   Course.Last(who) -> entry | nil   the latest decision of one planner
 --   Course.Log() -> { entry, ... }   oldest first, the last Course.MAX decisions
---       entry = { at, clock, who, what, arg, why, result, heldBy, n, offers, score, wrote }
+--       entry = { at, wall, who, what, arg, why, result, heldBy, n, offers, score, wrote }
+--       wall    time() of the latest poll; Course.Clock(entry) writes it as "14:05:09" (a repeat only stores the number)
 --       result: "done" | "failed" | "refused" | "released" | "kept" | "offered" | "rested"
 --       n       how many polls in a row gave this same answer ("kept" entries fold into one)
 --
@@ -58,12 +62,19 @@ ns.Course = Course
 Course.MAX = 32 -- decisions kept
 Course.OFFERS = 8 -- offers kept in one decision
 Course.CLAIM_SECS = 60 -- a claim older than this is dropped, whatever it says
+Course.DETAIL_SECS = 2 -- a repeated answer takes new numbers at most this often
 Course.PLAYER = "player"
 
 local log, count = {}, 0
 local claim -- { who, what, since, alive }
 
 local function now() return GetTime and GetTime() or 0 end
+local function wall() return time and time() or nil end
+
+-- The wall clock of an entry's latest poll: "14:05:09", or nil. Written when the report asks, not at each poll.
+function Course.Clock(e)
+	return e and e.wall and date and date("%H:%M:%S", e.wall) or nil
+end
 
 -- The decision log is part of the routing report: its switch (fork.routingReport) turns the log on and off.
 function Course.On() return ns.Fork == nil or ns.Fork.On("routingReport") end
@@ -142,7 +153,7 @@ end
 local function record(who, what, arg, why, result, heldBy, detail)
 	if not Course.On() then return end
 	push({
-		at = now(), clock = date and date("%H:%M:%S") or nil, who = who, what = what, arg = describe(arg),
+		at = now(), wall = wall(), who = who, what = what, arg = describe(arg),
 		why = why, result = result, heldBy = heldBy, n = 1,
 		offers = detail and copyOffers(detail.offers) or nil, score = detail and copyScore(detail.score) or nil,
 		wrote = (result == "done" or result == "released") and wroteOf(arg, detail) or nil,
@@ -151,14 +162,21 @@ end
 
 -- A decision that moved nothing. The same answer from the same planner as its last one folds into that entry
 -- (n counts the polls), so a planner asked every second does not push the moves out of the ring.
-function Course.Note(who, why, detail, result)
+function Course.Note(who, why, detail, result, arg)
 	result = result or "kept"
 	if not Course.On() then return end
+	local t = now()
 	for i = count, 1, -1 do
 		local e = log[i]
 		if e.who == who then
 			if e.result == result and e.why == why then
-				e.n, e.at, e.clock = e.n + 1, now(), date and date("%H:%M:%S") or nil
+				e.n, e.at, e.wall = e.n + 1, t, wall()
+				if type(detail) == "function" then
+					-- The numbers are rebuilt now and then, not at each poll.
+					if t - (e.numbersAt or 0) < Course.DETAIL_SECS then return end
+					detail = detail(arg)
+				end
+				e.numbersAt = t
 				e.offers = detail and copyOffers(detail.offers) or e.offers
 				e.score = detail and copyScore(detail.score) or e.score
 				return
@@ -166,7 +184,9 @@ function Course.Note(who, why, detail, result)
 			break
 		end
 	end
+	if type(detail) == "function" then detail = detail(arg) end
 	record(who, nil, nil, why, result, nil, detail)
+	if log[count] then log[count].numbersAt = t end
 end
 
 -- The claim now, dropped when it is old or its move is gone.

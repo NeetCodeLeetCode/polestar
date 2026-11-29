@@ -1177,6 +1177,8 @@ function Own.deathskips()
 	local level = player and player.level or UnitLevel and UnitLevel("player") or 1
 	return level <= Own.DEATHSKIP_LEVEL or not ns.Fork.On("deathskipCap")
 end
+Engine.DEATHSKIP_LEVEL = Own.DEATHSKIP_LEVEL
+function Engine.DeathskipsOn() return Own.deathskips() end -- the routing report says whether the setting is in force
 
 -- `when upgrade`: Polestar's gear advice (Gear.IsUpgrade: wearable now and at
 -- least the "minimum upgrade" better than what is worn) rates the item an
@@ -9979,10 +9981,15 @@ local function checkArrival()
 		Own.currentGoal(current, groups, focus)
 		if Own.nearMoved then hit = true end
 	end
-	-- The next steps in the order that walks least (behavior.stepReorder).
+	-- The next steps in the order that walks least (behavior.stepReorder). The report's "Planner cost" counts each poll.
+	local Stats = ns.Course.Stats
+	local t0 = Stats.Begin()
 	if Own.orderTick(c, px, py) then hit = true end
+	Stats.End("reorder poll", t0)
 	-- "While you're here": the nearest quick objective of a later step.
+	t0 = Stats.Begin()
 	if Own.hereTick(c, px, py) then hit = true end
+	Stats.End("While-here poll", t0)
 	if hit then requestUpdate() end
 end
 
@@ -10017,7 +10024,7 @@ local function updateTicker()
 	-- evaluation, as when the build ran inside it, and runs that build first
 	-- if it comes before it (Own.hereTick).
 	-- The reorder looks at where the player is for as long as the guide has steps to move (Own.orderTick).
-	if not need then need = guide ~= nil and computed ~= nil and Own.reorderOn() end
+	if not need then need = guide ~= nil and computed ~= nil and Own.reorderOn() and not Own.everyStep(guide) end
 	if not need then need = Own.hereQueued or Own.hereAllN > 0 or Own.hereOnN > 0 or Own.hereFlyN > 0 or Own.hereGatherN > 0 or Own.hereVendorN > 0 end
 	if need and not ticker then
 		ticker = ns.NewTicker(ARRIVAL_POLL, checkArrival)
@@ -10485,6 +10492,7 @@ end
 function Engine.StartGuide()
 	local id = Engine.StartingGuide()
 	if not id then return nil end
+	if ns.GuideLog then ns.GuideLog.Because("Start guide: the pick for this character") end
 	return Engine.OpenTab(id, true, true)
 end
 
@@ -11681,6 +11689,7 @@ local function evaluateLoaded(active)
 					if ns.CharState().guideEndsOld then ns.CharState().guideEndsOld[id] = nil end
 					Own.pendingContinued[#Own.pendingContinued + 1] = { id, nextId, Engine.CarriedQuests(id) }
 				end
+				if ns.GuideLog then ns.GuideLog.Because("the guide ended and the next one opened by itself") end
 				resetLoaded(nextId, true)
 				persist()
 				if active then ns.Fire("GUIDE_CHANGED", nextId) end
@@ -12317,6 +12326,7 @@ function Engine.ChooseRoute(fromId, toId)
 		if not index and activeIndex == 0 then
 			Engine.OpenTab(toId)
 		else
+			if ns.GuideLog then ns.GuideLog.Because("a route choice: " .. tostring(fromId) .. " goes on to the guide picked") end
 			Own.replaceTab(index or activeIndex, toId, true)
 			activeIndex = index or activeIndex
 			useActive()
@@ -12769,6 +12779,7 @@ function Engine.StartNext(fromId)
 	use(tabs[index])
 	Own.opened[fromId] = nil
 	completedFired[nextId] = nil
+	if ns.GuideLog then ns.GuideLog.Because("Start next: the guide after the one that ended") end
 	resetLoaded(nextId, true)
 	activeIndex = index
 	useActive()
@@ -17902,7 +17913,12 @@ function Own.orderPoll(c, px, py)
 	end
 	last.at, last.n, last.base, last.cost, last.saved = GetTime(), n, Order.base, Order.cost, (Order.base - Order.cost) * per
 	last.xp, last.per = Order.mode == "xp", per
-	for k = 1, n do last.order[k] = win[Order.order[k]].s end
+	last.unit = last.unit or {}
+	for k = 1, n do
+		last.order[k] = win[Order.order[k]].s
+		last.unit[k] = Order.order[k] -- the window's place of it: with the live order, a goal of the window
+	end
+	last.evals = Order.evals
 	if st.pin then
 		if not held then
 			st.why = "went back to the live step: the shown step left the window"
@@ -17964,7 +17980,7 @@ function Own.orderTick(c, px, py)
 	local C, st = ns.Course, guide and Own.orderOf()
 	if C and st and st.why and st.why ~= "off" and not moved then
 		local last = C.Last("reorder")
-		if not (last and last.at >= t0) then C.Note("reorder", st.why, Own.orderDetail(st)) end
+		if not (last and last.at >= t0) then C.Note("reorder", st.why, Own.orderDetail, nil, st) end
 	end
 	return moved
 end
@@ -18115,8 +18131,12 @@ function Engine.RoutingState()
 	local now = GetTime()
 	local out = {}
 	local st = guide and Own.orderOf()
+	local lg = Own.liveGoal
 	local r = { on = Own.reorderOn(), liveOrder = Own.liveOn(), why = st and st.why, live = computed,
+		ledGoal = lg and { kind = lg.t, quest = lg.quest, step = Own.liveStep } or nil, olderOn = ns.Get("behavior.stepReorder") == true,
 		take = Own.ORDER_TAKE, switch = Own.ORDER_SWITCH, release = Own.ORDER_RELEASE }
+	-- A guide that is not a leveling one is not polled for the reorder (updateTicker), so the poll has not said why.
+	if guide and r.on and Own.everyStep(guide) then r.why = "this guide keeps its own order (not a leveling guide)" end
 	if st then
 		r.shown = st.pin
 		r.rest = st.cool and st.cool > now and math.floor(st.cool - now + 0.5) or 0
@@ -18126,14 +18146,14 @@ function Engine.RoutingState()
 		end
 		local last = st.last
 		if last then
-			r.last = { ago = math.floor(now - last.at + 0.5), n = last.n, base = last.base, cost = last.cost, saved = last.saved, xp = last.xp, per = last.per, order = {} }
-			for k = 1, last.n do r.last.order[k] = last.order[k] end
+			r.last = { ago = math.floor(now - last.at + 0.5), n = last.n, base = last.base, cost = last.cost, saved = last.saved, xp = last.xp, per = last.per, order = {}, unit = {}, evals = last.evals }
+			for k = 1, last.n do r.last.order[k], r.last.unit[k] = last.order[k], last.unit and last.unit[k] end
 		end
 		r.window = {}
 		for i = 1, st.win.n or 0 do
 			local w, quests = st.win[i], 0
 			for _ in pairs(w.quests) do quests = quests + 1 end
-			r.window[i] = { step = w.s, ready = w.ready and true or false, quests = quests }
+			r.window[i] = { step = w.s, ready = w.ready and true or false, quests = quests, kind = w.kind, quest = w.goal and w.goal.quest, xp = w.xp, work = w.work }
 		end
 	end
 	out.reorder = r

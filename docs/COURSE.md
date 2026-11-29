@@ -72,6 +72,10 @@ moved nothing ("kept"). Each entry holds:
 A planner that gives the same answer poll after poll folds into one entry that counts the polls, so the ring keeps the
 moves. A planner passes its numbers in the `detail` table. The Course copies only numbers and words from it.
 
+A planner that is asked twice a second passes `detail` as a function instead, with its argument: `Course.Note(who, why,
+fn, nil, arg)`. The Course calls `fn(arg)` for a new entry and, for a repeat, at most every `Course.DETAIL_SECS`. The
+repeat stores the number `time()`, not a clock string. `Course.Clock(entry)` writes the string when the report asks.
+
 ## Live order
 
 `fork.liveOrder` (My features, off by default) builds the order of the next goals from the character as it is now.
@@ -91,3 +95,21 @@ hand-in, keeps the log under its room, and takes no longer in all than the guide
 The routing report prints a Course section: the switches, the head and the decisions, newest first, each with its
 numbers, its offers (with why one lost) and what it wrote. The head line says where the arrow leads and why. Clear
 routing report forgets the decisions and keeps the head.
+
+## Who caused a change
+
+`Core/GuideLog.lua` keeps the last 16 guide changes and the last 16 step changes. Each entry says who caused it:
+
+- `click`: the outermost Polestar code on the call stack is a window, widget or map (UI, Theme, Maps, Lookup, QoL).
+- `command`: the outermost code is `Core/Commands.lua`, a slash command or a key binding.
+- `auto`: the outermost code is `Core/Init.lua`, so a game event or a timer ran it and you gave no input.
+
+The entry also keeps the first three Polestar lines of the stack (`via`) and the caller's reason, if it set one with
+`GuideLog.Because(text)`. The stack is read once per change, not per frame. The arrow log (`Nav/ArrowLog.lua`) says the
+same for each arrow change. All of it follows the switch `fork.routingReport`.
+
+## What the polls cost
+
+`Course.Stats` keeps one row per job: runs, total and longest milliseconds, and runs over 4 ms. A timing is two clock
+reads and a few additions, with no table and no string. The report prints the rows as "Planner cost". The jobs now are
+the reorder poll, the While-here poll, the live solve and the live answers kept from the last solve.

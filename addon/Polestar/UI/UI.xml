@@ -58,6 +58,8 @@
 	<Script file="RoutingReportFormat.lua"/>
 	<Script file="RoutingReport.lua"/>
 	<Script file="RoutingReportArrow.lua"/>
+	<Script file="RoutingReportGuides.lua"/>
+	<Script file="RoutingReportLive.lua"/>
 	<Script file="RoutingReportNextStop.lua"/>
 	<Script file="RoutingReportCourse.lua"/>
 	<Script file="RoutingReportPace.lua"/>
@@ -65,6 +67,7 @@
 	<Script file="RoutingReportOnTheWay.lua"/>
 	<Script file="RoutingReportAdvice.lua"/>
 	<Script file="RoutingReportSpeed.lua"/>
+	<Script file="RoutingReportCost.lua"/>
 	<Script file="Packs.lua"/>
 	<Script file="Import.lua"/>
 	<Script file="Thanks.lua"/>

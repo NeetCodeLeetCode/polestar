@@ -118,6 +118,7 @@ end
 local function go(place, rate)
 	local E = ns.Engine
 	local switch = NSC.SwitchTo(place)
+	if switch and ns.GuideLog then ns.GuideLog.Because("Go on the Next stop card: the place is in another zone, or the open guide is outgrown") end
 	if switch and E.OpenTab and E.OpenTab(switch) then
 		local T = CT()
 		if T and T.Hide then T.Hide() end

@@ -34,6 +34,14 @@ function F.ago(at)
 	return F.clock(s) .. " ago"
 end
 
+-- Who caused a change, from a log entry (Core/GuideLog.lua): "you (a click) via UI/GuideFrameTabs.lua:46 < ...". A click or a
+-- command says where in the addon it came from; the addon on its own says which part ran it.
+function F.by(who, via)
+	local GL = ns.GuideLog
+	local text = GL and GL.WhoText(who) or tostring(who or "unknown")
+	return via and (text .. " via " .. via) or text
+end
+
 function F.point(map, x, y, f)
 	local R = UI.Report
 	local pos = R and R.Where and R.Where(map, x, y, f)

@@ -45,6 +45,6 @@ and the page row to `settings-controls.json`.
 | prereqHandoff | Open the earlier guide at the first step you can start | `Engine.OpenFreshSource` |
 | firstLoginPick | Start where the quest log is, with the first-login card | `Engine.StartingGuide` |
 | resetEverything | Reset everything | `Engine.ResetProgress`, the menu row |
-| routingReport | Copy routing report | the menu row, `/polestar routing`, the Course decision log |
+| routingReport | Copy routing report | the menu row, `/polestar routing`, the Course decision log, the guide, step and arrow change logs (`Core/GuideLog.lua`), `Course.Stats` |
 | courseClaims | One planner holds the arrow | `Own.move` in `Engine.lua` |
 | liveOrder | The next goals of the guide in the order that pays XP soonest, built from the character as it is now | `Own.liveOn` in `Own.orderFill` and `Own.orderPoll`, `Core/Course/Solve.lua` |

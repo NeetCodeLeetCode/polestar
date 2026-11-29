@@ -210,7 +210,8 @@ local function startingWith(n, h, cap)
 	return s < math.huge and s or nil
 end
 
-function Solve.Best(n, px, py)
+-- The search itself. -> the first unit, and true when the last answer stood (nothing was measured)
+local function best(n, px, py)
 	if n > Solve.MAX then n = Solve.MAX end
 	Solve.mode, Solve.forced, Solve.evals = "walk", false, 0
 	if n < 2 then
@@ -222,7 +223,7 @@ function Solve.Best(n, px, py)
 	if stamp and LAST.stamp == stamp and LAST.n == n and LAST.held == held and Solve.now - LAST.at < Solve.AGE
 		and dist(px, py, LAST.px, LAST.py) < Solve.MOVE then
 		Solve.mode = LAST.mode
-		return ORDER[1] -- Solve.first, cost and base stand as the last solve left them (the same `held`)
+		return ORDER[1], true -- Solve.first, cost and base stand as the last solve left them (the same `held`)
 	end
 	for i = 1, Solve.MAX do FIRST[i] = nil end
 	LAST.stamp, LAST.n, LAST.held, LAST.px, LAST.py, LAST.at = stamp, n, held, px, py, Solve.now
@@ -272,6 +273,19 @@ function Solve.Best(n, px, py)
 		end
 	end
 	return ORDER[1]
+end
+
+-- The routing report's "Planner cost" says how often it solved, how often the last answer stood, and what a solve took.
+function Solve.Best(n, px, py)
+	local Stats = Course.Stats
+	local t0 = Stats.Begin()
+	local first, cached = best(n, px, py)
+	if cached then
+		Stats.Count("live answer kept from the last solve")
+	else
+		Stats.End("live solve", t0)
+	end
+	return first
 end
 
 -- The score of one order of units 1..n (a list), in the same units as Solve.cost; nil when it breaks a rule. For

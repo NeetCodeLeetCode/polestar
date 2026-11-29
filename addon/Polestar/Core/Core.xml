@@ -26,6 +26,8 @@
 	<Script file="RouteAdvice.lua"/>
 	<Script file="StepOrder.lua"/>
 	<Script file="Course/Course.lua"/>
+	<Script file="Course/Stats.lua"/>
+	<Script file="GuideLog.lua"/>
 	<Script file="Course/Index.lua"/>
 	<Script file="Course/Snapshot.lua"/>
 	<Script file="Course/Sources.lua"/>
