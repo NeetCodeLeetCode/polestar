@@ -250,3 +250,27 @@ fn the_mode_hides_rare_drop_quests_in_a_leveling_guide_only() {
 	assert_eq!(class[1], false);
 	assert_eq!(class[2], "hide", "the setting itself is still written");
 }
+
+#[test]
+fn all_off_and_defaults_put_back_what_fastest_xp_wrote() {
+	// The radius is a setting no My features row names; auto-accept is on by default and the player turned it off.
+	let out = run(
+		"",
+		r#"
+		Polestar.Set("behavior.whileHereRadius", 100)
+		Polestar.Set("behavior.autoAccept", false)
+		Polestar.Set("behavior.fastestXp", true)
+		local on = { radius = Polestar.Get("behavior.whileHereRadius"), accept = Polestar.Get("behavior.autoAccept") }
+		Polestar.Fork.AllOff()
+		local off = { on = FX.On(), radius = Polestar.Get("behavior.whileHereRadius"), accept = Polestar.Get("behavior.autoAccept"),
+			undo = Polestar.Get("fastest.undo") ~= nil }
+		Polestar.Set("behavior.whileHereRadius", 100)
+		Polestar.Set("behavior.fastestXp", true)
+		Polestar.Fork.Defaults()
+		emit({ on = on, off = off, radiusDefaults = Polestar.Get("behavior.whileHereRadius"), fastDefaults = FX.On(), undoDefaults = Polestar.Get("fastest.undo") ~= nil })"#,
+	);
+	assert_eq!(out["on"], json!({ "radius": 180, "accept": true }), "the mode writes its values: {out}");
+	assert_eq!(out["off"], json!({ "on": false, "radius": 100, "accept": false, "undo": false }), "All off puts back what the player had: {out}");
+	assert_eq!(out["fastDefaults"], false, "{out}");
+	assert_eq!(out["undoDefaults"], false, "Defaults leaves no saved values behind: {out}");
+}
