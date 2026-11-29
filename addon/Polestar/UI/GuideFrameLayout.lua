@@ -150,6 +150,9 @@ ns.UI.GuideFrame.Part(function(GF)
 			person:SetPoint("TOPRIGHT", card, "TOPRIGHT", 0, -y)
 			y = y + h
 		end
+		-- The route strip (fork, UI/RouteStrip.lua): where the arrow leads while it holds a line off the step.
+		local RS = GF.live and UI.RouteStrip
+		if RS then y = y + RS.Layout(width, y) end
 		-- The goals area: its rows and lines, each under the one before.
 		goals:ClearAllPoints()
 		goals:SetPoint("TOPLEFT", card, "TOPLEFT", 0, -y)

@@ -35,7 +35,7 @@ and the page row to `settings-controls.json`.
 | capitalHandins | Hand-ins across a capital in While you are here | `Own.hereDistance` |
 | travelShown | A walk to a flight master the arrow does not take reads as not needed | `Own.flyShown` (goalView) |
 | passedWork | Work of a quest in the log whose step the route passed comes back on the way | `Own.passedWork`, `Own.leftOutOnWay` (Own.hereCollect, Own.hereFits) |
-| onTheWayToast | A toast says why the arrow leaves the guide's next stop, with Take and Skip | `OnTheWay.Due` (Core/OnTheWay.lua), UI/OnTheWayToast.lua |
+| onTheWayToast | The guide window says where the arrow leads while it holds a line off the guide's stop; a bigger detour also gets a toast with Skip | `OnTheWay.Due` (Core/OnTheWay.lua), UI/OnTheWayToast.lua, UI/RouteStrip.lua |
 | betterWay | The toast for work on the way and the Next stop card say what the guide says, the better way with its next stops, and why | `Core/Advice.lua` (UI/OnTheWayToast.lua, UI/NextStopCard.lua `NSC.Model`) |
 | landSpeed | The travel planner times its walks at the speed the player keeps on land; straight lines count at most 40% faster | `Nav/LandSpeed.lua` (Nav/Travel.lua `Travel.LandSpeeds`, `p.land` in `Nav.PlanRoute`) |
 | deathskipCap | Deathskips stop at level 10 | `Own.deathskips` |
