@@ -5,6 +5,8 @@
 --     way on · flight step shown on
 --   Held line: quest 844 opens 6620 XP over 7 quests at level 20
 --   Last line taken: quest 888 (passed), about 350 XP for 64 s · toast shown · let go 12 s ago: you skipped the line
+--   Route cues: showing quest 888, 64 s extra · strip on screen · arrow color detour · strip from 3 s of extra
+--     walking, held 2 s · toast over 10 s and 2% of a level   (or "none showing" in place of the first part)
 
 local ADDON, ns = ...
 local UI = ns.UI
@@ -52,15 +54,32 @@ local function lastLine(add)
 	local parts = { ("Last line taken: quest %s (%s)"):format(tostring(d.quest), tostring(d.source)) }
 	local secs = math.floor((d.secs or 0) + 0.5)
 	parts[1] = parts[1] .. (d.xp and (", about %d XP for %d s"):format(d.xp, secs) or (", %d s"):format(secs))
-	parts[#parts + 1] = d.told and "toast shown" or "no toast"
+	parts[#parts + 1] = d.told and "toast shown" or (d.quiet and ("no toast: " .. d.quiet) or "no toast")
 	if d.let then parts[#parts + 1] = "let go " .. F.ago(d.let) .. (d.why and (": " .. tostring(d.why)) or "") end
 	add(table.concat(parts, SEP))
+end
+
+-- What the player sees of the modified route now (Core/Detour.lua): the strip in the guide window and the arrow's
+-- far colour, with the gates that decide them (the strip's and the toast's).
+local function cuesLine(add)
+	local D, OTW, RS = ns.Detour, ns.OnTheWay, UI.RouteStrip
+	if not (D and OTW and RS) then return end
+	local d = D.Active()
+	local now = "none showing"
+	if d then
+		now = ("showing quest %s, %d s extra%sstrip %s%sarrow color %s"):format(
+			tostring(d.quest), math.floor((d.secs or 0) + 0.5), SEP, RS.Wants() and "on screen" or "window closed", SEP,
+			D.TintsArrow() and "detour" or "own")
+	end
+	add(("Route cues: %s%sstrip from %d s of extra walking, held %d s%stoast over %d s and %d%% of a level"):format(
+		now, SEP, D.MIN_SECS, D.HOLD, SEP, OTW.QUIET_SECS, OTW.MIN_PCT))
 end
 
 RR.AddSection("on the way", function(add)
 	candidateLine(add)
 	heldLine(add)
 	lastLine(add)
+	cuesLine(add)
 end, "after")
 
 -- Clear routing report forgets the last line taken, never what the toast has told (its pacing).

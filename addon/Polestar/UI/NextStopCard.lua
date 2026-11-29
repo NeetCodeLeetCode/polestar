@@ -271,7 +271,9 @@ function NSC.Model(e, stay)
 		m.giver = format(L["%d quests for your level at %s. About %.0f%% of a level in %s."], e.quests, where, e.xp, duration(e.minutes * 60))
 	end
 	if e.reason == NS.LEAVE then
-		m.route = advice and A.Why(advice) or L["This pays much better than staying here."]
+		-- "It pays 1.8 times the XP a minute of staying here": the gain, in the advisor's colour (UI/AdviceStyle.lua).
+		local why = advice and A.Why(advice)
+		m.route = why and UI.AdviceStyle.Gain(why) or L["This pays much better than staying here."]
 	else
 		m.route = L["Nothing near you pays more for the time."]
 	end
@@ -289,7 +291,7 @@ function NSC.Model(e, stay)
 	if place.viaGuide and not switch then m.route = m.route .. " " .. L["The guide's own arrow is on the way in, so Go keeps it."] end
 	-- The advisor: what the guide says and the better way lead the card (fork.betterWay).
 	local says, better = advice and A.Says(advice), advice and A.Better(advice)
-	if better then m.giver = better .. ". " .. m.giver end
+	if better then m.giver = UI.AdviceStyle.Gain(better) .. ". " .. m.giver end
 	if says then m.giver = says .. ". " .. m.giver end
 	m.advice, m.said = change, advice ~= nil
 	m.act = { label = L["Go"], run = function()

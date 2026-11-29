@@ -1,8 +1,8 @@
-//! The "On the way" toast (fork switch fork.onTheWayToast; addon/Polestar/Core/OnTheWay.lua and
-//! UI/OnTheWayToast.lua): when the arrow that takes nearby objectives leaves the guide's next stop, a toast says what
-//! it took, why, the XP and the extra walking, with Take and Skip, also while the guide window is open. Take makes
-//! the line the player's pick; Skip mutes it near here and the arrow goes back to the guide. The whole addon in the
-//! stub world.
+//! The "On the way" toast and the route strip (fork switch fork.onTheWayToast; addon/Polestar/Core/OnTheWay.lua,
+//! UI/OnTheWayToast.lua and UI/RouteStrip.lua): when the arrow that takes nearby objectives leaves the guide's next
+//! stop, the guide window's strip says where the arrow leads now, and a toast for a bigger detour says what it took,
+//! why, the XP and the extra walking, with Skip (the arrow has taken the line already: nothing needs a press). Skip
+//! mutes the line near here and the arrow goes back to the guide. The whole addon in the stub world.
 //!
 //! The world is engine-routing-state.rs's: Elwynn is 3000 yd across and 2000 yd high, the wolves (the live step)
 //! are far south, and the vermin of a later step lie on the way there.
@@ -45,6 +45,12 @@ function toast()
 	if not (t and t:IsShown()) then return false end
 	return plain(t.Head:GetText()) .. " / " .. plain(t.Text:GetText())
 end
+-- The guide window's strip (UI/RouteStrip.lua), as shown; false while it is hidden.
+function strip()
+	local f = Polestar.UI.RouteStrip.Frame()
+	if not (f and f:IsShown()) then return false end
+	return plain(f.Text:GetText())
+end
 -- The advisor's two lines on the toast (fork.betterWay, Core/Advice.lua); false for one that is hidden.
 function advice()
 	local t = PolestarOnTheWayToast
@@ -59,7 +65,19 @@ function report()
 end
 "#;
 
+// The toast's rule for a small line (OTW.Small) is off in most tests: the stub world's line is on the way, 0 s off the
+// guide's path, which the real rule takes without a toast. The tests of that rule use run_real.
+const LOUD: &str = r#"Polestar.OnTheWay.QUIET_SECS, Polestar.OnTheWay.MIN_PCT, Polestar.Detour.MIN_SECS = -1, 0, -1"#;
+
 fn run(setup: &str, script: &str) -> Vec<Value> {
+	run_with(&format!("{LOUD}\n{setup}"), script)
+}
+
+fn run_real(setup: &str, script: &str) -> Vec<Value> {
+	run_with(setup, script)
+}
+
+fn run_with(setup: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
@@ -82,16 +100,16 @@ fn run(setup: &str, script: &str) -> Vec<Value> {
 }
 
 #[test]
-fn the_toast_says_what_the_arrow_took_and_why_and_take_makes_it_the_players_pick() {
+fn the_toast_says_what_the_arrow_took_and_why_and_asks_for_no_press() {
 	let out = run(
 		"",
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		local s = E.RoutingState()
-		emit({ from = s.arrowFrom, held = s.aim.held and s.aim.held.quest, toast = toast(), window = Polestar.UI.GuideFrame.frame:IsVisible() })
-		PolestarOnTheWayToast.Take:Click()
-		stub.advance(1)
-		emit({ from = E.RoutingState().arrowFrom, toast = toast() })"#,
+		emit({ from = s.arrowFrom, held = s.aim.held and s.aim.held.quest, toast = toast(), window = Polestar.UI.GuideFrame.frame:IsVisible(),
+			skip = PolestarOnTheWayToast.Skip:IsShown() })
+		stub.advance(8)
+		emit({ from = E.RoutingState().arrowFrom, toast = toast(), held = E.HeldLine() and E.HeldLine().quest })"#,
 	);
 	assert_eq!(out[0]["from"], "auto", "{out:?}");
 	assert_eq!(out[0]["held"], 7, "{out:?}");
@@ -99,7 +117,57 @@ fn the_toast_says_what_the_arrow_took_and_why_and_take_makes_it_the_players_pick
 	let said = out[0]["toast"].as_str().unwrap_or_default();
 	assert!(said.starts_with("Later in the guide, on your way / "), "{said}");
 	assert!(said.contains("Kobold Vermin") && (said.contains("right on your way") || said.contains("s of extra walking")), "{said}");
-	assert_eq!(out[1], json!({ "from": "picked", "toast": false }), "Take: the line is the player's pick, the toast goes");
+	assert_eq!(out[0]["skip"], true, "the toast has Skip, the one answer that changes the route");
+	assert_eq!(out[1], json!({ "from": "auto", "toast": false, "held": 7 }), "nobody pressed: the toast goes, the arrow keeps the line");
+}
+
+// A line with little walking is taken without a toast (OTW.Small) and without a strip: the arrow's path is the same
+// (Detour.MIN_SECS). The record still says why there was no toast.
+#[test]
+fn a_small_line_is_taken_without_a_toast_or_a_strip() {
+	let out = run_real(
+		"",
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local last = Polestar.OnTheWay.Last()
+		emit({ from = E.RoutingState().arrowFrom, toast = toast(), told = last.told or false, why = last.quiet, strip = strip() })"#,
+	);
+	assert_eq!(out[0]["from"], "auto", "{out:?}");
+	assert_eq!(out[0]["toast"], false, "{out:?}");
+	assert_eq!(out[0]["told"], false, "{out:?}");
+	assert_eq!(out[0]["why"], "10 s or less of extra walking", "{out:?}");
+	assert_eq!(out[0]["strip"], false, "a line that adds under 3 s changes nothing to show: {out:?}");
+}
+
+#[test]
+fn the_strip_follows_the_held_line_and_goes_when_the_arrow_lets_it_go() {
+	let out = run(
+		"",
+		r#"
+		emit({ before = strip() })
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		emit({ held = strip(), line = E.HeldLine() and E.HeldLine().quest })
+		PolestarOnTheWayToast.Skip:Click()
+		stub.advance(1.2)
+		emit({ skipped = strip(), line = E.HeldLine() and E.HeldLine().quest or false })"#,
+	);
+	assert_eq!(out[0]["before"], false, "no line, no strip: {out:?}");
+	assert_eq!(out[1], json!({ "held": "Route now: Kobold Vermin, then Young Wolf", "line": 7 }), "{out:?}");
+	assert_eq!(out[2], json!({ "skipped": false, "line": false }), "Skip: the strip goes with the line: {out:?}");
+}
+
+#[test]
+fn with_the_switch_off_there_is_no_strip() {
+	let out = run(
+		r#"Polestar.Set("fork.onTheWayToast", false); stub.advance(0.6)"#,
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		emit({ strip = strip(), from = E.RoutingState().arrowFrom })"#,
+	);
+	assert_eq!(out[0], json!({ "strip": false, "from": "auto" }), "{out:?}");
 }
 
 #[test]
@@ -135,9 +203,10 @@ fn the_advisor_says_what_the_guide_says_and_the_better_way_and_the_report_keeps_
 	let out = run(
 		REWARD,
 		r#"
+		Polestar.UI.GuideFrame.frame:Hide(); stub.advance(0.2)
 		at(47.6, 62); at(47.6, 62)
 		emit({ advice = advice(), report = report() })
-		PolestarOnTheWayToast.Take:Click()
+		PolestarOnTheWayToast.Skip:Click()
 		stub.advance(1)
 		emit(report())"#,
 	);
@@ -148,12 +217,45 @@ fn the_advisor_says_what_the_guide_says_and_the_better_way_and_the_report_keeps_
 		out[0]["report"],
 		json!([
 			"Advice: on · 1 in the log: 0 taken, 0 skipped, 0 timed out, 0 let go, 0 replaced, 1 open",
-			"Advice 1, just now: choice from later, reason later, quest 7 step 5, the guide's stop step 1 goal 1, about 450 XP for 0 s, 2 stops, words shown · open"
+			"Advice 1, 2 s ago: choice from later, reason later, quest 7 step 5, the guide's stop step 1 goal 1, about 450 XP for 0 s, 2 stops, words shown · open"
 		])
 	);
-	assert_eq!(out[1][0], "Advice: on · 1 in the log: 1 taken, 0 skipped, 0 timed out, 0 let go, 0 replaced, 0 open", "{out:?}");
+	assert_eq!(out[1][0], "Advice: on · 1 in the log: 0 taken, 1 skipped, 0 timed out, 0 let go, 0 replaced, 0 open", "{out:?}");
 	let entry = out[1][1].as_str().unwrap_or_default();
-	assert!(entry.ends_with(" · take after 1 s"), "{entry}");
+	assert!(entry.contains(" · skip after "), "{entry}");
+}
+
+// With the guide window open, its strip says the stops; the toast leaves the same words out.
+#[test]
+fn with_the_window_open_the_strip_says_the_stops_and_the_toast_does_not_repeat_them() {
+	let out = run(
+		"",
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		emit({ strip = strip(), advice = advice() })"#,
+	);
+	assert_eq!(out[0]["strip"], "Route now: Kobold Vermin, then Young Wolf", "{out:?}");
+	assert_eq!(out[0]["advice"], json!({ "says": false, "better": false }), "{out:?}");
+}
+
+// The gain is in the success colour, and only the gain: "Better: ..." and the XP, not the rest of the line.
+#[test]
+fn the_gain_is_in_the_success_colour_and_the_cost_is_not() {
+	let out = run(
+		REWARD,
+		r#"
+		Polestar.UI.GuideFrame.frame:Hide(); stub.advance(0.2)
+		at(47.6, 62); at(47.6, 62)
+		local hex = Polestar.Theme.Hex("success")
+		local t = PolestarOnTheWayToast
+		emit({ hex = hex, better = t.Better:GetText(), says = t.Says:GetText(), body = t.Text:GetText() })"#,
+	);
+	let hex = out[0]["hex"].as_str().unwrap_or_default();
+	let paint = |s: &str| format!("|c{hex}{s}|r");
+	assert_eq!(out[0]["better"], paint("Better: Kobold Vermin, then Young Wolf"), "{out:?}");
+	assert_eq!(out[0]["says"], "The guide says: Kill Young Wolf", "the guide's words are not a gain: {out:?}");
+	assert!(out[0]["body"].as_str().unwrap_or_default().contains(&paint("450")), "the XP is the gain: {out:?}");
 }
 
 #[test]
@@ -162,12 +264,12 @@ fn a_toast_nobody_presses_is_logged_as_timed_out_and_skip_as_skipped() {
 		"",
 		r#"
 		at(47.6, 62); at(47.6, 62)
-		stub.advance(11)
+		stub.advance(8)
 		emit({ toast = toast(), report = report() })"#,
 	);
 	assert_eq!(out[0]["toast"], false, "{out:?}");
 	let entry = out[0]["report"][1].as_str().unwrap_or_default();
-	assert!(entry.ends_with(" · timeout after 10 s"), "{entry}");
+	assert!(entry.ends_with(" · timeout after 7 s"), "{entry}");
 	let skip = run(
 		"",
 		r#"
@@ -267,4 +369,68 @@ fn the_toast_says_the_xp_the_quest_pays_not_the_arrows_weight() {
 	assert!(out[0]["toast"].as_str().unwrap_or_default().contains("about 450 XP"), "{out:?}");
 	let unknown = run("", r#"at(47.6, 62); at(47.6, 62); emit({ xp = Polestar.OnTheWay.Last().xp or false })"#);
 	assert_eq!(unknown[0]["xp"], false, "no reward known, no XP said: {unknown:?}");
+}
+
+// Lines taken one after the other read as one modified route: a line the arrow lets go stays said for Detour.HOLD.
+#[test]
+fn a_line_let_go_stays_said_for_a_moment_so_the_strip_does_not_blink() {
+	let out = run(
+		"",
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		Polestar.OnTheWay.Let("test")
+		stub.advance(0.5)
+		emit({ held = E.HeldLine() ~= nil, strip = strip() })
+		stub.advance(2.5)
+		emit({ strip = strip(), active = Polestar.Detour.Active() ~= nil })"#,
+	);
+	assert_eq!(out[0], json!({ "held": false, "strip": "Route now: Kobold Vermin, then Young Wolf" }), "{out:?}");
+	assert_eq!(out[1], json!({ "strip": false, "active": false }), "{out:?}");
+}
+
+// One colour for a modified route, its own: not the gain's green, not the arrow's gold, not its near green.
+#[test]
+fn the_modified_route_has_its_own_colour_and_the_arrow_wears_it_far_away_only() {
+	let out = run(
+		"",
+		r#"
+		local T, N = Polestar.Theme, Polestar.Nav
+		local function same(a, b) return math.abs(a[1] - b[1]) < 0.01 and math.abs(a[2] - b[2]) < 0.01 and math.abs(a[3] - b[3]) < 0.01 end
+		local pal = T.Palette()
+		local function c(name) return { T.Color(name) } end
+		local before = { N.RGB("arrow") }
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local tinted = { N.RGB("arrow") }
+		local near = { N.RGB("arrowNear") }
+		Polestar.Set("nav.arrowColor", { 0.2, 0.4, 0.9 })
+		local own = { N.RGB("arrow") }
+		emit({
+			apart = not same(c("detour"), c("success")) and not same(c("detour"), c("accent")) and not same(c("detour"), pal.arrowNear),
+			tinted = same(tinted, c("detour")), moved = not same(before, tinted),
+			nearKept = same(near, pal.arrowNear), ownWins = same(own, { 0.2, 0.4, 0.9 }),
+		})"#,
+	);
+	assert_eq!(out[0], json!({ "apart": true, "tinted": true, "moved": true, "nearKept": true, "ownWins": true }), "{out:?}");
+}
+
+// The routing report says what the player sees of the modified route now, and the gates (UI/RoutingReportOnTheWay.lua).
+#[test]
+fn the_report_says_whether_the_strip_and_the_arrow_color_show_and_the_gates() {
+	let out = run(
+		"",
+		r#"
+		local function cues()
+			for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do if l:find("^Route cues") then return l end end
+			return false
+		end
+		emit(cues())
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		emit(cues())"#,
+	);
+	let gates = "strip from -1 s of extra walking, held 2 s \u{b7} toast over -1 s and 0% of a level";
+	assert_eq!(out[0], format!("Route cues: none showing \u{b7} {gates}"), "{out:?}");
+	assert_eq!(out[1], format!("Route cues: showing quest 7, 0 s extra \u{b7} strip on screen \u{b7} arrow color detour \u{b7} {gates}"), "{out:?}");
 }

@@ -82,6 +82,7 @@ local FALLBACK = {
 	-- follow accent and success unless the player picked their own.
 	arrow = { 0.902, 0.729, 0.4 },
 	arrowNear = { 0.42, 0.85, 0.6 },
+	detour = { 0.97, 0.6, 0.79 }, -- the arrow's far colour on a modified route (Core/Detour.lua)
 	arrowText = { 0.902, 0.729, 0.4 },
 	arrowNearText = { 0.42, 0.85, 0.6 },
 	text = { 0.969, 0.973, 0.992 },
@@ -166,6 +167,7 @@ local function paletteMoved()
 end
 
 function Nav.RGB(name)
+	if name == "arrow" and ns.Detour and ns.Detour.TintsArrow() then name = "detour" end -- fork: a modified route
 	local c = palette[name] or palette.text
 	return c[1], c[2], c[3]
 end

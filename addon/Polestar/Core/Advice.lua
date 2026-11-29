@@ -5,7 +5,7 @@
 -- with the Course, its Render. Advice only words them.
 --
 --   change = { size, source, guide, stops, reason, xp, secs, quest?, step?, guideStep?, guideGoal?, place? }
---     size    "free" (a reason line), "choice" (the toast, with Take and Skip), "course" (a card, with Go and Stay)
+--     size    "free" (a reason line), "choice" (the toast, with Skip), "course" (a card, with Go and Stay)
 --     guide   what the guide says now: its next stop, a short text; nil when it says nothing here
 --     stops   the better way, in order, short texts (its first is what to do now); at most Advice.STOPS are said
 --     reason  { code = <one of Advice.CODES>, ... }: the code's numbers, as Advice.WHY says (an unknown code: no words)
@@ -15,6 +15,7 @@
 --     where   the place its name stands for, { map, x, y, f, quest?, label? }, or nil: its quest's place
 --             (UI/AdviceLink.lua makes the name a click that opens the map there); label: the name, for the marker
 --   Advice.Says(change) -> "The guide says: Kill Young Wolf" | nil
+--   Advice.Path(change) -> "Kobold Vermin, then Young Wolf, then Goldshire" | nil (no stop)
 --   Advice.Better(change) -> "Better: Kobold Vermin, then Young Wolf, then Goldshire" | nil (fewer than 2 stops)
 --   Advice.Why(change) -> a sentence | nil
 --   Advice.Lines(change) -> { says, better, why }
@@ -90,12 +91,19 @@ function Advice.Says(c)
 	return L["The guide says: %s"]:format(c.guide)
 end
 
+-- The stops in order, at most Advice.STOPS: "Kobold Vermin, then Young Wolf"; nil with no stop.
+function Advice.Path(c)
+	local stops = type(c) == "table" and c.stops
+	if type(stops) ~= "table" or #stops < 1 then return nil end
+	local n = stops[1]
+	for i = 2, min(#stops, Advice.STOPS) do n = L["%s, then %s"]:format(n, stops[i]) end
+	return n
+end
+
 function Advice.Better(c)
 	local stops = type(c) == "table" and c.stops
 	if type(stops) ~= "table" or #stops < 2 then return nil end
-	local n = stops[1]
-	for i = 2, min(#stops, Advice.STOPS) do n = L["%s, then %s"]:format(n, stops[i]) end
-	return L["Better: %s"]:format(n)
+	return L["Better: %s"]:format(Advice.Path(c))
 end
 
 function Advice.Why(c)

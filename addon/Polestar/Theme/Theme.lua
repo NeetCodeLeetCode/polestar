@@ -708,6 +708,9 @@ local HOUSE_EXTRA = {
 	manual = "item", skipped = "spell", separator = "divider", rowLine = "divider", veil = "bg", veilWindow = "bg",
 	menuBg = "panel", control = "panelAlt", icon = "textDim", iconHover = "text", buttonText = "text",
 	personName = "npc", tabRest = "textDim", rowLabel = "text", navRest = "textDim",
+	-- The modified route (Core/Detour.lua): the strip, the toast's edge and the arrow's far colour while the arrow
+	-- leads off the guide. The house's faction pink: no other cue of the route wears it.
+	detour = "faction",
 	-- A close square a skin shows on the guide window's title (the guideTitle hook).
 	closeFill = "danger", closeEdge = "border", closeGlyph = "text",
 	-- Polestar's experimental guides' chip: a scheme or skin without its own
@@ -715,7 +718,7 @@ local HOUSE_EXTRA = {
 	experimental = "dungeon",
 }
 -- Those a non-house skin falls back on too.
-local SKIN_EXTRA = { "closeFill", "closeEdge", "closeGlyph", "experimental" }
+local SKIN_EXTRA = { "closeFill", "closeEdge", "closeGlyph", "experimental", "detour" }
 
 -- Menus and popups open over other frames (a panel marked psMenu: the
 -- dropdown menus, a setting's cog, Quick settings; the tooltip too): their
