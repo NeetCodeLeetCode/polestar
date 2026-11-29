@@ -2473,14 +2473,6 @@
    ]
   },
   {
-   "id": "fork.course",
-   "kind": "toggle",
-   "label": "Course log",
-   "at": [
-    "My features > Routing and arrow"
-   ]
-  },
-  {
    "id": "fork.courseClaims",
    "kind": "toggle",
    "label": "One planner holds the arrow",

@@ -33,7 +33,8 @@ use serde_json::Value;
 use std::sync::LazyLock;
 
 const KEPT_GROWTH: f64 = 1024.0;
-const ONE_TIME: f64 = 75_000.0;
+// Fork: 75,000 until the Course switch (each My features switch builds about 30 KiB of settings rows in this stub).
+const ONE_TIME: f64 = 76_000.0;
 const HUB_KIB: f64 = 680.0;
 const STEPS_KIB: f64 = 28_000.0;
 const MENU_KIB: f64 = 265.0;

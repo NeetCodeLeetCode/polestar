@@ -114,11 +114,11 @@ test('a claim whose move is gone is dropped, and a claim expires', () => {
 	assert.deepEqual(out, { held: false, freed: true, expired: true });
 });
 
-test('with the Course switch off nothing is logged and the move still runs', () => {
+test('with the routing report switch off nothing is logged and the move still runs', () => {
 	const [out] = run(`
 		local ran = false
 		local ok = C.Move("reorder", "view", 5, "a", function() ran = true end)
-		emit({ ok = ok, ran = ran, n = #C.Log() })`, 'course = false');
+		emit({ ok = ok, ran = ran, n = #C.Log() })`, 'routingReport = false');
 	assert.deepEqual(out, { ok: true, ran: true, n: 0 });
 });
 
@@ -186,8 +186,8 @@ test('an answer that moved nothing is logged once and counts the polls that gave
 	assert.equal(out.none, true);
 });
 
-test('Note logs nothing with the Course switch off', () => {
-	const [out] = run('C.Note("aim", "x") emit({ n = #C.Log() })', 'course = false');
+test('Note logs nothing with the routing report switch off', () => {
+	const [out] = run('C.Note("aim", "x") emit({ n = #C.Log() })', 'routingReport = false');
 	assert.equal(out.n, 0);
 });
 
@@ -238,9 +238,9 @@ test('with the claims switch off nothing rests, and a Recalibrate clears every r
 	assert.deepEqual(on, { before: true, after: false });
 });
 
-test('the claims switch and the Course switch start on', () => {
-	const [out] = run('emit({ course = Polestar.Fork.On("course"), claims = Polestar.Fork.On("courseClaims") })');
-	assert.deepEqual(out, { course: true, claims: true });
+test('the claims switch starts on and the log follows the routing report switch', () => {
+	const [out] = run('emit({ log = C.On(), claims = Polestar.Fork.On("courseClaims") })');
+	assert.deepEqual(out, { log: true, claims: true });
 	const [off] = run('emit({ claims = Polestar.Fork.On("courseClaims") })', 'courseClaims = false');
 	assert.equal(off.claims, false);
 });

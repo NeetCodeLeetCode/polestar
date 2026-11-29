@@ -42,7 +42,7 @@
 --   Course.Holder() -> { who, what, since } | nil   the claim now
 --   Course.ClearLog()                forget the decisions (Clear routing report); the claim stays
 --   Course.Clear()                   forget the decisions and the claim (the tests)
---   Course.On() / Course.ClaimsOn()  the switches fork.course and fork.courseClaims
+--   Course.On() / Course.ClaimsOn()  the switches fork.routingReport (the log) and fork.courseClaims
 --
 -- Plain tables only; the log never holds a name.
 
@@ -62,7 +62,8 @@ local claim -- { who, what, since, alive }
 
 local function now() return GetTime and GetTime() or 0 end
 
-function Course.On() return ns.Fork == nil or ns.Fork.On("course") end
+-- The decision log is part of the routing report: its switch (fork.routingReport) turns the log on and off.
+function Course.On() return ns.Fork == nil or ns.Fork.On("routingReport") end
 function Course.ClaimsOn() return ns.Fork ~= nil and ns.Fork.On("courseClaims") end
 
 -- A short, name-free word for what a move was set to.
