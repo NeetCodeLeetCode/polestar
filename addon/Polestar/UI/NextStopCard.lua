@@ -13,7 +13,10 @@
 --
 -- Shown only while Fastest XP is on, in a level-range guide, with the guide's own arrow at least
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
--- for each place and level. A Hardcore character gets the filter of Core/NextStop.lua. Never while the guide
+-- for each place and level. An answer holds longer: Go, Later or the close button for a place holds for the levels of
+-- the place's zone guide (NSC.Band), so the card does not ask again at the next level. What was shown and answered
+-- is kept for the character (CharState().nextStop), so a reload or a new login does not ask again either.
+-- A Hardcore character gets the filter of Core/NextStop.lua. Never while the guide
 -- leads on in the player's zone (NSC.GuideLeads): it still fits the level and its arrow is in this zone, however
 -- far its next goal is.
 --
@@ -54,21 +57,44 @@ NSC.HOLD_EVERY = 1 -- seconds between looks at the guide's arrow while a trip is
 NSC.WAIT_MAX = 900 -- seconds a trip waits for the guide at most
 NSC.GUIDE_FIRST = { accept = true, turnin = true, complete = true, kill = true, collect = true, interact = true, use = true }
 
-local told = {} -- "level:place" -> true: the places already shown
 local trip -- the trip Go started: { place, rate, target, waiting = GetTime() while it waits for the guide }
 local holding -- NSC.Hold's ticker while a trip is on, or nil: with no trip it does not tick
 
--- Forget the places told (a new session of the card; the tests).
+-- What the card showed and was answered, for the character (CharState().nextStop):
+--   shown[place id]    the level the card last showed the place at
+--   answered[place id] { lo, hi, how }: the answer ("go" | "later") holds for levels lo to hi
+local function store()
+	local st = ns.CharState()
+	local s = st.nextStop
+	if type(s) ~= "table" then
+		s = {}
+		st.nextStop = s
+	end
+	if type(s.shown) ~= "table" then s.shown = {} end
+	if type(s.answered) ~= "table" then s.answered = {} end
+	return s
+end
+
+-- Forget the places told and answered (a new session of the card; the tests).
 function NSC.Reset()
-	told = {}
+	local st = ns.CharState()
+	st.nextStop = nil
 	trip = nil
 end
 
--- The places told at this level, "level:place" keys (the routing report).
+-- The places shown, "level:place" keys (the routing report).
 function NSC.ToldKeys()
 	local out = {}
-	for key in pairs(told) do out[#out + 1] = key end
+	for id, level in pairs(store().shown) do out[#out + 1] = format("%d:%s", level, tostring(id)) end
 	table.sort(out)
+	return out
+end
+
+-- The answers kept, { id, lo, hi, how } sorted by id (the routing report).
+function NSC.Answers()
+	local out = {}
+	for id, a in pairs(store().answered) do out[#out + 1] = { id = id, lo = a.lo, hi = a.hi, how = a.how } end
+	table.sort(out, function(a, b) return tostring(a.id) < tostring(b.id) end)
 	return out
 end
 
@@ -101,6 +127,34 @@ function NSC.ZoneGuide(place)
 		if g and g.zone == place.map then return id end
 	end
 	return nil
+end
+
+-- The levels an answer for a place holds for: the level range of the place's zone guide for the player's level, so one
+-- answer covers the zone for the whole range. Without such a guide (a dungeon) the level alone. -> lo, hi
+function NSC.Band(place, level)
+	local G = ns.Guides
+	local id = NSC.ZoneGuide(place)
+	local lo, hi = G.Levels(id and G.Get(id))
+	if not (lo and hi) then return level, level end
+	return math.min(lo, level), math.max(hi, level)
+end
+
+-- Why the card says no more about a place at this level, or nil when it may show it: "answered" (the player's answer
+-- holds for this level; the answer is the second value) or "shown" (the card showed it at this level).
+function NSC.Heard(place, level)
+	local s = store()
+	local a = s.answered[place.id]
+	if type(a) == "table" and level >= (a.lo or level) and level <= (a.hi or level) then return "answered", a end
+	if s.shown[place.id] == level then return "shown" end
+	return nil
+end
+
+-- Keep the player's answer (how: "go" or "later") for the place and its band of levels.
+local function answer(place, how)
+	local level = ns.Lookup.PlayerInfo().level
+	if not level then return end
+	local lo, hi = NSC.Band(place, level)
+	store().answered[place.id] = { lo = lo, hi = hi, how = how }
 end
 
 -- The guide Go switches to for a place, and whether the open guide is outgrown: the place's zone guide for the level
@@ -240,8 +294,12 @@ function NSC.Model(e, stay)
 	m.advice, m.said = change, advice ~= nil
 	m.act = { label = L["Go"], run = function()
 		if A then A.Answer("take", nil, m.logged) end
-		return go(place, e.rate)
+		local ok = go(place, e.rate)
+		if ok then answer(place, "go") end
+		return ok
 	end }
+	-- Later and the close button: the answer holds for the zone's levels, so the card does not come back at the next level.
+	m.later = { label = L["Later"], run = function() answer(place, "later") end }
 	m.off = { label = L["Turn these off"], run = function()
 		if A then A.Answer("skip", nil, m.logged) end
 		return turnOff()
@@ -296,14 +354,18 @@ function NSC.Look()
 	ctx.level, ctx.hardcore, ctx.group, ctx.dungeons, ctx.here, ctx.places, ctx.ranking = state.level, state.hardcore, state.group, state.dungeons, here, places, r
 	local top = r.top
 	if not top or top.reason == NS.STAY then note("no card: staying here pays the most", ctx) return hideOurs() end
-	local key = format("%d:%s", p.level, tostring(top.place.id))
-	ctx.key, ctx.told = key, told[key] == true
-	if told[key] then return note("no card: this place was shown at this level", ctx) end
+	ctx.key = format("%d:%s", p.level, tostring(top.place.id))
+	local heard, a = NSC.Heard(top.place, p.level)
+	ctx.told = heard ~= nil
+	if heard == "answered" then
+		return note(format("no card: you answered (%s) for this place, good for levels %d to %d", a.how, a.lo, a.hi), ctx)
+	end
+	if heard == "shown" then return note("no card: this place was shown at this level", ctx) end
 	local cur = T.current
 	if cur and cur.kind ~= NSC.KIND then return note("no card: another card is showing", ctx) end
 	local m = NSC.Model(top, r.stay)
 	if T.ShowCard(m) then
-		told[key] = true
+		store().shown[top.place.id] = p.level
 		if ns.Advice then m.logged = ns.Advice.Told(m.advice, m.said) end
 		note("card shown", ctx, true)
 	else
