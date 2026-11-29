@@ -189,16 +189,20 @@ fn the_command_turns_it_on_and_off_and_says_its_state() {
 	let out = run(
 		"",
 		r#"
-		Polestar.RunCommand("fast on")
+		Polestar.RunCommand("autopilot on")
 		local on = FX.On()
 		Polestar.Set("behavior.whileHereRadius", 100)
-		Polestar.RunCommand("fast restore")
+		Polestar.RunCommand("autopilot restore")
 		local radius = Polestar.Get("behavior.whileHereRadius")
-		Polestar.RunCommand("fast")
+		Polestar.RunCommand("autopilot")
+		Polestar.RunCommand("autopilot off")
+		local off = FX.On()
+		Polestar.RunCommand("fast on") -- the name it had before it was Autopilot
+		local old = FX.On()
 		Polestar.RunCommand("fast off")
-		emit({ on = on, radius = radius, off = FX.On() })"#,
+		emit({ on = on, radius = radius, off = off, old = old, after = FX.On() })"#,
 	);
-	assert_eq!(out, json!({ "on": true, "radius": 180, "off": false }));
+	assert_eq!(out, json!({ "on": true, "radius": 180, "off": false, "old": true, "after": false }));
 }
 
 // Rare-drop quests hidden by the mode are for level-range guides only: a Class guide keeps its optional start.

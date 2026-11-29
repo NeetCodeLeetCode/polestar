@@ -1,4 +1,4 @@
--- Fastest XP's switch first among the Guide page's Essentials (UI/Essentials.lua builds the list; this loads after it).
+-- Autopilot's switch first among the Guide page's Essentials (UI/Essentials.lua builds the list; this loads after it).
 
 local ns = Polestar
 local O = ns.UI and ns.UI.Options

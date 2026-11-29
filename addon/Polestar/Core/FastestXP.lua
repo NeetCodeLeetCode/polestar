@@ -1,4 +1,5 @@
--- Fastest XP: one switch that sets the leveling settings to their fastest values.
+-- Autopilot (named Fastest XP before; the keys keep that name): one switch that sets the leveling settings to their
+-- fastest values.
 --
 -- behavior.fastestXp (a toggle, off by default). Turning it on writes each lever's value into the real setting
 -- (FX.LEVERS), after saving the value it replaces (fastest.undo), so the Options rows show what is in use and the
@@ -159,13 +160,13 @@ end
 
 local function say(done)
 	if #done == 0 then
-		ns.Print(L["Fastest XP is on. Every setting it sets already had its value."])
+		ns.Print(L["Autopilot is on. Every setting it sets already had its value."])
 	else
-		ns.Print((L["Fastest XP is on. It changed %d settings:"]):format(#done))
+		ns.Print((L["Autopilot is on. It changed %d settings:"]):format(#done))
 		lines(done)
 	end
 	if hardcore() then
-		ns.Print(L["Hardcore character: Fastest XP leaves Take nearby objectives and Use deathskips as they are."])
+		ns.Print(L["Hardcore character: Autopilot leaves Take nearby objectives and Use deathskips as they are."])
 	end
 	FX.SayScope()
 end
@@ -174,27 +175,27 @@ end
 function FX.SayScope()
 	local E = ns.Engine
 	if E and E.IsLeveling and E.GetGuide and E.GetGuide() and not E.IsLeveling() then
-		ns.Print(L["The open guide is not a level-range guide, so Fastest XP leaves its arrow and step order as the guide has them."])
+		ns.Print(L["The open guide is not a level-range guide, so Autopilot leaves its arrow and step order as the guide has them."])
 	end
 end
 
 function FX.Status()
 	local state = FX.State()
 	if state == "off" then
-		ns.Print(L["Fastest XP is off. /polestar fast on sets the leveling settings to their fastest values."])
+		ns.Print(L["Autopilot is off. /polestar autopilot on sets the leveling settings to their fastest values."])
 		return
 	end
 	local changed = FX.Changed()
 	if state == "on" then
-		ns.Print(L["Fastest XP is on. Every setting it sets has its value."])
+		ns.Print(L["Autopilot is on. Every setting it sets has its value."])
 		FX.SayScope()
 		return
 	end
-	ns.Print((L["Fastest XP is on, with %d settings you changed:"]):format(#changed))
+	ns.Print((L["Autopilot is on, with %d settings you changed:"]):format(#changed))
 	for _, lv in ipairs(changed) do
-		ns.Print(("  %s: %s (Fastest XP: %s)"):format(lv.label, valueText(lv, ns.Get(lv.key)), valueText(lv, lv.value)))
+		ns.Print(("  %s: %s (Autopilot: %s)"):format(lv.label, valueText(lv, ns.Get(lv.key)), valueText(lv, lv.value)))
 	end
-	ns.Print(L["/polestar fast restore puts them back."])
+	ns.Print(L["/polestar autopilot restore puts them back."])
 	FX.SayScope()
 end
 
@@ -212,15 +213,15 @@ ns.On("SETTING_CHANGED", function(path, value)
 		local saved = type(ns.Get(UNDO)) == "table"
 		local done = FX.Release()
 		if saved then
-			ns.Print(L["Fastest XP is off. The settings it changed are back as they were, except the ones you changed since."])
+			ns.Print(L["Autopilot is off. The settings it changed are back as they were, except the ones you changed since."])
 		else
-			ns.Print(L["Fastest XP is off. It has no saved values (the switch came with a profile), so the settings stay as they are."])
+			ns.Print(L["Autopilot is off. It has no saved values (the switch came with a profile), so the settings stay as they are."])
 		end
 		if #done > 0 then lines(done) end
 	end
 end)
 
-ns.RegisterCommand("fast", function(rest)
+local function command(rest)
 	local word = (rest or ""):lower()
 	if word == "on" then
 		if FX.On() then FX.Status() else ns.Set("behavior.fastestXp", true) end
@@ -231,20 +232,22 @@ ns.RegisterCommand("fast", function(rest)
 			FX.Status()
 		else
 			local done = FX.Reapply()
-			ns.Print((L["Fastest XP put %d settings back."]):format(#done))
+			ns.Print((L["Autopilot put %d settings back."]):format(#done))
 			lines(done)
 		end
 	else
 		FX.Status()
 	end
-end, L["Fastest XP: on, off, restore, or no word for its state"], true)
+end
+ns.RegisterCommand("autopilot", command, L["Autopilot: on, off, restore, or no word for its state"], true)
+ns.RegisterCommand("fast", command, L["Same as /polestar autopilot"], true) -- the name it had before it was Autopilot
 
 -- Quick settings (UI/QuickSettings.lua) lists the switch first, and the arrow's Recalibrate under it. Its rows are
 -- built when it opens.
 ns.OnInit(function()
 	local QS = ns.UI and ns.UI.QuickSettings
 	if not (QS and QS.ROWS) then return end
-	table.insert(QS.ROWS, 1, { kind = "toggle", key = "behavior.fastestXp", label = L["Fastest XP"],
+	table.insert(QS.ROWS, 1, { kind = "toggle", key = "behavior.fastestXp", label = L["Autopilot"],
 		help = L["Sets the leveling settings to their fastest values. Off puts back what it changed."] })
 	table.insert(QS.ROWS, 2, { kind = "button", id = "recalibrate", label = L["Recalibrate the arrow"], onClick = function()
 		local E = ns.Engine

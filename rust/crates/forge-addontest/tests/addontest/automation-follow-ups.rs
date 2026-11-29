@@ -167,3 +167,18 @@ fn the_feature_switch_turns_it_off() {
 	);
 	assert_eq!(out, closed_after("CloseQuest 483 nil"));
 }
+
+#[test]
+fn nothing_is_taken_while_free_mode_is_the_open_guide() {
+	// The open guide stands for Free mode's (its folder is not loaded here): Free.IsGuide says it is.
+	let out = run(
+		IN_LOG,
+		&hand_in(
+			r#"
+			Polestar.Free.IsGuide = function(id) return id == "test/follow" end
+			w.questDetail(2078, 483, { title = "The Second Step" })
+			stub.runTimers()"#,
+		),
+	);
+	assert!(!out["calls"].as_array().unwrap().iter().any(|c| c == "AcceptQuest 483 nil"), "{out}");
+}

@@ -5,7 +5,7 @@
 --   missed      a quest placement passed as skipped earlier: "You did not pick up X", take it when its giver is
 --               near the route, leave it when far (never leave one a later accept needs).
 --   listed      a quest in the log that the hand-written list of slow quests names (Core/SlowQuestList.lua).
--- It never abandons, takes or skips by itself. Shown only while the setting is on (Fastest XP turns it on), in a
+-- It never abandons, takes or skips by itself. Shown only while the setting is on (Autopilot turns it on), in a
 -- level-range guide, on events (a level up, a new zone, Recalibrate, a log of 36 quests, once after login), never in
 -- combat or while Polestar is hidden, one card at a time, at most RA.PER_HOUR an hour and RA.GAP seconds apart.
 -- A quest is told once for each level (one card for it, whatever the verdict). Keep it is remembered for the character; closing the card is no answer.

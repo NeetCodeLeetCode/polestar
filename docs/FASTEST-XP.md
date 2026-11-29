@@ -1,7 +1,8 @@
-# Fastest XP
+# Autopilot (Fastest XP)
 
-Fastest XP is one switch, `behavior.fastestXp`, that sets the leveling settings to their fastest values.
-The code is `addon/Polestar/Core/FastestXP.lua`. The engine does not know the mode exists.
+Autopilot, named Fastest XP before, is one switch, `behavior.fastestXp`, that sets the leveling settings to their fastest values.
+The code is `addon/Polestar/Core/FastestXP.lua`. The keys and file names keep the old name.
+The command is `/polestar autopilot`; `/polestar fast` is the same command. The engine does not know the mode exists.
 
 ## What it does
 
@@ -62,3 +63,10 @@ Result, 9 scenarios for each row (zones 1 to 3 and zones 4 to 6), with the mode 
 - Skips, automation, travel and deathskips cannot change a yard in this walk. The table lists them as "not measured here".
 - The detour budget (5 to 60 seconds) changes nothing with the reorder on. The radius at 180 yards walks at most 3 percent more than the best of 60 to 400.
 - Not measured yet: Forge hours to level 60 and the alternate-level test in the game.
+
+## Off-course play
+
+Autopilot does not fight a player who leaves the route on purpose.
+If the open guide is Free mode, the follow-up pick-up (`Core/FollowUps.lua`) takes nothing, and the mode's
+arrow and step order stay off (`Own.fastOut`).
+If you walk away from the guide's step, Course rests its claims as before.
