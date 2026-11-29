@@ -227,7 +227,7 @@ function done() return { taken = taken or false, dismissed = dismissed or false 
 "#;
 
 #[test]
-fn a_missed_pickup_near_the_route_is_taken_and_one_far_from_it_is_left() {
+fn a_missed_pickup_near_the_route_is_taken_and_one_far_from_it_gets_no_card() {
 	let out = run(
 		"",
 		&format!(
@@ -239,10 +239,9 @@ fn a_missed_pickup_near_the_route_is_taken_and_one_far_from_it_is_left() {
 		CT.current.act.run()
 		r.nearDone = done()
 		taken, dismissed = nil, nil
+		CT.Hide()
 		RAC.Reset(); setPickup(900, false); look()
 		r.far = card()
-		CT.current.act.run()
-		r.farDone = done()
 		emit(r)"#
 		),
 	);
@@ -251,23 +250,7 @@ fn a_missed_pickup_near_the_route_is_taken_and_one_far_from_it_is_left() {
 	assert_eq!(out["near"]["off"], "Leave it");
 	assert_eq!(out["near"]["route"], "That is close to your route. We recommend taking it.");
 	assert_eq!(out["nearDone"], json!({ "taken": 800, "dismissed": false }));
-	assert_eq!(out["far"]["act"], "Leave it");
-	assert_eq!(out["far"]["route"], "That is far from your route. We recommend leaving it.");
-	assert_eq!(out["farDone"], json!({ "taken": false, "dismissed": 800 }));
-}
-
-#[test]
-fn a_far_pickup_that_a_later_accept_needs_is_not_told_to_be_left() {
-	let out = run(
-		"",
-		&format!(
-			r#"{MISSED}
-		ready()
-		setPickup(900, true); look()
-		emit({{ card = card() }})"#
-		),
-	);
-	assert_eq!(out["card"], false);
+	assert_eq!(out["far"], false, "a far giver is no card: nothing is asked of a quest the player did not take");
 }
 
 // The advisor's clickable name (fork.betterWay, UI/AdviceLink.lua): the quest's name in the card's title opens the

@@ -3,7 +3,7 @@
 --   off course  a quest in the log that no guide of the route uses, and that adds more than RA.LIMIT seconds to the
 --               guide's next stops: "We recommend abandoning it". Abandon asks through the game's own confirmation.
 --   missed      a quest placement passed as skipped earlier: "You did not pick up X", take it when its giver is
---               near the route, leave it when far (never leave one a later accept needs).
+--               within RA.TAKE_LIMIT seconds of the route. A far giver gets no card.
 --   listed      a quest in the log that the hand-written list of slow quests names (Core/SlowQuestList.lua).
 -- It never abandons, takes or skips by itself. Shown only while the setting is on (Fastest XP turns it on), in a
 -- level-range guide, on events (a level up, a new zone, Recalibrate, a log of 36 quests, once after login), never in
@@ -107,7 +107,7 @@ function RAC.Entries()
 	end
 	for _, r in ipairs(E.SkippedEarlier()) do
 		local e = { kind = "missed", quest = r.quest, title = r.title, hold = E.AdviceHold(r.quest) }
-		if not e.hold then e.seconds, e.needed = E.PickupDetour(r.quest), E.AdviceNeeded(r.quest) end
+		if not e.hold then e.seconds = E.PickupDetour(r.quest) end
 		out[#out + 1] = e
 	end
 	return out
@@ -141,16 +141,11 @@ function RAC.Model(a)
 		m.giver = E.SlowText(e.code)
 		m.route = L["It costs more time than it pays. We recommend abandoning it."]
 		m.act, m.off = abandon, stay
-	elseif a.verdict == "take" then
+	else
 		m.head, m.title = L["MISSED PICKUP"], format(L["You did not pick up %s"], e.title)
 		m.giver = format(L["Its giver adds about %s to the stops ahead on your guide."], duration(e.seconds))
 		m.route = L["That is close to your route. We recommend taking it."]
 		m.act, m.off = take, leave
-	else
-		m.head, m.title = L["MISSED PICKUP"], format(L["You did not pick up %s"], e.title)
-		m.giver = format(L["Its giver adds about %s to the stops ahead on your guide."], duration(e.seconds))
-		m.route = L["That is far from your route. We recommend leaving it."]
-		m.act, m.off = leave, take
 	end
 	return m
 end

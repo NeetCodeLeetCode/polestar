@@ -14,16 +14,16 @@
 -- An entry: { kind = "off" | "missed" | "listed", quest, title, seconds (a detour, nil when unknown), pct (what the
 -- quest pays, percent of a level, nil when unknown), hold (a reason
 -- no advice may be given, or nil), ready (finished), progress (0 to 1), age (seconds since taken, nil unknown),
--- kept (the player said to keep it), needed (a later accept of the guide needs it), code (the list's reason, kind
+-- kept (the player said to keep it), code (the list's reason, kind
 -- "listed") }.
--- An advice: { verdict = "abandon" | "take" | "leave" | "listed", entry }.
+-- An advice: { verdict = "abandon" | "take" | "listed", entry }.
 
 local ADDON, ns = ...
 
 local RA = {}
 ns.RouteAdvice = RA
 
-RA.ABANDON, RA.TAKE, RA.LEAVE, RA.LISTED = "abandon", "take", "leave", "listed"
+RA.ABANDON, RA.TAKE, RA.LISTED = "abandon", "take", "listed"
 
 RA.LIMIT = 240 -- seconds a quest adds to the next stops before it is off course (a first guess, tuned from play notes)
 RA.CROWDED_LOG = 36 -- a log this full halves the limit: every slot is worth more
@@ -76,7 +76,7 @@ local function whyNot(e, limit)
 	if e.kind == "off" then
 		return heldWhy(e) or noDetourWhy(e) or progressWhy(e) or (e.seconds <= limit and "its detour is within the limit" or nil) or paysWhy(e)
 	elseif e.kind == "missed" then
-		return heldWhy(e) or noDetourWhy(e) or betweenWhy(e, limit) or (e.seconds > limit and e.needed and "a later accept of the guide needs it" or nil)
+		return heldWhy(e) or noDetourWhy(e) or betweenWhy(e, limit) or (e.seconds > limit and "its giver is far: leaving it needs no card" or nil)
 	elseif e.kind == "listed" then
 		return heldWhy(e) or progressWhy(e)
 	end
@@ -88,8 +88,7 @@ local function judgeOne(e, limit)
 	if e.kind == "off" then return { verdict = RA.ABANDON, entry = e } end
 	if e.kind == "listed" then return { verdict = RA.LISTED, entry = e } end
 	if e.kind == "missed" then
-		if e.seconds <= RA.TAKE_LIMIT then return { verdict = RA.TAKE, entry = e } end
-		return { verdict = RA.LEAVE, entry = e }
+		return { verdict = RA.TAKE, entry = e }
 	end
 	return nil
 end
@@ -99,8 +98,8 @@ function RA.Why(e, logCount)
 	return whyNot(e, RA.Limit(logCount))
 end
 
--- Abandon first (the dearest detour first), then the list, then a pickup to take (the nearest first), then one to leave.
-local RANK = { [RA.ABANDON] = 1, [RA.LISTED] = 2, [RA.TAKE] = 3, [RA.LEAVE] = 4 }
+-- Abandon first (the dearest detour first), then the list, then a pickup to take (the nearest first).
+local RANK = { [RA.ABANDON] = 1, [RA.LISTED] = 2, [RA.TAKE] = 3 }
 
 function RA.Judge(entries, logCount)
 	local limit, out = RA.Limit(logCount), {}

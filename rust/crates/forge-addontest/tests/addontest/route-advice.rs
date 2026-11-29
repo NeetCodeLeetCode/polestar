@@ -1,6 +1,6 @@
 //! ns.RouteAdvice (addon/Polestar/Core/RouteAdvice.lua): the judge of the route advice cards. Plain numbers: a log
 //! quest off the route is told to be abandoned when it adds more than 240 seconds (120 with a log of 36), a missed
-//! pickup is taken when near (60 seconds) and left when far (never one a later accept needs), a quest of the hand-written list is
+//! pickup is taken when near (60 seconds) and gets no card when it is not, a quest of the hand-written list is
 //! told once, and a held, kept, finished, mostly done or fresh quest is left alone. Real Core manifest, stub world.
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
@@ -88,7 +88,7 @@ fn a_held_kept_finished_mostly_done_or_fresh_quest_is_left_alone() {
 }
 
 #[test]
-fn a_missed_pickup_is_taken_when_near_and_left_when_far_but_never_when_a_later_accept_needs_it() {
+fn a_missed_pickup_is_taken_when_near_and_gets_no_card_when_it_is_not() {
 	let out = run(r#"
 		emit({
 			near = verdicts({ missed(1, 30) }),
@@ -99,7 +99,7 @@ fn a_missed_pickup_is_taken_when_near_and_left_when_far_but_never_when_a_later_a
 			held = verdicts({ missed(1, 30, { hold = "timed" }) }),
 			unknown = verdicts({ missed(1, nil) }),
 		})"#);
-	assert_eq!(out, json!({ "near": "1:take", "between": "", "far": "1:leave", "needed": "", "neededNear": "1:take", "held": "", "unknown": "" }));
+	assert_eq!(out, json!({ "near": "1:take", "between": "", "far": "", "needed": "", "neededNear": "1:take", "held": "", "unknown": "" }));
 }
 
 #[test]
@@ -119,7 +119,7 @@ fn a_listed_quest_is_told_unless_it_is_held_kept_finished_or_mostly_done() {
 fn the_dearest_detour_comes_first_then_the_list_then_pickups_nearest_first() {
 	let out = run(r#"
 		emit(verdicts({ missed(5, 600), missed(4, 90), missed(3, 30), listed(2), off(1, 300), off(6, 700) }))"#);
-	assert_eq!(out, json!("6:abandon 1:abandon 2:listed 3:take 5:leave"));
+	assert_eq!(out, json!("6:abandon 1:abandon 2:listed 3:take"));
 }
 
 #[test]
