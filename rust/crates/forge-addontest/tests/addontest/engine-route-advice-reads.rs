@@ -106,3 +106,22 @@ fn the_card_tells_a_far_quest_off_the_route_to_be_abandoned_and_a_near_one_nothi
 	);
 	assert_eq!(near["card"], false);
 }
+
+// The advisor's clickable name (UI/AdviceLink.lua) opens the map at Engine.QuestPlace: a log quest's first open
+// objective in the quest database, a quest the guide takes at its accept, nothing for a quest with neither.
+#[test]
+fn a_quests_place_for_the_map_is_its_work_or_the_guides_accept_of_it() {
+	let out = run(
+		&db(),
+		20.0,
+		80.0,
+		r#"stub.world.onQuest(4242, { 3 })
+		local function at(q) local p = E.QuestPlace(q); return p and { p.map, p.quest } or "none" end
+		local work = E.QuestPlace(7)
+		emit({ work = at(7), near = work and work.x > 40 and work.y < 80, accept = E.QuestPlace(9), unknown = at(4242) })"#,
+	);
+	assert_eq!(out["work"], json!([1429, 7]), "{out}");
+	assert_eq!(out["near"], true, "a spot of the vermin: {out}");
+	assert_eq!(out["accept"], json!({ "map": 1429, "x": 22, "y": 78, "quest": 9 }), "{out}");
+	assert_eq!(out["unknown"], "none", "{out}");
+}

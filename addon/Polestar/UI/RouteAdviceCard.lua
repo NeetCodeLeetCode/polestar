@@ -115,7 +115,9 @@ end
 
 function RAC.Model(a)
 	local e, E, C = a.entry, ns.Engine, ns.Compat
-	local m = { kind = RAC.KIND, icon = RAC.ICON_QUEST, iconColor = "accent", titleColor = "text" }
+	-- where: the quest's name in the title opens the map at its place (fork.betterWay, UI/AdviceLink.lua).
+	local m = { kind = RAC.KIND, icon = RAC.ICON_QUEST, iconColor = "accent", titleColor = "text",
+		where = { quest = e.quest, label = e.title } }
 	local abandon = { label = L["Abandon"], run = done(function() return C.AskAbandonQuest(e.quest) end) }
 	local stay = { label = L["Keep it"], run = done(function() return keep(e.quest) end) }
 	local take = { label = L["Take it"], run = done(function() return E.TakeEarlier(e.quest) end) }

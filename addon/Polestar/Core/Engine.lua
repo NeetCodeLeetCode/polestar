@@ -17350,7 +17350,7 @@ function Own.onTheWayTook(e)
 	local head = Own.autoHead
 	local says, stops = Own.adviceWay(e, head)
 	OTW.Took({ quest = q, step = e.s, kind = e.kind, source = source, xp = xp, secs = secs, view = Own.hereViewOf(e),
-		guide = says, stops = stops, guideStep = head and head.stepIndex, guideGoal = head and head.goalIndex })
+		guide = says, stops = stops, guideStep = head and head.stepIndex, guideGoal = head and head.goalIndex, where = Own.placeOf(e.goal, q) })
 end
 
 -- The toast's answers (UI/OnTheWayToast.lua, fork). Take: the line the arrow took becomes the player's pick, held
@@ -19710,16 +19710,42 @@ function Engine.QuestDetour(q)
 	return worst
 end
 
--- Seconds that taking quest q at the guide's accept of it adds to the guide's next stops, or nil.
-function Engine.PickupDetour(q)
+-- The guide's accept of quest q that stands on a map, or nil.
+function Own.acceptOf(q)
 	for _, step in ipairs(guide and guide.steps or NONE) do
 		for _, goal in ipairs(step.goals) do
-			if goal.quest == q and goal.t == "accept" and goal.map and goal.x and goal.y then
-				return Own.spotDetour({ { map = goal.map, x = goal.x, y = goal.y, f = goal.f } })
-			end
+			if goal.quest == q and goal.t == "accept" and goal.map and goal.x and goal.y then return goal end
 		end
 	end
 	return nil
+end
+
+-- Seconds that taking quest q at the guide's accept of it adds to the guide's next stops, or nil.
+function Engine.PickupDetour(q)
+	local goal = Own.acceptOf(q)
+	return goal and Own.spotDetour({ { map = goal.map, x = goal.x, y = goal.y, f = goal.f } }) or nil
+end
+
+-- Fork (the advisor's clickable names, UI/AdviceLink.lua): goal's place for the map, { map, x, y, f, quest }, or nil.
+function Own.placeOf(goal, q)
+	if not (goal and goal.map and goal.x and goal.y) then return nil end
+	return { map = goal.map, x = goal.x, y = goal.y, f = goal.f, quest = q or goal.quest }
+end
+
+-- Where quest q's work is (Own.placeOf). A quest in the log: its first open objective with a place in the quest
+-- database; else the guide's accept of it. Nil when neither has a place.
+function Engine.QuestPlace(q)
+	local C = Compat()
+	if C.IsOnQuest(q) then
+		for line, o in ipairs(C.GetQuestObjectives(q) or NONE) do
+			if not o.finished then
+				local goal = Own.placeOf(Own.objectiveGoal(q, line, o), q)
+				if goal then return goal end
+			end
+		end
+		return nil
+	end
+	return Own.placeOf(Own.acceptOf(q), q)
 end
 
 -- Why no advice may be given about quest q, or nil: "class" (a class chain), "timed", "escort", "dungeon" (a dungeon's
