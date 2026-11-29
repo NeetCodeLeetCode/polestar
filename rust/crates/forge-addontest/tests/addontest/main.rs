@@ -109,6 +109,8 @@ mod engine_die;
 mod engine_direct;
 #[path = "engine-direct-gated.rs"]
 mod engine_direct_gated;
+#[path = "engine-done-step-view.rs"]
+mod engine_done_step_view;
 #[path = "engine-dungeon-exit.rs"]
 mod engine_dungeon_exit;
 #[path = "engine-dungeon-route.rs"]

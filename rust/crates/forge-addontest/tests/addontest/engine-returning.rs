@@ -457,8 +457,65 @@ fn a_returning_character_opens_the_suggested_guide_and_keeps_the_rules() {
 	assert!(!dropped.is_empty(), "the seed skips quests");
 	let m = play(&s.with(FASTEST));
 	assert_rules("returning", &m);
+	// Every flight, ride and hearth gives control back (PLAYER_CONTROL_GAINED), so the Engine picks its places again.
+	assert!(num(&m, "landings") >= num(&m, "flights") + num(&m, "hearths"), "{} landings, {} flights, {} hearths", m["landings"], m["flights"], m["hearths"]);
 	assert_eq!(m["level"], 10, "{held:?}");
 	assert!(m["guide0"].is_string());
 	let reference = num(&snapshot, "ref");
 	assert!(num(&m, "seconds") < 1.5 * reference, "{} s against {reference} s of its own run", num(&m, "seconds"));
+}
+
+/// One returning run printed whole: SCENARIO_ONLY=<start> SCENARIO_SEEDS=<seed> SCENARIO_PLACE, SCENARIO_OPEN as in
+/// `returning`, SCENARIO_FAST=0 for the guide's order, SCENARIO_EXPLAIN=1 for the routing report's reasons,
+/// SCENARIO_TRACE=<lines> for the last lines of the trace (60 by default), SCENARIO_TRACE_CAP=<n> for the lines kept.
+#[test]
+#[ignore = "probe"]
+fn probe_returning() {
+	let only = std::env::var("SCENARIO_ONLY").unwrap_or_default();
+	let start = STARTS.iter().find(|s| s.0 == only).expect("SCENARIO_ONLY names a start");
+	let seed: u64 = std::env::var("SCENARIO_SEEDS").ok().and_then(|v| v.split('-').next().and_then(|n| n.parse().ok())).unwrap_or(1);
+	let place = match std::env::var("SCENARIO_PLACE").as_deref() {
+		Ok("left") => Place::Left,
+		Ok("wander") => Place::Wander,
+		_ => Place::City,
+	};
+	let open = match std::env::var("SCENARIO_OPEN").as_deref() {
+		Ok("own") => Open::Own,
+		Ok("suggest") => Open::Suggest,
+		Ok("wander") => Open::Wander,
+		_ => Open::Login,
+	};
+	let snapshot = snapshot(start);
+	let (mut s, dropped, held) = scene(start, &snapshot["snap"], seed, place, open);
+	s.explain = std::env::var("SCENARIO_EXPLAIN").is_ok();
+	if let Ok(cap) = std::env::var("SCENARIO_TRACE_CAP") {
+		// The trace keeps its last 60 lines by default: a whole run is some thousands.
+		s.lua.push_str(&format!("\nTRACE_CAP = {cap}\n"));
+	}
+	if let Ok(secs) = std::env::var("SCENARIO_SECONDS") {
+		s.seconds = secs.parse().expect("SCENARIO_SECONDS is a number");
+	}
+	if let Ok(lua) = std::env::var("SCENARIO_CALL") {
+		// SCENARIO_CALL="<seconds>:<Lua body>": run Lua at that second, its `say` lines go to the trace.
+		let (at, body) = lua.split_once(':').expect("SCENARIO_CALL is <seconds>:<Lua>");
+		s.events = format!("{{ {{ at = {at}, kind = \"call\", fn = function() {body} end }} }}");
+	}
+	if std::env::var("SCENARIO_FAST").map_or(true, |v| v != "0") {
+		s = s.with(FASTEST);
+	}
+	let mut m = play(&s);
+	let trace = m["trace"].clone();
+	eprintln!("dropped {dropped:?} held {held:?} ref {}", num(&snapshot, "ref"));
+	if let Some(o) = m.as_object_mut() {
+		o.remove("trace");
+		o.remove("final");
+		o.remove("quests");
+		o.remove("questLevels");
+	}
+	if let Some(t) = trace.as_array() {
+		for l in t.iter().rev().take(std::env::var("SCENARIO_TRACE").ok().and_then(|v| v.parse().ok()).unwrap_or(60)).rev() {
+			eprintln!("  trace: {}", l.as_str().unwrap_or(""));
+		}
+	}
+	eprintln!("{}", serde_json::to_string_pretty(&m).unwrap().chars().take(8000).collect::<String>());
 }

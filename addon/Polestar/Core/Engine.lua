@@ -9566,19 +9566,31 @@ function Own.closedEntry(id)
 	return nil
 end
 
+-- Guide `id`'s saved view: the step the player was looking at and its `done`
+-- (CharState().pins, carried to the guide's steps as planned now by
+-- checkShape), or nil. A view of a step that was done when it was left is
+-- no work to come back to: it would hold the screen on a finished step, with
+-- no arrow, while the guide waits at a later one, so it is dropped.
+function Own.savedView(id)
+	local pins = ns.CharState().pins
+	local p = type(pins) == "table" and pins[id]
+	if type(p) ~= "table" then return nil end
+	if p.done then
+		pins[id] = nil
+		return nil
+	end
+	return tonumber(p.step), false
+end
+
 -- Guide `id` opened again: out of the closed tabs. -> the step the player
--- was looking at when they closed it and its `done` (its saved pin, carried
--- to the guide's steps as planned now by checkShape), or nil.
+-- was looking at when they closed it and its `done` (Own.savedView), or nil.
 function Own.takeClosed(id)
 	local _, i = Own.closedEntry(id)
 	local g = i and Guides.Get(id)
 	if not g then return nil end
 	table.remove(Own.closed, i)
 	checkShape(g)
-	local pins = ns.CharState().pins
-	local p = type(pins) == "table" and pins[id]
-	if type(p) ~= "table" then return nil end
-	return tonumber(p.step), p.done
+	return Own.savedView(id)
 end
 
 -- CharState().tabs = { guideId, ... } (open tabs, then the absent ones),
@@ -21406,10 +21418,9 @@ local function restoredTab(g)
 	Own.withFeeders(g.id)
 	g = Guides.Get(g.id) or g
 	checkShape(g)
-	local pins = ns.CharState().pins
-	local p = type(pins) == "table" and pins[g.id]
+	local pin, pinDone = Own.savedView(g.id)
 	return { guide = g, passedUpTo = 0, autoChain = true, sawIncomplete = false, placing = GetTime() + PLACE_SECONDS,
-		pin = type(p) == "table" and tonumber(p.step) or nil, pinDone = type(p) == "table" and p.done or nil }
+		pin = pin, pinDone = pinDone }
 end
 
 -- Once the quest log is in (the client fills it after PLAYER_LOGIN), a tab
@@ -21601,8 +21612,7 @@ function Engine.ReplaceSteps(id, steps)
 	if not i then return true end
 	local t = tabs[i]
 	if mapped then
-		local p = type(s.pins) == "table" and s.pins[id]
-		t.pin, t.pinDone = type(p) == "table" and tonumber(p.step) or nil, type(p) == "table" and p.done or nil
+		t.pin, t.pinDone = Own.savedView(id)
 	else
 		t.pin = t.pin and map[t.pin] or nil
 	end
