@@ -106,15 +106,16 @@ fn a_fresh_load_of_the_guide_places_by_quest_history() {
 }
 
 #[test]
-fn check_offs_skips_and_the_view_of_a_changed_step_go_to_the_step_with_the_same_goal() {
-	// Skipped the old step 3 (accept 102), ticked its accept, and was looking at it: all three go to the new
-	// step 4, which has accept 102. The walk (a kept step, old 4) keeps its tick at its new number 5.
+fn check_offs_and_skips_of_a_changed_step_go_to_the_step_with_the_same_goal_and_the_view_of_a_finished_step_is_dropped() {
+	// Skipped the old step 3 (accept 102), ticked its accept, and was looking at it: the skip and the tick go to
+	// the new step 4, which has accept 102. The walk (a kept step, old 4) keeps its tick at its new number 5. The
+	// view was of a finished step (its tick), so it is not restored: the player is on the live step.
 	let out = run(Some(saved(r#"skipped = { ["test/up"] = { [3] = true } }, manual = { ["test/up"] = { ["3:1"] = "tick", ["4:1"] = true } }, pins = { ["test/up"] = { step = 3, done = true } }"#)));
 	assert_eq!(out["skipped"]["4"], true, "{out}");
 	assert_eq!(out["manual"]["4:1"], "tick", "{out}");
 	assert_eq!(out["manual"]["5:1"], true, "{out}");
-	assert_eq!(out["pin"], 4, "{out}");
-	assert_eq!(out["live"], 8, "the view kept, the player still at 103's hand-in: {out}");
+	assert_eq!(out["pin"], false, "{out}");
+	assert_eq!(out["live"], 8, "the player still at 103's hand-in: {out}");
 }
 
 // The 6 states the upgrade check still saw sent back (Wetlands 98216, Hillsbrad 98283, Stranglethorn 1287, Silithus
