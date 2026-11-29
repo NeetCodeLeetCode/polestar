@@ -3,6 +3,8 @@
 -- This takes the follow-up when it fits the character, so the chain goes on at the NPC the player stands at and
 -- costs no walking. Its objectives then show among the log's quests (While you are here, the hand-in stop).
 --
+--   FollowUps.Took(q) -> bool   this file took quest q for the character (Engine.AdviceHold reads it)
+--
 -- Read by Core/Automation.lua (Automation's accept of a quest the guide takes, and its close of a window the
 -- guide skips). Reads the quest database (Polestar.QuestDB), when it is loaded; without it nothing is taken.
 --
@@ -80,9 +82,22 @@ function FollowUps.Wants(q)
 	return true
 end
 
+-- The quests taken for this reason, for the character: Route advice (Engine.AdviceHold) says nothing about them,
+-- so it never calls off course a quest this file took a moment ago.
+local function taken()
+	local st = ns.CharState()
+	if type(st.followUps) ~= "table" then st.followUps = {} end
+	return st.followUps
+end
+
+function FollowUps.Took(q)
+	return q ~= nil and taken()[q] == true
+end
+
 -- Says the quest was taken for this reason, once (Automation, after its accept).
 local told = {}
 function FollowUps.Tell(q, title)
+	taken()[q] = true
 	if told[q] then return end
 	told[q] = true
 	if not title or title == "" then title = tostring(q) end

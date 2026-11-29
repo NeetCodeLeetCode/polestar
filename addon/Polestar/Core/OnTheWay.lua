@@ -26,7 +26,8 @@
 --
 -- The toast tells a decision when the switch fork.onTheWayToast is on, the player is not in combat, Polestar is
 -- neither hidden nor paused, at least OTW.GAP seconds passed since the last toast, its line adds more than
--- OTW.QUIET_SECS seconds of walking and pays at least OTW.MIN_PCT percent of the level (OTW.Small), and its quest
+-- OTW.QUIET_SECS seconds of walking and pays at least OTW.MIN_PCT percent of the level (OTW.Small; a pick-up pays
+-- none by itself, so it never gets a toast), and its quest
 -- was not told before, or its line now adds at least OTW.GROW times the XP it was told with. Every other line is
 -- taken without a toast: the guide window's strip (UI/RouteStrip.lua) says where the arrow leads.
 
@@ -54,6 +55,8 @@ end
 -- of walking, or a small share of the level. The guide window's strip (UI/RouteStrip.lua) says every line.
 function OTW.Small(d)
 	if (d.secs or 0) <= OTW.QUIET_SECS then return ("%d s or less of extra walking"):format(OTW.QUIET_SECS) end
+	-- A pick-up pays no XP by itself (it has none to count), so the 2% rule below cannot pass it.
+	if d.kind == "take" then return "a pick-up pays no XP by itself" end
 	local max = UnitXPMax and UnitXPMax("player") or 0
 	if d.xp and max > 0 and d.xp < max * OTW.MIN_PCT / 100 then
 		return ("pays under %d%% of a level"):format(OTW.MIN_PCT)

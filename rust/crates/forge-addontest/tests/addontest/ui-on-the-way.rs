@@ -140,6 +140,22 @@ fn a_small_line_is_taken_without_a_toast_or_a_strip() {
 	assert_eq!(out[0]["strip"], false, "a line that adds under 3 s changes nothing to show: {out:?}");
 }
 
+// A pick-up has no XP to count, so the 2% rule cannot pass it: it gets no toast, whatever the walking costs. The strip
+// still says where the arrow leads. A line with no XP figure (the client has none) keeps its toast.
+#[test]
+fn a_pick_up_gets_no_toast_whatever_it_costs_in_walking() {
+	let out = run_real(
+		"",
+		r#"
+		local OTW = Polestar.OnTheWay
+		emit({ take = OTW.Small({ kind = "take", secs = 15 }), tiny = OTW.Small({ kind = "take", secs = 5 }),
+			work = OTW.Small({ kind = "work", secs = 15 }) })"#,
+	);
+	assert_eq!(out[0]["take"], "a pick-up pays no XP by itself", "{out:?}");
+	assert_eq!(out[0]["tiny"], "10 s or less of extra walking", "{out:?}");
+	assert_eq!(out[0]["work"], Value::Null, "{out:?}");
+}
+
 #[test]
 fn the_strip_follows_the_held_line_and_goes_when_the_arrow_lets_it_go() {
 	let out = run(
