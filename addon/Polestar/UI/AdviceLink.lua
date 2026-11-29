@@ -3,9 +3,11 @@
 -- that shows the advisor's words: the On the way toast's line (UI/OnTheWayToast.lua) and the title of a card on the
 -- shared card (UI/ClassToast.lua: route advice, Next stop). A surface hands it the change's place (Advice.Where).
 --
---   AdviceLink.Bind(owner, fs, where) -> button   text fs of frame owner opens the map at `where` on a click, with
---                                       the house link look under the cursor (UI W.Link); nil (or the switch off)
---                                       takes the click away. where = { map, x, y, f, quest?, label? } | { quest }
+--   AdviceLink.Bind(owner, fs, where) -> button | nil   text fs of frame owner opens the map at `where` on a click,
+--                                       with the house link look under the cursor (UI W.Link); nil (or the switch
+--                                       off) takes the click away. The button is made on the first text that links,
+--                                       so a card with no place (a class card, a preview) costs nothing.
+--                                       where = { map, x, y, f, quest?, label? } | { quest }
 --   AdviceLink.Show(where) -> opened    the world map at where's map, its marker at the place (layer
 --                                       AdviceLink.LAYER). A quest alone: its work's place (Engine.QuestPlace), else
 --                                       the quest log at it (ns.ShowInQuestLog). In combat the map stays shut.
@@ -71,7 +73,7 @@ function AL.Show(where)
 		ns.Print(L["The map stays shut in combat."])
 		return false
 	end
-	if not C.OpenWorldMap(p.map) then return false end
+	if not ns.Compat.OpenWorldMap(p.map) then return false end
 	hookMap()
 	local P = ns.Pins
 	if P and P.SetLayer then
@@ -95,7 +97,8 @@ end
 local function click(self) AL.Show(self.psWhere) end
 
 function AL.Bind(owner, fs, where)
-	local b = fs.psLink
+	local b, live = fs.psLink, where ~= nil and on() and ns.Compat.CanOpenWorldMap()
+	if not (b or live) then return nil end
 	if not b then
 		b = CreateFrame("Button", nil, owner)
 		b:SetAllPoints(fs)
@@ -115,6 +118,6 @@ function AL.Bind(owner, fs, where)
 		fs.psLink = b
 	end
 	b.psWhere = where
-	b:SetShown(where ~= nil and on() and ns.Compat.CanOpenWorldMap())
+	b:SetShown(live)
 	return b
 end
