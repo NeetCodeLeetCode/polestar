@@ -16072,9 +16072,11 @@ end
 -- skipped. A step a `when` passed carries its whenPassed mark; a jump's skip reads "jump".
 function Own.passedWork(s, goal, live)
 	local q = goal.quest
-	if not (q and goal.map and Own.HERE_VERBS[goal.t]) or not ns.Fork.On("passedWork") or not stepApplies(guide.steps[s]) then return false end
+	if not (q and goal.map and Own.HERE_VERBS[goal.t]) then return false end
+	-- The cheap tests first: most goals behind the live step are of quests that are not in the log.
 	local C = Compat()
-	if not C.IsOnQuest(q) or C.IsQuestReadyForTurnIn(q) or C.IsQuestFailed(q) or Own.questSkipped(q) then return false end
+	if not C.IsOnQuest(q) or not ns.Fork.On("passedWork") or not stepApplies(guide.steps[s]) then return false end
+	if C.IsQuestReadyForTurnIn(q) or C.IsQuestFailed(q) or Own.questSkipped(q) then return false end
 	local sk = skippedFor(guide.id)
 	if sk and sk[s] == true then
 		local passedBy = ns.CharState().whenPassed[guide.id]
@@ -17078,7 +17080,8 @@ function Own.autoNote(why, took)
 	local last = Own.autoLast
 	last.why, last.at = why, GetTime()
 	-- A move is in the Course log already; an answer that moved nothing goes there too.
-	if not took and ns.Course then ns.Course.Note("aim", why, Own.autoDetail()) end
+	-- The detail is built only for a new entry and at most every Course.DETAIL_SECS for a repeat (as the reorder's is).
+	if not took and ns.Course then ns.Course.Note("aim", why, Own.autoDetail) end
 	return took or false
 end
 
@@ -17736,7 +17739,9 @@ function Own.liveFill(Order, c)
 	Order.stamp, Order.now = st.key, GetTime()
 	-- Walks are timed at the speed the player keeps on land when that switch is on (Nav/LandSpeed.lua).
 	local LS = ns.Nav and ns.Nav.LandSpeed
-	Order.per, Order.byXp, Order.room = Own.HERE_WINDING / ((LS and LS.Get and LS.Get()) or Own.HERE_SPEED), true, Own.logRoom()
+	-- The room in the log changes with a quest event (Own.logStamp), as the window does: read it then, not every poll.
+	if st.roomStamp ~= Own.logStamp then st.room, st.roomStamp = Own.logRoom(), Own.logStamp end
+	Order.per, Order.byXp, Order.room = Own.HERE_WINDING / ((LS and LS.Get and LS.Get()) or Own.HERE_SPEED), true, st.room
 	for i = 1, win.n do
 		local w = win[i]
 		Order.ex[i], Order.ey[i], Order.ox[i], Order.oy[i] = w.ex, w.ey, w.ox, w.oy

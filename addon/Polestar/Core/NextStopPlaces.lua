@@ -237,7 +237,9 @@ function Places.Build(from, guide)
 	local mine = from and from.map
 	local ranked = {}
 	for _, z in pairs(state.zones) do
-		local hubs = hubsOf(z)
+		-- A zone's quests do not change until the next scan, so its hubs are built once (z.hubs) and read after.
+		local hubs = z.hubs or hubsOf(z)
+		z.hubs = hubs
 		ranked[#ranked + 1] = { z = z, hubs = hubs, d = from and direct(from, hubs[1].at) or 0 }
 	end
 	sort(ranked, function(a, b)

@@ -71,7 +71,11 @@ end
 
 -- The arrow plans inside the events that tell of a line: look a moment later, once.
 for _, event in ipairs({ "ON_THE_WAY_TOOK", "ON_THE_WAY_DONE", "WAYPOINT_CHANGED", "STEP_CHANGED", "GUIDE_CHANGED" }) do
-	ns.On(event, function() Detour.Later(0.05) end)
+	-- Nothing to look at while the switch is off and no line is on show; a switch turned off with a line shown
+	-- is seen by the SETTING_CHANGED handler below.
+	ns.On(event, function()
+		if shown ~= nil or ns.Fork.On("onTheWayToast") then Detour.Later(0.05) end
+	end)
 end
 ns.On("SETTING_CHANGED", function(path)
 	if path == "fork.onTheWayToast" then Detour.Later(0.05) end
