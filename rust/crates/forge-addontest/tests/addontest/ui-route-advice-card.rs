@@ -176,10 +176,7 @@ fn a_reload_keeps_the_quests_told_and_saves_the_cards_an_hour() {
 		r.saved = { told = seen.told["7003:20"] == true, times = #seen.times }
 		emit(r)"#,
 	);
-	assert_eq!(
-		out,
-		json!({ "first": "routeadvice", "sameLevelAfterReload": false, "saved": { "told": true, "times": 1 } })
-	);
+	assert_eq!(out, json!({ "first": "routeadvice", "sameLevelAfterReload": false, "saved": { "told": true, "times": 1 } }));
 }
 
 #[test]
