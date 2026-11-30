@@ -50,5 +50,5 @@
 	"Polestar/QoL/Death.lua::insideAdvice::override": 1,
 	"Polestar/QoL/Death.lua::point::override": 3,
 	"Polestar/Quests/Party.lua::Party.PointAt::override": 1,
-	"Polestar/UI/NextStopCard.lua::go::override": 1
+	"Polestar/UI/NextStopCard.lua::NSC.Leg::override": 1
 }
