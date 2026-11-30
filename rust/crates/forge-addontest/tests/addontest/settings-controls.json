@@ -2537,6 +2537,14 @@
    ]
   },
   {
+   "id": "fork.autopilotHands",
+   "kind": "toggle",
+   "label": "Hands off with Autopilot",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "fork.holdOnFlights",
    "kind": "toggle",
    "label": "Hold route suggestions during a flight",

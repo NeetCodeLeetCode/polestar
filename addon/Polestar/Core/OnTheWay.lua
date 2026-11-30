@@ -66,6 +66,8 @@ end
 
 function OTW.Due(d, now)
 	if not (ns.Fork and ns.Fork.On("onTheWayToast")) or quiet() then return false end
+	-- Autopilot with its hands off decides by itself: the strip says where the arrow leads, nothing to skip (Core/Hands.lua).
+	if ns.Hands and ns.Hands.On() then d.quiet = ns.Hands.QUIET return false end
 	-- On a flight nothing can be done on the way yet: the toast waits (the strip still says where the arrow leads).
 	if ns.FlightHold.Aloft() then d.quiet = "you are on a flight" return false end
 	d.quiet = OTW.Small(d)

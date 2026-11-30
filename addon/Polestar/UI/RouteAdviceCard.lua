@@ -138,6 +138,8 @@ end
 
 function RAC.Enabled()
 	local E = ns.Engine
+	-- Autopilot with its hands off never asks about a quest the player carries (Core/Hands.lua).
+	if ns.Hands and ns.Hands.On() then return false end
 	return ns.Get("behavior.routeAdvice") == true and E ~= nil and E.IsLeveling ~= nil and E.IsLeveling() == true
 end
 
