@@ -140,3 +140,40 @@ fn the_top_is_first_whatever_the_rank_of_staying() {
 		"#);
 	assert_eq!(out, json!({ "first": "far", "top": "far", "stay": "here", "reason": "leave" }));
 }
+
+#[test]
+fn a_near_place_that_wins_over_a_far_best_has_its_own_reason() {
+	let out = run(r#"
+		local near = place("near", "hub", 120, 8, 360)           -- 8 minutes, 1.00 for each minute
+		local far = place("far", "zone", 600, 29, 600)           -- 20 minutes, 1.45: the best rate, not 1.5 times
+		local r = NS.Rank({ level = 20 }, { far, near })
+		emit({ order = ids(r), best = r.ranked[2].rate })
+		"#);
+	assert_eq!(out["order"], "near:near far:next");
+}
+
+#[test]
+fn another_zone_must_pay_one_and_a_half_times_the_zone_of_the_open_guide() {
+	let out = run(r#"
+		local function at(map, p) p.map = map return p end
+		local own = at(1, place("own", "zone", 600, 10, 600))      -- 20 minutes, 0.50 for each minute
+		local short = at(2, place("short", "zone", 600, 14, 600))  -- 0.70: under 0.75
+		local enough = at(3, place("enough", "zone", 600, 15, 600)) -- 0.75: enough
+		local function top(state, ...)
+			local r = NS.Rank(state, { ... })
+			return r.top.place.id .. ":" .. r.top.reason .. " | " .. ids(r)
+		end
+		emit({
+			none = top({ level = 20 }, own, short),
+			held = top({ level = 20, guideMap = 1 }, own, short),
+			left = top({ level = 20, guideMap = 1 }, own, enough),
+			ownBest = top({ level = 20, guideMap = 2 }, own, short),
+			noPlace = top({ level = 20, guideMap = 9 }, own, short),
+		})
+		"#);
+	assert_eq!(out["none"], "short:best | short:best own:next");
+	assert_eq!(out["held"], "own:guide | own:guide short:next");
+	assert_eq!(out["left"], "enough:best | enough:best own:next");
+	assert_eq!(out["ownBest"], "short:best | short:best own:next", "the guide's zone is the best: the card works as before");
+	assert_eq!(out["noPlace"], "short:best | short:best own:next", "no quest in the guide's zone: nothing to hold");
+}

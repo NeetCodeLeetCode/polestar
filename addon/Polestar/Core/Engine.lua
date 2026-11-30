@@ -7602,21 +7602,22 @@ end
 -- late leads ahead of the step's errands (Own.timedAim). A flight step leads
 -- to the flight's end while the travel planner flies there (Own.flyAim), past
 -- the flight master it names.
-local function findWaypoint()
+local function findWaypoint(ignoreAim)
 	if not current or Guides.OtherFaction(guide, player) or (current == computed and (Own.startGate(guide) or Own.awayStart(guide))) then return nil end
 	local goals = guide.steps[current].goals
-	if aim then
+	local led = not ignoreAim and aim or nil -- ignoreAim: the goal the guide leads to without the aimed one (Engine.GuideWaypoint)
+	if led then
 		for g, goal in ipairs(goals) do
-			if goal == aim and not Own.acceptFirst(current, goal) then
+			if goal == led and not Own.acceptFirst(current, goal) then
 				local wp = waypointOf(g, goal)
 				if wp then return wp end
 			end
 		end
-		local as, ag = Own.alongOf(aim)
-		local wp = as and waypointOf(ag, aim, nil, as)
+		local as, ag = Own.alongOf(led)
+		local wp = as and waypointOf(ag, led, nil, as)
 		if wp then return wp end
-		local here = Own.hereOf(aim)
-		wp = here and waypointOf(here.g, aim, nil, here.s)
+		local here = Own.hereOf(led)
+		wp = here and waypointOf(here.g, led, nil, here.s)
 		if wp then return wp end
 	end
 	-- The live order (Own.liveFill) leads the arrow to one goal of the step it put on screen.
@@ -17092,6 +17093,7 @@ Own.AIM_NEUTRAL = 5 -- the value of a line whose quest's XP is not known
 Own.AIM_CHAIN = 1.25 -- a line that finishes a quest whose follow-up the guide takes within Own.AHEAD steps counts this much more
 Own.AIM_TIGHT, Own.AIM_FINISH = 3, 1.5 -- with this many quest slots or fewer left (Own.logRoom), a line that finishes its quest counts this much more
 Own.AIM_KEEP = 5 -- seconds a line's value is kept
+Own.AIM_HOLD_SLACK = 1.25 -- a held line may cost this much more of the seconds limit than a new one: the line the player nears and passes does not flip the arrow at the limit's edge
 Own.AIM_DEVIATE = 60 -- yards past the nearest the player got to a held line that hand it back (it then rests: Course.REST_SECS)
 Own.AIM_KINDS = { work = true, turnin = true, take = true } -- the lines the arrow takes by itself
 Own.autoE = {} -- the lines of the path being scored, by the index Plan.x, y and value use
@@ -17250,6 +17252,7 @@ function Own.hereAutoAim(c, px, py)
 	if mine and (Own.autoStep ~= current or Own.autoC ~= c) then return Own.hereAutoRelease(false, "went back to the guide: its step or the continent changed") end
 	local now, m, n, held = GetTime(), 0, 0, nil
 	local shown = Own.orderOf().pin
+	local limit = tonumber(ns.Get("behavior.whileHereAimSeconds")) or 15
 	if mine then
 		m = Own.autoM
 		for k = 1, m do Plan.gx[k], Plan.gy[k], Own.autoGG[k] = Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] end
@@ -17270,7 +17273,11 @@ function Own.hereAutoAim(c, px, py)
 			if gx then
 				n = n + 1
 				Own.autoE[n], Plan.x[n], Plan.y[n], Plan.value[n] = e, gx, gy, Own.hereValue(e, now)
-				Plan.allow[n] = e.kind ~= "work" and e.budget or nil
+				-- A held line keeps its place a little past the seconds that took it (Own.AIM_HOLD_SLACK): the player runs
+				-- near it and a step farther would hand it back, and a step nearer take it again, at every poll.
+				local allow = e.kind ~= "work" and e.budget or nil
+				if isMine then allow = math.max(allow or 0, limit) * Own.AIM_HOLD_SLACK end
+				Plan.allow[n] = allow
 				-- Work the route would not do otherwise costs its time (Own.hereWork).
 				Plan.work[n] = Own.hereWork(e, now)
 				if isMine then held = n end
@@ -17292,7 +17299,6 @@ function Own.hereAutoAim(c, px, py)
 	Own.hereOwners(Plan, m, n)
 	-- The step reorder orders the guide's own stops; the arrow that takes lines adds other work to that order.
 	Plan.ownFirst = not Own.reorderOn()
-	local limit = tonumber(ns.Get("behavior.whileHereAimSeconds")) or 15
 	local first, score, secs, later = Plan.Best(n, m, px, py, Own.HERE_WINDING / Own.HERE_SPEED, Own.AIM_FLOOR, limit)
 	local last = Own.autoLast
 	last.n, last.m, last.first, last.score0, last.secs0, last.later, last.held, last.limit = n, m, first, score, secs, later, held, limit
@@ -17308,7 +17314,9 @@ function Own.hereAutoAim(c, px, py)
 			return Own.hereAutoRelease(Own.autoKind ~= "work", "went back to the guide: the held line went")
 		end
 		local keep = Plan.score[held]
-		if not keep or (keep < Own.AIM_RELEASE and Plan.secs[held] > Own.AIM_FREE) then
+		-- No score: no path of the line fits the seconds limit any more (the line's own seconds, with the slack).
+		if not keep then return Own.hereAutoRelease(false, "went back to the guide: the held line's detour is over the seconds limit") end
+		if keep < Own.AIM_RELEASE and Plan.secs[held] > Own.AIM_FREE then
 			return Own.hereAutoRelease(false, "went back to the guide: the held line no longer scores enough")
 		end
 		if first ~= held and score >= keep * Own.AIM_MARGIN and Own.hereAutoTake(Own.autoE[first], c, m) then
@@ -19248,6 +19256,14 @@ function Own.tickedOpen(q)
 end
 
 function Engine.GetWaypoint() return waypoint or nil end
+
+-- The goal the guide itself leads to: what the arrow would lead to without the line it took by itself (Own.hereAutoAim)
+-- held. The arrow's own waypoint when no such line is held. For the routing report, which names the guide's goal.
+function Engine.GuideWaypoint()
+	if not (aim and aim == Own.autoGoal) then return waypoint or nil end
+	local ok, wp = pcall(findWaypoint, true)
+	return ok and wp or nil
+end
 
 function Engine.GetProgress()
 	if not guide then return 0, 0 end

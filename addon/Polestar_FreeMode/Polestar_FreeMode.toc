@@ -30,4 +30,5 @@
 
 Route.lua
 Handins.lua
+Tour.lua
 Free.lua
