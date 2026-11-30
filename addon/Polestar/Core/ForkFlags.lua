@@ -165,9 +165,6 @@ Fork.Add({ id = "guideOrder", group = "fixes", order = 31, label = L["Improved g
 Fork.Add({ id = "liveOrder", group = "routing", order = 33, default = false, label = L["Live order"],
 	help = L["The arrow puts the next goals of the guide in the order that pays XP soonest, built from your level, your quests and where you stand: a quest's pick-up, work and hand-in stay in order and the log stays under its room. It takes no longer in all than the guide's order. Off: the guide's order, with the step reorder if that is on."],
 	search = "live order, reorder, quest order, all over the place, back and forth, walking, route, goal, xp" })
-Fork.Add({ id = "autopilotHands", group = "routing", order = 34, default = false, label = L["Hands off with Autopilot"],
-	help = L["With Autopilot on, the route decides and the screen informs: While you're here shows no objectives, hand-ins or pick-ups (the arrow takes the ones worth it), the On the way toast and the Route advice card stay quiet. Sell, repair and flight reminders stay. Off, or Autopilot off: the hints as before."],
-	search = "autopilot, hands off, no decisions, while you're here, toast, route advice, hints" })
 Fork.Add({ id = "placementHistory", group = "placement", order = 30, label = L["Start guides where your finished quests leave off"],
 	help = L["A guide starts where your turned-in quests reach, and lists the quests placement passed as skipped earlier. Off: placement as before."],
 	search = "placement, quest history, skipped earlier, start, where am I" })

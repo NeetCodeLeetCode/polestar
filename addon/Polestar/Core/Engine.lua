@@ -18288,7 +18288,7 @@ ns.On("SETTING_CHANGED", function(path)
 		requestUpdate()
 	end
 	-- Autopilot's hands off (Core/Hands.lua) hides or brings back the route lines of the list: whoever shows it reads it again.
-	if all or path == "behavior.fastestXp" or path == "fork.autopilotHands" then ns.Fire("WHILE_HERE_CHANGED") end
+	if all or path == "behavior.fastestXp" then ns.Fire("WHILE_HERE_CHANGED") end
 end)
 
 ---------------------------------------------------------------------------

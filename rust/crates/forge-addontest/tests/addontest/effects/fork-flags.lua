@@ -39,14 +39,6 @@ return {
 		["fork.betterWay"] = { probe = on("betterWay") },
 		["fork.landSpeed"] = { probe = on("landSpeed") },
 		["fork.liveOrder"] = { probe = on("liveOrder") },
-		-- Autopilot stood in by its answer: the switch alone reads as hands off only then.
-		["fork.autopilotHands"] = { probe = function()
-			local keep = Polestar.FastestXP.On
-			Polestar.FastestXP.On = function() return true end
-			local hands = Polestar.Hands.On()
-			Polestar.FastestXP.On = keep
-			return hands
-		end },
 		["fork.deathskipCap"] = { with = { ["behavior.deathskips"] = true }, probe = function()
 			stub.advance(1.1)
 			return E.GetStepIndex()

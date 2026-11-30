@@ -1,8 +1,8 @@
 # Hands off with Autopilot
 
-Switch: `fork.autopilotHands` (My features, Routing and arrow). Off by default.
+Hands off is part of Autopilot. It has no switch of its own.
 
-With Autopilot on, the route decides and the screen informs. If the switch is on and Autopilot is on, these prompts stay quiet:
+With Autopilot on, the route decides and the screen informs. These prompts stay quiet:
 
 | Prompt | What changes |
 |---|---|
@@ -14,7 +14,7 @@ Sell, repair, rune, flight path and gathering reminders stay as they are. They a
 
 If "Take nearby objectives" is off, nothing takes the lines, so the rows keep showing.
 
-With Autopilot off, or the switch off, every prompt works as before.
+With Autopilot off, every prompt works as before.
 
 ## Where the code reads it
 
@@ -25,4 +25,4 @@ With Autopilot off, or the switch off, every prompt works as before.
 
 ## Build order
 
-The plan is `autopilot-hands-off-2026-11-30.md` in the research folder. H1 (this change) hides the three prompts. H2 and H3 make the Next stop card act on its own, with a Back link. H5 turns the switch on after the aim bar and the bench show no mode slower than 1 percent.
+The plan is `autopilot-hands-off-2026-11-30.md` in the research folder. H1 hides the three prompts. H2 and H3 make the Next stop card act on its own, with a Back link.
