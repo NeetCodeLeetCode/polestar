@@ -2023,7 +2023,19 @@ fn the_guide_menu_folds_quest_tools_tools_and_resets_under_headers_that_open_in_
 	.remove(0);
 	assert_eq!(
 		out["closed"],
-		json!(["Choose guide", "Open in new tab", "All steps", "Sync with my quests", "Recalibrate the arrow", "None to hand in", "Quick settings", "Settings", "Quest tools", "Tools", "Reset progress"]),
+		json!([
+			"Choose guide",
+			"Open in new tab",
+			"All steps",
+			"Sync with my quests",
+			"Recalibrate the arrow",
+			"None to hand in",
+			"Quick settings",
+			"Settings",
+			"Quest tools",
+			"Tools",
+			"Reset progress"
+		]),
 		"the rows in use stay, Sync and Recalibrate with them; the rest are three headers"
 	);
 	let tools = joined(&out["tools"]);
