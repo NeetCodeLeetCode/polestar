@@ -757,8 +757,7 @@ fn a_giver_the_player_leaves_without_taking_the_quests_is_not_visited_again() {
 
 #[test]
 fn a_quest_taken_since_the_scan_is_not_offered_again() {
-	let out = run(
-		r#"
+	let out = run(r#"
 		local P = Polestar.NextStop.Places
 		E.SetGuide("test/far"); stub.advance(1)
 		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
@@ -774,8 +773,7 @@ fn a_quest_taken_since_the_scan_is_not_offered_again() {
 		for _, q in ipairs({ 7101, 7102, 7103 }) do w.accept(q, {}, "Quest " .. q) end
 		stub.fire("QUEST_LOG_UPDATE")
 		r.hub = zone()
-		emit(r)"#,
-	);
+		emit(r)"#);
 	assert_eq!(out["before"], json!({ "quests": 4, "stops": 3 }));
 	assert_eq!(out["hub"], json!({ "quests": 1, "stops": 1 }), "only the quest across the fields is left, and it is the stop: {out}");
 }
