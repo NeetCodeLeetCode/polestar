@@ -19,7 +19,7 @@ local ADDON, ns = ...
 local Detour = {}
 ns.Detour = Detour
 
-Detour.MIN_SECS = 3 -- seconds of extra walking a line adds at least, as the toast words "right on your way" (Own.AIM_FREE)
+Detour.MIN_SECS = ns.Bar.FREE_SECS -- seconds of extra walking a line adds at least, as the toast words "right on your way" (Own.AIM_FREE)
 Detour.HOLD = 2 -- seconds a line the arrow let go stays said
 
 local shown, goneAt, shownKey, pending

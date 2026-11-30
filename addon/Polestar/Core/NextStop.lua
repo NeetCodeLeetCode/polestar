@@ -30,8 +30,8 @@ local ipairs, tostring, table = ipairs, tostring, table
 local NS = {}
 ns.NextStop = NS
 
-NS.LEAVE_MARGIN = 1.5 -- the next place must be this many times as good as staying
-NS.NEAR_SECS = 180 -- a place this near (the trip in seconds) is not left for a far one that pays less than the margin
+NS.LEAVE_MARGIN = ns.Bar.LEAVE -- the next place must be this many times as good as staying
+NS.NEAR_SECS = ns.Bar.NEAR_PLACE_SECS -- a place this near (the trip in seconds) is not left for a far one that pays less than the margin
 NS.GROUP_MIN = 3 -- players that make a dungeon a candidate by themselves
 NS.HC_ABOVE = 2 -- levels above the player a Hardcore character takes at most
 
