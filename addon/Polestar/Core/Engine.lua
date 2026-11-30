@@ -7602,21 +7602,22 @@ end
 -- late leads ahead of the step's errands (Own.timedAim). A flight step leads
 -- to the flight's end while the travel planner flies there (Own.flyAim), past
 -- the flight master it names.
-local function findWaypoint()
+local function findWaypoint(ignoreAim)
 	if not current or Guides.OtherFaction(guide, player) or (current == computed and (Own.startGate(guide) or Own.awayStart(guide))) then return nil end
 	local goals = guide.steps[current].goals
-	if aim then
+	local led = not ignoreAim and aim or nil -- ignoreAim: the goal the guide leads to without the aimed one (Engine.GuideWaypoint)
+	if led then
 		for g, goal in ipairs(goals) do
-			if goal == aim and not Own.acceptFirst(current, goal) then
+			if goal == led and not Own.acceptFirst(current, goal) then
 				local wp = waypointOf(g, goal)
 				if wp then return wp end
 			end
 		end
-		local as, ag = Own.alongOf(aim)
-		local wp = as and waypointOf(ag, aim, nil, as)
+		local as, ag = Own.alongOf(led)
+		local wp = as and waypointOf(ag, led, nil, as)
 		if wp then return wp end
-		local here = Own.hereOf(aim)
-		wp = here and waypointOf(here.g, aim, nil, here.s)
+		local here = Own.hereOf(led)
+		wp = here and waypointOf(here.g, led, nil, here.s)
 		if wp then return wp end
 	end
 	-- The live order (Own.liveFill) leads the arrow to one goal of the step it put on screen.
@@ -19224,10 +19225,7 @@ function Engine.GetWaypoint() return waypoint or nil end
 -- held. The arrow's own waypoint when no such line is held. For the routing report, which names the guide's goal.
 function Engine.GuideWaypoint()
 	if not (aim and aim == Own.autoGoal) then return waypoint or nil end
-	local held = aim
-	aim = nil
-	local ok, wp = pcall(findWaypoint)
-	aim = held
+	local ok, wp = pcall(findWaypoint, true)
 	return ok and wp or nil
 end
 
