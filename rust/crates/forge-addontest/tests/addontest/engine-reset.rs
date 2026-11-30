@@ -151,10 +151,7 @@ fn a_reset_gives_the_step_log_its_reason() {
 		local second = GL.StepEntries()[1]
 		emit({{ first = first and first.why or false, second = second and second.why or false }})"#
 	));
-	assert_eq!(
-		out[0],
-		json!({ "first": "Reset everything: the guide was placed again", "second": "Reset from here: the guide was placed again" })
-	);
+	assert_eq!(out[0], json!({ "first": "Reset everything: the guide was placed again", "second": "Reset from here: the guide was placed again" }));
 }
 
 // The slash commands (#4111): `reset` is Reset everything, `resetfrom` the reset the guide had before.
