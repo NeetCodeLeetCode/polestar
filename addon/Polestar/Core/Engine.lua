@@ -17063,6 +17063,16 @@ end
 Own.AIM_TRIGGER, Own.AIM_RELEASE, Own.AIM_MARGIN = 3, 1.5, 1.3
 Own.AIM_FLOOR = 10 -- seconds
 Own.AIM_FREE = 3 -- seconds of extra walking at most for a line to count as on the way: taken and held whatever it is worth
+-- For the bench (tools/bench.js whatif --lua): change the bar of the arrow that takes nearby objectives, and get the
+-- bar back. Nothing in the addon calls it. trigger: percent of a level for each minute of extra walking; release
+-- defaults to half of it, as the defaults stand (3 and 1.5).
+function Engine.AimBar(trigger, release)
+	if type(trigger) == "number" and trigger > 0 then
+		Own.AIM_TRIGGER = trigger
+		Own.AIM_RELEASE = type(release) == "number" and release > 0 and release or trigger / 2
+	end
+	return Own.AIM_TRIGGER, Own.AIM_RELEASE
+end
 Own.AIM_NEUTRAL = 5 -- the value of a line whose quest's XP is not known
 Own.AIM_CHAIN = 1.25 -- a line that finishes a quest whose follow-up the guide takes within Own.AHEAD steps counts this much more
 Own.AIM_TIGHT, Own.AIM_FINISH = 3, 1.5 -- with this many quest slots or fewer left (Own.logRoom), a line that finishes its quest counts this much more
