@@ -220,12 +220,12 @@ end
 local function titles(quests)
 	local out = {}
 	for _, q in ipairs(quests) do
-		local name = ns.Names.Quest(q.id)
+		local name = q.title or ns.Names.Quest(q.id)
 		if name then out[#out + 1] = name end
 		if #out >= 3 then break end
 	end
-	if #out == 0 then return format(L["%d quests"], #quests) end
-	return table.concat(out, ", ")
+	if #out > 0 then return table.concat(out, ", ") end
+	return #quests == 1 and L["a quest"] or format(L["%d quests"], #quests)
 end
 
 -- Seconds of walking from the player to a stop, or nil.

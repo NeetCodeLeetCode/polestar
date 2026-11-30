@@ -724,7 +724,8 @@ fn go_walks_to_each_giver_and_holds_the_arrow_there_until_the_quests_are_taken()
 	assert_eq!(out["after"], json!({ "trip": false, "guide": "goto" }), "back on the guide after the last pick-up");
 	let told = out["told"].as_array().unwrap();
 	assert_eq!(told.len(), 3, "one line for each giver says what to pick up: {out}");
-	assert!(told[0].as_str().unwrap().contains(&format!("At {}: pick up Quest ", order[0])), "{out}");
+	assert!(told[0].as_str().unwrap().contains(&format!("At {}: pick up ", order[0])), "{out}");
+	assert!(!told[0].as_str().unwrap().contains("1 quests"), "the line names the quest: {out}");
 }
 
 #[test]

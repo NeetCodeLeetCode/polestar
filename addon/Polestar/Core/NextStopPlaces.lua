@@ -138,7 +138,7 @@ function Places.Scan(done)
 						zones[giver.map] = z
 					end
 					z.givers[#z.givers + 1] = giver
-					z.quests[#z.quests + 1] = { xp = xp, secs = Places.WORK_SECS, level = q.level, id = q.id, giver = giver }
+					z.quests[#z.quests + 1] = { xp = xp, secs = Places.WORK_SECS, level = q.level, id = q.id, title = q.title, giver = giver }
 				end
 			end
 		end
