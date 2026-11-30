@@ -219,6 +219,20 @@ local function effort(lines, ready)
 	return s
 end
 
+-- The place of the goals `wanted` that is nearest `from` (straight lines), and its seconds.
+local function nearestPlace(goals, from, wanted)
+	local best, bestD
+	for _, g in ipairs(goals) do
+		if wanted(g) then
+			for _, pt in ipairs(places(g, {})) do
+				local d = direct(from, pt)
+				if d and (not bestD or d < bestD) then best, bestD = pt, d end
+			end
+		end
+	end
+	return best, bestD
+end
+
 -- One held quest -> its row { quest, title, step, ready, xp, effort, qlvl,
 -- hard, place, travel }: its step is Lookup's quest step (the giver's accept
 -- left out: it is held) with the open goals' places measured from `from`.
@@ -260,18 +274,14 @@ local function questRow(q, from, p, details)
 	end
 	row.step = { title = title, goals = goals, note = built and built.note or nil }
 	-- Its next place: the hand-in when ready, else the open objective the
-	-- player reaches soonest (straight lines among them, the walk to the one).
+	-- player reaches soonest (straight lines among them, the walk to the one);
+	-- and, until it is ready, where it is handed in (the look-ahead's second stop).
 	if from then
-		local best, bestD
-		for _, g in ipairs(goals) do
-			if goalOpen(g, ready, lines) then
-				for _, pt in ipairs(places(g, {})) do
-					local d = direct(from, pt)
-					if d and (not bestD or d < bestD) then best, bestD = pt, d end
-				end
-			end
-		end
+		local best, bestD = nearestPlace(goals, from, function(g) return goalOpen(g, ready, lines) end)
 		if best then row.place, row.travel = best, walk(from, best) or bestD end
+		if best and not ready then
+			row.endp = nearestPlace(goals, best, function(g) return g.t == "turnin" end)
+		end
 	end
 	return row
 end
@@ -297,9 +307,10 @@ end
 -- level here; then hard; then elsewhere), then the walk less a little for
 -- each other quest's place nearby and for a hand-in; after the first, each
 -- next one nearest the last one's place. Best XP a minute: tiers, then XP
--- over the walk and the work left. A pinned quest first; the first of the
+-- over the walk and the work left, then the first one is the one whose whole
+-- log plays out best (Tour.lua). A pinned quest first; the first of the
 -- last plan stays first unless another beats it clearly (`last`).
-local function order(rows, rule, pin, last)
+local function order(rows, rule, pin, last, from)
 	for _, r in ipairs(rows) do
 		r.tier = tierOf(r)
 		local near = 0
@@ -318,11 +329,25 @@ local function order(rows, rule, pin, last)
 		end
 	end
 	sort(rows, before)
+	-- Best XP a minute: the best tier's quests, when it holds placed quests, in the order that plays out best
+	-- (Tour.lua).
+	local looked
+	if rule == "xp" and rows[1] and rows[1].tier < 2 then
+		local top, rest = {}, {}
+		for _, r in ipairs(rows) do
+			if r.tier == rows[1].tier then top[#top + 1] = r else rest[#rest + 1] = r end
+		end
+		looked = ns.FreeTour.Order(top, from, last, EFFORT.ready)
+		if looked then
+			for _, r in ipairs(rest) do looked[#looked + 1] = r end
+			rows = looked
+		end
+	end
 	local best = rows[1]
 	-- The hold: the last plan's first quest keeps its place while it scores
 	-- within HOLD_SHARE and HOLD_SECONDS of the best (so a few yards never flip
 	-- the arrow).
-	if best and last and best.quest ~= last then
+	if best and last and best.quest ~= last and not looked then
 		for i, r in ipairs(rows) do
 			if r.quest == last and r.tier == best.tier then
 				local holds
@@ -534,7 +559,7 @@ function Free.Steps(from)
 		if not f.out[q] then rows[#rows + 1] = questRow(q, from, p, details) end
 	end
 	local rule = pick()
-	rows = order(rows, rule, f.pin, lastFirst)
+	rows = order(rows, rule, f.pin, lastFirst, from)
 	local steps, info = {}, { rows = rows }
 	local first = rows[1]
 	local far = not (first and first.place and first.travel and first.travel <= FAR_SECONDS)

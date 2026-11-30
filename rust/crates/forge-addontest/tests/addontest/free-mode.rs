@@ -16,7 +16,7 @@
 
 use forge_addontest::codex::{fixture, write_codex_pack, CodexOpts, CodexPack};
 use forge_addontest::{emitted, text, truthy, Addon, RunAddon};
-use serde_json::Value;
+use serde_json::{json, Value};
 
 thread_local! {
 	static PACK: CodexPack = write_codex_pack(&fixture("free-mode.json"), &CodexOpts::default());
@@ -88,7 +88,10 @@ impl Default for Opts {
 }
 
 fn run_with(script: &str, o: &Opts) -> Vec<Value> {
-	let pack = PACK.with(|p| p.stub_lua.clone());
+	run_pack(&PACK.with(|p| p.stub_lua.clone()), script, o)
+}
+
+fn run_pack(pack: &str, script: &str, o: &Opts) -> Vec<Value> {
 	let before = format!(
 		"{pack}\nlocal w = stub.world\n{}\nw.level, w.race, w.raceName, w.faction = 20, \"Human\", \"Human\", \"Alliance\"\nw.class, w.className = \"WARRIOR\", \"Warrior\"\nw.moveTo(9001, 50, 50)\n{}",
 		maps(),
@@ -493,4 +496,93 @@ emit({ live = live(), titles = titles() })
 	assert_eq!(text(&out[0]["live"]), "Gnoll Trouble");
 	assert_eq!(text(&out[1]["live"]), "Gnoll Trouble");
 	assert_eq!(text(&out[2]["live"]), "Boar Hunt", "{out:?}");
+}
+
+// Most XP a minute looks ahead (Polestar_FreeMode/Tour.lua). Three quests on the free-mode map, the player at the
+// camp (50,50): Eastern Order's gnolls 100 yd east, handed in 900 yd further east (95,50); two Western Orders
+// at the far west (10,50 and 12,50), handed in beside them (10,52). The rate alone takes the eastern one first,
+// then walks 1,700 yd back; taking the western pair first and the eastern one last walks about 400 yd less.
+thread_local! {
+	static TOUR_PACK: CodexPack = {
+		let mut codex = fixture("free-mode.json");
+		let npc = |id: u32, name: &str, x: u32, y: u32| {
+			json!({"id": id, "name": name, "level": 30, "levelMax": 30, "faction": null, "rare": false, "elite": false, "boss": false,
+				"instance": null, "roles": [], "spawns": [{"map": 9001, "x": x, "y": y, "f": "e"}]})
+		};
+		let quest = |id: u32, title: &str, mob: u32, end: u32, xp: u32| {
+			json!({"id": id, "title": title, "level": 20, "minLevel": 15, "faction": "A", "races": null, "classes": null,
+				"start": {"npc": [5001], "object": [], "item": []}, "end": {"npc": [end], "object": []},
+				"objectives": [{"type": "kill", "id": mob, "count": 3, "text": format!("Order Mob {mob}")}],
+				"pre": [], "preAny": [], "zone": 9001, "rewards": [], "choices": [], "xp": xp})
+		};
+		for n in [npc(5201, "Eastern Mob", 55, 50), npc(5202, "Western Mob", 10, 50), npc(5203, "Western Mob Two", 12, 50), npc(5210, "Far Easterner", 95, 50), npc(5211, "Western Steward", 10, 52)] {
+			let id = n["id"].to_string();
+			codex["npcs"][id] = n;
+		}
+		for q in [quest(7201, "Eastern Order", 5201, 5210, 1000), quest(7202, "Western Order", 5202, 5211, 900), quest(7203, "Western Order Two", 5203, 5211, 900)] {
+			let id = q["id"].to_string();
+			codex["quests"][id] = q;
+		}
+		write_codex_pack(&codex, &CodexOpts::default())
+	};
+}
+
+const TOUR_HELPERS: &str = r#"
+local TITLE = { [7201] = "Eastern Order", [7202] = "Western Order", [7203] = "Western Order Two" }
+local function takeOrders()
+	for q, title in pairs(TITLE) do w.accept(q, { { text = "Order Mob " .. (q + 5201 - 7201) .. " slain: 0/3", required = 3 } }, title) end
+	stub.advance(1)
+end
+"#;
+
+#[test]
+fn most_xp_a_minute_looks_ahead_so_the_far_pair_comes_before_the_quest_that_strands_you() {
+	let pack = TOUR_PACK.with(|p| p.stub_lua.clone());
+	let out = run_pack(
+		&pack,
+		&format!(
+			r#"{TOUR_HELPERS}
+takeOrders()
+Polestar.Set("free.pick", "xp")
+assert(F.Start())
+stub.advance(1)
+emit({{ titles = titles(), live = live() }})
+Polestar.Set("free.pick", "near")
+stub.advance(1)
+emit({{ titles = titles(), live = live() }})
+"#
+		),
+		&Opts::default(),
+	);
+	// Most XP: the western pair first, the eastern order last; Eastern Order has the best rate alone.
+	assert_eq!(strs(&out[0]["titles"]), ["Western Order Two", "Western Order", "Eastern Order"]);
+	assert_eq!(text(&out[0]["live"]), "Western Order Two");
+	// Nearest first is as it was: the nearest quest first.
+	assert_eq!(strs(&out[1]["titles"])[0], "Eastern Order");
+}
+
+#[test]
+fn the_look_ahead_keeps_the_last_first_quest_when_another_saves_only_a_few_seconds() {
+	let pack = TOUR_PACK.with(|p| p.stub_lua.clone());
+	let out = run_pack(
+		&pack,
+		&format!(
+			r#"{TOUR_HELPERS}
+takeOrders()
+Polestar.Set("free.pick", "xp")
+assert(F.Start())
+stub.advance(1)
+local first = live()
+-- The two western orders are 40 yd apart: standing by the one that is not first, its rate wins, but its log plays out
+-- no more than a few seconds sooner, so the quest that was first stays.
+local other = first == "Western Order" and "Western Order Two" or "Western Order"
+w.moveTo(9001, other == "Western Order" and 10 or 12, 50)
+F.Plan(true)
+stub.advance(1)
+emit({{ first = first, after = live() }})
+"#
+		),
+		&Opts::default(),
+	);
+	assert_eq!(text(&out[0]["after"]), text(&out[0]["first"]));
 }
