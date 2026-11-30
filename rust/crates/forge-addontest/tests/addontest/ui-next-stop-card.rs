@@ -647,6 +647,7 @@ fn with_the_busy_switch_off_the_card_shows_while_dead() {
 		look()
 		emit({ card = card() and card().kind })"#);
 	assert_eq!(out["card"], "nextstop");
+}
 
 // Marshal Hale's quest 7110 is open again in Hale's Reach, the player's zone: one quest at a hub, near. Merrow Fields,
 // far, pays a little more for the minute, but not 1.5 times as much as the hub.
