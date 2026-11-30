@@ -149,27 +149,33 @@ local rows
 -- The rows of the Customize page (tests).
 function WS.Rows() return rows or {} end
 
+-- The page is built the first time it is laid out, which is when Customize is first picked: a player who never picks it
+-- does not carry its rows.
+local function buildRows(P)
+	K.compactHero(P.Hero, L["Customize"], L["Autopilot is on. Change what you want."])
+	local p = P.Body
+	rows = {}
+	for i, spec in ipairs(rowSpecs()) do
+		local opts = spec[4] and { get = spec[4], set = spec[5] } or nil
+		rows[i] = K.toggleRow(p, spec[1], spec[2], spec[3], opts)
+	end
+	p.Keep = K.keepLine(p)
+	P.psBuilt = true
+end
+
 table.insert(K.Pages, 3, {
 	key = WS.ROWS_KEY,
 	shown = function() return visible() and WS.Choice() == "custom" end,
-	build = function(P)
-		K.compactHero(P.Hero, L["Customize"], L["Autopilot is on. Change what you want."])
-		local p = P.Body
-		rows = {}
-		for i, spec in ipairs(rowSpecs()) do
-			local opts = spec[4] and { get = spec[4], set = spec[5] } or nil
-			rows[i] = K.toggleRow(p, spec[1], spec[2], spec[3], opts)
-		end
-		p.Keep = K.keepLine(p)
-	end,
+	build = function() end,
 	layout = function(P)
+		if not P.psBuilt then buildRows(P) end
 		local heroH = K.layoutCompactHero(P.Hero)
 		local p = P.Body
 		local y = K.layRows(rows, 0) + 14
 		K.place(p.Keep, 0, y)
 		return heroH, y + p.Keep:GetStringHeight()
 	end,
-	title = function(P) return P.Hero.Title:GetText() end,
+	title = function(P) return P.Hero.Title and P.Hero.Title:GetText() or "" end,
 })
 
 -- A setting changed anywhere (Autopilot writes many): the rows read it again.

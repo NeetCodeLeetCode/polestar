@@ -51,6 +51,7 @@ return {
 		["fork.resetEverything"] = { probe = on("resetEverything") },
 		["fork.routingReport"] = { probe = on("routingReport") },
 		["fork.courseClaims"] = { probe = on("courseClaims") },
+		["fork.setupPage"] = { probe = on("setupPage") },
 		["My features:All my features off"] = { press = true, probe = count },
 		["My features:Back to the defaults"] = { press = true, prepare = function() Polestar.Set("fork.routePicks", false) end, probe = count },
 	},
