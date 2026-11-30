@@ -35,6 +35,7 @@ All commands run from the repository root. `run` and `baseline` need the Rust to
 3. Play the fork against upstream: `node tools/bench.js scorecard --out all.jsonl`
 4. Save a new baseline from a scorecard run: `node tools/bench.js baseline all.jsonl`
 5. Try a setting before any code exists: `node tools/bench.js whatif --set behavior.whileHereAim=true`
+   To try the aim planner's bar: `node tools/bench.js whatif --arms F --lua "Polestar.Engine.AimBar(1.5)"` (percent of a level for each minute; the default is 3).
 6. Find where two builds part ways: `node tools/bench.js diverge a.jsonl b.jsonl --name orc-warrior-1 --arm F`
 
 `run` takes these options. Each has a default.

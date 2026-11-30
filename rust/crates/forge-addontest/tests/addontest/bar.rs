@@ -36,3 +36,27 @@ emit({{
 		})
 	);
 }
+
+// The bench changes the aim planner's bar with Engine.AimBar (tools/bench.js whatif --lua); nothing in the addon calls it.
+#[test]
+fn the_bench_can_change_the_aim_bar_and_read_it_back() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		addons: vec![Addon::name("Polestar")],
+		login: true,
+		script: format!(
+			r#"{TEST_PACK}
+stub.advance(0.5)
+local E = Polestar.Engine
+local t0, r0 = E.AimBar()
+local t1, r1 = E.AimBar(1.5)
+local t2, r2 = E.AimBar(2, 1)
+local aim = E.RoutingState().aim
+E.AimBar(t0, r0)
+emit({{ start = {{ t0, r0 }}, half = {{ t1, r1 }}, own = {{ t2, r2 }}, read = {{ aim.trigger, aim.release }}, back = {{ E.AimBar() }} }})"#
+		),
+		..Default::default()
+	})
+	.remove(0);
+	assert_eq!(out, json!({ "start": [3, 1.5], "half": [1.5, 0.75], "own": [2, 1], "read": [2, 1], "back": [3, 1.5] }));
+}
