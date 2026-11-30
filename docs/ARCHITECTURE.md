@@ -8863,7 +8863,7 @@ it unchanged (the arrow, the target button, While you're here, auto accept
 and hand-in, party, Make room). Built from ideas and tests of AreChen's
 prototype (#4104).
 
-Its code is the load-on-demand folder `Polestar_FreeMode` (`Free.lua`), the
+Its code is the load-on-demand folder `Polestar_FreeMode` (`Free.lua`, `Tour.lua`), the
 quest-log modes' one folder, beside the finished-quest guide's planner
 (`Route.lua`, `Handins.lua`, #2486); `Lookup/Free.lua` in the core is its
 door (settings, `/polestar free`, the planner kind, the window's rows before
@@ -8908,8 +8908,14 @@ Polestar.Free.MenuItems() ; Polestar.Free.RowItems(questID) -- the guide window'
   the nearest to the last one's place, tier by tier. Most XP a minute: XP times
   60 over the travel and the work left (15 s, then 27 s a kill, 22 s an item,
   12 s anything else; 6 s a hand-in). The last plan's first quest stays first
-  while it scores within 1.2 times the best and 6 s (nearest; most XP: a rate
-  within a fifth), so a few yards never flip the arrow. A pinned quest
+  while it scores within 1.2 times the best and 6 s (nearest; most XP: see the
+  next paragraph), so a few yards never flip the arrow. Most XP a minute also
+  looks ahead (`Polestar_FreeMode/Tour.lua`). Of the quests in the best tier,
+  the first eight each play out: the player takes that quest, then the best
+  rate from stop to stop, hand-ins included, on straight-line travel. The first
+  quest is the one whose log pays its XP soonest (the XP-weighted mean second
+  of the hand-ins). The rate's own first quest stays unless another saves 30 s.
+  The last plan's first quest stays unless another saves more than 10 s. A pinned quest
   (`CharState().free.pin`) comes first; quests left out (`CharState().free.out`)
   are not listed. Both go when the quest leaves the log.
 - **Zone hints** (`free.hints`). With no quest placed, or the first more than

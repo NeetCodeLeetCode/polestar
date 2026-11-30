@@ -31,6 +31,17 @@ local function why(e, r, NS)
 			return "chosen: staying here; " .. (best and ("the best other place, %s, pays %s a minute, under %s times the %s of staying"):format(
 				tostring(best.place.name), F.fixed(best.rate, 2), F.fixed(NS.LEAVE_MARGIN), F.fixed(e.rate, 2)) or "no other place has a quest")
 		end
+		local best = r.ranked[1] ~= top and r.ranked[1] or nil
+		for _, o in ipairs(r.ranked) do
+			if o ~= top and o ~= stay and (not best or o.rate > best.rate) then best = o end
+		end
+		if e.reason == NS.NEAR then
+			return ("chosen: a place within %s s of walking; the best rate, %s a minute at %s, is under %s times its %s a minute"):format(
+				F.fixed(NS.NEAR_SECS), best and F.fixed(best.rate, 2) or "?", best and tostring(best.place.name) or "?", F.fixed(NS.LEAVE_MARGIN), F.fixed(e.rate, 2))
+		elseif e.reason == NS.GUIDE then
+			return ("chosen: the open guide plays in this zone; no other zone pays %s times its %s a minute (the best other, %s, pays %s)"):format(
+				F.fixed(NS.LEAVE_MARGIN), F.fixed(e.rate, 2), best and tostring(best.place.name) or "?", best and F.fixed(best.rate, 2) or "?")
+		end
 		return "chosen: nothing is left to do here, so the best rate wins"
 	end
 	if e == stay then
@@ -40,6 +51,14 @@ local function why(e, r, NS)
 	if top == stay and stay then
 		return ("lost: %s a minute, and leaving needs %s times the %s of staying, %s"):format(F.fixed(e.rate, 2), F.fixed(NS.LEAVE_MARGIN),
 			F.fixed(stay.rate, 2), F.fixed(stay.rate * NS.LEAVE_MARGIN, 2))
+	end
+	if top and top.reason == NS.GUIDE then
+		return ("lost: %s a minute; leaving the open guide's zone needs %s times its %s, %s"):format(F.fixed(e.rate, 2), F.fixed(NS.LEAVE_MARGIN),
+			F.fixed(top.rate, 2), F.fixed(top.rate * NS.LEAVE_MARGIN, 2))
+	end
+	if top and top.reason == NS.NEAR and e.rate > top.rate then
+		return ("lost: %s a minute is more, but a far place needs %s times the near place's %s, %s"):format(F.fixed(e.rate, 2), F.fixed(NS.LEAVE_MARGIN),
+			F.fixed(top.rate, 2), F.fixed(top.rate * NS.LEAVE_MARGIN, 2))
 	end
 	return ("lost: %s a minute against the best's %s (%s%%)"):format(F.fixed(e.rate, 2), top and F.fixed(top.rate, 2) or "?",
 		top and top.rate > 0 and floor(e.rate / top.rate * 100 + 0.5) or 0)

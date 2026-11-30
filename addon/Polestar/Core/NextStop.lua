@@ -10,6 +10,7 @@
 --   group          the players in the party, the player included
 --   dungeons       "skip" | anything else: the player's answer to "Dungeons in my route"
 --   here           the place the player is in (an entry of `places`), or nil: staying there is the first choice
+--   guideMap       the map of the zone the open guide plays in, or nil: set only while that guide fits the level
 -- places: { { id, kind = "hub" | "zone" | "dungeon", name, tripSecs, quests = { quest, ... } }, ... }
 -- quest:  { xp, secs, level, escort }   xp: percent of a level the quest pays at the player's level (the caller's
 --                                       number, so a grey quest is 0); secs: the time its work takes; level: its level
@@ -21,6 +22,9 @@
 --   A place within NS.NEAR_SECS of walking counts like staying: a far best place is the top only when its rate is
 --   NS.LEAVE_MARGIN times the rate of the best near place or more.
 --   A dungeon is a candidate only with NS.GROUP_MIN players, or when `dungeons` is not "skip".
+--   The open guide first: with `guideMap`, a place in another zone is the top only when its rate is NS.LEAVE_MARGIN
+--   times the rate of the best place in the guide's zone or more. Else the top is that place, with reason NS.GUIDE, and
+--   the card stays quiet: the guide the player chose already leads to a plan that pays about as much.
 --   Hardcore: the filter above, forced, whatever the caller passes.
 -- The numbers are first guesses. The speed test and the in-game test set them.
 
@@ -36,7 +40,8 @@ NS.GROUP_MIN = 3 -- players that make a dungeon a candidate by themselves
 NS.HC_ABOVE = 2 -- levels above the player a Hardcore character takes at most
 
 -- reason: why the entry is where it is in the ranking
-NS.STAY, NS.LEAVE, NS.BEST, NS.NEXT = "stay", "leave", "best", "next"
+-- best: the best rate. near: a near place that wins over a far best one. guide: the open guide's own zone.
+NS.STAY, NS.LEAVE, NS.BEST, NS.NEXT, NS.NEAR, NS.GUIDE = "stay", "leave", "best", "next", "near", "guide"
 
 -- A place's work: the quests that pass the player's filters, in XP and seconds.
 local function work(state, place)
@@ -76,6 +81,15 @@ local function nearer(ranked, best)
 	return best
 end
 
+-- The best ranked place in the zone of the open guide (state.guideMap), or nil.
+local function guideEntry(state, ranked)
+	if not state.guideMap then return nil end
+	for _, e in ipairs(ranked) do
+		if e.place.map == state.guideMap and e.place.kind ~= "dungeon" then return e end
+	end
+	return nil
+end
+
 function NS.Rank(state, places)
 	local ranked = {}
 	for _, place in ipairs(places or {}) do
@@ -92,20 +106,19 @@ function NS.Rank(state, places)
 	end)
 	local stay = state.here and entry(state, state.here, 0) or nil
 	if stay and stay.quests == 0 then stay = nil end
-	local top
+	local top, how
 	if stay then
 		stay.reason = NS.STAY
 		local best = nearer(ranked, ranked[1])
-		if best and best.rate >= stay.rate * NS.LEAVE_MARGIN then
-			best.reason = NS.LEAVE
-			top = best
-		else
-			top = stay
-		end
+		if best and best.rate >= stay.rate * NS.LEAVE_MARGIN then top, how = best, NS.LEAVE else top = stay end
 	else
 		top = nearer(ranked, ranked[1])
-		if top then top.reason = NS.BEST end
+		how = top and (top == ranked[1] and NS.BEST or NS.NEAR)
 	end
+	-- The open guide first: another zone must pay NS.LEAVE_MARGIN times what the guide's own zone pays.
+	local own = how and guideEntry(state, ranked)
+	if own and top.place.map ~= state.guideMap and top.rate < own.rate * NS.LEAVE_MARGIN then top, how = own, NS.GUIDE end
+	if how then top.reason = how end
 	for _, e in ipairs(ranked) do
 		if not e.reason then e.reason = NS.NEXT end
 	end
