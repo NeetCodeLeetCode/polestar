@@ -23,7 +23,7 @@
 
 use forge_addontest::codex::{fixture, write_codex_pack, CodexOpts, CodexPack};
 use forge_addontest::{emitted, text, truthy, Addon, RunAddon};
-use serde_json::{json, Value};
+use serde_json::Value;
 
 thread_local! {
 	static PACK: CodexPack = write_codex_pack(&fixture("free-mode.json"), &CodexOpts::default());
