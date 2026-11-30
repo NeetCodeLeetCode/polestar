@@ -8673,6 +8673,7 @@ end
 -- Displacer walked over the rifts before its parasites), which leads as it is.
 function Own.useCompanion(s, g)
 	local step = guide.steps[s]
+	if not step then return nil end -- fork: a pinned quest's goal sits on a step of its own (Own.PIN_STEP)
 	local goal = step.goals[g]
 	if goal.t ~= "use" or not goal.quest or not goal.oi or Own.isSearch(goal) then return nil end
 	for j, other in ipairs(step.goals) do

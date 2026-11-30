@@ -7,9 +7,10 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const GUIDE: &str = "forever/horde/05-stonetalon-mountains";
-// Step 2 of the guide is Kadrak (step 1 is for Rogues). Step 3 is the next one, the live step.
+// Step 2 of the guide is Kadrak (step 1 is for Rogues). Step 3, Into Ashenvale, is a via (a hint on the way to the
+// step after it, #4467) the route passes by itself, so step 4 is the live step.
 const KADRAK: u32 = 2;
-const LIVE: u32 = 3;
+const LIVE: u32 = 4;
 
 fn run(saved: Option<&str>, script: &str) -> Value {
 	let dir = forge_addontest::run::addons_dir();
@@ -71,13 +72,13 @@ fn a_saved_view_of_a_finished_step_is_not_restored_when_a_closed_guide_opens_aga
 
 #[test]
 fn a_saved_view_of_an_open_step_is_still_restored() {
-	// Step 4 is open and ahead of the live step: a look the player left on purpose.
+	// Step 7 is open and ahead of the live step: a look the player left on purpose.
 	let saved = format!(
 		r#"PolestarCharDB = {{ schema = 1, tabs = {{ "{GUIDE}" }}, activeTab = 1, flags = {{ started = {{ ["{GUIDE}"] = true }} }},
-		pins = {{ ["{GUIDE}"] = {{ step = 4, done = false }} }} }}"#
+		pins = {{ ["{GUIDE}"] = {{ step = 7, done = false }} }} }}"#
 	);
 	let out = run(Some(&saved), "settle(); emit(view())");
-	assert_eq!(out, on(4, LIVE));
+	assert_eq!(out, on(7, LIVE));
 }
 
 #[test]

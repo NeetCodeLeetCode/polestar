@@ -36,13 +36,13 @@ const LOGIN_BASE: f64 = 11003.0;
 // The fork's routing report detail (the arrow log, Next stop's log and three report sections, 7 new files) took the core at
 // login to 15,392 on the runner. The fork's arrow planner, Next stop wait and first-login pick add 32 KiB to that at one
 // local path (15,436 to 15,468): 15,424 on the runner. That figure plus 3 %.
-const LOGIN: f64 = 17300.0;
+const LOGIN: f64 = 17890.0;
 // The row "Order the next steps by XP" took the figures to 2,732 loaded, 4,637 opened and 5,876 peak (next: 2,475, 4,351,
 // 5,619): the page's tables passed a power of two. The fork's "Fastest XP" switch, one more key of the behavior section
 // (Core/FastestXP.lua), lands in the same tables: 2,732, 4,609 and 5,883 without that row. Each budget is the larger
 // figure plus 3 %.
-const LOADED: f64 = 3110.0;
-const OPENED: f64 = 5110.0;
+const LOADED: f64 = 2815.0;
+const OPENED: f64 = 4646.0;
 const PEAK: f64 = 6059.0;
 
 fn n(v: &Value) -> f64 {

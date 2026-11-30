@@ -33,7 +33,7 @@ use serde_json::Value;
 use std::sync::LazyLock;
 
 const KEPT_GROWTH: f64 = 1024.0;
-const ONE_TIME: f64 = 80_000.0;
+const ONE_TIME: f64 = 79_000.0;
 // The fork's "My features" page (Polestar_Options/UI/ForkFeatures.lua): the settings round opens each of its rows,
 // about 31 KiB a row in this stub (its frames and textures are Lua tables here). ONE_TIME holds the 27 rows of fork
 // next b354ca18f (74,980 KiB at the runner's checkout path); each row past those adds FORK_ROW_KIB to the budget, so a

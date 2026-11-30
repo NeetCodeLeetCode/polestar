@@ -3214,6 +3214,11 @@ end
 -- under the hero. The look page's looks load as it first shows.
 function render(from)
 	local list = pageList()
+	if not list[1] then -- fork: the page it was opened on alone went away (its switch turned off)
+		only = nil
+		if F then F:Hide() end
+		return
+	end
 	local at
 	for i, pg in ipairs(list) do if pg.key == current then at = i end end
 	if not at then
