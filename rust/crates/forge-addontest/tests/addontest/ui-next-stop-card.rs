@@ -696,3 +696,108 @@ fn no_card_for_a_place_that_does_not_pay_one_and_a_half_times_the_zone_of_the_op
 	assert_eq!(out["low"], "Go to Marshal Hale");
 	assert_eq!(out["lowZone"], Value::Null);
 }
+
+// Hands off with Autopilot (fork switch fork.autopilotHands; Core/Hands.lua, UI/NextStopCard.lua NSC.Auto): the
+// card's Go is taken by itself with the same gates, and a notice with Back stands in for the card.
+fn hands(guide: &str, on: bool, autopilot_hands: bool) -> Value {
+	run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		E.SetGuide("{guide}"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		Polestar.Set("fork.autopilotHands", {autopilot_hands}); stub.advance(0.5)
+		{hardcore}
+		look()
+		local c = card()
+		stub.advance(1)
+		local wp, trip = E.GetWaypoint(), Polestar.Nav.Trip()
+		emit({{ card = c and c.kind or false, title = c and c.title, route = c and c.route, act = c and c.act, guide = E.GetGuide().id,
+			map = wp and wp.map, trip = trip and trip.name or false, answers = NSC.Answers() }})"#,
+		hardcore = if on { "" } else { "Polestar.FastestXP.Hardcore = function() return true end" }
+	))
+}
+
+#[test]
+fn with_autopilot_hands_off_the_trip_goes_by_itself_and_the_notice_says_why_with_back() {
+	let out = hands("test/fields", true, true);
+	assert_eq!(out["trip"], "Merrow Fields", "the trip started with no press: {out}");
+	assert_eq!(out["card"], "nextstopauto", "a notice, not the card: {out}");
+	assert_eq!(out["title"], "Heading to Merrow Fields");
+	assert_eq!(out["route"], "Nothing near you pays more for the time.", "the card's own words for why");
+	assert_eq!(out["act"], "Back");
+	assert_eq!(out["answers"][0]["how"], "go", "kept as Go is, so it does not come back: {out}");
+}
+
+#[test]
+fn with_the_switch_off_or_a_hardcore_character_the_card_asks_as_before() {
+	let off = hands("test/fields", true, false);
+	assert_eq!((off["card"].as_str(), off["trip"].clone()), (Some("nextstop"), json!(false)), "{off}");
+	let hardcore = hands("test/fields", false, true);
+	assert_eq!((hardcore["card"].as_str(), hardcore["trip"].clone()), (Some("nextstop"), json!(false)), "Hardcore keeps the card: {hardcore}");
+}
+
+#[test]
+fn back_on_a_trip_by_itself_hands_the_arrow_to_the_guide_and_the_place_does_not_come_back() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		E.SetGuide("test/fields"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		Polestar.Set("fork.autopilotHands", true); stub.advance(0.5)
+		look()
+		local r = {{ trip = Polestar.Nav.Trip() ~= nil }}
+		r.ok = CT.current.act.run(); stub.advance(1)
+		r.after = {{ trip = Polestar.Nav.Trip() ~= nil, guide = E.GetGuide().id, card = CT.current and CT.current.kind or false }}
+		look(); stub.advance(30); look()
+		r.again = {{ trip = Polestar.Nav.Trip() ~= nil, card = CT.current and CT.current.kind or false, how = NSC.Answers()[1].how }}
+		emit(r)"#
+	));
+	assert_eq!(out["trip"], true, "{out}");
+	assert_eq!(out["ok"], true, "{out}");
+	assert_eq!(out["after"], json!({ "trip": false, "guide": "test/fields", "card": false }), "{out}");
+	assert_eq!(out["again"], json!({ "trip": false, "card": false, "how": "back" }), "a Back is the answer for the place: {out}");
+}
+
+#[test]
+fn a_switch_by_itself_opens_the_guide_for_the_level_and_back_reopens_the_one_it_left() {
+	let out = hands("test/low", true, true);
+	assert_eq!(out["guide"], "test/merrow", "the guide for the level opens: {out}");
+	assert_eq!(out["card"], "nextstopauto");
+	assert_eq!(out["route"], "You have outleveled Low. Opened Merrow, the guide for your level there.", "{out}");
+	let back = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		Polestar.Set("fork.autopilotHands", true); stub.advance(0.5)
+		look()
+		local r = {{ opened = E.GetGuide().id }}
+		r.ok = CT.current.act.run(); stub.advance(1)
+		r.back = E.GetGuide().id
+		emit(r)"#
+	));
+	assert_eq!(back["opened"], "test/merrow", "{back}");
+	assert_eq!(back["back"], "test/far", "Back reopens the guide the switch left: {back}");
+	assert_eq!(back["ok"], true);
+}
+
+#[test]
+fn a_trip_or_a_point_of_the_players_stops_the_trip_by_itself() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		E.SetGuide("test/fields"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		Polestar.Set("fork.autopilotHands", true); stub.advance(0.5)
+		local t = Polestar.Nav.SetTarget(9001, 50, 50, "My point")
+		Polestar.Nav.StartTrip(t, "My point", "Mine")
+		look()
+		emit({{ trip = Polestar.Nav.Trip() and Polestar.Nav.Trip().name, card = CT.current and CT.current.kind or false }})"#
+	));
+	assert_eq!(out["trip"], "My point", "the player's trip stays: {out}");
+	assert_eq!(out["card"], false, "and nothing is shown over it: {out}");
+}
