@@ -523,7 +523,8 @@ end
 -- going through an instance's portal, in, or out when it was started
 -- inside (#1686: the way to Blackfathom Deeps outlived the run). Any other
 -- target (a step change, a goal clicked, a map click) ends it too, without
--- a word. The guide window shows it ("On the way to <name> (<label>).")
+-- a word. `ends` "owner": whoever started the trip ends it (Nav.EndTrip), the arrival does not (Next stop's pick-ups
+-- wait for the quests to be taken). The guide window shows it ("On the way to <name> (<label>).")
 -- with "Back to the guide" (Nav.EndTrip). NAV_TRIP(trip | nil) fires as one
 -- starts or ends.
 ---------------------------------------------------------------------------
@@ -540,7 +541,7 @@ end
 -- is not the arrow's own waypoint.
 function Nav.StartTrip(t, name, label, ends)
 	if not (t and Nav.IsOverride() and target == t) then return nil end
-	trip = { target = t, name = name or t.label, label = label, ends = ends == "instance" and "instance" or "arrive", inside = inInstance() }
+	trip = { target = t, name = name or t.label, label = label, ends = (ends == "instance" or ends == "owner") and ends or "arrive", inside = inInstance() }
 	ns.Fire("NAV_TRIP", trip)
 	return trip
 end
