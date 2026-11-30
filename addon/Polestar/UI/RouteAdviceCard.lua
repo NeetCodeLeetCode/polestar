@@ -8,7 +8,9 @@
 -- It never abandons, takes or skips by itself. Shown only while the setting is on (Autopilot turns it on), in a
 -- level-range guide, on events (a level up, a new zone, Recalibrate, a log of 36 quests, once after login), never in
 -- combat or while Polestar is hidden, one card at a time, at most RA.PER_HOUR an hour and RA.GAP seconds apart.
--- A quest is told once for each level (one card for it, whatever the verdict). Keep it is remembered for the character; closing the card is no answer.
+-- A quest is told once for each level (one card for it, whatever the verdict). What was told and when is kept for the
+-- character (CharState().routeAdviceSeen), so a reload does not bring a card back or reset the two cards an hour.
+-- Keep it is remembered for the character; closing the card is no answer.
 --
 --   UI.RouteAdviceCard.Look()           gather, judge and show the card when one is due
 --   UI.RouteAdviceCard.Enabled() -> bool
@@ -33,15 +35,67 @@ ns.RegisterDefaults("behavior", { routeAdvice = false })
 local told = {}  -- "quest:level" -> true: the quest was told this level, whatever the verdict
 local taken = {} -- quest -> seconds (GetTime) it was accepted this session
 local pace = { times = {} }
-
--- Forget what was told and the pacing (a new session of the card; the tests).
-function RAC.Reset() told, taken, pace = {}, {}, { times = {} } end
-
--- The pacing state and the places told, for the routing report: { last, times }, and "quest:level" keys.
-function RAC.Pacing() return pace, told end
+local loaded = false -- the saved memory was read into told and pace
 
 local function CT() return UI.ClassToast end
 local function now() return GetTime and GetTime() or 0 end
+local function serverNow() return GetServerTime and GetServerTime() or 0 end
+
+-- What was told and when, for the character (CharState().routeAdviceSeen): a reload or a new login does not forget it,
+-- so a card does not come back and the two cards an hour stay two. `times` holds server seconds.
+local function seen()
+	local st = ns.CharState()
+	local s = st.routeAdviceSeen
+	if type(s) ~= "table" then
+		s = {}
+		st.routeAdviceSeen = s
+	end
+	if type(s.told) ~= "table" then s.told = {} end
+	if type(s.times) ~= "table" then s.times = {} end
+	return s
+end
+
+-- A new session starts from the saved memory. A saved card time becomes the seconds before now on this session's clock.
+local function load()
+	if loaded then return end
+	loaded = true
+	local s, wall, t0 = seen(), serverNow(), now()
+	for key in pairs(s.told) do told[key] = true end
+	for _, w in ipairs(s.times) do
+		local age = wall - w
+		if age >= 0 and age < 3600 then
+			local t = t0 - age
+			pace.times[#pace.times + 1] = t
+			if not pace.last or t > pace.last then pace.last = t end
+		end
+	end
+end
+
+-- A card was shown: save that the quest was told and when, and drop card times older than an hour.
+local function remember(key)
+	local s, wall, kept = seen(), serverNow(), {}
+	s.told[key] = true
+	for _, w in ipairs(s.times) do
+		if wall - w >= 0 and wall - w < 3600 then kept[#kept + 1] = w end
+	end
+	kept[#kept + 1] = wall
+	s.times = kept
+end
+
+-- Forget what was told and the pacing, saved memory too (the tests).
+function RAC.Reset()
+	told, taken, pace, loaded = {}, {}, { times = {} }, false
+	ns.CharState().routeAdviceSeen = nil
+end
+
+-- A reload: the session's memory goes, the saved memory stays and is read again at the next look (the tests).
+function RAC.Reload() told, taken, pace, loaded = {}, {}, { times = {} }, false end
+
+-- The pacing state and the places told, for the routing report: { last, times }, and "quest:level" keys.
+function RAC.Pacing()
+	load()
+	return pace, told
+end
 
 local function duration(seconds)
 	local Q = ns.QoL
@@ -159,6 +213,7 @@ function RAC.Look()
 	if not RAC.Enabled() then return hideOurs() end
 	local T = CT()
 	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() or T.current or ns.FlightHold.Aloft() then return end
+	load()
 	local t, RA = now(), ns.RouteAdvice
 	if not RA.Allowed(pace, t) then return end
 	local p = ns.Lookup.PlayerInfo()
@@ -169,6 +224,7 @@ function RAC.Look()
 			if T.ShowCard(RAC.Model(a)) then
 				told[key] = true
 				RA.Record(pace, t)
+				remember(key)
 			end
 			return
 		end

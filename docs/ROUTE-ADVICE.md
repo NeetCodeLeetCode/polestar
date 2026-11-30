@@ -28,6 +28,7 @@ A quest is "slow" only when the hand-written list names it (`data/codex/slow-que
 Abandon asks the game's own confirmation (`Compat.AskAbandonQuest`).
 Take it and Leave it use `Engine.TakeEarlier` and `Engine.DismissEarlier`, the same as the guide window's list.
 Keep it is saved for the character (`CharState().routeAdvice`).
+The quests told and the times of the cards in the last hour are saved too (`CharState().routeAdviceSeen`). A reload keeps both.
 
 ## When it stays quiet
 

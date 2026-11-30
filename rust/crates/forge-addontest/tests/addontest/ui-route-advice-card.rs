@@ -162,6 +162,45 @@ fn a_quest_is_told_once_for_a_level_and_cards_wait_ten_minutes() {
 }
 
 #[test]
+fn a_reload_keeps_the_quests_told_and_saves_the_cards_an_hour() {
+	let out = run(
+		FAR_QUEST,
+		r#"
+		local r = {}
+		ready(); look()
+		r.first = card() and card().kind
+		CT.Hide()
+		RAC.Reload(); later(); look()
+		r.sameLevelAfterReload = card()
+		local seen = Polestar.CharState().routeAdviceSeen
+		r.saved = { told = seen.told["7003:20"] == true, times = #seen.times }
+		emit(r)"#,
+	);
+	assert_eq!(
+		out,
+		json!({ "first": "routeadvice", "sameLevelAfterReload": false, "saved": { "told": true, "times": 1 } })
+	);
+}
+
+#[test]
+fn a_reload_keeps_the_ten_minute_gap_between_cards() {
+	let out = run(
+		FAR_QUEST,
+		r#"
+		local r = {}
+		ready(); look()
+		r.first = card() and card().kind
+		CT.Hide()
+		stub.world.setLevel(21); RAC.Reload(); look()
+		r.gapAfterReload = card()
+		later(); look()
+		r.afterTheGap = card() and card().kind
+		emit(r)"#,
+	);
+	assert_eq!(out, json!({ "first": "routeadvice", "gapAfterReload": false, "afterTheGap": "routeadvice" }));
+}
+
+#[test]
 fn a_quest_taken_in_the_last_ten_minutes_is_left_alone() {
 	let out = run(
 		"",
