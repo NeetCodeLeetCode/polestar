@@ -851,3 +851,27 @@ fn a_click_on_a_row_means_its_line_when_an_earlier_line_is_hidden() {
 	assert_eq!(o["left"], 1, "a dismiss on row 1 mutes the candles only: {o}");
 	assert_eq!(o["leftStep"], o["first"], "the vermin stay: {o}");
 }
+
+// The hidden lines are the rows' only. The quest item button, the log read and the target button follow the line the
+// arrow took, so the first line and the full list still hold it while Autopilot's hands off hides the rows.
+#[test]
+fn with_autopilot_hands_off_the_first_line_and_the_full_list_still_hold_the_lines_the_arrow_took() {
+	let out = run_with(
+		"",
+		"",
+		r#"
+		w.moveTo(1429, 49.8, 36.0)
+		Polestar.Set("behavior.whileHereRadius", 150); stub.advance(1.1)
+		local on = false
+		Polestar.FastestXP.On = function() return on end
+		Polestar.Set("behavior.whileHereAim", true); stub.advance(1.1)
+		on = true; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.1)
+		local first = E.GetWhileHere()
+		local all = E.GetWhileHereList(true)
+		emit({ rows = #E.GetWhileHereList(), first = first ~= nil, quest = first and first.quest or false, all = #all })"#,
+	);
+	let o = &out[0];
+	assert_eq!(o["rows"], 0, "no row asks: {o}");
+	assert_eq!(o["first"], true, "the first line is still there: {o}");
+	assert_eq!(o["all"], 2, "the full list keeps both lines: {o}");
+}

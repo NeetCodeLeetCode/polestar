@@ -485,6 +485,13 @@ end
 -- place is kept as the card's Go is, so one place gets one trip for its levels. -> true when the trip went.
 function NSC.Auto(top, stay, level, zone, ctx)
 	local Nav = ns.Nav
+	-- A trip by itself never starts while the player is dead, on a flight, in an instance or otherwise cannot act, whether
+	-- or not the switches that hold the cards (Core/FlightHold.lua, Core/Busy.lua) are on: no card is there to wait.
+	local blocked = ns.Engine and ns.Engine.Blocked and ns.Engine.Blocked()
+	if blocked then
+		note("no trip by itself: you cannot act now (" .. blocked .. "), it looks again in a few seconds", ctx)
+		return false
+	end
 	if trip or (Nav and ((Nav.Trip and Nav.Trip()) or (Nav.IsOverride and Nav.IsOverride()))) then
 		note("no trip by itself: a trip or a point of yours is on", ctx)
 		return false

@@ -734,6 +734,37 @@ fn with_autopilot_hands_off_the_trip_goes_by_itself_and_the_notice_says_why_with
 	assert_eq!(out["answers"][0]["how"], "go", "kept as Go is, so it does not come back: {out}");
 }
 
+// The trip by itself has no card to wait: it never starts while the player cannot act, whatever the two hold switches say.
+#[test]
+fn the_trip_by_itself_waits_while_dead_or_on_a_flight_even_with_the_hold_switches_off() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		E.SetGuide("test/fields"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		Polestar.Set("fork.holdWhenBusy", false)
+		Polestar.Set("fork.holdOnFlights", false)
+		local r = {{}}
+		local dead = true
+		UnitIsDeadOrGhost = function(unit) return unit == "player" and dead end
+		look()
+		r.dead = {{ card = card() and card().kind or false, trip = Polestar.Nav.Trip() ~= nil }}
+		dead = false
+		w.onTaxi = true; stub.fire("PLAYER_CONTROL_LOST"); stub.advance(1)
+		look()
+		r.taxi = {{ card = card() and card().kind or false, trip = Polestar.Nav.Trip() ~= nil }}
+		w.onTaxi = false; stub.fire("PLAYER_CONTROL_GAINED"); stub.advance(1)
+		look()
+		r.free = {{ card = card() and card().kind or false, trip = Polestar.Nav.Trip() ~= nil }}
+		emit(r)"#
+	));
+	assert_eq!(out["dead"], json!({ "card": false, "trip": false }), "{out}");
+	assert_eq!(out["taxi"], json!({ "card": false, "trip": false }), "{out}");
+	assert_eq!(out["free"], json!({ "card": "nextstopauto", "trip": true }), "{out}");
+}
+
 #[test]
 fn a_hardcore_character_keeps_the_card() {
 	let hardcore = hands("test/fields", false);
