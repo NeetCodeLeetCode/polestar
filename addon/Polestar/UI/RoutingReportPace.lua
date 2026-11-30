@@ -1,5 +1,5 @@
 -- The routing report's pace section: where the character stands (level, XP rate, time to level), the guide's own
--- pace against its level targets, the Fastest XP switch and the levers that were changed by hand, and the route
+-- pace against its level targets, the Autopilot switch and the levers that were changed by hand, and the route
 -- advice card: pacing, and each quest it judged with the reason it drew advice or none.
 -- Read only; quest ids, never titles.
 
@@ -62,7 +62,7 @@ local function fastestLines(add)
 	local FX = ns.FastestXP
 	if not FX then return end
 	local state = FX.State()
-	local line = "Fastest XP: " .. tostring(state)
+	local line = "Autopilot: " .. tostring(state)
 	local changed = state ~= "off" and FX.Changed and FX.Changed() or {}
 	if #changed > 0 then
 		local keys = {}

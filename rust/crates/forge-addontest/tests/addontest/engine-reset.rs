@@ -137,6 +137,23 @@ fn issue_4111_reset_everything_forgets_the_saved_view_and_the_held_quest_of_the_
 	assert_eq!(out[0], json!({ "pin": false, "lost": false, "otherPin": true, "otherLost": true, "asked": false }));
 }
 
+// The routing report's step log says why the step changed after a reset: the reset, not only the click that ran it.
+#[test]
+fn a_reset_gives_the_step_log_its_reason() {
+	let out = run(&format!(
+		r#"{PLAYED}
+		local GL = Polestar.GuideLog
+		GL.Clear()
+		E.ResetProgress(true); flush(); stub.advance(11)
+		local first = GL.StepEntries()[1]
+		GL.Clear()
+		E.ResetProgress(); flush(); stub.advance(11)
+		local second = GL.StepEntries()[1]
+		emit({{ first = first and first.why or false, second = second and second.why or false }})"#
+	));
+	assert_eq!(out[0], json!({ "first": "Reset everything: the guide was placed again", "second": "Reset from here: the guide was placed again" }));
+}
+
 // The slash commands (#4111): `reset` is Reset everything, `resetfrom` the reset the guide had before.
 #[test]
 fn issue_4111_the_reset_command_clears_everything_and_resetfrom_keeps_what_is_behind_the_progress() {

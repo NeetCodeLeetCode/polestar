@@ -224,7 +224,13 @@ ns.UI.GuideFrame.Part(function(GF)
 		if s and g ~= nil and g.id == s.guideId and E.GetStepIndex() == s.to then return "skipped", s end
 		-- What placement just marked (Engine.PlacementLine), with its undo; after the undo, the way to place the guide again.
 		local pl = notices.placed
-		if pl and g ~= nil and g.id == pl.guideId and E and E.PlacementLine and E.PlacementLine() then return "placed", pl end
+		-- With another step than the one it placed on screen (the step reorder shows the one that walks least), the
+		-- notice carries the way back (`back`: the live step): its text names the placed step, and the "Looking ahead"
+		-- notice (below) waits behind it for PLACED_SECONDS.
+		if pl and g ~= nil and g.id == pl.guideId and E and E.PlacementLine and E.PlacementLine() then
+			local a = awayNotice(E, g)
+			return "placed", { guideId = pl.guideId, back = a and not a.skipped and a.live or nil }
+		end
 		local up = notices.unplaced
 		if up and g ~= nil and g.id == up.guideId then return "unplaced", up end
 		-- At the live step's group quest answered "do": "No group? Skip it" (closed: for that quest, this session).
@@ -684,7 +690,8 @@ ns.UI.GuideFrame.Part(function(GF)
 		elseif kind == "placed" then
 			banner.Icon:SetTexture(Theme.Media("check"))
 			banner.Text:SetText(Engine().PlacementLine() or "")
-			placeLink(banner.Jump, L["Undo"], 0, -4)
+			local w = placeLink(banner.Jump, L["Undo"], 0, -4)
+			if n.back then placeLink(banner.Later, string.format(L["Back to step %d"], UI.StepNo(n.back)), w + 10, -4) end
 			banner.Close:Show()
 		elseif kind == "unplaced" then
 			banner.Icon:SetTexture(Theme.Media("skip"))
@@ -1069,6 +1076,9 @@ ns.UI.GuideFrame.Part(function(GF)
 		elseif kind == "away" and n.live then
 			-- A skipped step looked at: back to the live one, the skip kept.
 			if E and E.Goto then E.Goto(n.live) end
+		elseif kind == "placed" and n.back then
+			-- Another step than the placed one is on screen: back to the placed one.
+			if E and E.Goto then E.Goto(n.back) end
 		else
 			GF.DismissBanner(true)
 		end

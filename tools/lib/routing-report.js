@@ -109,7 +109,9 @@ function parseChange(line, kind) {
 		change.because = because ? because.slice(8) : null;
 		change.who = classifyWho(set ? set[1] : '');
 	} else {
-		change.who = classifyWho(set ? set[1] : m[5].split(' · ').slice(-1)[0]);
+		// The part that names who (a reason, "because ...", can follow it, and a repeat count).
+		const by = parts.find((p) => /^(you \(|the addon on its own)/.test(p));
+		change.who = classifyWho(set ? set[1] : by || parts[parts.length - 1]);
 	}
 	return change;
 }
@@ -329,7 +331,7 @@ function parseReport(text) {
 		reportAt,
 		nextStop: {
 			on: /^on\b/.test(get('Next stop: ') || ''),
-			fastestXp: /Fastest XP on/.test(get('Next stop: ') || ''),
+			fastestXp: /(?:Fastest XP|Autopilot) on/.test(get('Next stop: ') || ''),
 			look,
 			cardShown: /\bcard shown\b/.test(look || ''),
 			lookAgo: look ? agoSeconds(look.split(' · ')[0]) : null,

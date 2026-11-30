@@ -212,6 +212,8 @@ function Course.Move(who, what, arg, why, apply, alive, detail)
 		record(who, what, arg, why, "refused", held.who, detail)
 		return false
 	end
+	-- The step on screen changes because of this planner: the routing report's step log says so, not only who ran it.
+	if what == "view" and not release and ns.GuideLog and why then ns.GuideLog.Because("the " .. tostring(who) .. " planner: " .. tostring(why)) end
 	local res = apply and apply()
 	if res == false then
 		record(who, what, arg, why, "failed", held and held.who or nil, detail)
