@@ -7,6 +7,7 @@
 	<Script file="Arrow.lua"/>
 	<Script file="ArrowLog.lua"/>
 	<Script file="Layers.lua"/>
+	<Script file="Nodes.lua"/>
 	<Script file="Upcoming.lua"/>
 	<Script file="Bridges.lua"/>
 	<Script file="Transit.lua"/>
