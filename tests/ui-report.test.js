@@ -477,6 +477,7 @@ test('what the player typed stays while it is the same step; a report on another
 test('the guide window\'s menu (with the header\'s bug off) and /polestar report open it too; Escape closes it', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
+		Polestar.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps the row under Tools
 		-- The menu lists Report a problem while the header has no bug to click.
 		GF.parts.nav.Report:Hide()
 		GF.menuButton:Click()

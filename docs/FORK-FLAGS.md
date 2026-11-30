@@ -56,3 +56,4 @@ and the page row to `settings-controls.json`.
 | courseClaims | Only one feature moves the arrow at a time | `Own.move` in `Engine.lua` |
 | liveOrder | The next goals of the guide in the order that pays XP soonest, built from the character as it is now | `Own.liveOn` in `Own.orderFill` and `Own.orderPoll`, `Core/Course/Solve.lua` |
 | setupPage | The setup page of Install: Recommended, Customize, Power user (`docs/SETUP-PAGE.md`) | `pageList` in `UI/Welcome.lua` through `WEL.Kit.Pages`, `UI/WelcomeSetup.lua` |
+| menuGroups | Fold the guide menu: quest tools, tools and the resets under headers | `GF.GroupMenu` in `UI/GuideMenuGroups.lua`, called from `UI/GuideFrameMenu.lua` |

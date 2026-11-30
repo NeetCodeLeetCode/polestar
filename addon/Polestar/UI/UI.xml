@@ -13,6 +13,7 @@
 	<Script file="GuideFramePlayNext.lua"/>
 	<Script file="GuideFrameLook.lua"/>
 	<Script file="GuideFrameMenu.lua"/>
+	<Script file="GuideMenuGroups.lua"/>
 	<Script file="GuideFrameWindow.lua"/>
 	<Script file="GuideFrameStatus.lua"/>
 	<Script file="StepList.lua"/>
