@@ -393,23 +393,22 @@ fn with_the_busy_switch_off_the_card_shows_while_dead() {
 	assert_eq!(out["card"], "routeadvice");
 }
 
-// Hands off with Autopilot (fork switch fork.autopilotHands; Core/Hands.lua): the card never asks about a quest the
-// player carries. With the switch off, or Autopilot off, it shows as before.
+// Hands off with Autopilot (Core/Hands.lua): the card never asks about a quest the player carries. With Autopilot off
+// it shows as before.
 #[test]
 fn with_autopilot_hands_off_the_card_stays_quiet_and_otherwise_it_shows() {
-	let go = |hands: bool, autopilot: bool| {
+	let go = |autopilot: bool| {
 		run(
 			FAR_QUEST,
 			&format!(
 				r#"
 		Polestar.FastestXP.On = function() return {autopilot} end
-		ready(); Polestar.Set("fork.autopilotHands", {hands})
+		ready()
 		look()
 		emit({{ card = card() and true or false, enabled = RAC.Enabled() }})"#
 			),
 		)
 	};
-	assert_eq!(go(false, true), json!({ "card": true, "enabled": true }), "the switch off: as before");
-	assert_eq!(go(true, false), json!({ "card": true, "enabled": true }), "Autopilot off: as before");
-	assert_eq!(go(true, true), json!({ "card": false, "enabled": false }), "hands off: no card");
+	assert_eq!(go(false), json!({ "card": true, "enabled": true }), "Autopilot off: as before");
+	assert_eq!(go(true), json!({ "card": false, "enabled": false }), "hands off: no card");
 }

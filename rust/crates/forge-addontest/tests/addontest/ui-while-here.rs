@@ -784,9 +784,9 @@ fn a_gathering_spot_row_wears_the_tracking_chip_while_the_minimap_tracks_herbs_a
 	assert_eq!(r["target"], json!([-3, 1, 1429, 47.6, 69, "Peacebloom can grow here"]), "a click leads the arrow to the spot");
 }
 
-// Hands off with Autopilot (fork switch fork.autopilotHands; Core/Hands.lua): the lines the arrow takes by itself
-// (objectives, hand-ins, pick-ups) are not in the list while Autopilot is on and the switch is on. The panel, the
-// toast and the maps read the list; the arrow's planner keeps its own.
+// Hands off with Autopilot (Core/Hands.lua): the lines the arrow takes by itself (objectives, hand-ins, pick-ups) are
+// not in the list while Autopilot is on. The panel, the toast and the maps read the list; the arrow's planner keeps
+// its own.
 #[test]
 fn with_autopilot_hands_off_the_route_lines_are_not_asked_about_and_otherwise_they_are() {
 	let out = run_with(
@@ -802,20 +802,17 @@ fn with_autopilot_hands_off_the_route_lines_are_not_asked_about_and_otherwise_th
 		Polestar.FastestXP.On = function() return on end
 		Polestar.Set("behavior.whileHereAim", true); stub.advance(1.1)
 		local plain_ = now()
-		on = true; stub.advance(1.1)
-		local autopilot = now()
-		Polestar.Set("fork.autopilotHands", true); stub.advance(1.1)
+		on = true; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.1)
 		local hands = now()
 		Polestar.Set("behavior.whileHereAim", false); stub.advance(1.1)
 		local noAim = now()
-		Polestar.Set("behavior.whileHereAim", true); on = false; stub.advance(1.1)
+		Polestar.Set("behavior.whileHereAim", true); on = false; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.1)
 		local manual = now()
-		emit({ plain = plain_, autopilot = autopilot, hands = hands, noAim = noAim, manual = manual })"#,
+		emit({ plain = plain_, hands = hands, noAim = noAim, manual = manual })"#,
 	);
 	let o = &out[0];
 	assert_eq!(o["plain"]["list"], 2, "the vermin and the candles are in reach: {o}");
-	assert_eq!(o["autopilot"]["list"], 2, "Autopilot alone changes no row: {o}");
-	assert_eq!(o["hands"]["list"], 0, "Autopilot with the switch on: the route decides, no row asks: {o}");
+	assert_eq!(o["hands"]["list"], 0, "Autopilot on: the route decides, no row asks: {o}");
 	assert_eq!(o["hands"]["panel"], false, "no panel: {o}");
 	assert!(o["hands"]["candidates"].as_i64().unwrap() >= 2, "the arrow's planner still weighs the lines: {o}");
 	assert_eq!(o["noAim"]["list"], 2, "with Take nearby objectives off nothing takes them, so they show: {o}");
@@ -823,7 +820,7 @@ fn with_autopilot_hands_off_the_route_lines_are_not_asked_about_and_otherwise_th
 }
 
 // A click or a dismiss on a row means the row's line, whichever lines are hidden before it. The test hides the vermin
-// (the first line by distance) by hand, as the switch would hide a kind.
+// (the first line by distance) by hand, as Autopilot would hide a kind.
 #[test]
 fn a_click_on_a_row_means_its_line_when_an_earlier_line_is_hidden() {
 	let out = run_with(

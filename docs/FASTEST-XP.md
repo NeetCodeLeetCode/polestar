@@ -22,9 +22,10 @@ A key that no module registers is passed over.
 
 `behavior.routeAdvice` is a lever: the cards of docs/ROUTE-ADVICE.md come on with the mode.
 
-With the switch `fork.autopilotHands` on (My features, off by default), Autopilot asks fewer questions: the route decides and the screen informs.
+Autopilot asks fewer questions: the route decides and the screen informs.
 The While you're here rows of objectives, hand-ins and pick-ups, the On the way toast and the Route advice card stay quiet.
 The Next stop trip starts by itself, with a notice and a Back button. See docs/AUTOPILOT-HANDS.md.
+With Autopilot off, the hints work as before.
 
 `behavior.deathskips` is a lever with the value off. The fastest route walks and does not die on purpose.
 If you turn deathskips on by hand, the state reads "customized".
