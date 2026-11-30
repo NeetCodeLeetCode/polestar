@@ -60,8 +60,8 @@ local function sourceLines(add)
 		if N.HandedOff and N.HandedOff() then why = "handed to Shortest Path Forever" end
 		add("Arrow target: none" .. SEP .. why)
 	end
-	-- The guide's own goal, and where the arrow is against it.
-	local wp = E and E.GetWaypoint and E.GetWaypoint()
+	-- The guide's own goal, and where the arrow is against it (not the line the arrow took by itself: Engine.GuideWaypoint).
+	local wp = E and E.GuideWaypoint and E.GuideWaypoint()
 	if wp then
 		add("Guide goal: " .. goalText(wp) .. SEP .. targetText(wp))
 		if target and target ~= wp then
@@ -102,7 +102,7 @@ local function chainLines(add)
 	local auto = from == "auto"
 	local autoText = auto and (aim and aim.held and ("holding the line of quest " .. tostring(aim.held.quest)) or "set") or ((aim and aim.on) and "none" or "none (Take nearby objectives is off)")
 	chainLine(add, 4, "an objective the arrow took", autoText, d.source == "objective")
-	local wp = E and E.GetWaypoint and E.GetWaypoint()
+	local wp = E and E.GuideWaypoint and E.GuideWaypoint()
 	chainLine(add, 5, "the guide's own goal", wp and goalText(wp) or "none", d.source == "guide")
 	if target == nil then
 		local paused = ns.Paused and ns.Paused()
