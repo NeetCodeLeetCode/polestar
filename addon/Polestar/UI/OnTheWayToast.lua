@@ -30,7 +30,7 @@ UI.OnTheWayToast = T
 local WIDTH, PAD, ICON, BUTTON_H, BUTTON_W = 340, 12, 16, 22, 72
 local TEXT_X = PAD + 2 + ICON + 10
 local TOP_Y = -214 -- under the While you're here toast (its TOP_Y -150, 56 tall at most in its card look)
-local ON_WAY = 3 -- seconds of extra walking at most for a line that is right on the way (Engine Own.AIM_FREE)
+local ON_WAY = ns.Bar.FREE_SECS -- seconds of extra walking at most for a line that is right on the way (Engine Own.AIM_FREE)
 
 local HEADS = {
 	later = L["Later in the guide, on your way"],

@@ -52,7 +52,7 @@ NSC.AUTO_KIND = "nextstopauto" -- the notice of a trip that went by itself (hand
 NSC.AUTO_SECONDS = 20 -- how long that notice stays when nobody presses
 NSC.ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Map\\icon-flightmaster"
 NSC.EVERY = 20 -- seconds between looks
-NSC.NEAR_SECS = 300 -- the guide's arrow this near: the guide has work here, so no card
+NSC.NEAR_SECS = ns.Bar.NEAR_GUIDE_SECS -- the guide's arrow this near: the guide has work here, so no card
 NSC.GAP = 600 -- seconds after a card before the card for another place, unless the level or the zone changed
 
 ns.RegisterDefaults("behavior", { nextStop = true })
