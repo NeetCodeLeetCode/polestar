@@ -45,6 +45,7 @@ and the page row to `settings-controls.json`.
 | onTheWayToast | The guide window says where the arrow leads while it holds a line off the guide's stop, and the arrow's far color turns to the detour color; a bigger detour also gets a toast with Skip | `OnTheWay.Due` (Core/OnTheWay.lua), `Detour.Active` (Core/Detour.lua), UI/OnTheWayToast.lua, UI/RouteStrip.lua, `Nav.RGB` |
 | betterWay | The toast for work on the way and the Next stop card say what the guide says, the better way with its next stops, and why | `Core/Advice.lua` (UI/OnTheWayToast.lua, UI/NextStopCard.lua `NSC.Model`) |
 | landSpeed | The travel planner times its walks at the speed the player keeps on land; straight lines count at most 40% faster | `Nav/LandSpeed.lua` (Nav/Travel.lua `Travel.LandSpeeds`, `p.land` in `Nav.PlanRoute`) |
+| holdOnFlights | Hold route suggestions during a flight: the Next stop card, Route advice and the toast for work on the way wait until a look after the landing | `FlightHold.Aloft` and `FlightHold.OnLanding` (Core/FlightHold.lua), called from `OnTheWay.Due`, `NSC.Look`, `RAC.Look` |
 | deathskipCap | Deathskips stop at level 10 | `Own.deathskips` |
 | placementHistory | Start guides where your finished quests leave off, quests skipped earlier | `place`, `Own.applyEarlier`, `Engine.SkippedEarlier` |
 | placeWhilePlaying | Place again on a new zone or a tab return | `Own.placeIfMoved` |

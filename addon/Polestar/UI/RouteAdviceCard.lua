@@ -158,7 +158,7 @@ end
 function RAC.Look()
 	if not RAC.Enabled() then return hideOurs() end
 	local T = CT()
-	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() or T.current then return end
+	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() or T.current or ns.FlightHold.Aloft() then return end
 	local t, RA = now(), ns.RouteAdvice
 	if not RA.Allowed(pace, t) then return end
 	local p = ns.Lookup.PlayerInfo()
@@ -187,3 +187,4 @@ ns.RegisterEvent("QUEST_ACCEPTED", function(_, a, b)
 	if #(ns.Compat.GetLogQuests() or {}) >= ns.RouteAdvice.CROWDED_LOG then later() end
 end)
 ns.OnInit(function() ns.After(RAC.LOGIN_WAIT, RAC.Look) end)
+ns.FlightHold.OnLanding(RAC.Look)
