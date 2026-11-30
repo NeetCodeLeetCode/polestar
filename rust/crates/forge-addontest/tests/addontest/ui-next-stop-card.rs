@@ -348,7 +348,7 @@ fn go_switches_the_guide_and_the_route_for_a_place_in_another_zone_or_an_outgrow
 	let fields = play("test/fields");
 	assert_eq!(fields["route"], "Nothing near you pays more for the time.");
 	assert_eq!(fields["guide"], "test/fields", "{fields}");
-	assert_eq!(fields["trip"], "Merrow Fields");
+	assert_eq!(fields["trip"], "Scout Merrow");
 }
 
 // A guide in range whose zone is Merrow Fields, with its arrow near the player's side of the zone: nearer than Scout
@@ -495,9 +495,9 @@ fn on_the_trip_a_hand_in_of_the_guides_on_the_way_comes_first_and_the_trip_goes_
 		trip_state()
 	));
 	assert_eq!(out["card"], "Go to Merrow Fields");
-	assert_eq!(out["go"], json!({ "trip": "Merrow Fields", "guide": "turnin" }));
+	assert_eq!(out["go"], json!({ "trip": "Scout Merrow", "guide": "turnin" }));
 	assert_eq!(out["near"], json!({ "trip": false, "guide": "turnin" }));
-	assert_eq!(out["after"], json!({ "trip": "Merrow Fields", "guide": "goto" }));
+	assert_eq!(out["after"], json!({ "trip": "Scout Merrow", "guide": "goto" }));
 }
 
 #[test]
@@ -546,7 +546,7 @@ fn a_finished_hand_in_off_the_way_comes_first_when_its_xp_pays_for_the_detour() 
 	let rich = run(&script("Polestar.Levels.LEVEL_XP[20]"));
 	assert_eq!(rich["go"], json!({ "trip": false, "guide": "turnin" }));
 	let unknown = run(&script("nil"));
-	assert_eq!(unknown["go"], json!({ "trip": "Merrow Fields", "guide": "turnin" }));
+	assert_eq!(unknown["go"], json!({ "trip": "Scout Merrow", "guide": "turnin" }));
 }
 
 #[test]
@@ -726,7 +726,7 @@ fn hands(guide: &str, softcore: bool) -> Value {
 #[test]
 fn with_autopilot_hands_off_the_trip_goes_by_itself_and_the_notice_says_why_with_back() {
 	let out = hands("test/fields", true);
-	assert_eq!(out["trip"], "Merrow Fields", "the trip started with no press: {out}");
+	assert_eq!(out["trip"], "Scout Merrow", "the trip started with no press, at the first giver of the place: {out}");
 	assert_eq!(out["card"], "nextstopauto", "a notice, not the card: {out}");
 	assert_eq!(out["title"], "Heading to Merrow Fields");
 	assert_eq!(out["route"], "Nothing near you pays more for the time.", "the card's own words for why");
@@ -803,4 +803,157 @@ fn a_trip_or_a_point_of_the_players_stops_the_trip_by_itself() {
 	));
 	assert_eq!(out["trip"], "My point", "the player's trip stays: {out}");
 	assert_eq!(out["card"], false, "and nothing is shown over it: {out}");
+}
+
+// The pick-ups: Go takes the player to each giver of the hub, holds the arrow there until the quests are taken, and
+// goes back to the guide after the last (the report of 2026-11-30: the trip ended on arrival at the first point, with
+// no word of the quests, and the card came back for the quests still there).
+const GIVERS: &str = r#"
+local givers = { ["Scout Merrow"] = { 60, 40, 7101 }, ["Farmer Oake"] = { 61, 41, 7102 }, ["Warden Pell"] = { 62, 40, 7103 } }
+local function at()
+	local t = Polestar.Nav.Trip()
+	return t and t.name or false
+end
+-- Walk to the stop the trip is at (the Codex's coordinates are in the era frame); -> its name, or false when
+-- there is no trip.
+local function walk()
+	local name = at()
+	if not name then return false end
+	local g = givers[name]
+	local m, x, y = Polestar.Nav.LiveCoords({ map = 9002, x = g[1], y = g[2], f = "e" })
+	w.moveTo(m, x, y); stub.advance(2)
+	return name
+end
+local function take(name)
+	local q = givers[name][3]
+	w.accept(q, { 3 }, "Quest " .. q)
+	stub.fire("QUEST_LOG_UPDATE"); stub.advance(2)
+end
+"#;
+
+#[test]
+fn go_walks_to_each_giver_and_holds_the_arrow_there_until_the_quests_are_taken() {
+	let out = run(&format!(
+		r#"
+		{GIVERS}
+		local r = {{}}
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		CT.current.act.run(); stub.advance(1.5)
+		local order = {{}}
+		for _ = 1, 5 do
+			local name = walk()
+			if not name then break end
+			order[#order + 1] = name
+			r["held" .. #order] = at()
+			take(name)
+		end
+		r.order = order
+		r.told = {{}}
+		for _, m in ipairs(stub.messages) do
+			if m:find("pick up", 1, true) then r.told[#r.told + 1] = m end
+		end
+		r.after = {{ trip = at(), guide = E.GetWaypoint().kind }}
+		emit(r)"#
+	));
+	let order: Vec<&str> = out["order"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+	let mut sorted = order.clone();
+	sorted.sort();
+	assert_eq!(sorted, vec!["Farmer Oake", "Scout Merrow", "Warden Pell"], "each giver once: {out}");
+	for i in 1..=3 {
+		assert_eq!(out[format!("held{i}")], order[i - 1], "the arrow stays at a giver after it arrives: {out}");
+	}
+	assert_eq!(out["after"], json!({ "trip": false, "guide": "goto" }), "back on the guide after the last pick-up");
+	let told = out["told"].as_array().unwrap();
+	assert_eq!(told.len(), 3, "one line for each giver says what to pick up: {out}");
+	assert!(told[0].as_str().unwrap().contains(&format!("At {}: pick up ", order[0])), "{out}");
+	assert!(!told[0].as_str().unwrap().contains("1 quests"), "the line names the quest: {out}");
+}
+
+#[test]
+fn a_giver_the_player_leaves_without_taking_the_quests_is_not_visited_again() {
+	let out = run(&format!(
+		r#"
+		{GIVERS}
+		local r = {{}}
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		CT.current.act.run(); stub.advance(1.5)
+		local first = walk()
+		w.moveTo(9002, 90, 90); stub.advance(3)
+		local more = {{}}
+		for _ = 1, 4 do
+			local name = walk()
+			if not name then break end
+			more[#more + 1] = name
+			w.moveTo(9002, 90, 90); stub.advance(3)
+		end
+		r.first, r.more = first, more
+		emit(r)"#
+	));
+	let more = out["more"].as_array().unwrap();
+	assert!(!more.iter().any(|v| *v == out["first"]), "the giver walked away from is not asked again: {out}");
+	assert!(more.len() <= 2, "{out}");
+}
+
+#[test]
+fn a_quest_taken_since_the_scan_is_not_offered_again() {
+	let out = run(r#"
+		local P = Polestar.NextStop.Places
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local function zone()
+			local places = P.Build()
+			for _, p in ipairs(places) do
+				if p.name == "Merrow Fields" then return { quests = #p.quests, stops = #P.Stops(p) } end
+			end
+			return false
+		end
+		local r = { before = zone() }
+		for _, q in ipairs({ 7101, 7102, 7103 }) do w.accept(q, {}, "Quest " .. q) end
+		stub.fire("QUEST_LOG_UPDATE")
+		r.hub = zone()
+		emit(r)"#);
+	assert_eq!(out["before"], json!({ "quests": 4, "stops": 3 }));
+	assert_eq!(out["hub"], json!({ "quests": 1, "stops": 1 }), "only the quest across the fields is left, and it is the stop: {out}");
+}
+
+// The trip by itself walks each giver as Go does (the pick-ups above), holds the arrow there until the quests are
+// taken, says what to pick up, and goes back to the guide after the last.
+#[test]
+fn the_trip_by_itself_walks_each_giver_and_goes_back_to_the_guide_after_the_last() {
+	let out = run(&format!(
+		r#"
+		{GIVERS}
+		local r = {{}}
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		look()
+		r.notice = CT.current and CT.current.kind or false
+		stub.advance(1.5)
+		local order = {{}}
+		for _ = 1, 5 do
+			local name = walk()
+			if not name then break end
+			order[#order + 1] = name
+			take(name)
+		end
+		r.order = order
+		r.told = 0
+		for _, m in ipairs(stub.messages) do
+			if m:find("pick up", 1, true) then r.told = r.told + 1 end
+		end
+		r.after = {{ trip = at(), guide = E.GetWaypoint().kind }}
+		emit(r)"#
+	));
+	assert_eq!(out["notice"], "nextstopauto", "{out}");
+	let mut order: Vec<&str> = out["order"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+	order.sort();
+	assert_eq!(order, vec!["Farmer Oake", "Scout Merrow", "Warden Pell"], "each giver once: {out}");
+	assert_eq!(out["told"], 3, "{out}");
+	assert_eq!(out["after"], json!({ "trip": false, "guide": "goto" }), "back on the guide after the last pick-up: {out}");
 }

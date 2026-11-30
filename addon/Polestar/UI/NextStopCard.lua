@@ -11,6 +11,12 @@
 -- way in (place.viaGuide, Core/NextStopPlaces.lua): the trip's seconds are the guide's own, and Go starts no trip, so
 -- the arrow stays on the guide.
 --
+-- The trip walks the place's pick-ups: one stop for each giver of its quests, the nearest first (Places.Stops). The arrow
+-- stays on a giver (Nav.StartTrip "owner": the arrival does not end the trip) and a chat line says what to pick up there.
+-- A stop is done when its quests are in the log, NSC.STOP_WAIT seconds after the arrival, or once the player walks off
+-- (NSC.LEFT_SECS); then the arrow goes to the next giver, and back to the guide after the last one. A place with no
+-- giver (a dungeon) is one point that ends at the arrival.
+--
 -- Shown only while Autopilot is on, in a level-range guide, with the guide's own arrow at least
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
 -- for each place and level, and not within NSC.GAP seconds of a card for another place (unless the level or the zone
@@ -59,10 +65,15 @@ ns.RegisterDefaults("behavior", { nextStop = true })
 
 NSC.HOLD_EVERY = 1 -- seconds between looks at the guide's arrow while a trip is on or waits (from Go on)
 NSC.WAIT_MAX = 900 -- seconds a trip waits for the guide at most
+NSC.STOP_WAIT = 90 -- seconds a trip waits at a giver for the quests to be taken, once it has arrived
+NSC.AT_SECS = 3 -- seconds of walking from a giver at which the player is there
+NSC.LEFT_SECS = 12 -- seconds of walking from a giver, once there, at which the player has left it
 NSC.GUIDE_FIRST = { accept = true, turnin = true, complete = true, kill = true, collect = true, interact = true, use = true }
 
 local lastCard -- the last card shown this session: { at, level, zone }
-local trip -- the trip Go started: { place, rate, target, waiting = GetTime() while it waits for the guide }
+local trip -- the trip Go started: { place, rate, target, waiting = GetTime() while it waits for the guide,
+-- stops: its pick-up stops (Places.Stops) when it has any, stop: the one under way, seen: the stops done, arrived:
+-- GetTime() at the stop's arrival }
 local holding -- NSC.Hold's ticker while a trip is on, or nil: with no trip it does not tick
 
 -- What the card showed and was answered, for the character (CharState().nextStop):
@@ -194,6 +205,83 @@ local function goGuide(place)
 	return true
 end
 
+-- A stop's key: the NPC, so one giver is one stop.
+local function stopKey(s) return tostring(s.npc or s.name) end
+
+-- One leg of a trip: the arrow to `stop`. A giver's stop (`pickUp`) is a trip the owner ends ("owner": the arrival does
+-- not end it, NSC.Hold does once the quests are taken); the place itself ends at the arrival. -> Nav's target, or nil
+function NSC.Leg(stop, pickUp)
+	local Nav = ns.Nav
+	local target = Nav.SetTarget(stop.map, stop.x, stop.y, stop.name, stop.f)
+	if not target then return nil end
+	if not Nav.StartTrip(target, stop.name, L["Next stop"], pickUp and "owner" or "arrive") then return nil end
+	return target
+end
+
+-- The quests' titles for a line, as many as three.
+local function titles(quests)
+	local out = {}
+	for _, q in ipairs(quests) do
+		local name = q.title or ns.Names.Quest(q.id)
+		if name then out[#out + 1] = name end
+		if #out >= 3 then break end
+	end
+	if #out > 0 then return table.concat(out, ", ") end
+	return #quests == 1 and L["a quest"] or format(L["%d quests"], #quests)
+end
+
+-- Seconds of walking from the player to a stop, or nil.
+local function secsTo(stop)
+	local at, cost = ns.PlayerPoint(), ns.DirectTravelCost
+	return at and cost and cost(at, stop) or nil
+end
+
+-- The player reached the stop the trip is at: say what to pick up there. Once for each stop.
+local function arrive(t)
+	if t.arrived then return end
+	t.arrived = GetTime()
+	ns.Notice(format(L["At %s: pick up %s."], t.stop.name, titles(ns.NextStop.Places.Live(t.stop.quests))))
+end
+ns.On("NAV_ARRIVED", function(target)
+	if trip and trip.stop and trip.target == target then arrive(trip) end
+end)
+
+-- Whether the stop is done: its quests are taken, or the player has been there for NSC.STOP_WAIT seconds, or has left.
+-- The arrow's own arrival is not the only sign of being there: a giver on another floor may never count as reached.
+local function stopDone(t)
+	if #ns.NextStop.Places.Live(t.stop.quests) == 0 then return true end
+	local secs = secsTo(t.stop)
+	if not t.arrived and secs and secs <= NSC.AT_SECS then arrive(t) end
+	if not t.arrived then return false end
+	return GetTime() - t.arrived > NSC.STOP_WAIT or (secs ~= nil and secs > NSC.LEFT_SECS)
+end
+
+-- The stop is done: the arrow goes to the next giver of the place that still has quests, or the trip ends there.
+local function nextStop(t)
+	local Nav = ns.Nav
+	t.seen[stopKey(t.stop)] = true
+	for _, s in ipairs(ns.NextStop.Places.Stops(t.place, t.stop)) do
+		if not t.seen[stopKey(s)] then
+			local target
+			local function apply()
+				target = NSC.Leg(s, true)
+				return target ~= nil
+			end
+			local moved
+			if ns.Course then
+				moved = ns.Course.Move("player", "trip", t.place, "Next stop: the next pick-up", apply, function() return Nav.Trip and Nav.Trip() ~= nil end)
+			else
+				moved = apply()
+			end
+			if not moved then break end
+			t.stop, t.target, t.arrived = s, target, nil
+			return
+		end
+	end
+	trip = nil
+	Nav.EndTrip(true)
+end
+
 -- rate: the place's percent of a level for each minute (an entry's rate), or nil. With a guide to switch to, Go opens
 -- it and its arrow leads: no trip. auto: Autopilot with its hands off goes by itself (NSC.Auto): the trip is the
 -- Course's "trip" planner's, which another planner holding the arrow can refuse, not the player's word.
@@ -211,11 +299,12 @@ local function go(place, rate, auto)
 	local Nav = ns.Nav
 	if place.viaGuide and Nav then return goGuide(place), "guide" end
 	if not (Nav and Nav.SetTarget and Nav.StartTrip) then return false end
+	-- The trip takes the player to each giver of the place's quests, so Go delivers what the card names (NSC.Leg).
+	local first = ns.NextStop.Places.Stops(place, place)[1]
 	local function start()
-		local target = Nav.SetTarget(place.map, place.x, place.y, place.name, place.f)
+		local target = NSC.Leg(first or place, first ~= nil)
 		if not target then return false end
-		if not Nav.StartTrip(target, place.name, L["Next stop"]) then return false end
-		trip = { place = place, rate = rate, target = target }
+		trip = { place = place, rate = rate, target = target, stop = first, seen = {} }
 		return true
 	end
 	-- Go is the player's word: the Course records it and never refuses it (Core/Course/Course.lua).
@@ -536,7 +625,11 @@ function NSC.Hold()
 		return
 	end
 	local wp = guideFirst(trip)
-	if not wp then return end
+	if not wp then
+		-- A pick-up stop is done once its quests are taken: the next giver, or back to the guide.
+		if trip.stop and stopDone(trip) then nextStop(trip) end
+		return
+	end
 	trip.waiting = GetTime()
 	Nav.EndTrip()
 	ns.Notice(format(L["The guide first: %s. Then the arrow goes on to %s."], wp.label or L["its next goal"], trip.place.name))
