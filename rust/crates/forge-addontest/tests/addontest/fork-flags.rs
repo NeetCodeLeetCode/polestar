@@ -233,7 +233,20 @@ fn the_page_lists_the_route_switches_first_and_the_small_fixes_in_their_own_sect
 	);
 	assert_eq!(
 		out["fixes"],
-		json!(["capitalHandins", "courseClaims", "deathskipCap", "followUps", "guideOrder", "holdOnFlights", "holdWhenBusy", "liminalScroll", "objectivesFirst", "passedWork", "routePicks", "travelShown"]),
+		json!([
+			"capitalHandins",
+			"courseClaims",
+			"deathskipCap",
+			"followUps",
+			"guideOrder",
+			"holdOnFlights",
+			"holdWhenBusy",
+			"liminalScroll",
+			"objectivesFirst",
+			"passedWork",
+			"routePicks",
+			"travelShown"
+		]),
 		"{out}"
 	);
 	assert_eq!(out["count"], 34, "{out}");
