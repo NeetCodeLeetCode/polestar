@@ -96,7 +96,6 @@ ns.UI.GuideFrame.Part(function(GF)
 		if not inHeader("Skip") then
 			add({ text = L["Skip this step"], icon = "skip", disabled = not (hasGuide and E.GetStepIndex and E.GetStepIndex()), onClick = function() GF.SkipStep() end })
 		end
-		section = "route"
 		-- Place the guide again from the quest log as it is now (Engine.SyncPlacement). With something marked, the window's banner says what; otherwise the chat does.
 		if ns.Fork.On("placementTools") then add({ text = L["Sync with my quests"], icon = "flag", disabled = not (hasGuide and E.SyncPlacement), tip = L["Places this guide again from your quest log: it marks what your quests show you passed and moves you to the work you have started. Your own check-offs and skips stay. The window offers an Undo."],
 			onClick = function()
@@ -109,7 +108,7 @@ ns.UI.GuideFrame.Part(function(GF)
 				local line = E.Recalibrate()
 				if line then ns.Print(line) end
 			end })
-		group("route")
+		group("quests")
 		-- Pin the shown step's quests in the log as along the way, or unpin them (#644).
 		for _, it in ipairs(GF.PinItems(GF.View())) do add(it) end
 		-- Every ready quest, even with no guide or a hand-in already planned.
@@ -125,7 +124,7 @@ ns.UI.GuideFrame.Part(function(GF)
 				add({ text = L["None to hand in"], icon = "icon-turnin", disabled = true })
 			end
 		end
-		section = "route"
+		section = "quests"
 		-- The quest log cleanup (UI/QuestRoom.lua), over the quests it can list.
 		local unneeded = ns.RoutePlan and ns.RoutePlan.Unneeded() or nil
 		if unneeded and #unneeded > 0 then

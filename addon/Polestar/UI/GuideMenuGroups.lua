@@ -9,7 +9,7 @@ local L = ns.L
 -- The folds, in the order they stand. `open[key]` holds while one is open, for
 -- the session: a fold the player opened stays open the next time the menu does.
 local SECTIONS = {
-	{ key = "route", label = L["Route and quests"], tip = L["Place the guide from your quests, point the arrow again, pin quests and clean up the quest log."] },
+	{ key = "quests", label = L["Quest tools"], tip = L["Pin quests as along the way, clean up the quest log, and the auction and material rows."] },
 	{ key = "tools", label = L["Tools"], tip = L["Window size, a problem report, the routing report and the games."] },
 	{ key = "reset", label = L["Reset progress"], danger = true, tip = L["Clear the check-offs and skipped steps of this guide."] },
 }

@@ -1997,7 +1997,7 @@ fn the_menu_offers_the_quest_log_cleanup_with_its_count_and_shows_it_off_when_th
 // The fork's folded menu (UI/GuideMenuGroups.lua): the rows in use stay in view, the rest sit under headers that
 // open and close in place, and the resets, in the danger colour, still ask twice.
 #[test]
-fn the_guide_menu_folds_route_tools_and_resets_under_headers_that_open_in_place() {
+fn the_guide_menu_folds_quest_tools_tools_and_resets_under_headers_that_open_in_place() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
 		local function shown()
@@ -2023,8 +2023,8 @@ fn the_guide_menu_folds_route_tools_and_resets_under_headers_that_open_in_place(
 	.remove(0);
 	assert_eq!(
 		out["closed"],
-		json!(["Choose guide", "Open in new tab", "All steps", "None to hand in", "Quick settings", "Settings", "Route and quests", "Tools", "Reset progress"]),
-		"the rows in use stay; the rest are three headers"
+		json!(["Choose guide", "Open in new tab", "All steps", "Sync with my quests", "Recalibrate the arrow", "None to hand in", "Quick settings", "Settings", "Quest tools", "Tools", "Reset progress"]),
+		"the rows in use stay, Sync and Recalibrate with them; the rest are three headers"
 	);
 	let tools = joined(&out["tools"]);
 	assert!(tools.contains("Reset window size") && tools.contains("Copy routing report"), "Tools opened in place: {tools}");

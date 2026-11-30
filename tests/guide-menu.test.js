@@ -248,18 +248,18 @@ test('Recalibrate the arrow: a row next to Sync with my quests, and a click reca
 	assert.equal(out.said, 'Recalibrated.', 'the chat says what it did');
 });
 
-test('the folded menu: the rows in use stay in view, route and quest tools, tools and the resets sit under headers', () => {
+test('the folded menu: the rows in use stay in view, quest tools, tools and the resets sit under headers', () => {
 	const [out] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}\nemit(menu())`, { folds: true });
 	const { items } = out;
 	assert.equal(items[0], '[bar]');
 	assert.notEqual(items[items.length - 1], '-');
 	for (let i = 1; i < items.length; i++) assert.ok(!(items[i] === '-' && items[i - 1] === '-'), `doubled separator: ${items}`);
-	for (const t of ['Choose guide', 'Open in new tab', 'Quick settings', 'Settings']) assert.ok(items.includes(t), `${t} stays in view: ${items}`);
-	for (const t of ['Sync with my quests', 'Recalibrate the arrow', 'Reset window size', 'Copy routing report', 'Reset from here', 'Reset everything']) {
+	for (const t of ['Choose guide', 'Open in new tab', 'Sync with my quests', 'Recalibrate the arrow', 'Quick settings', 'Settings']) assert.ok(items.includes(t), `${t} stays in view: ${items}`);
+	for (const t of ['Reset window size', 'Copy routing report', 'Reset from here', 'Reset everything']) {
 		assert.ok(!items.includes(t), `${t} is under a header: ${items}`);
 	}
 	const rows = items.filter((t) => t !== '-' && !t.startsWith('('));
-	assert.deepEqual(rows.slice(-3), ['Route and quests', 'Tools', 'Reset progress'], 'the headers come last, the resets\' in the danger colour');
+	assert.deepEqual(rows.slice(-3), ['Quest tools', 'Tools', 'Reset progress'], 'the headers come last, the resets\' in the danger colour');
 	assert.equal(items[items.indexOf('Reset progress') + 1], '(danger)');
 });
 
@@ -272,17 +272,17 @@ test('a fold opens in place on its header\'s click, the menu drawn again with it
 		local function names() local t = {} for _, it in ipairs(last) do t[#t + 1] = it.text or (it.bar and "[bar]" or "-") end return t end
 		local function find(text) for _, it in ipairs(last) do if it.text == text then return it end end end
 		local before = names()
-		local head = find("Route and quests")
+		local head = find("Quest tools")
 		local right, icon = head.right, head.icon
 		head.onClick()
 		local after = names()
-		local openIcon, openRight = find("Route and quests").icon, find("Route and quests").right
-		find("Route and quests").onClick()
+		local openIcon, openRight = find("Quest tools").icon, find("Quest tools").right
+		find("Quest tools").onClick()
 		local closed = names()
 		W.ShowMenu = shown
 		emit({ before = before, after = after, right = right, icon = icon, openIcon = openIcon, openRight = openRight or false, closed = closed })`, { folds: true });
-	assert.ok(!out.before.includes('Recalibrate the arrow'));
-	assert.ok(out.after.includes('Recalibrate the arrow'), out.after.join('|'));
+	assert.ok(!out.before.includes('Quest log is clean'));
+	assert.ok(out.after.includes('Quest log is clean'), out.after.join('|'));
 	assert.ok(!out.after.includes('Reset window size'), 'Tools stays shut');
 	assert.equal(out.icon, 'chevron-right');
 	assert.equal(out.openIcon, 'chevron-down');

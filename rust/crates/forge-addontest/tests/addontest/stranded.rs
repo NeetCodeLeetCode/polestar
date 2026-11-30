@@ -438,6 +438,7 @@ fn the_quest_log_notices_switch_hides_the_cleanup_line_and_the_finished_quests_r
 			GF.menuButton:Click()
 			return out
 		end
+		Polestar.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps Clean up quest log under a header
 		local r = { default = Polestar.Get("guideWindow.questLogNotices"), on = shown(), menuOn = menu() }
 		Polestar.Set("guideWindow.questLogNotices", false); flush()
 		r.off = shown()
