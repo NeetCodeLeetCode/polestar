@@ -1924,6 +1924,7 @@ fn the_header_carries_nearby_services_between_skip_and_the_bug_its_menu_points_t
 fn the_header_menu_picker_new_tab_compact_transparent_lock_destructive_items_ask_twice() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
+		Polestar.Set("fork.menuGroups", false) -- the flat list; the folded menu has its own test
 		GF.menuButton:Click()
 		local items, bar = {}, {}
 		-- The Sync row has its own test (engine-placement-sync.rs); this one is about the rows around it.
@@ -1964,6 +1965,7 @@ fn the_header_menu_picker_new_tab_compact_transparent_lock_destructive_items_ask
 fn the_menu_offers_the_quest_log_cleanup_with_its_count_and_shows_it_off_when_there_is_nothing_to_clean() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
+		Polestar.Set("fork.menuGroups", false) -- the flat list; the folded menu has its own test
 		local list = { { quest = 77, title = "Stray", status = "unplanned" }, { quest = 78, title = "Old", status = "grey" } }
 		Polestar.RoutePlan.Unneeded = function() return list end
 		local function items()
@@ -1990,6 +1992,50 @@ fn the_menu_offers_the_quest_log_cleanup_with_its_count_and_shows_it_off_when_th
 		assert!(!joined(&out[key]).contains("Clean up quest log"), "{key}: no count with nothing to list");
 		assert!(joined(&out[key]).contains("Quest log is clean"), "{key}: the row stays, off");
 	}
+}
+
+// The fork's folded menu (UI/GuideMenuGroups.lua): the rows in use stay in view, the rest sit under headers that
+// open and close in place, and the resets, in the danger colour, still ask twice.
+#[test]
+fn the_guide_menu_folds_route_tools_and_resets_under_headers_that_open_in_place() {
+	let out = run(r#"
+		uistub.setGuide(uistub.elwynn, 3)
+		local function shown()
+			local out = {}
+			for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then out[#out + 1] = r.Text:GetText() end end
+			return out
+		end
+		GF.menuButton:Click()
+		local closed = shown()
+		local function header(text)
+			for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == text then return r end end
+		end
+		header("Tools"):Click()
+		local tools = shown()
+		header("Reset progress"):Click()
+		local both = shown()
+		header("Tools"):Click()
+		local resets = shown()
+		local armed = header("Reset everything")
+		armed:Click()
+		local ask = armed.Text:GetText()
+		emit({ closed = closed, tools = tools, both = both, resets = resets, ask = ask, open = PolestarMenu:IsShown(), calls = lastCall("ResetProgress") or false })"#)
+	.remove(0);
+	assert_eq!(
+		out["closed"],
+		json!(["Choose guide", "Open in new tab", "All steps", "None to hand in", "Quick settings", "Settings", "Route and quests", "Tools", "Reset progress"]),
+		"the rows in use stay; the rest are three headers"
+	);
+	let tools = joined(&out["tools"]);
+	assert!(tools.contains("Reset window size") && tools.contains("Copy routing report"), "Tools opened in place: {tools}");
+	assert!(!tools.contains("Reset everything"), "the other folds stay shut: {tools}");
+	let both = joined(&out["both"]);
+	assert!(both.contains("Reset from here") && both.contains("Reset everything"), "a second fold opens beside the first: {both}");
+	assert!(both.contains("Reset window size"), "the first stays open: {both}");
+	assert!(!joined(&out["resets"]).contains("Reset window size"), "Tools closed again");
+	assert_eq!(out["ask"], "Click again to confirm");
+	assert_eq!(out["open"], true);
+	assert_eq!(out["calls"], false, "the first click only asks");
 }
 
 // The catch-up (GUIDE_PLACED, fired for a guide just opened): the window shows each step before the one placed

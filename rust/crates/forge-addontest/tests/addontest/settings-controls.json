@@ -2617,6 +2617,14 @@
    ]
   },
   {
+   "id": "fork.menuGroups",
+   "kind": "toggle",
+   "label": "Fold the guide menu",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "label:All my features off",
    "kind": "button",
    "label": "All my features off",

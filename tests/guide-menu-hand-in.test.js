@@ -11,6 +11,7 @@ w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top 
 w.moveTo(1429, 48, 42)
 Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 Polestar.Set("behavior.suggestFrom", "test")
+Polestar.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps these rows under a header
 Polestar.RegisterGuide({ id = "test/menu", pack = "test", title = "Menu", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride" } } } } })
 stub.login()
