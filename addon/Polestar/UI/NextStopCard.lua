@@ -447,6 +447,8 @@ function NSC.Look()
 	local T = CT()
 	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() then return note("waiting: Polestar is hidden or you are in combat") end
 	if ns.FlightHold.Aloft() then return note("waiting: you are on a flight, it looks again after the landing") end
+	local busy = ns.Busy.Why()
+	if busy then return note("waiting: you cannot act now (" .. busy .. "), it looks again in a few seconds") end
 	-- The guide's own arrow is near, or the guide leads on in this zone: its work is here.
 	local gwp, secs = guideStop()
 	local ctx = { guideSecs = secs }
@@ -637,7 +639,7 @@ function RC.Look()
 	local g = E and E.GetGuide and E.GetGuide()
 	if not (g and g.id == pick.id) then return end
 	local T = CT()
-	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() or T.current or ns.FlightHold.Aloft() then return end
+	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() or T.current or ns.FlightHold.Aloft() or ns.Busy.Why() then return end
 	local welcome = _G.PolestarWelcome
 	if welcome and welcome:IsShown() then return end
 	local level = ns.Compat.GetPlayerInfo().level or 1

@@ -614,6 +614,41 @@ fn with_the_flight_switch_off_the_card_shows_in_flight() {
 	assert_eq!(out["card"], "nextstop");
 }
 
+// Dead, in an instance, on a timed quest: no card; the next look after the player is free shows it
+// (Core/Busy.lua, fork.holdWhenBusy).
+#[test]
+fn no_card_while_dead_or_in_an_instance_and_the_next_look_shows_it() {
+	let out = run(r#"
+		local r = {}
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		local dead = true
+		UnitIsDeadOrGhost = function(unit) return unit == "player" and dead end
+		look()
+		r.dead = card()
+		dead = false
+		w.inInstance = true
+		look()
+		r.instance = card()
+		w.inInstance = false
+		look()
+		r.free = card() and card().kind
+		emit(r)"#);
+	assert_eq!(out, json!({ "dead": false, "instance": false, "free": "nextstop" }));
+}
+
+#[test]
+fn with_the_busy_switch_off_the_card_shows_while_dead() {
+	let out = run(r#"
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		Polestar.Set("fork.holdWhenBusy", false)
+		UnitIsDeadOrGhost = function(unit) return unit == "player" end
+		look()
+		emit({ card = card() and card().kind })"#);
+	assert_eq!(out["card"], "nextstop");
+}
+
 // Marshal Hale's quest 7110 is open again in Hale's Reach, the player's zone: one quest at a hub, near. Merrow Fields,
 // far, pays a little more for the minute, but not 1.5 times as much as the hub.
 const HALE: &str = r#"

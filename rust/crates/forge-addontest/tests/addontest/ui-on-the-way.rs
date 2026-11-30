@@ -473,3 +473,22 @@ fn the_toast_waits_on_a_flight() {
 	);
 	assert_eq!(out[0], json!({ "aloft": false, "why": "you are on a flight", "switchOff": true, "landed": true }));
 }
+
+// Hands off with Autopilot (Core/Hands.lua): no toast, so nothing to skip. The arrow
+// still takes the line and the strip still says where it leads; the record says why there was no toast.
+#[test]
+fn with_autopilot_hands_off_there_is_no_toast_and_the_strip_and_the_arrow_stay() {
+	let take = r#"
+		at(47.6, 62); at(47.6, 62)
+		local s = E.RoutingState()
+		emit({ held = s.aim.held and s.aim.held.quest, toast = toast(), strip = strip() ~= false, why = E.HeldLine() and E.HeldLine().quiet or false })"#;
+	let hands = |autopilot: bool| run(&format!(r#"Polestar.FastestXP.On = function() return {autopilot} end; stub.advance(0.6)"#), take);
+	let off = hands(false);
+	assert_eq!(off[0]["held"], 7, "{off:?}");
+	assert!(off[0]["toast"].is_string(), "Autopilot off: the toast shows as before: {off:?}");
+	let on = hands(true);
+	assert_eq!(on[0]["held"], 7, "the arrow still takes the line: {on:?}");
+	assert_eq!(on[0]["toast"], false, "no toast: {on:?}");
+	assert_eq!(on[0]["strip"], true, "the strip still says where the arrow leads: {on:?}");
+	assert!(on[0]["why"].as_str().unwrap_or_default().starts_with("Autopilot decides"), "the record says why: {on:?}");
+}

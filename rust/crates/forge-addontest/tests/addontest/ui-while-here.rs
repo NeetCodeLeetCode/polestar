@@ -783,3 +783,71 @@ fn a_gathering_spot_row_wears_the_tracking_chip_while_the_minimap_tracks_herbs_a
 	assert_eq!(r["on"]["h"].as_f64().unwrap() - r["off"]["h"].as_f64().unwrap(), 24.0, "the row grows by the chip and its gap: {r}");
 	assert_eq!(r["target"], json!([-3, 1, 1429, 47.6, 69, "Peacebloom can grow here"]), "a click leads the arrow to the spot");
 }
+
+// Hands off with Autopilot (Core/Hands.lua): the lines the arrow takes by itself (objectives, hand-ins, pick-ups) are
+// not in the list while Autopilot is on. The panel, the toast and the maps read the list; the arrow's planner keeps
+// its own.
+#[test]
+fn with_autopilot_hands_off_the_route_lines_are_not_asked_about_and_otherwise_they_are() {
+	let out = run_with(
+		"",
+		"",
+		r#"
+		w.moveTo(1429, 49.8, 36.0)
+		Polestar.Set("behavior.whileHereRadius", 150); stub.advance(1.1)
+		local function now() return { list = #E.GetWhileHereList(), panel = H:IsShown(), candidates = #E.GetWhileHereCandidates() } end
+		-- Autopilot's other levers (the step reorder) move the live step in this small world: the mode is stood in by
+		-- its answer alone, which is all Core/Hands.lua reads.
+		local on = false
+		Polestar.FastestXP.On = function() return on end
+		Polestar.Set("behavior.whileHereAim", true); stub.advance(1.1)
+		local plain_ = now()
+		on = true; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.1)
+		local hands = now()
+		Polestar.Set("behavior.whileHereAim", false); stub.advance(1.1)
+		local noAim = now()
+		Polestar.Set("behavior.whileHereAim", true); on = false; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.1)
+		local manual = now()
+		emit({ plain = plain_, hands = hands, noAim = noAim, manual = manual })"#,
+	);
+	let o = &out[0];
+	assert_eq!(o["plain"]["list"], 2, "the vermin and the candles are in reach: {o}");
+	assert_eq!(o["hands"]["list"], 0, "Autopilot on: the route decides, no row asks: {o}");
+	assert_eq!(o["hands"]["panel"], false, "no panel: {o}");
+	assert!(o["hands"]["candidates"].as_i64().unwrap() >= 2, "the arrow's planner still weighs the lines: {o}");
+	assert_eq!(o["noAim"]["list"], 2, "with Take nearby objectives off nothing takes them, so they show: {o}");
+	assert_eq!(o["manual"]["list"], 2, "Autopilot off: the hints as before: {o}");
+}
+
+// A click or a dismiss on a row means the row's line, whichever lines are hidden before it. The test hides the vermin
+// (the first line by distance) by hand, as Autopilot would hide a kind.
+#[test]
+fn a_click_on_a_row_means_its_line_when_an_earlier_line_is_hidden() {
+	let out = run_with(
+		"",
+		r#"Polestar.Set("behavior.whileHereRadius", 150)"#,
+		r#"
+		w.moveTo(1429, 49.8, 36.0); stub.advance(1.1)
+		local all = E.GetWhileHereList()
+		local steps = {}
+		for i, v in ipairs(all) do steps[i] = v.step end
+		Polestar.Hands.HidesLine = function(_, e) return e.goal.quest == 7 end
+		local shown = E.GetWhileHereList()
+		local only = { n = #shown, step = shown[1] and shown[1].step or false, first = steps[1], second = steps[2] }
+		E.AimWhileHere(1); stub.advance(0.2)
+		local t = Polestar.Nav.GetTarget()
+		only.aimed = t and t.stepIndex or false
+		E.DismissWhileHere(1); stub.advance(0.6)
+		Polestar.Hands.HidesLine = function() return false end
+		local left = E.GetWhileHereList()
+		only.left = #left
+		only.leftStep = left[1] and left[1].step or false
+		emit(only)"#,
+	);
+	let o = &out[0];
+	assert_eq!(o["n"], 1, "{o}");
+	assert_eq!(o["step"], o["second"], "the candles are the one row left: {o}");
+	assert_eq!(o["aimed"], o["second"], "a click on row 1 aims at the candles, not the hidden vermin: {o}");
+	assert_eq!(o["left"], 1, "a dismiss on row 1 mutes the candles only: {o}");
+	assert_eq!(o["leftStep"], o["first"], "the vermin stay: {o}");
+}

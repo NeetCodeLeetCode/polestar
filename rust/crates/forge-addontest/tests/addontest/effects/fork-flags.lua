@@ -50,6 +50,14 @@ return {
 			w.onTaxi = false
 			return aloft
 		end },
+		-- Dead, the wait reads "dead" with the switch on and nothing with it off.
+		["fork.holdWhenBusy"] = { probe = function()
+			local keep = UnitIsDeadOrGhost
+			UnitIsDeadOrGhost = function() return true end
+			local why = Polestar.Busy.Why()
+			UnitIsDeadOrGhost = keep
+			return why or false
+		end },
 		["fork.placementHistory"] = { probe = on("placementHistory") },
 		["fork.placeWhilePlaying"] = { probe = on("placeWhilePlaying") },
 		["fork.placementTools"] = { probe = on("placementTools") },

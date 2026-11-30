@@ -353,3 +353,62 @@ fn with_the_flight_switch_off_the_card_shows_in_flight() {
 	);
 	assert_eq!(out["card"], "routeadvice");
 }
+
+// Dead, in an instance, on a timed quest: no card, and a look a few seconds after the player is free tells it
+// (Core/Busy.lua, fork.holdWhenBusy). The card has no ticker, so it sets that look itself.
+#[test]
+fn no_card_while_dead_or_in_an_instance_and_one_look_when_free() {
+	let out = run(
+		FAR_QUEST,
+		r#"
+		local r = {}
+		ready()
+		local dead = true
+		UnitIsDeadOrGhost = function(unit) return unit == "player" and dead end
+		look()
+		r.dead = card()
+		dead = false
+		w.inInstance = true
+		stub.advance(Polestar.Busy.RETRY + 1)
+		r.instance = card()
+		w.inInstance = false
+		stub.advance(Polestar.Busy.RETRY + 1)
+		r.free = card() and card().kind
+		emit(r)"#,
+	);
+	assert_eq!(out, json!({ "dead": false, "instance": false, "free": "routeadvice" }));
+}
+
+#[test]
+fn with_the_busy_switch_off_the_card_shows_while_dead() {
+	let out = run(
+		FAR_QUEST,
+		r#"
+		ready()
+		Polestar.Set("fork.holdWhenBusy", false)
+		UnitIsDeadOrGhost = function(unit) return unit == "player" end
+		look()
+		emit({ card = card() and card().kind })"#,
+	);
+	assert_eq!(out["card"], "routeadvice");
+}
+
+// Hands off with Autopilot (Core/Hands.lua): the card never asks about a quest the player carries. With Autopilot off
+// it shows as before.
+#[test]
+fn with_autopilot_hands_off_the_card_stays_quiet_and_otherwise_it_shows() {
+	let go = |autopilot: bool| {
+		run(
+			FAR_QUEST,
+			&format!(
+				r#"
+		Polestar.FastestXP.On = function() return {autopilot} end
+		ready()
+		look()
+		emit({{ card = card() and true or false, enabled = RAC.Enabled() }})"#
+			),
+		)
+	};
+	assert_eq!(go(false), json!({ "card": true, "enabled": true }), "Autopilot off: as before");
+	assert_eq!(go(true), json!({ "card": false, "enabled": false }), "hands off: no card");
+}

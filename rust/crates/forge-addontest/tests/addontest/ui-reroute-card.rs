@@ -143,3 +143,42 @@ fn it_waits_while_the_install_window_is_up() {
 	);
 	assert_eq!(out, json!({ "during": false, "after": "reroute" }));
 }
+
+// While the player cannot act (dead, in an instance), the card waits; the ticker shows it when the player is free
+// (Core/Busy.lua, fork.holdWhenBusy).
+#[test]
+fn it_waits_while_the_player_is_dead_or_in_an_instance_and_shows_when_free() {
+	let out = run(
+		&[302, 303, 304],
+		r#"
+		local r = {}
+		local dead = true
+		UnitIsDeadOrGhost = function(unit) return unit == "player" and dead end
+		CT.Hide()
+		RC.Look()
+		r.dead = card()
+		dead = false
+		stub.world.inInstance = true
+		RC.Look()
+		r.instance = card()
+		stub.world.inInstance = false
+		RC.Look()
+		r.free = card() and card().kind
+		emit(r)"#,
+	);
+	assert_eq!(out, json!({ "dead": false, "instance": false, "free": "reroute" }));
+}
+
+#[test]
+fn with_the_busy_switch_off_the_card_shows_while_dead() {
+	let out = run(
+		&[302, 303, 304],
+		r#"
+		UnitIsDeadOrGhost = function(unit) return unit == "player" end
+		Polestar.Set("fork.holdWhenBusy", false)
+		CT.Hide()
+		RC.Look()
+		emit({ card = card() and card().kind })"#,
+	);
+	assert_eq!(out["card"], "reroute");
+}

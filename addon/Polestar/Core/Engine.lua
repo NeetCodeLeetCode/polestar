@@ -16336,6 +16336,7 @@ function Own.hereBlocked()
 	end
 	return false
 end
+Engine.Blocked = Own.hereBlocked -- the reason nothing can be done now, or false (Core/Busy.lua)
 
 -- Yards from the player to candidate e: a goal's nearest spawn spot (its
 -- centre, at the player's level; e.spot: that spot; every place the target
@@ -16997,25 +16998,50 @@ function Own.hereVisible()
 end
 
 -- The lines shown now, nearest first, as Own.hereViewOf's views ({} without
--- one, or while the window looks at another step than the live one).
+-- one, or while the window looks at another step than the live one). With
+-- Autopilot's hands off (Core/Hands.lua) the lines the arrow takes by itself
+-- (Own.AIM_KINDS) are not in it: Own.handsAt then maps a place in this list to
+-- the line's place in Own.hereOn, which the click and the dismiss read.
 function Engine.GetWhileHereList()
-	local out = {}
-	if not Own.hereVisible() then return out end
-	for i = 1, Own.hereOnN do out[i] = Own.hereViewOf(Own.hereOn[i]) end
+	local out, at = {}, nil
+	if not Own.hereVisible() then Own.handsAt = nil return out end
+	local Hands = ns.Hands
+	for i = 1, Own.hereOnN do
+		local e = Own.hereOn[i]
+		if Hands and Hands.HidesLine(e.kind, e) then
+			at = at or {}
+			for j = 1, #out do at[j] = at[j] or j end
+		else
+			out[#out + 1] = Own.hereViewOf(e)
+			if at then at[#out] = i end
+		end
+	end
+	Own.handsAt = at
 	return out
 end
 
 -- The first line (Engine.GetWhileHereList's first), or nil.
 function Engine.GetWhileHere()
-	if not Own.hereVisible() then return nil end
-	return Own.hereViewOf(Own.hereOn[1])
+	return Engine.GetWhileHereList()[1]
+end
+
+-- A place in Engine.GetWhileHereList's list as its place in Own.hereOn (the same one unless lines are hidden).
+function Own.hereAtOf(i)
+	i = i or 1
+	return Own.handsAt and Own.handsAt[i] or i
+end
+
+-- Whether a line of this kind is one the arrow takes by itself (Own.AIM_KINDS), for the pieces that ask the player
+-- about route lines (Core/Hands.lua).
+function Engine.IsRouteKind(kind)
+	return Own.AIM_KINDS[kind] == true
 end
 
 -- Lead the arrow to line i (default 1; it holds while the line shows, and
 -- gives the arrow back to the guide when it goes); its time starts again.
 -- True if the arrow can lead there.
 function Engine.AimWhileHere(i)
-	local cur = Own.hereOn[i or 1]
+	local cur = Own.hereOn[Own.hereAtOf(i)]
 	if not (cur and guide and current) then return false end
 	if not Own.move("player", "aim", cur.goal, "clicked a line", function() return Own.hereAimAt(cur) end, function() return aim == cur.goal end, { wrote = { step = cur.s, yards = cur.d } }) then return false end
 	evaluate()
@@ -17409,7 +17435,7 @@ function Engine.SkipHeldLine()
 	local i = Own.heldIndex()
 	if not i then return false end
 	Own.hereAutoRelease(false, "went back to the guide: you skipped the line")
-	return Engine.DismissWhileHere(i)
+	return Own.dismissAt(i)
 end
 
 -- The Course's id of a goal: "q:<quest>:<role>" (role: accept, turnin or work), so a line and another step's copy of
@@ -18050,10 +18076,13 @@ end
 
 -- The player's "not now" for line i (default 1): it goes, muted near here
 -- (twice: for the zone stay, Own.hereDismiss); the others stay.
-function Engine.DismissWhileHere(i)
-	if not Own.hereOn[i or 1] then return false end
-	if Own.hereRemove(i or 1, true) then evaluate() end
+function Own.dismissAt(i)
+	if not Own.hereOn[i] then return false end
+	if Own.hereRemove(i, true) then evaluate() end
 	return true
+end
+function Engine.DismissWhileHere(i)
+	return Own.dismissAt(Own.hereAtOf(i))
 end
 
 -- The candidates now, in route order, for tests and /polestar debug:
@@ -18276,6 +18305,8 @@ ns.On("SETTING_CHANGED", function(path)
 		if (all or path == "behavior.whileHere") and not ns.Get("behavior.whileHere") and Own.hereClear(false) then evaluate() end
 		requestUpdate()
 	end
+	-- Autopilot's hands off (Core/Hands.lua) hides or brings back the route lines of the list: whoever shows it reads it again.
+	if all or path == "behavior.fastestXp" then ns.Fire("WHILE_HERE_CHANGED") end
 end)
 
 ---------------------------------------------------------------------------
