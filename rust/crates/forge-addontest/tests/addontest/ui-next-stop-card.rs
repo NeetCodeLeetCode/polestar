@@ -582,3 +582,34 @@ fn the_advisors_better_way_names_the_givers_of_the_best_paying_quests_and_why_sa
 		emit({ stops = c.stops, why = Polestar.Advice.Why(c), code = c.reason.code, ratio = c.reason.ratio })"#);
 	assert_eq!(out, json!({ "stops": ["Merrow Fields", "Farmer Bell", "Scout Merrow"], "why": "It pays 2.0 times the XP a minute of staying here.", "code": "pays", "ratio": 2 }));
 }
+
+// A flight master's taxi: nothing is told in the air. One look after the landing (FlightHold.SETTLE seconds on) judges
+// from the landing spot. With the switch fork.holdOnFlights off, the card shows in flight as before.
+#[test]
+fn no_card_on_a_flight_and_one_look_after_the_landing_shows_it() {
+	let out = run(r#"
+		local r = {}
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		w.onTaxi = true; stub.fire("PLAYER_CONTROL_LOST"); stub.advance(1)
+		look()
+		r.aloft = card()
+		w.onTaxi = false; stub.fire("PLAYER_CONTROL_GAINED"); stub.advance(1)
+		r.justLanded = card()
+		stub.advance(Polestar.FlightHold.SETTLE + 3)
+		r.landed = card() and card().kind
+		emit(r)"#);
+	assert_eq!(out, json!({ "aloft": false, "justLanded": false, "landed": "nextstop" }));
+}
+
+#[test]
+fn with_the_flight_switch_off_the_card_shows_in_flight() {
+	let out = run(r#"
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		Polestar.Set("fork.holdOnFlights", false)
+		w.onTaxi = true; stub.fire("PLAYER_CONTROL_LOST"); stub.advance(1)
+		look()
+		emit({ card = card() and card().kind })"#);
+	assert_eq!(out["card"], "nextstop");
+}
