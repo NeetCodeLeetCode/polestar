@@ -613,3 +613,51 @@ fn with_the_flight_switch_off_the_card_shows_in_flight() {
 		emit({ card = card() and card().kind })"#);
 	assert_eq!(out["card"], "nextstop");
 }
+
+// Marshal Hale's quest 7110 is open again in Hale's Reach, the player's zone: one quest at a hub, near. Merrow Fields,
+// far, pays a little more for the minute, but not 1.5 times as much as the hub.
+const HALE: &str = r#"
+w.completed[7110] = nil
+"#;
+
+#[test]
+fn a_place_with_one_quest_says_quest_and_not_quests() {
+	let out = run(&format!(
+		r#"
+		{HALE}
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local c = card()
+		emit({{ title = c and c.title, lines = c and c.lines }})"#
+	));
+	assert_eq!(out["title"], "Go to Marshal Hale");
+	let lines = out["lines"].as_str().unwrap();
+	assert!(lines.starts_with("1 quest for your level at Marshal Hale, in Hale's Reach. About "), "{lines}");
+}
+
+// The player's guide plays in Merrow Fields (zone 9002) and fits the level. The near hub in Hale's Reach is no better
+// than 1.5 times Merrow Fields, so no card argues against the guide. An outgrown guide gets the card.
+#[test]
+fn no_card_for_a_place_that_does_not_pay_one_and_a_half_times_the_zone_of_the_open_guide() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		{HALE}
+		local r = {{}}
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		E.SetGuide("test/fields"); stub.advance(1)
+		look()
+		r.fields, r.zone, r.why = card(), NSC.GuideZone(), Polestar.NextStopLog.Last().why
+		E.SetGuide("test/low"); stub.advance(1)
+		look()
+		r.low, r.lowZone = card() and card().title, NSC.GuideZone()
+		emit(r)"#
+	));
+	assert_eq!(out["zone"], 9002);
+	assert_eq!(out["fields"], false);
+	assert_eq!(out["why"], "no card: no other zone pays enough more than the open guide's own zone");
+	assert_eq!(out["low"], "Go to Marshal Hale");
+	assert_eq!(out["lowZone"], Value::Null);
+}
