@@ -29,7 +29,11 @@ The numbers (1.5, 3 players, 2 levels) are first guesses. The speed test and the
 - The guide's own arrow must be 5 minutes away or more. Nearer, the guide has work here.
 - No card while the open guide fits your level and its arrow is in your zone, however far its next goal is.
 - The card shows once for each place and level. Never in combat or while Polestar is hidden.
-- Go starts a trip to the place's hub (`Nav.StartTrip`). "Back to the guide" ends it. The card never moves the arrow by itself.
+- Go starts a trip to the place's givers (`Nav.StartTrip`). "Back to the guide" ends it. The card never moves the arrow by itself.
+- The trip visits each giver of the place's quests, nearest first (`Places.Stops`). On arrival a chat line says what to
+  pick up. The arrow stays on the giver until its quests are in the log, 90 seconds pass, or you walk off. Then it goes to
+  the next giver, and back to the guide after the last one.
+- A quest in the log or done does not count toward a place (`Places.Live`), so a card does not return for it.
 - Go switches the guide and the route together when the place is in another zone than the open guide's, or the open
   guide is outgrown. Go then opens the guide for your level in the place's zone (`NSC.SwitchTo`), and its own arrow
   leads there. There is no trip. The card names that guide, and says "You have outleveled (guide)" when that is the reason.

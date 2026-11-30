@@ -3,6 +3,9 @@
 --   Places.Scan(done?)       judge the Codex quests for the character's level, a slice a frame (done() when it ends)
 --   Places.Ready() -> bool   the scan for the character's level has ended
 --   Places.Reset()           forget it (a level up, or another character)
+--   Places.Live(quests) -> quests   the quests still to pick up: not in the log, not done
+--   Places.Stops(place, from?) -> stops   the pick-up stops of a hub or zone place, one for each giver, nearest
+--                            first from `from` (the place's own point when none): { npc, name, map, x, y, f, quests }
 --   Places.Build(from?, guide?) -> places, here   the places for ns.NextStop.Rank: a zone each, and in the zone the
 --                            player is in a hub each; `here`: the hub the player stands at (an entry of `places`), or nil
 --                            guide: { map, x, y, f, secs } the guide's own arrow and the seconds to it. A zone place
@@ -149,6 +152,46 @@ function Places.Scan(done)
 	return true
 end
 
+-- The quests of `quests` the character can still pick up: not in the log and not done. The scan keeps a place's quests
+-- until the next level, so the ranking and the trip read them through this.
+function Places.Live(quests)
+	local K, out = ns.Compat, {}
+	for _, q in ipairs(quests or {}) do
+		if not (q.id and (K.IsOnQuest(q.id) or K.IsQuestCompleted(q.id))) then out[#out + 1] = q end
+	end
+	return out
+end
+
+-- The stops a trip to a hub or zone place makes to pick its quests up: one for each giver (an NPC), the nearest to
+-- `from` first and each next one the nearest to the last (a dungeon place has none). place.stops: the quests the trip
+-- is for (a hub's own, or the richest hub of a zone). -> { { npc, name, map, x, y, f, quests = { quest, ... } }, ... }
+function Places.Stops(place, from)
+	local by, stops = {}, {}
+	for _, q in ipairs(Places.Live(place.stops)) do
+		local g = q.giver
+		if located(g) then
+			local key = tostring(g.npc or g.name)
+			local s = by[key]
+			if not s then
+				s = { npc = g.npc, name = g.name, map = g.map, x = g.x, y = g.y, f = g.f, quests = {} }
+				by[key], stops[#stops + 1] = s, s
+			end
+			s.quests[#s.quests + 1] = q
+		end
+	end
+	local at, out = from or place, {}
+	while #stops > 0 do
+		local best, bestAt
+		for i, s in ipairs(stops) do
+			local d = direct(at, s) or math.huge
+			if not best or d < best then best, bestAt = d, i end
+		end
+		local s = table.remove(stops, bestAt)
+		out[#out + 1], at = s, s
+	end
+	return out
+end
+
 ---------------------------------------------------------------------------
 -- The places
 ---------------------------------------------------------------------------
@@ -248,13 +291,27 @@ function Places.Build(from, guide)
 	end)
 	for i, e in ipairs(ranked) do
 		local z, hubs = e.z, e.hubs
-		if z.map == mine then
+		-- Quests the player took since the scan are not offered again; a hub or zone with none left is not a place.
+		local live = Places.Live(z.quests)
+		if #live == 0 then
+			hubs = {}
+		elseif #live < #z.quests then
+			local kept = {}
+			for n, hub in ipairs(hubs) do
+				local q = Places.Live(hub.quests)
+				if #q > 0 then kept[#kept + 1] = { at = hub.at, quests = q, n = n } end
+			end
+			hubs = kept
+		end
+		if #hubs == 0 then
+			-- Nothing left to pick up here.
+		elseif z.map == mine then
 			-- The zone the player is in: a place for each hub, so the next hub is a candidate.
 			for h, hub in ipairs(hubs) do
 				local d = from and direct(from, hub.at)
 				local place = {
-					id = "hub:" .. z.map .. ":" .. h, kind = "hub", name = hub.at.name, map = z.map, x = hub.at.x, y = hub.at.y,
-					f = hub.at.f, tripSecs = d or 0, quests = hub.quests, zone = mapName(z.map),
+					id = "hub:" .. z.map .. ":" .. (hub.n or h), kind = "hub", name = hub.at.name, map = z.map, x = hub.at.x, y = hub.at.y,
+					f = hub.at.f, tripSecs = d or 0, quests = hub.quests, stops = hub.quests, zone = mapName(z.map),
 				}
 				if d and d * RUN <= Places.HUB_YARDS then
 					place.tripSecs = 0
@@ -271,7 +328,7 @@ function Places.Build(from, guide)
 			if secs then
 				out[#out + 1] = {
 					id = "zone:" .. z.map, kind = "zone", name = mapName(z.map), map = z.map, x = at.x, y = at.y, f = at.f,
-					tripSecs = secs, quests = z.quests, zone = mapName(z.map), viaGuide = via or nil,
+					tripSecs = secs, quests = live, stops = hubs[1].quests, zone = mapName(z.map), viaGuide = via or nil,
 				}
 			end
 		end
