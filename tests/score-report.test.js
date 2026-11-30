@@ -238,3 +238,11 @@ test('the command refuses a bad option and a build with spaces', () => {
 	assert.equal(main([], { out: (s) => out.push(s), read: () => '' }), 1);
 	assert.match(out[0], /usage/);
 });
+
+test('a step change with a reason after who still counts for who, and Autopilot reads as the old Fastest XP', () => {
+	const text = STUCK.replace(/\n(Step changes, oldest first[^\n]*\n)/, (m, head) => `\n${head}  17:38:56 (6 s ago) · forever/horde/06-hillsbrad-foothills: guide step 1 to guide step 3 · you (a click) via Core/Engine.lua:20661 ResetProgress · because Reset everything: the guide was placed again\n  17:38:57 (5 s ago) · forever/horde/06-hillsbrad-foothills: guide step 3 to guide step 4 · the addon on its own via Core/Engine.lua:11888 · because the reorder planner: showing the step that walks least\n`)
+		.replace(/Fastest XP (on|off)/, 'Autopilot $1');
+	const r = parseReport(text);
+	assert.deepEqual(r.changes.step.slice(0, 2).map((c) => c.who), ['you', 'addon']);
+	assert.equal(r.nextStop.fastestXp, /Autopilot on/.test(text));
+});

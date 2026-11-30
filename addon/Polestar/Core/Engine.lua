@@ -20617,6 +20617,8 @@ end
 function Engine.ResetProgress(everything)
 	if not guide then return end
 	everything = everything and ns.Fork.On("resetEverything")
+	-- The routing report says why the step changed: the reset, not the click on the menu row that ran it.
+	if ns.GuideLog then ns.GuideLog.Because(everything and "Reset everything: the guide was placed again" or "Reset from here: the guide was placed again") end
 	refreshPlayer()
 	local state = ns.CharState()
 	local id = guide.id

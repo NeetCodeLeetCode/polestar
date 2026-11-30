@@ -70,6 +70,30 @@ test('a guide change and a step change are logged with who, where and why; a rep
 	assert.match(out.text, /the addon on its own, the guide ended/);
 });
 
+test('a step change takes the caller\'s reason, and a planner moving the view says which one and why', () => {
+	const [out] = core(`${STACKS}
+		debugstack = function() return stack(FIRE, EVAL, EVT) end
+		GL.Because("Reset everything: the guide was placed again")
+		Polestar.Fire("STEP_CHANGED", 3)
+		-- A planner's move of the view (Own.move) names the planner and its reason for the change that follows.
+		C.Move("reorder", "view", 4, "showing the step that walks least", function() return true end)
+		Polestar.Fire("STEP_CHANGED", 4)
+		Polestar.Fire("STEP_CHANGED", 5)
+		-- A guide change takes the reason first: the step change after it has none to repeat.
+		GL.Because("Start guide: the pick for this character")
+		Polestar.Fire("GUIDE_CHANGED", "forever/horde/01-durotar")
+		Polestar.Fire("STEP_CHANGED", 1)
+		local s, g = GL.StepEntries(), GL.Entries()
+		emit({ why = { s[1].why or false, s[2].why or false, s[3].why or false, s[4].why or false }, guide = g[1].why })`);
+	assert.deepEqual(out.why, [
+		'Reset everything: the guide was placed again',
+		'the reorder planner: showing the step that walks least',
+		false,
+		false,
+	]);
+	assert.equal(out.guide, 'Start guide: the pick for this character');
+});
+
 test('with the routing report switch off nothing is logged and no stack is read', () => {
 	const [out] = core(`${STACKS}
 		local reads = 0
@@ -165,6 +189,20 @@ test('the report says who moved the guide and the steps, and where from', () => 
 	assert.ok(g && g.includes('you (a click) via Core/Engine.lua:11940 SelectTab < UI/GuideFrameTabs.lua:46'), g);
 	const s = lines.find((l) => l.includes('step 134') && l.includes('the addon on its own'));
 	assert.ok(s && s.includes('via Core/Engine.lua:11621 evaluate'), s);
+});
+
+test('a step change in the report says guide step, and why when the caller gave a reason', () => {
+	const lines = report(`${STACKS}
+		local GL = Polestar.GuideLog
+		debugstack = function() return stack(FIRE, SEL, TAB) end
+		GL.Because("Reset everything: the guide was placed again")
+		Polestar.Fire("STEP_CHANGED", 3)
+		debugstack = function() return stack(FIRE, EVAL, EVT) end
+		Polestar.Fire("STEP_CHANGED", 4)`);
+	const first = lines.find((l) => l.includes('guide step 3') && l.includes('you (a click)'));
+	assert.ok(first && first.includes('no guide to guide step 3') === false && first.includes('because Reset everything: the guide was placed again'), first);
+	const second = lines.find((l) => l.includes('guide step 3 to guide step 4'));
+	assert.ok(second && second.includes('the addon on its own') && !second.includes('because'), second);
 });
 
 test('the Live order section says the switch is off, and what the last solve chose when it is on', () => {

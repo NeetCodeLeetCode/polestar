@@ -36,8 +36,10 @@ local function tally(entries)
 	return #parts > 0 and table.concat(parts, ", ") or "none"
 end
 
+-- The log keeps the guide's own step index (what the arrow log calls "guide step"), not the number on screen, which
+-- skips the steps hidden from this character: both read "step N" before and named two different steps.
 local function stepText(guide, step)
-	return step and ("step " .. tostring(step)) or "no step"
+	return step and ("guide step " .. tostring(step)) or "no step"
 end
 
 RR.AddSection("changes", function(add)
@@ -62,6 +64,7 @@ RR.AddSection("changes", function(add)
 		add(("Step changes, oldest first (the last %d kept):"):format(GL.MAX))
 		for _, e in ipairs(steps) do
 			local parts = { when(e), ("%s: %s to %s"):format(e.guide or "no guide", stepText(e.guide, e.from), stepText(e.guide, e.to)), F.by(e.who, e.via) }
+			if e.why then parts[#parts + 1] = "because " .. e.why end
 			if (e.n or 1) > 1 then parts[#parts + 1] = ("%d times, last %s"):format(e.n, F.ago(e.at)) end
 			add("  " .. table.concat(parts, SEP))
 		end

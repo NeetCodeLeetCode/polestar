@@ -18,7 +18,7 @@
 --   GuideLog.Because(text)               what the next change is for ("the guide ended, the next one opened by itself")
 --   GuideLog.Entries() -> { entry, ... } guide changes, oldest first, the last GuideLog.MAX
 --       entry = { at (GetTime), wall (time()), from, to (guide ids; from is nil for the first), who, via, why, n }
---   GuideLog.StepEntries() -> { entry, ... }   step changes, same shape: { at, wall, guide, from, to (step numbers), who, via, why, n }
+--   GuideLog.StepEntries() -> { entry, ... }   step changes, same shape: { at, wall, guide, from, to (the guide's step index), who, via, why, n }
 --   GuideLog.Recent() -> entry | nil     the guide change of the last REASON_SECS seconds
 --   GuideLog.Describe(entry) -> text     "<from> to <to>, <who>, <why or via>"
 --   GuideLog.Clear()                     forget both logs (Clear routing report; the tests)
@@ -187,6 +187,7 @@ ns.On("STEP_CHANGED", function(step)
 	lastStep, lastStepGuide = step, gid
 	if not GL.On() then return end
 	local w = GL.Who()
-	-- A step that changed because the guide did is the guide's change, not a second one to explain.
-	push(steps, { at = now(), wall = wall(), guide = gid, from = from, to = step, who = w.who, via = w.via, why = nil, n = 1 })
+	-- A step that changed because the guide did is the guide's change, not a second one to explain: the guide's
+	-- change took the reason, so this one has none. Otherwise a caller's reason (a reset, a planner's move) goes here.
+	push(steps, { at = now(), wall = wall(), guide = gid, from = from, to = step, who = w.who, via = w.via, why = reason(), n = 1 })
 end)
