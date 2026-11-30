@@ -28,7 +28,12 @@ uistub.install()
 Polestar.DB().welcomeSeen = savedSeen
 Polestar.CharState().welcomeSeen = savedChar"#;
 
-const TAIL: &str = r#"stub.login()
+// The fork's two setup pages (ui-welcome-setup.rs) are out of the list here: these tests are of the pages Install has without them.
+const TAIL: &str = r#"local pages = Polestar.UI.Welcome.Kit.Pages
+for i = #pages, 1, -1 do
+	if pages[i].key == "setup" or pages[i].key == "setup-rows" then table.remove(pages, i) end
+end
+stub.login()
 local Wel = Polestar.UI.Welcome
 function shown() return PolestarWelcome ~= nil and PolestarWelcome:IsShown() end
 function title() return (select(4, Wel.Page())) end

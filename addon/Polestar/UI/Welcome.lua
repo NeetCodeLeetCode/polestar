@@ -154,6 +154,7 @@ local current = "welcome" -- the page shown (its key)
 local pending -- nil | "login" (due at login) | "asked" (opened on request, or coming back), waiting for combat or the route choice
 local stepping -- hidden to make way for the route choice or a fight, not closed
 local full = true -- this showing has every page (false: a later character's, its own choices alone); fixed when it starts
+local only -- a set of page keys: this showing has those pages alone (WEL.ShowOnly, the fork's setup page for an account that had its Install)
 local unasked = false -- this showing came by itself (open's deferred): a gamepad waits to be asked
 local hookedRC
 
@@ -2938,7 +2939,7 @@ PAGES[#PAGES + 1] = {
 function pageList()
 	local out = {}
 	for _, pg in ipairs(PAGES) do
-		if not pg.shown or pg.shown() then out[#out + 1] = pg end
+		if (not only or only[pg.key]) and (not pg.shown or pg.shown()) then out[#out + 1] = pg end
 	end
 	return out
 end
@@ -3343,6 +3344,7 @@ local function open(why, deferred)
 	pending = nil
 	if why == "login" then
 		ns.CharState().welcomeSeen = SEEN -- shown: a reload or logout from here does not repeat it
+		only = nil
 		full = not accountSeen()
 		current = PAGES[1].key
 	end
@@ -3359,6 +3361,7 @@ end
 -- settings window, /polestar install, the preview).
 function WEL.Show(page)
 	full = true
+	only = nil
 	local list = pageList()
 	current = list[1].key
 	if type(page) == "number" and list[page] then
@@ -3366,6 +3369,15 @@ function WEL.Show(page)
 	elseif type(page) == "string" then
 		for _, pg in ipairs(list) do if pg.key == page then current = page end end
 	end
+	open("asked")
+end
+
+-- Open Install on the pages with these keys alone (the first is shown first), whatever the character has seen.
+function WEL.ShowOnly(...)
+	only = {}
+	for _, key in ipairs({ ... }) do only[key] = true end
+	full = false
+	current = (...)
 	open("asked")
 end
 
@@ -3393,6 +3405,12 @@ WEL.Kit = {
 	noteRow = noteRow, layNote = layNote, colored = colored,
 	WIDTH = WIDTH, INNER = INNER, CW = CW, EDGE = EDGE, BOTTOM = BOTTOM,
 	FOOT_H = FOOT_H, FOOT_PAD = FOOT_PAD, SIDE_X = SIDE_X, SIDE_Y = SIDE_Y, CHERO_TEXT_W = CHERO_TEXT_W,
+	-- For the fork's setup pages (UI/WelcomeSetup.lua): the page list, the choice pages' blocks and what this showing is.
+	Pages = PAGES, compactHero = compactHero, layoutCompactHero = layoutCompactHero, optionGroup = optionGroup,
+	layGroup = layGroup, toggleRow = toggleRow, layRows = layRows, keepLine = keepLine,
+	Full = function() return full end,
+	Only = function() return only ~= nil end,
+	Render = function() if F and F:IsShown() then render() end end,
 }
 
 -- The page shown: its key, its place and the number of pages, its title.

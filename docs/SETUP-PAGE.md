@@ -1,0 +1,39 @@
+# Setup page
+
+The setup page is a page of the Install window (`addon/Polestar/UI/WelcomeSetup.lua`).
+It has three choices. The switch `fork.setupPage` (My features) turns the page off.
+
+## The choices
+
+- Recommended: Autopilot on. `docs/FASTEST-XP.md` lists the settings it writes and how it puts them back.
+- Customize: Autopilot on, and a second page with seven rows. Each row writes the real setting.
+- Power user: Autopilot off. If Autopilot was on, it puts the old values back.
+
+The choice in use comes from the settings. If Autopilot is off, it is Power user.
+If Autopilot is on and reads "customized", or you picked Customize, it is Customize. Else it is Recommended.
+
+## The rows of Customize
+
+| Row | Settings |
+|---|---|
+| Accept and turn in quests for me | autoAccept, autoTurnin |
+| Skip grey and slow quests | skipGrey, skipSlow |
+| Let the arrow take nearby objectives | whileHereAim |
+| Put my next steps in the best order | stepReorder, stepReorderXp |
+| Suggest where to go next | nextStop |
+| Route advice cards | routeAdvice |
+| Hide quests that start from a rare drop | rareDrops (hide or optional) |
+
+## When it shows
+
+- A new account: page 2 of Install. When the page shows, Recommended is set. A pick of another card changes it.
+- An account that had its Install: the page alone, once, 30 seconds or more after login.
+  It waits for combat, a cinematic, an instance, the Install window, What's new and the route choice.
+  Power user is marked, so closing the page changes nothing.
+- The account keeps `PolestarDB.setupSeen` (the page was shown) and `PolestarDB.setupChoice` (the last pick).
+
+## The hook in Welcome.lua
+
+`UI/Welcome.lua` gives the page list and the choice blocks in `WEL.Kit`. `WEL.ShowOnly(keys...)` opens Install on those pages alone.
+`tests/addontest/ui-welcome.rs` takes the two setup pages out of the list, so it tests the maintainer's pages as before.
+`ui-welcome-setup.rs` tests the setup pages.

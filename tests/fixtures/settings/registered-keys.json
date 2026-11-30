@@ -85,6 +85,7 @@
 	"fork.resetEverything",
 	"fork.routePicks",
 	"fork.routingReport",
+	"fork.setupPage",
 	"fork.travelShown",
 	"free.details",
 	"free.hints",

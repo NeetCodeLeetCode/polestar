@@ -183,3 +183,6 @@ Fork.Add({ id = "routingReport", group = "window", order = 42, label = L["Routin
 Fork.Add({ id = "courseClaims", group = "fixes", order = 26, label = L["Only one feature moves the arrow at a time"],
 	help = L["While one feature leads the arrow (the step order or a nearby objective), another waits. Off: each moves the arrow as it did."],
 	search = "course, claim, planner, reorder, flip, arrow, hold" })
+Fork.Add({ id = "setupPage", group = "window", order = 43, label = L["Setup page in Install"],
+	help = L["Install has a page where you pick Recommended, Customize or Power user. An account that had its Install sees that page once. Off: neither shows."],
+	search = "setup, install, welcome, recommended, customize, power user, autopilot, first run" })
