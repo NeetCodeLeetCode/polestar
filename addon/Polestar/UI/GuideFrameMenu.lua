@@ -71,8 +71,10 @@ ns.UI.GuideFrame.Part(function(GF)
 		end
 		items[#items + 1] = several and { text = string.format(L["Open tabs (%d)"], #open) .. "  \226\128\186", icon = "guides", onClick = function() openTabsPage(button) end }
 				or { text = L["Open in new tab"], icon = "plus", disabled = not (E and E.OpenTab), onClick = function() UI.ShowPicker({ newTab = true }) end }
-		local function add(it) items[#items + 1] = it end
-		local function group() if #items > 0 and not items[#items].separator then add({ separator = true }) end end
+		-- `section` names the fork's fold the rows after it fall in (UI/GuideMenuGroups.lua), nil for the rows that stay in view.
+		local section
+		local function add(it) it.section = section items[#items + 1] = it end
+		local function group(name) section = name if #items > 0 and not items[#items].separator then add({ separator = true }) end end
 		local reopen = not several and GF.ReopenItem()
 		if reopen then add(reopen) end
 		-- Free mode (Lookup/Free.lua): on or off, and while on its order and the quests left out.
@@ -94,6 +96,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		if not inHeader("Skip") then
 			add({ text = L["Skip this step"], icon = "skip", disabled = not (hasGuide and E.GetStepIndex and E.GetStepIndex()), onClick = function() GF.SkipStep() end })
 		end
+		section = "route"
 		-- Place the guide again from the quest log as it is now (Engine.SyncPlacement). With something marked, the window's banner says what; otherwise the chat does.
 		if ns.Fork.On("placementTools") then add({ text = L["Sync with my quests"], icon = "flag", disabled = not (hasGuide and E.SyncPlacement), tip = L["Places this guide again from your quest log: it marks what your quests show you passed and moves you to the work you have started. Your own check-offs and skips stay. The window offers an Undo."],
 			onClick = function()
@@ -106,13 +109,14 @@ ns.UI.GuideFrame.Part(function(GF)
 				local line = E.Recalibrate()
 				if line then ns.Print(line) end
 			end })
-		group()
+		group("route")
 		-- Pin the shown step's quests in the log as along the way, or unpin them (#644).
 		for _, it in ipairs(GF.PinItems(GF.View())) do add(it) end
 		-- Every ready quest, even with no guide or a hand-in already planned.
 		-- Count the live quest ids without building their recipient rows; the
 		-- shared Guide me action opens the one carried/log planner.
 		-- Not while the header's Hand in button shows.
+		section = nil
 		if not inHeader("HandIn") then
 			local ready = ns.Handins and ns.Handins.Ready()
 			if ready and #ready > 0 then
@@ -121,6 +125,7 @@ ns.UI.GuideFrame.Part(function(GF)
 				add({ text = L["None to hand in"], icon = "icon-turnin", disabled = true })
 			end
 		end
+		section = "route"
 		-- The quest log cleanup (UI/QuestRoom.lua), over the quests it can list.
 		local unneeded = ns.RoutePlan and ns.RoutePlan.Unneeded() or nil
 		if unneeded and #unneeded > 0 then
@@ -134,7 +139,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- Gather, buy or mix, for a guide with a material to choose a way for (UI/Materials.lua).
 		local mats = UI.Materials and UI.Materials.MenuItems()
 		for _, it in ipairs(mats or {}) do add(it) end
-		group()
+		group(nil)
 		-- The few settings changed mid-play (UI/QuickSettings.lua), by the button, just before Settings.
 		if UI.QuickSettings and not inHeader("QuickSettings") then
 			add({ text = L["Quick settings"], icon = "sliders", onClick = function() UI.QuickSettings.Show(button) end })
@@ -142,6 +147,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		if not inHeader("Settings") then
 			add({ text = L["Settings"], icon = "gear", onClick = function() UI.ShowOptions() end })
 		end
+		section = "tools"
 		-- Width, scale and height cap back to their defaults (GF.ResetSize).
 		add({ text = L["Reset window size"], icon = "reset", disabled = not GF.SizeChanged(), onClick = function() GF.ResetSize() end })
 		if not inHeader("Report") then
@@ -164,7 +170,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		if type(PolestarRecorder_Command) == "function" then
 			add({ text = L["Recorder window"], icon = "record", onClick = function() PolestarRecorder_Command("ui") end })
 		end
-		group()
+		group("reset")
 		-- Two resets (#4111): from the last quest progress on, and everything.
 		for _, reset in ipairs({
 			{ text = L["Reset from here"], tip = L["Clears your manual check-offs and skipped steps in this guide from your last quest progress on. The guide stays where your quests put you."] },
@@ -175,6 +181,8 @@ ns.UI.GuideFrame.Part(function(GF)
 					onClick = function() if E and E.ResetProgress then E.ResetProgress(reset.everything) end end })
 			end
 		end
+		-- The fork's folds (UI/GuideMenuGroups.lua): the rows tagged above under headers that open and close.
+		if GF.GroupMenu then items = GF.GroupMenu(items, button, openMenu) end
 		-- A skin's own entries (Skin API 2, hooks.guideMenu(items, button)): it
 		-- may add, remove or reorder them; the list is made anew at each opening.
 		GF.Hook("guideMenu", items, button)

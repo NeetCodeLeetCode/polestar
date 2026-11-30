@@ -79,6 +79,7 @@ test('/polestar routing opens the copy window on the report, selected, with the 
 test('the guide window\'s menu has a Copy routing report row that opens it', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
+		Polestar.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps these rows under Tools
 		local W = Polestar.Widgets
 		local got
 		local show = W.ShowMenu

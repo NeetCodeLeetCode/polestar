@@ -25,6 +25,7 @@ test('the guide menu offers the chosen game, Sky Jewels, only while Polestar_Arc
 		...login,
 		script: `
 Polestar.Set("arcade.game", "skyjewels")
+Polestar.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps the game under Tools
 local menu = Polestar.Theme.GuideParts().nav.Menu
 local entry
 Polestar.Widgets.ShowMenu = function(_, items)

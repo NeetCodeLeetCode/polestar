@@ -252,6 +252,7 @@ test('a section can register a clearer of its own, and a clearer that fails is n
 test('the guide window\'s menu has a Clear routing report row next to Copy routing report', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
+		Polestar.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps these rows under Tools
 		local W = Polestar.Widgets
 		local got
 		local show = W.ShowMenu

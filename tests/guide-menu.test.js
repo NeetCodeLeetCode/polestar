@@ -14,11 +14,14 @@ const { runAddon } = require('./helpers/lua');
 
 const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 
-function run(script) {
+// The menu is the flat list of groups unless `folds` asks for the fork's folded
+// menu (UI/GuideMenuGroups.lua): the tests below the first block are of the
+// list the maintainer's code builds.
+function run(script, { folds = false } = {}) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
 		addons: [{ name: 'Polestar', files: FILES }],
-		script: `uistub.install()\nstub.login()\nlocal GF, UI, W = Polestar.UI.GuideFrame, Polestar.UI, Polestar.Widgets\n${script}`,
+		script: `uistub.install()\nstub.login()\nlocal GF, UI, W = Polestar.UI.GuideFrame, Polestar.UI, Polestar.Widgets\n${folds ? '' : 'Polestar.Set("fork.menuGroups", false)\n'}${script}`,
 	}).emitted;
 }
 
@@ -243,4 +246,53 @@ test('Recalibrate the arrow: a row next to Sync with my quests, and a click reca
 	assert.equal(out.tip, true, 'the row says what it does');
 	assert.equal(out.calls, 1);
 	assert.equal(out.said, 'Recalibrated.', 'the chat says what it did');
+});
+
+test('the folded menu: the rows in use stay in view, route and quest tools, tools and the resets sit under headers', () => {
+	const [out] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}\nemit(menu())`, { folds: true });
+	const { items } = out;
+	assert.equal(items[0], '[bar]');
+	assert.notEqual(items[items.length - 1], '-');
+	for (let i = 1; i < items.length; i++) assert.ok(!(items[i] === '-' && items[i - 1] === '-'), `doubled separator: ${items}`);
+	for (const t of ['Choose guide', 'Open in new tab', 'Quick settings', 'Settings']) assert.ok(items.includes(t), `${t} stays in view: ${items}`);
+	for (const t of ['Sync with my quests', 'Recalibrate the arrow', 'Reset window size', 'Copy routing report', 'Reset from here', 'Reset everything']) {
+		assert.ok(!items.includes(t), `${t} is under a header: ${items}`);
+	}
+	const rows = items.filter((t) => t !== '-' && !t.startsWith('('));
+	assert.deepEqual(rows.slice(-3), ['Route and quests', 'Tools', 'Reset progress'], 'the headers come last, the resets\' in the danger colour');
+	assert.equal(items[items.indexOf('Reset progress') + 1], '(danger)');
+});
+
+test('a fold opens in place on its header\'s click, the menu drawn again with its rows, and the others stay shut', () => {
+	const [out] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}
+		local shown = W.ShowMenu
+		local last
+		W.ShowMenu = function(_, items, opts) last = items end
+		GF.OpenMenu(GF.menuButton)
+		local function names() local t = {} for _, it in ipairs(last) do t[#t + 1] = it.text or (it.bar and "[bar]" or "-") end return t end
+		local function find(text) for _, it in ipairs(last) do if it.text == text then return it end end end
+		local before = names()
+		local head = find("Route and quests")
+		local right, icon = head.right, head.icon
+		head.onClick()
+		local after = names()
+		local openIcon, openRight = find("Route and quests").icon, find("Route and quests").right
+		find("Route and quests").onClick()
+		local closed = names()
+		W.ShowMenu = shown
+		emit({ before = before, after = after, right = right, icon = icon, openIcon = openIcon, openRight = openRight or false, closed = closed })`, { folds: true });
+	assert.ok(!out.before.includes('Recalibrate the arrow'));
+	assert.ok(out.after.includes('Recalibrate the arrow'), out.after.join('|'));
+	assert.ok(!out.after.includes('Reset window size'), 'Tools stays shut');
+	assert.equal(out.icon, 'chevron-right');
+	assert.equal(out.openIcon, 'chevron-down');
+	assert.match(out.right, /^\d+$/, 'a shut fold says how many rows it holds');
+	assert.equal(out.openRight, false);
+	assert.deepEqual(out.closed, out.before, 'a second click shuts it');
+});
+
+test('with the fold switch off the menu is the flat list', () => {
+	const [out] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}\nemit(menu())`);
+	assert.ok(out.items.includes('Recalibrate the arrow') && out.items.includes('Reset everything'));
+	assert.ok(!out.items.includes('Tools'));
 });
