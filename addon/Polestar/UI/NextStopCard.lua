@@ -50,7 +50,7 @@ UI.NextStopCard = NSC
 NSC.KIND = "nextstop"
 NSC.ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Map\\icon-flightmaster"
 NSC.EVERY = 20 -- seconds between looks
-NSC.NEAR_SECS = 300 -- the guide's arrow this near: the guide has work here, so no card
+NSC.NEAR_SECS = ns.Bar.NEAR_GUIDE_SECS -- the guide's arrow this near: the guide has work here, so no card
 NSC.GAP = 600 -- seconds after a card before the card for another place, unless the level or the zone changed
 
 ns.RegisterDefaults("behavior", { nextStop = true })
@@ -271,7 +271,12 @@ function NSC.Model(e, stay)
 	else
 		m.title = format(L["Go to %s"], place.name)
 		local where = place.kind == "zone" and place.name or format(L["%s, in %s"], place.name, place.zone)
-		m.giver = format(L["%d quests for your level at %s. About %.0f%% of a level in %s."], e.quests, where, e.xp, duration(e.minutes * 60))
+		local time = duration(e.minutes * 60)
+		if e.quests == 1 then
+			m.giver = format(L["1 quest for your level at %s. About %.0f%% of a level in %s."], where, e.xp, time)
+		else
+			m.giver = format(L["%d quests for your level at %s. About %.0f%% of a level in %s."], e.quests, where, e.xp, time)
+		end
 	end
 	if e.reason == NS.LEAVE then
 		-- "It pays 1.8 times the XP a minute of staying here": the gain, in the advisor's colour (UI/AdviceStyle.lua).
@@ -328,6 +333,15 @@ function NSC.GuideLeads()
 	return (ns.Course.Standing.Leads(g, C.GetPlayerInfo(), wp, C.GetUnitZone and C.GetUnitZone("player"), E))
 end
 
+-- The zone the open guide plays in, while the guide fits the level (Course.Standing "in"), else nil: the guide the
+-- player chose is the plan another zone has to beat (Core/NextStop.lua, state.guideMap).
+function NSC.GuideZone()
+	local E, C = ns.Engine, ns.Compat
+	local g = E and E.GetGuide and E.GetGuide()
+	if not (g and g.zone) then return nil end
+	return ns.Course.Standing.Level(g, C.GetPlayerInfo()) == "in" and g.zone or nil
+end
+
 local function hideOurs()
 	local T = CT()
 	if T and T.current and T.current.kind == NSC.KIND then T.Hide() end
@@ -357,11 +371,12 @@ function NSC.Look()
 	if not places then return note("no places built", ctx) end
 	local p = ns.Lookup.PlayerInfo()
 	local state = { level = p.level, hardcore = ns.FastestXP.Hardcore(), group = GetNumGroupMembers and GetNumGroupMembers() or 1,
-		dungeons = ns.Get("behavior.dungeons"), here = here }
+		dungeons = ns.Get("behavior.dungeons"), here = here, guideMap = NSC.GuideZone() }
 	local r = NS.Rank(state, places)
 	ctx.level, ctx.hardcore, ctx.group, ctx.dungeons, ctx.here, ctx.places, ctx.ranking = state.level, state.hardcore, state.group, state.dungeons, here, places, r
 	local top = r.top
 	if not top or top.reason == NS.STAY then note("no card: staying here pays the most", ctx) return hideOurs() end
+	if top.reason == NS.GUIDE then note("no card: no other zone pays enough more than the open guide's own zone", ctx) return hideOurs() end
 	ctx.key = format("%d:%s", p.level, tostring(top.place.id))
 	local heard, a = NSC.Heard(top.place, p.level)
 	ctx.told = heard ~= nil

@@ -7,11 +7,12 @@ A place is a hub, a zone or a dungeon. The file holds plain numbers: no game cal
 
 `NS.Rank(state, places)` returns `{ ranked, top, stay }`.
 Each entry holds the place, its XP (percent of a level), its minutes (trip and work), its rate and a reason.
-The reasons are `stay`, `leave`, `best` and `next`.
+The reasons are `stay`, `leave`, `best`, `near`, `guide` and `next`.
 
 ## Rules
 
 - Finish the hub before leaving it. The top is another place only when its rate is 1.5 times the rate of staying, or more.
+- The open guide comes first. While it fits your level, a place in another zone is the top only when its rate is 1.5 times the rate of the best place in the guide's zone, or more. Else the card stays quiet.
 - If nothing is left to do here, any place with a rate beats staying.
 - A dungeon is a candidate with a group of 3 or more, or when "Dungeons in my route" is not "Skip them".
 - A Hardcore character gets no escort and no quest more than 2 levels above the player.

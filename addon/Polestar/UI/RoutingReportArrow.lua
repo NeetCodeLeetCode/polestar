@@ -11,6 +11,14 @@ local floor = math.floor
 local SEP = " \194\183 "
 
 local function nav() return ns.Nav end
+
+-- The goal the guide itself leads to, not the line the arrow took by itself (Engine.GuideWaypoint); the arrow's own
+-- waypoint where the Engine has no such read.
+local function guideGoal()
+	local E = ns.Engine
+	local read = E and (E.GuideWaypoint or E.GetWaypoint)
+	return read and read() or nil
+end
 local function log() return nav() and nav().ArrowLog end
 
 -- "label · place · distance" for a target table of the arrow or the Engine.
@@ -61,7 +69,7 @@ local function sourceLines(add)
 		add("Arrow target: none" .. SEP .. why)
 	end
 	-- The guide's own goal, and where the arrow is against it.
-	local wp = E and E.GetWaypoint and E.GetWaypoint()
+	local wp = guideGoal()
 	if wp then
 		add("Guide goal: " .. goalText(wp) .. SEP .. targetText(wp))
 		if target and target ~= wp then
@@ -102,7 +110,7 @@ local function chainLines(add)
 	local auto = from == "auto"
 	local autoText = auto and (aim and aim.held and ("holding the line of quest " .. tostring(aim.held.quest)) or "set") or ((aim and aim.on) and "none" or "none (Take nearby objectives is off)")
 	chainLine(add, 4, "an objective the arrow took", autoText, d.source == "objective")
-	local wp = E and E.GetWaypoint and E.GetWaypoint()
+	local wp = guideGoal()
 	chainLine(add, 5, "the guide's own goal", wp and goalText(wp) or "none", d.source == "guide")
 	if target == nil then
 		local paused = ns.Paused and ns.Paused()

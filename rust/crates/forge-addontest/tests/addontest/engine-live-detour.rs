@@ -525,3 +525,36 @@ fn fastest_xp_takes_the_stop_in_a_leveling_guide_and_leaves_a_class_guide_as_wri
 	assert_eq!(task[0][0][0], json!("1:1 2:1"), "a Class guide is walked as written");
 	assert_eq!(task[0][1], json!(true), "the setting itself is still written");
 }
+
+// The vermin 150 yd east of the way; going south, the detour is about 22 s at y 66, 27 s at y 68 and 41 s at y 72.
+const LIMIT_25: &str = "Polestar.Set(\"behavior.whileHereAimSeconds\", 25); flush()";
+
+#[test]
+fn a_held_line_stays_a_little_past_the_seconds_limit_that_took_it_and_a_new_one_does_not_get_that() {
+	let g = guide("", OFF_THE_WAY, "");
+	let setup = format!("{ON}\n{LIMIT_25}\n{XP}; XP[7] = 40");
+	// Taken at 22 s; at 27 s (past the 25 it took) the arrow still holds it; at 41 s (past a quarter more) it lets go.
+	let held = run(&g, &setup, "at(47.6, 66); at(47.6, 66); emit(wp()); at(47.6, 68); at(47.6, 68); emit(wp()); at(47.6, 72); at(47.6, 72); emit(wp())");
+	assert_eq!(held, vec![json!(V), json!(V), json!("1:1")]);
+	// A line first met at 27 s is over the limit: the guide keeps the arrow.
+	let fresh = run(&g, &setup, "at(47.6, 68); at(47.6, 68); emit(wp())");
+	assert_eq!(fresh, vec![json!("1:1")]);
+}
+
+#[test]
+fn the_guides_own_goal_is_not_the_line_the_arrow_took() {
+	let g = guide("", OFF_THE_WAY, "");
+	let setup = format!("{ON}\n{LIMIT_25}\n{XP}; XP[7] = 40");
+	// Off the line the two are one table; on the held line the arrow leads to the vermin and the guide's goal stays the wolves.
+	let out = run(
+		&g,
+		&setup,
+		r#"
+		local function key(x) return x and (x.stepIndex .. ":" .. x.goalIndex) or "none" end
+		emit({ key(E.GuideWaypoint()), E.GuideWaypoint() == E.GetWaypoint() })
+		at(47.6, 66); at(47.6, 66)
+		emit({ key(E.GetWaypoint()), key(E.GuideWaypoint()), E.GuideWaypoint() == E.GetWaypoint() })
+		emit(key(E.GetWaypoint()))"#,
+	);
+	assert_eq!(out, vec![json!(["1:1", true]), json!(["5:1", "1:1", false]), json!("5:1")]);
+}
