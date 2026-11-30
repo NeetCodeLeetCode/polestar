@@ -158,6 +158,7 @@ local function measure(list)
 end
 
 local IDENTITY, WALKED = {}, {}
+local NONEED = setmetatable({}, { __index = function() return false end }) -- a step with no `need` row
 
 -- Fills the tables of seconds for steps 1..n from the player at px, py.
 local function prepare(n, px, py)
@@ -188,8 +189,7 @@ end
 -- The best order of steps 1..n (n at most MAX) from the player at px, py. -> the best order's first
 -- step, and fills Order.order, Order.cost, Order.base, Order.mode and Order.first. The guide's own order wins
 -- every tie. The first is nil for n under 2.
-function Order.Best(n, px, py)
-	if n > MAX then n = MAX end
+local function best(n, px, py)
 	for i = 1, MAX do FIRST[i] = nil end
 	Order.mode, Order.forced = "walk", false
 	if n < 2 then
@@ -264,4 +264,66 @@ function Order.Best(n, px, py)
 		Order.cost = Order.base
 	end
 	return ORDER[1]
+end
+
+-- The last answer and what it was asked (the memo): a poll with the same inputs as the one before, a player
+-- standing at the same spot with nothing changed, gets the stored answer. The search is exact and depends on
+-- nothing else, so the stored answer is the one a new search would give.
+local MEMO = { have = false, ex = {}, ey = {}, ox = {}, oy = {}, xp = {}, work = {}, need = {}, keep = {}, order = {}, first = {} }
+
+local function same(a, b, n)
+	for i = 1, n do
+		if a[i] ~= b[i] then return false end
+	end
+	return true
+end
+
+local function copy(to, from, n)
+	for i = 1, n do to[i] = from[i] end
+end
+
+local function asked(n, px, py)
+	local m = MEMO
+	if not (m.have and m.n == n and m.px == px and m.py == py and m.per == Order.per and m.byXp == Order.byXp
+		and m.tx == Order.tx and m.ty == Order.ty and m.keepN == (Order.keep and #Order.keep or nil)) then return false end
+	if not (same(m.ex, EX, n) and same(m.ey, EY, n) and same(m.ox, OX, n) and same(m.oy, OY, n)) then return false end
+	if Order.byXp and not (same(m.xp, XP, n) and same(m.work, WORK, n)) then return false end
+	if Order.keep and not same(m.keep, Order.keep, m.keepN) then return false end
+	for i = 1, n do
+		if not same(m.need[i], NEED[i] or NONEED, n) then return false end
+	end
+	return true
+end
+
+local function remember(n, px, py, took)
+	local m = MEMO
+	m.have, m.n, m.px, m.py, m.per, m.byXp, m.tx, m.ty, m.took = true, n, px, py, Order.per, Order.byXp, Order.tx, Order.ty, took
+	m.keepN = Order.keep and #Order.keep or nil
+	copy(m.ex, EX, n); copy(m.ey, EY, n); copy(m.ox, OX, n); copy(m.oy, OY, n)
+	if Order.byXp then copy(m.xp, XP, n); copy(m.work, WORK, n) end
+	if Order.keep then copy(m.keep, Order.keep, m.keepN) end
+	for i = 1, n do
+		local row = m.need[i] or {}
+		m.need[i] = row
+		copy(row, NEED[i] or NONEED, n)
+	end
+	copy(m.order, ORDER, n)
+	for i = 1, MAX do m.first[i] = FIRST[i] end
+	m.cost, m.base, m.mode, m.forced = Order.cost, Order.base, Order.mode, Order.forced
+end
+
+local function recall(n)
+	local m = MEMO
+	copy(ORDER, m.order, n)
+	for i = 1, MAX do FIRST[i] = m.first[i] end
+	Order.cost, Order.base, Order.mode, Order.forced = m.cost, m.base, m.mode, m.forced
+	return m.took
+end
+
+function Order.Best(n, px, py)
+	if n > MAX then n = MAX end
+	if n >= 2 and asked(n, px, py) then return recall(n) end
+	local took = best(n, px, py)
+	if n >= 2 then remember(n, px, py, took) end
+	return took
 end
