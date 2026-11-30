@@ -283,3 +283,37 @@ fn the_quests_name_in_the_title_opens_the_map_at_its_place() {
 	assert_eq!(out["marker"], json!([7003, 40, 60, "Lurkers in the Marsh"]), "{out}");
 	assert_eq!(out["noPlace"], json!({ "opened": {}, "logged": [7003] }), "no place: the quest log at the quest (an empty list emits as {{}}): {out}");
 }
+
+// A flight master's taxi: no card in the air; one look after the landing (FlightHold.SETTLE seconds on) tells it.
+#[test]
+fn no_card_on_a_flight_and_one_look_after_the_landing_tells_it() {
+	let out = run(
+		FAR_QUEST,
+		r#"
+		local r = {}
+		ready()
+		w.onTaxi = true; stub.fire("PLAYER_CONTROL_LOST"); stub.advance(1)
+		look()
+		r.aloft = card()
+		w.onTaxi = false; stub.fire("PLAYER_CONTROL_GAINED"); stub.advance(1)
+		r.justLanded = card()
+		stub.advance(Polestar.FlightHold.SETTLE + 1)
+		r.landed = card() and card().kind
+		emit(r)"#,
+	);
+	assert_eq!(out, json!({ "aloft": false, "justLanded": false, "landed": "routeadvice" }));
+}
+
+#[test]
+fn with_the_flight_switch_off_the_card_shows_in_flight() {
+	let out = run(
+		FAR_QUEST,
+		r#"
+		ready()
+		Polestar.Set("fork.holdOnFlights", false)
+		w.onTaxi = true; stub.fire("PLAYER_CONTROL_LOST"); stub.advance(1)
+		look()
+		emit({ card = card() and card().kind })"#,
+	);
+	assert_eq!(out["card"], "routeadvice");
+}

@@ -66,6 +66,8 @@ end
 
 function OTW.Due(d, now)
 	if not (ns.Fork and ns.Fork.On("onTheWayToast")) or quiet() then return false end
+	-- On a flight nothing can be done on the way yet: the toast waits (the strip still says where the arrow leads).
+	if ns.FlightHold.Aloft() then d.quiet = "you are on a flight" return false end
 	d.quiet = OTW.Small(d)
 	if d.quiet then return false end
 	if now - toldAt < OTW.GAP then return false end

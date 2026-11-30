@@ -39,6 +39,7 @@
 	<Script file="ChainValue.lua"/>
 	<Script file="OnTheWay.lua"/>
 	<Script file="Detour.lua"/>
+	<Script file="FlightHold.lua"/>
 	<Script file="Advice.lua"/>
 	<Script file="API.lua"/>
 	<Script file="Materials.lua"/>

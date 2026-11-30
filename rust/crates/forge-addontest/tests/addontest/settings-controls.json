@@ -2537,6 +2537,14 @@
    ]
   },
   {
+   "id": "fork.holdOnFlights",
+   "kind": "toggle",
+   "label": "Hold route suggestions during a flight",
+   "at": [
+    "My features > Small fixes, on by default"
+   ]
+  },
+  {
    "id": "fork.deathskipCap",
    "kind": "toggle",
    "label": "Deathskips stop at level 10",

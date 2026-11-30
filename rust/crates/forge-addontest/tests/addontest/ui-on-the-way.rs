@@ -450,3 +450,26 @@ fn the_report_says_whether_the_strip_and_the_arrow_color_show_and_the_gates() {
 	assert_eq!(out[0], format!("Route cues: none showing \u{b7} {gates}"), "{out:?}");
 	assert_eq!(out[1], format!("Route cues: showing quest 7, 0 s extra \u{b7} strip on screen \u{b7} arrow color detour \u{b7} {gates}"), "{out:?}");
 }
+
+// On a flight nothing can be done on the way yet: the toast waits, and the record says why. Off the flight, or with
+// the switch fork.holdOnFlights off, the same line is told.
+#[test]
+fn the_toast_waits_on_a_flight() {
+	let out = run(
+		"",
+		r#"
+		local OTW = Polestar.OnTheWay
+		local function line() return { goal = {}, quest = 7, kind = "work", xp = 1e9, secs = 60 } end
+		local r, later = {}, GetTime() + 100
+		w.onTaxi = true
+		local d = line()
+		r.aloft, r.why = OTW.Due(d, later), d.quiet
+		Polestar.Set("fork.holdOnFlights", false)
+		r.switchOff = OTW.Due(line(), later)
+		Polestar.Set("fork.holdOnFlights", true)
+		w.onTaxi = false
+		r.landed = OTW.Due(line(), later)
+		emit(r)"#,
+	);
+	assert_eq!(out[0], json!({ "aloft": false, "why": "you are on a flight", "switchOff": true, "landed": true }));
+}

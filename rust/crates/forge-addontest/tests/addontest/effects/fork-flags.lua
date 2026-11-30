@@ -43,6 +43,13 @@ return {
 			stub.advance(1.1)
 			return E.GetStepIndex()
 		end },
+		-- On a taxi the hold reads true with the switch on, false with it off.
+		["fork.holdOnFlights"] = { probe = function()
+			w.onTaxi = true
+			local aloft = Polestar.FlightHold.Aloft()
+			w.onTaxi = false
+			return aloft
+		end },
 		["fork.placementHistory"] = { probe = on("placementHistory") },
 		["fork.placeWhilePlaying"] = { probe = on("placeWhilePlaying") },
 		["fork.placementTools"] = { probe = on("placementTools") },
