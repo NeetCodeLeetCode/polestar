@@ -35,7 +35,7 @@ ns.GuideOrderData = {
 	["forever/alliance/50-60/04-western-plaguelands"] = { n = 94, runs = {
 		{ from = 24, seconds = 142, races = { "Dwarf", "Gnome", "Human", "NightElf", "Skyborne" },
 			order = { 25, 24, 26, 27, 28, 30, 31, 32, 29, 39, 34, 35, 36, 37, 38, 33 },
-			sig = 1298359520 },
+			sig = 1852393775 },
 		{ from = 43, seconds = 43, races = { "Dwarf", "Gnome", "Human", "NightElf", "Skyborne" },
 			order = { 43, 45, 49, 44, 46, 47, 48 },
 			sig = 997893784 },
@@ -105,6 +105,9 @@ ns.GuideOrderData = {
 		{ from = 12, seconds = 32, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
 			order = { 13, 12 },
 			sig = 485480039 },
+		{ from = 19, seconds = 108, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
+			order = { 20, 21, 22, 23, 24, 25, 26, 27, 19, 28, 29, 30, 32, 31, 33, 34 },
+			sig = 159190073 },
 		{ from = 49, seconds = 64, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
 			order = { 50, 49, 51, 52 },
 			sig = 191916606 },
@@ -122,7 +125,7 @@ ns.GuideOrderData = {
 	["forever/horde/tauren/01-mulgore"] = { n = 98, runs = {
 		{ from = 35, seconds = 77, races = { "Tauren" },
 			order = { 35, 36, 37, 38, 39, 41, 40, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51 },
-			sig = 1524462304 },
+			sig = 511708537 },
 	} },
 	["forever/horde/troll/01-durotar"] = { n = 108, runs = {
 		{ from = 45, seconds = 70, races = { "Troll" },
