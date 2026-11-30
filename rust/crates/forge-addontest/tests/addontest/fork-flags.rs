@@ -77,7 +77,7 @@ fn every_switch_is_on_by_default_and_an_unknown_one_reads_on() {
 	// The ones with a setting of their own follow it: off by default as their setting is, or the setting's default.
 	assert_eq!(out["off"], json!(["fastestXp", "liveOrder", "rareDrops", "routeAdvice", "skipSlow", "stepReorder", "stepReorderXp", "whileHereAim"]), "{out}");
 	assert_eq!(out["unknown"], true);
-	assert_eq!(out["count"], 33, "{out}");
+	assert_eq!(out["count"], 34, "{out}");
 }
 
 #[test]
@@ -233,8 +233,8 @@ fn the_page_lists_the_route_switches_first_and_the_small_fixes_in_their_own_sect
 	);
 	assert_eq!(
 		out["fixes"],
-		json!(["capitalHandins", "courseClaims", "deathskipCap", "followUps", "guideOrder", "holdOnFlights", "liminalScroll", "objectivesFirst", "passedWork", "routePicks", "travelShown"]),
+		json!(["capitalHandins", "courseClaims", "deathskipCap", "followUps", "guideOrder", "holdOnFlights", "holdWhenBusy", "liminalScroll", "objectivesFirst", "passedWork", "routePicks", "travelShown"]),
 		"{out}"
 	);
-	assert_eq!(out["count"], 33, "{out}");
+	assert_eq!(out["count"], 34, "{out}");
 }

@@ -153,6 +153,9 @@ Fork.Add({ id = "landSpeed", group = "routing", order = 32, label = L["Count you
 Fork.Add({ id = "holdOnFlights", group = "fixes", order = 25, label = L["Hold route suggestions during a flight"],
 	help = L["While you ride a flight master's taxi, the Next stop card, Route advice and the toast for work on the way wait. A look from where you land decides if they still apply. Off: they can show in flight."],
 	search = "flight, taxi, gryphon, wind rider, fly, land, suggestion, card, toast, next stop, route advice, hold" })
+Fork.Add({ id = "holdWhenBusy", group = "fixes", order = 26, label = L["Hold route suggestions while you cannot act"],
+	help = L["While you are dead, in a dungeon, on a timed quest, escorting, or casting a Hearthstone, the Next stop card, Route advice and the first-login card wait. Off: they can show then."],
+	search = "dead, ghost, instance, dungeon, timed quest, escort, hearthstone, suggestion, card, next stop, route advice, hold, busy" })
 Fork.Add({ id = "deathskipCap", group = "fixes", order = 23, label = L["Deathskips stop at level 10"],
 	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
 	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })

@@ -2545,6 +2545,14 @@
    ]
   },
   {
+   "id": "fork.holdWhenBusy",
+   "kind": "toggle",
+   "label": "Hold route suggestions while you cannot act",
+   "at": [
+    "My features > Small fixes, on by default"
+   ]
+  },
+  {
    "id": "fork.deathskipCap",
    "kind": "toggle",
    "label": "Deathskips stop at level 10",

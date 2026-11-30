@@ -36,6 +36,7 @@ local told = {}  -- "quest:level" -> true: the quest was told this level, whatev
 local taken = {} -- quest -> seconds (GetTime) it was accepted this session
 local pace = { times = {} }
 local loaded = false -- the saved memory was read into told and pace
+local retrying = false -- a look is set for a few seconds on, because the player cannot act now (ns.Busy)
 
 local function CT() return UI.ClassToast end
 local function now() return GetTime and GetTime() or 0 end
@@ -213,6 +214,18 @@ function RAC.Look()
 	if not RAC.Enabled() then return hideOurs() end
 	local T = CT()
 	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() or T.current or ns.FlightHold.Aloft() then return end
+	-- Dead, in an instance, on a timed quest, escorting, casting a Hearthstone: wait, and look again in a few seconds.
+	-- One retry at a time; it ends with the look that finds the player free.
+	if ns.Busy.Why() then
+		if not retrying then
+			retrying = true
+			ns.After(ns.Busy.RETRY, function()
+				retrying = false
+				RAC.Look()
+			end)
+		end
+		return
+	end
 	load()
 	local t, RA = now(), ns.RouteAdvice
 	if not RA.Allowed(pace, t) then return end

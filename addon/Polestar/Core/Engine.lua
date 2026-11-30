@@ -16335,6 +16335,7 @@ function Own.hereBlocked()
 	end
 	return false
 end
+Engine.Blocked = Own.hereBlocked -- the reason nothing can be done now, or false (Core/Busy.lua)
 
 -- Yards from the player to candidate e: a goal's nearest spawn spot (its
 -- centre, at the player's level; e.spot: that spot; every place the target
