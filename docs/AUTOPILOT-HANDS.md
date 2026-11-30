@@ -9,12 +9,21 @@ With Autopilot on, the route decides and the screen informs. These prompts stay 
 | While you're here rows | Objectives, hand-ins and pick-ups are not listed. The arrow that takes nearby objectives weighs them and takes the ones worth it. |
 | On the way toast | The toast does not show. The Route now strip still says where the arrow leads. |
 | Route advice card | The card does not show. Autopilot never abandons a quest by itself. |
+| Next stop card | The trip starts by itself, with the card's gates (Go on the card). A notice says why, with Back. A Hardcore character keeps the card. |
 
 Sell, repair, rune, flight path and gathering reminders stay as they are. They are not route choices.
 
 If "Take nearby objectives" is off, nothing takes the lines, so the rows keep showing.
 
 With Autopilot off, every prompt works as before.
+
+## Next stop by itself
+
+`NSC.Auto` in `UI/NextStopCard.lua` runs where the card would show, after every gate of the card: Autopilot on, a level-range guide, the guide's own arrow 300 s or more away, no guide that leads on in this zone, a place that pays 1.5 times the open guide's own zone, not told or answered at this level, not within 10 minutes of another place, and not in combat, dead, in an instance or on a flight.
+
+It does not start over a trip or a point the player has. The Course's "trip" planner makes the move, so another planner that holds the arrow can refuse it. The next look tries again.
+
+The notice stays 20 seconds. Back ends the trip, or opens the guide that the switch left (`NSC.Back`, `Engine.OpenTab`). The answer for the place is kept as with Go: Back is the answer, so the place does not come back at these levels.
 
 ## Where the code reads it
 

@@ -54,6 +54,8 @@ local NSC = {}
 UI.NextStopCard = NSC
 
 NSC.KIND = "nextstop"
+NSC.AUTO_KIND = "nextstopauto" -- the notice of a trip that went by itself (hands off with Autopilot)
+NSC.AUTO_SECONDS = 20 -- how long that notice stays when nobody presses
 NSC.ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Map\\icon-flightmaster"
 NSC.EVERY = 20 -- seconds between looks
 NSC.NEAR_SECS = ns.Bar.NEAR_GUIDE_SECS -- the guide's arrow this near: the guide has work here, so no card
@@ -281,18 +283,21 @@ local function nextStop(t)
 end
 
 -- rate: the place's percent of a level for each minute (an entry's rate), or nil. With a guide to switch to, Go opens
--- it and its arrow leads: no trip.
-local function go(place, rate)
+-- it and its arrow leads: no trip. auto: Autopilot with its hands off goes by itself (NSC.Auto): the trip is the
+-- Course's "trip" planner's, which another planner holding the arrow can refuse, not the player's word.
+-- -> true, how ("switch" | "guide" | "trip"), the guide left (for "switch"), or false
+local function go(place, rate, auto)
 	local E = ns.Engine
 	local switch = NSC.SwitchTo(place)
 	if switch and ns.GuideLog then ns.GuideLog.Because("Go on the Next stop card: the place is in another zone, or the open guide is outgrown") end
+	local left = switch and E.GetGuide and E.GetGuide()
 	if switch and E.OpenTab and E.OpenTab(switch) then
 		local T = CT()
 		if T and T.Hide then T.Hide() end
-		return true
+		return true, "switch", left and left.id
 	end
 	local Nav = ns.Nav
-	if place.viaGuide and Nav then return goGuide(place) end
+	if place.viaGuide and Nav then return goGuide(place), "guide" end
 	if not (Nav and Nav.SetTarget and Nav.StartTrip) then return false end
 	-- The trip takes the player to each giver of the place's quests, so Go delivers what the card names (NSC.Leg).
 	local first = ns.NextStop.Places.Stops(place, place)[1]
@@ -305,7 +310,7 @@ local function go(place, rate)
 	-- Go is the player's word: the Course records it and never refuses it (Core/Course/Course.lua).
 	local started
 	if ns.Course then
-		started = ns.Course.Move("player", "trip", place, "Go on the Next stop card", start, function() return Nav.Trip and Nav.Trip() ~= nil end)
+		started = ns.Course.Move(auto and "trip" or "player", "trip", place, auto and "Next stop went by itself (Autopilot, hands off)" or "Go on the Next stop card", start, function() return Nav.Trip and Nav.Trip() ~= nil end)
 	else
 		started = start()
 	end
@@ -313,7 +318,7 @@ local function go(place, rate)
 	if not holding then holding = ns.NewTicker(NSC.HOLD_EVERY, NSC.Hold) end
 	local T = CT()
 	if T and T.Hide then T.Hide() end
-	return true
+	return true, "trip"
 end
 
 function NSC.Stops(place)
@@ -374,6 +379,7 @@ function NSC.Model(e, stay)
 	else
 		m.route = L["Nothing near you pays more for the time."]
 	end
+	m.why = m.route -- the reason alone, for the notice of a trip that went by itself (NSC.Auto)
 	local switch, outgrown = NSC.SwitchTo(place)
 	local to = switch and ns.Guides.Get(switch)
 	if to then
@@ -442,6 +448,71 @@ local function note(why, ctx, shown)
 	if Log then Log.Look(why, ctx, shown) end
 end
 
+-- Back on a trip that went by itself: the arrow is the guide's again (a trip), or the guide Go left opens again (a
+-- switch, at the step it was left at). The answer for the place holds for its levels, so it does not come back.
+function NSC.Back(place, how, from)
+	local E, Nav = ns.Engine, ns.Nav
+	local ok
+	if how == "switch" then
+		ok = from ~= nil and E.OpenTab and E.OpenTab(from) and true or false
+	else
+		trip = nil
+		ok = Nav and Nav.BackToGuide and Nav.BackToGuide() or false
+	end
+	answer(place, "back")
+	local T = CT()
+	if T and T.Hide then T.Hide() end
+	return ok
+end
+
+-- The notice of a trip that went by itself: the card's own words (the reason, Model's `why`) in the past tense, with Back.
+local function autoModel(m, place, how, from, outgrownTitle)
+	local E = ns.Engine
+	m.kind, m.quiet, m.hideAfter, m.off = NSC.AUTO_KIND, true, NSC.AUTO_SECONDS, nil
+	m.title = format(L["Heading to %s"], place.name)
+	m.route = outgrownTitle and format(L["You have outleveled %s."], outgrownTitle) or m.why
+	if how == "switch" then
+		local to = E.GetGuide and E.GetGuide()
+		if to then m.route = m.route .. " " .. format(L["Opened %s, the guide for your level there."], to.title or to.id) end
+	end
+	m.act = { label = L["Back"], run = function() return NSC.Back(place, how, from) end }
+	m.later = { label = L["Got it"], run = function() end }
+	return m
+end
+
+-- Hands off with Autopilot (Core/Hands.lua): the card's Go, taken by itself with the same gates, and a notice with Back
+-- in place of the card. Not for a Hardcore character, and not over a trip or a point the player has. The answer for the
+-- place is kept as the card's Go is, so one place gets one trip for its levels. -> true when the trip went.
+function NSC.Auto(top, stay, level, zone, ctx)
+	local Nav = ns.Nav
+	if trip or (Nav and ((Nav.Trip and Nav.Trip()) or (Nav.IsOverride and Nav.IsOverride()))) then
+		note("no trip by itself: a trip or a point of yours is on", ctx)
+		return false
+	end
+	local m = NSC.Model(top, stay) -- before the trip: its words are of the plan as it stood
+	local E = ns.Engine
+	local _, outgrown = NSC.SwitchTo(top.place)
+	local open = outgrown and E.GetGuide and E.GetGuide()
+	local ok, how, from = go(top.place, top.rate, true)
+	if not ok then
+		note("the trip by itself did not start (the arrow is held, or the place cannot be led to)", ctx)
+		return false
+	end
+	answer(top.place, "go")
+	store().shown[top.place.id] = level
+	lastCard = { at = GetTime(), level = level, zone = zone }
+	local T = CT()
+	if how ~= "guide" and T and T.ShowCard then
+		autoModel(m, top.place, how, from, open and (open.title or open.id) or nil)
+		if T.ShowCard(m) and ns.Advice then
+			m.logged = ns.Advice.Told(m.advice, m.said)
+			ns.Advice.Answer("take", nil, m.logged)
+		end
+	end
+	note("the trip went by itself (hands off)", ctx, true)
+	return true
+end
+
 function NSC.Look()
 	if not NSC.Enabled() then note("off") return hideOurs() end
 	local T = CT()
@@ -480,6 +551,8 @@ function NSC.Look()
 	if lastCard and lastCard.level == p.level and lastCard.zone == zone and GetTime() - lastCard.at < NSC.GAP then
 		return note(format("no card: another place was shown %d s ago", math.floor(GetTime() - lastCard.at)), ctx)
 	end
+	-- Autopilot with its hands off: the card's Go by itself, never for a Hardcore character (Core/Hands.lua).
+	if ns.Hands.On() and not state.hardcore then return NSC.Auto(top, r.stay, p.level, zone, ctx) end
 	local m = NSC.Model(top, r.stay)
 	if T.ShowCard(m) then
 		lastCard = { at = GetTime(), level = p.level, zone = zone }
