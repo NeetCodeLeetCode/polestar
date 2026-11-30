@@ -103,7 +103,7 @@ local function section(add)
 	local NSC, Log, NS = UI.NextStopCard, ns.NextStopLog, ns.NextStop
 	if not (NSC and Log and NS) then return end
 	local FX, E = ns.FastestXP, ns.Engine
-	add(("Next stop: %s%sFastest XP %s%slevel-range guide %s%splaces shown: %s"):format(
+	add(("Next stop: %s%sAutopilot %s%slevel-range guide %s%splaces shown: %s"):format(
 		F.onOff(ns.Get("behavior.nextStop") == true), SEP, F.onOff(FX and FX.On()), SEP, (E and E.IsLeveling and E.IsLeveling()) and "yes" or "no", SEP,
 		#NSC.ToldKeys()))
 	local answers = NSC.Answers()

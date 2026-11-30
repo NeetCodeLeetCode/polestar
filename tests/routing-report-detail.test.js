@@ -1,6 +1,6 @@
 'use strict';
 // The routing report's detail sections: the arrow's source and chain (Nav/ArrowLog.lua, UI/RoutingReportArrow.lua),
-// Next stop's weighed places (Core/NextStopLog.lua, UI/RoutingReportNextStop.lua) and the pace, Fastest XP and route
+// Next stop's weighed places (Core/NextStopLog.lua, UI/RoutingReportNextStop.lua) and the pace, Autopilot and route
 // advice lines (UI/RoutingReportPace.lua). Against the real Core, Theme, Nav and UI and the fakes of tests/lua/stub_ui.lua.
 
 const { test } = require('node:test');
@@ -172,7 +172,7 @@ test('the pace lines give the XP rate, the session and the guide\'s pace numbers
 	assert.ok(lineWith(out, 'Averages:').includes('a kill pays 120 XP'), out);
 	assert.ok(lineWith(out, 'Guide pace numbers:').includes('target level 17 at step 58'), out);
 	assert.ok(lineWith(out, 'Guide pace numbers:').includes('1.70 levels short (34 bars, 5400 XP)'), out);
-	assert.ok(lineWith(out, 'Fastest XP: '), out);
+	assert.ok(lineWith(out, 'Autopilot: '), out);
 	assert.ok(lineWith(out, 'Route advice: off'), out);
 });
 
