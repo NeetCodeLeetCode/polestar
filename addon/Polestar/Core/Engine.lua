@@ -18701,6 +18701,12 @@ function Own.hereTick(c, px, py)
 	end
 	if UnitAffectingCombat and UnitAffectingCombat("player") then return parked end
 	local step, on, aimed, now = Own.HERE_STEP, Own.hereOn, parked, GetTime()
+	-- Autopilot (or Take nearby objectives) went off with more lines kept than rows may show (Own.hereCap): the
+	-- farthest go, not muted, so the rows stay at most HERE_SHOW.
+	local cap = Own.hereCap()
+	while Own.hereOnN > cap do
+		if Own.hereRemove(Own.hereOnN, false) then aimed = true end
+	end
 	local i = 1
 	while i <= Own.hereOnN do
 		local cur, d = Own.hereNearest(i, c, px, py)
@@ -18745,7 +18751,6 @@ function Own.hereTick(c, px, py)
 		if not m.far and (m.c ~= c or (px - m.x) ^ 2 + (py - m.y) ^ 2 >= away) then m.far = true end
 	end
 	if not timedOnly and Own.hereAutoAim(c, px, py) then aimed = true end
-	local cap = Own.hereCap()
 	if Own.hereOnN >= cap or Own.hereAllN == 0 then
 		Own.hereVendorTick(c, px, py, timedOnly)
 		Own.hereFlyTick(c, px, py, timedOnly)
