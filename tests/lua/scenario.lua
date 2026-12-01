@@ -77,6 +77,40 @@ local function sample(S)
 		strip = D and D.Active() ~= nil or false,
 		stripSecs = D and D.MIN_SECS or 0,
 	}
+	-- The cards and the trip: the card on the guide window (a kind such as "nextstop", "nextstopauto", "routeadvice",
+	-- "reroute"), the On the way toast, the trip the arrow leads, and who started the newest trip (the Course's log:
+	-- "trip" is a trip by itself, "player" one the player chose).
+	local CT = Polestar.UI and Polestar.UI.ClassToast
+	local cur = CT and CT.current
+	f.card = cur and cur.kind or false
+	local toast = _G.PolestarOnTheWayToast
+	f.toast = toast and toast:IsShown() and true or false
+	local Nav = Polestar.Nav
+	local trip = Nav and Nav.Trip and Nav.Trip()
+	f.trip = trip and true or false
+	local entry = Polestar.Course and Polestar.Course.Last and Polestar.Course.Last("trip") or nil
+	local mine = Polestar.Course and Polestar.Course.Last and Polestar.Course.Last("player") or nil
+	if entry ~= S.lastAutoTrip then S.lastAutoTrip, f.autoTripStarted = entry, entry ~= nil and entry.what == "trip" and entry.result == "done" end
+	if mine ~= S.lastOwnTrip then S.lastOwnTrip = mine end
+	f.hardcore = Polestar.FastestXP and Polestar.FastestXP.Hardcore and Polestar.FastestXP.Hardcore() or false
+	-- What the card weighed when it last showed (Core/NextStopLog.lua): the rate of the top place and of staying.
+	local NL = Polestar.NextStopLog
+	local look = NL and NL.Shown and NL.Shown() or nil
+	if look ~= S.lastLook then
+		S.lastLook = look
+		local r = look and look.ranking
+		if r and r.top then
+			-- The open guide's own zone (Core/NextStop.lua guideEntry): the best entry of the ranking in it.
+			local NSC = Polestar.UI.NextStopCard
+			local zone = NSC and NSC.GuideZone and NSC.GuideZone() or nil
+			local own
+			for _, e in ipairs(r.ranked or {}) do
+				if zone and e.place.map == zone and e.place.kind ~= "dungeon" and e ~= r.stay then own = e break end
+			end
+			f.newLook = { top = r.top.rate, stay = r.stay and r.stay.rate or nil, reason = r.top.reason, hardcore = look.hardcore,
+				topMap = r.top.place and r.top.place.map, guideZone = zone, own = own and own.rate or nil }
+		end
+	end
 	-- The strip as the window shows it (UI/RouteStrip.lua): its text, or false while hidden.
 	local RS = Polestar.UI and Polestar.UI.RouteStrip
 	local frame = RS and RS.Frame and RS.Frame()
@@ -224,6 +258,7 @@ local function move(S, o)
 		if S.now >= S.wander.untilT then S.wander = nil else gx, gy = S.wander.x, S.wander.y end
 	end
 	local wp = E.GetWaypoint()
+	if wp and wp.map and wp.map ~= SCN.map then wp = nil end -- an arrow on another map: the player stays
 	if not gx and wp then gx, gy = wp.x, wp.y end
 	if not gx then return end
 	local d = SCN.yards(w.x, w.y, gx, gy)
@@ -280,11 +315,14 @@ function SCN.play(o)
 	stub.inCombat, w.onTaxi, UnitIsDeadOrGhost = false, false, deadBefore
 	-- What the play covered, so a test can see it was not empty: frames with a held line, with the strip, the arrow's
 	-- places in order, and the quests whose work ended.
-	local stats, last = { held = 0, strip = 0, combat = 0, places = {}, closed = {} }, nil
+	local stats, last = { held = 0, strip = 0, combat = 0, cards = 0, asks = 0, trips = 0, places = {}, closed = {} }, nil
 	for _, f in ipairs(frames) do
 		if f.held then stats.held = stats.held + 1 end
 		if f.strip then stats.strip = stats.strip + 1 end
 		if f.combat then stats.combat = stats.combat + 1 end
+		if f.card then stats.cards = stats.cards + 1 end
+		if f.card == "nextstop" or f.card == "routeadvice" then stats.asks = stats.asks + 1 end
+		if f.autoTripStarted then stats.trips = stats.trips + 1 end
 		local k = arrowKeyOf(f)
 		if k ~= last then stats.places[#stats.places + 1] = k; last = k end
 	end

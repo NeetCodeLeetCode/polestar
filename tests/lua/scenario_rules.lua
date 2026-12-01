@@ -104,3 +104,43 @@ SCN.rule("arrow-target-visible",
 		return ("the arrow led to %s for a second and the strip was hidden"):format(f.held.key)
 	end,
 	{ pending = "the strip shows for a line that adds under 3 s (thread: Show the arrow's current task in the guide window)" })
+
+-- The cards and the trip by itself (Core/Hands.lua, UI/NextStopCard.lua, UI/RouteAdviceCard.lua).
+-- The bar a change of place must clear, as the user set it (Core/Bar.lua holds the addon's copy, Bar.LEAVE): a mutation of the
+-- addon's number must not move the rule.
+SCN.LEAVE_BAR = 1.5
+
+-- Cards that ask the player to choose a place or a quest; "nextstopauto" is only a notice with Back.
+local ASKS = { nextstop = true, routeadvice = true }
+
+SCN.rule("no-card-while-busy",
+	"a card or a trip by itself does not start while the player is in combat, dead, in an instance or on a flight",
+	function(f, h)
+		local p = prev(h)
+		local new = f.card and (f.card == "nextstop" or f.card == "nextstopauto" or f.card == "routeadvice") and not (p and p.card == f.card)
+		if not (new or f.autoTripStarted) then return end
+		local why = f.combat and "in combat" or f.dead and "dead" or f.taxi and "on a flight" or f.blocked and tostring(f.blocked) or nil
+		if why then return ("%s came up while the player was %s"):format(f.autoTripStarted and "a trip by itself" or ("the " .. f.card .. " card"), why) end
+	end)
+
+SCN.rule("autopilot-asks-nothing",
+	"with Autopilot's hands off the toast and the cards that ask the player to choose stay quiet (a Hardcore character keeps the card)",
+	function(f)
+		if not f.autopilot then return end
+		if f.toast then return "the On the way toast showed with Autopilot on" end
+		if f.card and ASKS[f.card] and not f.hardcore then return ("the %s card asked the player to choose with Autopilot on"):format(f.card) end
+	end)
+
+SCN.rule("reroute-clears-the-bar",
+	"the Next stop card or trip names another place or zone only when it pays Bar.LEAVE (1.5) times what staying or the open guide's own zone pays",
+	function(f)
+		local n = f.newLook
+		if not n then return end
+		local bar = SCN.LEAVE_BAR
+		if n.stay and n.reason == "leave" and n.top < n.stay * bar then
+			return ("the card named a place at %.2f a minute against %.2f for staying (bar %.2f times)"):format(n.top, n.stay, bar)
+		end
+		if n.own and n.guideZone and n.topMap ~= n.guideZone and n.top < n.own * bar then
+			return ("the card named another zone at %.2f a minute against %.2f for the open guide's own zone (bar %.2f times)"):format(n.top, n.own, bar)
+		end
+	end)

@@ -552,6 +552,8 @@ mod route_experimental;
 mod route_plan;
 #[path = "route-plan-sides.rs"]
 mod route_plan_sides;
+#[path = "scenario-cards.rs"]
+mod scenario_cards;
 #[path = "scenario-routes.rs"]
 mod scenario_routes;
 #[path = "settings-coverage.rs"]
