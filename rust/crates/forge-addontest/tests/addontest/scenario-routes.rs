@@ -91,17 +91,17 @@ mod rules {
 	}
 
 	#[test]
-	fn a_held_line_for_a_second_and_a_half_with_no_strip_breaks_strip_follows_held_line() {
-		let frames = |strip: &str| (0..4).map(|i| format!("fr({}, {{ {HELD}, strip = {strip} }})", i as f64 / 2.0)).collect::<Vec<_>>().join(", ");
+	fn a_line_held_for_a_second_with_the_strip_hidden_breaks_arrow_target_visible() {
+		let frames = |strip: &str| (0..4).map(|i| format!("fr({}, {{ {HELD}, uiStrip = {strip} }})", i as f64 / 2.0)).collect::<Vec<_>>().join(", ");
 		let out = check(&format!("{{ {} }}", frames("false")), "{}");
 		assert_eq!(out.len(), 1, "{out:?}");
-		assert!(out[0].starts_with("strip-follows-held-line"), "{out:?}");
+		assert!(out[0].starts_with("arrow-target-visible"), "{out:?}");
 		assert_eq!(check(&format!("{{ {} }}", frames("true")), "{}"), Vec::<String>::new());
 	}
 
 	#[test]
 	fn a_line_taken_while_dead_breaks_no_new_line_while_blocked_but_a_flight_does_not() {
-		let frames = |blocked: &str| format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 90 }}, blocked = {blocked} }}), fr(0.5, {{ {HELD}, strip = true, blocked = {blocked} }}) }}");
+		let frames = |blocked: &str| format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 90 }}, blocked = {blocked} }}), fr(0.5, {{ {HELD}, strip = true, uiStrip = true, blocked = {blocked} }}) }}");
 		let out = check(&frames("\"dead\""), "{}");
 		assert_eq!(out.len(), 1, "{out:?}");
 		assert!(out[0].starts_with("no-new-line-while-blocked"), "{out:?}");
@@ -111,7 +111,7 @@ mod rules {
 
 	#[test]
 	fn a_skipped_line_held_again_breaks_skipped_line_stays_gone() {
-		let out = check(&format!("{{ fr(5, {{ {HELD}, strip = true }}) }}"), "{ skipped = { [7] = 2 } }");
+		let out = check(&format!("{{ fr(5, {{ {HELD}, strip = true, uiStrip = true }}) }}"), "{ skipped = { [7] = 2 } }");
 		assert_eq!(out.len(), 1, "{out:?}");
 		assert!(out[0].starts_with("skipped-line-stays-gone"), "{out:?}");
 	}
@@ -135,30 +135,11 @@ fn working_the_far_side_of_a_camp_keeps_the_line_and_the_strip() {
 // arrow leads. The rule `arrow-target-visible` (pending in tests/lua/scenario_rules.lua) holds the promise; the fix
 // removes the `pending` of the rule and the `ignore` here.
 #[test]
-#[ignore = "pending: the strip hides a line that adds under 3 s (the thread that shows the arrow's task in the window)"]
 fn a_line_on_the_way_is_in_the_strip_too() {
 	for (mode, setup) in [("Autopilot off", ""), ("Autopilot's hands off", HANDS_OFF)] {
 		let p = played(&on_the_way_guide(), setup, r#"events = {}, rules = { "arrow-target-visible" }"#, 240);
 		assert!(p.stats["held"].as_u64().unwrap() > 0, "{mode}: the arrow never took the line: {}", p.stats);
 		assert!(p.broke.is_empty(), "{mode}:\n{}", p.broke.join("\n"));
-	}
-}
-
-mod pending_rules {
-	use super::check;
-
-	const HELD: &str = "held = { quest = 7, key = \"q7\", secs = 0 }, arrow = { key = \"5:1\", x = 50, y = 50 }";
-
-	#[test]
-	fn a_line_held_for_a_second_with_the_strip_hidden_breaks_arrow_target_visible_only_when_named() {
-		let frames = |ui: &str| format!("{{ fr(0, {{ {HELD}, uiStrip = {ui} }}), fr(0.5, {{ {HELD}, uiStrip = {ui} }}) }}");
-		// Left out of the default set while pending: the walk is checked with it only where a test names it.
-		assert_eq!(check(&frames("false"), "{}"), Vec::<String>::new());
-		let out = forge_addontest::scenario::check_rules(&frames("false"), "{}", r#"{ "arrow-target-visible" }"#);
-		assert_eq!(out.len(), 1, "{out:?}");
-		assert!(out[0].starts_with("arrow-target-visible"), "{out:?}");
-		let out = forge_addontest::scenario::check_rules(&frames("true"), "{}", r#"{ "arrow-target-visible" }"#);
-		assert_eq!(out, Vec::<String>::new());
 	}
 }
 
