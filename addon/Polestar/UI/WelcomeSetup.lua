@@ -187,9 +187,16 @@ local function buildRows(P)
 	P.psBuilt = true
 end
 
+-- Custom marked because Autopilot is off, with no pick of Custom, adds no page: the player set things in Settings.
+local function rowsDue()
+	if WS.Choice() ~= "custom" then return false end
+	local fx = FX()
+	return ns.DB().setupChoice == "custom" or (fx ~= nil and fx.On())
+end
+
 table.insert(K.Pages, 3, {
 	key = WS.ROWS_KEY,
-	shown = function() return visible() and WS.Choice() == "custom" end,
+	shown = function() return visible() and rowsDue() end,
 	build = function() end,
 	layout = function(P)
 		if not P.psBuilt then buildRows(P) end

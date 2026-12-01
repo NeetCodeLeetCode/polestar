@@ -183,7 +183,7 @@ fn an_account_that_had_its_install_sees_the_page_alone_once_with_custom_marked_a
 		"",
 	);
 	assert_eq!(out["early"], false, "it waits after login");
-	assert_eq!(out["up"], json!({ "shown": true, "key": "setup", "step": "1 of 2", "picked": "Custom", "on": false }), "Custom brings its switches");
+	assert_eq!(out["up"], json!({ "shown": true, "key": "setup", "step": "1 of 1", "picked": "Custom", "on": false }), "no pick of Custom, no switches page");
 	assert_eq!(out["closed"], json!({ "shown": false, "on": false, "seen": true, "same": true }), "closing it changes nothing");
 	assert_eq!(out["again"], false, "once for the account");
 }
