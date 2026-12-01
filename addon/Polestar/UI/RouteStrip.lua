@@ -61,8 +61,7 @@ local function build(card)
 	f.Text = (G and G.Text or W.Text)(f, "small", "text")
 	f.Text:SetWordWrap(true)
 	f.Text:SetMaxLines(2)
-	f.Skip = W.Button(f, L["Skip"], RS.Skip, { ghost = true, width = SKIP_W, height = SKIP_H })
-	f.Skip:SetWidth(SKIP_W)
+	f.Skip = W.Button(f, L["Skip"], RS.Skip, { ghost = true, height = SKIP_H })
 	f.Skip:SetScript("OnEnter", function(b)
 		W.Tooltip(b, "ANCHOR_TOP", L["Skip"], { L["The arrow goes back to the guide and does not take this objective again on this character. The guide's own step for it stays."] })
 	end)
@@ -96,7 +95,11 @@ function RS.Layout(width, y)
 	local w = width - INSET * 2
 	local x = STRIPE + 8
 	local skip = skips()
-	f.Text:SetWidth(max(40, w - x - 6 - (skip and SKIP_W + 6 or 0)))
+	-- As wide as its label in the client's language ("Überspringen"), at least SKIP_W.
+	local bw = max(SKIP_W, floor(f.Skip.Label:GetStringWidth() + 16 + 0.5))
+	f.Skip.psFixedWidth = bw
+	f.Skip:SetWidth(bw)
+	f.Text:SetWidth(max(40, w - x - 6 - (skip and bw + 6 or 0)))
 	f.Text:SetText(text)
 	f.Text:ClearAllPoints()
 	f.Text:SetPoint("TOPLEFT", f, "TOPLEFT", x, -4)

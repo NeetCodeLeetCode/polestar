@@ -681,3 +681,27 @@ fn without_autopilot_a_spread_objective_has_no_aside_and_the_arrow_weighs_it_as_
 	}
 	assert_eq!(out[1]["wp"], V, "the arrow takes the vermin on the way: {out:?}");
 }
+
+#[test]
+fn turning_autopilot_off_with_more_lines_kept_leaves_at_most_three_rows() {
+	let low = |q: u32, y: u32| format!(r#"{{ title = "Low {q}", goals = {{ {{ t = "kill", target = "Rat {q}", npc = {q}, count = 5, quest = {q}, oi = 1, map = 1429, x = 51, y = {y} }} }} }},"#);
+	let extra = [low(61, 44), low(62, 45), low(63, 46), low(64, 47)].concat();
+	let g = guide("", "x = 50, y = 48", &extra);
+	let setup = format!(
+		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1; XP[61] = 1; XP[62] = 1; XP[63] = 1; XP[64] = 1\n\
+		w.onQuest(61, {{ 1 }}, \"Low 61\"); w.onQuest(62, {{ 1 }}, \"Low 62\"); w.onQuest(63, {{ 1 }}, \"Low 63\"); w.onQuest(64, {{ 1 }}, \"Low 64\")\n\
+		local on = true\nPolestar.FastestXP.On = function() return on end\n\
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)"
+	);
+	let out = run(
+		&g,
+		&setup,
+		r#"
+		stub.advance(2)
+		local kept = #E.GetWhileHereList(true)
+		on = false; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.2)
+		emit({ kept = kept, rows = #E.GetWhileHereList() })"#,
+	);
+	assert!(out[0]["kept"].as_i64().unwrap() > 3, "with Autopilot more lines are kept: {out:?}");
+	assert_eq!(out[0]["rows"], 3, "Autopilot off: at most three rows: {out:?}");
+}
