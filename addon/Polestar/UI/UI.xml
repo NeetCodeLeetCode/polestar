@@ -56,6 +56,7 @@
 	<Script file="GuideEnd.lua"/>
 	<Script file="Welcome.lua"/>
 	<Script file="WelcomeSetup.lua"/>
+	<Script file="DungeonOffer.lua"/>
 	<Script file="WhatsNew.lua"/>
 	<Script file="LayoutCard.lua"/>
 	<Script file="Copy.lua"/>

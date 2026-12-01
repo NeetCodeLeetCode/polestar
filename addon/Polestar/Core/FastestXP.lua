@@ -55,6 +55,11 @@ FX.LEVERS = {
 	{ key = "behavior.routeAdvice", value = true, group = "advice", label = L["Route advice"] },
 	{ key = "behavior.deathskips", value = false, group = "deathskips", label = L["Use deathskips"], hardcore = "leave" },
 	{ key = "nav.travel", value = true, group = "travel", label = L["Plan travel routes"] },
+	-- Route choices with no opinion in them: the recommended next zone, and the next guide at a guide's end.
+	{ key = "behavior.routeChoice", value = "recommended", group = "choices", label = L["Next zone"],
+		names = { ask = L["Ask me"], recommended = L["Recommended"] } },
+	{ key = "behavior.guideEnd", value = "continue", group = "choices", label = L["At the end of a guide"],
+		names = { ask = L["Ask me"], continue = L["Continue automatically"] } },
 }
 
 local UNDO = "fastest.undo" -- path -> the value each written setting held before (saved with the settings)

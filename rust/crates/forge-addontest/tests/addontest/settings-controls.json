@@ -2649,6 +2649,14 @@
    ]
   },
   {
+   "id": "fork.dungeonOffer",
+   "kind": "toggle",
+   "label": "Dungeon offer answers",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "label:All my features off",
    "kind": "button",
    "label": "All my features off",
