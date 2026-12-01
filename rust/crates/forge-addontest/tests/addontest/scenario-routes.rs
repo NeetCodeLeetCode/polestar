@@ -101,7 +101,8 @@ mod rules {
 
 	#[test]
 	fn a_line_taken_while_dead_breaks_no_new_line_while_blocked_but_a_flight_does_not() {
-		let frames = |blocked: &str| format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 90 }}, blocked = {blocked} }}), fr(0.5, {{ {HELD}, strip = true, uiStrip = true, blocked = {blocked} }}) }}");
+		let frames =
+			|blocked: &str| format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 90 }}, blocked = {blocked} }}), fr(0.5, {{ {HELD}, strip = true, uiStrip = true, blocked = {blocked} }}) }}");
 		let out = check(&frames("\"dead\""), "{}");
 		assert_eq!(out.len(), 1, "{out:?}");
 		assert!(out[0].starts_with("no-new-line-while-blocked"), "{out:?}");
