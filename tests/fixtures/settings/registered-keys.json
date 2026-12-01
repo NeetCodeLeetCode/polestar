@@ -391,6 +391,7 @@
 	"qol.objectiveAreaAlpha",
 	"qol.objectiveSpots",
 	"qol.oldRanks",
+	"qol.pingTarget",
 	"qol.questBagMarks",
 	"qol.questDB",
 	"qol.questDropChance",
