@@ -454,6 +454,31 @@ fn a_dungeon_is_offered_only_to_a_group_of_three_or_when_the_route_takes_dungeon
 	assert_eq!(out["route"], "Go do Test Dungeon now");
 }
 
+// With Autopilot's hands off, a dungeon trip is still the group's choice (UI/DungeonOffer.lua, fork.dungeonOffer): the
+// card asks for it, and the trip does not start by itself. With the switch off, the trip goes by itself as before.
+#[test]
+fn with_autopilot_hands_off_a_dungeon_for_the_group_is_asked_on_the_card_and_never_goes_by_itself() {
+	let out = run(&format!(
+		r#"
+		{DUNGEON}
+		local r = {{}}
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		GetNumGroupMembers = function() return 3 end
+		look()
+		r.on = {{ card = card() and card().kind or false, title = card() and card().title or false, trip = Polestar.Nav.Trip() ~= nil }}
+		CT.Hide()
+		NSC.Reset()
+		Polestar.Set("fork.dungeonOffer", false)
+		look()
+		r.off = {{ card = card() and card().kind or false, trip = Polestar.Nav.Trip() ~= nil }}
+		emit(r)"#
+	));
+	assert_eq!(out["on"], json!({ "card": "nextstop", "title": "Go do Test Dungeon now", "trip": false }), "{out}");
+	assert_eq!(out["off"], json!({ "card": "nextstopauto", "trip": true }), "{out}");
+}
+
 // The guide first: a finished quest's hand-in far off when Go is pressed (2300 yd), then a goto, in a guide the level-20
 // character has outgrown (so the card shows with the guide's arrow in this zone). On the trip, the player walks up to the
 // hand-in: the trip waits and the arrow takes it; once it is handed in, the trip goes on.

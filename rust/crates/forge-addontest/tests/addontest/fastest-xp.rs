@@ -76,6 +76,22 @@ fn turning_it_on_writes_the_value_of_every_lever() {
 	assert_eq!(out["death"], false, "no dying on purpose in the fastest route");
 }
 
+// Route choices with no opinion in them: with Autopilot on, the recommended next zone opens and the next guide loads at
+// a guide's end, with no window that asks. Off puts the asking back.
+#[test]
+fn autopilot_answers_the_next_zone_and_the_guide_end_and_off_asks_again() {
+	let out = run(
+		"",
+		r#"
+		local before = { zone = Polestar.Get("behavior.routeChoice"), done = Polestar.Get("behavior.guideEnd") }
+		Polestar.Set("behavior.fastestXp", true)
+		local on = { zone = Polestar.Get("behavior.routeChoice"), done = Polestar.Get("behavior.guideEnd") }
+		Polestar.Set("behavior.fastestXp", false)
+		emit({ before = before, on = on, off = { zone = Polestar.Get("behavior.routeChoice"), done = Polestar.Get("behavior.guideEnd") } })"#,
+	);
+	assert_eq!(out, json!({ "before": { "zone": "ask", "done": "ask" }, "on": { "zone": "recommended", "done": "continue" }, "off": { "zone": "ask", "done": "ask" } }));
+}
+
 #[test]
 fn a_setting_the_player_changed_by_hand_reads_customized_and_the_mode_stays_on() {
 	let out = run(

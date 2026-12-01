@@ -558,8 +558,10 @@ function NSC.Look()
 	if lastCard and lastCard.level == p.level and lastCard.zone == zone and GetTime() - lastCard.at < NSC.GAP then
 		return note(format("no card: another place was shown %d s ago", math.floor(GetTime() - lastCard.at)), ctx)
 	end
-	-- Autopilot with its hands off: the card's Go by itself, never for a Hardcore character (Core/Hands.lua).
-	if ns.Hands.On() and not state.hardcore then return NSC.Auto(top, r.stay, p.level, zone, ctx) end
+	-- Autopilot with its hands off: the card's Go by itself, never for a Hardcore character (Core/Hands.lua), and never
+	-- a dungeon trip while the dungeon offer is on (UI/DungeonOffer.lua): a group run is the group's choice, so it asks.
+	local askDungeon = top.place.kind == "dungeon" and ns.Fork.On("dungeonOffer")
+	if ns.Hands.On() and not state.hardcore and not askDungeon then return NSC.Auto(top, r.stay, p.level, zone, ctx) end
 	local m = NSC.Model(top, r.stay)
 	if T.ShowCard(m) then
 		lastCard = { at = GetTime(), level = p.level, zone = zone }
