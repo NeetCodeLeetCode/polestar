@@ -18769,7 +18769,7 @@ function Own.hereTick(c, px, py)
 	for j = 1, Own.hereN do
 		local e = list[j]
 		if not e.on and not Own.hereGroupOn(e) then
-			local d = not quiet[e.goal] and (not timedOnly or Own.hereTimed(e)) and not (e.kind == "take" and takes >= Own.HERE_TAKES)
+			local d = not quiet[e.goal] and not Own.hereNever(e) and (not timedOnly or Own.hereTimed(e)) and not (e.kind == "take" and takes >= Own.HERE_TAKES)
 				and Own.hereDistance(e, c, px, py)
 			if d and Own.hereIn(e, d) and Own.hereAgain(e) and not Own.hereMuted(e) and not (e.kind ~= "work" and Own.hereWalkWait(e, c, px, py, d)) then
 				e.d, open = d, open + 1
@@ -19218,7 +19218,7 @@ function Own.hereAutoAim(c, px, py)
 		-- would fight the reorder.
 		local isMine = mine and e.goal == mine
 		if Own.AIM_KINDS[e.kind] and n < Plan.MAX and e.s ~= current and e.s ~= shown
-			and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e)
+			and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e) and not Own.hereNever(e)
 				and (e.kind == "work" or (e.budget and not e.soon)))) then
 			local gx, gy = Own.hereWorkPlace(e, c)
 			if gx then
@@ -19372,10 +19372,18 @@ function Engine.HeldLine()
 	if d and not d.let and d.goal ~= nil and aim == d.goal then return d end
 	return nil
 end
-function Engine.SkipHeldLine()
+-- forever (the Route now strip's Skip with Autopilot on, fork): the objective is never offered again on this
+-- character (Own.hereNever).
+function Engine.SkipHeldLine(forever)
 	local i = Own.heldIndex()
 	if not i then return false end
-	Own.hereAutoRelease(false, "went back to the guide: you skipped the line")
+	local e = Own.hereOn[i]
+	if forever and e.key then
+		local st = ns.CharState()
+		if type(st.nearbyNever) ~= "table" then st.nearbyNever = {} end
+		st.nearbyNever[e.key] = true
+	end
+	Own.hereAutoRelease(false, forever and "went back to the guide: you skipped the line for good" or "went back to the guide: you skipped the line")
 	return Own.dismissAt(i)
 end
 
@@ -19400,6 +19408,14 @@ end
 function Own.handsRestId(e)
 	local H = ns.Hands
 	return e and e.key and H and H.HidesLine(e.kind) and ("o:" .. e.key) or nil
+end
+
+-- Objectives the player skipped for good (fork): the Skip on the Route now strip with Autopilot on
+-- (Engine.SkipHeldLine(true)). Saved per character (CharState().nearbyNever: Own.hereKey -> true). Such an objective
+-- is never listed nor taken as a side trip again. The guide's own step for it stays: it is the guide's plan.
+function Own.hereNever(e)
+	local t = e.key and ns.CharState().nearbyNever
+	return type(t) == "table" and t[e.key] == true
 end
 
 -- Whether the Course says line e rests (the arrow let it go, a walk away from it, or the player's "not now").

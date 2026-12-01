@@ -517,3 +517,39 @@ fn with_autopilot_hands_off_there_is_no_toast_and_the_strip_and_the_arrow_stay()
 	assert_eq!(on[0]["strip"], true, "the strip still says where the arrow leads: {on:?}");
 	assert!(on[0]["why"].as_str().unwrap_or_default().starts_with("Autopilot decides"), "the record says why: {on:?}");
 }
+
+// With Autopilot on (Core/Hands.lua) the toast stays quiet, so the strip holds the one way to say no: a Skip at its
+// end. It sends the arrow back to the guide, and the objective is never offered again on this character, also after
+// the step changes. Autopilot off: no Skip on the strip (the toast has its own).
+#[test]
+fn with_autopilot_the_strip_has_a_skip_that_puts_the_objective_away_for_good() {
+	let out = run(
+		"",
+		r#"
+		local on = false
+		Polestar.FastestXP.On = function() return on end
+		local function skip() local f = Polestar.UI.RouteStrip.Frame(); return f ~= nil and f.Skip:IsShown() end
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		emit({ strip = strip(), skip = skip() })
+		on = true; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		Polestar.Fire("DETOUR_CHANGED"); stub.advance(0.6)
+		emit({ strip = strip(), skip = skip(), line = E.HeldLine() and E.HeldLine().quest })
+		Polestar.UI.RouteStrip.Frame().Skip:Click()
+		stub.advance(1.2)
+		emit({ strip = strip(), line = E.HeldLine() and E.HeldLine().quest or false, never = PolestarCharDB.nearbyNever })
+		-- A new leg: the wolves are done and the guide moves on. The vermin are still on the way, but put away.
+		-- The player walks off (past the dismiss's "near here") and comes back on the way.
+		w.finish(33); stub.fire("QUEST_LOG_UPDATE"); stub.advance(1.2)
+		at(47.6, 40); at(47.6, 40); stub.advance(125)
+		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
+		emit({ line = E.HeldLine() and E.HeldLine().quest or false })"#,
+	);
+	assert_eq!(out[0]["skip"], false, "Autopilot off: no Skip on the strip: {out:?}");
+	assert_eq!(out[1]["skip"], true, "Autopilot on: the strip has Skip: {out:?}");
+	assert_eq!(out[1]["line"], 7, "{out:?}");
+	assert_eq!(out[2]["strip"], false, "Skip: the arrow goes back to the guide: {out:?}");
+	assert_eq!(out[2]["line"], false, "{out:?}");
+	assert_eq!(out[2]["never"], json!({ "7:o1": true }), "saved for the character: {out:?}");
+	assert_eq!(out[3]["line"], false, "not taken again on a later leg: {out:?}");
+}
