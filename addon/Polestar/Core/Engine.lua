@@ -18758,8 +18758,8 @@ function Own.hereTick(c, px, py)
 	for _, m in pairs(Own.hereMutes) do
 		if not m.far and (m.c ~= c or (px - m.x) ^ 2 + (py - m.y) ^ 2 >= away) then m.far = true end
 	end
-	Own.hereWideTick()
 	if not timedOnly and Own.hereAutoAim(c, px, py) then aimed = true end
+	Own.hereWideTick()
 	if Own.hereOnN >= cap or Own.hereAllN == 0 then
 		Own.hereVendorTick(c, px, py, timedOnly)
 		Own.hereFlyTick(c, px, py, timedOnly)
@@ -19230,10 +19230,8 @@ function Own.hereAutoAim(c, px, py)
 		-- dropping it for that would flip the arrow. A line of the step the arrow leads to now (the live step, or the
 		-- one the step reorder shows) is the guide's own stop: the guide's arrow already leads there, and taking it
 		-- would fight the reorder.
-		-- With Autopilot on, a wide objective is the step's aside, never a side trip (Own.hereWide): a held one goes
-		-- back too (Autopilot turned on while the arrow held it).
 		local isMine = mine and e.goal == mine
-		if Own.AIM_KINDS[e.kind] and n < Plan.MAX and e.s ~= current and e.s ~= shown and not Own.hereWide(e)
+		if Own.AIM_KINDS[e.kind] and n < Plan.MAX and e.s ~= current and e.s ~= shown
 			and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e) and not Own.hereNever(e)
 				and (e.kind == "work" or (e.budget and not e.soon)))) then
 			local gx, gy = Own.hereWorkPlace(e, c)
@@ -19440,7 +19438,8 @@ end
 
 -- Whether goal is spread over a wide area (fork): a kill or collect objective of 2 or more that the compiler marked
 -- `spread` (an area objective: bears all over a zone), with real spawn areas, not exact points (an object). With
--- Autopilot on such a line is not a side trip for the arrow: the step's aside names it (Own.hereWideTick).
+-- Autopilot on, when the arrow does not take such a line (its worth-it rule), the step's aside names it
+-- (Own.hereWideTick), so the player can work on it as they pass.
 Own.wideGoals = setmetatable({}, { __mode = "k" })
 function Own.wideGoal(goal)
 	local w = Own.wideGoals[goal]
@@ -19452,14 +19451,15 @@ function Own.wideGoal(goal)
 	return w
 end
 
--- Line e is a wide objective the aside names instead of the arrow taking it (Autopilot on).
+-- Line e is a wide objective the aside may name (Autopilot on).
 function Own.hereWide(e)
 	local H = ns.Hands
 	return e.kind == "work" and Own.wideGoal(e.goal) and H ~= nil and H.HidesLine(e.kind) and true or false
 end
 
 -- The poll's pick of the step's aside (fork, Course/Aside.lua), its one writer: with Autopilot on, one wide objective
--- in reach (Own.hereWide) of another step than the one on screen, not skipped for good. A line whose mob the player
+-- in reach (Own.hereWide) of another step than the one on screen, not skipped for good, and not the line the arrow
+-- leads to (the arrow already says that one). A line whose mob the player
 -- sees wins; else the one named holds while it stays in reach, so the line does not flip; else the nearest. None
 -- while the lines are held (a flight, an instance) or another step is in view. Allocation-free unless the pick changes.
 function Own.hereWideTick()
@@ -19470,7 +19470,7 @@ function Own.hereWideTick()
 	if Own.hereVisible() then
 		for i = 1, Own.hereOnN do
 			local e = Own.hereOn[i]
-			if e.key and e.s ~= current and Own.hereWide(e) and not Own.hereNever(e) then
+			if e.key and e.s ~= current and e.goal ~= aim and Own.hereWide(e) and not Own.hereNever(e) then
 				if cur and e.key == cur.key then held = e end
 				if e.seen and not (pick and pick.seen) then
 					pick = e

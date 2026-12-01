@@ -21,7 +21,7 @@ The arrow takes a nearby objective only when the planner's worth-it rule passes 
 - A walk away from a line the arrow took puts off that objective only (`Own.handsRestId`). It rests until the live step changes, never for the zone. On a later leg the arrow takes it again only when the path passes near it.
 - Skip on the Route now strip puts the objective away for good on this character (`Engine.SkipHeldLine(true)`, `CharState().nearbyNever`). The guide's own step for it stays.
   With Autopilot off the list is not read, so the hints work as before.
-- A spread-out kill or collect objective (`Own.wideGoal`: `spread`, real spawn areas, a count of 2 or more) is not a side trip. The live step's quiet line names it (on a line of its own under the way to another zone), for example "Bear Heart: 2/8 · kill Bear as you meet them". The arrow keeps its course. The line reads the quest log, so the guide's own step later asks only for what is missing. The Course holds the line (`Course/Aside.lua`), and `Own.hereWideTick` is its one writer.
+- A spread-out kill or collect objective (`Own.wideGoal`: `spread`, real spawn areas, a count of 2 or more) follows the same worth-it rule. If the arrow does not take it, the live step's quiet line names it, for example "Bear Heart: 2/8 · kill Bear as you meet them". It shows on a line of its own under the way to another zone. The line reads the quest log, so the guide's own step later asks only for what is missing. The Course holds the line (`Course/Aside.lua`), and `Own.hereWideTick` is its one writer.
 
 With Autopilot off, the rows, the toast and the rests work as before.
 
