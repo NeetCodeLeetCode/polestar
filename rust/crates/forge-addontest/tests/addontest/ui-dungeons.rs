@@ -1362,6 +1362,7 @@ emit({ D.Quest("wailing-caverns", 1486).start.name, C.Npc(639).name })"#
 // levels; the Deadmines has none for the Horde; Blackmaw Hold is 55-60.
 const HEADS_UP: &str = r#"
 local DT, CT = Polestar.UI.DungeonToast, Polestar.UI.ClassToast
+Polestar.Set("fork.dungeonOffer", false) -- the heads-up as the maintainer has it; ui-dungeon-offer.rs has the fork's
 -- The Druid's own class quest heads-up (Cat Form at 20) stays out of these; the card waiting for
 -- one is tested with a card shown by hand.
 CT.Check = function() return false end

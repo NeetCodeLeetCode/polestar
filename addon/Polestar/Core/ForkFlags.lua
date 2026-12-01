@@ -198,3 +198,6 @@ Fork.Add({ id = "menuGroups", group = "window", order = 44, label = L["Fold the 
 Fork.Add({ id = "questPath", group = "window", order = 45, label = L["Route icons in the quest log"],
 	help = L["Each quest in the quest log and the tracker shows an icon: on your route, later, a dungeon quest, off your route, or skip. The hover says why. Off: the older guide mark and kept text."],
 	search = "quest log, tracker, icon, route, on route, later, dungeon, off route, skip, outgrown, kept, guide mark" })
+Fork.Add({ id = "dungeonOffer", group = "window", order = 46, label = L["Dungeon offer answers"],
+	help = L["The dungeon card keeps your answer for each dungeon: Pick up the quests, Not this one, or Ask me later, which asks once more. Install asks whether to offer dungeons at all, and Autopilot never starts a dungeon trip by itself. Off: the card as it was."],
+	search = "dungeon, offer, heads-up, card, quests, pick up, later, group, install, setup" })

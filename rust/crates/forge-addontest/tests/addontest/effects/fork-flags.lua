@@ -69,6 +69,7 @@ return {
 		["fork.setupPage"] = { probe = on("setupPage") },
 		["fork.menuGroups"] = { probe = on("menuGroups") },
 		["fork.questPath"] = { probe = on("questPath") },
+		["fork.dungeonOffer"] = { probe = on("dungeonOffer") },
 		["My features:All my features off"] = { press = true, probe = count },
 		["My features:Back to the defaults"] = { press = true, prepare = function() Polestar.Set("fork.routePicks", false) end, probe = count },
 	},
