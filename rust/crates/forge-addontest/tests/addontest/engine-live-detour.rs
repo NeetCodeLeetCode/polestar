@@ -636,6 +636,58 @@ fn with_autopilot_three_turned_down_lines_do_not_keep_the_arrow_from_weighing_a_
 	assert_eq!(hands[0][0], json!("1:1 5:1 1:1 6:1"), "with Autopilot the vermin on the way are taken: {hands:?}");
 }
 
+// Autopilot's aside (Course/Aside.lua, Own.hereWideTick): a spread-out objective of a later step, worth too little for
+// the arrow to take it (vermin 150 yd east of the way, worth 1 XP). The live step's quiet line names it, the arrow
+// keeps its course, and the line reads the quest log, so a kill on the way counts. Without Autopilot: no aside.
+const SPREAD: &str = "x = 52.6, y = 70, spread = true, spots = { { x = 52.6, y = 70, r = 40, n = 4 }, { x = 52.6, y = 60, r = 40, n = 4 } }";
+
+fn aside_run(hands: bool, xp: u32, extra: &str) -> Vec<Value> {
+	let setup = format!(
+		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = {xp}\n\
+		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{extra}\n{}",
+		if hands { HANDS } else { "" }
+	);
+	run(
+		&guide("", SPREAD, ""),
+		&setup,
+		r#"
+		local function aside() local v = E.GetStepView(E.GetLiveStep()); return v and v.aside or false end
+		emit({ wp = wp(), aside = aside() })
+		at(47.6, 62); at(47.6, 62)
+		emit({ wp = wp(), aside = aside() })
+		w.log[7].objectives[1].text = "Kobold Vermin slain: 9/10"; w.progress(7, 1, 9); stub.advance(1.2)
+		emit({ wp = wp(), aside = aside() })
+		w.progress(7, 1, 10); stub.advance(1.2)
+		emit({ wp = wp(), aside = aside() })"#,
+	)
+}
+
+#[test]
+fn with_autopilot_a_spread_objective_worth_little_is_a_quiet_line_and_the_arrow_keeps_its_course() {
+	let out = aside_run(true, 1, "");
+	let line = "Kobold Vermin slain: 8/10 · kill Kobold Vermin as you meet them";
+	assert_eq!(out[1], json!({ "wp": "1:1", "aside": line }), "in reach: one quiet line, the arrow stays with the wolves: {out:?}");
+	assert_eq!(out[2]["aside"], "Kobold Vermin slain: 9/10 · kill Kobold Vermin as you meet them", "a kill on the way counts: {out:?}");
+	assert_eq!(out[2]["wp"], "1:1", "{out:?}");
+	assert_eq!(out[3]["aside"], false, "done: the line goes: {out:?}");
+}
+
+// The same objective worth the walk: the arrow's one worth-it rule takes it, and the arrow says it, so no aside.
+#[test]
+fn with_autopilot_a_spread_objective_worth_the_walk_is_taken_and_has_no_aside() {
+	let out = aside_run(true, 400, WIDE);
+	assert_eq!(out[1], json!({ "wp": V, "aside": false }), "{out:?}");
+}
+
+#[test]
+fn without_autopilot_a_spread_objective_has_no_aside() {
+	let out = aside_run(false, 1, "");
+	for o in &out {
+		assert_eq!(o["aside"], false, "{out:?}");
+	}
+}
+
 #[test]
 fn turning_autopilot_off_with_more_lines_kept_leaves_at_most_three_rows() {
 	let low = |q: u32, y: u32| format!(r#"{{ title = "Low {q}", goals = {{ {{ t = "kill", target = "Rat {q}", npc = {q}, count = 5, quest = {q}, oi = 1, map = 1429, x = 51, y = {y} }} }} }},"#);
@@ -658,4 +710,52 @@ fn turning_autopilot_off_with_more_lines_kept_leaves_at_most_three_rows() {
 	);
 	assert!(out[0]["kept"].as_i64().unwrap() > 3, "with Autopilot more lines are kept: {out:?}");
 	assert_eq!(out[0]["rows"], 3, "Autopilot off: at most three rows: {out:?}");
+}
+
+// The window re-renders the step when its signature changes: the aside's count is part of it, so a kill on the way
+// updates the quiet line, in a fight too (the poll waits for the fight to end).
+#[test]
+fn with_autopilot_a_kill_on_the_way_updates_the_aside_in_the_window() {
+	let setup = format!(
+		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1\n\
+		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}"
+	);
+	let out = run(
+		&guide("", SPREAD, ""),
+		&setup,
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		local n = 0
+		Polestar.On("STEP_UPDATED", function() n = n + 1 end)
+		UnitAffectingCombat = function() return true end
+		w.log[7].objectives[1].text = "Kobold Vermin slain: 9/10"; w.progress(7, 1, 9); stub.advance(1.2)
+		emit(n)"#,
+	);
+	assert!(out[0].as_i64().unwrap() >= 1, "the step view updates for the aside's count: {out:?}");
+}
+
+// The guide reaches the objective's own step: its goal line says it, so the aside goes at once, not at the next poll
+// (in a fight the poll waits).
+#[test]
+fn with_autopilot_the_aside_goes_when_the_step_becomes_the_objectives_own() {
+	let setup = format!(
+		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1\n\
+		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}"
+	);
+	let out = run(
+		&guide("", SPREAD, ""),
+		&setup,
+		r#"
+		local function aside() local v = E.GetStepView(E.GetLiveStep()); return v and v.aside or false end
+		at(47.6, 62); at(47.6, 62)
+		local before = aside()
+		UnitAffectingCombat = function() return true end
+		w.finish(33); at(47.6, 85); at(47.6, 85); at(47.6, 85)
+		emit({ before = before, step = E.GetLiveStep(), after = aside() })"#,
+	);
+	assert!(out[0]["before"].is_string(), "the aside shows on the wolves' step: {out:?}");
+	assert_eq!(out[0]["step"], 5, "{out:?}");
+	assert_eq!(out[0]["after"], false, "the vermin's own step: no aside, in a fight too: {out:?}");
 }

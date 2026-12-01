@@ -13,6 +13,18 @@ With Autopilot on, the route decides and the screen informs. These prompts stay 
 
 Sell, repair, rune, flight path and gathering reminders stay as they are. They are not route choices.
 
+## Nearby objectives with Autopilot
+
+The arrow takes a nearby objective only when the planner's worth-it rule passes (`Own.hereAutoAim`, `Plan.Best`).
+
+- The poll keeps room for the hidden route lines (`Own.hereCap`). The planner weighs every line in reach, not only the first three.
+- A walk away from a line the arrow took puts off that objective only (`Own.handsRestId`). It rests until the live step changes, never for the zone. On a later leg the arrow takes it again only when the path passes near it.
+- Skip on the Route now strip puts the objective away for good on this character (`Engine.SkipHeldLine(true)`, `CharState().nearbyNever`). The guide's own step for it stays.
+  With Autopilot off the list is not read, so the hints work as before.
+- A spread-out kill or collect objective (`Own.wideGoal`: `spread`, real spawn areas, a count of 2 or more) follows the same worth-it rule. If the arrow does not take it, the live step's quiet line names it, for example "Bear Heart: 2/8 · kill Bear as you meet them". It shows on a line of its own under the way to another zone. The line reads the quest log, so the guide's own step later asks only for what is missing. The Course holds the line (`Course/Aside.lua`), and `Own.hereWideTick` is its one writer.
+
+With Autopilot off, the rows, the toast and the rests work as before.
+
 If "Take nearby objectives" is off, nothing takes the lines, so the rows keep showing.
 
 With Autopilot off, every prompt works as before.

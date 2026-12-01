@@ -11416,6 +11416,9 @@ local function signature()
 		local _, focus = stepGroups(current)
 		n = n + 1
 		sigParts[n] = "focus" .. tostring(focus)
+		-- The step's aside (fork, Own.asideText): its count from the log updates the view, in a fight too.
+		n = n + 1
+		sigParts[n] = Own.asideText() or "-"
 		-- The along goals listed under the step (Engine.GetAlong): their progress updates the view.
 		for _, s in ipairs(Own.marksOf().along) do
 			if Own.alongListed(s) then
@@ -16255,6 +16258,7 @@ function Own.stepView(i)
 		along = step.along, label = step.label,
 		why = (passed and not held) and passed or Own.stepWhy(step, goals),
 		chosen = type(step.chosen) == "string" and step.chosen or nil,
+		aside = status == "current" and i == computed and Own.asideText() or nil,
 		section = Engine.GetSection(i),
 	}
 end
@@ -18669,7 +18673,10 @@ end
 -- the poll never measures the candidates or the radius from before.
 function Own.hereTick(c, px, py)
 	if Own.hereQueued then Own.hereLater() end
-	if Own.hereOnN == 0 and Own.hereAllN == 0 and Own.hereFlyN == 0 and Own.hereGatherN == 0 and Own.hereVendorN == 0 then return false end
+	if Own.hereOnN == 0 and Own.hereAllN == 0 and Own.hereFlyN == 0 and Own.hereGatherN == 0 and Own.hereVendorN == 0 then
+		Own.hereWideTick()
+		return false
+	end
 	-- On a taxi, boat or zeppelin, in an instance, hearthing or the live
 	-- step's escort: the lines shown hide and wait (Own.hereHeld), no new one
 	-- comes, nothing goes by distance or time, nothing counts as left. Back,
@@ -18683,6 +18690,7 @@ function Own.hereTick(c, px, py)
 		if not Own.hereHeld then
 			Own.hereHeld = true
 			if Own.hereOnN > 0 then ns.Fire("WHILE_HERE_CHANGED") end
+			Own.hereWideTick()
 		end
 		return false
 	end
@@ -18751,6 +18759,7 @@ function Own.hereTick(c, px, py)
 		if not m.far and (m.c ~= c or (px - m.x) ^ 2 + (py - m.y) ^ 2 >= away) then m.far = true end
 	end
 	if not timedOnly and Own.hereAutoAim(c, px, py) then aimed = true end
+	Own.hereWideTick()
 	if Own.hereOnN >= cap or Own.hereAllN == 0 then
 		Own.hereVendorTick(c, px, py, timedOnly)
 		Own.hereFlyTick(c, px, py, timedOnly)
@@ -19425,6 +19434,77 @@ function Own.hereNever(e)
 	if type(t) ~= "table" or t[e.key] ~= true then return false end
 	local H = ns.Hands
 	return H ~= nil and H.HidesLine(e.kind)
+end
+
+-- Whether goal is spread over a wide area (fork): a kill or collect objective of 2 or more that the compiler marked
+-- `spread` (an area objective: bears all over a zone), with real spawn areas, not exact points (an object). With
+-- Autopilot on, when the arrow does not take such a line (its worth-it rule), the step's aside names it
+-- (Own.hereWideTick), so the player can work on it as they pass.
+Own.wideGoals = setmetatable({}, { __mode = "k" })
+function Own.wideGoal(goal)
+	local w = Own.wideGoals[goal]
+	if w == nil then
+		w = (goal.t == "kill" or goal.t == "collect") and goal.spread == true and goal.spots ~= nil
+			and (tonumber(goal.count) or 0) >= 2 and not Spots.exact(goal)
+		Own.wideGoals[goal] = w
+	end
+	return w
+end
+
+-- Line e is a wide objective the aside may name (Autopilot on).
+function Own.hereWide(e)
+	local H = ns.Hands
+	return e.kind == "work" and Own.wideGoal(e.goal) and H ~= nil and H.HidesLine(e.kind) and true or false
+end
+
+-- The poll's pick of the step's aside (fork, Course/Aside.lua), its one writer: with Autopilot on, one wide objective
+-- in reach (Own.hereWide) of another step than the one on screen, not skipped for good, and not the line the arrow
+-- leads to (the arrow already says that one). A line whose mob the player
+-- sees wins; else the one named holds while it stays in reach, so the line does not flip; else the nearest. None
+-- while the lines are held (a flight, an instance) or another step is in view. Allocation-free unless the pick changes.
+function Own.hereWideTick()
+	local C = ns.Course
+	if not (C and C.SetAside) then return end
+	local cur = C.Aside()
+	local pick, held = nil, nil
+	if Own.hereVisible() then
+		for i = 1, Own.hereOnN do
+			local e = Own.hereOn[i]
+			if e.key and e.s ~= current and e.goal ~= aim and Own.hereWide(e) and not Own.hereNever(e) then
+				if cur and e.key == cur.key then held = e end
+				if e.seen and not (pick and pick.seen) then
+					pick = e
+				elseif not pick or (not pick.seen and (e.d or math.huge) < (pick.d or math.huge)) then
+					pick = e
+				end
+			end
+		end
+		if held and not (pick and pick.seen and not held.seen) then pick = held end
+	end
+	if (cur and cur.key) == (pick and pick.key) then return end
+	local npcs = pick and pick.npcs
+	local a = pick and { key = pick.key, goal = pick.goal, step = pick.s, npc = type(npcs) == "table" and npcs[1] or nil } or nil
+	if C.SetAside("whileHere", a) and current then ns.Fire("STEP_UPDATED", current) end
+end
+
+-- The aside's words for the step view, from the quest log at each render: "Bear Heart: 2/8 · kill Bear as you meet
+-- them". Nil without an aside, while the lines are held, or once the objective is done.
+function Own.asideText()
+	local C = ns.Course
+	local a = C and C.Aside and C.Aside()
+	-- The step on screen became the objective's own: its goal line says it (until the next poll moves the aside).
+	if not a or a.step == current or not Own.hereVisible() then return nil end
+	local goal = a.goal
+	local q, oi = goal.quest, goal.oi
+	local objs = q and oi and Compat().GetQuestObjectives(q)
+	local o = objs and objs[oi]
+	if o and o.finished then return nil end
+	local _, subject = describe(goal, a.step)
+	local mob = goal.t == "kill" and subject or (a.npc and ns.Names and ns.Names.Npc(a.npc)) or nil
+	local text = o and o.text ~= "" and o.text or subject
+	if not text or text == "" then return nil end
+	if not mob or mob == "" or mob == text then return text end
+	return text .. " · " .. L["kill %s as you meet them"]:format(mob)
 end
 
 -- Whether the Course says line e rests (the arrow let it go, a walk away from it, or the player's "not now").
