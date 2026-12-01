@@ -114,6 +114,8 @@ pub struct Scene {
 	before: String,
 	/// Lua run after the login: the guides, `QUEST` and `SCN.config`.
 	body: String,
+	/// Lua run once the kit is loaded: fuzz kinds of the scene.
+	after: &'static str,
 	saved: String,
 	login: bool,
 }
@@ -129,6 +131,7 @@ impl Scene {
 			before: WORLD.into(),
 			body: [TEST_PACK, TEST_SOURCE, guide, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, r#"Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#]
 				.join("\n"),
+			after: "",
 			saved: r#"PolestarCharDB = { schema = 1, guide = "test/way" }"#.into(),
 			login: false,
 		}
@@ -139,35 +142,95 @@ impl Scene {
 	/// registered: `test/far` (its arrow in Far Isle), `test/zone`, `test/near`, `test/fields` (the zone guide of
 	/// Merrow Fields, its arrow 90,90 there), `test/low` and `test/merrow`. Open one with `E.SetGuide(...)` in `setup`.
 	pub fn cards() -> Scene {
-		let codex = crate::codex::fixture("free-mode.json");
-		let mut frames: Vec<(&String, &serde_json::Value)> = codex["frames"].as_object().unwrap().iter().collect();
-		frames.sort_by_key(|(id, _)| id.parse::<u64>().unwrap_or(u64::MAX));
-		let maps = frames
-			.into_iter()
-			.map(|(id, f)| {
-				format!(
-					"w.addMap({id}, {{ name = {}, c = {}, left = {}, right = {}, top = {}, bottom = {} }})",
-					serde_json::to_string(&codex["zones"][id.as_str()]["name"]).unwrap(),
-					f["c"],
-					f["left"],
-					f["right"],
-					f["top"],
-					f["bottom"]
-				)
-			})
-			.collect::<Vec<_>>()
-			.join("\n");
-		let pack = CARDS_PACK.with(|p| p.stub_lua.clone());
 		Scene {
-			before: format!(
-				"{pack}\nlocal w = stub.world\n{maps}\nw.level, w.race, w.raceName, w.faction = 20, \"Human\", \"Human\", \"Alliance\"\nw.class, w.className = \"WARRIOR\", \"Warrior\"\nw.moveTo(9001, 10, 90)\nw.complete({{ 7001, 7002, 7003, 7004, 7005, 7106, 7110 }})"
-			),
+			before: codex_world("w.moveTo(9001, 10, 90)\nw.complete({ 7001, 7002, 7003, 7004, 7005, 7106, 7110 })"),
 			body: [TEST_PACK, CARD_GUIDES, "stub.advance(0.5)", r#"Polestar.Set("fork.betterWay", false)"#, "QUEST = {}", "SCN_CONFIG = { map = 9001, sx = 20, sy = 20 }"].join("\n"),
+			after: "",
+			saved: String::new(),
+			login: true,
+		}
+	}
+
+	/// The same character at the middle of Hale's Reach with no quest done, for Free mode (the character's own quest
+	/// log as a guide, Polestar_FreeMode). `take(7001, 7002, ...)` puts quests of the codex in the log and `F` is
+	/// `Polestar.Free`; start it with `F.Start()` in `setup`. The player does the work of the quest the arrow names
+	/// (`byQuest`) and turns it in at its giver. Events of its own are fuzz kinds `pin`, `leaveout` and `take`.
+	pub fn free() -> Scene {
+		Scene {
+			before: codex_world("w.moveTo(9001, 50, 50)"),
+			body: [TEST_PACK, "stub.advance(0.5)", FREE_HELPERS, "QUEST = {}", "SCN_CONFIG = { map = 9001, sx = 20, sy = 20 }"].join("\n"),
+			after: FREE_FUZZ,
 			saved: String::new(),
 			login: true,
 		}
 	}
 }
+
+/// The world of the card tests: the maps of the synthetic codex, a level 20 Human Warrior, and `extra` Lua (where it
+/// stands, what is done).
+fn codex_world(extra: &str) -> String {
+	let codex = crate::codex::fixture("free-mode.json");
+	let mut frames: Vec<(&String, &serde_json::Value)> = codex["frames"].as_object().unwrap().iter().collect();
+	frames.sort_by_key(|(id, _)| id.parse::<u64>().unwrap_or(u64::MAX));
+	let maps = frames
+		.into_iter()
+		.map(|(id, f)| {
+			format!(
+				"w.addMap({id}, {{ name = {}, c = {}, left = {}, right = {}, top = {}, bottom = {} }})",
+				serde_json::to_string(&codex["zones"][id.as_str()]["name"]).unwrap(),
+				f["c"],
+				f["left"],
+				f["right"],
+				f["top"],
+				f["bottom"]
+			)
+		})
+		.collect::<Vec<_>>()
+		.join("\n");
+	let pack = CARDS_PACK.with(|p| p.stub_lua.clone());
+	format!("{pack}\nlocal w = stub.world\n{maps}\nw.level, w.race, w.raceName, w.faction = 20, \"Human\", \"Human\", \"Alliance\"\nw.class, w.className = \"WARRIOR\", \"Warrior\"\n{extra}")
+}
+
+/// Free mode's helpers (as free-mode.rs): the quests of the codex as the log takes them, and `take`.
+const FREE_HELPERS: &str = r#"
+E, F = Polestar.Engine, Polestar.Free
+local Q = {
+	[7001] = { { text = "Ridge Gnoll slain: 0/5", required = 5 } },
+	[7002] = { { text = "Boar Tusk: 0/4", required = 4, type = "item" } },
+	[7003] = { { text = "Marsh Lurker slain: 0/6", required = 6 } },
+	[7005] = { { text = "Gnoll Ear: 0/6", required = 6, type = "item" } },
+	[7006] = { { text = "Field Rat slain: 0/5", required = 5 } },
+	[7007] = { { text = "Ridge Gnoll slain: 0/3", required = 3 } },
+}
+local TITLE = { [7001] = "Gnoll Trouble", [7002] = "Boar Hunt", [7003] = "Lurkers in the Marsh", [7005] = "Gnoll Ears",
+	[7006] = "Rat Problem", [7007] = "Gnoll Bounty" }
+FREE_QUESTS = { 7001, 7002, 7003, 7005, 7006, 7007 }
+function take(...)
+	for _, q in ipairs({ ... }) do if not stub.world.log[q] and not stub.world.completed[q] then stub.world.accept(q, Q[q], TITLE[q]) end end
+	stub.advance(1)
+end
+"#;
+
+/// The fuzz kinds of the Free scene, registered once the kit is loaded: the player pins a quest, leaves one out or
+/// takes another from the board.
+const FREE_FUZZ: &str = r#"
+local function quest(r) return FREE_QUESTS[r(1, #FREE_QUESTS)] end
+function SCN.FUZZ.pin(r, at)
+	local q = quest(r)
+	return { { at = at, kind = "call", fn = function() if stub.world.log[q] then F.Pin(q, true) end end } }
+end
+function SCN.FUZZ.unpin(r, at)
+	return { { at = at, kind = "call", fn = function() local q = F.Pinned(); if q then F.Pin(q, false) end end } }
+end
+function SCN.FUZZ.leaveout(r, at)
+	local q = quest(r)
+	return { { at = at, kind = "call", fn = function() if stub.world.log[q] then F.LeaveOut(q, true) end end } }
+end
+function SCN.FUZZ.take(r, at)
+	local q = quest(r)
+	return { { at = at, kind = "call", fn = function() take(q) end } }
+end
+"#;
 
 /// The guides of the card scene.
 const CARD_GUIDES: &str = r#"
@@ -203,6 +266,7 @@ pub fn played_in(scene: &Scene, setup: &str, options: &str, seconds: u32) -> Pla
 		setup,
 		SCENARIO.as_str(),
 		"if SCN_CONFIG then SCN.config(SCN_CONFIG) end",
+		scene.after,
 		&format!("local r = SCN.play({{ quest = QUEST, seconds = {seconds}, {options} }}); emit(SCN.report(r, 6)); emit(r.stats)"),
 	]
 	.join("\n");

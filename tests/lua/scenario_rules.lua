@@ -166,3 +166,34 @@ SCN.rule("hardcore-no-high-quests",
 			return ("the ranking counted %d quests at the place, a Hardcore character may count %d"):format(n.counted, n.allowed)
 		end
 	end)
+
+-- Free mode: the character's own quest log as a guide (Polestar_FreeMode).
+SCN.rule("free-leaves-out-quests",
+	"Free mode's arrow never leads to a quest the player left out",
+	function(f)
+		local q = f.freeMode and f.arrow and f.arrow.quest
+		if q and f.freeOut[q] then return ("the arrow led to quest %d, which the player left out"):format(q) end
+	end)
+
+SCN.rule("free-pin-first",
+	"a pinned quest in the log is the quest Free mode's arrow leads to",
+	function(f, h)
+		if not (f.freeMode and f.freePin and f.freePinOpen and f.arrow and f.arrow.quest) then return end
+		-- A second and a half of grace after a pin or a new arrival: the plan looks again at the next tick.
+		for i = 0, 2 do
+			local x = prev(h, i)
+			if not (x and x.freePin == f.freePin and x.freePinOpen and x.arrow and x.arrow.quest and x.arrow.quest ~= f.freePin) then return end
+		end
+		return ("the arrow led to quest %d for 1.5 s while quest %d was pinned"):format(f.arrow.quest, f.freePin)
+	end)
+
+SCN.rule("free-arrow-in-log",
+	"Free mode's arrow never leads to a quest that is not in the log",
+	function(f, h)
+		if not (f.freeMode and f.arrow and f.arrow.quest and not f.arrow.open) then return end
+		for i = 1, 2 do
+			local x = prev(h, i)
+			if not (x and x.arrow and x.arrow.quest == f.arrow.quest and not x.arrow.open) then return end
+		end
+		return ("the arrow led to quest %d for 1.5 s and it is not in the log"):format(f.arrow.quest)
+	end)
