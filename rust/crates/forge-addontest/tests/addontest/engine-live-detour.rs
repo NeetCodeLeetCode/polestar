@@ -621,9 +621,7 @@ fn with_autopilot_three_turned_down_lines_do_not_keep_the_arrow_from_weighing_a_
 	// reach. The vermin on the way come in reach later. Without Autopilot only three lines are weighed, so the guide
 	// walks to the wolves and comes back for the vermin; with Autopilot the hidden lines get room and the vermin on the
 	// way are taken first.
-	let low = |q: u32, y: u32| {
-		format!(r#"{{ title = "Low {q}", goals = {{ {{ t = "kill", target = "Rat {q}", npc = {q}, count = 5, quest = {q}, oi = 1, map = 1429, x = 51, y = {y} }} }} }},"#)
-	};
+	let low = |q: u32, y: u32| format!(r#"{{ title = "Low {q}", goals = {{ {{ t = "kill", target = "Rat {q}", npc = {q}, count = 5, quest = {q}, oi = 1, map = 1429, x = 51, y = {y} }} }} }},"#);
 	let extra = [low(61, 44), low(62, 45), low(63, 46)].concat();
 	let g = guide("", ON_THE_WAY, &extra);
 	let setup = format!(
