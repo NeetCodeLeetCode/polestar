@@ -94,7 +94,7 @@ local function adviceLines(add)
 	local RAC, RA, E = UI.RouteAdviceCard, ns.RouteAdvice, ns.Engine
 	if not (RAC and RA) then return end
 	local enabled = RAC.Enabled()
-	add(("Route advice: %s%scard %s"):format(F.onOff(ns.Get("behavior.routeAdvice") == true), SEP, enabled and "can show" or (ns.Hands and ns.Hands.On() and "is quiet: Autopilot decides (Hands off with Autopilot)" or "is off (needs the setting on and a level-range guide)")))
+	add(("Route advice: %s%scard %s"):format(F.onOff(ns.Get("behavior.routeAdvice") == true), SEP, enabled and "can show" or (ns.Hands and ns.Hands.On() and not RAC.Hardcore() and "is quiet: Autopilot decides (Hands off with Autopilot)" or "is off (needs the setting on and a level-range guide)")))
 	if not enabled then return end
 	local pace, told = RAC.Pacing()
 	local now = GetTime and GetTime() or 0
