@@ -136,10 +136,13 @@ local function ageOf(q)
 	return taken[q] and now() - taken[q] or nil
 end
 
+function RAC.Hardcore() return ns.FastestXP ~= nil and ns.FastestXP.Hardcore() == true end
+
 function RAC.Enabled()
 	local E = ns.Engine
-	-- Autopilot with its hands off never asks about a quest the player carries (Core/Hands.lua).
-	if ns.Hands and ns.Hands.On() then return false end
+	-- Autopilot with its hands off never asks about a quest the player carries (Core/Hands.lua). A Hardcore character keeps
+	-- the card, as it keeps the Next stop card: nothing decides for that character.
+	if ns.Hands and ns.Hands.On() and not RAC.Hardcore() then return false end
 	return ns.Get("behavior.routeAdvice") == true and E ~= nil and E.IsLeveling ~= nil and E.IsLeveling() == true
 end
 

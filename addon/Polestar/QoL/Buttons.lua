@@ -1714,7 +1714,8 @@ local function hereAimed()
 	if not (E and E.GetWhileHereList and E.GetWaypoint) then return nil end
 	local wp = E.GetWaypoint()
 	if type(wp) ~= "table" or wp.goalIndex == nil then return nil end
-	for _, v in ipairs(E.GetWhileHereList()) do
+	-- Every line, the ones Autopilot's hands off hides from the rows too: the arrow can point at one it took by itself.
+	for _, v in ipairs(E.GetWhileHereList(true)) do
 		if v.step == wp.stepIndex and v.index == wp.goalIndex then
 			return (v.t == "kill" or v.t == "collect" or NPC_VERBS[v.t]) and QoL.Open(v) and v or nil
 		end

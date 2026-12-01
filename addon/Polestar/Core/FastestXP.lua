@@ -31,7 +31,7 @@ ns.RegisterDefaults("behavior", { fastestXp = false })
 -- hardcore = "leave": a Hardcore character keeps its own value. A key no module registered (its addon is not
 -- loaded) is passed over.
 -- The switch's help, the one text Quick settings and the Options row both show.
-FX.HELP = L["Sets up your leveling for speed. The arrow takes nearby objectives and puts your next steps in the order that pays XP soonest. Slow and grey quests are skipped, and a card suggests where to go next. Off puts back what it changed."]
+FX.HELP = L["Sets up your leveling for speed. The arrow takes nearby objectives and puts your next steps in the order that pays XP soonest. Slow and grey quests are skipped, and the route moves on to the next place by itself, with a Back button. Off puts back what it changed."]
 
 FX.LEVERS = {
 	{ key = "behavior.whileHere", value = true, group = "here", label = L["Dynamic Questing"] },

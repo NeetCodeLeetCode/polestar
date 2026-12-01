@@ -89,7 +89,7 @@ table.insert(K.Pages, 2, {
 			choices = function()
 				return {
 					{ value = "recommended", name = L["Recommended"],
-						desc = L["Autopilot plays the fast route for you. The arrow takes nearby objectives, your next steps go in the order that pays XP soonest, and a card suggests where to go next."] },
+						desc = L["Autopilot plays the fast route for you. The arrow takes nearby objectives, your next steps go in the order that pays XP soonest, and the route moves on to the next place by itself, with a Back button."] },
 					{ value = "custom", name = L["Customize"],
 						desc = L["Start from Recommended. The next page lists the main choices."] },
 					{ value = "power", name = L["Power user"],

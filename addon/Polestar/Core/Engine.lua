@@ -18910,11 +18910,15 @@ end
 -- one, or while the window looks at another step than the live one). With
 -- Autopilot's hands off (Core/Hands.lua) the lines the arrow takes by itself
 -- (Own.AIM_KINDS) are not in it: Own.handsAt then maps a place in this list to
--- the line's place in Own.hereOn, which the click and the dismiss read.
-function Engine.GetWhileHereList()
+-- the line's place in Own.hereOn, which the click and the dismiss read. all: every line, hidden or not, and no map of
+-- places (for the pieces that follow the line the arrow took, like the target button).
+function Engine.GetWhileHereList(all)
 	local out, at = {}, nil
-	if not Own.hereVisible() then Own.handsAt = nil return out end
-	local Hands = ns.Hands
+	if not Own.hereVisible() then
+		if not all then Own.handsAt = nil end
+		return out
+	end
+	local Hands = not all and ns.Hands or nil
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
 		if Hands and Hands.HidesLine(e.kind, e) then
@@ -18925,13 +18929,16 @@ function Engine.GetWhileHereList()
 			if at then at[#out] = i end
 		end
 	end
-	Own.handsAt = at
+	if not all then Own.handsAt = at end
 	return out
 end
 
--- The first line (Engine.GetWhileHereList's first), or nil.
+-- The first line (Own.hereOn's first, whatever Autopilot's hands off hides from the list above), or nil. The quest item
+-- button, the log read and the map pin of the line the arrow took read it: the line the arrow leads to is the one they
+-- must follow, so they keep it with the lines hidden.
 function Engine.GetWhileHere()
-	return Engine.GetWhileHereList()[1]
+	if not Own.hereVisible() then return nil end
+	return Own.hereViewOf(Own.hereOn[1])
 end
 
 -- A place in Engine.GetWhileHereList's list as its place in Own.hereOn (the same one unless lines are hidden).
