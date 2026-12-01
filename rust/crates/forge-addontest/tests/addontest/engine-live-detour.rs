@@ -705,3 +705,50 @@ fn turning_autopilot_off_with_more_lines_kept_leaves_at_most_three_rows() {
 	assert!(out[0]["kept"].as_i64().unwrap() > 3, "with Autopilot more lines are kept: {out:?}");
 	assert_eq!(out[0]["rows"], 3, "Autopilot off: at most three rows: {out:?}");
 }
+
+// The window re-renders the step when its signature changes: the aside's count is part of it, so a kill on the way
+// updates the quiet line, in a fight too (the poll waits for the fight to end).
+#[test]
+fn with_autopilot_a_kill_on_the_way_updates_the_aside_in_the_window() {
+	let setup = format!(
+		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400\n\
+		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}"
+	);
+	let out = run(
+		&guide("", SPREAD, ""),
+		&setup,
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		local n = 0
+		Polestar.On("STEP_UPDATED", function() n = n + 1 end)
+		UnitAffectingCombat = function() return true end
+		w.log[7].objectives[1].text = "Kobold Vermin slain: 9/10"; w.progress(7, 1, 9); stub.advance(1.2)
+		emit(n)"#,
+	);
+	assert!(out[0].as_i64().unwrap() >= 1, "the step view updates for the aside's count: {out:?}");
+}
+
+// The guide reaches the objective's own step: its goal line says it, so the aside goes at once, not at the next poll.
+#[test]
+fn with_autopilot_the_aside_goes_when_the_step_becomes_the_objectives_own() {
+	let setup = format!(
+		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400\n\
+		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}"
+	);
+	let out = run(
+		&near("", SPREAD, ""),
+		&setup,
+		r#"
+		local function aside() local v = E.GetStepView(E.GetLiveStep()); return v and v.aside or false end
+		at(47.6, 62); at(47.6, 62)
+		local before = aside()
+		UnitAffectingCombat = function() return true end
+		w.finish(33); stub.advance(0.1)
+		emit({ before = before, step = E.GetLiveStep(), after = aside() })"#,
+	);
+	assert!(out[0]["before"].is_string(), "the aside shows on the wolves' step: {out:?}");
+	assert_eq!(out[0]["step"], 2, "{out:?}");
+	assert_eq!(out[0]["after"], false, "the vermin's own step: no aside, in a fight too: {out:?}");
+}

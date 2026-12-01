@@ -11416,6 +11416,9 @@ local function signature()
 		local _, focus = stepGroups(current)
 		n = n + 1
 		sigParts[n] = "focus" .. tostring(focus)
+		-- The step's aside (fork, Own.asideText): its count from the log updates the view, in a fight too.
+		n = n + 1
+		sigParts[n] = Own.asideText() or "-"
 		-- The along goals listed under the step (Engine.GetAlong): their progress updates the view.
 		for _, s in ipairs(Own.marksOf().along) do
 			if Own.alongListed(s) then
@@ -19467,7 +19470,7 @@ function Own.hereWideTick()
 	if Own.hereVisible() then
 		for i = 1, Own.hereOnN do
 			local e = Own.hereOn[i]
-			if e.s ~= current and Own.hereWide(e) and not Own.hereNever(e) then
+			if e.key and e.s ~= current and Own.hereWide(e) and not Own.hereNever(e) then
 				if cur and e.key == cur.key then held = e end
 				if e.seen and not (pick and pick.seen) then
 					pick = e
@@ -19489,7 +19492,8 @@ end
 function Own.asideText()
 	local C = ns.Course
 	local a = C and C.Aside and C.Aside()
-	if not a or not Own.hereVisible() then return nil end
+	-- The step on screen became the objective's own: its goal line says it (until the next poll moves the aside).
+	if not a or a.step == current or not Own.hereVisible() then return nil end
 	local goal = a.goal
 	local q, oi = goal.quest, goal.oi
 	local objs = q and oi and Compat().GetQuestObjectives(q)

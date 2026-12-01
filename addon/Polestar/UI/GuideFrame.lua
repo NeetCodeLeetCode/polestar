@@ -3193,10 +3193,13 @@ GF.Part(function(GF)
 		-- Under the header: why a step that depends on what the player does
 		-- holds nothing for them now (the Engine's `why`, #942), else the way
 		-- to a live step's work in another zone (its `travel` line, #4467), else why a
-		-- planner put it here (Free mode's first quest: `chosen`), else a
+		-- planner put it here (Free mode's first quest: `chosen`). A
 		-- spread-out objective to work on as the player passes (fork,
-		-- Autopilot: the Engine's `aside`).
-		local why = view.why or view.travel or view.chosen or view.aside
+		-- Autopilot: the Engine's `aside`) goes on a line after it.
+		local why = view.why or view.travel or view.chosen
+		-- The aside joins the way or the planner's reason on a line of its own (passing through a zone is when it
+		-- helps most); a step that holds nothing keeps its one reason.
+		if view.aside and not view.why then why = why and (why .. "\n" .. view.aside) or view.aside end
 		person.Why:SetText(why or "")
 		person.Why:SetShown(why ~= nil)
 		local E = Engine()
