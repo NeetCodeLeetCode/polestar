@@ -16,6 +16,7 @@
 --   ql.quests[id] = { title = "...", level = 12, elite = false }  -- what the client knows
 --   ql.native = true                     -- log and tracker prefix the level themselves (camelot)
 --   ql.log = { id, ... }                 -- quests in the log, in order
+--   ql.logWidth = 4000                   -- the width of a log title (default 200), before the first update
 --   ql.updateLog()                       -- QuestLogQuests_Update()
 --   ql.logText(id) -> title text in the log
 --   ql.hoverLog(id) -> GameTooltip's lines with the cursor on its row (QuestMapLogTitleButton_OnEnter)
@@ -99,7 +100,7 @@ QuestScrollFrame = CreateFrame("Frame", "QuestScrollFrame")
 QuestScrollFrame.titleFramePool = newPool(function()
 	local b = CreateFrame("Button", nil, QuestScrollFrame)
 	b.Text = b:CreateFontString()
-	b.Text:SetWidth(200)
+	b.Text:SetWidth(ql.logWidth or 200) -- the stub counts the characters of a |T..|t escape, the client draws an icon
 	return b
 end)
 
