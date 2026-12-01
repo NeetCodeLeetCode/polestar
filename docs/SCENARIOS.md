@@ -28,9 +28,12 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `no-card-while-busy` | A Next stop card, a Route advice card or a trip by itself does not start while the player is in combat, dead, in an instance or on a flight. |
 | `autopilot-asks-nothing` | With Autopilot's hands off, the On the way toast and the cards that ask the player to choose stay quiet. A Hardcore character keeps the card. |
 | `reroute-clears-the-bar` | A card or trip names another place only when it pays 1.5 times what staying pays, and another zone only when it pays 1.5 times the open guide's own zone. |
+| `hardcore-no-trip-by-itself` | A Hardcore character is never sent on a trip by itself. |
+| `hardcore-no-deathskip` | The arrow never leads a Hardcore character to a `die` goal. |
+| `hardcore-no-high-quests` | A Hardcore character's Next stop ranking counts no escort and no quest more than 2 levels above the player. |
 | `arrow-target-visible` (pending) | Whenever the arrow leads to a line it took, the strip says where. It stays pending until the fix lands. |
 
-A pending rule runs only in a test that names it, so the default set stays green.
+`HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule runs only in a test that names it, so the default set stays green.
 
 ## Add a rule
 
@@ -58,4 +61,3 @@ Every scenario and every random evening checks the new rule at once.
 
 - Free mode and its sync quest mode: they need the codex fixture of `free-mode.rs`.
 - The Route advice card: its frames are in the kit (`card = "routeadvice"`) but no scene gives it quests to judge.
-- Hardcore: set `C_GameRules.IsHardcoreActive` in `setup` and add a rule for the reroute limits.

@@ -62,6 +62,26 @@ pub const AUTOPILOT_ON: &str = r#"Polestar.Set("behavior.fastestXp", true); stub
 /// the vermin as a line it took, as in the tests of ui-on-the-way.rs.
 pub const HANDS_OFF: &str = r#"Polestar.FastestXP.On = function() return true end; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)"#;
 
+/// Setup Lua: a Hardcore character (`C_GameRules.IsHardcoreActive`, what the addon reads).
+pub const HARDCORE: &str = r#"C_GameRules = C_GameRules or {}; C_GameRules.IsHardcoreActive = function() return true end; stub.advance(0.6)"#;
+
+/// A guide with a deathskip: a stop 150 yd south of the player, then a `die` step, then a stop. With behavior.deathskips
+/// on a player of level 10 or less is led to the `die` step; a Hardcore character is never led there.
+pub fn deathskip_guide() -> String {
+	r#"
+Polestar.RegisterGuide({
+	id = "test/way", pack = "test", title = "Way", minLevel = 1, maxLevel = 10,
+	steps = {
+		{ title = "Road", goals = { { t = "goto", map = 1429, x = 47.6, y = 52, r = 10 } } },
+		{ title = "Deathskip", goals = { { t = "die", location = "Goldshire", map = 1429, x = 47.6, y = 60 } } },
+		{ title = "Town", goals = { { t = "goto", map = 1429, x = 47.6, y = 70, r = 10 } } },
+	},
+})
+QUEST = {}
+"#
+	.into()
+}
+
 fn guide_with_vermin(place: &str) -> String {
 	format!(
 		r#"

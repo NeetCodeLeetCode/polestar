@@ -144,3 +144,25 @@ SCN.rule("reroute-clears-the-bar",
 			return ("the card named another zone at %.2f a minute against %.2f for the open guide's own zone (bar %.2f times)"):format(n.top, n.own, bar)
 		end
 	end)
+
+-- A Hardcore character (C_GameRules.IsHardcoreActive): a death there is the end.
+SCN.rule("hardcore-no-trip-by-itself",
+	"a Hardcore character is never sent on a trip by itself, and the Next stop card stays a card",
+	function(f)
+		if f.hardcore and f.autoTripStarted then return "a trip by itself started on a Hardcore character" end
+	end)
+
+SCN.rule("hardcore-no-deathskip",
+	"the arrow never leads a Hardcore character to a deathskip (a die goal)",
+	function(f)
+		if f.hardcore and f.arrow and f.arrow.kind == "die" then return "the arrow led a Hardcore character to a deathskip at " .. f.arrow.key end
+	end)
+
+SCN.rule("hardcore-no-high-quests",
+	"a Hardcore character's Next stop ranking counts no escort and no quest more than 2 levels above the player",
+	function(f)
+		local n = f.newLook
+		if n and f.hardcore and n.counted and n.counted > n.allowed then
+			return ("the ranking counted %d quests at the place, a Hardcore character may count %d"):format(n.counted, n.allowed)
+		end
+	end)

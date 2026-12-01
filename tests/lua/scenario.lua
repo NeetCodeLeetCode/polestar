@@ -107,7 +107,13 @@ local function sample(S)
 			for _, e in ipairs(r.ranked or {}) do
 				if zone and e.place.map == zone and e.place.kind ~= "dungeon" and e ~= r.stay then own = e break end
 			end
-			f.newLook = { top = r.top.rate, stay = r.stay and r.stay.rate or nil, reason = r.top.reason, hardcore = look.hardcore,
+			-- What a Hardcore character may count at the place (Core/NextStop.lua work): a quest with XP, no escort, at most
+			-- NS.HC_ABOVE (2) levels above the player. `counted` is what the ranking counted.
+			local allowed = 0
+			for _, q in ipairs(r.top.place and r.top.place.quests or {}) do
+				if (q.xp or 0) > 0 and not q.escort and (q.level or 0) <= (UnitLevel("player") or 1) + 2 then allowed = allowed + 1 end
+			end
+			f.newLook = { counted = r.top.quests, allowed = allowed, top = r.top.rate, stay = r.stay and r.stay.rate or nil, reason = r.top.reason, hardcore = look.hardcore,
 				topMap = r.top.place and r.top.place.map, guideZone = zone, own = own and own.rate or nil }
 		end
 	end
@@ -116,7 +122,7 @@ local function sample(S)
 	local frame = RS and RS.Frame and RS.Frame()
 	f.uiStrip = frame and frame:IsShown() and (frame.Text and frame.Text:GetText() or "") ~= "" or false
 	if wp then
-		f.arrow = { key = wp.stepIndex .. ":" .. wp.goalIndex, x = wp.x, y = wp.y, step = wp.stepIndex }
+		f.arrow = { key = wp.stepIndex .. ":" .. wp.goalIndex, x = wp.x, y = wp.y, step = wp.stepIndex, kind = wp.kind }
 		f.dist = SCN.yards(w.x, w.y, wp.x, wp.y)
 	end
 	if held then
@@ -315,7 +321,7 @@ function SCN.play(o)
 	stub.inCombat, w.onTaxi, UnitIsDeadOrGhost = false, false, deadBefore
 	-- What the play covered, so a test can see it was not empty: frames with a held line, with the strip, the arrow's
 	-- places in order, and the quests whose work ended.
-	local stats, last = { held = 0, strip = 0, combat = 0, cards = 0, asks = 0, trips = 0, places = {}, closed = {} }, nil
+	local stats, last = { held = 0, strip = 0, combat = 0, cards = 0, asks = 0, trips = 0, places = {}, closed = {}, kinds = {} }, nil
 	for _, f in ipairs(frames) do
 		if f.held then stats.held = stats.held + 1 end
 		if f.strip then stats.strip = stats.strip + 1 end
@@ -323,6 +329,7 @@ function SCN.play(o)
 		if f.card then stats.cards = stats.cards + 1 end
 		if f.card == "nextstop" or f.card == "routeadvice" then stats.asks = stats.asks + 1 end
 		if f.autoTripStarted then stats.trips = stats.trips + 1 end
+		if f.arrow and f.arrow.kind then stats.kinds[f.arrow.kind] = true end
 		local k = arrowKeyOf(f)
 		if k ~= last then stats.places[#stats.places + 1] = k; last = k end
 	end
