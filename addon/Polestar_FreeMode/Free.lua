@@ -780,7 +780,10 @@ for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN", "
 end
 -- A free.* setting, or many at once ("": a profile switched, a page reset).
 ns.On("SETTING_CHANGED", function(path)
-	if open and type(path) == "string" and (path == "" or path:find("^free")) then Free.Plan(true) end
+	if open and type(path) == "string" and (path == "" or path:find("^free")) then
+		if path == "" or path == "free.pick" then lastFirst = nil end -- a new order is asked for: the old one's hold does not keep its first quest
+		Free.Plan(true)
+	end
 end)
 
 ---------------------------------------------------------------------------
