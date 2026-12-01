@@ -121,23 +121,33 @@ fn the_toast_says_what_the_arrow_took_and_why_and_asks_for_no_press() {
 	assert_eq!(out[1], json!({ "from": "auto", "toast": false, "held": 7 }), "nobody pressed: the toast goes, the arrow keeps the line");
 }
 
-// A line with little walking is taken without a toast (OTW.Small) and without a strip: the arrow's path is the same
-// (Detour.MIN_SECS). The record still says why there was no toast.
+// A line with little walking is taken without a toast (OTW.Small) and without the detour colour on the arrow
+// (Detour.MIN_SECS), but the window still says where the arrow leads: the arrow never points at something the window
+// does not name. The record still says why there was no toast.
 #[test]
-fn a_small_line_is_taken_without_a_toast_or_a_strip() {
+fn a_small_line_is_taken_without_a_toast_but_the_strip_still_says_where_the_arrow_leads() {
 	let out = run_real(
 		"",
 		r#"
+		local N = Polestar.Nav
+		local before = { N.RGB("arrow") }
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
 		local last = Polestar.OnTheWay.Last()
-		emit({ from = E.RoutingState().arrowFrom, toast = toast(), told = last.told or false, why = last.quiet, strip = strip() })"#,
+		local after = { N.RGB("arrow") }
+		emit({ from = E.RoutingState().arrowFrom, toast = toast(), told = last.told or false, why = last.quiet, strip = strip(),
+			line = Polestar.Detour.Line() ~= nil, active = Polestar.Detour.Active() ~= nil, tint = Polestar.Detour.TintsArrow(),
+			arrowSame = before[1] == after[1] and before[2] == after[2] and before[3] == after[3] })"#,
 	);
 	assert_eq!(out[0]["from"], "auto", "{out:?}");
 	assert_eq!(out[0]["toast"], false, "{out:?}");
 	assert_eq!(out[0]["told"], false, "{out:?}");
 	assert_eq!(out[0]["why"], "10 s or less of extra walking", "{out:?}");
-	assert_eq!(out[0]["strip"], false, "a line that adds under 3 s changes nothing to show: {out:?}");
+	assert_eq!(out[0]["strip"], "Route now: Kobold Vermin, then Young Wolf", "the arrow leads to the vermin: the window says so: {out:?}");
+	assert_eq!(out[0]["line"], true, "{out:?}");
+	assert_eq!(out[0]["active"], false, "a line that adds under 3 s is no modified route for the colour cues: {out:?}");
+	assert_eq!(out[0]["tint"], false, "{out:?}");
+	assert_eq!(out[0]["arrowSame"], true, "the arrow keeps its colour for a pick-up a foot away: {out:?}");
 }
 
 // A pick-up has no XP to count, so the 2% rule cannot pass it: it gets no toast, whatever the walking costs. The strip
@@ -446,7 +456,7 @@ fn the_report_says_whether_the_strip_and_the_arrow_color_show_and_the_gates() {
 		stub.advance(0.5)
 		emit(cues())"#,
 	);
-	let gates = "strip from -1 s of extra walking, held 2 s \u{b7} toast over -1 s and 0% of a level";
+	let gates = "strip held 2 s \u{b7} arrow color from -1 s of extra walking \u{b7} toast over -1 s and 0% of a level";
 	assert_eq!(out[0], format!("Route cues: none showing \u{b7} {gates}"), "{out:?}");
 	assert_eq!(out[1], format!("Route cues: showing quest 7, 0 s extra \u{b7} strip on screen \u{b7} arrow color detour \u{b7} {gates}"), "{out:?}");
 }

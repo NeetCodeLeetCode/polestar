@@ -4,11 +4,15 @@
 -- colour (Nav/Nav.lua, Nav.RGB), which all wear one colour, the theme's `detour` token. It reads Engine.HeldLine();
 -- it writes nothing but its own cache.
 --
--- Two gates, so the cues do not blink at a pick-up a foot away: a line adds Detour.MIN_SECS seconds of walking or
--- more, and a line the arrow lets go stays said Detour.HOLD seconds, so lines taken one after the other read as one
--- modified route.
+-- The window always names where the arrow leads (Detour.Line): a line of any size, so the arrow never points at
+-- something the window does not say. Two gates keep the colour cues from blinking at a pick-up a foot away: the
+-- arrow's colour and the toast's edge wear the detour colour only for a line that adds Detour.MIN_SECS seconds of
+-- walking or more (Detour.Active), and a line the arrow lets go stays said Detour.HOLD seconds, so lines taken one
+-- after the other read as one modified route.
 --
---   Detour.Active() -> d | nil    the On the way record (Core/OnTheWay.lua) of the line the route leads to, or nil
+--   Detour.Line() -> d | nil      the On the way record (Core/OnTheWay.lua) of the line the arrow leads to, of any
+--                                 size, or nil: what the window's strip says
+--   Detour.Active() -> d | nil    the same line when it adds Detour.MIN_SECS seconds or more, else nil: the colour cues
 --   Detour.TintsArrow() -> bool   the arrow's far colour is the detour's: a route is modified and the player has
 --                                 not picked an arrow colour of their own (nav.arrowColor)
 --   Detour.Clear()                the player ended it (Skip): no hold
@@ -28,11 +32,11 @@ local function keyOf(d)
 	return d and (tostring(d.goal) .. "|" .. table.concat(d.stops or {}, "|")) or nil
 end
 
--- The line to say now: the held one when it is big enough, else the one just let go while its hold lasts.
+-- The line to say now: the held one, else the one just let go while its hold lasts.
 local function read()
 	local E = ns.Engine
 	local d = ns.Fork and ns.Fork.On("onTheWayToast") and E and E.HeldLine and E.HeldLine() or nil
-	if d and (d.secs or 0) >= Detour.MIN_SECS then
+	if d then
 		shown, goneAt = d, nil
 	elseif shown then
 		goneAt = goneAt or GetTime()
@@ -58,10 +62,17 @@ function Detour.Later(secs)
 	ns.After(secs, evaluate)
 end
 
-function Detour.Active() return read() end
+function Detour.Line() return read() end
+
+local function big(d) return d ~= nil and (d.secs or 0) >= Detour.MIN_SECS end
+
+function Detour.Active()
+	local d = read()
+	return big(d) and d or nil
+end
 
 function Detour.TintsArrow()
-	return shown ~= nil and type(ns.Get("nav.arrowColor")) ~= "table"
+	return big(shown) and type(ns.Get("nav.arrowColor")) ~= "table"
 end
 
 function Detour.Clear()

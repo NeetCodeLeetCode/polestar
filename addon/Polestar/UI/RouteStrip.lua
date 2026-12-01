@@ -3,7 +3,9 @@
 -- leads now: "Route now: Kobold Vermin, then Young Wolf", in the detour colour. The step the window shows stays the
 -- guide's; this line is the only place in the window that says the arrow is elsewhere.
 --
--- It writes nothing: it reads Detour.Active() (the line, already gated against small lines and blinking) and the
+-- It says every line the arrow holds, of any size, so the arrow never points at something the window does not name (a
+-- pick-up a foot away included: the window is the one place that says what the arrow leads to). It writes nothing: it
+-- reads Detour.Line() (the line, held Detour.HOLD seconds after the arrow lets it go, so it does not blink) and the
 -- stops the advisor worded (Core/Advice.lua, Advice.Path). It is laid out by the window (UI/GuideFrameLayout.lua, one
 -- call) and the window lays out again when the detour comes, changes or goes (DETOUR_CHANGED). No text is kept: it is
 -- read at each layout, so it never says a line the arrow let go.
@@ -32,7 +34,7 @@ local f
 local function window() return UI.GuideFrame end
 
 local function active()
-	return ns.Detour and ns.Detour.Active() or nil
+	return ns.Detour and ns.Detour.Line() or nil
 end
 
 local function textOf(d)
