@@ -819,6 +819,31 @@ fn with_autopilot_hands_off_the_route_lines_are_not_asked_about_and_otherwise_th
 	assert_eq!(o["manual"]["list"], 2, "Autopilot off: the hints as before: {o}");
 }
 
+// Hands off hides the route lines only where the arrow takes them: a leveling guide. In a Class, profession or
+// dungeon guide nothing takes the lines, so the rows stay.
+#[test]
+fn with_autopilot_hands_off_a_guide_the_arrow_does_not_lead_by_lines_keeps_its_rows() {
+	let out = run_with(
+		"",
+		"",
+		r#"
+		w.moveTo(1429, 49.8, 36.0)
+		Polestar.Set("behavior.whileHereRadius", 150); stub.advance(1.1)
+		Polestar.FastestXP.On = function() return true end
+		Polestar.Set("behavior.whileHereAim", true); stub.advance(1.1)
+		local leveling = #E.GetWhileHereList()
+		local real = E.IsLeveling
+		E.IsLeveling = function() return false end
+		Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.1)
+		local other = #E.GetWhileHereList()
+		E.IsLeveling = real
+		emit({ leveling = leveling, other = other })"#,
+	);
+	let o = &out[0];
+	assert_eq!(o["leveling"], 0, "a leveling guide under Autopilot: the route decides: {o}");
+	assert_eq!(o["other"], 2, "a guide the arrow does not lead by lines: the rows stay: {o}");
+}
+
 // A click or a dismiss on a row means the row's line, whichever lines are hidden before it. The test hides the vermin
 // (the first line by distance) by hand, as Autopilot would hide a kind.
 #[test]

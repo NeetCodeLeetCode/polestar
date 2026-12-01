@@ -59,7 +59,8 @@ local function sourceLines(add)
 	add(line)
 	if target then
 		add("Arrow target: " .. targetText(target) .. (d.source == "guide" and "" or (SEP .. goalText(target))))
-		local state, dist = N.Sample and N.Sample()
+		local state, dist
+		if N.Sample then state, dist = N.Sample() end
 		if state then add(("Arrow state: %s%s"):format(tostring(state), type(dist) == "number" and (SEP .. F.yards(dist) .. " to the next point of its route") or "")) end
 	else
 		local why = "no target"

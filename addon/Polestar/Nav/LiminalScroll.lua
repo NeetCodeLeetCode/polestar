@@ -128,7 +128,8 @@ end
 function Liminal.Current() return current end
 
 queue = function()
-	if pending or ns.Hidden() or not (C_Timer and C_Timer.After) then return end
+	-- Nobody but a Mage has a scroll to offer (Liminal.Find returns nil for the rest).
+	if pending or ns.Hidden() or not isMage() or not (C_Timer and C_Timer.After) then return end
 	pending = true
 	ns.After(CHECK_DELAY, function()
 		pending = false

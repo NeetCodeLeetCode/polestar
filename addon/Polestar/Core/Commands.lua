@@ -123,8 +123,14 @@ end, L["Skip the step shown, for good (the window offers the undo)"])
 -- Both clear the guide's marks, the first all of them (#4111), the second the ones from the last quest progress on (#1764).
 ns.RegisterCommand("reset", function()
 	if not needGuide() then return end
-	Engine.ResetProgress(true)
-	ns.Print(L["Cleared every tick, skip and saved step for this guide. It starts at the first quest you can take."])
+	-- With the "Reset everything" switch off the command is Reset from here, as before (Engine.ResetProgress).
+	if ns.Fork.On("resetEverything") then
+		Engine.ResetProgress(true)
+		ns.Print(L["Cleared every tick, skip and saved step for this guide. It starts at the first quest you can take."])
+	else
+		Engine.ResetProgress()
+		ns.Print(L["Cleared ticks, skips and the step you were looking at for this guide."])
+	end
 end, L["Clear ticks and skips for the current guide"])
 
 ns.RegisterCommand("resetfrom", function()

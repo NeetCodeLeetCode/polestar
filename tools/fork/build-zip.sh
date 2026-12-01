@@ -53,6 +53,7 @@ done
 
 # 4. Zip it.
 mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)" # the zip step below runs in another folder, so a relative output folder must become absolute
 ZIP="$OUT/Polestar-AddOns-next-$HASH.zip"
 rm -f "$ZIP"
 (cd "$WORK/tree" && zip -qr "$ZIP" .)

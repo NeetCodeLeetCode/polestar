@@ -159,7 +159,7 @@ function parseWeighed(lines) {
 	const built = /(\d+) places built, (\d+) ranked/.exec(head);
 	const places = [];
 	for (const l of blockAfter(lines, i)) {
-		const m = /^\s*(\d+)\. (.+?) \((zone|hub)(?:, in ([^)]+))?\) · trip (\d+) s \+ work (\d+) s = ([\d.]+) min · (\d+) quests? · ([\d.]+)% of a level · ([\d.]+)% a minute · (chosen|lost): (.*)$/.exec(l);
+		const m = /^\s*(\d+)\. (.+?) \((zone|hub|dungeon)(?:, in ([^)]+))?\) · trip (\d+) s \+ work (\d+) s = ([\d.]+) min · (\d+) quests? · ([\d.]+)% of a level · ([\d.]+)% a minute · (chosen|lost|stay): (.*)$/.exec(l);
 		if (m) {
 			places.push({ rank: Number(m[1]), name: m[2], type: m[3], zone: m[4] || null, tripSeconds: Number(m[5]), workSeconds: Number(m[6]), minutes: Number(m[7]), quests: Number(m[8]), levelPct: Number(m[9]), rate: Number(m[10]), outcome: m[11], note: m[12] });
 		}
@@ -347,7 +347,7 @@ function parseReport(text) {
 			decisions: parseDecisions(lines),
 		},
 		session: parseSession(lines),
-		xpEvents: (() => { const m = /^(\d+) XP events heard/.exec(get('XP counters: ') || ''); return m ? Number(m[1]) : null; })(),
+		xpEvents: (() => { const m = /^(\d+) XP events? heard/.exec(get('XP counters: ') || ''); return m ? Number(m[1]) : null; })(),
 		levelPace: get('Level pace: '),
 		guidePace: get('Guide pace: '),
 		advice: get('Advice: '),

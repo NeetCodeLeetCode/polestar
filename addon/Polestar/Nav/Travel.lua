@@ -863,7 +863,7 @@ local function planBody(p, S)
 	-- Fork (Nav/LandSpeed.lua): p.land = { walk, straight }, the speed the player keeps on land. The walking engine's
 	-- measured walks keep to land and take walk; straight lines and learned paths can cross water and take straight.
 	local land = p.land
-	local pathSpeed = land and land.straight or speed
+	local pathSpeed = land and land.straight > speed and land.straight or speed
 	if land and land.walk > speed then speed = land.walk end -- the plan's own walk speed (Travel.GroundSpeed) stays when it is the faster
 	local walkRate = WALK_DETOUR / pathSpeed
 	local faction = p.faction or 0

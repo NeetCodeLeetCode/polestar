@@ -33,7 +33,7 @@ ns.Free = Free
 
 ns.RegisterDefaults("free", {
 	-- "near": the nearest quest first; "xp": the most XP a minute first. Upstream's third order, "balanced"
-	-- (Polestar_FreeMode/Order.lua), is not offered in the menu or the page; /polestar free balanced still sets it.
+	-- (Polestar_FreeMode/Order.lua), is not in the settings list; the Free mode page still shows it and /polestar free balanced sets it.
 	pick = "near",
 	hints = true, -- with no quest near, the zone with the most quests for your level first
 	details = true, -- the XP of each hand-in and a collect's low drop rate on its line

@@ -89,7 +89,7 @@ function OTW.Took(d)
 		if prev and prev.told and not prev.let and now - prev.toldAt < OTW.SECONDS and ns.Fork.On("onTheWayToast") then
 			if d.quiet then
 				ns.Fire("ON_THE_WAY_DONE", "the arrow moved to a line too small for a toast")
-			else
+			elseif not quiet() then -- hidden, paused or in combat Due returned before it set `quiet`: the toast does not follow
 				d.told, d.toldAt = true, prev.toldAt
 				ns.Fire("ON_THE_WAY", d)
 			end

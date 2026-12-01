@@ -176,13 +176,16 @@ local function prepare(n, px, py)
 	end
 	TOTALW = 0
 	for i = 1, n do TOTALW = TOTALW + (XP[i] or 0) end
-	WSET[0] = 0
-	for set = 1, FULL do
-		local w = 0
-		for i = 1, n do
-			if has(set, i) then w = w + (XP[i] or 0) end
+	-- Only the XP mode reads the XP of a set (add), so the walk passes skip filling it.
+	if XPMODE then
+		WSET[0] = 0
+		for set = 1, FULL do
+			local w = 0
+			for i = 1, n do
+				if has(set, i) then w = w + (XP[i] or 0) end
+			end
+			WSET[set] = w
 		end
-		WSET[set] = w
 	end
 end
 
