@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Build one play zip that installs on its own: the addon folders from git, plus the two data packs git does not
+# hold (Polestar_Codex and Polestar_QuestDB), taken unchanged from the official release zip of the same version.
+#
+#   tools/fork/build-zip.sh [git-ref] [output-dir]
+#
+# The release zip is Polestar-<version>.zip on https://github.com/fitzforge/polestar/releases, where <version> is
+# the "## Version:" line of addon/Polestar/Polestar.toc at the ref. The script stops with an error when
+#   - the release does not exist (for example the ref is newer than the last release),
+#   - a data pack is missing from the release zip, or
+#   - a data pack's own "## Version:" differs from the addon's.
+# Each data pack keeps its LICENSE-DATA.txt, so the notices that ship with the release ship with this zip too.
+set -euo pipefail
+
+REF="${1:-HEAD}"
+OUT="${2:-/mnt/project-files/polestar-combined-build}"
+REPO_URL="${POLESTAR_RELEASE_REPO:-https://github.com/fitzforge/polestar}"
+PACKS=(Polestar_Codex Polestar_QuestDB)
+
+die() { echo "build-zip: $*" >&2; exit 1; }
+version_of() { sed -n 's/^## Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$1" | head -n 1; }
+
+cd "$(git rev-parse --show-toplevel)"
+HASH="$(git rev-parse --short "$REF")"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+# 1. The addon folders from git, the same recipe as before.
+mkdir "$WORK/tree"
+git archive "$REF:addon" | tar -x -C "$WORK/tree"
+rm -rf "$WORK/tree/Polestar_Skin_Example" "$WORK/tree/README.md"
+VERSION="$(version_of "$WORK/tree/Polestar/Polestar.toc")"
+[ -n "$VERSION" ] || die "no '## Version:' line in Polestar.toc at $REF"
+sed -i "s/^## X-Build: dev\$/## X-Build: $HASH/" "$WORK/tree/Polestar/Polestar.toc"
+
+# 2. The official release zip of that version.
+URL="$REPO_URL/releases/download/v$VERSION/Polestar-$VERSION.zip"
+echo "build-zip: addon version $VERSION at $HASH; fetching $URL"
+curl -fsSL --retry 3 -o "$WORK/release.zip" "$URL" \
+	|| die "no release zip for version $VERSION ($URL). The ref is probably newer than the last official release, so no matching data packs exist."
+mkdir "$WORK/release"
+unzip -q "$WORK/release.zip" -d "$WORK/release"
+
+# 3. Check each pack against the addon's version, then add it.
+for pack in "${PACKS[@]}"; do
+	[ -f "$WORK/release/$pack/$pack.toc" ] || die "$pack is not in the release zip for $VERSION"
+	PACK_VERSION="$(version_of "$WORK/release/$pack/$pack.toc")"
+	[ "$PACK_VERSION" = "$VERSION" ] || die "$pack is version '$PACK_VERSION' but the addon is '$VERSION'"
+	[ -f "$WORK/release/$pack/LICENSE-DATA.txt" ] || die "$pack has no LICENSE-DATA.txt in the release zip"
+	rm -rf "$WORK/tree/$pack"
+	cp -r "$WORK/release/$pack" "$WORK/tree/$pack"
+done
+
+# 4. Zip it.
+mkdir -p "$OUT"
+ZIP="$OUT/Polestar-AddOns-next-$HASH.zip"
+rm -f "$ZIP"
+(cd "$WORK/tree" && zip -qr "$ZIP" .)
+echo "build-zip: wrote $ZIP ($(du -h "$ZIP" | cut -f1)), with ${PACKS[*]} from release v$VERSION"
