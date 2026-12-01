@@ -19383,7 +19383,8 @@ function Engine.SkipHeldLine(forever)
 	local i = Own.heldIndex()
 	if not i then return false end
 	local e = Own.hereOn[i]
-	if forever and e.key then
+	forever = forever and e.key and true or false
+	if forever then
 		local st = ns.CharState()
 		if type(st.nearbyNever) ~= "table" then st.nearbyNever = {} end
 		st.nearbyNever[e.key] = true
@@ -19418,9 +19419,12 @@ end
 -- Objectives the player skipped for good (fork): the Skip on the Route now strip with Autopilot on
 -- (Engine.SkipHeldLine(true)). Saved per character (CharState().nearbyNever: Own.hereKey -> true). Such an objective
 -- is never listed nor taken as a side trip again. The guide's own step for it stays: it is the guide's plan.
+-- With Autopilot off the hints work as before, so the list is read with Autopilot on only.
 function Own.hereNever(e)
 	local t = e.key and ns.CharState().nearbyNever
-	return type(t) == "table" and t[e.key] == true
+	if type(t) ~= "table" or t[e.key] ~= true then return false end
+	local H = ns.Hands
+	return H ~= nil and H.HidesLine(e.kind)
 end
 
 -- Whether the Course says line e rests (the arrow let it go, a walk away from it, or the player's "not now").

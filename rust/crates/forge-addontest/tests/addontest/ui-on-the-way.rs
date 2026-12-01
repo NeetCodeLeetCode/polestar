@@ -543,8 +543,12 @@ fn with_autopilot_the_strip_has_a_skip_that_puts_the_objective_away_for_good() {
 		w.finish(33); stub.fire("QUEST_LOG_UPDATE"); stub.advance(1.2)
 		at(47.6, 40); at(47.6, 40); stub.advance(125)
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
-		emit({ line = E.HeldLine() and E.HeldLine().quest or false })"#,
+		emit({ line = E.HeldLine() and E.HeldLine().quest or false })
+		-- Autopilot off: the hints work as before, so the skipped objective is a row again.
+		on = false; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.2)
+		emit({ rows = #E.GetWhileHereList() })"#,
 	);
+	assert_eq!(out[4]["rows"], 1, "Autopilot off: the list is not read: {out:?}");
 	assert_eq!(out[0]["skip"], false, "Autopilot off: no Skip on the strip: {out:?}");
 	assert_eq!(out[1]["skip"], true, "Autopilot on: the strip has Skip: {out:?}");
 	assert_eq!(out[1]["line"], 7, "{out:?}");
