@@ -1,16 +1,21 @@
--- The setup page of Install (fork, switch fork.setupPage): how the player wants to play, as three choices.
+-- The setup page of Install (fork, switch fork.setupPage): "How do you want to level?", three modes, each with the
+-- player it fits and the defaults it writes.
 --
---   Recommended  Autopilot on (Core/FastestXP.lua writes its settings and keeps the ones it replaces).
---   Customize    Autopilot on, and a second page with the main choices as switches.
---   Power user   no change: the player sets each setting, and My features lists every switch.
+--   Autopilot  Autopilot on (Core/FastestXP.lua writes its settings and keeps the ones it replaces).
+--   Free mode  Autopilot off (its settings come back), quests accepted and handed in for you, and Free mode
+--              (your own quest log as the route) starts when Install closes. Guides you open later start from your
+--              quest log, as they do in every mode (the placement switches).
+--   Custom     no change: a second page with the main choices as switches, Autopilot first, and links to every
+--              setting and to My features.
 --
 -- The page is page 2 of Install (UI/Welcome.lua, which lends its page list and choice blocks in WEL.Kit). On the
--- first showing of a new account, Recommended is set when the page shows. An account that had its Install before
--- sees the page alone once, a while after login: Power user is the one in use, so closing it changes nothing.
--- The choice in use is read from the settings (Autopilot on, and customized or not), so it is never out of step.
--- Per account: PolestarDB.setupSeen (the page was shown), PolestarDB.setupChoice (the last pick).
+-- first showing of a new account, Autopilot is set when the page shows. An account that had its Install before
+-- sees the page alone once, a while after login: the mode in use is marked, so closing it changes nothing.
+-- The mode in use is read from the settings (Autopilot on, and customized or not) and the last pick, so it is never
+-- out of step. Per account: PolestarDB.setupSeen (the page was shown), PolestarDB.setupChoice (the last pick; the
+-- older "recommended" and "power" read as Autopilot and Custom).
 --
---   UI.WelcomeSetup.Choice() -> "recommended" | "custom" | "power"
+--   UI.WelcomeSetup.Choice() -> "autopilot" | "free" | "custom"
 --   UI.WelcomeSetup.Choose(value)      the same as a click on that card
 --   UI.WelcomeSetup.Due() -> bool      an account that had its Install, with the page not shown yet
 
@@ -33,32 +38,49 @@ local function FX() return ns.FastestXP end
 
 function WS.Choice()
 	local fx = FX()
-	if not (fx and fx.On()) then return "power" end
-	if fx.State() == "customized" or ns.DB().setupChoice == "custom" then return "custom" end
-	return "recommended"
+	local pick = ns.DB().setupChoice
+	local auto = fx ~= nil and fx.On()
+	-- A new account before its first pick: the page sets Autopilot when it shows.
+	if pick == nil and ns.IsNewAccount and ns.IsNewAccount() then return "autopilot" end
+	if pick == "free" and not auto then return "free" end
+	if pick == "custom" or not auto or fx.State() == "customized" then return "custom" end
+	return "autopilot"
 end
+
+-- Free mode starts once Install closes (the last pick Free mode), not under the window.
+local freeDue = false
 
 -- Writes a choice (no relayout).
 local function apply(value)
 	local fx = FX()
 	local db = ns.DB()
 	if not fx then return end
-	if value == "recommended" then
-		db.setupChoice = "recommended"
+	freeDue = false
+	if value == "autopilot" then
+		db.setupChoice = "autopilot"
 		if fx.On() then fx.Reapply() else ns.Set("behavior.fastestXp", true) end
+	elseif value == "free" then
+		db.setupChoice = "free"
+		if fx.On() then ns.Set("behavior.fastestXp", false) end
+		ns.Set("behavior.autoAccept", true)
+		ns.Set("behavior.autoTurnin", true)
+		freeDue = true
 	elseif value == "custom" then
 		db.setupChoice = "custom"
-		if not fx.On() then ns.Set("behavior.fastestXp", true) end
-	elseif value == "power" then
-		db.setupChoice = "power"
-		if fx.On() then ns.Set("behavior.fastestXp", false) end
 	end
 end
 
 function WS.Choose(value)
 	apply(value)
-	K.Render() -- the Customize page comes or goes
+	K.Render() -- the Custom page comes or goes
 end
+
+ns.On("WELCOME_CLOSED", function()
+	if not freeDue then return end
+	freeDue = false
+	local Free = ns.Free
+	if WS.Choice() == "free" and Free and not Free.IsOn() then ns.After(0.5, function() Free.Start() end) end
+end)
 
 local function visible() return on() and (K.Full() or K.Only()) end
 
@@ -68,34 +90,35 @@ local function visible() return on() and (K.Full() or K.Only()) end
 
 local group
 
--- First shown to a new account: Recommended is in use, and a pick of another card changes it.
+-- One list for every read: Install repaints its option cards at each setting change.
+local CHOICES = {
+	{ value = "autopilot", name = L["Autopilot (recommended)"],
+		desc = L["For the fastest way to 60 with no decisions. Polestar picks the route, the order of your steps and the next zone, and the arrow leads. Quests are accepted and handed in for you."] },
+	{ value = "free", name = L["Free mode"],
+		desc = L["For players who pick up their own quests. Polestar orders the quests in your log, nearest first, and the arrow leads. A guide you open later starts from the quests in your log."] },
+	{ value = "custom", name = L["Custom"],
+		desc = L["For players who know what they want. Nothing changes now. The next page has the main switches, and Settings has the rest."] },
+}
+
+-- First shown to a new account: Autopilot is in use, and a pick of another card changes it.
 local function shown()
 	local db = ns.DB()
 	db.setupSeen = true
 	local isNew = ns.IsNewAccount and ns.IsNewAccount()
-	if K.Full() and not K.Only() and isNew and db.setupChoice == nil then apply("recommended") end
+	if K.Full() and not K.Only() and isNew and db.setupChoice == nil then apply("autopilot") end
 end
 
 table.insert(K.Pages, 2, {
 	key = WS.KEY,
 	shown = visible,
 	build = function(P)
-		K.compactHero(P.Hero, L["How do you want to play?"], L["Pick a setup. You can change it later in Quick settings and in Settings."], true)
+		K.compactHero(P.Hero, L["How do you want to level?"], L["Pick the mode that fits you. You can change it later in Quick settings and in Settings."], true)
 		local p = P.Body
-		group = K.optionGroup(p, { title = L["Your setup"], rows = true,
+		group = K.optionGroup(p, { title = L["Your mode"], rows = true,
 			note = L["Your current settings are saved. Turning Autopilot off puts them back."],
 			get = WS.Choice,
 			set = function(v) if v then WS.Choose(v) end end,
-			choices = function()
-				return {
-					{ value = "recommended", name = L["Recommended"],
-						desc = L["Autopilot plays the fast route for you. The arrow takes nearby objectives, your next steps go in the order that pays XP soonest, and the route moves on to the next place by itself, with a Back button."] },
-					{ value = "custom", name = L["Customize"],
-						desc = L["Start from Recommended. The next page lists the main choices."] },
-					{ value = "power", name = L["Power user"],
-						desc = L["No change. You set everything yourself in Settings, and My features lists every switch."] },
-				}
-			end })
+			choices = function() return CHOICES end })
 		p.Settings = W.Link(p, L["Open settings"], function() ns.Fire("SHOW_OPTIONS") end, { role = "note" })
 		p.Settings.psTip = nil
 		p.Features = W.Link(p, L["Open My features"], function() ns.Fire("SHOW_OPTIONS", "myfeatures") end, { role = "note" })
@@ -117,7 +140,7 @@ table.insert(K.Pages, 2, {
 })
 
 ---------------------------------------------------------------------------
--- Page 2: the main choices of Customize, each the real setting
+-- Page 2: the main choices of Custom, each the real setting, Autopilot first
 ---------------------------------------------------------------------------
 
 local function both(a, b)
@@ -134,6 +157,7 @@ local function rowSpecs()
 	local sGet, sSet = both("behavior.skipGrey", "behavior.skipSlow")
 	local oGet, oSet = both("behavior.stepReorder", "behavior.stepReorderXp")
 	return {
+		{ L["Autopilot"], "behavior.fastestXp", L["One switch for the fastest route. Off puts your own settings back."] },
 		{ L["Accept and turn in quests for me"], "behavior.autoAccept", L["Only quests of your guide. Hold Shift to skip."], qGet, qSet },
 		{ L["Skip grey and slow quests"], "behavior.skipGrey", L["Leaves out quests that cost more time than they pay."], sGet, sSet },
 		{ L["Let the arrow take nearby objectives"], "behavior.whileHereAim", L["A short detour when it pays. The window says why."] },
@@ -146,13 +170,13 @@ end
 
 local rows
 
--- The rows of the Customize page (tests).
+-- The rows of the Custom page (tests).
 function WS.Rows() return rows or {} end
 
--- The page is built the first time it is laid out, which is when Customize is first picked: a player who never picks it
+-- The page is built the first time it is laid out, which is when Custom is first picked: a player who never picks it
 -- does not carry its rows.
 local function buildRows(P)
-	K.compactHero(P.Hero, L["Customize"], L["Autopilot is on. Change what you want."])
+	K.compactHero(P.Hero, L["Custom"], L["Each switch is the real setting. Settings has the rest."])
 	local p = P.Body
 	rows = {}
 	for i, spec in ipairs(rowSpecs()) do

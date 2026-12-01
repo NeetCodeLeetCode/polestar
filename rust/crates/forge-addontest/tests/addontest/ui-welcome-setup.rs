@@ -1,7 +1,9 @@
-//! The setup page of Install (addon/Polestar/UI/WelcomeSetup.lua, fork switch fork.setupPage): Recommended, Customize
-//! and Power user. Page 2 of a new account's Install, with Recommended set when the page first shows; Customize adds a
-//! page of the main choices; Power user puts the old settings back. An account that had its Install sees the page
-//! alone, once, a while after login, with the choice in use marked and nothing changed by closing it.
+//! The setup page of Install (addon/Polestar/UI/WelcomeSetup.lua, fork switch fork.setupPage): "How do you want to
+//! level?", with Autopilot, Free mode and Custom. Page 2 of a new account's Install, with Autopilot set when the page
+//! first shows; Free mode puts the old settings back, keeps quests accepted and handed in, and starts Free mode when
+//! Install closes; Custom changes nothing and adds a page of the main switches, Autopilot first. An account that had
+//! its Install sees the page alone, once, a while after login, with the mode in use marked and nothing changed by
+//! closing it.
 
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
@@ -26,7 +28,7 @@ function step() local _, at, n = Wel.Page(); return at .. " of " .. n end
 -- The option cards of the group titled `title`: the names shown and the one picked.
 function setup()
 	for _, g in ipairs(PolestarWelcome.Groups) do
-		if g.Title:GetText() == "Your setup" then return g end
+		if g.Title:GetText() == "Your mode" then return g end
 	end
 end
 function picked()
@@ -55,68 +57,110 @@ fn seen_account(script: &str, before: &str) -> Value {
 }
 
 #[test]
-fn a_new_account_gets_the_page_second_with_recommended_set_when_it_shows() {
+fn a_new_account_gets_the_page_second_with_autopilot_set_when_it_shows() {
 	let out = run_with(
 		r#"
 		stub.advance(3)
 		local first = { key = key(), on = FX.On() }
 		PolestarWelcome.Next:Click()
+		local names = {}
+		for _, c in ipairs(setup().cards) do if c:IsShown() then names[#names + 1] = c.Name:GetText() end end
 		local second = { key = key(), step = step(), on = FX.On(), state = FX.State(), picked = picked(), seen = PolestarDB.setupSeen == true }
+		local hero = PolestarWelcome.pages.setup.Hero.Title:GetText()
 		PolestarWelcome.Next:Click()
-		emit({ first = first, second = second, third = key() })"#,
+		emit({ first = first, second = second, hero = hero, names = names, third = key() })"#,
 		None,
 		"",
 	);
 	assert_eq!(out["first"], json!({ "key": "welcome", "on": false }), "nothing is set before the page shows");
-	assert_eq!(out["second"], json!({ "key": "setup", "step": "2 of 6", "on": true, "state": "on", "picked": "Recommended", "seen": true }));
-	assert_eq!(out["third"], "questing", "Customize is not picked, so its page is not in the list");
+	assert_eq!(out["second"], json!({ "key": "setup", "step": "2 of 6", "on": true, "state": "on", "picked": "Autopilot (recommended)", "seen": true }));
+	assert_eq!(out["hero"], "How do you want to level?");
+	assert_eq!(out["names"], json!(["Autopilot (recommended)", "Free mode", "Custom"]));
+	assert_eq!(out["third"], "questing", "Custom is not picked, so its page is not in the list");
 }
 
 #[test]
-fn customize_keeps_autopilot_on_and_adds_a_page_whose_rows_write_the_real_settings() {
+fn custom_changes_nothing_and_adds_a_page_whose_rows_write_the_real_settings_autopilot_first() {
 	let out = run_with(
 		r#"
 		stub.advance(3)
 		PolestarWelcome.Next:Click()
-		card("Customize"):Click()
+		card("Custom"):Click()
 		local after = { picked = picked(), step = step(), on = FX.On(), state = FX.State() }
 		PolestarWelcome.Next:Click()
 		local rows = Polestar.UI.WelcomeSetup.Rows()
 		local page = key()
 		local before = { grey = Polestar.Get("behavior.skipGrey"), slow = Polestar.Get("behavior.skipSlow") }
-		rows[2]:Click() -- Skip grey and slow quests
+		rows[3]:Click() -- Skip grey and slow quests
 		local row = { grey = Polestar.Get("behavior.skipGrey"), slow = Polestar.Get("behavior.skipSlow"), state = FX.State() }
+		rows[1]:Click() -- Autopilot
+		local auto = { on = FX.On(), slow = Polestar.Get("behavior.skipSlow") }
 		PolestarWelcome.Back:Click()
-		emit({ after = after, page = page, count = #rows, before = before, row = row, picked = picked() })"#,
+		emit({ after = after, page = page, count = #rows, before = before, row = row, auto = auto, picked = picked() })"#,
 		None,
 		"",
 	);
-	assert_eq!(out["after"], json!({ "picked": "Customize", "step": "2 of 7", "on": true, "state": "on" }));
+	assert_eq!(out["after"], json!({ "picked": "Custom", "step": "2 of 7", "on": true, "state": "on" }), "nothing changes");
 	assert_eq!(out["page"], "setup-rows");
-	assert_eq!(out["count"], 7);
+	assert_eq!(out["count"], 8);
 	assert_eq!(out["before"], json!({ "grey": true, "slow": true }), "Autopilot wrote them");
 	assert_eq!(out["row"], json!({ "grey": false, "slow": false, "state": "customized" }), "one row, two settings");
-	assert_eq!(out["picked"], "Customize", "a changed row keeps Customize in use");
+	assert_eq!(out["auto"], json!({ "on": false, "slow": false }), "the Autopilot row is the real switch");
+	assert_eq!(out["picked"], "Custom", "a changed row keeps Custom in use");
 }
 
 #[test]
-fn power_user_turns_autopilot_off_and_puts_the_old_settings_back() {
+fn free_mode_turns_autopilot_off_keeps_quest_automation_and_starts_free_mode_when_install_closes() {
 	let out = run_with(
 		r#"
+		local starts = 0
+		Polestar.Free = { IsOn = function() return false end, Start = function() starts = starts + 1 end }
 		stub.advance(3)
 		PolestarWelcome.Next:Click()
 		local on = { on = FX.On(), slow = Polestar.Get("behavior.skipSlow") }
-		card("Power user"):Click()
-		emit({ on = on, off = { on = FX.On(), slow = Polestar.Get("behavior.skipSlow"), picked = picked(), step = step() } })"#,
+		Polestar.Set("behavior.autoAccept", false)
+		card("Free mode"):Click()
+		local free = { on = FX.On(), slow = Polestar.Get("behavior.skipSlow"), accept = Polestar.Get("behavior.autoAccept"),
+			turnin = Polestar.Get("behavior.autoTurnin"), picked = picked(), step = step() }
+		stub.advance(2)
+		local open = starts
+		PolestarWelcome:Hide()
+		stub.advance(2)
+		emit({ on = on, free = free, open = open, closed = starts })"#,
 		None,
 		"",
 	);
 	assert_eq!(out["on"], json!({ "on": true, "slow": true }));
-	assert_eq!(out["off"], json!({ "on": false, "slow": false, "picked": "Power user", "step": "2 of 6" }));
+	assert_eq!(
+		out["free"],
+		json!({ "on": false, "slow": false, "accept": true, "turnin": true, "picked": "Free mode", "step": "2 of 6" }),
+		"the old settings come back, with quests accepted and handed in"
+	);
+	assert_eq!(out["open"], 0, "not under the window");
+	assert_eq!(out["closed"], 1, "once Install closes");
 }
 
 #[test]
-fn an_account_that_had_its_install_sees_the_page_alone_once_with_power_user_marked_and_nothing_changed() {
+fn free_mode_does_not_start_when_another_mode_was_picked_after_it() {
+	let out = run_with(
+		r#"
+		local starts = 0
+		Polestar.Free = { IsOn = function() return false end, Start = function() starts = starts + 1 end }
+		stub.advance(3)
+		PolestarWelcome.Next:Click()
+		card("Free mode"):Click()
+		card("Autopilot (recommended)"):Click()
+		PolestarWelcome:Hide()
+		stub.advance(2)
+		emit({ starts = starts, on = FX.On(), picked = Polestar.UI.WelcomeSetup.Choice() })"#,
+		None,
+		"",
+	);
+	assert_eq!(out, json!({ "starts": 0, "on": true, "picked": "autopilot" }));
+}
+
+#[test]
+fn an_account_that_had_its_install_sees_the_page_alone_once_with_custom_marked_and_nothing_changed() {
 	let out = seen_account(
 		r#"
 		-- The settings as saved, in one line, to see that closing the page writes none.
@@ -139,24 +183,24 @@ fn an_account_that_had_its_install_sees_the_page_alone_once_with_power_user_mark
 		"",
 	);
 	assert_eq!(out["early"], false, "it waits after login");
-	assert_eq!(out["up"], json!({ "shown": true, "key": "setup", "step": "1 of 1", "picked": "Power user", "on": false }));
+	assert_eq!(out["up"], json!({ "shown": true, "key": "setup", "step": "1 of 2", "picked": "Custom", "on": false }), "Custom brings its switches");
 	assert_eq!(out["closed"], json!({ "shown": false, "on": false, "seen": true, "same": true }), "closing it changes nothing");
 	assert_eq!(out["again"], false, "once for the account");
 }
 
 #[test]
-fn an_account_with_autopilot_on_sees_recommended_marked_and_customize_adds_the_rows_page() {
+fn an_account_with_autopilot_on_sees_autopilot_marked_and_custom_adds_the_rows_page() {
 	let out = seen_account(
 		r#"
 		Polestar.Set("behavior.fastestXp", true)
 		stub.advance(60)
 		local up = { key = key(), picked = picked(), step = step() }
-		card("Customize"):Click()
+		card("Custom"):Click()
 		emit({ up = up, custom = { picked = picked(), step = step() } })"#,
 		"",
 	);
-	assert_eq!(out["up"], json!({ "key": "setup", "picked": "Recommended", "step": "1 of 1" }));
-	assert_eq!(out["custom"], json!({ "picked": "Customize", "step": "1 of 2" }));
+	assert_eq!(out["up"], json!({ "key": "setup", "picked": "Autopilot (recommended)", "step": "1 of 1" }));
+	assert_eq!(out["custom"], json!({ "picked": "Custom", "step": "1 of 2" }));
 }
 
 #[test]
