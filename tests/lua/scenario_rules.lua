@@ -1,0 +1,106 @@
+-- The rules the scenario kit (tests/lua/scenario.lua) checks on every frame. One SCN.rule(name, doc, fn) each: add a
+-- rule here and every scenario of every test checks it at once.
+--
+-- fn(f, h, S) returns a message when the frame f breaks the rule, else nothing.
+--   f  the frame just sampled: t, x, y, combat, taxi, dead, free (not following the arrow), blocked, step, autopilot, strip, arrow = { key, x, y },
+--      dist (yards to the arrow's place), held = { quest, key, secs }
+--   h  every frame so far (h[#h] is f)
+--   S  the scenario: S.now, S.closed[quest] and S.skipped[quest] (the second the quest's work ended or was skipped)
+-- A frame holds only what a player could see or what the route decided, so a rule reads like the promise it keeps.
+local E = Polestar.Engine
+
+-- How near the player is to a line's ground for "at the line" to hold, in yards. The arrow lets a line go when the
+-- player is 60 yd (Own.AIM_DEVIATE) farther from it than the nearest they came, so inside 55 yd is not a walk away.
+SCN.AT = 55
+-- Seconds in which an arrow that goes A, B, A counts as flipping.
+SCN.FLIP_SECS = 30
+
+local function prev(h, n) return h[#h - (n or 1)] end
+
+-- The ground of a line is its spots' edges (a camp counts to its edge), else its place: SCN.reach.
+SCN.rule("no-release-at-target",
+	"the arrow does not hand a held line back while the player stands at it and its work is not done",
+	function(f, h, S)
+		local p = prev(h)
+		if not (p and p.held and p.arrow and not f.held) then return end
+		if p.step ~= f.step then return end -- the guide moved on
+		local q = p.held.quest
+		if q and (S.closed[q] or S.skipped[q]) and (S.closed[q] or S.skipped[q]) >= p.t - 1 then return end -- done or skipped
+		local d = SCN.reach(p, f.x, f.y)
+		if d and d <= SCN.AT then
+			return ("the arrow let go of %s while the player was %d yd from its ground and its work was open"):format(p.held.key, math.floor(d))
+		end
+	end)
+
+SCN.rule("no-flip-flop",
+	"the arrow does not go to A, then B, then back to A within a short time unless work ended in between",
+	function(f, h, S)
+		if not f.arrow then return end
+		-- The run of frames with the same arrow place, newest first: remember where each run began.
+		local runs, last = {}, nil
+		for i = #h, 1, -1 do
+			local k = h[i].arrow and h[i].arrow.key or "none"
+			if k ~= last then runs[#runs + 1] = { key = k, from = h[i].t, last = h[i].t }; last = k end
+			if #runs == 3 then break end
+		end
+		-- runs[1] is now's place, runs[2] the one before, runs[3] the one before that.
+		if #runs < 3 or runs[1].key ~= runs[3].key or runs[1].key == runs[2].key then return end
+		local leftA = runs[3].last
+		-- Only the frame on which the arrow comes back to A counts, once.
+		local p = prev(h)
+		if not p or (p.arrow and p.arrow.key == f.arrow.key) then return end
+		if f.t - leftA > SCN.FLIP_SECS then return end
+		for _, at in pairs(S.closed) do if at >= leftA then return end end
+		-- A player who walked off, fought, flew or stood still in between made the arrow's changes: not a flip.
+		for i = #h, 1, -1 do
+			if h[i].t < leftA - 1 then break end
+			if h[i].free then return end
+		end
+		return ("the arrow went %s, %s, %s in %d s with no work done"):format(runs[3].key, runs[2].key, runs[1].key, math.floor(f.t - leftA))
+	end)
+
+SCN.rule("strip-follows-held-line",
+	"while the arrow holds a line big enough for the strip, the Route now strip shows",
+	function(f, h)
+		if not (f.held and f.held.secs >= (f.stripSecs or 0)) then return end
+		if not (Polestar.Fork and Polestar.Fork.On("onTheWayToast")) then return end
+		-- Held and big enough on this frame and the two before it (a second and a half), yet no strip.
+		for i = 0, 2 do
+			local x = prev(h, i)
+			if not (x and x.held and x.held.key == f.held.key and not x.strip) then return end
+		end
+		return ("the arrow held %s for 1.5 s with no Route now strip"):format(f.held.key)
+	end)
+
+SCN.rule("no-new-line-while-blocked",
+	"the arrow takes no objective while the player is dead, in an instance, on a timed quest or hearthing",
+	function(f, h)
+		local p = prev(h)
+		if f.held and not (p and p.held) and f.blocked and f.blocked ~= "flight" then
+			return ("the arrow took %s while the player was blocked (%s)"):format(f.held.key, f.blocked)
+		end
+	end)
+
+SCN.rule("skipped-line-stays-gone",
+	"an objective the player skipped for good is never held again",
+	function(f, _, S)
+		local q = f.held and f.held.quest
+		if q and S.skipped[q] and f.t > S.skipped[q] then return ("the arrow took quest %d again after the player skipped it"):format(q) end
+	end)
+
+-- From the thread that shows the arrow's task in the guide window: wherever the arrow leads off the step on screen
+-- (a line it took: later, passed, log or next), the strip says so, whatever the line's extra walking and whether
+-- Autopilot is on or off. A Next stop or trainer trip (the trip banner), an own pin and a goal row of the step on
+-- screen are not lines. Today the strip hides a line that adds under Detour.MIN_SECS (3 s).
+SCN.rule("arrow-target-visible",
+	"whenever the arrow leads to a line it took, the strip in the guide window says where",
+	function(f, h)
+		if not f.held then return end
+		-- The window draws a moment after the arrow moves: a second (two frames) of grace.
+		for i = 0, 1 do
+			local x = prev(h, i)
+			if not (x and x.held and x.held.key == f.held.key and not x.uiStrip) then return end
+		end
+		return ("the arrow led to %s for a second and the strip was hidden"):format(f.held.key)
+	end,
+	{ pending = "the strip shows for a line that adds under 3 s (thread: Show the arrow's current task in the guide window)" })
