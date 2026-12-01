@@ -19014,6 +19014,25 @@ function Own.hereAimAt(cur)
 	return true
 end
 
+-- Yards from the player to the nearest edge of the places objective line e (a "work" line) is done at: any of its
+-- spawn spots (a camp counts to its edge, 0 inside), else its point less its radius. Where the player works one is
+-- not walking away from it: the mob is at the camp's far side or at another of its spots. Nil on another continent.
+function Own.hereWorkEdge(e, c, px, py)
+	local goal, best = e.goal, nil
+	local spots = goal.spots
+	if spots then
+		for i = 1, #spots do
+			local d = Spots.edge(goal, spots[i], c, px, py)
+			if d and (not best or d < best) then best = d end
+		end
+		return best
+	end
+	local gc, gx, gy = goalWorld(goal)
+	if gc ~= c then return nil end
+	local d = ((gx - px) ^ 2 + (gy - py) ^ 2) ^ 0.5 - (goal.r or 0)
+	return d > 0 and d or 0
+end
+
 -- The world place objective line e (a "work" line) leads to: x, y on continent c; nil when
 -- it is on another continent or Own.hereTick has not measured its distance (e.d) yet.
 function Own.hereWorkPlace(e, c)
@@ -19250,11 +19269,15 @@ function Own.hereAutoAim(c, px, py)
 		end
 	end
 	if mine and held then
-		local d = Own.autoE[held].d
-		if d and Own.autoE[held].kind ~= "work" then
+		local line = Own.autoE[held]
+		local d = line.d
+		if d and line.kind ~= "work" then
 			-- To where the arrow leads (the NPC it picked), not the goal's own place: the two can be far apart.
 			local tc, tx, ty = Own.hereHeading()
 			if tc == c then d = ((tx - px) ^ 2 + (ty - py) ^ 2) ^ 0.5 end
+		elseif d then
+			local edge = Own.hereWorkEdge(line, c, px, py)
+			if edge and edge < d then d = edge end
 		end
 		if d and (not Own.autoMinD or d < Own.autoMinD) then Own.autoMinD = d end
 		if d and d > Own.autoMinD + Own.AIM_DEVIATE then

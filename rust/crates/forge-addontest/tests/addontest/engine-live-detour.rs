@@ -470,6 +470,40 @@ fn with_one_planner_holding_the_arrow_off_the_line_rests_for_30_s_only() {
 	assert_eq!(walk_away("false"), vec![json!(V), json!("1:1"), json!("1:1"), json!(V)]);
 }
 
+// The vermin camp: a spot 40 yd wide 150 yd east of the way (52.6, 70), and with `second` another spot 400 yd farther
+// south. The player gets to the camp, then works 90 yd west of its centre (49.6, 70): 50 yd from its edge, inside it
+// as far as the work goes. That is no walk away from the line.
+fn work_the_camp(spots: &str, moves: &str) -> Vec<Value> {
+	run(
+		&guide("", &format!("x = 52.6, y = 70, spots = {{ {spots} }}"), ""),
+		&format!("{ON}\n{WIDE}\nPolestar.Set(\"behavior.whileHereRadius\", 400); Polestar.Set(\"fork.courseClaims\", true); flush()\n{XP}; XP[7] = 400"),
+		&format!(
+			r#"
+		{ABREAST}
+		emit(wp())
+		{moves}
+		stub.advance(10)
+		emit(wp())"#
+		),
+	)
+}
+
+#[test]
+fn working_the_far_side_of_a_camp_is_no_walk_away_from_the_line() {
+	let camp = "{ x = 52.6, y = 70, r = 40 }";
+	assert_eq!(work_the_camp(camp, "at(52.6, 70); at(52.6, 70); at(49.6, 70); at(49.6, 70)"), vec![json!(V), json!(V)]);
+	// A point with no reach: 90 yd from it is a walk away, as before.
+	let point = "{ x = 52.6, y = 70, r = 0 }";
+	assert_eq!(work_the_camp(point, "at(52.6, 70); at(52.6, 70); at(49.6, 70); at(49.6, 70)"), vec![json!(V), json!("1:1")]);
+}
+
+#[test]
+fn going_from_one_spot_of_the_objective_to_another_is_no_walk_away_from_the_line() {
+	// The arrow leads to the first spot; the mob is at the second, 400 yd south: the player is on the objective's ground.
+	let spots = "{ x = 52.6, y = 70, r = 5 }, { x = 52.6, y = 90, r = 5 }";
+	assert_eq!(work_the_camp(spots, "at(52.6, 70); at(52.6, 70); at(52.6, 90); at(52.6, 90)"), vec![json!(V), json!(V)]);
+}
+
 #[test]
 fn recalibrate_makes_the_arrow_choose_again_at_once() {
 	let out = run(
