@@ -9230,6 +9230,15 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   times its walk (the way back). Each stop scores the better of itself and
   itself with the best next stop from its place; after the first, each next
   quest scores from the last one's place, tier by tier.
+  The fork offers two orders, nearest first and most XP a minute (`Free.ORDERS`, default
+  nearest); Balanced stays in `Order.lua` but is not in the menu, the page or the settings
+  (`/polestar free balanced` still sets it). Most XP a minute also looks ahead
+  (`Polestar_FreeMode/Tour.lua`, called by `Free.Steps` after `Order.Sort`): of the first
+  tier's quests the first eight play out, the player taking that quest, then the best rate
+  from stop to stop, hand-ins included, on straight-line travel. The first quest is the one
+  whose log pays its XP soonest (the XP-weighted mean second of the hand-ins). The rate's own
+  first quest stays unless another saves 30 s; the last plan's first quest stays unless
+  another saves more than 10 s; a pinned quest stays first.
   **Nearest first**: the travel less 10 s for each other quest's place within
   150 yd (at most 3) and 6 s for a hand-in; after the first, each next quest
   is the nearest to the last one's place, tier by tier. **Most XP a minute**:

@@ -230,6 +230,21 @@ local function questXP(rec, qlvl, level)
 	return floor(rec.xp * (share and share(level, qlvl) or 1) + 0.5)
 end
 
+-- The place of the goals `wanted` that is nearest `from` (straight lines), and its seconds (Tour.lua reads where a
+-- quest is handed in).
+local function nearestPlace(goals, from, wanted)
+	local best, bestD
+	for _, g in ipairs(goals) do
+		if wanted(g) then
+			for _, pt in ipairs(places(g, {})) do
+				local d = direct(from, pt)
+				if d and (not bestD or d < bestD) then best, bestD = pt, d end
+			end
+		end
+	end
+	return best, bestD
+end
+
 -- One held quest -> its row { quest, title, step, ready, xp, effort, qlvl,
 -- hard, started, place, travel, open, mobs, ender } (Order.lua's row): its
 -- step is Lookup's quest step (the giver's accept left out: it is held) with
@@ -300,6 +315,9 @@ local function questRow(q, from, p, details)
 		end
 		row.open, row.mobs = open, mobs
 		if best then row.place, row.travel = best, walk(from, best) or bestD end
+		if best and not ready then
+			row.endp = nearestPlace(goals, best, function(g) return g.t == "turnin" end) -- where it is handed in (Tour.lua)
+		end
 	end
 	return row
 end
@@ -524,6 +542,7 @@ function Free.Steps(from)
 	end
 	local rule = pick()
 	rows = Order.Sort(rows, rule, f.pin, lastFirst, direct)
+	if rule == "xp" and ns.FreeTour then rows = ns.FreeTour.Sort(rows, from, lastFirst, f.pin) end -- the fork's look-ahead (Tour.lua)
 	local steps, info = {}, { rows = rows, why = whyText(rows, rule, f.pin) }
 	local first = rows[1]
 	local far = not (first and first.place and first.travel and first.travel <= FAR_SECONDS)

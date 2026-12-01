@@ -515,6 +515,7 @@ emit(got)
 #[test]
 fn the_route_s_why_lines_say_only_what_tells_a_row_from_the_others() {
 	let out = run(r#"
+Polestar.Set("free.pick", "balanced") -- the order whose reasons the rows give; it is not in the menu
 take(7001, 7007, 7002, 7003, 7101)
 finish(7001, 5)
 finish(7007, 3)

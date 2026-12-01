@@ -32,16 +32,16 @@ local Free = {}
 ns.Free = Free
 
 ns.RegisterDefaults("free", {
-	-- "balanced": the XP for the trip, quests started and stops shared (Polestar_FreeMode/Order.lua);
-	-- "near": the nearest quest first; "xp": the most XP a minute first
-	pick = "balanced",
+	-- "near": the nearest quest first; "xp": the most XP a minute first. Upstream's third order, "balanced"
+	-- (Polestar_FreeMode/Order.lua), is not offered in the menu or the page; /polestar free balanced still sets it.
+	pick = "near",
 	hints = true, -- with no quest near, the zone with the most quests for your level first
 	details = true, -- the XP of each hand-in and a collect's low drop rate on its line
 })
 
 -- The orders, in the order the window's switch steps through them.
-Free.ORDERS = { "balanced", "near", "xp" }
-local ORDER_AT = { balanced = 1, near = 2, xp = 3 }
+Free.ORDERS = { "near", "xp" }
+local ORDER_AT = { near = 1, xp = 2 }
 
 Free.ADDON = "Polestar_FreeMode"
 Free.GUIDE = Lookup.GuideId("free", "log")
@@ -124,7 +124,7 @@ for k, fn in pairs(door) do Free[k] = fn end
 -- The order in use: free.pick, else its default.
 function Free.Pick()
 	local v = ns.Get("free.pick")
-	if ORDER_AT[v] then return v end
+	if ORDER_AT[v] or v == "balanced" then return v end
 	return ns.GetBaseDefault("free.pick")
 end
 
@@ -146,7 +146,7 @@ function Free.PickRule(rule)
 end
 
 function Free.SetPick(rule)
-	ns.Set("free.pick", ORDER_AT[rule] and rule or ns.GetBaseDefault("free.pick"))
+	ns.Set("free.pick", (ORDER_AT[rule] or rule == "balanced") and rule or ns.GetBaseDefault("free.pick"))
 end
 
 Lookup.RegisterPlanner("free", function()
