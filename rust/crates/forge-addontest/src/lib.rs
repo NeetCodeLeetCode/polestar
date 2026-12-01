@@ -66,6 +66,7 @@ pub mod navmap;
 pub mod playtest;
 pub mod questdb;
 pub mod run;
+pub mod scenario;
 pub mod timing;
 pub mod tmp;
 

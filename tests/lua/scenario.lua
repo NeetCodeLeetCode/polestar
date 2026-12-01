@@ -1,0 +1,356 @@
+-- The scenario kit (forge_addontest::scenario): replay a player's evening against the real route code and check rules
+-- on every frame. A scenario is a list of timed events (a fight, a death, a flight, quest progress, a setting
+-- flipped, a click on Skip). A simulated player follows the arrow between the events. After each tick the kit
+-- samples a frame (where the player is, what the arrow, the held line and the Route now strip say) and runs every
+-- rule of tests/lua/scenario_rules.lua on it. A rule that finds a fault names the second and the frame.
+--
+--   SCN.config{ map, sx, sy }       the map the player walks on and the yards of a map percent (30 and 20 for the
+--                                   3000 by 2000 yd Elwynn of the tests)
+--   SCN.play{ events, seconds, quest, work }  -> result
+--       seconds  how long to play (default 120)
+--       dt       seconds a tick takes (default 0.5)
+--       speed    yards a second on foot (default 7)
+--       quest    { ["step:goal"] = quest }: the quest whose work is done at that goal
+--       work     seconds the work at a goal takes (default 4); the player stands there meanwhile
+--       events   { { at = seconds, kind = ..., ... } }, see EVENTS below
+--       rules    names of the rules to check (default all)
+--   result = { violations = { { rule, t, msg } ... }, frames = n, trace = function(from, to) -> text }
+--   SCN.fuzz(seed, o) -> events     a random but repeatable list of events (o.count, o.seconds, o.kinds)
+--   SCN.describe(events) -> text    the events as one line each, for a failure's message
+--
+-- The rules are in tests/lua/scenario_rules.lua: one `SCN.rule(name, doc, fn)` each.
+local E, w = Polestar.Engine, stub.world
+
+SCN = SCN or {}
+SCN.map, SCN.sx, SCN.sy = 1429, 30, 20
+SCN.rules, SCN.order = {}, {}
+
+function SCN.config(o)
+	SCN.map, SCN.sx, SCN.sy = o.map or SCN.map, o.sx or SCN.sx, o.sy or SCN.sy
+end
+
+-- A rule: fn(f, h, S) -> message | nil. f is the frame just sampled, h all frames so far (f is h[#h]), S the
+-- scenario state (S.closed, S.skipped, S.now).
+-- A rule with `pending` (a text saying what must land first) is a promise not kept yet: it runs only where a test
+-- names it (`rules = { "name" }`), so the default set stays green. The fix that keeps the promise removes `pending`.
+function SCN.rule(name, doc, fn, opts)
+	local pending = opts and opts.pending or nil
+	if not SCN.rules[name] and not pending then SCN.order[#SCN.order + 1] = name end
+	SCN.rules[name] = { name = name, doc = doc, fn = fn, pending = pending }
+end
+
+-- Yards between two points of the map, in map percent.
+function SCN.yards(ax, ay, bx, by)
+	local dx, dy = (ax - bx) * SCN.sx, (ay - by) * SCN.sy
+	return (dx * dx + dy * dy) ^ 0.5
+end
+
+-- A small repeatable random generator (no math.random: the seed must give the same list everywhere).
+local function rng(seed)
+	local s = seed % 2147483647
+	if s <= 0 then s = s + 2147483646 end
+	return function(lo, hi)
+		s = (s * 48271) % 2147483647
+		if not lo then return s / 2147483647 end
+		return lo + math.floor(s / 2147483647 * (hi - lo + 1))
+	end
+end
+
+local function questOf(goal) return goal and goal.quest or nil end
+
+-- What the player and the route show now.
+local function sample(S)
+	local wp = E.GetWaypoint()
+	local held = E.HeldLine and E.HeldLine() or nil
+	local D = Polestar.Detour
+	local f = {
+		t = S.now, x = w.x, y = w.y,
+		combat = stub.inCombat and true or false,
+		taxi = w.onTaxi and true or false,
+		dead = S.dead and true or false,
+		-- The player is not following the arrow (a walk of its own, standing, a fight, a flight, dead), or a setting just
+		-- changed (the route looks again, and the arrow can blink for a frame: see the fuzz test's notes).
+		free = (S.wander or S.fight or S.flight or S.dead or (S.standUntil and S.now < S.standUntil) or (S.settingAt and S.now - S.settingAt < 3)) and true or false,
+		blocked = E.Blocked and E.Blocked() or false,
+		step = E.GetStepIndex(),
+		autopilot = Polestar.Hands and Polestar.Hands.On() or false,
+		strip = D and D.Active() ~= nil or false,
+		stripSecs = D and D.MIN_SECS or 0,
+	}
+	-- The strip as the window shows it (UI/RouteStrip.lua): its text, or false while hidden.
+	local RS = Polestar.UI and Polestar.UI.RouteStrip
+	local frame = RS and RS.Frame and RS.Frame()
+	f.uiStrip = frame and frame:IsShown() and (frame.Text and frame.Text:GetText() or "") ~= "" or false
+	if wp then
+		f.arrow = { key = wp.stepIndex .. ":" .. wp.goalIndex, x = wp.x, y = wp.y, step = wp.stepIndex }
+		f.dist = SCN.yards(w.x, w.y, wp.x, wp.y)
+	end
+	if held then
+		f.held = { quest = questOf(held.goal) or held.quest, secs = held.secs or 0, step = held.step, spots = held.goal and held.goal.spots, r = held.goal and held.goal.r }
+		f.held.key = f.held.quest and ("q" .. f.held.quest) or tostring(held.goal)
+	end
+	return f
+end
+
+-- Yards from (x, y) to the ground a held line's work is done on: the nearest edge of any of its spots (a camp counts to
+-- its edge, 0 inside), else the arrow's place. A player on that ground is at the line.
+function SCN.reach(f, x, y)
+	local held, best = f.held, nil
+	if held and held.spots then
+		for _, sp in ipairs(held.spots) do
+			local d = math.max(0, SCN.yards(x, y, sp.x, sp.y) - (sp.r or 0))
+			if not best or d < best then best = d end
+		end
+	end
+	if not best and f.arrow then best = math.max(0, SCN.yards(x, y, f.arrow.x, f.arrow.y) - ((held and held.r) or 0)) end
+	return best
+end
+
+local function arrowKeyOf(f) return f.arrow and f.arrow.key or "none" end
+
+-- One line of a frame for a failure's trace.
+local function line(f)
+	return ("%6.1f  at %.1f,%.1f  arrow %s (%s yd)  held %s  strip %s%s%s%s"):format(
+		f.t, f.x, f.y, arrowKeyOf(f), f.dist and ("%d"):format(f.dist) or "-", f.held and f.held.key or "-", f.strip and "yes" or "no",
+		f.combat and "  combat" or "", f.dead and "  dead" or "", f.taxi and "  flying" or "")
+end
+
+-- EVENTS: what the kit does at `at` seconds. Each takes the state S and its own event e.
+local EVENTS = {}
+
+-- { kind = "fight", secs = 10, radius = 12 }: in combat, moving about within `radius` yards of where it began.
+function EVENTS.fight(S, e)
+	stub.inCombat = true
+	S.fight = { untilT = S.now + (e.secs or 10), r = e.radius or 12, x = w.x, y = w.y }
+end
+-- { kind = "die" } / { kind = "revive" }
+function EVENTS.die(S) S.dead = true; stub.inCombat = false; S.fight = nil end
+function EVENTS.revive(S) S.dead = false end
+-- { kind = "fly", x = 47.6, y = 20, secs = 30 }: a taxi to (x, y).
+function EVENTS.fly(S, e)
+	w.onTaxi = true
+	S.flight = { fromX = w.x, fromY = w.y, toX = e.x, toY = e.y, t0 = S.now, secs = e.secs or 30 }
+end
+-- { kind = "wander", x = 47.6, y = 40, secs = 20 }: walks to (x, y) whatever the arrow says, then goes on.
+function EVENTS.wander(S, e)
+	S.wander = { x = e.x, y = e.y, untilT = S.now + (e.secs or 20) }
+end
+-- { kind = "stand", secs = 10 }: does nothing.
+function EVENTS.stand(S, e) S.standUntil = S.now + (e.secs or 10) end
+-- { kind = "progress", quest = 7, n = 9 }: the first objective of the quest is at n.
+function EVENTS.progress(S, e) w.progress(e.quest, e.obj or 1, e.n) end
+-- { kind = "finish", quest = 7 }: the quest's work is done (a rule that sees the line go will not blame it).
+function EVENTS.finish(S, e)
+	w.finish(e.quest)
+	S.closed[e.quest] = S.now
+	stub.fire("QUEST_LOG_UPDATE")
+end
+-- { kind = "abandon", quest = 7 }
+function EVENTS.abandon(S, e)
+	w.log[e.quest] = nil
+	S.closed[e.quest] = S.now
+	stub.fire("QUEST_LOG_UPDATE")
+end
+-- { kind = "skip" }: the player presses Skip on the Route now strip (the held line goes for good).
+function EVENTS.skip(S)
+	local held = E.HeldLine and E.HeldLine()
+	local q = held and questOf(held.goal)
+	if E.SkipHeldLine(true) and q then S.skipped[q] = S.now end
+end
+-- { kind = "set", key = "behavior.fastestXp", value = true }
+function EVENTS.set(S, e)
+	S.settingAt = S.now
+	Polestar.Set(e.key, e.value)
+	stub.advance(0.05)
+end
+-- { kind = "call", fn = function(S) ... end }: anything else.
+function EVENTS.call(S, e) e.fn(S) end
+
+SCN.EVENTS = EVENTS
+
+-- An event with `when = name` waits for its moment after `at`: the first frame on which the condition holds.
+SCN.WHEN = {
+	-- the arrow holds a line and the player is within 15 yd of it
+	["near-held"] = function(f) return f.held ~= nil and f.dist ~= nil and f.dist <= 15 end,
+}
+
+-- Runs the rules over a frame (the last of h). Returns { { rule, t, msg } ... } for the rules that broke on it and
+-- were not reported yet (`seen`).
+local function check(f, h, S, names, seen, out)
+	for _, name in ipairs(names) do
+		local r = SCN.rules[name]
+		local msg = r.fn(f, h, S)
+		if msg and not seen[name] then
+			seen[name] = true
+			out[#out + 1] = { rule = name, t = f.t, msg = msg }
+		end
+	end
+end
+
+-- The rules over a list of frames made by hand (the tests of the rules themselves): frames { t, x, y, arrow, held,
+-- strip, ... } in order, S = { closed, skipped }. Returns the violations.
+function SCN.check(frames, S, names)
+	S = S or {}
+	S.closed, S.skipped = S.closed or {}, S.skipped or {}
+	local h, out, seen = {}, {}, {}
+	for _, f in ipairs(frames) do
+		h[#h + 1] = f
+		S.now = f.t
+		check(f, h, S, names or SCN.order, seen, out)
+	end
+	return out
+end
+
+-- One player step: where the player goes in this tick. Returns nothing; moves the world.
+local function move(S, o)
+	local dt, speed = o.dt, o.speed
+	if S.flight then
+		local fl = S.flight
+		local k = math.min(1, (S.now - fl.t0) / fl.secs)
+		w.moveTo(SCN.map, fl.fromX + (fl.toX - fl.fromX) * k, fl.fromY + (fl.toY - fl.fromY) * k)
+		if k >= 1 then S.flight, w.onTaxi = nil, false end
+		return
+	end
+	if S.dead or (S.standUntil and S.now < S.standUntil) then return end
+	if S.fight then
+		local f = S.fight
+		if S.now >= f.untilT then S.fight, stub.inCombat = nil, false else
+			w.moveTo(SCN.map, f.x + (S.rand(-100, 100) / 100) * f.r / SCN.sx, f.y + (S.rand(-100, 100) / 100) * f.r / SCN.sy)
+			return
+		end
+	end
+	local gx, gy
+	if S.wander then
+		if S.now >= S.wander.untilT then S.wander = nil else gx, gy = S.wander.x, S.wander.y end
+	end
+	local wp = E.GetWaypoint()
+	if not gx and wp then gx, gy = wp.x, wp.y end
+	if not gx then return end
+	local d = SCN.yards(w.x, w.y, gx, gy)
+	if d <= 5 then
+		-- At the place: on the arrow's goal the quest's work is done, the player standing there meanwhile.
+		if wp and not S.wander then
+			local key = wp.stepIndex .. ":" .. wp.goalIndex
+			local q = o.quest and o.quest[key]
+			if q and w.log[q] then
+				S.working = S.working or { key = key, untilT = S.now + o.work }
+				if S.now >= S.working.untilT then
+					w.finish(q)
+					S.closed[q] = S.now
+					S.working = nil
+					stub.fire("QUEST_LOG_UPDATE")
+				end
+			end
+		end
+		return
+	end
+	S.working = nil
+	local step = math.min(d, speed * dt)
+	w.moveTo(SCN.map, w.x + (gx - w.x) * step / d, w.y + (gy - w.y) * step / d)
+end
+
+function SCN.play(o)
+	o.dt, o.speed, o.work = o.dt or 0.5, o.speed or 7, o.work or 4
+	local limit = o.seconds or 120
+	local S = { now = 0, closed = {}, skipped = {}, rand = rng(o.seed or 1), dead = false }
+	local deadBefore = UnitIsDeadOrGhost
+	UnitIsDeadOrGhost = function() return S.dead end
+	local events = {}
+	for i, e in ipairs(o.events or {}) do events[i] = e end
+	table.sort(events, function(a, b) return a.at < b.at end)
+	local nextEvent = 1
+	local frames, violations, seen = {}, {}, {}
+	local names = o.rules or SCN.order
+	stub.advance(0.6)
+	while S.now < limit do
+		while events[nextEvent] and events[nextEvent].at <= S.now do
+			local e = events[nextEvent]
+			if e.when and not (frames[#frames] and SCN.WHEN[e.when](frames[#frames])) then break end
+			nextEvent = nextEvent + 1
+			assert(EVENTS[e.kind], "unknown scenario event " .. tostring(e.kind))
+			EVENTS[e.kind](S, e)
+		end
+		move(S, o)
+		stub.advance(o.dt)
+		S.now = S.now + o.dt
+		local f = sample(S)
+		frames[#frames + 1] = f
+		check(f, frames, S, names, seen, violations)
+	end
+	stub.inCombat, w.onTaxi, UnitIsDeadOrGhost = false, false, deadBefore
+	-- What the play covered, so a test can see it was not empty: frames with a held line, with the strip, the arrow's
+	-- places in order, and the quests whose work ended.
+	local stats, last = { held = 0, strip = 0, combat = 0, places = {}, closed = {} }, nil
+	for _, f in ipairs(frames) do
+		if f.held then stats.held = stats.held + 1 end
+		if f.strip then stats.strip = stats.strip + 1 end
+		if f.combat then stats.combat = stats.combat + 1 end
+		local k = arrowKeyOf(f)
+		if k ~= last then stats.places[#stats.places + 1] = k; last = k end
+	end
+	for q in pairs(S.closed) do stats.closed[#stats.closed + 1] = q end
+	table.sort(stats.closed)
+	stats.places = table.concat(stats.places, " ")
+	return {
+		stats = stats,
+		events = events,
+		violations = violations,
+		frames = #frames,
+		state = S,
+		trace = function(from, to)
+			local out = {}
+			for _, f in ipairs(frames) do
+				if f.t >= (from or 0) and f.t <= (to or limit) then out[#out + 1] = line(f) end
+			end
+			return table.concat(out, "\n")
+		end,
+	}
+end
+
+-- The violations as plain values for emit: { "rule at 12.5s: message" ... }
+function SCN.report(result, around)
+	local out = {}
+	for _, v in ipairs(result.violations) do
+		out[#out + 1] = ("%s at %.1fs: %s"):format(v.rule, v.t, v.msg)
+		if around then out[#out + 1] = result.trace(v.t - around, v.t + 2) end
+	end
+	if #out > 0 then out[#out + 1] = "the events:\n" .. SCN.describe(result.events) end
+	return out
+end
+
+-- A random but repeatable list of events: the same seed gives the same list. o.kinds names the kinds it may use.
+local FUZZ_KINDS = { "fight", "fight", "die", "fly", "wander", "wander", "stand", "autopilot", "skip" }
+function SCN.fuzz(seed, o)
+	o = o or {}
+	local r, out = rng(seed), {}
+	local kinds = o.kinds or FUZZ_KINDS
+	local n, span = o.count or 8, o.seconds or 120
+	for _ = 1, n do
+		local at = r(2, span - 10)
+		local kind = kinds[r(1, #kinds)]
+		local lo, hi = o.xlo or 44, o.xhi or 52
+		if kind == "fight" then out[#out + 1] = { at = at, kind = "fight", secs = r(4, 20), radius = r(5, 40) }
+		elseif kind == "die" then
+			out[#out + 1] = { at = at, kind = "die" }
+			out[#out + 1] = { at = at + r(5, 20), kind = "revive" }
+		elseif kind == "fly" then out[#out + 1] = { at = at, kind = "fly", x = r(lo, hi), y = r(o.ylo or 30, o.yhi or 80), secs = r(10, 30) }
+		elseif kind == "wander" then out[#out + 1] = { at = at, kind = "wander", x = r(lo, hi), y = r(o.ylo or 30, o.yhi or 80), secs = r(5, 25) }
+		elseif kind == "stand" then out[#out + 1] = { at = at, kind = "stand", secs = r(3, 15) }
+		elseif kind == "autopilot" then out[#out + 1] = { at = at, kind = "set", key = "behavior.fastestXp", value = r(0, 1) == 1 }
+		elseif kind == "skip" then out[#out + 1] = { at = at, kind = "skip" }
+		end
+	end
+	table.sort(out, function(a, b) return a.at < b.at end)
+	return out
+end
+
+function SCN.describe(events)
+	local out = {}
+	for _, e in ipairs(events) do
+		local parts = {}
+		for k, v in pairs(e) do if k ~= "at" and k ~= "kind" and type(v) ~= "function" then parts[#parts + 1] = k .. "=" .. tostring(v) end end
+		table.sort(parts)
+		out[#out + 1] = ("%5.1fs %s %s"):format(e.at, e.kind, table.concat(parts, " "))
+	end
+	return table.concat(out, "\n")
+end
