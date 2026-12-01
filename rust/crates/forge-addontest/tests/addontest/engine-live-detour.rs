@@ -637,3 +637,49 @@ fn with_autopilot_three_turned_down_lines_do_not_keep_the_arrow_from_weighing_a_
 	assert_eq!(plain[0][0], json!("1:1 5:1 6:1"), "three rows full: the vermin are never weighed: {plain:?}");
 	assert_eq!(hands[0][0], json!("1:1 5:1 1:1 6:1"), "with Autopilot the vermin on the way are taken: {hands:?}");
 }
+
+// Autopilot's aside (Course/Aside.lua, Own.hereWideTick): a spread-out objective of a later step (vermin all along
+// the way) is not a side trip for the arrow. The live step's quiet line names it, the arrow keeps its course, and the
+// line reads the quest log, so a kill on the way counts. Without Autopilot the arrow weighs it as before.
+const SPREAD: &str = "x = 47.6, y = 70, spread = true, spots = { { x = 47.6, y = 70, r = 40, n = 4 }, { x = 49, y = 60, r = 40, n = 4 } }";
+
+fn aside_run(hands: bool) -> Vec<Value> {
+	let setup = format!(
+		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400\n\
+		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{}",
+		if hands { HANDS } else { "" }
+	);
+	run(
+		&guide("", SPREAD, ""),
+		&setup,
+		r#"
+		local function aside() local v = E.GetStepView(E.GetLiveStep()); return v and v.aside or false end
+		emit({ wp = wp(), aside = aside() })
+		at(47.6, 62); at(47.6, 62)
+		emit({ wp = wp(), aside = aside() })
+		w.log[7].objectives[1].text = "Kobold Vermin slain: 9/10"; w.progress(7, 1, 9); stub.advance(1.2)
+		emit({ wp = wp(), aside = aside() })
+		w.progress(7, 1, 10); stub.advance(1.2)
+		emit({ wp = wp(), aside = aside() })"#,
+	)
+}
+
+#[test]
+fn with_autopilot_a_spread_objective_on_the_way_is_a_quiet_line_and_the_arrow_keeps_its_course() {
+	let out = aside_run(true);
+	let line = "Kobold Vermin slain: 8/10 · kill Kobold Vermin as you meet them";
+	assert_eq!(out[1], json!({ "wp": "1:1", "aside": line }), "in reach: one quiet line, the arrow stays with the wolves: {out:?}");
+	assert_eq!(out[2]["aside"], "Kobold Vermin slain: 9/10 · kill Kobold Vermin as you meet them", "a kill on the way counts: {out:?}");
+	assert_eq!(out[2]["wp"], "1:1", "{out:?}");
+	assert_eq!(out[3]["aside"], false, "done: the line goes: {out:?}");
+}
+
+#[test]
+fn without_autopilot_a_spread_objective_has_no_aside_and_the_arrow_weighs_it_as_before() {
+	let out = aside_run(false);
+	for o in &out {
+		assert_eq!(o["aside"], false, "{out:?}");
+	}
+	assert_eq!(out[1]["wp"], V, "the arrow takes the vermin on the way: {out:?}");
+}
