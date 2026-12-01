@@ -6469,8 +6469,10 @@ end
 -- Alliance Burning Steppes: Azshara, played first, moved to the end; read in
 -- the new order, its done work put the player at the end and everything
 -- before passed, the guide read as done).
--- turnedOnly (the high-water mark, #86): an accept is no progress, so a quest
--- only carried in the log (a breadcrumb) cannot throw the player ahead.
+-- turnedOnly (the high-water mark, #86): meant as "an accept is no progress, so a
+-- quest only carried in the log (a breadcrumb) cannot throw the player ahead".
+-- Not read yet: the mark counts accepts like the anchor does, and the reworked
+-- tab placement (Burning Steppes, 0.4.1.1 -> 0.4.3) relies on that.
 local function anchorStep(added, fromTab, turnedOnly)
 	local steps = guide.steps
 	-- Progress counts only on a quest the guide offers before (or at) that
@@ -19472,7 +19474,7 @@ end
 -- escort, timed quest, group or dungeon question, `when` or `skipto` step, nothing on another
 -- continent, and a step stays after any step it shares a quest with and after every step when
 -- one of its accepts or hand-ins cannot be done now (Own.aheadOk with no prerequisite handed
--- in first, the quest in the log). ns.StepOrder tries every order of at most 5 steps. A step the
+-- in first, the quest in the log). ns.StepOrder searches every set of at most 8 steps (StepOrder.MAX). A step the
 -- player walked away from is not shown again until the live step changes (Own.orderDropped).
 ---------------------------------------------------------------------------
 Own.ORDER_TAKE = 20 -- seconds of walking the best order must save over the guide's own to be shown
@@ -19499,7 +19501,7 @@ end
 
 -- The quest ids a step's open goals touch, and whether every open goal of the step can be done
 -- now, from world position c: -> entry x, y, exit x, y, `ready`, the XP the step pays and the
--- seconds its work takes (Own.orderWorth); nil when the step cannot move.
+-- seconds its work takes (Own.orderPoints); nil when the step cannot move.
 function Own.orderPoints(s, c, quests)
 	local step = guide.steps[s]
 	if step.when ~= nil or step.skipto ~= nil or not Own.lookable(s) or Own.groupPending(step) or Own.dungeonPending(step) then return nil end

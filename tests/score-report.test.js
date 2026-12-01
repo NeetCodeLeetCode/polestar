@@ -246,3 +246,17 @@ test('a step change with a reason after who still counts for who, and Autopilot 
 	assert.deepEqual(r.changes.step.slice(0, 2).map((c) => c.who), ['you', 'addon']);
 	assert.equal(r.nextStop.fastestXp, /Autopilot on/.test(text));
 });
+
+test('the reader keeps dungeon and stay rows of the Next stop list, and reads a single XP event', () => {
+	const dungeon = '  15. Deadmines (dungeon) \u00b7 trip 300 s + work 600 s = 15.0 min \u00b7 4 quests \u00b7 10.0% of a level \u00b7 0.67% a minute \u00b7 lost: 0.67 a minute against the best\'s 1.38 (49%)';
+	const stay = '  16. Ashenvale (zone) \u00b7 trip 0 s + work 600 s = 10.0 min \u00b7 4 quests \u00b7 9.0% of a level \u00b7 0.90% a minute \u00b7 stay: pays 0.90 a minute; the best other place needs 1.5 times that (1.35 a minute) to pull you away';
+	const text = TRIP.replace(/(\n {2}1\. Ashenvale[^\n]*)/, `$1\n${dungeon}\n${stay}`)
+		.replace('0 XP events heard this session', '1 XP event heard this session');
+	const r = parseReport(text);
+	const places = r.nextStop.weighed.places;
+	const d = places.find((p) => p.name === 'Deadmines');
+	assert.deepEqual([d.type, d.outcome, d.quests], ['dungeon', 'lost', 4]);
+	const st = places.find((p) => p.outcome === 'stay');
+	assert.equal(st.rate, 0.9);
+	assert.equal(r.xpEvents, 1);
+});

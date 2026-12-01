@@ -183,6 +183,45 @@ fn with_reset_everything_off_the_call_with_true_is_reset_from_here() {
 	assert_eq!(go("resetEverything = false"), 6, "off, the same call is Reset from here: the guide stays where the quests put it");
 }
 
+#[test]
+fn with_reset_everything_off_the_reset_command_is_reset_from_here() {
+	let saved = |fork: &str| format!(r#"PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; PolestarCharDB = {{ schema = 1, guide = "test/reset" }}"#);
+	let script = r#"
+		E = Polestar.Engine
+		function flush() stub.advance(0.25) end
+		stub.login()
+		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+		local w = stub.world
+		w.accept(7, { 10 }); flush()
+		E.Skip(); flush()
+		E.ToggleGoal(3, 1); flush()
+		w.progress(7, 1, 10); flush()
+		w.turnIn(7); flush()
+		E.Skip(); flush()
+		E.ToggleGoal(7, 1); flush()
+		local said
+		Polestar.Print = function(msg) said = msg end
+		SlashCmdList.POLESTAR("reset"); flush(); stub.advance(11)
+		emit({ step = E.GetLiveStep(), said = said })"#;
+	let go = |fork: &str| -> Value {
+		emitted(&RunAddon {
+			stubs: vec!["stub_world.lua"],
+			before: WORLD.into(),
+			addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+			saved: vec![("Polestar".into(), saved(fork))],
+			script: [TEST_PACK, TEST_SOURCE, RESET_GUIDE, script].join("\n"),
+			..Default::default()
+		})
+		.remove(0)
+	};
+	let on = go("");
+	assert_eq!(on["step"], 2, "Reset everything starts at the first quest the player can take: {on}");
+	assert!(on["said"].as_str().unwrap_or_default().starts_with("Cleared every tick, skip and saved step"), "{on}");
+	let off = go("resetEverything = false");
+	assert_eq!(off["step"], 6, "off, /ps reset is Reset from here: the guide stays where the quests put it: {off}");
+	assert!(off["said"].as_str().unwrap_or_default().starts_with("Cleared ticks, skips and the step you were looking at"), "the line says what it did: {off}");
+}
+
 // A deathskip at level 11 (a level-5 character in the test of engine-die.rs).
 #[test]
 fn with_the_deathskip_cap_off_a_die_step_stays_open_above_level_10() {

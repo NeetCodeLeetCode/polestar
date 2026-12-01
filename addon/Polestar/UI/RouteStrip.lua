@@ -84,8 +84,8 @@ function RS.Layout(width, y)
 	return h + GAP
 end
 
--- The detour came, changed or went: the window lays out again.
+-- The detour came, changed or went: the window lays out again. A hidden window does not: its OnShow renders it afresh.
 ns.On("DETOUR_CHANGED", function()
 	local G = window()
-	if G and G.Layout and G.frame then G.Layout() end
+	if G and G.Layout and G.frame and G.frame:IsShown() then G.Layout() end
 end)

@@ -241,7 +241,8 @@ end
 
 local function liveStep()
 	local E = ns.Engine
-	return E and E.GetStepIndex and E.GetStepIndex() or nil
+	-- The live step (what the guide computes), not the shown one: a pin or a Next press moves the shown step only.
+	return E and (E.GetLiveStep or E.GetStepIndex) and (E.GetLiveStep or E.GetStepIndex)() or nil
 end
 
 -- A new zone starts the counts again and ends the area rests.

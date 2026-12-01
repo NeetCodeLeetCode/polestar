@@ -453,6 +453,31 @@ fn the_report_says_whether_the_strip_and_the_arrow_color_show_and_the_gates() {
 
 // On a flight nothing can be done on the way yet: the toast waits, and the record says why. Off the flight, or with
 // the switch fork.holdOnFlights off, the same line is told.
+// A toast on screen follows the arrow to a new line, but not while Polestar is hidden: Due returns before it sets
+// `quiet`, and the follow branch took that for a line big enough.
+#[test]
+fn a_toast_does_not_follow_the_arrow_to_a_new_line_while_polestar_is_hidden() {
+	let out = run(
+		"",
+		r#"
+		local OTW = Polestar.OnTheWay
+		OTW.Reset()
+		local told = 0
+		Polestar.On("ON_THE_WAY", function() told = told + 1 end)
+		OTW.Took({ quest = 7, secs = 30, xp = 5, kind = "kill" })
+		local first = told
+		OTW.Took({ quest = 8, secs = 30, xp = 5, kind = "kill" })
+		local followed = told
+		local hidden = Polestar.Hidden
+		Polestar.Hidden = function() return true end
+		OTW.Took({ quest = 9, secs = 30, xp = 5, kind = "kill" })
+		local whileHidden = told
+		Polestar.Hidden = hidden
+		emit({ first = first, followed = followed, whileHidden = whileHidden })"#,
+	);
+	assert_eq!(out[0], json!({ "first": 1, "followed": 2, "whileHidden": 2 }), "{out:?}");
+}
+
 #[test]
 fn the_toast_waits_on_a_flight() {
 	let out = run(

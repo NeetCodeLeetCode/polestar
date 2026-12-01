@@ -205,7 +205,7 @@ test('ClearLog forgets the decisions and keeps the claim; Clear forgets both', (
 test('a walk-away rests an offer until the live step changes, a second one in the zone for the zone', () => {
 	const [out] = run(`
 		local STEP, ZONE = 5, "The Barrens"
-		Polestar.Engine.GetStepIndex = function() return STEP end
+		Polestar.Engine.GetLiveStep = function() return STEP end
 		GetRealZoneText = function() return ZONE end
 		local id = "q:95494:work"
 		local none = C.Rested(id)
@@ -226,9 +226,24 @@ test('a walk-away rests an offer until the live step changes, a second one in th
 	assert.deepEqual(out, { none: false, r1: true, scope1: 'step', afterStep: false, r2: true, scope2: 'area', afterZone: false, fresh: false, rested: 'rested', list: {} });
 });
 
+test('a rest follows the live step: a pin or a Next press moves the shown step and ends nothing', () => {
+	const [out] = run(`
+		local LIVE, SHOWN = 5, 5
+		Polestar.Engine.GetLiveStep = function() return LIVE end
+		Polestar.Engine.GetStepIndex = function() return SHOWN end
+		local id = "q:95494:work"
+		C.Walked(id, "walked away")
+		SHOWN = 12
+		local pinned = C.Rested(id)
+		LIVE = 6
+		local moved = C.Rested(id)
+		emit({ pinned = pinned, moved = moved })`);
+	assert.deepEqual(out, { pinned: true, moved: false });
+});
+
 test('a timed rest ends on time, and a weaker rest never replaces a stronger one', () => {
 	const [out] = run(`
-		Polestar.Engine.GetStepIndex = function() return 5 end
+		Polestar.Engine.GetLiveStep = function() return 5 end
 		C.Rest("q:1:work", "time", nil, 30)
 		local a = C.Rested("q:1:work")
 		stub.advance(29)

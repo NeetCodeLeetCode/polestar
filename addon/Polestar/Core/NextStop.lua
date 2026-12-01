@@ -6,7 +6,7 @@
 --
 -- state:
 --   level          the player's level
---   hardcore       true: leave out quests and places more than NS.HC_ABOVE levels above the player, and escorts
+--   hardcore       true: leave out quests and places more than NS.HC_ABOVE levels above the player, and escorts the caller marks (Places.Scan has no escort flag yet)
 --   group          the players in the party, the player included
 --   dungeons       "skip" | anything else: the player's answer to "Dungeons in my route"
 --   here           the place the player is in (an entry of `places`), or nil: staying there is the first choice
