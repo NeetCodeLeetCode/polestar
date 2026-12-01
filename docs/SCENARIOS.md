@@ -25,6 +25,9 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `strip-follows-held-line` | While the arrow holds a line big enough for the strip, the Route now strip shows. |
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |
+| `no-card-while-busy` | A Next stop card, a Route advice card or a trip by itself does not start while the player is in combat, dead, in an instance or on a flight. |
+| `autopilot-asks-nothing` | With Autopilot's hands off, the On the way toast and the cards that ask the player to choose stay quiet. A Hardcore character keeps the card. |
+| `reroute-clears-the-bar` | A card or trip names another place only when it pays 1.5 times what staying pays, and another zone only when it pays 1.5 times the open guide's own zone. |
 | `arrow-target-visible` (pending) | Whenever the arrow leads to a line it took, the strip says where. It stays pending until the fix lands. |
 
 A pending rule runs only in a test that names it, so the default set stays green.
@@ -39,9 +42,9 @@ Every scenario and every random evening checks the new rule at once.
 
 ## Add a scenario
 
-1. Pick a guide: `on_the_way_guide`, `off_the_way_guide` or `camp_guide` in `scenario.rs`, or write one.
+1. Pick a scene. `Scene::way` is Elwynn with a guide of your own (`on_the_way_guide`, `off_the_way_guide`, `camp_guide`). `Scene::cards` is the world of the Next stop card tests: guides `test/far`, `test/fields` and others, open one with `E.SetGuide` in `setup`.
 2. List the events as Lua. Each has `at` seconds and a `kind`: `fight`, `die`, `revive`, `fly`, `wander`, `stand`, `progress`, `finish`, `abandon`, `skip`, `set` or `call`. An event with `when = "near-held"` waits until the arrow holds a line and the player is within 15 yards of it.
-3. Call `played(guide, setup, "events = ...", seconds)`. Assert that `broke` is empty and that `stats` shows the play was not empty (a line was held, the strip showed).
+3. Call `played(guide, setup, "events = ...", seconds)`, or `played_in(&scene, setup, ...)` for another scene. Assert that `broke` is empty and that `stats` shows the play was not empty (a line was held, the strip showed).
 
 ## Random evenings
 
@@ -54,5 +57,5 @@ Every scenario and every random evening checks the new rule at once.
 ## Not covered yet
 
 - Free mode and its sync quest mode: they need the codex fixture of `free-mode.rs`.
-- Cards (Next stop, Route advice) and toasts: the scenario world loads the window but a rule for them needs a frame field for each card.
+- The Route advice card: its frames are in the kit (`card = "routeadvice"`) but no scene gives it quests to judge.
 - Hardcore: set `C_GameRules.IsHardcoreActive` in `setup` and add a rule for the reroute limits.

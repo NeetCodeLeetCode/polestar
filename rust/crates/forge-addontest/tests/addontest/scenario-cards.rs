@@ -1,0 +1,122 @@
+//! Scenarios of the cards and the trip by itself (forge_addontest::scenario, the rules of tests/lua/scenario_rules.lua):
+//! the Next stop card (UI/NextStopCard.lua) and its trip by itself with Autopilot's hands off, the On the way toast,
+//! and the bar a new place must clear. A simulated evening of fights, deaths, flights and walks plays in the world of
+//! ui-next-stop-card.rs while the rules check every frame.
+
+use forge_addontest::scenario::{played_in, Scene};
+use serde_json::json;
+
+// Autopilot's whole mode on, then one of the three ways the card world can look to the player:
+//   card     the card asks (Hands.On false, as the card's own tests see it)
+//   by_self  hands off: the trip goes by itself with a notice and Back
+//   hardcore hands off on a Hardcore character: the card stays, the trip never goes by itself
+const AUTOPILOT: &str = r#"Polestar.Set("behavior.fastestXp", true); stub.advance(1)"#;
+const CARD: &str = r#"Polestar.Hands.On = function() return false end"#;
+const HARDCORE: &str = r#"Polestar.FastestXP.Hardcore = function() return true end"#;
+
+fn setup(guide: &str, extra: &str) -> String {
+	format!("local E = Polestar.Engine\nE.SetGuide(\"{guide}\"); stub.advance(1)\n{AUTOPILOT}\n{extra}\nstub.advance(0.5)")
+}
+
+#[test]
+fn a_calm_evening_in_the_card_world_breaks_no_rule_and_the_card_shows() {
+	let p = played_in(&Scene::cards(), &setup("test/far", CARD), "events = {}", 120);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert!(p.stats["cards"].as_u64().unwrap() > 0, "the card never showed: {}", p.stats);
+}
+
+#[test]
+fn a_calm_evening_with_hands_off_sends_the_trip_by_itself_and_asks_nothing() {
+	let p = played_in(&Scene::cards(), &setup("test/fields", ""), "events = {}", 120);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert!(p.stats["trips"].as_u64().unwrap() > 0, "no trip went by itself: {}", p.stats);
+	assert_eq!(p.stats["asks"], json!(0), "{}", p.stats);
+}
+
+#[test]
+fn a_hardcore_character_keeps_the_card_and_gets_no_trip_by_itself() {
+	let p = played_in(&Scene::cards(), &setup("test/fields", HARDCORE), "events = {}", 120);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert_eq!(p.stats["trips"], json!(0), "a trip went by itself on Hardcore: {}", p.stats);
+	assert!(p.stats["cards"].as_u64().unwrap() > 0, "Hardcore keeps the card: {}", p.stats);
+}
+
+// Random evenings: the same seed gives the same fights, deaths, flights and walks, in each way the world can look.
+#[test]
+fn random_evenings_in_the_card_world_break_no_rule() {
+	let kinds = r#"{ "fight", "fight", "die", "fly", "wander", "stand" }"#;
+	for (mode, guide, extra) in [("card", "test/far", CARD), ("hands off", "test/fields", ""), ("Hardcore", "test/fields", HARDCORE)] {
+		for seed in 1..=12 {
+			let options = format!("events = SCN.fuzz({seed}, {{ count = 8, seconds = 200, kinds = {kinds}, xlo = 10, xhi = 90, ylo = 10, yhi = 90 }}), seed = {seed}");
+			let p = played_in(&Scene::cards(), &setup(guide, extra), &options, 240);
+			assert!(p.broke.is_empty(), "{mode}, seed {seed}:\n{}", p.broke.join("\n"));
+		}
+	}
+}
+
+// Marshal Hale's quest 7110 is open again in Hale's Reach, and the open guide plays in Merrow Fields: the near hub is
+// no better than 1.5 times the guide's own zone, so no card argues against the guide. A bar below 1.5 shows the card.
+const HALE_OPEN: &str = "w.completed[7110] = nil";
+
+#[test]
+fn a_zone_that_pays_less_than_one_and_a_half_times_the_open_guides_zone_is_never_named() {
+	for (mode, extra) in [("card", CARD), ("hands off", "")] {
+		let p = played_in(&Scene::cards(), &setup("test/fields", &format!("{HALE_OPEN}\n{extra}")), "events = {}", 200);
+		assert!(p.broke.is_empty(), "{mode}:\n{}", p.broke.join("\n"));
+	}
+}
+
+// The rules of the cards, on frames made by hand: each breaks on the fault it names and on nothing near it.
+mod rules {
+	use forge_addontest::scenario::check;
+
+	fn card(frame: &str) -> Vec<String> {
+		check(&format!("{{ fr(0, {{}}), fr(0.5, {{ {frame} }}) }}"), "{}")
+	}
+
+	#[test]
+	fn a_card_that_comes_up_in_combat_dead_or_on_a_flight_breaks_no_card_while_busy() {
+		for busy in ["combat = true", "dead = true", "taxi = true", "blocked = \"instance\""] {
+			let out = card(&format!("card = \"nextstop\", {busy}"));
+			assert_eq!(out.len(), 1, "{busy}: {out:?}");
+			assert!(out[0].starts_with("no-card-while-busy"), "{out:?}");
+		}
+		assert_eq!(card("card = \"nextstop\""), Vec::<String>::new());
+		// A card already up when the fight begins stays: only a card that comes up counts.
+		let out = check("{ fr(0, { card = \"nextstop\" }), fr(0.5, { card = \"nextstop\", combat = true }) }", "{}");
+		assert_eq!(out, Vec::<String>::new());
+	}
+
+	#[test]
+	fn a_trip_by_itself_while_blocked_breaks_no_card_while_busy() {
+		let out = card("autoTripStarted = true, taxi = true");
+		assert_eq!(out.len(), 1, "{out:?}");
+	}
+
+	#[test]
+	fn a_card_or_toast_with_autopilot_on_breaks_autopilot_asks_nothing_except_for_hardcore() {
+		assert_eq!(card("autopilot = true, card = \"nextstop\"").len(), 1);
+		assert_eq!(card("autopilot = true, toast = true").len(), 1);
+		assert_eq!(card("autopilot = true, card = \"nextstop\", hardcore = true"), Vec::<String>::new());
+		assert_eq!(card("autopilot = true, card = \"nextstopauto\""), Vec::<String>::new());
+		assert_eq!(card("card = \"nextstop\", toast = true"), Vec::<String>::new());
+	}
+
+	#[test]
+	fn a_place_that_pays_less_than_one_and_a_half_times_staying_breaks_reroute_clears_the_bar() {
+		let look = |top: f64| format!("newLook = {{ top = {top}, stay = 1.0, reason = \"leave\" }}");
+		let out = card(&look(1.4));
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("reroute-clears-the-bar"), "{out:?}");
+		assert_eq!(card(&look(1.5)), Vec::<String>::new());
+	}
+
+	#[test]
+	fn a_zone_that_pays_less_than_one_and_a_half_times_the_guides_own_zone_breaks_reroute_clears_the_bar() {
+		let look = |top: f64| format!("newLook = {{ top = {top}, own = 1.0, topMap = 9001, guideZone = 9002, reason = \"best\" }}");
+		assert_eq!(card(&look(1.3)).len(), 1);
+		assert_eq!(card(&look(1.6)), Vec::<String>::new());
+		// The guide's own zone is no other zone.
+		assert_eq!(card("newLook = { top = 1.0, own = 1.0, topMap = 9002, guideZone = 9002, reason = \"guide\" }"), Vec::<String>::new());
+	}
+}
