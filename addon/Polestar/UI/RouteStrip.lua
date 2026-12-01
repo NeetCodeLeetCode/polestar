@@ -8,6 +8,10 @@
 -- call) and the window lays out again when the detour comes, changes or goes (DETOUR_CHANGED). No text is kept: it is
 -- read at each layout, so it never says a line the arrow let go.
 --
+-- With Autopilot on (Core/Hands.lua) the toast and the rows stay quiet, so the strip holds the one way to say no: a
+-- Skip at its end. It sends the arrow back to the guide, and the objective is never offered again on this character
+-- (Engine.SkipHeldLine(true)). The guide's own step for it stays.
+--
 --   UI.RouteStrip.Layout(width, y) -> height     place it y down the guide window's card; 0 while there is no detour
 --   UI.RouteStrip.Wants() -> bool                the window is open and a detour is on (the toast then leaves out
 --                                                the words the strip says)
@@ -21,6 +25,7 @@ local RS = {}
 UI.RouteStrip = RS
 
 local INSET, STRIPE, GAP = 8, 3, 6
+local SKIP_W, SKIP_H = 44, 18
 
 local f
 
@@ -56,7 +61,26 @@ local function build(card)
 	f.Text = (G and G.Text or W.Text)(f, "small", "text")
 	f.Text:SetWordWrap(true)
 	f.Text:SetMaxLines(2)
+	f.Skip = W.Button(f, L["Skip"], RS.Skip, { ghost = true, height = SKIP_H })
+	f.Skip:SetScript("OnEnter", function(b)
+		W.Tooltip(b, "ANCHOR_TOP", L["Skip"], { L["The arrow goes back to the guide and does not take this objective again on this character. The guide's own step for it stays."] })
+	end)
+	f.Skip:SetScript("OnLeave", function(b) W.HideTooltip(b) end)
+	f.Skip:Hide()
 	return f
+end
+
+-- With Autopilot on, the arrow took a line by itself: the strip offers Skip (the toast and rows are quiet).
+local function skips()
+	local H, E = ns.Hands, ns.Engine
+	return H ~= nil and H.On() and E ~= nil and E.HeldLine ~= nil and E.HeldLine() ~= nil
+end
+
+-- The Skip on the strip: the arrow goes back to the guide, the objective for good.
+function RS.Skip()
+	local E = ns.Engine
+	if E and E.SkipHeldLine then E.SkipHeldLine(true) end
+	if ns.Detour then ns.Detour.Clear() end
 end
 
 function RS.Layout(width, y)
@@ -70,11 +94,19 @@ function RS.Layout(width, y)
 	if not build(G and G.parts and G.parts.card) then return 0 end
 	local w = width - INSET * 2
 	local x = STRIPE + 8
-	f.Text:SetWidth(max(40, w - x - 6))
+	local skip = skips()
+	-- As wide as its label in the client's language ("Überspringen"), at least SKIP_W.
+	local bw = max(SKIP_W, floor(f.Skip.Label:GetStringWidth() + 16 + 0.5))
+	f.Skip.psFixedWidth = bw
+	f.Skip:SetWidth(bw)
+	f.Text:SetWidth(max(40, w - x - 6 - (skip and bw + 6 or 0)))
 	f.Text:SetText(text)
 	f.Text:ClearAllPoints()
 	f.Text:SetPoint("TOPLEFT", f, "TOPLEFT", x, -4)
-	local h = floor(8 + f.Text:GetStringHeight() + 0.5)
+	local h = floor(max(8 + f.Text:GetStringHeight(), skip and SKIP_H + 4 or 0) + 0.5)
+	f.Skip:ClearAllPoints()
+	f.Skip:SetPoint("RIGHT", f, "RIGHT", -4, 0)
+	f.Skip:SetShown(skip)
 	f:SetSize(w, h)
 	f:ClearAllPoints()
 	f:SetPoint("TOPLEFT", f:GetParent(), "TOPLEFT", INSET, -(y + GAP))
