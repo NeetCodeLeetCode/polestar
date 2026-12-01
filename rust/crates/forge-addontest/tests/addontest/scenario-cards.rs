@@ -3,7 +3,7 @@
 //! and the bar a new place must clear. A simulated evening of fights, deaths, flights and walks plays in the world of
 //! ui-next-stop-card.rs while the rules check every frame.
 
-use forge_addontest::scenario::{played_in, Scene};
+use forge_addontest::scenario::{played_in, Scene, HARDCORE};
 use serde_json::json;
 
 // Autopilot's whole mode on, then one of the three ways the card world can look to the player:
@@ -12,7 +12,6 @@ use serde_json::json;
 //   hardcore hands off on a Hardcore character: the card stays, the trip never goes by itself
 const AUTOPILOT: &str = r#"Polestar.Set("behavior.fastestXp", true); stub.advance(1)"#;
 const CARD: &str = r#"Polestar.Hands.On = function() return false end"#;
-const HARDCORE: &str = r#"Polestar.FastestXP.Hardcore = function() return true end"#;
 
 fn setup(guide: &str, extra: &str) -> String {
 	format!("local E = Polestar.Engine\nE.SetGuide(\"{guide}\"); stub.advance(1)\n{AUTOPILOT}\n{extra}\nstub.advance(0.5)")
