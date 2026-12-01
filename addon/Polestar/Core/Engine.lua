@@ -16404,6 +16404,15 @@ end
 
 Own.HERE_MAX = 10 -- candidates the poll measures (the nearest, when more fit)
 Own.HERE_SHOW = 3 -- lines shown at once
+-- How many lines the poll keeps (fork): HERE_SHOW, and with Autopilot's hands off (Core/Hands.lua) also room for the
+-- route lines it hides, as many as the arrow's planner weighs (StopPlanner.MAX). Without it three hidden lines the arrow
+-- turned down hold every place while in reach, and a fourth (a spread goal ranks last, Own.hereBefore) is never weighed.
+-- The rows stay at most HERE_SHOW: with the route lines hidden only the sell, flight and gathering lines show.
+function Own.hereCap()
+	local H, Plan = ns.Hands, ns.StopPlanner
+	if H and Plan and H.HidesLine("work") then return Own.HERE_SHOW + Plan.MAX end
+	return Own.HERE_SHOW
+end
 Own.HERE_TAKES = 2 -- pick-ups among them (a hub's later quests never fill the list)
 Own.HERE_ORDER = 30 -- yards a shown line must be nearer to move up past another
 Own.HERE_REPICK = 25 -- yards moved before the nearest are picked again
@@ -18622,7 +18631,7 @@ function Own.hereUnpark()
 				break
 			end
 		end
-		if e and not e.on and not Own.hereGroupOn(e) and Own.hereOnN < Own.HERE_SHOW then
+		if e and not e.on and not Own.hereGroupOn(e) and Own.hereOnN < Own.hereCap() then
 			if e ~= p then
 				e.yards, e.serial, e.spot, e.seen = p.yards, p.serial, p.spot, p.seen
 				e.view = e.left == p.left and p.view or false
@@ -18736,7 +18745,8 @@ function Own.hereTick(c, px, py)
 		if not m.far and (m.c ~= c or (px - m.x) ^ 2 + (py - m.y) ^ 2 >= away) then m.far = true end
 	end
 	if not timedOnly and Own.hereAutoAim(c, px, py) then aimed = true end
-	if Own.hereOnN >= Own.HERE_SHOW or Own.hereAllN == 0 then
+	local cap = Own.hereCap()
+	if Own.hereOnN >= cap or Own.hereAllN == 0 then
 		Own.hereVendorTick(c, px, py, timedOnly)
 		Own.hereFlyTick(c, px, py, timedOnly)
 		Own.hereGatherTick(c, px, py, timedOnly)
@@ -18768,7 +18778,7 @@ function Own.hereTick(c, px, py)
 			end
 		end
 	end
-	while open > 0 and Own.hereOnN < Own.HERE_SHOW do
+	while open > 0 and Own.hereOnN < cap do
 		local best = nil
 		for j = 1, Own.hereN do
 			local e = list[j]
@@ -19382,16 +19392,31 @@ function Own.lineId(goal)
 	return id
 end
 
+-- The Course's id of line e's own put-off (fork), or nil: with Autopilot's hands off (Core/Hands.lua) a walk away from
+-- a line the arrow took puts off that objective only (Own.hereKey: the bears, not the same quest's wolves), until the
+-- live step changes, never for the zone. On a later leg the arrow weighs it again and takes it only when the path
+-- passes near it (the seconds limit), so it is never dropped and never sends the player back. The guide's own step
+-- still leads to it and asks only for what is missing.
+function Own.handsRestId(e)
+	local H = ns.Hands
+	return e and e.key and H and H.HidesLine(e.kind) and ("o:" .. e.key) or nil
+end
+
 -- Whether the Course says line e rests (the arrow let it go, a walk away from it, or the player's "not now").
 function Own.lineRests(e)
-	return ns.Course.Rested(Own.lineId(e.goal))
+	local C, own = ns.Course, Own.handsRestId(e)
+	return C.Rested(Own.lineId(e.goal)) or (own ~= nil and C.Rested(own))
 end
 
 -- A line the arrow let go rests Course.REST_SECS before it may take it again; walked away from, the Course's rule
--- (Course.Walked) holds it longer.
+-- (Course.Walked) holds it longer, or with Autopilot's hands off the objective is put off (Own.handsRestId).
 function Own.hereAutoRest(goal, walked)
 	local C, id = ns.Course, Own.lineId(goal)
-	if walked then C.Walked(id, "you walked away from it") else C.Rest(id, "time") end
+	if not walked then return C.Rest(id, "time") end
+	local i = goal == Own.autoGoal and Own.heldIndex() or nil
+	local own = i and Own.handsRestId(Own.hereOn[i])
+	if own then return C.Rest(own, "step", "you walked past it: it comes back on a later leg that passes near it") end
+	C.Walked(id, "you walked away from it")
 end
 
 -- Whether the route does line e's work anyway: a line of a guide step ahead is the guide's own work, and taking it
@@ -20335,7 +20360,7 @@ end
 -- flight master in reach shows, once the walk there is no long way round
 -- (Own.hereMayShow; else it stays away for the zone). Allocation-free.
 function Own.hereFlyTick(c, px, py, timedOnly)
-	if Own.hereFlyN == 0 or timedOnly or Own.hereOnN >= Own.HERE_SHOW then return end
+	if Own.hereFlyN == 0 or timedOnly or Own.hereOnN >= Own.hereCap() then return end
 	local on = Own.hereOn
 	for j = 1, Own.hereOnN do
 		if on[j].kind == "flight" then return end
@@ -20499,7 +20524,7 @@ end
 -- HERE_SHOW lines show and none is a gathering spot's, the nearest spot in reach of a kind the character gathers
 -- shows, once the walk there is no long way round. Allocation-free once the continent's spots are decoded.
 function Own.hereGatherTick(c, px, py, timedOnly)
-	if Own.hereGatherN == 0 or timedOnly or Own.hereOnN >= Own.HERE_SHOW then return end
+	if Own.hereGatherN == 0 or timedOnly or Own.hereOnN >= Own.hereCap() then return end
 	local on = Own.hereOn
 	for j = 1, Own.hereOnN do
 		if on[j].kind == "gather" then return end
@@ -20797,7 +20822,7 @@ end
 -- the walk there is no long way round (Own.hereMayShow; else checked again later, as a hand-in is). One at a time.
 -- Allocation-free.
 function Own.hereVendorTick(c, px, py, timedOnly)
-	if Own.hereVendorN == 0 or timedOnly or Own.hereVendorAt or Own.hereOnN >= Own.HERE_SHOW then return end
+	if Own.hereVendorN == 0 or timedOnly or Own.hereVendorAt or Own.hereOnN >= Own.hereCap() then return end
 	local on, covered = Own.hereOn, false
 	for j = 1, Own.hereOnN do
 		if on[j].kind == "repair" and on[j].both then covered = true end

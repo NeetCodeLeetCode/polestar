@@ -558,3 +558,82 @@ fn the_guides_own_goal_is_not_the_line_the_arrow_took() {
 	);
 	assert_eq!(out, vec![json!(["1:1", true]), json!(["5:1", "1:1", false]), json!("5:1")]);
 }
+
+// Autopilot's hands off (Core/Hands.lua, Own.handsRestId): a walk away from the line the arrow took puts off that
+// objective only, until the live step changes, never for the zone. The mode is stood in by its answer alone.
+const HANDS: &str = "Polestar.FastestXP.On = function() return true end; flush()";
+
+fn rests() -> &'static str {
+	r#"local t = {}; for _, r in ipairs(Polestar.Course.Rests()) do t[#t + 1] = r.id .. "=" .. r.scope end; emit(table.concat(t, " "))"#
+}
+
+#[test]
+fn with_autopilot_a_walk_away_puts_off_the_objective_only_until_the_step_changes() {
+	let out = run(
+		&guide("", OFF_THE_WAY, ""),
+		&format!("{ON}\n{WIDE}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400\n{HANDS}"),
+		&format!(
+			r#"
+		{ABREAST}
+		emit(wp())
+		at(45.0, 68); at(45.0, 68)
+		emit(wp())
+		stub.advance(40)
+		emit(wp())
+		{}"#,
+			rests()
+		),
+	);
+	assert_eq!(out[0], json!(V), "the arrow takes the vermin: {out:?}");
+	assert_eq!(out[1], json!("1:1"), "walked away: back to the guide: {out:?}");
+	assert_eq!(out[2], json!("1:1"), "40 s later it is still put off: {out:?}");
+	assert_eq!(out[3], json!("o:7:o1=step"), "the objective rests, not the whole quest, and not for the zone: {out:?}");
+}
+
+#[test]
+fn with_autopilot_a_second_walk_away_in_the_zone_still_rests_until_the_step_changes_only() {
+	// Walk away, then the wolves are done: on the new leg the arrow weighs the vermin again and takes them; a second
+	// walk away puts them off for that step only. Without Autopilot the second walk away rests them for the zone.
+	let script = format!(
+		r#"
+		{ABREAST}
+		at(45.0, 68); at(45.0, 68)
+		w.finish(33); stub.fire("QUEST_LOG_UPDATE"); stub.advance(1.2)
+		{ABREAST}
+		emit(wp())
+		at(45.0, 68); at(45.0, 68)
+		emit(wp())
+		{}"#,
+		rests()
+	);
+	let setup = format!("{ON}\n{WIDE}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400");
+	let hands = run(&guide("", OFF_THE_WAY, ""), &format!("{setup}\n{HANDS}"), &script);
+	let plain = run(&guide("", OFF_THE_WAY, ""), &setup, &script);
+	assert_eq!(hands[0], json!(V), "taken again on the new leg: {hands:?}");
+	assert_eq!(hands[2], json!("o:7:o1=step"), "put off for the step only: {hands:?}");
+	assert_eq!(plain[0], json!(V), "{plain:?}");
+	assert_eq!(plain[2], json!("q:7:work=area"), "without Autopilot: today's zone rest: {plain:?}");
+}
+
+#[test]
+fn with_autopilot_three_turned_down_lines_do_not_keep_the_arrow_from_weighing_a_fourth() {
+	// Three quests worth little, 100 yd east of the player, are in reach from the start and hold every row while in
+	// reach. The vermin on the way come in reach later. Without Autopilot only three lines are weighed, so the guide
+	// walks to the wolves and comes back for the vermin; with Autopilot the hidden lines get room and the vermin on the
+	// way are taken first.
+	let low = |q: u32, y: u32| {
+		format!(r#"{{ title = "Low {q}", goals = {{ {{ t = "kill", target = "Rat {q}", npc = {q}, count = 5, quest = {q}, oi = 1, map = 1429, x = 51, y = {y} }} }} }},"#)
+	};
+	let extra = [low(61, 44), low(62, 45), low(63, 46)].concat();
+	let g = guide("", ON_THE_WAY, &extra);
+	let setup = format!(
+		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400; XP[61] = 1; XP[62] = 1; XP[63] = 1\n\
+		w.onQuest(61, {{ 1 }}, \"Low 61\"); w.onQuest(62, {{ 1 }}, \"Low 62\"); w.onQuest(63, {{ 1 }}, \"Low 63\")\n\
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)"
+	);
+	let plain = run(&g, &setup, r#"emit(follow(300))"#);
+	let hands = run(&g, &format!("{setup}\n{HANDS}"), r#"emit(follow(300))"#);
+	// The arrow's stops in order: "5:1 1:1" is the vermin taken on the way to the wolves.
+	assert_eq!(plain[0][0], json!("1:1 5:1 6:1"), "three rows full: the vermin are never weighed: {plain:?}");
+	assert_eq!(hands[0][0], json!("1:1 5:1 1:1 6:1"), "with Autopilot the vermin on the way are taken: {hands:?}");
+}

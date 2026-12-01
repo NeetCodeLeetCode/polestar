@@ -856,7 +856,7 @@ fn a_click_on_a_row_means_its_line_when_an_earlier_line_is_hidden() {
 		local all = E.GetWhileHereList()
 		local steps = {}
 		for i, v in ipairs(all) do steps[i] = v.step end
-		Polestar.Hands.HidesLine = function(_, e) return e.goal.quest == 7 end
+		Polestar.Hands.HidesLine = function(_, e) return e ~= nil and e.goal.quest == 7 end
 		local shown = E.GetWhileHereList()
 		local only = { n = #shown, step = shown[1] and shown[1].step or false, first = steps[1], second = steps[2] }
 		E.AimWhileHere(1); stub.advance(0.2)
