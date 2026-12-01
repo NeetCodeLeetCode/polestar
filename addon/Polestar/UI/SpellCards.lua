@@ -109,7 +109,8 @@ function SC.LevelModel(n)
 		ns.Set("qol.levelUpSpells", false)
 		ns.Print(L["Level-up spell cards are off. Turn them back on under Settings > Quality of Life > Leveling > Trainers."])
 	end }
-	return m
+	-- Fork: the verdict line and the OK button (UI/SpellVerdict.lua, switch spellVerdict).
+	return UI.SpellVerdict.Apply(m, n, can)
 end
 
 function SC.RanksModel(n)

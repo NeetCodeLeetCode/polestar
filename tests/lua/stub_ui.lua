@@ -533,6 +533,8 @@ function Engine.TrainingAdvice()
 	end
 	return { steps = steps, title = title, trainer = uistub.plannerTrainer }
 end
+-- The planner's class trainer (Engine.NearestClassTrainer): uistub.plannerTrainer.
+function Engine.NearestClassTrainer() return uistub.plannerTrainer end
 -- The real rule (Core/Engine.lua Engine.EnemyCityDungeon: a city dungeon is its
 -- faction's only), which the Dungeons window and the dungeon heads-up read.
 function Engine.EnemyCityDungeon(id, side)

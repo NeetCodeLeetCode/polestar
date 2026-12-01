@@ -60,3 +60,4 @@ and the page row to `settings-controls.json`.
 | setupPage | The setup page of Install: Recommended, Customize, Power user (`docs/SETUP-PAGE.md`) | `pageList` in `UI/Welcome.lua` through `WEL.Kit.Pages`, `UI/WelcomeSetup.lua` |
 | menuGroups | Fold the guide menu: quest tools, tools and the resets under headers | `GF.GroupMenu` in `UI/GuideMenuGroups.lua`, called from `UI/GuideFrameMenu.lua` |
 | questPath | Route icons in the quest log and the tracker: on route, later, dungeon, off route, skip (`docs/QUEST-PATH.md`) | `Quests/QuestPathMarks.lua`; `QuestPath.Owns` in `Quests/KeptFor.lua` and `Quests/QuestGuides.lua` |
+| spellVerdict | The new spells card has an OK button and a Train now or Wait line, from your money, the guide's next training stop and the nearest class trainer | `UI/SpellVerdict.lua`, called from `SC.LevelModel` in `UI/SpellCards.lua` |

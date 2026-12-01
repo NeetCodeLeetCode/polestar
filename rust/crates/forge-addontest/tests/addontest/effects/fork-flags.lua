@@ -29,6 +29,7 @@ return {
 	settle = 0.3,
 	probes = {
 		["fork.routePicks"] = { probe = on("routePicks") },
+		["fork.spellVerdict"] = { probe = on("spellVerdict") },
 		["fork.objectivesFirst"] = { probe = on("objectivesFirst") },
 		["fork.capitalHandins"] = { probe = on("capitalHandins") },
 		["fork.followUps"] = { probe = on("followUps") },
