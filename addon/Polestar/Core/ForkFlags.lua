@@ -195,3 +195,6 @@ Fork.Add({ id = "setupPage", group = "window", order = 43, label = L["Setup page
 Fork.Add({ id = "menuGroups", group = "window", order = 44, label = L["Fold the guide menu"],
 	help = L["The guide window's menu keeps the rows you use most in view and puts quest tools, other tools and the resets under headers that open and close. Off: one flat list."],
 	search = "menu, guide window, fold, collapse, group, tools, reset, clean" })
+Fork.Add({ id = "questPath", group = "window", order = 45, label = L["Route icons in the quest log"],
+	help = L["Each quest in the quest log and the tracker shows an icon: on your route, later, a dungeon quest, off your route, or skip. The hover says why. Off: the older guide mark and kept text."],
+	search = "quest log, tracker, icon, route, on route, later, dungeon, off route, skip, outgrown, kept, guide mark" })

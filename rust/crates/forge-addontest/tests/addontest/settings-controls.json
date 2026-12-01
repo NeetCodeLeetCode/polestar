@@ -2641,6 +2641,14 @@
    ]
   },
   {
+   "id": "fork.questPath",
+   "kind": "toggle",
+   "label": "Route icons in the quest log",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "label:All my features off",
    "kind": "button",
    "label": "All my features off",

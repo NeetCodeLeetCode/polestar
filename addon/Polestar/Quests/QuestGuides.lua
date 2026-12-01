@@ -266,7 +266,8 @@ end
 
 -- The mark after a title: accent when an open guide uses the quest, dimmed
 -- when only others do; nil when none does (or the index is not ready).
-local function markFor(q)
+local function markFor(q, own)
+	if own and ns.QuestPath and ns.QuestPath.Owns(q) then return nil end -- the route icon says it (QuestPathMarks.lua)
 	local list = QG.For(q)
 	if not list or #list == 0 then return nil end
 	local open = false
@@ -295,7 +296,7 @@ local function apply(obj)
 	if not q then return end
 	local text = readable(obj:GetText())
 	if type(text) ~= "string" or text == "" or text == ourText[obj] then return end
-	local mark = markFor(q)
+	local mark = markFor(q, resizeOf[obj] == false) -- log and tracker titles have no resize
 	if not mark then return end
 	local measure = measureOf(obj)
 	local lines = measure and measure:GetNumLines()

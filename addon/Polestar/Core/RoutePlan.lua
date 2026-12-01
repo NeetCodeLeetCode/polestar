@@ -325,6 +325,24 @@ local function grey(C, q, level)
 	return qlvl and C.IsQuestTrivial(qlvl, level) or false
 end
 
+-- Why the route leaves quest q out, or nil when it still wants it: "missed" | "skipped" | "unplanned" (GetTurnIn's
+-- word) or "grey" (grey for the character and no guide of the route hands it in, as in Unneeded). One reading for
+-- the abandon lists and the quest log's route icons (Quests/QuestPath.lua). r: GetTurnIn's answer for q and level:
+-- the character's, when the caller has them.
+function Plan.LeftOut(q, r, level)
+	local C, E = ns.Compat, ns.Engine
+	r = r or Plan.GetTurnIn(q)
+	level = level or (C.GetPlayerInfo() or {}).level
+	local status = r.status
+	if NEVER[status] and grey(C, q, level) then
+		status = "grey"
+	elseif (status == "later" or (status == "other" and r.via == "later")) and grey(C, q, level) and E and E.GreyLeftOut and E.GreyLeftOut(r.guide, q, level) then
+		status = "grey"
+	end
+	if (NEVER[status] or status == "grey") and not Plan.OpensAhead(q) then return status end
+	return nil
+end
+
 -- The quests in the log no open route needs: { { quest, title, status
 -- = "missed" | "skipped" | "unplanned" | "grey" }, ... } in log order; nil
 -- while the plan cannot say (no guide, a log quest used by an unchosen
@@ -342,18 +360,13 @@ end
 -- `preAny`, Plan.OpensAhead): abandoning it would close that accept and send
 -- the player back for it (#3132: the Azshara guide's Feralas lead-ins).
 function Plan.Unneeded()
-	local C, E, out = ns.Compat, ns.Engine, {}
+	local C, out = ns.Compat, {}
 	local level = (C.GetPlayerInfo() or {}).level
 	for _, q in ipairs(C.GetLogQuests() or {}) do
 		local r = Plan.GetTurnIn(q)
 		if r.status == "noGuide" or r.status == "choice" or r.status == "unloaded" then return nil end
-		local status = r.status
-		if NEVER[status] and grey(C, q, level) then
-			status = "grey"
-		elseif (status == "later" or (status == "other" and r.via == "later")) and grey(C, q, level) and E and E.GreyLeftOut and E.GreyLeftOut(r.guide, q, level) then
-			status = "grey"
-		end
-		if (NEVER[status] or status == "grey") and not Plan.OpensAhead(q) then out[#out + 1] = { quest = q, title = C.GetQuestTitle(q), status = status } end
+		local status = Plan.LeftOut(q, r, level)
+		if status then out[#out + 1] = { quest = q, title = C.GetQuestTitle(q), status = status } end
 	end
 	return out
 end
