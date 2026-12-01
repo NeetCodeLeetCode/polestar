@@ -85,6 +85,7 @@
 	"fork.placementHistory",
 	"fork.placementTools",
 	"fork.prereqHandoff",
+	"fork.questPath",
 	"fork.resetEverything",
 	"fork.routePicks",
 	"fork.routingReport",

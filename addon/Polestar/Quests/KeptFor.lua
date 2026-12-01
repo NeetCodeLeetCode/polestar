@@ -37,6 +37,7 @@ local enabled = false
 
 -- The title of the later guide quest q is kept for, or nil.
 local function keptFor(q)
+	if ns.QuestPath and ns.QuestPath.Owns(q) then return nil end -- the route icon says it (QuestPathMarks.lua)
 	local P = ns.RoutePlan
 	if not (P and P.KeptFor) then return nil end
 	local _, title = P.KeptFor(q)
