@@ -195,3 +195,6 @@ Fork.Add({ id = "setupPage", group = "window", order = 43, label = L["Setup page
 Fork.Add({ id = "menuGroups", group = "window", order = 44, label = L["Fold the guide menu"],
 	help = L["The guide window's menu keeps the rows you use most in view and puts quest tools, other tools and the resets under headers that open and close. Off: one flat list."],
 	search = "menu, guide window, fold, collapse, group, tools, reset, clean" })
+Fork.Add({ id = "spellVerdict", group = "fixes", order = 27, label = L["Train now or wait on the new spells card"],
+	help = L["The new spells card has an OK button and a line that says Train now or Wait, from your money, your guide's next training stop and the nearest class trainer. Off: the card as before, with Later."],
+	search = "spells, train, trainer, new spells, level up, card, ok, wait, later" })

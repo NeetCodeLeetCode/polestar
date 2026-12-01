@@ -425,6 +425,7 @@ fn the_level_up_card_shows_the_spells_their_cost_the_trainer_and_hides_by_itself
 	let out = run_ui(
 		r#"
 		stub.sounds = {}
+		Polestar.Set("fork.spellVerdict", false) -- upstream's card, as the switch leaves it
 		uistub.plannerTrainer = { npc = 376, npcName = "High Priestess Laurena", map = 1453, x = 49.5, y = 44.6 }
 		Polestar.Fire("LEVELUP_SPELLS", { level = 10, spells = spells(3), cost = 300, money = 1000 })
 		emit(card())
@@ -529,6 +530,7 @@ fn costs_leave_zero_units_out() {
 fn the_guides_own_training_stop_ahead_wins_over_the_planners_trainer_as_on_the_training_banner() {
 	let out = run_ui(
 		r#"
+		Polestar.Set("fork.spellVerdict", false) -- upstream's card, as the switch leaves it
 		uistub.plannerTrainer = { npc = 3171, npcName = "Thotar", map = 1411, x = 51.8, y = 43.5 }
 		uistub.trainStop = { 6, "Orgrimmar" }
 		Polestar.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
@@ -565,6 +567,7 @@ fn the_guides_own_training_stop_ahead_wins_over_the_planners_trainer_as_on_the_t
 fn with_the_guide_windows_training_reminder_up_the_card_names_no_trainer() {
 	let out = run_ui(
 		r#"
+		Polestar.Set("fork.spellVerdict", false) -- upstream's card, as the switch leaves it
 		uistub.plannerTrainer = { npc = 3169, npcName = "Jen'shan", map = 1411, x = 42.5, y = 69 }
 		Polestar.UI.GuideFrame.BannerNotice = function() return "train" end
 		Polestar.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = 200, money = 1000 })
@@ -598,4 +601,96 @@ fn a_spell_tooltip_sits_beside_the_card_never_over_its_lines() {
 	);
 	assert_eq!(out[0], json!({ "point": "TOPLEFT", "rel": true, "relPoint": "TOPRIGHT", "side": "right" }));
 	assert_eq!(out[1], json!({ "point": "TOPRIGHT", "rel": true, "relPoint": "TOPLEFT", "side": "left" }));
+}
+
+// The fork's verdict line and OK button (UI/SpellVerdict.lua, switch spellVerdict).
+const VERDICT_PRE: &str = r#"
+local SV = Polestar.UI.SpellVerdict
+local function later() local f = CT.frame; return f.Later.Label and f.Later.Label:GetText() or f.Later:GetText() end
+local function say(n, spec)
+	CT.Hide()
+	uistub.trainStop = spec.stop
+	uistub.plannerTrainer = spec.trainer
+	SV.Seconds = function() return spec.secs end
+	Polestar.Fire("LEVELUP_SPELLS", { level = 20, spells = spells(2), cost = n.cost or 200, money = n.money or 1000 })
+	local c = card()
+	return { route = c.route, act = c.act, later = later(), buttons = c.buttons }
+end
+local THOTAR = { npc = 3171, npcName = "Thotar", map = 1411, x = 51.8, y = 43.5 }
+"#;
+
+fn run_verdict(script: &str) -> Vec<Value> {
+	run_ui(&format!("{VERDICT_PRE}{script}"))
+}
+
+/// The card's line without the game's colour codes.
+fn plain(v: &Value) -> String {
+	regex::Regex::new(r"\|c[0-9a-fA-F]{8}|\|r").unwrap().replace_all(text(v), "").into_owned()
+}
+
+#[test]
+fn the_new_spells_card_says_ok_and_the_switch_brings_back_later() {
+	let out = run_verdict(
+		r#"
+		emit(say({}, { stop = { false } }).later)
+		Polestar.Set("fork.spellVerdict", false)
+		emit(say({}, { stop = { false } }).later)"#,
+	);
+	assert_eq!(out[0], "OK");
+	assert_eq!(out[1], "Later");
+}
+
+#[test]
+fn the_verdict_says_wait_when_you_cannot_pay_and_keeps_the_where_to_train_line() {
+	let out = run_verdict(r#"emit(say({ cost = 300, money = 100 }, { stop = { false }, trainer = THOTAR, secs = 3000 }))"#);
+	let r = plain(&out[0]["route"]);
+	assert!(r.starts_with("Wait: you are short 2s."), "{r}");
+	assert!(r.contains("Class trainer: Thotar, Durotar."), "{r}");
+}
+
+#[test]
+fn the_verdict_follows_the_guides_training_stop() {
+	let out = run_verdict(
+		r#"
+		emit(say({}, { stop = { 1, "Orgrimmar" }, trainer = THOTAR, secs = 30 }))
+		emit(say({}, { stop = { 3, "Orgrimmar" }, trainer = THOTAR, secs = 30 }))
+		-- The guide's stop is far and a trainer is a minute away: train now.
+		emit(say({}, { stop = { 14, "Thunder Bluff" }, trainer = THOTAR, secs = 60 }))
+		-- Far on both: wait for the guide.
+		emit(say({}, { stop = { 14, "Thunder Bluff" }, trainer = THOTAR, secs = 900 }))"#,
+	);
+	assert_eq!(plain(&out[0]["route"]), "Train now: your guide's current step trains you.");
+	assert_eq!(plain(&out[1]["route"]), "Wait: your guide trains you in 3 steps (Orgrimmar).");
+	assert_eq!(out[1]["buttons"], false, "no arrow to another trainer: {}", out[1]);
+	assert_eq!(plain(&out[2]["route"]), "Train now: Thotar in Durotar is about 1 min away.");
+	assert_eq!(out[2]["act"], "Show me");
+	assert_eq!(plain(&out[3]["route"]), "Wait: your guide trains you in 14 steps (Thunder Bluff).");
+	assert_eq!(out[3]["buttons"], false, "{}", out[3]);
+}
+
+#[test]
+fn with_no_guide_stop_the_verdict_names_the_trainer_by_distance_and_with_none_it_is_silent() {
+	let out = run_verdict(
+		r#"
+		emit(say({}, { stop = { false }, trainer = THOTAR, secs = 150 }))
+		emit(say({}, { stop = { false }, trainer = THOTAR, secs = 900 }))
+		emit(say({}, { stop = { false } }))"#,
+	);
+	assert_eq!(plain(&out[0]["route"]), "Train now: Thotar in Durotar is about 3 min away.");
+	assert_eq!(plain(&out[1]["route"]), "Train when you pass Thotar in Durotar.");
+	assert_eq!(out[1]["act"], "Show me");
+	assert_eq!(out[2]["route"], Value::Null, "nothing known: no verdict");
+	assert_eq!(out[2]["later"], "OK");
+}
+
+#[test]
+fn with_autopilot_on_the_verdict_stays_and_show_me_goes() {
+	let out = run_verdict(
+		r#"
+		Polestar.Hands.On = function() return true end
+		emit(say({}, { stop = { false }, trainer = THOTAR, secs = 60 }))"#,
+	);
+	assert_eq!(plain(&out[0]["route"]), "Train now: Thotar in Durotar is about 1 min away.");
+	assert_eq!(out[0]["buttons"], false, "the route decides: {}", out[0]);
+	assert_eq!(out[0]["later"], "OK");
 }
