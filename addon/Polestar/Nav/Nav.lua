@@ -523,8 +523,8 @@ end
 -- the arrival (after it is drawn), "instance" (a dungeon's entrance) on
 -- going through an instance's portal, in, or out when it was started
 -- inside (#1686: the way to Blackfathom Deeps outlived the run). Any other
--- target (a step change, a goal clicked, a map click) ends it too, without
--- a word. `ends` "owner": whoever started the trip ends it (Nav.EndTrip), the arrival does not (Next stop's pick-ups
+-- target (a goal clicked, a map click, another guide) ends it too, without
+-- a word; a step change does not. `ends` "owner": whoever started the trip ends it (Nav.EndTrip), the arrival does not (Next stop's pick-ups
 -- wait for the quests to be taken). The guide window shows it ("On the way to <name> (<label>).")
 -- with "Back to the guide" (Nav.EndTrip). NAV_TRIP(trip | nil) fires as one
 -- starts or ends.
@@ -1158,7 +1158,13 @@ local function stepMoved()
 		settleStep()
 	end
 end
-ns.On("STEP_CHANGED", stepMoved)
+-- A trip ends only by its owner, the player's Back or its arrival (the routing review of 2026-12-02): the step on
+-- screen changes under it (the reorder's step, a goal done on the road) without ending it. A point picked by hand
+-- still lets go, as does any target on another guide.
+ns.On("STEP_CHANGED", function()
+	if Nav.Trip() then return end
+	stepMoved()
+end)
 ns.On("GUIDE_CHANGED", stepMoved)
 
 ns.On("SETTING_CHANGED", function(path)

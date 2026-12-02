@@ -18421,14 +18421,27 @@ end
 
 -- Where the player is headed: the world point of the waypoint (the live
 -- step's, or a line the player clicked), or nil. Allocation-free: resolved
--- once per waypoint.
+-- once per waypoint. While a trip or a point of the player's own holds the
+-- arrow (Own.headingHeld), where it leads: every planner and the On the way
+-- list measure "on the way" against where the arrow goes, not against the
+-- guide's goal behind it (the routing review of 2026-12-02).
 function Own.hereHeading()
+	if Own.headingHeld() then
+		local c, x, y = ns.Nav.GetTargetWorld()
+		if c then return c, x, y end
+	end
 	local wp = waypoint
 	if wp ~= Own.hereWp then
 		Own.hereWp, Own.hereWpC = wp, nil
 		if wp and wp.map and wp.x and wp.y then Own.hereWpC, Own.hereWpX, Own.hereWpY = Compat().MapToWorld(wp.map, wp.x, wp.y, wp.f) end
 	end
 	return Own.hereWpC, Own.hereWpX, Own.hereWpY
+end
+
+-- Whether a trip or a point of the player's own holds the arrow (Nav's override), so the player heads there.
+function Own.headingHeld()
+	local Nav = ns.Nav
+	return Nav ~= nil and Nav.IsOverride ~= nil and Nav.IsOverride() and Nav.GetTargetWorld ~= nil
 end
 
 -- Seconds of extra walking to visit a hand-in's NPC at gx, gy (d yards from
@@ -19388,6 +19401,8 @@ function Own.hereFillChain(Plan, c)
 	local tc, hx, hy = Own.hereHeading()
 	if tc ~= c then return 0 end
 	Plan.gx[1], Plan.gy[1], Own.autoGG[1] = hx, hy, false
+	-- A trip or a point of the player's leads elsewhere: the guide's next stops are not where the walk goes.
+	if Own.headingHeld() then return 1 end
 	local m = 1
 	for _, p in ipairs(Own.hereChain()) do
 		if m >= Plan.AHEAD or p[1] ~= c then break end
