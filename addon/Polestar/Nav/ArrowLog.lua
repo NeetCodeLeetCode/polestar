@@ -135,11 +135,14 @@ local function sameTarget(target)
 		and seen.none == false
 end
 function AL.OnTarget(target)
+	-- The routing report is the only reader of this log: with its switch off nothing records (no timer, no closure,
+	-- no read of the arrow's state).
+	local GL = ns.GuideLog
+	if GL and not GL.On() then return end
 	local t = now()
 	local w
 	if not sameTarget(target) then
-		local GL = ns.GuideLog
-		w = GL and GL.On() and GL.Who() or nil
+		w = GL and GL.Who() or nil
 	end
 	seen.none = target == nil
 	seen.map, seen.x, seen.y, seen.label = target and target.map, target and target.x, target and target.y, target and target.label

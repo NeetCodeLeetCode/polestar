@@ -48,15 +48,16 @@ Order.cost, Order.base, Order.mode, Order.forced = 0, 0, "walk", false
 
 local EX, EY, OX, OY, NEED, XP, WORK, ORDER, FIRST = Order.ex, Order.ey, Order.ox, Order.oy, Order.need, Order.xp, Order.work, Order.order, Order.first
 
-local SETS = 2 ^ MAX
 local COLS = MAX + 2 -- a state is the set done and the step it ended on (column n + 1: the player, no step)
 local F = {} -- F[set * COLS + last]: the least score still to come from that state
 local WSET = {} -- WSET[set]: the XP of the steps in the set
-local POW, NEEDM = {}, {} -- 2^(i-1); the sets step i needs
+local POW = {} -- 2^(i-1)
+local NEEDL, NEEDN = {}, {} -- NEEDL[j][k]: the k-th step that step j needs, of NEEDN[j]
 local LEG = {} -- LEG[(i - 1) * COLS + j]: seconds from where step i is left to where step j is entered
 local FROM = {} -- seconds from the player to where step j is entered
 local INNER = {} -- seconds the step takes itself: the walk inside it and its work
 local TAIL = {} -- seconds from where step i is left to the guide's step after the window
+local IN, NEXT = {}, {} -- for the set solve() is on: IN[i] step i is in it, NEXT[j] step j may come next
 local N, FULL, XPMODE, TOTALW = 0, 0, false, 0
 local INF = math.huge
 
@@ -70,12 +71,11 @@ local function has(set, i)
 	return floor(set / POW[i]) % 2 == 1
 end
 
--- Whether step j may come next with `set` done.
+-- Whether step j may come next with `set` done: every step it needs is in the set.
 local function ready(j, set)
-	local need = NEED[j]
-	if not need then return true end
-	for i = 1, N do
-		if need[i] and not has(set, i) then return false end
+	local list = NEEDL[j]
+	for k = 1, NEEDN[j] do
+		if not has(set, list[k]) then return false end
 	end
 	return true
 end
@@ -95,20 +95,42 @@ local function finish(last)
 end
 
 -- The least score to come for every state, from the full set back to nothing done. Of equal scores the
--- step first in the guide's order stays.
+-- step first in the guide's order stays. It runs at every poll the player has moved since (twice a second while
+-- walking), so the inner loop reads tables made once for each set (IN, NEXT, the XP still to come) in place of
+-- has(), ready() and add(); the sums are the same, in the same order, so the scores are the same to the bit.
 local function solve()
+	local n = N
 	for set = FULL, 0, -1 do
-		local last0 = set == 0 and N + 1 or 1
-		local last1 = set == 0 and N + 1 or N
+		local rest = set
+		for i = 1, n do
+			local b = rest % 2
+			IN[i] = b == 1
+			rest = (rest - b) / 2
+		end
+		for j = 1, n do
+			local ok = not IN[j]
+			if ok then
+				local list = NEEDL[j]
+				for k = 1, NEEDN[j] do
+					if not IN[list[k]] then ok = false break end
+				end
+			end
+			NEXT[j] = ok
+		end
+		local left = XPMODE and TOTALW - WSET[set] or nil
+		local last0 = set == 0 and n + 1 or 1
+		local last1 = set == 0 and n + 1 or n
 		for last = last0, last1 do
-			if set == 0 or has(set, last) then
+			if set == 0 or IN[last] then
 				local best = INF
 				if set == FULL then
 					best = finish(last)
 				else
-					for j = 1, N do
-						if not has(set, j) and ready(j, set) then
-							local c = add(last, j, set) + F[(set + POW[j]) * COLS + j]
+					local row = (last - 1) * COLS
+					for j = 1, n do
+						if NEXT[j] then
+							local walk = last > n and FROM[j] or LEG[row + j]
+							local c = (left and (walk + INNER[j]) * left or walk) + F[(set + POW[j]) * COLS + j]
 							if c < best then best = c end
 						end
 					end
@@ -167,6 +189,17 @@ local function prepare(n, px, py)
 	for i = 1, n do
 		POW[i] = 2 ^ (i - 1)
 		IDENTITY[i] = i
+		local need, list, k = NEED[i], NEEDL[i] or {}, 0
+		NEEDL[i] = list
+		if need then
+			for j = 1, n do
+				if need[j] then
+					k = k + 1
+					list[k] = j
+				end
+			end
+		end
+		NEEDN[i] = k
 		INNER[i] = leg(EX[i], EY[i], OX[i], OY[i]) * per + (XPMODE and WORK[i] or 0)
 		FROM[i] = leg(px, py, EX[i], EY[i]) * per
 		TAIL[i] = Order.tx and leg(OX[i], OY[i], Order.tx, Order.ty) * per or nil

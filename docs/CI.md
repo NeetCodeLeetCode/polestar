@@ -132,6 +132,15 @@ their figures went 3x over for two days unnoticed (#3730, #4065).
 be over only warn while its issue is open. The workflow names the issue
 beside it, and the fix takes the figure out of the list.
 
+A budget that is not flaky does not need `assert_timing!`. Where a test reads the addon's time off the profiler's
+instruction clock (`stub.profile.start({ instructions = true })` in `tests/lua/profile.lua`), the figure is the Lua
+VM instructions the addon ran, at the rate that makes the reference handler cost 6.95 ms. It is the same on every
+run and every machine, so its budget is a plain `assert!` that fails everywhere, with 30 percent of room over the
+figure of a run. The Recorder's budgets (`recorder-perf.rs`), the settings window's (`settings-perf.rs`,
+`settings-session.rs`) and Autopilot's (`perf-autopilot.rs`) read it. The clock counts a C call (`string.format`,
+`table.sort`) as one instruction, so it measures the addon's own Lua; a test whose cost is in C calls keeps the wall
+clock and `assert_timing!`.
+
 ## Memory budgets
 
 Some tests hold what the addon costs in memory, as the client counts it

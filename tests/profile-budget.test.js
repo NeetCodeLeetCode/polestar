@@ -69,9 +69,8 @@ test('the release gate finds every timing test: each file using assert_timing! o
 	assert.equal(r.status, 0, r.stderr);
 	const listed = r.stdout.split('\n').filter(Boolean);
 	for (const want of [
-		'settings_perf::a_dragged_slider_repaints_once_a_frame_within_budget_and_lays_out_once_when_it_ends',
-		'settings_session::a_session_in_the_settings_window_stays_within_each_action_s_budget_and_a_round_keeps_nothing_more',
-		'recorder_perf::',
+		'perf_guide_switch::a_tab_switch_between_a_leveling_and_a_profession_guide_is_one_quick_frame',
+		'settings_hover_perf::a_hover_in_the_settings_window_only_lights_what_it_is_on_in_budget_and_hands_over_without_blinking',
 		'tests/perf.test.js',
 		'tests/codex-lookup.test.js',
 	]) assert.ok(listed.includes(want), `${want} in ${listed.join(', ')}`);
@@ -82,4 +81,10 @@ test('the release gate finds every timing test: each file using assert_timing! o
 		assert.ok(listed.some((l) => l.startsWith(`${mod}::`)), `${f}: no test of it in the list`);
 	}
 	assert.ok(using.length >= 14, `files using assert_timing!: ${using.join(', ')}`);
+	// The tests that read the profiler's instruction clock (tests/lua/profile.lua, docs/CI.md "Timing budgets") hold
+	// figures that are the same on every machine: plain asserts that fail in every run, so they are not in the list.
+	for (const f of ['recorder-perf.rs', 'settings-perf.rs', 'settings-session.rs', 'perf-autopilot.rs']) {
+		assert.ok(!using.includes(f), `${f} reads the instruction clock: a plain assert, not assert_timing!`);
+		assert.match(fs.readFileSync(path.join(dir, f), 'utf8'), /instructions = true/, `${f} starts the profiler on the instruction clock`);
+	}
 });
