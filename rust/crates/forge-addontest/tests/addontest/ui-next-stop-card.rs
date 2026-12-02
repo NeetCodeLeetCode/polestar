@@ -1265,7 +1265,7 @@ fn a_paused_trip_hears_the_notices_back_and_waits_out_another_planners_claim() {
 	assert_eq!(out["after"], "Scout Merrow", "the trip goes on once the claim ends: {out}");
 }
 
-// The plan the player is on (Places.Plan): the open guide's quests from its live step, at the character's level, and the
+// The plan the player is on (Places.Plan): the open guide's quests from its live step, while it is not outgrown, and the
 // log's open quests in the player's zone the guide does not name. A log quest of another zone is not here.
 const PLAN_GUIDE: &str = r#"
 Polestar.RegisterGuide({ id = "test/plan", pack = "test", title = "Plan", minLevel = 18, maxLevel = 25, steps = {
@@ -1296,29 +1296,6 @@ fn the_plan_counts_the_guides_quests_from_the_live_step_and_the_logs_quests_here
 	assert_eq!(out["kind"], "plan", "{out}");
 	assert_eq!(out["parts"], json!(["guide:1", "log:7006"]), "the guide's quest, and the log's quest of this zone only: {out}");
 	assert_eq!(out["trip"], 400, "{out}");
-}
-
-// An outgrown guide (5 to 15 at level 20) whose quest left still pays the character full XP: the plan counts it, so the
-// guide for the level must pay 1.5 times staying, as any place must. The real-data evenings of 2026-12-02: a level 16
-// on Durotar's guide left its level 15 quests for the Barrens at about four fifths of the XP a minute.
-#[test]
-fn the_plan_counts_an_outgrown_guides_quests_that_still_pay() {
-	let out = run(&format!(
-		r#"
-		{}
-		Polestar.Set("lookup.enabled", true)
-		E.SetGuide("test/plan"); stub.advance(1)
-		local P = Polestar.NextStop.Places
-		local plan = P.Plan(400)
-		local r = {{ outgrown = E.Outgrown(E.GetGuide(), Polestar.Compat.GetPlayerInfo()), parts = {{}} }}
-		for _, q in ipairs(plan and plan.quests or {{}}) do
-			r.parts[#r.parts + 1] = q.guide and ("guide:" .. q.count) or ("log:" .. tostring(q.id))
-		end
-		emit(r)"#,
-		PLAN_GUIDE.replace("minLevel = 18, maxLevel = 25", "minLevel = 5, maxLevel = 15")
-	));
-	assert_eq!(out["outgrown"], true, "{out}");
-	assert_eq!(out["parts"], json!(["guide:1"]), "the outgrown guide's quest that still pays: {out}");
 }
 
 // Merrow Fields' quests that count for Next stop: { quests, stops }, or false when Merrow Fields is not a place.

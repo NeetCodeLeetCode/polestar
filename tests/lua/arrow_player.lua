@@ -87,6 +87,13 @@ local speed0 -- set in run: the yards a second on foot now
 
 function ARROW.run(o)
 	local dt, limit = o.dt or 1, o.seconds or 3600
+	-- The open trainer's list, as the client gives it (GetNumTrainerServices, GetTrainerServiceInfo). The arrow player
+	-- trains all a trainer has at a visit, so the list holds nothing new to learn: a class trainer's visit counts for the
+	-- level (Engine.lua, Own.trainerChecked), as it does in the game. A stub that has a list keeps it.
+	if not GetNumTrainerServices then
+		function GetNumTrainerServices() return 0 end
+		function GetTrainerServiceInfo() return nil end
+	end
 	-- The travel data, and the frames of the maps the era frames do not hold (Forever's zones), so the player can stand
 	-- and walk there.
 	SIM_TRAVEL.load(TRAVEL_DATA_FILE)
