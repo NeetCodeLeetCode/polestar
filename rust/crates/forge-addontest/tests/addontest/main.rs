@@ -109,8 +109,6 @@ mod engine_catchup;
 mod engine_chain_value;
 #[path = "engine-course.rs"]
 mod engine_course;
-#[path = "ui-card-gate.rs"]
-mod ui_card_gate;
 #[path = "engine-current-log.rs"]
 mod engine_current_log;
 #[path = "engine-die.rs"]
@@ -614,6 +612,8 @@ mod ui;
 mod ui_along;
 #[path = "ui-card.rs"]
 mod ui_card;
+#[path = "ui-card-gate.rs"]
+mod ui_card_gate;
 #[path = "ui-dungeon-offer.rs"]
 mod ui_dungeon_offer;
 #[path = "ui-dungeons.rs"]
