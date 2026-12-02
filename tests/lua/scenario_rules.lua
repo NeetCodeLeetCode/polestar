@@ -117,6 +117,42 @@ SCN.rule("on-the-way-agrees",
 		if f.held and f.held.way == "off" then return ("the arrow holds %s and the list says it is off the route"):format(f.held.key) end
 	end)
 
+-- The One On the way list reads in walking order: the held line, then the work on the way now (and the step on
+-- screen's lines), then each later leg in turn, then the lines not weighed yet, then the work off the route.
+local function wayOrder(r)
+	if r.held then return 0 end
+	if r.way == "now" or r.live then return 1 end
+	if r.way == "later" then return 2 + r.leg end
+	if r.way == "off" then return 1000 end
+	return 500
+end
+
+SCN.rule("list-in-walking-order",
+	"the On the way list's rows read in walking order: held, now, each later leg, off the route",
+	function(f)
+		local rows = f.rows
+		for i = 2, rows and #rows or 0 do
+			if wayOrder(rows[i]) < wayOrder(rows[i - 1]) then
+				return ("row %d (%s, leg %d) comes after row %d (%s, leg %d)"):format(i, rows[i].way, rows[i].leg, i - 1, rows[i - 1].way, rows[i - 1].leg)
+			end
+		end
+	end)
+
+-- A line of the list the arrow holds (f.held.way: the poll weighed it) is the list's first row while the list shows
+-- rows (on a flight the lines wait, hidden), so the arrow and the list agree. Only one row is ever the held one.
+SCN.rule("arrow-line-is-a-row",
+	"the line the arrow holds is the first row of the On the way list",
+	function(f)
+		local rows = f.rows
+		if not rows then return end
+		for i, r in ipairs(rows) do
+			if r.held and i ~= 1 then return ("the held line is row %d, not row 1"):format(i) end
+		end
+		if f.held and f.held.way and rows[1] and not rows[1].held then
+			return ("the arrow holds %s and the list's first row is another line"):format(f.held.key)
+		end
+	end)
+
 -- The cards and the trip by itself (Core/Hands.lua, UI/NextStopCard.lua, UI/RouteAdviceCard.lua).
 -- The bar a change of place must clear, as the user set it (Core/Bar.lua holds the addon's copy, Bar.LEAVE): a mutation of the
 -- addon's number must not move the rule.

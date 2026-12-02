@@ -92,9 +92,9 @@ fn the_line_slides_in_between_the_goals_and_then_a_click_points_the_arrow_a_righ
 	assert_eq!(out[0]["shown"], false, "nothing close by");
 	let shown = &out[1];
 	assert_eq!(shown["line"]["shown"], true);
-	assert_eq!(shown["line"]["label"], "While you're here", "the panel's own label");
+	assert_eq!(shown["line"]["label"], "On the way", "the panel's own label (One On the way list, on by default)");
 	assert_eq!(shown["line"]["text"], "Kill Kobold Vermin  8/10", "the row reads as the step's goal rows");
-	assert_eq!(shown["line"]["sub"], "Step 2");
+	assert_eq!(shown["line"]["sub"], "Right on your way", "the One On the way list's words: step 2 is the guide's next stop");
 	assert_eq!(shown["line"]["dist"], "50 yd");
 	assert!(shown["line"]["after"].is_number(), "\"Then:\" shows: {shown}");
 	assert!(shown["line"]["top"].as_f64().unwrap() > shown["line"]["after"].as_f64().unwrap(), "the line sits above \"Then:\": {shown}");
@@ -182,7 +182,7 @@ fn a_middle_click_opens_the_quest_log_at_the_line_s_quest_2545() {
 
 // Fitz, 0.3.5: the line was an amber strip cut mid-word ("Collect Fungal Spores fr…"). It is its own section now: a
 // panel in the player's accent, dulled into the window ground so the text still reads at 7:1, following an accent
-// change live, with a "While you're here" label, then the suggestion as a goal row, its glyph, distance and close
+// change live, with an "On the way" label ("While you're here" with the One On the way list switch off), then the suggestion as a goal row, its glyph, distance and close
 // button on the first line; in a narrow window the text wraps onto another line and the panel grows, never cut.
 // Since 0.3.8 the house look draws a raised card instead (ui-look-glow.rs); every other look keeps this panel, here
 // Halo's.
@@ -287,7 +287,7 @@ fn two_suggestions_are_two_rows_of_one_panel_each_aiming_and_dismissing_its_own(
 		end
 		local labels = 0
 		for _, region in ipairs({ H.Body:GetRegions() }) do
-			if region.GetText and region:GetText() == "While you're here" then labels = labels + 1 end
+			if region.GetText and region:GetText() == "On the way" then labels = labels + 1 end
 		end
 		local first = { rows = rows(), list = #E.GetWhileHereList(), labels = labels }
 		local second = H.Rows[2]
@@ -311,7 +311,9 @@ fn two_suggestions_are_two_rows_of_one_panel_each_aiming_and_dismissing_its_own(
 	assert!(texts.contains(&"Kill Kobold Vermin  8/10") && texts.contains(&"Collect Large Candle  1/3"), "{texts:?}");
 	for r in rows {
 		assert!(r["dist"].as_str().unwrap().ends_with(" yd"), "each row has its own distance: {r}");
-		assert_eq!(r["sub"], format!("Step {}", r["step"]), "{r}");
+		// The One On the way list's words for how the route meets the line (Own.waySub).
+		let sub = r["sub"].as_str().unwrap();
+		assert!(["Right on your way", "On your way", "Later on your way"].iter().any(|w| sub.starts_with(w)), "{r}");
 	}
 	assert_eq!(o["aimed"], o["aimAt"], "a click on the second row aims at its step: {o}");
 	let left = o["after"]["rows"].as_array().unwrap();
@@ -368,7 +370,7 @@ fn with_the_window_hidden_one_small_toast_says_it_once() {
 	"#,
 	);
 	// The house look's toast: the distance rides the header, the line under it.
-	let said = "While you're here  \u{b7}  50 yd / Kill Kobold Vermin, 2 more";
+	let said = "On the way  \u{b7}  50 yd / Kill Kobold Vermin, 2 more";
 	assert_eq!(out[0], json!({ "line": false, "toast": said }));
 	assert_eq!(out[1], json!(false));
 	assert_eq!(out[2], json!({ "again": said, "after": false, "engine": true }));
@@ -793,6 +795,8 @@ fn with_autopilot_hands_off_the_route_lines_are_not_asked_about_and_otherwise_th
 		"",
 		"",
 		r#"
+		-- The maintainer's panel (the One On the way list switch off). With the list on: engine-live-detour.rs and the tests at the end of this file.
+		Polestar.Set("fork.onTheWayList", false)
 		w.moveTo(1429, 49.8, 36.0)
 		Polestar.Set("behavior.whileHereRadius", 150); stub.advance(1.1)
 		local function now() return { list = #E.GetWhileHereList(), panel = H:IsShown(), candidates = #E.GetWhileHereCandidates() } end
@@ -827,6 +831,8 @@ fn with_autopilot_hands_off_a_guide_the_arrow_does_not_lead_by_lines_keeps_its_r
 		"",
 		"",
 		r#"
+		-- The maintainer's panel (the One On the way list switch off). With the list on: engine-live-detour.rs and the tests at the end of this file.
+		Polestar.Set("fork.onTheWayList", false)
 		w.moveTo(1429, 49.8, 36.0)
 		Polestar.Set("behavior.whileHereRadius", 150); stub.advance(1.1)
 		Polestar.FastestXP.On = function() return true end
@@ -852,6 +858,8 @@ fn a_click_on_a_row_means_its_line_when_an_earlier_line_is_hidden() {
 		"",
 		r#"Polestar.Set("behavior.whileHereRadius", 150)"#,
 		r#"
+		-- The maintainer's panel (the One On the way list switch off). With the list on: engine-live-detour.rs and the tests at the end of this file.
+		Polestar.Set("fork.onTheWayList", false)
 		w.moveTo(1429, 49.8, 36.0); stub.advance(1.1)
 		local all = E.GetWhileHereList()
 		local steps = {}
@@ -885,6 +893,8 @@ fn with_autopilot_hands_off_the_first_line_and_the_full_list_still_hold_the_line
 		"",
 		"",
 		r#"
+		-- The maintainer's panel (the One On the way list switch off). With the list on: engine-live-detour.rs and the tests at the end of this file.
+		Polestar.Set("fork.onTheWayList", false)
 		w.moveTo(1429, 49.8, 36.0)
 		Polestar.Set("behavior.whileHereRadius", 150); stub.advance(1.1)
 		local on = false
@@ -899,4 +909,45 @@ fn with_autopilot_hands_off_the_first_line_and_the_full_list_still_hold_the_line
 	assert_eq!(o["rows"], 0, "no row asks: {o}");
 	assert_eq!(o["first"], true, "the first line is still there: {o}");
 	assert_eq!(o["all"], 2, "the full list keeps both lines: {o}");
+}
+
+// The One On the way list (on by default): the rows read in walking order, so a row's place is not the line's place
+// among the lines shown. A click or a dismiss on a row means that row's line (Own.handsAt), and each row's line under
+// it says how the route meets it.
+#[test]
+fn on_the_way_list_a_click_and_a_dismiss_on_a_row_mean_its_own_line() {
+	let out = run_with(
+		"",
+		r#"Polestar.Set("behavior.whileHereRadius", 150)"#,
+		r#"
+		w.moveTo(1429, 49.8, 36.0); stub.advance(1.1)
+		local list = E.GetWhileHereList()
+		local rows, aimed = {}, {}
+		for i, v in ipairs(list) do
+			rows[i] = { step = v.step, sub = row(i).Sub:GetText(), shown = row(i):IsShown() }
+			local r = row(i)
+			r:GetScript("OnClick")(r, "LeftButton"); stub.advance(0.2)
+			local t = Polestar.Nav.GetTarget()
+			aimed[i] = t and t.stepIndex or false
+		end
+		local last = list[#list].step
+		local r = row(#list)
+		r.Close:Click(); stub.advance(0.6)
+		local left = {}
+		for i, v in ipairs(E.GetWhileHereList()) do left[i] = v.step end
+		emit({ label = H.Label:GetText(), rows = rows, aimed = aimed, gone = last, left = left })"#,
+	);
+	let o = &out[0];
+	assert_eq!(o["label"], "On the way", "{o}");
+	let rows = o["rows"].as_array().unwrap();
+	assert_eq!(rows.len(), 2, "the vermin and the candles: {o}");
+	for (i, r) in rows.iter().enumerate() {
+		assert_eq!(r["shown"], true, "{o}");
+		assert_eq!(o["aimed"][i], r["step"], "a click on row {} aims at its own line: {o}", i + 1);
+		let sub = r["sub"].as_str().unwrap();
+		assert!(["Right on your way", "On your way", "Later on your way"].iter().any(|w| sub.starts_with(w)), "{o}");
+	}
+	let left = o["left"].as_array().unwrap();
+	assert_eq!(left.len(), 1, "a dismiss takes one row: {o}");
+	assert_ne!(left[0], o["gone"], "the close on the last row takes its own line: {o}");
 }

@@ -1904,6 +1904,8 @@ fn an_objective_several_steps_hold_is_one_line_naming_the_earliest_step_two_obje
 		DUPES,
 		"test/dupes",
 		r#"
+		-- The maintainer's order (nearest first, with its hold). The On the way list's walking order: engine-live-detour.rs.
+		Polestar.Set("fork.onTheWayList", false)
 		emit(dupes())
 		at(47.6, 35.6); emit(named())
 		local before = E.GetWhileHereList()[3].appeared
@@ -1921,6 +1923,8 @@ fn dismissing_an_objective_several_steps_hold_hides_every_copy() {
 		DUPES,
 		"test/dupes",
 		r#"
+		-- The maintainer's order (nearest first): which row is third. The list's walking order: engine-live-detour.rs.
+		Polestar.Set("fork.onTheWayList", false)
 		at(47.6, 35.6); emit(named())
 		emit(E.DismissWhileHere(3)); emit(named())
 		at(47.6, 38.6); emit(named())

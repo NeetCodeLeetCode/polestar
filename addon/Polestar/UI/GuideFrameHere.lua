@@ -205,13 +205,15 @@ ns.UI.GuideFrame.Part(function(GF)
 				r.psChip:Hide()
 			end
 			r.Dist:SetText(v.yards and ns.FormatDistance(v.yards, GF.HERE_DIST) or "")
+			-- A line off the route (the On the way list, Autopilot off): dimmed, at the end of the list.
+			r:SetAlpha(v.wayOff and 0.55 or 1)
 			r:Show()
 		end
 		for i = nOff + #list + 1, #here.Rows do
 			here.Rows[i].psView, here.Rows[i].psOff = nil, nil
 			here.Rows[i]:Hide()
 		end
-		here.Label:SetText(list[1] and L["While you're here"] or L["Timed quest"])
+		here.Label:SetText(list[1] and (UI.WayLabel and UI.WayLabel() or L["While you're here"]) or L["Timed quest"])
 		-- The panel slides in when it comes; rows coming and going inside it do not.
 		local fresh = here.psKey == nil
 		local wasShown = here:IsShown()
@@ -253,7 +255,12 @@ ns.UI.GuideFrame.Part(function(GF)
 	-- WHILE_HERE_MOVED (yards, i): only row i's distance changed.
 	function GF.HereMoved(yards, i)
 		local here = GF.here
-		local r = here and here.Rows[i or 1]
+		-- i is the line's place in Engine.GetWhileHereList: the row that holds that place (psAt), past the timer rows
+		-- and whatever a guide kind leaves out.
+		local r
+		for _, row in ipairs(here and here.Rows or {}) do
+			if row.psView and row.psAt == (i or 1) and row:IsShown() then r = row break end
+		end
 		if not (F and r and r.psView and type(yards) == "number") then return end
 		r.Dist:SetText(ns.FormatDistance(yards, GF.HERE_DIST))
 		-- A wider distance can wrap the text onto another line: lay the window out.
@@ -333,7 +340,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			local menu = ns.QuestLogMenuItem and ns.QuestLogMenuItem(v.quest)
 			lines[#lines + 1] = { menu and not menu.disabled and L["Right-click: show in quest log, or not now around here (twice: for the rest of this zone)."]
 				or L["Right-click: not now, around here (twice: for the rest of this zone)."], Theme.Color("textDim") }
-			W.Tooltip(self, tooltipAnchor(), L["While you're here:"] .. " " .. UI.HereText(v), lines)
+			W.Tooltip(self, tooltipAnchor(), (UI.WayTipLabel and UI.WayTipLabel() or L["While you're here:"]) .. " " .. UI.HereText(v), lines)
 			GF.HoverIn()
 		end)
 		r:SetScript("OnLeave", function(self) W.HideTooltip(self) end)
@@ -383,7 +390,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		here.Edge:SetWidth(2)
 		W.Painter(here.Panel, GF.PaintHerePanel)
 		here.Label = T(hb, "small", "accent")
-		here.Label:SetText(L["While you're here"])
+		here.Label:SetText((UI.WayLabel and UI.WayLabel() or L["While you're here"]))
 		here:Hide()
 	end
 	if GF.live then
