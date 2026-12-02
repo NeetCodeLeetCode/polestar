@@ -16,6 +16,11 @@ test('a report with no fault breaks no rule', () => {
 	assert.deepEqual(lintReport(read('clean-start-stuck-step.txt')), []);
 });
 
+test('a pick-up guide that goes step by step, with a click in the middle, breaks no rule', () => {
+	// Blackfathom Deeps' pick-up guide: the Damp Note at the entrance, its delivery at Zoram'gar, then the run.
+	assert.deepEqual(lintReport(read('blackfathom-pickup-and-turnins.txt')), []);
+});
+
 test('a flip the player made with a click is not a fault', () => {
 	assert.deepEqual(lintReport(read('next-stop-trip-flip.txt')), []);
 });
