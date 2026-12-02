@@ -129,10 +129,16 @@ ns.On("DETOUR_CHANGED", function()
 	if G and G.Layout and G.frame and G.frame:IsShown() then G.Layout() end
 end)
 
--- The On the way list's lines changed (fork): its first row can take the line the strip says, or give it back. The
--- list redraws only itself when its height stays, so the window lays out again when the strip's own answer changed.
-ns.On("WHILE_HERE_CHANGED", function()
+-- Who names the held line changed (fork): the On the way list's lines changed, the arrow took or let go of a line, or
+-- the list was switched. The list's first row can take the line the strip says, or give it back; the strip lays out
+-- again at once when its own answer changed, so the strip and the row never both name a line, not for one frame (the
+-- Human rogue evening of 2026-12-02, one-place-per-line). The list redraws only itself when its height stays.
+local function lookAgain()
 	local G = window()
 	if not (G and G.Layout and G.frame and G.frame:IsShown()) then return end
 	if (active() or false) ~= laidFor then G.Layout() end
+end
+for _, event in ipairs({ "WHILE_HERE_CHANGED", "ON_THE_WAY_TOOK", "ON_THE_WAY_DONE" }) do ns.On(event, lookAgain) end
+ns.On("SETTING_CHANGED", function(path)
+	if path == "fork.onTheWayList" or path == "fork" or path == "" then lookAgain() end
 end)
