@@ -260,6 +260,10 @@ local function situation()
 	return level, zone
 end
 
+-- The level and the zone a hold of the player's own (the Back, a manual pick of the arrow) lasts for: it ends when
+-- either changes. One reading for every such hold (Engine.AimHoldTick).
+Course.Situation = situation
+
 function Course.Back(why)
 	local level, zone = situation()
 	setBack({ level = level, zone = zone, at = now(), why = why })

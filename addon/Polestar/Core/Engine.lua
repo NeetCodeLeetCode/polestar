@@ -12904,9 +12904,31 @@ function Engine.WaitingQuests(id, toId)
 	return out
 end
 
+-- A pick of the player's own (a click, a row, a waypoint key: `aim`) holds the arrow like the Back does: until the
+-- level or the zone changes (Course.Situation). A Hearthstone or a new zone shows the player has moved on, so the
+-- pick ends and the arrow goes back to the guide. A line the arrow took itself is not a pick (Own.autoGoal); it
+-- releases by its own rules. Read at every evaluation, so every writer of `aim` is covered.
+function Own.aimHoldTick()
+	local C = ns.Course
+	if not (aim and C and C.Situation) then
+		Own.aimHeld = nil
+		return
+	end
+	if aim == Own.autoGoal then return end
+	local level, zone = C.Situation()
+	local held = Own.aimHeld
+	if not held or held.goal ~= aim then
+		Own.aimHeld = { goal = aim, level = level, zone = zone }
+	elseif held.level ~= level or held.zone ~= zone then
+		Own.aimHeld, aim = nil, nil
+		Own.hereDirty = true
+	end
+end
+
 -- Evaluate the loaded tab. Only the active tab announces step and waypoint
 -- changes; background tabs keep their state for GetTabs and automation.
 local function evaluateLoaded(active)
+	Own.aimHoldTick()
 	if not guide then
 		current, computed, pin = nil, nil, nil
 		if active and waypoint ~= nil then
@@ -17881,7 +17903,7 @@ function Own.hereDungeons(list, n)
 				list[n] = { s = Own.DUNGEON_STEP, g = q, goal = goal, kind = "take", left = 0, places = 1,
 					npcs = false, seen = false, spot = false, d = false, pick = 0,
 					budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, near = false, key = "a" .. q,
-					sub = L["For %s (levels %s), to carry until then"]:format(t.name or t.key, range), dungeon = t.key,
+					sub = L["For %s (levels %s), to carry until then"]:format(t.name or t.key, range), dungeon = t.key, dungeonMap = t.map,
 					tip = t.forQuest and L["It opens a quest for %s: take it as you pass, and the dungeon's quest is ready when you get there."]:format(t.name or t.key)
 						or L["A quest for %s: take it as you pass, and it is in your log when you get there."]:format(t.name or t.key),
 					on = false, since = 0, yards = 0, serial = 0, view = false }
@@ -19468,7 +19490,7 @@ function Own.hereFill(Plan, c, px, py, mine, now)
 		-- would fight the reorder.
 		local isMine = mine and e.goal == mine
 		if Own.AIM_KINDS[e.kind] and not (Own.aimSafe and e.kind == "work") and e.s ~= current and e.s ~= shown
-			and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e) and not Own.hereNever(e)
+			and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e) and not Own.hereNever(e) and not Own.hereDungeonHeld(e)
 				and (e.kind == "work" or (e.budget and not e.soon)))) then
 			local gx, gy = Own.hereWorkPlace(e, c)
 			if gx then
@@ -19915,6 +19937,13 @@ end
 -- (Engine.SkipHeldLine(true)). Saved per character (CharState().nearbyNever: Own.hereKey -> true). Such an objective
 -- is never listed nor taken as a side trip again. The guide's own step for it stays: it is the guide's plan.
 -- With Autopilot off the hints work as before, so the list is read with Autopilot on only.
+-- A dungeon quest's pick-up line (Own.hereDungeons) the character did not answer Run for: the row shows for the
+-- player to take by hand, the arrow never takes it (the one rule for every surface that weighs lines, whatever
+-- "While you're here" says about dungeons).
+function Own.hereDungeonHeld(e)
+	return e.dungeon ~= nil and Own.dungeonAnswer(e.dungeonMap) ~= true
+end
+
 function Own.hereNever(e)
 	local t = e.key and ns.CharState().nearbyNever
 	if type(t) ~= "table" or t[e.key] ~= true then return false end

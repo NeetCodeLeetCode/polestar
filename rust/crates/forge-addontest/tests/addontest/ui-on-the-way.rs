@@ -734,3 +734,60 @@ fn a_click_on_the_guides_own_goal_is_no_pick_and_the_arrow_still_takes_what_is_o
 	);
 	assert_eq!(out[0], json!({ "ok": true, "held": 7, "from": "auto" }), "{out:?}");
 }
+
+// A pick of the player's own holds the arrow like the Back: until the level or the zone changes. A Hearthstone or a new
+// zone shows the player has moved on, so the pick ends and the arrow goes back to the guide (the Sepulcher report of
+// 2026-12-02: a click, then a hearth, then the arrow still led to the old pick).
+#[test]
+fn a_new_zone_ends_the_players_own_pick_and_the_arrow_goes_back_to_the_guide() {
+	let out = run(
+		"",
+		r#"
+		Polestar.Set("behavior.whileHereAim", false); stub.advance(0.6)
+		at(47.6, 62); stub.advance(0.5)
+		local picked
+		for i, v in ipairs(E.GetWhileHereList()) do if v.step ~= E.GetStepIndex() and not picked then picked = E.AimWhileHere(i) end end
+		stub.advance(0.6)
+		local from = E.RoutingState().arrowFrom
+		Polestar.Compat.GetUnitZone = function() return 1453 end
+		stub.fire("ZONE_CHANGED_NEW_AREA"); stub.advance(1.2)
+		emit({ picked = picked, from = from, after = E.RoutingState().arrowFrom })"#,
+	);
+	assert_eq!(out[0]["picked"], json!(true), "{out:?}");
+	assert_eq!(out[0]["from"], json!("picked"), "{out:?}");
+	assert_eq!(out[0]["after"], json!("guide"), "{out:?}");
+}
+
+// A dungeon quest the character did not answer Run for (Dungeons in my route: Skip) shows as a row for the player to take
+// by hand, but the arrow never takes it by itself, whatever "While you're here" says about dungeons. With Run the arrow
+// takes it as it would any pick-up on the way (the Sepulcher report of 2026-12-02: the arrow led to Shadowfang Keep
+// quests with dungeons set to Skip).
+#[test]
+fn a_dungeon_quest_is_a_row_but_the_arrow_takes_it_only_when_the_player_runs_dungeons() {
+	let out = run(
+		"",
+		r#"
+		local D = Polestar.Dungeons
+		D.IsEnabled = function() return true end
+		D.TakeNow = function()
+			return { { quest = 970, title = "Into the Hall", key = "hall", name = "The Hall", minLevel = 1, maxLevel = 12, map = 36,
+				giver = { kind = "npc", id = 240, name = "Marshal Dughan", map = 1429, x = 47.6, y = 69.0 } } }
+		end
+		Polestar.Set("behavior.whileHereDungeons", true)
+		Polestar.Set("behavior.whileHereAim", true)
+		Polestar.Fire("SETTING_CHANGED", "behavior.whileHereDungeons")
+		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+		local function listed() for _, v in ipairs(E.GetWhileHereList()) do if v.quest == 970 then return true end end return false end
+		local function taken() local h = E.HeldLine(); return h ~= nil and h.quest == 970 end
+		Polestar.Set("behavior.dungeons", "skip")
+		at(47.6, 69); at(47.6, 69); stub.advance(0.5)
+		local skip = { listed = listed(), taken = taken() }
+		Polestar.dungeonRoute = true
+		Polestar.Set("behavior.dungeons", "run")
+		Polestar.Fire("SETTING_CHANGED", "behavior.dungeons"); stub.advance(0.6)
+		at(47.6, 69); at(47.6, 69); stub.advance(0.5)
+		emit({ skip = skip, run = { listed = listed(), taken = taken() } })"#,
+	);
+	assert_eq!(out[0]["skip"], json!({ "listed": true, "taken": false }), "{out:?}");
+	assert_eq!(out[0]["run"]["taken"], json!(true), "{out:?}");
+}
