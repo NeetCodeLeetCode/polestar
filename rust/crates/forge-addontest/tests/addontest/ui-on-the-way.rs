@@ -591,11 +591,7 @@ fn with_the_list_on_its_first_row_names_the_held_line_and_the_strip_and_toast_st
 		Polestar.Set("fork.onTheWayList", false); Polestar.Fire("DETOUR_CHANGED"); stub.advance(0.6)
 		emit({ strip = strip(), names = Polestar.UI.WayNames() })"#,
 	);
-	assert_eq!(
-		out[0],
-		json!({ "line": 7, "first": 7, "held": true, "stripe": true, "strip": false, "toast": false, "names": true }),
-		"the row names the line, nothing repeats it: {out:?}"
-	);
+	assert_eq!(out[0], json!({ "line": 7, "first": 7, "held": true, "stripe": true, "strip": false, "toast": false, "names": true }), "the row names the line, nothing repeats it: {out:?}");
 	assert_eq!(out[1], json!({ "strip": "Route now: Kobold Vermin, then Young Wolf", "names": false }), "the list off: the strip says it: {out:?}");
 }
 
