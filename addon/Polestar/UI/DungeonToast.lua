@@ -300,15 +300,27 @@ local function codexLoaded()
 	return X and X.IsLoaded and X.IsLoaded() and true or false
 end
 
+-- Whether a check has to wait: combat, another heads-up on the card, or a player who cannot act on a suggestion now
+-- (Busy: dead, in an instance, on a timed quest, escorting, hearthing; FlightHold: on a taxi), the same rule the Next
+-- stop and Route advice cards wait on. The dungeon offer rides this check, so it waits with it.
+local function mustWait()
+	local C, T = ns.Compat, CT()
+	if (C.InCombat and C.InCombat()) or (T and T.current) then return true end
+	return ns.FlightHold.Aloft() or ns.Busy.Why() ~= nil
+end
+
+local retry
+
 function DT.Check(level, mode, questId)
 	if not on() then return false end
 	if NO_LOAD[mode] and not codexLoaded() then return false end
-	local C, T = ns.Compat, CT()
-	if (C.InCombat and C.InCombat()) or (T and T.current) then
+	if mustWait() then
 		for _, p in ipairs(pending) do
 			if p[1] == level and p[2] == mode and p[3] == questId then return false end
 		end
 		pending[#pending + 1] = { level, mode, questId }
+		-- Combat and a shown card have events that call retry; being busy has none, so look again in a few seconds.
+		ns.After(ns.Busy.RETRY, retry)
 		return false
 	end
 	local c = DT.Candidates(level, mode, questId)[1]
@@ -316,11 +328,10 @@ function DT.Check(level, mode, questId)
 end
 
 -- Whether DT.Check would work out its candidates now (not off, not waiting
--- for the Codex, combat or another heads-up).
+-- for the Codex, combat, another heads-up or a busy player).
 local function checkable(mode)
 	if not on() or (NO_LOAD[mode] and not codexLoaded()) then return false end
-	local C, T = ns.Compat, CT()
-	return not ((C.InCombat and C.InCombat()) or (T and T.current))
+	return not mustWait()
 end
 
 -- A check prices the quests' givers and enders from where the player stands
@@ -373,7 +384,7 @@ end
 
 -- Runs the waiting checks until one shows a card (the rest are dropped, as
 -- at a level-up only one dungeon is told); one still blocked waits again.
-local function retry()
+function retry()
 	if #pending == 0 then return end
 	local waiting = pending
 	ns.After(0.5, function()
@@ -625,6 +636,7 @@ end)
 
 ns.RegisterEvent("PLAYER_REGEN_ENABLED", retry)
 ns.On("HEADS_UP_HIDDEN", retry)
+ns.FlightHold.OnLanding(retry)
 
 ns.RegisterCommand("dungeontoast", function(rest)
 	local Dg = D()
