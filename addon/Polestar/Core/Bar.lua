@@ -4,8 +4,8 @@
 -- report and the tests still find it. Plain numbers only: no game calls, no settings.
 --
 --   Bar.FREE_SECS       seconds of extra walking at most for a line that is right on the way: the arrow takes it whatever
---                       it pays, and the toast words it "right on your way". Engine.lua keeps Own.AIM_FREE (the arrow's own
---                       name for it); tests/addontest/bar.rs holds the two equal.
+--                       it pays, and the toast words it "right on your way". Engine.lua reads it too, at the
+--                       place it uses it; tests/addontest/bar.rs holds the routing state's number equal.
 --   Bar.LEAVE           a change of place or guide must pay this many times what staying pays (the reroute bar)
 --   Bar.NEAR_PLACE_SECS a place this near (the trip in seconds) counts like staying here (Core/NextStop.lua)
 --   Bar.NEAR_GUIDE_SECS the guide's own arrow this near: the guide has work here, so no Next stop card (UI/NextStopCard.lua)

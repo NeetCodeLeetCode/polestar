@@ -19286,7 +19286,7 @@ end
 -- at AIM_TRIGGER (Own.hereStopValue), so it is taken when it costs no more than that.
 -- A path of lines scores its value for each minute of extra walking (plus AIM_FLOOR seconds,
 -- so a line right on the way does not score without end), and the arrow takes the first line
--- of the best path once the score is at least AIM_TRIGGER (or the path is on the way, AIM_FREE). The
+-- of the best path once the score is at least AIM_TRIGGER (or the path is on the way, Bar.FREE_SECS). The
 -- walking is measured through the guide's next stops (the lookahead), and a path that scores
 -- AIM_MARGIN times as much done after one of them (cheaper on the way later) waits for it. A line it holds goes back to the guide below
 -- AIM_RELEASE (the player walked away), when the player moves Course.Reach.DEVIATE yards farther from it than
@@ -19294,7 +19294,8 @@ end
 -- only when its path scores AIM_MARGIN times as much. Values are percent of a level.
 Own.AIM_TRIGGER, Own.AIM_RELEASE, Own.AIM_MARGIN = 3, 1.5, 1.3
 Own.AIM_FLOOR = 10 -- seconds
-Own.AIM_FREE = ns.Bar.FREE_SECS -- seconds of extra walking at most for a line to count as on the way: taken and held whatever it is worth (Core/Bar.lua)
+-- The seconds of extra walking at most for a line to count as on the way (taken and held whatever it is worth) are Bar.FREE_SECS
+-- (Core/Bar.lua), read where they are used: the headless slices that load the Engine have no Bar.
 -- For the bench (tools/bench.js whatif --lua): change the bar of the arrow that takes nearby objectives, and get the
 -- bar back. Nothing in the addon calls it. trigger: percent of a level for each minute of extra walking; release
 -- defaults to half of it, as the defaults stand (3 and 1.5).
@@ -19637,7 +19638,7 @@ end
 -- ones measured are scored together (ns.StopPlanner): every order of every few of them, by
 -- value for each minute of extra walking on the way the guide leads (Own.hereValue), through the
 -- guide's next stops, at most behavior.whileHereAimSeconds of it in all. The arrow takes the first line of the best
--- path when that scores AIM_TRIGGER or more (or lies on the way: AIM_FREE seconds) and no path done
+-- path when that scores AIM_TRIGGER or more (or lies on the way: Bar.FREE_SECS seconds) and no path done
 -- after one of the guide's next stops scores AIM_MARGIN times as much, and only while no goal
 -- is aimed (the player's click, a row, an earlier pick stays), outside combat (Own.hereTick) and
 -- with no timed quest running. A hand-in or a pick-up counts as worth the seconds its own line allows
@@ -19715,7 +19716,7 @@ function Own.hereAutoAim(c, px, py)
 		local keep = Plan.score[held]
 		-- No score: no path of the line fits the seconds limit any more (the line's own seconds, with the slack).
 		if not keep then return Own.hereAutoRelease(false, "went back to the guide: the held line's detour is over the seconds limit") end
-		if keep < Own.AIM_RELEASE and Plan.secs[held] > Own.AIM_FREE then
+		if keep < Own.AIM_RELEASE and Plan.secs[held] > ns.Bar.FREE_SECS then
 			return Own.hereAutoRelease(false, "went back to the guide: the held line no longer scores enough")
 		end
 		if first ~= held and score >= keep * Own.AIM_MARGIN and Own.hereAutoTake(Own.autoE[first], c, m) then
@@ -19725,9 +19726,9 @@ function Own.hereAutoAim(c, px, py)
 	end
 	if n == 0 then return Own.autoNote("no objective lines to weigh") end
 	if not first then return Own.autoNote("no path of lines fits the seconds limit") end
-	if not (score >= Own.AIM_TRIGGER or secs <= Own.AIM_FREE) then return Own.autoNote("the best path scores under the trigger") end
+	if not (score >= Own.AIM_TRIGGER or secs <= ns.Bar.FREE_SECS) then return Own.autoNote("the best path scores under the trigger") end
 	-- Cheaper on the way later (after one of the guide's next stops): wait for it, unless this one is on the way anyway.
-	if later and later > score * Own.AIM_MARGIN and secs > Own.AIM_FREE then return Own.autoNote("waiting: the path scores more after one of the guide's next stops") end
+	if later and later > score * Own.AIM_MARGIN and secs > ns.Bar.FREE_SECS then return Own.autoNote("waiting: the path scores more after one of the guide's next stops") end
 	local took = Own.hereAutoTake(Own.autoE[first], c, m)
 	return Own.autoNote(took and "took the first line of the best path" or "could not aim at the first line", took)
 end
@@ -20852,7 +20853,7 @@ function Engine.RoutingState()
 	out.reorder = r
 	local last = Own.autoLast
 	local a = { on = ns.Get("behavior.whileHereAim") and true or false, limit = tonumber(ns.Get("behavior.whileHereAimSeconds")) or 15,
-		trigger = Own.AIM_TRIGGER, release = Own.AIM_RELEASE, margin = Own.AIM_MARGIN, free = Own.AIM_FREE, why = last.why }
+		trigger = Own.AIM_TRIGGER, release = Own.AIM_RELEASE, margin = Own.AIM_MARGIN, free = ns.Bar.FREE_SECS, why = last.why }
 	if Own.autoGoal then a.held = { quest = Own.autoGoal.quest, step = Own.autoStep } end
 	if last.at then
 		a.ago = math.floor(now - last.at + 0.5)
