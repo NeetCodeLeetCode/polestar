@@ -2385,6 +2385,11 @@ pub fn merge_codex(inputs: &Inputs) -> Merged {
 			if q.get("unseen").truthy() {
 				o.set("unseen", true);
 			}
+			// One of a holiday or world event (quests.json `event`: the Midsummer and Lunar Festival quests): its giver
+			// stands in the world only while the event runs, so no planner offers it (Lookup.QuestBlock "holiday").
+			if q.get("event").truthy() {
+				o.set("holiday", true);
+			}
 			if int(&q.get("xp")).is_some_and(|x| x > 0.0) {
 				o.set("xp", int(&q.get("xp")).unwrap());
 			}

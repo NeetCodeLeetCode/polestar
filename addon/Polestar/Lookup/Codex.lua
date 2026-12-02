@@ -439,6 +439,10 @@ local function decodeQuest(group, id, s)
 		elseif f == "y" then
 			-- Offered again once handed in (A Broken Trap).
 			rec.repeatable = true
+		elseif f == "z" then
+			-- One of a holiday or world event (A Thief's Reward, Midsummer): its giver stands in the world only while
+			-- the event runs (Lookup.QuestBlock "holiday").
+			rec.holiday = true
 		elseif f == "w" then
 			-- Its objective must be done before something wears off (Mother's
 			-- Milk: Mother Smolderweb's poison): the hand-in guide leads it first.

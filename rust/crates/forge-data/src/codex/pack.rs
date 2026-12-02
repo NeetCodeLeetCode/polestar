@@ -513,6 +513,11 @@ fn encode_quest(rec: &V) -> Result<String, String> {
 	if rec.get("repeatable").truthy() {
 		parts.push("y".into());
 	}
+	// One of a holiday or world event (merge.rs, quests.json `event`: the Midsummer and Lunar Festival quests): `z`. An
+	// older reader skips it (no objective kind is z).
+	if rec.get("holiday").truthy() {
+		parts.push("z".into());
+	}
 	Ok(parts.join(";"))
 }
 
@@ -1107,6 +1112,18 @@ mod tests {
 		};
 		assert!(encode_quest(&quest(r#", "unseen": true"#)).unwrap().ends_with(";n"));
 		assert!(!encode_quest(&quest("")).unwrap().split(';').any(|f| f == "n"));
+	}
+
+	#[test]
+	fn a_holiday_quest_carries_z() {
+		let quest = |extra: &str| {
+			forge_guide::js::parse_json(&format!(
+				r#"{{ "id": 9365, "level": 60, "minLevel": 50, "faction": null, "races": null, "classes": null, "zone": 1454, "start": {{ "npc": [16818], "object": [], "item": [] }}, "end": {{ "npc": [16818], "object": [] }}, "pre": [], "rewards": [], "choices": [], "preAny": [], "objectives": []{extra} }}"#
+			))
+			.unwrap()
+		};
+		assert!(encode_quest(&quest(r#", "holiday": true"#)).unwrap().ends_with(";z"));
+		assert!(!encode_quest(&quest("")).unwrap().split(';').any(|f| f == "z"));
 	}
 
 	#[test]
