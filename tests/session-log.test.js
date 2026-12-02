@@ -63,6 +63,19 @@ ${script}`,
 	}).emitted;
 }
 
+// The settings window too (Polestar_Options loads on demand), for the My features page's rows.
+function runAddonPage(script) {
+	return runAddon({
+		stubs: ['stub_world.lua', 'stub_ui.lua'],
+		saved: { Polestar: 'PolestarDB = { settings = {} }' },
+		addons: [{ name: 'Polestar', files: FILES }],
+		script: `Polestar.UI.LoadOptions()
+uistub.install({ noNav = true })
+stub.login()
+${script}`,
+	}).emitted;
+}
+
 test('the switch is off by default: nothing loads and nothing is kept', () => {
 	const [out] = run(`
 		stub.advance(700)
@@ -357,4 +370,47 @@ test('cost: a timeline line and a snapshot, measured in this Lua (the game\'s ow
 	assert.ok(out.perLine < 1, `${out.perLine} ms a line`);
 	assert.ok(out.perSnap < 50, `${out.perSnap} ms a snapshot`);
 	console.log(`session log cost here: ${out.perLine.toFixed(4)} ms a line, ${out.perSnap.toFixed(2)} ms and ${out.snapKB.toFixed(1)} KB a snapshot`);
+});
+
+test('the switch says what it does in the chat, and waits for Routing report when that one is off', () => {
+	const [out] = run(`
+		local said = {}
+		local print = Polestar.Print
+		Polestar.Print = function(...) said[#said + 1] = table.concat({ ... }, " ") end
+		uistub.setGuide(uistub.elwynn, 3)
+		turnOn()
+		Polestar.Set("fork.routingReport", false)
+		local needs = Polestar.Fork.Needs("sessionLog")
+		Polestar.SessionLog.Event("step", "kept while the report is off?")
+		Polestar.Set("fork.routingReport", true)
+		Polestar.Set("fork.sessionLog", false)
+		Polestar.Print = print
+		local kept = false
+		for _, l in ipairs(PolestarSessionLogDB.sessions[1].events) do if l:find("kept while", 1, true) then kept = true end end
+		emit({ said = said, needs = needs and needs.id, after = Polestar.Fork.Needs("sessionLog") == nil, kept = kept })`);
+	assert.match(out.said[0], /^Session log on\. The game saves it to SavedVariables\\Polestar_SessionLog\.lua/);
+	assert.match(out.said[1], /waits for the Routing report switch/);
+	assert.match(out.said[2], /^Session log on\./);
+	assert.match(out.said[3], /^Session log off\. Its file keeps what it already saved\.$/);
+	assert.equal(out.needs, 'routingReport');
+	assert.equal(out.after, true);
+	assert.equal(out.kept, false, 'nothing is kept while Routing report is off');
+});
+
+test('the My features page greys the Session log row out while Routing report is off, and says why', () => {
+	const [out] = runAddonPage(`
+		local K = Polestar.UI.Options.Kit
+		local row
+		for _, p in ipairs(K.pages) do
+			for _, t in ipairs(p.tabs) do
+				for _, s in ipairs(t.sections) do
+					for _, c in ipairs(K.homeSettings(s)) do if c.key == "fork.sessionLog" then row = c end end
+				end
+			end
+		end
+		local on = { disabled = row.disabled(), why = row.offWhy() }
+		Polestar.Set("fork.routingReport", false)
+		emit({ on = on, off = { disabled = row.disabled(), why = row.offWhy() }, section = row.psSection and row.psSection.name })`);
+	assert.deepEqual(out.on, { disabled: false });
+	assert.deepEqual(out.off, { disabled: true, why: 'Turn on Routing report first.' });
 });

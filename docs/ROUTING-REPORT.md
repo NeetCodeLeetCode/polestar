@@ -1,6 +1,6 @@
 # Routing report
 
-The routing report explains why the arrow and the guide chose what they did. The guide menu row Copy routing report and `/polestar routing` open it in the copy window. Clear routing report and `/polestar routing clear` forget its history.
+The routing report explains why the arrow and the guide chose what they did. The guide menu row Copy routing report and `/polestar routing` open it in the copy window. Clear routing report and `/polestar routing clear` forget its history. Both ask first in the shared dialog (`RoutingReport.AskClear`). Only Clear in the dialog forgets anything.
 
 Every new routing feature must show its state in the report. Follow the steps below.
 
