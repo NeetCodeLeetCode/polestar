@@ -768,10 +768,11 @@ function Nav.GetTarget() return uistub.target or Engine.GetWaypoint() end
 function Nav.GetDistance() return 42 end
 -- A point of the player's own: uistub.target, set by SetTarget or the scenes.
 function Nav.IsOverride() return uistub.target ~= nil end
+-- As Nav/Nav.lua: a trip ends (EndTrip), else a point of the player's own is let go; false when neither is on.
 function Nav.BackToGuide()
 	record("BackToGuide")
+	if Nav.EndTrip() then return true end
 	if not uistub.target then return false end
-	uistub.trip = nil
 	Nav.ReleaseTarget()
 	return true
 end
