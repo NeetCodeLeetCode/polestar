@@ -26,6 +26,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |
 | `no-card-while-busy` | A Next stop card, a Route advice card or a trip by itself does not start while the player is in combat, dead, in an instance or on a flight. |
+| `back-holds` | After the player presses Back to the guide, no trip by itself and no Next stop card start until a new level or map. |
 | `autopilot-asks-nothing` | With Autopilot's hands off, the On the way toast and the cards that ask the player to choose stay quiet. A Hardcore character keeps the card. |
 | `reroute-clears-the-bar` | A card or trip names another place only when it pays 1.5 times what staying pays, and another zone only when it pays 1.5 times the open guide's own zone. |
 | `hardcore-no-trip-by-itself` | A Hardcore character is never sent on a trip by itself. |
@@ -56,7 +57,7 @@ Every scenario and every random evening checks the new rule at once.
 ## Add a scenario
 
 1. Pick a scene. `Scene::way` is Elwynn with a guide of your own (`on_the_way_guide`, `off_the_way_guide`, `camp_guide`). `Scene::cards` is the world of the Next stop card tests: guides `test/far`, `test/fields` and others, open one with `E.SetGuide` in `setup`. `Scene::free` is the same character with an open log for Free mode: `take(7001, 7002)` and `F.Start()` in `setup`, then play with `byQuest = true` so the player does the work of the quest the arrow names. Set `free.pick` to `near`, `xp` or `balanced` first. `Scene::advice` holds quests in the log for the Route advice card: turn on `behavior.routeAdvice`, open `test/near` with `E.SetGuide`, and change the detour of a quest in `DETOUR`.
-2. List the events as Lua. Each has `at` seconds and a `kind`: `fight`, `die`, `revive`, `fly`, `wander`, `stand`, `progress`, `finish`, `abandon`, `skip`, `set` or `call`. An event with `when = "near-held"` waits until the arrow holds a line and the player is within 15 yards of it.
+2. List the events as Lua. Each has `at` seconds and a `kind`: `fight`, `die`, `revive`, `fly`, `wander`, `stand`, `progress`, `finish`, `abandon`, `skip`, `set`, `back` or `call`. An event with `when = "near-held"` waits until the arrow holds a line and the player is within 15 yards of it.
 3. Call `played(guide, setup, "events = ...", seconds)`, or `played_in(&scene, setup, ...)` for another scene. Assert that `broke` is empty and that `stats` shows the play was not empty (a line was held, the strip showed).
 
 ## Random evenings
@@ -65,7 +66,7 @@ Every scenario and every random evening checks the new rule at once.
 
 ## Reports
 
-`node tools/check-report.js report.txt` checks a pasted routing report against the rules that a report can show. The report keeps the last 16 arrow changes, so it can show a flip and a quick walk away. It cannot show where the player stood. Add a fixture to `tests/fixtures/routing-reports/` and a test to `tests/report-rules.test.js` for each new report fault. The fixture `reorder-rested-at-camp.txt` holds the report of a step the reorder rested for six minutes (rule `no-long-reorder-rest`). The fixture `collect-line-walk-away-old-build.txt` holds a line let go as a walk away 16 s after the arrow took it (rule `no-quick-walk-away`), from a build before the nearest-edge fix.
+`node tools/check-report.js report.txt` checks a pasted routing report against the rules that a report can show. The report keeps the last 16 arrow changes, so it can show a flip and a quick walk away. It cannot show where the player stood. Add a fixture to `tests/fixtures/routing-reports/` and a test to `tests/report-rules.test.js` for each new report fault. The fixture `reorder-rested-at-camp.txt` holds the report of a step the reorder rested for six minutes (rule `no-long-reorder-rest`). The fixture `festival-trip-after-back.txt` holds the user's report of 2026-12-02: a trip that let go of the arrow for its own quest and came back 7 s later (rule `no-trip-restart`), then a trip by itself 20 s after a Back (rule `back-holds`). The fixture `collect-line-walk-away-old-build.txt` holds a line let go as a walk away 16 s after the arrow took it (rule `no-quick-walk-away`), from a build before the nearest-edge fix.
 
 ## Not covered yet
 

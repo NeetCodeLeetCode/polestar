@@ -29,6 +29,13 @@ it is refused, and its write does not run. A claim ends when the holder lets go,
 seconds, or on Recalibrate. The switch is on by default. With it off, every planner moves as before and the log shows
 who held the arrow at the time.
 
+## The player's Back
+
+Every "Back to the guide" the player presses goes through `Nav.BackToGuide`, which fires `NAV_BACK`. `Course.Back`
+records it. Until the player's level or zone changes, `Course.Move` refuses every planner's trip (`what` "trip", `who`
+not "player"), with the claims on or off. Time alone never ends the hold; Recalibrate does. `Course.BackHolds()` says
+whether it holds. The player's own Go is never refused.
+
 ## The head
 
 `Course.Head()` tells where the Course leads the player now and why: who moved, what it set, since when, its reason, and
