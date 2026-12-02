@@ -84,6 +84,10 @@ local function close(first, last, inner, value, limit, work)
 			secs = secs + work
 			-- A path of one stop: the stop's cheapest leg (strictly cheaper only, so the earliest of equal legs stays).
 			if first == last and (not LEGSECS[first] or secs < LEGSECS[first]) then LEG[first], LEGSECS[first] = k, secs end
+			-- A path done now that starts at `first` puts it on the way now, even when `first` alone is over the limit: the path
+			-- may hold a stop with an allow of its own (a hand-in), which lifts the limit for the whole path. The list and the
+			-- arrow then read one answer: a line that scores (SCORE) is never "off" (no leg).
+			if k == 0 and first ~= last and not LEGSECS[first] then LEG[first], LEGSECS[first] = 0, secs end
 			local score = value / ((secs + FLOOR) / 60)
 			if k == 0 then
 				-- Strictly better only: of equal paths the one found first (fewer stops, then lower index) stays.

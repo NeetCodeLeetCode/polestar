@@ -333,6 +333,23 @@ fn the_planner_weighs_value_against_walking_and_drops_what_passes_the_limit() {
 }
 
 #[test]
+fn a_line_that_scores_as_the_first_stop_of_a_path_is_on_the_way_now() {
+	// Stop 2 alone is 30 s out of the way, over a 20 s limit. Stop 1 is a hand-in that allows 60 s, so the path 2 then 1
+	// (58 s) fits: stop 2 scores as its first stop, and the On the way list must not call it off the route.
+	let out = planner(
+		r#"
+		local P = Polestar.StopPlanner
+		P.x[1], P.y[1], P.value[1], P.allow[1] = 400, 500, 5, 60
+		P.x[2], P.y[2], P.value[2] = 300, 500, 5
+		P.gx[1], P.gy[1], P.gown[1] = 0, 1000, 0
+		P.Best(2, 1, 0, 0, 1.25 / 7, 10, 20)
+		P.allow[1] = nil
+		emit({ P.score[2] ~= nil, P.leg[2] or "none", P.leg[1] or "none" })"#,
+	);
+	assert_eq!(out, vec![json!([true, 0, 0])]);
+}
+
+#[test]
 fn the_planner_lets_a_stop_with_its_own_seconds_pass_the_limit() {
 	// The stop is 50 s out of the way: over a 20 s limit, unless it allows 60 s of its own (a hand-in's seconds).
 	let out = planner(
