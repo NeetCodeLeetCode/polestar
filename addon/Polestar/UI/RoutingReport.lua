@@ -281,6 +281,12 @@ local function aimLines(a, from, add)
 		if a.why then head = head .. " · " .. a.why .. (a.ago and (" (%d s ago)"):format(a.ago) or "") end
 	end
 	add(head)
+	-- The On the way list's answer for each shown line (Engine Own.hereWay), with the setting on or off.
+	local E = ns.Engine
+	if E and E.WayCounts then
+		local now, later, off = E.WayCounts()
+		if now + later + off > 0 then add(("On the way list: %d now, %d later, %d off the route"):format(now, later, off)) end
+	end
 	add("Arrow follows: " .. RR.ArrowFollows(from))
 	local last = a.on and a.last
 	if not last then return end
