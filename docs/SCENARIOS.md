@@ -21,7 +21,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 
 | Rule | The promise |
 |---|---|
-| `no-release-at-target` | The arrow does not hand a held line back while the player is on its ground and its work is open. |
+| `no-release-at-target` | The arrow does not hand a held line back while the player is on its ground and its work is open. A camp the arrow left as cleared (`Engine.SpotLeft`) is no ground. |
 | `reorder-keeps-the-step-at-work` | The step reorder does not hand its shown step back for a walk away while the player stands at one of the step's open goals. |
 | `no-flip-flop` | The arrow does not go to A, B, A within 30 seconds unless work ended or the player left the arrow. |
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
