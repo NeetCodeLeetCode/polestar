@@ -2087,3 +2087,60 @@ emit(got)
 	assert!(got[0]["text"].as_str().is_some_and(|t| t.starts_with("Talk to Marshal McBride")), "{}", out[0]);
 	assert_eq!(got[0]["map"], 1429, "the arrow leads to him");
 }
+
+// The skull beside the cursor (fork.killMark): shown while the mouse rests on a mob an open objective needs, with
+// its count; gone when the mouse leaves, the mob dies, the objective is done or the switch is off. The root rule:
+// SetRaidTarget is protected for addon code, so the skull is drawn by the addon and the game's markers stay alone.
+#[test]
+fn the_kill_mark_skull_follows_the_mouse_over_a_needed_mob_and_never_calls_set_raid_target() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+local calls = 0
+function SetRaidTarget() calls = calls + 1 end
+local exists, dead, attack = true, false, true
+function UnitExists(u) return u == "player" or (u == "mouseover" and exists) end
+function UnitIsDead() return dead end
+function UnitCanAttack() return attack end
+function UnitIsPlayer() return false end
+function GetCursorPosition() return 400, 300 end
+local function over(npc)
+	w.units.mouseover = npc and w.npcGUID(npc) or nil
+	exists = npc ~= nil
+	stub.fire("UPDATE_MOUSEOVER_UNIT")
+end
+local function shown() local s, t = Q.KillMarkShown() return { s, t or "" } end
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+w.progress(7, 1, 3)
+stub.advance(0.3)
+over(6)
+emit(shown()) -- switch off by default
+Polestar.Set("fork.killMark", true)
+over(6)
+emit(shown())
+over(197)
+emit(shown()) -- a mob no objective needs
+over(6); dead = true; over(6); dead = false
+emit(shown()) -- dead
+attack = false; over(6); attack = true
+emit(shown()) -- friendly
+over(6); over(nil)
+emit(shown()) -- the mouse left
+over(6)
+w.progress(7, 1, 10)
+stub.advance(0.3)
+emit(shown()) -- the objective is done
+emit(calls)
+"#,
+		"w.complete({ 783 })",
+	);
+	assert_eq!(out[0], json!([false, ""]), "off by default");
+	assert_eq!(out[1], json!([true, "3/10"]), "the skull with the count");
+	assert_eq!(out[2], json!([false, ""]), "a mob nothing needs");
+	assert_eq!(out[3], json!([false, ""]), "a dead mob");
+	assert_eq!(out[4], json!([false, ""]), "a friendly unit");
+	assert_eq!(out[5], json!([false, ""]), "the mouse left");
+	assert_eq!(out[6], json!([false, ""]), "the objective is done");
+	assert_eq!(out[7], json!(0), "no SetRaidTarget call");
+}

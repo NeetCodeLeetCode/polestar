@@ -4,6 +4,7 @@
 	<Script file="QuestDB.lua"/>
 	<Script file="Tracker.lua"/>
 	<Script file="Tooltips.lua"/>
+	<Script file="KillMark.lua"/>
 	<Script file="BagMarks.lua"/>
 	<Script file="DeleteWarning.lua"/>
 	<Script file="SellWarning.lua"/>
