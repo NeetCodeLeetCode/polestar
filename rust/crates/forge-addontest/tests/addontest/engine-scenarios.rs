@@ -39,6 +39,9 @@ pub(crate) struct Scene {
 	pub opts: String,
 	/// No saved variables: Polestar's first install on the account, with today's defaults (Skip grey quests on).
 	pub first_install: bool,
+	/// A Codex pack's Lua (CodexPack.stub_lua): the whole addon plays with it, Next stop and the Codex lookups
+	/// included, in place of Core.xml alone (realworld.rs). The Lua global EXTRA, when set, comes back as `extra`.
+	pub codex: Option<String>,
 }
 
 /// The guide the addon suggests first (Guides.Suggest), opened as a player who clicks the first suggestion does.
@@ -70,6 +73,7 @@ impl Scene {
 			world: String::new(),
 			opts: String::new(),
 			first_install: false,
+			codex: None,
 		}
 	}
 	pub fn with(mut self, settings: &[(&'static str, &'static str)]) -> Scene {
@@ -102,10 +106,21 @@ w.race, w.faction, w.class, w.className, w.level = "{}", "{}", "{}", "{}", {}
 w.xp, w.xpMax = 0, 400
 hardcoreOn = {}
 C_GameRules = {{ IsHardcoreActive = function() return hardcoreOn end }}
-{PRELUDE}"#,
-			s.race, s.faction, s.class, s.class, s.level, s.hardcore
+{PRELUDE}
+{}"#,
+			s.race,
+			s.faction,
+			s.class,
+			s.class,
+			s.level,
+			s.hardcore,
+			s.codex.as_deref().unwrap_or("")
 		),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(guides, dir.join(guides))],
+		addons: vec![
+			if s.codex.is_some() { Addon::name("Polestar") } else { Addon::files("Polestar", &["Core/Core.xml"]) },
+			Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")),
+			Addon::dir(guides, dir.join(guides)),
+		],
 		saved: if s.first_install {
 			vec![]
 		} else {
@@ -127,6 +142,7 @@ do
 end
 {early}
 stub.login(); stub.advance(0.25)
+{codex}
 Polestar.Set("behavior.guideEnd", "continue")
 {set}
 {lua}
@@ -141,7 +157,9 @@ if not {returning} then -- the player stands at the first place of the guide
 	stub.advance(2)
 end
 {player}
-emit(ARROW.run({{ seconds = {seconds}, {stop} mount = {mount}, explain = {explain}, events = {events}, {opts} }}))
+local m = ARROW.run({{ seconds = {seconds}, {stop} mount = {mount}, explain = {explain}, events = {events}, {opts} }})
+m.extra = EXTRA
+emit(m)
 "#,
 			open = if s.guide == SUGGEST {
 				"E.SetGuide(Polestar.Guides.Suggest()); stub.advance(0.25)".to_string()
@@ -153,6 +171,7 @@ emit(ARROW.run({{ seconds = {seconds}, {stop} mount = {mount}, explain = {explai
 				format!("E.SetGuide(\"{}\"); stub.advance(0.25)", s.guide)
 			},
 			returning = s.returning,
+			codex = if s.codex.is_some() { "Polestar.Codex.Load(); stub.advance(1)" } else { "" },
 			// A returning character's state is in place before the login, as the game has it for an addon new to it.
 			early = if s.returning { format!("{}\n{}", SIM_TRAVEL.as_str(), s.world) } else { String::new() },
 			player = ARROW_PLAYER.as_str(),

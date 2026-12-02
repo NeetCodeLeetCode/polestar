@@ -70,6 +70,22 @@ Every scenario and every random evening checks the new rule at once.
 
 `SCN.fuzz(seed, options)` makes a list of events from a seed. Each kind is a function in `SCN.FUZZ`; a scene adds kinds of its own (Free mode adds `pin`, `unpin`, `leaveout`, `take` and `pick`; the Route advice scene adds `levelup`, `zone`, `later`, `reload`, `take`, `detour`, `progress`, `finish` and `answer`). The same seed gives the same list. A failure prints the seed and the events, so the evening can be played again. To search more seeds, set `SCENARIO_SEEDS` (`300` plays seeds 1 to 300, `301-400` plays that range) and, for longer evenings with more events, `SCENARIO_SCALE` (`3` makes every evening three times as long). Set `SCENARIO_KEEP_GOING=1` to play every seed and list each failing seed with its first fault, in place of stopping at the first. `SCENARIO_BEFORE` and `SCENARIO_AFTER` set the seconds of frames printed around a fault (6 and 2). A fault's events name the player's acts (`pin 7007`, `take 7006`, `leave out 7001`).
 
+## Real data
+
+The scenario world holds made-up quests, so it cannot show a fault of the data. The tests in `realworld.rs` load the whole addon, the shipped guides and the golden Codex slice. The slice is the real Durotar, the Barrens, Orgrimmar, Elwynn Forest and Stormwind, with their quests, NPCs and spawns. The oracle is the data, not the addon: the world slice marks each holiday quest with `event`, and each NPC holds its side and its spawns. Each quest takes the QuestXP table's reward for its level, because the slice records no XP.
+
+For each character of `CHARS`, Next stop's places count no holiday quest, no giver of the other side and no giver without a spawn. Its pick of another place pays 1.5 times staying. It picks another continent only when no place on this one pays two thirds of that. A Hardcore pick has a quest of the player's level or up to 2 above. Add a character to `CHARS` to cover another race start or level.
+
+The evenings play the shipped guides with the arrow player on the same data, through deaths, walks away and level jumps. Each start of `EVENING_CHARS` plays the plain guide, Autopilot and Autopilot on Hardcore. Two starts open a guide the character outgrew. An evening breaks a rule when one of these happens:
+
+- Next stop picks a quest that the data says the character cannot take.
+- Next stop picks a place that pays under the bar.
+- A look of Next stop stops at "the guide has work here" in an outgrown guide.
+- The player is stuck, or a rule of the arrow player breaks.
+- Autopilot earns under 0.85 times the plain guide's XP a minute in the same evening.
+
+`SCENARIO_SEEDS` and `SCENARIO_SCALE` work as in random evenings.
+
 ## Reports
 
 `node tools/check-report.js report.txt` checks a pasted routing report against the rules that a report can show. The report keeps the last 16 arrow changes, so it can show a flip and a quick walk away. It cannot show where the player stood. Add a fixture to `tests/fixtures/routing-reports/` and a test to `tests/report-rules.test.js` for each new report fault. The fixture `reorder-rested-at-camp.txt` holds the report of a step the reorder rested for six minutes (rule `no-long-reorder-rest`). The fixture `festival-trip-after-back.txt` holds the user's report of 2026-12-02: a trip that let go of the arrow for its own quest and came back 7 s later (rule `no-trip-restart`), then a trip by itself 20 s after a Back (rule `back-holds`). The fixture `collect-line-walk-away-old-build.txt` holds a line let go as a walk away 16 s after the arrow took it (rule `no-quick-walk-away`), from a build before the nearest-edge fix. The fixture `stonetalon-thunder-bluff-owners.txt` holds the user's Thunder Bluff report of 2026-12-02. The arrow that takes lines was refused four times in two seconds while the step reorder held the step (rule `no-refusal-storm`). It let a hand-in go one second after it took it (rule `no-quick-line-release`). The reorder then kept its step out for minutes (rule `no-long-reorder-rest`).
