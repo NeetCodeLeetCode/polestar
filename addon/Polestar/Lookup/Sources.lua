@@ -499,11 +499,12 @@ local function questBlock(q, p)
 		if need and need > 1 then text = text .. " " .. need end
 		return "profession", text
 	end
-	-- A holiday's quest (Midsummer, the Lunar Festival): its giver stands in the world only while the event runs, and
-	-- the game gives no way to ask which event is on, so no planner offers it. One in the log is the player's own.
-	if Lookup.Holiday(q) and not ns.Compat.IsOnQuest(q.id) then return "holiday", L["Only during a holiday event"] end
 	if q.minLevel and q.minLevel > p.level then return "level", levelText(q.minLevel) end
 	if ns.Compat.IsQuestCompleted(q.id) then return "done", L["Already done"] end
+	-- A holiday's quest (Midsummer, the Lunar Festival): its giver stands in the world only while the event runs, and
+	-- the game gives no way to ask which event is on, so no planner offers it. One in the log is the player's own. After
+	-- "done", so a chain walked back still reads a done holiday quest as done (Dungeons.ChainRun).
+	if Lookup.Holiday(q) and not ns.Compat.IsOnQuest(q.id) then return "holiday", L["Only during a holiday event"] end
 	return nil
 end
 Lookup.QuestBlock = questBlock
