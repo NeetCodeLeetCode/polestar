@@ -1344,6 +1344,9 @@ Polestar.RegisterGuide({ id = "test/merrowq", pack = "test", title = "Merrow Fie
 		{ t = "accept", quest = 7102, title = "Oake's Fields", npc = 5102, npcName = "Farmer Oake", map = 9002, x = 61, y = 41 },
 		{ t = "accept", quest = 7103, title = "Pell's Watch", npc = 5103, npcName = "Warden Pell", map = 9002, x = 62, y = 40 },
 	} },
+	{ title = "From afar", goals = {
+		{ t = "turnin", quest = 7104, title = "Vann's Trail", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 },
+	} },
 } })
 "#;
 
@@ -1372,6 +1375,22 @@ fn past_the_guides_top_the_guide_for_the_level_is_suggested_on_the_banner_once_f
 	assert_eq!(out["first"], "test/past>test/merrowq", "{out}");
 	assert_eq!(out["again"], out["fired"], "once for the level: closing it is Stay: {out}");
 	assert_eq!(out["guide"], "test/past", "it asks, it does not switch: {out}");
+}
+
+// The guide for the level counts the quests it starts and those the player carries. Vann's Trail is only handed in there
+// (given elsewhere, as Sample for Helbrim is given in Undercity for the Barrens): it counts once the player has it.
+#[test]
+fn the_guide_for_the_level_counts_only_the_quests_it_starts_or_the_player_carries() {
+	let out = run(&format!(
+		r#"
+		{PAST}
+		E.SetGuide("test/past"); stub.advance(1)
+		local P = Polestar.NextStop.Places
+		local before = #P.LevelGuide().quests
+		stub.world.onQuest(7104, {{ {{ required = 1, fulfilled = 0 }} }}, "Vann's Trail"); stub.fire("QUEST_LOG_UPDATE"); stub.advance(1)
+		emit({{ before = before, carried = #P.LevelGuide().quests }})"#
+	));
+	assert_eq!(out, json!({ "before": 3, "carried": 4 }), "{out}");
 }
 
 // With Autopilot on, the guide for the level opens by itself; the notice says the open guide is outleveled, and Back

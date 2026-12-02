@@ -14,7 +14,8 @@ The reasons are `stay`, `leave`, `best`, `near`, `guide`, `level` and `next`.
 - Finish the hub before leaving it. The top is another place only when its rate is 1.5 times the rate of staying, or more.
 - The open guide comes first. While it fits your level, a place in another zone is the top only when its rate is 1.5 times the rate of the best place in the guide's zone, or more. Else the card stays quiet.
 - The guide for your level comes first once you are above the open guide's top level (`Places.LevelGuide`). It is the
-  guide to go on with (`Engine.SuggestFor`), weighed by its quests left for your level. A place in the world is the top
+  guide to go on with (`Engine.SuggestFor`), weighed by its quests left for your level. Only the quests it starts and
+  the quests you carry count: a quest it only hands in was given elsewhere. A place in the world is the top
   only when its rate is 1.5 times that guide's rate, or more. The guide itself must clear staying as any place must.
 - If nothing is left to do here, any place with a rate beats staying.
 - A dungeon is a candidate with a group of 3 or more, or when "Dungeons in my route" is not "Skip them".

@@ -343,14 +343,26 @@ end
 -- The work guide g holds for the character: { quest, ... } as Places.Scan's (XP for the level, Places.WORK_SECS each),
 -- its quests not done, not grey, at most Places.ABOVE levels above and not blocked for a planner (Lookup.PlannerBlock);
 -- and where its first such quest's goal stands { map, x, y, f }.
+local function goalsOf(step)
+	return type(step) == "table" and type(step.goals) == "table" and step.goals or {}
+end
+
 local function guideWork(g, p)
 	local C, K, Lk = Codex(), ns.Compat, ns.Lookup
 	local quests, seen, at = {}, {}, nil
 	local grey = greyLevel(p.level)
+	-- The guide's work is what it starts, and what the player already carries: a quest it only hands in or works was
+	-- given elsewhere (Sample for Helbrim in Undercity, on the Barrens guide), and cannot be picked up on the way in.
+	local starts = {}
 	for _, step in ipairs(g.steps or {}) do
-		for _, goal in ipairs(type(step) == "table" and type(step.goals) == "table" and step.goals or {}) do
+		for _, goal in ipairs(goalsOf(step)) do
+			if goal.t == "accept" and goal.quest then starts[goal.quest] = true end
+		end
+	end
+	for _, step in ipairs(g.steps or {}) do
+		for _, goal in ipairs(goalsOf(step)) do
 			local id = goal.quest
-			local rec = id and not seen[id] and C and C.Quest and C.Quest(id)
+			local rec = id and not seen[id] and (starts[id] or K.IsOnQuest(id)) and C and C.Quest and C.Quest(id)
 			if rec then
 				seen[id] = true
 				local xp = not K.IsQuestCompleted(id) and rec.level and rec.level > grey and rec.level <= p.level + Places.ABOVE
