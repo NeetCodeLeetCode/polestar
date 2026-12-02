@@ -217,6 +217,8 @@ mod engine_notyet;
 mod engine_npc_arrival;
 #[path = "engine-objectives-first.rs"]
 mod engine_objectives_first;
+#[path = "engine-on-the-way-walk.rs"]
+mod engine_on_the_way_walk;
 #[path = "engine-packs.rs"]
 mod engine_packs;
 #[path = "engine-passed-work.rs"]

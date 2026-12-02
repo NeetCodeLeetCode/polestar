@@ -42,6 +42,24 @@ local function stepText(guide, step)
 	return step and ("guide step " .. tostring(step)) or "no step"
 end
 
+-- What follows the name of the change: who made it, why, and how often it came again.
+local function tail(parts, e)
+	parts[#parts + 1] = F.by(e.who, e.via)
+	if e.why then parts[#parts + 1] = "because " .. e.why end
+	if (e.n or 1) > 1 then parts[#parts + 1] = ("%d times, last %s"):format(e.n, F.ago(e.at)) end
+	return table.concat(parts, SEP)
+end
+
+-- One guide change or step change without its time. The change blocks and the session log (Polestar_SessionLog)
+-- write an entry with these.
+function RR.GuideChangeText(e)
+	return tail({ ("%s to %s"):format(e.from or "no guide", e.to or "no guide") }, e)
+end
+
+function RR.StepChangeText(e)
+	return tail({ ("%s: %s to %s"):format(e.guide or "no guide", stepText(e.guide, e.from), stepText(e.guide, e.to)) }, e)
+end
+
 RR.AddSection("changes", function(add)
 	local GL = ns.GuideLog
 	if not GL then return end
@@ -51,23 +69,13 @@ RR.AddSection("changes", function(add)
 		add("Guide changes: none since the game loaded")
 	else
 		add(("Guide changes, oldest first (the last %d kept):"):format(GL.MAX))
-		for _, e in ipairs(guides) do
-			local parts = { when(e), ("%s to %s"):format(e.from or "no guide", e.to or "no guide"), F.by(e.who, e.via) }
-			if e.why then parts[#parts + 1] = "because " .. e.why end
-			if (e.n or 1) > 1 then parts[#parts + 1] = ("%d times, last %s"):format(e.n, F.ago(e.at)) end
-			add("  " .. table.concat(parts, SEP))
-		end
+		for _, e in ipairs(guides) do add("  " .. when(e) .. SEP .. RR.GuideChangeText(e)) end
 	end
 	if #steps == 0 then
 		add("Step changes: none since the game loaded")
 	else
 		add(("Step changes, oldest first (the last %d kept):"):format(GL.MAX))
-		for _, e in ipairs(steps) do
-			local parts = { when(e), ("%s: %s to %s"):format(e.guide or "no guide", stepText(e.guide, e.from), stepText(e.guide, e.to)), F.by(e.who, e.via) }
-			if e.why then parts[#parts + 1] = "because " .. e.why end
-			if (e.n or 1) > 1 then parts[#parts + 1] = ("%d times, last %s"):format(e.n, F.ago(e.at)) end
-			add("  " .. table.concat(parts, SEP))
-		end
+		for _, e in ipairs(steps) do add("  " .. when(e) .. SEP .. RR.StepChangeText(e)) end
 	end
 end, "before")
 

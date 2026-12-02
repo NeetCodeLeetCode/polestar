@@ -68,6 +68,8 @@ return {
 		["fork.firstLoginPick"] = { probe = on("firstLoginPick") },
 		["fork.resetEverything"] = { probe = on("resetEverything") },
 		["fork.routingReport"] = { probe = on("routingReport") },
+		-- The session log's folder loads when the switch turns on (UI/RoutingReportSession.lua); the switch reads as set.
+		["fork.sessionLog"] = { probe = on("sessionLog") },
 		["fork.courseClaims"] = { probe = on("courseClaims") },
 		["fork.setupPage"] = { probe = on("setupPage") },
 		["fork.menuGroups"] = { probe = on("menuGroups") },

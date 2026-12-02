@@ -4797,7 +4797,8 @@ end
 -- lately are then skipped for camps too, so moving on walks them all. A spot
 -- left after a dwell is never fresh within FORGET. Exact points are searched
 -- as spots of an area objective, without its hold (see the header). True if
--- the spot changed.
+-- the spot changed; second, true when no spot was fresh (every one left or
+-- searched lately), so the pick is the one visited longest ago.
 function Spots.repick(goal, c, px, py, moveOn)
 	local exact = Spots.exact(goal)
 	local now, spread, reach = GetTime(), goal.spread or exact, goal.r or DEFAULT_RADIUS
@@ -4870,12 +4871,12 @@ function Spots.repick(goal, c, px, py, moveOn)
 	local new = cur
 	if best and (moveOn or not cur or not fresh(cur) or not curD or (not stale and bestKey < curD - Spots.SWITCH) or (cap and (cur.lvl or lvl or 0) > cap)) then new = best end
 	new = new or spots[1]
-	if new == cur then return false end
+	if new == cur then return false, stale end
 	Spots.chosen[goal] = new
 	-- The routing report says why the arrow moved to another spot of the same goal.
 	local AL = cur and ns.Nav and ns.Nav.ArrowLog
 	if AL then AL.Because(moveOn and "the spot was searched: on to the goal's next spot" or "a nearer spot of the same goal, from where you stand") end
-	return true
+	return true, stale
 end
 
 -- The goal's spot, picked from where the player stands on first use.
@@ -9409,7 +9410,10 @@ end
 -- fishing is one, and a catch that raises no skill is no progress on a
 -- `skill` goal, so a player fishing at a round's stand would otherwise see the
 -- arrow walk off after Spots.DWELL seconds.
-function Own.dwelt(s, g, goal, c, px, py)
+-- idle (the arrow's line on the way, Own.aimSpotTick): the place is left after
+-- `idle` seconds with no fight or progress in it, with no hold for ground
+-- worked lately: a camp the player cleared on the way is not waited at.
+function Own.dwelt(s, g, goal, c, px, py, idle)
 	local place, d = Own.dwellPlace(goal, c, px, py)
 	local st = Spots.stay[goal]
 	local reach = goal.r or DEFAULT_RADIUS
@@ -9438,8 +9442,8 @@ function Own.dwelt(s, g, goal, c, px, py)
 		st.since, st.x, st.y = now, px, py
 		return false
 	end
-	if Own.workedNear(goal, place, now) then return false end
-	if now - st.since < Spots.DWELL then return false end
+	if not idle and Own.workedNear(goal, place, now) then return false end
+	if now - st.since < (idle or Spots.DWELL) then return false end
 	Spots.left[place], Spots.seen[place] = now, now
 	Spots.stay[goal] = nil
 	return true
@@ -11336,12 +11340,22 @@ local function checkArrival()
 	-- arrow on (Spots, "Dwell"): to its next spot, or, with every place left, to
 	-- the step's nearest other field goal (below).
 	local wg = waypoint and guide and current and waypoint.stepIndex == current and guide.steps[current].goals[waypoint.goalIndex]
-	if wg and (Own.isField(wg) or Own.isSearch(wg)) and Own.dwelt(current, waypoint.goalIndex, wg, c, px, py) then
+	if wg and wg.spots and Own.orderAhead() then
+		-- A step the reorder took on the way: its cleared spots are not waited at (Own.wayDwell).
+		local r = Own.wayDwell(current, waypoint.goalIndex, wg, c, px, py)
+		if r == "cleared" then
+			Own.orderOf().why = "its spots on the way are cleared: the step comes back in the guide's order"
+			Own.orderRelease(true)
+		end
+		if r then hit = true end
+	elseif wg and (Own.isField(wg) or Own.isSearch(wg)) and Own.dwelt(current, waypoint.goalIndex, wg, c, px, py) then
 		if wg.spots then Spots.repick(wg, c, px, py, "dwell") end
 		hit = true
 	end
 	local sg = Spots.waypointGoal()
 	if sg and Spots.repick(sg, c, px, py) then hit = true end
+	-- The line the arrow took on the way: its spots ahead, never a cleared one waited at (Own.aimSpotTick).
+	if Own.aimSpotTick(c, px, py) then hit = true end
 	-- The waypoint's gathering area (Own.areaTick): in or out of it, gathers there, mined out, the way in.
 	if wg and Own.isAreaGoal(wg) and Own.areaTick(wg, c, px, py) then hit = true end
 	-- A step with several open field goals: the nearest may have changed.
@@ -18361,13 +18375,16 @@ function Own.hereDistance(e, c, px, py)
 		if led then
 			best, e.spot = Spots.dist(goal, led, c, px, py), led
 		elseif spots then
-			local top, lvl = Own.hereTop, goal.lvl
+			-- A spot left after a dwell (a camp cleared) measures only when every spot is left, so a line is never
+			-- weighed, nor taken again, at the camp the player just cleared.
+			local top, lvl, now, fresh = Own.hereTop, goal.lvl, GetTime(), false
 			for i = 1, #spots do
 				local s = spots[i]
 				local l = s.lvl or lvl
 				if not (l and top and l > top) then
 					local d = Spots.dist(goal, s, c, px, py)
-					if d and (not best or d < best) then best, e.spot = d, s end
+					local open = not Spots.isLeft(goal, s, now)
+					if d and ((open and not fresh) or (open == fresh and (not best or d < best))) then best, e.spot, fresh = d, s, open end
 				end
 			end
 		else
@@ -18400,14 +18417,27 @@ end
 
 -- Where the player is headed: the world point of the waypoint (the live
 -- step's, or a line the player clicked), or nil. Allocation-free: resolved
--- once per waypoint.
+-- once per waypoint. While a trip or a point of the player's own holds the
+-- arrow (Own.headingHeld), where it leads: every planner and the On the way
+-- list measure "on the way" against where the arrow goes, not against the
+-- guide's goal behind it (the routing review of 2026-12-02).
 function Own.hereHeading()
+	if Own.headingHeld() then
+		local c, x, y = ns.Nav.GetTargetWorld()
+		if c then return c, x, y end
+	end
 	local wp = waypoint
 	if wp ~= Own.hereWp then
 		Own.hereWp, Own.hereWpC = wp, nil
 		if wp and wp.map and wp.x and wp.y then Own.hereWpC, Own.hereWpX, Own.hereWpY = Compat().MapToWorld(wp.map, wp.x, wp.y, wp.f) end
 	end
 	return Own.hereWpC, Own.hereWpX, Own.hereWpY
+end
+
+-- Whether a trip or a point of the player's own holds the arrow (Nav's override), so the player heads there.
+function Own.headingHeld()
+	local Nav = ns.Nav
+	return Nav ~= nil and Nav.IsOverride ~= nil and Nav.IsOverride() and Nav.GetTargetWorld ~= nil
 end
 
 -- Seconds of extra walking to visit a hand-in's NPC at gx, gy (d yards from
@@ -19367,6 +19397,8 @@ function Own.hereFillChain(Plan, c)
 	local tc, hx, hy = Own.hereHeading()
 	if tc ~= c then return 0 end
 	Plan.gx[1], Plan.gy[1], Own.autoGG[1] = hx, hy, false
+	-- A trip or a point of the player's leads elsewhere: the guide's next stops are not where the walk goes.
+	if Own.headingHeld() then return 1 end
 	local m = 1
 	for _, p in ipairs(Own.hereChain()) do
 		if m >= Plan.AHEAD or p[1] ~= c then break end
@@ -19766,6 +19798,47 @@ function Own.lineId(goal)
 		Own.lineIds[goal] = id
 	end
 	return id
+end
+
+-- Work the arrow took on the way (the user's words, 2026-12-02: "if im going from point a to point b and quest C is on
+-- the way might as well kill those bears on the way to get hearts until i get to point b"): a line the arrow that takes
+-- nearby objectives holds (Own.aimSpotTick), or a step the reorder put on screen before the live one (Own.orderAhead).
+-- Its spawn spots are walked as a step's are (Spots.repick), but a spot the player stood in for Own.AIM_IDLE seconds
+-- with no fight or progress is left at once (Own.dwelt with `idle`): it was cleared on the way, and its respawn is not
+-- waited for. The arrow moves on to the nearest spot not left nor searched lately -> "moved". With none, the work on
+-- this leg is done -> "cleared": the caller lets it go with a rest until the live step changes, and it comes back on a
+-- leg that passes near it, or in the guide's own order. Nil while the player is still at work.
+Own.AIM_IDLE = 20
+function Own.wayDwell(s, g, goal, c, px, py)
+	if not Own.dwelt(s, g, goal, c, px, py, Own.AIM_IDLE) then return nil end
+	local _, stale = Spots.repick(goal, c, px, py, "dwell")
+	return stale and "cleared" or "moved"
+end
+
+-- The line the arrow took on the way, with spawn spots: Own.wayDwell, else its spots picked as a step's. A spot behind
+-- the player is then weighed by the planner (Own.hereAutoAim) like any other, so one off the way lets the line go.
+-- True when the arrow is to move.
+function Own.aimSpotTick(c, px, py)
+	local goal = Own.autoGoal
+	if not (c and goal and aim == goal and goal.spots and Own.autoKind == "work") then return false end
+	local i = Own.heldIndex()
+	local e = i and Own.hereOn[i]
+	local r = e and Own.wayDwell(e.s, e.g, goal, c, px, py)
+	if not r then return (Spots.repick(goal, c, px, py)) end
+	if r == "moved" then return true end
+	local own = Own.handsRestId(e)
+	if own then
+		ns.Course.Rest(own, "step", "its spots on the way are cleared: it comes back on a later leg that passes near it")
+	else
+		ns.Course.Rest(Own.lineId(goal), "time")
+	end
+	return Own.hereAutoRelease(false, "went back to the guide: the line's spots on the way are cleared")
+end
+
+-- Whether the step on screen is one the reorder put there before the live step (work it took on the way).
+function Own.orderAhead()
+	local st = guide and current and Own.orderStates[guide]
+	return st ~= nil and st.pin == current and current ~= computed
 end
 
 -- The Course's id of line e's own put-off (fork), or nil: with Autopilot's hands off (Core/Hands.lua) a walk away from
@@ -23398,6 +23471,12 @@ end
 function Engine.SpotChecked(spot)
 	local t = Spots.seen[spot]
 	return t ~= nil and GetTime() - t <= Spots.FORGET
+end
+
+-- Whether spot `spot` of goal was left after a dwell and not worked inside since (Spots.isLeft): a camp cleared,
+-- which is no longer the goal's ground (Own.wayDwell). Read only.
+function Engine.SpotLeft(goal, spot)
+	return type(goal) == "table" and spot ~= nil and Spots.isLeft(goal, spot) or false
 end
 
 -- The waypoint keys (Bindings.xml): the next (dir 1) or previous (-1) place
