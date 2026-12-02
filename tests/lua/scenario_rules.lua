@@ -253,7 +253,9 @@ SCN.rule("reroute-clears-the-bar",
 		if n.stay and n.reason == "leave" and n.top < n.stay * bar then
 			return ("the card named a place at %.2f a minute against %.2f for staying (bar %.2f times)"):format(n.top, n.stay, bar)
 		end
-		if n.own and n.guideZone and n.topMap ~= n.guideZone and n.top < n.own * bar then
+		-- The guide for the level (reason "level") is past the open guide's own zone by design (Core/NextStop.lua): the
+		-- rule level-guide-first judges it.
+		if n.own and n.guideZone and n.reason ~= "level" and n.topMap ~= n.guideZone and n.top < n.own * bar then
 			return ("the card named another zone at %.2f a minute against %.2f for the open guide's own zone (bar %.2f times)"):format(n.top, n.own, bar)
 		end
 	end)

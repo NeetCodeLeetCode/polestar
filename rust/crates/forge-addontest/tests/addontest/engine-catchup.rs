@@ -535,3 +535,60 @@ fn turning_skip_grey_quests_off_brings_back_what_the_catch_up_left_out() {
 	assert_ne!(out["after"], "na", "{out}");
 	assert_eq!(out["out"], 0);
 }
+
+// A Human Rogue at Sentinel Hill: auto-accept took The Defias Brotherhood from Gryan Stoutmantle, whom the guide
+// meets again many steps on (Accepts ahead). Placement read that accept as progress at its far step and stored
+// the flight paths and flights between as done, so the route walked to Stormwind and back. An accept whose giver
+// the route meets at an earlier stop is no sign the player got to its step.
+#[test]
+fn an_accept_taken_ahead_at_a_giver_met_earlier_does_not_pass_the_flight_path_between() {
+	let guides = r#"
+		Polestar.RegisterGuide({ id = "test/hub", pack = "test", title = "Hub", faction = "Alliance", minLevel = 18, maxLevel = 22, steps = {
+			{ goals = { { t = "accept", quest = 801, title = "Here", qlvl = 20, npc = 900, npcName = "Hub", map = 1429, x = 50, y = 50 } } },
+			{ goals = { { t = "getfp", location = "Sentinel Hill" } } },
+			{ goals = { { t = "kill", target = "Wolf", npc = 901, count = 5, quest = 801, oi = 1, map = 1429, x = 60, y = 60 } } },
+			{ goals = {
+				{ t = "turnin", quest = 801, title = "Here", npc = 900, npcName = "Hub", map = 1429, x = 50, y = 50 },
+				{ t = "accept", quest = 802, title = "Taken ahead", qlvl = 20, npc = 900, npcName = "Hub", map = 1429, x = 50, y = 50 },
+			} },
+		} })
+	"#;
+	let out = run(
+		r#"stub.world.onQuest(801, { { required = 5, fulfilled = 0 } }, "Here"); stub.world.onQuest(802, {}, "Taken ahead")"#,
+		guides,
+		&on(),
+		r#"E.SetGuide("test/hub"); flush()
+			local m = PolestarCharDB.manual["test/hub"] or {}
+			emit({ at = E.GetStepIndex(), fp = m["2:1"] or false })"#,
+	);
+	assert_eq!(out, json!({ "at": 2, "fp": false }), "the flight path holds: the accept ahead is no progress past it");
+}
+
+// A Human at 16 in Westfall: Skip grey quests left out A Swift Message and Continue to Stormwind, whose free flight
+// to Stormwind is the reason to take them (Core/QuestFlights.lua), so the route walked there. A quest that gives a
+// flight is worth its flight, not its XP: it stays, with the quest it needs.
+#[test]
+fn a_grey_quest_that_gives_a_free_flight_stays_with_the_quest_it_needs() {
+	let guides = r#"
+		Polestar.RegisterGuide({ id = "test/swift", pack = "test", title = "Swift", faction = "Alliance", minLevel = 18, maxLevel = 22, steps = {
+			{ goals = { { t = "accept", quest = 6181, title = "A Swift Message", qlvl = 10 } } },
+			{ goals = {
+				{ t = "turnin", quest = 6181, title = "A Swift Message" },
+				{ t = "accept", quest = 6281, title = "Continue to Stormwind", qlvl = 10, pre = { 6181 } },
+				{ t = "fly", location = "Stormwind", node = 2 },
+			} },
+			{ goals = { { t = "turnin", quest = 6281, title = "Continue to Stormwind" } } },
+			{ goals = { { t = "accept", quest = 902, title = "Yellow", qlvl = 20 } } },
+		} })
+	"#;
+	let out = run(
+		"",
+		guides,
+		&on(),
+		&(STATUSES.to_owned()
+			+ r#"E.SetGuide("test/swift"); flush()
+			local v = E.GetStepView(2).goals
+			emit({ at = E.GetStepIndex(), first = statuses()[1], ticket = v[2].status })"#),
+	);
+	assert_eq!(out, json!({ "at": 1, "first": "active", "ticket": "pending" }), "the flight's quests stay in the route");
+}
