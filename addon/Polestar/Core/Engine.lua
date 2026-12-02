@@ -19060,7 +19060,7 @@ end
 -- A line's place in the On the way list: the line the arrow holds first, then the lines on the way now, then those
 -- on a later leg (by leg), then the lines not weighed, then those off the route. A line of the step on screen is where
 -- the route is now, so it ranks with the lines on the way now. Any other line not weighed (a vendor, a flight path,
--- one past the Plan.MAX nearest, one that came after this poll weighed) waits behind the work the route is known to
+-- a line of a resting quest, one that came after this poll weighed) waits behind the work the route is known to
 -- pass, so it does not jump ahead until the next poll weighs it. Within a group the poll's own order stays
 -- (Own.hereBefore: nearest first, with its hold), so rows do not jump.
 -- While a quest's clock runs only its own lines show (Own.herePark), so a timed line needs no place of its own.
@@ -19399,10 +19399,10 @@ end
 function Engine.IsLeveling() return guide ~= nil and Own.leveling(guide) end
 
 -- The lines the arrow weighs (fork, split out of Own.hereAutoAim so the On the way list measures with the same
--- rule): at most Plan.MAX shown lines of the kinds it takes, in ns.StopPlanner with the guide's next stops, through
--- the held line's stops while it holds one (mine). -> n lines (Own.autoE[1..n]), m guide stops, the held line's index
--- or nil, and the seconds limit.
-function Own.hereFill(Plan, c, mine, now)
+-- rule): the shown lines of the kinds it takes, in ns.StopPlanner with the guide's next stops, through the held
+-- line's stops while it holds one (mine), ranked by Own.hereRank. -> n lines to search (Own.autoE[1..n], at most
+-- Plan.MAX), m guide stops, the held line's index or nil, the seconds limit, and k lines in all.
+function Own.hereFill(Plan, c, px, py, mine, now)
 	local m, n, held = 0, 0, nil
 	local shown = Own.orderOf().pin
 	local limit = tonumber(ns.Get("behavior.whileHereAimSeconds")) or 15
@@ -19419,7 +19419,7 @@ function Own.hereFill(Plan, c, mine, now)
 		-- one the step reorder shows) is the guide's own stop: the guide's arrow already leads there, and taking it
 		-- would fight the reorder.
 		local isMine = mine and e.goal == mine
-		if Own.AIM_KINDS[e.kind] and n < Plan.MAX and e.s ~= current and e.s ~= shown
+		if Own.AIM_KINDS[e.kind] and e.s ~= current and e.s ~= shown
 			and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e) and not Own.hereNever(e)
 				and (e.kind == "work" or (e.budget and not e.soon)))) then
 			local gx, gy = Own.hereWorkPlace(e, c)
@@ -19437,25 +19437,57 @@ function Own.hereFill(Plan, c, mine, now)
 			end
 		end
 	end
-	return n, m, held, limit
+	return Own.hereRank(Plan, n, m, px, py, held, limit)
+end
+
+-- More lines than the planner searches (Plan.MAX): each one's own leg first (Plan.Legs), then the held line and the
+-- lines whose own leg scores best (the planner's own measure, value for each minute) go to the first Plan.MAX places.
+-- So the planner weighs the lines the route passes, not the nearest ones the player walked past (the routing review
+-- of 2026-12-02, finding 4). The rest keep their own leg, which is their place on the way (Own.hereWay). Equal lines
+-- keep their order. -> n searched, m, the held line's index, the limit, and k lines in all.
+function Own.hereRank(Plan, k, m, px, py, held, limit)
+	if k <= Plan.MAX then return k, m, held, limit, k end
+	Own.hereOwners(Plan, m, k)
+	Plan.Legs(k, m, px, py, Own.HERE_WINDING / Own.HERE_SPEED, limit)
+	local E, X, Y, V, A, W, LEG, LS = Own.autoE, Plan.x, Plan.y, Plan.value, Plan.allow, Plan.work, Plan.leg, Plan.legSecs
+	local function key(i)
+		if i == held then return math.huge end
+		local s = LS[i]
+		return s and V[i] / ((s + Own.AIM_FLOOR) / 60) or -1
+	end
+	for slot = 1, Plan.MAX do
+		local best = slot
+		for j = slot + 1, k do
+			if key(j) > key(best) then best = j end
+		end
+		if best ~= slot then
+			E[slot], E[best] = E[best], E[slot]
+			X[slot], X[best], Y[slot], Y[best] = X[best], X[slot], Y[best], Y[slot]
+			V[slot], V[best], A[slot], A[best], W[slot], W[best] = V[best], V[slot], A[best], A[slot], W[best], W[slot]
+			LEG[slot], LEG[best], LS[slot], LS[best] = LEG[best], LEG[slot], LS[best], LS[slot]
+			if held == best then held = slot elseif held == slot then held = best end
+		end
+	end
+	return Plan.MAX, m, held, limit, k
 end
 
 -- Plan.Best over the lines Own.hereFill put in, then each shown line's place on the way (Own.hereWay).
 -- -> Plan.Best's first, score, secs, later
-function Own.hereBest(Plan, n, m, px, py, limit)
+function Own.hereBest(Plan, n, m, px, py, limit, k)
 	Own.hereOwners(Plan, m, n)
 	-- The step reorder orders the guide's own stops; the arrow that takes lines adds other work to that order.
 	Plan.ownFirst = not Own.reorderOn()
 	local first, score, secs, later = Plan.Best(n, m, px, py, Own.HERE_WINDING / Own.HERE_SPEED, Own.AIM_FLOOR, limit)
-	Own.hereWay(Plan, n)
+	-- Lines past the first n keep the leg Own.hereRank gave them.
+	Own.hereWay(Plan, k or n)
 	return first, score, secs, later
 end
 
 -- Measure only (Take nearby objectives off, or a guide where the arrow takes nothing): the lines' places on the
 -- way, never a move of the arrow.
 function Own.hereWeigh(Plan, c, px, py, mine)
-	local n, m, _, limit = Own.hereFill(Plan, c, mine, GetTime())
-	Own.hereBest(Plan, n, m, px, py, limit)
+	local n, m, _, limit, k = Own.hereFill(Plan, c, px, py, mine, GetTime())
+	Own.hereBest(Plan, n, m, px, py, limit, k)
 end
 
 -- On the way (fork): for each shown line, the one answer every surface reads to whether the route passes it. Set from
@@ -19599,7 +19631,7 @@ function Own.hereAutoAim(c, px, py)
 	end
 	if mine and (Own.autoStep ~= current or Own.autoC ~= c) then return Own.hereAutoRelease(false, "went back to the guide: its step or the continent changed") end
 	local now = GetTime()
-	local n, m, held, limit = Own.hereFill(Plan, c, mine, now)
+	local n, m, held, limit, k = Own.hereFill(Plan, c, px, py, mine, now)
 	if mine and held then
 		local line = Own.autoE[held]
 		local d = line.d
@@ -19617,7 +19649,7 @@ function Own.hereAutoAim(c, px, py)
 			if away then return Own.hereAutoRelease(true, "went back to the guide: you walked away from the line, it rests", true) end
 		end
 	end
-	local first, score, secs, later = Own.hereBest(Plan, n, m, px, py, limit)
+	local first, score, secs, later = Own.hereBest(Plan, n, m, px, py, limit, k)
 	local last = Own.autoLast
 	last.n, last.m, last.first, last.score0, last.secs0, last.later, last.held, last.limit = n, m, first, score, secs, later, held, limit
 	last.scored = now
