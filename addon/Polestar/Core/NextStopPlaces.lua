@@ -10,6 +10,7 @@
 --   Places.LeftIds() -> { quest, ... }   what Left marked at this level (the routing report, the tests)
 --   Places.Stops(place, from?) -> stops   the pick-up stops of a hub or zone place, one for each giver, nearest
 --                            first from `from` (the place's own point when none): { npc, name, map, x, y, f, quests }
+--   Places.LevelGuideFor(g) -> id, ... | nil   once guide g is behind the character's level, the guide to go on with
 --   Places.LevelGuide() -> place | nil   once the open guide is behind the character's level, the guide to go on with
 --                            (Engine.SuggestFor) as a place of kind "guide": its quests left for the level and the trip to
 --                            the first. ns.NextStop.Rank weighs it before any place in the world.
@@ -380,10 +381,14 @@ end
 -- The guide for the character's level once the open guide is behind them: past its top level (Course.Standing "past"
 -- above the top, or "outgrown"), and the guide to go on with (Engine.SuggestFor) is another one with work. A place of
 -- kind "guide" for ns.NextStop.Rank: { id, kind, guide, name, zone, map, x, y, f, tripSecs, quests, from, lo, top, level }.
-function Places.LevelGuide()
+-- The one rule for "the character is past guide g, go on with this one": g is past its top level (Course.Standing
+-- "past" above the top, or "outgrown"), and the guide to go on with (Engine.SuggestFor) is another one with work. Next
+-- stop's guide for the level (Places.LevelGuide) and the guide the login opens with Autopilot (Engine.StartingGuide)
+-- read it, so the login never opens a guide that Autopilot leaves a moment later.
+-- -> id, guide, quests, at, lo, top, player | nil
+function Places.LevelGuideFor(g)
 	local E, St, G = ns.Engine, ns.Course and ns.Course.Standing, ns.Guides
-	local g = E and E.GetGuide and E.GetGuide()
-	if not (g and St and E.SuggestFor and G and G.Get) then return nil end
+	if not (g and St and E and E.SuggestFor and G and G.Get) then return nil end
 	local p = ns.Compat.GetPlayerInfo()
 	local state, lo, top = St.Level(g, p)
 	if not (state == "outgrown" or (state == "past" and top and p.level > top)) then return nil end
@@ -392,6 +397,14 @@ function Places.LevelGuide()
 	if not to then return nil end
 	local quests, at = guideWork(to, ns.Lookup.PlayerInfo())
 	if #quests == 0 or not at then return nil end
+	return id, to, quests, at, lo, top, p
+end
+
+function Places.LevelGuide()
+	local E = ns.Engine
+	local g = E and E.GetGuide and E.GetGuide()
+	local id, to, quests, at, lo, top, p = Places.LevelGuideFor(g)
+	if not id then return nil end
 	return { id = "guide:" .. id, kind = "guide", guide = id, name = to.title or id, zone = ns.Compat.GetMapName(at.map) or "?",
 		map = at.map, x = at.x, y = at.y, f = at.f,
 		tripSecs = trip(ns.PlayerPoint and ns.PlayerPoint() or nil, at) or 0, quests = quests, from = g.id, lo = lo, top = top,

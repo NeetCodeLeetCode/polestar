@@ -467,8 +467,12 @@ end
 -- Whether Autopilot hands an outgrown guide over by itself: Next stop is on, its hands are off (Core/Hands.lua) and the
 -- character is not on Hardcore. The switch then comes with its notice and Back (NSC.Auto), so the guide window's
 -- outleveled banner, Jump or Stay, is a question already answered and stays quiet: one answer to one question.
-function NSC.HandsOver()
-	return NSC.Enabled() and ns.Hands ~= nil and ns.Hands.On() and not ns.FastestXP.Hardcore()
+-- leveling: true when the caller already knows the guide in question is a leveling guide (the login's pick, with no
+-- guide open yet); else the open guide must be one (NSC.Enabled).
+function NSC.HandsOver(leveling)
+	local FX = ns.FastestXP
+	if not (ns.Get("behavior.nextStop") == true and FX and FX.On() and ns.Hands and ns.Hands.On() and not FX.Hardcore()) then return false end
+	return leveling == true or NSC.Enabled()
 end
 
 -- Whether the guide leads on here: it still fits the character's level and its own arrow is in the zone the player

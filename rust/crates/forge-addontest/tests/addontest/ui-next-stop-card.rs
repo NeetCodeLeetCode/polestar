@@ -1482,6 +1482,30 @@ fn with_autopilot_past_the_guides_top_the_guide_for_the_level_opens_by_itself_an
 	assert_eq!(out["holds"], true, "{out}");
 }
 
+// The guide that opens at the login (Engine.StartingGuide) is the guide Autopilot would hand over to. A pick the
+// character is past (here the quest log's guide, Hale's Reach, 15 to 18 at level 20) opened, and Next stop left it for
+// the guide for the level 20 seconds later. With Autopilot handing over, the login opens the guide for the level
+// (Places.LevelGuideFor, the same rule). Without Autopilot, or on Hardcore, the pick is as it was.
+#[test]
+fn with_autopilot_the_login_opens_the_guide_it_would_hand_over_to() {
+	let out = run(&format!(
+		r#"
+		{PAST}
+		Polestar.Reroute.Start = function() return "test/past" end
+		Polestar.Set("fork.firstLoginPick", true)
+		local r = {{ plain = E.StartingGuide() }}
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		r.auto = E.StartingGuide()
+		Polestar.FastestXP.Hardcore = function() return true end
+		r.hard = E.StartingGuide()
+		emit(r)"#
+	));
+	assert_eq!(out["plain"], "test/past", "{out}");
+	assert_eq!(out["auto"], "test/merrowq", "{out}");
+	assert_eq!(out["hard"], "test/past", "{out}");
+}
+
 // The shipped Codex can lack its holiday flag (`z`: the play zip takes the release's Codex), and the quest database
 // can be off. The addon's own list (Lookup/HolidayQuests.lua, from the shipped quest database) still keeps a holiday
 // quest out. Children's Week's 9260 stands at Scout Merrow in a Codex with no flag: it never counts for Merrow Fields.
