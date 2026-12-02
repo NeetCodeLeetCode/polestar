@@ -19,7 +19,7 @@ local aim = P.Engine.RoutingState().aim
 emit({{
 	bar = {{ B.FREE_SECS, B.LEAVE, B.NEAR_PLACE_SECS, B.NEAR_GUIDE_SECS }},
 	free = {{ aim.free == B.FREE_SECS, P.Detour.MIN_SECS == B.FREE_SECS }},
-	leave = {{ P.NextStop.LEAVE_MARGIN == B.LEAVE, P.OnTheWay.GROW == B.LEAVE }},
+	leave = {{ P.NextStop.LEAVE_MARGIN == B.LEAVE, P.OnTheWay.GROW }},
 	near = {{ P.NextStop.NEAR_SECS == B.NEAR_PLACE_SECS, P.UI.NextStopCard.NEAR_SECS == B.NEAR_GUIDE_SECS }},
 }})"#
 		),
@@ -31,7 +31,7 @@ emit({{
 		json!({
 			"bar": [3, 1.5, 180, 300],
 			"free": [true, true],
-			"leave": [true, true],
+			"leave": [true, 1.5],
 			"near": [true, true],
 		})
 	);

@@ -29,11 +29,11 @@ The numbers (1.5, 3 players, 2 levels) are first guesses. The speed test and the
 `UI/NextStopCard.lua` shows the top place on the guide window's card, with Go and Turn these off.
 `Core/NextStopPlaces.lua` builds the places from the Codex, a slice a frame, once for each level.
 
-- Fastest XP must be on, in a level-range guide, and "Suggest the next stop" (`behavior.nextStop`, on by default) must be on.
+- A level-range guide must be open, and "Suggest the next stop" (`behavior.nextStop`, on by default) must be on. Autopilot may be on or off.
 - The guide's own arrow must be 5 minutes away or more. Nearer, the guide has work here.
 - No card while the open guide fits your level and its arrow is in your zone, however far its next goal is.
 - The card shows once for each place and level. Never in combat or while Polestar is hidden.
-- Go starts a trip to the place's givers (`Nav.StartTrip`). "Back to the guide" ends it. With Autopilot off, the card never moves the arrow by itself. With Autopilot on, the trip goes by itself and a notice has a Back button.
+- Go starts a trip to the place's givers (`Nav.StartTrip`). "Back to the guide" ends it. With Autopilot off, the card asks once and moves the arrow only on Go. With Autopilot on, the trip goes by itself and a notice has a Back button.
 - The trip visits each giver of the place's quests, nearest first (`Places.Stops`). On arrival a chat line says what to
   pick up. The arrow stays on the giver until its quests are in the log, 90 seconds pass, or you walk off. Then it goes to
   the next giver, and back to the guide after the last one.

@@ -19294,7 +19294,7 @@ end
 -- only when its path scores AIM_MARGIN times as much. Values are percent of a level.
 Own.AIM_TRIGGER, Own.AIM_RELEASE, Own.AIM_MARGIN = 3, 1.5, 1.3
 Own.AIM_FLOOR = 10 -- seconds
-Own.AIM_FREE = 3 -- seconds of extra walking at most for a line to count as on the way: taken and held whatever it is worth
+Own.AIM_FREE = ns.Bar.FREE_SECS -- seconds of extra walking at most for a line to count as on the way: taken and held whatever it is worth (Core/Bar.lua)
 -- For the bench (tools/bench.js whatif --lua): change the bar of the arrow that takes nearby objectives, and get the
 -- bar back. Nothing in the addon calls it. trigger: percent of a level for each minute of extra walking; release
 -- defaults to half of it, as the defaults stand (3 and 1.5).
