@@ -3,7 +3,10 @@
 //! and the rules of tests/lua/scenario_rules.lua are checked on every frame. Each test names the evening it plays;
 //! a fault prints the rule, the second and the frames around it.
 
-use forge_addontest::scenario::{camp_guide, check, off_the_way_guide, on_the_way_guide, play, played, reorder_guide, scale, seeds, Hunt, AUTOPILOT_ON, HANDS_OFF, REORDER_ON, TAKE_DETOURS};
+use forge_addontest::scenario::{
+	camp_guide, check, check_rules, off_the_way_guide, on_the_way_guide, play, played, reorder_guide, reorder_line_guide, scale, seeds, Hunt, AUTOPILOT_ON, HANDS_OFF, REORDER_AND_LINES, REORDER_ON,
+	TAKE_DETOURS,
+};
 use serde_json::json;
 
 #[test]
@@ -51,13 +54,57 @@ fn turning_autopilot_on_with_the_toast_up_takes_the_toast_down() {
 // The rules themselves, on frames made by hand: each one breaks on the fault it names and on nothing near it.
 // The arrow's place is at 50, 50 and the player 30 yd south of it in `at_target`'s frames unless said.
 mod rules {
-	use super::check;
+	use super::{check, check_rules};
 
 	const HELD: &str = "held = { quest = 7, key = \"q7\", secs = 30 }, arrow = { key = \"5:1\", x = 50, y = 50 }";
 	const GONE: &str = "arrow = { key = \"1:1\", x = 50, y = 70 }";
 
+	// The line held for 4 s with the strip up, then let go.
 	fn released(player_y: &str, state: &str) -> Vec<String> {
-		check(&format!("{{ fr(0, {{ y = {player_y}, step = 1, {HELD} }}), fr(0.5, {{ y = {player_y}, step = 1, {GONE} }}) }}"), state)
+		check(
+			&format!(
+				"{{ fr(0, {{ y = {player_y}, step = 1, uiStrip = true, {HELD} }}), fr(4, {{ y = {player_y}, step = 1, uiStrip = true, {HELD} }}), fr(4.5, {{ y = {player_y}, step = 1, {GONE} }}) }}"
+			),
+			state,
+		)
+	}
+
+	// The line taken with the step reorder's step 2 on screen and the live step 1, held `secs`, then let go with the live
+	// step `live` and step 1 on screen (the reorder handed its step back): Thunder Bluff, 2026-12-02.
+	fn quick(live: u32, secs: f64) -> Vec<String> {
+		let at = |t: f64, step: u32, live: u32, what: &str| format!("fr({t}, {{ y = 70, step = {step}, live = {live}, {what} }})");
+		let frames = [at(0.0, 2, 1, HELD), at(secs, 2, 1, HELD), at(secs + 0.5, 1, live, GONE)].join(", ");
+		check_rules(&format!("{{ {frames} }}"), "{}", r#"{ "no-quick-line-release" }"#)
+	}
+
+	#[test]
+	fn a_line_let_go_a_second_after_it_was_taken_with_the_live_step_the_same_breaks_no_quick_line_release() {
+		let out = quick(1, 0.5);
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("no-quick-line-release: the arrow let go of q7 1 s after it took it"), "{out:?}");
+		// The guide's live step moved on, or the line was held a while: no fault.
+		assert_eq!(quick(2, 0.5), Vec::<String>::new());
+		assert_eq!(quick(1, 4.0), Vec::<String>::new());
+	}
+
+	// The step reorder holds the arrow and a trip asks `n` times in a row.
+	fn storm(n: u32) -> Vec<String> {
+		let frames = format!(
+			r#"(function()
+				local C = Polestar.Course
+				C.Move("reorder", "view", 2, "showing the step that walks least", function() end, function() return true end)
+				for _ = 1, {n} do C.Move("trip", "trip", {{ name = "Inn" }}, "a trip", function() end) end
+				return {{ fr(0, {{}}), fr(0.5, {{}}) }}
+			end)()"#
+		);
+		check_rules(&frames, "{}", r#"{ "no-refusal-storm" }"#)
+	}
+
+	#[test]
+	fn a_planner_refused_three_times_in_ten_seconds_breaks_no_refusal_storm() {
+		let out = storm(3);
+		assert_eq!(out, vec!["no-refusal-storm: the Course refused trip by reorder three times in 10 s".to_string()]);
+		assert_eq!(storm(2), Vec::<String>::new());
 	}
 
 	#[test]
@@ -90,8 +137,8 @@ mod rules {
 
 	#[test]
 	fn a_line_let_go_after_its_quest_was_done_or_skipped_is_not_a_fault() {
-		assert_eq!(released("50.5", "{ closed = { [7] = 0.2 } }"), Vec::<String>::new());
-		assert_eq!(released("50.5", "{ skipped = { [7] = 0.2 } }"), Vec::<String>::new());
+		assert_eq!(released("50.5", "{ closed = { [7] = 4.2 } }"), Vec::<String>::new());
+		assert_eq!(released("50.5", "{ skipped = { [7] = 4.2 } }"), Vec::<String>::new());
 	}
 
 	// The step reorder shows step 2; its open goals are worked at 50, 50 (a camp of 40 yd across) and the player is 30 yd
@@ -235,6 +282,22 @@ fn working_another_goal_of_the_step_the_reorder_shows_keeps_the_step() {
 	let p = played(&reorder_guide(), REORDER_ON, &format!("events = {events}"), 200);
 	assert!(p.stats["reorder"].as_u64().unwrap_or(0) > 0, "the reorder never showed a step: {}", p.stats);
 	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+}
+
+// The evening of the Thunder Bluff report (2026-12-02): the reorder shows the vermin, and a line of a later step lies on
+// the way there. The arrow takes the line and the step stays shown (the line rides on it). Before, the Course refused the
+// line at every poll while the reorder held the step (no-refusal-storm), and a line taken in the poll the reorder moved
+// its step was let go a second later (no-quick-line-release). With a fight and a walk of the player's own, too.
+#[test]
+fn a_line_on_the_way_to_the_step_the_reorder_shows_is_taken_and_the_step_stays() {
+	let calm = played(&reorder_line_guide(), REORDER_AND_LINES, "events = {}", 300);
+	assert!(calm.broke.is_empty(), "{}", calm.broke.join("\n"));
+	assert!(calm.stats["held"].as_u64().unwrap_or(0) > 0, "the arrow never took the line: {}", calm.stats);
+	assert!(calm.stats["reorder"].as_u64().unwrap_or(0) > 0, "the reorder never showed a step: {}", calm.stats);
+	assert_eq!(calm.stats["closed"], json!([60, 7, 33]), "{}", calm.stats);
+	let events = r#"{ { at = 5, kind = "wander", x = 52, y = 47, secs = 15 }, { at = 40, kind = "fight", radius = 20, secs = 8 } }"#;
+	let busy = played(&reorder_line_guide(), REORDER_AND_LINES, &format!("events = {events}"), 300);
+	assert!(busy.broke.is_empty(), "{}", busy.broke.join("\n"));
 }
 
 // A line the arrow takes that adds under Detour.MIN_SECS (3 s) has no strip today, so the window does not say where the

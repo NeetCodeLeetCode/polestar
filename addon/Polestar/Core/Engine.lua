@@ -4855,6 +4855,9 @@ function Spots.repick(goal, c, px, py, moveOn)
 	new = new or spots[1]
 	if new == cur then return false end
 	Spots.chosen[goal] = new
+	-- The routing report says why the arrow moved to another spot of the same goal.
+	local AL = cur and ns.Nav and ns.Nav.ArrowLog
+	if AL then AL.Because(moveOn and "the spot was searched: on to the goal's next spot" or "a nearer spot of the same goal, from where you stand") end
 	return true
 end
 
@@ -11307,15 +11310,9 @@ local function checkArrival()
 		Own.currentGoal(current, groups, focus)
 		if Own.nearMoved then hit = true end
 	end
-	-- The next steps in the order that walks least (behavior.stepReorder). The report's "Planner cost" counts each poll.
-	local Stats = ns.Course.Stats
-	local t0 = Stats.Begin()
-	if Own.orderTick(c, px, py) then hit = true end
-	Stats.End("reorder poll", t0)
-	-- "While you're here": the nearest quick objective of a later step.
-	t0 = Stats.Begin()
-	if Own.hereTick(c, px, py) then hit = true end
-	Stats.End("While-here poll", t0)
+	-- The next steps in the order that walks least (behavior.stepReorder), then "While you're here": the nearest quick
+	-- objective of a later step (Own.plannersTick).
+	if Own.plannersTick(c, px, py) then hit = true end
 	-- A via the arrow goes by (#4467): reached, passed or left behind.
 	if Own.viaTick(c, px, py) then hit = true end
 	if hit then requestUpdate() end
@@ -18679,7 +18676,14 @@ end
 -- next frame (Own.hereLater) runs first when the poll comes before it, so
 -- the poll never measures the candidates or the radius from before.
 function Own.hereTick(c, px, py)
-	if Own.hereQueued then Own.hereLater() end
+	if Own.hereQueued then
+		-- The rebuild of the lines has a row of its own in the report's "Planner cost", inside the poll's: a slow poll that
+		-- is a rebuild (every later step of the guide read again, after a quest log or step change) shows there.
+		local Stats = ns.Course.Stats
+		local t0 = Stats.Begin()
+		Own.hereLater()
+		Stats.End("While-here rebuild", t0)
+	end
 	if Own.hereOnN == 0 and Own.hereAllN == 0 and Own.hereFlyN == 0 and Own.hereGatherN == 0 and Own.hereVendorN == 0 then
 		Own.hereWideTick()
 		return false
@@ -19491,6 +19495,13 @@ function Own.hereAutoAim(c, px, py)
 		Own.hereWeigh(Plan, c, px, py, nil)
 		return Own.autoNote("the arrow is aimed elsewhere (a row, a click or the guide's pick)")
 	end
+	-- Another planner holds the arrow (a trip): nothing is taken until it lets go (Course.Blocker, one rule with
+	-- Course.Move). The list still says which lines are on the way.
+	local blocker = not mine and ns.Course.Blocker("aim", "aim")
+	if blocker then
+		Own.hereWeigh(Plan, c, px, py, nil)
+		return Own.autoNote("the " .. tostring(blocker.who) .. " planner holds the arrow")
+	end
 	if mine and (Own.autoStep ~= current or Own.autoC ~= c) then return Own.hereAutoRelease(false, "went back to the guide: its step or the continent changed") end
 	local now = GetTime()
 	local n, m, held, limit = Own.hereFill(Plan, c, mine, now)
@@ -19831,10 +19842,9 @@ function Engine.Recalibrate()
 	evaluate()
 	local c, px, py = Compat().GetPlayerWorldPosition()
 	if c then
-		if Own.orderTick(c, px, py) then evaluate() end
 		-- The first poll builds and shows the lines (Own.hereLater), the second one scores them; the
 		-- arrow moves in this call, not in the next frame.
-		local aimed = Own.hereTick(c, px, py)
+		local _, aimed = Own.plannersTick(c, px, py)
 		if Own.hereTick(c, px, py) then aimed = true end
 		if aimed then evaluate() end
 	end
@@ -20240,6 +20250,12 @@ end
 
 -- Put the window's unit `i` on screen (Own.orderTake), measured from where the player stands.
 function Own.orderTakeAt(Order, win, i, n, live, c, px, py)
+	-- Another planner holds the arrow (a trip): nothing is taken until it lets go (Course.Blocker, Course.Move's rule).
+	local blocker = ns.Course.Blocker("reorder", "view")
+	if blocker then
+		Own.orderOf().why = "the " .. tostring(blocker.who) .. " planner holds the arrow"
+		return false
+	end
 	local d, count = Own.orderReach(Order, win, i, c, px, py)
 	return Own.orderTake(win[i].s, Own.orderPlan(win, Order.order, n, live), d, live and win[i].goal or nil, count)
 end
@@ -20286,6 +20302,14 @@ function Own.orderPoll(c, px, py)
 	local blocked = placing and "the guide is being placed" or Own.hereBlocked()
 	if blocked or (UnitAffectingCombat and UnitAffectingCombat("player")) then
 		st.why = blocked or "in combat"
+		return moved
+	end
+	-- The arrow leads to a line on the way, or to a goal the player picked, while the step stays on screen: going there
+	-- is no walk away from the step. The step waits, and the walk to it is measured again from where that ends (Thunder
+	-- Bluff, 2026-12-02: a hand-in in the city handed back the step the player went to next).
+	if st.pin and aim then
+		st.min, st.minN = nil, nil
+		st.why = "the arrow leads to a goal of its own on the way: the shown step waits"
 		return moved
 	end
 	local n = Own.orderFill(Order, c)
@@ -20601,10 +20625,27 @@ function Engine.ClearRoutingHistory()
 	for _, st in pairs(Own.orderStates) do st.last = nil end
 end
 
+-- One poll of the planners that move the step and the arrow by themselves, from world position c, px, py: the step
+-- reorder, then the arrow that takes lines. A step the reorder put on screen or handed back is evaluated before the
+-- arrow weighs its lines, so a line is taken for the step shown now. Before, a line taken in the poll of a hand-back
+-- kept the old step and was let go a second later as "its step or the continent changed", and the arrow took another
+-- one (the routing report of 2026-12-02 in Thunder Bluff). The report's "Planner cost" counts each poll.
+-- -> whether anything moved, and whether the arrow did.
+function Own.plannersTick(c, px, py)
+	local Stats = ns.Course.Stats
+	local t0 = Stats.Begin()
+	local moved = Own.orderTick(c, px, py)
+	Stats.End("reorder poll", t0)
+	if moved then evaluate() end
+	t0 = Stats.Begin()
+	local aimed = Own.hereTick(c, px, py)
+	Stats.End("While-here poll", t0)
+	return moved or aimed, aimed
+end
+
 -- One arrival poll's work for the line, from world position c, px, py (tests).
 function Engine.WhileHereTick(c, px, py)
-	local moved = Own.orderTick(c, px, py)
-	if Own.hereTick(c, px, py) or moved then requestUpdate() end
+	if Own.plannersTick(c, px, py) then requestUpdate() end
 end
 
 -- What changes the candidates: the quest log, a turn-in (it opens the

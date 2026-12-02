@@ -1190,6 +1190,9 @@ fn a_paused_trip_hears_the_notices_back_and_waits_out_another_planners_claim() {
 		fake = nil
 		stub.advance(NSC.RESUME_SECS + 2)
 		r.refused = Polestar.Nav.Trip() ~= nil
+		-- It waits without asking again at every tick (Course.Blocker): the Course never refused it.
+		r.refusals = 0
+		for _, e in ipairs(C.Log()) do if e.result == "refused" then r.refusals = r.refusals + 1 end end
 		pinned = false
 		stub.advance(2)
 		r.after = Polestar.Nav.Trip() and Polestar.Nav.Trip().name or false
@@ -1198,6 +1201,7 @@ fn a_paused_trip_hears_the_notices_back_and_waits_out_another_planners_claim() {
 	assert_eq!(out["ok"], true, "{out}");
 	assert_eq!(out["holds"], true, "the notice's Back on a paused trip holds: {out}");
 	assert_eq!(out["refused"], false, "refused while the reorder holds the arrow: {out}");
+	assert_eq!(out["refusals"], 0, "{out}");
 	assert_eq!(out["after"], "Scout Merrow", "the trip goes on once the claim ends: {out}");
 }
 

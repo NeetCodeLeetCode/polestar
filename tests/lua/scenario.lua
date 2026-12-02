@@ -73,6 +73,7 @@ local function sample(S)
 		free = (S.wander or S.fight or S.flight or S.dead or (S.standUntil and S.now < S.standUntil) or (S.settingAt and S.now - S.settingAt < 3)) and true or false,
 		blocked = E.Blocked and E.Blocked() or false,
 		step = E.GetStepIndex(),
+		live = E.GetLiveStep and E.GetLiveStep() or nil,
 		autopilot = Polestar.Hands and Polestar.Hands.On() or false,
 		strip = D and D.Active() ~= nil or false,
 		stripSecs = D and D.MIN_SECS or 0,

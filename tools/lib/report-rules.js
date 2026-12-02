@@ -33,6 +33,27 @@ const BACK_SECS = 1800;
 // Seconds in which a trip that let go of the arrow and came back to the same place counts as a restart.
 const RESTART_SECS = 60;
 
+// Seconds in which three refusals of one planner by the same holder count as asking again and again (scenario rule
+// no-refusal-storm).
+const REFUSAL_SECS = 10;
+// Seconds after the arrow took a line in which letting it go for a step change counts as dropping it at once (scenario
+// rule no-quick-line-release).
+const LINE_SECS = 3;
+
+// The Course's moves in a report's decisions, oldest first: { at, time, who, result, held }. A decision line reads
+// "aim aim refused quest 97538: took a line (held by reorder)" or "reorder view released: went back ...".
+const movesOf = (r) =>
+	((r.course && r.course.decisions) || [])
+		.map((d) => {
+			const m = /^(\w+) (\w+) (done|refused|released|failed)\b(.*)$/.exec(d.text);
+			if (!m) return null;
+			const held = /\(held by ([^)]+)\)\s*$/.exec(m[4]);
+			return { at: secsOf(d.time), time: d.time, who: m[1], what: m[2], result: m[3], rest: m[4], held: held ? held[1] : null };
+		})
+		.filter(Boolean)
+		.reverse() // the report lists the newest first: within one second too
+		.sort((a, b) => a.at - b.at);
+
 // Times what the guide for the level pays that a place in the world must pay to win over it (Bar.LEAVE).
 const LEVEL_BAR = 1.5;
 
@@ -129,6 +150,38 @@ const RULES = {
 		return out;
 	},
 
+	// A planner asked the Course again and again while another held the arrow: the user's report of 2026-12-02 in Thunder
+	// Bluff, the arrow that takes lines refused twice a second while the step reorder held the step.
+	'no-refusal-storm': (r) => {
+		const out = [];
+		const refused = movesOf(r).filter((m) => m.result === 'refused');
+		let last = {};
+		for (let i = 0; i < refused.length; i++) {
+			const m = refused[i];
+			const key = `${m.who} by ${m.held}`;
+			const run = refused.filter((o) => `${o.who} by ${o.held}` === key && o.at >= m.at && o.at - m.at <= REFUSAL_SECS);
+			if (run.length >= 3 && !(last[key] != null && m.at - last[key] <= REFUSAL_SECS)) {
+				last[key] = m.at;
+				out.push({ at: m.time, msg: `the Course refused ${key} ${run.length} times in ${REFUSAL_SECS} s` });
+			}
+		}
+		return out;
+	},
+
+	// The arrow took a line and let it go a moment later because the step changed: the same report, a hand-in taken in the
+	// poll the reorder handed its step back, let go a second later as "its step or the continent changed".
+	'no-quick-line-release': (r) => {
+		const out = [];
+		const moves = movesOf(r).filter((m) => m.who === 'aim');
+		moves.forEach((rel, i) => {
+			if (rel.result !== 'released' || !/its step or the continent changed/.test(rel.rest)) return;
+			// The take just before the release, in the log's order.
+			const took = moves.slice(0, i).filter((m) => m.result === 'done' && rel.at - m.at <= LINE_SECS).pop();
+			if (took) out.push({ at: rel.time, msg: `the arrow let go of a line ${rel.at - took.at} s after it took it, because the step on screen changed` });
+		});
+		return out;
+	},
+
 	// An objective the arrow took was handed back as a walk away within seconds: the player had hardly left it.
 	'no-quick-walk-away': (r) => {
 		const out = [];
@@ -153,4 +206,4 @@ function lintReport(text) {
 	return out;
 }
 
-module.exports = { lintReport, RULES, FLIP_SECS, QUICK_SECS, LONG_REST_SECS };
+module.exports = { lintReport, RULES, FLIP_SECS, QUICK_SECS, LONG_REST_SECS, REFUSAL_SECS, LINE_SECS };

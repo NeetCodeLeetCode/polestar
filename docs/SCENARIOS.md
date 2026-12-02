@@ -44,6 +44,8 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `route-advice-spares-finished-fresh-and-mostly-done` | Route advice never tells the player to abandon a finished quest, a quest taken in the last 10 minutes or a quest more than half done. |
 | `route-advice-acts-only-when-told` | While a Route advice card is up, no quest leaves the log unless the player abandoned or finished it. |
 
+| `no-quick-line-release` | The arrow does not let go of a line in the 3 seconds after it took it while its work is open, the live step is the same and the player did nothing. |
+| `no-refusal-storm` | A planner does not ask the Course again and again while another planner holds the arrow: three refusals of one planner by the same holder in 10 seconds break it. |
 | `arrow-names-its-goal` | The quest the arrow names is the quest of the guide's goal at the arrow's step and goal. |
 | `arrow-target-visible` | Whenever the arrow leads to a line it took, of any size, the strip in the guide window says where. |
 | `on-the-way-agrees` | The line the arrow holds is never off the route in the On the way list. |
@@ -88,7 +90,7 @@ The evenings play the shipped guides with the arrow player on the same data, thr
 
 ## Reports
 
-`node tools/check-report.js report.txt` checks a pasted routing report against the rules that a report can show. The report keeps the last 16 arrow changes, so it can show a flip and a quick walk away. It cannot show where the player stood. Add a fixture to `tests/fixtures/routing-reports/` and a test to `tests/report-rules.test.js` for each new report fault. The fixture `reorder-rested-at-camp.txt` holds the report of a step the reorder rested for six minutes (rule `no-long-reorder-rest`). The fixture `festival-trip-after-back.txt` holds the user's report of 2026-12-02: a trip that let go of the arrow for its own quest and came back 7 s later (rule `no-trip-restart`), then a trip by itself 20 s after a Back (rule `back-holds`). The fixture `collect-line-walk-away-old-build.txt` holds a line let go as a walk away 16 s after the arrow took it (rule `no-quick-walk-away`), from a build before the nearest-edge fix.
+`node tools/check-report.js report.txt` checks a pasted routing report against the rules that a report can show. The report keeps the last 16 arrow changes, so it can show a flip and a quick walk away. It cannot show where the player stood. Add a fixture to `tests/fixtures/routing-reports/` and a test to `tests/report-rules.test.js` for each new report fault. The fixture `reorder-rested-at-camp.txt` holds the report of a step the reorder rested for six minutes (rule `no-long-reorder-rest`). The fixture `festival-trip-after-back.txt` holds the user's report of 2026-12-02: a trip that let go of the arrow for its own quest and came back 7 s later (rule `no-trip-restart`), then a trip by itself 20 s after a Back (rule `back-holds`). The fixture `collect-line-walk-away-old-build.txt` holds a line let go as a walk away 16 s after the arrow took it (rule `no-quick-walk-away`), from a build before the nearest-edge fix. The fixture `stonetalon-thunder-bluff-owners.txt` holds the user's Thunder Bluff report of 2026-12-02. The arrow that takes lines was refused four times in two seconds while the step reorder held the step (rule `no-refusal-storm`). It let a hand-in go one second after it took it (rule `no-quick-line-release`). The reorder then kept its step out for minutes (rule `no-long-reorder-rest`).
 
 ## Not covered yet
 
