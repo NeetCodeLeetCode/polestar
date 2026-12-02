@@ -462,7 +462,6 @@ fn evening(c: &(&'static str, &'static str, &'static str, &'static str, u32, &'s
 	let secs = forge_addontest::scenario::scale(3600);
 	let mut s = engine_scenarios::seeded(c, seed, secs, &["die", "wander", "afk", "abandon", "level", "level"]);
 	s.codex = Some(PACK.with(|p| p.stub_lua.clone()));
-	s.explain = std::env::var("SCENARIO_EXPLAIN").is_ok();
 	s.lua = format!("{PICKS}\n{SLICE_EDGE}\n{}\n{FLOW}", forge_addontest::scenario::SCENARIO.as_str());
 	match mode {
 		"autopilot" => s.settings.extend_from_slice(engine_scenarios::FASTEST),
@@ -553,28 +552,4 @@ fn evenings_on_real_data_pick_only_what_the_character_can_take_and_never_stick()
 		}
 	}
 	hunt.finish();
-}
-
-/// One evening printed whole: SCENARIO_ONLY=<name> SCENARIO_SEED=<n> SCENARIO_MODE=guide|autopilot|hardcore.
-#[test]
-#[ignore = "probe"]
-fn probe_evening() {
-	let only = std::env::var("SCENARIO_ONLY").unwrap_or_default();
-	let seed: u64 = std::env::var("SCENARIO_SEED").ok().and_then(|v| v.parse().ok()).unwrap_or(1);
-	let mode = std::env::var("SCENARIO_MODE").unwrap_or_else(|_| "hardcore".into());
-	let c = EVENING_CHARS.iter().find(|c| c.0 == only).expect("SCENARIO_ONLY names an evening character");
-	let mut m = evening(c, seed, &mode);
-	let trace = m["trace"].clone();
-	if let Some(o) = m.as_object_mut() {
-		o.remove("trace");
-	}
-	if std::env::var("SCENARIO_FULL").is_ok() {
-		eprintln!("{}", serde_json::to_string_pretty(&m).unwrap().chars().take(12000).collect::<String>());
-	}
-	if let Some(t) = trace.as_array() {
-		eprintln!("trace lines: {}", t.len());
-		for l in t.iter() {
-			eprintln!("  trace: {}", l.as_str().unwrap_or(""));
-		}
-	}
 }
