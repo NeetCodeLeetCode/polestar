@@ -172,9 +172,9 @@ Fork.Add({ id = "holdWhenBusy", group = "fixes", order = 26, label = L["Hold rou
 Fork.Add({ id = "deathskipCap", group = "fixes", order = 23, label = L["Deathskips stop at level 10"],
 	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
 	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })
-Fork.Add({ id = "guideOrder", group = "fixes", order = 31, label = L["Improved guide order"],
-	help = L["Runs of steps in the leveling guides are done in a shorter order that keeps every quest rule. Takes effect when the guide is read in again (a reload). Off: the written order."],
-	search = "guide order, step order, reorder, back and forth, walking, route" })
+Fork.Add({ id = "guideOrder", group = "fixes", order = 31, label = L["Polestar Plus guide"],
+	help = L["The leveling guides with the fork's own changes, each proven faster in the simulator. Today: runs of steps in a shorter order that keeps every quest rule. Takes effect when the guide is read in again (a reload). Off: the guides as written."],
+	search = "polestar plus, own guide, guide order, step order, reorder, back and forth, walking, route" })
 Fork.Add({ id = "liveOrder", group = "routing", order = 33, default = false, label = L["Live order"],
 	help = L["The arrow puts the next goals of the guide in the order that pays XP soonest, built from your level, your quests and where you stand: a quest's pick-up, work and hand-in stay in order and the log stays under its room. It takes no longer in all than the guide's order. Off: the guide's order, with the step reorder if that is on."],
 	search = "live order, reorder, quest order, all over the place, back and forth, walking, route, goal, xp" })

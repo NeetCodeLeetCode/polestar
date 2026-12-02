@@ -1067,7 +1067,7 @@ function Guides.Steps(def)
 	rawset(def, "steps", list)
 	ns.GuideTexts.PrepareSteps(def)
 	escapeTree(list, {}, ID_KEYS)
-	if ns.GuideOrder then ns.GuideOrder.Apply(def, list) end -- the fork's order overlay (Core/GuideOrder.lua)
+	if ns.OwnGuide then ns.OwnGuide.Apply(def, list) end -- the fork's own guide changes (Core/OwnGuide.lua)
 	Own.live[def.id] = true
 	return list
 end
@@ -1191,7 +1191,7 @@ function ns.RegisterGuide(def)
 	-- ADDON_LOADED brings its texts addon and the names in.
 	ns.GuideTexts.Prepare(def, not (r.addon and not loaded[r.addon]))
 	escapeTree(def, {}, DEFERRED_SKIP)
-	if not deferred and ns.GuideOrder then ns.GuideOrder.Apply(def, def.steps) end -- the fork's order overlay (Core/GuideOrder.lua)
+	if not deferred and ns.OwnGuide then ns.OwnGuide.Apply(def, def.steps) end -- the fork's own guide changes (Core/OwnGuide.lua)
 	-- Deferred steps come in on first read (Own.DEFERRED, Guides.Steps).
 	if deferred then setmetatable(def, Own.DEFERRED) end
 	if not guides[id] then
@@ -2250,7 +2250,7 @@ end
 
 -- Guide id -> its baked legs (step -> string) from a race part, or nil.
 function Guides.Legs(id)
-	if ns.GuideOrder then return ns.GuideOrder.Legs(id, bakedLegs[id]) end -- legs of the order in use (Core/GuideOrder.lua)
+	if ns.OwnGuide then return ns.OwnGuide.Legs(id, bakedLegs[id]) end -- legs of the steps in use (Core/OwnGuide.lua)
 	return bakedLegs[id]
 end
 

@@ -39,7 +39,7 @@ and the page row to `settings-controls.json`.
 | routePicks | Vendor, inn and trainer picks that favor the route | `Own.routeFirst` call in `Engine.lua` |
 | objectivesFirst | Arrow leads to an open objective before the hand-in | `findWaypoint` |
 | followUps | Take the follow-up of the quest just handed in | `enabled` in `Core/FollowUps.lua` |
-| guideOrder | Improved guide order: runs of plain steps in a shorter order | `GuideOrder.Apply` (from `RegisterGuide` and `Guides.Steps`) and `GuideOrder.Legs` (from `Guides.Legs`) |
+| guideOrder | Polestar Plus guide: our own guide changes (Core/OwnGuide.lua); today runs of plain steps in a shorter order | `OwnGuide.Apply` (from `RegisterGuide` and `Guides.Steps`) and `OwnGuide.Legs` (from `Guides.Legs`) run each kind; the order kind is `GuideOrder` |
 | capitalHandins | Hand-ins across a capital in While you are here | `Own.hereDistance` |
 | travelShown | A walk to a flight master the arrow does not take reads as not needed | `Own.flyShown` (goalView) |
 | passedWork | Work of a quest in the log whose step the route passed comes back on the way | `Own.passedWork`, `Own.leftOutOnWay` (Own.hereCollect, Own.hereFits) |

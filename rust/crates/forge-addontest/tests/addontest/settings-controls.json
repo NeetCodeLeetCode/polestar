@@ -2571,7 +2571,7 @@
   {
    "id": "fork.guideOrder",
    "kind": "toggle",
-   "label": "Improved guide order",
+   "label": "Polestar Plus guide",
    "at": [
     "My features > Small fixes, on by default"
    ]
