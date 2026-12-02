@@ -278,7 +278,13 @@ fn outlevelled_the_engine_suggests_the_next_guide_while_the_guides_between_hand_
 		for i, q in ipairs(c.quests) do r.leftC[i] = q.quest end
 		-- Level 13: test/a (max 10) is outlevelled; the level-best guide is test/c, but test/b still hands in 44.
 		w.setLevel(13); flush(); flush()
-		r.fired = fired
+		-- The engine and the Next stop card (on with Autopilot off too) both say the outgrown guide; the banner holds one
+		-- notice for it, so the same pair twice is one suggestion.
+		local seen = {}
+		for _, f in ipairs(fired) do seen[f] = true end
+		r.fired = {}
+		for f in pairs(seen) do r.fired[#r.fired + 1] = f end
+		table.sort(r.fired)
 		emit(r)
 	"#);
 	assert_eq!(out["leftC"], json!([41, 44]), "{out}");
