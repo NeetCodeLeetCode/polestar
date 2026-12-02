@@ -417,8 +417,8 @@ end
 
 /// The slice's edge. The arrow player pays a quest the Codex slice does not hold by the open guide's level for it
 /// (tests/lua/arrow_player.lua, ARROW.reward), as the game's Codex holds every quest. The Codex here answers for the
-/// same quests with that level and reward, so Next stop weighs the work the player is paid for (the Durotar guide's
-/// Tirisfal Glades and Silverpine Forest).
+/// same quests with that level and reward, from the open guide or any listed guide, so Next stop weighs the work the
+/// player is paid for (the Durotar guide's Tirisfal Glades, and the Silverpine Forest guide).
 const SLICE_EDGE: &str = r#"
 local Cx, E, G = Polestar.Codex, Polestar.Engine, Polestar.Guides
 local quest, levels = Cx.Quest, setmetatable({}, { __mode = "k" })
@@ -440,11 +440,19 @@ Cx.Quest = function(id)
 	local rec = quest(id)
 	id = tonumber(id)
 	if rec ~= nil or not id then return rec end
+	-- Before the arrow player loads (the addon's own start), the slice answers alone.
+	local reward = ARROW and ARROW.reward
+	if not reward then return nil end
+	-- The open guide's level for the quest first, then any listed guide's (a guide Next stop weighs to go on with).
 	local g = E.GetGuide()
 	g = g and G.Get(g.id) or g
-	-- Before the arrow player loads (the addon's own start), the slice answers alone.
-	local lv, reward = g and levelIn(g, id), ARROW and ARROW.reward
-	return lv and reward and { id = id, level = lv, xp = reward(lv) } or nil
+	local lv = g and levelIn(g, id)
+	for _, h in ipairs(lv and {} or G.List()) do
+		local other = h.id and G.Get(h.id)
+		lv = other and levelIn(other, id)
+		if lv then break end
+	end
+	return lv and { id = id, level = lv, xp = reward(lv) } or nil
 end
 "#;
 

@@ -88,7 +88,7 @@ The evenings play the shipped guides with the arrow player on the same data, thr
 - A scenario rule breaks, the player is stuck, or a rule of the arrow player breaks.
 - Autopilot earns under 0.85 times the plain guide's XP a minute in the same evening. The XP of a level jump is left out of both.
 
-A guide can lead past the Codex slice, as the Durotar guide does into Tirisfal Glades. The arrow player pays such a quest by the guide's level for it. The Codex then answers for that quest with the same level and reward, so Next stop sees the work that the player is paid for.
+A guide can lead past the Codex slice, as the Durotar guide does into Tirisfal Glades. The arrow player pays such a quest by the guide's level for it. The Codex then answers for that quest with the same level and reward, from the open guide or any listed guide. Next stop then sees the work that the player is paid for, in Silverpine Forest too.
 
 `SCENARIO_SEEDS` and `SCENARIO_SCALE` work as in random evenings.
 

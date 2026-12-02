@@ -13177,11 +13177,18 @@ function Engine.Outgrown(g, p)
 end
 
 -- The guide to go on with from guide g once the character is past it: the guide for the level (Guides.Suggest), or
--- the next guide instead while the guides between them still hand in finished quests the character carries
+-- g's own next guide (Engine.NextGuide) when it fits the level too, as the route g's author wrote goes on there, or
+-- the next guide while the guides between them still hand in finished quests the character carries
 -- (RoutePlan.LeftBehind; the banner says how many are left here). -> id | nil
 function Engine.SuggestFor(g)
-	local suggested = Guides.Suggest()
+	local fits = Guides.Suggestions()
+	local suggested = fits[1]
 	local nextId = g and suggested and suggested ~= g.id and Engine.NextGuide(g.id)
+	if nextId and nextId ~= suggested then
+		for _, id in ipairs(fits) do
+			if id == nextId then return nextId end
+		end
+	end
 	if nextId and nextId ~= suggested and ns.RoutePlan then
 		local far, near = ns.RoutePlan.LeftBehind(suggested), ns.RoutePlan.LeftBehind(nextId)
 		if far and near and far.n > near.n then suggested = nextId end

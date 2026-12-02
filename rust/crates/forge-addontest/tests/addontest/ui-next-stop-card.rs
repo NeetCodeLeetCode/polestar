@@ -1298,6 +1298,30 @@ fn the_plan_counts_the_guides_quests_from_the_live_step_and_the_logs_quests_here
 	assert_eq!(out["trip"], 400, "{out}");
 }
 
+// The open guide is weighed by the yardstick of the guide for the level (Places.LevelGuide): its quests the player can
+// take on the way, those it starts or the player carries. A hand-in of a quest given elsewhere (Sample for Helbrim on
+// the Barrens guide) is no work of the plan. The real-data evenings: with two yardsticks, the Barrens cleared a guide
+// past its top that still paid, and a Tauren at 18 left Silverpine Forest across the sea.
+#[test]
+fn the_plan_weighs_the_open_guide_by_the_yardstick_of_the_guide_for_the_level() {
+	let out = run(r#"
+		Polestar.RegisterGuide({ id = "test/plan-yardstick", pack = "test", title = "Plan yardstick", minLevel = 18, maxLevel = 25, steps = {
+			{ title = "Far away", goals = { { t = "goto", map = 9003, x = 50, y = 50, text = "Far camp" } } },
+			{ title = "Errand", goals = { { t = "accept", quest = 7101, title = "Merrow's Errand", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 } } },
+			{ title = "Errand done", goals = { { t = "turnin", quest = 7101, title = "Merrow's Errand", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 } } },
+			{ title = "Given elsewhere", goals = { { t = "turnin", quest = 7102, title = "A Letter", npc = 5102, npcName = "Courier", map = 9002, x = 62, y = 40 } } },
+		} })
+		Polestar.Set("lookup.enabled", true)
+		E.SetGuide("test/plan-yardstick"); stub.advance(1)
+		local plan = Polestar.NextStop.Places.Plan(400)
+		local r = { parts = {} }
+		for _, q in ipairs(plan and plan.quests or {}) do
+			r.parts[#r.parts + 1] = q.guide and ("guide:" .. q.count) or ("log:" .. tostring(q.id))
+		end
+		emit(r)"#);
+	assert_eq!(out["parts"], json!(["guide:1"]), "the quest the guide starts, not the hand-in of one given elsewhere: {out}");
+}
+
 // Merrow Fields' quests that count for Next stop: { quests, stops }, or false when Merrow Fields is not a place.
 const MERROW: &str = r#"
 local P = Polestar.NextStop.Places
@@ -1439,6 +1463,28 @@ fn past_the_guides_top_the_guide_for_the_level_is_suggested_on_the_banner_once_f
 	assert_eq!(out["first"], "test/past>test/merrowq", "{out}");
 	assert_eq!(out["again"], out["fired"], "once for the level: closing it is Stay: {out}");
 	assert_eq!(out["guide"], "test/past", "it asks, it does not switch: {out}");
+}
+
+// The guide to go on with (Engine.SuggestFor) is the open guide's own next guide when it fits the character's level too,
+// though another guide for the level is nearer: the route the guide's author wrote goes on there. The real-data
+// evenings: the Durotar guide goes on to Silverpine Forest, and a Tauren at 16 sent to the Barrens next door earned
+// 161 to 291 XP a minute against 303 to 443 there.
+#[test]
+fn the_guide_to_go_on_with_is_the_open_guides_own_next_guide_when_it_fits_the_level() {
+	let out = run(&format!(
+		r#"
+		{PAST}
+		Polestar.RegisterGuide({{ id = "test/pastnext", pack = "test", title = "Far Reach", minLevel = 19, maxLevel = 23, steps = {{
+			{{ title = "Far camp", goals = {{
+				{{ t = "accept", quest = 7105, title = "Far Errand", npc = 5105, npcName = "Ranger Hale", map = 9003, x = 50, y = 50 }},
+			}} }},
+		}} }})
+		Polestar.Guides.Get("test/past").next = "test/pastnext"
+		E.SetGuide("test/past"); stub.advance(1)
+		emit({{ nearest = Polestar.Guides.Suggest(), goOn = E.SuggestFor(Polestar.Guides.Get("test/past")) }})"#
+	));
+	assert_eq!(out["nearest"], "test/merrowq", "the nearer guide for the level: {out}");
+	assert_eq!(out["goOn"], "test/pastnext", "the open guide's own next guide fits the level too: {out}");
 }
 
 // The guide for the level counts the quests it starts and those the player carries. Vann's Trail is only handed in there
