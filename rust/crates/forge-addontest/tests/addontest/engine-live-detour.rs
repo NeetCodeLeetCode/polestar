@@ -897,6 +897,43 @@ fn with_autopilot_the_aside_goes_when_the_step_becomes_the_objectives_own() {
 	assert_eq!(out[0]["after"], false, "the vermin's own step: no aside, in a fight too: {out:?}");
 }
 
+// The routing review of 2026-12-02, finding 4: the arrow's planner searches four lines (StopPlanner.MAX). With more
+// rows kept, the four it searches are the ones whose own leg pays most, not the nearest four. The vermin (a next step
+// of the route) rank first and are off the way. Five quests worth little stand 60 to 100 yd east of the player. The
+// ogres, worth more, stand 300 yd ahead on the way, a later step: the seventh line. Before, the planner searched the
+// vermin and the three nearest quests worth little, so the ogres had no place on the way, the list hid them and the
+// arrow never weighed them.
+#[test]
+fn with_autopilot_a_line_ahead_on_the_route_is_weighed_when_nearer_lines_fill_the_planners_four() {
+	let low =
+		|q: u32, x: &str, y: u32| format!(r#"{{ title = "Low {q}", goals = {{ {{ t = "kill", target = "Rat {q}", npc = {q}, count = 5, quest = {q}, oi = 1, map = 1429, x = {x}, y = {y} }} }} }},"#);
+	let mut extra = [low(61, "49.6", 56), low(62, "49.6", 57), low(63, "49.6", 58), low(64, "49.6", 59), low(65, "49.6", 60)].concat();
+	extra.push_str(&low(66, "47.6", 75));
+	let g = guide("", OFF_THE_WAY, &extra);
+	let mut setup = format!("{ON}\n{HANDS}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1; XP[66] = 400\n");
+	for q in 61..=66 {
+		if q < 66 {
+			setup.push_str(&format!("XP[{q}] = 1\n"));
+		}
+		setup.push_str(&format!("w.onQuest({q}, {{ 1 }}, \"Low {q}\")\n"));
+	}
+	setup.push_str("stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)");
+	let out = run(
+		&g,
+		&setup,
+		r#"
+		at(47.6, 60); at(47.6, 60)
+		for _ = 1, 4 do flush() end
+		local rows, ogres = 0, "not shown"
+		for _, v in ipairs(E.GetWhileHereList(true)) do
+			rows = rows + 1
+			if v.quest == 66 then ogres = v.way or "no answer" end
+		end
+		emit({ rows, ogres, wp() })"#,
+	);
+	assert_eq!(out, vec![json!([7, "now", "11:1"])], "the ogres on the way are weighed and taken: {out:?}");
+}
+
 // One heading for every planner (the routing review of 2026-12-02, finding 3): while a point of the player's own (or a
 // trip) holds the arrow, "on the way" is measured to where the arrow leads, not to the guide's goal behind it. The
 // vermin 150 yd east of the way to the wolves are off the guide's route, and right on the way to a point east of them.

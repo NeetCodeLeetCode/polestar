@@ -17,7 +17,8 @@ Sell, repair, rune, flight path and gathering reminders stay as they are. They a
 
 The arrow takes a nearby objective only when the planner's worth-it rule passes (`Own.hereAutoAim`, `Plan.Best`).
 
-- The poll keeps room for the hidden route lines (`Own.hereCap`). The planner weighs every line in reach, not only the first three.
+- The poll keeps room for the hidden route lines (`Own.hereCap`). Every kept line gets its own place on the way (`Plan.Legs`).
+- If more lines are kept than the planner searches (`Plan.MAX`, four), the held line and the lines whose own leg pays most go first (`Own.hereRank`). So the planner searches the lines that the route passes, not the four nearest.
 - A walk away from a line the arrow took puts off that objective only (`Own.handsRestId`). It rests until the live step changes, never for the zone. On a later leg the arrow takes it again only when the path passes near it.
 - The close on the held line's row puts the objective away for good on this character (`Engine.SkipHeldLine(true)`, `CharState().nearbyNever`). With the list off, the Skip on the Route now strip does the same. The guide's own step for it stays.
   With Autopilot off the list is not read, so the hints work as before.
@@ -44,8 +45,10 @@ of a guide does. Outgrown guides do not pile up as tabs, and a full row of tabs 
 old guide back in that tab. While Autopilot hands over this way (`NSC.HandsOver`), the guide window's outleveled banner
 (Jump or Stay) stays quiet. A Hardcore character keeps the banner.
 
-The guide that opens at login (`Engine.StartingGuide`) follows the same rule. While Autopilot hands over, a pick the
-character is past opens as the guide for the level (`Places.LevelGuideFor`, the rule Next stop reads).
+The guide that opens at login (`Engine.StartingGuide`) and the guide that a finished guide hands off to follow the same
+rule (`Own.handOff`, `Places.HandOff`). While Autopilot hands over, the guide for the level opens when the guide at hand is
+behind the character (`Course.Standing.Behind`: past its top level or outgrown), and the guide has no work left or pays
+less than the guide for the level by `Bar.LEAVE`. Next stop ranks by the same yardstick (`NextStop.Entry`).
 
 It does not start over a trip or a point the player has. The Course's "trip" planner makes the move, so another planner that holds the arrow can refuse it. The next look tries again.
 

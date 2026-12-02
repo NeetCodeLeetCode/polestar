@@ -8,7 +8,7 @@ local ADDON, ns = ...
 local Plan = {}
 ns.StopPlanner = Plan
 
-local MAX = 4 -- stops tried: more are left out (the Engine passes the nearest)
+local MAX = 4 -- stops tried: more are left out (the Engine passes the best own legs first, Plan.Legs)
 local AHEAD = 4 -- the guide's stops the way is measured through: more are left out
 Plan.MAX, Plan.AHEAD = MAX, AHEAD
 
@@ -41,6 +41,7 @@ local WORK, LEG, LEGSECS = Plan.work, Plan.leg, Plan.legSecs
 local USED, OWNED, FX, FY, PL, SL = {}, {}, {}, {}, {}, {}
 local N, M, PX, PY, PER, FLOOR, LIMIT, BASE
 local bestFirst, bestScore, bestSecs, laterScore
+local legsOnly = false -- Plan.Legs: each stop's own leg only, no scores
 
 local function leg(ax, ay, bx, by)
 	return ((ax - bx) ^ 2 + (ay - by) ^ 2) ^ 0.5
@@ -88,8 +89,10 @@ local function close(first, last, inner, value, limit, work)
 			-- may hold a stop with an allow of its own (a hand-in), which lifts the limit for the whole path. The list and the
 			-- arrow then read one answer: a line that scores (SCORE) is never "off" (no leg).
 			if k == 0 and first ~= last and not LEGSECS[first] then LEG[first], LEGSECS[first] = 0, secs end
-			local score = value / ((secs + FLOOR) / 60)
-			if k == 0 then
+			local score = not legsOnly and value / ((secs + FLOOR) / 60)
+			if legsOnly then
+				-- Plan.Legs: the leg is all it asks.
+			elseif k == 0 then
 				-- Strictly better only: of equal paths the one found first (fewer stops, then lower index) stays.
 				if not SCORE[first] or score > SCORE[first] then SCORE[first], SECS[first] = score, secs end
 				if not bestScore or score > bestScore then bestFirst, bestScore, bestSecs = first, score, secs end
@@ -120,13 +123,34 @@ end
 -- one of the guide's stops; nil when none fits). The first is nil when no path done now fits.
 -- Plan.score and Plan.secs hold the best path done now of each first stop; Plan.leg and Plan.legSecs each stop's
 -- cheapest path of its own, on any leg.
-function Plan.Best(n, m, px, py, perYard, floor, limit)
-	if n > MAX then n = MAX end
+local function setUp(n, m, px, py, perYard, floor, limit)
 	if m > AHEAD then m = AHEAD end
 	N, M, PX, PY, PER, FLOOR, LIMIT = n, m, px, py, perYard, floor, limit
-	bestFirst, bestScore, bestSecs, laterScore = nil, nil, nil, nil
 	BASE = 0
 	for k = 1, m do BASE = BASE + (k == 1 and leg(px, py, GX[1], GY[1]) or leg(GX[k - 1], GY[k - 1], GX[k], GY[k])) end
+end
+
+-- Each of stops 1..n on its own (n may pass MAX: no order is searched): its cheapest leg within the limit, in Plan.leg
+-- and Plan.legSecs, the same answer Plan.Best gives a stop of its first MAX. The Engine ranks the lines it shows by it,
+-- so the MAX that Plan.Best searches are the ones the route passes, not the nearest, and every shown line has an answer
+-- (the routing review of 2026-12-02, finding 4).
+function Plan.Legs(n, m, px, py, perYard, limit)
+	setUp(n, m, px, py, perYard, 0, limit)
+	for i = 1, n do LEG[i], LEGSECS[i], USED[i] = nil, nil, false end
+	legsOnly = true
+	for i = 1, n do
+		USED[i] = true
+		local a = ALLOW[i]
+		close(i, i, 0, V[i], a and a > limit and a or limit, WORK[i] or 0)
+		USED[i] = false
+	end
+	legsOnly = false
+end
+
+function Plan.Best(n, m, px, py, perYard, floor, limit)
+	if n > MAX then n = MAX end
+	setUp(n, m, px, py, perYard, floor, limit)
+	bestFirst, bestScore, bestSecs, laterScore = nil, nil, nil, nil
 	for i = 1, MAX do SCORE[i], SECS[i], USED[i], OWNED[i], LEG[i], LEGSECS[i] = nil, nil, false, false, nil, nil end
 	if not Plan.ownFirst then
 		for k = 1, m do

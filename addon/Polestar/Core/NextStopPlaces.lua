@@ -380,26 +380,46 @@ end
 -- The guide for the level
 ---------------------------------------------------------------------------
 
--- The guide for the character's level once the open guide is behind them: past its top level (Course.Standing "past"
--- above the top, or "outgrown"), and the guide to go on with (Engine.SuggestFor) is another one with work. A place of
--- kind "guide" for ns.NextStop.Rank: { id, kind, guide, name, zone, map, x, y, f, tripSecs, quests, from, lo, top, level }.
--- The one rule for "the character is past guide g, go on with this one": g is past its top level (Course.Standing
--- "past" above the top, or "outgrown"), and the guide to go on with (Engine.SuggestFor) is another one with work. Next
--- stop's guide for the level (Places.LevelGuide) and the guide the login opens with Autopilot (Engine.StartingGuide)
--- read it, so the login never opens a guide that Autopilot leaves a moment later.
+-- The guide for the character's level once the open guide is behind them (Course.Standing.Behind), and the guide to
+-- go on with (Engine.SuggestFor) is another one with work. A place of kind "guide" for ns.NextStop.Rank:
+-- { id, kind, guide, name, zone, map, x, y, f, tripSecs, quests, from, lo, top, level }.
+-- The one rule for "the character is past guide g, go on with this one": g is behind the character
+-- (Course.Standing.Behind: past its top level, or outgrown), and the guide to go on with (Engine.SuggestFor) is another
+-- one with work. Next stop's guide for the level (Places.LevelGuide) and the hand-over (Places.HandOff) read it.
 -- -> id, guide, quests, at, lo, top, player | nil
 function Places.LevelGuideFor(g)
 	local E, St, G = ns.Engine, ns.Course and ns.Course.Standing, ns.Guides
 	if not (g and St and E and E.SuggestFor and G and G.Get) then return nil end
 	local p = ns.Compat.GetPlayerInfo()
 	local state, lo, top = St.Level(g, p)
-	if not (state == "outgrown" or (state == "past" and top and p.level > top)) then return nil end
+	if not St.Behind(state) then return nil end
 	local id = E.SuggestFor(g)
 	local to = id and id ~= g.id and G.Get(id)
 	if not to then return nil end
 	local quests, at = guideWork(to, ns.Lookup.PlayerInfo())
 	if #quests == 0 or not at then return nil end
 	return id, to, quests, at, lo, top, p
+end
+
+-- The one hand-over rule for a guide that opens by itself (the routing review of 2026-12-02, finding 6): the login's
+-- pick (Engine.StartingGuide) and the guide a finished guide hands off to (Engine.lua, the guide end) read it. Next
+-- stop applies the same bar in its ranking (NextStop.Rank: the guide for the level against the plan).
+-- The guide for the level (Places.LevelGuideFor) replaces g when g is outgrown, or g has no work left, or the guide
+-- for the level pays NextStop.LEAVE_MARGIN times what g's own work pays. Both are measured by one yardstick
+-- (guideWork, NextStop.Entry). So a pick that holds the character's quests and still pays is kept, and the login
+-- never opens a guide that Next stop leaves a moment later. -> id | nil
+function Places.HandOff(g)
+	local id, _, quests, at, _, _, p = Places.LevelGuideFor(g)
+	if not id then return nil end
+	if ns.Engine.Outgrown(g, p) then return id end
+	local NS, me = ns.NextStop, ns.PlayerPoint and ns.PlayerPoint() or nil
+	local info = ns.Lookup.PlayerInfo()
+	local mine, mineAt = guideWork(g, info)
+	if #mine == 0 or not mineAt then return id end
+	local state = { level = info.level, hardcore = ns.FastestXP and ns.FastestXP.Hardcore() }
+	local keep = NS.Entry(state, { quests = mine }, trip(me, mineAt) or 0)
+	local go = NS.Entry(state, { quests = quests }, trip(me, at) or 0)
+	return go.rate >= keep.rate * NS.LEAVE_MARGIN and id or nil
 end
 
 function Places.LevelGuide()
