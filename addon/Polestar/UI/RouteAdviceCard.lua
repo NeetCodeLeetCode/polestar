@@ -33,7 +33,6 @@ RAC.LOGIN_WAIT = 30 -- seconds after login to the first look
 ns.RegisterDefaults("behavior", { routeAdvice = false })
 
 local told = {}  -- "quest:level" -> true: the quest was told this level, whatever the verdict
-local taken = {} -- quest -> seconds (GetTime) it was accepted this session
 local pace = { times = {} }
 local loaded = false -- the saved memory was read into told and pace
 local retrying = false -- a look is set for a few seconds on, because the player cannot act now (ns.Busy)
@@ -43,7 +42,9 @@ local function now() return GetTime and GetTime() or 0 end
 local function serverNow() return GetServerTime and GetServerTime() or 0 end
 
 -- What was told and when, for the character (CharState().routeAdviceSeen): a reload or a new login does not forget it,
--- so a card does not come back and the two cards an hour stay two. `times` holds server seconds.
+-- so a card does not come back and the two cards an hour stay two. `times` holds server seconds. `taken` holds the
+-- server second each quest was accepted (only the last MIN_AGE seconds matter), so a reload does not make a quest
+-- taken a minute ago look old.
 local function seen()
 	local st = ns.CharState()
 	local s = st.routeAdviceSeen
@@ -53,6 +54,7 @@ local function seen()
 	end
 	if type(s.told) ~= "table" then s.told = {} end
 	if type(s.times) ~= "table" then s.times = {} end
+	if type(s.taken) ~= "table" then s.taken = {} end
 	return s
 end
 
@@ -85,12 +87,12 @@ end
 
 -- Forget what was told and the pacing, saved memory too (the tests).
 function RAC.Reset()
-	told, taken, pace, loaded = {}, {}, { times = {} }, false
+	told, pace, loaded = {}, { times = {} }, false
 	ns.CharState().routeAdviceSeen = nil
 end
 
 -- A reload: the session's memory goes, the saved memory stays and is read again at the next look (the tests).
-function RAC.Reload() told, taken, pace, loaded = {}, {}, { times = {} }, false end
+function RAC.Reload() told, pace, loaded = {}, { times = {} }, false end
 
 -- The pacing state and the places told, for the routing report: { last, times }, and "quest:level" keys.
 function RAC.Pacing()
@@ -132,8 +134,18 @@ local function pctOf(q)
 	return xp / bar * 100
 end
 
+-- Seconds since quest q was accepted, or nil when this character never saw it accepted (taken before the addon ran).
 local function ageOf(q)
-	return taken[q] and now() - taken[q] or nil
+	local at = seen().taken[q]
+	return at and math.max(0, serverNow() - at) or nil
+end
+
+local function markTaken(q)
+	local s, wall = seen(), serverNow()
+	for k, at in pairs(s.taken) do
+		if wall - at >= ns.RouteAdvice.MIN_AGE then s.taken[k] = nil end
+	end
+	s.taken[q] = wall
 end
 
 function RAC.Hardcore() return ns.FastestXP ~= nil and ns.FastestXP.Hardcore() == true end
@@ -257,7 +269,7 @@ ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", later)
 ns.RegisterEvent("QUEST_ACCEPTED", function(_, a, b)
 	local q = type(b) == "number" and b or a
 	if type(q) ~= "number" then return end
-	taken[q] = now()
+	markTaken(q)
 	if #(ns.Compat.GetLogQuests() or {}) >= ns.RouteAdvice.CROWDED_LOG then later() end
 end)
 ns.OnInit(function() ns.After(RAC.LOGIN_WAIT, RAC.Look) end)

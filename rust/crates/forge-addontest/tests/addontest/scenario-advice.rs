@@ -39,6 +39,26 @@ fn two_cards_an_hour_ten_minutes_apart_whatever_the_reload() {
 	assert_eq!(p.stats["advised"], 2, "{}", p.stats);
 }
 
+// A quest taken a minute ago is left alone, and a reload of the interface does not make it look old: the day a quest
+// was taken is saved with the character. Ten minutes on, the same quest draws the card.
+#[test]
+fn a_reload_does_not_make_a_fresh_quest_look_old() {
+	// The far quest 7003 is dropped and taken again at 5 s, then the interface reloads at 10 s: the first look comes at login.
+	let events = r#"{
+		{ at = 1, kind = "call", fn = function() stub.world.abandon(7003) end },
+		{ at = 5, kind = "call", fn = function(S) stub.world.accept(7003, ADVICE_OBJ[7003]); S.taken = { [7003] = GetTime() } end },
+		{ at = 10, kind = "call", fn = function() RAC.Reload() end },
+		{ at = 60, kind = "call", fn = function() stub.now = stub.now + 700; stub.fire("ZONE_CHANGED_NEW_AREA") end },
+	}"#;
+	let setup = setup("MISSED = {}");
+	let p = played_in(&Scene::advice(), &setup, &format!("events = {events}, dt = 1"), 50);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert_eq!(p.stats["advised"], 0, "a quest taken a minute ago draws no card: {}", p.stats);
+	let p = played_in(&Scene::advice(), &setup, &format!("events = {events}, dt = 1"), 100);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert_eq!(p.stats["advised"], 1, "ten minutes on, the quest draws the card: {}", p.stats);
+}
+
 #[test]
 fn a_missed_pickup_and_a_quest_of_the_list_are_told_with_their_own_heads() {
 	// The far quest is within the limit, so the list's quest 701 and then the missed pickup are what is left to tell: one
