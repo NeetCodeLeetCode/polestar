@@ -167,7 +167,8 @@ emit({ ready = Places.Ready(), places = out, soft = rank(false), hard = rank(tru
 const MARGIN: f64 = 1.5;
 
 /// The data's answer to "can this character take quest `id` from npc `npc` now": None, or the fault. A holiday quest
-/// (the world slice's `event`), a giver of the other side or a giver with no spawn in the Codex is a fault.
+/// (the world slice's `event`), a giver of the other side or a giver with no spawn in the Codex is a fault. With no
+/// npc (`npc` not a number), the quest's own Codex givers are judged.
 pub(crate) struct Oracle {
 	pub events: BTreeSet<u64>,
 	pub codex: Value,
@@ -182,15 +183,35 @@ impl Oracle {
 		if self.events.contains(&id) {
 			return Some(format!("holiday quest {id} (giver {npc})"));
 		}
-		let n = &self.codex["npcs"][npc.as_u64().map(|n| n.to_string()).unwrap_or_default()];
+		let Some(npc) = npc.as_u64() else { return self.start_fault(faction, id) };
+		self.npc_fault(faction, npc, true).map(|f| format!("quest {id} from npc {npc}, {f}"))
+	}
+
+	/// Why npc `id` cannot give this character a quest, or None: a giver of the other side, or (with `spawns`) one with
+	/// no spawn. An NPC outside the slice is not judged.
+	fn npc_fault(&self, faction: &str, id: u64, spawns: bool) -> Option<String> {
+		let n = &self.codex["npcs"][id.to_string()];
+		if n.is_null() {
+			return None;
+		}
 		let side = n["faction"].as_str().unwrap_or("");
 		if !side.is_empty() && !side.contains(&faction[..1]) {
-			return Some(format!("quest {id} from npc {npc} of side {side}"));
+			return Some(format!("of side {side}"));
 		}
-		if n["spawns"].as_array().map_or(0, Vec::len) == 0 {
-			return Some(format!("quest {id} from npc {npc}, who has no spawn"));
+		(spawns && n["spawns"].as_array().map_or(0, Vec::len) == 0).then(|| "who has no spawn".to_string())
+	}
+
+	/// A quest with no giver named (a guide's own quest): it starts at an object or an item, or at one of its Codex
+	/// givers of this character's side. The spawns are not judged: the slice cuts the spawns outside its five zones,
+	/// and a guide's quest can start in another (the Barrens guide's Sample for Helbrim starts in Undercity).
+	fn start_fault(&self, faction: &str, id: u64) -> Option<String> {
+		let start = &self.codex["quests"][id.to_string()]["start"];
+		let any = |k: &str| start[k].as_array().is_some_and(|a| !a.is_empty());
+		let npcs: Vec<u64> = start["npc"].as_array().into_iter().flatten().filter_map(Value::as_u64).collect();
+		if any("object") || any("item") || npcs.iter().any(|n| self.npc_fault(faction, *n, false).is_none()) {
+			return None;
 		}
-		None
+		Some(format!("quest {id}, whose givers {npcs:?} this character cannot take it from"))
 	}
 
 	/// The continent of map `map` (its frame's `c`).
