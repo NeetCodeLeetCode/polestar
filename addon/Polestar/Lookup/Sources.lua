@@ -492,6 +492,10 @@ local function questBlock(q, p)
 	end
 	if q.minLevel and q.minLevel > p.level then return "level", levelText(q.minLevel) end
 	if ns.Compat.IsQuestCompleted(q.id) then return "done", L["Already done"] end
+	-- A holiday or world event's quest: its giver is in the world only while the event runs, and the game gives no
+	-- way to ask which event is on. Never offered by a planner (Next stop, the pick-up guides); one in the log is the
+	-- player's own.
+	if q.holiday and not ns.Compat.IsOnQuest(q.id) then return "holiday", L["Only during a holiday event"] end
 	return nil
 end
 Lookup.QuestBlock = questBlock

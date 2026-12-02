@@ -191,7 +191,7 @@ end
 local function goGuide(place)
 	local Nav = ns.Nav
 	local function apply()
-		if Nav.BackToGuide then Nav.BackToGuide() end
+		if Nav.BackToGuide then Nav.BackToGuide(true) end
 		return true
 	end
 	if ns.Course then
@@ -448,6 +448,35 @@ local function note(why, ctx, shown)
 	if Log then Log.Look(why, ctx, shown) end
 end
 
+-- The player's Back (Nav.BackToGuide: the notice's Back, the banner's, the journey's, the arrow's menu) on a Next stop trip
+-- is a no to Next stop's idea, not to one place: no card and no trip by itself follows until the player's situation
+-- changes (the level, or the zone), or NSC.BACK_HOLD seconds pass. Before: the Back held for the one place only, and
+-- the next Look sent the arrow to another place 20 seconds later.
+NSC.BACK_HOLD = 1800
+local backed -- { level, zone, at }
+
+local function situation()
+	local zone = ns.Compat.GetUnitZone and ns.Compat.GetUnitZone("player")
+	return ns.Lookup.PlayerInfo().level, zone
+end
+
+ns.On("NAV_BACK", function(t)
+	if not (t and t.label == L["Next stop"]) then return end
+	trip = nil
+	local level, zone = situation()
+	backed = { level = level, zone = zone, at = GetTime() }
+	hideOurs()
+end)
+
+-- Whether the player's Back still holds.
+function NSC.BackHolds()
+	if not backed then return false end
+	local level, zone = situation()
+	if backed.level == level and backed.zone == zone and GetTime() - backed.at < NSC.BACK_HOLD then return true end
+	backed = nil
+	return false
+end
+
 -- Back on a trip that went by itself: the arrow is the guide's again (a trip), or the guide Go left opens again (a
 -- switch, at the step it was left at). The answer for the place holds for its levels, so it does not come back.
 function NSC.Back(place, how, from)
@@ -540,6 +569,7 @@ function NSC.Look()
 	local state = { level = p.level, hardcore = ns.FastestXP.Hardcore(), group = GetNumGroupMembers and GetNumGroupMembers() or 1,
 		dungeons = ns.Get("behavior.dungeons"), here = here, guideMap = NSC.GuideZone() }
 	local r = NS.Rank(state, places)
+	if NSC.BackHolds() then note("no card: you went back to the guide, it waits for a new level or zone", ctx) return hideOurs() end
 	ctx.level, ctx.hardcore, ctx.group, ctx.dungeons, ctx.here, ctx.places, ctx.ranking = state.level, state.hardcore, state.group, state.dungeons, here, places, r
 	local top = r.top
 	if not top or top.reason == NS.STAY then note("no card: staying here pays the most", ctx) return hideOurs() end
@@ -607,6 +637,13 @@ local function guideFirst(t)
 	return nil
 end
 
+-- Whether a place still has a quest to pick up: its stops' quests, or its own.
+function NSC.PlaceOpen(place)
+	local quests = place and place.quests
+	if not quests then return true end
+	return #ns.NextStop.Places.Live(quests) > 0
+end
+
 -- The trip and the guide: wait for a quest goal of the guide's on the way, go on once it is done.
 function NSC.Hold()
 	if not trip then
@@ -624,6 +661,8 @@ function NSC.Hold()
 		if guideFirst(trip) then return end
 		local place, rate = trip.place, trip.rate
 		trip = nil
+		-- Its quests were taken on the way (the guide first took them): nothing is left to go for.
+		if not NSC.PlaceOpen(place) then return end
 		if go(place, rate) then ns.Notice(format(L["Back on the way to %s (Next stop)."], place.name)) end
 		return
 	end

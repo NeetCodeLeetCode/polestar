@@ -567,8 +567,15 @@ end
 
 -- Any point picked by hand lets go, a trip as its banner's link ends it (the
 -- arrow's menu, the journey's header). False when the arrow is the guide's.
-function Nav.BackToGuide()
-	if Nav.EndTrip() then return true end
+-- This is the player's word: a trip it ends fires NAV_BACK(trip), so the planner that started the trip knows the
+-- player said no and does not start the next one at once. `quiet`: a caller that is no no (a Go on a place the
+-- guide already leads into) fires nothing.
+function Nav.BackToGuide(quiet)
+	local was = Nav.Trip()
+	if Nav.EndTrip() then
+		if not quiet then ns.Fire("NAV_BACK", was) end
+		return true
+	end
 	if not Nav.IsOverride() then return false end
 	Nav.ReleaseTarget()
 	ns.Print(L["The arrow is back on the guide."])
