@@ -306,7 +306,9 @@ end
 local function mustWait()
 	local C, T = ns.Compat, CT()
 	if (C.InCombat and C.InCombat()) or (T and T.current) then return true end
-	return ns.FlightHold.Aloft() or ns.Busy.Why() ~= nil
+	-- Both modules are Core's; a build without them (a slice of the addon) waits on combat and the card alone.
+	local FH, B = ns.FlightHold, ns.Busy
+	return (FH ~= nil and FH.Aloft()) or (B ~= nil and B.Why() ~= nil)
 end
 
 local retry
@@ -320,7 +322,7 @@ function DT.Check(level, mode, questId)
 		end
 		pending[#pending + 1] = { level, mode, questId }
 		-- Combat and a shown card have events that call retry; being busy has none, so look again in a few seconds.
-		ns.After(ns.Busy.RETRY, retry)
+		ns.After(ns.Busy and ns.Busy.RETRY or 5, retry)
 		return false
 	end
 	local c = DT.Candidates(level, mode, questId)[1]
@@ -636,7 +638,7 @@ end)
 
 ns.RegisterEvent("PLAYER_REGEN_ENABLED", retry)
 ns.On("HEADS_UP_HIDDEN", retry)
-ns.FlightHold.OnLanding(retry)
+if ns.FlightHold then ns.FlightHold.OnLanding(retry) end
 
 ns.RegisterCommand("dungeontoast", function(rest)
 	local Dg = D()
