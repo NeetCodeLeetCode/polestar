@@ -13126,6 +13126,19 @@ function Engine.Outgrown(g, p)
 	return true
 end
 
+-- The guide to go on with from guide g once the character is past it: the guide for the level (Guides.Suggest), or
+-- the next guide instead while the guides between them still hand in finished quests the character carries
+-- (RoutePlan.LeftBehind; the banner says how many are left here). -> id | nil
+function Engine.SuggestFor(g)
+	local suggested = Guides.Suggest()
+	local nextId = g and suggested and suggested ~= g.id and Engine.NextGuide(g.id)
+	if nextId and nextId ~= suggested and ns.RoutePlan then
+		local far, near = ns.RoutePlan.LeftBehind(suggested), ns.RoutePlan.LeftBehind(nextId)
+		if far and near and far.n > near.n then suggested = nextId end
+	end
+	return suggested
+end
+
 -- Evaluate every tab, the active one last. In combat, background tabs wait for
 -- PLAYER_REGEN_ENABLED to avoid frame hitches.
 Own.backgroundTabsDirty = false
@@ -13153,15 +13166,7 @@ local function evaluate()
 	local mayPass = placing and autoChain and Own.opened[guide and guide.id or ""] and ns.Get("behavior.skipGrey")
 	if guide and not outleveled[guide.id] and not mayPass and Engine.Outgrown(guide, player) then
 		outleveled[guide.id] = true
-		local suggested = Guides.Suggest()
-		-- The next guide instead of the level-best one while the guides between
-		-- them still hand in finished quests the character carries
-		-- (RoutePlan.LeftBehind; the banner says how many are left here).
-		local nextId = suggested and suggested ~= guide.id and Engine.NextGuide(guide.id)
-		if nextId and nextId ~= suggested and ns.RoutePlan then
-			local far, near = ns.RoutePlan.LeftBehind(suggested), ns.RoutePlan.LeftBehind(nextId)
-			if far and near and far.n > near.n then suggested = nextId end
-		end
+		local suggested = Engine.SuggestFor(guide)
 		ns.Fire("GUIDE_OUTLEVELED", guide.id, suggested ~= guide.id and suggested or nil)
 	end
 	checkTrainDue()

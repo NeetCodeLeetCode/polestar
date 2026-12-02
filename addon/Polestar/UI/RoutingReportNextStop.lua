@@ -15,6 +15,8 @@ local ROWS_SHOWN, ROWS_LATEST, EXCLUDED_NAMES = 10, 6, 6
 local function place(e)
 	local p = e.place
 	if p.kind == "plan" then return ("going on: %s and the log's quests here"):format(tostring(p.name)) end
+	if p.kind == "guide" then return ("%s (the guide for your level %s; the open guide is for %s to %s)"):format(tostring(p.name), tostring(p.level),
+		tostring(p.lo), tostring(p.top)) end
 	local kind = p.kind == "zone" and "zone" or p.kind == "dungeon" and "dungeon" or "hub"
 	local where = (p.zone and p.kind ~= "zone") and (", in " .. tostring(p.zone)) or ""
 	return ("%s (%s%s)"):format(tostring(p.name), kind, where)
@@ -39,6 +41,9 @@ local function why(e, r, NS)
 		if e.reason == NS.NEAR then
 			return ("chosen: a place within %s s of walking; the best rate, %s a minute at %s, is under %s times its %s a minute"):format(
 				F.fixed(NS.NEAR_SECS), best and F.fixed(best.rate, 2) or "?", best and tostring(best.place.name) or "?", F.fixed(NS.LEAVE_MARGIN), F.fixed(e.rate, 2))
+		elseif e.reason == NS.LEVEL then
+			return ("chosen: the open guide is behind your level; the guide for your level pays %s a minute, and no place in the world pays %s times that"):format(
+				F.fixed(e.rate, 2), F.fixed(NS.LEAVE_MARGIN))
 		elseif e.reason == NS.GUIDE then
 			return ("chosen: the open guide plays in this zone; no other zone pays %s times its %s a minute (the best other, %s, pays %s)"):format(
 				F.fixed(NS.LEAVE_MARGIN), F.fixed(e.rate, 2), best and tostring(best.place.name) or "?", best and F.fixed(best.rate, 2) or "?")
@@ -52,6 +57,10 @@ local function why(e, r, NS)
 	if top == stay and stay then
 		return ("lost: %s a minute, and leaving needs %s times the %s of staying, %s"):format(F.fixed(e.rate, 2), F.fixed(NS.LEAVE_MARGIN),
 			F.fixed(stay.rate, 2), F.fixed(stay.rate * NS.LEAVE_MARGIN, 2))
+	end
+	if top and top.reason == NS.LEVEL then
+		return ("lost: %s a minute; a place in the world needs %s times the %s of the guide for your level, %s"):format(F.fixed(e.rate, 2),
+			F.fixed(NS.LEAVE_MARGIN), F.fixed(top.rate, 2), F.fixed(top.rate * NS.LEAVE_MARGIN, 2))
 	end
 	if top and top.reason == NS.GUIDE then
 		return ("lost: %s a minute; leaving the open guide's zone needs %s times its %s, %s"):format(F.fixed(e.rate, 2), F.fixed(NS.LEAVE_MARGIN),

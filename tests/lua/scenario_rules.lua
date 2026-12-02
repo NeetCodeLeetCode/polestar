@@ -142,6 +142,17 @@ SCN.rule("back-holds",
 		end
 	end)
 
+SCN.rule("level-guide-first",
+	"past the open guide's top, the Next stop card or trip names a place in the world only when it pays Bar.LEAVE (1.5) times the guide for the level",
+	function(f)
+		local n = f.newLook
+		if not (n and n.level) then return end
+		local world = n.topKind == "hub" or n.topKind == "zone" or n.topKind == "dungeon"
+		if world and n.top < n.level * SCN.LEAVE_BAR then
+			return ("the card named a place in the world at %.2f a minute against %.2f for the guide for the level (bar %.2f times)"):format(n.top, n.level, SCN.LEAVE_BAR)
+		end
+	end)
+
 SCN.rule("no-closed-giver",
 	"the Next stop card or trip never counts a quest whose giver is not there to count on: a holiday's, one not seen on Forever yet, or one left untaken at its giver at this level",
 	function(f)

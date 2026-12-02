@@ -138,6 +138,7 @@ end
 -- The leveling guide of a place's zone that fits the character (the first of Guides.Suggestions there), or nil.
 function NSC.ZoneGuide(place)
 	if place.kind == "dungeon" then return nil end
+	if place.kind == "guide" then return place.guide end
 	local G = ns.Guides
 	for _, id in ipairs(G.Suggestions()) do
 		local g = G.Get(id)
@@ -178,6 +179,8 @@ end
 -- (NSC.ZoneGuide) when it is not the open guide, and the place is in another zone than the open guide's or the open
 -- guide is outgrown. nil (no switch) else. -> id, outgrown
 function NSC.SwitchTo(place)
+	-- The guide for the level (Places.LevelGuide) is a guide to switch to by itself: the open one is behind the character.
+	if place and place.kind == "guide" then return place.guide, true end
 	local E = ns.Engine
 	local g = E.GetGuide and E.GetGuide()
 	local id = NSC.ZoneGuide(place)
@@ -567,11 +570,19 @@ function NSC.Look()
 	-- The guide's own arrow is near, or the guide leads on in this zone: its work is here.
 	local gwp, secs = guideStop()
 	local ctx = { guideSecs = secs }
-	if secs ~= nil and secs < NSC.NEAR_SECS then note("no card: the guide has work here", ctx) return hideOurs() end
-	if NSC.GuideLeads() then note("no card: the guide fits your level and its next goal is in this zone", ctx) return hideOurs() end
+	local Places, NS = ns.NextStop.Places, ns.NextStop
+	-- Past the open guide's levels, the guide for the level is weighed against it, however near its arrow is; and an
+	-- outgrown guide's near arrow is no reason to stay quiet, since the card is how an outgrown guide hands over
+	-- (NSC.SwitchTo). The real-data evenings of 2026-12-02: 185 of 187 looks of a level 16 on Durotar stopped here.
+	local levelGuide = Places.LevelGuide()
+	local open = ns.Engine.GetGuide and ns.Engine.GetGuide()
+	local outgrown = open and ns.Engine.Outgrown(open, ns.Compat.GetPlayerInfo())
+	if not (levelGuide or outgrown) then
+		if secs ~= nil and secs < NSC.NEAR_SECS then note("no card: the guide has work here", ctx) return hideOurs() end
+		if NSC.GuideLeads() then note("no card: the guide fits your level and its next goal is in this zone", ctx) return hideOurs() end
+	end
 	-- The player pressed Back to the guide: that holds for every place until a new level or zone (Course.Back).
 	if ns.Course and ns.Course.BackHolds() then note("no card: you went back to the guide, it waits for a new level or zone", ctx) return hideOurs() end
-	local Places, NS = ns.NextStop.Places, ns.NextStop
 	if not Places.Ready() then note("scanning the Codex for places", ctx) return Places.Scan(NSC.Look) end
 	local places, here = Places.Build(nil, gwp and secs and { map = gwp.map, x = gwp.x, y = gwp.y, f = gwp.f, secs = secs } or nil)
 	if not places then return note("no places built", ctx) end
@@ -579,7 +590,7 @@ function NSC.Look()
 	-- The plan the player is on (the open guide from its live step, the log's quests here) is what a place must beat:
 	-- nothing to pick up here is not nothing to do here (the report of 2026-12-02 left a guide on pace and 20 log quests).
 	local state = { level = p.level, hardcore = ns.FastestXP.Hardcore(), group = GetNumGroupMembers and GetNumGroupMembers() or 1,
-		dungeons = ns.Get("behavior.dungeons"), here = here, guideMap = NSC.GuideZone(), plan = Places.Plan(secs) }
+		dungeons = ns.Get("behavior.dungeons"), here = here, guideMap = NSC.GuideZone(), plan = Places.Plan(secs), levelGuide = levelGuide }
 	local r = NS.Rank(state, places)
 	ctx.level, ctx.hardcore, ctx.group, ctx.dungeons, ctx.here, ctx.places, ctx.ranking = state.level, state.hardcore, state.group, state.dungeons, here, places, r
 	ctx.plan = state.plan
@@ -608,6 +619,14 @@ function NSC.Look()
 	-- a dungeon trip while the dungeon offer is on (UI/DungeonOffer.lua): a group run is the group's choice, so it asks.
 	local askDungeon = top.place.kind == "dungeon" and ns.Fork.On("dungeonOffer")
 	if ns.Hands.On() and not state.hardcore and not askDungeon then return NSC.Auto(top, r.stay, p.level, zone, ctx) end
+	-- The guide for the level is said on the guide window's banner, as an outlevelled guide is (GUIDE_OUTLEVELED), with
+	-- its Jump and its close for Stay: shown once for each level, so Stay holds until the next one.
+	if top.place.kind == "guide" then
+		lastCard = { at = GetTime(), level = p.level, zone = zone }
+		store().shown[top.place.id] = p.level
+		ns.Fire("GUIDE_OUTLEVELED", top.place.from, top.place.guide)
+		return note("the guide for your level is suggested on the guide window's banner", ctx, true)
+	end
 	local m = NSC.Model(top, r.stay)
 	if T.ShowCard(m) then
 		lastCard = { at = GetTime(), level = p.level, zone = zone }

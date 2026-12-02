@@ -749,7 +749,19 @@ ns.UI.GuideFrame.Part(function(GF)
 			-- A Class guide's own words (#3845): its quests are behind you, the jump takes you on leveling.
 			local G = ns.Guides
 			local from = G and G.Get and G.Get(n.guideId)
-			local text = (from and from.category == "Class") and L["You are past this class quest's levels."] or L["You have outlevelled this guide."]
+			-- A leveling guide says how far past it the character is, and what it suggests (the report of 2026-12-02: a
+			-- level 29 in a guide for 24 to 27 was sent across the world instead).
+			local text
+			if from and from.category == "Class" then
+				text = L["You are past this class quest's levels."]
+			else
+				local p = ns.Compat.GetPlayerInfo()
+				local lo, top
+				if from and G.Levels then lo, top = G.Levels(from, p.faction) end
+				text = (lo and top and p.level and p.level > top)
+					and string.format(L["You are level %d, past this guide's %d to %d. We suggest %s."], p.level, lo, top, n.title or "")
+					or L["You have outlevelled this guide."]
+			end
 			if n.left then
 				local what = n.left.n == 1 and L["1 finished quest here first"] or string.format(L["%d finished quests here first"], n.left.n)
 				text = text .. "\n" .. (n.left.xp > 0 and string.format(L["%s (%s XP)"], what, ns.Thousands(n.left.xp)) or what)

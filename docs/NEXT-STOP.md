@@ -7,12 +7,16 @@ A place is a hub, a zone or a dungeon. The file holds plain numbers: no game cal
 
 `NS.Rank(state, places)` returns `{ ranked, top, stay }`.
 Each entry holds the place, its XP (percent of a level), its minutes (trip and work), its rate and a reason.
-The reasons are `stay`, `leave`, `best`, `near`, `guide` and `next`.
+The reasons are `stay`, `leave`, `best`, `near`, `guide`, `level` and `next`.
 
 ## Rules
 
 - Finish the hub before leaving it. The top is another place only when its rate is 1.5 times the rate of staying, or more.
 - The open guide comes first. While it fits your level, a place in another zone is the top only when its rate is 1.5 times the rate of the best place in the guide's zone, or more. Else the card stays quiet.
+- The guide for your level comes first once you are above the open guide's top level (`Places.LevelGuide`). It is the
+  guide to go on with (`Engine.SuggestFor`), weighed by its quests left for your level. Only the quests it starts and
+  the quests you carry count: a quest it only hands in was given elsewhere. A place in the world is the top
+  only when its rate is 1.5 times that guide's rate, or more. The guide itself must clear staying as any place must.
 - If nothing is left to do here, any place with a rate beats staying.
 - A dungeon is a candidate with a group of 3 or more, or when "Dungeons in my route" is not "Skip them".
 - A Hardcore character gets no escort and no quest more than 2 levels above the player.
@@ -39,6 +43,10 @@ The numbers (1.5, 3 players, 2 levels) are first guesses. The speed test and the
   leads there. There is no trip. The card names that guide, and says "You have outleveled (guide)" when that is the reason.
 - After a switch, the quests left in the old guide come back only on the way: as While-here lines for a finished
   quest's hand-in and an open quest's objective nearby, which the arrow that takes objectives weighs as any other line.
+- If the guide for your level is the top and Autopilot is off, the guide window's banner says it, not the card:
+  "You are level 29, past this guide's 24 to 27. We suggest (guide)." Jump opens that guide. The close button is Stay,
+  and the banner comes back at your next level. With Autopilot on, that guide opens by itself, and Back opens the old
+  guide again.
 - A zone is a place with all its quests for the level. In the zone you stand in, each hub is a place.
 - Work is 4 minutes for each quest: the Codex has no times. This is a first guess.
 - The Codex has no escort flag, so the Hardcore escort filter does nothing here. The level filter works.

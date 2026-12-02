@@ -207,3 +207,28 @@ fn the_guide_and_the_log_are_the_plan_another_place_must_beat_one_and_a_half_tim
 	assert_eq!(out["richReason"], "leave", "{out}");
 	assert_eq!(out["empty"], "orgrimmar", "{out}");
 }
+
+// Past the open guide's top, the guide for the level (state.levelGuide) is weighed before any place in the world: a
+// place must pay 1.5 times what that guide pays (NS.LEVEL), and the guide must clear staying as any place must. The
+// numbers are the report's of 2026-12-02: Orgrimmar's festival hub against the level 29 Druid's plan.
+#[test]
+fn past_the_guides_top_the_guide_for_the_level_comes_before_any_place_in_the_world() {
+	let out = run(r#"
+		local level = { id = "guide:next", kind = "guide", tripSecs = 300, quests = { { xp = 12, secs = 240 }, { xp = 12, secs = 240 } } }
+		local org = place("orgrimmar", "zone", 264, 22.5, 720)
+		local r = NS.Rank({ level = 29, levelGuide = level }, { org })
+		local rich = place("rich", "zone", 60, 60, 600)
+		local r2 = NS.Rank({ level = 29, levelGuide = level }, { rich })
+		-- A plan that pays as much keeps the player on it.
+		local plan = { id = "plan", kind = "plan", tripSecs = 0, quests = { { xp = 20, secs = 600 } } }
+		local r3 = NS.Rank({ level = 29, levelGuide = level, plan = plan }, { org })
+		emit({ top = r.top.place.id, reason = r.top.reason, rich = r2.top.place.id, richReason = r2.top.reason,
+			stays = r3.top.place.id, staysReason = r3.top.reason })
+		"#);
+	assert_eq!(out["top"], "guide:next", "{out}");
+	assert_eq!(out["reason"], "level", "{out}");
+	assert_eq!(out["rich"], "rich", "a place that pays 1.5 times the guide still wins: {out}");
+	assert_eq!(out["richReason"], "best", "{out}");
+	assert_eq!(out["stays"], "plan", "{out}");
+	assert_eq!(out["staysReason"], "stay", "{out}");
+}

@@ -1,5 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="Codex.lua"/>
+	<Script file="HolidayQuests.lua"/>
 	<Script file="Sources.lua"/>
 	<Script file="Guide.lua"/>
 	<Script file="Handins.lua"/>

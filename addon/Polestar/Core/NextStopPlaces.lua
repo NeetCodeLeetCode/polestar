@@ -10,6 +10,9 @@
 --   Places.LeftIds() -> { quest, ... }   what Left marked at this level (the routing report, the tests)
 --   Places.Stops(place, from?) -> stops   the pick-up stops of a hub or zone place, one for each giver, nearest
 --                            first from `from` (the place's own point when none): { npc, name, map, x, y, f, quests }
+--   Places.LevelGuide() -> place | nil   once the open guide is behind the character's level, the guide to go on with
+--                            (Engine.SuggestFor) as a place of kind "guide": its quests left for the level and the trip to
+--                            the first. ns.NextStop.Rank weighs it before any place in the world.
 --   Places.Plan(guideSecs?) -> place | nil   the plan the player is on, a place of kind "plan" for ns.NextStop.Rank's
 --                            state.plan: the open guide's quests from its live step (one entry, `count` quests, while the
 --                            guide is not outgrown) and the log's open quests in the player's zone that the guide does not
@@ -331,6 +334,68 @@ local function trip(from, to)
 		if s then return s end
 	end
 	return direct(from, to)
+end
+
+---------------------------------------------------------------------------
+-- The guide for the level
+---------------------------------------------------------------------------
+
+-- The work guide g holds for the character: { quest, ... } as Places.Scan's (XP for the level, Places.WORK_SECS each),
+-- its quests not done, not grey, at most Places.ABOVE levels above and not blocked for a planner (Lookup.PlannerBlock);
+-- and where its first such quest's goal stands { map, x, y, f }.
+local function goalsOf(step)
+	return type(step) == "table" and type(step.goals) == "table" and step.goals or {}
+end
+
+local function guideWork(g, p)
+	local C, K, Lk = Codex(), ns.Compat, ns.Lookup
+	local quests, seen, at = {}, {}, nil
+	local grey = greyLevel(p.level)
+	-- The guide's work is what it starts, and what the player already carries: a quest it only hands in or works was
+	-- given elsewhere (Sample for Helbrim in Undercity, on the Barrens guide), and cannot be picked up on the way in.
+	local starts = {}
+	for _, step in ipairs(g.steps or {}) do
+		for _, goal in ipairs(goalsOf(step)) do
+			if goal.t == "accept" and goal.quest then starts[goal.quest] = true end
+		end
+	end
+	for _, step in ipairs(g.steps or {}) do
+		for _, goal in ipairs(goalsOf(step)) do
+			local id = goal.quest
+			local rec = id and not seen[id] and (starts[id] or K.IsOnQuest(id)) and C and C.Quest and C.Quest(id)
+			if rec then
+				seen[id] = true
+				local xp = not K.IsQuestCompleted(id) and rec.level and rec.level > grey and rec.level <= p.level + Places.ABOVE
+					and not Lk.PlannerBlock(rec, p) and percent(rec, p.level)
+				if xp then
+					quests[#quests + 1] = { xp = xp, secs = Places.WORK_SECS, level = rec.level, id = id }
+					if not at and goal.map and goal.x and goal.y then at = { map = goal.map, x = goal.x, y = goal.y, f = goal.f } end
+				end
+			end
+		end
+	end
+	return quests, at
+end
+
+-- The guide for the character's level once the open guide is behind them: past its top level (Course.Standing "past"
+-- above the top, or "outgrown"), and the guide to go on with (Engine.SuggestFor) is another one with work. A place of
+-- kind "guide" for ns.NextStop.Rank: { id, kind, guide, name, zone, map, x, y, f, tripSecs, quests, from, lo, top, level }.
+function Places.LevelGuide()
+	local E, St, G = ns.Engine, ns.Course and ns.Course.Standing, ns.Guides
+	local g = E and E.GetGuide and E.GetGuide()
+	if not (g and St and E.SuggestFor and G and G.Get) then return nil end
+	local p = ns.Compat.GetPlayerInfo()
+	local state, lo, top = St.Level(g, p)
+	if not (state == "outgrown" or (state == "past" and top and p.level > top)) then return nil end
+	local id = E.SuggestFor(g)
+	local to = id and id ~= g.id and G.Get(id)
+	if not to then return nil end
+	local quests, at = guideWork(to, ns.Lookup.PlayerInfo())
+	if #quests == 0 or not at then return nil end
+	return { id = "guide:" .. id, kind = "guide", guide = id, name = to.title or id, zone = ns.Compat.GetMapName(at.map) or "?",
+		map = at.map, x = at.x, y = at.y, f = at.f,
+		tripSecs = trip(ns.PlayerPoint and ns.PlayerPoint() or nil, at) or 0, quests = quests, from = g.id, lo = lo, top = top,
+		level = p.level }
 end
 
 local function mapName(map)
