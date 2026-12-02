@@ -1,0 +1,132 @@
+-- A skull beside the mouse cursor while it rests on a mob an open quest objective still needs
+-- (fork switch fork.killMark, the "My features" page). It tells a kill target at a glance, with no
+-- target key and no nameplates. A raid marker would do the same, but SetRaidTarget is protected for addon
+-- code (#4201, #4449), so the skull is drawn by this file and never touches the game's markers or a group's.
+--
+--   * One rule says which unit the player aims at (Aimed): with the mouse in free mode, the unit under the cursor
+--     ("mouseover"); in mouselook (Action Combat Mode and other action cameras, where the cursor is hidden and
+--     mouseover does not follow the crosshair), the soft enemy target under the crosshair, else the target.
+--     In mouselook the skull sits at a fixed spot beside the crosshair, at the screen center.
+--   * Shown on a change of the aimed unit (mouseover, soft enemy or target) for a living, attackable unit whose npc id Quests.NeedsKill accepts;
+--     the progress ("3/10") sits beside it when the objective has a count.
+--   * Hidden when the mouse leaves the unit, the unit dies, the objective is done, the switch turns off,
+--     or Polestar is hidden. It follows the cursor in an OnUpdate that runs only while it shows.
+--   * Every API read is guarded: a missing function or a secret value means no skull, never an error.
+--   Quests.KillMarkShown() -> bool, text   (tests)
+
+local ADDON, ns = ...
+local Q = ns.QuestDB
+
+local CURSOR_DX, CURSOR_DY = 14, -22 -- px from the cursor to the skull's top left
+local SIZE = 18
+
+local frame
+
+local function build()
+	local f = CreateFrame("Frame", nil, UIParent)
+	f:SetSize(SIZE, SIZE)
+	f:SetFrameStrata("TOOLTIP")
+	f.tex = f:CreateTexture(nil, "OVERLAY")
+	f.tex:SetAllPoints(f)
+	local skull = ns.Theme and ns.Theme.Media and ns.Theme.Media("icon-skull")
+		or "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8"
+	f.tex:SetTexture(skull)
+	local fs = f:CreateFontString(nil, "OVERLAY")
+	local T = ns.Theme
+	if T and T.Font then
+		T.Font(fs, "small")
+		T.SetOutline(fs, true)
+	else
+		fs:SetFontObject("GameFontHighlightSmall")
+	end
+	fs:SetPoint("LEFT", f, "RIGHT", 2, 0)
+	f.count = fs
+	f:Hide()
+	return f
+end
+
+-- The unit the player aims at now: its token and whether the camera is in mouselook.
+local UNITS_LOOK = { "softenemy", "target" }
+local function aimed()
+	local look = IsMouselooking and IsMouselooking() and true or false
+	if not look then return "mouseover", false end
+	for i = 1, #UNITS_LOOK do
+		local u = UNITS_LOOK[i]
+		if UnitExists and UnitExists(u) then return u, true end
+	end
+	return nil, true
+end
+Q.KillMarkAimed = aimed -- (tests)
+
+local LOOK_DX, LOOK_DY = 22, -26 -- px from the screen center (the crosshair) in mouselook
+
+local function follow(f)
+	if IsMouselooking and IsMouselooking() then
+		f:ClearAllPoints()
+		f:SetPoint("TOPLEFT", UIParent, "CENTER", LOOK_DX, LOOK_DY)
+		return
+	end
+	if not GetCursorPosition then return end
+	local x, y = GetCursorPosition()
+	local scale = UIParent:GetEffectiveScale()
+	if type(x) ~= "number" or type(y) ~= "number" or not scale or scale == 0 then return end
+	f:ClearAllPoints()
+	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale + CURSOR_DX, y / scale + CURSOR_DY)
+end
+
+local function hide()
+	if frame and frame:IsShown() then
+		frame:Hide()
+		frame:SetScript("OnUpdate", nil)
+	end
+end
+
+local function on()
+	return ns.Fork and ns.Fork.On("killMark") and Q.IsRunning() and not ns.Hidden()
+end
+
+-- The needed npc id under the mouse, or nil.
+local function target()
+	local unit = aimed()
+	if not (unit and UnitExists and UnitExists(unit)) then return nil end
+	if UnitIsDead and UnitIsDead(unit) then return nil end
+	if UnitCanAttack and not UnitCanAttack("player", unit) then return nil end
+	local npc = ns.Compat.GetNpcID(unit)
+	if npc and Q.NeedsKill(npc) then return npc end
+	return nil
+end
+
+local refresh
+function refresh()
+	local npc = on() and target()
+	if not npc then return hide() end
+	frame = frame or build()
+	local text = Q.KillCountText(npc)
+	frame.count:SetText(text or "")
+	follow(frame)
+	frame:SetScript("OnUpdate", function(f, dt)
+		follow(f)
+		-- Mouselook starts and stops without an event: look again twice a second.
+		f.since = (f.since or 0) + (dt or 0)
+		if f.since >= 0.5 then
+			f.since = 0
+			refresh()
+		end
+	end)
+	frame:Show()
+end
+
+function Q.KillMarkShown()
+	if not (frame and frame:IsShown()) then return false, nil end
+	return true, frame.count:GetText()
+end
+
+-- PLAYER_SOFT_ENEMY_CHANGED is not in every client: a name the client lacks must not raise.
+for _, event in ipairs({ "UPDATE_MOUSEOVER_UNIT", "PLAYER_SOFT_ENEMY_CHANGED", "PLAYER_TARGET_CHANGED" }) do
+	ns.RegisterEvent(event, refresh) -- an event the client lacks is skipped there
+end
+ns.On("QUESTDB_UPDATED", refresh)
+ns.On("SETTING_CHANGED", function(path)
+	if path == "fork.killMark" or path == "fork" or path == "" then refresh() end
+end)
+ns.On("POLESTAR_HIDDEN", hide)

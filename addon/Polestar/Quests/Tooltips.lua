@@ -288,6 +288,8 @@ local function needsKill(npcID)
 	return false
 end
 
+Q.NeedsKill = needsKill -- shared with Quests/KillMark.lua
+
 -- The counts of the objectives the mob is still needed for, by quest:
 -- "3/10", or "3/10 · 1/8" when it counts for two. Nil when none has a
 -- count to show (a single kill or item: the icon says it all).
@@ -313,6 +315,8 @@ local function countText(npcID)
 	for i = 1, #open do open[i] = Q.ProgressText(open[i]) end
 	return table.concat(open, COUNT_SEP)
 end
+
+Q.KillCountText = countText
 
 local function plateFor(unit)
 	if not (C_NamePlate and C_NamePlate.GetNamePlateForUnit) then return nil end
