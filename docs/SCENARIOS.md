@@ -26,7 +26,8 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `no-flip-flop` | The arrow does not go to A, B, A within 30 seconds unless work ended or the player left the arrow. |
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |
-| `no-card-while-busy` | A Next stop card, a Route advice card or a trip by itself does not start while the player is in combat, dead, in an instance or on a flight. |
+| `no-card-while-busy` | No card on the guide window and no trip by itself starts while the player is in combat, dead, in an instance or on a flight. The class quest heads-up counts too. |
+| `no-card-over-card` | A card on the guide window never replaces another card that is still up. |
 | `back-holds` | After the player presses Back to the guide, no trip by itself and no Next stop card start until a new level or map. |
 | `no-closed-giver` | The place that the Next stop card or trip names never counts a holiday quest, a quest not seen on Forever yet, or a quest left untaken at its giver at this level. |
 | `level-guide-first` | Past the open guide's top level, the Next stop card or trip names a place in the world only when it pays 1.5 times the guide for the level. |
@@ -48,6 +49,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `no-refusal-storm` | A planner does not ask the Course again and again while another planner holds the arrow: three refusals of one planner by the same holder in 10 seconds break it. |
 | `arrow-names-its-goal` | The quest the arrow names is the quest of the guide's goal at the arrow's step and goal. |
 | `arrow-target-visible` | Whenever the arrow leads to a line it took, of any size, the strip in the guide window says where. |
+| `on-the-way-agrees` | The line the arrow holds is never off the route in the On the way list. |
 
 `HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule (the `pending` option of `SCN.rule`) runs only in a test that names it, so the default set stays green.
 

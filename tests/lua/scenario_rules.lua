@@ -3,7 +3,7 @@
 --
 -- fn(f, h, S) returns a message when the frame f breaks the rule, else nothing.
 --   f  the frame just sampled: t, x, y, combat, taxi, dead, free (not following the arrow), blocked, step (on screen), live (the guide's live step), autopilot, strip, arrow = { key, x, y },
---      dist (yards to the arrow's place), held = { quest, key, secs }, clock (the game's time), level, log = { [quest] = true },
+--      dist (yards to the arrow's place), held = { quest, key, secs, way }, clock (the game's time), level, log = { [quest] = true },
 --      advice = { quest, head, act, ready, progress } while a Route advice card is up
 --   h  every frame so far (h[#h] is f)
 --   S  the scenario: S.now, S.closed[quest] and S.skipped[quest] (the second the quest's work ended or was skipped)
@@ -162,6 +162,14 @@ SCN.rule("arrow-target-visible",
 		return ("the arrow led to %s for a second and the strip was hidden"):format(f.held.key)
 	end)
 
+-- The On the way list and the arrow use one rule (Engine Own.hereWay over the arrow's own planner), so the list never
+-- calls the line the arrow leads to off the route.
+SCN.rule("on-the-way-agrees",
+	"the line the arrow holds is never off the route in the On the way list",
+	function(f)
+		if f.held and f.held.way == "off" then return ("the arrow holds %s and the list says it is off the route"):format(f.held.key) end
+	end)
+
 -- The cards and the trip by itself (Core/Hands.lua, UI/NextStopCard.lua, UI/RouteAdviceCard.lua).
 -- The bar a change of place must clear, as the user set it (Core/Bar.lua holds the addon's copy, Bar.LEAVE): a mutation of the
 -- addon's number must not move the rule.
@@ -170,14 +178,27 @@ SCN.LEAVE_BAR = 1.5
 -- Cards that ask the player to choose a place or a quest; "nextstopauto" is only a notice with Back.
 local ASKS = { nextstop = true, routeadvice = true }
 
+-- Every card on the guide window, not only Next stop's and Route advice's: they share one rule (Core/Busy.lua
+-- Busy.CardWaits). The class quest heads-up had none, and a level-up from a kill showed it mid-fight.
 SCN.rule("no-card-while-busy",
 	"a card or a trip by itself does not start while the player is in combat, dead, in an instance or on a flight",
 	function(f, h)
 		local p = prev(h)
-		local new = f.card and (f.card == "nextstop" or f.card == "nextstopauto" or f.card == "routeadvice") and not (p and p.card == f.card)
+		local new = f.card and not (p and p.card == f.card)
 		if not (new or f.autoTripStarted) then return end
 		local why = f.combat and "in combat" or f.dead and "dead" or f.taxi and "on a flight" or f.blocked and tostring(f.blocked) or nil
 		if why then return ("%s came up while the player was %s"):format(f.autoTripStarted and "a trip by itself" or ("the " .. f.card .. " card"), why) end
+	end)
+
+-- One card at a time: a card never takes the place of another card that is still up, so a question or a notice with
+-- its Back is not lost (Busy.CardWaits "card"). The class quest heads-up replaced the trip's notice before.
+SCN.rule("no-card-over-card",
+	"a card on the guide window never replaces another card that is still up",
+	function(f, h)
+		local p = prev(h)
+		if p and p.card and f.card and f.card ~= p.card and (f.cardHides or 0) == (p.cardHides or 0) then
+			return ("the %s card replaced the %s card"):format(f.card, p.card)
+		end
 	end)
 
 -- The player's Back to the guide is a no to every planner's trip until the situation changes (Core/Course/Course.lua

@@ -274,7 +274,7 @@ test('a timed rest ends on time, and a weaker rest never replaces a stronger one
 	assert.deepEqual(out, { a: true, b: true, c: false, weaker: false, scope: 'area', bad: false, nope: false });
 });
 
-test('with the claims switch off a walk-away rests for the REST_SECS only, and a Recalibrate clears every rest', () => {
+test('with the claims switch off a walk-away rests for the REST_SECS only, and a Reset (Recalibrate) clears every rest', () => {
 	const [off] = run(
 		`
 		C.Walked("q:1:work")
@@ -287,7 +287,7 @@ test('with the claims switch off a walk-away rests for the REST_SECS only, and a
 	const [on] = run(`
 		C.Rest("q:1:work", "area")
 		local before = C.Rested("q:1:work")
-		Polestar.Fire("RECALIBRATED")
+		C.Reset()
 		emit({ before = before, after = C.Rested("q:1:work") })`);
 	assert.deepEqual(on, { before: true, after: false });
 });

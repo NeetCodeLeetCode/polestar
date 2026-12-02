@@ -49,8 +49,20 @@ holds none. Next stop drops that waiting trip when it hears the Back.
 
 `Course.TripWaits(who)` is the one rule for every planner's trip. It returns "back" while the Back holds. It returns the
 reason from `Course.Busy()` while the player is dead, in an instance, on a flight, on a timed quest, escorting, casting
-a Hearthstone or in combat. `Course.Move` refuses a planner's trip for either reason. A trip by itself, a trip that goes
+a Hearthstone, in combat (`Compat.InCombat`) or while Polestar is paused. `Course.Move` refuses a planner's trip for either reason. A trip by itself, a trip that goes
 on after the guide's goal, and each next pick-up all wait the same way.
+
+## Cards on the guide window
+
+`Busy.CardWaits(kind)` in `Core/Busy.lua` is the one rule for when a card may show. A card waits while Polestar is
+hidden or paused, in combat, on a flight, while `Busy.Why()` gives a reason, or while another card is up. A card of the
+same `kind` is the caller's own and does not count. Next stop, Route advice, the dungeon offer, the first-login reroute
+card and the class quest heads-up read it. `Busy.Later(key, fn)` runs `fn` once the cards may show again.
+
+## Recalibrate
+
+`Course.Reset()` forgets the claim, the Back, the rests and the walk-away counts. `Engine.Recalibrate` calls it before
+its planners choose again, so the step and the line they choose keep their claims.
 
 ## The head
 

@@ -155,17 +155,41 @@ end
 
 local MODELS = { levelUp = SC.LevelModel, oldRanks = SC.RanksModel }
 
--- Show notice n of `kind` now, or once the card is free. -> true when on screen
+local showWaiting
+
+-- Show notice n of `kind` now, or once the card is free. The cards' one rule (Core/Busy.lua Busy.CardWaits): not in a
+-- fight, dead, on a flight or over another card; a notice that waits shows once the player is free. -> true when on screen
 function SC.Show(kind, n)
 	local T = CT()
 	if not (T and T.ShowCard) then return false end
-	local cur = T.current
-	if cur and cur.kind ~= kind then
+	local B = ns.Busy
+	local wait
+	if B and B.CardWaits then
+		wait = B.CardWaits(kind)
+	elseif T.current and T.current.kind ~= kind then
+		wait = "card"
+	end
+	if wait then
 		waiting[kind] = n
+		-- Another card going fires HEADS_UP_HIDDEN; anything else is looked at again once the player is free.
+		if wait ~= "card" and B and B.Later then B.Later("spellcards", showWaiting) end
 		return false
 	end
 	waiting[kind] = nil
 	return T.ShowCard(MODELS[kind](n))
+end
+
+-- The first notice that waited, once nothing else is on the card.
+function showWaiting()
+	local T = CT()
+	if T and T.current then return end
+	for _, kind in ipairs({ "levelUp", "oldRanks" }) do
+		local n = waiting[kind]
+		if n then
+			SC.Show(kind, n)
+			return
+		end
+	end
 end
 
 ns.On("LEVELUP_SPELLS", function(n)
@@ -183,16 +207,4 @@ ns.On("OLD_RANKS", function(n)
 	if T and T.current and T.current.kind == "oldRanks" then T.Hide() end
 end)
 
-ns.On("HEADS_UP_HIDDEN", function()
-	ns.After(0.5, function()
-		local T = CT()
-		if T and T.current then return end
-		for _, kind in ipairs({ "levelUp", "oldRanks" }) do
-			local n = waiting[kind]
-			if n then
-				SC.Show(kind, n)
-				return
-			end
-		end
-	end)
-end)
+ns.On("HEADS_UP_HIDDEN", function() ns.After(0.5, showWaiting) end)

@@ -190,6 +190,17 @@ function NSC.SwitchTo(place)
 	return id, outgrown
 end
 
+-- Open the guide a switch goes to. A guide the character is past is done with: its tab takes the new guide, as the end
+-- of a guide hands on (Engine.StartNext), so Autopilot leaves no outgrown tabs behind and a full row of tabs never stops
+-- the switch (Engine.OpenTab refuses a seventh tab). While the open guide still fits, another zone's guide opens in a tab
+-- of its own, or in the open tab when there is no room. Back opens the old guide the same way (`past` true): the tab it
+-- left, or its own tab when it is still open. -> true when the guide is open
+function NSC.OpenGuide(id, past)
+	local E = ns.Engine
+	if not past and E.OpenTab and E.OpenTab(id) then return true end
+	return E.SetGuide ~= nil and E.SetGuide(id) == true and E.GetGuide and E.GetGuide() ~= nil and E.GetGuide().id == id
+end
+
 -- Go for a place the guide's own arrow already leads into: no trip. A point or trip that holds the arrow lets go, so the
 -- arrow is on the guide (the player's word, recorded by the Course).
 local function goGuide(place)
@@ -316,10 +327,11 @@ local function go(place, rate, by, was)
 	local seen = was and was.seen or {}
 	local E = ns.Engine
 	-- A trip that goes on after the guide's goal only goes on: it never opens another guide behind the Course's back.
-	local switch = by ~= "resume" and NSC.SwitchTo(place)
+	local switch, past
+	if by ~= "resume" then switch, past = NSC.SwitchTo(place) end
 	if switch and ns.GuideLog then ns.GuideLog.Because("Go on the Next stop card: the place is in another zone, or the open guide is outgrown") end
 	local left = switch and E.GetGuide and E.GetGuide()
-	if switch and E.OpenTab and E.OpenTab(switch) then
+	if switch and NSC.OpenGuide(switch, past) then
 		local T = CT()
 		if T and T.Hide then T.Hide() end
 		return true, "switch", left and left.id
@@ -452,6 +464,13 @@ function NSC.Enabled()
 	return ns.Get("behavior.nextStop") == true and FX ~= nil and FX.On() and E ~= nil and E.IsLeveling ~= nil and E.IsLeveling() == true
 end
 
+-- Whether Autopilot hands an outgrown guide over by itself: Next stop is on, its hands are off (Core/Hands.lua) and the
+-- character is not on Hardcore. The switch then comes with its notice and Back (NSC.Auto), so the guide window's
+-- outleveled banner, Jump or Stay, is a question already answered and stays quiet: one answer to one question.
+function NSC.HandsOver()
+	return NSC.Enabled() and ns.Hands ~= nil and ns.Hands.On() and not ns.FastestXP.Hardcore()
+end
+
 -- Whether the guide leads on here: it still fits the character's level and its own arrow is in the zone the player
 -- stands in (Course.Standing.Leads). Its order is then the plan, however far its next goal is: the card is for a
 -- guide with nothing here (outgrown, or its next goal in another zone).
@@ -488,7 +507,7 @@ function NSC.Back(place, how, from)
 	local E, Nav = ns.Engine, ns.Nav
 	local ok
 	if how == "switch" then
-		ok = from ~= nil and E.OpenTab and E.OpenTab(from) and true or false
+		ok = from ~= nil and NSC.OpenGuide(from, true) or false
 		-- The guide Go left opens again: the player's Back as much as the banner's (Course.Back).
 		if ns.Course then ns.Course.Back("Back on the Next stop notice: the guide it left opens again") end
 	else
@@ -563,10 +582,10 @@ end
 function NSC.Look()
 	if not NSC.Enabled() then note("off") return hideOurs() end
 	local T = CT()
-	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() then return note("waiting: Polestar is hidden or you are in combat") end
-	if ns.FlightHold.Aloft() then return note("waiting: you are on a flight, it looks again after the landing") end
-	local busy = ns.Busy.Why()
-	if busy then return note("waiting: you cannot act now (" .. busy .. "), it looks again in a few seconds") end
+	if not (T and T.ShowCard) then return note("waiting: no card to show") end
+	-- The cards' one rule (Busy.CardWaits): hidden or paused, combat, a flight, the player cannot act, or another card.
+	local wait = ns.Busy.CardWaits(NSC.KIND)
+	if wait then return note("waiting: " .. wait .. ", it looks again later") end
 	-- The guide's own arrow is near, or the guide leads on in this zone: its work is here.
 	local gwp, secs = guideStop()
 	local ctx = { guideSecs = secs }
@@ -835,7 +854,7 @@ function RC.Look()
 	local g = E and E.GetGuide and E.GetGuide()
 	if not (g and g.id == pick.id) then return end
 	local T = CT()
-	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() or T.current or ns.FlightHold.Aloft() or ns.Busy.Why() then return end
+	if not (T and T.ShowCard) or ns.Busy.CardWaits() then return end
 	local welcome = _G.PolestarWelcome
 	if welcome and welcome:IsShown() then return end
 	local level = ns.Compat.GetPlayerInfo().level or 1

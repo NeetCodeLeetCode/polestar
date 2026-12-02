@@ -31,9 +31,13 @@ Plan.gx, Plan.gy, Plan.gown = {}, {}, {}
 --   score[i]  its value for each minute of extra walking
 --   secs[i]   the extra walking, in seconds, and the work of its stops (Plan.work)
 Plan.score, Plan.secs = {}, {}
+-- For each stop i on its own (fork, the On the way list): the cheapest leg that visits only i within the limit, or nil.
+--   leg[i]      0: done now, from the player; k: done after the guide's k-th next stop (the earliest leg of equal cost)
+--   legSecs[i]  the extra walking of that path, in seconds, and the work of i (Plan.work)
+Plan.leg, Plan.legSecs = {}, {}
 
 local X, Y, V, ALLOW, GX, GY, GOWN, SCORE, SECS = Plan.x, Plan.y, Plan.value, Plan.allow, Plan.gx, Plan.gy, Plan.gown, Plan.score, Plan.secs
-local WORK = Plan.work
+local WORK, LEG, LEGSECS = Plan.work, Plan.leg, Plan.legSecs
 local USED, OWNED, FX, FY, PL, SL = {}, {}, {}, {}, {}, {}
 local N, M, PX, PY, PER, FLOOR, LIMIT, BASE
 local bestFirst, bestScore, bestSecs, laterScore
@@ -78,6 +82,8 @@ local function close(first, last, inner, value, limit, work)
 		local secs = extra * PER
 		if secs <= limit then
 			secs = secs + work
+			-- A path of one stop: the stop's cheapest leg (strictly cheaper only, so the earliest of equal legs stays).
+			if first == last and (not LEGSECS[first] or secs < LEGSECS[first]) then LEG[first], LEGSECS[first] = k, secs end
 			local score = value / ((secs + FLOOR) / 60)
 			if k == 0 then
 				-- Strictly better only: of equal paths the one found first (fewer stops, then lower index) stays.
@@ -108,7 +114,8 @@ end
 -- walking the guide's stops straight, is at most `limit` seconds count (more for a stop's own allow). -> the first stop of the
 -- best path done now, its score, its extra seconds, and the best score of any path done later (after
 -- one of the guide's stops; nil when none fits). The first is nil when no path done now fits.
--- Plan.score and Plan.secs hold the best path done now of each first stop.
+-- Plan.score and Plan.secs hold the best path done now of each first stop; Plan.leg and Plan.legSecs each stop's
+-- cheapest path of its own, on any leg.
 function Plan.Best(n, m, px, py, perYard, floor, limit)
 	if n > MAX then n = MAX end
 	if m > AHEAD then m = AHEAD end
@@ -116,7 +123,7 @@ function Plan.Best(n, m, px, py, perYard, floor, limit)
 	bestFirst, bestScore, bestSecs, laterScore = nil, nil, nil, nil
 	BASE = 0
 	for k = 1, m do BASE = BASE + (k == 1 and leg(px, py, GX[1], GY[1]) or leg(GX[k - 1], GY[k - 1], GX[k], GY[k])) end
-	for i = 1, MAX do SCORE[i], SECS[i], USED[i], OWNED[i] = nil, nil, false, false end
+	for i = 1, MAX do SCORE[i], SECS[i], USED[i], OWNED[i], LEG[i], LEGSECS[i] = nil, nil, false, false, nil, nil end
 	if not Plan.ownFirst then
 		for k = 1, m do
 			local own = GOWN[k]

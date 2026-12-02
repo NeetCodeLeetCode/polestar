@@ -170,6 +170,20 @@ fn turn_ins_and_objectives_of_quests_the_character_never_had_no_longer_block() {
 	assert_ne!(out["withQuest"], "na");
 }
 
+// "Next zone: Recommended" (behavior.routeChoice, an Autopilot lever) holds at the login too: the recommended route is
+// loaded and nothing asks. Before, the login's fresh-start offer fired ROUTE_CHOICE whatever the setting said.
+#[test]
+fn a_fresh_start_with_next_zone_recommended_loads_the_route_and_asks_nothing() {
+	let out = run(
+		"w.level = 11; w.moveTo(1411, 52, 43)",
+		Some(r#"PolestarDB = { schema = 1, settings = { behavior = { routeChoice = "recommended" } } }"#),
+		"emit({ guide = E.GetGuide().id, log = takeLog() })",
+	);
+	assert_eq!(out["guide"], "test/barrens");
+	let log = lines(&out["log"]);
+	assert!(!log.iter().any(|l| l.starts_with("ROUTE_CHOICE")), "{}", log.join(" | "));
+}
+
 #[test]
 fn a_fresh_start_at_the_bottom_of_a_bracket_offers_the_choice_later_levels_and_polestar_path() {
 	let fresh = run("w.level = 11; w.moveTo(1411, 52, 43)", None, "emit({ guide = E.GetGuide().id, log = takeLog() })");

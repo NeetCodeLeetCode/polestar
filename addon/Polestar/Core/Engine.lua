@@ -18989,6 +18989,8 @@ function Own.hereViewOf(e)
 		e.view = v
 	end
 	v.yards = e.yards
+	-- On the way (Own.hereWay): read at each list, so the view says the last poll's answer.
+	v.way, v.waySecs, v.wayLeg = e.way, e.waySecs, e.wayLeg
 	return v
 end
 
@@ -19258,43 +19260,12 @@ end
 -- Whether the open guide is a level-range guide (Quick settings, /polestar fast).
 function Engine.IsLeveling() return guide ~= nil and Own.leveling(guide) end
 
--- behavior.whileHereAim: the arrow takes a "While you're here" objective line by itself,
--- as if the player had clicked it. Of the lines shown (Own.hereOn: objectives, hand-ins and pick-ups) the
--- ones measured are scored together (ns.StopPlanner): every order of every few of them, by
--- value for each minute of extra walking on the way the guide leads (Own.hereValue), through the
--- guide's next stops, at most behavior.whileHereAimSeconds of it in all. The arrow takes the first line of the best
--- path when that scores AIM_TRIGGER or more (or lies on the way: AIM_FREE seconds) and no path done
--- after one of the guide's next stops scores AIM_MARGIN times as much, and only while no goal
--- is aimed (the player's click, a row, an earlier pick stays), outside combat (Own.hereTick) and
--- with no timed quest running. A hand-in or a pick-up counts as worth the seconds its own line allows
--- (Own.hereStopValue), and the pick-up's guards (Own.aheadOk, the log's room) hold as for the line.
--- A line it holds is scored again each poll, through the guide's stops from when the line
--- was taken (the arrow itself leads to the line now). It goes back to the guide (Own.hereAutoRelease)
--- when the path scores under AIM_RELEASE, the player walks Course.Reach.DEVIATE yards farther from it than
--- they got, the guide's step or the continent changed (it plans again at once), and it gives way to
--- another line only for one that scores AIM_MARGIN times as much, so the arrow does not flip between
--- two lines. A line also leaves as any other does: its work is done, the player walks off, or the
--- player dismisses it. True when the arrow took a line or went back to the guide.
-function Own.hereAutoAim(c, px, py)
-	local Plan = ns.StopPlanner
-	if not (Plan and ns.Get("behavior.whileHereAim")) or Own.fastOut() then
-		Own.autoGoal = nil
-		return false
-	end
-	local mine = Own.autoGoal
-	if mine and aim ~= mine then
-		-- The player, a row or the guide took the arrow, or the line went: it rests, so it is not taken again at once.
-		-- An objective out of sight (a flight, a hearth: the arrow let it go) is taken again once it shows; it rests
-		-- when the player walks off it (Course.Reach.DEVIATE).
-		if aim ~= nil or Own.autoKind ~= "work" then Own.hereAutoRest(mine) end
-		mine, Own.autoGoal = nil, nil
-	end
-	if aim and not mine then return Own.autoNote("the arrow is aimed elsewhere (a row, a click or the guide's pick)") end
-	-- Another planner holds the arrow (a trip): nothing is weighed until it lets go (Course.Blocker, one rule with Course.Move).
-	local blocker = not mine and ns.Course.Blocker("aim", "aim")
-	if blocker then return Own.autoNote("the " .. tostring(blocker.who) .. " planner holds the arrow") end
-	if mine and (Own.autoStep ~= current or Own.autoC ~= c) then return Own.hereAutoRelease(false, "went back to the guide: its step or the continent changed") end
-	local now, m, n, held = GetTime(), 0, 0, nil
+-- The lines the arrow weighs (fork, split out of Own.hereAutoAim so the On the way list measures with the same
+-- rule): at most Plan.MAX shown lines of the kinds it takes, in ns.StopPlanner with the guide's next stops, through
+-- the held line's stops while it holds one (mine). -> n lines (Own.autoE[1..n]), m guide stops, the held line's index
+-- or nil, and the seconds limit.
+function Own.hereFill(Plan, c, mine, now)
+	local m, n, held = 0, 0, nil
 	local shown = Own.orderOf().pin
 	local limit = tonumber(ns.Get("behavior.whileHereAimSeconds")) or 15
 	if mine then
@@ -19328,6 +19299,111 @@ function Own.hereAutoAim(c, px, py)
 			end
 		end
 	end
+	return n, m, held, limit
+end
+
+-- Plan.Best over the lines Own.hereFill put in, then each shown line's place on the way (Own.hereWay).
+-- -> Plan.Best's first, score, secs, later
+function Own.hereBest(Plan, n, m, px, py, limit)
+	Own.hereOwners(Plan, m, n)
+	-- The step reorder orders the guide's own stops; the arrow that takes lines adds other work to that order.
+	Plan.ownFirst = not Own.reorderOn()
+	local first, score, secs, later = Plan.Best(n, m, px, py, Own.HERE_WINDING / Own.HERE_SPEED, Own.AIM_FLOOR, limit)
+	Own.hereWay(Plan, n)
+	return first, score, secs, later
+end
+
+-- Measure only (Take nearby objectives off, or a guide where the arrow takes nothing): the lines' places on the
+-- way, never a move of the arrow.
+function Own.hereWeigh(Plan, c, px, py, mine)
+	local n, m, _, limit = Own.hereFill(Plan, c, mine, GetTime())
+	Own.hereBest(Plan, n, m, px, py, limit)
+end
+
+-- On the way (fork): for each shown line, the one answer every surface reads to whether the route passes it. Set from
+-- the last Plan.Best (Own.hereBest):
+--   e.way      "now" (its cheapest path of its own is done now, from the player), "later" (after one of the guide's
+--              next stops), "off" (no leg fits the seconds limit) or nil (not weighed: a kind the arrow does not take,
+--              a line of the step on screen, one resting or skipped, or past the Plan.MAX nearest)
+--   e.waySecs  the seconds that path adds (Plan.legSecs), or nil
+--   e.wayLeg   the leg (Plan.leg: 0 now, k after the guide's k-th next stop), or nil
+-- Allocation-free.
+function Own.hereWay(Plan, n)
+	for i = 1, Own.hereOnN do
+		local e = Own.hereOn[i]
+		e.way, e.waySecs, e.wayLeg = nil, nil, nil
+	end
+	for i = 1, n do
+		local e, leg = Own.autoE[i], Plan.leg[i]
+		e.way = leg == nil and "off" or (leg == 0 and "now") or "later"
+		e.waySecs, e.wayLeg = Plan.legSecs[i], leg
+	end
+end
+
+-- The place on the way of the line the arrow holds (Own.hereWay), or nil without one (the scenario kit, the report).
+function Engine.HeldWay()
+	local i = Own.heldIndex()
+	return i and Own.hereOn[i].way or nil
+end
+
+-- How many shown lines are on the way now, later and off (the routing report). -> now, later, off
+function Engine.WayCounts()
+	local a, b, o = 0, 0, 0
+	if not Own.hereVisible() then return a, b, o end
+	for i = 1, Own.hereOnN do
+		local w = Own.hereOn[i].way
+		if w == "now" then a = a + 1 elseif w == "later" then b = b + 1 elseif w == "off" then o = o + 1 end
+	end
+	return a, b, o
+end
+
+-- behavior.whileHereAim: the arrow takes a "While you're here" objective line by itself,
+-- as if the player had clicked it. Of the lines shown (Own.hereOn: objectives, hand-ins and pick-ups) the
+-- ones measured are scored together (ns.StopPlanner): every order of every few of them, by
+-- value for each minute of extra walking on the way the guide leads (Own.hereValue), through the
+-- guide's next stops, at most behavior.whileHereAimSeconds of it in all. The arrow takes the first line of the best
+-- path when that scores AIM_TRIGGER or more (or lies on the way: AIM_FREE seconds) and no path done
+-- after one of the guide's next stops scores AIM_MARGIN times as much, and only while no goal
+-- is aimed (the player's click, a row, an earlier pick stays), outside combat (Own.hereTick) and
+-- with no timed quest running. A hand-in or a pick-up counts as worth the seconds its own line allows
+-- (Own.hereStopValue), and the pick-up's guards (Own.aheadOk, the log's room) hold as for the line.
+-- A line it holds is scored again each poll, through the guide's stops from when the line
+-- was taken (the arrow itself leads to the line now). It goes back to the guide (Own.hereAutoRelease)
+-- when the path scores under AIM_RELEASE, the player walks Course.Reach.DEVIATE yards farther from it than
+-- they got, the guide's step or the continent changed (it plans again at once), and it gives way to
+-- another line only for one that scores AIM_MARGIN times as much, so the arrow does not flip between
+-- two lines. A line also leaves as any other does: its work is done, the player walks off, or the
+-- player dismisses it. True when the arrow took a line or went back to the guide.
+function Own.hereAutoAim(c, px, py)
+	local Plan = ns.StopPlanner
+	if not (Plan and ns.Get("behavior.whileHereAim")) or Own.fastOut() then
+		Own.autoGoal = nil
+		-- Nothing takes a line, but the list still says which lines are on the way (Own.hereWay).
+		if Plan then Own.hereWeigh(Plan, c, px, py, nil) end
+		return false
+	end
+	local mine = Own.autoGoal
+	if mine and aim ~= mine then
+		-- The player, a row or the guide took the arrow, or the line went: it rests, so it is not taken again at once.
+		-- An objective out of sight (a flight, a hearth: the arrow let it go) is taken again once it shows; it rests
+		-- when the player walks off it (Course.Reach.DEVIATE).
+		if aim ~= nil or Own.autoKind ~= "work" then Own.hereAutoRest(mine) end
+		mine, Own.autoGoal = nil, nil
+	end
+	if aim and not mine then
+		Own.hereWeigh(Plan, c, px, py, nil)
+		return Own.autoNote("the arrow is aimed elsewhere (a row, a click or the guide's pick)")
+	end
+	-- Another planner holds the arrow (a trip): nothing is taken until it lets go (Course.Blocker, one rule with
+	-- Course.Move). The list still says which lines are on the way.
+	local blocker = not mine and ns.Course.Blocker("aim", "aim")
+	if blocker then
+		Own.hereWeigh(Plan, c, px, py, nil)
+		return Own.autoNote("the " .. tostring(blocker.who) .. " planner holds the arrow")
+	end
+	if mine and (Own.autoStep ~= current or Own.autoC ~= c) then return Own.hereAutoRelease(false, "went back to the guide: its step or the continent changed") end
+	local now = GetTime()
+	local n, m, held, limit = Own.hereFill(Plan, c, mine, now)
 	if mine and held then
 		local line = Own.autoE[held]
 		local d = line.d
@@ -19345,10 +19421,7 @@ function Own.hereAutoAim(c, px, py)
 			if away then return Own.hereAutoRelease(true, "went back to the guide: you walked away from the line, it rests", true) end
 		end
 	end
-	Own.hereOwners(Plan, m, n)
-	-- The step reorder orders the guide's own stops; the arrow that takes lines adds other work to that order.
-	Plan.ownFirst = not Own.reorderOn()
-	local first, score, secs, later = Plan.Best(n, m, px, py, Own.HERE_WINDING / Own.HERE_SPEED, Own.AIM_FLOOR, limit)
+	local first, score, secs, later = Own.hereBest(Plan, n, m, px, py, limit)
 	local last = Own.autoLast
 	last.n, last.m, last.first, last.score0, last.secs0, last.later, last.held, last.limit = n, m, first, score, secs, later, held, limit
 	last.scored = now
@@ -19652,6 +19725,8 @@ end
 function Engine.Recalibrate()
 	if not guide then return nil end
 	Own.recalAt, Own.recalN = GetTime(), (Own.recalN or 0) + 1
+	-- Nobody holds the arrow and nothing rests, before the planners below choose again (Course.Reset).
+	ns.Course.Reset()
 	Own.autoReset()
 	refreshPlayer()
 	aim = nil
@@ -19706,6 +19781,9 @@ Own.ORDER_KINDS = { accept = true, turnin = true, kill = true, collect = true, i
 -- walked away from until the live step changes (Own.orderDropped).
 Own.orderStates = setmetatable({}, { __mode = "k" })
 function Own.orderOf()
+	-- With no guide open (the last tab closed) there is no state to keep: a fresh one, shown nothing. A claim's `alive`
+	-- asks this after the guide went, and a nil key would be a Lua error.
+	if not guide then return { win = {}, keep = {}, seen = {} } end
 	local st = Own.orderStates[guide]
 	if not st then
 		st = { win = {}, keep = {}, seen = {} }
@@ -24264,7 +24342,8 @@ ns.OnLogin(function()
 	tabsDirty = true
 	ns.Fire("GUIDE_CHANGED", guide.id)
 	evaluate()
-	if offerFrom then ns.Fire("ROUTE_CHOICE", offerFrom) end
+	-- "Next zone: Recommended" (behavior.routeChoice) asks nothing here either: the recommended route is loaded.
+	if offerFrom and ns.Get("behavior.routeChoice") ~= "recommended" then ns.Fire("ROUTE_CHOICE", offerFrom) end
 end)
 
 -- A pack switched off (or on): tabs whose guide is gone close and stay saved

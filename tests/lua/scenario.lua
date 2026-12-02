@@ -58,6 +58,17 @@ end
 
 local function questOf(goal) return goal and goal.quest or nil end
 
+-- How many cards went so far (HEADS_UP_HIDDEN, UI/ClassToast.lua CT.Hide): a card that comes up after the other one
+-- went, between two frames, replaced nothing (the rule no-card-over-card).
+local hides, hideHooked = 0, false
+local function cardHides()
+	if not hideHooked and Polestar.On then
+		hideHooked = true
+		Polestar.On("HEADS_UP_HIDDEN", function() hides = hides + 1 end)
+	end
+	return hides
+end
+
 -- What the player and the route show now.
 local function sample(S)
 	local wp = E.GetWaypoint()
@@ -83,7 +94,9 @@ local function sample(S)
 	-- "trip" is a trip by itself, "player" one the player chose).
 	local CT = Polestar.UI and Polestar.UI.ClassToast
 	local cur = CT and CT.current
-	f.card = cur and cur.kind or false
+	-- A card with no kind of its own is the class quest heads-up (UI/ClassToast.lua CT.Model).
+	f.card = cur and (cur.kind or "classquest") or false
+	f.cardHides = cardHides()
 	f.cardTitle = cur and cur.title or false
 	-- The guide window's banner notice (UI/GuideFrameBanner.lua): its kind, or false.
 	local GF = Polestar.UI and Polestar.UI.GuideFrame
@@ -202,6 +215,8 @@ local function sample(S)
 	if held then
 		f.held = { quest = questOf(held.goal) or held.quest, secs = held.secs or 0, step = held.step, spots = held.goal and held.goal.spots, r = held.goal and held.goal.r }
 		f.held.key = f.held.quest and ("q" .. f.held.quest) or tostring(held.goal)
+		-- Where the On the way list puts the held line (Engine Own.hereWay): "now", "later", "off" or nil.
+		f.held.way = E.HeldWay and E.HeldWay() or nil
 	end
 	return f
 end
@@ -451,9 +466,11 @@ function SCN.play(o)
 	stub.inCombat, w.onTaxi, UnitIsDeadOrGhost = false, false, deadBefore
 	-- What the play covered, so a test can see it was not empty: frames with a held line, with the strip, the arrow's
 	-- places in order, and the quests whose work ended.
-	local stats, last = { held = 0, strip = 0, combat = 0, freeMode = 0, cards = 0, asks = 0, trips = 0, places = {}, closed = {}, kinds = {}, advised = 0, heads = {} }, nil
+	local stats, last = { held = 0, strip = 0, combat = 0, freeMode = 0, cards = 0, asks = 0, trips = 0, places = {}, closed = {}, kinds = {}, advised = 0, heads = {}, ways = {} }, nil
 	for i, f in ipairs(frames) do
 		if f.held then stats.held = stats.held + 1 end
+		-- The On the way list's answers for the held line, by kind ("now", "later", "off", "none").
+		if f.held then stats.ways[f.held.way or "none"] = (stats.ways[f.held.way or "none"] or 0) + 1 end
 		if f.reorder and f.reorder.shown then stats.reorder = (stats.reorder or 0) + 1 end
 		if f.strip then stats.strip = stats.strip + 1 end
 		if f.combat then stats.combat = stats.combat + 1 end
