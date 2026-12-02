@@ -591,6 +591,7 @@ function ARROW.run(o)
 					m.rides = (m.rides or 0) + 1
 				end
 				spend(l.seconds, "work", bucket)
+				m.rideLegs = (m.rideLegs or 0) + 1
 				trace(("%s: %s"):format(l.kind, tostring(l.label)))
 				stand(l.to)
 				landed()
@@ -980,7 +981,9 @@ function ARROW.run(o)
 		-- Walking back and forth between two goals (reversals) is no progress, however far it walks.
 		local real = m.xp .. ":" .. m.handins .. ":" .. tostring(E.GetStepIndex()) .. ":" .. tostring(E.GetGuide() and E.GetGuide().id)
 		if real ~= realKey then realKey, revAt = real, m.reversals end
-		local pk = real .. ":" .. (m.reversals - revAt > 10 and "flip" or tostring(math.floor(yards / 300)))
+		-- A ride the planner led (a flight, a boat, the Hearthstone with the wait for its cooldown) is progress too: the clock
+		-- of a long one runs in one go.
+		local pk = real .. ":" .. (m.reversals - revAt > 10 and "flip" or tostring(math.floor(yards / 300))) .. ":" .. (m.rideLegs or 0)
 		if pk ~= progressKey then progressKey, lastProgress = pk, now end
 		if now - lastProgress > (o.stuckSecs or 900) then
 			local i = E.GetStepIndex()

@@ -100,3 +100,28 @@ fn a_character_that_knows_the_flight_paths_flies_and_one_that_knows_none_walks()
 	assert_eq!(count(&walks, "flights"), 0, "{walks}");
 	assert!(walked(&walks) > walked(&flies), "walks {} s against {} s", walked(&walks), walked(&flies));
 }
+
+#[test]
+fn a_ride_that_outlasts_the_stuck_limit_is_progress() {
+	// A flight from a flight master of Orgrimmar to one in the Barrens takes about a minute and a half with no walk
+	// before it and a short one after: with a limit of 60 s with nothing done, that is no stuck player.
+	let lua = r#"
+ALLNODES = {}
+local from, to
+for _, n in ipairs(Polestar.Nav.GetTravelData().taxi) do
+	if n.c == 1 and (n.mask == nil or n.mask == 3 or n.mask == 2) then ALLNODES[#ALLNODES + 1] = n.id end
+	if n.map == 1454 then from = from or n end
+	if n.map == 1413 then to = to or n end
+end
+Polestar.RegisterGuide({ id = "test/flight", pack = "test", title = "Flight", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "From", goals = { { t = "goto", map = from.map, x = from.x, y = from.y, text = "From" } } },
+	{ title = "To", goals = { { t = "goto", map = to.map, x = to.x + 3, y = to.y, text = "To" } } } } })
+"#;
+	let mut s = Scene::new("Horde", "Tauren", "WARRIOR", 30, "test/flight");
+	s.lua = format!("{TEST_PACK}\n{lua}");
+	s.opts = "known = ALLNODES, stuckSecs = 60,".into();
+	s.seconds = 3600;
+	let m = play(&s);
+	assert!(count(&m, "flights") >= 1 && bucket(&m, "flight") > 40.0, "{m}");
+	assert!(m["stuck"].is_null(), "stuck: {}", m["stuck"]);
+}
