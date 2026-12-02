@@ -998,3 +998,25 @@ fn with_autopilot_on_hardcore_a_hand_in_or_a_pick_up_on_the_way_is_taken_and_the
 	let out = run(&guide("", ON_THE_WAY, ""), HARDCORE, r#"emit(follow(300))"#);
 	assert_eq!(out, vec![json!(["1:1 5:1", 1090])], "the kill is the player's own: the guide walks to the wolves and back");
 }
+
+// The flip the sim thread found (the Human rogue evening, seed 3, 2026-12-02): a work line that scores only as the first stop
+// of a path through a hand-in (the path takes the hand-in's own seconds) was taken, and once held it had only its own
+// allowance, so the path fell over the limit, the arrow gave the line up, took the hand-in alone, and took the line again
+// at every poll. A taken line now keeps the seconds of the path that took it while the limit stays (Own.autoTookSecs).
+#[test]
+fn a_line_taken_through_a_hand_ins_path_stays_held_and_the_arrow_does_not_flip() {
+	let hand = r#"t = "turnin", quest = 60, title = "Candles""#;
+	let step = format!(r#"{{ title = "Maybell", goals = {{ {{ {hand}, npc = 251, npcName = "Maybell Maclure", qlvl = 5, map = 1429, x = 58, y = 62 }} }} }}"#);
+	let out = run(
+		&guide("", "x = 52.6, y = 55", &step),
+		&format!("{ON}\n{XP}; XP[7] = 40; XP[60] = 40"),
+		r#"
+		w.finish(60); stub.fire("QUEST_LOG_UPDATE"); flush()
+		at(50, 60)
+		local changes, last = 0, nil
+		for _ = 1, 40 do stub.advance(0.6); local k = wp(); if k ~= last then changes = changes + 1; last = k end end
+		emit(changes)"#,
+	);
+	// The arrow settles on a stop: a few changes at most (taking the line, then the hand-in), never one for every poll.
+	assert!(out[0].as_u64().unwrap() <= 4, "the arrow flipped between the lines: {out:?}");
+}
