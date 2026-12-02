@@ -1,5 +1,5 @@
 -- The On the way list's look and its one-shot shine (fork, switch fork.onTheWayList; UI/OnTheWayList.lua holds the
--- words). The panel gets a bright bar on its left edge, a soft accent glow behind its rows and a fading rule under its
+-- words). The panel gets a bright bar on its left edge, a faint accent wash behind its rows and a fading rule under its
 -- header, so the list reads as the route's own block. A row that comes new gets one soft sweep of light in the accent;
 -- the row the arrow takes (the held line) gets one in the detour colour (pink: the arrow's row). Nothing loops and
 -- nothing runs per frame (the bar and glow also breathe slowly while the list shows, stopped like the sweeps): the client plays each sweep (an AnimationGroup, made on the first play of a row) and then
@@ -8,31 +8,29 @@
 --
 --   UI.WayFx.Fill(here, play)   called by GF.FillHere after its rows are set: dresses the panel, and with `play` true
 --                               sweeps the rows that came new and the row the arrow took since the last call
---   UI.WayFx.SWEEP              { seconds, width }: the sweep's pace and its light's width, for the tests
+--   UI.WayFx.SWEEP              { seconds, width, alpha }: the sweep's pace and its light's width, for the tests
 
 local ADDON, ns = ...
 local UI, W, Theme = ns.UI, ns.Widgets, ns.Theme
 
 local Fx = {}
 UI.WayFx = Fx
-Fx.SWEEP = { seconds = 0.75, width = 64 }
-Fx.GLOW = { width = 140, alpha = 0.22 }
+Fx.SWEEP = { seconds = 0.75, width = 28, alpha = 0.3 }
+Fx.GLOW = { width = 120, alpha = 0.09 }
 Fx.BAR = 3
 -- The idle breath: the bar and the glow slowly dim and brighten while the list is on screen, so it does not blend in.
 Fx.BREATH = { seconds = 2.2, low = 0.45 }
 
 local function on() return ns.Fork ~= nil and ns.Fork.On("onTheWayList") end
 
--- A texture lit from one colour at `a0` (left) to the same colour at `a1` (right); where the client has no gradient
--- call a flat tint at the mean of the two.
-local function fade(t, r, g, b, a0, a1)
-	if t.SetGradient and CreateColor then
-		t:SetVertexColor(1, 1, 1, 1)
-		t:SetGradient("HORIZONTAL", CreateColor(r, g, b, a0), CreateColor(r, g, b, a1))
-	else
-		t:SetVertexColor(r, g, b, (a0 + a1) / 2)
-	end
+-- A flat tint: the colour at one alpha. No gradient calls: the clients differ (SetGradient with colour objects,
+-- SetGradientAlpha with numbers, an older SetGradient without alpha), and a call a client does not take left the glow
+-- solid white over the rows in game. SetVertexColor is the one call every client has, so every look here is made
+-- of flat, low-alpha tints, the sweep an ADD band.
+local function tint(t, r, g, b, a)
+	t:SetVertexColor(r, g, b, a)
 end
+Fx.Tint = tint
 
 local function quiet()
 	if ns.Anim and ns.Anim.Reduced and ns.Anim.Reduced() then return true end
@@ -92,8 +90,8 @@ local function dress(here, show)
 	if not show then return end
 	local r, g, b = accent()
 	d.bar:SetVertexColor(r, g, b, 0.95)
-	fade(d.glow, r, g, b, Fx.GLOW.alpha, 0)
-	fade(d.rule, r, g, b, 0.7, 0)
+	tint(d.glow, r, g, b, Fx.GLOW.alpha)
+	tint(d.rule, r, g, b, 0.45)
 end
 
 -- One sweep across `frame` in the colour (r, g, b): light entering at the left edge, crossing, gone at the right.
@@ -131,7 +129,7 @@ local function sweep(frame, r, g, b)
 		frame.psSweep = s
 	end
 	if s.group:IsPlaying() then s.group:Stop() end
-	fade(s.tex, r, g, b, 0, 0.45)
+	tint(s.tex, r, g, b, Fx.SWEEP.alpha)
 	s.move:SetOffset(width + Fx.SWEEP.width, 0)
 	s.group:Play()
 end

@@ -1266,6 +1266,9 @@ local function recolor()
 		local c, mine = colors[kind], ownColor(RouteLines.COLOR_KEYS[kind])
 		if mine then
 			c[1], c[2], c[3] = mine[1], mine[2], mine[3]
+		elseif kind == "walk" and T and T.Color and ns.Detour and ns.Detour.TintsArrow() then
+			-- The arrow leads to an On the way line (Core/Detour.lua): the walk wears the detour colour, as the arrow does.
+			c[1], c[2], c[3] = T.Color("detour")
 		elseif T and T.Color then
 			c[1], c[2], c[3] = T.Color(token)
 		else
@@ -1273,6 +1276,12 @@ local function recolor()
 		end
 	end
 	if T and T.Color then under[1], under[2], under[3] = T.Color("scrim") end
+end
+
+-- The walk's colour as drawn now (the detour pink while the arrow leads to an On the way line). -> r, g, b
+function RouteLines.WalkColor()
+	local c = palette.walk or colors.walk
+	return c[1], c[2], c[3]
 end
 
 function RouteLines.Refresh()
@@ -1429,6 +1438,15 @@ ns.On("SETTING_CHANGED", function(path)
 		-- The look alone: the sparkles move, so the next draw shows it.
 		restyle()
 	end
+end)
+
+-- The arrow's line turned to or from the detour pink: the walk's colour again, and the surfaces paint it.
+ns.On("DETOUR_CHANGED", function()
+	if not ns.IsLoggedIn() then return end
+	recolor()
+	revision = revision + 1
+	refreshWorld()
+	refreshMinimap()
 end)
 
 ns.OnLogin(function()

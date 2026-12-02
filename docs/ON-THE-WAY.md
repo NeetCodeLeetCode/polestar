@@ -73,3 +73,10 @@ With the switch on, the panel has a bright bar on its left edge, a soft accent g
 - With reduce motion on or in combat, the breath stops. The bar, glow and rule stay.
 
 The client runs each animation. Nothing runs per frame. The same switch turns the look off.
+
+## One color scheme
+
+- Pink (the theme's `detour` token) means the line the arrow leads to. The first row's stripe, the sweep when the arrow takes a row, the arrow's far color and the map's dotted trail all wear it. With the list on, this holds for a line of any size (`Detour.TintsArrow`). An arrow color the player picked (`nav.arrowColor`) wins.
+- The accent color marks the On the way block itself: bar, glow, header rule and the sweep on a new row.
+- Green marks gains only.
+- Dimmed rows are off the route.

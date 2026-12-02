@@ -13,8 +13,9 @@
 --   Detour.Line() -> d | nil      the On the way record (Core/OnTheWay.lua) of the line the arrow leads to, of any
 --                                 size, or nil: what the window's strip says
 --   Detour.Active() -> d | nil    the same line when it adds Detour.MIN_SECS seconds or more, else nil: the colour cues
---   Detour.TintsArrow() -> bool   the arrow's far colour is the detour's: a route is modified and the player has
---                                 not picked an arrow colour of their own (nav.arrowColor)
+--   Detour.TintsArrow() -> bool   the arrow's far colour is the detour's: a route is modified, or the On the way
+--                                 list's first row is the line the arrow holds, and the player has not picked an
+--                                 arrow colour of their own (nav.arrowColor). The map's dotted trail wears it too
 --   Detour.Clear()                the player ended it (Skip): no hold
 --   event DETOUR_CHANGED          the active line came, changed or went
 
@@ -26,7 +27,7 @@ ns.Detour = Detour
 Detour.MIN_SECS = ns.Bar.FREE_SECS -- seconds of extra walking a line adds at least, as the toast words "right on your way" (Own.AIM_FREE)
 Detour.HOLD = 2 -- seconds a line the arrow let go stays said
 
-local shown, goneAt, shownKey, pending
+local shown, goneAt, shownKey, pending, listHeld
 
 local function keyOf(d)
 	return d and (tostring(d.goal) .. "|" .. table.concat(d.stops or {}, "|")) or nil
@@ -50,7 +51,12 @@ local function evaluate()
 	local d = read()
 	-- A line let go is looked at again when its hold ends.
 	if d and goneAt then Detour.Later(Detour.HOLD + 0.1) end
+	-- The On the way list's first row is a line the arrow holds (fork.onTheWayList): the same pink, whatever its size,
+	-- so the row's stripe, the arrow and the map's dotted trail read as one cue.
+	local E = ns.Engine
+	listHeld = ns.Fork.On("onTheWayList") and E ~= nil and E.ListHoldsArrow ~= nil and E.ListHoldsArrow() or false
 	local key = keyOf(d)
+	if listHeld then key = (key or "") .. "|list" end
 	if key == shownKey then return end
 	shownKey = key
 	ns.Fire("DETOUR_CHANGED", d)
@@ -72,7 +78,7 @@ function Detour.Active()
 end
 
 function Detour.TintsArrow()
-	return big(shown) and type(ns.Get("nav.arrowColor")) ~= "table"
+	return (listHeld == true or big(shown)) and type(ns.Get("nav.arrowColor")) ~= "table"
 end
 
 function Detour.Clear()
@@ -85,9 +91,9 @@ for _, event in ipairs({ "ON_THE_WAY_TOOK", "ON_THE_WAY_DONE", "WAYPOINT_CHANGED
 	-- Nothing to look at while the switch is off and no line is on show; a switch turned off with a line shown
 	-- is seen by the SETTING_CHANGED handler below.
 	ns.On(event, function()
-		if shown ~= nil or ns.Fork.On("onTheWayToast") then Detour.Later(0.05) end
+		if shown ~= nil or listHeld or ns.Fork.On("onTheWayToast") or ns.Fork.On("onTheWayList") then Detour.Later(0.05) end
 	end)
 end
 ns.On("SETTING_CHANGED", function(path)
-	if path == "fork.onTheWayToast" then Detour.Later(0.05) end
+	if path == "fork.onTheWayToast" or path == "fork.onTheWayList" then Detour.Later(0.05) end
 end)

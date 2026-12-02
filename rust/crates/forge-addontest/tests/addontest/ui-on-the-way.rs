@@ -444,6 +444,34 @@ fn the_modified_route_has_its_own_colour_and_the_arrow_wears_it_far_away_only() 
 	assert_eq!(out[0], json!({ "apart": true, "tinted": true, "moved": true, "nearKept": true, "ownWins": true }), "{out:?}");
 }
 
+// One pink for the line the arrow holds, whatever its size: with the list on, the first row's stripe, the arrow and the
+// map's dotted trail (Nav.RGB("arrow") draws it) all wear the detour colour, also for a line too small for the toast.
+#[test]
+fn with_the_list_on_the_arrow_and_trail_wear_the_pink_for_any_held_line_and_the_list_off_keeps_the_gate() {
+	let out = run_real(
+		LIST_ON,
+		r#"
+		local T, N = Polestar.Theme, Polestar.Nav
+		local function same(a, b) return math.abs(a[1] - b[1]) < 0.01 and math.abs(a[2] - b[2]) < 0.01 and math.abs(a[3] - b[3]) < 0.01 end
+		local pink = { T.Color("detour") }
+		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
+		local held = E.ListHoldsArrow()
+		local on = { N.RGB("arrow") }
+		local walkOn = { Polestar.RouteLines.WalkColor() }
+		local small = Polestar.Detour.Active() == nil
+		Polestar.Set("fork.onTheWayList", false); stub.advance(0.6)
+		local off = { N.RGB("arrow") }
+		local walkOff = { Polestar.RouteLines.WalkColor() }
+		emit({ held = held, onPink = same(on, pink), small = small, offPink = same(off, pink), walkOn = same(walkOn, pink), walkOff = same(walkOff, pink) })"#,
+	);
+	assert_eq!(out[0]["held"], true, "the list holds the arrow: {out:?}");
+	assert_eq!(out[0]["onPink"], true, "pink with the list on: {out:?}");
+	assert_eq!(out[0]["walkOn"], true, "the map's dotted walk line is pink too: {out:?}");
+	assert_eq!(out[0]["walkOff"], false, "and plain with the list off: {out:?}");
+	assert_eq!(out[0]["small"], true, "the held line is too small for the toast: {out:?}");
+	assert_eq!(out[0]["offPink"], false, "list off: the old gate keeps a small line plain: {out:?}");
+}
+
 // The routing report says what the player sees of the modified route now, and the gates (UI/RoutingReportOnTheWay.lua).
 #[test]
 fn the_report_says_whether_the_strip_and_the_arrow_color_show_and_the_gates() {

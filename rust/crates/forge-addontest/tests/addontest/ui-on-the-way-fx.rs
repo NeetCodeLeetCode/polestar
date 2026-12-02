@@ -123,6 +123,29 @@ fn the_bar_and_glow_breathe_while_shown_and_stop_with_reduced_motion_combat_or_t
 	assert!(o["reduced"] == o["on"] && o["combat"] == o["on"] && o["off"] == o["on"], "nothing starts while quiet or off: {out:?}");
 }
 
+// The white block: a gradient call some clients do not take left the glow solid white. The look is flat tints only,
+// and none is opaque or white; no gradient call is made at all.
+#[test]
+fn the_look_makes_no_gradient_call_and_every_tint_is_faint_and_never_white() {
+	let out = run(&format!(
+		r#"
+		{NEAR}
+		{WIDEN}
+		local d = H.psFx
+		local regions = {{ d.bar, d.glow, d.rule }}
+		for _, r in ipairs(H.Rows) do if r.psSweep then regions[#regions + 1] = r.psSweep.tex end end
+		local out = {{}}
+		for _, t in ipairs(regions) do local v = {{ t:GetVertexColor() }}; out[#out + 1] = {{ v[1] < 0.99 or v[2] < 0.99 or v[3] < 0.99, v[4] }} end
+		emit({{ tints = out, glow = {{ d.glow:GetVertexColor() }}, rule = {{ d.rule:GetVertexColor() }} }})
+	"#
+	));
+	for t in out[0]["tints"].as_array().unwrap() {
+		assert_eq!(t[0], true, "a tint is not plain white: {out:?}");
+	}
+	assert!(out[0]["glow"][3].as_f64().unwrap() <= 0.15, "the wash is faint: {out:?}");
+	assert!(out[0]["rule"][3].as_f64().unwrap() <= 0.6, "the rule is not opaque: {out:?}");
+}
+
 #[test]
 fn the_look_runs_nothing_per_frame() {
 	let out = run(&format!(
