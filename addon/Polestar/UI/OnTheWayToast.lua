@@ -222,6 +222,13 @@ ns.On("ON_THE_WAY_DONE", function(why)
 	T.Hide()
 end)
 
+-- The open window's On the way list took the line in its first row (fork): the row says it, so the toast goes.
+ns.On("WHILE_HERE_CHANGED", function()
+	if not (f and f:IsShown() and UI.WayNames and UI.WayNames()) then return end
+	answered("let go", "the On the way list names it")
+	T.Hide()
+end)
+
 -- Autopilot's hands off turned on with the toast up: the arrow and the strip decide, nothing is left to skip.
 ns.On("SETTING_CHANGED", function(path)
 	if (path == "" or path == "behavior.fastestXp") and ns.Hands and ns.Hands.On() then T.Hide() end

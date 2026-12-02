@@ -636,3 +636,48 @@ fn the_report_says_the_list_s_counts_and_whether_its_first_row_is_the_arrow_s_li
 	let off = out[1].as_str().unwrap_or_default();
 	assert!(off.starts_with("On the way list (switch off, the panel is While you're here): ") && !off.contains("first row"), "{out:?}");
 }
+
+// The list's first row can take the held line between two layouts of the window (a poll weighs it on the way, or the
+// arrow takes it back within the strip's hold), and the list then redraws only itself when its height stays. The
+// strip and the toast read the list's answer again on its change (WHILE_HERE_CHANGED), so one place names the line.
+#[test]
+fn with_the_list_on_the_strip_and_toast_step_aside_when_the_list_takes_the_line_between_layouts() {
+	let out = run(
+		LIST_ON,
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local UI, GF = Polestar.UI, Polestar.UI.GuideFrame
+		local names = UI.WayNames
+		-- The list does not hold the line at the last layout: the strip says it.
+		UI.WayNames = function() return false end
+		GF.Layout()
+		local before = strip()
+		-- The list takes it: only its change event comes.
+		UI.WayNames = names
+		Polestar.Fire("WHILE_HERE_CHANGED")
+		emit({ before = before, strip = strip(), names = UI.WayNames() })"#,
+	);
+	assert_eq!(out[0], json!({ "before": "Route now: Kobold Vermin, then Young Wolf", "strip": false, "names": true }), "the strip goes when the row names the line: {out:?}");
+}
+
+#[test]
+fn with_the_list_on_a_toast_up_goes_when_the_list_takes_its_line() {
+	let out = run(
+		LIST_ON,
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local UI = Polestar.UI
+		local names = UI.WayNames
+		UI.WayNames = function() return false end
+		UI.OnTheWayToast.Show(E.HeldLine())
+		stub.advance(0.1)
+		local before = toast() ~= false
+		UI.WayNames = names
+		Polestar.Fire("WHILE_HERE_CHANGED")
+		stub.advance(0.6)
+		emit({ before = before, toast = toast(), names = UI.WayNames() })"#,
+	);
+	assert_eq!(out[0], json!({ "before": true, "toast": false, "names": true }), "the toast goes when the row names the line: {out:?}");
+}
