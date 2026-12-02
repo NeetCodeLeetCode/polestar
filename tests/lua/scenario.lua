@@ -222,8 +222,11 @@ local function sample(S)
 			f.rows[i] = { way = v.way or "none", leg = v.wayLeg or 0, held = v.wayHeld == true, live = v.step == f.step, wide = v.wayWide == true }
 		end
 	end
+	-- Why the arrow that takes nearby objectives last took or let go of a line (the Course's log).
+	local CL = Polestar.Course and Polestar.Course.Last and Polestar.Course.Last("aim")
+	f.aimWhy = CL and CL.why or false
 	if held then
-		f.held = { quest = questOf(held.goal) or held.quest, secs = held.secs or 0, step = held.step, spots = held.goal and held.goal.spots, r = held.goal and held.goal.r }
+		f.held = { quest = questOf(held.goal) or held.quest, secs = held.secs or 0, step = held.step, spots = held.goal and held.goal.spots, goal = held.goal, r = held.goal and held.goal.r }
 		f.held.key = f.held.quest and ("q" .. f.held.quest) or tostring(held.goal)
 		-- Where the On the way list puts the held line (Engine Own.hereWay): "now", "later", "off" or nil.
 		f.held.way = E.HeldWay and E.HeldWay() or nil
@@ -238,7 +241,18 @@ SCN.sample = sample
 -- its edge, 0 inside), else the arrow's place. A player on that ground is at the line.
 function SCN.reach(f, x, y)
 	local held = f.held
-	local best = held and held.spots and SCN.edge(held.spots, x, y) or nil
+	local spots = held and held.spots
+	-- A camp the arrow left as cleared (Engine.SpotLeft, Own.wayDwell) holds no work: it is no ground of the line, and
+	-- with every camp cleared the line has none left to stand at.
+	if spots and E.SpotLeft then
+		local open = {}
+		for _, sp in ipairs(spots) do
+			if not E.SpotLeft(held.goal, sp) then open[#open + 1] = sp end
+		end
+		if not open[1] then return nil end
+		spots = open
+	end
+	local best = spots and SCN.edge(spots, x, y) or nil
 	if not best and f.arrow then best = math.max(0, SCN.yards(x, y, f.arrow.x, f.arrow.y) - ((held and held.r) or 0)) end
 	return best
 end

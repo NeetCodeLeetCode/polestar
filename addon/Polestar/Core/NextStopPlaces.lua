@@ -15,9 +15,9 @@
 --                            (Engine.SuggestFor) as a place of kind "guide": its quests left for the level and the trip to
 --                            the first. ns.NextStop.Rank weighs it before any place in the world.
 --   Places.Plan(guideSecs?) -> place | nil   the plan the player is on, a place of kind "plan" for ns.NextStop.Rank's
---                            state.plan: the open guide's quests from its live step (one entry, `count` quests, while the
---                            guide is not outgrown) and the log's open quests in the player's zone that the guide does not
---                            name. guideSecs: the seconds to the guide's own arrow, its trip. nil when there is nothing.
+--                            state.plan: the open guide's quests from its live step (one entry, `count` quests, valued
+--                            at the character's level, outgrown or not) and the log's open quests in the player's zone
+--                            that the guide does not name. guideSecs: the seconds to the guide's own arrow, its trip. nil when there is nothing.
 --   Places.Build(from?, guide?) -> places, here   the places for ns.NextStop.Rank: a zone each, and in the zone the
 --                            player is in a hub each; `here`: the hub the player stands at (an entry of `places`), or nil
 --                            guide: { map, x, y, f, secs } the guide's own arrow and the seconds to it. A zone place
@@ -245,6 +245,45 @@ end
 
 Places.HANDIN_SECS = 60 -- seconds to hand in a finished quest of the log: a first guess, as WORK_SECS is
 
+local function goalsOf(step)
+	return type(step) == "table" and type(step.goals) == "table" and step.goals or {}
+end
+
+-- The work guide g holds for the character from step `from` on (the first by default): { quest, ... } as Places.Scan's
+-- (XP for the level, Places.WORK_SECS each), its quests not done, not grey, at most Places.ABOVE levels above and not
+-- blocked for a planner (Lookup.PlannerBlock); and where its first such quest's goal stands { map, x, y, f }. The one
+-- yardstick for a guide: the open one (Places.Plan) and the guide for the level (Places.LevelGuide).
+local function guideWork(g, p, from)
+	local C, K, Lk = Codex(), ns.Compat, ns.Lookup
+	local quests, seen, at = {}, {}, nil
+	local grey = greyLevel(p.level)
+	-- The guide's work is what it starts, and what the player already carries: a quest it only hands in or works was
+	-- given elsewhere (Sample for Helbrim in Undercity, on the Barrens guide), and cannot be picked up on the way in.
+	local starts = {}
+	for _, step in ipairs(g.steps or {}) do
+		for _, goal in ipairs(goalsOf(step)) do
+			if goal.t == "accept" and goal.quest then starts[goal.quest] = true end
+		end
+	end
+	local steps = g.steps or {}
+	for si = from or 1, #steps do
+		for _, goal in ipairs(goalsOf(steps[si])) do
+			local id = goal.quest
+			local rec = id and not seen[id] and (starts[id] or K.IsOnQuest(id)) and C and C.Quest and C.Quest(id)
+			if rec then
+				seen[id] = true
+				local xp = not K.IsQuestCompleted(id) and rec.level and rec.level > grey and rec.level <= p.level + Places.ABOVE
+					and not Lk.PlannerBlock(rec, p) and percent(rec, p.level)
+				if xp then
+					quests[#quests + 1] = { xp = xp, secs = Places.WORK_SECS, level = rec.level, id = id }
+					if not at and goal.map and goal.x and goal.y then at = { map = goal.map, x = goal.x, y = goal.y, f = goal.f } end
+				end
+			end
+		end
+	end
+	return quests, at
+end
+
 -- The quests guide g names from step `from` on (its accepts, works and hand-ins): { [quest] = true }.
 local function guideQuests(g, from)
 	local out = {}
@@ -267,13 +306,13 @@ function Places.Plan(guideSecs)
 	local live = g and E.GetLiveStep and E.GetLiveStep()
 	local G = ns.Guides
 	local full = g and live and G and G.Get and G.Get(g.id) or g
-	-- The open guide, unless it is behind the character (Engine.Outgrown): a guide the player is past the top of still
-	-- has its own work, and its own pace says how much (Levels.Pace).
-	if full and live and E.Outgrown and not E.Outgrown(g, K.GetPlayerInfo()) and Lv.ForGuide then
-		local ok, s = pcall(Lv.ForGuide, full.id, Lv.Player and Lv.Player() or nil, live)
-		if ok and s and (s.quests or 0) > 0 and (s.questXP or 0) > 0 then
-			quests[#quests + 1] = { xp = s.questXP / bar * 100, secs = s.quests * Places.WORK_SECS, count = s.quests, guide = true }
-		end
+	-- The open guide, outgrown or not, by the yardstick of the guide for the level (guideWork): its quests from the live
+	-- step that Skip grey quests keeps. An outgrown guide's quests that still pay are a plan to beat, so the guide for the
+	-- level must pay NextStop.LEAVE_MARGIN times them (Durotar's level 15 quests at 16, the real-data evenings).
+	if full and live and not (E.Outgrown and E.Outgrown(g, K.GetPlayerInfo())) then
+		local work, xp = guideWork(full, p, live), 0
+		for _, q in ipairs(work) do xp = xp + q.xp end
+		if xp > 0 then quests[#quests + 1] = { xp = xp, secs = #work * Places.WORK_SECS, count = #work, guide = true } end
 		named = guideQuests(full, live)
 	end
 	-- The log's own open quests here, that the guide does not name: their work is here too.
@@ -340,43 +379,6 @@ end
 ---------------------------------------------------------------------------
 -- The guide for the level
 ---------------------------------------------------------------------------
-
--- The work guide g holds for the character: { quest, ... } as Places.Scan's (XP for the level, Places.WORK_SECS each),
--- its quests not done, not grey, at most Places.ABOVE levels above and not blocked for a planner (Lookup.PlannerBlock);
--- and where its first such quest's goal stands { map, x, y, f }.
-local function goalsOf(step)
-	return type(step) == "table" and type(step.goals) == "table" and step.goals or {}
-end
-
-local function guideWork(g, p)
-	local C, K, Lk = Codex(), ns.Compat, ns.Lookup
-	local quests, seen, at = {}, {}, nil
-	local grey = greyLevel(p.level)
-	-- The guide's work is what it starts, and what the player already carries: a quest it only hands in or works was
-	-- given elsewhere (Sample for Helbrim in Undercity, on the Barrens guide), and cannot be picked up on the way in.
-	local starts = {}
-	for _, step in ipairs(g.steps or {}) do
-		for _, goal in ipairs(goalsOf(step)) do
-			if goal.t == "accept" and goal.quest then starts[goal.quest] = true end
-		end
-	end
-	for _, step in ipairs(g.steps or {}) do
-		for _, goal in ipairs(goalsOf(step)) do
-			local id = goal.quest
-			local rec = id and not seen[id] and (starts[id] or K.IsOnQuest(id)) and C and C.Quest and C.Quest(id)
-			if rec then
-				seen[id] = true
-				local xp = not K.IsQuestCompleted(id) and rec.level and rec.level > grey and rec.level <= p.level + Places.ABOVE
-					and not Lk.PlannerBlock(rec, p) and percent(rec, p.level)
-				if xp then
-					quests[#quests + 1] = { xp = xp, secs = Places.WORK_SECS, level = rec.level, id = id }
-					if not at and goal.map and goal.x and goal.y then at = { map = goal.map, x = goal.x, y = goal.y, f = goal.f } end
-				end
-			end
-		end
-	end
-	return quests, at
-end
 
 -- The guide for the character's level once the open guide is behind them: past its top level (Course.Standing "past"
 -- above the top, or "outgrown"), and the guide to go on with (Engine.SuggestFor) is another one with work. A place of

@@ -2633,6 +2633,14 @@
    ]
   },
   {
+   "id": "fork.sessionLog",
+   "kind": "toggle",
+   "label": "Session log",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "fork.setupPage",
    "kind": "toggle",
    "label": "Setup page in Install",

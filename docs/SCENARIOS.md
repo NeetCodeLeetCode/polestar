@@ -21,7 +21,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 
 | Rule | The promise |
 |---|---|
-| `no-release-at-target` | The arrow does not hand a held line back while the player is on its ground and its work is open. |
+| `no-release-at-target` | The arrow does not hand a held line back while the player is on its ground and its work is open. A camp the arrow left as cleared (`Engine.SpotLeft`) is no ground. |
 | `reorder-keeps-the-step-at-work` | The step reorder does not hand its shown step back for a walk away while the player stands at one of the step's open goals. |
 | `no-flip-flop` | The arrow does not go to A, B, A within 30 seconds unless work ended or the player left the arrow. |
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
@@ -88,7 +88,7 @@ The evenings play the shipped guides with the arrow player on the same data, thr
 - A scenario rule breaks, the player is stuck, or a rule of the arrow player breaks.
 - Autopilot earns under 0.85 times the plain guide's XP a minute in the same evening. The XP of a level jump is left out of both.
 
-A guide can lead past the Codex slice, as the Durotar guide does into Tirisfal Glades. The arrow player pays such a quest by the guide's level for it. The Codex then answers for that quest with the same level and reward, so Next stop sees the work that the player is paid for.
+A guide can lead past the Codex slice, as the Durotar guide does into Tirisfal Glades. The arrow player pays such a quest by the guide's level for it. The Codex then answers for that quest with the same level and reward, from the open guide or any listed guide. Next stop then sees the work that the player is paid for, in Silverpine Forest too.
 
 `SCENARIO_SEEDS` and `SCENARIO_SCALE` work as in random evenings.
 

@@ -14,6 +14,12 @@ node tools/score-report.js report.txt --build 0628446bf --log scorecards.jsonl -
 node tools/score-report.js --history scorecards.jsonl
 ```
 
+The tools also read the session log's saved file, `Polestar_SessionLog.lua` (docs/SESSION-LOG.md). Each session is scored as one report that holds every change of the session. `--session <n>` scores one session.
+
+```sh
+node tools/score-report.js Polestar_SessionLog.lua --log scorecards.jsonl
+```
+
 The report has no build hash. If you do not pass `--build`, the build is `unknown`. Words around the report in the file are ignored. The tool reads from the title line to the end of the Log block. Give `-` as the file to read standard input.
 
 With `--log`, the tool adds one JSON line for each report. If the log already holds the same report under the same build, the tool skips it. With `--md`, the tool writes the log as a Markdown page: totals for each build, then each report.
@@ -34,7 +40,7 @@ With `--log`, the tool adds one JSON line for each report. If the log already ho
 
 ## Limits
 
-- A report covers a few minutes. The arrow log keeps the last 16 changes. Compare builds over many reports, not one.
+- A pasted report covers a few minutes. The arrow log keeps the last 16 changes. Compare builds over many reports, not one. A session from the session log covers the whole session.
 - An entry with no arrow ends the target before it. If the log holds none, the last target runs until the moment of the report.
 - A flip can be right. A new quest in reach can change the best target.
 

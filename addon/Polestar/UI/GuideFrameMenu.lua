@@ -182,9 +182,9 @@ ns.UI.GuideFrame.Part(function(GF)
 			tip = L["Opens a report of what the arrow and the step order weighed, with your settings, selected for Ctrl+C. It holds no character name, realm, guild, account, party names or chat."],
 			onClick = function() UI.ShowRoutingReport() end })
 		-- Forget what the report shows of the past (the arrow's changes, Next stop's looks, the Recalibrate count).
-		add({ text = L["Clear routing report"], icon = "reset", disabled = not (UI.RoutingReport and UI.RoutingReport.Clear),
+		add({ text = L["Clear routing report"], icon = "reset", color = "danger", disabled = not (UI.RoutingReport and UI.RoutingReport.AskClear),
 			tip = L["Forgets the arrow's recent changes, Next stop's looks and the Recalibrate count in the routing report. The arrow, the guide and your settings stay as they are."],
-			onClick = function() UI.RoutingReport.Clear() end }) end
+			onClick = function() UI.RoutingReport.AskClear() end }) end
 		-- The flight games (Maps/Arcade.lua): the chosen one, else the first there.
 		local game = ns.Arcade and ns.Arcade.MenuGame()
 		if game then

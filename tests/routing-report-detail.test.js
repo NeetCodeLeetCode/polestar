@@ -220,10 +220,14 @@ test('/polestar routing clear forgets the arrow log, Next stop\'s looks and the 
 		Polestar.Set("behavior.stepReorder", true)
 		local before = { log = #AL.Entries(), last = Polestar.NextStopLog.Last() ~= nil, shown = Polestar.NextStopLog.Shown() ~= nil }
 		Polestar.RunCommand("routing clear")
+		-- It asks first: nothing goes until Clear is pressed.
+		local asked = { shown = PolestarModal:IsShown(), log = #AL.Entries() }
+		stub.mouseClick(PolestarModal.Box.Action, {})
 		stub.advance(1)
-		emit({ before = before, log = #AL.Entries(), last = Polestar.NextStopLog.Last() == nil, shown = Polestar.NextStopLog.Shown() == nil,
+		emit({ before = before, asked = asked, log = #AL.Entries(), last = Polestar.NextStopLog.Last() == nil, shown = Polestar.NextStopLog.Shown() == nil,
 			cleared = cleared, trip = N.Trip() ~= nil, setting = Polestar.Get("behavior.stepReorder"), copyShown = PolestarCopy ~= nil and PolestarCopy:IsShown() })`);
 	assert.ok(out.before.log >= 1 && out.before.last && out.before.shown, 'there was history to clear');
+	assert.deepEqual(out.asked, { shown: true, log: out.before.log }, 'the dialog asks before anything is cleared');
 	assert.deepEqual([out.log, out.last, out.shown, out.cleared], [0, true, true, 1]);
 	assert.equal(out.trip, true, 'the trip the arrow is on stays');
 	assert.equal(out.setting, true, 'settings stay');
@@ -264,8 +268,20 @@ test('the guide window\'s menu has a Clear routing report row next to Copy routi
 			if it.text == "Copy routing report" then copy = i end
 			if it.text == "Clear routing report" then clear = i end
 		end
-		emit({ copy = copy, clear = clear, enabled = clear and got[clear].disabled ~= true, tip = clear and got[clear].tip ~= nil })`);
+		local AL = N.ArrowLog
+		N.SetTarget(1429, 50, 50, "Camp")
+		stub.advance(1)
+		local had = #AL.Entries()
+		got[clear].onClick()
+		local asked = PolestarModal:IsShown()
+		stub.mouseClick(PolestarModal.Box.Cancel, {})
+		local kept = #AL.Entries()
+		emit({ copy = copy, clear = clear, enabled = clear and got[clear].disabled ~= true, tip = clear and got[clear].tip ~= nil,
+			danger = clear and got[clear].color == "danger", asked = asked, had = had, kept = kept })`);
 	assert.equal(out.clear, out.copy + 1);
+	assert.equal(out.danger, true, 'the row reads as one that removes something, as the resets do');
+	assert.equal(out.asked, true, 'the row asks first');
+	assert.ok(out.had >= 1 && out.kept === out.had, 'Keep it clears nothing');
 	assert.equal(out.enabled, true);
 	assert.equal(out.tip, true);
 });

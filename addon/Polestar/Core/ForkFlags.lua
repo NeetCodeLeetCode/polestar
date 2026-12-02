@@ -6,8 +6,10 @@
 --   a feature that always runs: a setting fork.<id> (on by default). Its hook asks Fork.On("<id>") and
 --   keeps the behavior of upstream when it reads false.
 --
---   Fork.Add(spec) -> spec   spec = { id, group, label, help, search, order, key?, off?, kind?, default? }
+--   Fork.Add(spec) -> spec   spec = { id, group, label, help, search, order, key?, off?, kind?, default?, needs? }
 --                            default = false: a switch with no setting of its own that starts off
+--                            needs = "<id>": the switch works only while that switch is on; the page greys its row
+--                            out and says so (Fork.Needs)
 --   Fork.On(id) -> bool      the feature is on; an id nobody registered reads on
 --   Fork.List(group?) -> { spec, ... }   in order, all or one group's
 --   Fork.GROUPS              { { key, label }, ... } the page's sections
@@ -65,6 +67,14 @@ function Fork.On(id)
 	end
 	if s.default == false then return v == true end
 	return v ~= false
+end
+
+-- The switch `id` waits for, when that one is off: its spec. nil when `id` needs none or that one is on.
+function Fork.Needs(id)
+	local s = byId[id]
+	local need = s and s.needs and byId[s.needs]
+	if need and not Fork.On(s.needs) then return need end
+	return nil
 end
 
 function Fork.List(group)
@@ -189,6 +199,9 @@ Fork.Add({ id = "resetEverything", group = "window", order = 41, label = L["Rese
 Fork.Add({ id = "routingReport", group = "window", order = 42, label = L["Routing report"],
 	help = L["Copy routing report in the guide menu and /polestar routing. Off: neither is there."],
 	search = "routing report, report, arrow log, next stop log, debug, copy" })
+Fork.Add({ id = "sessionLog", group = "window", order = 42, default = false, needs = "routingReport", label = L["Session log"],
+	help = L["Keeps a play session's routing reports and a timeline of each arrow, guide and step change in a file of its own, with no character name. The game writes the file when you log out or type /reload. /polestar mark notes a moment. Off: nothing is kept."],
+	search = "session log, record, recorder, file, saved variables, routing report, timeline, mark, long session" })
 Fork.Add({ id = "courseClaims", group = "fixes", order = 26, label = L["Only one feature moves the arrow at a time"],
 	help = L["While one feature leads the arrow (the step order or a nearby objective), another waits. Off: each moves the arrow as it did."],
 	search = "course, claim, planner, reorder, flip, arrow, hold" })

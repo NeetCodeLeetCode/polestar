@@ -31,7 +31,7 @@ SCN.rule("no-release-at-target",
 		if ended and ended >= p.t - 1 then return end -- done, or the player pressed Skip
 		local d = SCN.reach(p, f.x, f.y)
 		if d and d <= SCN.AT then
-			return ("the arrow let go of %s while the player was %d yd from its ground and its work was open"):format(p.held.key, math.floor(d))
+			return ("the arrow let go of %s while the player was %d yd from its ground and its work was open (%s)"):format(p.held.key, math.floor(d), tostring(f.aimWhy))
 		end
 	end)
 

@@ -4,7 +4,7 @@
 -- character's level, is where it was, and it goes on there. The addon's own pick (the race's first guide, caught up
 -- from there, or the guide for the level) starts a character like that in a zone it left long ago, and it walks back
 -- for quests it skipped. With fewer than R.MIN_HELD quests of one guide in the log, a character past its race's first
--- guide (Engine.Outgrown) with a log quest of a guide it outgrew starts in the guide for its level (Guides.Suggest):
+-- guide (Engine.Outgrown) with a log quest of a guide it outgrew starts in the guide to go on with (Engine.SuggestFor):
 -- the addon's own pick starts from the first guide, and its catch-up stops in that outgrown guide (a finished quest to
 -- hand in), so the arrow leads back there. Else the addon's own pick stands, and its catch-up goes through the guides
 -- to where the character is.
@@ -111,7 +111,7 @@ function R.Start(player, engine, guides)
 	local top = list[1]
 	if not (top and top.held >= R.MIN_HELD) then
 		local first = guides.Get(guides.FirstGuide() or "")
-		local fit = first and engine.Outgrown(first, player) and outgrownHolds(player, engine, guides) and guides.Suggest()
+		local fit = first and engine.Outgrown(first, player) and outgrownHolds(player, engine, guides) and engine.SuggestFor(first)
 		local g = fit and guides.Get(fit)
 		if not g then return nil end
 		top = nil

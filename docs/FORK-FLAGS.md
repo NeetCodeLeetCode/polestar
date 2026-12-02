@@ -21,6 +21,7 @@ sections by its `group` in `Core/ForkFlags.lua`. Its id and its setting do not c
 
 - `ns.Fork.Add{ id, group, label, help, search, order, key?, off?, kind? }` adds a switch.
 - `ns.Fork.On(id)` is true when the feature is on. An id nobody added reads on.
+- `needs = "<id>"` in `Add` names a switch that this one waits for. If that switch is off, the page greys the row out and its tooltip says "Turn on <label> first." `ns.Fork.Needs(id)` gives that switch, or nil.
 - `ns.Fork.List(group?)` lists the switches in order. `ns.Fork.GROUPS` lists the page's sections.
 - `ns.Fork.AllOff()` and `ns.Fork.Defaults()` are the page's two buttons.
 
@@ -56,6 +57,7 @@ and the page row to `settings-controls.json`.
 | firstLoginPick | Start where the quest log is, with the first-login card | `Engine.StartingGuide` |
 | resetEverything | Reset everything | `Engine.ResetProgress`, the menu row |
 | routingReport | Copy routing report | the menu row, `/polestar routing`, the Course decision log, the guide, step and arrow change logs (`Core/GuideLog.lua`), `Course.Stats` |
+| sessionLog | Session log, off by default: a play session's timeline and routing reports in a saved file of its own (`docs/SESSION-LOG.md`). It needs routingReport. | `UI/RoutingReportSession.lua` loads the folder `Polestar_SessionLog`, which listens to `ROUTING_LOGGED` |
 | courseClaims | Only one feature moves the arrow at a time | `Own.move` in `Engine.lua` |
 | liveOrder | The next goals of the guide in the order that pays XP soonest, built from the character as it is now | `Own.liveOn` in `Own.orderFill` and `Own.orderPoll`, `Core/Course/Solve.lua` |
 | setupPage | The setup page of Install: Recommended, Customize, Power user (`docs/SETUP-PAGE.md`) | `pageList` in `UI/Welcome.lua` through `WEL.Kit.Pages`, `UI/WelcomeSetup.lua` |

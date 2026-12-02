@@ -1298,6 +1298,30 @@ fn the_plan_counts_the_guides_quests_from_the_live_step_and_the_logs_quests_here
 	assert_eq!(out["trip"], 400, "{out}");
 }
 
+// The open guide is weighed by the yardstick of the guide for the level (Places.LevelGuide): its quests the player can
+// take on the way, those it starts or the player carries. A hand-in of a quest given elsewhere (Sample for Helbrim on
+// the Barrens guide) is no work of the plan. The real-data evenings: with two yardsticks, the Barrens cleared a guide
+// past its top that still paid, and a Tauren at 18 left Silverpine Forest across the sea.
+#[test]
+fn the_plan_weighs_the_open_guide_by_the_yardstick_of_the_guide_for_the_level() {
+	let out = run(r#"
+		Polestar.RegisterGuide({ id = "test/plan-yardstick", pack = "test", title = "Plan yardstick", minLevel = 18, maxLevel = 25, steps = {
+			{ title = "Far away", goals = { { t = "goto", map = 9003, x = 50, y = 50, text = "Far camp" } } },
+			{ title = "Errand", goals = { { t = "accept", quest = 7101, title = "Merrow's Errand", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 } } },
+			{ title = "Errand done", goals = { { t = "turnin", quest = 7101, title = "Merrow's Errand", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 } } },
+			{ title = "Given elsewhere", goals = { { t = "turnin", quest = 7102, title = "A Letter", npc = 5102, npcName = "Courier", map = 9002, x = 62, y = 40 } } },
+		} })
+		Polestar.Set("lookup.enabled", true)
+		E.SetGuide("test/plan-yardstick"); stub.advance(1)
+		local plan = Polestar.NextStop.Places.Plan(400)
+		local r = { parts = {} }
+		for _, q in ipairs(plan and plan.quests or {}) do
+			r.parts[#r.parts + 1] = q.guide and ("guide:" .. q.count) or ("log:" .. tostring(q.id))
+		end
+		emit(r)"#);
+	assert_eq!(out["parts"], json!(["guide:1"]), "the quest the guide starts, not the hand-in of one given elsewhere: {out}");
+}
+
 // Merrow Fields' quests that count for Next stop: { quests, stops }, or false when Merrow Fields is not a place.
 const MERROW: &str = r#"
 local P = Polestar.NextStop.Places
@@ -1441,6 +1465,28 @@ fn past_the_guides_top_the_guide_for_the_level_is_suggested_on_the_banner_once_f
 	assert_eq!(out["guide"], "test/past", "it asks, it does not switch: {out}");
 }
 
+// The guide to go on with (Engine.SuggestFor) is the open guide's own next guide when it fits the character's level too,
+// though another guide for the level is nearer: the route the guide's author wrote goes on there. The real-data
+// evenings: the Durotar guide goes on to Silverpine Forest, and a Tauren at 16 sent to the Barrens next door earned
+// 161 to 291 XP a minute against 303 to 443 there.
+#[test]
+fn the_guide_to_go_on_with_is_the_open_guides_own_next_guide_when_it_fits_the_level() {
+	let out = run(&format!(
+		r#"
+		{PAST}
+		Polestar.RegisterGuide({{ id = "test/pastnext", pack = "test", title = "Far Reach", minLevel = 19, maxLevel = 23, steps = {{
+			{{ title = "Far camp", goals = {{
+				{{ t = "accept", quest = 7105, title = "Far Errand", npc = 5105, npcName = "Ranger Hale", map = 9003, x = 50, y = 50 }},
+			}} }},
+		}} }})
+		Polestar.Guides.Get("test/past").next = "test/pastnext"
+		E.SetGuide("test/past"); stub.advance(1)
+		emit({{ nearest = Polestar.Guides.Suggest(), goOn = E.SuggestFor(Polestar.Guides.Get("test/past")) }})"#
+	));
+	assert_eq!(out["nearest"], "test/merrowq", "the nearer guide for the level: {out}");
+	assert_eq!(out["goOn"], "test/pastnext", "the open guide's own next guide fits the level too: {out}");
+}
+
 // The guide for the level counts the quests it starts and those the player carries. Vann's Trail is only handed in there
 // (given elsewhere, as Sample for Helbrim is given in Undercity for the Barrens): it counts once the player has it.
 #[test]
@@ -1556,4 +1602,33 @@ fn an_outgrown_guides_near_arrow_does_not_keep_the_card_away() {
 		emit({{ card = card() and card().title or false }})"#
 	));
 	assert_eq!(out["card"], "Go to Merrow Fields", "{out}");
+}
+
+// One owner for a trip (the routing review of 2026-12-02, findings 1 and 2): a trip by itself ends only by its owner,
+// the player's Back or its arrival. A step change (the reorder's step, a goal done on the road) does not end it, and
+// its claim lives as long as the trip does, not 60 seconds, so no other planner moves the arrow under it.
+#[test]
+fn a_trip_by_itself_outlives_a_step_change_and_its_claim_lasts_as_long_as_the_trip() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		E.SetGuide("test/fields"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		look()
+		local function state()
+			local h = Polestar.Course.Holder()
+			return {{ trip = Polestar.Nav.Trip() ~= nil, holder = h and h.who or false }}
+		end
+		local r = {{ start = state() }}
+		Polestar.Fire("STEP_CHANGED", E.GetStepIndex()); stub.advance(1)
+		r.step = state()
+		stub.advance(70)
+		r.late = state()
+		emit(r)"#
+	));
+	assert_eq!(out["start"], json!({ "trip": true, "holder": "trip" }), "{out}");
+	assert_eq!(out["step"], json!({ "trip": true, "holder": "trip" }), "a step change does not end the trip: {out}");
+	assert_eq!(out["late"], json!({ "trip": true, "holder": "trip" }), "the claim lives while the trip does: {out}");
 }
