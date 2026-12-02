@@ -22,7 +22,6 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 |---|---|
 | `no-release-at-target` | The arrow does not hand a held line back while the player is on its ground and its work is open. |
 | `no-flip-flop` | The arrow does not go to A, B, A within 30 seconds unless work ended or the player left the arrow. |
-| `strip-follows-held-line` | While the arrow holds a line big enough for the strip, the Route now strip shows. |
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |
 | `no-card-while-busy` | A Next stop card, a Route advice card or a trip by itself does not start while the player is in combat, dead, in an instance or on a flight. |
@@ -34,9 +33,9 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `free-leaves-out-quests` | Free mode's arrow never leads to a quest the player left out. |
 | `free-pin-first` | A pinned quest in the log is the quest Free mode's arrow leads to. |
 | `free-arrow-in-log` | Free mode's arrow never leads to a quest that is not in the log. |
-| `arrow-target-visible` (pending) | Whenever the arrow leads to a line it took, the strip says where. It stays pending until the fix lands. |
+| `arrow-target-visible` | Whenever the arrow leads to a line it took, of any size, the strip in the guide window says where. |
 
-`HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule runs only in a test that names it, so the default set stays green.
+`HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule (the `pending` option of `SCN.rule`) runs only in a test that names it, so the default set stays green.
 
 ## Add a rule
 

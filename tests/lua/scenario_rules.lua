@@ -59,19 +59,6 @@ SCN.rule("no-flip-flop",
 		return ("the arrow went %s, %s, %s in %d s with no work done"):format(runs[3].key, runs[2].key, runs[1].key, math.floor(f.t - leftA))
 	end)
 
-SCN.rule("strip-follows-held-line",
-	"while the arrow holds a line big enough for the strip, the Route now strip shows",
-	function(f, h)
-		if not (f.held and f.held.secs >= (f.stripSecs or 0)) then return end
-		if not (Polestar.Fork and Polestar.Fork.On("onTheWayToast")) then return end
-		-- Held and big enough on this frame and the two before it (a second and a half), yet no strip.
-		for i = 0, 2 do
-			local x = prev(h, i)
-			if not (x and x.held and x.held.key == f.held.key and not x.strip) then return end
-		end
-		return ("the arrow held %s for 1.5 s with no Route now strip"):format(f.held.key)
-	end)
-
 SCN.rule("no-new-line-while-blocked",
 	"the arrow takes no objective while the player is dead, in an instance, on a timed quest or hearthing",
 	function(f, h)
@@ -96,14 +83,14 @@ SCN.rule("arrow-target-visible",
 	"whenever the arrow leads to a line it took, the strip in the guide window says where",
 	function(f, h)
 		if not f.held then return end
+		if not (Polestar.Fork and Polestar.Fork.On("onTheWayToast")) then return end
 		-- The window draws a moment after the arrow moves: a second (two frames) of grace.
 		for i = 0, 1 do
 			local x = prev(h, i)
 			if not (x and x.held and x.held.key == f.held.key and not x.uiStrip) then return end
 		end
 		return ("the arrow led to %s for a second and the strip was hidden"):format(f.held.key)
-	end,
-	{ pending = "the strip shows for a line that adds under 3 s (thread: Show the arrow's current task in the guide window)" })
+	end)
 
 -- The cards and the trip by itself (Core/Hands.lua, UI/NextStopCard.lua, UI/RouteAdviceCard.lua).
 -- The bar a change of place must clear, as the user set it (Core/Bar.lua holds the addon's copy, Bar.LEAVE): a mutation of the
