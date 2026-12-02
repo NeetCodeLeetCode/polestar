@@ -6,6 +6,10 @@
 --   Places.Live(quests) -> quests   the quests still to pick up: not in the log, not done
 --   Places.Stops(place, from?) -> stops   the pick-up stops of a hub or zone place, one for each giver, nearest
 --                            first from `from` (the place's own point when none): { npc, name, map, x, y, f, quests }
+--   Places.Plan(guideSecs?) -> place | nil   the plan the player is on, a place of kind "plan" for ns.NextStop.Rank's
+--                            state.plan: the open guide's quests from its live step (one entry, `count` quests, while the
+--                            guide is not outgrown) and the log's open quests in the player's zone that the guide does not
+--                            name. guideSecs: the seconds to the guide's own arrow, its trip. nil when there is nothing.
 --   Places.Build(from?, guide?) -> places, here   the places for ns.NextStop.Rank: a zone each, and in the zone the
 --                            player is in a hub each; `here`: the hub the player stands at (an entry of `places`), or nil
 --                            guide: { map, x, y, f, secs } the guide's own arrow and the seconds to it. A zone place
@@ -190,6 +194,59 @@ function Places.Stops(place, from)
 		out[#out + 1], at = s, s
 	end
 	return out
+end
+
+---------------------------------------------------------------------------
+-- The plan the player is on
+---------------------------------------------------------------------------
+
+Places.HANDIN_SECS = 60 -- seconds to hand in a finished quest of the log: a first guess, as WORK_SECS is
+
+-- The quests guide g names from step `from` on (its accepts, works and hand-ins): { [quest] = true }.
+local function guideQuests(g, from)
+	local out = {}
+	for si = from or 1, #(g.steps or {}) do
+		local step = g.steps[si]
+		for _, goal in ipairs(type(step) == "table" and type(step.goals) == "table" and step.goals or {}) do
+			if goal.quest then out[goal.quest] = true end
+		end
+	end
+	return out
+end
+
+function Places.Plan(guideSecs)
+	local E, Lv, K = ns.Engine, ns.Levels, ns.Compat
+	local p = ns.Lookup.PlayerInfo()
+	local bar = Lv and Lv.LEVEL_XP and Lv.LEVEL_XP[p.level]
+	if not (bar and bar > 0) then return nil end
+	local quests, named = {}, {}
+	local g = E and E.GetGuide and E.GetGuide()
+	local live = g and E.GetLiveStep and E.GetLiveStep()
+	local G = ns.Guides
+	local full = g and live and G and G.Get and G.Get(g.id) or g
+	-- The open guide, unless it is behind the character (Engine.Outgrown): a guide the player is past the top of still
+	-- has its own work, and its own pace says how much (Levels.Pace).
+	if full and live and E.Outgrown and not E.Outgrown(g, K.GetPlayerInfo()) and Lv.ForGuide then
+		local ok, s = pcall(Lv.ForGuide, full.id, Lv.Player and Lv.Player() or nil, live)
+		if ok and s and (s.quests or 0) > 0 and (s.questXP or 0) > 0 then
+			quests[#quests + 1] = { xp = s.questXP / bar * 100, secs = s.quests * Places.WORK_SECS, count = s.quests, guide = true }
+		end
+		named = guideQuests(full, live)
+	end
+	-- The log's own open quests here, that the guide does not name: their work is here too.
+	local C, zone = Codex(), K.GetUnitZone and K.GetUnitZone("player")
+	for _, id in ipairs(K.GetLogQuests and K.GetLogQuests() or {}) do
+		id = type(id) == "table" and id.id or id
+		local rec = C and C.Quest and C.Quest(id)
+		local xp = rec and percent(rec, p.level)
+		if xp and not named[id] and zone and rec.zone == zone then
+			local ready = K.IsQuestReadyForTurnIn and K.IsQuestReadyForTurnIn(id)
+			quests[#quests + 1] = { xp = xp, secs = ready and Places.HANDIN_SECS or Places.WORK_SECS, level = rec.level, id = id }
+		end
+	end
+	if #quests == 0 then return nil end
+	local name = g and (g.title or g.id) or "your quests"
+	return { id = "plan", kind = "plan", name = name, tripSecs = quests[1].guide and guideSecs or 0, quests = quests }
 end
 
 ---------------------------------------------------------------------------

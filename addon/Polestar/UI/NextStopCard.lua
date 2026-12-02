@@ -557,11 +557,18 @@ function NSC.Look()
 	local places, here = Places.Build(nil, gwp and secs and { map = gwp.map, x = gwp.x, y = gwp.y, f = gwp.f, secs = secs } or nil)
 	if not places then return note("no places built", ctx) end
 	local p = ns.Lookup.PlayerInfo()
+	-- The plan the player is on (the open guide from its live step, the log's quests here) is what a place must beat:
+	-- nothing to pick up here is not nothing to do here (the report of 2026-12-02 left a guide on pace and 20 log quests).
 	local state = { level = p.level, hardcore = ns.FastestXP.Hardcore(), group = GetNumGroupMembers and GetNumGroupMembers() or 1,
-		dungeons = ns.Get("behavior.dungeons"), here = here, guideMap = NSC.GuideZone() }
+		dungeons = ns.Get("behavior.dungeons"), here = here, guideMap = NSC.GuideZone(), plan = Places.Plan(secs) }
 	local r = NS.Rank(state, places)
 	ctx.level, ctx.hardcore, ctx.group, ctx.dungeons, ctx.here, ctx.places, ctx.ranking = state.level, state.hardcore, state.group, state.dungeons, here, places, r
+	ctx.plan = state.plan
 	local top = r.top
+	if top and top.reason == NS.STAY and top.place.kind == "plan" then
+		note("no card: going on with the guide and your log pays enough; another place must pay 1.5 times as much", ctx)
+		return hideOurs()
+	end
 	if not top or top.reason == NS.STAY then note("no card: staying here pays the most", ctx) return hideOurs() end
 	if top.reason == NS.GUIDE then note("no card: no other zone pays enough more than the open guide's own zone", ctx) return hideOurs() end
 	ctx.key = format("%d:%s", p.level, tostring(top.place.id))

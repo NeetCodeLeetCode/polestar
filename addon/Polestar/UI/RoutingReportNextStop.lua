@@ -14,6 +14,7 @@ local ROWS_SHOWN, ROWS_LATEST, EXCLUDED_NAMES = 10, 6, 6
 
 local function place(e)
 	local p = e.place
+	if p.kind == "plan" then return ("going on: %s and the log's quests here"):format(tostring(p.name)) end
 	local kind = p.kind == "zone" and "zone" or p.kind == "dungeon" and "dungeon" or "hub"
 	local where = (p.zone and p.kind ~= "zone") and (", in " .. tostring(p.zone)) or ""
 	return ("%s (%s%s)"):format(tostring(p.name), kind, where)
@@ -28,7 +29,7 @@ local function why(e, r, NS)
 				stay and stay.rate > 0 and F.fixed(e.rate / stay.rate) or "many", stay and F.fixed(stay.rate, 2) .. " a minute" or "rate", F.fixed(NS.LEAVE_MARGIN))
 		elseif e.reason == NS.STAY then
 			local best = r.ranked[2]
-			return "chosen: staying here; " .. (best and ("the best other place, %s, pays %s a minute, under %s times the %s of staying"):format(
+			return (e.place.kind == "plan" and "chosen: going on with the plan; " or "chosen: staying here; ") .. (best and ("the best other place, %s, pays %s a minute, under %s times the %s of staying"):format(
 				tostring(best.place.name), F.fixed(best.rate, 2), F.fixed(NS.LEAVE_MARGIN), F.fixed(e.rate, 2)) or "no other place has a quest")
 		end
 		local best = r.ranked[1] ~= top and r.ranked[1] or nil
@@ -65,7 +66,7 @@ local function why(e, r, NS)
 end
 
 local function rowLine(i, e, r, NS)
-	local trip = e == r.stay and 0 or (e.place.tripSecs or 0)
+	local trip = (e == r.stay and e.place.kind ~= "plan") and 0 or (e.place.tripSecs or 0)
 	local work = e.minutes * 60 - trip
 	return ("  %d. %s%strip %d s + work %d s = %s min%s%d quest%s%s%s of a level%s%s a minute%s%s"):format(
 		i, place(e), SEP, floor(trip + 0.5), floor(work + 0.5), F.fixed(e.minutes), SEP, e.quests, e.quests == 1 and "" or "s", SEP,

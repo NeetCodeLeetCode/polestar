@@ -1200,3 +1200,36 @@ fn a_paused_trip_hears_the_notices_back_and_waits_out_another_planners_claim() {
 	assert_eq!(out["refused"], false, "refused while the reorder holds the arrow: {out}");
 	assert_eq!(out["after"], "Scout Merrow", "the trip goes on once the claim ends: {out}");
 }
+
+// The plan the player is on (Places.Plan): the open guide's quests from its live step, while it is not outgrown, and the
+// log's open quests in the player's zone the guide does not name. A log quest of another zone is not here.
+const PLAN_GUIDE: &str = r#"
+Polestar.RegisterGuide({ id = "test/plan", pack = "test", title = "Plan", minLevel = 18, maxLevel = 25, steps = {
+	{ title = "Far away", goals = { { t = "goto", map = 9003, x = 50, y = 50, text = "Far camp" } } },
+	{ title = "Errand", goals = { { t = "accept", quest = 7101, title = "Merrow's Errand", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 } } },
+	{ title = "Errand done", goals = { { t = "turnin", quest = 7101, title = "Merrow's Errand", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 } } },
+} })
+"#;
+
+#[test]
+fn the_plan_counts_the_guides_quests_from_the_live_step_and_the_logs_quests_here() {
+	let out = run(&format!(
+		r#"
+		{PLAN_GUIDE}
+		Polestar.Set("lookup.enabled", true)
+		w.completed[7006] = nil; w.completed[7104] = nil
+		w.accept(7006, {{}}, "Rat Problem")
+		w.accept(7104, {{}}, "Vann's Trail")
+		E.SetGuide("test/plan"); stub.advance(1)
+		local P = Polestar.NextStop.Places
+		local plan = P.Plan(400)
+		local r = {{ kind = plan and plan.kind or false, trip = plan and plan.tripSecs, parts = {{}} }}
+		for _, q in ipairs(plan and plan.quests or {{}}) do
+			r.parts[#r.parts + 1] = q.guide and ("guide:" .. q.count) or ("log:" .. tostring(q.id))
+		end
+		emit(r)"#
+	));
+	assert_eq!(out["kind"], "plan", "{out}");
+	assert_eq!(out["parts"], json!(["guide:1", "log:7006"]), "the guide's quest, and the log's quest of this zone only: {out}");
+	assert_eq!(out["trip"], 400, "{out}");
+}
