@@ -123,6 +123,33 @@ fn the_bar_and_glow_breathe_while_shown_and_stop_with_reduced_motion_combat_or_t
 	assert!(o["reduced"] == o["on"] && o["combat"] == o["on"] && o["off"] == o["on"], "nothing starts while quiet or off: {out:?}");
 }
 
+// The white block: on a client whose SetGradient takes no colour objects, the glow stayed solid white over the rows.
+#[test]
+fn a_client_with_another_gradient_call_never_leaves_a_texture_solid_white() {
+	let out = run(r#"
+		local Fx = Polestar.UI.WayFx
+		local function tex() return CreateFrame("Frame"):CreateTexture() end
+		-- Older call: used with the alpha numbers.
+		local a = tex(); local got
+		a.SetGradientAlpha = function(_, ...) got = { ... } end
+		Fx.Fade(a, 0.1, 0.2, 0.3, 0.4, 0)
+		-- A SetGradient that rejects the colour objects: the flat tint, with a low alpha.
+		local b = tex(); b.SetGradientAlpha = false; b.SetGradient = function() error("bad argument") end
+		Fx.Fade(b, 0.1, 0.2, 0.3, 0.4, 0)
+		local bv = { b:GetVertexColor() }
+		-- No gradient call at all.
+		local c = tex(); c.SetGradientAlpha = false; c.SetGradient = false; Fx.Fade(c, 0.1, 0.2, 0.3, 0.4, 0)
+		local cv = { c:GetVertexColor() }
+		emit({ got = got, b = bv, c = cv })
+	"#);
+	assert_eq!(out[0]["got"], json!(["HORIZONTAL", 0.1, 0.2, 0.3, 0.4, 0.1, 0.2, 0.3, 0]), "the older call gets the numbers: {out:?}");
+	for k in ["b", "c"] {
+		let v = out[0][k].as_array().unwrap();
+		assert_eq!(v[3].as_f64().unwrap(), 0.2, "{k}: a flat tint at the mean alpha, not opaque: {out:?}");
+		assert!(v[0].as_f64().unwrap() < 0.5, "{k}: not white: {out:?}");
+	}
+}
+
 #[test]
 fn the_look_runs_nothing_per_frame() {
 	let out = run(&format!(

@@ -23,16 +23,22 @@ Fx.BREATH = { seconds = 2.2, low = 0.45 }
 
 local function on() return ns.Fork ~= nil and ns.Fork.On("onTheWayList") end
 
--- A texture lit from one colour at `a0` (left) to the same colour at `a1` (right); where the client has no gradient
--- call a flat tint at the mean of the two.
+-- A texture lit from one colour at `a0` (left) to the same colour at `a1` (right). The client's gradient call differs:
+-- the older clients (Classic among them) have SetGradientAlpha(orientation, r, g, b, a, r, g, b, a) and a SetGradient
+-- that takes plain numbers without alpha; the newer have SetGradient(orientation, colorMin, colorMax). Passing the
+-- wrong form leaves the texture's white vertex colour solid, a white block over the row (the bug this guards). So the
+-- calls run under pcall and, if none takes, the texture gets a flat tint at the mean alpha, never opaque white.
 local function fade(t, r, g, b, a0, a1)
-	if t.SetGradient and CreateColor then
+	local done = false
+	if t.SetGradientAlpha then
+		done = pcall(t.SetGradientAlpha, t, "HORIZONTAL", r, g, b, a0, r, g, b, a1)
+	elseif t.SetGradient and CreateColor then
 		t:SetVertexColor(1, 1, 1, 1)
-		t:SetGradient("HORIZONTAL", CreateColor(r, g, b, a0), CreateColor(r, g, b, a1))
-	else
-		t:SetVertexColor(r, g, b, (a0 + a1) / 2)
+		done = pcall(t.SetGradient, t, "HORIZONTAL", CreateColor(r, g, b, a0), CreateColor(r, g, b, a1))
 	end
+	if not done then t:SetVertexColor(r, g, b, (a0 + a1) / 2) end
 end
+Fx.Fade = fade
 
 local function quiet()
 	if ns.Anim and ns.Anim.Reduced and ns.Anim.Reduced() then return true end
