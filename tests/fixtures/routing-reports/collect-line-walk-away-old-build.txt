@@ -1,0 +1,30 @@
+Polestar routing report
+Arrow source: an objective the arrow took by itself (Take nearby objectives)
+Arrow target: Collect Riptear's Heart · Tirisfal Glades (map 1420 @80.60,46.80) · 10 yd straight, 2 s (0:02) by the travel planner · step 53 (guide step -4) goal 9915601 (collect, quest 99156)
+Arrow state: arrived · 0 yd to the next point of its route
+Guide goal: step 39 (guide step 47) goal 1 (turnin, quest 91921) · Turn in “Return to Quinn (Again)” · Silverpine Forest (map 1421 @53.38,12.70 live) · 2123 yd straight, 177 s (2:57) by the travel planner
+The arrow is NOT on the guide's goal · the arrow's target is 175 s nearer than the guide's goal by the travel planner
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: none
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: none
+Arrow chain 4, an objective the arrow took: holding the line of quest 99156 · THE ARROW FOLLOWS THIS
+Arrow chain 5, the guide's own goal: step 39 (guide step 47) goal 1 (turnin, quest 91921)
+Guide window banner: none
+Arrow changes, oldest first (the last 16 kept):
+  14:24:52 (4:06 ago) · the guide's own next goal · Turn in “Return to Quinn (Again)” · Silverpine Forest (map 1421 @53.38,12.70 live) · step 39 (guide step 47) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget
+  14:27:49 (70 s ago) · an objective the arrow took by itself (Take nearby objectives) · Collect Riptear's Heart · Tirisfal Glades (map 1420 @76.90,49.20 live) · step 53 (guide step -4) goal 9915601 · because took the first line of the best path · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget
+  14:28:05 (53 s ago) · the guide's own next goal · Turn in “Return to Quinn (Again)” · Silverpine Forest (map 1421 @53.38,12.70 live) · step 39 (guide step 47) goal 1 · because went back to the guide: you walked away from the line, it rests · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget
+  14:28:51 (7 s ago) · an objective the arrow took by itself (Take nearby objectives) · Collect Riptear's Heart · Tirisfal Glades (map 1420 @80.60,46.80 live) · step 53 (guide step -4) goal 9915601 · because Recalibrate · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget
+Who moved things: guide changes: 1 by you (a click), 4 by the addon on its own · step changes: 1 by you (a click), 5 by the addon on its own
+Course decisions: the last 32, newest first (the log keeps 32)
+  14:28:51 aim aim done quest 99156: took a line
+      numbers: age 0, best 10.7, limit 15, lines 1, margin 1.3, release 1.5, secs 18.4, stops 4, trigger 3
+      wrote: step -4, quest 99156, goal collect, line work, 10 yd away
+  14:28:05 aim aim released: went back to the guide: you walked away from the line, it rests
+      numbers: age 1, best 12.2, limit 15, lines 1, margin 1.3, release 1.5, secs 15, stops 4, trigger 3
+      won q:99156:work (aim): xp 5.1, work 15s, walk 0s, score 12.2
+  14:28:05 course rested: q:99156:work rests until the live step changes: you walked away from it
+  14:27:49 aim aim done quest 99156: took a line
+      numbers: age 0, best 7.7, limit 15, lines 1, margin 1.3, release 1.5, secs 29.7, stops 4, trigger 3
+      wrote: step -4, quest 99156, goal collect, line work, 46 yd away
+Build stamp: 395164b7

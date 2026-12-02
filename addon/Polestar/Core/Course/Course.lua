@@ -284,6 +284,18 @@ function Course.Walked(id, why)
 	return Course.Rest(id, n >= 2 and "area" or "step", why)
 end
 
+-- Forget the rests whose id starts with `prefix` (a planner's reset: Recalibrate), and how long a "time" rest has left.
+function Course.Unrest(prefix)
+	for id in pairs(rests) do
+		if id:sub(1, #prefix) == prefix then rests[id] = nil end
+	end
+end
+
+function Course.RestLeft(id)
+	local r = id and rests[id]
+	return r and r.till and Course.Rested(id) and math.max(0, r.till - now()) or 0
+end
+
 function Course.Rested(id)
 	local r = id and rests[id]
 	if not r then return false end

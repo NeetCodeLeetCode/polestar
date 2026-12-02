@@ -19605,7 +19605,8 @@ function Engine.Recalibrate()
 	-- With the reorder on, the steps are chosen again too: the step on screen goes back to the live one.
 	if Own.reorderOn() then
 		local st = Own.orderOf()
-		st.pin, st.plan, st.min, st.cool, st.key, st.rest, st.drop = nil, nil, nil, 0, nil, nil, nil
+		st.pin, st.plan, st.min, st.key, st.rest = nil, nil, nil, nil, nil
+		ns.Course.Unrest(Own.orderRestId())
 		Own.liveGoal, Own.liveStep = nil, nil
 		if pin then Own.view(nil) end
 	end
@@ -19643,16 +19644,17 @@ Own.ORDER_RELEASE = 5 -- seconds saved under which the shown step goes back to t
 Own.ORDER_KINDS = { accept = true, turnin = true, kill = true, collect = true, interact = true, talk = true, goto = true, note = true, complete = true, use = true }
 -- The state of each tab's guide (one `st` per guide object, so a second tab never reads another one's):
 --   pin   the step this module put on screen        plan  the steps in the order shown, while one is
---   min   the nearest yards the player got to it     cool  the time before which it takes nothing (a rest)
+--   min   the nearest yards the player got to it     minN  how many places that was measured to (Course.Reach.Away)
 --   key, win  the window of steps and what it was built for
 --   rest  the plan taken last, kept after its first step is done: the XP order takes no longer in all than it
 --   keep, seen  that plan as an order of the window (reused)
---   drop, dropLive  the step the player walked away from and the live step then (Own.orderDropped)
+-- Its rests are the Course's (Own.orderRestId): the whole module for REST_SECS after a hand-back, and the step the player
+-- walked away from until the live step changes (Own.orderDropped).
 Own.orderStates = setmetatable({}, { __mode = "k" })
 function Own.orderOf()
 	local st = Own.orderStates[guide]
 	if not st then
-		st = { cool = 0, win = {}, keep = {}, seen = {} }
+		st = { win = {}, keep = {}, seen = {} }
 		Own.orderStates[guide] = st
 	end
 	return st
@@ -19897,8 +19899,10 @@ function Own.orderRelease(cool)
 	st.pin, st.plan, st.min, st.rest = nil, nil, nil, nil
 	Own.liveGoal, Own.liveStep = nil, nil
 	if cool then
-		st.cool = GetTime() + ns.Course.REST_SECS
-		st.drop, st.dropLive = was, computed
+		-- Handed back for a walk away: nothing is taken for REST_SECS, and the step walked away from stays out until the
+		-- live step changes (the Course's "step" rest).
+		ns.Course.Rest(Own.orderRestId("cool"), "time", st.why)
+		if was then ns.Course.Rest(Own.orderRestId(was), "step", st.why) end
 	end
 	if was and pin == was then
 		Own.move("reorder", "view", nil, st.why, function() Own.view(nil) end, nil, Own.orderDetail(st))
@@ -19909,8 +19913,14 @@ end
 
 -- Whether step s is the one the player walked away from while the guide is still live on the same step: it is
 -- not shown again until the live step changes or Recalibrate, so the window does not go back and forth.
-function Own.orderDropped(st, s)
-	return st.drop == s and st.dropLive == computed
+function Own.orderDropped(s)
+	return (ns.Course.Rested(Own.orderRestId(s)))
+end
+
+-- The id of this guide's reorder rests in the Course's store: `which` a step (that step rests), "cool" (the module rests),
+-- or nothing (the prefix of them all, for a reset).
+function Own.orderRestId(which)
+	return "reorder:" .. guide.id .. ":" .. (which ~= nil and tostring(which) or "")
 end
 
 -- Yards from the player to where window unit i is worked, and how many places that counts: the nearest edge of any open
@@ -20127,7 +20137,7 @@ function Own.orderPoll(c, px, py)
 		-- The live order lets the goal go only for a better first one (what the order that starts with this goal saves over
 		-- the guide's also counts the units after it, so it cannot say that the guide's order is as good).
 		if not mine or (mine - Order.cost) * per >= Own.ORDER_SWITCH or (not live and (Order.base - mine) * per < Own.ORDER_RELEASE) then
-			if best ~= 1 and not (live and win[best].s == computed) and saved >= Own.ORDER_TAKE and not Own.orderDropped(st, win[best].s) then
+			if best ~= 1 and not (live and win[best].s == computed) and saved >= Own.ORDER_TAKE and not Own.orderDropped(win[best].s) then
 				st.why = "moved to another first step: it saves more than the shown one"
 				return Own.orderTakeAt(Order, win, best, n, live, c, px, py)
 			end
@@ -20141,11 +20151,11 @@ function Own.orderPoll(c, px, py)
 		st.why = (best == 1 or (live and win[best].s == computed)) and "the guide's own order walks least" or "the best order saves too little"
 		return moved
 	end
-	if GetTime() < st.cool then
+	if ns.Course.Rested(Own.orderRestId("cool")) then
 		st.why = "resting after a hand-back"
 		return moved
 	end
-	if Own.orderDropped(st, win[best].s) then
+	if Own.orderDropped(win[best].s) then
 		st.why = "you walked away from the step that walks least: it comes back when the live step changes"
 		return moved
 	end
@@ -20326,7 +20336,7 @@ function Engine.RoutingState()
 	if guide and r.on and Own.everyStep(guide) then r.why = "this guide keeps its own order (not a leveling guide)" end
 	if st then
 		r.shown = st.pin
-		r.rest = st.cool and st.cool > now and math.floor(st.cool - now + 0.5) or 0
+		r.rest = math.floor(ns.Course.RestLeft(Own.orderRestId("cool")) + 0.5)
 		if st.plan and st.pin then
 			r.plan = {}
 			for k = 1, #st.plan do r.plan[k] = st.plan[k] end

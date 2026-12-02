@@ -41,6 +41,15 @@ test('a reorder rest that ends once the saving falls under the bar is no fault',
 	assert.deepEqual(lintReport(text), []);
 });
 
+test('a collect line let go as a walk away 16 s after it was taken, by a build before the nearest-edge fix, breaks no-quick-walk-away', () => {
+	// Build 395164b7 measured a held objective to its spot centre: at the line (walk 0 s) it still handed the line back.
+	const faults = lintReport(read('collect-line-walk-away-old-build.txt'));
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.equal(faults[0].rule, 'no-quick-walk-away');
+	assert.equal(faults[0].at, '14:28:05');
+	assert.match(faults[0].msg, /16 s after it took it/);
+});
+
 test('an arrow that goes back to its first place by itself within 30 s breaks no-flip-flop', () => {
 	// The guide's goal, the vermin, the guide's goal again 21 s later, the last change for no walk away.
 	const text = read('quick-walk-away.txt')

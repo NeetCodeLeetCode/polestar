@@ -324,3 +324,29 @@ fn the_course_has_one_walk_away_rule_for_every_planner() {
 	);
 	assert_eq!(out, vec![json!([100, 1, false]), json!([20, false]), json!([20, false]), json!([20, true]), json!([200, 2, false]), json!(60)]);
 }
+
+// The reorder rests in the Course's store like the arrow does: after a walk away the module rests for REST_SECS
+// ("time") and the step walked away from until the live step changes ("step"); Recalibrate forgets both.
+#[test]
+fn the_reorders_rests_are_the_courses_and_recalibrate_forgets_them() {
+	let out = run(
+		"",
+		&way_back(),
+		ON,
+		r#"
+		local function rests()
+			local out = {}
+			for _, r in ipairs(Polestar.Course.Rests()) do out[#out + 1] = r.id .. " " .. r.scope end
+			return out
+		end
+		emit(shown()); emit(rests())
+		-- Far off to the east: more than 60 yd past the nearest the player got to the step shown.
+		at(90.0, 10.0)
+		emit(shown()); emit(rests())
+		stub.advance(35)
+		emit(rests())
+		E.Recalibrate()
+		emit(rests())"#,
+	);
+	assert_eq!(out, vec![json!(2), json!({}), json!(1), json!(["reorder:test/order:2 step", "reorder:test/order:cool time"]), json!(["reorder:test/order:2 step"]), json!({})]);
+}
