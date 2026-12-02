@@ -11853,7 +11853,7 @@ end
 -- first guide when the character did quests in it, so placement goes
 -- through the guides from there to where they are, for them to see; else
 -- the guide for their level (Guides.Suggest).
-function Engine.StartingGuide()
+function Own.startingPick()
 	if not player then refreshPlayer() end
 	-- A character that has played goes on where its quest log is (Core/Reroute.lua).
 	local back = ns.Reroute and ns.Fork.On("firstLoginPick") and ns.Reroute.Start(player, Engine, Guides)
@@ -11862,6 +11862,18 @@ function Engine.StartingGuide()
 	local g = first and Guides.Get(first)
 	if g and Own.doneIn(g) > 0 then return first end
 	return Guides.Suggest()
+end
+
+function Engine.StartingGuide()
+	local id = Own.startingPick()
+	-- Autopilot handing over by itself (UI/NextStopCard.lua NSC.HandsOver): a pick the character is past opens as the
+	-- guide Next stop would hand over to (Places.LevelGuideFor, the same rule), not one it leaves a moment later.
+	local NSC, P = ns.UI and ns.UI.NextStopCard, ns.NextStop and ns.NextStop.Places
+	if id and NSC and NSC.HandsOver and NSC.HandsOver(true) and P and P.LevelGuideFor then
+		local to = P.LevelGuideFor(Guides.Get(id))
+		if to then return to end
+	end
+	return id
 end
 
 -- Start guide (the guide window with no guide, the welcome): opens
