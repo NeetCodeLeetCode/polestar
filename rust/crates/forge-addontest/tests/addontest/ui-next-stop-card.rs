@@ -846,6 +846,42 @@ fn a_switch_by_itself_opens_the_guide_for_the_level_and_back_reopens_the_one_it_
 	assert_eq!(back["ok"], true);
 }
 
+// A switch from a guide the character outgrew hands over in the same tab, as the end of a guide does, so Autopilot
+// leaves no outgrown tabs behind. A full row of tabs never stops it: before, Engine.OpenTab refused a seventh tab, the
+// switch fell through to a trip and the outgrown guide stayed open. Back puts the old guide back in that tab.
+#[test]
+fn a_switch_from_an_outgrown_guide_takes_its_tab_even_with_every_tab_open_and_back_puts_it_back() {
+	let play = |extra: &str| {
+		run(&format!(
+			r#"
+		{OUTGROWN}
+		{FIELDS}
+		E.SetGuide("test/low"); stub.advance(1)
+		{extra}
+		local function tabs() local n = 0 for _ in pairs(E.TabIds()) do n = n + 1 end return n end
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		local before = tabs()
+		look()
+		local r = {{ before = before, guide = E.GetGuide().id, tabs = tabs(), low = E.TabIds()["test/low"] or false }}
+		if CT.current and CT.current.act then CT.current.act.run() end
+		stub.advance(1)
+		r.back, r.backTabs = E.GetGuide().id, tabs()
+		emit(r)"#
+		))
+	};
+	let one = play("");
+	assert_eq!(one["guide"], "test/merrow", "{one}");
+	assert_eq!(one["tabs"], one["before"], "the guide for the level took the outgrown guide's tab: {one}");
+	assert_eq!(one["low"], false, "{one}");
+	assert_eq!(one["back"], "test/low", "{one}");
+	assert_eq!(one["backTabs"], one["before"], "Back put the old guide back in the same tab: {one}");
+	let full = play(r#"for _, id in ipairs({ "test/far", "test/zone", "test/near", "test/fields", "test/dungeon" }) do E.OpenTab(id, false) end stub.advance(1)"#);
+	assert_eq!(full["before"], 6, "{full}");
+	assert_eq!(full["guide"], "test/merrow", "a full row of tabs does not stop the switch: {full}");
+	assert_eq!(full["tabs"], 6, "{full}");
+}
+
 #[test]
 fn a_trip_or_a_point_of_the_players_stops_the_trip_by_itself() {
 	let out = run(&format!(
