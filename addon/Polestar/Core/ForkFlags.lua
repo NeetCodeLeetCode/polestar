@@ -190,8 +190,8 @@ Fork.Add({ id = "courseClaims", group = "fixes", order = 26, label = L["Only one
 	help = L["While one feature leads the arrow (the step order or a nearby objective), another waits. Off: each moves the arrow as it did."],
 	search = "course, claim, planner, reorder, flip, arrow, hold" })
 Fork.Add({ id = "setupPage", group = "window", order = 43, label = L["Setup page in Install"],
-	help = L["Install has a page where you pick Recommended, Customize or Power user. An account that had its Install sees that page once. Off: neither shows."],
-	search = "setup, install, welcome, recommended, customize, power user, autopilot, first run" })
+	help = L["Install asks how you want to level: Autopilot, Free mode or Custom. An account that had its Install sees that page once. Off: neither shows."],
+	search = "setup, install, welcome, mode, autopilot, free mode, custom, recommended, first run" })
 Fork.Add({ id = "menuGroups", group = "window", order = 44, label = L["Fold the guide menu"],
 	help = L["The guide window's menu keeps the rows you use most in view and puts quest tools, other tools and the resets under headers that open and close. Off: one flat list."],
 	search = "menu, guide window, fold, collapse, group, tools, reset, clean" })

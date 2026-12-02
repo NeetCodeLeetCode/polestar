@@ -319,7 +319,7 @@ test('Install greets a new character on a profile that saw the beta notice, walk
 	assert.equal(out.first, true);
 	// Groups and dungeons: group quests, and the fork's Dungeon quests row (UI/DungeonOffer.lua) while dungeons in the
 	// route are held back (Core/Init.lua's ns.dungeonRoute).
-	assert.deepEqual(out.pages, ['Hello, Testchar', 'How do you want to play?', 'Questing', 'Targeting', 'Groups and dungeons', 'Your route', 'Your look', out.guide], 'the last page names the suggested guide');
+	assert.deepEqual(out.pages, ['Hello, Testchar', 'How do you want to level?', 'Questing', 'Targeting', 'Groups and dungeons', 'Your route', 'Your look', out.guide], 'the last page names the suggested guide');
 	assert.equal(out.next, false, 'the last page has Finish and the guide buttons, not Next');
 	assert.equal(out.closed, true);
 	assert.equal(out.seen, 1);
