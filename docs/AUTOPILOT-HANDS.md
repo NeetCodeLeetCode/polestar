@@ -17,7 +17,8 @@ Sell, repair, rune, flight path and gathering reminders stay as they are. They a
 
 The arrow takes a nearby objective only when the planner's worth-it rule passes (`Own.hereAutoAim`, `Plan.Best`).
 
-- The poll keeps room for the hidden route lines (`Own.hereCap`). The planner weighs every line in reach, not only the first three.
+- The poll keeps room for the hidden route lines (`Own.hereCap`). Every kept line gets its own place on the way (`Plan.Legs`).
+- If more lines are kept than the planner searches (`Plan.MAX`, four), the held line and the lines whose own leg pays most go first (`Own.hereRank`). So the planner searches the lines that the route passes, not the four nearest.
 - A walk away from a line the arrow took puts off that objective only (`Own.handsRestId`). It rests until the live step changes, never for the zone. On a later leg the arrow takes it again only when the path passes near it.
 - The close on the held line's row puts the objective away for good on this character (`Engine.SkipHeldLine(true)`, `CharState().nearbyNever`). With the list off, the Skip on the Route now strip does the same. The guide's own step for it stays.
   With Autopilot off the list is not read, so the hints work as before.
