@@ -267,7 +267,21 @@ fn the_page_lists_the_route_switches_first_and_the_small_fixes_in_their_own_sect
 	assert_eq!(out["groups"], json!(["routing", "fixes", "placement", "window"]), "{out}");
 	assert_eq!(
 		out["routing"],
-		json!(["betterWay", "fastestXp", "landSpeed", "liveOrder", "nextStop", "onTheWayList", "onTheWayToast", "rareDrops", "routeAdvice", "skipSlow", "stepReorder", "stepReorderXp", "whileHereAim"]),
+		json!([
+			"betterWay",
+			"fastestXp",
+			"landSpeed",
+			"liveOrder",
+			"nextStop",
+			"onTheWayList",
+			"onTheWayToast",
+			"rareDrops",
+			"routeAdvice",
+			"skipSlow",
+			"stepReorder",
+			"stepReorderXp",
+			"whileHereAim"
+		]),
 		"{out}"
 	);
 	assert_eq!(
