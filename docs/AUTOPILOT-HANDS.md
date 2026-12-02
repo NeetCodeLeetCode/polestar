@@ -22,6 +22,12 @@ The arrow takes a nearby objective only when the planner's worth-it rule passes 
 - A walk away from a line the arrow took puts off that objective only (`Own.handsRestId`). It rests until the live step changes, never for the zone. On a later leg the arrow takes it again only when the path passes near it.
 - The close on the held line's row puts the objective away for good on this character (`Engine.SkipHeldLine(true)`, `CharState().nearbyNever`). With the list off, the Skip on the Route now strip does the same. The guide's own step for it stays.
   With Autopilot off the list is not read, so the hints work as before.
+- Work the arrow took on the way (a line it holds, or a step the reorder put on screen before the live one) walks its
+  spawn spots ahead. A spot the player stood in for 20 seconds with no fight or progress was cleared on the way, so the
+  arrow moves on to the nearest spot not cleared nor searched lately (`Own.wayDwell`, `Own.AIM_IDLE`). It never waits
+  there for a respawn, and a cleared spot is no longer where the line is measured to. With no such spot left, the line
+  is put off until the live step changes, and a reordered step goes back to the guide's order. A guide step done in its
+  own order keeps the camp hold: a camp worked in the last five minutes is not left.
 - A spread-out kill or collect objective (`Own.wideGoal`: `spread`, real spawn areas, a count of 2 or more) follows the same worth-it rule. If the arrow does not take it, the list shows it as a row: "Kill Bear as you meet them". With the list off, the live step's quiet line names it, for example "Bear Heart: 2/8 · kill Bear as you meet them". It shows on a line of its own under the way to another zone. The line reads the quest log, so the guide's own step later asks only for what is missing. The Course holds the line (`Course/Aside.lua`), and `Own.hereWideTick` is its one writer.
 
 With Autopilot off, the rows, the toast and the rests work as before.

@@ -915,4 +915,21 @@ fn with_autopilot_a_line_ahead_on_the_route_is_weighed_when_nearer_lines_fill_th
 		emit({ rows, ogres, wp() })"#,
 	);
 	assert_eq!(out, vec![json!([7, "now", "11:1"])], "the ogres on the way are weighed and taken: {out:?}");
+
+// One heading for every planner (the routing review of 2026-12-02, finding 3): while a point of the player's own (or a
+// trip) holds the arrow, "on the way" is measured to where the arrow leads, not to the guide's goal behind it. The
+// vermin 150 yd east of the way to the wolves are off the guide's route, and right on the way to a point east of them.
+#[test]
+fn while_a_point_of_the_players_holds_the_arrow_the_list_measures_the_way_to_that_point() {
+	let script = format!("at(47.6, 68)\nPolestar.Nav.SetTarget(1429, 60, 70, \"East\"); flush()\n{WAY}\nPolestar.Nav.ReleaseTarget(); flush()\n{WAY}");
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: WORLD.into(),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/detour" }"#.into())],
+		script: [TEST_PACK, TEST_SOURCE, &guide("", OFF_THE_WAY, ""), HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, &script].join("\n"),
+		..Default::default()
+	});
+	assert_eq!(out[0][1][0][0], "now", "on the way to the point: {out:?}");
+	assert_eq!(out[1][1], json!([["off", "none"]]), "back on the guide: off its route: {out:?}");
 }
