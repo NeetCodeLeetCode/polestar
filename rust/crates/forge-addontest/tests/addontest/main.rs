@@ -552,6 +552,8 @@ mod route_experimental;
 mod route_plan;
 #[path = "route-plan-sides.rs"]
 mod route_plan_sides;
+#[path = "scenario-adversarial.rs"]
+mod scenario_adversarial;
 #[path = "scenario-advice.rs"]
 mod scenario_advice;
 #[path = "scenario-cards.rs"]
@@ -719,5 +721,3 @@ mod ui_window_drag;
 mod ui_zoneart;
 #[path = "where.rs"]
 mod where_;
-#[path = "scenario-adversarial.rs"]
-mod scenario_adversarial;
