@@ -719,3 +719,5 @@ mod ui_window_drag;
 mod ui_zoneart;
 #[path = "where.rs"]
 mod where_;
+#[path = "scenario-adversarial.rs"]
+mod scenario_adversarial;

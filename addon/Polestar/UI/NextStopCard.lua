@@ -65,6 +65,7 @@ ns.RegisterDefaults("behavior", { nextStop = true })
 
 NSC.HOLD_EVERY = 1 -- seconds between looks at the guide's arrow while a trip is on or waits (from Go on)
 NSC.WAIT_MAX = 900 -- seconds a trip waits for the guide at most
+NSC.RESUME_SECS = 5 -- seconds the guide's goal must be gone, in a row, before a waiting trip goes on
 NSC.STOP_WAIT = 90 -- seconds a trip waits at a giver for the quests to be taken, once it has arrived
 NSC.AT_SECS = 3 -- seconds of walking from a giver at which the player is there
 NSC.LEFT_SECS = 12 -- seconds of walking from a giver, once there, at which the player has left it
@@ -248,8 +249,8 @@ end)
 
 -- Whether the stop is done: its quests are taken, or the player has been there for NSC.STOP_WAIT seconds, or has left.
 -- The arrow's own arrival is not the only sign of being there: a giver on another floor may never count as reached.
--- Reached and left with none of its quests taken: the giver was not there, or the player said no. Either way its quests
--- count for no place again at this level (Places.Left), so the next look does not send the player back for them.
+-- Reached and left with quests still to take: the giver was not there, or the player said no to them. Either way those
+-- quests count for no place again at this level (Places.Left), so no look and no trip sends the player back for them.
 local function stopDone(t)
 	local Places = ns.NextStop.Places
 	local live = Places.Live(t.stop.quests)
@@ -258,13 +259,17 @@ local function stopDone(t)
 	if not t.arrived and secs and secs <= NSC.AT_SECS then arrive(t) end
 	if not t.arrived then return false end
 	local done = GetTime() - t.arrived > NSC.STOP_WAIT or (secs ~= nil and secs > NSC.LEFT_SECS)
-	if done and #live == #t.stop.quests then Places.Left(live) end
+	if done then Places.Left(live) end
 	return done
 end
 
 -- The stop is done: the arrow goes to the next giver of the place that still has quests, or the trip ends there.
+-- The next leg is the move of whoever started the trip (t.who): a trip by itself waits while the player cannot act.
 local function nextStop(t)
 	local Nav = ns.Nav
+	local who = t.who or "player"
+	local waits = ns.Course and ns.Course.TripWaits(who)
+	if waits and waits ~= "back" then return end
 	t.seen[stopKey(t.stop)] = true
 	for _, s in ipairs(ns.NextStop.Places.Stops(t.place, t.stop)) do
 		if not t.seen[stopKey(s)] then
@@ -275,7 +280,7 @@ local function nextStop(t)
 			end
 			local moved
 			if ns.Course then
-				moved = ns.Course.Move("player", "trip", t.place, "Next stop: the next pick-up", apply, function() return Nav.Trip and Nav.Trip() ~= nil end)
+				moved = ns.Course.Move(who, "trip", t.place, "Next stop: the next pick-up", apply, function() return Nav.Trip and Nav.Trip() ~= nil end)
 			else
 				moved = apply()
 			end
@@ -298,10 +303,14 @@ local ASKS = {
 }
 
 -- rate: the place's percent of a level for each minute (an entry's rate), or nil. With a guide to switch to, Go opens
--- it and its arrow leads: no trip. by: who asks (ASKS: "card", the default, "auto" or "resume").
+-- it and its arrow leads: no trip. by: who asks (ASKS: "card", the default, "auto" or "resume"). was: the trip that
+-- goes on ("resume"): its planner stays (a trip the player's Go began is still the player's), and the givers it already
+-- led to are not led to again.
 -- -> true, how ("switch" | "guide" | "trip"), the guide left (for "switch"), or false
-local function go(place, rate, by)
+local function go(place, rate, by, was)
 	local ask = ASKS[by or "card"]
+	local who = was and was.who or ask.who
+	local seen = was and was.seen or {}
 	local E = ns.Engine
 	-- A trip that goes on after the guide's goal only goes on: it never opens another guide behind the Course's back.
 	local switch = by ~= "resume" and NSC.SwitchTo(place)
@@ -316,17 +325,23 @@ local function go(place, rate, by)
 	if place.viaGuide and Nav then return goGuide(place), "guide" end
 	if not (Nav and Nav.SetTarget and Nav.StartTrip) then return false end
 	-- The trip takes the player to each giver of the place's quests, so Go delivers what the card names (NSC.Leg).
-	local first = ns.NextStop.Places.Stops(place, place)[1]
+	local first
+	for _, s in ipairs(ns.NextStop.Places.Stops(place, place)) do
+		if not seen[stopKey(s)] then
+			first = s
+			break
+		end
+	end
 	local function start()
 		local target = NSC.Leg(first or place, first ~= nil)
 		if not target then return false end
-		trip = { place = place, rate = rate, target = target, stop = first, seen = {} }
+		trip = { place = place, rate = rate, target = target, stop = first, seen = seen, who = who }
 		return true
 	end
 	-- Go is the player's word: the Course records it and never refuses it (Core/Course/Course.lua).
 	local started
 	if ns.Course then
-		started = ns.Course.Move(ask.who, "trip", place, ask.why, start, function() return Nav.Trip and Nav.Trip() ~= nil end)
+		started = ns.Course.Move(who, "trip", place, ask.why, start, function() return Nav.Trip and Nav.Trip() ~= nil end)
 	else
 		started = start()
 	end
@@ -475,11 +490,9 @@ function NSC.Back(place, how, from)
 		if ns.Course then ns.Course.Back("Back on the Next stop notice: the guide it left opens again") end
 	else
 		trip = nil
-		ok = Nav and Nav.BackToGuide and Nav.BackToGuide() or false
-		-- A trip that waits for the guide's goal holds no arrow, so Nav has nothing to end and says nothing: the Back is
-		-- the player's word all the same.
-		if not ok and ns.Course then
-			ns.Course.Back("Back on the Next stop notice")
+		-- A trip that waits for the guide's goal holds no arrow: Nav has nothing to end, and tells the Back all the same.
+		if Nav and Nav.BackToGuide then
+			Nav.BackToGuide()
 			ok = true
 		end
 	end
@@ -655,7 +668,14 @@ function NSC.TripQuest(t, q)
 end
 
 -- Whether a place still has a quest to pick up: its stops' quests, or its own. A dungeon place (no quest ids) is open.
-function NSC.PlaceOpen(place)
+-- seen: the givers a trip already led to (stopKey -> true), which do not count.
+function NSC.PlaceOpen(place, seen)
+	if place and place.stops and seen then
+		for _, s in ipairs(ns.NextStop.Places.Stops(place, place)) do
+			if not seen[stopKey(s)] then return true end
+		end
+		return false
+	end
 	local quests = place and (place.stops or place.quests)
 	if not quests or place.kind == "dungeon" then return true end
 	return #ns.NextStop.Places.Live(quests) > 0
@@ -675,13 +695,21 @@ function NSC.Hold()
 			trip = nil
 			return
 		end
-		if guideFirst(trip) then return end
+		-- The guide's goal must be gone for NSC.RESUME_SECS in a row: a goal that flickers does not ping-pong the arrow.
+		if guideFirst(trip) then
+			trip.clear = nil
+			return
+		end
+		trip.clear = trip.clear or GetTime()
+		if GetTime() - trip.clear < NSC.RESUME_SECS then return end
+		-- Not while the player cannot act, whoever began the trip: it goes on once they can.
+		if ns.Course and ns.Course.Busy() then return end
 		local waited = trip
 		trip = nil
 		-- Its quests were taken meanwhile: nothing is left to go for. The going on is the planner's, not the player's Go,
 		-- so a Back or another planner holding the arrow refuses it.
-		if not NSC.PlaceOpen(waited.place) then return end
-		if go(waited.place, waited.rate, "resume") then
+		if not NSC.PlaceOpen(waited.place, waited.seen) then return end
+		if go(waited.place, waited.rate, "resume", waited) then
 			ns.Notice(format(L["Back on the way to %s (Next stop)."], waited.place.name))
 		elseif not (ns.Course and ns.Course.BackHolds()) then
 			-- Another planner holds the arrow for now (a step the reorder shows): the trip waits on, up to NSC.WAIT_MAX.
@@ -708,6 +736,8 @@ end
 
 -- The next look: on a level up (the scan is for a level), a Recalibrate, a new zone and every NSC.EVERY seconds.
 ns.On("RECALIBRATED", NSC.Look)
+-- The player's Back (Nav.BackToGuide) ends the trip, the one that waits for the guide's goal too.
+ns.On("NAV_BACK", function() trip = nil end)
 ns.RegisterEvent("PLAYER_LEVEL_UP", function() ns.After(1, NSC.Look) end)
 ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", function() ns.After(1, NSC.Look) end)
 ns.OnInit(function() ns.NewTicker(NSC.EVERY, NSC.Look) end)

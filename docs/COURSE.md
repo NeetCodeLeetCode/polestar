@@ -34,7 +34,16 @@ who held the arrow at the time.
 Every "Back to the guide" the player presses goes through `Nav.BackToGuide`, which fires `NAV_BACK`. `Course.Back`
 records it. Until the player's level or zone changes, `Course.Move` refuses every planner's trip (`what` "trip", `who`
 not "player"), with the claims on or off. Time alone never ends the hold; Recalibrate does. `Course.BackHolds()` says
-whether it holds. The player's own Go is never refused.
+whether it holds. The player's own Go is never refused. The hold is kept for the character, so a `/reload` keeps it.
+`Nav.BackToGuide` fires `NAV_BACK` even when nothing holds the arrow, because a trip that waits for the guide's goal
+holds none. Next stop drops that waiting trip when it hears the Back.
+
+## Trips while the player cannot act
+
+`Course.TripWaits(who)` is the one rule for every planner's trip. It returns "back" while the Back holds. It returns the
+reason from `Course.Busy()` while the player is dead, in an instance, on a flight, on a timed quest, escorting, casting
+a Hearthstone or in combat. `Course.Move` refuses a planner's trip for either reason. A trip by itself, a trip that goes
+on after the guide's goal, and each next pick-up all wait the same way.
 
 ## The head
 

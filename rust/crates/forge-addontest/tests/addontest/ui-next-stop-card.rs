@@ -517,7 +517,7 @@ fn on_the_trip_a_hand_in_of_the_guides_on_the_way_comes_first_and_the_trip_goes_
 		r.go = trip()
 		w.moveTo(9001, 94.5, 10.5); stub.advance(1.5)
 		r.near = trip()
-		w.turnIn(7201); stub.fire("QUEST_LOG_UPDATE"); stub.advance(2)
+		w.turnIn(7201); stub.fire("QUEST_LOG_UPDATE"); stub.advance(NSC.RESUME_SECS + 2)
 		r.after = trip()
 		emit(r)"#,
 		trip_state()
@@ -1188,7 +1188,7 @@ fn a_paused_trip_hears_the_notices_back_and_waits_out_another_planners_claim() {
 		local pinned = true
 		C.Move("reorder", "view", 5, "a test step", function() return true end, function() return pinned end)
 		fake = nil
-		stub.advance(2)
+		stub.advance(NSC.RESUME_SECS + 2)
 		r.refused = Polestar.Nav.Trip() ~= nil
 		pinned = false
 		stub.advance(2)
