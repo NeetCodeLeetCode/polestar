@@ -83,6 +83,18 @@ local function sample(S)
 	local CT = Polestar.UI and Polestar.UI.ClassToast
 	local cur = CT and CT.current
 	f.card = cur and cur.kind or false
+	f.clock, f.level = GetTime(), UnitLevel("player")
+	-- The quests in the log, and what a Route advice card says (UI/RouteAdviceCard.lua): the quest it names, the button
+	-- that acts, whether the quest is finished and how far along it is.
+	f.log = {}
+	for q in pairs(w.log) do f.log[q] = true end
+	local about = f.card == "routeadvice" and cur.where and cur.where.quest or nil
+	if about then
+		local have, need = 0, 0
+		for _, o in ipairs(Polestar.Compat.GetQuestObjectives(about) or {}) do have, need = have + (o.numFulfilled or 0), need + (o.numRequired or 0) end
+		f.advice = { quest = about, head = cur.head, act = cur.act and cur.act.label or false, ready = Polestar.Compat.IsQuestReadyForTurnIn(about) or false,
+			progress = need > 0 and have / need or 0 }
+	end
 	local toast = _G.PolestarOnTheWayToast
 	f.toast = toast and toast:IsShown() and true or false
 	local Nav = Polestar.Nav
@@ -346,12 +358,18 @@ function SCN.play(o)
 	stub.inCombat, w.onTaxi, UnitIsDeadOrGhost = false, false, deadBefore
 	-- What the play covered, so a test can see it was not empty: frames with a held line, with the strip, the arrow's
 	-- places in order, and the quests whose work ended.
-	local stats, last = { held = 0, strip = 0, combat = 0, freeMode = 0, cards = 0, asks = 0, trips = 0, places = {}, closed = {}, kinds = {} }, nil
-	for _, f in ipairs(frames) do
+	local stats, last = { held = 0, strip = 0, combat = 0, freeMode = 0, cards = 0, asks = 0, trips = 0, places = {}, closed = {}, kinds = {}, advised = 0, heads = {} }, nil
+	for i, f in ipairs(frames) do
 		if f.held then stats.held = stats.held + 1 end
 		if f.strip then stats.strip = stats.strip + 1 end
 		if f.combat then stats.combat = stats.combat + 1 end
 		if f.card then stats.cards = stats.cards + 1 end
+		-- Route advice cards that came up, and the heads they carried (OFF COURSE, SLOW QUEST, MISSED PICKUP).
+		local before = frames[i - 1]
+		if f.advice and not (before and before.advice and before.advice.quest == f.advice.quest) then
+			stats.advised = stats.advised + 1
+			stats.heads[f.advice.head or "?"] = true
+		end
 		if f.freeMode then stats.freeMode = stats.freeMode + 1 end
 		if f.card == "nextstop" or f.card == "routeadvice" then stats.asks = stats.asks + 1 end
 		if f.autoTripStarted then stats.trips = stats.trips + 1 end

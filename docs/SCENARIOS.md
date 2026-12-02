@@ -11,7 +11,7 @@ The bench ([BENCH.md](BENCH.md)) measures time and XP over whole runs. A scenari
 | `tests/lua/scenario.lua` | The kit: events, the follow-the-arrow player, the frame recorder, `SCN.play`, `SCN.fuzz`, `SCN.check`. |
 | `tests/lua/scenario_rules.lua` | The rules. One `SCN.rule(name, doc, fn)` each. |
 | `rust/crates/forge-addontest/src/scenario.rs` | The Rust side: the world, the test guides, `play`, `played`, `check`. |
-| `rust/crates/forge-addontest/tests/addontest/scenario-routes.rs` | The scenarios and the tests of the rules. |
+| `rust/crates/forge-addontest/tests/addontest/scenario-*.rs` | The scenarios and the tests of the rules: `routes`, `cards`, `hardcore`, `free` and `advice`. |
 | `tools/lib/report-rules.js`, `tools/check-report.js` | The rules a pasted routing report can show. |
 
 The tests run with the other addon tests: `cd rust && cargo test -p forge-addontest --test addontest scenario_routes`.
@@ -34,6 +34,11 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `free-leaves-out-quests` | Free mode's arrow never leads to a quest the player left out. |
 | `free-pin-first` | A pinned quest in the log is the quest Free mode's arrow leads to. |
 | `free-arrow-in-log` | Free mode's arrow never leads to a quest that is not in the log. |
+| `route-advice-pace` | Route advice cards come at least 10 minutes apart and at most 2 in any hour, a reload of the interface included. |
+| `route-advice-once-per-level` | Route advice tells a quest once for each level of the player, whatever the verdict. |
+| `route-advice-keep-is-kept` | A quest the player chose Keep it for is never advised again. |
+| `route-advice-spares-finished-fresh-and-mostly-done` | Route advice never tells the player to abandon a finished quest, a quest taken in the last 10 minutes or a quest more than half done. |
+| `route-advice-acts-only-when-told` | While a Route advice card is up, no quest leaves the log unless the player abandoned or finished it. |
 | `arrow-target-visible` (pending) | Whenever the arrow leads to a line it took, the strip says where. It stays pending until the fix lands. |
 
 `HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule runs only in a test that names it, so the default set stays green.
@@ -48,13 +53,13 @@ Every scenario and every random evening checks the new rule at once.
 
 ## Add a scenario
 
-1. Pick a scene. `Scene::way` is Elwynn with a guide of your own (`on_the_way_guide`, `off_the_way_guide`, `camp_guide`). `Scene::cards` is the world of the Next stop card tests: guides `test/far`, `test/fields` and others, open one with `E.SetGuide` in `setup`. `Scene::free` is the same character with an open log for Free mode: `take(7001, 7002)` and `F.Start()` in `setup`, then play with `byQuest = true` so the player does the work of the quest the arrow names.
+1. Pick a scene. `Scene::way` is Elwynn with a guide of your own (`on_the_way_guide`, `off_the_way_guide`, `camp_guide`). `Scene::cards` is the world of the Next stop card tests: guides `test/far`, `test/fields` and others, open one with `E.SetGuide` in `setup`. `Scene::free` is the same character with an open log for Free mode: `take(7001, 7002)` and `F.Start()` in `setup`, then play with `byQuest = true` so the player does the work of the quest the arrow names. Set `free.pick` to `near`, `xp` or `balanced` first. `Scene::advice` holds quests in the log for the Route advice card: turn on `behavior.routeAdvice`, open `test/near` with `E.SetGuide`, and change the detour of a quest in `DETOUR`.
 2. List the events as Lua. Each has `at` seconds and a `kind`: `fight`, `die`, `revive`, `fly`, `wander`, `stand`, `progress`, `finish`, `abandon`, `skip`, `set` or `call`. An event with `when = "near-held"` waits until the arrow holds a line and the player is within 15 yards of it.
 3. Call `played(guide, setup, "events = ...", seconds)`, or `played_in(&scene, setup, ...)` for another scene. Assert that `broke` is empty and that `stats` shows the play was not empty (a line was held, the strip showed).
 
 ## Random evenings
 
-`SCN.fuzz(seed, options)` makes a list of events from a seed. Each kind is a function in `SCN.FUZZ`; a scene adds kinds of its own (Free mode adds `pin`, `unpin`, `leaveout` and `take`). The same seed gives the same list. A failure prints the seed and the events, so the evening can be played again. To search more seeds, raise the range in `random_evenings_break_no_rule`.
+`SCN.fuzz(seed, options)` makes a list of events from a seed. Each kind is a function in `SCN.FUZZ`; a scene adds kinds of its own (Free mode adds `pin`, `unpin`, `leaveout`, `take` and `pick`; the Route advice scene adds `levelup`, `zone`, `later`, `reload`, `take`, `detour`, `progress`, `finish` and `answer`). The same seed gives the same list. A failure prints the seed and the events, so the evening can be played again. To search more seeds, raise the range in `random_evenings_break_no_rule`.
 
 ## Reports
 
@@ -62,5 +67,6 @@ Every scenario and every random evening checks the new rule at once.
 
 ## Not covered yet
 
-- The balanced order of Free mode and its sync quest mode.
-- The Route advice card: its frames are in the kit (`card = "routeadvice"`) but no scene gives it quests to judge.
+- Free mode's sync quest mode.
+- The quality of a Free mode order: the rules check that every quest is led to and handed in, not that the order pays the most XP.
+- A player who crosses a map. The simulated player stays on one map, so a scenario that needs the arrow in another zone stops there. Free mode's zone hint (`free.hints`) leads to another zone, so the liveness tests of Free mode switch it off.

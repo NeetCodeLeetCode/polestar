@@ -1,10 +1,15 @@
 //! Scenarios of Free mode (addon/Polestar_FreeMode; forge_addontest::scenario): the character's own quest log as a
-//! guide, in the nearest or the most XP a minute order. A simulated player does the work of the quest the arrow names
+//! guide, in the nearest, the most XP a minute or the balanced order (Free.SetPick; the balanced order is not in the
+//! settings list, /polestar free balanced sets it). A simulated player does the work of the quest the arrow names
 //! and turns it in, while the player pins a quest, leaves one out, takes another or walks off, and the rules of
 //! tests/lua/scenario_rules.lua check every frame.
 
 use forge_addontest::scenario::{played_in, Scene};
 use serde_json::json;
+
+// The simulated player stays on one map, and with a far quest left Free mode's zone hint (free.hints) leads to another
+// zone: the tests that count every hand-in switch the hint off. The random evenings leave it on.
+const ONE_MAP: &str = r#"Polestar.Set("free.hints", false)"#;
 
 fn setup(pick: &str, quests: &str, extra: &str) -> String {
 	format!("Polestar.Set(\"free.pick\", \"{pick}\")\ntake({quests})\nassert(F.Start())\nstub.advance(1)\n{extra}")
@@ -12,8 +17,8 @@ fn setup(pick: &str, quests: &str, extra: &str) -> String {
 
 #[test]
 fn the_player_works_the_quests_of_the_log_in_either_order_and_breaks_no_rule() {
-	for pick in ["near", "xp"] {
-		let p = played_in(&Scene::free(), &setup(pick, "7001, 7002, 7003", ""), "events = {}, byQuest = true", 1500);
+	for pick in ["near", "xp", "balanced"] {
+		let p = played_in(&Scene::free(), &setup(pick, "7001, 7002, 7003", ONE_MAP), "events = {}, byQuest = true", 1500);
 		assert!(p.broke.is_empty(), "{pick}:\n{}", p.broke.join("\n"));
 		assert!(p.stats["freeMode"].as_u64().unwrap() > 0, "{pick}: Free mode never led the arrow: {}", p.stats);
 		assert_eq!(p.stats["closed"].as_array().map(|a| a.len()), Some(3), "{pick}: the three quests were handed in: {}", p.stats);
@@ -22,22 +27,36 @@ fn the_player_works_the_quests_of_the_log_in_either_order_and_breaks_no_rule() {
 
 #[test]
 fn a_pinned_quest_is_led_to_first_and_a_left_out_one_never() {
-	let pinned = played_in(&Scene::free(), &setup("near", "7001, 7002, 7003", "F.Pin(7003, true); stub.advance(1)"), "events = {}, byQuest = true", 1500);
-	assert!(pinned.broke.is_empty(), "{}", pinned.broke.join("\n"));
-	// The first quest handed in is the pinned one.
-	assert_eq!(pinned.stats["closed"].as_array().unwrap().first(), Some(&json!(7003)), "{}", pinned.stats);
-	let out = played_in(&Scene::free(), &setup("near", "7001, 7002, 7003", "F.LeaveOut(7001, true); stub.advance(1)"), "events = {}, byQuest = true", 1500);
-	assert!(out.broke.is_empty(), "{}", out.broke.join("\n"));
-	let mut done: Vec<u64> = out.stats["closed"].as_array().unwrap().iter().map(|q| q.as_u64().unwrap()).collect();
-	done.sort();
-	assert_eq!(done, vec![7002, 7003], "{}", out.stats);
+	for pick in ["near", "xp", "balanced"] {
+		let pinned = played_in(&Scene::free(), &setup(pick, "7001, 7002, 7003", &format!("{ONE_MAP}\nF.Pin(7003, true); stub.advance(1)")), "events = {}, byQuest = true", 1500);
+		assert!(pinned.broke.is_empty(), "{pick}: {}", pinned.broke.join("\n"));
+		// The first quest handed in is the pinned one.
+		assert_eq!(pinned.stats["closed"].as_array().unwrap().first(), Some(&json!(7003)), "{pick}: {}", pinned.stats);
+		let out = played_in(&Scene::free(), &setup(pick, "7001, 7002, 7003", &format!("{ONE_MAP}\nF.LeaveOut(7001, true); stub.advance(1)")), "events = {}, byQuest = true", 1500);
+		assert!(out.broke.is_empty(), "{pick}: {}", out.broke.join("\n"));
+		let mut done: Vec<u64> = out.stats["closed"].as_array().unwrap().iter().map(|q| q.as_u64().unwrap()).collect();
+		done.sort();
+		assert_eq!(done, vec![7002, 7003], "{pick}: {}", out.stats);
+	}
 }
 
-// Random evenings: pins, left out quests, new quests from the board, fights and walks, in both orders.
+// A log that already holds six quests when Free mode starts, in the balanced order: every quest is led to and handed in,
+// and the same evening played twice gives the same route (a tie goes by quest id, never by chance).
+#[test]
+fn a_log_of_six_quests_is_worked_in_the_balanced_order_the_same_way_twice() {
+	let play = || played_in(&Scene::free(), &setup("balanced", "7001, 7002, 7003, 7005, 7006, 7007", ONE_MAP), "events = {}, byQuest = true", 3000);
+	let (a, b) = (play(), play());
+	assert!(a.broke.is_empty(), "{}", a.broke.join("\n"));
+	assert_eq!(a.stats["closed"].as_array().map(|c| c.len()), Some(6), "{}", a.stats);
+	assert_eq!(a.stats["places"], b.stats["places"], "the arrow's places differ between two plays");
+	assert_eq!(a.stats["closed"], b.stats["closed"], "the order of hand-ins differs between two plays");
+}
+
+// Random evenings: pins, left out quests, new quests from the board, a switch of the order, fights and walks, in each order.
 #[test]
 fn random_evenings_in_free_mode_break_no_rule() {
-	let kinds = r#"{ "fight", "wander", "stand", "pin", "unpin", "leaveout", "take", "take" }"#;
-	for pick in ["near", "xp"] {
+	let kinds = r#"{ "fight", "wander", "stand", "pin", "unpin", "leaveout", "take", "take", "pick" }"#;
+	for pick in ["near", "xp", "balanced"] {
 		for seed in 1..=10 {
 			let options = format!("events = SCN.fuzz({seed}, {{ count = 10, seconds = 400, kinds = {kinds}, xlo = 20, xhi = 80, ylo = 20, yhi = 80 }}), byQuest = true, seed = {seed}");
 			let p = played_in(&Scene::free(), &setup(pick, "7001, 7002", ""), &options, 500);

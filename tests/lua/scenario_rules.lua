@@ -3,7 +3,8 @@
 --
 -- fn(f, h, S) returns a message when the frame f breaks the rule, else nothing.
 --   f  the frame just sampled: t, x, y, combat, taxi, dead, free (not following the arrow), blocked, step, autopilot, strip, arrow = { key, x, y },
---      dist (yards to the arrow's place), held = { quest, key, secs }
+--      dist (yards to the arrow's place), held = { quest, key, secs }, clock (the game's time), level, log = { [quest] = true },
+--      advice = { quest, head, act, ready, progress } while a Route advice card is up
 --   h  every frame so far (h[#h] is f)
 --   S  the scenario: S.now, S.closed[quest] and S.skipped[quest] (the second the quest's work ended or was skipped)
 -- A frame holds only what a player could see or what the route decided, so a rule reads like the promise it keeps.
@@ -142,6 +143,73 @@ SCN.rule("reroute-clears-the-bar",
 		end
 		if n.own and n.guideZone and n.topMap ~= n.guideZone and n.top < n.own * bar then
 			return ("the card named another zone at %.2f a minute against %.2f for the open guide's own zone (bar %.2f times)"):format(n.top, n.own, bar)
+		end
+	end)
+
+-- The Route advice card (UI/RouteAdviceCard.lua, docs/ROUTE-ADVICE.md). The numbers are the docs' own: a mutation of
+-- the addon's pacing (RA.GAP, RA.PER_HOUR, RA.PROGRESS, RA.MIN_AGE) must not move the rules.
+SCN.ADVICE_GAP, SCN.ADVICE_PER_HOUR = 600, 2 -- seconds between two cards, cards in any hour
+SCN.ADVICE_PROGRESS, SCN.ADVICE_FRESH = 0.5, 600 -- a quest more than this done, or taken this recently (seconds), is left alone
+
+-- Whether a card of advice came up on frame f: a card for a quest the frame before did not name.
+local function adviceNew(f, h)
+	local p = prev(h)
+	return f.advice ~= nil and not (p and p.advice and p.advice.quest == f.advice.quest)
+end
+
+SCN.rule("route-advice-pace",
+	"Route advice cards come at least 10 minutes apart and at most 2 in any hour",
+	function(f, h, S)
+		if not adviceNew(f, h) then return end
+		S.adviceAt = S.adviceAt or {}
+		local n, last = 0, nil
+		for _, t in ipairs(S.adviceAt) do
+			if f.clock - t < 3600 then n = n + 1 end
+			last = t
+		end
+		S.adviceAt[#S.adviceAt + 1] = f.clock
+		if last and f.clock - last < SCN.ADVICE_GAP then
+			return ("a Route advice card for quest %d came %d s after the one before"):format(f.advice.quest, math.floor(f.clock - last))
+		end
+		if n >= SCN.ADVICE_PER_HOUR then return ("a Route advice card for quest %d was the %dth in an hour"):format(f.advice.quest, n + 1) end
+	end)
+
+SCN.rule("route-advice-once-per-level",
+	"Route advice tells a quest once for each level of the player, whatever the verdict",
+	function(f, h, S)
+		if not adviceNew(f, h) then return end
+		S.advised = S.advised or {}
+		local key = f.advice.quest .. ":" .. f.level
+		if S.advised[key] then return ("Route advice told quest %d again at level %d"):format(f.advice.quest, f.level) end
+		S.advised[key] = true
+	end)
+
+SCN.rule("route-advice-keep-is-kept",
+	"a quest the player chose Keep it for is never advised again",
+	function(f, h, S)
+		if adviceNew(f, h) and S.kept and S.kept[f.advice.quest] then
+			return ("Route advice named quest %d after the player chose Keep it"):format(f.advice.quest)
+		end
+	end)
+
+SCN.rule("route-advice-spares-finished-fresh-and-mostly-done",
+	"Route advice never tells a finished quest, a quest taken in the last 10 minutes or one more than half done to be abandoned",
+	function(f, h, S)
+		if not (adviceNew(f, h) and f.advice.act == "Abandon") then return end
+		local a, q = f.advice, f.advice.quest
+		if a.ready then return ("Route advice told the finished quest %d to be abandoned"):format(q) end
+		if a.progress > SCN.ADVICE_PROGRESS then return ("Route advice told quest %d to be abandoned at %d%% done"):format(q, math.floor(a.progress * 100)) end
+		local at = S.taken and S.taken[q]
+		if at and f.clock - at < SCN.ADVICE_FRESH then return ("Route advice told quest %d to be abandoned %d s after it was taken"):format(q, math.floor(f.clock - at)) end
+	end)
+
+SCN.rule("route-advice-acts-only-when-told",
+	"while a Route advice card is up, no quest leaves the log unless the player abandoned or finished it",
+	function(f, h, S)
+		local p = prev(h)
+		if not (p and p.advice) then return end
+		for q in pairs(p.log or {}) do
+			if not (f.log or {})[q] and not S.closed[q] then return ("quest %d left the log while Route advice was up and the player did not close it"):format(q) end
 		end
 	end)
 

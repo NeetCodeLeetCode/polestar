@@ -164,6 +164,24 @@ impl Scene {
 			login: true,
 		}
 	}
+
+	/// The same character at (10, 90) in Hale's Reach with Lurkers in the Marsh (7003) in the log and the guide `test/near`
+	/// next door, for the Route advice card (UI/RouteAdviceCard.lua; as ui-route-advice-card.rs). The detours of the quests
+	/// are stood in (`DETOUR`), a pickup is missed (`MISSED`) and the game's abandon dialog is a stub that waits for the
+	/// player (`ASKED`). Open the card with `Polestar.Set("behavior.routeAdvice", true)` and `E.SetGuide("test/near")` in
+	/// `setup`. Fuzz kinds of its own: `levelup`, `zone`, `later`, `reload`, `take`, `detour`, `progress`, `finish`, `answer`.
+	pub fn advice() -> Scene {
+		let before = codex_world(
+			"w.moveTo(9001, 10, 90)\nw.titles[7003], w.titles[7001], w.titles[7005], w.titles[701] = \"Lurkers in the Marsh\", \"Gnoll Trouble\", \"Gnoll Ears\", \"Guile of the Raptor\"\nw.onQuest(7003, { 6 })",
+		);
+		Scene {
+			before,
+			body: [TEST_PACK, CARD_GUIDES, "stub.advance(0.5)", r#"Polestar.Set("fork.betterWay", false)"#, ADVICE_HELPERS, "QUEST = {}", "SCN_CONFIG = { map = 9001, sx = 20, sy = 20 }"].join("\n"),
+			after: ADVICE_FUZZ,
+			saved: String::new(),
+			login: true,
+		}
+	}
 }
 
 /// The world of the card tests: the maps of the synthetic codex, a level 20 Human Warrior, and `extra` Lua (where it
@@ -212,7 +230,7 @@ end
 "#;
 
 /// The fuzz kinds of the Free scene, registered once the kit is loaded: the player pins a quest, leaves one out or
-/// takes another from the board.
+/// takes another from the board, or switches the order (nearest, most XP, balanced).
 const FREE_FUZZ: &str = r#"
 local function quest(r) return FREE_QUESTS[r(1, #FREE_QUESTS)] end
 function SCN.FUZZ.pin(r, at)
@@ -229,6 +247,84 @@ end
 function SCN.FUZZ.take(r, at)
 	local q = quest(r)
 	return { { at = at, kind = "call", fn = function() take(q) end } }
+end
+function SCN.FUZZ.pick(r, at)
+	local rule = ({ "near", "xp", "balanced" })[r(1, 3)]
+	return { { at = at, kind = "set", key = "free.pick", value = rule } }
+end
+"#;
+
+/// The Route advice scene's world: four quests the log can hold, each with the detour it adds to the guide's next stops,
+/// a missed pickup, and the game's abandon dialog standing by.
+const ADVICE_HELPERS: &str = r#"
+E, RAC, CT = Polestar.Engine, Polestar.UI.RouteAdviceCard, Polestar.UI.ClassToast
+ADVICE_QUESTS = { 7003, 7001, 7005, 701 }
+ADVICE_OBJ = { [7003] = { 6 }, [7001] = { 5 }, [7005] = { 6 }, [701] = { 12 } }
+-- Seconds each quest adds to the next stops: 7003 and 7001 are far, 7005 is on the way, 701 is on the hand-written list.
+DETOUR = { [7003] = 420, [7001] = 300, [7005] = 30, [701] = 60 }
+MISSED = { { quest = 800, title = "Lost Pickup" } }
+local function drop(q) for i, m in ipairs(MISSED) do if m.quest == q then table.remove(MISSED, i) break end end return true end
+E.QuestDetour = function(q) return DETOUR[q] end
+E.SkippedEarlier = function() return MISSED end
+E.PickupDetour = function() return 30 end
+E.TakeEarlier, E.DismissEarlier = drop, drop
+-- The game's confirmation: the card asks, the player answers in the dialog.
+ASKED = nil
+Polestar.Compat.AskAbandonQuest = function(q) ASKED = q; return true end
+"#;
+
+/// The fuzz kinds of the Route advice scene, registered once the kit is loaded: the player levels up, changes zone,
+/// waits ten minutes, reloads the UI, takes a quest, finds a detour changed, makes progress, finishes a quest, or
+/// answers the card (acts, keeps or leaves it, or closes it).
+const ADVICE_FUZZ: &str = r#"
+local function quest(r) return ADVICE_QUESTS[r(1, #ADVICE_QUESTS)] end
+local function at(secs, fn) return { { at = secs, kind = "call", fn = fn } } end
+function SCN.FUZZ.levelup(r, secs) return at(secs, function() if stub.world.level < 60 then stub.world.setLevel(stub.world.level + 1) end end) end
+function SCN.FUZZ.zone(r, secs) return at(secs, function() stub.fire("ZONE_CHANGED_NEW_AREA") end) end
+function SCN.FUZZ.later(r, secs) return at(secs, function() stub.now = stub.now + 700 end) end
+function SCN.FUZZ.reload(r, secs) return at(secs, function() RAC.Reload() end) end
+function SCN.FUZZ.take(r, secs)
+	local q = quest(r)
+	return at(secs, function(S)
+		if stub.world.log[q] or stub.world.completed[q] then return end
+		stub.world.accept(q, ADVICE_OBJ[q])
+		S.taken = S.taken or {}
+		S.taken[q] = GetTime()
+	end)
+end
+function SCN.FUZZ.detour(r, secs)
+	local q, v = quest(r), r(10, 600)
+	return at(secs, function() DETOUR[q] = v end)
+end
+function SCN.FUZZ.progress(r, secs)
+	local q = quest(r)
+	local n = r(1, ADVICE_OBJ[q][1])
+	return at(secs, function() if stub.world.log[q] then stub.world.progress(q, 1, n) end end)
+end
+function SCN.FUZZ.finish(r, secs)
+	local q = quest(r)
+	return at(secs, function() if stub.world.log[q] then stub.world.finish(q) end end)
+end
+function SCN.FUZZ.answer(r, secs)
+	local pick = r(1, 4)
+	return at(secs, function(S)
+		local m = CT.current
+		if not (m and m.kind == "routeadvice") then return end
+		local q, act, off = m.where.quest, m.act and m.act.label, m.off and m.off.label
+		if pick == 1 and m.act then
+			m.act.run()
+			-- Abandon only asks: the quest leaves the log when the player confirms in the game's dialog.
+			if act == "Abandon" and ASKED == q then
+				stub.world.abandon(q)
+				S.closed[q] = S.now
+			end
+		elseif pick == 2 and m.off then
+			m.off.run()
+			if off == "Keep it" then S.kept = S.kept or {}; S.kept[q] = true end
+		else
+			CT.Hide() -- closing is no answer
+		end
+	end)
 end
 "#;
 
