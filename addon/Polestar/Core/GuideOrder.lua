@@ -1,12 +1,12 @@
--- Improved guide order: runs of plain steps in the leveling guides whose written order walks farther than an order
+-- The order kind of our own guide (Core/OwnGuide.lua): runs of plain steps in the leveling guides whose written order walks farther than an order
 -- that keeps every quest rule. tools/guide-order.js finds the runs and checks them for every race and class; its
 -- Lua data (Core/GuideOrderData.lua) lists, per guide, each run's new order and the races it covers.
 --
--- Read by Core/Guides.lua: RegisterGuide (and Guides.Steps for a deferred guide) calls GuideOrder.Apply once a guide's steps are in, and Guides.Legs
--- asks GuideOrder.Legs for the baked legs, because a leg is the walk into a step from the step before it.
+-- Core/OwnGuide.lua runs this kind: RegisterGuide (and Guides.Steps for a deferred guide) applies it once a guide's steps
+-- are in, and Guides.Legs asks it for the baked legs, because a leg is the walk into a step from the step before it.
 --
 -- A run is moved only when all of these hold:
---   * the switch "Improved guide order" is on (Core/ForkFlags.lua) when the steps are read in;
+--   * the switch "Polestar Plus guide" is on (Core/ForkFlags.lua) when the steps are read in;
 --   * the guide still has the step count the tool saw, and every step of the run still has the goal types and ids
 --     the tool saw (the guard: a regenerated guide keeps its written order);
 --   * the character's race is one the run was checked for.
@@ -114,3 +114,6 @@ function GuideOrder.Moved()
 	table.sort(out, function(x, y) return x.id < y.id end)
 	return out
 end
+
+GuideOrder.id = "order"
+ns.OwnGuide.AddKind(GuideOrder)
