@@ -121,8 +121,8 @@ hand-in, keeps the log under its room, and takes no longer in all than the guide
 
 - The window is the open goals, up to `Solve.MAX`, of the steps from the live step on that can move. A flight, hearth, level
   wait, training step, escort, timed quest, group question, `when` or `skipto` step, or another continent ends the window.
-- The arrow leads to the best order's first goal. Its step goes on screen with the reorder's view, and `Own.liveGoal`
-  tells `findWaypoint` which goal of that step to lead to. The guide, its steps and its saved progress never change.
+- The arrow leads to the best order's first goal. Its step goes on screen with the reorder's view, and the guide's order
+  state keeps that goal (`lead`, read by `Own.liveLead`), so `findWaypoint` leads to it on that guide's tab only. The guide, its steps and its saved progress never change.
 - Walks are timed at the speed the player keeps on land when `fork.landSpeed` is on.
 
 ## The report

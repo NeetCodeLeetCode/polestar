@@ -8906,9 +8906,10 @@ function Own.workWaypoint(ignoreAim)
 	end
 	if Own.specOpen(goals) then return nil end
 	-- The live order (Own.liveFill) leads the arrow to one goal of the step it put on screen.
-	if Own.liveGoal and Own.liveStep == current then
+	local lead = Own.liveLead(current)
+	if lead then
 		for g, goal in ipairs(goals) do
-			if goal == Own.liveGoal and not goalDone(current, g, goal) and not Own.acceptFirst(current, goal) then
+			if goal == lead and not goalDone(current, g, goal) and not Own.acceptFirst(current, goal) then
 				local wp = waypointOf(g, goal)
 				if wp then return wp end
 			end
@@ -19943,7 +19944,7 @@ function Engine.Recalibrate()
 		local st = Own.orderOf()
 		st.pin, st.plan, st.min, st.key, st.rest = nil, nil, nil, nil, nil
 		ns.Course.Unrest(Own.orderRestId())
-		Own.liveGoal, Own.liveStep = nil, nil
+		st.lead = nil
 		if pin then Own.view(nil) end
 	end
 	evaluate()
@@ -19983,6 +19984,7 @@ Own.ORDER_KINDS = { accept = true, turnin = true, kill = true, collect = true, i
 --   key, win  the window of steps and what it was built for
 --   rest  the plan taken last, kept after its first step is done: the XP order takes no longer in all than it
 --   keep, seen  that plan as an order of the window (reused)
+--   lead  the goal of `pin` the live order leads the arrow to (Own.liveLead)
 -- Its rests are the Course's (Own.orderRestId): the whole module for REST_SECS after a hand-back, and the step the player
 -- walked away from until the live step changes (Own.orderDropped).
 Own.orderStates = setmetatable({}, { __mode = "k" })
@@ -20135,11 +20137,16 @@ end
 -- work before its hand-in, an accept that cannot be taken yet waits for what comes before it, and the log stays under
 -- its room. The order takes no longer in all than the guide's own and the guide's order wins every tie. The arrow leads
 -- to the best order's first goal: its step is put on screen (the reorder's view), and in that step the arrow leads to
--- the goal (Own.liveGoal, findWaypoint). The guide, its steps and its saved progress never change.
+-- the goal (Own.liveLead, findWaypoint). The guide, its steps and its saved progress never change.
 ---------------------------------------------------------------------------
 function Own.liveOn() return ns.Fork ~= nil and ns.Fork.On("liveOrder") end
 function Own.reorderOn() return ns.Get("behavior.stepReorder") == true or Own.liveOn() end
-Own.liveGoal, Own.liveStep = nil, nil -- the goal the live order leads the arrow to, and the step on screen it is in
+-- The goal the live order leads the arrow to in step s on screen of the open guide, or nil. It is kept in the guide's
+-- order state (Own.orderOf `lead`) with the step it put on screen (`pin`), so another tab never reads it.
+function Own.liveLead(s)
+	local st = guide and Own.orderStates[guide]
+	return st and st.lead and st.pin == s and st.lead or nil
+end
 
 -- The window of units (at most Solve.MAX) from the live step, filled into ns.Course.Solve like Own.orderFill fills
 -- ns.StepOrder; kept until the step, the quest log, an arrival or the level changes. -> how many units.
@@ -20234,8 +20241,7 @@ end
 function Own.orderRelease(cool)
 	local st = Own.orderOf()
 	local was = st.pin
-	st.pin, st.plan, st.min, st.rest = nil, nil, nil, nil
-	Own.liveGoal, Own.liveStep = nil, nil
+	st.pin, st.plan, st.min, st.rest, st.lead = nil, nil, nil, nil, nil
 	if cool then
 		-- Handed back for a walk away: nothing is taken for REST_SECS, and the step walked away from stays out until the
 		-- live step changes (the Course's "step" rest).
@@ -20298,8 +20304,8 @@ function Own.orderPlan(win, order, n, live)
 end
 
 -- Whether the goal the live order leads the arrow to is one of the window's units: not once it is done.
-function Own.liveUnit(win, n)
-	local goal = Own.liveGoal
+function Own.liveUnit(st, win, n)
+	local goal = st.lead
 	if not goal then return false end
 	for i = 1, n do
 		if win[i].goal == goal then return true end
@@ -20347,7 +20353,7 @@ function Own.orderTake(s, plan, d, goal, n)
 	local st = Own.orderOf()
 	return (Own.move("reorder", "view", s, st.why, function()
 		st.pin, st.min, st.minN = s, d, n
-		Own.liveGoal, Own.liveStep = goal, goal and s or nil
+		st.lead = goal
 		st.plan, st.rest = st.plan or {}, st.rest or {}
 		st.restXp = ns.StepOrder.mode == "xp"
 		for k = 1, math.max(#st.plan, #st.rest) do st.plan[k], st.rest[k] = nil, nil end
@@ -20431,7 +20437,7 @@ function Own.orderPoll(c, px, py)
 	-- The unit the step on screen is held by: the one the arrow is led to, else the first of the step.
 	local held
 	for i = 1, n do
-		if win[i].s == st.pin and (not held or (live and win[i].goal == Own.liveGoal)) then held = i end
+		if win[i].s == st.pin and (not held or (live and win[i].goal == st.lead)) then held = i end
 	end
 	Order.held = live and held or nil
 	Order.keep = not live and Own.orderKeep(Order, st, win, n) or nil
@@ -20443,9 +20449,9 @@ function Own.orderPoll(c, px, py)
 	local saved = Order.forced and math.huge or (Order.base - Order.cost) * per
 	-- The live order leads the arrow to a goal of the step on screen: the best order's first when that is one of its goals.
 	-- The goal it led to is done: the next one of the step on screen, and the walk toward it is measured again.
-	if live and st.pin and not Own.liveUnit(win, n) then
-		Own.liveGoal, Own.liveStep, st.min = nil, nil, nil
-		if win[best].s == st.pin then Own.liveGoal, Own.liveStep = win[best].goal, st.pin end
+	if live and st.pin and not Own.liveUnit(st, win, n) then
+		st.lead, st.min = nil, nil
+		if win[best].s == st.pin then st.lead = win[best].goal end
 	end
 	-- What this poll measured, for the routing report (Engine.RoutingState): the window's steps in the best order,
 	-- the walking of the best order and of the guide's own, in yards (with the XP order, the seconds an XP point
@@ -20688,9 +20694,9 @@ function Engine.RoutingState()
 	local now = GetTime()
 	local out = {}
 	local st = guide and Own.orderOf()
-	local lg = Own.liveGoal
+	local lg = st and st.pin and Own.liveLead(st.pin)
 	local r = { on = Own.reorderOn(), liveOrder = Own.liveOn(), why = st and st.why, live = computed,
-		ledGoal = lg and { kind = lg.t, quest = lg.quest, step = Own.liveStep } or nil, olderOn = ns.Get("behavior.stepReorder") == true,
+		ledGoal = lg and { kind = lg.t, quest = lg.quest, step = st.pin } or nil, olderOn = ns.Get("behavior.stepReorder") == true,
 		take = Own.ORDER_TAKE, switch = Own.ORDER_SWITCH, release = Own.ORDER_RELEASE }
 	-- A guide that is not a leveling one is not polled for the reorder (updateTicker), so the poll has not said why.
 	if guide and r.on and Own.everyStep(guide) then r.why = "this guide keeps its own order (not a leveling guide)" end
