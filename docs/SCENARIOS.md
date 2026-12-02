@@ -49,6 +49,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `no-refusal-storm` | A planner does not ask the Course again and again while another planner holds the arrow: three refusals of one planner by the same holder in 10 seconds break it. |
 | `arrow-names-its-goal` | The quest the arrow names is the quest of the guide's goal at the arrow's step and goal. |
 | `arrow-target-visible` | Whenever the arrow leads to a line it took, of any size, the strip in the guide window says where. |
+| `on-the-way-agrees` | The line the arrow holds is never off the route in the On the way list. |
 
 `HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule (the `pending` option of `SCN.rule`) runs only in a test that names it, so the default set stays green.
 

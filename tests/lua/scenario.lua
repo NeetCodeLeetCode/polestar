@@ -211,6 +211,8 @@ local function sample(S)
 	if held then
 		f.held = { quest = questOf(held.goal) or held.quest, secs = held.secs or 0, step = held.step, spots = held.goal and held.goal.spots, r = held.goal and held.goal.r }
 		f.held.key = f.held.quest and ("q" .. f.held.quest) or tostring(held.goal)
+		-- Where the On the way list puts the held line (Engine Own.hereWay): "now", "later", "off" or nil.
+		f.held.way = E.HeldWay and E.HeldWay() or nil
 	end
 	return f
 end
@@ -450,9 +452,11 @@ function SCN.play(o)
 	stub.inCombat, w.onTaxi, UnitIsDeadOrGhost = false, false, deadBefore
 	-- What the play covered, so a test can see it was not empty: frames with a held line, with the strip, the arrow's
 	-- places in order, and the quests whose work ended.
-	local stats, last = { held = 0, strip = 0, combat = 0, freeMode = 0, cards = 0, asks = 0, trips = 0, places = {}, closed = {}, kinds = {}, advised = 0, heads = {} }, nil
+	local stats, last = { held = 0, strip = 0, combat = 0, freeMode = 0, cards = 0, asks = 0, trips = 0, places = {}, closed = {}, kinds = {}, advised = 0, heads = {}, ways = {} }, nil
 	for i, f in ipairs(frames) do
 		if f.held then stats.held = stats.held + 1 end
+		-- The On the way list's answers for the held line, by kind ("now", "later", "off", "none").
+		if f.held then stats.ways[f.held.way or "none"] = (stats.ways[f.held.way or "none"] or 0) + 1 end
 		if f.reorder and f.reorder.shown then stats.reorder = (stats.reorder or 0) + 1 end
 		if f.strip then stats.strip = stats.strip + 1 end
 		if f.combat then stats.combat = stats.combat + 1 end

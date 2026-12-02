@@ -3,7 +3,7 @@
 --
 -- fn(f, h, S) returns a message when the frame f breaks the rule, else nothing.
 --   f  the frame just sampled: t, x, y, combat, taxi, dead, free (not following the arrow), blocked, step (on screen), live (the guide's live step), autopilot, strip, arrow = { key, x, y },
---      dist (yards to the arrow's place), held = { quest, key, secs }, clock (the game's time), level, log = { [quest] = true },
+--      dist (yards to the arrow's place), held = { quest, key, secs, way }, clock (the game's time), level, log = { [quest] = true },
 --      advice = { quest, head, act, ready, progress } while a Route advice card is up
 --   h  every frame so far (h[#h] is f)
 --   S  the scenario: S.now, S.closed[quest] and S.skipped[quest] (the second the quest's work ended or was skipped)
@@ -160,6 +160,14 @@ SCN.rule("arrow-target-visible",
 			if not (x and x.held and x.held.key == f.held.key and not x.uiStrip) then return end
 		end
 		return ("the arrow led to %s for a second and the strip was hidden"):format(f.held.key)
+	end)
+
+-- The On the way list and the arrow use one rule (Engine Own.hereWay over the arrow's own planner), so the list never
+-- calls the line the arrow leads to off the route.
+SCN.rule("on-the-way-agrees",
+	"the line the arrow holds is never off the route in the On the way list",
+	function(f)
+		if f.held and f.held.way == "off" then return ("the arrow holds %s and the list says it is off the route"):format(f.held.key) end
 	end)
 
 -- The cards and the trip by itself (Core/Hands.lua, UI/NextStopCard.lua, UI/RouteAdviceCard.lua).

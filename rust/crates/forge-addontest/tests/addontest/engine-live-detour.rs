@@ -127,6 +127,24 @@ fn an_objective_on_the_way_is_taken_and_the_walk_gets_shorter() {
 	assert_eq!(out, vec![json!(["1:1 5:1 1:1", 790])]);
 }
 
+// The On the way list's answer (Own.hereWay): with Take nearby objectives off the arrow stays with the guide, and the
+// line still says whether the route passes it, by the arrow's own planner.
+const WAY: &str = r#"
+for _ = 1, 4 do flush() end
+local out = {}
+for _, v in ipairs(E.GetWhileHereList(true)) do
+	if v.quest == 7 then out[#out + 1] = { v.way or "none", v.waySecs and math.floor(v.waySecs + 0.5) or "none" } end
+end
+emit({ wp(), out })"#;
+
+#[test]
+fn with_the_setting_off_the_list_still_says_which_lines_are_on_the_way() {
+	let on = run(&guide("", ON_THE_WAY, ""), "", &format!("at(47.6, 65)\n{WAY}"));
+	assert_eq!(on, vec![json!(["1:1", [["now", 0]]])]);
+	let off = run(&guide("", OFF_THE_WAY, ""), "", &format!("at(47.6, 68)\n{WAY}"));
+	assert_eq!(off, vec![json!(["1:1", [["off", "none"]]])]);
+}
+
 #[test]
 fn a_detour_over_the_seconds_limit_stays_with_the_guide_and_a_higher_limit_takes_it() {
 	let g = guide("", OFF_THE_WAY, "");
@@ -319,6 +337,24 @@ fn the_planner_sees_a_stop_that_costs_less_after_the_guides_next_stop() {
 		emit({ first, math.floor(secs + 0.5), later > score * 1.3 })"#,
 	);
 	assert_eq!(out, vec![json!([1, 47, true])]);
+}
+
+#[test]
+fn the_planner_gives_each_stop_its_cheapest_leg_of_its_own() {
+	// Heading for (0, 300), then (400, 300). Stop 1 at (200, 300) is free on the second leg (47 s now); stop 2 at
+	// (0, 150) is right on the first leg; stop 3 at (1000, 1000) fits no leg in 60 s.
+	let out = planner(
+		r#"
+		local P = Polestar.StopPlanner
+		P.x[1], P.y[1], P.value[1] = 200, 300, 5
+		P.x[2], P.y[2], P.value[2] = 0, 150, 5
+		P.x[3], P.y[3], P.value[3] = 1000, 1000, 5
+		P.gx[1], P.gy[1], P.gown[1] = 0, 300, 0
+		P.gx[2], P.gy[2], P.gown[2] = 400, 300, 0
+		P.Best(3, 2, 0, 0, 1.25 / 7, 10, 60)
+		emit({ P.leg[1], math.floor(P.legSecs[1] + 0.5), P.leg[2], math.floor(P.legSecs[2] + 0.5), P.leg[3] or "none" })"#,
+	);
+	assert_eq!(out, vec![json!([1, 0, 0, 0, "none"])]);
 }
 
 #[test]

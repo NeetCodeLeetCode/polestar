@@ -213,6 +213,16 @@ mod rules {
 	}
 
 	#[test]
+	fn a_held_line_the_list_calls_off_the_route_breaks_on_the_way_agrees() {
+		let frame = |way: &str| format!("{{ fr(0, {{ held = {{ quest = 7, key = \"q7\", secs = 30, way = {way} }}, arrow = {{ key = \"5:1\", x = 50, y = 50 }}, strip = true, uiStrip = true }}) }}");
+		let out = check(&frame("\"off\""), "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("on-the-way-agrees"), "{out:?}");
+		assert_eq!(check(&frame("\"now\""), "{}"), Vec::<String>::new());
+		assert_eq!(check(&frame("nil"), "{}"), Vec::<String>::new());
+	}
+
+	#[test]
 	fn a_skipped_line_held_again_breaks_skipped_line_stays_gone() {
 		let out = check(&format!("{{ fr(5, {{ {HELD}, strip = true, uiStrip = true }}) }}"), "{ skipped = { [7] = 2 } }");
 		assert_eq!(out.len(), 1, "{out:?}");
@@ -231,6 +241,8 @@ fn working_the_far_side_of_a_camp_keeps_the_line_and_the_strip() {
 		let p = played(&camp_guide(), &format!("{TAKE_DETOURS}\n{setup}"), &format!("events = {WORK_THE_FAR_SIDE}"), 200);
 		assert!(p.stats["held"].as_u64().unwrap() > 0, "{mode}: the arrow never took the line: {}", p.stats);
 		assert!(p.broke.is_empty(), "{mode}:\n{}", p.broke.join("\n"));
+		// The On the way list measures the held line with the arrow's own rule: on the way now.
+		assert!(p.stats["ways"]["now"].as_u64().unwrap_or(0) > 0, "{mode}: the list never said the held line is on the way: {}", p.stats);
 	}
 }
 
