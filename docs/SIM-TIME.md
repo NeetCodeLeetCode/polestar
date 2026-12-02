@@ -68,14 +68,20 @@ The costs are the priors of Forge's time model ([forge/model.md](forge/model.md)
 | Trainer, vendor | 60 seconds, 25 seconds |
 | Grinding at a gate | the kill time divided by 0.7 |
 | Walking | the straight line times 1.3, at 7 yards a second, 60% faster when mounted at level 40 |
-| Flight | the path's yards at 30 yards a second, plus 20 seconds |
-| Boat or zeppelin | the ride plus the wait in the travel data |
-| Hearthstone | 10 seconds plus 5 seconds of loading, a cooldown of 1 hour |
+| Flight, boat, zeppelin, Hearthstone, class teleport | the travel planner's own seconds (below) |
 
-The simulator does not load the travel planner (`addon/Polestar/Nav/`).
-`tests/lua/sim_travel.lua` reads the travel data as data and copies the planner's rules for flights and the
-Hearthstone: the Hearthstone is used when the trip without it takes 3 minutes or more and the Hearthstone saves
-2 minutes or more.
+The simulator travels with the addon's travel planner (`addon/Polestar/Nav/`), the planner of the game.
+At each new leg the player asks it for the route to the arrow's place and rides what it leads.
+The player gives the planner what a character has:
+
+- The Hearthstone in the bags, with a cooldown of 1 hour that each cast starts.
+- The bind location: the inn of the last `sethome`, or `bound` for a returning character.
+- The flight masters learned: `known`, each `getfp` and each `fly` step. A path the player lacks costs a walk to its master.
+- The travel spells of the class at the level: Teleport: Moonglade (druid, 10), the faction's three city teleports
+  (mage, 20, with `runes` Runes of Teleportation, 20 by default), Astral Recall (shaman, 30, cooldown 15 minutes).
+
+`tests/lua/sim_travel.lua` holds only the travel data it reads (zones, inns, flight masters) and the spell book.
+Where the planner holds no route (a zone the travel data does not join), the player jumps for 1 to 5 minutes.
 
 ## Experiments
 
@@ -85,7 +91,8 @@ within 250 yards of it. The travel planner then uses the Hearthstone for the tri
 ## Limits
 
 - Quest XP is the simulator's own formula, the same in every run. A difference between two arms comes from the route.
-- The player always flies the guide's own flight steps. In the game the planner can use the Hearthstone instead.
+- A `fly` step teaches the player the flight path. The planner then picks the ride on the next leg, as it does in the game.
+- The spell book is by class and level only: no talent, no quest the spell needs.
 - The player kills nothing on the way, and dies only in a scenario with deaths.
 - The simulator hours are lower than Forge's hours for the same guides. Compare arms with each other, not with Forge.
 - A run stops as stuck after 900 seconds with no XP, hand-in, step change or new guide.

@@ -583,6 +583,8 @@ mod settings_perf;
 mod settings_roundtrip;
 #[path = "settings-session.rs"]
 mod settings_session;
+#[path = "sim-travel.rs"]
+mod sim_travel;
 #[path = "settings-smoke.rs"]
 mod settings_smoke;
 #[path = "skins-bundled.rs"]

@@ -118,7 +118,7 @@ C_GameRules = {{ IsHardcoreActive = function() return hardcoreOn end }}
 			s.codex.as_deref().unwrap_or("")
 		),
 		addons: vec![
-			if s.codex.is_some() { Addon::name("Polestar") } else { Addon::files("Polestar", &["Core/Core.xml"]) },
+			if s.codex.is_some() { Addon::name("Polestar") } else { Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"]) },
 			Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")),
 			Addon::dir(guides, dir.join(guides)),
 		],
