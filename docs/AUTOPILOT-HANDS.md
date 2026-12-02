@@ -45,8 +45,10 @@ of a guide does. Outgrown guides do not pile up as tabs, and a full row of tabs 
 old guide back in that tab. While Autopilot hands over this way (`NSC.HandsOver`), the guide window's outleveled banner
 (Jump or Stay) stays quiet. A Hardcore character keeps the banner.
 
-The guide that opens at login (`Engine.StartingGuide`) follows the same rule. While Autopilot hands over, a pick the
-character is past opens as the guide for the level (`Places.LevelGuideFor`, the rule Next stop reads).
+The guide that opens at login (`Engine.StartingGuide`) and the guide that a finished guide hands off to follow the same
+rule (`Own.handOff`, `Places.HandOff`). While Autopilot hands over, the guide for the level opens when the guide at hand is
+behind the character (`Course.Standing.Behind`: past its top level or outgrown), and the guide has no work left or pays
+less than the guide for the level by `Bar.LEAVE`. Next stop ranks by the same yardstick (`NextStop.Entry`).
 
 It does not start over a trip or a point the player has. The Course's "trip" planner makes the move, so another planner that holds the arrow can refuse it. The next look tries again.
 

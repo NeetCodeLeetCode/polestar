@@ -730,6 +730,28 @@ fn no_card_for_a_place_that_does_not_pay_one_and_a_half_times_the_zone_of_the_op
 	assert_eq!(out["lowZone"], Value::Null);
 }
 
+// The routing review of 2026-12-02, finding 5: at the open guide's top level (20, the player's level) the guide still
+// fits, so its zone comes first, as in its range. Before, neither "the open guide first" nor "the guide for the level
+// first" held at the top level, and the near hub in Hale's Reach only had to beat staying.
+#[test]
+fn at_the_guides_top_level_its_zone_still_comes_first() {
+	let out = run(&format!(
+		r#"
+		{HALE}
+		Polestar.RegisterGuide({{ id = "test/fieldstop", pack = "test", title = "Fields top", zone = 9002, minLevel = 15, maxLevel = 20, steps = {{
+			{{ title = "Far end", goals = {{ {{ t = "goto", map = 9002, x = 90, y = 90, text = "Far end" }} }} }},
+		}} }})
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		E.SetGuide("test/fieldstop"); stub.advance(1)
+		look()
+		emit({{ level = w.level, card = card() and card().title or false, zone = NSC.GuideZone() or false, why = Polestar.NextStopLog.Last().why }})"#
+	));
+	assert_eq!(out["level"], 20);
+	assert_eq!(out["zone"], 9002, "{out}");
+	assert_eq!(out["card"], false, "{out}");
+	assert_eq!(out["why"], "no card: no other zone pays enough more than the open guide's own zone", "{out}");
+}
+
 // Hands off with Autopilot (Core/Hands.lua, UI/NextStopCard.lua NSC.Auto): the
 // card's Go is taken by itself with the same gates, and a notice with Back stands in for the card.
 fn hands(guide: &str, softcore: bool) -> Value {
@@ -1531,7 +1553,7 @@ fn with_autopilot_past_the_guides_top_the_guide_for_the_level_opens_by_itself_an
 // The guide that opens at the login (Engine.StartingGuide) is the guide Autopilot would hand over to. A pick the
 // character is past (here the quest log's guide, Hale's Reach, 15 to 18 at level 20) opened, and Next stop left it for
 // the guide for the level 20 seconds later. With Autopilot handing over, the login opens the guide for the level
-// (Places.LevelGuideFor, the same rule). Without Autopilot, or on Hardcore, the pick is as it was.
+// (Places.HandOff, the same rule). Without Autopilot, or on Hardcore, the pick is as it was.
 #[test]
 fn with_autopilot_the_login_opens_the_guide_it_would_hand_over_to() {
 	let out = run(&format!(
@@ -1550,6 +1572,64 @@ fn with_autopilot_the_login_opens_the_guide_it_would_hand_over_to() {
 	assert_eq!(out["plain"], "test/past", "{out}");
 	assert_eq!(out["auto"], "test/merrowq", "{out}");
 	assert_eq!(out["hard"], "test/past", "{out}");
+}
+
+// The routing review of 2026-12-02, finding 6: the login, the guide end and Next stop hand over by one rule with one
+// bar (Places.HandOff). Here the login's pick (Hale's Reach, 15 to 18 at level 20) holds four quests the character
+// carries, near where it stands. They pay more than the guide for the level, a trip away in Merrow Fields, so the pick
+// stays. Before, the login opened the guide for the level whatever the pick held.
+#[test]
+fn with_autopilot_the_login_keeps_a_pick_whose_quests_pay_more_than_the_guide_for_the_level() {
+	let out = run(&format!(
+		r#"
+		{PAST}
+		Polestar.RegisterGuide({{ id = "test/pasthold", pack = "test", title = "Hale's Reach held", minLevel = 15, maxLevel = 18, steps = {{
+			{{ title = "Hand in", goals = {{
+				{{ t = "turnin", quest = 7006, title = "Rat Problem", npc = 5001, npcName = "Marshal Hale", map = 9001, x = 12, y = 88 }},
+				{{ t = "turnin", quest = 7007, title = "Gnoll Bounty", npc = 5001, npcName = "Marshal Hale", map = 9001, x = 12, y = 88 }},
+				{{ t = "turnin", quest = 7008, title = "Snare Check", npc = 5001, npcName = "Marshal Hale", map = 9001, x = 12, y = 88 }},
+				{{ t = "turnin", quest = 7009, title = "Tusk Tally", npc = 5001, npcName = "Marshal Hale", map = 9001, x = 12, y = 88 }},
+			}} }},
+		}} }})
+		for _, q in ipairs({{ 7006, 7007, 7008, 7009 }}) do w.onQuest(q, {{ 1 }}) end
+		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.5)
+		Polestar.Set("fork.firstLoginPick", true)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		Polestar.Reroute.Start = function() return "test/pasthold" end
+		local r = {{ held = E.StartingGuide() }}
+		Polestar.Reroute.Start = function() return "test/past" end
+		r.empty = E.StartingGuide()
+		emit(r)"#
+	));
+	assert_eq!(out["held"], "test/pasthold", "the pick's own quests pay more: it stays: {out}");
+	assert_eq!(out["empty"], "test/merrowq", "a pick with no work left hands over: {out}");
+}
+
+// The guide end reads the same rule: with Autopilot, a finished guide whose next guide the character is behind, with no
+// work left in it, hands off to the guide for the level. Next stop would leave that next guide 20 seconds later.
+#[test]
+fn with_autopilot_the_guide_end_hands_off_to_the_guide_for_the_level_past_a_next_guide_with_nothing_left() {
+	let play = |auto: bool| {
+		run(&format!(
+			r#"
+		{PAST}
+		{HALE}
+		Polestar.RegisterGuide({{ id = "test/ends", pack = "test", title = "Ends", minLevel = 10, maxLevel = 17, next = "test/past", steps = {{
+			{{ title = "Hand in", goals = {{ {{ t = "turnin", quest = 7110, title = "Hale's Request", npc = 5001, npcName = "Marshal Hale", map = 9001, x = 12, y = 88 }} }} }},
+		}} }})
+		Polestar.Set("behavior.guideEnd", "continue")
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		{auto}
+		w.onQuest(7110, {{ 1 }}); stub.fire("QUEST_LOG_UPDATE")
+		E.SetGuide("test/ends"); stub.advance(1)
+		w.finish(7110); w.turnIn(7110); stub.advance(2)
+		emit({{ guide = E.GetGuide().id }})"#,
+			auto = if auto { "autoOn(); stub.advance(0.5)" } else { "" }
+		))
+	};
+	assert_eq!(play(false)["guide"], "test/past", "without Autopilot the guide's own next guide opens");
+	assert_eq!(play(true)["guide"], "test/merrowq", "with Autopilot the guide for the level opens");
 }
 
 // The shipped Codex can lack its holiday flag (`z`: the play zip takes the release's Codex), and the quest database

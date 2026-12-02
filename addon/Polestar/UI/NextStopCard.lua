@@ -485,13 +485,14 @@ function NSC.GuideLeads()
 	return (ns.Course.Standing.Leads(g, C.GetPlayerInfo(), wp, C.GetUnitZone and C.GetUnitZone("player"), E))
 end
 
--- The zone the open guide plays in, while the guide fits the level (Course.Standing "in"), else nil: the guide the
--- player chose is the plan another zone has to beat (Core/NextStop.lua, state.guideMap).
+-- The zone the open guide plays in, while the guide fits the level (Course.Standing.Fits: in its range or at its top
+-- level), else nil: the guide the player chose is the plan another zone has to beat (Core/NextStop.lua, state.guideMap).
 function NSC.GuideZone()
 	local E, C = ns.Engine, ns.Compat
 	local g = E and E.GetGuide and E.GetGuide()
 	if not (g and g.zone) then return nil end
-	return ns.Course.Standing.Level(g, C.GetPlayerInfo()) == "in" and g.zone or nil
+	local St = ns.Course.Standing
+	return St.Fits(St.Level(g, C.GetPlayerInfo())) and g.zone or nil
 end
 
 local function hideOurs()

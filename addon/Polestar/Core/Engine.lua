@@ -11879,16 +11879,19 @@ function Own.startingPick()
 	return Guides.Suggest()
 end
 
-function Engine.StartingGuide()
-	local id = Own.startingPick()
-	-- Autopilot handing over by itself (UI/NextStopCard.lua NSC.HandsOver): a pick the character is past opens as the
-	-- guide Next stop would hand over to (Places.LevelGuideFor, the same rule), not one it leaves a moment later.
+-- Autopilot handing over by itself (UI/NextStopCard.lua NSC.HandsOver): a guide that opens by itself and that the
+-- character is behind opens as the guide Next stop hands over to, when that clears the bar (Places.HandOff, the one
+-- rule), not one it leaves a moment later. The login's pick and the guide end read it. -> id (the given one, or the
+-- guide for the level)
+function Own.handOff(id)
 	local NSC, P = ns.UI and ns.UI.NextStopCard, ns.NextStop and ns.NextStop.Places
-	if id and NSC and NSC.HandsOver and NSC.HandsOver(true) and P and P.LevelGuideFor then
-		local to = P.LevelGuideFor(Guides.Get(id))
-		if to then return to end
-	end
-	return id
+	local g = id and Guides.Get(id)
+	if not (g and NSC and NSC.HandsOver and NSC.HandsOver(true) and P and P.HandOff) then return id end
+	return P.HandOff(g) or id
+end
+
+function Engine.StartingGuide()
+	return Own.handOff(Own.startingPick())
 end
 
 -- Start guide (the guide window with no guide, the welcome): opens
@@ -13078,6 +13081,7 @@ local function evaluateLoaded(active)
 			local mayChain = (autoChain or sawIncomplete or through) and (through or not Own.endAsks(guide))
 			local nextId, asks = routeNext(guide)
 			if through and asks then nextId, asks = Own.likeliestRoute(guide), false end
+			if not through then nextId = Own.handOff(nextId) end
 			if mayChain and asks then pendingChoices[#pendingChoices + 1] = id end
 			-- A catch-up goes on through guides finished earlier this session
 			-- (another try): only a guide it already passed on this run stops

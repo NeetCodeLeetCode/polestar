@@ -289,7 +289,8 @@ fn probe_claims_parity() {
 
 #[test]
 fn the_standing_of_the_open_guide_reads_its_levels_against_the_character() {
-	// Level 5 in a guide of levels 1 to 10: in range. At 10 the guide's top is reached, not yet outgrown.
+	// Level 5 in a guide of levels 1 to 10: in range. At 10 the guide's top is reached: it still fits. At 11 it is
+	// past, not yet outgrown, and the guide for the level is weighed against it. No level falls between Fits and Behind.
 	let out = run(
 		"",
 		&way_back(),
@@ -299,9 +300,16 @@ local S = Polestar.Course.Standing
 local a = S.Now()
 w.level = 10; stub.fire("PLAYER_LEVEL_UP", 10); stub.advance(0.6)
 local b = S.Now()
-emit({ a.guide, a.state, a.level, a.lo, a.top }); emit({ b.state, b.level })"#,
+w.level = 11; stub.fire("PLAYER_LEVEL_UP", 11); stub.advance(0.6)
+local c = S.Now()
+emit({ a.guide, a.state, a.level, a.lo, a.top }); emit({ b.state, b.level }); emit({ c.state, c.level })
+local both = {}
+for _, st in ipairs({ "ahead", "in", "top", "past", "outgrown" }) do
+	both[#both + 1] = (S.Fits(st) and "fits" or "") .. (S.Behind(st) and "behind" or "")
+end
+emit(both)"#,
 	);
-	assert_eq!(out, vec![json!(["test/order", "in", 5, 1, 10]), json!(["past", 10])]);
+	assert_eq!(out, vec![json!(["test/order", "in", 5, 1, 10]), json!(["top", 10]), json!(["past", 11]), json!(["", "fits", "fits", "behind", "behind"])]);
 }
 
 // The one rule for "the player walked away" (Course/Reach.lua), which the arrow that takes objectives and the step

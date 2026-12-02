@@ -79,6 +79,9 @@ local function entry(state, place, trip)
 	return { place = place, xp = xp, minutes = minutes, rate = minutes > 0 and xp / minutes or 0, quests = n }
 end
 
+-- A place's entry: its work's XP for each minute, the trip included. The hand-over (Places.HandOff) measures by it too.
+NS.Entry = entry
+
 -- The best place, or the best near place when the best is far and does not pay NS.LEAVE_MARGIN times as much.
 local function nearer(ranked, best)
 	if not best or (best.place.tripSecs or 0) <= NS.NEAR_SECS then return best end
