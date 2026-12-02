@@ -177,3 +177,33 @@ fn another_zone_must_pay_one_and_a_half_times_the_zone_of_the_open_guide() {
 	assert_eq!(out["ownBest"], "short:best | short:best own:next", "the guide's zone is the best: the card works as before");
 	assert_eq!(out["noPlace"], "short:best | short:best own:next", "no quest in the guide's zone: nothing to hold");
 }
+
+// The plan the player is on (Places.Plan: the open guide from its live step, the log's open quests here) counts as
+// staying: nothing to pick up here is not nothing to do here. The numbers of the user's report of 2026-12-02: Orgrimmar
+// at 1.37 a minute (its quests were a holiday's, and are out now) and Duskwood at 0.98, against a Barrens guide on pace
+// with about 86% of a level left in 10 quests and its arrow 486 s away (about 1.9 a minute). Before, the ranking had no
+// plan and "nothing is left to do here" sent the arrow away.
+#[test]
+fn the_guide_and_the_log_are_the_plan_another_place_must_beat_one_and_a_half_times() {
+	let out = run(r#"
+		local plan = { id = "plan", kind = "plan", tripSecs = 486, quests = { { xp = 86, secs = 2400, count = 10 } } }
+		local org = place("orgrimmar", "zone", 264, 22.5, 720)
+		local dusk = place("duskwood", "zone", 788, 83.2, 4320)
+		local r = NS.Rank({ level = 29, plan = plan }, { org, dusk })
+		local before = NS.Rank({ level = 29 }, { org, dusk })
+		-- A place that pays 1.5 times the plan still wins.
+		local rich = place("rich", "zone", 60, 60, 600)
+		local r2 = NS.Rank({ level = 29, plan = plan }, { rich })
+		-- An empty plan (a guide with nothing left, no log quests) is no reason to stay.
+		local r3 = NS.Rank({ level = 29, plan = { id = "plan", kind = "plan", tripSecs = 0, quests = {} } }, { org })
+		emit({ top = r.top.place.id, reason = r.top.reason, count = r.top.quests, before = before.top.place.id,
+			rich = r2.top.place.id, richReason = r2.top.reason, empty = r3.top.place.id })
+		"#);
+	assert_eq!(out["top"], "plan", "{out}");
+	assert_eq!(out["reason"], "stay", "{out}");
+	assert_eq!(out["count"], 10, "the guide part counts its quests: {out}");
+	assert_eq!(out["before"], "orgrimmar", "without the plan the far place won: {out}");
+	assert_eq!(out["rich"], "rich", "{out}");
+	assert_eq!(out["richReason"], "leave", "{out}");
+	assert_eq!(out["empty"], "orgrimmar", "{out}");
+}

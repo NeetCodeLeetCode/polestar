@@ -574,13 +574,18 @@ end
 function Nav.BackToGuide(quiet)
 	local t = Nav.Trip()
 	local ended = Nav.EndTrip()
-	if not ended then
-		if not Nav.IsOverride() then return false end
+	local own = not ended and Nav.IsOverride()
+	if own then
 		Nav.ReleaseTarget()
 		ns.Print(L["The arrow is back on the guide."])
 	end
-	if not quiet then ns.Fire("NAV_BACK", t and ("Back to the guide from a trip: " .. tostring(t.label or "a trip")) or "Back to the guide from a point of your own") end
-	return true
+	-- The press is the player's word even when nothing holds the arrow now: a trip that waits for the guide's goal holds
+	-- none, and a click can land just after a trip let go. Course.Back and the waiting trip hear it all the same.
+	if not quiet then
+		ns.Fire("NAV_BACK", t and ("Back to the guide from a trip: " .. tostring(t.label or "a trip"))
+			or own and "Back to the guide from a point of your own" or "Back to the guide")
+	end
+	return ended or own or false
 end
 
 ---------------------------------------------------------------------------

@@ -125,8 +125,19 @@ local function sample(S)
 			for _, q in ipairs(r.top.place and r.top.place.quests or {}) do
 				if (q.xp or 0) > 0 and not q.escort and (q.level or 0) <= (UnitLevel("player") or 1) + 2 then allowed = allowed + 1 end
 			end
+			-- Quests of the place whose giver a player cannot count on: a holiday's, one no recording has shown on Forever
+			-- (the Codex's `unseen`), or one whose giver a trip reached at this level and left untaken (Places.LeftIds).
+			local left = {}
+			local Places = Polestar.NextStop and Polestar.NextStop.Places
+			for _, id in ipairs(Places and Places.LeftIds and Places.LeftIds() or {}) do left[id] = true end
+			local closed = {}
+			for _, q in ipairs(r.top.place and r.top.place.quests or {}) do
+				local rec = q.id and Polestar.Codex.Quest(q.id)
+				local why = left[q.id] and "left" or (rec and not w.log[q.id] and ((Polestar.Lookup.Holiday(rec) and "holiday") or (rec.unseen and "unseen")))
+				if why then closed[#closed + 1] = ("%d (%s)"):format(q.id, why) end
+			end
 			f.newLook = { counted = r.top.quests, allowed = allowed, top = r.top.rate, stay = r.stay and r.stay.rate or nil, reason = r.top.reason, hardcore = look.hardcore,
-				topMap = r.top.place and r.top.place.map, guideZone = zone, own = own and own.rate or nil }
+				topMap = r.top.place and r.top.place.map, guideZone = zone, own = own and own.rate or nil, closed = closed }
 		end
 	end
 	-- Free mode (Polestar_FreeMode): the tab is open, the quest pinned first, and the quests left out.

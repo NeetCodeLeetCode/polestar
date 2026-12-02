@@ -10,10 +10,14 @@
 --   group          the players in the party, the player included
 --   dungeons       "skip" | anything else: the player's answer to "Dungeons in my route"
 --   here           the place the player is in (an entry of `places`), or nil: staying there is the first choice
+--   plan           the plan the player is on (Places.Plan: the open guide's steps from the live step, and the log's open
+--                  quests in this zone), a place of kind "plan", or nil. Staying is the better of `here` and `plan`, so
+--                  "nothing to pick up here" is never "nothing to do here" while the guide or the log has work.
 --   guideMap       the map of the zone the open guide plays in, or nil: set only while that guide fits the level
 -- places: { { id, kind = "hub" | "zone" | "dungeon", name, tripSecs, quests = { quest, ... } }, ... }
--- quest:  { xp, secs, level, escort }   xp: percent of a level the quest pays at the player's level (the caller's
---                                       number, so a grey quest is 0); secs: the time its work takes; level: its level
+-- quest:  { xp, secs, level, escort, count }   xp: percent of a level the quest pays at the player's level (the caller's
+--                                       number, so a grey quest is 0); secs: the time its work takes; level: its level;
+--                                       count: how many quests it stands for (the plan's guide part sums them), 1 when nil
 -- entry:  { place, xp, minutes, rate, reason, quests }   rate: percent of a level for each minute, trip and work together
 --
 -- Rules:
@@ -52,7 +56,7 @@ local function work(state, place)
 			ok = not q.escort and (q.level or 0) <= (state.level or 0) + NS.HC_ABOVE
 		end
 		if ok then
-			xp, secs, n = xp + q.xp, secs + (q.secs or 0), n + 1
+			xp, secs, n = xp + q.xp, secs + (q.secs or 0), n + (q.count or 1)
 		end
 	end
 	return xp, secs, n
@@ -106,6 +110,9 @@ function NS.Rank(state, places)
 	end)
 	local stay = state.here and entry(state, state.here, 0) or nil
 	if stay and stay.quests == 0 then stay = nil end
+	-- The plan the player is on counts as staying when it pays more: another place must pay NS.LEAVE_MARGIN times it.
+	local plan = state.plan and entry(state, state.plan) or nil
+	if plan and plan.quests > 0 and (not stay or plan.rate > stay.rate) then stay = plan end
 	local top, how
 	if stay then
 		stay.reason = NS.STAY

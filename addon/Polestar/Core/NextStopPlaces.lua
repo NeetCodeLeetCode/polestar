@@ -3,9 +3,17 @@
 --   Places.Scan(done?)       judge the Codex quests for the character's level, a slice a frame (done() when it ends)
 --   Places.Ready() -> bool   the scan for the character's level has ended
 --   Places.Reset()           forget it (a level up, or another character)
---   Places.Live(quests) -> quests   the quests still to pick up: not in the log, not done
+--   Places.Live(quests) -> quests   the quests still to pick up: not in the log, not done, not left at their giver
+--   Places.Left(quests)      the player reached the givers of `quests` and took none of them: none counts again at this
+--                            level, in any place (the hub and the zone both). A giver that was not there (an event's,
+--                            a data error) costs one trip, not one for each place it stands in.
+--   Places.LeftIds() -> { quest, ... }   what Left marked at this level (the routing report, the tests)
 --   Places.Stops(place, from?) -> stops   the pick-up stops of a hub or zone place, one for each giver, nearest
 --                            first from `from` (the place's own point when none): { npc, name, map, x, y, f, quests }
+--   Places.Plan(guideSecs?) -> place | nil   the plan the player is on, a place of kind "plan" for ns.NextStop.Rank's
+--                            state.plan: the open guide's quests from its live step (one entry, `count` quests, while the
+--                            guide is not outgrown) and the log's open quests in the player's zone that the guide does not
+--                            name. guideSecs: the seconds to the guide's own arrow, its trip. nil when there is nothing.
 --   Places.Build(from?, guide?) -> places, here   the places for ns.NextStop.Rank: a zone each, and in the zone the
 --                            player is in a hub each; `here`: the hub the player stands at (an entry of `places`), or nil
 --                            guide: { map, x, y, f, secs } the guide's own arrow and the seconds to it. A zone place
@@ -69,7 +77,7 @@ end
 local function takeable(q, p, grey)
 	if type(q) ~= "table" or not q.level then return false end
 	if q.level <= grey or q.level > p.level + Places.ABOVE then return false end
-	if ns.Lookup.QuestBlock(q, p) then return false end
+	if ns.Lookup.PlannerBlock(q, p) then return false end
 	if ns.Compat.IsOnQuest(q.id) then return false end
 	return prereqsDone(q)
 end
@@ -124,6 +132,7 @@ function Places.Scan(done)
 	local ids = {}
 	C.Each("quest", function(id) ids[#ids + 1] = id end)
 	local grey, zones, k = greyLevel(p.level), {}, 1
+	local sets = {} -- "<giver>:<set>" -> true: a set its giver offers one at a time counts once (Codex `rotation`)
 	local function slice()
 		local stop = min(#ids, k + Places.SLICE - 1)
 		for i = k, stop do
@@ -131,6 +140,12 @@ function Places.Scan(done)
 			if takeable(q, p, grey) then
 				local xp = percent(q, p.level)
 				local giver = xp and giverOf(q, p)
+				local set = giver and q.rotation and (tostring(giver.npc) .. ":" .. q.rotation)
+				if set and sets[set] then
+					giver = nil
+				elseif set then
+					sets[set] = true
+				end
 				if giver then
 					local z = zones[giver.map]
 					if not z then
@@ -152,12 +167,40 @@ function Places.Scan(done)
 	return true
 end
 
--- The quests of `quests` the character can still pick up: not in the log and not done. The scan keeps a place's quests
--- until the next level, so the ranking and the trip read them through this.
-function Places.Live(quests)
-	local K, out = ns.Compat, {}
+-- The quests left at their giver at this level (Places.Left), kept for the character: { level, [quest] = true }.
+local function leftStore()
+	local st = ns.CharState()
+	local level = ns.Lookup.PlayerInfo().level
+	local s = st.nextStopLeft
+	if type(s) ~= "table" or s.level ~= level then
+		s = { level = level }
+		st.nextStopLeft = s
+	end
+	return s
+end
+
+function Places.Left(quests)
+	local s = leftStore()
 	for _, q in ipairs(quests or {}) do
-		if not (q.id and (K.IsOnQuest(q.id) or K.IsQuestCompleted(q.id))) then out[#out + 1] = q end
+		if q.id then s[q.id] = true end
+	end
+end
+
+function Places.LeftIds()
+	local out = {}
+	for k in pairs(leftStore()) do
+		if type(k) == "number" then out[#out + 1] = k end
+	end
+	table.sort(out)
+	return out
+end
+
+-- The quests of `quests` the character can still pick up: not in the log, not done, and not left at their giver at this
+-- level. The scan keeps a place's quests until the next level, so the ranking and the trip read them through this.
+function Places.Live(quests)
+	local K, out, left = ns.Compat, {}, leftStore()
+	for _, q in ipairs(quests or {}) do
+		if not (q.id and (K.IsOnQuest(q.id) or K.IsQuestCompleted(q.id) or left[q.id])) then out[#out + 1] = q end
 	end
 	return out
 end
@@ -190,6 +233,59 @@ function Places.Stops(place, from)
 		out[#out + 1], at = s, s
 	end
 	return out
+end
+
+---------------------------------------------------------------------------
+-- The plan the player is on
+---------------------------------------------------------------------------
+
+Places.HANDIN_SECS = 60 -- seconds to hand in a finished quest of the log: a first guess, as WORK_SECS is
+
+-- The quests guide g names from step `from` on (its accepts, works and hand-ins): { [quest] = true }.
+local function guideQuests(g, from)
+	local out = {}
+	for si = from or 1, #(g.steps or {}) do
+		local step = g.steps[si]
+		for _, goal in ipairs(type(step) == "table" and type(step.goals) == "table" and step.goals or {}) do
+			if goal.quest then out[goal.quest] = true end
+		end
+	end
+	return out
+end
+
+function Places.Plan(guideSecs)
+	local E, Lv, K = ns.Engine, ns.Levels, ns.Compat
+	local p = ns.Lookup.PlayerInfo()
+	local bar = Lv and Lv.LEVEL_XP and Lv.LEVEL_XP[p.level]
+	if not (bar and bar > 0) then return nil end
+	local quests, named = {}, {}
+	local g = E and E.GetGuide and E.GetGuide()
+	local live = g and E.GetLiveStep and E.GetLiveStep()
+	local G = ns.Guides
+	local full = g and live and G and G.Get and G.Get(g.id) or g
+	-- The open guide, unless it is behind the character (Engine.Outgrown): a guide the player is past the top of still
+	-- has its own work, and its own pace says how much (Levels.Pace).
+	if full and live and E.Outgrown and not E.Outgrown(g, K.GetPlayerInfo()) and Lv.ForGuide then
+		local ok, s = pcall(Lv.ForGuide, full.id, Lv.Player and Lv.Player() or nil, live)
+		if ok and s and (s.quests or 0) > 0 and (s.questXP or 0) > 0 then
+			quests[#quests + 1] = { xp = s.questXP / bar * 100, secs = s.quests * Places.WORK_SECS, count = s.quests, guide = true }
+		end
+		named = guideQuests(full, live)
+	end
+	-- The log's own open quests here, that the guide does not name: their work is here too.
+	local C, zone = Codex(), K.GetUnitZone and K.GetUnitZone("player")
+	for _, id in ipairs(K.GetLogQuests and K.GetLogQuests() or {}) do
+		id = type(id) == "table" and id.id or id
+		local rec = C and C.Quest and C.Quest(id)
+		local xp = rec and percent(rec, p.level)
+		if xp and not named[id] and zone and rec.zone == zone then
+			local ready = K.IsQuestReadyForTurnIn and K.IsQuestReadyForTurnIn(id)
+			quests[#quests + 1] = { xp = xp, secs = ready and Places.HANDIN_SECS or Places.WORK_SECS, level = rec.level, id = id }
+		end
+	end
+	if #quests == 0 then return nil end
+	local name = g and (g.title or g.id) or "your quests"
+	return { id = "plan", kind = "plan", name = name, tripSecs = quests[1].guide and guideSecs or 0, quests = quests }
 end
 
 ---------------------------------------------------------------------------

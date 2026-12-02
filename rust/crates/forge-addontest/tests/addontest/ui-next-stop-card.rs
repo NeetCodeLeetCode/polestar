@@ -517,7 +517,7 @@ fn on_the_trip_a_hand_in_of_the_guides_on_the_way_comes_first_and_the_trip_goes_
 		r.go = trip()
 		w.moveTo(9001, 94.5, 10.5); stub.advance(1.5)
 		r.near = trip()
-		w.turnIn(7201); stub.fire("QUEST_LOG_UPDATE"); stub.advance(2)
+		w.turnIn(7201); stub.fire("QUEST_LOG_UPDATE"); stub.advance(NSC.RESUME_SECS + 2)
 		r.after = trip()
 		emit(r)"#,
 		trip_state()
@@ -1188,7 +1188,7 @@ fn a_paused_trip_hears_the_notices_back_and_waits_out_another_planners_claim() {
 		local pinned = true
 		C.Move("reorder", "view", 5, "a test step", function() return true end, function() return pinned end)
 		fake = nil
-		stub.advance(2)
+		stub.advance(NSC.RESUME_SECS + 2)
 		r.refused = Polestar.Nav.Trip() ~= nil
 		pinned = false
 		stub.advance(2)
@@ -1199,4 +1199,132 @@ fn a_paused_trip_hears_the_notices_back_and_waits_out_another_planners_claim() {
 	assert_eq!(out["holds"], true, "the notice's Back on a paused trip holds: {out}");
 	assert_eq!(out["refused"], false, "refused while the reorder holds the arrow: {out}");
 	assert_eq!(out["after"], "Scout Merrow", "the trip goes on once the claim ends: {out}");
+}
+
+// The plan the player is on (Places.Plan): the open guide's quests from its live step, while it is not outgrown, and the
+// log's open quests in the player's zone the guide does not name. A log quest of another zone is not here.
+const PLAN_GUIDE: &str = r#"
+Polestar.RegisterGuide({ id = "test/plan", pack = "test", title = "Plan", minLevel = 18, maxLevel = 25, steps = {
+	{ title = "Far away", goals = { { t = "goto", map = 9003, x = 50, y = 50, text = "Far camp" } } },
+	{ title = "Errand", goals = { { t = "accept", quest = 7101, title = "Merrow's Errand", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 } } },
+	{ title = "Errand done", goals = { { t = "turnin", quest = 7101, title = "Merrow's Errand", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 } } },
+} })
+"#;
+
+#[test]
+fn the_plan_counts_the_guides_quests_from_the_live_step_and_the_logs_quests_here() {
+	let out = run(&format!(
+		r#"
+		{PLAN_GUIDE}
+		Polestar.Set("lookup.enabled", true)
+		w.completed[7006] = nil; w.completed[7104] = nil
+		w.accept(7006, {{}}, "Rat Problem")
+		w.accept(7104, {{}}, "Vann's Trail")
+		E.SetGuide("test/plan"); stub.advance(1)
+		local P = Polestar.NextStop.Places
+		local plan = P.Plan(400)
+		local r = {{ kind = plan and plan.kind or false, trip = plan and plan.tripSecs, parts = {{}} }}
+		for _, q in ipairs(plan and plan.quests or {{}}) do
+			r.parts[#r.parts + 1] = q.guide and ("guide:" .. q.count) or ("log:" .. tostring(q.id))
+		end
+		emit(r)"#
+	));
+	assert_eq!(out["kind"], "plan", "{out}");
+	assert_eq!(out["parts"], json!(["guide:1", "log:7006"]), "the guide's quest, and the log's quest of this zone only: {out}");
+	assert_eq!(out["trip"], 400, "{out}");
+}
+
+// Merrow Fields' quests that count for Next stop: { quests, stops }, or false when Merrow Fields is not a place.
+const MERROW: &str = r#"
+local P = Polestar.NextStop.Places
+function merrow()
+	for _, p in ipairs(P.Build()) do
+		if p.name == "Merrow Fields" then return { quests = #p.quests, stops = #P.Stops(p) } end
+	end
+	return false
+end
+"#;
+
+// A quest no player's recording has shown on Forever yet (the Codex's `unseen`: the Nightmare Incursion missions) is
+// offered by no planner (Lookup.PlannerBlock), though Lookup still lists it. The user's report of 2026-12-02: a trip
+// to a giver who was not there. One in the log is the player's own.
+#[test]
+fn an_unseen_quest_is_never_a_reason_to_go() {
+	let mut codex = fixture("free-mode.json");
+	for id in ["7101", "7102", "7103"] {
+		codex["quests"][id]["unseen"] = json!(true);
+	}
+	let pack = write_codex_pack(&codex, &CodexOpts::default());
+	let out = run_with(
+		&pack.stub_lua,
+		&format!(
+			r#"
+		{MERROW}
+		local Lk = Polestar.Lookup
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local p = Lk.PlayerInfo()
+		local q = Polestar.Codex.Quest(7101)
+		local r = {{ merrow = merrow(), block = Lk.PlannerBlock(q, p) or false, lookup = Lk.QuestBlock(q, p) or false,
+			other = Lk.PlannerBlock(Polestar.Codex.Quest(7104), p) or false }}
+		w.accept(7101, {{}}, "Quest 7101")
+		stub.fire("QUEST_LOG_UPDATE")
+		r.inLog = Lk.PlannerBlock(q, p) or false
+		emit(r)"#
+		),
+	);
+	assert_eq!(out, json!({ "merrow": { "quests": 1, "stops": 1 }, "block": "unseen", "lookup": false, "other": false, "inLog": false }), "only the quest across the fields counts: {out}");
+}
+
+// A giver the trip reached and the player left with none of its quests taken (not there, or a no) counts for no place
+// again at this level (Places.Left): the next look does not send the player back for it. A new level forgets it.
+#[test]
+fn a_giver_left_with_nothing_taken_counts_for_no_place_again_at_this_level() {
+	let out = run(&format!(
+		r#"
+		{GIVERS}
+		{MERROW}
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local r = {{ before = merrow() }}
+		CT.current.act.run(); stub.advance(1.5)
+		r.first = walk()
+		w.moveTo(9002, 90, 90); stub.advance(3)
+		Polestar.Nav.BackToGuide(true)
+		w.moveTo(9001, 10, 90); stub.advance(1)
+		r.after, r.left = merrow(), P.LeftIds()
+		w.level = 21
+		r.nextLevel = #P.LeftIds()
+		emit(r)"#
+	));
+	assert_eq!(out["before"], json!({ "quests": 4, "stops": 3 }), "{out}");
+	assert_eq!(out["after"], json!({ "quests": 3, "stops": 2 }), "the giver left is not a stop again: {out}");
+	assert_eq!(out["left"].as_array().unwrap().len(), 1, "{out}");
+	assert_eq!(out["nextLevel"], 0, "a new level forgets it: {out}");
+}
+
+// A giver that offers a set of quests one at a time (the Codex's `rotation`) counts once for its set, not once for
+// each quest of the set.
+#[test]
+fn a_givers_rotation_counts_once() {
+	let mut codex = fixture("free-mode.json");
+	codex["quests"]["7102"]["start"]["npc"] = json!([5101]);
+	for id in ["7101", "7102"] {
+		codex["quests"][id]["rotation"] = json!("merrow-daily");
+	}
+	let pack = write_codex_pack(&codex, &CodexOpts::default());
+	let out = run_with(
+		&pack.stub_lua,
+		&format!(
+			r#"
+		{MERROW}
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		emit({{ merrow = merrow() }})"#
+		),
+	);
+	assert_eq!(out["merrow"]["quests"], 3, "Merrow's set counts once: {out}");
 }
