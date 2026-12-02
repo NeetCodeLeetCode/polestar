@@ -522,9 +522,12 @@ function Places.Build(from, guide)
 			local via = guide and guide.map == z.map and located(guide) and guide.secs and (not secs or guide.secs < secs)
 			if via then at, secs = guide, guide.secs end
 			if secs then
+				-- What the trip delivers is the richest hub's quests: the place is ranked by them, and the card counts them
+				-- (the routing review of 2026-12-02, finding 7). The walk between this zone's other hubs is not free, so
+				-- their quests are not counted until the player is there and each hub is its own place.
 				out[#out + 1] = {
 					id = "zone:" .. z.map, kind = "zone", name = mapName(z.map), map = z.map, x = at.x, y = at.y, f = at.f,
-					tripSecs = secs, quests = live, stops = hubs[1].quests, zone = mapName(z.map), viaGuide = via or nil,
+					tripSecs = secs, quests = hubs[1].quests, stops = hubs[1].quests, zone = mapName(z.map), viaGuide = via or nil,
 				}
 			end
 		end

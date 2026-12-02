@@ -47,7 +47,8 @@ The numbers (1.5, 3 players, 2 levels) are first guesses. The speed test and the
   "You are level 29, past this guide's 24 to 27. We suggest (guide)." Jump opens that guide. The close button is Stay,
   and the banner comes back at your next level. With Autopilot on, that guide opens by itself, and Back opens the old
   guide again.
-- A zone is a place with all its quests for the level. In the zone you stand in, each hub is a place.
+- A zone you do not stand in is a place with the quests of its richest hub, the stops that the trip walks. The card counts
+  the same quests, so "N quests" never counts a quest that the trip does not reach. In the zone you stand in, each hub is a place.
 - Work is 4 minutes for each quest: the Codex has no times. This is a first guess.
 - The Codex has no escort flag, so the Hardcore escort filter does nothing here. The level filter works.
 
