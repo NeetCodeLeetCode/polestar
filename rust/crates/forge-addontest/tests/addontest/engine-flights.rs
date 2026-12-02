@@ -967,3 +967,46 @@ fn a_flight_step_off_the_planner_leads_to_a_clearly_nearer_known_flight_master_n
 	assert_eq!(out["named"][1], 1442, "near the named flight master it leads there: {out}");
 	assert_eq!(out["unknown"][1], 1442, "a landing not known keeps the step as written: {out}");
 }
+
+// Westfall: Thor gives Continue to Stormwind with a free flight to Stormwind, a flight path a Human there has not
+// learned yet (Core/QuestFlights.lua). With the planner on, the flight read "Go to Stormwind" and the route walked
+// there for six minutes. Holding the quest, the flight holds as written; without it, it leads there as travel.
+const THOR: &str = r#"
+stub.world.addMap(1436, { name = "Westfall", c = 0, left = 3000, right = -1000, top = 3000, bottom = 0 })
+stub.world.addMap(1453, { name = "Stormwind City", c = 0, left = 3000, right = -1000, top = -1000, bottom = -4000 })
+Polestar.RegisterGuide({ id = "test/thor", pack = "test", title = "Westfall", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "Thor", goals = {
+		{ t = "accept", quest = 6281, title = "Continue to Stormwind", npc = 523, npcName = "Thor", map = 1436, x = 56.4, y = 52.6 },
+		{ t = "fly", location = "Stormwind", node = 2 },
+	} },
+	{ title = "Osric", goals = { { t = "turnin", quest = 6281, title = "Continue to Stormwind", npc = 1323, npcName = "Osric Strang", map = 1453, x = 77, y = 61.2 } } },
+} })
+Polestar.RegisterMapFrames({ era = {
+	[1436] = { c = 0, left = 3000, right = -1000, top = 3000, bottom = 0 },
+	[1453] = { c = 0, left = 3000, right = -1000, top = -1000, bottom = -4000 },
+} })
+"#;
+
+#[test]
+fn a_flight_a_held_quest_gives_holds_as_written_instead_of_leading_to_its_landing_as_travel() {
+	let lead = |held: &str| {
+		run(
+			THOR,
+			&format!(
+				r#"NODES[2] = {{ id = 2, name = "Stormwind, Elwynn", c = 0, map = 1453, x = 66.3, y = 62.1, f = "e" }}
+				NODES[4] = {{ id = 4, name = "Sentinel Hill, Westfall", c = 0, map = 1436, x = 56.4, y = 52.6, f = "e" }}
+				KNOWN = {{ [4] = true }}
+				stub.world.moveTo(1436, 56.4, 52.6)
+				{held}
+				E.SetGuide("test/thor"); flush()
+				local wp = E.GetWaypoint()
+				emit({{ E.GetStepIndex(), wp and wp.kind or false, wp and wp.label or false, wp and wp.travel or false }})
+				"#
+			),
+		)
+	};
+	let held = lead(r#"stub.world.onQuest(6281, {}, "Continue to Stormwind"); stub.fire("QUEST_LOG_UPDATE"); flush()"#);
+	assert_eq!(held[0], 1);
+	assert_ne!(held[2], "Go to Stormwind", "the quest's free flight: no walk to Stormwind ({held})");
+	assert_eq!(held[3], false, "not led as travel ({held})");
+}

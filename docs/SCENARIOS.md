@@ -75,13 +75,13 @@ The scenario world holds made-up quests, so it cannot show a fault of the data. 
 
 For each character of `CHARS`, Next stop's places count no holiday quest, no giver of the other side and no giver without a spawn. Its pick of another place pays 1.5 times staying. It picks another continent only when no place on this one pays two thirds of that. A Hardcore pick has a quest of the player's level or up to 2 above. Add a character to `CHARS` to cover another race start or level.
 
-The evenings play the shipped guides with the arrow player on the same data, through deaths, walks away and level jumps. Each start of `EVENING_CHARS` plays the plain guide, Autopilot and Autopilot on Hardcore. Two starts open a guide the character outgrew. An evening breaks a rule when one of these happens:
+The evenings play the shipped guides with the arrow player on the same data, through deaths, walks away and level jumps. Each start of `EVENING_CHARS` plays the plain guide, Autopilot and Autopilot on Hardcore. Two starts open a guide the character outgrew. The player presses the Next stop card and the banner's Jump to the guide for the level 3 seconds after each shows, as a player does. Every scenario rule checks each second of the evening, with the scale of the map the player stands on. An evening breaks a rule when one of these happens:
 
 - Next stop picks a quest that the data says the character cannot take.
 - Next stop picks a place that pays under the bar.
 - A look of Next stop stops at "the guide has work here" in an outgrown guide.
-- The player is stuck, or a rule of the arrow player breaks.
-- Autopilot earns under 0.85 times the plain guide's XP a minute in the same evening.
+- A scenario rule breaks, the player is stuck, or a rule of the arrow player breaks.
+- Autopilot earns under 0.85 times the plain guide's XP a minute in the same evening. The XP of a level jump is left out of both.
 
 `SCENARIO_SEEDS` and `SCENARIO_SCALE` work as in random evenings.
 

@@ -40,7 +40,8 @@ pub(crate) struct Scene {
 	/// No saved variables: Polestar's first install on the account, with today's defaults (Skip grey quests on).
 	pub first_install: bool,
 	/// A Codex pack's Lua (CodexPack.stub_lua): the whole addon plays with it, Next stop and the Codex lookups
-	/// included, in place of Core.xml alone (realworld.rs). The Lua global EXTRA, when set, comes back as `extra`.
+	/// included, in place of Core.xml alone (realworld.rs). The Lua global EXTRA, when set, comes back as `extra`,
+	/// after its `finish(m)` when it has one.
 	pub codex: Option<String>,
 }
 
@@ -158,6 +159,7 @@ if not {returning} then -- the player stands at the first place of the guide
 end
 {player}
 local m = ARROW.run({{ seconds = {seconds}, {stop} mount = {mount}, explain = {explain}, events = {events}, {opts} }})
+if EXTRA and EXTRA.finish then EXTRA.finish(m); EXTRA.finish = nil end
 m.extra = EXTRA
 emit(m)
 "#,

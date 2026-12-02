@@ -423,6 +423,23 @@ function Own.greyOut(qlvl, level)
 	return q ~= nil and Compat().IsQuestTrivial(q, level) and Own.payShare(q, level) < 1
 end
 
+-- A quest that gives a free flight (Core/QuestFlights.lua): its worth is the
+-- flight, not its XP (Westfall's Continue to Stormwind: Thor flies a Human to
+-- Stormwind before they know its flight path).
+function Own.flightTicket(q)
+	local F = ns.QuestFlights
+	return F ~= nil and q ~= nil and F.Landing(q) ~= nil
+end
+
+-- Whether accept `goal` pays less than full XP at `level` (with `grey`: is
+-- grey for the character), a quest that gives a free flight aside. Skip grey
+-- quests and the catch-up judge a quest's worth by it.
+function Own.lowWorth(goal, level, grey)
+	if Own.flightTicket(goal.quest) then return false end
+	if grey then return Own.greyOut(goal.qlvl, level) end
+	return Own.payShare(goal.qlvl, level) < 1
+end
+
 -- Quests a guide or any guide after it (via `next` and every route choice)
 -- still needs at a character level: the prerequisites (`pre`, `preAll`) of
 -- every accept that is not grey at that level (Own.greyOut), and of every
@@ -439,7 +456,7 @@ local function chainNeeds(g, level)
 	-- The accepts that are not grey, needed as they are.
 	local open = {}
 	for _, goal in ipairs(chain.accepts) do
-		if not Own.greyOut(goal.qlvl, level) then open[#open + 1] = goal end
+		if not Own.lowWorth(goal, level, true) then open[#open + 1] = goal end
 	end
 	set = Own.needsFrom(chain.pres, open)
 	c[level] = set
@@ -514,7 +531,7 @@ local function greyNeed(goal)
 	if not (goal.t == "accept" or goal.direct) or not goal.qlvl or not ns.Get("behavior.skipGrey") or Own.everyStep(guide) then return nil end
 	local C = Compat()
 	local level = player.level or 1
-	if not Own.greyOut(goal.qlvl, level) then return nil end
+	if not Own.lowWorth(goal, level, true) then return nil end
 	local q = goal.quest
 	if C.IsOnQuest(q) or questDone(q) then return nil end
 	return chainNeeds(guide, level)[q] or false
@@ -529,7 +546,7 @@ function Engine.GreyLeftOut(id, q, level)
 	local g = id and Guides.Get(id)
 	if not (g and q and level and ns.Get("behavior.skipGrey")) or Own.everyStep(g) then return false end
 	-- A guide down the chain not loaded: its needs are unknown, so the quest stays.
-	if Own.chainOf(g).unknown then return false end
+	if Own.chainOf(g).unknown or Own.flightTicket(q) then return false end
 	return chainNeeds(g, level)[q] == nil
 end
 
@@ -6463,6 +6480,8 @@ end
 -- that far. Class and race steps and goals (`only`) and optional goals are no
 -- evidence: class chains and item-started quests run on their own schedule (a
 -- Warlock may finish the succubus chain long before the route reaches it).
+-- Nor is an accept whose giver the player already met at an earlier stop
+-- (Own.giverMetBefore): auto-accept takes it there (Accepts ahead).
 -- After an update (`added`, Own.noteAdded), only what the save's guide had
 -- in place counts (Own.goalMoved). In a tab an update reworked (`fromTab`,
 -- Own.logPlaced), a quest an earlier release offered in another guide counts
@@ -6476,6 +6495,27 @@ end
 -- quest only carried in the log (a breadcrumb) cannot throw the player ahead".
 -- Not read yet: the mark counts accepts like the anchor does, and the reworked
 -- tab placement (Burning Steppes, 0.4.1.1 -> 0.4.3) relies on that.
+-- Whether the player already met the giver of accept `goal` (step s) at an
+-- earlier stop, for another quest done there (taken or handed in): auto-accept
+-- takes the quest at that visit (Accepts ahead, Own.aheadWants), so holding it
+-- is no sign the player got to step s (Sentinel Hill: The Defias Brotherhood,
+-- taken from Gryan Stoutmantle at the first visit, put a Human at the guide's
+-- last Gryan step and passed the flight to Stormwind, its flight path and the
+-- flight back between). A repeatable's earlier round is the same quest: no
+-- such visit.
+function Own.giverMetBefore(s, goal)
+	local ref = type(goal.npc) == "number" and goal.npc or type(goal.object) == "number" and -goal.object or nil
+	for _, e in ipairs(ref and layoutOf(guide).at[ref] or NONE) do
+		if e.s >= s then return false end
+		local other = e.goal
+		if other.quest ~= goal.quest and stepApplies(e.step) and goalApplies(other)
+			and goalDone(e.s, tonumber(e.key:match(":(%d+)$")), other) then
+			return true
+		end
+	end
+	return false
+end
+
 local function anchorStep(added, fromTab, turnedOnly)
 	local steps = guide.steps
 	-- Progress counts only on a quest the guide offers before (or at) that
@@ -6503,7 +6543,7 @@ local function anchorStep(added, fromTab, turnedOnly)
 		for g, goal in ipairs(step.goals) do
 			if not goal.only and not goal.optional and isQuestGoal(goal) and goalApplies(goal)
 				and (goal.direct or (goal.quest and offered[goal.quest] and offered[goal.quest] <= s and not moved[goal.quest]))
-				and not (added and Own.goalMoved(added, s, goal)) then
+				and not (added and Own.goalMoved(added, s, goal)) and not (goal.t == "accept" and Own.giverMetBefore(s, goal)) then
 				local done, cur = Own.ownDone(s, g, goal)
 				if done or (goal.oi and (cur or 0) > 0) then return true end
 			end
@@ -6674,7 +6714,7 @@ function Own.catchUp(anchor, level)
 			for _, goal in ipairs(steps[s].goals) do
 				local q = goal.quest
 				if (goal.t == "accept" or goal.direct) and q and not cand[q] and not goal.optional and Guides.Matches(goal.only, player)
-					and not questDone(q) and Own.payShare(goal.qlvl, level) < 1 then
+					and not questDone(q) and Own.lowWorth(goal, level) then
 					local onQuest = C.IsOnQuest(q)
 					if (onQuest and not C.IsQuestReadyForTurnIn(q)) or (not onQuest and not Own.greyOut(goal.qlvl, level)) then
 						cand[q] = true
@@ -6691,7 +6731,7 @@ function Own.catchUp(anchor, level)
 		local worth = {}
 		for _, goal in ipairs(chain.accepts) do
 			local s = stepOf[goal]
-			if not Own.greyOut(goal.qlvl, level) and not (s and s < anchor and away[goal.quest]) then worth[#worth + 1] = goal end
+			if not Own.lowWorth(goal, level, true) and not (s and s < anchor and away[goal.quest]) then worth[#worth + 1] = goal end
 		end
 		return worth
 	end)
@@ -6726,7 +6766,7 @@ function Own.catchUpPast(level)
 		counts = {}
 		local targets = {}
 		for _, goal in ipairs(chain.accepts) do
-			if goal.qlvl and Own.payShare(goal.qlvl, level) >= 1 and not targets[goal.quest] then
+			if goal.qlvl and not Own.lowWorth(goal, level) and not targets[goal.quest] then
 				targets[goal.quest] = true
 				local seen, queue, head = { [goal.quest] = true }, { goal.quest }, 1
 				while queue[head] do
@@ -6751,7 +6791,7 @@ function Own.catchUpPast(level)
 		if stepApplies(step) then
 			for _, goal in ipairs(step.goals) do
 				local q = goal.quest
-				if (goal.t == "accept" or goal.direct) and q and not cand[q] and goal.qlvl and Own.payShare(goal.qlvl, level) < 1 and not goal.optional
+				if (goal.t == "accept" or goal.direct) and q and not cand[q] and goal.qlvl and Own.lowWorth(goal, level) and not goal.optional
 					and Guides.Matches(goal.only, player) and not questDone(q)
 					and (counts[q] or 0) < Own.CHAIN_WORTH
 					and not (C.IsOnQuest(q) and C.IsQuestReadyForTurnIn(q)) then
@@ -6767,7 +6807,7 @@ function Own.catchUpPast(level)
 	local away, secs = settle(cand, function() return false end, function(away)
 		local worth = {}
 		for _, goal in ipairs(chain.accepts) do
-			if stepOf[goal] and (Own.payShare(goal.qlvl, level) >= 1 or (cand[goal.quest] and not away[goal.quest])) then worth[#worth + 1] = goal end
+			if stepOf[goal] and (not Own.lowWorth(goal, level) or (cand[goal.quest] and not away[goal.quest])) then worth[#worth + 1] = goal end
 		end
 		return worth
 	end)
@@ -14592,13 +14632,15 @@ end
 
 -- The landing node of a `fly` goal the character does not know and may not
 -- have (Nav.TaxiMaybe), while it is led to as travel (Own.travelsToLanding);
--- else nil.
+-- else nil. A landing a held quest's free flight goes to (Core/QuestFlights.lua)
+-- holds as written: its giver flies the character there.
 function Own.unknownLanding(goal)
 	if not (goal and goal.t == "fly" and Own.travelsToLanding()) then return nil end
 	local id = Own.flyNodeId(goal)
 	if not id then return nil end
 	local nav = ns.Nav
 	if nav.GetKnownTaxiNodes()[id] or (nav.TaxiMaybe and nav.TaxiMaybe(id)) then return nil end
+	if ns.QuestFlights and ns.QuestFlights.Holds(id, Compat().IsOnQuest) then return nil end
 	local node = nav.GetTaxiNode(id)
 	return node and node.map and node.x and node.y and node or nil
 end
@@ -14883,8 +14925,8 @@ function Own.viaDone()
 end
 
 -- The arrow's waypoint by a via for the live step's waypoint `wp`
--- (Nav.ViaPick), or nil: the via's place and height, the work's label, step
--- and goal; `rest`, the yards from the via on to the work, so the arrow's
+-- (Nav.ViaPick), or nil: the via's place and height, the work's label, quest,
+-- step and goal; `rest`, the yards from the via on to the work, so the arrow's
 -- number counts to the work (Nav.Sample). Not for a travel waypoint of a kept
 -- step (Own.flyAim, Own.crossAim) or a step the player pages to.
 function Own.viaAim(wp)
@@ -14905,7 +14947,7 @@ function Own.viaAim(wp)
 	if not v then return nil end
 	local wc, wx, wy = C.MapToWorld(wp.map, wp.x, wp.y, wp.f)
 	return {
-		map = v.map, x = v.x, y = v.y, f = v.f, z = v.z, label = wp.label,
+		map = v.map, x = v.x, y = v.y, f = v.f, z = v.z, label = wp.label, quest = wp.quest,
 		stepIndex = wp.stepIndex, goalIndex = wp.goalIndex, kind = "goto", r = nav.travel and nav.travel.VIA_REACH or DEFAULT_RADIUS,
 		via = v.s, detour = v.detour, work = work,
 		rest = wc == v.c and math.sqrt((wx - v.wx) ^ 2 + (wy - v.wy) ^ 2) or nil,

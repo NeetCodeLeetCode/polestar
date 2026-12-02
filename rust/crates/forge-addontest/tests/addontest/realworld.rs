@@ -331,13 +331,97 @@ NSC.Model = function(e, stay)
 end
 "#;
 
+/// The scenario kit's frames (tests/lua/scenario.lua SCN.sample) after every tick of the arrow player, on the map the
+/// player is on, each checked by its rules as it comes (tests/lua/scenario_rules.lua): the promises of the made-up
+/// evenings, kept on real data. A second of an event (a death, a walk away, an AFK) is the player's own, as a fight or a
+/// walk of SCN.play's is. The work done in a tick is S.closed, as SCN.play keeps it. EXTRA.broke holds what the rules
+/// found.
+const FLOW: &str = r#"
+local S, frames = { closed = {}, skipped = {} }, {}
+local step, broke = SCN.checker(S)
+ARROW = ARROW or {}
+local FR = Polestar.MapFrames.era
+-- What the arrow player's work changed since the last tick, as SCN.play records it (S.closed): a quest accepted,
+-- advanced, made ready or handed in, at its id; any progress or goal checked off, at "work".
+local C, E = Polestar.Compat, Polestar.Engine
+local lastSig, lastGoals = {}, nil
+local function worked(now)
+	local sig = {}
+	for q in pairs(stub.world.log) do
+		local n = 0
+		for _, o in ipairs(C.GetQuestObjectives(q) or {}) do n = n + (o.numFulfilled or 0) end
+		sig[q] = { n = n, ready = C.IsQuestReadyForTurnIn(q) and true or false }
+	end
+	for q, v in pairs(sig) do
+		local was = lastSig[q]
+		-- The arrow player works one goal (an objective) at a time: its progress ends that line's work.
+		if not was or was.ready ~= v.ready or was.n ~= v.n then S.closed[q] = now end
+		if not was or was.n ~= v.n or was.ready ~= v.ready then S.closed.work = now end
+	end
+	for q in pairs(lastSig) do
+		if not sig[q] then S.closed[q], S.closed.work = now, now end
+	end
+	lastSig = sig
+	local i, done = E.GetStepIndex(), 0
+	for _, g in ipairs(i and E.GetStepView(i).goals or {}) do
+		if g.status == "done" then done = done + 1 end
+	end
+	local key = tostring(i) .. ":" .. done
+	if key ~= lastGoals then lastGoals, S.closed.work = key, now end
+end
+ARROW.onTick = function(now, bucket)
+	worked(now)
+	local fr = FR[stub.world.map]
+	if fr then SCN.config({ map = stub.world.map, sx = math.abs(fr.left - fr.right) / 100, sy = math.abs(fr.top - fr.bottom) / 100 }) end
+	S.now, S.dead = now, DEAD
+	S.wander = bucket and bucket:find("^event%.") and true or nil
+	-- The player takes advice, as one who turned Autopilot on does: the Next stop card's Go a few seconds after it shows
+	-- (a Hardcore character gets the card in place of the trip by itself).
+	local CT = Polestar.UI.ClassToast
+	local cur = CT.current
+	if cur and cur.kind == "nextstop" and cur.act then
+		S.cardAt = S.cardAt or now
+		if now - S.cardAt >= 3 then
+			S.cardAt = nil
+			cur.act.run()
+			EXTRA.pressed = (EXTRA.pressed or 0) + 1
+		end
+	else
+		S.cardAt = nil
+	end
+	-- The same player takes the banner's Jump to the guide for the level (an outlevelled guide), a few seconds after it
+	-- shows; a Jump that first asks about the quests left behind takes a second press.
+	local GF = Polestar.UI.GuideFrame
+	if GF.BannerNotice() == "outlevel" then
+		S.outlevelAt = S.outlevelAt or now
+		if now - S.outlevelAt >= 3 then
+			S.outlevelAt = nil
+			GF.TakeBanner()
+			EXTRA.jumped = (EXTRA.jumped or 0) + 1
+		end
+	else
+		S.outlevelAt = nil
+	end
+	local f = SCN.sample(S)
+	frames[#frames + 1] = f
+	step(f)
+end
+EXTRA.finish = function()
+	EXTRA.broke = {}
+	for _, v in ipairs(broke) do
+		EXTRA.broke[#EXTRA.broke + 1] = ("t=%d %s: %s"):format(v.t, v.rule, v.msg)
+	end
+	EXTRA.frames = #frames
+end
+"#;
+
 /// An evening on the real slice: the arrow player plays the shipped guide from the start with the whole addon and the
 /// golden Codex, through deaths, walks away and abandoned quests, for each mode.
 fn evening(c: &(&'static str, &'static str, &'static str, &'static str, u32, &'static str), seed: u64, mode: &str) -> Value {
 	let secs = forge_addontest::scenario::scale(3600);
 	let mut s = engine_scenarios::seeded(c, seed, secs, &["die", "wander", "afk", "abandon", "level", "level"]);
 	s.codex = Some(PACK.with(|p| p.stub_lua.clone()));
-	s.lua = PICKS.into();
+	s.lua = format!("{PICKS}\n{}\n{FLOW}", forge_addontest::scenario::SCENARIO.as_str());
 	match mode {
 		"autopilot" => s.settings.extend_from_slice(engine_scenarios::FASTEST),
 		"hardcore" => {
@@ -369,6 +453,9 @@ fn evening_faults(name: &str, faction: &str, mode: &str, m: &Value, o: &Oracle) 
 	if let Some(n) = m["extra"]["quietOutgrown"].as_u64() {
 		faults.push(format!("{who}: {n} looks of Next stop stopped at \"the guide has work here\" in the outgrown guide {}", m["extra"]["outgrownGuide"]));
 	}
+	for b in m["extra"]["broke"].as_array().into_iter().flatten() {
+		faults.push(format!("{who}: {}", b.as_str().unwrap_or("")));
+	}
 	if !m["stuck"].is_null() {
 		faults.push(format!("{who}: stuck: {}", m["stuck"]));
 	}
@@ -389,7 +476,8 @@ const EVENING_CHARS: &[(&str, &str, &str, &str, u32, &str)] = &[
 	("human-rogue-15-elwynn", "Alliance", "Human", "ROGUE", 15, "forever/alliance/human/01-elwynn-forest"),
 ];
 
-/// Autopilot, Hardcore or not, earns at least this share of the plain guide's XP a minute in the same evening. Below 1:
+/// Autopilot, Hardcore or not, earns at least this share of the plain guide's XP a minute from the route (the XP of a
+/// level jump left out) in the same evening. Below 1:
 /// one choice sends a run down another path, so an evening can lose a little (docs/BENCH.md, "Read the table").
 const SCORE: f64 = 0.85;
 
@@ -402,7 +490,7 @@ fn evenings_on_real_data_pick_only_what_the_character_can_take_and_never_stick()
 			let mut plain = 0.0;
 			for mode in ["guide", "autopilot", "hardcore"] {
 				let m = evening(c, seed as u64, mode);
-				let rate = m["xpPerMin"].as_f64().unwrap_or(0.0);
+				let rate = m["routeXpPerMin"].as_f64().unwrap_or(0.0);
 				let mut faults = evening_faults(c.0, c.1, mode, &m, &o);
 				if mode == "guide" {
 					plain = rate;

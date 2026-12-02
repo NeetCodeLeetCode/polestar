@@ -84,6 +84,10 @@ local function sample(S)
 	local CT = Polestar.UI and Polestar.UI.ClassToast
 	local cur = CT and CT.current
 	f.card = cur and cur.kind or false
+	f.cardTitle = cur and cur.title or false
+	-- The guide window's banner notice (UI/GuideFrameBanner.lua): its kind, or false.
+	local GF = Polestar.UI and Polestar.UI.GuideFrame
+	f.banner = GF and GF.BannerNotice and (GF.BannerNotice()) or false
 	f.clock, f.level = GetTime(), UnitLevel("player")
 	-- The quests in the log, and what a Route advice card says (UI/RouteAdviceCard.lua): the quest it names, the button
 	-- that acts, whether the quest is finished and how far along it is.
@@ -201,6 +205,9 @@ local function sample(S)
 	end
 	return f
 end
+
+-- The sampler for a player other than SCN.play's (the arrow player of the real-data evenings, realworld.rs).
+SCN.sample = sample
 
 -- Yards from (x, y) to the ground a held line's work is done on: the nearest edge of any of its spots (a camp counts to
 -- its edge, 0 inside), else the arrow's place. A player on that ground is at the line.
@@ -330,15 +337,22 @@ end
 -- The rules over a list of frames made by hand (the tests of the rules themselves): frames { t, x, y, arrow, held,
 -- strip, ... } in order, S = { closed, skipped }. Returns the violations.
 function SCN.check(frames, S, names)
+	local step, out = SCN.checker(S, names)
+	for _, f in ipairs(frames) do step(f) end
+	return out
+end
+
+-- The rules frame by frame, as frames come: step(f) checks f against the frames before it. A player on real maps
+-- (realworld.rs) checks each frame while SCN.sx and SCN.sy are its map's. -> step, violations
+function SCN.checker(S, names)
 	S = S or {}
 	S.closed, S.skipped = S.closed or {}, S.skipped or {}
 	local h, out, seen = {}, {}, {}
-	for _, f in ipairs(frames) do
+	return function(f)
 		h[#h + 1] = f
 		S.now = f.t
 		check(f, h, S, names or SCN.order, seen, out)
-	end
-	return out
+	end, out
 end
 
 -- One player step: where the player goes in this tick. Returns nothing; moves the world.

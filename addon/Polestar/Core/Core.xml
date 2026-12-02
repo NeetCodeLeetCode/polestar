@@ -56,6 +56,7 @@
 	<Script file="ClassTrainers.lua"/>
 	<Script file="ClassQuestList.lua"/>
 	<Script file="SlowQuestList.lua"/>
+	<Script file="QuestFlights.lua"/>
 	<Script file="FastestXP.lua"/>
 	<Script file="ProfessionTrainers.lua"/>
 	<Script file="Closes.lua"/>

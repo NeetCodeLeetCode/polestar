@@ -352,6 +352,8 @@ function ARROW.run(o)
 		m.cpu, m.ticks = m.cpu + used, m.ticks + 1
 		if used > m.cpuMax then m.cpuMax = used end
 		now = now + secs
+		-- An observer of every tick (realworld.rs samples the scenario kit's frames): the clock and what the second was.
+		if ARROW.onTick then ARROW.onTick(now, b) end
 	end
 	local function spend(secs, kind, bucket)
 		m[kind or "work"] = m[kind or "work"] + secs
@@ -600,7 +602,12 @@ function ARROW.run(o)
 	end
 	function EVENTS.set(ev) Polestar.Set(ev.key, ev.value); tick(1, "event.other") end
 	function EVENTS.recalibrate(ev) for _ = 1, ev.n or 1 do E.Recalibrate(); tick(ev.gap or 0.3, "event.other") end end
-	function EVENTS.level(ev) for _ = 1, ev.n or 1 do gain(w.xpMax - w.xp) end end
+	function EVENTS.level(ev)
+		-- The XP an event gave, not the route (m.eventXp): a score of the route leaves it out (realworld.rs).
+		local x0 = m.xp
+		for _ = 1, ev.n or 1 do gain(w.xpMax - w.xp) end
+		m.eventXp = (m.eventXp or 0) + (m.xp - x0)
+	end
 	function EVENTS.xp(ev) gain(ev.n or 1000) end
 	function EVENTS.call(ev) ARROW.say = trace; ev.fn(); tick(1, "event.other") end
 
@@ -961,6 +968,7 @@ function ARROW.run(o)
 	dropPasses()
 	m.seconds, m.yards, m.level = math.floor(now), math.floor(yards), w.level
 	m.xpPerMin = m.xp / math.max(1, now / 60)
+	m.routeXpPerMin = (m.xp - (m.eventXp or 0)) / math.max(1, now / 60)
 	m.guide = E.GetGuide() and E.GetGuide().id
 	m.step = E.GetStepIndex()
 	if o.snapAt then m.final = snap() end
