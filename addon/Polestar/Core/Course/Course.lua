@@ -50,6 +50,8 @@
 --   Course.Busy() -> why | nil       why the player cannot act now: Engine.Blocked's reason, or "combat"
 --   Course.TripWaits(who) -> why | nil   why a planner's trip waits now: "back", or Course.Busy's reason
 --   Course.Holder() -> { who, what, since } | nil   the claim now
+--   Course.Blocker(who, what) -> claim | nil   the claim that refuses that move now (Course.Move's rule); a line ("aim")
+--                                    rides on the step on screen ("view"), and the step's claim is back when the line goes
 --   Course.Head() -> { who, what, since, why, step, quest, kind, line, yards } | nil   where the Course leads now and why
 --                                    (a copy of the holder's last move; the same with the log or the claims switched off)
 --   Course.ClearLog()                forget the decisions (Clear routing report); the claim stays
@@ -194,10 +196,29 @@ function Course.Note(who, why, detail, result, arg)
 	if log[count] then log[count].numbersAt = t end
 end
 
--- The claim now, dropped when it is old or its move is gone.
+local function live(c)
+	return now() - c.since <= Course.CLAIM_SECS and not (c.alive and not c.alive())
+end
+
+-- The claim now, dropped when it is old or its move is gone. A detour's claim that is dropped gives the arrow back to
+-- the claim it rode on (Course.Blocker), when that one still holds.
 function Course.Holder()
-	if claim and (now() - claim.since > Course.CLAIM_SECS or (claim.alive and not claim.alive())) then claim = nil end
+	while claim and not live(claim) do claim = claim.under end
 	return claim
+end
+
+-- The claim that refuses a move of `who` setting `what` now, or nil. One rule for Course.Move and for a planner that
+-- asks before it weighs, so a planner does not ask again at every poll while another holds the arrow (the routing
+-- report of 2026-12-02: the arrow that takes lines was refused twice a second in Thunder Bluff). The player is never
+-- refused, nor a planner by its own claim. A line the arrow takes ("aim") rides on the step on screen ("view"): the step
+-- reorder orders the guide's own stops and the arrow adds other work on the way to the step it shows (Plan.ownFirst
+-- in Core/StopPlanner.lua), so the two do not fight. The step stays shown, and its claim is back when the line goes.
+function Course.Blocker(who, what)
+	if who == Course.PLAYER or not Course.ClaimsOn() then return nil end
+	local held = Course.Holder()
+	if not held or held.who == who then return nil end
+	if what == "aim" and held.what == "view" then return nil end
+	return held
 end
 
 -- The head: what the Course leads the player to now and why, from the move that holds the arrow. Plain numbers and
@@ -270,8 +291,9 @@ end
 function Course.Move(who, what, arg, why, apply, alive, detail)
 	local release = arg == nil
 	local held = Course.Holder()
-	if not release and who ~= Course.PLAYER and held and held.who ~= who and Course.ClaimsOn() then
-		record(who, what, arg, why, "refused", held.who, detail)
+	local blocker = not release and Course.Blocker(who, what)
+	if blocker then
+		record(who, what, arg, why, "refused", blocker.who, detail)
 		return false
 	end
 	-- A planner's trip after the player's Back waits for a new level or zone, with the claims on or off: a Back is the
@@ -289,10 +311,16 @@ function Course.Move(who, what, arg, why, apply, alive, detail)
 		return false, res
 	end
 	if release then
-		if claim and claim.who == who then claim = nil end
+		if claim and claim.who == who then
+			claim = claim.under
+		elseif claim and claim.under and claim.under.who == who then
+			claim.under = nil
+		end
 		record(who, what, arg, why, "released", nil, detail)
 	else
-		claim = { who = who, what = what, since = now(), alive = alive, why = why, wrote = wroteOf(arg, detail) }
+		-- A line taken on the way to the step on screen rides on the step's claim (Course.Blocker).
+		local under = held and held.who ~= who and what == "aim" and held.what == "view" and held or nil
+		claim = { who = who, what = what, since = now(), alive = alive, why = why, wrote = wroteOf(arg, detail), under = under }
 		record(who, what, arg, why, "done", held and held.who ~= who and held.who or nil, detail)
 	end
 	return true, res
