@@ -529,6 +529,7 @@ mod quests_timed;
 #[path = "quoted-quest-names.rs"]
 mod quoted_quest_names;
 mod rares;
+mod realworld;
 mod recorder;
 #[path = "recorder-explore.rs"]
 mod recorder_explore;
