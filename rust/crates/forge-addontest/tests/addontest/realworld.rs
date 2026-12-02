@@ -150,7 +150,9 @@ for _, p in ipairs(places) do
 	for _, q in ipairs(p.quests or {}) do
 		qs[#qs + 1] = { id = q.id, level = q.level or 0, npc = q.giver and q.giver.npc or false }
 	end
-	out[#out + 1] = { id = tostring(p.id), map = p.map or 0, kind = p.kind, quests = qs }
+	local stops = {}
+	for _, q in ipairs(p.stops or {}) do stops[#stops + 1] = q.id end
+	out[#out + 1] = { id = tostring(p.id), map = p.map or 0, kind = p.kind, quests = qs, stops = p.stops and stops or false }
 end
 local function rank(hardcore)
 	local r = NS.Rank({ level = Polestar.Lookup.PlayerInfo().level, hardcore = hardcore, group = 1, dungeons = "skip", here = here,
@@ -235,6 +237,15 @@ fn place_faults(c: &Char, o: &Oracle) -> (usize, Vec<String>) {
 	let mut faults = Vec::new();
 	let mut counted = 0;
 	for p in &places {
+		// The quests a place counts are the quests on the stops of its trip (the routing review of 2026-12-02, finding 7):
+		// the card's "N quests" never counts a quest that the trip does not lead to.
+		if let Some(stops) = p["stops"].as_array() {
+			let ids = |v: &[Value]| v.iter().filter_map(|q| q["id"].as_u64().or_else(|| q.as_u64())).collect::<std::collections::BTreeSet<u64>>();
+			let counts = ids(p["quests"].as_array().map(Vec::as_slice).unwrap_or(&[]));
+			if counts != ids(stops) {
+				faults.push(format!("{who}: place {} counts {} quests, its trip leads to {}", p["id"], counts.len(), ids(stops).len()));
+			}
+		}
 		for q in p["quests"].as_array().into_iter().flatten() {
 			counted += 1;
 			if let Some(f) = o.quest_fault(c.faction, q["id"].as_u64().unwrap_or(0), &q["npc"]) {

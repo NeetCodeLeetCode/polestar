@@ -107,7 +107,7 @@ fn with_fastest_xp_on_and_nothing_near_the_card_names_the_zone_with_the_most_xp_
 	assert_eq!(out["card"]["kind"], "nextstop");
 	assert_eq!(out["card"]["title"], "Go to Merrow Fields");
 	let lines = out["card"]["lines"].as_str().unwrap();
-	assert!(lines.starts_with("4 quests for your level at Merrow Fields. About "), "{lines}");
+	assert!(lines.starts_with("3 quests for your level at Merrow Fields. About "), "{lines}");
 	assert_eq!(out["card"]["act"], "Go");
 	assert_eq!(out["card"]["off"], "Turn these off");
 }
@@ -593,7 +593,7 @@ fn the_advisor_says_what_the_guide_says_how_far_and_the_better_way_with_the_plac
 	// The guide's own arrow leads to the Far Isle camp; the place's best-paying givers follow the place.
 	assert!(lines.starts_with("The guide says: Go to Far camp, "), "{lines}");
 	// "Better: ..." is the gain, in the success colour (UI/AdviceStyle.lua).
-	assert!(lines.contains(" min away. |cff6bd999Better: Merrow Fields, then Scout Merrow, then Farmer Oake|r. 4 quests for your level at Merrow Fields. About "), "{lines}");
+	assert!(lines.contains(" min away. |cff6bd999Better: Merrow Fields, then Scout Merrow, then Farmer Oake|r. 3 quests for your level at Merrow Fields. About "), "{lines}");
 	assert_eq!(out["card"]["route"], "Nothing near you pays more for the time.", "{out}");
 	assert_eq!(out["last"]["size"], "course", "{out}");
 	assert_eq!(out["last"]["source"], "nextstop", "{out}");
@@ -1058,7 +1058,7 @@ fn a_quest_taken_since_the_scan_is_not_offered_again() {
 		stub.fire("QUEST_LOG_UPDATE")
 		r.hub = zone()
 		emit(r)"#);
-	assert_eq!(out["before"], json!({ "quests": 4, "stops": 3 }));
+	assert_eq!(out["before"], json!({ "quests": 3, "stops": 3 }));
 	assert_eq!(out["hub"], json!({ "quests": 1, "stops": 1 }), "only the quest across the fields is left, and it is the stop: {out}");
 }
 
@@ -1409,8 +1409,9 @@ fn a_giver_left_with_nothing_taken_counts_for_no_place_again_at_this_level() {
 		r.nextLevel = #P.LeftIds()
 		emit(r)"#
 	));
-	assert_eq!(out["before"], json!({ "quests": 4, "stops": 3 }), "{out}");
-	assert_eq!(out["after"], json!({ "quests": 3, "stops": 2 }), "the giver left is not a stop again: {out}");
+	// A far zone counts what its trip delivers (the routing review of 2026-12-02, finding 7): the quests of its stops.
+	assert_eq!(out["before"], json!({ "quests": 3, "stops": 3 }), "{out}");
+	assert_eq!(out["after"], json!({ "quests": 2, "stops": 2 }), "the giver left is not a stop again: {out}");
 	assert_eq!(out["left"].as_array().unwrap().len(), 1, "{out}");
 	assert_eq!(out["nextLevel"], 0, "a new level forgets it: {out}");
 }
@@ -1436,7 +1437,7 @@ fn a_givers_rotation_counts_once() {
 		emit({{ merrow = merrow() }})"#
 		),
 	);
-	assert_eq!(out["merrow"]["quests"], 3, "Merrow's set counts once: {out}");
+	assert_eq!(out["merrow"]["quests"], 2, "Merrow's set counts once: {out}");
 }
 
 // The open guide for 15 to 18 at level 20: past its top, not yet outgrown (Engine.OUTGROWN, 3 levels). The guide for
@@ -1663,7 +1664,7 @@ fn a_holiday_quest_of_the_shipped_quest_database_is_never_a_reason_to_go_with_no
 	assert_eq!(out["loaded"], false, "the quest database is not loaded: {out}");
 	assert_eq!(out["listed"], json!([true, true, true, true, true]), "{out}");
 	assert_eq!(out["other"], false, "{out}");
-	assert_eq!(out["merrow"], json!({ "quests": 4, "stops": 3 }), "only the four quests of the fields count: {out}");
+	assert_eq!(out["merrow"], json!({ "quests": 3, "stops": 3 }), "only the quests of the trip's stops count, never a holiday quest: {out}");
 }
 
 // An outgrown guide (5 to 15 at level 20) with its arrow next door: the card still names the place, since the card is
