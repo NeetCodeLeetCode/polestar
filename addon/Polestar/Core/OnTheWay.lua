@@ -37,7 +37,7 @@ local OTW = {}
 ns.OnTheWay = OTW
 
 OTW.GAP = 20 -- seconds from one toast to the next
-OTW.GROW = ns.Bar.LEAVE -- a quest told before is told again when its line adds this many times the XP
+OTW.GROW = 1.5 -- a quest told before is told again when its line adds this many times the XP (the toast's own number: the reroute bar, Bar.LEAVE, can change without it)
 OTW.SECONDS = 7 -- seconds the toast stays (held while the cursor is on it)
 OTW.QUIET_SECS = 10 -- a line with this many seconds of extra walking or fewer is taken without a toast
 OTW.MIN_PCT = 2 -- a line that pays less than this percent of the level's XP is taken without a toast

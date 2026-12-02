@@ -44,7 +44,7 @@ The arrow's own planner gives each line one answer (`Own.hereWay`, PR 142). It s
 
 ## One place names each line
 
-While the guide window is open, the held line is the list's first row, with a stripe in the detour colour. The Route now strip and the On the way toast leave that line to the row (`UI.WayNames`). The strip still says a line that the list does not hold, such as a Next stop trip. With the window hidden, the toast says the line as before.
+While the guide window is open, the held line is the list's first row, with a stripe in the detour colour. The Route now strip and the On the way toast leave that line to the row (`UI.WayNames`). The strip says only lines the arrow took (`Engine.HeldLine`); it never names a Next stop trip. With the window hidden, the toast says the line as before.
 
 ## Scenario rules
 
