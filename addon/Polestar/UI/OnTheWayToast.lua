@@ -220,6 +220,11 @@ ns.On("ON_THE_WAY_DONE", function(why)
 	T.Hide()
 end)
 
+-- Autopilot's hands off turned on with the toast up: the arrow and the strip decide, nothing is left to skip.
+ns.On("SETTING_CHANGED", function(path)
+	if (path == "" or path == "behavior.fastestXp") and ns.Hands and ns.Hands.On() then T.Hide() end
+end)
+
 -- Hiding or pausing Polestar takes the toast down at once.
 local function drop()
 	if not (f and f:IsShown()) then return end
