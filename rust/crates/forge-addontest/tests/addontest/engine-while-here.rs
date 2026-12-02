@@ -277,6 +277,8 @@ fn with_more_candidates_than_the_poll_measures_the_nearest_are_measured() {
 		for i = 1, 20 do E.WhileHereTick(c, px + (i % 2) * 40, py) end
 		collectgarbage("collect"); collectgarbage("collect")
 		collectgarbage("stop")
+		-- One poll regrows the stack the collect halved (Lua 5.1), as in the_position_poll_allocates_nothing_per_tick.
+		E.WhileHereTick(c, px, py)
 		local base = collectgarbage("count")
 		for i = 1, 2000 do E.WhileHereTick(c, px + (i % 2) * 40, py) end   -- 40 yd each poll: picked again every time
 		local kib = collectgarbage("count") - base
@@ -1681,6 +1683,8 @@ fn at_400_yards_many_candidates_in_reach_cost_nothing_per_poll() {
 		for i = 1, 20 do E.WhileHereTick(c, px + (i % 2) * 40, py) end
 		collectgarbage("collect"); collectgarbage("collect")
 		collectgarbage("stop")
+		-- One poll regrows the stack the collect halved (Lua 5.1), as in the_position_poll_allocates_nothing_per_tick.
+		E.WhileHereTick(c, px, py)
 		local base = collectgarbage("count")
 		for i = 1, 2000 do E.WhileHereTick(c, px + (i % 2) * 40, py) end
 		local kib = collectgarbage("count") - base

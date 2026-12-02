@@ -723,6 +723,9 @@ function NSC.Hold()
 		if GetTime() - trip.clear < NSC.RESUME_SECS then return end
 		-- Not while the player cannot act, whoever began the trip: it goes on once they can.
 		if ns.Course and ns.Course.Busy() then return end
+		-- Another planner holds the arrow for now (a step the reorder shows): the trip waits on, up to NSC.WAIT_MAX, and
+		-- does not ask the Course again at every tick (Course.Blocker, the rule Course.Move refuses by).
+		if ns.Course and ns.Course.Blocker(trip.who or "player", "trip") then return end
 		local waited = trip
 		trip = nil
 		-- Its quests were taken meanwhile: nothing is left to go for. The going on is the planner's, not the player's Go,

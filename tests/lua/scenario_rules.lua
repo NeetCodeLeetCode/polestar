@@ -2,7 +2,7 @@
 -- rule here and every scenario of every test checks it at once.
 --
 -- fn(f, h, S) returns a message when the frame f breaks the rule, else nothing.
---   f  the frame just sampled: t, x, y, combat, taxi, dead, free (not following the arrow), blocked, step, autopilot, strip, arrow = { key, x, y },
+--   f  the frame just sampled: t, x, y, combat, taxi, dead, free (not following the arrow), blocked, step (on screen), live (the guide's live step), autopilot, strip, arrow = { key, x, y },
 --      dist (yards to the arrow's place), held = { quest, key, secs, way }, clock (the game's time), level, log = { [quest] = true },
 --      advice = { quest, head, act, ready, progress } while a Route advice card is up
 --   h  every frame so far (h[#h] is f)
@@ -74,6 +74,59 @@ SCN.rule("no-flip-flop",
 			if h[i].free then return end
 		end
 		return ("the arrow went %s, %s, %s in %d s with no work done"):format(runs[3].key, runs[2].key, runs[1].key, math.floor(f.t - leftA))
+	end)
+
+-- Seconds after the arrow took a line in which letting it go again, with nothing changed, counts as dropping it at once.
+SCN.QUICK_SECS = 3
+
+-- The routing report of 2026-12-02 in Thunder Bluff: the arrow took a hand-in in the poll the step reorder handed its step
+-- back, kept the step that was shown before, and let the line go a second later as "its step or the continent changed".
+-- Only the step on screen had changed; the guide's live step had not.
+SCN.rule("no-quick-line-release",
+	"the arrow does not let go of a line in the seconds after it took it while its work is open, the live step is the same and the player did nothing",
+	function(f, h, S)
+		local p = prev(h)
+		if not (p and p.held and not f.held) then return end
+		-- The first frame of the run that held this line: when it was taken.
+		local from
+		for i = #h - 1, 1, -1 do
+			if not (h[i].held and h[i].held.key == p.held.key) then break end
+			from = h[i]
+		end
+		if not from or f.t - from.t > SCN.QUICK_SECS or f.live ~= from.live then return end
+		local q = p.held.quest
+		local ended = q and (S.closed[q] or S.skipped[q] or (S.pressed and S.pressed[q]))
+		if ended and ended >= from.t - 1 then return end
+		-- A walk of the player's own, a fight, a flight or a block in between is the player's doing.
+		for i = #h, 1, -1 do
+			if h[i].t < from.t then break end
+			if h[i].free or h[i].combat or h[i].blocked then return end
+		end
+		return ("the arrow let go of %s %d s after it took it, with its work open and the live step the same"):format(p.held.key, math.floor(f.t - from.t))
+	end)
+
+-- Seconds in which three refusals of one planner by the same holder count as asking again and again.
+SCN.REFUSAL_SECS = 10
+
+-- The same report: the arrow that takes lines asked the Course twice a second while the step reorder held the arrow, and
+-- was refused each time. A planner asks first (Course.Blocker) and waits; a line rides on the step on screen.
+SCN.rule("no-refusal-storm",
+	"a planner does not ask the Course again and again while another planner holds the arrow",
+	function(_, _, S)
+		local C = Polestar.Course
+		if not (C and C.Log) then return end
+		local now, count = GetTime(), {}
+		S.storms = S.storms or {}
+		for _, e in ipairs(C.Log()) do
+			if e.result == "refused" and now - e.at <= SCN.REFUSAL_SECS then
+				local k = tostring(e.who) .. " by " .. tostring(e.heldBy)
+				count[k] = (count[k] or 0) + 1
+				if count[k] == 3 and not (S.storms[k] and e.at - S.storms[k] <= SCN.REFUSAL_SECS) then
+					S.storms[k] = e.at
+					return ("the Course refused %s three times in %d s"):format(k, SCN.REFUSAL_SECS)
+				end
+			end
+		end
 	end)
 
 SCN.rule("no-new-line-while-blocked",

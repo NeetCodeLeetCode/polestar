@@ -1,0 +1,314 @@
+Polestar routing report
+Arrow source: the guide's own next goal
+Arrow target: Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, Bloodfury Ambusher as you meet them · Stonetalon Mountains (map 1442 @37.80,66.20) · 520 yd straight, 71 s (1:11) by the travel planner
+Arrow state: travel · 108 yd to the next point of its route
+Guide goal: step 31 (guide step 42) goal 5 (interact, quest 6381) · Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, Bloodfury Ambusher as you meet them · Stonetalon Mountains (map 1442 @37.80,66.20) · 520 yd straight, 71 s (1:11) by the travel planner
+The arrow is on the guide's goal
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: none
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: none
+Arrow chain 4, an objective the arrow took: none
+Arrow chain 5, the guide's own goal: step 31 (guide step 42) goal 5 (interact, quest 6381) · THE ARROW FOLLOWS THIS
+Guide window banner: none
+Arrow changes, oldest first (the last 16 kept):
+  21:44:48 (37:21 ago) · the guide's own next goal · Kill Twilight Runner for Twilight Whisker · Stonetalon Mountains (map 1442 @33.90,9.00 live) · step 29 (guide step 40) goal 3 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  21:45:21 (36:47 ago) · the guide's own next goal · Kill Twilight Runner for Twilight Whisker · Stonetalon Mountains (map 1442 @32.00,11.00 live) · step 29 (guide step 40) goal 3 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  21:47:02 (35:06 ago) · the guide's own next goal · Turn in “Cycle of Rebirth” · Stonetalon Mountains (map 1442 @47.38,58.42 live) · step 30 (guide step 41) goal 1 · because the guide moved to step 41 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  22:07:23 (14:46 ago) · the guide's own next goal · Accept “New Life” · Stonetalon Mountains (map 1442 @47.38,58.42 live) · step 30 (guide step 41) goal 2 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  22:07:24 (14:45 ago) · the guide's own next goal · Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, Bloodfury Ambusher as you meet them · Stonetalon Mountains (map 1442 @37.80,66.20 live) · step 31 (guide step 42) goal 5 · because the guide moved to step 42 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Na...
+  22:11:36 (10:33 ago) · the guide's own next goal · Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, Bloodfury Ambusher as you meet them · Stonetalon Mountains (map 1442 @36.62,74.37 live) · step 31 (guide step 42) goal 5 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  22:13:07 (9:01 ago) · the guide's own next goal · Turn in “Jin'Zil's Forest Magic” · Stonetalon Mountains (map 1442 @74.48,97.81 live) · step 37 (guide step 48) goal 1 · because the guide moved to step 48 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  22:13:55 (8:13 ago) · an objective the arrow took by itself (Take nearby objectives) · Turn in “Pigments for Paints” · Thunder Bluff (map 1456 @54.10,47.50 live) · step 39 (guide step -2) goal 97538 · because the guide moved to step 42 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  22:13:56 (8:13 ago) · the guide's own next goal · Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, Bloodfury Ambusher as you meet them · Stonetalon Mountains (map 1442 @36.62,74.37 live) · step 31 (guide step 42) goal 5 · because the guide moved to step 42 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav...
+  22:13:56 (8:12 ago) · an objective the arrow took by itself (Take nearby objectives) · Accept “A Vengeful Fate” · Thunder Bluff (map 1456 @36.10,59.90 live) · step 39 (guide step -5) goal 1102 · because the guide moved to step 42 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  22:14:09 (8:00 ago) · an objective the arrow took by itself (Take nearby objectives) · Accept “Compendium of the Fallen” · Thunder Bluff (map 1456 @34.60,47.20 live) · step 39 (guide step -5) goal 1049 · because moved to another line: its path scores more than the held one's · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  22:14:49 (7:20 ago) · the guide's own next goal · Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, Bloodfury Ambusher as you meet them · Stonetalon Mountains (map 1442 @36.62,74.37 live) · step 31 (guide step 42) goal 5 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  22:14:49 (7:19 ago) · an objective the arrow took by itself (Take nearby objectives) · Turn in “Pigments for Paints” · Thunder Bluff (map 1456 @54.10,47.50 live) · step 39 (guide step -2) goal 97538 · because took the first line of the best path · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  22:14:57 (7:12 ago) · an objective the arrow took by itself (Take nearby objectives) · Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, Bloodfury Ambusher as you meet them · Stonetalon Mountains (map 1442 @36.62,74.37 live) · step 31 (guide step 42) goal 5 · because holding the line it took · set by the addon on its own via Nav/ArrowLog.lua:138 On...
+  22:18:54 (3:15 ago) · the guide's own next goal · Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, Bloodfury Ambusher as you meet them · Stonetalon Mountains (map 1442 @36.62,74.37 live) · step 31 (guide step 42) goal 5
+  22:21:52 (17 s ago) · the guide's own next goal · Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, Bloodfury Ambusher as you meet them · Stonetalon Mountains (map 1442 @37.80,66.20 live) · step 31 (guide step 42) goal 5 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+Who moved things: guide changes: 2 by you (a click), 2 by the addon on its own · step changes: 2 by you (a click), 14 by the addon on its own
+Guide changes, oldest first (the last 16 kept):
+  18:09:24 (252:48 ago) · no guide to forever/horde/04-the-barrens · the addon on its own via Core/Engine.lua:24133
+  18:09:25 (252:43 ago) · forever/horde/04-the-barrens to forever/horde/04-the-barrens · the addon on its own via Core/Engine.lua:13238 < Core/Engine.lua:23934 feedTabs < Core/Engine.lua:24037
+  19:10:07 (192:01 ago) · forever/horde/04-the-barrens to lookup/pickup/blackfathom-deeps · you (a click) via Core/Engine.lua:13278 OpenTab < Lookup/Guide.lua:1567 < UI/DungeonOffer.lua:155 PickUp
+  20:10:11 (131:57 ago) · lookup/pickup/blackfathom-deeps to forever/horde/04-the-barrens · you (a click) via Core/Engine.lua:13238 < Core/Engine.lua:13338 CloseTab < UI/GuideFrameTabs.lua:172
+Step changes, oldest first (the last 16 kept):
+  19:04:46 (197:23 ago) · forever/horde/04-the-barrens: guide step 21 to guide step 26 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:09:47 (192:21 ago) · forever/horde/04-the-barrens: guide step 26 to guide step 34 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:10:07 (192:01 ago) · lookup/pickup/blackfathom-deeps: no step to guide step 2 · you (a click) via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13282 OpenTab
+  19:24:56 (177:12 ago) · lookup/pickup/blackfathom-deeps: guide step 2 to guide step 3 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:28:05 (174:04 ago) · lookup/pickup/blackfathom-deeps: guide step 3 to guide step 4 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:34:21 (167:47 ago) · lookup/pickup/blackfathom-deeps: guide step 4 to guide step 5 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  20:10:11 (131:57 ago) · forever/horde/04-the-barrens: no step to guide step 34 · you (a click) via Core/Engine.lua:13240 < Core/Engine.lua:13338 CloseTab < UI/GuideFrameTabs.lua:172
+  20:48:41 (93:28 ago) · forever/horde/04-the-barrens: guide step 34 to guide step 36 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  21:04:29 (77:39 ago) · forever/horde/04-the-barrens: guide step 36 to guide step 38 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  21:13:54 (68:15 ago) · forever/horde/04-the-barrens: guide step 38 to guide step 40 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217 · because the reorder planner: showing the step that walks least
+  21:14:14 (67:54 ago) · forever/horde/04-the-barrens: guide step 40 to guide step 38 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  21:15:17 (66:51 ago) · forever/horde/04-the-barrens: guide step 38 to guide step 40 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  21:47:02 (35:06 ago) · forever/horde/04-the-barrens: guide step 40 to guide step 41 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  22:07:24 (14:45 ago) · forever/horde/04-the-barrens: guide step 41 to guide step 42 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  22:13:07 (9:01 ago) · forever/horde/04-the-barrens: guide step 42 to guide step 48 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217 · because the reorder planner: showing the step that walks least
+  22:13:55 (8:13 ago) · forever/horde/04-the-barrens: guide step 48 to guide step 42 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is on
+Next stop: on · Autopilot on · level-range guide yes · places shown: 13
+Next stop answers kept: hub:1413:4 go, levels 29 to 29 · hub:1413:5 later, levels 24 to 27 · hub:1440:2 go, levels 26 to 26 · hub:1454:1 go, levels 26 to 26 · hub:1454:2 go, levels 29 to 29 · zone:1416 go, levels 28 to 28 · zone:1431 go, levels 26 to 26 · zone:1454 go, levels 29 to 29
+Next stop latest look: 6 s ago · no card: the guide has work here
+Next stop guide check: the guide's own arrow is 71 s away; the card stays quiet when it is under 300 s
+Next stop weighed when the card showed (107:07 ago) · level 29 · standing at Festival Talespinner · 2 players · dungeons skip · 19 places built, 13 ranked
+  1. Borstan (hub, in Orgrimmar) · trip 38 s + work 240 s = 4.6 min · 1 quest · 15.7% of a level · 3.38% a minute · chosen: 3.38 a minute is 4.0 times the 0.85 a minute of staying here, and leaving needs 1.5 times
+  2. Festival Talespinner (hub, in Orgrimmar) · trip 0 s + work 480 s = 8.0 min · 2 quests · 6.8% of a level · 0.85% a minute · stay: pays 0.85 a minute; the best other place needs 1.5 times that (1.27 a minute) to pull you away
+  3. Duskwood (zone) · trip 630 s + work 4320 s = 82.5 min · 18 quests · 83.2% of a level · 1.01% a minute · lost: 1.01 a minute against the best's 3.38 (30%)
+  4. Thousand Needles (zone) · trip 682 s + work 3120 s = 63.4 min · 13 quests · 61.2% of a level · 0.97% a minute · lost: 0.97 a minute against the best's 3.38 (29%)
+  5. Thunder Bluff (zone) · trip 277 s + work 960 s = 20.6 min · 4 quests · 17.9% of a level · 0.87% a minute · lost: 0.87 a minute against the best's 3.38 (26%)
+  6. The Barrens (zone) · trip 272 s + work 1200 s = 24.5 min · 5 quests · 19.8% of a level · 0.81% a minute · lost: 0.81 a minute against the best's 3.38 (24%)
+  7. Mulgore (zone) · trip 381 s + work 720 s = 18.4 min · 3 quests · 14.6% of a level · 0.79% a minute · lost: 0.79 a minute against the best's 3.38 (23%)
+  8. Ashenvale (zone) · trip 419 s + work 480 s = 15.0 min · 2 quests · 11.6% of a level · 0.78% a minute · lost: 0.78 a minute against the best's 3.38 (23%)
+  9. Stonetalon Mountains (zone) · trip 456 s + work 1680 s = 35.6 min · 7 quests · 27.2% of a level · 0.77% a minute · lost: 0.77 a minute against the best's 3.38 (23%)
+  10. Alterac Mountains (zone) · trip 714 s + work 480 s = 19.9 min · 2 quests · 10.8% of a level · 0.54% a minute · lost: 0.54 a minute against the best's 3.38 (16%)
+  and 3 more ranked below
+  Left out, dungeons: Blackfathom Deeps, Excavation Site: Wetlands, City of Dalaran, Gnomeregan, Razorfen Kraul, Scarlet Monastery · needs a group of 3 (you are 2) or Dungeons in my route not on Skip (it is skip)
+Course: log on, one planner holds the arrow on
+Course rest: o:a1049, until the live step changes
+Course standing: forever/horde/04-the-barrens is past at level 29 (guide levels 24 to 27), leads here: fits
+Course decisions: the last 32, newest first (the log keeps 32)
+  22:22:08 reorder kept: the guide's own order walks least (34 polls in a row)
+      numbers: age 0, best 1208, own 1208, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      first s:42 (reorder): xp 0, work 825s, rank 1
+      later s:43 (reorder): xp 8200, work 120s, rank 2
+  22:21:51 reorder kept: hearthing (17 polls in a row)
+      numbers: age 9, best 1493.9, own 1493.9, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      first s:42 (reorder): xp 0, work 825s, rank 1
+      later s:43 (reorder): xp 8200, work 120s, rank 2
+  22:22:08 aim kept: no objective lines to weigh (59 polls in a row)
+  22:21:42 reorder kept: the guide's own order walks least (25 polls in a row)
+      numbers: age 0, best 1493.9, own 1493.9, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      first s:42 (reorder): xp 0, work 825s, rank 1
+      later s:43 (reorder): xp 8200, work 120s, rank 2
+  22:21:30 aim kept: no path of lines fits the seconds limit (293 polls in a row)
+      numbers: age 0, limit 15, lines 1, margin 1.3, release 1.5, stops 3, trigger 3
+      lost q:1058:turnin (aim): xp 16.9, work 0s, walk 0s
+  22:21:30 reorder kept: you walked away from the step that walks least: it comes back when the live step changes (596 polls in a row)
+      numbers: age 0, best 1230.3, own 1576.4, release 5, saved 346.1, steps 3, switch 30, take 20, xpOrder yes
+      later s:42 (reorder): xp 0, work 825s, rank 2
+      later s:43 (reorder): xp 8200, work 120s, rank 3
+      first s:48 (reorder): xp 2100, work 30s, rank 1
+  22:16:30 reorder kept: in combat (12 polls in a row)
+      numbers: age 5, best 1360.8, own 1613.3, release 5, saved 252.6, steps 3, switch 30, take 20, xpOrder yes
+      later s:42 (reorder): xp 0, work 825s, rank 2
+      later s:43 (reorder): xp 8200, work 120s, rank 3
+      first s:48 (reorder): xp 2100, work 30s, rank 1
+  22:19:02 aim kept: no objective lines to weigh (315 polls in a row)
+  22:16:17 aim kept: no path of lines fits the seconds limit (161 polls in a row)
+      numbers: age 0, limit 15, lines 1, margin 1.3, release 1.5, stops 3, trigger 3
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+  22:14:57 course rested: q:97538:turnin rests for 30 s
+      numbers: strikes 0
+      rested q:97538:turnin (?)
+  22:14:56 aim kept: holding the line it took (14 polls in a row)
+      numbers: age 0, best 8.7, limit 15, lines 2, margin 1.3, release 1.5, secs 0.3, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 0.3s, score 8.7
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+  22:14:49 aim aim done quest 97538: took a line
+      numbers: age 0, best 6.1, limit 15, lines 2, margin 1.3, release 1.5, secs 4.9, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.9s, score 6.1
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+      wrote: step -2, quest 97538, goal turnin, line turnin, 31 yd away
+  22:14:49 aim aim released: went back to the guide: you walked away from the line, it rests
+      numbers: age 1, best 6.1, limit 15, lines 3, margin 1.3, release 1.5, secs 19.3, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 19.3s, score 6.1
+      held q:1049:accept (aim): xp 1.5, work 0s, walk 8.5s, score 4.9, the best scores 6.1
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 23.6s, score 5.4, the best scores 6.1
+      wrote: the arrow and the step went back to the guide's live step
+  22:14:49 course rested: o:a1049 rests until the live step changes: you walked past it: it comes back on a later leg that passes near it
+      numbers: strikes 0
+      rested o:a1049 (?)
+  22:16:24 reorder kept: you walked away from the step that walks least: it comes back when the live step changes (235 polls in a row)
+      numbers: age 0, best 1361.8, own 1613.8, release 5, saved 252, steps 3, switch 30, take 20, xpOrder yes
+      later s:42 (reorder): xp 0, work 825s, rank 2
+      later s:43 (reorder): xp 8200, work 120s, rank 3
+      first s:48 (reorder): xp 2100, work 30s, rank 1
+  22:14:48 aim kept: holding the line it took (78 polls in a row)
+      numbers: age 0, best 5.9, limit 15, lines 3, margin 1.3, release 1.5, secs 20.3, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 20.3s, score 5.9
+      held q:1049:accept (aim): xp 1.5, work 0s, walk 8.3s, score 4.9, the best scores 5.9
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 23.6s, score 5.4, the best scores 5.9
+  22:14:09 aim aim done quest 1049: took a line
+      numbers: age 0, best 5.1, limit 15, lines 3, margin 1.3, release 1.5, secs 7.5, stops 3, trigger 3
+      lost q:97538:turnin (aim): xp 1.5, work 0s, walk 0s
+      held q:1102:accept (aim): xp 1.5, work 0s, walk 24s, score 2.6, the best scores 5.1
+      won q:1049:accept (aim): xp 1.5, work 0s, walk 7.5s, score 5.1
+      wrote: step -5, quest 1049, goal accept, line take, 124 yd away
+  22:14:08 aim kept: holding the line it took (24 polls in a row)
+      numbers: age 0, best 5.4, limit 15, lines 3, margin 1.3, release 1.5, secs 6.6, stops 3, trigger 3
+      lost q:97538:turnin (aim): xp 1.5, work 0s, walk 0s
+      held q:1102:accept (aim): xp 1.5, work 0s, walk 23.4s, score 5.4, the best scores 5.4
+      won q:1049:accept (aim): xp 1.5, work 0s, walk 6.6s, score 5.4
+  22:13:56 aim aim done quest 1102: took a line
+      numbers: age 0, best 8.3, limit 15, lines 3, margin 1.3, release 1.5, secs 11.7, stops 3, trigger 3
+      lost q:97538:turnin (aim): xp 1.5, work 0s, walk 0s
+      won q:1102:accept (aim): xp 1.5, work 0s, walk 11.7s, score 8.3
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 1.1s, score 8.1, the best scores 8.3
+      wrote: step -5, quest 1102, goal accept, line take, 84 yd away
+  22:13:56 aim aim released: went back to the guide: its step or the continent changed
+      numbers: age 1, best 6.1, limit 15, lines 3, margin 1.3, release 1.5, secs 4.8, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.8s, score 6.1
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 19.8s, score 3, the best scores 6.1
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+      wrote: the arrow and the step went back to the guide's live step
+  22:14:25 reorder kept: resting after a hand-back (59 polls in a row)
+      numbers: age 0, best 1409.2, own 1639.9, release 5, saved 230.7, steps 3, switch 30, take 20, xpOrder yes
+      later s:42 (reorder): xp 0, work 825s, rank 2
+      later s:43 (reorder): xp 8200, work 120s, rank 3
+      first s:48 (reorder): xp 2100, work 30s, rank 1
+  22:13:55 aim aim done quest 97538: took a line
+      numbers: age 0, best 6.1, limit 15, lines 3, margin 1.3, release 1.5, secs 4.8, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.8s, score 6.1
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 19.8s, score 3, the best scores 6.1
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+      wrote: step -2, quest 97538, goal turnin, line turnin, 117 yd away
+  22:13:55 reorder view released: went back to the live step: you walked away from the shown step, it rests
+      numbers: age 0, best 1419.8, own 1645.6, release 5, saved 225.9, steps 3, switch 30, take 20, xpOrder yes
+      later s:42 (reorder): xp 0, work 825s, rank 2
+      later s:43 (reorder): xp 8200, work 120s, rank 3
+      first s:48 (reorder): xp 2100, work 30s, rank 1
+      wrote: the arrow and the step went back to the guide's live step
+  22:13:55 aim kept: could not aim at the first line
+      numbers: age 0, best 6, limit 15, lines 3, margin 1.3, release 1.5, secs 4.9, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.9s, score 6
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 0s
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+  22:13:55 aim aim refused quest 97538: took a line (held by reorder)
+      numbers: age 0, best 6, limit 15, lines 3, margin 1.3, release 1.5, secs 4.9, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.9s, score 6
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 0s
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+  22:13:54 aim kept: could not aim at the first line
+      numbers: age 0, best 6.1, limit 15, lines 3, margin 1.3, release 1.5, secs 4.8, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.8s, score 6.1
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 0s
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+  22:13:54 aim aim refused quest 97538: took a line (held by reorder)
+      numbers: age 0, best 6.1, limit 15, lines 3, margin 1.3, release 1.5, secs 4.8, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.8s, score 6.1
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 0s
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+  22:13:54 aim kept: could not aim at the first line
+      numbers: age 0, best 6.2, limit 15, lines 3, margin 1.3, release 1.5, secs 4.6, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.6s, score 6.2
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 0s
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+  22:13:54 aim aim refused quest 97538: took a line (held by reorder)
+      numbers: age 0, best 6.2, limit 15, lines 3, margin 1.3, release 1.5, secs 4.6, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.6s, score 6.2
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 0s
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+  22:13:53 aim kept: could not aim at the first line
+      numbers: age 0, best 6.3, limit 15, lines 3, margin 1.3, release 1.5, secs 4.2, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.2s, score 6.3
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 0s
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+  22:13:53 aim aim refused quest 97538: took a line (held by reorder)
+      numbers: age 0, best 6.3, limit 15, lines 3, margin 1.3, release 1.5, secs 4.2, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.2s, score 6.3
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 0s
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+  22:13:53 aim kept: could not aim at the first line
+      numbers: age 0, best 6.4, limit 15, lines 3, margin 1.3, release 1.5, secs 4.1, stops 3, trigger 3
+      won q:97538:turnin (aim): xp 1.5, work 0s, walk 4.1s, score 6.4
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 0s
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+Step reorder: on · live step 31 (guide step 42) · on screen the live step · the guide's own order walks least
+Reorder XP: best order 31 32 pays 0.0 s sooner · an XP point waits 1208 s against the guide's 1208 s · measured 0 s ago
+Reorder needs: a saving of 20 s to show a step, 30 s more to switch, under 5 s to go back
+Reorder window: step 31 (guide step 42), 4 quests; step 32 (guide step 43), 4 quests
+Take nearby objectives: on · up to 15 s of extra walking · no objective lines to weigh (0 s ago)
+Arrow follows: the guide's own next goal
+Level pace: level 29, 37.1% into it · 27200 XP/h now, 7925 for the session · 1h 01m to level at that rate · 0.0% rested
+Session: 252:48 long · 33391 XP · 15 quests · 136 kills · 192:22 a level so far
+Averages: a kill pays 49 XP · a quest pays 1549 XP
+XP counters: 159 XP events heard this session, the last 39 s ago
+Guide pace: On pace for level 29.9 by step 37
+Guide pace numbers: target level 27 at step 37 (guide step 48) · the steps up to it leave you at level 29.93 · 0.00 levels short (0 bars, 0 XP) · kind end
+Autopilot: on
+Deathskips: setting off · in force no · no route planner plans a death
+Route advice: on · card is quiet: Autopilot decides (Hands off with Autopilot)
+Improved guide order: on, applied to 9 guide(s) when the guides were read in
+Guide order, applied at load: forever/horde/03-silverpine-forest, 1 run(s) moved
+Guide order, applied at load: forever/horde/07-ashenvale, 1 run(s) moved
+Guide order, applied at load: forever/horde/30-40/03-stranglethorn-vale, 2 run(s) moved
+Guide order, applied at load: forever/horde/30-40/05-arathi-highlands, 1 run(s) moved
+Guide order, applied at load: forever/horde/40-50/01-stranglethorn-vale, 1 run(s) moved
+Guide order, applied at load: forever/horde/40-50/04-tanaris, 2 run(s) moved
+On the way: 17 While you're here candidates, 0 from steps the route passed · passed quests on the way on · flight step shown on
+Last line taken: quest 97538 (later), about 2100 XP for 5 s · no toast: Autopilot decides: the arrow and the Route now strip say where the route goes
+Route cues: none showing · strip held 2 s · arrow color from 3 s of extra walking · toast over 10 s and 2% of a level
+Advice: on · 3 in the log: 3 taken, 0 skipped, 0 timed out, 0 let go, 0 replaced, 0 open
+Advice 3, 107:07 ago: course from nextstop, reason pays (ratio 3.99), place hub:1454:2, the guide's stop step 34 goal 1, 456 s away, 1 stops, words shown · take after 0 s
+Advice 2, 113:27 ago: course from nextstop, reason nothing, place zone:1454, the guide's stop step 34 goal 1, 475 s away, 3 stops, words shown · take after 0 s
+Advice 1, 124:47 ago: course from nextstop, reason nothing, place hub:1413:4, the guide's stop step 34 goal 1, 398 s away, 1 stops, words shown · take after 0 s
+Land speed: on · run speed now 7.0 yd/s · kept on land 9.1 yd/s (90 readings, 84 faster than a plain run) · the latest 7.0 yd/s held 6 readings in a row, the median counts until it holds 8 · the planner counts 9.1 yd/s on measured walks and 9.1 yd/s on straight lines (plain run 7.0 yd/s, straight lines at most 9.8 yd/s)
+Planner cost (ms; a slow run is over 4 ms):
+  While-here poll: 30204 runs, 0.34 ms each, longest 140.57 ms, 42 slow
+  reorder poll: 30204 runs, 0.10 ms each, longest 10.52 ms, 1 slow
+Build stamp: fd1db753b
+Finished quests: 287 · ids and ranges
+  23, 27-28, 30-31, 235, 356, 421-425, 429-430, 435, 437-441, 447, 449-451, 477-479,
+  481-482, 493, 496, 498-499, 501-502, 516, 527-529, 546, 549, 742-753, 755, 757, 761,
+  763-769, 771-773, 775-776, 780-781, 819, 832-833, 843-846, 848-853, 855, 858, 860-861,
+  863, 865, 867, 869-872, 875-883, 885-887, 890-896, 898-903, 905-906, 914, 959, 962,
+  1013-1014, 1058, 1087, 1098, 1130, 1358-1359, 1483, 1486-1487, 1489-1492, 1656, 3094,
+  3221, 3261, 3281, 3366, 3369, 3376, 3921-3923, 4921, 5041, 5052, 5722-5730, 5761, 5922,
+  5930, 5932, 6002, 6126, 6301, 6361-6364, 6382-6383, 6503, 6541, 6544, 6563-6564, 6641,
+  6981, 76156, 91920-91921, 92401, 92421-92422, 92706, 95189, 95204, 95216, 95805,
+  95883-95885, 95981, 95998, 96031, 96047, 96050, 96056, 96101, 96130, 96604-96608,
+  96626-96630, 96634, 96638, 96646, 96652, 96655-96656, 96658-96659, 96661, 97003, 97250,
+  97253, 97288-97292, 97485, 97538, 97903-97904, 97906, 97908, 97919-97920, 97922, 97924,
+  97931-97932, 97934, 97936, 97942-97943, 97946, 97949, 97955-97956, 97958, 97960, 97965,
+  97967, 97969, 97971, 98093-98094, 98251-98252, 98289, 98340-98342, 98362, 98393-98394,
+  98396-98397, 98404-98405, 98424, 98427, 98430, 98731, 98738-98739, 99079-99082, 99101,
+  99108, 99156, 99411, 99582
+Routing settings: behavior.whileHere=on behavior.whileHereRadius=180 behavior.whileHereTurnins=on
+  behavior.whileHereTurninSeconds=20 behavior.whileHereAim=on behavior.whileHereAimSeconds=15
+  behavior.whileHereDungeons=on behavior.whileHereFlights=on behavior.whileHereGather=off
+  behavior.whileHereVendors=on behavior.stepReorder=on behavior.skipSlow=on behavior.skipGrey=on
+  behavior.dungeons=skip behavior.groupQuests=ask behavior.rareDrops=hide behavior.lostQuests=ask
+  behavior.routeChoice=recommended nav.routeStyle=balanced nav.navRouting=on nav.travel=on
+Polestar 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
+Tauren Druid · level 29 (37%) · Horde
+Guide: The Barrens & Stonetalon Mountains (forever/horde/04-the-barrens) · pack Polestar Guides ...
+[planned: 0 feeder steps, ~0 min]
+Isha Awak [hidden: needs Cry of the Thunderhawk from The Barrens]
+Mahren Skyseer [hidden: needs Cry of the Thunderhawk from The Barrens]
+Step 31 of 38 (guide step 42): The Charred Vale: kill these as you meet them
+[ ] Kill Rogue Flame Spirit or Burning Ravager for Incendrites 0/10 · quest 6393 · item 16312 ...
+[ ] Collect Glittering Sunstone 0/15 · quest 86576 · item 277936 · map 1442 @36.90,69.40
+[ ] Kill Bloodfury Harpy 0/7 · quest 6282 · npc 4022 · map 1442 @34.90,62.00
+[ ] Use Enchanted Gaea Seeds 0/10 · quest 6381 · item 16208 · map 1442 @35.20,63.70
+[>] Click Gaea Dirt Mound 0/10 · quest 6381 · object 177929 · map 1442 @37.80,66.20 · spot 34...
+[ ] Kill Bloodfury Roguefeather 0/7 · quest 6282 · npc 4023 · map 1442 @36.80,67.70
+... 2 more goals
+Arrow: Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, B...
+Where: Stonetalon Mountains, Sun Rock Retreat · map 1442 @47.80,60.75 live · z 104 · height zero
+Routes: balanced
+Travel: Cross the bridge to Sun Rock Retreat 0:20 · Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, Bloodfury Ambusher as you meet them 1:40
+Walked where the map says blocked: map 1456 @61.15,41.82 live (2 steps) · map 1442 @58.27,62.61 ...
+Flight paths: 9 known here · flight map opened here · Camp Taurajo, The Barrens, Crossroads, The Barrens, Moonglade, Orgrimmar, Durotar, Ratchet, The Barrens, Splintertree Post, Ashenvale, Sun Rock Retreat, Stonetalon Mountains, Thunder Bluff, Mulgore, Zoram'gar Outpost, Ashenvale
+While here: none · radius 180 yd · hand-ins 20 s · 17 candidates · nearest quest 96260, gathering spot, 1554 yd: too far for a hand-in or pick-up (over 250 yd)
+Errors: none
+Quest log 24/40: 216 0/2, 6462 0/1, 25 0/2, 6441 0/1, 6504 0/3, 6393 0/1, 6381 0/1, 86576 0/1, 6282 0/4, 5881 done, 1088 0/1, 6565 0/1, 6921 0/1, 96986 0/1, 98095 1/3, 532 0/4, 567 3/4, 547 0/1, 12...
+Settings: profile Default (account) · 31 changed
+behavior.fastestXp=on behavior.guideEnd=ask->continue behavior.rareDrops=optional->hide
+behavior.routeAdvice=on behavior.routeChoice=ask->recommended behavior.skipSlow=on
+behavior.stepReorder=on behavior.stepReorderXp=on behavior.whileHereAim=on
+behavior.whileHereDungeons=on party.panel=off qol.hideQuestTracker=on qol.pingTarget=on
+gear.spec.MAGE=auto->arcane qol.acceptResurrect=on qol.autoReleasePvP=on qol.declineDuels=on
+qol.repairGuild=on
+looks: scheme=aurora · 5 positions moved · 5 other looks
++2 more #be5c27bb
+Log:
+> 18:09:20 unknown event LEARNED_SPELL_IN_TAB
+> 18:09:24 Arrival: no player height from the game (zero): a point with a height is reached by map ...
+> 18:26:21 Walk: the last steps here aren't mapped (the walk ends short of its goal's floor, or non...
+> 18:46:13 auto-accept left 907 (gossip 3387): no accept here after step 20
+> 20:54:30 auto-accept left 1093 (detail 4201): no accept here after step 36

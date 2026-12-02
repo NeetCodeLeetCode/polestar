@@ -39,7 +39,8 @@ function follow(limit)
 		local dx, dy = (x.x - w.x) * 30, (x.y - w.y) * 20
 		local d = math.sqrt(dx * dx + dy * dy)
 		if d <= 5 then
-			if QUEST[key] then w.finish(QUEST[key]) end
+			-- A hand-in (TURNIN) is handed in there; other work is done.
+			if QUEST[key] then (TURNIN and TURNIN[key] and w.turnIn or w.finish)(QUEST[key]) end
 			stub.advance(0.6)
 			secs = secs + 0.6
 		else
@@ -111,8 +112,9 @@ fn a_walk_with_the_claims_on_and_no_other_planner_is_the_same_walk() {
 fn with_the_claims_on_the_reorder_does_not_take_the_arrow_from_another_planner() {
 	// The objective arrow holds the arrow (a claim that stays up while its move holds): the reorder is refused.
 	let hold = r#"Polestar.Course.Move("aim", "aim", { quest = 7 }, "took a line", function() end, function() return true end)"#;
-	let out = run("", &way_back(), &format!("{LOG}\n{hold}\n{ON}"), r#"emit(shown()); emit(moves())"#);
-	assert_eq!(out, vec![json!(1), json!(["aim aim done quest 7", "reorder view refused 2"])]);
+	// It asks the Course first (Course.Blocker), so it is not refused at every poll: it waits and says why.
+	let out = run("", &way_back(), &format!("{LOG}\n{hold}\n{ON}"), r#"emit(shown()); emit(moves()); emit(Polestar.Course.Last("reorder").why)"#);
+	assert_eq!(out, vec![json!(1), json!(["aim aim done quest 7"]), json!("the aim planner holds the arrow")]);
 }
 
 #[test]
@@ -349,4 +351,74 @@ fn the_reorders_rests_are_the_courses_and_recalibrate_forgets_them() {
 		emit(rests())"#,
 	);
 	assert_eq!(out, vec![json!(2), json!({}), json!(1), json!(["reorder:test/order:2 step", "reorder:test/order:cool time"]), json!(["reorder:test/order:2 step"]), json!({})]);
+}
+
+// The vermin 500 yd south (the reorder shows them first), the wolves 800 yd south, a level wait that ends the reorder's
+// window, three stops at the wolves (the arrow's planner looks no farther), then Maybell's hand-in for Candles at (x, y):
+// a line of a later step, as the hand-ins in Thunder Bluff were in the routing report of 2026-12-02.
+fn with_maybell(x: f64, y: f64) -> String {
+	let wait = r#"{ title = "Wait", goals = { { t = "level", level = 6 } } },"#;
+	let pad = r#"{ title = "Stay", goals = { { t = "goto", map = 1429, x = 47.6, y = 85, r = 10 } } },"#.repeat(3);
+	let maybell =
+		format!(r#"{{ title = "Maybell", goals = {{ {{ t = "turnin", quest = 60, title = "Candles", npc = 251, npcName = "Maybell Maclure", qlvl = 5, map = 1429, x = {x}, y = {y} }} }} }},"#);
+	guide(&format!("{}{}{wait}{pad}{maybell}", kill("Wolves", 33, 299, 47.6, 85.0), kill("Vermin", 7, 6, 47.6, 70.0)), r#"["1:1"] = 33, ["2:1"] = 7, ["7:1"] = 60"#)
+}
+
+// The candles are found, then the reorder and the arrow that takes lines go on.
+const BOTH: &str = r#"TURNIN = { ["7:1"] = true }; w.finish(60); stub.fire("QUEST_LOG_UPDATE"); flush()
+Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHereAim", true); flush(); flush()"#;
+
+// The Course's answers as `who result why` lines.
+const WHY: &str = r#"
+function why()
+	local out = {}
+	for _, e in ipairs(Polestar.Course.Log()) do out[#out + 1] = e.who .. " " .. tostring(e.result) .. " " .. tostring(e.why) end
+	return out
+end"#;
+
+#[test]
+fn a_line_on_the_way_rides_on_the_step_the_reorder_shows_and_the_step_comes_back_after_it() {
+	// Maybell 60 yd south, on the way to the vermin the reorder shows. Before, the Course refused the arrow's line at every
+	// poll while the reorder held the step (twice a second in Thunder Bluff), and the player walked past her.
+	let out = run(
+		"",
+		&with_maybell(48.6, 48.0),
+		&format!("{LOG}\n{WHY}\n{BOTH}"),
+		r#"
+		local x = E.GetWaypoint()
+		emit({ shown(), x.stepIndex .. ":" .. x.goalIndex })
+		emit(follow(300))
+		local refused = 0
+		for _, m in ipairs(moves()) do if m:find(" refused ") then refused = refused + 1 end end
+		emit(refused)"#,
+	);
+	assert_eq!(out[0], json!([2, "7:1"]), "the step stays shown and the arrow leads to the line: {out:?}");
+	assert_eq!(out[1][0], json!("7:1 2:1 1:1"), "{out:?}");
+	assert_eq!(out[2], json!(0), "{out:?}");
+}
+
+#[test]
+fn a_line_taken_in_the_poll_the_reorder_moves_the_step_is_held_for_the_step_shown_then() {
+	// Maybell's line is shown with both planners off. Both go on, and in one poll the reorder shows the vermin and the
+	// arrow takes the line. Before, the line was taken for the step on screen before that poll and let go at the next one
+	// as "its step or the continent changed", and the arrow took another line: in Thunder Bluff (2026-12-02) the reorder
+	// handed its step back in the poll the arrow took the hand-in, and the arrow went to two other lines before it.
+	let out = run(
+		"",
+		&with_maybell(48.6, 48.0),
+		&format!("{LOG}\n{WHY}"),
+		r#"
+		TURNIN = { ["7:1"] = true }; w.finish(60); stub.fire("QUEST_LOG_UPDATE"); flush(); flush()
+		Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHereAim", true)
+		local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
+		E.WhileHereTick(c, px, py)
+		flush(); flush(); flush()
+		local x = E.GetWaypoint()
+		emit({ shown(), x.stepIndex .. ":" .. x.goalIndex })
+		local let = {}
+		for _, l in ipairs(why()) do if l:find("^aim released") then let[#let + 1] = l end end
+		emit(table.concat(let, " | "))"#,
+	);
+	assert_eq!(out[0], json!([2, "7:1"]), "the reorder shows the vermin and the arrow holds the line: {out:?}");
+	assert_eq!(out[1], json!(""), "{out:?}");
 }
