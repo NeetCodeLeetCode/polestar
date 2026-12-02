@@ -110,8 +110,13 @@ emit({ first, math.floor(score + 0.5), math.floor(secs + 0.5) })"#
 // Course.Score): every unit the quest still needs at the codex's 15 s, so eight blossoms cost 120 s and one costs 15 s,
 // whatever the kind of work. It is what the Course log's offer shows as `work`.
 fn aim_work(fulfilled: u32) -> Value {
+	aim_work_with(fulfilled, "")
+}
+
+// `more`: other objectives of the same quest, after the blossoms (Lua table entries).
+fn aim_work_with(fulfilled: u32, more: &str) -> Value {
 	let setup = format!(
-		r#"w = stub.world; w.onQuest(156, {{ {{ type = "item", required = 8, fulfilled = {fulfilled} }} }}); stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+		r#"w = stub.world; w.onQuest(156, {{ {{ type = "item", required = 8, fulfilled = {fulfilled} }}, {more} }}); stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#
 	);
 	emitted(&RunAddon {
@@ -144,4 +149,13 @@ fn the_arrow_counts_the_work_of_every_unit_a_line_off_the_route_still_needs() {
 	assert_eq!((&eight["id"], &eight["work"]), (&json!("q:156:work"), &json!(120)), "eight blossoms to gather: {eight}");
 	let one = aim_work(7);
 	assert_eq!(one["work"], 15, "one blossom to gather: {one}");
+}
+
+// A line is one objective: its value is its share of the quest's XP (Own.hereValue splits the XP over the objectives
+// left), so its work is that objective's units alone. Before, the blossoms' line also counted the six wolves of the
+// quest's other objective (240 s for half the XP), so the arrow passed up lines of quests with two objectives.
+#[test]
+fn a_lines_work_is_its_own_objective_not_the_whole_quest() {
+	let two = aim_work_with(0, r#"{ type = "monster", required = 6, fulfilled = 0 }"#);
+	assert_eq!((&two["id"], &two["work"]), (&json!("q:156:work"), &json!(120)), "eight blossoms, the wolves are another line: {two}");
 }

@@ -19701,12 +19701,18 @@ function Own.hereOnRoute(e)
 end
 
 -- The seconds of work a line adds to the way the guide leads (Course.Score): its open units at the codex's minutes
--- a unit, none when the route does that work anyway. Kept like the line's value (Own.AIM_KEEP).
+-- a unit, none when the route does that work anyway. Kept like the line's value (Own.AIM_KEEP). A line is one
+-- objective (the goal's `oi`): its value is its share of the quest's XP (Own.hereValue splits the XP over the
+-- objectives left), so its work is that objective's units alone, not the whole quest's. A goal with no objective index
+-- counts the quest's open units.
 function Own.hereWork(e, now)
 	if e.kind ~= "work" or Own.hereOnRoute(e) then return 0 end
 	if e.workAt and now - e.workAt < Own.AIM_KEEP then return e.workSecs end
-	local q = e.goal.quest
-	e.workAt, e.workSecs = now, ns.Course.Score.Work(q and ns.Course.Score.Remaining(Compat().GetQuestObjectives(q)) or e.left or 1, 0)
+	local Score, q, oi = ns.Course.Score, e.goal.quest, e.goal.oi
+	local objs = q and Compat().GetQuestObjectives(q)
+	local own = objs and oi and objs[oi]
+	local units = own and Score.Remaining({ own }) or objs and Score.Remaining(objs) or e.left or 1
+	e.workAt, e.workSecs = now, Score.Work(units, 0)
 	return e.workSecs
 end
 
