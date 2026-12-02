@@ -33,7 +33,10 @@ local f
 
 local function window() return UI.GuideFrame end
 
+-- The detour the strip says, or nil. The On the way list's first row names a line the arrow holds of its own (fork,
+-- UI/OnTheWayList.lua): the strip leaves that line to the row, so one place names it.
 local function active()
+	if UI.WayNames and UI.WayNames() then return nil end
 	return ns.Detour and ns.Detour.Line() or nil
 end
 

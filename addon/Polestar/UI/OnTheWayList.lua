@@ -5,9 +5,14 @@
 --
 --   UI.WayLabel() -> text          "On the way" with the switch on, else "While you're here"
 --   UI.WayTipLabel() -> text       the same with a colon, for a tooltip's head
+--   UI.WayNames() -> bool          the open guide window's list names the line the arrow leads to (its first row): the
+--                                  Route now strip and the On the way toast then leave that line to the row
+--   UI.WayMark(row, v)             the held line's row wears the detour colour's stripe (v nil: a row of another kind)
 
 local ADDON, ns = ...
-local UI, L = ns.UI, ns.L
+local UI, L, W = ns.UI, ns.L, ns.Widgets
+
+local STRIPE = 3
 
 local function on() return ns.Fork ~= nil and ns.Fork.On("onTheWayList") end
 
@@ -17,4 +22,23 @@ end
 
 function UI.WayTipLabel()
 	return on() and L["On the way:"] or L["While you're here:"]
+end
+
+function UI.WayNames()
+	local E, G = ns.Engine, UI.GuideFrame
+	if not (E and E.ListHoldsArrow and E.ListHoldsArrow()) then return false end
+	return G ~= nil and G.frame ~= nil and G.frame:IsVisible() and true or false
+end
+
+function UI.WayMark(row, v)
+	local held = v ~= nil and v.wayHeld == true
+	if not row.psWayStripe then
+		if not held then return end
+		local t = W.Tex(row, "ARTWORK", nil, "detour")
+		t:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
+		t:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
+		t:SetWidth(STRIPE)
+		row.psWayStripe = t
+	end
+	row.psWayStripe:SetShown(held)
 end

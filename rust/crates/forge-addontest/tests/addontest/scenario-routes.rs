@@ -250,6 +250,19 @@ mod rules {
 	}
 
 	#[test]
+	fn the_strip_and_the_list_both_naming_the_held_line_breaks_one_place_per_line() {
+		let frame = |strip: &str, list: &str| {
+			let one = |i: u32| format!("fr({}, {{ {HELD}, strip = true, uiStrip = {strip}, uiListHeld = {list} }})", f64::from(i) / 2.0);
+			format!("{{ {} }}", (0..4).map(one).collect::<Vec<_>>().join(", "))
+		};
+		let out = check(&frame("true", "true"), "{}");
+		assert!(!out.is_empty() && out.iter().all(|o| o.starts_with("one-place-per-line")), "{out:?}");
+		assert_eq!(check(&frame("true", "false"), "{}"), Vec::<String>::new());
+		assert_eq!(check(&frame("false", "true"), "{}"), Vec::<String>::new(), "the list's row names the line: arrow-target-visible holds");
+		assert!(check(&frame("false", "false"), "{}").iter().any(|o| o.starts_with("arrow-target-visible")), "nothing names the line");
+	}
+
+	#[test]
 	fn a_skipped_line_held_again_breaks_skipped_line_stays_gone() {
 		let out = check(&format!("{{ fr(5, {{ {HELD}, strip = true, uiStrip = true }}) }}"), "{ skipped = { [7] = 2 } }");
 		assert_eq!(out.len(), 1, "{out:?}");
