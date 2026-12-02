@@ -171,6 +171,10 @@ local function sample(S)
 	f.uiStrip = frame and frame:IsShown() and (frame.Text and frame.Text:GetText() or "") ~= "" or false
 	if wp then
 		f.arrow = { key = wp.stepIndex .. ":" .. wp.goalIndex, x = wp.x, y = wp.y, step = wp.stepIndex, kind = wp.kind, quest = wp.quest, open = wp.quest ~= nil and w.log[wp.quest] ~= nil }
+		-- The quest of the guide's own goal at the arrow's step and goal: the arrow must name the same one.
+		local g = E.GetGuide and E.GetGuide()
+		local goal = g and g.steps and g.steps[wp.stepIndex] and g.steps[wp.stepIndex].goals and g.steps[wp.stepIndex].goals[wp.goalIndex]
+		f.arrow.goalQuest = goal and goal.quest or nil
 		f.dist = SCN.yards(w.x, w.y, wp.x, wp.y)
 	end
 	if held then

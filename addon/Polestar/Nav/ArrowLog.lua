@@ -84,7 +84,7 @@ function AL.Describe(target)
 end
 
 local function key(d)
-	return table.concat({ d.source, tostring(d.map), tostring(d.x), tostring(d.y), tostring(d.step), tostring(d.goal), tostring(d.label) }, "|")
+	return table.concat({ d.source, tostring(d.map), tostring(d.x), tostring(d.y), tostring(d.step), tostring(d.goal), tostring(d.label), tostring(d.quest) }, "|")
 end
 
 local function reasonNow(t, source)
@@ -128,7 +128,8 @@ local seen = {}
 local function sameTarget(target)
 	if not target then return seen.none end
 	return seen.map == target.map and seen.x == target.x and seen.y == target.y and seen.label == target.label
-		and seen.kind == target.kind and seen.step == target.stepIndex and seen.goal == target.goalIndex and seen.none == false
+		and seen.kind == target.kind and seen.step == target.stepIndex and seen.goal == target.goalIndex and seen.quest == target.quest
+		and seen.none == false
 end
 function AL.OnTarget(target)
 	local t = now()
@@ -140,6 +141,7 @@ function AL.OnTarget(target)
 	seen.none = target == nil
 	seen.map, seen.x, seen.y, seen.label = target and target.map, target and target.x, target and target.y, target and target.label
 	seen.kind, seen.step, seen.goal = target and target.kind, target and target.stepIndex, target and target.goalIndex
+	seen.quest = target and target.quest
 	ns.After(0, function() record(target, t, w) end)
 end
 

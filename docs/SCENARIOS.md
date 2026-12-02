@@ -40,6 +40,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `route-advice-spares-finished-fresh-and-mostly-done` | Route advice never tells the player to abandon a finished quest, a quest taken in the last 10 minutes or a quest more than half done. |
 | `route-advice-acts-only-when-told` | While a Route advice card is up, no quest leaves the log unless the player abandoned or finished it. |
 
+| `arrow-names-its-goal` | The quest the arrow names is the quest of the guide's goal at the arrow's step and goal. |
 | `arrow-target-visible` | Whenever the arrow leads to a line it took, of any size, the strip in the guide window says where. |
 
 `HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule (the `pending` option of `SCN.rule`) runs only in a test that names it, so the default set stays green.

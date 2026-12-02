@@ -8947,7 +8947,9 @@ end
 local function sameWaypoint(a, b)
 	if a == b then return true end
 	if not a or not b then return false end
-	return a.stepIndex == b.stepIndex and a.goalIndex == b.goalIndex and a.map == b.map
+	-- `quest` too: a guide rebuilt under the arrow (Free mode's pin, a reorder) can put another quest's goal at the same
+	-- step, goal and place, and the kept waypoint would name the old quest for good.
+	return a.stepIndex == b.stepIndex and a.goalIndex == b.goalIndex and a.quest == b.quest and a.map == b.map
 		and a.x == b.x and a.y == b.y and a.f == b.f
 		and a.label == b.label and a.kind == b.kind and a.r == b.r
 		and a.z == b.z and a.area == b.area and a.search == b.search and a.placeGoal == b.placeGoal

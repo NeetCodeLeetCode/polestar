@@ -258,6 +258,19 @@ SCN.rule("free-pin-first",
 		return ("the arrow led to quest %d for 1.5 s while quest %d was pinned"):format(f.arrow.quest, f.freePin)
 	end)
 
+-- The arrow's waypoint is rebuilt from the guide's goal on every look. A guide reloaded under it (Free mode's pin, a
+-- reorder) puts another quest's goal at the same step, goal and place: the waypoint must follow, whatever its place.
+SCN.rule("arrow-names-its-goal",
+	"the quest the arrow names is the quest of the guide's goal at its step and goal",
+	function(f, h)
+		local a = f.arrow
+		if not (a and a.goalQuest and a.quest ~= a.goalQuest) then return end
+		-- A frame of grace: the guide reloads, then the next look builds the waypoint.
+		local x = prev(h, 1)
+		if not (x and x.arrow and x.arrow.key == a.key and x.arrow.quest ~= x.arrow.goalQuest) then return end
+		return ("the arrow at %s names quest %s and the guide's goal there is quest %s"):format(a.key, tostring(a.quest), tostring(a.goalQuest))
+	end)
+
 SCN.rule("free-arrow-in-log",
 	"Free mode's arrow never leads to a quest that is not in the log",
 	function(f, h)

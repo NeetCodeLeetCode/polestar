@@ -52,6 +52,23 @@ fn a_log_of_six_quests_is_worked_in_the_balanced_order_the_same_way_twice() {
 	assert_eq!(a.stats["closed"], b.stats["closed"], "the order of hand-ins differs between two plays");
 }
 
+// Quests 7001 and 7007 share one place (Ridge Gnoll). A pin on 7007 puts its goal at the step and place that 7001 held,
+// so the arrow keeps its step, goal and place and changes only its quest. The arrow and its log must say 7007.
+#[test]
+fn a_pin_on_a_quest_at_the_same_place_moves_the_arrows_quest_and_the_arrow_log() {
+	let events = r#"{
+		{ at = 2, kind = "call", name = "take 7007", acts = true, fn = function() take(7007) end },
+		{ at = 4, kind = "call", name = "pin 7007", acts = true, fn = function() F.Pin(7007, true) end },
+		{ at = 12, kind = "call", name = "look at the log", fn = function()
+			local wp, entries = E.GetWaypoint(), Polestar.Nav.ArrowLog.Entries()
+			assert(wp.quest == 7007, "the arrow names quest " .. tostring(wp.quest))
+			assert(entries[#entries].quest == 7007, "the arrow log names quest " .. tostring(entries[#entries].quest))
+		end },
+	}"#;
+	let p = played_in(&Scene::free(), &setup("near", "7001, 7002", ONE_MAP), &format!("events = {events}"), 20);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+}
+
 // Random evenings: pins, left out quests, new quests from the board, a switch of the order, fights and walks, in each order.
 #[test]
 fn random_evenings_in_free_mode_break_no_rule() {

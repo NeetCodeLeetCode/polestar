@@ -52,6 +52,22 @@ mod rules {
 		assert!(out[0].starts_with("no-release-at-target"), "{out:?}");
 	}
 
+	fn names(quest: u32, goal_quest: u32, frames: u32) -> Vec<String> {
+		let one = |t: f64| format!("fr({t}, {{ arrow = {{ key = \"1:1\", x = 50, y = 50, quest = {quest}, goalQuest = {goal_quest} }} }})");
+		let list: Vec<String> = (0..frames).map(|i| one(i as f64 * 0.5)).collect();
+		check(&format!("{{ {} }}", list.join(", ")), "{}")
+	}
+
+	#[test]
+	fn an_arrow_that_names_another_quest_than_its_goal_for_two_frames_breaks_arrow_names_its_goal() {
+		let out = names(7001, 7007, 2);
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("arrow-names-its-goal"), "{out:?}");
+		// One frame of lag after a reload, and an arrow that names its goal, are no fault.
+		assert_eq!(names(7001, 7007, 1), Vec::<String>::new());
+		assert_eq!(names(7007, 7007, 4), Vec::<String>::new());
+	}
+
 	#[test]
 	fn a_line_let_go_far_from_its_place_is_a_walk_away_not_a_fault() {
 		assert_eq!(released("56", "{}"), Vec::<String>::new());
