@@ -1,5 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="UI.lua"/>
+	<Script file="OnTheWayList.lua"/>
 	<Script file="Gamepad.lua"/>
 	<Script file="ZoneArt.lua"/>
 	<Script file="ZoneArtOverlays.lua"/>

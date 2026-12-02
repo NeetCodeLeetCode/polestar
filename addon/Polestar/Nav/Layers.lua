@@ -435,7 +435,7 @@ local function updateHere(world, minimap)
 				map = v.map, x = v.x, y = v.y, f = v.f, icon = "map:pin", color = { r, g, b, 1 }, glow = true, priority = 40,
 				ping = v.appeared, label = text,
 				tooltip = function(tip)
-					tip:SetText(L["While you're here:"] .. " " .. (text or ""))
+					tip:SetText(((ns.UI and ns.UI.WayTipLabel) and ns.UI.WayTipLabel() or L["While you're here:"]) .. " " .. (text or ""))
 					tip:AddLine(L["Click to point the arrow here"], 0.7, 0.7, 0.7)
 				end,
 				-- Through the Engine; while paused, which drops its waypoint from the

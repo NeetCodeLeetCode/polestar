@@ -145,6 +145,32 @@ fn with_the_setting_off_the_list_still_says_which_lines_are_on_the_way() {
 	assert_eq!(off, vec![json!(["1:1", [["off", "none"]]])]);
 }
 
+// The One On the way list (Own.wayList): Autopilot off, a line off the route shows last and dimmed (wayOff) with how
+// far it is there and back. With Autopilot's hands off the route leaves it, so the rows leave it too; the full list
+// (the quest item button, the log) keeps it. A line on the way shows either way.
+const ROWS: &str = r#"
+for _ = 1, 4 do flush() end
+local function q7(list)
+	for i, v in ipairs(list) do
+		if v.quest == 7 then return { i == #list, v.wayOff or false, v.waySub or "none" } end
+	end
+	return false
+end
+local plain = q7(E.GetWhileHereList())
+Polestar.FastestXP.On = function() return true end
+Polestar.Set("behavior.whileHereAim", true); flush(); flush()
+emit({ plain, q7(E.GetWhileHereList()), q7(E.GetWhileHereList(true)) })"#;
+
+#[test]
+fn with_autopilot_on_the_list_leaves_out_a_line_off_the_route_and_off_it_dims_it_last() {
+	let off = run(&guide("", OFF_THE_WAY, ""), "", &format!("at(47.6, 68)\n{ROWS}"));
+	let far = json!([true, true, "Off the route \u{b7} about 55 s there and back"]);
+	assert_eq!(off, vec![json!([far, false, far])]);
+	let on = run(&guide("", ON_THE_WAY, ""), "", &format!("at(47.6, 65)\n{ROWS}"));
+	let near = json!([true, false, "Right on your way"]);
+	assert_eq!(on, vec![json!([near, near, near])], "a line on the way shows with Autopilot on or off");
+}
+
 #[test]
 fn a_detour_over_the_seconds_limit_stays_with_the_guide_and_a_higher_limit_takes_it() {
 	let g = guide("", OFF_THE_WAY, "");

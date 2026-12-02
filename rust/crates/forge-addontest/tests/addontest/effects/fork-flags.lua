@@ -37,6 +37,8 @@ return {
 		["fork.travelShown"] = { probe = on("travelShown") },
 		["fork.passedWork"] = { probe = on("passedWork") },
 		["fork.onTheWayToast"] = { probe = on("onTheWayToast") },
+		-- The panel's name: "On the way" with the switch on, "While you're here" with it off (UI/OnTheWayList.lua).
+		["fork.onTheWayList"] = { probe = function() return Polestar.UI.WayLabel() end },
 		["fork.betterWay"] = { probe = on("betterWay") },
 		["fork.landSpeed"] = { probe = on("landSpeed") },
 		["fork.liveOrder"] = { probe = on("liveOrder") },

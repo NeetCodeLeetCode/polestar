@@ -223,6 +223,33 @@ mod rules {
 	}
 
 	#[test]
+	fn rows_out_of_walking_order_break_list_in_walking_order() {
+		let frame = |rows: &str| format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 50 }}, rows = {{ {rows} }} }}) }}");
+		let row = |way: &str, leg: u32, held: bool| format!("{{ way = \"{way}\", leg = {leg}, held = {held} }}");
+		let out = check(&frame(&[row("off", 0, false), row("now", 0, false)].join(", ")), "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("list-in-walking-order"), "{out:?}");
+		let out = check(&frame(&[row("later", 2, false), row("later", 1, false)].join(", ")), "{}");
+		assert!(out.len() == 1 && out[0].starts_with("list-in-walking-order"), "a later leg first: {out:?}");
+		let good = [row("later", 0, true), row("now", 0, false), row("later", 1, false), row("later", 3, false), row("none", 0, false), row("off", 0, false)];
+		assert_eq!(check(&frame(&good.join(", ")), "{}"), Vec::<String>::new());
+	}
+
+	#[test]
+	fn a_held_line_not_first_in_the_list_breaks_arrow_line_is_a_row() {
+		let frame = |rows: &str, way: &str| {
+			format!("{{ fr(0, {{ held = {{ quest = 7, key = \"q7\", secs = 30, way = {way} }}, arrow = {{ key = \"5:1\", x = 50, y = 50 }}, strip = true, uiStrip = true, rows = {{ {rows} }} }}) }}")
+		};
+		let (held, other) = ("{ way = \"now\", leg = 0, held = true }", "{ way = \"now\", leg = 0, held = false }");
+		let out = check(&frame(&format!("{other}, {held}"), "\"now\""), "{}");
+		assert!(out.iter().any(|o| o.starts_with("arrow-line-is-a-row")), "{out:?}");
+		let out = check(&frame(other, "\"now\""), "{}");
+		assert!(out.len() == 1 && out[0].starts_with("arrow-line-is-a-row"), "the held line missing from the list: {out:?}");
+		assert_eq!(check(&frame(&format!("{held}, {other}"), "\"now\""), "{}"), Vec::<String>::new());
+		assert_eq!(check(&frame(other, "nil"), "{}"), Vec::<String>::new(), "a held line from another planner is no row of the list");
+	}
+
+	#[test]
 	fn a_skipped_line_held_again_breaks_skipped_line_stays_gone() {
 		let out = check(&format!("{{ fr(5, {{ {HELD}, strip = true, uiStrip = true }}) }}"), "{ skipped = { [7] = 2 } }");
 		assert_eq!(out.len(), 1, "{out:?}");

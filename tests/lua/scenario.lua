@@ -212,6 +212,14 @@ local function sample(S)
 		f.arrow.goalQuest = goal and goal.quest or nil
 		f.dist = SCN.yards(w.x, w.y, wp.x, wp.y)
 	end
+	-- The On the way list as the window reads it (Engine.GetWhileHereList with the switch on): each row's place on the
+	-- way ("now", "later", "off" or "none") and leg, and which row is the held line.
+	if Polestar.Fork and Polestar.Fork.On("onTheWayList") and E.GetWhileHereList then
+		f.rows = {}
+		for i, v in ipairs(E.GetWhileHereList()) do
+			f.rows[i] = { way = v.way or "none", leg = v.wayLeg or 0, held = v.wayHeld == true, live = v.step == f.step }
+		end
+	end
 	if held then
 		f.held = { quest = questOf(held.goal) or held.quest, secs = held.secs or 0, step = held.step, spots = held.goal and held.goal.spots, r = held.goal and held.goal.r }
 		f.held.key = f.held.quest and ("q" .. f.held.quest) or tostring(held.goal)

@@ -144,6 +144,9 @@ Fork.Add({ id = "passedWork", group = "fixes", order = 28, label = L["Passed que
 Fork.Add({ id = "onTheWayToast", group = "routing", order = 29, label = L["Say on screen why the arrow leaves the guide"],
 	help = L["When the arrow leaves the guide's next stop for work on the way, a line at the top of the guide window says where the arrow leads now, and the arrow's far color turns pink. A bigger detour also gets a toast with the work, why, the XP and the extra walking, and Skip. Off: the arrow takes it without a word."],
 	search = "toast, on the way, why, detour, while you're here, skip, arrow, strip, route now, auto accept, take" })
+Fork.Add({ id = "onTheWayList", group = "routing", order = 29, label = L["One On the way list for work along the route"],
+	help = L["The While you're here panel becomes On the way: the work your route passes, in the order you meet it, with the seconds each adds. With Autopilot on it lists only what the route passes. With Autopilot off, work close by but off the route shows dimmed at the end. Off: the panel works as before."],
+	search = "on the way, while you're here, list, rows, walking order, route, nearby, objectives, autopilot" })
 Fork.Add({ id = "betterWay", group = "routing", order = 30, label = L["Say what the guide says and the better way"],
 	help = L["The toast for work on the way and the Next stop card say what the guide says, the better way with its next 2 or 3 stops, and why. Off: they say only what they take."],
 	search = "advice, advisor, better way, guide says, why, next stops, toast, next stop, reroute" })
