@@ -14,6 +14,8 @@
 --                  quests in this zone), a place of kind "plan", or nil. Staying is the better of `here` and `plan`, so
 --                  "nothing to pick up here" is never "nothing to do here" while the guide or the log has work.
 --   guideMap       the map of the zone the open guide plays in, or nil: set only while that guide fits the level
+--   levelGuide     the guide for the character's level once the open guide is behind them (Places.LevelGuide), a place
+--                  of kind "guide", or nil
 -- places: { { id, kind = "hub" | "zone" | "dungeon", name, tripSecs, quests = { quest, ... } }, ... }
 -- quest:  { xp, secs, level, escort, count }   xp: percent of a level the quest pays at the player's level (the caller's
 --                                       number, so a grey quest is 0); secs: the time its work takes; level: its level;
@@ -29,6 +31,8 @@
 --   The open guide first: with `guideMap`, a place in another zone is the top only when its rate is NS.LEAVE_MARGIN
 --   times the rate of the best place in the guide's zone or more. Else the top is that place, with reason NS.GUIDE, and
 --   the card stays quiet: the guide the player chose already leads to a plan that pays about as much.
+--   The guide for the level first: with `levelGuide`, a place in the world is the top only when its rate is
+--   NS.LEAVE_MARGIN times the guide's or more. Else the guide is the top (reason NS.LEVEL) when it clears staying.
 --   Hardcore: the filter above, forced, whatever the caller passes.
 -- The numbers are first guesses. The speed test and the in-game test set them.
 
@@ -45,7 +49,9 @@ NS.HC_ABOVE = 2 -- levels above the player a Hardcore character takes at most
 
 -- reason: why the entry is where it is in the ranking
 -- best: the best rate. near: a near place that wins over a far best one. guide: the open guide's own zone.
+-- level: the guide for the character's level (state.levelGuide) wins over a place in the world.
 NS.STAY, NS.LEAVE, NS.BEST, NS.NEXT, NS.NEAR, NS.GUIDE = "stay", "leave", "best", "next", "near", "guide"
+NS.LEVEL = "level"
 
 -- A place's work: the quests that pass the player's filters, in XP and seconds.
 local function work(state, place)
@@ -122,8 +128,20 @@ function NS.Rank(state, places)
 		top = nearer(ranked, ranked[1])
 		how = top and (top == ranked[1] and NS.BEST or NS.NEAR)
 	end
+	-- The guide for the level first: a place in the world is the top only when it pays NS.LEAVE_MARGIN times what that
+	-- guide pays. Else that guide is, when it clears staying as any place must.
+	local level = state.levelGuide and entry(state, state.levelGuide) or nil
+	if level and level.quests > 0 then
+		ranked[#ranked + 1] = level
+		local clears = not stay or level.rate >= stay.rate * NS.LEAVE_MARGIN
+		if how and top.rate < level.rate * NS.LEAVE_MARGIN then
+			if clears then top, how = level, NS.LEVEL else top, how = stay, nil end
+		elseif not how and clears then
+			top, how = level, NS.LEVEL
+		end
+	end
 	-- The open guide first: another zone must pay NS.LEAVE_MARGIN times what the guide's own zone pays.
-	local own = how and guideEntry(state, ranked)
+	local own = how and how ~= NS.LEVEL and guideEntry(state, ranked)
 	if own and top.place.map ~= state.guideMap and top.rate < own.rate * NS.LEAVE_MARGIN then top, how = own, NS.GUIDE end
 	if how then top.reason = how end
 	for _, e in ipairs(ranked) do

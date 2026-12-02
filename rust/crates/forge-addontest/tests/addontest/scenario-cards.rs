@@ -138,6 +138,16 @@ mod rules {
 	}
 
 	#[test]
+	fn a_place_in_the_world_under_one_and_a_half_times_the_guide_for_the_level_breaks_level_guide_first() {
+		let look = |kind: &str, top: f64| format!("{{ fr(0, {{ newLook = {{ counted = 2, allowed = 2, top = {top}, level = 2, topKind = \"{kind}\" }} }}) }}");
+		let out = check(&look("zone", 2.5), "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("level-guide-first"), "{out:?}");
+		assert_eq!(check(&look("zone", 3.0), "{}"), Vec::<String>::new());
+		assert_eq!(check(&look("guide", 2.0), "{}"), Vec::<String>::new());
+	}
+
+	#[test]
 	fn a_place_that_counts_a_holiday_unseen_or_left_quest_breaks_no_closed_giver() {
 		let look = |closed: &str| format!("{{ fr(0, {{ newLook = {{ counted = 2, allowed = 2, top = 3, closed = {closed} }} }}) }}");
 		let out = check(&look(r#"{ "7101 (unseen)" }"#), "{}");
@@ -182,5 +192,35 @@ fn a_giver_not_seen_on_forever_is_never_counted_for_a_place() {
 	for (mode, extra) in [("card", format!("{CARD}\n{MERROW_UNSEEN}")), ("hands off", MERROW_UNSEEN.to_string())] {
 		let p = played_in(&Scene::cards(), &setup("test/far", &extra), "events = {}", 120);
 		assert!(p.broke.is_empty(), "{mode}: {}", p.broke.join("\n"));
+	}
+}
+
+// The open guide for 15 to 18 at level 20, and the guide for the level in Merrow Fields with Scout Merrow's hub's
+// quests; the other leveling guides are out of the suggestions. Past the open guide's top, every look weighs the guide
+// for the level before a place in the world (rule level-guide-first), with the card and hands off. The user's report
+// of 2026-12-02: a level 29 in a guide for 24 to 27 was sent to a place across the world.
+const PAST: &str = r#"
+for _, id in ipairs({ "test/far", "test/zone", "test/near", "test/low", "test/merrow", "test/fields" }) do Polestar.Guides.Get(id).category = "Other" end
+Polestar.RegisterGuide({ id = "test/past", pack = "test", title = "Hale's Reach", minLevel = 15, maxLevel = 18, steps = {
+	{ title = "Far away", goals = { { t = "goto", map = 9003, x = 50, y = 50, text = "Far camp" } } },
+} })
+Polestar.RegisterGuide({ id = "test/merrowq", pack = "test", title = "Merrow Fields", zone = 9002, minLevel = 19, maxLevel = 23, steps = {
+	{ title = "The hub", goals = {
+		{ t = "accept", quest = 7101, title = "Merrow's Errand", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 },
+		{ t = "accept", quest = 7102, title = "Oake's Fields", npc = 5102, npcName = "Farmer Oake", map = 9002, x = 61, y = 41 },
+		{ t = "accept", quest = 7103, title = "Pell's Watch", npc = 5103, npcName = "Warden Pell", map = 9002, x = 62, y = 40 },
+	} },
+} })
+"#;
+
+#[test]
+fn past_the_guides_top_the_guide_for_the_level_comes_first_through_the_evening() {
+	let kinds = r#"{ "fight", "die", "fly", "wander", "stand" }"#;
+	for (mode, extra) in [("card", CARD), ("hands off", "")] {
+		let options = format!("events = SCN.fuzz(3, {{ count = 6, seconds = 160, kinds = {kinds}, xlo = 10, xhi = 90, ylo = 10, yhi = 90 }}), seed = 3");
+		let p = played_in(&Scene::cards(), &format!("{PAST}\n{}", setup("test/past", extra)), &options, 200);
+		assert!(p.broke.is_empty(), "{mode}: {}", p.broke.join("\n"));
+		// Coverage: the guide for the level was weighed (the card on the banner, or a switch by itself to it).
+		assert_eq!(p.stats["places"], "1:1", "{mode}: {}", p.stats);
 	}
 }

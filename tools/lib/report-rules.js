@@ -19,6 +19,8 @@ const QUICK_SECS = 20;
 const LONG_REST_SECS = 120;
 
 const secsOf = (t) => t.split(':').reduce((a, v) => a * 60 + Number(v), 0);
+// A time of day (seconds since midnight) as "hh:mm:ss", as a report writes it.
+const clockOf = (s) => [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, Math.floor(s) % 60].map((v) => String(v).padStart(2, '0')).join(':');
 // The number after `key` in a decision's "numbers:" line, or null.
 const numberOf = (d, key) => {
 	const m = new RegExp(`(?:^|[ ,])${key} (-?[\\d.]+)`).exec((d.detail || []).join(' '));
@@ -30,6 +32,9 @@ const numberOf = (d, key) => {
 const BACK_SECS = 1800;
 // Seconds in which a trip that let go of the arrow and came back to the same place counts as a restart.
 const RESTART_SECS = 60;
+
+// Times what the guide for the level pays that a place in the world must pay to win over it (Bar.LEAVE).
+const LEVEL_BAR = 1.5;
 
 // Whether an arrow change is the player's Back: the guide's own goal again, by a click, because a trip ended.
 const isBack = (c) => c.who === 'you' && c.kind === 'guide' && /trip ended/.test(c.because || '');
@@ -68,6 +73,22 @@ const RULES = {
 
 	// The player pressed Back to the guide, and a trip by itself started anyway (scenario rule back-holds). The user's
 	// report of 2026-12-02: a Back at 20:28:22, then Next stop to the Festival Talespinner at 20:28:42.
+	// Above the open guide's top level, Next stop weighs the guide for the level first: a place in the world wins only
+	// when it pays LEVEL_BAR times that guide (NS.LEVEL). A report whose ranking has no row for that guide never
+	// weighed it (a build before it did, or no guide for the level had work left).
+	'level-guide-first': (r) => {
+		const above = r.course.above;
+		const w = r.nextStop.weighed;
+		if (!above || !w) return [];
+		const chosen = w.places.find((p) => p.outcome === 'chosen');
+		if (!chosen || chosen.type === 'guide') return [];
+		const guide = w.places.find((p) => p.type === 'guide');
+		const at = r.reportAt != null ? clockOf(r.reportAt) : null;
+		if (!guide) return [{ at, msg: `level ${above.level} is past the open guide's ${above.lo} to ${above.top}, and Next stop chose ${chosen.name} without weighing the guide for the level` }];
+		if (chosen.rate < guide.rate * LEVEL_BAR) return [{ at, msg: `Next stop chose ${chosen.name} at ${chosen.rate}% a minute, under ${LEVEL_BAR} times the ${guide.rate}% of the guide for the level` }];
+		return [];
+	},
+
 	'back-holds': (r) => {
 		const out = [];
 		const changes = r.changes.arrow;

@@ -1328,3 +1328,73 @@ fn a_givers_rotation_counts_once() {
 	);
 	assert_eq!(out["merrow"]["quests"], 3, "Merrow's set counts once: {out}");
 }
+
+// The open guide for 15 to 18 at level 20: past its top, not yet outgrown (Engine.OUTGROWN, 3 levels). The guide for
+// the level plays in Merrow Fields and names the quests of Scout Merrow's hub. The test pack is the suggestions'
+// source, and the guides for every level (GUIDES) are not leveling guides of it.
+const PAST: &str = r#"
+Polestar.Set("behavior.suggestFrom", "test")
+for _, id in ipairs({ "test/far", "test/zone", "test/near" }) do Polestar.Guides.Get(id).category = "Other" end
+Polestar.RegisterGuide({ id = "test/past", pack = "test", title = "Hale's Reach", minLevel = 15, maxLevel = 18, steps = {
+	{ title = "Far away", goals = { { t = "goto", map = 9003, x = 50, y = 50, text = "Far camp" } } },
+} })
+Polestar.RegisterGuide({ id = "test/merrowq", pack = "test", title = "Merrow Fields", zone = 9002, minLevel = 19, maxLevel = 23, steps = {
+	{ title = "The hub", goals = {
+		{ t = "accept", quest = 7101, title = "Merrow's Errand", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 },
+		{ t = "accept", quest = 7102, title = "Oake's Fields", npc = 5102, npcName = "Farmer Oake", map = 9002, x = 61, y = 41 },
+		{ t = "accept", quest = 7103, title = "Pell's Watch", npc = 5103, npcName = "Warden Pell", map = 9002, x = 62, y = 40 },
+	} },
+} })
+"#;
+
+// Past the open guide's top, the guide for the level is weighed before any place in the world (Places.LevelGuide,
+// NS.LEVEL). With Autopilot off it is said on the guide window's banner (GUIDE_OUTLEVELED), not on a card, once for
+// the level: its close is Stay. The user's report of 2026-12-02: a level 29 in a guide for 24 to 27 was sent to a
+// place across the world.
+#[test]
+fn past_the_guides_top_the_guide_for_the_level_is_suggested_on_the_banner_once_for_the_level() {
+	let out = run(&format!(
+		r#"
+		{PAST}
+		local fired = {{}}
+		Polestar.On("GUIDE_OUTLEVELED", function(id, to) fired[#fired + 1] = id .. ">" .. tostring(to) end)
+		E.SetGuide("test/past"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local r = {{ card = card() and card().kind or false, fired = #fired, first = fired[1] or false }}
+		stub.advance(NSC.GAP + 1)
+		look()
+		r.again = #fired
+		r.guide = E.GetGuide().id
+		emit(r)"#
+	));
+	assert_eq!(out["card"], false, "no card: the banner says it: {out}");
+	assert_eq!(out["first"], "test/past>test/merrowq", "{out}");
+	assert_eq!(out["again"], out["fired"], "once for the level: closing it is Stay: {out}");
+	assert_eq!(out["guide"], "test/past", "it asks, it does not switch: {out}");
+}
+
+// With Autopilot on, the guide for the level opens by itself; the notice says the open guide is outleveled, and Back
+// opens it again and holds (Course.Back).
+#[test]
+fn with_autopilot_past_the_guides_top_the_guide_for_the_level_opens_by_itself_and_back_reopens_the_old_one() {
+	let out = run(&format!(
+		r#"
+		{PAST}
+		E.SetGuide("test/past"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		look()
+		local n = CT.current
+		local r = {{ guide = E.GetGuide().id, kind = n and n.kind or false, route = n and n.route or false }}
+		if n and n.act then n.act.run() end
+		stub.advance(1)
+		r.back, r.holds = E.GetGuide().id, Polestar.Course.BackHolds()
+		emit(r)"#
+	));
+	assert_eq!(out["guide"], "test/merrowq", "{out}");
+	assert_eq!(out["kind"], "nextstopauto", "{out}");
+	assert_eq!(out["route"], "You have outleveled Hale's Reach. Opened Merrow Fields, the guide for your level there.", "{out}");
+	assert_eq!(out["back"], "test/past", "{out}");
+	assert_eq!(out["holds"], true, "{out}");
+}

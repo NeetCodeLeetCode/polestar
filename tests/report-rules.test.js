@@ -11,22 +11,25 @@ const { main } = require('../tools/check-report');
 
 const DIR = path.join(__dirname, 'fixtures', 'routing-reports');
 const read = (name) => fs.readFileSync(path.join(DIR, name), 'utf8');
+// The faults of every rule but level-guide-first. The reports below come from builds before Next stop weighed the guide
+// for the level, and each was past its guide's top: that rule's own tests are at the end.
+const others = (text) => lintReport(text).filter((f) => f.rule !== 'level-guide-first');
 
 test('a report with no fault breaks no rule', () => {
-	assert.deepEqual(lintReport(read('clean-start-stuck-step.txt')), []);
+	assert.deepEqual(others(read('clean-start-stuck-step.txt')), []);
 });
 
 test('a pick-up guide that goes step by step, with a click in the middle, breaks no rule', () => {
 	// Blackfathom Deeps' pick-up guide: the Damp Note at the entrance, its delivery at Zoram'gar, then the run.
-	assert.deepEqual(lintReport(read('blackfathom-pickup-and-turnins.txt')), []);
+	assert.deepEqual(others(read('blackfathom-pickup-and-turnins.txt')), []);
 });
 
 test('a flip the player made with a click is not a fault', () => {
-	assert.deepEqual(lintReport(read('next-stop-trip-flip.txt')), []);
+	assert.deepEqual(others(read('next-stop-trip-flip.txt')), []);
 });
 
 test('an objective let go as a walk away 11 s after it was taken breaks no-quick-walk-away', () => {
-	const faults = lintReport(read('quick-walk-away.txt'));
+	const faults = others(read('quick-walk-away.txt'));
 	assert.equal(faults.length, 1, JSON.stringify(faults));
 	assert.equal(faults[0].rule, 'no-quick-walk-away');
 	assert.equal(faults[0].at, '03:36:41');
@@ -34,7 +37,7 @@ test('an objective let go as a walk away 11 s after it was taken breaks no-quick
 });
 
 test('a step the reorder handed back as a walk away and kept out for minutes while it saved over the bar breaks no-long-reorder-rest', () => {
-	const faults = lintReport(read('reorder-rested-at-camp.txt'));
+	const faults = others(read('reorder-rested-at-camp.txt'));
 	assert.equal(faults.length, 1, JSON.stringify(faults));
 	assert.equal(faults[0].rule, 'no-long-reorder-rest');
 	assert.equal(faults[0].at, '17:50:38');
@@ -43,12 +46,12 @@ test('a step the reorder handed back as a walk away and kept out for minutes whi
 
 test('a reorder rest that ends once the saving falls under the bar is no fault', () => {
 	const text = read('reorder-rested-at-camp.txt').replace(/saved (21\.4|53\.5|73|80\.3)/g, 'saved 12');
-	assert.deepEqual(lintReport(text), []);
+	assert.deepEqual(others(text), []);
 });
 
 test('a collect line let go as a walk away 16 s after it was taken, by a build before the nearest-edge fix, breaks no-quick-walk-away', () => {
 	// Build 395164b7 measured a held objective to its spot centre: at the line (walk 0 s) it still handed the line back.
-	const faults = lintReport(read('collect-line-walk-away-old-build.txt'));
+	const faults = others(read('collect-line-walk-away-old-build.txt'));
 	assert.equal(faults.length, 1, JSON.stringify(faults));
 	assert.equal(faults[0].rule, 'no-quick-walk-away');
 	assert.equal(faults[0].at, '14:28:05');
@@ -60,7 +63,7 @@ test('an arrow that goes back to its first place by itself within 30 s breaks no
 	const text = read('quick-walk-away.txt')
 		.replace('03:36:00 (80 s ago)', '03:36:20 (60 s ago)')
 		.replace(' · because went back to the guide: you walked away from the line, it rests', ' · because the line was done');
-	const faults = lintReport(text);
+	const faults = others(text);
 	assert.deepEqual(faults.map((f) => f.rule), ['no-flip-flop'], JSON.stringify(faults));
 	assert.match(faults[0].msg, /after 21 s, with no click/);
 });
@@ -68,7 +71,7 @@ test('an arrow that goes back to its first place by itself within 30 s breaks no
 test('a flip slower than 30 s is no fault', () => {
 	const text = read('quick-walk-away.txt')
 		.replace(' · because went back to the guide: you walked away from the line, it rests', ' · because the line was done');
-	assert.deepEqual(lintReport(text), []);
+	assert.deepEqual(others(text), []);
 });
 
 test('the command prints nothing and exits 0 for a clean report, and 1 for a fault', () => {
@@ -76,23 +79,39 @@ test('the command prints nothing and exits 0 for a clean report, and 1 for a fau
 	const log = console.log;
 	console.log = (l) => lines.push(l);
 	try {
-		assert.equal(main([path.join(DIR, 'clean-start-stuck-step.txt')]), 0);
-		assert.equal(main([path.join(DIR, 'quick-walk-away.txt')]), 1);
+		assert.equal(main([path.join(DIR, 'blackfathom-pickup-and-turnins.txt')]), 0);
+		assert.equal(main([path.join(DIR, 'collect-line-walk-away-old-build.txt')]), 1);
 	} finally {
 		console.log = log;
 	}
 	assert.equal(lines.length, 1);
-	assert.match(lines[0], /^no-quick-walk-away at 03:36:41:/);
+	assert.match(lines[0], /^no-quick-walk-away at 14:28:05:/);
 });
 
 test('a trip by itself 20 s after the player pressed Back, and a trip that let go and came back, break back-holds and no-trip-restart', () => {
 	// The user's report of 2026-12-02 (build fd1db753b): Next stop to Mebok Mizzyrix let go of the arrow for its own
 	// quest's accept and came back 7 s later; then a Back at 20:28:22 and a trip to the Festival Talespinner at 20:28:42.
-	const faults = lintReport(read('festival-trip-after-back.txt'));
+	const faults = others(read('festival-trip-after-back.txt'));
 	const byRule = Object.fromEntries(faults.map((f) => [f.rule, f]));
 	assert.equal(faults.length, 2, JSON.stringify(faults));
 	assert.equal(byRule['no-trip-restart'].at, '20:27:59');
 	assert.match(byRule['no-trip-restart'].msg, /7 s later \(via objective\)/);
 	assert.equal(byRule['back-holds'].at, '20:28:42');
 	assert.match(byRule['back-holds'].msg, /20 s after the player pressed Back/);
+});
+
+test('above the open guide\'s top, a place in the world chosen without the guide for the level breaks level-guide-first', () => {
+	// The user's report of 2026-12-02: level 29 in a guide for 24 to 27, and Next stop chose Orgrimmar.
+	const faults = lintReport(read('festival-trip-after-back.txt')).filter((f) => f.rule === 'level-guide-first');
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.match(faults[0].msg, /level 29 is past the open guide's 24 to 27, and Next stop chose Orgrimmar without weighing the guide for the level/);
+});
+
+test('a place in the world that pays 1.5 times the guide for the level keeps level-guide-first, and one that pays less breaks it', () => {
+	const row = (rate) => `  2. The Barrens (the guide for your level 29; the open guide is for 24 to 27) · trip 300 s + work 2400 s = 45.0 min · 10 quests · 40.0% of a level · ${rate}% a minute · lost: 0.80 a minute against the best's 1.36 (59%)`;
+	const withRow = (rate) => read('festival-trip-after-back.txt').replace(/(chosen: nothing is left to do here, so the best rate wins\n)/, `$1${row(rate)}\n`);
+	assert.deepEqual(lintReport(withRow('0.80')).filter((f) => f.rule === 'level-guide-first'), []);
+	const faults = lintReport(withRow('1.20')).filter((f) => f.rule === 'level-guide-first');
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.match(faults[0].msg, /under 1.5 times the 1.2% of the guide for the level/);
 });
