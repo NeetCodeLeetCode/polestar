@@ -72,6 +72,16 @@ The scenario world holds made-up quests, so it cannot show a fault of the data. 
 
 For each character of `CHARS`, Next stop's places count no holiday quest, no giver of the other side and no giver without a spawn. Its pick of another place pays 1.5 times staying. It picks another continent only when no place on this one pays two thirds of that. A Hardcore pick has a quest of the player's level or up to 2 above. Add a character to `CHARS` to cover another race start or level.
 
+The evenings play the shipped guides with the arrow player on the same data, through deaths, walks away and level jumps. Each start of `EVENING_CHARS` plays the plain guide, Autopilot and Autopilot on Hardcore. Two starts open a guide the character outgrew. An evening breaks a rule when one of these happens:
+
+- Next stop picks a quest that the data says the character cannot take.
+- Next stop picks a place that pays under the bar.
+- A look of Next stop stops at "the guide has work here" in an outgrown guide.
+- The player is stuck, or a rule of the arrow player breaks.
+- Autopilot earns under 0.85 times the plain guide's XP a minute in the same evening.
+
+`SCENARIO_SEEDS` and `SCENARIO_SCALE` work as in random evenings.
+
 ## Reports
 
 `node tools/check-report.js report.txt` checks a pasted routing report against the rules that a report can show. The report keeps the last 16 arrow changes, so it can show a flip and a quick walk away. It cannot show where the player stood. Add a fixture to `tests/fixtures/routing-reports/` and a test to `tests/report-rules.test.js` for each new report fault. The fixture `reorder-rested-at-camp.txt` holds the report of a step the reorder rested for six minutes (rule `no-long-reorder-rest`). The fixture `festival-trip-after-back.txt` holds the user's report of 2026-12-02: a trip that let go of the arrow for its own quest and came back 7 s later (rule `no-trip-restart`), then a trip by itself 20 s after a Back (rule `back-holds`). The fixture `collect-line-walk-away-old-build.txt` holds a line let go as a walk away 16 s after the arrow took it (rule `no-quick-walk-away`), from a build before the nearest-edge fix.
