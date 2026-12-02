@@ -7,35 +7,32 @@
 //!     second and its worst frame;
 //!   - walking for WALK seconds at 7 yards a second through the quests' camps: the same three figures.
 //!
-//! Each figure is the fastest of ROUNDS rounds. The allocations (the collector stopped) fail CI where they are over
-//! their budget; the milliseconds are timing budgets (assert_timing!: they warn on GitHub's shared runners and fail
-//! on a quiet machine), scaled as settings-perf.rs scales its budgets (the reference handler's timing against
-//! REF_BASELINE). The test also checks that both planners polled in each window, so it never passes with Autopilot
+//! Each figure is the fastest of ROUNDS rounds. The allocations (the collector stopped) and the milliseconds
+//! (the instruction clock) fail wherever they are over their budget. The test also checks that both planners polled in each window, so it never passes with Autopilot
 //! doing nothing.
 //!
 //! Elwynn here is 3000 yd across (30 yd per map percent on x) and 2000 yd high (20 yd per percent on y).
 
-use forge_addontest::{assert_timing, emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
+use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::Value;
 
 const ROUNDS: u32 = 3;
 const IDLE: u32 = 10;
 const WALK: u32 = 10;
-/// Addon milliseconds a second, standing still and walking, with Autopilot on. Measured on next 7beee85f (2026-12-02,
-/// reference 6 to 9 ms): standing still 0.25, walking 4.05 to 4.12 before the step order search read its tables in
-/// place (Core/StepOrder.lua solve), 2.3 to 3.2 after; Autopilot off 0.17 and 0.15. The search runs at each poll the
-/// player has moved since, so walking pays for it twice a second.
+/// Addon milliseconds a second, standing still and walking, with Autopilot on, on the instruction clock of
+/// tests/lua/profile.lua (the Lua VM instructions the addon runs, at the rate that makes the reference handler cost
+/// 6.95 ms; the same on every run and every machine). Each budget is the figure of a run on next 7beee85f
+/// (2026-12-02) and 30 percent: standing still 0.74 ms, walking 13.85 ms, the worst frame 7.0 ms (one order search).
+/// Before the search read its tables in place (Core/StepOrder.lua solve) walking took about twice as much. The
+/// search runs at each poll the player has moved since, so walking pays for it twice a second.
 const IDLE_MS: f64 = 1.0;
-const WALK_MS: f64 = 4.0;
-/// The worst single frame (0.05 s) in either window: the routing report calls a poll over 4 ms slow
-/// (UI/RoutingReportCost.lua).
-const FRAME_MS: f64 = 4.0;
+const WALK_MS: f64 = 18.0;
+/// The worst single frame (0.05 s) in either window: one order search.
+const FRAME_MS: f64 = 9.2;
 /// KiB allocated a second, standing still and walking. Autopilot off allocates 6 to 8 of these (the stub world and the
 /// clock); the rest is the planners' own, mostly the Course log's numbers, rebuilt every 2 s (Course.DETAIL_SECS).
 const IDLE_KIB: f64 = 20.0;
 const WALK_KIB: f64 = 24.0;
-const REF_BASELINE: f64 = 6.95;
-const CPU_CLOCK: bool = !cfg!(windows);
 
 const WORLD: &str = r#"
 local w = stub.world
@@ -91,7 +88,7 @@ out.reference = math.huge
 Polestar.Set("behavior.fastestXp", AUTOPILOT)
 flush(); flush()
 out.reorder, out.aim = Polestar.Get("behavior.stepReorder"), Polestar.Get("behavior.whileHereAim")
-P.start()
+P.start({ instructions = true })
 
 -- The planners' polls in the report's "Planner cost" rows (Core/Course/Stats.lua).
 local function polls()
@@ -175,21 +172,17 @@ fn autopilot_standing_still_and_walking_stays_within_its_budgets() {
 			assert!(num(&r[w]["here"]) >= 10.0, "the arrow's planner polled in the {w} window: {report}");
 		}
 	}
-	let scale = (num(&out["reference"]) / REF_BASELINE).max(1.0);
-	let slack = num(&out["resolution"]);
 	let idle_kib = fastest(&out, "idle", "kib");
 	let walk_kib = fastest(&out, "walk", "kib");
 	assert!(idle_kib < IDLE_KIB, "standing still with Autopilot on allocated {idle_kib:.1} KiB a second, budget {IDLE_KIB}: {report}");
 	assert!(walk_kib < WALK_KIB, "walking with Autopilot on allocated {walk_kib:.1} KiB a second, budget {WALK_KIB}: {report}");
-	if CPU_CLOCK {
-		let idle_ms = fastest(&out, "idle", "ms");
-		let walk_ms = fastest(&out, "walk", "ms");
-		let frame = fastest(&out, "idle", "worst").max(fastest(&out, "walk", "worst"));
-		assert_timing!(idle_ms < IDLE_MS * scale + slack, "standing still with Autopilot on took {idle_ms:.3} ms a second, budget {IDLE_MS}: {report}");
-		assert_timing!(walk_ms < WALK_MS * scale + slack, "walking with Autopilot on took {walk_ms:.3} ms a second, budget {WALK_MS}: {report}");
-		assert_timing!(frame < FRAME_MS * scale + slack, "a frame with Autopilot on took {frame:.3} ms, budget {FRAME_MS}: {report}");
-	}
-	println!("{report}; reference scale {scale:.3}");
+	let idle_ms = fastest(&out, "idle", "ms");
+	let walk_ms = fastest(&out, "walk", "ms");
+	let frame = fastest(&out, "idle", "worst").max(fastest(&out, "walk", "worst"));
+	assert!(idle_ms < IDLE_MS, "standing still with Autopilot on took {idle_ms:.3} ms a second, budget {IDLE_MS}: {report}");
+	assert!(walk_ms < WALK_MS, "walking with Autopilot on took {walk_ms:.3} ms a second, budget {WALK_MS}: {report}");
+	assert!(frame < FRAME_MS, "a frame with Autopilot on took {frame:.3} ms, budget {FRAME_MS}: {report}");
+	println!("{report}");
 }
 
 /// The step order search (Core/StepOrder.lua) over a full window of eight steps, in XP mode, the player somewhere new

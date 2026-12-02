@@ -7,15 +7,20 @@
 //! Install pages one after another, the route choice window opened and closed.
 //!
 //! Per action, rounds 2 and on (the first builds what each page needs once): addon ms (the action's calls with
-//! every handler they run, and the handlers of the frame after it, less an idle frame's; scaled by the reference
-//! as settings-perf.rs scales its budgets) and the addon's KiB (a run with tests/lua/stub_alloc.lua, apart, its
-//! wrappers would slow every call). After each round, the heap after two full collects: the third round keeps no
+//! every handler they run, and the handlers of the frame after it, less an idle frame's) and the addon's KiB (a
+//! run with tests/lua/stub_alloc.lua, apart, its wrappers would slow every call). The milliseconds are read off the
+//! profiler's instruction clock (tests/lua/profile.lua: `start({ instructions = true })`): the Lua VM instructions
+//! the addon runs, at the rate that makes the reference handler cost 6.95 ms. They are the same on every run and
+//! every machine, so a budget fails for a change in the addon and for nothing else; the wall clock they replaced
+//! passed and failed between identical runs on a busy machine (27 ms against a 13 ms budget). After each round, the heap after two full collects: the third round keeps no
 //! more than the second (KEPT_SLACK: measured +21 KiB, +325 the second over the first), and makes no frame or
 //! font string and at most 8 textures (measured 5; frames, pages and rows are all reused).
 //!
-//! Each budget is the figure of a run on 2026-11-15 (fix/settings-hover-040, the lua5.1 interpreter) and about
-//! half again (ms) or a fifth (KiB): lower a budget when a change lowers the figure, never raise one to make a
-//! change pass. Before that branch (release/040-data 36bb3028ac, the same session with every control of the
+//! Each budget is the figure of a run on 2026-12-02 (next 7beee85f, the lua5.1 interpreter) and 30 percent (ms)
+//! or a fifth (KiB): lower a budget when a change lowers the figure, never raise one to make a change pass. The
+//! figures below are those of the run of 2026-11-15 on the wall clock (fix/settings-hover-040); an instruction
+//! counts about 2.5 times what the wall clock read for the addon's own work, as a C call (string.format,
+//! table.sort) costs the reference more than it costs the addon. Before that branch (release/040-data 36bb3028ac, the same session with every control of the
 //! tabs): Reset page 3,945 ms and 19.7 MB (it wrote every setting of the page, each refreshing the window and
 //! the look on its own), a search keystroke 18.2 ms, its worst 149 ms (each preset card's summary listed every
 //! control of every page for each of its settings). Before its second round (561748c7fa): a switch 24.6 ms, a
@@ -30,41 +35,37 @@ use serde_json::Value;
 const ROUNDS: u32 = 3;
 const PER_KIND: u32 = 2;
 const KEPT_SLACK: f64 = 64.0;
-// The reference's fastest timing where the budgets were set (i7-10700K, Linux, the harness's Lua 5.1).
-const REF_BASELINE: f64 = 6.95;
-const CPU_CLOCK: bool = !cfg!(windows);
-
-// (action, median ms, median KiB): the run's median and about half again (ms; 0.2 at least) or a fifth (KiB;
-// 2 at least). Measured: open 8.4 ms / 92.6 KiB, a tab 4.4 / 48.8, a search keystroke 12.4 / 130, a switch
+// (action, median ms, median KiB): the run's median and 30 percent (ms; 0.2 at least) or a fifth (KiB; 2 at
+// least). Measured on the wall clock (2026-11-15): open 8.4 ms / 92.6 KiB, a tab 4.4 / 48.8, a search keystroke 12.4 / 130, a switch
 // 4.0 / 31, a dropdown's pick 3.9 / 19, a slider's step 1.7 / 1.2 and its release 4.2 / 36, the colour wheel
 // 10.8 / 1.5 a move and 0.14 / 1.1 closed after Cancel, Reset page with three settings off 24.6 / 588 and its
 // Undo 25.4 / 553, a profile switch 29.0 / 556, an Install page 3.5 / 72.6.
 const BUDGETS: &[(&str, f64, f64)] = &[
-	("open", 13.0, 112.0),
+	("open", 28.0, 112.0),
 	("close", 0.2, 2.0),
-	("select", 6.6, 59.0),
+	("select", 16.3, 59.0),
 	("scroll", 0.2, 2.0),
-	("search type", 18.6, 156.0),
-	("search clear", 6.3, 102.0),
-	("toggle", 6.4, 37.0),
-	("dropdown open", 0.4, 3.2),
+	("search type", 38.5, 156.0),
+	("search clear", 16.8, 102.0),
+	("toggle", 9.7, 37.0),
+	("dropdown open", 0.6, 3.2),
 	// 23 KiB until Grid size went from Guide to Look > Guide window (the pages ordered by the player's journey): the
 	// session's one dropdown is now Trackers' flight time format, 33.4 KiB a pick (as it was before), and a fifth.
-	("dropdown pick", 6.0, 40.0),
-	("slider step", 2.7, 2.0),
+	("dropdown pick", 10.1, 40.0),
+	("slider step", 4.6, 2.0),
 	// 44 KiB on next. The fork's "My features" page (20 more rows the release walks) took it to 44.5 KiB: 46.
-	("slider release", 6.7, 46.0),
+	("slider release", 10.8, 46.0),
 	("colour open", 0.2, 2.2),
-	("colour drag", 17.0, 2.0),
-	("colour close", 0.3, 2.0),
+	("colour drag", 22.6, 2.0),
+	("colour close", 0.2, 2.0),
 	("keybind capture", 0.2, 2.0),
 	("keybind cancel", 0.2, 2.0),
-	("reset page", 39.0, 706.0),
-	("undo", 41.0, 664.0),
-	("profile switch", 47.0, 667.0),
-	("install page", 5.6, 87.0),
+	("reset page", 96.5, 706.0),
+	("undo", 93.5, 664.0),
+	("profile switch", 92.1, 667.0),
+	("install page", 15.2, 87.0),
 	("install close", 0.2, 2.0),
-	("path open", 1.3, 16.0),
+	("path open", 2.4, 16.0),
 	("path close", 0.2, 2.0),
 ];
 
@@ -79,7 +80,7 @@ fn run(alloc: bool) -> Value {
 		stubs,
 		addons: vec![Addon::name("Polestar")],
 		login: true,
-		before: "stub.profile.start()".into(),
+		before: "stub.profile.start({ instructions = true })".into(),
 		script: SCRIPT.replace("ROUNDS", &ROUNDS.to_string()).replace("PER_KIND", &PER_KIND.to_string()),
 		..Default::default()
 	})
@@ -93,17 +94,14 @@ fn num(v: &Value) -> f64 {
 #[test]
 fn a_session_in_the_settings_window_stays_within_each_action_s_budget_and_a_round_keeps_nothing_more() {
 	let time = run(false);
-	let scale = (num(&time["reference"]) / REF_BASELINE).max(1.0);
-	let report = format!("measured {time}; reference scale {scale:.3}");
+	let report = format!("measured {time}");
 	// An empty Lua list reaches JSON as [] or {}.
 	let errors = &time["errors"];
 	let none = errors.as_array().is_some_and(|a| a.is_empty()) || errors.as_object().is_some_and(|o| o.is_empty());
 	assert!(none, "every action ran: {errors}");
-	if CPU_CLOCK {
-		for (action, ms, _) in BUDGETS {
-			let m = num(&time["actions"][action]["median"]);
-			forge_addontest::assert_timing!(m <= ms * scale, "{action}: {m:.3} ms (budget {ms}): {report}");
-		}
+	for (action, ms, _) in BUDGETS {
+		let m = num(&time["actions"][action]["median"]);
+		assert!(m <= *ms, "{action}: {m:.3} ms (budget {ms}): {report}");
 	}
 	println!("{report}");
 

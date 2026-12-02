@@ -2,6 +2,7 @@
 --
 --   stub.profile.start({ sample = 1000 })  begin accumulating (sample: VM
 --                                          instructions between stack samples, 0/nil = off)
+--   stub.profile.start({ instructions = true })  the same, on a clock of VM instructions (below)
 --   stub.profile.stop()
 --   stub.profile.reset()
 --   stub.profile.report(limit)             { handlers = {...}, functions = {...}, lines = {...}, total = ms }
@@ -20,7 +21,20 @@
 local P = {}
 stub.profile = P
 
-local clock = os.clock
+local realClock = os.clock
+local clock = realClock
+
+-- The instruction clock (start({ instructions = true })): a count hook adds one tick for each TICK VM instructions
+-- of the main thread, and the clock reads the ticks as seconds at INSTR_PER_MS instructions a millisecond. Every
+-- figure the profiler reports is then the same on every run and every machine: it does not move with the load of
+-- the machine, as os.clock does (CPU time on Linux, elapsed time on Windows), so a budget on it can be tight and
+-- never flakes. INSTR_PER_MS is set so that the reference handler of the timing tests (500 events to a plain handler
+-- doing addon-like work) costs 6.95 ms, the figure of the machine their budgets were first set on. A C function
+-- (string.format, table.sort) counts as one instruction: the clock measures the addon's own Lua.
+local TICK, INSTR_PER_MS = 1000, 26000
+local ticks = 0
+local function tick() ticks = ticks + 1 end
+local function instructionClock() return ticks * TICK / INSTR_PER_MS / 1000 end
 local running = false
 local handlers = {}
 local fnSamples, lineSamples, names = {}, {}, {}
@@ -202,11 +216,19 @@ end
 function P.start(opts)
 	running = true
 	sampleEvery = opts and opts.sample or 0
-	if sampleEvery and sampleEvery > 0 then debug.sethook(hook, "", sampleEvery) end
+	if opts and opts.instructions then
+		assert(not (sampleEvery > 0), "the instruction clock and the stack sampler share the count hook")
+		clock = instructionClock
+		debug.sethook(tick, "", TICK)
+	else
+		clock = realClock
+		if sampleEvery > 0 then debug.sethook(hook, "", sampleEvery) end
+	end
 end
 
 function P.stop()
 	running = false
+	clock = realClock
 	debug.sethook()
 end
 

@@ -2,8 +2,11 @@
 //! (ns.Live), what shows follows on the next frame from a repaint of colours alone (Theme's live repaint), and
 //! the layouts, redraws and marks wait for the drag's end, which settles it with one full refresh. Against the
 //! whole addon on the stubbed world, a guide open and its window shown, the settings window open on the
-//! slider's own tab. Addon time is CPU time inside handlers, OnUpdate scripts and timers plus the drag's own
-//! calls (tests/lua/profile.lua); allocations are what the Lua state allocated with the collector stopped.
+//! slider's own tab. Addon time is the instruction clock of tests/lua/profile.lua (`start({ instructions = true })`)
+//! over handlers, OnUpdate scripts and timers plus the drag's own calls: the Lua VM instructions the addon runs, at
+//! the rate that makes the reference handler cost 6.95 ms. It is the same on every run and every machine, so the
+//! budgets fail for a change in the addon and for nothing else (the wall clock passed and failed between identical
+//! runs on a busy machine). Allocations are what the Lua state allocated with the collector stopped.
 //!
 //!   - the Theme page's Background (ui.bgOpacity) dragged through 30 values, one a frame: each step, with the
 //!     frame after it, under STEP_MS and STEP_KIB; one live repaint a frame, no full refresh until the drag
@@ -12,14 +15,14 @@
 //!   - the Guide window page's own Background (guideWindow.bgOpacity) and its Opacity: each step under
 //!     GW_STEP_MS and GW_STEP_KIB, the window following each value.
 //!
-//! Each figure is the median step of a round, the fastest of ROUNDS rounds (other work on the machine only
-//! ever adds time). The milliseconds are held where os.clock() is CPU time, scaled as perf.test.js scales its
-//! budgets: by max(1, reference / REF_BASELINE), the reference being 500 events through the same event path to
-//! a plain handler (its timing on the machine the budgets were set on: REF_BASELINE). Before live writes a
+//! Each figure is the median step of a round, the fastest of ROUNDS rounds. Each budget is the figure of a run on
+//! 2026-12-02 (next 7beee85f) and 30 percent: Background 5.73 ms, the Guide window page's own Background 1.12 and its
+//! Opacity 0.85 (an instruction counts about 2.5 times what the wall clock read for the addon's own work, as a C call
+//! costs the reference more than it costs the addon). Before live writes a
 //! Background step cost 50 ms and 3.5 MiB here, a Guide window page step 13 ms and 0.8 MiB (dev-040 on
 //! 2026-11-15, the same setup in a quiet moment: 28 ms and 3.2 MiB a Background step).
 //!
-//! Measured 2026-11-15 with nothing else queued on the machine (reference 6.95 ms): Background 1.98 ms and
+//! Measured on the wall clock 2026-11-15 with nothing else queued on the machine (reference 6.95 ms): Background 1.98 ms and
 //! 151 KiB a step, the Guide window page's own Background 0.43 ms and 20 KiB, its Opacity 0.29 ms and 5 KiB.
 //! The KiB are all the Lua state allocated, this stub's frame tables included (the client keeps those in C).
 
@@ -27,13 +30,10 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::Value;
 
 const ROUNDS: u32 = 3;
-const STEP_MS: f64 = 2.5;
+const STEP_MS: f64 = 7.5;
 const STEP_KIB: f64 = 170.0;
-const GW_STEP_MS: f64 = 0.6;
+const GW_STEP_MS: f64 = 1.5;
 const GW_STEP_KIB: f64 = 24.0;
-// The reference's fastest timing where the budgets were set (i7-10700K, Linux, the harness's Lua 5.1).
-const REF_BASELINE: f64 = 6.95;
-const CPU_CLOCK: bool = !cfg!(windows);
 
 const SCRIPT: &str = r#"
 local P = stub.profile
@@ -211,7 +211,7 @@ fn run() -> Value {
 		stubs: vec!["stub_world.lua", "profile.lua"],
 		addons: vec![Addon::name("Polestar")],
 		login: true,
-		before: "stub.profile.start()".into(),
+		before: "stub.profile.start({ instructions = true })".into(),
 		script: SCRIPT.replace("ROUNDS", &ROUNDS.to_string()),
 		..Default::default()
 	})
@@ -225,14 +225,10 @@ fn num(v: &Value) -> f64 {
 #[test]
 fn a_dragged_slider_repaints_once_a_frame_within_budget_and_lays_out_once_when_it_ends() {
 	let out = run();
-	let scale = (num(&out["reference"]) / REF_BASELINE).max(1.0);
-	let slack = num(&out["resolution"]);
-	let report = format!("measured {out}; reference scale {scale:.3}");
+	let report = format!("measured {out}");
 	for (key, ms, kib) in [("theme", STEP_MS, STEP_KIB), ("own", GW_STEP_MS, GW_STEP_KIB), ("opacity", GW_STEP_MS, GW_STEP_KIB)] {
 		let r = &out[key];
-		if CPU_CLOCK {
-			forge_addontest::assert_timing!(num(&r["ms"]) < ms * scale + slack, "{key}: a drag step over {ms} ms: {report}");
-		}
+		assert!(num(&r["ms"]) < ms, "{key}: a drag step over {ms} ms: {report}");
 		assert!(num(&r["kib"]) < kib, "{key}: a drag step allocated over {kib} KiB: {report}");
 		assert_eq!(r["full"], 0, "{key}: no full refresh while the drag goes on: {report}");
 		assert_eq!(r["settled"], if key == "theme" { 1 } else { 0 }, "{key}: one full refresh when a theme drag ends: {report}");
