@@ -509,6 +509,17 @@ local function questBlock(q, p)
 end
 Lookup.QuestBlock = questBlock
 
+-- Whether a planner may send the player to take quest q (Next stop's places, Free mode's zone hint): QuestBlock's
+-- reasons, and a quest no player's recording has shown on Forever yet (the Codex's `unseen`: the Nightmare Incursion
+-- missions, which Lookup still lists as "Not seen on Forever yet"). A planner's trip is a promise that the giver is
+-- there; Lookup's row is information. -> why | nil
+function Lookup.PlannerBlock(q, p)
+	local why = questBlock(q, p)
+	if why then return why end
+	if q.unseen and not ns.Compat.IsOnQuest(q.id) then return "unseen" end
+	return nil
+end
+
 -- Unfinished prerequisites: all of `pre` plus one of `preAny` unless one is done.
 local function openPrereqs(q)
 	local C = Codex()

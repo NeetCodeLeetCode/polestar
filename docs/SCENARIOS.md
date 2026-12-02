@@ -27,6 +27,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |
 | `no-card-while-busy` | A Next stop card, a Route advice card or a trip by itself does not start while the player is in combat, dead, in an instance or on a flight. |
 | `back-holds` | After the player presses Back to the guide, no trip by itself and no Next stop card start until a new level or map. |
+| `no-closed-giver` | The place that the Next stop card or trip names never counts a holiday quest, a quest not seen on Forever yet, or a quest left untaken at its giver at this level. |
 | `autopilot-asks-nothing` | With Autopilot's hands off, the On the way toast and the cards that ask the player to choose stay quiet. A Hardcore character keeps the card. |
 | `reroute-clears-the-bar` | A card or trip names another place only when it pays 1.5 times what staying pays, and another zone only when it pays 1.5 times the open guide's own zone. |
 | `hardcore-no-trip-by-itself` | A Hardcore character is never sent on a trip by itself. |

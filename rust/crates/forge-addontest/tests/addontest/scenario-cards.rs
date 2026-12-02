@@ -136,6 +136,15 @@ mod rules {
 		assert_eq!(check("{ fr(0, { level = 20, map = 9001 }), fr(600, { level = 20, map = 9002, autoTripStarted = true }) }", back), Vec::<String>::new());
 		assert_eq!(check(&frames("autoTripStarted = true"), "{}"), Vec::<String>::new());
 	}
+
+	#[test]
+	fn a_place_that_counts_a_holiday_unseen_or_left_quest_breaks_no_closed_giver() {
+		let look = |closed: &str| format!("{{ fr(0, {{ newLook = {{ counted = 2, allowed = 2, top = 3, closed = {closed} }} }}) }}");
+		let out = check(&look(r#"{ "7101 (unseen)" }"#), "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("no-closed-giver") && out[0].contains("7101 (unseen)"), "{out:?}");
+		assert_eq!(check(&look("{}"), "{}"), Vec::<String>::new());
+	}
 }
 
 // The player presses Back to the guide on the banner while a trip by itself is on. Then the place it led to is done
@@ -154,4 +163,24 @@ fn a_back_on_the_banner_holds_through_the_evening() {
 	let p = played_in(&Scene::cards(), &setup("test/far", HALE_OPEN), events, 700);
 	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
 	assert_eq!(p.stats["trips"], json!(1), "only the first trip, before the Back: {}", p.stats);
+}
+
+// Scout Merrow's hub's three quests are not seen on Forever yet (the Codex's `unseen`, as the Nightmare Incursion
+// missions). A card or a trip by itself never counts them for a place (rule no-closed-giver), in either way the card
+// world can look. The user's report of 2026-12-02: a trip to a giver who was not there.
+const MERROW_UNSEEN: &str = r#"
+local CQ = Polestar.Codex.Quest
+Polestar.Codex.Quest = function(id)
+	local r = CQ(id)
+	if r and (r.id == 7101 or r.id == 7102 or r.id == 7103) then r.unseen = true end
+	return r
+end
+"#;
+
+#[test]
+fn a_giver_not_seen_on_forever_is_never_counted_for_a_place() {
+	for (mode, extra) in [("card", format!("{CARD}\n{MERROW_UNSEEN}")), ("hands off", MERROW_UNSEEN.to_string())] {
+		let p = played_in(&Scene::cards(), &setup("test/far", &extra), "events = {}", 120);
+		assert!(p.broke.is_empty(), "{mode}: {}", p.broke.join("\n"));
+	}
 }

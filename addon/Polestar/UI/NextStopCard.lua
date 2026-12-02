@@ -248,12 +248,18 @@ end)
 
 -- Whether the stop is done: its quests are taken, or the player has been there for NSC.STOP_WAIT seconds, or has left.
 -- The arrow's own arrival is not the only sign of being there: a giver on another floor may never count as reached.
+-- Reached and left with none of its quests taken: the giver was not there, or the player said no. Either way its quests
+-- count for no place again at this level (Places.Left), so the next look does not send the player back for them.
 local function stopDone(t)
-	if #ns.NextStop.Places.Live(t.stop.quests) == 0 then return true end
+	local Places = ns.NextStop.Places
+	local live = Places.Live(t.stop.quests)
+	if #live == 0 then return true end
 	local secs = secsTo(t.stop)
 	if not t.arrived and secs and secs <= NSC.AT_SECS then arrive(t) end
 	if not t.arrived then return false end
-	return GetTime() - t.arrived > NSC.STOP_WAIT or (secs ~= nil and secs > NSC.LEFT_SECS)
+	local done = GetTime() - t.arrived > NSC.STOP_WAIT or (secs ~= nil and secs > NSC.LEFT_SECS)
+	if done and #live == #t.stop.quests then Places.Left(live) end
+	return done
 end
 
 -- The stop is done: the arrow goes to the next giver of the place that still has quests, or the trip ends there.

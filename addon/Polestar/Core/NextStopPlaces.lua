@@ -3,7 +3,11 @@
 --   Places.Scan(done?)       judge the Codex quests for the character's level, a slice a frame (done() when it ends)
 --   Places.Ready() -> bool   the scan for the character's level has ended
 --   Places.Reset()           forget it (a level up, or another character)
---   Places.Live(quests) -> quests   the quests still to pick up: not in the log, not done
+--   Places.Live(quests) -> quests   the quests still to pick up: not in the log, not done, not left at their giver
+--   Places.Left(quests)      the player reached the givers of `quests` and took none of them: none counts again at this
+--                            level, in any place (the hub and the zone both). A giver that was not there (an event's,
+--                            a data error) costs one trip, not one for each place it stands in.
+--   Places.LeftIds() -> { quest, ... }   what Left marked at this level (the routing report, the tests)
 --   Places.Stops(place, from?) -> stops   the pick-up stops of a hub or zone place, one for each giver, nearest
 --                            first from `from` (the place's own point when none): { npc, name, map, x, y, f, quests }
 --   Places.Plan(guideSecs?) -> place | nil   the plan the player is on, a place of kind "plan" for ns.NextStop.Rank's
@@ -73,7 +77,7 @@ end
 local function takeable(q, p, grey)
 	if type(q) ~= "table" or not q.level then return false end
 	if q.level <= grey or q.level > p.level + Places.ABOVE then return false end
-	if ns.Lookup.QuestBlock(q, p) then return false end
+	if ns.Lookup.PlannerBlock(q, p) then return false end
 	if ns.Compat.IsOnQuest(q.id) then return false end
 	return prereqsDone(q)
 end
@@ -128,6 +132,7 @@ function Places.Scan(done)
 	local ids = {}
 	C.Each("quest", function(id) ids[#ids + 1] = id end)
 	local grey, zones, k = greyLevel(p.level), {}, 1
+	local sets = {} -- "<giver>:<set>" -> true: a set its giver offers one at a time counts once (Codex `rotation`)
 	local function slice()
 		local stop = min(#ids, k + Places.SLICE - 1)
 		for i = k, stop do
@@ -135,6 +140,12 @@ function Places.Scan(done)
 			if takeable(q, p, grey) then
 				local xp = percent(q, p.level)
 				local giver = xp and giverOf(q, p)
+				local set = giver and q.rotation and (tostring(giver.npc) .. ":" .. q.rotation)
+				if set and sets[set] then
+					giver = nil
+				elseif set then
+					sets[set] = true
+				end
 				if giver then
 					local z = zones[giver.map]
 					if not z then
@@ -156,12 +167,40 @@ function Places.Scan(done)
 	return true
 end
 
--- The quests of `quests` the character can still pick up: not in the log and not done. The scan keeps a place's quests
--- until the next level, so the ranking and the trip read them through this.
-function Places.Live(quests)
-	local K, out = ns.Compat, {}
+-- The quests left at their giver at this level (Places.Left), kept for the character: { level, [quest] = true }.
+local function leftStore()
+	local st = ns.CharState()
+	local level = ns.Lookup.PlayerInfo().level
+	local s = st.nextStopLeft
+	if type(s) ~= "table" or s.level ~= level then
+		s = { level = level }
+		st.nextStopLeft = s
+	end
+	return s
+end
+
+function Places.Left(quests)
+	local s = leftStore()
 	for _, q in ipairs(quests or {}) do
-		if not (q.id and (K.IsOnQuest(q.id) or K.IsQuestCompleted(q.id))) then out[#out + 1] = q end
+		if q.id then s[q.id] = true end
+	end
+end
+
+function Places.LeftIds()
+	local out = {}
+	for k in pairs(leftStore()) do
+		if type(k) == "number" then out[#out + 1] = k end
+	end
+	table.sort(out)
+	return out
+end
+
+-- The quests of `quests` the character can still pick up: not in the log, not done, and not left at their giver at this
+-- level. The scan keeps a place's quests until the next level, so the ranking and the trip read them through this.
+function Places.Live(quests)
+	local K, out, left = ns.Compat, {}, leftStore()
+	for _, q in ipairs(quests or {}) do
+		if not (q.id and (K.IsOnQuest(q.id) or K.IsQuestCompleted(q.id) or left[q.id])) then out[#out + 1] = q end
 	end
 	return out
 end

@@ -142,6 +142,15 @@ SCN.rule("back-holds",
 		end
 	end)
 
+SCN.rule("no-closed-giver",
+	"the Next stop card or trip never counts a quest whose giver is not there to count on: a holiday's, one not seen on Forever yet, or one left untaken at its giver at this level",
+	function(f)
+		local n = f.newLook
+		if n and n.closed and #n.closed > 0 then
+			return ("the place named counts quests whose giver is not there to count on: %s"):format(table.concat(n.closed, ", "))
+		end
+	end)
+
 SCN.rule("autopilot-asks-nothing",
 	"with Autopilot's hands off the toast and the cards that ask the player to choose stay quiet (a Hardcore character keeps the card)",
 	function(f)
