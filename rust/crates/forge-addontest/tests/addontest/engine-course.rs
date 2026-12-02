@@ -353,6 +353,29 @@ fn the_reorders_rests_are_the_courses_and_recalibrate_forgets_them() {
 	assert_eq!(out, vec![json!(2), json!({}), json!(1), json!(["reorder:test/order:2 step", "reorder:test/order:cool time"]), json!(["reorder:test/order:2 step"]), json!({})]);
 }
 
+// Recalibrate forgets the old claims and rests before it chooses again, not after: the step it chooses in the same call
+// keeps its claim, and a walk-away counted before the Recalibrate does not count again after it. Before, the Course
+// cleared every claim when RECALIBRATED fired, after the polls had already chosen, so the new step was held by nobody.
+#[test]
+fn recalibrate_keeps_the_claim_of_the_step_it_chose_and_forgets_old_walk_aways() {
+	let out = run(
+		"",
+		&way_back(),
+		ON,
+		r#"
+		local C = Polestar.Course
+		emit(shown())
+		C.Walked("q:99:work")
+		E.Recalibrate()
+		local h = C.Holder()
+		-- A walk-away after the Recalibrate is the first one: a "step" rest, not the zone's.
+		C.Walked("q:99:work")
+		local _, scope = C.Rested("q:99:work")
+		emit({ shown(), h and h.who or false, scope })"#,
+	);
+	assert_eq!(out, vec![json!(2), json!([2, "reorder", "step"])]);
+}
+
 // The vermin 500 yd south (the reorder shows them first), the wolves 800 yd south, a level wait that ends the reorder's
 // window, three stops at the wolves (the arrow's planner looks no farther), then Maybell's hand-in for Candles at (x, y):
 // a line of a later step, as the hand-ins in Thunder Bluff were in the routing report of 2026-12-02.

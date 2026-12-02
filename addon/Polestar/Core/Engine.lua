@@ -19610,6 +19610,8 @@ end
 function Engine.Recalibrate()
 	if not guide then return nil end
 	Own.recalAt, Own.recalN = GetTime(), (Own.recalN or 0) + 1
+	-- Nobody holds the arrow and nothing rests, before the planners below choose again (Course.Reset).
+	ns.Course.Reset()
 	Own.autoReset()
 	refreshPlayer()
 	aim = nil
