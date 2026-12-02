@@ -12,7 +12,9 @@
 --   events    { { at = seconds, kind = "die" | "wander" | "afk" | "abandon" | "set" | "recalibrate" | "level" | "xp" |
 --             "call", ... } } (see EVENTS below)
 --   known     flight masters the character knows from before (node ids), for a returning character
---   bound     the inn its Hearthstone is bound to from before (a SIM_TRAVEL inn)
+--   bound     the inn its Hearthstone is bound to from before (a SIM_TRAVEL inn, or its name)
+--   runes     the Runes of Teleportation a mage carries (default 20); a Hearthstone is always in the bags
+-- The way of every leg is the addon's own travel planner's (Polestar.Nav, see travelLeg): the player rides what it leads.
 --   snapAt    take m.snap (the state, as m.final) when the character reaches this level
 --   arrowLog  keep every change of the arrow in m.arrowLog (the bench's trace, docs/BENCH.md)
 -- The metrics are in `m` below: time, XP, yards, the arrow's reversals, stuck states, rule breaks, CPU and memory.
@@ -40,7 +42,6 @@ local WORK = { kill = true, collect = true, use = true, interact = true, talk = 
 local ACT = { accept = COST.talk, turnin = COST.talk, vendor = COST.vendor, train = COST.train, sethome = COST.talk, getfp = COST.talk } -- a stop
 local DETOUR, GRIND_EFF = 1.3, 0.7
 local DEATHSKIP_SECONDS = 60 -- release, the Spirit Healer's wait and the stone's cast: what a deathskip costs instead of the walk
-local HEARTH_COOLDOWN = 3600
 
 -- Seconds of one kill of a level-M mob at character level L.
 local function killSecs(L, M)
@@ -93,6 +94,30 @@ function ARROW.run(o)
 	if not GetNumTrainerServices then
 		function GetNumTrainerServices() return 0 end
 		function GetTrainerServiceInfo() return nil end
+	end
+	-- The client's cooldowns, which the travel planner reads (Nav/Travel.lua hearthWait, Nav/Transit.lua cooldown): a
+	-- cast of the Hearthstone or a travel spell starts one, as the game's does. `cool` is { [id] = { start, duration } }
+	-- in the client's clock (GetTime), items and spells apart. A stub that has these keeps them.
+	local cool = { item = {}, spell = {} }
+	if not GetItemCooldown then
+		function GetItemCooldown(id)
+			local c = cool.item[id]
+			if c then return c[1], c[2], 1 end
+			return 0, 0, 1
+		end
+	end
+	if not GetSpellCooldown then
+		function GetSpellCooldown(id)
+			local c = cool.spell[id]
+			if c then return c[1], c[2], 1 end
+			return 0, 0, 1
+		end
+	end
+	if not GetSpellBaseCooldown then
+		function GetSpellBaseCooldown(id) return (SIM_TRAVEL.COOLDOWN[id] or 0) * 1000, 0 end
+	end
+	if not GetItemSpell then
+		function GetItemSpell(id) if id == SIM_TRAVEL.HEARTHSTONE then return "Hearthstone", SIM_TRAVEL.HEARTHSTONE_SPELL end end
 	end
 	-- The travel data, and the frames of the maps the era frames do not hold (Forever's zones), so the player can stand
 	-- and walk there.
@@ -373,37 +398,74 @@ function ARROW.run(o)
 		end
 	end
 
-	-- A flight the guide writes (`fly <place>`, node = its landing): from the flight master the player stands at, the
-	-- shortest chain of flights at its yards, then the player stands at the landing. False when the travel data has
-	-- no such flight: the goal is done as before, in place.
-	local bound, hearthReady, known = o.bound, 0, {}
+	-- The Hearthstone, the travel spells and the flight paths the character has, as the travel planner reads them: the
+	-- bags, the spell book, the bind location and the flight masters learned (Polestar.CharState().flags.taxi).
+	local bound, known = type(o.bound) == "string" and SIM_TRAVEL.inn(o.bound) or o.bound, {}
 	for _, id in ipairs(o.known or {}) do known[id] = true end
+	local HEARTH, RUNE = SIM_TRAVEL.HEARTHSTONE, 17031
+	local seen = false
+	local function syncTravel()
+		w.items[HEARTH] = 1
+		w.bindLocation = bound and bound.names and bound.names[1] or ""
+		for _, id in ipairs(SIM_TRAVEL.book(w.className or w.class, w.faction, w.level)) do
+			w.spells[id] = true
+			if SIM_TRAVEL.CITY_TELEPORTS[w.faction] and id ~= 18960 and (w.items[RUNE] or 0) < 1 then w.items[RUNE] = o.runes or 20 end
+		end
+		local flags = Polestar.CharState().flags
+		flags.taxi = flags.taxi or {}
+		for id in pairs(known) do flags.taxi[id] = true end
+		if not seen then
+			seen = true
+			flags.taxiSeen = flags.taxiSeen or {}
+			for c in pairs(SIM_TRAVEL.continents()) do flags.taxiSeen[c] = true end
+		end
+		if o.mount and w.level >= 40 then w.skills[762] = w.skills[762] or { name = "Riding", rank = 75, maxRank = 75 } end
+	end
+	-- The seconds until a cooldown the client holds is over (0: ready).
+	local function cooling(kind, id)
+		local c = cool[kind][id]
+		return c and math.max(0, c[1] + c[2] - stub.now) or 0
+	end
+	local function startCooldown(kind, id)
+		local secs = SIM_TRAVEL.COOLDOWN[id]
+		if secs then cool[kind][id] = { stub.now, secs } end
+	end
+	local landed
+	-- Where the player stands once a ride ends at `pt` (a point of a leg: c, wx, wy and, where the data places it, the
+	-- map and its x and y), and the game gives control back.
+	local function stand(pt)
+		if pt.map and pt.x and pt.f ~= "e" then
+			w.moveTo(pt.map, pt.x, pt.y)
+			pa, pb = pt.wx, pt.wy
+		elseif pt.map then
+			put(pt.map, pt.wx, pt.wy)
+		else
+			m.unplaced = (m.unplaced or 0) + 1
+			put(w.map, pt.wx, pt.wy)
+		end
+		pc = pt.c
+	end
+	-- A flight the guide writes (`fly <place>`): the player learns the flight master it stands at and the one it flies
+	-- to, so the planner may fly them on the next leg (the planner, not the guide, picks the ride).
 	local function fly(goal)
 		local c, a, b = here()
-		local yd, land = SIM_TRAVEL.flight(c, a, b, goal.node, w.faction)
-		if not yd then
-			m.flightsMissed = (m.flightsMissed or 0) + 1
-			return false
-		end
-		spend(yd / SIM_TRAVEL.FLIGHT_SPEED + SIM_TRAVEL.FLIGHT_OVERHEAD, "work", "flight")
-		put(land.map, land.wx, land.wy)
-		pc = land.c
-		known[land.id] = true
-		m.flights = (m.flights or 0) + 1
-		trace(("flew %.0f yd to node %s"):format(yd, tostring(goal.node)))
-		return true
+		local from = SIM_TRAVEL.nodeNear(c, a, b, w.faction)
+		if from then known[from.id] = true end
+		if goal.node then known[goal.node] = true end
+		return from ~= nil
 	end
-	-- A hearth step: the Hearthstone takes the player to the inn it is bound at (the guide's place names it), after
-	-- the cooldown if it is not ready. False when no inn is known: done as before, in place.
+	-- A hearth step: the Hearthstone takes the player to the inn it is bound at, after the cooldown if it is not ready.
+	-- False when no inn is known: done as before, in place.
 	local function hearth(goal)
-		local inn = SIM_TRAVEL.inn(goal.location, goal.area) or bound
+		local inn = bound or SIM_TRAVEL.inn(goal.location, goal.area)
 		if not inn then
 			m.hearthsMissed = (m.hearthsMissed or 0) + 1
 			return false
 		end
-		if now < hearthReady then spend(hearthReady - now, "idle", "wait.hearth") end
-		spend(SIM_TRAVEL.HEARTH_CAST + SIM_TRAVEL.LOADING, "work", "hearth")
-		hearthReady = now + HEARTH_COOLDOWN
+		local wait = cooling("item", HEARTH)
+		if wait > 0 then spend(wait, "idle", "wait.hearth") end
+		spend(10 + 5, "work", "hearth")
+		startCooldown("item", HEARTH)
 		w.moveTo(inn.map, inn.x, inn.y)
 		pc, pa, pb = inn.c, inn.wx, inn.wy
 		m.hearths = (m.hearths or 0) + 1
@@ -419,7 +481,7 @@ function ARROW.run(o)
 		local secs = ACT[t] or 2
 		local bucket = SERVICE[t] and ("service." .. t) or TRAVEL[t] and "travel.act" or "engine"
 		-- A flight or a hearth moves the player (its time is spent there), then the goal is done in place as before.
-		if t == "fly" and fly(goal) then secs, bucket = 0, "flight" end
+		if t == "fly" then fly(goal) end
 		if t == "hearth" and hearth(goal) then secs, bucket = 0, "hearth" end
 		if t == "sethome" then bound = SIM_TRAVEL.inn(goal.location, goal.area) or bound end
 		if t == "getfp" and goal.node then known[goal.node] = true end
@@ -472,59 +534,74 @@ function ARROW.run(o)
 		return secs, bucket
 	end
 
-	-- Flights, boats, the Hearthstone: the arrow leads to another continent, or the guide has a `fly` there. The
-	-- player arrives after a time that goes with the distance.
-	-- The way of a new leg, as the travel planner leads in the game (SIM_TRAVEL.plan): on foot, by known flights, or by
-	-- the Hearthstone. A flight or a hearth moves the player at once (its time spent); the walk on is the loop's.
-	local function jumpCost(c)
-		return SIM_TRAVEL.crossing(pc, pa, pb, c, w.faction) or 300
-	end
-	-- The game gives the player control again after a flight, a boat or zeppelin ride, a jump or a hearth:
+	-- Flights, boats, zeppelins, the Hearthstone, class teleports: the arrow leads to a place, and the way there is the
+	-- travel planner's (Polestar.Nav, Nav/Travel.lua), the planner of the game: the same legs, seconds and choices, from
+	-- the character's own bags, spell book, cooldowns, bind location and flight paths (syncTravel above). A ride moves
+	-- the player at once, its time spent; the walk on to the arrow's place is the loop's.
+	-- The game gives the player control again after a flight, a boat or zeppelin ride, a jump, a teleport or a hearth:
 	-- PLAYER_CONTROL_GAINED, on which the Engine picks the goals' places again from where the player stands (Engine.lua,
 	-- contextGen). SIM_NO_LANDING=1: not fired, as before.
-	local function landed()
+	landed = function()
 		if os and os.getenv and os.getenv("SIM_NO_LANDING") == "1" then return end
 		m.landings = (m.landings or 0) + 1
 		stub.fire("PLAYER_CONTROL_GAINED")
 	end
+	local RIDES = { fly = "flight", boat = "boat", zeppelin = "boat", airship = "boat", tram = "boat", portal = "boat", hearth = "hearth", teleport = "hearth" }
+	-- The planner's route to the place (c, a, b) the arrow leads to, or nil when the planner holds none for it.
+	local function plannedRoute(c, a, b)
+		local N = Polestar.Nav
+		if not (N and N.travel and N.GetTarget) then return nil end
+		syncTravel()
+		N.travel.Replan()
+		local t = N.GetTarget()
+		local tc, ta, tb = C.MapToWorld(t and t.map, t and t.x, t and t.y, t and t.f)
+		if not (tc == c and hypot(ta - a, tb - b) < 30) then
+			m.planMissed = (m.planMissed or 0) + 1
+			return nil
+		end
+		return N.GetRoute()
+	end
 	local function travelLeg(c, a, b)
-		local p = SIM_TRAVEL.plan({ c = pc, a = pa, b = pb, tc = c, ta = a, tb = b, speed = speed0(), known = known, inn = bound, wait = math.max(0, hearthReady - now), other = pc ~= c and jumpCost(c) or nil, faction = w.faction })
-		if not p then return end
-		if p.mode == "fly" then
-			yards = yards + p.walk1 * speed0() / SIM_TRAVEL.WALK_DETOUR
-			spend(p.walk1, "work", "walk." .. legPurpose)
-			spend(p.yd / SIM_TRAVEL.FLIGHT_SPEED + SIM_TRAVEL.FLIGHT_OVERHEAD, "work", "flight")
-			put(p.to.map, p.to.wx, p.to.wy)
-			landed()
-			pc = p.to.c
-			m.flights = (m.flights or 0) + 1
-			trace(("planned a flight of %.0f yd to node %s"):format(p.yd, tostring(p.to.id)))
-		elseif p.mode == "hearth" then
-			if p.wait > 0 then spend(p.wait, "idle", "wait.hearth") end
-			spend(SIM_TRAVEL.HEARTH_SECONDS, "work", "hearth")
-			hearthReady = now + HEARTH_COOLDOWN
-			local inn = bound
-			if inn.f == "e" then put(inn.map, inn.wx, inn.wy) else w.moveTo(inn.map, inn.x, inn.y); pa, pb = inn.wx, inn.wy end
-			landed()
-			pc = inn.c
-			m.hearths = (m.hearths or 0) + 1
-			trace(("hearthed to %s"):format(tostring(inn.names and inn.names[1])))
+		local legs, ci = plannedRoute(c, a, b)
+		if not legs then return end
+		local last = 0
+		for i = ci or 1, #legs do
+			if RIDES[legs[i].kind] then last = i end
+		end
+		for i = ci or 1, last do
+			local l = legs[i]
+			local bucket = RIDES[l.kind]
+			if not bucket then
+				-- The walk to a ride (and a lift's): on foot at its price.
+				yards = yards + l.seconds * speed0() / 1.25
+				spend(l.seconds, "work", "walk." .. legPurpose)
+			else
+				if l.kind == "hearth" then
+					startCooldown("item", HEARTH)
+					m.hearths = (m.hearths or 0) + 1
+				elseif l.kind == "teleport" then
+					startCooldown("spell", l.spell)
+					m.teleports = (m.teleports or 0) + 1
+					bump("teleportsBy", tostring(l.spell))
+				elseif l.kind == "fly" then
+					local from = l.stops and l.stops[1]
+					if from and (from.id or from.node) then known[from.id or from.node] = true end
+					m.flights = (m.flights or 0) + 1
+				else
+					m.rides = (m.rides or 0) + 1
+				end
+				spend(l.seconds, "work", bucket)
+				m.rideLegs = (m.rideLegs or 0) + 1
+				trace(("%s: %s"):format(l.kind, tostring(l.label)))
+				stand(l.to)
+				landed()
+			end
 		end
 	end
 
 	local function jump(c, a, b, map)
 		m.jumps = m.jumps + 1
-		-- A boat, zeppelin or airship that leaves near the player for that continent: its wait and ride, then the
-		-- player walks on from its landing.
-		local secs, land = SIM_TRAVEL.crossing(pc, pa, pb, c, w.faction)
-		if secs then
-			spend(secs, "work", "boat")
-			trace(("rode %.0f s to map %s"):format(secs, tostring(land.map)))
-			if land.f == "e" then put(land.map, land.wx, land.wy) else w.moveTo(land.map, land.x, land.y); pa, pb = land.wx, land.wy end
-			landed()
-			pc = land.c
-			return
-		end
+		-- No way the planner holds (a zone the travel data does not join): a time that goes with the distance.
 		spend(60 + math.min(240, (pa and hypot(a - pa, b - pb) or 2000) / 25), "work", "jump")
 		trace(("jump to map %s (frame %s) zone before %s"):format(tostring(map), tostring(FRAMES[map] ~= nil), tostring(w.zone)))
 		put(map, a, b)
@@ -904,7 +981,9 @@ function ARROW.run(o)
 		-- Walking back and forth between two goals (reversals) is no progress, however far it walks.
 		local real = m.xp .. ":" .. m.handins .. ":" .. tostring(E.GetStepIndex()) .. ":" .. tostring(E.GetGuide() and E.GetGuide().id)
 		if real ~= realKey then realKey, revAt = real, m.reversals end
-		local pk = real .. ":" .. (m.reversals - revAt > 10 and "flip" or tostring(math.floor(yards / 300)))
+		-- A ride the planner led (a flight, a boat, the Hearthstone with the wait for its cooldown) is progress too: the clock
+		-- of a long one runs in one go.
+		local pk = real .. ":" .. (m.reversals - revAt > 10 and "flip" or tostring(math.floor(yards / 300))) .. ":" .. (m.rideLegs or 0)
 		if pk ~= progressKey then progressKey, lastProgress = pk, now end
 		if now - lastProgress > (o.stuckSecs or 900) then
 			local i = E.GetStepIndex()

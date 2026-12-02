@@ -589,6 +589,8 @@ mod settings_roundtrip;
 mod settings_session;
 #[path = "settings-smoke.rs"]
 mod settings_smoke;
+#[path = "sim-travel.rs"]
+mod sim_travel;
 #[path = "skins-bundled.rs"]
 mod skins_bundled;
 #[path = "skins-concepts.rs"]
