@@ -915,6 +915,7 @@ fn with_autopilot_a_line_ahead_on_the_route_is_weighed_when_nearer_lines_fill_th
 		emit({ rows, ogres, wp() })"#,
 	);
 	assert_eq!(out, vec![json!([7, "now", "11:1"])], "the ogres on the way are weighed and taken: {out:?}");
+}
 
 // One heading for every planner (the routing review of 2026-12-02, finding 3): while a point of the player's own (or a
 // trip) holds the arrow, "on the way" is measured to where the arrow leads, not to the guide's goal behind it. The
