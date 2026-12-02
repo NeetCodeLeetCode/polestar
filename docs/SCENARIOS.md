@@ -47,10 +47,11 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `no-quick-line-release` | The arrow does not let go of a line in the 3 seconds after it took it while its work is open, the live step is the same and the player did nothing. |
 | `no-refusal-storm` | A planner does not ask the Course again and again while another planner holds the arrow: three refusals of one planner by the same holder in 10 seconds break it. |
 | `arrow-names-its-goal` | The quest the arrow names is the quest of the guide's goal at the arrow's step and goal. |
-| `arrow-target-visible` | Whenever the arrow leads to a line it took, of any size, the strip in the guide window says where. |
+| `arrow-target-visible` | Whenever the arrow leads to a line it took, of any size, the guide window says where: the strip, or the On the way list's first row. |
 | `on-the-way-agrees` | The line the arrow holds is never off the route in the On the way list. |
 | `list-in-walking-order` | The On the way list's rows read in walking order: the held line, the work on the way now, each later leg, then the work off the route. |
 | `arrow-line-is-a-row` | While the On the way list shows rows, the line the arrow holds is its first row. |
+| `one-place-per-line` | The Route now strip and the On the way list never both name the line the arrow holds. |
 
 `HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule (the `pending` option of `SCN.rule`) runs only in a test that names it, so the default set stays green.
 

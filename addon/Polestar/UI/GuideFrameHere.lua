@@ -186,6 +186,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			r.Sub:SetShown(true)
 			if r.psChip then r.psChip:Hide() end
 			r.Dist:SetText("")
+			if UI.WayMark then UI.WayMark(r, nil) end
 			r:Show()
 		end
 		for i, v in ipairs(list) do
@@ -207,6 +208,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			r.Dist:SetText(v.yards and ns.FormatDistance(v.yards, GF.HERE_DIST) or "")
 			-- A line off the route (the On the way list, Autopilot off): dimmed, at the end of the list.
 			r:SetAlpha(v.wayOff and 0.55 or 1)
+			if UI.WayMark then UI.WayMark(r, v) end
 			r:Show()
 		end
 		for i = nOff + #list + 1, #here.Rows do

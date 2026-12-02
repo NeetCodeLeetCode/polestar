@@ -176,6 +176,8 @@ local function expire(mine)
 end
 
 function T.Show(d)
+	-- The open window's On the way list names the line in its first row (UI/OnTheWayList.lua): no second place says it.
+	if UI.WayNames and UI.WayNames() then return end
 	if not f then build() end
 	token = token + 1
 	local mine = token

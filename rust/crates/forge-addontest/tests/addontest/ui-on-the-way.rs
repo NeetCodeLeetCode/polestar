@@ -90,6 +90,9 @@ fn run_with(setup: &str, script: &str) -> Vec<Value> {
 			"stub.login()",
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
 			r#"Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#,
+			// The strip and the toast as they work with the One On the way list off. With it on, the list's first row
+			// names the held line and the two step aside (the tests at the end of this file set it on).
+			r#"Polestar.Set("fork.onTheWayList", false)"#,
 			setup,
 			HELPERS,
 			script,
@@ -566,4 +569,51 @@ fn with_autopilot_the_strip_has_a_skip_that_puts_the_objective_away_for_good() {
 	assert_eq!(out[2]["line"], false, "{out:?}");
 	assert_eq!(out[2]["never"], json!({ "7:o1": true }), "saved for the character: {out:?}");
 	assert_eq!(out[3]["line"], false, "not taken again on a later leg: {out:?}");
+}
+
+// The One On the way list on (the default). With the guide window open, the list's first row names the line the
+// arrow holds, with the detour colour's stripe: the strip and the toast do not repeat it. With Autopilot on, the close
+// on that row puts the objective away for good, as the strip's Skip does with the list off.
+const LIST_ON: &str = r#"Polestar.Set("fork.onTheWayList", true); stub.advance(0.6)"#;
+
+#[test]
+fn with_the_list_on_its_first_row_names_the_held_line_and_the_strip_and_toast_step_aside() {
+	let out = run(
+		LIST_ON,
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local GF = Polestar.UI.GuideFrame
+		local r = GF.here.Rows[1]
+		local v = E.GetWhileHereList()[1]
+		emit({ line = E.HeldLine() and E.HeldLine().quest or false, first = v and v.quest or false, held = v and v.wayHeld or false,
+			stripe = r ~= nil and r.psWayStripe ~= nil and r.psWayStripe:IsShown(), strip = strip(), toast = toast(), names = Polestar.UI.WayNames() })
+		Polestar.Set("fork.onTheWayList", false); Polestar.Fire("DETOUR_CHANGED"); stub.advance(0.6)
+		emit({ strip = strip(), names = Polestar.UI.WayNames() })"#,
+	);
+	assert_eq!(
+		out[0],
+		json!({ "line": 7, "first": 7, "held": true, "stripe": true, "strip": false, "toast": false, "names": true }),
+		"the row names the line, nothing repeats it: {out:?}"
+	);
+	assert_eq!(out[1], json!({ "strip": "Route now: Kobold Vermin, then Young Wolf", "names": false }), "the list off: the strip says it: {out:?}");
+}
+
+#[test]
+fn with_the_list_on_and_autopilot_the_close_on_the_held_row_puts_the_objective_away_for_good() {
+	let out = run(
+		LIST_ON,
+		r#"
+		Polestar.FastestXP.On = function() return true end
+		Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local before = E.HeldLine() and E.HeldLine().quest or false
+		Polestar.UI.GuideFrame.here.Rows[1].Close:Click()
+		stub.advance(1.2)
+		local never = 0
+		for _ in pairs(PolestarCharDB.nearbyNever or {}) do never = never + 1 end
+		emit({ before = before, after = E.HeldLine() and E.HeldLine().quest or false, never = never })"#,
+	);
+	assert_eq!(out[0], json!({ "before": 7, "after": false, "never": 1 }), "{out:?}");
 }
