@@ -214,14 +214,27 @@ SCN.LEAVE_BAR = 1.5
 -- Cards that ask the player to choose a place or a quest; "nextstopauto" is only a notice with Back.
 local ASKS = { nextstop = true, routeadvice = true }
 
+-- Every card on the guide window, not only Next stop's and Route advice's: they share one rule (Core/Busy.lua
+-- Busy.CardWaits). The class quest heads-up had none, and a level-up from a kill showed it mid-fight.
 SCN.rule("no-card-while-busy",
 	"a card or a trip by itself does not start while the player is in combat, dead, in an instance or on a flight",
 	function(f, h)
 		local p = prev(h)
-		local new = f.card and (f.card == "nextstop" or f.card == "nextstopauto" or f.card == "routeadvice") and not (p and p.card == f.card)
+		local new = f.card and not (p and p.card == f.card)
 		if not (new or f.autoTripStarted) then return end
 		local why = f.combat and "in combat" or f.dead and "dead" or f.taxi and "on a flight" or f.blocked and tostring(f.blocked) or nil
 		if why then return ("%s came up while the player was %s"):format(f.autoTripStarted and "a trip by itself" or ("the " .. f.card .. " card"), why) end
+	end)
+
+-- One card at a time: a card never takes the place of another card that is still up, so a question or a notice with
+-- its Back is not lost (Busy.CardWaits "card"). The class quest heads-up replaced the trip's notice before.
+SCN.rule("no-card-over-card",
+	"a card on the guide window never replaces another card that is still up",
+	function(f, h)
+		local p = prev(h)
+		if p and p.card and f.card and f.card ~= p.card and (f.cardHides or 0) == (p.cardHides or 0) then
+			return ("the %s card replaced the %s card"):format(f.card, p.card)
+		end
 	end)
 
 -- The player's Back to the guide is a no to every planner's trip until the situation changes (Core/Course/Course.lua

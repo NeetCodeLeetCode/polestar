@@ -1424,6 +1424,12 @@ end
 
 -- Show the best candidate. -> true when shown
 function CT.Check(level, mode)
+	-- The cards' one rule (Busy.CardWaits): not in a fight, not over another card; it shows once the player is free.
+	local B = ns.Busy
+	if B and B.CardWaits and B.CardWaits() then
+		B.Later("classtoast", function() CT.Check(level, mode) end)
+		return false
+	end
 	local q = CT.Candidates(level, mode or "levelup")[1]
 	return q ~= nil and CT.Show(q) or false
 end

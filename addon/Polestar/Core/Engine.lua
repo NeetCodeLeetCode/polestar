@@ -19829,6 +19829,8 @@ end
 function Engine.Recalibrate()
 	if not guide then return nil end
 	Own.recalAt, Own.recalN = GetTime(), (Own.recalN or 0) + 1
+	-- Nobody holds the arrow and nothing rests, before the planners below choose again (Course.Reset).
+	ns.Course.Reset()
 	Own.autoReset()
 	refreshPlayer()
 	aim = nil
@@ -19883,6 +19885,9 @@ Own.ORDER_KINDS = { accept = true, turnin = true, kill = true, collect = true, i
 -- walked away from until the live step changes (Own.orderDropped).
 Own.orderStates = setmetatable({}, { __mode = "k" })
 function Own.orderOf()
+	-- With no guide open (the last tab closed) there is no state to keep: a fresh one, shown nothing. A claim's `alive`
+	-- asks this after the guide went, and a nil key would be a Lua error.
+	if not guide then return { win = {}, keep = {}, seen = {} } end
 	local st = Own.orderStates[guide]
 	if not st then
 		st = { win = {}, keep = {}, seen = {} }
@@ -24441,7 +24446,8 @@ ns.OnLogin(function()
 	tabsDirty = true
 	ns.Fire("GUIDE_CHANGED", guide.id)
 	evaluate()
-	if offerFrom then ns.Fire("ROUTE_CHOICE", offerFrom) end
+	-- "Next zone: Recommended" (behavior.routeChoice) asks nothing here either: the recommended route is loaded.
+	if offerFrom and ns.Get("behavior.routeChoice") ~= "recommended" then ns.Fire("ROUTE_CHOICE", offerFrom) end
 end)
 
 -- A pack switched off (or on): tabs whose guide is gone close and stay saved

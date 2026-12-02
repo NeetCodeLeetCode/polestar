@@ -22,7 +22,7 @@ function Snapshot.Take()
 		if p then s.level, s.xp, s.xpMax = p.level, p.xp, p.xpMax end
 		for _, q in ipairs(C.GetLogQuests and C.GetLogQuests() or {}) do s.log[q] = true end
 	end
-	s.inCombat = UnitAffectingCombat and UnitAffectingCombat("player") and true or false
+	s.inCombat = C and C.InCombat and C.InCombat() or false
 	local g = E and E.GetGuide and E.GetGuide()
 	if g then
 		s.guideId = g.id
