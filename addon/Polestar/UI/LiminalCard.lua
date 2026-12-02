@@ -91,11 +91,10 @@ end
 
 function LC.Check(offer)
 	local T = CT()
-	if not (T and T.ShowCard) or ns.Hidden() or InCombatLockdown() then return false end
+	-- The cards' one rule (Core/Busy.lua Busy.CardWaits): hidden or paused, combat, a flight, busy, or another card up.
+	if not (T and T.ShowCard) or ns.Busy.CardWaits(LC.KIND) then return false end
 	local yes, place = due(offer)
 	if not yes then return false end
-	local cur = T.current
-	if cur and cur.kind ~= LC.KIND then return false end
 	if T.ShowCard(LC.Model(offer, place)) then
 		told(offer, place)
 		return true

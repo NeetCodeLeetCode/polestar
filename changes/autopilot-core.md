@@ -19,3 +19,5 @@ section: players
   itself, with a Back button. On Hardcore the question stays.
 - "Next zone: Recommended" now holds at the first login too. The
   recommended route loads and nothing asks.
+- The new spells card and the Scroll of Liminal Passage card follow the
+  same rule: they wait out a fight, death, a flight and another card.
