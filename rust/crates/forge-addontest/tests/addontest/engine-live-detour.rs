@@ -934,3 +934,26 @@ fn while_a_point_of_the_players_holds_the_arrow_the_list_measures_the_way_to_tha
 	assert_eq!(out[0][1][0][0], "now", "on the way to the point: {out:?}");
 	assert_eq!(out[1][1], json!([["off", "none"]]), "back on the guide: off its route: {out:?}");
 }
+
+// The Tauren Hardcore evening of 2026-12-02 (seed 3): Autopilot leaves "Take nearby objectives" as the player has it on a
+// Hardcore character, so the arrow took nothing and the hand-ins of step 39 were left behind after the trip (176 XP a minute
+// against 240). A hand-in or a pick-up has no risk, so the arrow still takes them. A kill near mobs stays the player's own.
+const HARDCORE: &str = "C_GameRules = { IsHardcoreActive = function() return true end }; Polestar.Set(\"behavior.fastestXp\", true); Polestar.Set(\"behavior.stepReorder\", false); flush()";
+
+fn hardcore_stop(x: &str, goal: &str, script: &str) -> Vec<Value> {
+	let step = format!(r#"{{ title = "Maybell", goals = {{ {{ {goal}, npc = 251, npcName = "Maybell Maclure", qlvl = 5, map = 1429, x = {x}, y = 70 }} }} }}"#);
+	run(&guide("", "x = 47.6, y = 20", &step), HARDCORE, &format!("emit(Polestar.Get(\"behavior.whileHereAim\"))\n{script}\nat(47.6, 62); at(47.6, 62); stub.advance(2); emit(wp())"))
+}
+
+#[test]
+fn with_autopilot_on_hardcore_a_hand_in_or_a_pick_up_on_the_way_is_taken_and_the_kill_is_left() {
+	let hand = r#"t = "turnin", quest = 60, title = "Candles""#;
+	let take = r#"t = "accept", quest = 106, title = "Young Lovers""#;
+	let done = "w.finish(60); stub.fire(\"QUEST_LOG_UPDATE\"); flush()";
+	assert_eq!(hardcore_stop("47.6", hand, done), vec![json!(false), json!("6:1")], "the finished quest is handed in on the way");
+	assert_eq!(hardcore_stop("47.6", take, ""), vec![json!(false), json!("6:1")], "the pick-up on the way is taken");
+	assert_eq!(hardcore_stop("47.6", hand, ""), vec![json!(false), json!("1:1")], "nothing to hand in: the guide's way");
+	// The vermin on the way are a kill: the setting stays off, the arrow walks the guide.
+	let out = run(&guide("", ON_THE_WAY, ""), HARDCORE, r#"emit(follow(300))"#);
+	assert_eq!(out, vec![json!(["1:1 5:1", 1090])], "the kill is the player's own: the guide walks to the wolves and back");
+}

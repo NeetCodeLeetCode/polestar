@@ -537,7 +537,7 @@ const SCORE: f64 = 0.85;
 fn evenings_on_real_data_pick_only_what_the_character_can_take_and_never_stick() {
 	let o = Oracle::new();
 	let mut hunt = forge_addontest::scenario::Hunt::default();
-	for seed in forge_addontest::scenario::seeds(1) {
+	for seed in forge_addontest::scenario::seeds(3) {
 		for c in EVENING_CHARS {
 			let mut plain = 0.0;
 			for mode in ["guide", "autopilot", "hardcore"] {
