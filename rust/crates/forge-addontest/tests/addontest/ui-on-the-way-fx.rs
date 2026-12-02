@@ -1,7 +1,8 @@
-//! The On the way list's look and its one-shot sweep (addon/Polestar/UI/OnTheWayFx.lua, fork switch
-//! fork.onTheWayList): the panel wears a bar, a glow and a header rule; a row that comes new gets one sweep of light,
-//! the row the arrow takes one in the detour colour; nothing sweeps as the panel comes in, in combat, with reduced
-//! motion or with the switch off; nothing runs per frame (no OnUpdate on what the look makes).
+//! The On the way list's look (addon/Polestar/UI/OnTheWayFx.lua, fork switch fork.onTheWayList): a bar on the panel's
+//! left edge and a rule under its header, nothing else. An earlier glow and sweep showed in game as a solid block over
+//! the row text, so these tests hold the idle state of every texture the look makes: only the two small ones, each with
+//! an explicit alpha, hidden with the switch off, none wide and opaque; the bar's breath stops in combat and with
+//! reduced motion; nothing runs per frame.
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
@@ -35,9 +36,7 @@ const HELPERS: &str = r#"
 local w = stub.world
 local E, GF = Polestar.Engine, Polestar.UI.GuideFrame
 local H = GF.parts.here
-local function plays(r) return r and r.psSweep and r.psSweep.group.plays or 0 end
-local function all() local o = {}; for i, r in ipairs(H.Rows) do o[i] = plays(r) end; return o end
-local function dress() local d = H.psFx; return d and { bar = d.bar:IsShown(), glow = d.glow:IsShown(), rule = d.rule:IsShown() } or false end
+local function keys(t) local o = {}; for k in pairs(t) do o[#o + 1] = k end; table.sort(o); return o end
 "#;
 
 fn run(script: &str) -> Vec<Value> {
@@ -51,76 +50,69 @@ fn run(script: &str) -> Vec<Value> {
 	})
 }
 
-// Near the vermin only (60 yd): one row. Widening the radius brings the candles in as a second row.
 const NEAR: &str = r#"w.moveTo(1429, 47.6, 37.6); stub.advance(1.1)"#;
 const WIDEN: &str = r#"Polestar.Set("behavior.whileHereRadius", 400); stub.advance(1.1)"#;
 
+// Every texture the look makes, idle: only the bar and the rule, each narrow, with an explicit alpha under 1 for the
+// rule and no wide opaque block, and no frame or sweep added to a row.
 #[test]
-fn the_panel_is_dressed_and_a_new_row_sweeps_once_but_the_row_that_opened_the_panel_does_not() {
+fn the_look_makes_only_a_narrow_bar_and_a_faint_rule_and_adds_nothing_to_the_rows() {
 	let out = run(&format!(
 		r#"
 		{NEAR}
-		emit({{ rows = #H.Rows, dress = dress(), plays = all() }})
 		{WIDEN}
-		emit({{ rows = #H.Rows, plays = all() }})
-		stub.advance(1.1)
-		emit({{ plays = all() }})
+		local d = H.psFx
+		local bar, rule = {{ d.bar:GetVertexColor() }}, {{ d.rule:GetVertexColor() }}
+		local rowsClean = true
+		for _, r in ipairs(H.Rows) do if r.psSweep ~= nil then rowsClean = false end end
+		emit({{ made = keys(d), bar = {{ d.bar:IsShown(), d.bar:GetWidth(), bar[4] }}, rule = {{ d.rule:IsShown(), d.rule:GetHeight(), rule[4] }}, rowsClean = rowsClean }})
 	"#
 	));
-	assert_eq!(out[0]["dress"], json!({ "bar": true, "glow": true, "rule": true }), "the dress shows: {out:?}");
-	assert_eq!(out[0]["plays"], json!([0]), "no sweep as the panel comes in: {out:?}");
-	assert_eq!(out[1]["rows"], 2, "the candles joined: {out:?}");
-	let p = out[1]["plays"].as_array().unwrap();
-	assert_eq!(p.iter().map(|n| n.as_i64().unwrap()).sum::<i64>(), 1, "exactly one new row sweeps once: {out:?}");
-	assert_eq!(out[2]["plays"], out[1]["plays"], "a later fill with the same rows sweeps nothing: {out:?}");
+	let o = &out[0];
+	assert_eq!(o["made"], json!(["bar", "rule"]), "no glow, no sweep: {out:?}");
+	assert_eq!(o["bar"][0], true);
+	assert!(o["bar"][1].as_f64().unwrap() <= 4.0, "the bar is narrow: {out:?}");
+	assert!(o["bar"][2].as_f64().unwrap() > 0.0, "an explicit alpha: {out:?}");
+	assert_eq!(o["rule"][0], true);
+	assert!(o["rule"][1].as_f64().unwrap() <= 2.0, "the rule is thin: {out:?}");
+	assert!(o["rule"][2].as_f64().unwrap() <= 0.6, "the rule is faint: {out:?}");
+	assert_eq!(o["rowsClean"], true, "nothing is added to a row: {out:?}");
 }
 
 #[test]
-fn no_sweep_with_reduced_motion_in_combat_or_the_switch_off_and_no_dress_with_the_switch_off() {
+fn with_the_switch_off_the_bar_and_rule_are_hidden() {
 	let out = run(&format!(
 		r#"
 		{NEAR}
-		Polestar.Set("ui.reduceMotion", true)
-		{WIDEN}
-		emit({{ reduced = all(), dress = dress() }})
-		Polestar.Set("ui.reduceMotion", false)
-		Polestar.Set("behavior.whileHereRadius", 60); stub.advance(1.1)
-		stub.inCombat = true
-		{WIDEN}
-		emit({{ combat = all() }})
-		stub.inCombat = false
-		Polestar.Set("behavior.whileHereRadius", 60); stub.advance(1.1)
 		Polestar.Set("fork.onTheWayList", false)
-		{WIDEN}
-		emit({{ off = all(), dress = dress() }})
+		Polestar.UI.WayFx.Fill(H)
+		local d = H.psFx
+		emit({{ bar = d.bar:IsShown(), rule = d.rule:IsShown() }})
 	"#
 	));
-	assert_eq!(out[0]["reduced"].as_array().unwrap().iter().map(|n| n.as_i64().unwrap()).sum::<i64>(), 0, "reduced motion: {out:?}");
-	assert_eq!(out[0]["dress"], json!({ "bar": true, "glow": true, "rule": true }), "the dress stays: {out:?}");
-	assert_eq!(out[1]["combat"].as_array().unwrap().iter().map(|n| n.as_i64().unwrap()).sum::<i64>(), 0, "combat: {out:?}");
-	assert_eq!(out[2]["off"].as_array().unwrap().iter().map(|n| n.as_i64().unwrap()).sum::<i64>(), 0, "switch off: {out:?}");
-	assert_eq!(out[2]["dress"], json!({ "bar": false, "glow": false, "rule": false }), "dress hidden with the switch off: {out:?}");
+	assert_eq!(out[0], json!({ "bar": false, "rule": false }), "{out:?}");
 }
 
 #[test]
-fn the_bar_and_glow_breathe_while_shown_and_stop_with_reduced_motion_combat_or_the_switch_off() {
+fn the_bars_breath_stops_with_reduced_motion_and_in_combat_and_restores_full_alpha() {
 	let out = run(&format!(
 		r#"
 		{NEAR}
 		local Fx = Polestar.UI.WayFx
-		local function starts() local d = H.psFx; return (d.bar.psBreath and d.bar.psBreath.plays or 0) + (d.glow.psBreath and d.glow.psBreath.plays or 0) end
+		local function starts() local d = H.psFx; return d.bar.psBreath and d.bar.psBreath.plays or 0 end
 		local on = starts()
-		Polestar.Set("ui.reduceMotion", true); Fx.Fill(H, true); local reduced = starts()
+		Polestar.Set("ui.reduceMotion", true); Fx.Fill(H); local reduced = starts()
 		Polestar.Set("ui.reduceMotion", false)
-		stub.inCombat = true; Fx.Fill(H, true); local combat = starts(); stub.inCombat = false
-		Polestar.Set("fork.onTheWayList", false); Fx.Fill(H, true)
-		emit({{ on = on, reduced = reduced, combat = combat, off = starts() }})
+		stub.inCombat = true; Fx.Fill(H); local combat = starts(); stub.inCombat = false
+		Polestar.Set("fork.onTheWayList", false); Fx.Fill(H)
+		emit({{ on = on, reduced = reduced, combat = combat, off = starts(), alpha = H.psFx.bar:GetAlpha() }})
 	"#
 	));
-	// The stub's groups never report playing, so each fill with the breath allowed starts them again: the count must stop growing once quiet.
 	let o = &out[0];
-	assert!(o["on"].as_i64().unwrap() >= 2, "the breath started on both: {out:?}");
+	// The stub's groups never report playing, so each fill with the breath allowed starts it again: the count must stop growing once quiet.
+	assert!(o["on"].as_i64().unwrap() >= 1, "the breath started: {out:?}");
 	assert!(o["reduced"] == o["on"] && o["combat"] == o["on"] && o["off"] == o["on"], "nothing starts while quiet or off: {out:?}");
+	assert_eq!(o["alpha"], 1, "a stopped breath leaves the bar at full alpha: {out:?}");
 }
 
 #[test]
@@ -128,16 +120,8 @@ fn the_look_runs_nothing_per_frame() {
 	let out = run(&format!(
 		r#"
 		{NEAR}
-		{WIDEN}
 		local d, count = H.psFx, 0
-		for _, t in pairs({{ d.bar, d.glow, d.rule }}) do if t.GetScript and t:GetScript("OnUpdate") then count = count + 1 end end
-		for _, r in ipairs(H.Rows) do
-			local s = r.psSweep
-			if s then
-				local c = s.tex:GetParent()
-				if c:GetScript("OnUpdate") then count = count + 1 end
-			end
-		end
+		for _, t in pairs({{ d.bar, d.rule }}) do if t.GetScript and t:GetScript("OnUpdate") then count = count + 1 end end
 		emit({{ onUpdate = count }})
 	"#
 	));
