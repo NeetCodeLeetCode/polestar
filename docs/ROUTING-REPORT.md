@@ -36,6 +36,10 @@ The report, its menu row and `/polestar routing` share the fork switch `routingR
 | Every notice that left the guide's way (the last 30): what it suggested, its reason code and numbers, whether the advisor's words were on it, and how it ended | `Core/Advice.lua` | advice (`Advice.ClearLast`) |
 | The run speed now, the speed kept on land and the speeds the travel planner counts for its walks | `Nav/LandSpeed.lua` | nothing (a state, not a history) |
 
+## The session log
+
+The session log (docs/SESSION-LOG.md) keeps each new entry of the arrow log and the change logs for a whole session. A log that adds an entry fires `ROUTING_LOGGED(kind, entry)`. The text of an entry comes from `RoutingReport.ArrowChangeText`, `GuideChangeText` or `StepChangeText`, the same functions that the report's change blocks use.
+
 ## Tests
 
 Add a Node test next to `tests/routing-report-detail.test.js`. It loads `Nav/Nav.xml` and `UI/UI.xml` with the fakes of `tests/lua/stub_ui.lua`. Test the line text and the clearer.

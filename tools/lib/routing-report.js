@@ -328,6 +328,9 @@ function parseReport(text) {
 		guideGoal: { none: !guideGoalText || /^none\b/.test(guideGoalText), text: guideGoalText, seconds: parseSeconds(guideGoalText), yards: parseYards(guideGoalText), map: parseMap(guideGoalText) },
 		trip: trip ? { text: trip, target: tripTarget, seconds: parseSeconds(tripTarget), map: parseMap(tripTarget), startedAgo: agoSeconds(get('Trip started: ') || '') } : null,
 		changes: { arrow: arrowChanges, guide: guideChanges, step: stepChanges },
+		// A report the session log built from a whole session (tools/lib/session-log.js): its change blocks hold every
+		// change, not the last 16.
+		wholeSession: lines.some((l) => /^Arrow changes, oldest first \(the whole session/.test(l)),
 		moved: parseMoved(get('Who moved things: ')),
 		reportAt,
 		nextStop: {

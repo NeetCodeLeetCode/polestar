@@ -1,0 +1,49 @@
+-- The session log's loader (fork; switch fork.sessionLog, off by default, and it needs fork.routingReport). The log
+-- itself is the folder Polestar_SessionLog, loaded on demand: with the switch off it costs nothing, and its saved
+-- file stays apart from PolestarDB, which holds the names of the account's characters. The folder starts its session
+-- when it loads (Polestar_SessionLog/SessionLog.lua); a switch turned on again later starts it again from here.
+--
+-- Data.Pack refuses to load in combat: the load waits for the fight's end. Any other failure (the folder is missing
+-- or turned off in the AddOns list) is said once in the chat.
+
+local ADDON, ns = ...
+local L = ns.L
+
+local PART = "Polestar_SessionLog"
+
+local function wanted()
+	local F = ns.Fork
+	return F ~= nil and F.On("sessionLog") and F.On("routingReport")
+end
+
+local told = false
+local load
+
+local function afterCombat()
+	ns.UnregisterEvent("PLAYER_REGEN_ENABLED", afterCombat)
+	load()
+end
+
+load = function()
+	if not wanted() then return end
+	local SL = ns.SessionLog
+	if SL then
+		SL.Start()
+		return
+	end
+	local ok, why = ns.Data.Pack(PART)
+	if ok then return end
+	if why == "combat" then
+		ns.RegisterEvent("PLAYER_REGEN_ENABLED", afterCombat)
+	elseif not told then
+		told = true
+		ns.Print(L["The session log is on, but the Polestar Session Log addon did not load (%s). Turn it on in the AddOns list."]:format(tostring(why)))
+	end
+end
+
+ns.OnLogin(load)
+ns.On("SETTING_CHANGED", function(path)
+	if path == nil or path == "" or path == "fork" or path == "fork.sessionLog" or path == "fork.routingReport" then
+		if ns.IsLoggedIn() then load() end
+	end
+end)

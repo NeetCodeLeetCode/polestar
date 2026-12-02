@@ -56,6 +56,7 @@ and the page row to `settings-controls.json`.
 | firstLoginPick | Start where the quest log is, with the first-login card | `Engine.StartingGuide` |
 | resetEverything | Reset everything | `Engine.ResetProgress`, the menu row |
 | routingReport | Copy routing report | the menu row, `/polestar routing`, the Course decision log, the guide, step and arrow change logs (`Core/GuideLog.lua`), `Course.Stats` |
+| sessionLog | Session log, off by default: a play session's timeline and routing reports in a saved file of its own (`docs/SESSION-LOG.md`). It needs routingReport. | `UI/RoutingReportSession.lua` loads the folder `Polestar_SessionLog`, which listens to `ROUTING_LOGGED` |
 | courseClaims | Only one feature moves the arrow at a time | `Own.move` in `Engine.lua` |
 | liveOrder | The next goals of the guide in the order that pays XP soonest, built from the character as it is now | `Own.liveOn` in `Own.orderFill` and `Own.orderPoll`, `Core/Course/Solve.lua` |
 | setupPage | The setup page of Install: Recommended, Customize, Power user (`docs/SETUP-PAGE.md`) | `pageList` in `UI/Welcome.lua` through `WEL.Kit.Pages`, `UI/WelcomeSetup.lua` |

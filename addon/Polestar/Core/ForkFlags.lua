@@ -189,6 +189,9 @@ Fork.Add({ id = "resetEverything", group = "window", order = 41, label = L["Rese
 Fork.Add({ id = "routingReport", group = "window", order = 42, label = L["Routing report"],
 	help = L["Copy routing report in the guide menu and /polestar routing. Off: neither is there."],
 	search = "routing report, report, arrow log, next stop log, debug, copy" })
+Fork.Add({ id = "sessionLog", group = "window", order = 42, default = false, label = L["Session log"],
+	help = L["Keeps a play session's routing reports and a timeline of each arrow, guide and step change in a file of its own, with no character name. The game writes the file when you log out or type /reload. /polestar mark notes a moment. Needs the Routing report switch. Off: nothing is kept."],
+	search = "session log, record, recorder, file, saved variables, routing report, timeline, mark, long session" })
 Fork.Add({ id = "courseClaims", group = "fixes", order = 26, label = L["Only one feature moves the arrow at a time"],
 	help = L["While one feature leads the arrow (the step order or a nearby objective), another waits. Off: each moves the arrow as it did."],
 	search = "course, claim, planner, reorder, flip, arrow, hold" })
