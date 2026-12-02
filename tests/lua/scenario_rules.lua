@@ -127,6 +127,21 @@ SCN.rule("no-card-while-busy",
 		if why then return ("%s came up while the player was %s"):format(f.autoTripStarted and "a trip by itself" or ("the " .. f.card .. " card"), why) end
 	end)
 
+-- The player's Back to the guide is a no to every planner's trip until the situation changes (Core/Course/Course.lua
+-- Course.Back). The user's report of 2026-12-02: a Back on the banner, and 20 seconds later a trip by itself to another place.
+SCN.rule("back-holds",
+	"after the player presses Back to the guide, no trip by itself and no Next stop card start until a new level or map",
+	function(f, h, S)
+		local b = S.back
+		if not (b and f.t >= b.t) then return end
+		if f.level ~= b.level or (f.map and b.map and f.map ~= b.map) then return end
+		local p = prev(h)
+		local card = (f.card == "nextstop" or f.card == "nextstopauto") and not (p and p.card == f.card)
+		if f.autoTripStarted or card then
+			return ("%s %d s after the player pressed Back to the guide, at the same level and map"):format(f.autoTripStarted and "a trip by itself started" or "the Next stop card came up", math.floor(f.t - b.t))
+		end
+	end)
+
 SCN.rule("autopilot-asks-nothing",
 	"with Autopilot's hands off the toast and the cards that ask the player to choose stay quiet (a Hardcore character keeps the card)",
 	function(f)

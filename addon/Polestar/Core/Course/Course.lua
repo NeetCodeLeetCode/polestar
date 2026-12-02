@@ -45,7 +45,7 @@
 --   score   the numbers of the choice as a whole (best, saved, base, cost, later, limit ...)
 --   wrote   what was written, filled by the Course from `arg` and `detail.wrote`: { step, quest, kind, released }
 --   Course.Back(why)                 the player said "back to the guide" (a Back press, Nav.BackToGuide): no planner
---                                    starts a trip until the player's level or zone changes, or Course.BACK_SECS pass
+--                                    starts a trip until the player's level or zone changes (time alone never ends it)
 --   Course.BackHolds() -> holds, back   whether that Back still holds, and { level, zone, at, why }
 --   Course.Holder() -> { who, what, since } | nil   the claim now
 --   Course.Head() -> { who, what, since, why, step, quest, kind, line, yards } | nil   where the Course leads now and why
@@ -211,8 +211,8 @@ end
 -- The player's Back: a no to every planner's trip, not only to the one place it led to. Before, Next stop recorded the
 -- Back for one place from its own notice only, so a Back on the banner was not heard and the next look sent the arrow
 -- to another place 20 seconds later (the routing report of 2026-12-02). It holds until the player's situation changes:
--- a new level or a new zone, or BACK_SECS.
-Course.BACK_SECS = 1800
+-- a new level or a new zone. Time alone never ends it, as a thermostat's manual hold lasts to the next schedule change
+-- (research: polestar-research/arrow-ownership-research-2026-12-02.md). Recalibrate ends it too.
 local back -- { level, zone, at, why }
 
 local function situation()
@@ -225,14 +225,15 @@ end
 function Course.Back(why)
 	local level, zone = situation()
 	back = { level = level, zone = zone, at = now(), why = why }
-	if claim and claim.who ~= Course.PLAYER then claim = nil end
+	-- A planner's trip let go with the Back; the other planners' claims (the reorder's step, the aim's line) stay.
+	if claim and claim.what == "trip" and claim.who ~= Course.PLAYER then claim = nil end
 	record(Course.PLAYER, "trip", nil, why or "Back to the guide", "released", nil, nil)
 end
 
 function Course.BackHolds()
 	if not back then return false end
 	local level, zone = situation()
-	if back.level == level and back.zone == zone and now() - back.at < Course.BACK_SECS then return true, back end
+	if back.level == level and back.zone == zone then return true, back end
 	back = nil
 	return false
 end

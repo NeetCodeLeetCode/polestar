@@ -297,7 +297,8 @@ local ASKS = {
 local function go(place, rate, by)
 	local ask = ASKS[by or "card"]
 	local E = ns.Engine
-	local switch = NSC.SwitchTo(place)
+	-- A trip that goes on after the guide's goal only goes on: it never opens another guide behind the Course's back.
+	local switch = by ~= "resume" and NSC.SwitchTo(place)
 	if switch and ns.GuideLog then ns.GuideLog.Because("Go on the Next stop card: the place is in another zone, or the open guide is outgrown") end
 	local left = switch and E.GetGuide and E.GetGuide()
 	if switch and E.OpenTab and E.OpenTab(switch) then
@@ -469,6 +470,12 @@ function NSC.Back(place, how, from)
 	else
 		trip = nil
 		ok = Nav and Nav.BackToGuide and Nav.BackToGuide() or false
+		-- A trip that waits for the guide's goal holds no arrow, so Nav has nothing to end and says nothing: the Back is
+		-- the player's word all the same.
+		if not ok and ns.Course then
+			ns.Course.Back("Back on the Next stop notice")
+			ok = true
+		end
 	end
 	answer(place, "back")
 	local T = CT()
@@ -624,13 +631,12 @@ local function guideFirst(t)
 	return nil
 end
 
--- Whether quest q is one the trip's place offers (its stops' quests, or its own).
+-- Whether quest q is one the trip picks up: the quests of the givers it walks to (place.stops; a zone place's other
+-- hubs are not on the trip, so their goals still come first).
 function NSC.TripQuest(t, q)
-	if not (t and q) then return false end
-	for _, list in ipairs({ t.place and t.place.stops or {}, t.place and t.place.quests or {} }) do
-		for _, pq in ipairs(list) do
-			if pq.id == q then return true end
-		end
+	if not (t and q and t.place) then return false end
+	for _, pq in ipairs(t.place.stops or {}) do
+		if pq.id == q then return true end
 	end
 	return false
 end
@@ -657,12 +663,17 @@ function NSC.Hold()
 			return
 		end
 		if guideFirst(trip) then return end
-		local place, rate = trip.place, trip.rate
+		local waited = trip
 		trip = nil
 		-- Its quests were taken meanwhile: nothing is left to go for. The going on is the planner's, not the player's Go,
 		-- so a Back or another planner holding the arrow refuses it.
-		if not NSC.PlaceOpen(place) then return end
-		if go(place, rate, "resume") then ns.Notice(format(L["Back on the way to %s (Next stop)."], place.name)) end
+		if not NSC.PlaceOpen(waited.place) then return end
+		if go(waited.place, waited.rate, "resume") then
+			ns.Notice(format(L["Back on the way to %s (Next stop)."], waited.place.name))
+		elseif not (ns.Course and ns.Course.BackHolds()) then
+			-- Another planner holds the arrow for now (a step the reorder shows): the trip waits on, up to NSC.WAIT_MAX.
+			trip = waited
+		end
 		return
 	end
 	local on = Nav.Trip()

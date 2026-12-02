@@ -25,6 +25,15 @@ const numberOf = (d, key) => {
 	return m ? Number(m[1]) : null;
 };
 
+// Seconds after the player's Back in which a trip by itself is suspect. The Back holds until a new level or zone
+// (Course.Back), which a report cannot see, so the rule looks at the next half hour only.
+const BACK_SECS = 1800;
+// Seconds in which a trip that let go of the arrow and came back to the same place counts as a restart.
+const RESTART_SECS = 60;
+
+// Whether an arrow change is the player's Back: the guide's own goal again, by a click, because a trip ended.
+const isBack = (c) => c.who === 'you' && c.kind === 'guide' && /trip ended/.test(c.because || '');
+
 const RULES = {
 	// The arrow flipped on its own within a short time. A flip the player made (a click) is theirs.
 	'no-flip-flop': (r, card) =>
@@ -52,6 +61,48 @@ const RULES = {
 			}
 			if (last && secsOf(last.time) - from >= LONG_REST_SECS) {
 				out.push({ at: rel.time, msg: `the reorder handed back its step as a walk away and kept it out for ${secsOf(last.time) - from} s while it still saved ${numberOf(last, 'saved')} s (the bar is ${numberOf(last, 'take')} s)` });
+			}
+		}
+		return out;
+	},
+
+	// The player pressed Back to the guide, and a trip by itself started anyway (scenario rule back-holds). The user's
+	// report of 2026-12-02: a Back at 20:28:22, then Next stop to the Festival Talespinner at 20:28:42.
+	'back-holds': (r) => {
+		const out = [];
+		const changes = r.changes.arrow;
+		for (let i = 0; i < changes.length; i++) {
+			if (!isBack(changes[i])) continue;
+			for (let j = i + 1; j < changes.length; j++) {
+				const c = changes[j];
+				if (c.at - changes[i].at > BACK_SECS) break;
+				if (c.who === 'you') break; // the player chose again
+				if (c.kind === 'trip' && c.who === 'addon') {
+					out.push({ at: c.time, msg: `a trip by itself started ${c.at - changes[i].at} s after the player pressed Back to the guide` });
+					break;
+				}
+			}
+		}
+		return out;
+	},
+
+	// A trip let go of the arrow and the same trip came back within seconds, with no click between: one planner's work
+	// passed through other owners and back (trip, objective, trip).
+	'no-trip-restart': (r) => {
+		const out = [];
+		const changes = r.changes.arrow;
+		for (let i = 0; i + 2 < changes.length; i++) {
+			const trip = changes[i];
+			if (trip.kind !== 'trip') continue;
+			const off = changes[i + 1];
+			if (off.who !== 'addon' || off.kind === 'trip') continue;
+			for (let j = i + 2; j < changes.length; j++) {
+				const c = changes[j];
+				if (c.at - off.at > RESTART_SECS || c.who === 'you') break;
+				if (c.kind === 'trip' && c.target === trip.target) {
+					out.push({ at: c.time, msg: `the trip let go of the arrow and came back to the same place ${c.at - off.at} s later (via ${off.kind})` });
+					break;
+				}
 			}
 		}
 		return out;

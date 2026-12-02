@@ -1070,7 +1070,7 @@ fn the_quest_databases_holiday_flag_counts_when_the_codex_has_none() {
 }
 
 // The player's Back is a no to every planner's trip (Course.Back), whichever Back it was: the banner's, the arrow's
-// menu, the journey's or the notice's. It holds until the level or the zone changes. The user's report of 2026-12-02:
+// menu, the journey's or the notice's. It holds until the level or the zone changes, never for a time alone. The user's report of 2026-12-02:
 // a Back on the banner was not heard, and 20 seconds later Next stop sent the arrow to another place.
 #[test]
 fn a_back_on_the_banner_holds_every_place_until_a_new_level() {
@@ -1151,4 +1151,52 @@ fn the_trips_own_quest_is_not_the_guide_first_and_a_paused_trip_goes_on_only_for
 	assert_eq!(out["own"], true, "the trip's own quest does not end the trip: {out}");
 	assert_eq!(out["waits"], false, "another quest's goal right here comes first: {out}");
 	assert_eq!(out["after"], false, "nothing is left at the place, so the trip does not come back: {out}");
+}
+
+// A trip that waits for the guide's goal holds no arrow. The Back on the notice of a trip by itself is the player's word
+// all the same: it holds every place. And a going on that another planner refuses for now (the reorder holds a step) waits
+// on; it goes once the claim ends.
+#[test]
+fn a_paused_trip_hears_the_notices_back_and_waits_out_another_planners_claim() {
+	let out = run(r#"
+		local C = Polestar.Course
+		local function start()
+			E.SetGuide("test/far"); stub.advance(1)
+			Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+			autoOn(); stub.advance(0.5)
+			look()
+		end
+		local real = E.GetWaypoint
+		local fake
+		E.GetWaypoint = function() return fake or real() end
+		local r = {}
+		start()
+		local notice = CT.current
+		w.moveTo(9002, 60, 41)
+		fake = { kind = "accept", quest = 7999, map = 9002, x = 60, y = 41, label = "Accept another" }
+		stub.advance(2)
+		r.paused = Polestar.Nav.Trip() == nil
+		r.ok = notice.act.run()
+		r.holds = C.BackHolds()
+		-- Again from the start, with a step the reorder holds when the guide's goal is done.
+		NSC.Reset(); C.Clear(); fake = nil; Polestar.Nav.BackToGuide(true); C.Clear()
+		w.moveTo(9001, 10, 90)
+		start()
+		w.moveTo(9002, 60, 41)
+		fake = { kind = "accept", quest = 7999, map = 9002, x = 60, y = 41, label = "Accept another" }
+		stub.advance(2)
+		local pinned = true
+		C.Move("reorder", "view", 5, "a test step", function() return true end, function() return pinned end)
+		fake = nil
+		stub.advance(2)
+		r.refused = Polestar.Nav.Trip() ~= nil
+		pinned = false
+		stub.advance(2)
+		r.after = Polestar.Nav.Trip() and Polestar.Nav.Trip().name or false
+		emit(r)"#);
+	assert_eq!(out["paused"], true, "{out}");
+	assert_eq!(out["ok"], true, "{out}");
+	assert_eq!(out["holds"], true, "the notice's Back on a paused trip holds: {out}");
+	assert_eq!(out["refused"], false, "refused while the reorder holds the arrow: {out}");
+	assert_eq!(out["after"], "Scout Merrow", "the trip goes on once the claim ends: {out}");
 }

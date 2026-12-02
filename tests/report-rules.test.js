@@ -84,3 +84,15 @@ test('the command prints nothing and exits 0 for a clean report, and 1 for a fau
 	assert.equal(lines.length, 1);
 	assert.match(lines[0], /^no-quick-walk-away at 03:36:41:/);
 });
+
+test('a trip by itself 20 s after the player pressed Back, and a trip that let go and came back, break back-holds and no-trip-restart', () => {
+	// The user's report of 2026-12-02 (build fd1db753b): Next stop to Mebok Mizzyrix let go of the arrow for its own
+	// quest's accept and came back 7 s later; then a Back at 20:28:22 and a trip to the Festival Talespinner at 20:28:42.
+	const faults = lintReport(read('festival-trip-after-back.txt'));
+	const byRule = Object.fromEntries(faults.map((f) => [f.rule, f]));
+	assert.equal(faults.length, 2, JSON.stringify(faults));
+	assert.equal(byRule['no-trip-restart'].at, '20:27:59');
+	assert.match(byRule['no-trip-restart'].msg, /7 s later \(via objective\)/);
+	assert.equal(byRule['back-holds'].at, '20:28:42');
+	assert.match(byRule['back-holds'].msg, /20 s after the player pressed Back/);
+});

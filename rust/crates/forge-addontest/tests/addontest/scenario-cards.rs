@@ -121,4 +121,37 @@ mod rules {
 		// The guide's own zone is no other zone.
 		assert_eq!(card("newLook = { top = 1.0, own = 1.0, topMap = 9002, guideZone = 9002, reason = \"guide\" }"), Vec::<String>::new());
 	}
+
+	#[test]
+	fn a_trip_by_itself_or_a_card_after_back_at_the_same_level_and_map_breaks_back_holds() {
+		let back = "{ back = { t = 0, level = 20, map = 9001 } }";
+		let frames = |frame: &str| format!("{{ fr(0, {{ level = 20, map = 9001 }}), fr(600, {{ level = 20, map = 9001, {frame} }}) }}");
+		for what in ["autoTripStarted = true", "card = \"nextstopauto\"", "card = \"nextstop\""] {
+			let out = check(&frames(what), back);
+			assert_eq!(out.len(), 1, "{what}: {out:?}");
+			assert!(out[0].starts_with("back-holds"), "{out:?}");
+		}
+		// A new level or map ends the hold; with no Back there is nothing to hold.
+		assert_eq!(check("{ fr(0, { level = 20, map = 9001 }), fr(600, { level = 21, map = 9001, autoTripStarted = true }) }", back), Vec::<String>::new());
+		assert_eq!(check("{ fr(0, { level = 20, map = 9001 }), fr(600, { level = 20, map = 9002, autoTripStarted = true }) }", back), Vec::<String>::new());
+		assert_eq!(check(&frames("autoTripStarted = true"), "{}"), Vec::<String>::new());
+	}
+}
+
+// The player presses Back to the guide on the banner while a trip by itself is on. Then the place it led to is done
+// (its quests taken), so the next best place, Marshal Hale's hub, tops the ranking, and the evening goes on past Next
+// stop's ten-minute gap. No trip by itself and no card comes back at the same level and map (rule back-holds). The
+// user's report of 2026-12-02: a Back on the banner, then a trip to the next place 20 s on.
+#[test]
+fn a_back_on_the_banner_holds_through_the_evening() {
+	let events = r#"events = {
+		{ at = 1, kind = "back", when = "on-trip" },
+		{ at = 2, kind = "call", fn = function()
+			w.accept(7110, {}, "Quest 7110")
+			stub.fire("QUEST_LOG_UPDATE")
+		end },
+	}"#;
+	let p = played_in(&Scene::cards(), &setup("test/far", HALE_OPEN), events, 700);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert_eq!(p.stats["trips"], json!(1), "only the first trip, before the Back: {}", p.stats);
 }

@@ -1,0 +1,257 @@
+Polestar routing report
+Arrow source: a trip: Next stop to Festival Talespinner · started 0:35 ago
+Arrow target: Festival Talespinner · Orgrimmar (map 1454 @42.80,35.00) · 2804 yd straight, 280 s (4:40) by the travel planner · step 23 (guide step 34) (manual)
+Arrow state: taxi
+Guide goal: step 23 (guide step 34) goal 1 (accept, quest 1058) · Accept “Jin'Zil's Forest Magic” · Stonetalon Mountains (map 1442 @74.48,97.81 live) · 3498 yd straight, 486 s (8:06) by the travel planner
+The arrow is NOT on the guide's goal · the arrow's target is 206 s nearer than the guide's goal by the travel planner
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: a trip: Next stop to Festival Talespinner, started 0:35 ago · THE ARROW FOLLOWS THIS
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: set
+Arrow chain 4, an objective the arrow took: none
+Arrow chain 5, the guide's own goal: step 23 (guide step 34) goal 1 (accept, quest 1058)
+Trip: Next stop to Festival Talespinner · ends on arrival · also on Back to the guide, or any other target the arrow takes
+Trip started: 0:35 ago
+Trip target: Festival Talespinner · Orgrimmar (map 1454 @42.80,35.00) · 2804 yd straight, 280 s (4:40) by the travel planner
+Guide window banner: trip
+Arrow changes, oldest first (the last 16 kept):
+  19:09:48 (79:29 ago) · the guide's own next goal · Accept “Jin'Zil's Forest Magic” · The Barrens (map 1413 @35.30,27.90 live) · step 23 (guide step 34) goal 1 · because the guide moved to step 34 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:10:07 (79:09 ago) · the guide's own next goal · Kill Blackfathom Tide Priestess (elite) for Damp Note · Ashenvale (map 1440 @13.60,12.10 live) · step 1 (guide step 2) goal 1 · because the guide moved to step 2 after the guide changed: forever/horde/04-the-barrens to lookup/pickup/blackfathom-deeps, you (a click), from Core/Engine.lua:13278 OpenTab < Lookup/Guide.lua:1567 < UI/DungeonO...
+  19:21:04 (68:13 ago) · a goal picked by a row, a click or a waypoint key · Collect Sapphire of Aku'Mai · Ashenvale (map 1440 @13.40,12.90 live) · step 2 (guide step 3) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:21:04 (68:12 ago) · a goal picked by a row, a click or a waypoint key · Kill Blackfathom Tide Priestess (elite) for Damp Note · Ashenvale (map 1440 @13.60,12.10 live) · step 1 (guide step 2) goal 1 · set by you (a click) via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:23:29 (65:48 ago) · a goal picked by a row, a click or a waypoint key · Accept “Allegiance to the Old Gods” · Ashenvale (map 1440 @13.60,12.10 live) · step 1 (guide step 2) goal 2 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:24:56 (64:20 ago) · the guide's own next goal · Collect Sapphire of Aku'Mai · Ashenvale (map 1440 @13.40,12.90 live) · step 2 (guide step 3) goal 1 · because the guide moved to step 3 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:28:05 (61:11 ago) · the guide's own next goal · Turn in “Allegiance to the Old Gods” · Ashenvale (map 1440 @11.50,34.30 live) · step 3 (guide step 4) goal 1 · because the guide moved to step 4 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:34:21 (54:56 ago) · the guide's own next goal · Accept “Allegiance to the Old Gods” · Ashenvale (map 1440 @11.50,34.30 live) · step 3 (guide step 4) goal 2 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:34:21 (54:55 ago) · the guide's own next goal · Enter Blackfathom Deeps · Ashenvale (map 1440 @15.10,13.20 live) · step 4 (guide step 5) goal 1 · because the guide moved to step 5 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  20:10:12 (19:05 ago) · the guide's own next goal · Accept “Jin'Zil's Forest Magic” · Stonetalon Mountains (map 1442 @74.48,97.81 live) · step 23 (guide step 34) goal 1 · because the guide moved to step 34 after the guide changed: lookup/pickup/blackfathom-deeps to forever/horde/04-the-barrens, you (a click), from Core/Engine.lua:13238 < Core/Engine.lua:13338 CloseTab < UI/GuideFrameT...
+  20:17:21 (11:55 ago) · a trip: Next stop to Mebok Mizzyrix · Mebok Mizzyrix · The Barrens (map 1413 @62.30,37.70 live) · step 23 (guide step 34) · because a trip started: Next stop to Mebok Mizzyrix · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  20:27:52 (84 s ago) · an objective the arrow took by itself (Take nearby objectives) · Accept “Blueleaf Tubers” · The Barrens (map 1413 @62.30,37.70 live) · step 39 (guide step -5) goal 1221 · because the trip ended (arrived, or Back to the guide) · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  20:27:59 (78 s ago) · an objective the arrow took by itself (Take nearby objectives) · Accept “Jin'Zil's Forest Magic” · Stonetalon Mountains (map 1442 @74.48,97.81 live) · step 23 (guide step 34) goal 1 · because holding the line it took · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  20:27:59 (77 s ago) · a trip: Next stop to Mebok Mizzyrix · Mebok Mizzyrix · The Barrens (map 1413 @62.30,37.70 live) · step 23 (guide step 34) · because a trip started: Next stop to Mebok Mizzyrix · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  20:28:22 (55 s ago) · the guide's own next goal · Accept “Jin'Zil's Forest Magic” · Stonetalon Mountains (map 1442 @74.48,97.81 live) · step 23 (guide step 34) goal 1 · because the trip ended (arrived, or Back to the guide) · set by you (a click) via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  20:28:42 (35 s ago) · a trip: Next stop to Festival Talespinner · Festival Talespinner · Orgrimmar (map 1454 @42.80,35.00 live) · step 23 (guide step 34) · because a trip started: Next stop to Festival Talespinner · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+Who moved things: guide changes: 2 by you (a click), 2 by the addon on its own · step changes: 2 by you (a click), 13 by the addon on its own
+Guide changes, oldest first (the last 16 kept):
+  18:09:24 (139:56 ago) · no guide to forever/horde/04-the-barrens · the addon on its own via Core/Engine.lua:24133
+  18:09:25 (139:51 ago) · forever/horde/04-the-barrens to forever/horde/04-the-barrens · the addon on its own via Core/Engine.lua:13238 < Core/Engine.lua:23934 feedTabs < Core/Engine.lua:24037
+  19:10:07 (79:09 ago) · forever/horde/04-the-barrens to lookup/pickup/blackfathom-deeps · you (a click) via Core/Engine.lua:13278 OpenTab < Lookup/Guide.lua:1567 < UI/DungeonOffer.lua:155 PickUp
+  20:10:11 (19:05 ago) · lookup/pickup/blackfathom-deeps to forever/horde/04-the-barrens · you (a click) via Core/Engine.lua:13238 < Core/Engine.lua:13338 CloseTab < UI/GuideFrameTabs.lua:172
+Step changes, oldest first (the last 16 kept):
+  18:09:24 (139:56 ago) · forever/horde/04-the-barrens: no step to guide step 15 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:24134
+  18:09:25 (139:51 ago) · forever/horde/04-the-barrens: guide step 15 to no step · the addon on its own via Core/Engine.lua:13240 < Core/Engine.lua:23934 feedTabs < Core/Engine.lua:24037
+  18:09:25 (139:51 ago) · forever/horde/04-the-barrens: no step to guide step 15 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:23935 feedTabs
+  18:13:27 (135:49 ago) · forever/horde/04-the-barrens: guide step 15 to guide step 17 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  18:13:49 (135:27 ago) · forever/horde/04-the-barrens: guide step 17 to guide step 18 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  18:26:16 (123:01 ago) · forever/horde/04-the-barrens: guide step 18 to guide step 19 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  18:33:30 (115:46 ago) · forever/horde/04-the-barrens: guide step 19 to guide step 20 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:02:42 (86:35 ago) · forever/horde/04-the-barrens: guide step 20 to guide step 21 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:04:46 (84:31 ago) · forever/horde/04-the-barrens: guide step 21 to guide step 26 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:09:47 (79:29 ago) · forever/horde/04-the-barrens: guide step 26 to guide step 34 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:10:07 (79:09 ago) · lookup/pickup/blackfathom-deeps: no step to guide step 2 · you (a click) via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13282 OpenTab
+  19:24:56 (64:20 ago) · lookup/pickup/blackfathom-deeps: guide step 2 to guide step 3 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:28:05 (61:11 ago) · lookup/pickup/blackfathom-deeps: guide step 3 to guide step 4 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:34:21 (54:55 ago) · lookup/pickup/blackfathom-deeps: guide step 4 to guide step 5 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  20:10:11 (19:05 ago) · forever/horde/04-the-barrens: no step to guide step 34 · you (a click) via Core/Engine.lua:13240 < Core/Engine.lua:13338 CloseTab < UI/GuideFrameTabs.lua:172
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is on
+Next stop: on · Autopilot on · level-range guide yes · places shown: 12
+Next stop answers kept: hub:1413:4 go, levels 29 to 29 · hub:1413:5 later, levels 24 to 27 · hub:1440:2 go, levels 26 to 26 · hub:1454:1 go, levels 26 to 26 · zone:1416 go, levels 28 to 28 · zone:1431 go, levels 26 to 26 · zone:1454 go, levels 29 to 29
+Next stop latest look: 15 s ago · no card: you answered (go) for this place, good for levels 29 to 29
+Next stop guide check: the guide's own arrow is 470 s away; the card stays quiet when it is under 300 s
+Next stop trip: to Festival Talespinner · started 0:35 ago · from the card shown 35 s ago
+Next stop weighed when the card showed (35 s ago) · level 29 · standing at no hub with quests · 2 players · dungeons skip · 22 places built, 16 ranked
+  1. Orgrimmar (zone) · trip 269 s + work 720 s = 16.5 min · 3 quests · 22.5% of a level · 1.36% a minute · chosen: nothing is left to do here, so the best rate wins
+  2. Duskwood (zone) · trip 788 s + work 4320 s = 85.1 min · 18 quests · 83.2% of a level · 0.98% a minute · lost: 0.98 a minute against the best's 1.36 (72%)
+  3. Thousand Needles (zone) · trip 883 s + work 3120 s = 66.7 min · 13 quests · 61.2% of a level · 0.92% a minute · lost: 0.92 a minute against the best's 1.36 (67%)
+  4. Thunder Bluff (zone) · trip 276 s + work 960 s = 20.6 min · 4 quests · 17.9% of a level · 0.87% a minute · lost: 0.87 a minute against the best's 1.36 (64%)
+  5. Mulgore (zone) · trip 412 s + work 720 s = 18.9 min · 3 quests · 14.6% of a level · 0.77% a minute · lost: 0.77 a minute against the best's 1.36 (57%)
+  6. Stonetalon Mountains (zone) · trip 475 s + work 1680 s = 35.9 min · 7 quests · 27.2% of a level · 0.76% a minute · lost: 0.76 a minute against the best's 1.36 (56%)
+  7. Ashenvale (zone) · trip 610 s + work 480 s = 18.2 min · 2 quests · 11.6% of a level · 0.64% a minute · lost: 0.64 a minute against the best's 1.36 (47%)
+  8. Grub (hub, in The Barrens) · trip 122 s + work 240 s = 6.0 min · 1 quest · 3.3% of a level · 0.55% a minute · lost: 0.55 a minute against the best's 1.36 (41%)
+  9. Alterac Mountains (zone) · trip 762 s + work 480 s = 20.7 min · 2 quests · 10.8% of a level · 0.52% a minute · lost: 0.52 a minute against the best's 1.36 (38%)
+  10. Captain Shatterskull (hub, in The Barrens) · trip 366 s + work 240 s = 10.1 min · 1 quest · 4.5% of a level · 0.45% a minute · lost: 0.45 a minute against the best's 1.36 (33%)
+  and 6 more ranked below
+  Left out, dungeons: Blackfathom Deeps, Excavation Site: Wetlands, City of Dalaran, Gnomeregan, Razorfen Kraul, Scarlet Monastery · needs a group of 3 (you are 2) or Dungeons in my route not on Skip (it is skip)
+Next stop weighed in the latest look (15 s ago) · level 29 · standing at no hub with quests · 2 players · dungeons skip · 22 places built, 16 ranked
+  1. Orgrimmar (zone) · trip 264 s + work 720 s = 16.4 min · 3 quests · 22.5% of a level · 1.37% a minute · chosen: nothing is left to do here, so the best rate wins
+  2. Duskwood (zone) · trip 788 s + work 4320 s = 85.1 min · 18 quests · 83.2% of a level · 0.98% a minute · lost: 0.98 a minute against the best's 1.37 (71%)
+  3. Thousand Needles (zone) · trip 883 s + work 3120 s = 66.7 min · 13 quests · 61.2% of a level · 0.92% a minute · lost: 0.92 a minute against the best's 1.37 (67%)
+  4. Thunder Bluff (zone) · trip 271 s + work 960 s = 20.5 min · 4 quests · 17.9% of a level · 0.87% a minute · lost: 0.87 a minute against the best's 1.37 (64%)
+  5. Mulgore (zone) · trip 407 s + work 720 s = 18.8 min · 3 quests · 14.6% of a level · 0.78% a minute · lost: 0.78 a minute against the best's 1.37 (57%)
+  6. Stonetalon Mountains (zone) · trip 470 s + work 1680 s = 35.8 min · 7 quests · 27.2% of a level · 0.76% a minute · lost: 0.76 a minute against the best's 1.37 (56%)
+  and 10 more ranked below
+  Left out, dungeons: Blackfathom Deeps, Excavation Site: Wetlands, City of Dalaran, Gnomeregan, Razorfen Kraul, Scarlet Monastery · needs a group of 3 (you are 2) or Dungeons in my route not on Skip (it is skip)
+Course: log on, one planner holds the arrow on
+Course head: trip (trip), 35 s ago, Next stop went by itself (Autopilot, hands off)
+Course standing: forever/horde/04-the-barrens is past at level 29 (guide levels 24 to 27), leads here: elsewhere
+Course decisions: the last 32, newest first (the log keeps 32)
+  20:29:16 reorder kept: flight (8 polls in a row)
+      numbers: age 4768, best 30.9, own 30.9, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      later s:34 (reorder): xp 0, work 30s, rank 2
+  20:28:42 trip trip done place: Next stop went by itself (Autopilot, hands off)
+      wrote: nothing more
+  20:29:12 aim kept: the arrow is aimed elsewhere (a row, a click or the guide's pick) (98 polls in a row)
+      numbers: age 49, best 1.2, limit 15, lines 3, margin 1.3, release 1.5, secs 406.9, stops 4, trigger 3
+      won q:1221:work (aim): xp 2.8, work 135s, walk 271.9s, score 1.2
+      lost q:1221:work (aim): xp 2.8, work 135s, walk 271.9s, score 1.2, the best scores 1.2
+      lost q:1221:work (aim): xp 2.8, work 135s, walk 273.3s, score 1.2, the best scores 1.2
+  20:28:23 aim kept: the best path scores under the trigger (47 polls in a row)
+      numbers: age 0, best 1.2, limit 15, lines 3, margin 1.3, release 1.5, secs 406.9, stops 4, trigger 3
+      won q:1221:work (aim): xp 2.8, work 135s, walk 271.9s, score 1.2
+      lost q:1221:work (aim): xp 2.8, work 135s, walk 271.9s, score 1.2, the best scores 1.2
+      lost q:1221:work (aim): xp 2.8, work 135s, walk 273.3s, score 1.2, the best scores 1.2
+  20:27:59 aim kept: no objective lines to weigh
+  20:27:59 course rested: q:1221:accept rests for 30 s
+      numbers: strikes 0
+      rested q:1221:accept (?)
+  20:27:59 player trip done place: Go on the Next stop card (held by aim)
+      wrote: nothing more
+  20:27:59 aim kept: holding the line it took (15 polls in a row)
+      numbers: age 0, best 8.9, limit 15, lines 1, margin 1.3, release 1.5, secs 0.2, stops 4, trigger 3
+      won q:1221:accept (aim): xp 1.5, work 0s, walk 0.2s, score 8.9
+  20:27:51 aim aim done quest 1221: took a line
+      numbers: age 0, best 8.8, limit 15, lines 1, margin 1.3, release 1.5, secs 0.2, stops 4, trigger 3
+      won q:1221:accept (aim): xp 1.5, work 0s, walk 0.2s, score 8.8
+      wrote: step -5, quest 1221, goal accept, line take, 38 yd away
+  20:29:12 reorder kept: fewer than two steps can move (182 polls in a row)
+      numbers: age 4765, best 30.9, own 30.9, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      later s:34 (reorder): xp 0, work 30s, rank 2
+  20:27:41 reorder kept: flight (103 polls in a row)
+      numbers: age 4673, best 30.9, own 30.9, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      later s:34 (reorder): xp 0, work 30s, rank 2
+  20:17:21 trip trip done place: Next stop went by itself (Autopilot, hands off)
+      wrote: nothing more
+  20:27:51 aim kept: no objective lines to weigh (1160 polls in a row)
+  20:26:49 reorder kept: fewer than two steps can move (1140 polls in a row)
+      numbers: age 4621, best 30.9, own 30.9, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      later s:34 (reorder): xp 0, work 30s, rank 2
+  20:17:18 reorder kept: flight (316 polls in a row)
+      numbers: age 4050, best 30.9, own 30.9, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      later s:34 (reorder): xp 0, work 30s, rank 2
+  20:14:40 aim kept: no path of lines fits the seconds limit (534 polls in a row)
+      numbers: age 0, limit 15, lines 2, margin 1.3, release 1.5, stops 4, trigger 3
+      lost q:1049:accept (aim): xp 1.5, work 0s, walk 0s
+      lost q:1102:accept (aim): xp 1.5, work 0s, walk 0s
+  20:14:40 reorder kept: fewer than two steps can move (535 polls in a row)
+      numbers: age 3892, best 30.9, own 30.9, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      later s:34 (reorder): xp 0, work 30s, rank 2
+  19:21:04 player aim done quest 6563: clicked a line
+      wrote: step 3, quest 6563, goal collect, 61.367279942881 yd away
+  20:10:11 reorder kept: this guide keeps its own order (not a leveling guide) (7187 polls in a row)
+  19:10:07 reorder kept: fewer than two steps can move (40 polls in a row)
+      numbers: age 19, best 30.9, own 30.9, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      later s:34 (reorder): xp 0, work 30s, rank 2
+  19:09:47 reorder kept: the guide's own order walks least (58 polls in a row)
+      numbers: age 0, best 30.9, own 30.9, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      first s:26 (reorder): xp 3050, work 30s, rank 1
+      later s:34 (reorder): xp 0, work 30s, rank 2
+  19:09:17 reorder kept: flight (159 polls in a row)
+      numbers: age 79, best 394.6, own 394.6, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      first s:26 (reorder): xp 3050, work 30s, rank 1
+      later s:34 (reorder): xp 0, work 30s, rank 2
+  19:07:58 reorder kept: the guide's own order walks least (781 polls in a row)
+      numbers: age 0, best 394.6, own 394.6, release 5, saved 0, steps 2, switch 30, take 20, xpOrder yes
+      first s:26 (reorder): xp 3050, work 30s, rank 1
+      later s:34 (reorder): xp 0, work 30s, rank 2
+  19:01:26 reorder kept: dead (450 polls in a row)
+      numbers: age 252, best 544.9, own 544.9, release 5, saved 0, steps 4, switch 30, take 20, xpOrder yes
+      first s:20 (reorder): xp 0, work 30s, rank 1
+      later s:21 (reorder): xp 2100, work 30s, rank 2
+      later s:26 (reorder): xp 3050, work 30s, rank 3
+      later s:34 (reorder): xp 0, work 30s, rank 4
+  18:57:40 reorder kept: in combat (52 polls in a row)
+      numbers: age 25, best 544.9, own 544.9, release 5, saved 0, steps 4, switch 30, take 20, xpOrder yes
+      first s:20 (reorder): xp 0, work 30s, rank 1
+      later s:21 (reorder): xp 2100, work 30s, rank 2
+      later s:26 (reorder): xp 3050, work 30s, rank 3
+      later s:34 (reorder): xp 0, work 30s, rank 4
+  20:10:12 aim kept: no objective lines to weigh (2164 polls in a row)
+  18:46:29 aim kept: no path of lines fits the seconds limit
+      numbers: age 0, limit 15, lines 1, margin 1.3, release 1.5, stops 4, trigger 3
+      lost q:906:accept (aim): xp 1.5, work 0s, walk 0s
+  18:46:28 aim kept: no objective lines to weigh
+  18:46:28 aim kept: no path of lines fits the seconds limit (8 polls in a row)
+      numbers: age 0, limit 15, lines 1, margin 1.3, release 1.5, stops 4, trigger 3
+      lost q:879:turnin (aim): xp 1.5, work 0s, walk 0s
+  18:46:24 course rested: q:97250:turnin rests for 30 s
+      numbers: strikes 0
+      rested q:97250:turnin (?)
+  18:46:24 aim kept: holding the line it took (49 polls in a row)
+      numbers: age 0, best 18, later 18, limit 15, lines 2, margin 1.3, release 1.5, secs 0, stops 4, trigger 3
+      won q:97250:turnin (aim): xp 1.5, work 0s, walk 0s, chain 18, score 18
+      lost q:879:turnin (aim): xp 1.5, work 0s, walk 0s
+  18:45:59 aim aim done quest 97250: took a line
+      numbers: age 0, best 18, later 18, limit 15, lines 2, margin 1.3, release 1.5, secs 0, stops 4, trigger 3
+      won q:97250:turnin (aim): xp 1.5, work 0s, walk 0s, chain 18, score 18
+      lost q:879:turnin (aim): xp 1.5, work 0s, walk 0s
+      wrote: step 24, quest 97250, goal turnin, line turnin, 114 yd away
+Step reorder: on · live step 23 (guide step 34) · on screen the live step · flight
+Reorder XP: best order 19 23 pays 0.0 s sooner · an XP point waits 31 s against the guide's 31 s · measured 4770 s ago
+Reorder needs: a saving of 20 s to show a step, 30 s more to switch, under 5 s to go back
+Reorder window: step 23 (guide step 34), 1 quest
+Take nearby objectives: on · up to 15 s of extra walking · the arrow is aimed elsewhere (a row, a click or the guide's pick) (4 s ago)
+Arrow follows: a trip: Next stop to Festival Talespinner
+Objective 1: quest 1221 · worth 2.8% of a level · 1.2 a minute, 406.9 s extra · starts the best path
+Objective 2: quest 1221 · worth 2.8% of a level · 1.2 a minute, 406.9 s extra · lost: its path adds 406.9 s, over the limit of 15 s
+Objective 3: quest 1221 · worth 2.8% of a level · 1.2 a minute, 408.3 s extra · lost: its path adds 408.3 s, over the limit of 15 s
+Best path: starts with objective 1 · scores 1.2 a minute, 406.9 s extra · takes at 3.0, lets go under 1.5, a swap needs 1.3 times as much
+Level pace: level 29, 10.3% into it · 0 XP/h now, 9222 for the session · 4h 18m to level at that rate · 0.3% rested
+Session: 139:56 long · 21508 XP · 10 quests · 54 kills · 79:30 a level so far
+Averages: a kill pays 64 XP · a quest pays 1818 XP
+XP counters: 65 XP events heard this session, the last 54:54 ago
+Guide pace: On pace for level 29.9 by step 37
+Guide pace numbers: target level 27 at step 37 (guide step 48) · the steps up to it leave you at level 29.96 · 0.00 levels short (0 bars, 0 XP) · kind end
+Autopilot: on
+Deathskips: setting off · in force no · no route planner plans a death
+Route advice: on · card is quiet: Autopilot decides (Hands off with Autopilot)
+Improved guide order: on, applied to 9 guide(s) when the guides were read in
+Guide order, applied at load: forever/horde/03-silverpine-forest, 1 run(s) moved
+Guide order, applied at load: forever/horde/07-ashenvale, 1 run(s) moved
+Guide order, applied at load: forever/horde/30-40/03-stranglethorn-vale, 2 run(s) moved
+Guide order, applied at load: forever/horde/30-40/05-arathi-highlands, 1 run(s) moved
+Guide order, applied at load: forever/horde/40-50/01-stranglethorn-vale, 1 run(s) moved
+Guide order, applied at load: forever/horde/40-50/04-tanaris, 2 run(s) moved
+On the way: 29 While you're here candidates, 0 from steps the route passed · passed quests on the way on · flight step shown on
+Last line taken: quest 1221 (later), 0 s · no toast: Autopilot decides: the arrow and the Route now strip say where the route goes
+Route cues: none showing · strip held 2 s · arrow color from 3 s of extra walking · toast over 10 s and 2% of a level
+Advice: on · 2 in the log: 2 taken, 0 skipped, 0 timed out, 0 let go, 0 replaced, 0 open
+Advice 2, 35 s ago: course from nextstop, reason nothing, place zone:1454, the guide's stop step 34 goal 1, 475 s away, 3 stops, words shown · take after 0 s
+Advice 1, 11:55 ago: course from nextstop, reason nothing, place hub:1413:4, the guide's stop step 34 goal 1, 398 s away, 1 stops, words shown · take after 0 s
+Land speed: on · run speed now 7.0 yd/s · kept on land 7.0 yd/s (90 readings, 32 faster than a plain run) · the latest 7.0 yd/s held 4 readings in a row, the median counts until it holds 8 · the planner counts a plain run, 7.0 yd/s
+Planner cost (ms; a slow run is over 4 ms):
+  While-here poll: 16722 runs, 0.33 ms each, longest 140.57 ms, 27 slow
+  reorder poll: 16722 runs, 0.08 ms each, longest 10.52 ms, 1 slow
+Build stamp: fd1db753b
+Finished quests: 282 · ids and ranges
+  23, 27-28, 30-31, 235, 356, 421-425, 429-430, 435, 437-441, 447, 449-451, 477-479,
+  481-482, 493, 496, 498-499, 501-502, 516, 527-529, 546, 549, 742-753, 755, 757, 761,
+  763-769, 771-773, 775-776, 780-781, 819, 832-833, 843-846, 848-853, 855, 858, 860-861,
+  863, 865, 867, 869-872, 875-883, 885-887, 890-896, 898-903, 905-906, 914, 959, 962,
+  1013-1014, 1098, 1130, 1358-1359, 1486-1487, 1489-1492, 1656, 3094, 3221, 3261, 3281,
+  3366, 3369, 3376, 3921-3923, 4921, 5041, 5052, 5722-5730, 5761, 5922, 5930, 5932, 6002,
+  6126, 6361-6364, 6382-6383, 6503, 6541, 6544, 6563-6564, 6641, 6981, 76156, 91920-91921,
+  92401, 92421-92422, 92706, 95189, 95204, 95216, 95805, 95883-95885, 95981, 95998, 96031,
+  96047, 96050, 96056, 96101, 96130, 96604-96608, 96626-96630, 96634, 96638, 96646, 96652,
+  96655-96656, 96658-96659, 96661, 97003, 97250, 97253, 97288-97292, 97485, 97903-97904,
+  97906, 97908, 97919-97920, 97922, 97924, 97931-97932, 97934, 97936, 97942-97943, 97946,
+  97949, 97955-97956, 97958, 97960, 97965, 97967, 97969, 97971, 98093-98094, 98251-98252,
+  98289, 98340-98342, 98362, 98393-98394, 98396-98397, 98404-98405, 98424, 98427, 98430,
+  98731, 98738-98739, 99079-99082, 99101, 99108, 99156, 99411, 99582
+Routing settings: behavior.whileHere=on behavior.whileHereRadius=180 behavior.whileHereTurnins=on
+  behavior.whileHereTurninSeconds=20 behavior.whileHereAim=on behavior.whileHereAimSeconds=15
+  behavior.whileHereDungeons=on behavior.whileHereFlights=on behavior.whileHereGather=off
+  behavior.whileHereVendors=on behavior.stepReorder=on behavior.skipSlow=on behavior.skipGrey=on
+  behavior.dungeons=skip behavior.groupQuests=ask behavior.rareDrops=hide behavior.lostQuests=ask
+  behavior.routeChoice=recommended nav.routeStyle=balanced nav.navRouting=on nav.travel=on
+Polestar 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
+Tauren Druid · level 29 (10%) · Horde
+Guide: The Barrens & Stonetalon Mountains (forever/horde/04-the-barrens) · pack Polestar Guides ...
+[planned: 0 feeder steps, ~0 min]
+Step 23 of 38 (guide step 34): Malaka'jin · Stonetalon Mountains
+[>] Accept “Jin'Zil's Forest Magic” · quest 1058 · npc 3995 · map 1442 @74.48,97.81 live
+Arrow: Festival Talespinner · a trip: Next stop to Festival Talespinner map 1454 @42.80,35.00
+Where: The Barrens, The Merchant Coast · map 1413 @63.83,36.05 live · height zero
+Routes: balanced
+Travel: Fly to Orgrimmar 3:34 · Festival Talespinner 0:51
+While here: none · radius 180 yd · hand-ins 20 s · 29 candidates · nearest quest 1221, sell or repair, 187 yd: another step in view
+Errors: none
+Quest log 20/40: 1221 0/4, 97538 0/1, 1483 done, 79007 done, 1153 0/1, 4881 done, 1131 0/1, 216 0/2, 6462 0/1, 25 0/2, 6441 0/1, 6504 0/3, 6565 0/1, 6921 0/1, 96986 0/1, 98095 1/3, 532 0/4, 567 3/4...
