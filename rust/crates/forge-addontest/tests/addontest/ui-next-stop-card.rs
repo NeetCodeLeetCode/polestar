@@ -1274,11 +1274,7 @@ fn an_unseen_quest_is_never_a_reason_to_go() {
 		emit(r)"#
 		),
 	);
-	assert_eq!(
-		out,
-		json!({ "merrow": { "quests": 1, "stops": 1 }, "block": "unseen", "lookup": false, "other": false, "inLog": false }),
-		"only the quest across the fields counts: {out}"
-	);
+	assert_eq!(out, json!({ "merrow": { "quests": 1, "stops": 1 }, "block": "unseen", "lookup": false, "other": false, "inLog": false }), "only the quest across the fields counts: {out}");
 }
 
 // A giver the trip reached and the player left with none of its quests taken (not there, or a no) counts for no place

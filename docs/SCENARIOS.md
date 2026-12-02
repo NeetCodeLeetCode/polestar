@@ -12,6 +12,7 @@ The bench ([BENCH.md](BENCH.md)) measures time and XP over whole runs. A scenari
 | `tests/lua/scenario_rules.lua` | The rules. One `SCN.rule(name, doc, fn)` each. |
 | `rust/crates/forge-addontest/src/scenario.rs` | The Rust side: the world, the test guides, `play`, `played`, `check`. |
 | `rust/crates/forge-addontest/tests/addontest/scenario-*.rs` | The scenarios and the tests of the rules: `routes`, `cards`, `hardcore`, `free` and `advice`. |
+| `rust/crates/forge-addontest/tests/addontest/dungeons-pickup.rs` (`random_evenings_with_a_pick_up_guide_...`) | Random evenings with a dungeon pick-up guide. After each act it checks that no tab is open twice, the active guide has a tab, the step is in range, a guide never steps back, and no dungeon card comes up while the player is busy. It reads `SCENARIO_SEEDS`, `SCENARIO_SCALE` and `SCENARIO_KEEP_GOING`. |
 | `tools/lib/report-rules.js`, `tools/check-report.js` | The rules a pasted routing report can show. |
 
 The tests run with the other addon tests: `cd rust && cargo test -p forge-addontest --test addontest scenario_routes`.

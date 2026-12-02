@@ -623,10 +623,12 @@ fn quests_taken_while_the_trip_waits_leave_nothing_to_go_on_for() {
 // away, for 30 s. The trip must not let go and come back each second.
 #[test]
 fn a_guide_goal_flickering_between_two_quests_at_the_giver_does_not_ping_pong_the_arrow() {
-	let mut events = String::from(r#"{
+	let mut events = String::from(
+		r#"{
 		{ at = 17, when = "trip", kind = "call", name = "at Scout Merrow", fn = function() ADV.to("Scout Merrow", 0, 0.5) end },
 		{ at = 18, kind = "stand", secs = 40 },
-"#);
+"#,
+	);
 	for i in 0..30 {
 		let (q, name) = if i % 2 == 0 { (7999, "another quest") } else { (7101, "the trip's own quest") };
 		events += &format!("\t\t{{ at = {}, kind = \"call\", name = \"the guide's goal: {name}\", fn = function() ADV.fakeGoal({q}, \"Scout Merrow\") end }},\n", 19 + i);
@@ -825,7 +827,8 @@ fn random_evenings_with_back_keep_the_five_promises() {
 	let mut failed = Vec::new();
 	let mut plays = 0;
 	for (world, guide, extra) in [("Hale", "test/far", HALE), ("Merrow", "test/fields", MERROW), ("Hale holiday", "test/far", "ADV.PLACE = { 7110 }")] {
-		let extra = if world == "Hale holiday" { format!("stub.world.completed[7110] = nil\n{}", HOLIDAY.replace("[7101] = true, [7102] = true, [7103] = true", "[7110] = true")) } else { extra.to_string() };
+		let extra =
+			if world == "Hale holiday" { format!("stub.world.completed[7110] = nil\n{}", HOLIDAY.replace("[7101] = true, [7102] = true, [7103] = true", "[7110] = true")) } else { extra.to_string() };
 		for seed in seeds(16) {
 			let (count, secs) = (scale(10), scale(200));
 			let events = format!("ADV.fuzz({seed}, {{ count = {count}, seconds = {secs}, kinds = {kinds}, xlo = 10, xhi = 90, ylo = 10, yhi = 90 }})");
@@ -842,4 +845,3 @@ fn random_evenings_with_back_keep_the_five_promises() {
 		panic!("{} of {plays} evenings broke a promise:\n{}\n\nthe first in full:\n{}", failed.len(), heads.join("\n"), failed.join("\n\n"));
 	}
 }
-
