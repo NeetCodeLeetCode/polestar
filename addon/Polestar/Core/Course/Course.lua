@@ -44,6 +44,9 @@
 --           verdict  "won" | "lost" | "held" | "first" | "later"
 --   score   the numbers of the choice as a whole (best, saved, base, cost, later, limit ...)
 --   wrote   what was written, filled by the Course from `arg` and `detail.wrote`: { step, quest, kind, released }
+--   Course.Back(why)                 the player said "back to the guide" (a Back press, Nav.BackToGuide): no planner
+--                                    starts a trip until the player's level or zone changes, or Course.BACK_SECS pass
+--   Course.BackHolds() -> holds, back   whether that Back still holds, and { level, zone, at, why }
 --   Course.Holder() -> { who, what, since } | nil   the claim now
 --   Course.Head() -> { who, what, since, why, step, quest, kind, line, yards } | nil   where the Course leads now and why
 --                                    (a copy of the holder's last move; the same with the log or the claims switched off)
@@ -205,11 +208,46 @@ function Course.Head()
 	return { who = c.who, what = c.what, since = c.since, why = c.why, step = w.step, quest = w.quest, kind = w.kind, line = w.line, yards = w.yards }
 end
 
+-- The player's Back: a no to every planner's trip, not only to the one place it led to. Before, Next stop recorded the
+-- Back for one place from its own notice only, so a Back on the banner was not heard and the next look sent the arrow
+-- to another place 20 seconds later (the routing report of 2026-12-02). It holds until the player's situation changes:
+-- a new level or a new zone, or BACK_SECS.
+Course.BACK_SECS = 1800
+local back -- { level, zone, at, why }
+
+local function situation()
+	local C = ns.Compat
+	local level = C and C.GetPlayerInfo and C.GetPlayerInfo().level or (UnitLevel and UnitLevel("player")) or nil
+	local zone = C and C.GetUnitZone and C.GetUnitZone("player") or nil
+	return level, zone
+end
+
+function Course.Back(why)
+	local level, zone = situation()
+	back = { level = level, zone = zone, at = now(), why = why }
+	if claim and claim.who ~= Course.PLAYER then claim = nil end
+	record(Course.PLAYER, "trip", nil, why or "Back to the guide", "released", nil, nil)
+end
+
+function Course.BackHolds()
+	if not back then return false end
+	local level, zone = situation()
+	if back.level == level and back.zone == zone and now() - back.at < Course.BACK_SECS then return true, back end
+	back = nil
+	return false
+end
+
 function Course.Move(who, what, arg, why, apply, alive, detail)
 	local release = arg == nil
 	local held = Course.Holder()
 	if not release and who ~= Course.PLAYER and held and held.who ~= who and Course.ClaimsOn() then
 		record(who, what, arg, why, "refused", held.who, detail)
+		return false
+	end
+	-- A planner's trip after the player's Back waits for a new level or zone, with the claims on or off: a Back is the
+	-- player's word, as a Go is.
+	if not release and who ~= Course.PLAYER and what == "trip" and Course.BackHolds() then
+		record(who, what, arg, why, "refused", Course.PLAYER, detail)
 		return false
 	end
 	-- The step on screen changes because of this planner: the routing report's step log says so, not only who ran it.
@@ -347,13 +385,16 @@ end
 
 function Course.Clear()
 	Course.ClearLog()
-	claim = nil
+	claim, back = nil, nil
 	for k in pairs(rests) do rests[k] = nil end
 	for k in pairs(strikes) do strikes[k] = nil end
 end
 
 -- A Recalibrate chooses again from scratch: nobody holds the arrow and nothing rests.
 ns.On("RECALIBRATED", function()
-	claim = nil
+	claim, back = nil, nil
 	for k in pairs(rests) do rests[k] = nil end
 end)
+
+-- Every "Back to the guide" the player presses goes through Nav.BackToGuide, which fires NAV_BACK.
+ns.On("NAV_BACK", function(why) Course.Back(why) end)

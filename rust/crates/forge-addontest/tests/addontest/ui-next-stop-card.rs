@@ -1068,3 +1068,87 @@ fn the_quest_databases_holiday_flag_counts_when_the_codex_has_none() {
 			other = Lk.QuestBlock(Polestar.Codex.Quest(7102), p) or false })"#);
 	assert_eq!(out, json!({ "before": false, "after": "holiday", "other": false }));
 }
+
+// The player's Back is a no to every planner's trip (Course.Back), whichever Back it was: the banner's, the arrow's
+// menu, the journey's or the notice's. It holds until the level or the zone changes. The user's report of 2026-12-02:
+// a Back on the banner was not heard, and 20 seconds later Next stop sent the arrow to another place.
+#[test]
+fn a_back_on_the_banner_holds_every_place_until_a_new_level() {
+	let out = run(r#"
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		look()
+		local function state()
+			local t = Polestar.Nav.Trip()
+			local last = Polestar.Course.Last("trip")
+			return { trip = t and t.name or false, refused = last and last.result == "refused" or false }
+		end
+		local r = { first = state() }
+		Polestar.Nav.BackToGuide(); stub.advance(1)
+		r.back = state()
+		-- The place it went to is done, and another one opens: Marshal Hale's quest.
+		w.complete({ 7101, 7102, 7103, 7104 })
+		w.completed[7110] = nil
+		stub.fire("QUEST_LOG_UPDATE")
+		stub.advance(610); look(); stub.advance(1)
+		r.later = state()
+		r.holds = Polestar.Course.BackHolds()
+		w.level = 21; stub.fire("PLAYER_LEVEL_UP"); stub.advance(2); look(); stub.advance(1)
+		r.level = state()
+		emit(r)"#);
+	assert_eq!(out["first"]["trip"], "Scout Merrow", "{out}");
+	assert_eq!(out["back"]["trip"], false, "{out}");
+	assert_eq!(out["later"]["trip"], false, "the Back holds ten minutes on, for another place too: {out}");
+	assert_eq!(out["holds"], true, "{out}");
+	assert_eq!(out["level"]["trip"], "Marshal Hale", "a new level ends the hold: {out}");
+}
+
+// A planner's trip is refused while the Back holds, whoever asks (Course.Move "trip"); the player's own Go is not.
+#[test]
+fn the_course_refuses_a_planners_trip_after_back_and_never_the_players() {
+	let out = run(r#"
+		local C = Polestar.Course
+		local ran = {}
+		C.Back("a test Back")
+		local planner = C.Move("trip", "trip", { name = "x" }, "a planner", function() ran.planner = true return true end)
+		local player = C.Move("player", "trip", { name = "x" }, "the player's Go", function() ran.player = true return true end)
+		emit({ planner = planner, player = player, ran = ran, last = C.Last("trip").result })"#);
+	assert_eq!(out, json!({ "planner": false, "player": true, "ran": { "player": true }, "last": "refused" }));
+}
+
+// On the trip, a goal of the trip's own quests is the trip's work, not "the guide first": the trip does not let go of
+// the arrow for it. And a trip that waited for the guide goes on only while its place still has a quest to take, and
+// as the planner's move, not as the player's Go. The report of 2026-12-02: trip, aim, guide, trip in 50 seconds.
+#[test]
+fn the_trips_own_quest_is_not_the_guide_first_and_a_paused_trip_goes_on_only_for_quests_left() {
+	let out = run(r#"
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		look()
+		local real = E.GetWaypoint
+		local fake
+		E.GetWaypoint = function() return fake or real() end
+		local r = { first = Polestar.Nav.Trip() and Polestar.Nav.Trip().name or false }
+		-- The arrow's goal is the accept of a quest the trip is for, at the giver the player stands by.
+		w.moveTo(9002, 60, 41)
+		fake = { kind = "accept", quest = 7101, map = 9002, x = 60, y = 40, label = "Accept Merrow's Errand" }
+		stub.advance(2)
+		r.own = Polestar.Nav.Trip() ~= nil
+		-- A goal of another quest right here: the guide first, the trip waits.
+		fake = { kind = "accept", quest = 7999, map = 9002, x = 60, y = 41, label = "Accept another" }
+		stub.advance(2)
+		r.waits = Polestar.Nav.Trip() ~= nil
+		-- Meanwhile every quest of the place is taken; the guide's goal is done.
+		for _, q in ipairs({ 7101, 7102, 7103, 7104 }) do w.accept(q, {}, "Quest " .. q) end
+		stub.fire("QUEST_LOG_UPDATE")
+		fake = nil
+		stub.advance(3)
+		r.after = Polestar.Nav.Trip() ~= nil
+		emit(r)"#);
+	assert_eq!(out["first"], "Scout Merrow", "{out}");
+	assert_eq!(out["own"], true, "the trip's own quest does not end the trip: {out}");
+	assert_eq!(out["waits"], false, "another quest's goal right here comes first: {out}");
+	assert_eq!(out["after"], false, "nothing is left at the place, so the trip does not come back: {out}");
+}

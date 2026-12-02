@@ -314,7 +314,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		local fight = InCombatLockdown and InCombatLockdown()
 		local items = {}
 		if ns.Nav.Trip() then
-			items[1] = { text = L["Back to the guide"], icon = "chevron-left", onClick = function() ns.Nav.EndTrip() end }
+			items[1] = { text = L["Back to the guide"], icon = "chevron-left", onClick = function() ns.Nav.BackToGuide() end }
 			items[2] = { separator = true }
 		end
 		for _, e in ipairs(Nearby.MenuItems()) do
