@@ -87,8 +87,10 @@ to `out`. The offer shape is in `Core/Course/Sources.lua`. A source never writes
 ## Standing
 
 `Course.Standing` (Core/Course/Standing.lua) is where the level facts of a guide are read once: `Level` says "ahead",
-"in", "past" or "outgrown"; `InReach` says whether a guide may start a character (the returning-character pick,
-Core/Reroute.lua); `Leads` says whether the open guide leads on in the zone the player stands in (the Next stop card
+"in", "top", "past" or "outgrown". `Fits` ("in" or "top") says that the guide is the plan, so its zone comes first for
+Next stop. `Behind` ("past" or "outgrown") says that the guide for the level is weighed against it. No caller compares
+levels itself, so no level falls between the two rules. `InReach` says whether a guide may start a character (the
+returning-character pick, Core/Reroute.lua). `Leads` says whether the open guide leads on in the zone the player stands in (the Next stop card
 hides while it does). The routing report prints `Course standing` for the open guide. No writes. The Start guide card
 and the rejoin card still render their own text from the picks of Reroute.
 

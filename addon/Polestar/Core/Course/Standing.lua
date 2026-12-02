@@ -4,10 +4,15 @@
 --
 --   Standing.Level(g, player, E, G) -> state, lo, top      E, G: the Engine and the guide registry (default: the addon's)
 --       state  "ahead"     the guide starts more than Standing.AHEAD levels above the character
---              "in"        the character is in the guide's range
---              "past"      the character is at or above the guide's top level, not yet outgrown
+--              "in"        the character is in the guide's range, below its top level
+--              "top"       the character is at the guide's top level: its last quests still fit
+--              "past"      the character is above the guide's top level, not yet outgrown
 --              "outgrown"  Engine.Outgrown: the guide is behind the character (a class guide waits for its spells)
 --       lo, top  the guide's levels for the character's faction (nil without a range)
+--   Standing.Fits(state) -> bool     "in" or "top": the guide is the plan, and its zone comes first (Next stop)
+--   Standing.Behind(state) -> bool   "past" or "outgrown": the guide for the level is weighed against it
+--       Every reader of a guide's level asks these two, so no level falls between them (the routing review of
+--       2026-12-02, finding 5: at the top level neither rule held).
 --   Standing.InReach(g, player, E, G) -> bool    the guide may start a character: not "ahead", not "outgrown"
 --   Standing.Leads(g, player, wp, zone, E) -> fits, code
 --       Whether the guide leads on here: it is not outgrown and its arrow `wp` (a waypoint with a map) is in the zone
@@ -31,9 +36,13 @@ function Standing.Level(g, player, E, G)
 	local level = player.level or 1
 	if (E or ns.Engine).Outgrown(g, player) then return "outgrown", lo, top end
 	if lo and lo > level + Standing.AHEAD then return "ahead", lo, top end
-	if top and level >= top then return "past", lo, top end
+	if top and level > top then return "past", lo, top end
+	if top and level == top then return "top", lo, top end
 	return "in", lo, top
 end
+
+function Standing.Fits(state) return state == "in" or state == "top" end
+function Standing.Behind(state) return state == "past" or state == "outgrown" end
 
 function Standing.InReach(g, player, E, G)
 	local state = Standing.Level(g, player, E, G)
