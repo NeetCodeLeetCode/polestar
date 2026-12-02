@@ -204,9 +204,10 @@ local function arrowKeyOf(f) return f.arrow and f.arrow.key or "none" end
 
 -- One line of a frame for a failure's trace.
 local function line(f)
-	return ("%6.1f  at %.1f,%.1f  arrow %s (%s yd)  held %s  strip %s%s%s%s"):format(
-		f.t, f.x, f.y, arrowKeyOf(f), f.dist and ("%d"):format(f.dist) or "-", f.held and f.held.key or "-", f.strip and "yes" or "no",
-		f.combat and "  combat" or "", f.dead and "  dead" or "", f.taxi and "  flying" or "")
+	return ("%6.1f  at %.1f,%.1f  arrow %s%s (%s yd)  held %s  strip %s%s%s%s%s"):format(
+		f.t, f.x, f.y, arrowKeyOf(f), f.arrow and f.arrow.quest and (" q" .. f.arrow.quest) or "", f.dist and ("%d"):format(f.dist) or "-",
+		f.held and f.held.key or "-", f.strip and "yes" or "no",
+		f.combat and "  combat" or "", f.dead and "  dead" or "", f.taxi and "  flying" or "", f.freePin and ("  pin q" .. f.freePin) or "")
 end
 
 -- EVENTS: what the kit does at `at` seconds. Each takes the state S and its own event e.
@@ -245,11 +246,19 @@ function EVENTS.abandon(S, e)
 	S.closed[e.quest] = S.now
 	stub.fire("QUEST_LOG_UPDATE")
 end
--- { kind = "skip" }: the player presses Skip on the Route now strip (the held line goes for good).
+-- { kind = "skip" }: the player presses the Skip that is on screen. With Autopilot on that is the Route now strip's
+-- (the line goes for good); with it off it is the toast's (the line is muted near here, not for good), so only the
+-- first is a promise the rule `skipped-line-stays-gone` can hold.
 function EVENTS.skip(S)
 	local held = E.HeldLine and E.HeldLine()
 	local q = held and questOf(held.goal)
-	if E.SkipHeldLine(true) and q then S.skipped[q] = S.now end
+	local forever = Polestar.Hands ~= nil and Polestar.Hands.On() == true
+	if E.SkipHeldLine(forever) and q then
+		-- Either skip lets the line go on purpose (`pressed`); only the strip's goes for good (`skipped`).
+		S.pressed = S.pressed or {}
+		S.pressed[q] = S.now
+		if forever then S.skipped[q] = S.now end
+	end
 end
 -- { kind = "set", key = "behavior.fastestXp", value = true }
 function EVENTS.set(S, e)
@@ -257,8 +266,12 @@ function EVENTS.set(S, e)
 	Polestar.Set(e.key, e.value)
 	stub.advance(0.05)
 end
--- { kind = "call", fn = function(S) ... end }: anything else.
-function EVENTS.call(S, e) e.fn(S) end
+-- { kind = "call", fn = function(S) ... end }: anything else. `acts = true` says the player did it on purpose (a pin, a
+-- quest left out, a quest taken): the route looks again and the arrow may turn, as after a setting.
+function EVENTS.call(S, e)
+	if e.acts then S.settingAt = S.now end
+	e.fn(S)
+end
 
 SCN.EVENTS = EVENTS
 
@@ -434,11 +447,11 @@ function SCN.play(o)
 end
 
 -- The violations as plain values for emit: { "rule at 12.5s: message" ... }
-function SCN.report(result, around)
+function SCN.report(result, around, after)
 	local out = {}
 	for _, v in ipairs(result.violations) do
 		out[#out + 1] = ("%s at %.1fs: %s"):format(v.rule, v.t, v.msg)
-		if around then out[#out + 1] = result.trace(v.t - around, v.t + 2) end
+		if around then out[#out + 1] = result.trace(v.t - around, v.t + (after or 2)) end
 	end
 	if #out > 0 then out[#out + 1] = "the events:\n" .. SCN.describe(result.events) end
 	return out
@@ -476,9 +489,9 @@ function SCN.describe(events)
 	local out = {}
 	for _, e in ipairs(events) do
 		local parts = {}
-		for k, v in pairs(e) do if k ~= "at" and k ~= "kind" and type(v) ~= "function" then parts[#parts + 1] = k .. "=" .. tostring(v) end end
+		for k, v in pairs(e) do if k ~= "at" and k ~= "kind" and k ~= "name" and k ~= "acts" and type(v) ~= "function" then parts[#parts + 1] = k .. "=" .. tostring(v) end end
 		table.sort(parts)
-		out[#out + 1] = ("%5.1fs %s %s"):format(e.at, e.kind, table.concat(parts, " "))
+		out[#out + 1] = ("%5.1fs %s %s"):format(e.at, e.name or e.kind, table.concat(parts, " "))
 	end
 	return table.concat(out, "\n")
 end

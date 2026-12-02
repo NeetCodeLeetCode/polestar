@@ -27,7 +27,8 @@ SCN.rule("no-release-at-target",
 		if not (p and p.held and p.arrow and not f.held) then return end
 		if p.step ~= f.step then return end -- the guide moved on
 		local q = p.held.quest
-		if q and (S.closed[q] or S.skipped[q]) and (S.closed[q] or S.skipped[q]) >= p.t - 1 then return end -- done or skipped
+		local ended = q and (S.closed[q] or S.skipped[q] or (S.pressed and S.pressed[q]))
+		if ended and ended >= p.t - 1 then return end -- done, or the player pressed Skip
 		local d = SCN.reach(p, f.x, f.y)
 		if d and d <= SCN.AT then
 			return ("the arrow let go of %s while the player was %d yd from its ground and its work was open"):format(p.held.key, math.floor(d))

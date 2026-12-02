@@ -257,18 +257,18 @@ const FREE_FUZZ: &str = r#"
 local function quest(r) return FREE_QUESTS[r(1, #FREE_QUESTS)] end
 function SCN.FUZZ.pin(r, at)
 	local q = quest(r)
-	return { { at = at, kind = "call", fn = function() if stub.world.log[q] then F.Pin(q, true) end end } }
+	return { { at = at, kind = "call", name = "pin " .. q, acts = true, fn = function() if stub.world.log[q] then F.Pin(q, true) end end } }
 end
 function SCN.FUZZ.unpin(r, at)
-	return { { at = at, kind = "call", fn = function() local q = F.Pinned(); if q then F.Pin(q, false) end end } }
+	return { { at = at, kind = "call", name = "unpin", acts = true, fn = function() local q = F.Pinned(); if q then F.Pin(q, false) end end } }
 end
 function SCN.FUZZ.leaveout(r, at)
 	local q = quest(r)
-	return { { at = at, kind = "call", fn = function() if stub.world.log[q] then F.LeaveOut(q, true) end end } }
+	return { { at = at, kind = "call", name = "leave out " .. q, acts = true, fn = function() if stub.world.log[q] then F.LeaveOut(q, true) end end } }
 end
 function SCN.FUZZ.take(r, at)
 	local q = quest(r)
-	return { { at = at, kind = "call", fn = function() take(q) end } }
+	return { { at = at, kind = "call", name = "take " .. q, acts = true, fn = function() take(q) end } }
 end
 function SCN.FUZZ.pick(r, at)
 	local rule = ({ "near", "xp", "balanced" })[r(1, 3)]
@@ -300,11 +300,11 @@ Polestar.Compat.AskAbandonQuest = function(q) ASKED = q; return true end
 /// answers the card (acts, keeps or leaves it, or closes it).
 const ADVICE_FUZZ: &str = r#"
 local function quest(r) return ADVICE_QUESTS[r(1, #ADVICE_QUESTS)] end
-local function at(secs, fn) return { { at = secs, kind = "call", fn = fn } } end
-function SCN.FUZZ.levelup(r, secs) return at(secs, function() if stub.world.level < 60 then stub.world.setLevel(stub.world.level + 1) end end) end
-function SCN.FUZZ.zone(r, secs) return at(secs, function() stub.fire("ZONE_CHANGED_NEW_AREA") end) end
-function SCN.FUZZ.later(r, secs) return at(secs, function() stub.now = stub.now + 700 end) end
-function SCN.FUZZ.reload(r, secs) return at(secs, function() RAC.Reload() end) end
+local function at(secs, fn, name) return { { at = secs, kind = "call", name = name, fn = fn } } end
+function SCN.FUZZ.levelup(r, secs) return at(secs, function() if stub.world.level < 60 then stub.world.setLevel(stub.world.level + 1) end end, "level up") end
+function SCN.FUZZ.zone(r, secs) return at(secs, function() stub.fire("ZONE_CHANGED_NEW_AREA") end, "zone") end
+function SCN.FUZZ.later(r, secs) return at(secs, function() stub.now = stub.now + 700 end, "700 s later") end
+function SCN.FUZZ.reload(r, secs) return at(secs, function() RAC.Reload() end, "reload") end
 function SCN.FUZZ.take(r, secs)
 	local q = quest(r)
 	return at(secs, function(S)
@@ -312,20 +312,20 @@ function SCN.FUZZ.take(r, secs)
 		stub.world.accept(q, ADVICE_OBJ[q])
 		S.taken = S.taken or {}
 		S.taken[q] = GetTime()
-	end)
+	end, "take " .. q)
 end
 function SCN.FUZZ.detour(r, secs)
 	local q, v = quest(r), r(10, 600)
-	return at(secs, function() DETOUR[q] = v end)
+	return at(secs, function() DETOUR[q] = v end, "detour " .. q .. " " .. v)
 end
 function SCN.FUZZ.progress(r, secs)
 	local q = quest(r)
 	local n = r(1, ADVICE_OBJ[q][1])
-	return at(secs, function() if stub.world.log[q] then stub.world.progress(q, 1, n) end end)
+	return at(secs, function() if stub.world.log[q] then stub.world.progress(q, 1, n) end end, "progress " .. q .. " " .. n)
 end
 function SCN.FUZZ.finish(r, secs)
 	local q = quest(r)
-	return at(secs, function() if stub.world.log[q] then stub.world.finish(q) end end)
+	return at(secs, function() if stub.world.log[q] then stub.world.finish(q) end end, "finish " .. q)
 end
 function SCN.FUZZ.answer(r, secs)
 	local pick = r(1, 4)
@@ -346,7 +346,7 @@ function SCN.FUZZ.answer(r, secs)
 		else
 			CT.Hide() -- closing is no answer
 		end
-	end)
+	end, "answer " .. pick)
 end
 "#;
 
@@ -365,6 +365,52 @@ guide("test/merrow", { title = "Merrow", zone = 9002, lo = 18, hi = 25 }, 9002, 
 guide("test/fields", { title = "Fields", zone = 9002, lo = 18, hi = 25 }, 9002, 90, 90)
 "#;
 
+/// The seeds a random-evening test plays: `1..=default`, or the range named by SCENARIO_SEEDS (`1-500` or `40`, which
+/// means `1-40`). The default keeps CI quick; the variable is how a thread hunts for faults on more seeds.
+pub fn seeds(default: u32) -> std::ops::RangeInclusive<u32> {
+	let Ok(v) = std::env::var("SCENARIO_SEEDS") else { return 1..=default };
+	let n = |s: &str| s.trim().parse::<u32>().ok();
+	match v.split_once('-') {
+		Some((a, b)) => match (n(a), n(b)) {
+			(Some(a), Some(b)) if a <= b => a..=b,
+			_ => 1..=default,
+		},
+		None => n(&v).map_or(1..=default, |b| 1..=b),
+	}
+}
+
+/// `n` times SCENARIO_SCALE (default 1): the way to play longer evenings with more events than CI does.
+pub fn scale(n: u32) -> u32 {
+	n * std::env::var("SCENARIO_SCALE").ok().and_then(|v| v.trim().parse::<u32>().ok()).filter(|k| *k >= 1).unwrap_or(1)
+}
+
+/// Collects what the seeds of a random-evening test found. A failure stops the test at once, unless SCENARIO_KEEP_GOING
+/// is set: then every seed plays, and `finish` lists each failing seed with its first fault line.
+#[derive(Default)]
+pub struct Hunt(Vec<(String, String)>);
+
+impl Hunt {
+	pub fn seed(&mut self, label: &str, broke: &[String]) {
+		if broke.is_empty() {
+			return;
+		}
+		let full = format!("{label}:\n{}", broke.join("\n"));
+		if std::env::var_os("SCENARIO_KEEP_GOING").is_none() {
+			panic!("{full}");
+		}
+		self.0.push((format!("{label}: {}", broke[0].lines().next().unwrap_or("")), full));
+	}
+
+	pub fn finish(self) {
+		if self.0.is_empty() {
+			return;
+		}
+		let head: Vec<&str> = self.0.iter().map(|(h, _)| h.as_str()).collect();
+		eprintln!("HUNT-FAILURES {}\n{}", self.0.len(), head.join("\n"));
+		panic!("{} seeds broke a rule:\n{}", self.0.len(), head.join("\n"));
+	}
+}
+
 /// Plays a scenario in the Elwynn scene and returns what the rules found, one line each (empty: nothing broke).
 /// `setup` is Lua run before the play (settings), `events` a Lua list of events (see tests/lua/scenario.lua),
 /// `seconds` the length. The failure line is followed by the frames around it.
@@ -379,13 +425,16 @@ pub fn played(guide: &str, setup: &str, options: &str, seconds: u32) -> Played {
 
 /// [`played`] in any scene.
 pub fn played_in(scene: &Scene, setup: &str, options: &str, seconds: u32) -> Played {
+	// SCENARIO_BEFORE and SCENARIO_AFTER: seconds of frames to print around a fault (default 6 and 2).
+	let secs = |name: &str, default: u32| std::env::var(name).ok().and_then(|v| v.trim().parse::<u32>().ok()).unwrap_or(default);
+	let (before, after) = (secs("SCENARIO_BEFORE", 6), secs("SCENARIO_AFTER", 2));
 	let script = [
 		scene.body.as_str(),
 		setup,
 		SCENARIO.as_str(),
 		"if SCN_CONFIG then SCN.config(SCN_CONFIG) end",
 		scene.after,
-		&format!("local r = SCN.play({{ quest = QUEST, seconds = {seconds}, {options} }}); emit(SCN.report(r, 6)); emit(r.stats)"),
+		&format!("local r = SCN.play({{ quest = QUEST, seconds = {seconds}, {options} }}); emit(SCN.report(r, {before}, {after})); emit(r.stats)"),
 	]
 	.join("\n");
 	let out = emitted(&RunAddon {

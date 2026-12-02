@@ -3,7 +3,7 @@
 //! careful player takes. The rules of tests/lua/scenario_rules.lua check every frame of simulated evenings with
 //! fights, deaths and flights.
 
-use forge_addontest::scenario::{deathskip_guide, played, played_in, Scene, HARDCORE};
+use forge_addontest::scenario::{deathskip_guide, played, played_in, scale, seeds, Hunt, Scene, HARDCORE};
 use serde_json::json;
 
 const DEATHSKIPS_ON: &str = r#"Polestar.Set("behavior.deathskips", true); stub.advance(0.6)"#;
@@ -19,23 +19,29 @@ fn a_softcore_character_who_chose_deathskips_is_led_to_the_die_step() {
 
 #[test]
 fn a_hardcore_character_is_never_led_to_a_deathskip_however_the_evening_goes() {
-	for seed in 1..=8 {
-		let options = format!("events = SCN.fuzz({seed}, {{ count = 6, seconds = 100, kinds = {{ \"fight\", \"wander\", \"stand\", \"fly\" }} }}), seed = {seed}");
-		let p = played(&deathskip_guide(), &format!("{HARDCORE}\n{DEATHSKIPS_ON}"), &options, 120);
+	let mut hunt = Hunt::default();
+	for seed in seeds(8) {
+		let (count, secs) = (scale(6), scale(100));
+		let options = format!("events = SCN.fuzz({seed}, {{ count = {count}, seconds = {secs}, kinds = {{ \"fight\", \"wander\", \"stand\", \"fly\" }} }}), seed = {seed}");
+		let p = played(&deathskip_guide(), &format!("{HARDCORE}\n{DEATHSKIPS_ON}"), &options, secs + 20);
 		assert_eq!(p.stats["kinds"]["die"], json!(null), "seed {seed}: {}", p.stats);
-		assert!(p.broke.is_empty(), "seed {seed}:\n{}", p.broke.join("\n"));
+		hunt.seed(&format!("seed {seed}"), &p.broke);
 	}
+	hunt.finish();
 }
 
 // Hardcore in the card world: the card stays a card and no trip goes by itself, whatever the player does.
 #[test]
 fn a_hardcore_evening_with_every_kind_of_event_breaks_no_rule() {
 	let setup = format!("E = Polestar.Engine\nE.SetGuide(\"test/fields\"); stub.advance(1)\nPolestar.Set(\"behavior.fastestXp\", true); stub.advance(1)\n{HARDCORE}");
-	for seed in 1..=12 {
-		let options = format!("events = SCN.fuzz({seed}, {{ count = 8, seconds = 200, xlo = 10, xhi = 90, ylo = 10, yhi = 90, kinds = {{ \"fight\", \"die\", \"fly\", \"wander\", \"stand\", \"autopilot\" }} }}), seed = {seed}");
-		let p = played_in(&Scene::cards(), &setup, &options, 240);
-		assert!(p.broke.is_empty(), "seed {seed}:\n{}", p.broke.join("\n"));
+	let mut hunt = Hunt::default();
+	for seed in seeds(12) {
+		let (count, secs) = (scale(8), scale(200));
+		let options = format!("events = SCN.fuzz({seed}, {{ count = {count}, seconds = {secs}, xlo = 10, xhi = 90, ylo = 10, yhi = 90, kinds = {{ \"fight\", \"die\", \"fly\", \"wander\", \"stand\", \"autopilot\" }} }}), seed = {seed}");
+		let p = played_in(&Scene::cards(), &setup, &options, secs + 40);
+		hunt.seed(&format!("seed {seed}"), &p.broke);
 	}
+	hunt.finish();
 }
 
 // The rules themselves, on frames made by hand.

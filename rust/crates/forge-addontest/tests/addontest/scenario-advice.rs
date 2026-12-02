@@ -4,7 +4,7 @@
 //! pacing (10 minutes apart, 2 an hour), once for each level, Keep it kept, no finished or fresh quest told to be
 //! abandoned, and no quest leaves the log unless the player closes it.
 
-use forge_addontest::scenario::{played_in, Scene, HANDS_OFF, HARDCORE};
+use forge_addontest::scenario::{played_in, scale, seeds, Hunt, Scene, HANDS_OFF, HARDCORE};
 
 // The advice on, in the guide next door (as ui-route-advice-card.rs). `extra` is more Lua.
 fn setup(extra: &str) -> String {
@@ -70,13 +70,16 @@ fn with_autopilot_on_no_card_asks_and_a_hardcore_character_keeps_it() {
 fn random_evenings_with_route_advice_break_no_rule() {
 	let kinds = r#"{ "levelup", "zone", "later", "later", "reload", "take", "take", "detour", "progress", "finish", "answer", "answer", "answer", "fight", "die", "fly", "stand" }"#;
 	let mut told = 0;
-	for seed in 1..=10 {
-		let options = format!("events = SCN.fuzz({seed}, {{ count = 40, seconds = 2300, kinds = {kinds}, xlo = 5, xhi = 30, ylo = 70, yhi = 95 }}), dt = 2, seed = {seed}");
-		let p = played_in(&Scene::advice(), &setup(""), &options, 2400);
-		assert!(p.broke.is_empty(), "seed {seed}:\n{}", p.broke.join("\n"));
+	let mut hunt = Hunt::default();
+	for seed in seeds(10) {
+		let (count, secs) = (scale(40), scale(2300));
+		let options = format!("events = SCN.fuzz({seed}, {{ count = {count}, seconds = {secs}, kinds = {kinds}, xlo = 5, xhi = 30, ylo = 70, yhi = 95 }}), dt = 2, seed = {seed}");
+		let p = played_in(&Scene::advice(), &setup(""), &options, secs + 100);
+		hunt.seed(&format!("seed {seed}"), &p.broke);
 		told += p.stats["advised"].as_u64().unwrap();
 	}
-	assert!(told >= 10, "the evenings barely showed a card ({told} in 10): they prove little");
+	hunt.finish();
+	assert!(told >= seeds(10).count() as u64, "the evenings barely showed a card ({told}): they prove little");
 }
 
 // The rules themselves, on frames made by hand.

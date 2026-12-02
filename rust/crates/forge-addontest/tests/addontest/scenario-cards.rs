@@ -3,7 +3,7 @@
 //! and the bar a new place must clear. A simulated evening of fights, deaths, flights and walks plays in the world of
 //! ui-next-stop-card.rs while the rules check every frame.
 
-use forge_addontest::scenario::{played_in, Scene, HARDCORE};
+use forge_addontest::scenario::{played_in, scale, seeds, Hunt, Scene, HARDCORE};
 use serde_json::json;
 
 // Autopilot's whole mode on, then one of the three ways the card world can look to the player:
@@ -44,13 +44,16 @@ fn a_hardcore_character_keeps_the_card_and_gets_no_trip_by_itself() {
 #[test]
 fn random_evenings_in_the_card_world_break_no_rule() {
 	let kinds = r#"{ "fight", "fight", "die", "fly", "wander", "stand" }"#;
+	let mut hunt = Hunt::default();
 	for (mode, guide, extra) in [("card", "test/far", CARD), ("hands off", "test/fields", ""), ("Hardcore", "test/fields", HARDCORE)] {
-		for seed in 1..=12 {
-			let options = format!("events = SCN.fuzz({seed}, {{ count = 8, seconds = 200, kinds = {kinds}, xlo = 10, xhi = 90, ylo = 10, yhi = 90 }}), seed = {seed}");
-			let p = played_in(&Scene::cards(), &setup(guide, extra), &options, 240);
-			assert!(p.broke.is_empty(), "{mode}, seed {seed}:\n{}", p.broke.join("\n"));
+		for seed in seeds(12) {
+			let (count, secs) = (scale(8), scale(200));
+			let options = format!("events = SCN.fuzz({seed}, {{ count = {count}, seconds = {secs}, kinds = {kinds}, xlo = 10, xhi = 90, ylo = 10, yhi = 90 }}), seed = {seed}");
+			let p = played_in(&Scene::cards(), &setup(guide, extra), &options, secs + 40);
+			hunt.seed(&format!("{mode}, seed {seed}"), &p.broke);
 		}
 	}
+	hunt.finish();
 }
 
 // Marshal Hale's quest 7110 is open again in Hale's Reach, and the open guide plays in Merrow Fields: the near hub is

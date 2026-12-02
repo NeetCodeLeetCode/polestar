@@ -4,7 +4,7 @@
 //! and turns it in, while the player pins a quest, leaves one out, takes another or walks off, and the rules of
 //! tests/lua/scenario_rules.lua check every frame.
 
-use forge_addontest::scenario::{played_in, Scene};
+use forge_addontest::scenario::{played_in, scale, seeds, Hunt, Scene};
 use serde_json::json;
 
 // The simulated player stays on one map, and with a far quest left Free mode's zone hint (free.hints) leads to another
@@ -56,13 +56,16 @@ fn a_log_of_six_quests_is_worked_in_the_balanced_order_the_same_way_twice() {
 #[test]
 fn random_evenings_in_free_mode_break_no_rule() {
 	let kinds = r#"{ "fight", "wander", "stand", "pin", "unpin", "leaveout", "take", "take", "pick" }"#;
+	let mut hunt = Hunt::default();
 	for pick in ["near", "xp", "balanced"] {
-		for seed in 1..=10 {
-			let options = format!("events = SCN.fuzz({seed}, {{ count = 10, seconds = 400, kinds = {kinds}, xlo = 20, xhi = 80, ylo = 20, yhi = 80 }}), byQuest = true, seed = {seed}");
-			let p = played_in(&Scene::free(), &setup(pick, "7001, 7002", ""), &options, 500);
-			assert!(p.broke.is_empty(), "{pick}, seed {seed}:\n{}", p.broke.join("\n"));
+		for seed in seeds(10) {
+			let (count, secs) = (scale(10), scale(400));
+			let options = format!("events = SCN.fuzz({seed}, {{ count = {count}, seconds = {secs}, kinds = {kinds}, xlo = 20, xhi = 80, ylo = 20, yhi = 80 }}), byQuest = true, seed = {seed}");
+			let p = played_in(&Scene::free(), &setup(pick, "7001, 7002", ""), &options, secs + 100);
+			hunt.seed(&format!("{pick}, seed {seed}"), &p.broke);
 		}
 	}
+	hunt.finish();
 }
 
 // The rules themselves, on frames made by hand.

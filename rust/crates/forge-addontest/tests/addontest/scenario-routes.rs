@@ -3,7 +3,7 @@
 //! and the rules of tests/lua/scenario_rules.lua are checked on every frame. Each test names the evening it plays;
 //! a fault prints the rule, the second and the frames around it.
 
-use forge_addontest::scenario::{camp_guide, check, off_the_way_guide, on_the_way_guide, play, played, reorder_guide, AUTOPILOT_ON, HANDS_OFF, REORDER_ON, TAKE_DETOURS};
+use forge_addontest::scenario::{camp_guide, check, off_the_way_guide, on_the_way_guide, play, played, reorder_guide, scale, seeds, Hunt, AUTOPILOT_ON, HANDS_OFF, REORDER_ON, TAKE_DETOURS};
 use serde_json::json;
 
 #[test]
@@ -24,10 +24,13 @@ fn a_calm_walk_takes_the_vermin_off_the_way_and_the_strip_says_so() {
 // Random evenings: the same seed gives the same events, so a failure names its seed and can be played again.
 #[test]
 fn random_evenings_break_no_rule() {
-	for seed in 1..=24 {
-		let p = played(&off_the_way_guide(), TAKE_DETOURS, &format!("events = SCN.fuzz({seed}, {{ count = 8, seconds = 200 }}), seed = {seed}"), 240);
-		assert!(p.broke.is_empty(), "seed {seed}:\n{}", p.broke.join("\n"));
+	let mut hunt = Hunt::default();
+	for seed in seeds(24) {
+		let (count, secs) = (scale(8), scale(200));
+		let p = played(&off_the_way_guide(), TAKE_DETOURS, &format!("events = SCN.fuzz({seed}, {{ count = {count}, seconds = {secs} }}), seed = {seed}"), secs + 40);
+		hunt.seed(&format!("seed {seed}"), &p.broke);
 	}
+	hunt.finish();
 }
 
 // The rules themselves, on frames made by hand: each one breaks on the fault it names and on nothing near it.

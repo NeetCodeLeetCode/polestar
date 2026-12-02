@@ -60,7 +60,7 @@ Every scenario and every random evening checks the new rule at once.
 
 ## Random evenings
 
-`SCN.fuzz(seed, options)` makes a list of events from a seed. Each kind is a function in `SCN.FUZZ`; a scene adds kinds of its own (Free mode adds `pin`, `unpin`, `leaveout`, `take` and `pick`; the Route advice scene adds `levelup`, `zone`, `later`, `reload`, `take`, `detour`, `progress`, `finish` and `answer`). The same seed gives the same list. A failure prints the seed and the events, so the evening can be played again. To search more seeds, raise the range in `random_evenings_break_no_rule`.
+`SCN.fuzz(seed, options)` makes a list of events from a seed. Each kind is a function in `SCN.FUZZ`; a scene adds kinds of its own (Free mode adds `pin`, `unpin`, `leaveout`, `take` and `pick`; the Route advice scene adds `levelup`, `zone`, `later`, `reload`, `take`, `detour`, `progress`, `finish` and `answer`). The same seed gives the same list. A failure prints the seed and the events, so the evening can be played again. To search more seeds, set `SCENARIO_SEEDS` (`300` plays seeds 1 to 300, `301-400` plays that range) and, for longer evenings with more events, `SCENARIO_SCALE` (`3` makes every evening three times as long). Set `SCENARIO_KEEP_GOING=1` to play every seed and list each failing seed with its first fault, in place of stopping at the first. `SCENARIO_BEFORE` and `SCENARIO_AFTER` set the seconds of frames printed around a fault (6 and 2). A fault's events name the player's acts (`pin 7007`, `take 7006`, `leave out 7001`).
 
 ## Reports
 
