@@ -571,9 +571,13 @@ function NSC.Look()
 	local gwp, secs = guideStop()
 	local ctx = { guideSecs = secs }
 	local Places, NS = ns.NextStop.Places, ns.NextStop
-	-- Past the open guide's levels, the guide for the level is weighed against it, however near its arrow is.
+	-- Past the open guide's levels, the guide for the level is weighed against it, however near its arrow is; and an
+	-- outgrown guide's near arrow is no reason to stay quiet, since the card is how an outgrown guide hands over
+	-- (NSC.SwitchTo). The real-data evenings of 2026-12-02: 185 of 187 looks of a level 16 on Durotar stopped here.
 	local levelGuide = Places.LevelGuide()
-	if not levelGuide then
+	local open = ns.Engine.GetGuide and ns.Engine.GetGuide()
+	local outgrown = open and ns.Engine.Outgrown(open, ns.Compat.GetPlayerInfo())
+	if not (levelGuide or outgrown) then
 		if secs ~= nil and secs < NSC.NEAR_SECS then note("no card: the guide has work here", ctx) return hideOurs() end
 		if NSC.GuideLeads() then note("no card: the guide fits your level and its next goal is in this zone", ctx) return hideOurs() end
 	end

@@ -1398,3 +1398,55 @@ fn with_autopilot_past_the_guides_top_the_guide_for_the_level_opens_by_itself_an
 	assert_eq!(out["back"], "test/past", "{out}");
 	assert_eq!(out["holds"], true, "{out}");
 }
+
+// The shipped Codex can lack its holiday flag (`z`: the play zip takes the release's Codex), and the quest database
+// can be off. The addon's own list (Lookup/HolidayQuests.lua, from the shipped quest database) still keeps a holiday
+// quest out. Children's Week's 9260 stands at Scout Merrow in a Codex with no flag: it never counts for Merrow Fields.
+// The real-data evenings of 2026-12-02 counted it, with Winter Veil's 6961, 6962 and 7023, on the Codex alone.
+#[test]
+fn a_holiday_quest_of_the_shipped_quest_database_is_never_a_reason_to_go_with_no_codex_flag() {
+	let mut codex = fixture("free-mode.json");
+	let mut q = codex["quests"]["7101"].clone();
+	q["id"] = json!(9260);
+	q["title"] = json!("Children's Week");
+	codex["quests"]["9260"] = q;
+	let pack = write_codex_pack(&codex, &CodexOpts::default());
+	let out = run_with(
+		&pack.stub_lua,
+		&format!(
+			r#"
+		{MERROW}
+		local Lk = Polestar.Lookup
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local listed = {{}}
+		for _, id in ipairs({{ 6961, 6962, 7023, 9260, 9263 }}) do listed[#listed + 1] = Lk.Holiday({{ id = id }}) end
+		emit({{ merrow = merrow(), flag = Polestar.Codex.Quest(9260).holiday or false, listed = listed,
+			loaded = Polestar.QuestDB.IsLoaded(), other = Lk.Holiday(Polestar.Codex.Quest(7101)) }})"#
+		),
+	);
+	assert_eq!(out["flag"], false, "the Codex has no flag: {out}");
+	assert_eq!(out["loaded"], false, "the quest database is not loaded: {out}");
+	assert_eq!(out["listed"], json!([true, true, true, true, true]), "{out}");
+	assert_eq!(out["other"], false, "{out}");
+	assert_eq!(out["merrow"], json!({ "quests": 4, "stops": 3 }), "only the four quests of the fields count: {out}");
+}
+
+// An outgrown guide (5 to 15 at level 20) with its arrow next door: the card still names the place, since the card is
+// how an outgrown guide hands over. Before, the near arrow kept it quiet (the real-data evenings of 2026-12-02).
+#[test]
+fn an_outgrown_guides_near_arrow_does_not_keep_the_card_away() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		Polestar.RegisterGuide({{ id = "test/lownear", pack = "test", title = "Low near", minLevel = 5, maxLevel = 15, steps = {{
+			{{ title = "Next door", goals = {{ {{ t = "goto", map = 9001, x = 12, y = 88, text = "Near camp" }} }} }},
+		}} }})
+		E.SetGuide("test/lownear"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		emit({{ card = card() and card().title or false }})"#
+	));
+	assert_eq!(out["card"], "Go to Merrow Fields", "{out}");
+}

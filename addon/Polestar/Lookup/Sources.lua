@@ -453,6 +453,9 @@ Lookup.QuestSide = questSide
 -- quest database's when it is loaded (its `holiday`, the same source). One rule for every reader, as questSide's.
 function Lookup.Holiday(q)
 	if q.holiday then return true end
+	-- The addon's own list (Lookup/HolidayQuests.lua, from the quest database): the shipped Codex can lack the flag and
+	-- the quest database can be off, and a holiday quest must never be a planner's reason to go.
+	if q.id and ns.HolidayQuests and ns.HolidayQuests[q.id] then return true end
 	local Q = ns.QuestDB
 	local r = Q and q.id and Q.IsLoaded() and Q.QuestRecord(q.id)
 	return r and r[Q.F.HOLIDAY] and true or false
