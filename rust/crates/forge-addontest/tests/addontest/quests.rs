@@ -2144,3 +2144,48 @@ emit(calls)
 	assert_eq!(out[6], json!([false, ""]), "the objective is done");
 	assert_eq!(out[7], json!(0), "no SetRaidTarget call");
 }
+
+// In mouselook (Action Combat Mode and other action cameras) the cursor is hidden and "mouseover" does not follow
+// the crosshair, so the one aimed-unit rule reads the soft enemy target (else the target) and the skull sits at a
+// fixed spot beside the screen center instead of the cursor.
+#[test]
+fn in_mouselook_the_kill_mark_skull_reads_the_soft_enemy_and_sits_beside_the_crosshair() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+local look = true
+function IsMouselooking() return look end
+local soft, exists = nil, { }
+function UnitExists(u) return u == "player" or exists[u] == true end
+function UnitIsDead() return false end
+function UnitCanAttack() return true end
+function UnitIsPlayer() return false end
+function GetCursorPosition() return 400, 300 end
+Polestar.Set("fork.killMark", true)
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+w.progress(7, 1, 3)
+stub.advance(0.3)
+-- mouseover on a needed mob is ignored in mouselook; the soft enemy counts
+w.units.mouseover = w.npcGUID(6); exists.mouseover = true
+stub.fire("UPDATE_MOUSEOVER_UNIT")
+local a = { Q.KillMarkShown() }
+w.units.softenemy = w.npcGUID(6); exists.softenemy = true
+stub.fire("PLAYER_SOFT_ENEMY_CHANGED")
+local shown, text = Q.KillMarkShown()
+local aimedUnit = Q.KillMarkAimed()
+-- the soft enemy changes to a mob nothing needs
+w.units.softenemy = w.npcGUID(197)
+stub.fire("PLAYER_SOFT_ENEMY_CHANGED")
+local other = Q.KillMarkShown()
+-- out of mouselook the mouseover rules again
+look = false
+w.units.softenemy = nil; exists.softenemy = nil
+stub.fire("UPDATE_MOUSEOVER_UNIT")
+local freeUnit = Q.KillMarkAimed()
+emit({ ignored = a[1] or false, shown = shown, text = text, aimed = aimedUnit, other = other, free = freeUnit, back = Q.KillMarkShown() })
+"#,
+		"w.complete({ 783 })",
+	);
+	assert_eq!(out[0], json!({ "ignored": false, "shown": true, "text": "3/10", "aimed": "softenemy", "other": false, "free": "mouseover", "back": true }), "{}", out[0]);
+}
