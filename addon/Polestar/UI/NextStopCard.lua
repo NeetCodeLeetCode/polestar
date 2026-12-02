@@ -1,7 +1,7 @@
 -- The next-stop heads-up (behavior.nextStop; the ranking: Core/NextStop.lua, the places: Core/NextStopPlaces.lua).
 -- A card on the guide window, as the Liminal Passage card's, that names the best place for XP for each minute
 -- when there is nothing left to do here, with "Go": the arrow takes the trip (Nav.StartTrip, so "Back to the
--- guide" ends it). It never changes the player's ticks, and never moves the arrow by itself. Go switches the guide
+-- guide" ends it). It never changes the player's ticks, and with Autopilot off never moves the arrow by itself (with it on, NSC.Auto goes for the player). Go switches the guide
 -- and the route together when the place is in another zone than the open guide's, or the open guide is outgrown
 -- (Engine.Outgrown): the place's zone guide for the level opens (NSC.SwitchTo), and its own arrow leads there, so
 -- the arrow never leads back to the old guide's work. The card says so, with the reason, before Go. Quests left in
@@ -17,7 +17,7 @@
 -- (NSC.LEFT_SECS); then the arrow goes to the next giver, and back to the guide after the last one. A place with no
 -- giver (a dungeon) is one point that ends at the arrival.
 --
--- Shown only while Autopilot is on, in a level-range guide, with the guide's own arrow at least
+-- Shown in a level-range guide, with Autopilot on or off (on, it goes by itself: NSC.Auto), with the guide's own arrow at least
 -- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
 -- for each place and level, and not within NSC.GAP seconds of a card for another place (unless the level or the zone
 -- changed). An answer holds longer: Go, Later or the close button for a place holds for the levels of
@@ -36,7 +36,7 @@
 -- NSC.WAIT_MAX seconds, ends the trip.
 --
 --   UI.NextStopCard.Look()     work out the ranking now and show the card when it is due
---   UI.NextStopCard.Enabled() -> bool   the setting, Autopilot on and a level-range guide
+--   UI.NextStopCard.Enabled() -> bool   the setting and a level-range guide
 --   UI.NextStopCard.Model(entry, stay?) -> card model   entry: an entry of NextStop.Rank's ranked list; stay: its
 --                                                         `stay` entry (the rate of staying here), for the advisor
 --   UI.NextStopCard.Change(entry, stay?) -> change        the advisor's change (Core/Advice.lua): the guide's own
@@ -458,10 +458,11 @@ function NSC.Model(e, stay)
 	return m
 end
 
+-- Autopilot is not a condition: with it off the card asks once with its reason, and Go switches the guide and the route
+-- together (the routing review of 2026-12-02, finding 8). With it on, NSC.Look hands the same answer over by itself.
 function NSC.Enabled()
-	local FX = ns.FastestXP
 	local E = ns.Engine
-	return ns.Get("behavior.nextStop") == true and FX ~= nil and FX.On() and E ~= nil and E.IsLeveling ~= nil and E.IsLeveling() == true
+	return ns.Get("behavior.nextStop") == true and E ~= nil and E.IsLeveling ~= nil and E.IsLeveling() == true
 end
 
 -- Whether Autopilot hands an outgrown guide over by itself: Next stop is on, its hands are off (Core/Hands.lua) and the

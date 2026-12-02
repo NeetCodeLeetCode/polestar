@@ -113,12 +113,15 @@ fn with_fastest_xp_on_and_nothing_near_the_card_names_the_zone_with_the_most_xp_
 }
 
 #[test]
-fn it_is_told_once_for_a_place_and_level_and_not_at_all_when_the_mode_the_setting_or_the_guide_says_no() {
+fn it_is_told_once_for_a_place_and_level_and_not_at_all_when_the_setting_or_the_guide_says_no() {
 	let out = run(r#"
 		local r = {}
 		E.SetGuide("test/far"); stub.advance(1)
 		look()
-		r.modeOff = card()
+		r.modeOff = card() and card().kind
+		CT.Hide()
+		look()
+		r.modeOffAgain = card()
 		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
 		look()
 		r.first = card() and card().kind
@@ -132,8 +135,11 @@ fn it_is_told_once_for_a_place_and_level_and_not_at_all_when_the_mode_the_settin
 		look()
 		r.dungeonGuide = card()
 		emit(r)"#);
-	assert_eq!(out["modeOff"], false);
-	assert_eq!(out["first"], "nextstop");
+	// With Autopilot off the card asks once with its reason (the routing review of 2026-12-02, finding 8): the same place at
+	// the same level is told once, and Autopilot on does not ask again.
+	assert_eq!(out["modeOff"], "nextstop");
+	assert_eq!(out["modeOffAgain"], false);
+	assert_eq!(out["first"], json!(false));
 	assert_eq!(out["again"], false);
 	assert_eq!(out["dungeonGuide"], false);
 }
@@ -352,6 +358,30 @@ fn go_switches_the_guide_and_the_route_for_a_place_in_another_zone_or_an_outgrow
 	assert_eq!(fields["route"], "Nothing near you pays more for the time.");
 	assert_eq!(fields["guide"], "test/fields", "{fields}");
 	assert_eq!(fields["trip"], "Scout Merrow");
+}
+
+// With Autopilot off the card asks once with its reason, and Go switches the guide and the route together (the routing
+// review of 2026-12-02, finding 8). Before, the card never showed with Autopilot off.
+#[test]
+fn with_autopilot_off_the_card_asks_once_and_go_switches_the_guide_and_the_route_together() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		E.SetGuide("test/far"); stub.advance(1)
+		local auto = Polestar.FastestXP.On()
+		look()
+		local c = card()
+		local ok = CT.current and CT.current.act.run()
+		stub.advance(1)
+		local wp, trip = E.GetWaypoint(), Polestar.Nav.Trip()
+		emit({{ auto = auto, kind = c and c.kind or false, route = c and c.route, ok = ok, guide = E.GetGuide().id, map = wp and wp.map }})"#
+	));
+	assert_eq!(out["auto"], false);
+	assert_eq!(out["kind"], "nextstop", "a card, not the notice of a trip that went by itself: {out}");
+	assert_eq!(out["route"], "Nothing near you pays more for the time. Go opens Merrow, the guide for your level there.", "{out}");
+	assert_eq!(out["guide"], "test/merrow", "Go switched the guide: {out}");
+	assert_eq!(out["map"], 9002, "and its arrow leads there: {out}");
 }
 
 // A guide in range whose zone is Merrow Fields, with its arrow near the player's side of the zone: nearer than Scout
