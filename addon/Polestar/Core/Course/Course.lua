@@ -47,7 +47,7 @@
 --   Course.Back(why)                 the player said "back to the guide" (a Back press, Nav.BackToGuide): no planner
 --                                    starts a trip until the player's level or zone changes (time alone never ends it)
 --   Course.BackHolds() -> holds, back   whether that Back still holds, and { level, zone, at, why }
---   Course.Busy() -> why | nil       why the player cannot act now: Engine.Blocked's reason, or "combat"
+--   Course.Busy() -> why | nil       why the player cannot act now: Engine.Blocked's reason, "combat" or "paused"
 --   Course.TripWaits(who) -> why | nil   why a planner's trip waits now: "back", or Course.Busy's reason
 --   Course.Holder() -> { who, what, since } | nil   the claim now
 --   Course.Blocker(who, what) -> claim | nil   the claim that refuses that move now (Course.Move's rule); a line ("aim")
@@ -279,7 +279,10 @@ function Course.Busy()
 	local E = ns.Engine
 	local why = E and E.Blocked and E.Blocked()
 	if why then return why end
-	if UnitAffectingCombat and UnitAffectingCombat("player") then return "combat" end
+	local C = ns.Compat
+	if C and C.InCombat and C.InCombat() then return "combat" end
+	-- Paused (Core/Pause.lua): the arrow and the window are away, so no trip starts that the player cannot see or undo.
+	if ns.PauseHides and ns.PauseHides("arrow") then return "paused" end
 	return nil
 end
 
