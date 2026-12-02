@@ -47,7 +47,7 @@
 --   Course.Back(why)                 the player said "back to the guide" (a Back press, Nav.BackToGuide): no planner
 --                                    starts a trip until the player's level or zone changes (time alone never ends it)
 --   Course.BackHolds() -> holds, back   whether that Back still holds, and { level, zone, at, why }
---   Course.Busy() -> why | nil       why the player cannot act now: Engine.Blocked's reason, or "combat"
+--   Course.Busy() -> why | nil       why the player cannot act now: Engine.Blocked's reason, "combat" or "paused"
 --   Course.TripWaits(who) -> why | nil   why a planner's trip waits now: "back", or Course.Busy's reason
 --   Course.Holder() -> { who, what, since } | nil   the claim now
 --   Course.Blocker(who, what) -> claim | nil   the claim that refuses that move now (Course.Move's rule); a line ("aim")
@@ -55,6 +55,7 @@
 --   Course.Head() -> { who, what, since, why, step, quest, kind, line, yards } | nil   where the Course leads now and why
 --                                    (a copy of the holder's last move; the same with the log or the claims switched off)
 --   Course.ClearLog()                forget the decisions (Clear routing report); the claim stays
+--   Course.Reset()                   forget the claim, the Back, the rests and the walk-away counts (Recalibrate)
 --   Course.Clear()                   forget the decisions and the claim (the tests)
 --   Course.On() / Course.ClaimsOn()  the switches fork.routingReport (the log) and fork.courseClaims
 --
@@ -278,7 +279,10 @@ function Course.Busy()
 	local E = ns.Engine
 	local why = E and E.Blocked and E.Blocked()
 	if why then return why end
-	if UnitAffectingCombat and UnitAffectingCombat("player") then return "combat" end
+	local C = ns.Compat
+	if C and C.InCombat and C.InCombat() then return "combat" end
+	-- Paused (Core/Pause.lua): the arrow and the window are away, so no trip starts that the player cannot see or undo.
+	if ns.PauseHides and ns.PauseHides("arrow") then return "paused" end
 	return nil
 end
 
@@ -442,20 +446,21 @@ function Course.ClearLog()
 	count = 0
 end
 
-function Course.Clear()
-	Course.ClearLog()
+-- Forget the claim, the player's Back, the rests and the walk-away counts: a Recalibrate chooses again from scratch.
+-- Engine.Recalibrate calls it before its planners choose, so the step and the line they choose in the same call keep
+-- their claims. (Before, the Course cleared the claims when RECALIBRATED fired, after the planners had chosen, so the new
+-- step was held by nobody; and the counts stayed, so one walk-away after a Recalibrate rested a line for the zone.)
+function Course.Reset()
 	claim = nil
 	setBack(nil)
 	for k in pairs(rests) do rests[k] = nil end
 	for k in pairs(strikes) do strikes[k] = nil end
 end
 
--- A Recalibrate chooses again from scratch: nobody holds the arrow and nothing rests.
-ns.On("RECALIBRATED", function()
-	claim = nil
-	setBack(nil)
-	for k in pairs(rests) do rests[k] = nil end
-end)
+function Course.Clear()
+	Course.ClearLog()
+	Course.Reset()
+end
 
 -- Every "Back to the guide" the player presses goes through Nav.BackToGuide, which fires NAV_BACK.
 ns.On("NAV_BACK", function(why) Course.Back(why) end)

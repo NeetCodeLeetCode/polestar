@@ -304,11 +304,11 @@ end
 -- (Busy: dead, in an instance, on a timed quest, escorting, hearthing; FlightHold: on a taxi), the same rule the Next
 -- stop and Route advice cards wait on. The dungeon offer rides this check, so it waits with it.
 local function mustWait()
+	-- The cards' one rule (Busy.CardWaits). A build without Busy (a slice of the addon) waits on combat and the card alone.
+	local B = ns.Busy
+	if B and B.CardWaits then return B.CardWaits() ~= nil end
 	local C, T = ns.Compat, CT()
-	if (C.InCombat and C.InCombat()) or (T and T.current) then return true end
-	-- Both modules are Core's; a build without them (a slice of the addon) waits on combat and the card alone.
-	local FH, B = ns.FlightHold, ns.Busy
-	return (FH ~= nil and FH.Aloft()) or (B ~= nil and B.Why() ~= nil)
+	return (C.InCombat and C.InCombat()) or (T and T.current) and true or false
 end
 
 local retry
