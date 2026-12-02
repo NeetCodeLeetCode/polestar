@@ -546,7 +546,8 @@ function UI.HereStep(v, tip)
 	if tip then
 		return v.hereTip or format(L["Step %d does this later; done now, that step is shorter or skipped when you get there."], UI.StepNo(v.firstStep or v.step))
 	end
-	local sub = v.hereSub or format(v.later and L["Step %d, later in this guide"] or L["Step %d"], UI.StepNo(v.firstStep or v.step))
+	-- The On the way list's words first (fork, Engine Own.waySub): how the route meets the line.
+	local sub = v.waySub or v.hereSub or format(v.later and L["Step %d, later in this guide"] or L["Step %d"], UI.StepNo(v.firstStep or v.step))
 	if v.keptFor then sub = format(L["%s · kept for %s"], sub, v.keptFor) end
 	return sub
 end

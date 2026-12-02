@@ -90,6 +90,9 @@ fn run_with(setup: &str, script: &str) -> Vec<Value> {
 			"stub.login()",
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
 			r#"Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#,
+			// The strip and the toast as they work with the One On the way list off. With it on, the list's first row
+			// names the held line and the two step aside (the tests at the end of this file set it on).
+			r#"Polestar.Set("fork.onTheWayList", false)"#,
 			setup,
 			HELPERS,
 			script,
@@ -566,4 +569,115 @@ fn with_autopilot_the_strip_has_a_skip_that_puts_the_objective_away_for_good() {
 	assert_eq!(out[2]["line"], false, "{out:?}");
 	assert_eq!(out[2]["never"], json!({ "7:o1": true }), "saved for the character: {out:?}");
 	assert_eq!(out[3]["line"], false, "not taken again on a later leg: {out:?}");
+}
+
+// The One On the way list on (the default). With the guide window open, the list's first row names the line the
+// arrow holds, with the detour colour's stripe: the strip and the toast do not repeat it. With Autopilot on, the close
+// on that row puts the objective away for good, as the strip's Skip does with the list off.
+const LIST_ON: &str = r#"Polestar.Set("fork.onTheWayList", true); stub.advance(0.6)"#;
+
+#[test]
+fn with_the_list_on_its_first_row_names_the_held_line_and_the_strip_and_toast_step_aside() {
+	let out = run(
+		LIST_ON,
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local GF = Polestar.UI.GuideFrame
+		local r = GF.here.Rows[1]
+		local v = E.GetWhileHereList()[1]
+		emit({ line = E.HeldLine() and E.HeldLine().quest or false, first = v and v.quest or false, held = v and v.wayHeld or false,
+			stripe = r ~= nil and r.psWayStripe ~= nil and r.psWayStripe:IsShown(), strip = strip(), toast = toast(), names = Polestar.UI.WayNames() })
+		Polestar.Set("fork.onTheWayList", false); Polestar.Fire("DETOUR_CHANGED"); stub.advance(0.6)
+		emit({ strip = strip(), names = Polestar.UI.WayNames() })"#,
+	);
+	assert_eq!(out[0], json!({ "line": 7, "first": 7, "held": true, "stripe": true, "strip": false, "toast": false, "names": true }), "the row names the line, nothing repeats it: {out:?}");
+	assert_eq!(out[1], json!({ "strip": "Route now: Kobold Vermin, then Young Wolf", "names": false }), "the list off: the strip says it: {out:?}");
+}
+
+#[test]
+fn with_the_list_on_and_autopilot_the_close_on_the_held_row_puts_the_objective_away_for_good() {
+	let out = run(
+		LIST_ON,
+		r#"
+		Polestar.FastestXP.On = function() return true end
+		Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local before = E.HeldLine() and E.HeldLine().quest or false
+		Polestar.UI.GuideFrame.here.Rows[1].Close:Click()
+		stub.advance(1.2)
+		local never = 0
+		for _ in pairs(PolestarCharDB.nearbyNever or {}) do never = never + 1 end
+		emit({ before = before, after = E.HeldLine() and E.HeldLine().quest or false, never = never })"#,
+	);
+	assert_eq!(out[0], json!({ "before": 7, "after": false, "never": 1 }), "{out:?}");
+}
+
+// The routing report says how the list measures the shown lines, whether the panel is the list, and whether its
+// first row is the arrow's line.
+#[test]
+fn the_report_says_the_list_s_counts_and_whether_its_first_row_is_the_arrow_s_line() {
+	let out = run(
+		LIST_ON,
+		r#"
+		local function line()
+			for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do if l:find("^On the way list") then return l end end
+			return false
+		end
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		emit(line())
+		Polestar.Set("fork.onTheWayList", false); stub.advance(0.6)
+		emit(line())"#,
+	);
+	let on = out[0].as_str().unwrap_or_default();
+	assert!(on.starts_with("On the way list: 1 now,") && on.ends_with(" · its first row is the arrow's line"), "{out:?}");
+	let off = out[1].as_str().unwrap_or_default();
+	assert!(off.starts_with("On the way list (switch off, the panel is While you're here): ") && !off.contains("first row"), "{out:?}");
+}
+
+// The list's first row can take the held line between two layouts of the window (a poll weighs it on the way, or the
+// arrow takes it back within the strip's hold), and the list then redraws only itself when its height stays. The
+// strip and the toast read the list's answer again on its change (WHILE_HERE_CHANGED), so one place names the line.
+#[test]
+fn with_the_list_on_the_strip_and_toast_step_aside_when_the_list_takes_the_line_between_layouts() {
+	let out = run(
+		LIST_ON,
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local UI, GF = Polestar.UI, Polestar.UI.GuideFrame
+		local names = UI.WayNames
+		-- The list does not hold the line at the last layout: the strip says it.
+		UI.WayNames = function() return false end
+		GF.Layout()
+		local before = strip()
+		-- The list takes it: only its change event comes.
+		UI.WayNames = names
+		Polestar.Fire("WHILE_HERE_CHANGED")
+		emit({ before = before, strip = strip(), names = UI.WayNames() })"#,
+	);
+	assert_eq!(out[0], json!({ "before": "Route now: Kobold Vermin, then Young Wolf", "strip": false, "names": true }), "the strip goes when the row names the line: {out:?}");
+}
+
+#[test]
+fn with_the_list_on_a_toast_up_goes_when_the_list_takes_its_line() {
+	let out = run(
+		LIST_ON,
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local UI = Polestar.UI
+		local names = UI.WayNames
+		UI.WayNames = function() return false end
+		UI.OnTheWayToast.Show(E.HeldLine())
+		stub.advance(0.1)
+		local before = toast() ~= false
+		UI.WayNames = names
+		Polestar.Fire("WHILE_HERE_CHANGED")
+		stub.advance(0.6)
+		emit({ before = before, toast = toast(), names = UI.WayNames() })"#,
+	);
+	assert_eq!(out[0], json!({ "before": true, "toast": false, "names": true }), "the toast goes when the row names the line: {out:?}");
 }

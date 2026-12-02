@@ -176,6 +176,8 @@ local function expire(mine)
 end
 
 function T.Show(d)
+	-- The open window's On the way list names the line in its first row (UI/OnTheWayList.lua): no second place says it.
+	if UI.WayNames and UI.WayNames() then return end
 	if not f then build() end
 	token = token + 1
 	local mine = token
@@ -217,6 +219,13 @@ end
 ns.On("ON_THE_WAY", function(d) T.Show(d) end)
 ns.On("ON_THE_WAY_DONE", function(why)
 	if f and f:IsShown() then answered("let go", why) end
+	T.Hide()
+end)
+
+-- The open window's On the way list took the line in its first row (fork): the row says it, so the toast goes.
+ns.On("WHILE_HERE_CHANGED", function()
+	if not (f and f:IsShown() and UI.WayNames and UI.WayNames()) then return end
+	answered("let go", "the On the way list names it")
 	T.Hide()
 end)
 

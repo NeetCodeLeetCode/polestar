@@ -145,6 +145,32 @@ fn with_the_setting_off_the_list_still_says_which_lines_are_on_the_way() {
 	assert_eq!(off, vec![json!(["1:1", [["off", "none"]]])]);
 }
 
+// The One On the way list (Own.wayList): Autopilot off, a line off the route shows last and dimmed (wayOff) with how
+// far it is there and back. With Autopilot's hands off the route leaves it, so the rows leave it too; the full list
+// (the quest item button, the log) keeps it. A line on the way shows either way.
+const ROWS: &str = r#"
+for _ = 1, 4 do flush() end
+local function q7(list)
+	for i, v in ipairs(list) do
+		if v.quest == 7 then return { i == #list, v.wayOff or false, v.waySub or "none" } end
+	end
+	return false
+end
+local plain = q7(E.GetWhileHereList())
+Polestar.FastestXP.On = function() return true end
+Polestar.Set("behavior.whileHereAim", true); flush(); flush()
+emit({ plain, q7(E.GetWhileHereList()), q7(E.GetWhileHereList(true)) })"#;
+
+#[test]
+fn with_autopilot_on_the_list_leaves_out_a_line_off_the_route_and_off_it_dims_it_last() {
+	let off = run(&guide("", OFF_THE_WAY, ""), "", &format!("at(47.6, 68)\n{ROWS}"));
+	let far = json!([true, true, "Off the route \u{b7} about 55 s there and back"]);
+	assert_eq!(off, vec![json!([far, false, far])]);
+	let on = run(&guide("", ON_THE_WAY, ""), "", &format!("at(47.6, 65)\n{ROWS}"));
+	let near = json!([true, false, "Right on your way"]);
+	assert_eq!(on, vec![json!([near, near, near])], "a line on the way shows with Autopilot on or off");
+}
+
 #[test]
 fn a_detour_over_the_seconds_limit_stays_with_the_guide_and_a_higher_limit_takes_it() {
 	let g = guide("", OFF_THE_WAY, "");
@@ -632,6 +658,8 @@ fn the_guides_own_goal_is_not_the_line_the_arrow_took() {
 // Autopilot's hands off (Core/Hands.lua, Own.handsRestId): a walk away from the line the arrow took puts off that
 // objective only, until the live step changes, never for the zone. The mode is stood in by its answer alone.
 const HANDS: &str = "Polestar.FastestXP.On = function() return true end; flush()";
+// The step's quiet aside line shows with the One On the way list off; with it on, the list's row says the same.
+const LIST_OFF: &str = "Polestar.Set(\"fork.onTheWayList\", false); flush()";
 
 fn rests() -> &'static str {
 	r#"local t = {}; for _, r in ipairs(Polestar.Course.Rests()) do t[#t + 1] = r.id .. "=" .. r.scope end; emit(table.concat(t, " "))"#
@@ -715,7 +743,7 @@ fn aside_run(hands: bool, xp: u32, extra: &str) -> Vec<Value> {
 	let setup = format!(
 		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = {xp}\n\
 		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
-		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{extra}\n{}",
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{extra}\n{}\n{LIST_OFF}",
 		if hands { HANDS } else { "" }
 	);
 	run(
@@ -731,6 +759,28 @@ fn aside_run(hands: bool, xp: u32, extra: &str) -> Vec<Value> {
 		w.progress(7, 1, 10); stub.advance(1.2)
 		emit({ wp = wp(), aside = aside() })"#,
 	)
+}
+
+// The One On the way list on (the default): the spread objective is a row of the list, worked as the player meets it,
+// and the step shows no aside line. The arrow keeps its course.
+#[test]
+fn with_the_list_on_a_spread_objective_is_a_row_worked_as_you_meet_them_and_no_aside() {
+	let setup = format!(
+		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1\n\
+		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}"
+	);
+	let out = run(
+		&guide("", SPREAD, ""),
+		&setup,
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		local v = E.GetStepView(E.GetLiveStep())
+		local row = false
+		for _, r in ipairs(E.GetWhileHereList()) do if r.quest == 7 then row = r.waySub or "none" end end
+		emit({ wp = wp(), aside = v and v.aside or false, row = row })"#,
+	);
+	assert_eq!(out[0], json!({ "wp": "1:1", "aside": false, "row": "Kill Kobold Vermin as you meet them" }), "{out:?}");
 }
 
 #[test]
@@ -789,7 +839,7 @@ fn with_autopilot_a_kill_on_the_way_updates_the_aside_in_the_window() {
 	let setup = format!(
 		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1\n\
 		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
-		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}"
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}\n{LIST_OFF}"
 	);
 	let out = run(
 		&guide("", SPREAD, ""),
@@ -812,7 +862,7 @@ fn with_autopilot_the_aside_goes_when_the_step_becomes_the_objectives_own() {
 	let setup = format!(
 		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1\n\
 		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
-		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}"
+		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}\n{LIST_OFF}"
 	);
 	let out = run(
 		&guide("", SPREAD, ""),

@@ -519,7 +519,7 @@ local function shown(t) local b = t.psHouse; return (b and b:IsShown()) and b or
 "#;
 
 // In the house look the toast wears the alerts' anatomy: 360 wide, the night band, the glyph in its ring, the
-// distance riding "While you're here" in textDim, the line under it; the movers' box takes its size. The other looks
+// distance riding the head ("On the way") in textDim, the line under it; the movers' box takes its size. The other looks
 // keep 0.3.7's card: 320 by 46, the accent edge, the distance ending the line; a look switch while it shows lays it out
 // again, and a toast first shown in another look makes no band.
 #[test]
@@ -543,14 +543,14 @@ fn the_while_here_toast_wears_the_alerts_anatomy_in_the_house_look_only() {
 		out.halo = read()
 		emit(out)"#
 	));
-	let plain = json!({ "band": false, "w": 320, "h": 46, "edge": true, "head": "While you're here", "text": "Kill Kobold Worker, 5 more  \u{b7}  40 yd",
+	let plain = json!({ "band": false, "w": 320, "h": 46, "edge": true, "head": "On the way", "text": "Kill Kobold Worker, 5 more  \u{b7}  40 yd",
 		"ring": false, "night": false, "size": [320, 46] });
 	assert_eq!(out["lanterns"], plain, "a skin on the house look: 0.3.7's card");
 	assert_eq!(out["made"], false, "and no band made for it");
 	let dim = out["dim"].as_str().unwrap();
 	assert_eq!(
 		out["house"],
-		json!({ "band": true, "w": 360, "h": 56, "edge": false, "head": format!("While you're here  \u{b7}  |c{dim}40 yd|r"),
+		json!({ "band": true, "w": 360, "h": 56, "edge": false, "head": format!("On the way  \u{b7}  |c{dim}40 yd|r"),
 			"text": "Kill Kobold Worker, 5 more", "ring": true, "night": true, "size": [360, 56] }),
 		"the house look: the alerts' anatomy, laid out again on the switch"
 	);

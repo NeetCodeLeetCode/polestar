@@ -204,6 +204,8 @@ local function sample(S)
 	local RS = Polestar.UI and Polestar.UI.RouteStrip
 	local frame = RS and RS.Frame and RS.Frame()
 	f.uiStrip = frame and frame:IsShown() and (frame.Text and frame.Text:GetText() or "") ~= "" or false
+	-- The open window's On the way list names the held line in its first row (UI/OnTheWayList.lua).
+	f.uiListHeld = Polestar.UI and Polestar.UI.WayNames and Polestar.UI.WayNames() or false
 	if wp then
 		f.arrow = { key = wp.stepIndex .. ":" .. wp.goalIndex, x = wp.x, y = wp.y, step = wp.stepIndex, kind = wp.kind, quest = wp.quest, open = wp.quest ~= nil and w.log[wp.quest] ~= nil }
 		-- The quest of the guide's own goal at the arrow's step and goal: the arrow must name the same one.
@@ -211,6 +213,14 @@ local function sample(S)
 		local goal = g and g.steps and g.steps[wp.stepIndex] and g.steps[wp.stepIndex].goals and g.steps[wp.stepIndex].goals[wp.goalIndex]
 		f.arrow.goalQuest = goal and goal.quest or nil
 		f.dist = SCN.yards(w.x, w.y, wp.x, wp.y)
+	end
+	-- The On the way list as the window reads it (Engine.GetWhileHereList with the switch on): each row's place on the
+	-- way ("now", "later", "off" or "none") and leg, and which row is the held line.
+	if Polestar.Fork and Polestar.Fork.On("onTheWayList") and E.GetWhileHereList then
+		f.rows = {}
+		for i, v in ipairs(E.GetWhileHereList()) do
+			f.rows[i] = { way = v.way or "none", leg = v.wayLeg or 0, held = v.wayHeld == true, live = v.step == f.step, wide = v.wayWide == true }
+		end
 	end
 	if held then
 		f.held = { quest = questOf(held.goal) or held.quest, secs = held.secs or 0, step = held.step, spots = held.goal and held.goal.spots, r = held.goal and held.goal.r }

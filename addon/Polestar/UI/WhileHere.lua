@@ -129,7 +129,7 @@ local function layout(c)
 	local icon, s, dist = Theme.VerbIcon(v.here == "turnin" and "turnin" or v.t), UI.HereText(v), v.yards and ns.FormatDistance(v.yards, DIST)
 	if house then
 		b.Icon:SetTexture(icon)
-		b.Head:SetText(dist and (L["While you're here"] .. "  \194\183  |c" .. Theme.Hex("textDim") .. dist .. "|r") or L["While you're here"])
+		b.Head:SetText(dist and ((UI.WayLabel and UI.WayLabel() or L["While you're here"]) .. "  \194\183  |c" .. Theme.Hex("textDim") .. dist .. "|r") or (UI.WayLabel and UI.WayLabel() or L["While you're here"]))
 		b.Text:SetText(s)
 		local block = b.Head:GetStringHeight() + 4 + b.Text:GetStringHeight()
 		local h = math.max(HOUSE_H, math.ceil(block + 24))
@@ -161,7 +161,7 @@ local function newToast(parent, name)
 	c.Icon:SetPoint("LEFT", c, "LEFT", PAD + 2, 0)
 	c.Head = W.Text(c, "small", "accent")
 	c.Head:SetPoint("TOPLEFT", c, "TOPLEFT", PAD + 2 + 16 + 10, -8)
-	c.Head:SetText(L["While you're here"])
+	c.Head:SetText((UI.WayLabel and UI.WayLabel() or L["While you're here"]))
 	c.Text = W.Text(c, "label", "text")
 	c.Text:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", PAD + 2 + 16 + 10, 8)
 	c.Text:SetWidth(WIDTH - (PAD + 2 + 16 + 10) - PAD)
@@ -204,7 +204,7 @@ local function build()
 		end
 	end)
 	f:SetScript("OnEnter", function(self)
-		W.Tooltip(self, "ANCHOR_BOTTOM", L["While you're here"], {
+		W.Tooltip(self, "ANCHOR_BOTTOM", (UI.WayLabel and UI.WayLabel() or L["While you're here"]), {
 			{ L["Click to point the arrow here"], Theme.Accent() },
 			{ L["Right-click: not now, around here (twice: for the rest of this zone)."], Theme.Color("textDim") },
 		})

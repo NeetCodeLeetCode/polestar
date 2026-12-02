@@ -150,16 +150,23 @@ SCN.rule("skipped-line-stays-gone",
 -- Autopilot is on or off. A Next stop or trainer trip (the trip banner), an own pin and a goal row of the step on
 -- screen are not lines. Today the strip hides a line that adds under Detour.MIN_SECS (3 s).
 SCN.rule("arrow-target-visible",
-	"whenever the arrow leads to a line it took, the strip in the guide window says where",
+	"whenever the arrow leads to a line it took, the guide window says where: the strip, or the On the way list's first row",
 	function(f, h)
 		if not f.held then return end
 		if not (Polestar.Fork and Polestar.Fork.On("onTheWayToast")) then return end
 		-- The window draws a moment after the arrow moves: a second (two frames) of grace.
 		for i = 0, 1 do
 			local x = prev(h, i)
-			if not (x and x.held and x.held.key == f.held.key and not x.uiStrip) then return end
+			if not (x and x.held and x.held.key == f.held.key and not x.uiStrip and not x.uiListHeld) then return end
 		end
-		return ("the arrow led to %s for a second and the strip was hidden"):format(f.held.key)
+		return ("the arrow led to %s for a second and neither the strip nor the list said it"):format(f.held.key)
+	end)
+
+-- One place names each line: while the On the way list's first row names the held line, the strip does not repeat it.
+SCN.rule("one-place-per-line",
+	"the Route now strip and the On the way list never both name the line the arrow holds",
+	function(f)
+		if f.uiStrip and f.uiListHeld then return ("the strip and the list's first row both name %s"):format(f.held and f.held.key or "the held line") end
 	end)
 
 -- The On the way list and the arrow use one rule (Engine Own.hereWay over the arrow's own planner), so the list never
@@ -168,6 +175,42 @@ SCN.rule("on-the-way-agrees",
 	"the line the arrow holds is never off the route in the On the way list",
 	function(f)
 		if f.held and f.held.way == "off" then return ("the arrow holds %s and the list says it is off the route"):format(f.held.key) end
+	end)
+
+-- The One On the way list reads in walking order: the held line, then the work on the way now (and the step on
+-- screen's lines, and wide objectives worked as the player meets them), then each later leg in turn, then the lines not weighed yet, then the work off the route.
+local function wayOrder(r)
+	if r.held then return 0 end
+	if r.way == "now" or r.live or r.wide then return 1 end
+	if r.way == "later" then return 2 + r.leg end
+	if r.way == "off" then return 1000 end
+	return 500
+end
+
+SCN.rule("list-in-walking-order",
+	"the On the way list's rows read in walking order: held, now, each later leg, off the route",
+	function(f)
+		local rows = f.rows
+		for i = 2, rows and #rows or 0 do
+			if wayOrder(rows[i]) < wayOrder(rows[i - 1]) then
+				return ("row %d (%s, leg %d) comes after row %d (%s, leg %d)"):format(i, rows[i].way, rows[i].leg, i - 1, rows[i - 1].way, rows[i - 1].leg)
+			end
+		end
+	end)
+
+-- A line of the list the arrow holds (f.held.way: the poll weighed it) is the list's first row while the list shows
+-- rows (on a flight the lines wait, hidden), so the arrow and the list agree. Only one row is ever the held one.
+SCN.rule("arrow-line-is-a-row",
+	"the line the arrow holds is the first row of the On the way list",
+	function(f)
+		local rows = f.rows
+		if not rows then return end
+		for i, r in ipairs(rows) do
+			if r.held and i ~= 1 then return ("the held line is row %d, not row 1"):format(i) end
+		end
+		if f.held and f.held.way and rows[1] and not rows[1].held then
+			return ("the arrow holds %s and the list's first row is another line"):format(f.held.key)
+		end
 	end)
 
 -- The cards and the trip by itself (Core/Hands.lua, UI/NextStopCard.lua, UI/RouteAdviceCard.lua).

@@ -6,8 +6,8 @@ With Autopilot on, the route decides and the screen informs. These prompts stay 
 
 | Prompt | What changes |
 |---|---|
-| While you're here rows | Objectives, hand-ins and pick-ups are not listed. The arrow that takes nearby objectives weighs them and takes the ones worth it. |
-| On the way toast | The toast does not show. The Route now strip still says where the arrow leads. |
+| While you're here rows | With the On the way list on, only the work the route passes is listed, in walking order. With the list off, objectives, hand-ins and pick-ups are not listed. Either way, the arrow that takes nearby objectives weighs them and takes the ones worth it. |
+| On the way toast | The toast does not show. The list's first row says where the arrow leads, or the Route now strip with the list off. |
 | Route advice card | The card does not show. Autopilot never abandons a quest by itself. A Hardcore character keeps the card. |
 | Next stop card | The trip starts by itself, with the card's gates (Go on the card). A notice says why, with Back. A Hardcore character keeps the card. |
 
@@ -19,9 +19,9 @@ The arrow takes a nearby objective only when the planner's worth-it rule passes 
 
 - The poll keeps room for the hidden route lines (`Own.hereCap`). The planner weighs every line in reach, not only the first three.
 - A walk away from a line the arrow took puts off that objective only (`Own.handsRestId`). It rests until the live step changes, never for the zone. On a later leg the arrow takes it again only when the path passes near it.
-- Skip on the Route now strip puts the objective away for good on this character (`Engine.SkipHeldLine(true)`, `CharState().nearbyNever`). The guide's own step for it stays.
+- The close on the held line's row puts the objective away for good on this character (`Engine.SkipHeldLine(true)`, `CharState().nearbyNever`). With the list off, the Skip on the Route now strip does the same. The guide's own step for it stays.
   With Autopilot off the list is not read, so the hints work as before.
-- A spread-out kill or collect objective (`Own.wideGoal`: `spread`, real spawn areas, a count of 2 or more) follows the same worth-it rule. If the arrow does not take it, the live step's quiet line names it, for example "Bear Heart: 2/8 · kill Bear as you meet them". It shows on a line of its own under the way to another zone. The line reads the quest log, so the guide's own step later asks only for what is missing. The Course holds the line (`Course/Aside.lua`), and `Own.hereWideTick` is its one writer.
+- A spread-out kill or collect objective (`Own.wideGoal`: `spread`, real spawn areas, a count of 2 or more) follows the same worth-it rule. If the arrow does not take it, the list shows it as a row: "Kill Bear as you meet them". With the list off, the live step's quiet line names it, for example "Bear Heart: 2/8 · kill Bear as you meet them". It shows on a line of its own under the way to another zone. The line reads the quest log, so the guide's own step later asks only for what is missing. The Course holds the line (`Course/Aside.lua`), and `Own.hereWideTick` is its one writer.
 
 With Autopilot off, the rows, the toast and the rests work as before.
 
@@ -48,7 +48,7 @@ The notice stays 20 seconds. Back ends the trip, or opens the guide that the swi
 ## Where the code reads it
 
 - `Core/Hands.lua`: `Hands.On()` and `Hands.HidesLine(kind)`.
-- `Engine.GetWhileHereList` leaves the route lines out. `Own.handsAt` maps a place in that list to the line's place in the planner's list, so a click or a dismiss on a row means its line.
+- `Engine.GetWhileHereList` leaves out the route lines off the route (the On the way list, `docs/ON-THE-WAY.md`), or every route line with the list off. `Own.handsAt` maps a place in that list to the line's place in the planner's list, so a click or a dismiss on a row means its line.
 - `OTW.Due` in `Core/OnTheWay.lua` records "Autopilot decides" as the reason for no toast.
 - `RAC.Enabled` in `UI/RouteAdviceCard.lua` returns false.
 

@@ -18799,7 +18799,9 @@ function Own.hereTick(c, px, py)
 			local shown = math.floor(d / step + 0.5) * step
 			if shown ~= cur.yards then
 				cur.yards = shown
-				ns.Fire("WHILE_HERE_MOVED", shown, i)
+				-- The row's place in the list, which the window draws by (it can leave lines out and change their order).
+				local at = Own.hereListAt(i)
+				if at then ns.Fire("WHILE_HERE_MOVED", shown, at) end
 			end
 			i = i + 1
 		end
@@ -19025,6 +19027,7 @@ function Engine.GetWhileHereList(all)
 		if not all then Own.handsAt = nil end
 		return out
 	end
+	if Own.listOn() then return Own.wayList(all) end
 	local Hands = not all and ns.Hands or nil
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
@@ -19032,12 +19035,127 @@ function Engine.GetWhileHereList(all)
 			at = at or {}
 			for j = 1, #out do at[j] = at[j] or j end
 		else
-			out[#out + 1] = Own.hereViewOf(e)
+			local v = Own.hereViewOf(e)
+			v.waySub, v.wayOff = nil, nil
+			out[#out + 1] = v
 			if at then at[#out] = i end
 		end
 	end
 	if not all then Own.handsAt = at end
 	return out
+end
+
+-- The On the way list (fork, switch fork.onTheWayList): the switch is on.
+function Own.listOn()
+	return ns.Fork ~= nil and ns.Fork.On("onTheWayList")
+end
+
+-- A line's place in the On the way list: the line the arrow holds first, then the lines on the way now, then those
+-- on a later leg (by leg), then the lines not weighed, then those off the route. A line of the step on screen is where
+-- the route is now, so it ranks with the lines on the way now. Any other line not weighed (a vendor, a flight path,
+-- one past the Plan.MAX nearest, one that came after this poll weighed) waits behind the work the route is known to
+-- pass, so it does not jump ahead until the next poll weighs it. Within a group the poll's own order stays
+-- (Own.hereBefore: nearest first, with its hold), so rows do not jump.
+-- While a quest's clock runs only its own lines show (Own.herePark), so a timed line needs no place of its own.
+Own.WAY_HELD = 1
+function Own.wayRank(e)
+	if Own.autoGoal ~= nil and e.goal == Own.autoGoal and aim == e.goal then return Own.WAY_HELD end
+	local w = e.way
+	if Own.hereWide(e) then return 2 end
+	if w == "later" then return 3 + (e.wayLeg or 0) end
+	if w == "off" then return 100 end
+	if w == "now" or e.s == current or e.s == Own.orderOf().pin then return 2 end
+	return 50
+end
+
+-- Whether the On the way list leaves line e out: with Autopilot's hands off (Core/Hands.lua) a line the arrow takes by
+-- itself shows only while the route passes it (now or later); one off the route, or not weighed, is the arrow's to
+-- leave. With Autopilot off every line shows.
+function Own.wayHides(e)
+	local Hands = ns.Hands
+	if not (Hands and Hands.HidesLine(e.kind, e)) then return false end
+	-- A wide objective (bears all over a zone) is worked as the player meets it, wherever the route goes.
+	if Own.hereWide(e) then return false end
+	return e.way ~= "now" and e.way ~= "later"
+end
+
+-- Engine.GetWhileHereList with the On the way list on: the shown lines in walking order (Own.wayRank), each view with
+-- its words (v.waySub, Own.waySub) and v.wayOff for a line off the route (the window dims its row). all: every line, hidden or not. Own.handsAt maps each place in the list to the line's place
+-- in Own.hereOn, which a click, a dismiss and WHILE_HERE_MOVED go by.
+function Own.wayList(all)
+	Own.wayFresh()
+	local idx, rank = {}, {}
+	for i = 1, Own.hereOnN do
+		local e = Own.hereOn[i]
+		if all or not Own.wayHides(e) then
+			idx[#idx + 1] = i
+			rank[i] = Own.wayRank(e)
+		end
+	end
+	table.sort(idx, function(a, b)
+		if rank[a] ~= rank[b] then return rank[a] < rank[b] end
+		return a < b
+	end)
+	local out, at = {}, {}
+	for k, i in ipairs(idx) do
+		local e = Own.hereOn[i]
+		local v = Own.hereViewOf(e)
+		-- The row's line under it (UI.HereStep reads waySub first); a line with words of its own (e.sub) keeps them.
+		v.waySub = not e.sub and Own.waySub(e) or nil
+		v.wayOff = e.way == "off" or nil
+		-- The line the arrow holds (the window marks its row; the scenario kit checks it leads the list).
+		v.wayHeld = rank[i] == Own.WAY_HELD or nil
+		-- A wide objective, worked as the player meets it (Own.hereWide): its row ranks with the work on the way now.
+		v.wayWide = Own.hereWide(e) or nil
+		out[k], at[k] = v, i
+	end
+	if not all then Own.handsAt = at end
+	return out
+end
+
+-- The line under a row of the On the way list: how the route meets it. Nil keeps the row's step line ("Step 14").
+--   "Right on your way"                              on the way now, under a second of extra walking
+--   "On your way · +9 s"                             on the way now
+--   "On your way to Bael'dun Excavator · +4 s"       on a later leg, before the guide's stop it leads on to
+--   "Later on your way · +4 s"                       on the leg after the guide's last stop weighed
+--   "Off the route · about 40 s there and back"      no leg fits the seconds limit
+--   "Kill Bear as you meet them"                     a wide objective with Autopilot on (Own.hereWide)
+function Own.waySub(e)
+	if Own.hereWide(e) then
+		local mob = Own.wideMob(e.goal, e.s, type(e.npcs) == "table" and e.npcs[1] or nil)
+		return mob and L["Kill %s as you meet them"]:format(mob) or L["Work it as you meet it"]
+	end
+	local w, secs = e.way, e.waySecs and math.floor(e.waySecs + 0.5) or 0
+	if w == "now" then
+		return secs < 1 and L["Right on your way"] or L["On your way · +%d s"]:format(secs)
+	elseif w == "later" then
+		local to = e.wayTo and Own.goalSubject(e.wayTo)
+		if to then return secs < 1 and L["On your way to %s"]:format(to) or L["On your way to %s · +%d s"]:format(to, secs) end
+		return secs < 1 and L["Later on your way"] or L["Later on your way · +%d s"]:format(secs)
+	elseif w == "off" then
+		local d = e.d or e.yards
+		if not d then return L["Off the route"] end
+		local back = math.floor(2 * d * Own.HERE_WINDING / Own.HERE_SPEED / 5 + 0.5) * 5
+		return L["Off the route · about %d s there and back"]:format(math.max(5, back))
+	end
+	return nil
+end
+
+-- A goal's subject in a few words ("Bael'dun Excavator", "Marshal McBride"), or nil for a bare place.
+function Own.goalSubject(goal)
+	local _, subject = describe(goal, current)
+	if type(subject) ~= "string" or subject == "" or subject:find("^[%d%.]+, [%d%.]+$") then return nil end
+	return subject
+end
+
+-- The place in Engine.GetWhileHereList of the line at place i of Own.hereOn, or nil when the list leaves it out.
+function Own.hereListAt(i)
+	local at = Own.handsAt
+	if not at then return i end
+	for k = 1, #at do
+		if at[k] == i then return k end
+	end
+	return nil
 end
 
 -- The first line (Own.hereOn's first, whatever Autopilot's hands off hides from the list above), or nil. The quest item
@@ -19340,21 +19458,78 @@ end
 --              a line of the step on screen, one resting or skipped, or past the Plan.MAX nearest)
 --   e.waySecs  the seconds that path adds (Plan.legSecs), or nil
 --   e.wayLeg   the leg (Plan.leg: 0 now, k after the guide's k-th next stop), or nil
+--   e.wayTo    for "later": the goal of the guide's stop the leg leads on to (Own.autoGG), or false at the last one
+--              and for a line that is that stop itself
+-- A change of any line's way or leg asks the list to draw again (WHILE_HERE_CHANGED, the On the way list only).
 -- Allocation-free.
+Own.wayPoll = 0 -- counts the weighs: each line shown at a weigh carries its count (e.wayAt), so Own.wayFresh finds one added since
 function Own.hereWay(Plan, n)
+	local moved = false
+	Own.wayPoll = Own.wayPoll + 1
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
-		e.way, e.waySecs, e.wayLeg = nil, nil, nil
+		e.wasWay, e.wasLeg, e.wayAt = e.way, e.wayLeg, Own.wayPoll
+		e.way, e.waySecs, e.wayLeg, e.wayTo = nil, nil, nil, nil
 	end
 	for i = 1, n do
 		local e, leg = Own.autoE[i], Plan.leg[i]
 		e.way = leg == nil and "off" or (leg == 0 and "now") or "later"
 		e.waySecs, e.wayLeg = Plan.legSecs[i], leg
+		-- A line that is itself the guide's next stop leads on to no other stop of its own.
+		if leg and leg > 0 then
+			local to = Own.autoGG[leg + 1]
+			e.wayTo = to ~= e.goal and to or false
+		end
 	end
+	for i = 1, Own.hereOnN do
+		local e = Own.hereOn[i]
+		if e.way ~= e.wasWay or e.wayLeg ~= e.wasLeg then moved = true end
+	end
+	-- The arrow took a line or let one go since the last weigh: the held row leads the list (Own.wayRank).
+	local held = Own.autoGoal ~= nil and aim == Own.autoGoal and Own.autoGoal or false
+	if held ~= Own.wayHeldWas then moved, Own.wayHeldWas = true, held end
+	-- A quiet weigh (Own.wayFresh, inside a read) owes its change to the next weigh that may speak, so the views that
+	-- read the list's answer (the Route now strip, the On the way toast) never keep the answer from before it.
+	if moved and Own.listOn() then Own.wayOwed = true end
+	if Own.wayOwed and not Own.wayQuiet then
+		Own.wayOwed = false
+		ns.Fire("WHILE_HERE_CHANGED")
+	end
+end
+
+-- A line the poll added after its weigh (the poll weighs first, then takes new lines) has no place on the way yet.
+-- Every reader of the way (the list, Engine.ListHoldsArrow, Engine.HeldWay, Engine.WayCounts) weighs once more before
+-- it reads, measure only, so each one reads the same answer, and a new row lands in its walking place at once and does
+-- not jump at the next poll. Nothing to do on most reads.
+function Own.wayFresh()
+	for i = 1, Own.hereOnN do
+		if Own.hereOn[i].wayAt ~= Own.wayPoll then
+			local Plan = ns.StopPlanner
+			local c, px, py = Compat().GetPlayerWorldPosition()
+			if Plan and c then
+				Own.wayQuiet = true
+				Own.hereWeigh(Plan, c, px, py, Own.autoGoal)
+				Own.wayQuiet = false
+			end
+			return
+		end
+	end
+end
+
+-- Whether the On the way list names the line the arrow leads to, as its first row (fork): the switch is on, the lines
+-- show, and the arrow holds a line of them that the list does not leave out. The Route now strip and the On the way
+-- toast then leave it to the row, so one place names each line.
+function Engine.ListHoldsArrow()
+	if not (Own.listOn() and Own.hereVisible()) then return false end
+	Own.wayFresh()
+	local i = Own.heldIndex()
+	local e = i and Own.hereOn[i]
+	return e ~= nil and aim == e.goal and not Own.wayHides(e)
 end
 
 -- The place on the way of the line the arrow holds (Own.hereWay), or nil without one (the scenario kit, the report).
 function Engine.HeldWay()
+	Own.wayFresh()
 	local i = Own.heldIndex()
 	return i and Own.hereOn[i].way or nil
 end
@@ -19363,6 +19538,7 @@ end
 function Engine.WayCounts()
 	local a, b, o = 0, 0, 0
 	if not Own.hereVisible() then return a, b, o end
+	Own.wayFresh()
 	for i = 1, Own.hereOnN do
 		local w = Own.hereOn[i].way
 		if w == "now" then a = a + 1 elseif w == "later" then b = b + 1 elseif w == "off" then o = o + 1 end
@@ -19637,7 +19813,8 @@ function Own.hereWideTick()
 	if not (C and C.SetAside) then return end
 	local cur = C.Aside()
 	local pick, held = nil, nil
-	if Own.hereVisible() then
+	-- With the On the way list on, the list's row says the same ("Kill Bear as you meet them"): no aside.
+	if Own.hereVisible() and not Own.listOn() then
 		for i = 1, Own.hereOnN do
 			local e = Own.hereOn[i]
 			if e.key and e.s ~= current and e.goal ~= aim and Own.hereWide(e) and not Own.hereNever(e) then
@@ -19657,6 +19834,17 @@ function Own.hereWideTick()
 	if C.SetAside("whileHere", a) and current then ns.Fire("STEP_UPDATED", current) end
 end
 
+-- The creature a wide objective's player meets (the aside's and the On the way list's words): the kill's own target,
+-- else its first NPC's name, or nil.
+function Own.wideMob(goal, step, npc)
+	if goal.t == "kill" then
+		local _, subject = describe(goal, step)
+		if type(subject) == "string" and subject ~= "" then return subject end
+	end
+	local name = npc and ns.Names and ns.Names.Npc(npc)
+	return name ~= "" and name or nil
+end
+
 -- The aside's words for the step view, from the quest log at each render: "Bear Heart: 2/8 · kill Bear as you meet
 -- them". Nil without an aside, while the lines are held, or once the objective is done.
 function Own.asideText()
@@ -19670,7 +19858,7 @@ function Own.asideText()
 	local o = objs and objs[oi]
 	if o and o.finished then return nil end
 	local _, subject = describe(goal, a.step)
-	local mob = goal.t == "kill" and subject or (a.npc and ns.Names and ns.Names.Npc(a.npc)) or nil
+	local mob = Own.wideMob(goal, a.step, a.npc)
 	local text = o and o.text ~= "" and o.text or subject
 	if not text or text == "" then return nil end
 	if not mob or mob == "" or mob == text then return text end
@@ -20383,7 +20571,15 @@ function Own.dismissAt(i)
 	return true
 end
 function Engine.DismissWhileHere(i)
-	return Own.dismissAt(Own.hereAtOf(i))
+	local at = Own.hereAtOf(i)
+	-- The On the way list with Autopilot on (fork): the close on the held line's row is the one way to say no, so it
+	-- skips the objective for good, as the Route now strip's Skip did (Engine.SkipHeldLine).
+	if at and at == Own.heldIndex() and Own.listOn() and ns.Hands and ns.Hands.On() then
+		local skipped = Engine.SkipHeldLine(true)
+		if ns.Detour then ns.Detour.Clear() end
+		return skipped
+	end
+	return Own.dismissAt(at)
 end
 
 -- The candidates now, in route order, for tests and /polestar debug:

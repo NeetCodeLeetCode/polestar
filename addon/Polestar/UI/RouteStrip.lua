@@ -30,10 +30,14 @@ local INSET, STRIPE, GAP = 8, 3, 6
 local SKIP_W, SKIP_H = 44, 18
 
 local f
+local laidFor = false -- the detour the last layout read (active()), or false: the strip lays out again when it changes
 
 local function window() return UI.GuideFrame end
 
+-- The detour the strip says, or nil. The On the way list's first row names a line the arrow holds of its own (fork,
+-- UI/OnTheWayList.lua): the strip leaves that line to the row, so one place names it.
 local function active()
+	if UI.WayNames and UI.WayNames() then return nil end
 	return ns.Detour and ns.Detour.Line() or nil
 end
 
@@ -88,6 +92,7 @@ end
 function RS.Layout(width, y)
 	local G = window()
 	local d = active()
+	laidFor = d or false
 	local text = d and textOf(d)
 	if not text then
 		if f then f:Hide() end
@@ -122,4 +127,12 @@ end
 ns.On("DETOUR_CHANGED", function()
 	local G = window()
 	if G and G.Layout and G.frame and G.frame:IsShown() then G.Layout() end
+end)
+
+-- The On the way list's lines changed (fork): its first row can take the line the strip says, or give it back. The
+-- list redraws only itself when its height stays, so the window lays out again when the strip's own answer changed.
+ns.On("WHILE_HERE_CHANGED", function()
+	local G = window()
+	if not (G and G.Layout and G.frame and G.frame:IsShown()) then return end
+	if (active() or false) ~= laidFor then G.Layout() end
 end)

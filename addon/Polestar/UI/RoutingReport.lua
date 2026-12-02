@@ -285,7 +285,14 @@ local function aimLines(a, from, add)
 	local E = ns.Engine
 	if E and E.WayCounts then
 		local now, later, off = E.WayCounts()
-		if now + later + off > 0 then add(("On the way list: %d now, %d later, %d off the route"):format(now, later, off)) end
+		if now + later + off > 0 then
+			-- Whether the panel is the list (fork.onTheWayList) and whether its first row names the arrow's line.
+			local F = ns.Fork
+			local list = F == nil or F.On("onTheWayList")
+			local head = list and "On the way list" or "On the way list (switch off, the panel is While you're here)"
+			local held = list and E.ListHoldsArrow and E.ListHoldsArrow() and " · its first row is the arrow's line" or ""
+			add(("%s: %d now, %d later, %d off the route%s"):format(head, now, later, off, held))
+		end
 	end
 	add("Arrow follows: " .. RR.ArrowFollows(from))
 	local last = a.on and a.last
