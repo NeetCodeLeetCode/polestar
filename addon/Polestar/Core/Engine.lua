@@ -19307,6 +19307,17 @@ Own.AIM_TIGHT, Own.AIM_FINISH = 3, 1.5 -- with this many quest slots or fewer le
 Own.AIM_KEEP = 5 -- seconds a line's value is kept
 Own.AIM_HOLD_SLACK = 1.25 -- a held line may cost this much more of the seconds limit than a new one: the line the player nears and passes does not flip the arrow at the limit's edge
 Own.AIM_KINDS = { work = true, turnin = true, take = true } -- the lines the arrow takes by itself
+-- Whether the arrow takes lines at all: the setting "Take nearby objectives", or Autopilot on a Hardcore character. Autopilot
+-- leaves that setting as the player has it on Hardcore (Core/FastestXP.lua: a kill near mobs is a risk), but a hand-in or a
+-- pick-up has none, so it never strands a finished quest after a trip (the Tauren Hardcore evening, seed 3, 2026-12-02).
+function Own.aimOn()
+	if ns.Get("behavior.whileHereAim") then return true end
+	local H, FX = ns.Hands, ns.FastestXP
+	return H ~= nil and H.On() and FX ~= nil and FX.Hardcore() == true
+end
+-- Set by Own.hereAutoAim around the lines it fills (Own.hereFill) when the setting is off and only Autopilot on Hardcore
+-- takes: the objectives (work) are the player's own then, so they are not in the path the arrow weighs to take.
+Own.aimSafe = false
 Own.autoE = {} -- the lines of the path being scored, by the index Plan.x, y and value use
 Own.autoKind = nil -- the kind of the line the arrow holds (Own.AIM_KINDS)
 Own.autoGX, Own.autoGY, Own.autoGG, Own.autoHG, Own.autoM = {}, {}, {}, {}, 0 -- the guide's next stops (where, goal) a held line's scores are measured through (Own.autoGG: this poll's, Own.autoHG: from when it was taken)
@@ -19451,7 +19462,7 @@ function Own.hereFill(Plan, c, px, py, mine, now)
 		-- one the step reorder shows) is the guide's own stop: the guide's arrow already leads there, and taking it
 		-- would fight the reorder.
 		local isMine = mine and e.goal == mine
-		if Own.AIM_KINDS[e.kind] and e.s ~= current and e.s ~= shown
+		if Own.AIM_KINDS[e.kind] and not (Own.aimSafe and e.kind == "work") and e.s ~= current and e.s ~= shown
 			and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e) and not Own.hereNever(e)
 				and (e.kind == "work" or (e.budget and not e.soon)))) then
 			local gx, gy = Own.hereWorkPlace(e, c)
@@ -19636,7 +19647,7 @@ end
 -- player dismisses it. True when the arrow took a line or went back to the guide.
 function Own.hereAutoAim(c, px, py)
 	local Plan = ns.StopPlanner
-	if not (Plan and ns.Get("behavior.whileHereAim")) or Own.fastOut() then
+	if not (Plan and Own.aimOn()) or Own.fastOut() then
 		Own.autoGoal = nil
 		-- Nothing takes a line, but the list still says which lines are on the way (Own.hereWay).
 		if Plan then Own.hereWeigh(Plan, c, px, py, nil) end
@@ -19663,7 +19674,9 @@ function Own.hereAutoAim(c, px, py)
 	end
 	if mine and (Own.autoStep ~= current or Own.autoC ~= c) then return Own.hereAutoRelease(false, "went back to the guide: its step or the continent changed") end
 	local now = GetTime()
+	Own.aimSafe = not ns.Get("behavior.whileHereAim")
 	local n, m, held, limit, k = Own.hereFill(Plan, c, px, py, mine, now)
+	Own.aimSafe = false
 	if mine and held then
 		local line = Own.autoE[held]
 		local d = line.d
@@ -19847,8 +19860,9 @@ function Own.wayDwell(s, g, goal, c, px, py)
 	return stale and "cleared" or "moved"
 end
 
--- The line the arrow took on the way, with spawn spots: Own.wayDwell, else its spots picked as a step's. A spot behind
--- the player is then weighed by the planner (Own.hereAutoAim) like any other, so one off the way lets the line go.
+-- The line the arrow took on the way, with spawn spots: Own.wayDwell alone moves it (a second pick of the spot on every
+-- poll fought it: the arrow flipped between two spots, Human rogue evening, seed 3, 2026-12-02). A spot behind the player
+-- is then weighed by the planner (Own.hereAutoAim) like any other, so one off the way lets the line go.
 -- True when the arrow is to move.
 function Own.aimSpotTick(c, px, py)
 	local goal = Own.autoGoal
@@ -19856,7 +19870,7 @@ function Own.aimSpotTick(c, px, py)
 	local i = Own.heldIndex()
 	local e = i and Own.hereOn[i]
 	local r = e and Own.wayDwell(e.s, e.g, goal, c, px, py)
-	if not r then return (Spots.repick(goal, c, px, py)) end
+	if not r then return false end
 	if r == "moved" then return true end
 	local own = Own.handsRestId(e)
 	if own then
