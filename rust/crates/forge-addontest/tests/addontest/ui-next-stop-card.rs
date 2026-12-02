@@ -882,6 +882,30 @@ fn a_switch_from_an_outgrown_guide_takes_its_tab_even_with_every_tab_open_and_ba
 	assert_eq!(full["tabs"], 6, "{full}");
 }
 
+// With Autopilot handing an outgrown guide over by itself (the switch with its notice and Back), the guide window's
+// outleveled banner (Jump or Stay) is a question Autopilot already answers, so it stays quiet. Without Autopilot, or
+// on Hardcore (the card asks there), the banner is as it was.
+#[test]
+fn with_autopilot_the_outleveled_banner_asks_nothing_it_already_answers() {
+	let play = |extra: &str| {
+		run(&format!(
+			r#"
+		{OUTGROWN}
+		Polestar.Set("ui.outlevelNotice", true)
+		{extra}
+		E.SetGuide("test/low"); stub.advance(1)
+		local kind = Polestar.UI.GuideFrame.BannerNotice()
+		emit({{ kind = kind or false, guide = E.GetGuide().id }})"#
+		))
+	};
+	let plain = play("");
+	assert_eq!(plain["kind"], "outlevel", "without Autopilot the banner asks: {plain}");
+	let auto = play(r#"Polestar.Set("behavior.fastestXp", true); stub.advance(1); autoOn()"#);
+	assert_eq!(auto["kind"], false, "Autopilot answers it: {auto}");
+	let hard = play(r#"Polestar.Set("behavior.fastestXp", true); stub.advance(1); autoOn(); Polestar.FastestXP.Hardcore = function() return true end"#);
+	assert_eq!(hard["kind"], "outlevel", "Hardcore keeps the question: {hard}");
+}
+
 #[test]
 fn a_trip_or_a_point_of_the_players_stops_the_trip_by_itself() {
 	let out = run(&format!(

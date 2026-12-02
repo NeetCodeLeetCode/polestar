@@ -14,3 +14,8 @@ section: players
   opens in the same tab. Outgrown guides no longer pile up as tabs, and a
   full row of tabs no longer stops the switch. Back puts the old guide back
   in that tab.
+- With Autopilot on, the guide window no longer asks Jump or Stay for a
+  guide you outgrew. Autopilot moves you to the guide for your level by
+  itself, with a Back button. On Hardcore the question stays.
+- "Next zone: Recommended" now holds at the first login too. The
+  recommended route loads and nothing asks.

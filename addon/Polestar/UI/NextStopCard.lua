@@ -464,6 +464,13 @@ function NSC.Enabled()
 	return ns.Get("behavior.nextStop") == true and FX ~= nil and FX.On() and E ~= nil and E.IsLeveling ~= nil and E.IsLeveling() == true
 end
 
+-- Whether Autopilot hands an outgrown guide over by itself: Next stop is on, its hands are off (Core/Hands.lua) and the
+-- character is not on Hardcore. The switch then comes with its notice and Back (NSC.Auto), so the guide window's
+-- outleveled banner, Jump or Stay, is a question already answered and stays quiet: one answer to one question.
+function NSC.HandsOver()
+	return NSC.Enabled() and ns.Hands ~= nil and ns.Hands.On() and not ns.FastestXP.Hardcore()
+end
+
 -- Whether the guide leads on here: it still fits the character's level and its own arrow is in the zone the player
 -- stands in (Course.Standing.Leads). Its order is then the plan, however far its next goal is: the card is for a
 -- guide with nothing here (outgrown, or its next goal in another zone).

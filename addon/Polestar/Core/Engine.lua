@@ -24227,7 +24227,8 @@ ns.OnLogin(function()
 	tabsDirty = true
 	ns.Fire("GUIDE_CHANGED", guide.id)
 	evaluate()
-	if offerFrom then ns.Fire("ROUTE_CHOICE", offerFrom) end
+	-- "Next zone: Recommended" (behavior.routeChoice) asks nothing here either: the recommended route is loaded.
+	if offerFrom and ns.Get("behavior.routeChoice") ~= "recommended" then ns.Fire("ROUTE_CHOICE", offerFrom) end
 end)
 
 -- A pack switched off (or on): tabs whose guide is gone close and stay saved
