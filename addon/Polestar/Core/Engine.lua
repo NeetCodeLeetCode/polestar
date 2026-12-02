@@ -19666,6 +19666,9 @@ Own.ORDER_KINDS = { accept = true, turnin = true, kill = true, collect = true, i
 -- walked away from until the live step changes (Own.orderDropped).
 Own.orderStates = setmetatable({}, { __mode = "k" })
 function Own.orderOf()
+	-- With no guide open (the last tab closed) there is no state to keep: a fresh one, shown nothing. A claim's `alive`
+	-- asks this after the guide went, and a nil key would be a Lua error.
+	if not guide then return { win = {}, keep = {}, seen = {} } end
 	local st = Own.orderStates[guide]
 	if not st then
 		st = { win = {}, keep = {}, seen = {} }

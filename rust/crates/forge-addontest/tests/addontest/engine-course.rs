@@ -376,6 +376,27 @@ fn recalibrate_keeps_the_claim_of_the_step_it_chose_and_forgets_old_walk_aways()
 	assert_eq!(out, vec![json!(2), json!([2, "reorder", "step"])]);
 }
 
+// The reorder's claim asks whether its step is still shown. With the last tab closed there is no guide: the answer is no,
+// and the claim goes. Before, the question indexed the reorder's states with a nil guide, a Lua error in the routing
+// report within a minute of closing the last tab.
+#[test]
+fn the_reorders_claim_goes_with_the_last_tab_and_raises_no_error() {
+	let out = run(
+		"",
+		&way_back(),
+		ON,
+		r#"
+		local C = Polestar.Course
+		local before = C.Holder()
+		E.CloseTab(1, true)
+		local ok, h = pcall(C.Holder)
+		local holder = false
+		if not ok then holder = tostring(h) elseif h then holder = h.who end
+		emit({ before and before.who or false, ok, holder })"#,
+	);
+	assert_eq!(out, vec![json!(["reorder", true, false])]);
+}
+
 // The vermin 500 yd south (the reorder shows them first), the wolves 800 yd south, a level wait that ends the reorder's
 // window, three stops at the wolves (the arrow's planner looks no farther), then Maybell's hand-in for Candles at (x, y):
 // a line of a later step, as the hand-ins in Thunder Bluff were in the routing report of 2026-12-02.
