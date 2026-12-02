@@ -33,6 +33,21 @@ fn random_evenings_break_no_rule() {
 	hunt.finish();
 }
 
+// The On the way toast is up (Autopilot off), then the player turns Autopilot on: the toast goes at once, not when its
+// ten seconds end. The walk is the first minute of the random evening of seed 362 of the long set.
+#[test]
+fn turning_autopilot_on_with_the_toast_up_takes_the_toast_down() {
+	let events = r#"{
+		{ at = 6, kind = "set", key = "behavior.fastestXp", value = true },
+		{ at = 17, kind = "wander", secs = 15, x = 52, y = 62 },
+		{ at = 23, kind = "set", key = "behavior.fastestXp", value = false },
+		{ at = 56, kind = "set", key = "behavior.fastestXp", value = true },
+	}"#;
+	let p = played(&off_the_way_guide(), TAKE_DETOURS, &format!("events = {events}"), 80);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert!(p.stats["toast"].as_u64().unwrap_or(0) > 0 || p.stats["held"].as_u64().unwrap() > 0, "the arrow never took a line: {}", p.stats);
+}
+
 // The rules themselves, on frames made by hand: each one breaks on the fault it names and on nothing near it.
 // The arrow's place is at 50, 50 and the player 30 yd south of it in `at_target`'s frames unless said.
 mod rules {
