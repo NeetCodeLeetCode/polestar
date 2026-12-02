@@ -449,6 +449,15 @@ local function questSide(q)
 end
 Lookup.QuestSide = questSide
 
+-- Whether quest q belongs to a holiday or world event: the Codex's flag (`z`, from quests.json `event`), else the
+-- quest database's when it is loaded (its `holiday`, the same source). One rule for every reader, as questSide's.
+function Lookup.Holiday(q)
+	if q.holiday then return true end
+	local Q = ns.QuestDB
+	local r = Q and q.id and Q.IsLoaded() and Q.QuestRecord(q.id)
+	return r and r[Q.F.HOLIDAY] and true or false
+end
+
 -- The profession quest q asks for when the character cannot take it yet:
 -- skill line, rank needed (nil when the data names none) | nil. The line is
 -- the Codex's (`l<line>,<rank>`), else the quest database's (Badlands
@@ -492,6 +501,10 @@ local function questBlock(q, p)
 	end
 	if q.minLevel and q.minLevel > p.level then return "level", levelText(q.minLevel) end
 	if ns.Compat.IsQuestCompleted(q.id) then return "done", L["Already done"] end
+	-- A holiday's quest (Midsummer, the Lunar Festival): its giver stands in the world only while the event runs, and
+	-- the game gives no way to ask which event is on, so no planner offers it. One in the log is the player's own. After
+	-- "done", so a chain walked back still reads a done holiday quest as done (Dungeons.ChainRun).
+	if Lookup.Holiday(q) and not ns.Compat.IsOnQuest(q.id) then return "holiday", L["Only during a holiday event"] end
 	return nil
 end
 Lookup.QuestBlock = questBlock

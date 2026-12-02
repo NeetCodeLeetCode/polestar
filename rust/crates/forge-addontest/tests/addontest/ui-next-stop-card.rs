@@ -77,7 +77,10 @@ end
 "#;
 
 fn run(script: &str) -> Value {
-	let pack = PACK.with(|p| p.stub_lua.clone());
+	run_with(&PACK.with(|p| p.stub_lua.clone()), script)
+}
+
+fn run_with(pack: &str, script: &str) -> Value {
 	let before = format!(
 		"{pack}\nlocal w = stub.world\n{}\nw.level, w.race, w.raceName, w.faction = 20, \"Human\", \"Human\", \"Alliance\"\nw.class, w.className = \"WARRIOR\", \"Warrior\"\nw.moveTo(9001, 10, 90)\nw.complete({{ 7001, 7002, 7003, 7004, 7005, 7106, 7110 }})",
 		maps()
@@ -1012,4 +1015,56 @@ fn the_trip_by_itself_walks_each_giver_and_goes_back_to_the_guide_after_the_last
 	assert_eq!(order, vec!["Farmer Oake", "Scout Merrow", "Warden Pell"], "each giver once: {out}");
 	assert_eq!(out["told"], 3, "{out}");
 	assert_eq!(out["after"], json!({ "trip": false, "guide": "goto" }), "back on the guide after the last pick-up: {out}");
+}
+
+// A holiday's quest (Midsummer, the Lunar Festival) is offered by no planner: its giver stands in the world only while
+// the event runs (Lookup.QuestBlock "holiday", the one check of Next stop, the pick-up guides, Lookup and Free mode's
+// zone hint). The user's report of 2026-12-02: Next stop sent a level 29 Tauren to the Festival Talespinner in
+// Orgrimmar, who was not there. One in the log is the player's own, so it is not blocked.
+#[test]
+fn a_holiday_quest_is_never_a_reason_to_go() {
+	let mut codex = fixture("free-mode.json");
+	for id in ["7101", "7102", "7103"] {
+		codex["quests"][id]["holiday"] = json!(true);
+	}
+	let pack = write_codex_pack(&codex, &CodexOpts::default());
+	let out = run_with(
+		&pack.stub_lua,
+		r#"
+		local P, Lk = Polestar.NextStop.Places, Polestar.Lookup
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local merrow
+		for _, p in ipairs(P.Build()) do
+			if p.name == "Merrow Fields" then merrow = { quests = #p.quests, stops = #P.Stops(p) } end
+		end
+		local p = Lk.PlayerInfo()
+		local r = { merrow = merrow or false, card = card(), block = Lk.QuestBlock(Polestar.Codex.Quest(7101), p) or false,
+			other = Lk.QuestBlock(Polestar.Codex.Quest(7104), p) or false }
+		w.accept(7101, {}, "Quest 7101")
+		stub.fire("QUEST_LOG_UPDATE")
+		r.inLog = Lk.QuestBlock(Polestar.Codex.Quest(7101), p) or false
+		emit(r)"#,
+	);
+	assert_eq!(out["block"], "holiday", "{out}");
+	assert_eq!(out["other"], false, "{out}");
+	assert_eq!(out["merrow"], json!({ "quests": 1, "stops": 1 }), "only the quest across the fields counts: {out}");
+	assert_eq!(out["inLog"], false, "a holiday quest in the log is the player's own: {out}");
+	let lines = out["card"]["lines"].as_str().unwrap_or("");
+	assert!(lines.starts_with("1 quest for your level at Merrow Fields"), "{out}");
+}
+
+// The quest database's own holiday flag counts too (Lookup.Holiday), for a Codex built before the Codex carried it.
+#[test]
+fn the_quest_databases_holiday_flag_counts_when_the_codex_has_none() {
+	let out = run(r#"
+		local Lk, Q = Polestar.Lookup, Polestar.QuestDB
+		local p = Lk.PlayerInfo()
+		local before = Lk.QuestBlock(Polestar.Codex.Quest(7101), p) or false
+		Q.IsLoaded = function() return true end
+		Q.QuestRecord = function(id) if id == 7101 then return { [Q.F.HOLIDAY] = 341 } end end
+		emit({ before = before, after = Lk.QuestBlock(Polestar.Codex.Quest(7101), p) or false,
+			other = Lk.QuestBlock(Polestar.Codex.Quest(7102), p) or false })"#);
+	assert_eq!(out, json!({ "before": false, "after": "holiday", "other": false }));
 }
