@@ -598,6 +598,8 @@ end)
 -- The guide window shown or hidden (an instance hide too, ns.GuideShown): the
 -- pins go and come back with it while nav.hidePinsWithGuide is on.
 ns.On("GUIDE_SHOWN", function() if ns.Get("nav.hidePinsWithGuide") then Layers.Update() end end)
+-- The arrow's colour turned to or from the detour pink (Core/Detour.lua): the trail and pins paint again.
+ns.On("DETOUR_CHANGED", Layers.Update)
 ns.On("ROUTE_ADVANCED", onAdvanced)
 ns.On("NAV_ROUTE_GEOMETRY", function()
 	local world, minimap = surfaces()
