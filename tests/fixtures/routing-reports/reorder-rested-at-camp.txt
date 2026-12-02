@@ -1,0 +1,37 @@
+Polestar routing report
+Arrow source: an objective the arrow took by itself (Take nearby objectives)
+Arrow target: Kill Kuz for Kuz's Skull · The Barrens (map 1413 @45.12,80.07) · 68 yd straight, 9 s (0:09) by the travel planner · step 10 (guide step 15) goal 9 (collect, quest 879)
+Arrow state: travel · 68 yd to the next point of its route
+Guide goal: step 9 (guide step 14) goal 1 (kill, quest 843) · Kill Bael'dun Excavator · The Barrens (map 1413 @47.30,84.30) · 415 yd straight, 57 s (0:57) by the travel planner
+The arrow is NOT on the guide's goal · the arrow's target is 48 s nearer than the guide's goal by the travel planner
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: none
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: none
+Arrow chain 4, an objective the arrow took: holding the line of quest 879 · THE ARROW FOLLOWS THIS
+Arrow chain 5, the guide's own goal: step 9 (guide step 14) goal 1 (kill, quest 843)
+Guide window banner: none
+Arrow changes, oldest first (the last 16 kept):
+  17:48:06 (8:32 ago) · the guide's own next goal · Kill Razormane Warfrenzy for Razormane War Shield · The Barrens (map 1413 @41.50,79.00 live) · step 10 (guide step 15) goal 3 · because the guide moved to step 15 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget
+  17:50:14 (6:24 ago) · the guide's own next goal · Kill Razormane Warfrenzy for Razormane War Shield · The Barrens (map 1413 @42.00,80.80 live) · step 10 (guide step 15) goal 3 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget
+  17:50:38 (6:00 ago) · the guide's own next goal · Kill Bael'dun Excavator · The Barrens (map 1413 @47.30,84.30 live) · step 9 (guide step 14) goal 1 · because the guide moved to step 14 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget
+  17:56:21 (17 s ago) · an objective the arrow took by itself (Take nearby objectives) · Kill Kuz for Kuz's Skull · The Barrens (map 1413 @45.12,80.07 live) · step 10 (guide step 15) goal 9 · because took the first line of the best path · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget
+Who moved things: guide changes: 2 by the addon on its own · step changes: 5 by the addon on its own
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is on
+Reorder needs: a saving of 20 s to show a step, 30 s more to switch, under 5 s to go back
+Course decisions: the last 32, newest first (the log keeps 32)
+  17:56:38 reorder kept: the best order saves too little (16 polls in a row)
+      numbers: age 0, best 1108.4, own 1122.3, release 5, saved 13.9, steps 7, switch 30, take 20, xpOrder yes
+  17:56:30 reorder kept: you walked away from the step that walks least: it comes back when the live step changes (197 polls in a row)
+      numbers: age 0, best 1103.3, own 1124.8, release 5, saved 21.4, steps 7, switch 30, take 20, xpOrder yes
+  17:54:42 reorder kept: you walked away from the step that walks least: it comes back when the live step changes (20 polls in a row)
+      numbers: age 0, best 1081.6, own 1135.1, release 5, saved 53.5, steps 7, switch 30, take 20, xpOrder yes
+  17:53:11 reorder kept: you walked away from the step that walks least: it comes back when the live step changes (84 polls in a row)
+      numbers: age 0, best 1071.3, own 1144.3, release 5, saved 73, steps 7, switch 30, take 20, xpOrder yes
+  17:51:07 reorder kept: resting after a hand-back (3 polls in a row)
+      numbers: age 0, best 1068, own 1148.3, release 5, saved 80.3, steps 7, switch 30, take 20, xpOrder yes
+  17:50:38 reorder view released: went back to the live step: you walked away from the shown step, it rests
+      numbers: age 0, best 1065.6, own 1152.7, release 5, saved 87, steps 7, switch 30, take 20, xpOrder yes
+      wrote: the arrow and the step went back to the guide's live step
+  17:50:37 reorder kept: showing the step that walks least (2 polls in a row)
+      numbers: age 0, best 1024.8, own 1093.6, release 5, saved 68.8, steps 7, switch 30, take 20, xpOrder yes
+Step reorder: on · live step 9 (guide step 14) · on screen the live step · the best order saves too little

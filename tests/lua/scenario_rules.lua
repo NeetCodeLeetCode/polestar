@@ -10,9 +10,10 @@
 -- A frame holds only what a player could see or what the route decided, so a rule reads like the promise it keeps.
 local E = Polestar.Engine
 
--- How near the player is to a line's ground for "at the line" to hold, in yards. The arrow lets a line go when the
--- player is 60 yd (Own.AIM_DEVIATE) farther from it than the nearest they came, so inside 55 yd is not a walk away.
-SCN.AT = 55
+-- How near the player is to the ground of what a planner holds for "at it" to hold, in yards. Every planner hands it back
+-- when the player is Reach.DEVIATE (60) yd farther from it than the nearest they came (Course/Reach.lua), so 5 yd inside
+-- that is not a walk away.
+SCN.AT = ((Polestar.Course and Polestar.Course.Reach and Polestar.Course.Reach.DEVIATE) or 60) - 5
 -- Seconds in which an arrow that goes A, B, A counts as flipping.
 SCN.FLIP_SECS = 30
 
@@ -30,6 +31,20 @@ SCN.rule("no-release-at-target",
 		local d = SCN.reach(p, f.x, f.y)
 		if d and d <= SCN.AT then
 			return ("the arrow let go of %s while the player was %d yd from its ground and its work was open"):format(p.held.key, math.floor(d))
+		end
+	end)
+
+-- The step reorder's step on screen is a look at a later step. Its goals' places are the step's ground: the nearest edge
+-- of any of them, as the aim measures a line (Own.hereGoalEdge).
+SCN.rule("reorder-keeps-the-step-at-work",
+	"the step reorder does not hand its shown step back for a walk away while the player stands at one of its open goals",
+	function(f, h)
+		local p = prev(h)
+		if not (p and p.reorder and p.reorder.shown and p.reorder.places and f.reorder) then return end
+		if not (f.reorder.released or ""):find("walked away from the shown step", 1, true) then return end
+		local best = SCN.edge(p.reorder.places, f.x, f.y)
+		if best and best <= SCN.AT then
+			return ("the reorder handed back step %d as a walk away while the player was %d yd from the ground of its open goals"):format(p.reorder.shown, math.floor(best))
 		end
 	end)
 

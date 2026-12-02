@@ -19018,7 +19018,12 @@ end
 -- spawn spots (a camp counts to its edge, 0 inside), else its point less its radius. Where the player works one is
 -- not walking away from it: the mob is at the camp's far side or at another of its spots. Nil on another continent.
 function Own.hereWorkEdge(e, c, px, py)
-	local goal, best = e.goal, nil
+	return Own.hereGoalEdge(e.goal, c, px, py)
+end
+
+-- The same for a goal itself (the step reorder measures the goals of the step on screen with it).
+function Own.hereGoalEdge(goal, c, px, py)
+	local best = nil
 	local spots = goal.spots
 	if spots then
 		for i = 1, #spots do
@@ -19078,7 +19083,7 @@ Own.AIM_CHAIN = 1.25 -- a line that finishes a quest whose follow-up the guide t
 Own.AIM_TIGHT, Own.AIM_FINISH = 3, 1.5 -- with this many quest slots or fewer left (Own.logRoom), a line that finishes its quest counts this much more
 Own.AIM_KEEP = 5 -- seconds a line's value is kept
 Own.AIM_HOLD_SLACK = 1.25 -- a held line may cost this much more of the seconds limit than a new one: the line the player nears and passes does not flip the arrow at the limit's edge
-Own.AIM_DEVIATE = 60 -- yards past the nearest the player got to a held line that hand it back (it then rests: Course.REST_SECS)
+Own.AIM_DEVIATE = ns.Course.Reach.DEVIATE -- yards past the nearest the player got to a held line that hand it back (it then rests: Course.REST_SECS); the Course's one rule (Course/Reach.lua)
 Own.AIM_KINDS = { work = true, turnin = true, take = true } -- the lines the arrow takes by itself
 Own.autoE = {} -- the lines of the path being scored, by the index Plan.x, y and value use
 Own.autoKind = nil -- the kind of the line the arrow holds (Own.AIM_KINDS)
@@ -19279,9 +19284,10 @@ function Own.hereAutoAim(c, px, py)
 			local edge = Own.hereWorkEdge(line, c, px, py)
 			if edge and edge < d then d = edge end
 		end
-		if d and (not Own.autoMinD or d < Own.autoMinD) then Own.autoMinD = d end
-		if d and d > Own.autoMinD + Own.AIM_DEVIATE then
-			return Own.hereAutoRelease(true, "went back to the guide: you walked away from the line, it rests", true)
+		if d then
+			local away
+			Own.autoMinD, Own.autoMinN, away = ns.Course.Reach.Away(Own.autoMinD, Own.autoMinN, d, 1)
+			if away then return Own.hereAutoRelease(true, "went back to the guide: you walked away from the line, it rests", true) end
 		end
 	end
 	Own.hereOwners(Plan, m, n)
@@ -19652,6 +19658,12 @@ function Own.orderOf()
 	return st
 end
 
+-- Whether goal g of step s is still to do for the step order: it applies to the character, blocks, and is neither done,
+-- skipped nor unavailable.
+function Own.orderOpen(s, g, goal)
+	return goalApplies(goal) and blocks(goal) and not goalDone(s, g, goal) and not Own.goalSkipped(s, g) and not unavailableFor(goal)
+end
+
 -- The quest ids a step's open goals touch, and whether every open goal of the step can be done
 -- now, from world position c: -> entry x, y, exit x, y, `ready`, the XP the step pays and the
 -- seconds its work takes (Own.orderPoints); nil when the step cannot move.
@@ -19663,7 +19675,7 @@ function Own.orderPoints(s, c, quests)
 	local accepted, xp, kills, ends = {}, 0, 0, 0
 	for q in pairs(quests) do quests[q] = nil end
 	for g, goal in ipairs(step.goals) do
-		if goalApplies(goal) and blocks(goal) and not goalDone(s, g, goal) and not Own.goalSkipped(s, g) and not unavailableFor(goal) then
+		if Own.orderOpen(s, g, goal) then
 			if not Own.ORDER_KINDS[goal.t] or goal.escort or goal.limit or goal.group or goal.either then return nil end
 			local q = goal.quest
 			local kind = goal.t
@@ -19806,7 +19818,7 @@ function Own.liveFill(Order, c)
 			if step.when ~= nil or step.skipto ~= nil or not Own.lookable(s) or Own.groupPending(step) or Own.dungeonPending(step) then break end
 			local first, wall = n, false
 			for g, goal in ipairs(step.goals) do
-				if goalApplies(goal) and blocks(goal) and not goalDone(s, g, goal) and not Own.goalSkipped(s, g) and not unavailableFor(goal) then
+				if Own.orderOpen(s, g, goal) then
 					if not Own.ORDER_KINDS[goal.t] or goal.escort or goal.limit or goal.group or goal.either then
 						wall = true
 						break
@@ -19901,9 +19913,26 @@ function Own.orderDropped(st, s)
 	return st.drop == s and st.dropLive == computed
 end
 
--- Yards from the player to where window step i is entered.
-function Own.orderFar(Order, i, px, py)
-	return ((px - Order.ex[i]) ^ 2 + (py - Order.ey[i]) ^ 2) ^ 0.5
+-- Yards from the player to where window unit i is worked, and how many places that counts: the nearest edge of any open
+-- goal of the step (a camp counts to its edge, 0 inside; the aim's measure, Own.hereGoalEdge), or of the one goal of a
+-- live-order unit. Where the player works one is not walking away from the step: the mob is at the camp's far side, or
+-- the step's next goal is somewhere else. With no place to measure, the yards to where the unit is entered.
+function Own.orderReach(Order, win, i, c, px, py)
+	local w, best, n = win[i], nil, 0
+	if w.goal then
+		best, n = Own.hereGoalEdge(w.goal, c, px, py), 1
+	else
+		for g, goal in ipairs(guide.steps[w.s].goals) do
+			if goal.map and goal.x and goal.y and Own.orderOpen(w.s, g, goal) then
+				local d = Own.hereGoalEdge(goal, c, px, py)
+				if d then
+					n = n + 1
+					if not best or d < best then best = d end
+				end
+			end
+		end
+	end
+	return best or ((px - Order.ex[i]) ^ 2 + (py - Order.ey[i]) ^ 2) ^ 0.5, n
 end
 
 -- The window's steps in the order the best order does them, as a list. The live order's units are goals, so a step
@@ -19964,12 +19993,12 @@ end
 
 -- Put step s on screen first (the plan is in `plan`, the steps in the order to do them), the player
 -- being `d` yards from where it is entered.
-function Own.orderTake(s, plan, d, goal)
+function Own.orderTake(s, plan, d, goal, n)
 	-- A done step on screen would hold the arrow on nothing (Own.view latches it as done).
 	if stepDone(s) then return false end
 	local st = Own.orderOf()
 	return (Own.move("reorder", "view", s, st.why, function()
-		st.pin, st.min = s, d
+		st.pin, st.min, st.minN = s, d, n
 		Own.liveGoal, Own.liveStep = goal, goal and s or nil
 		st.plan, st.rest = st.plan or {}, st.rest or {}
 		st.restXp = ns.StepOrder.mode == "xp"
@@ -19979,6 +20008,12 @@ function Own.orderTake(s, plan, d, goal)
 		Own.hereDirty = true
 		return true
 	end, function() return Own.orderOf().pin ~= nil end, Own.orderDetail(st, d)))
+end
+
+-- Put the window's unit `i` on screen (Own.orderTake), measured from where the player stands.
+function Own.orderTakeAt(Order, win, i, n, live, c, px, py)
+	local d, count = Own.orderReach(Order, win, i, c, px, py)
+	return Own.orderTake(win[i].s, Own.orderPlan(win, Order.order, n, live), d, live and win[i].goal or nil, count)
 end
 
 -- One arrival poll of the reorder, from world position c, px, py: take, keep, switch or hand back the
@@ -20072,9 +20107,11 @@ function Own.orderPoll(c, px, py)
 			return Own.orderRelease(false) or moved
 		end
 		-- Walking away from it, farther than the player got: handed back, and it rests.
-		local d = Own.orderFar(Order, held, px, py)
-		if not st.min or d < st.min then st.min = d end
-		if d > st.min + Own.AIM_DEVIATE then
+		-- Measured to the step's goals still open (Own.orderReach): one done or one more open measures again.
+		local d, places = Own.orderReach(Order, win, held, c, px, py)
+		local away
+		st.min, st.minN, away = ns.Course.Reach.Away(st.min, st.minN, d, places)
+		if away then
 			st.why = "went back to the live step: you walked away from the shown step, it rests"
 			return Own.orderRelease(true) or moved
 		end
@@ -20092,7 +20129,7 @@ function Own.orderPoll(c, px, py)
 		if not mine or (mine - Order.cost) * per >= Own.ORDER_SWITCH or (not live and (Order.base - mine) * per < Own.ORDER_RELEASE) then
 			if best ~= 1 and not (live and win[best].s == computed) and saved >= Own.ORDER_TAKE and not Own.orderDropped(st, win[best].s) then
 				st.why = "moved to another first step: it saves more than the shown one"
-				return Own.orderTake(win[best].s, Own.orderPlan(win, Order.order, n, live), Own.orderFar(Order, best, px, py), live and win[best].goal or nil)
+				return Own.orderTakeAt(Order, win, best, n, live, c, px, py)
 			end
 			st.why = "went back to the live step: the guide's order is as good"
 			return Own.orderRelease(false) or moved
@@ -20117,7 +20154,7 @@ function Own.orderPoll(c, px, py)
 		return moved
 	end
 	st.why = "showing the step that walks least"
-	return Own.orderTake(win[best].s, Own.orderPlan(win, Order.order, n, live), Own.orderFar(Order, best, px, py), live and win[best].goal or nil)
+	return Own.orderTakeAt(Order, win, best, n, live, c, px, py)
 end
 
 -- The poll above, and the answer that moved nothing goes in the Course log with what the poll measured.

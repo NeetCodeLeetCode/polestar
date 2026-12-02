@@ -138,6 +138,33 @@ local function sample(S)
 		f.freeOut = {}
 		for q, on in pairs(Free.State().out or {}) do if on then f.freeOut[q] = true end end
 	end
+	-- The step reorder (Engine.RoutingState): the step it shows, what it last said, and where the shown step's open goals
+	-- are worked (a camp counts to its edge), for the rule that it does not hand the step back at the work.
+	local RO = E.RoutingState and E.RoutingState().reorder
+	if RO then
+		f.reorder = { shown = RO.shown, why = RO.why }
+		-- The reorder handed its step back since the last frame, and why (the Course's log: the polls after it overwrite `why`).
+		local log = Polestar.Course and Polestar.Course.Log and Polestar.Course.Log() or {}
+		for i = #log, 1, -1 do
+			local e = log[i]
+			if e.who == "reorder" and e.result == "released" then
+				if e ~= S.lastRelease then S.lastRelease, f.reorder.released = e, e.why end
+				break
+			end
+		end
+		local guide = RO.shown and E.GetGuide()
+		local step = guide and guide.steps[RO.shown]
+		if step then
+			f.reorder.places = {}
+			for _, goal in ipairs(step.goals) do
+				if goal.x and goal.y and (not goal.quest or w.log[goal.quest]) then
+					for _, sp in ipairs(goal.spots or { { x = goal.x, y = goal.y, r = goal.r } }) do
+						f.reorder.places[#f.reorder.places + 1] = { x = sp.x, y = sp.y, r = sp.r or 0 }
+					end
+				end
+			end
+		end
+	end
 	-- The strip as the window shows it (UI/RouteStrip.lua): its text, or false while hidden.
 	local RS = Polestar.UI and Polestar.UI.RouteStrip
 	local frame = RS and RS.Frame and RS.Frame()
@@ -156,14 +183,20 @@ end
 -- Yards from (x, y) to the ground a held line's work is done on: the nearest edge of any of its spots (a camp counts to
 -- its edge, 0 inside), else the arrow's place. A player on that ground is at the line.
 function SCN.reach(f, x, y)
-	local held, best = f.held, nil
-	if held and held.spots then
-		for _, sp in ipairs(held.spots) do
-			local d = math.max(0, SCN.yards(x, y, sp.x, sp.y) - (sp.r or 0))
-			if not best or d < best then best = d end
-		end
-	end
+	local held = f.held
+	local best = held and held.spots and SCN.edge(held.spots, x, y) or nil
 	if not best and f.arrow then best = math.max(0, SCN.yards(x, y, f.arrow.x, f.arrow.y) - ((held and held.r) or 0)) end
+	return best
+end
+
+-- Yards from (x, y) to the nearest edge of a list of places { x, y, r } (a camp counts to its edge, 0 inside): the
+-- ground of anything a planner holds, line or step. Nil with no place.
+function SCN.edge(places, x, y)
+	local best
+	for _, pl in ipairs(places) do
+		local d = math.max(0, SCN.yards(x, y, pl.x, pl.y) - (pl.r or 0))
+		if not best or d < best then best = d end
+	end
 	return best
 end
 
@@ -233,6 +266,8 @@ SCN.EVENTS = EVENTS
 SCN.WHEN = {
 	-- the arrow holds a line and the player is within 15 yd of it
 	["near-held"] = function(f) return f.held ~= nil and f.dist ~= nil and f.dist <= 15 end,
+	-- the step reorder shows a step and the player is within 15 yd of the arrow's place
+	["reorder-shown"] = function(f) return f.reorder ~= nil and f.reorder.shown ~= nil and f.dist ~= nil and f.dist <= 15 end,
 }
 
 -- Runs the rules over a frame (the last of h). Returns { { rule, t, msg } ... } for the rules that broke on it and
@@ -361,6 +396,7 @@ function SCN.play(o)
 	local stats, last = { held = 0, strip = 0, combat = 0, freeMode = 0, cards = 0, asks = 0, trips = 0, places = {}, closed = {}, kinds = {}, advised = 0, heads = {} }, nil
 	for i, f in ipairs(frames) do
 		if f.held then stats.held = stats.held + 1 end
+		if f.reorder and f.reorder.shown then stats.reorder = (stats.reorder or 0) + 1 end
 		if f.strip then stats.strip = stats.strip + 1 end
 		if f.combat then stats.combat = stats.combat + 1 end
 		if f.card then stats.cards = stats.cards + 1 end

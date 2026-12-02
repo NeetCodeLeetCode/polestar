@@ -21,6 +21,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | Rule | The promise |
 |---|---|
 | `no-release-at-target` | The arrow does not hand a held line back while the player is on its ground and its work is open. |
+| `reorder-keeps-the-step-at-work` | The step reorder does not hand its shown step back for a walk away while the player stands at one of the step's open goals. |
 | `no-flip-flop` | The arrow does not go to A, B, A within 30 seconds unless work ended or the player left the arrow. |
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |
@@ -63,7 +64,7 @@ Every scenario and every random evening checks the new rule at once.
 
 ## Reports
 
-`node tools/check-report.js report.txt` checks a pasted routing report against the rules that a report can show. The report keeps the last 16 arrow changes, so it can show a flip and a quick walk away. It cannot show where the player stood. Add a fixture to `tests/fixtures/routing-reports/` and a test to `tests/report-rules.test.js` for each new report fault.
+`node tools/check-report.js report.txt` checks a pasted routing report against the rules that a report can show. The report keeps the last 16 arrow changes, so it can show a flip and a quick walk away. It cannot show where the player stood. Add a fixture to `tests/fixtures/routing-reports/` and a test to `tests/report-rules.test.js` for each new report fault. The fixture `reorder-rested-at-camp.txt` holds the report of a step the reorder rested for six minutes (rule `no-long-reorder-rest`).
 
 ## Not covered yet
 

@@ -301,3 +301,26 @@ emit({ a.guide, a.state, a.level, a.lo, a.top }); emit({ b.state, b.level })"#,
 	);
 	assert_eq!(out, vec![json!(["test/order", "in", 5, 1, 10]), json!(["past", 10])]);
 }
+
+// The one rule for "the player walked away" (Course/Reach.lua), which the arrow that takes objectives and the step
+// reorder both use: away when more than DEVIATE (60) yd past the nearest approach, measured again when the places change.
+#[test]
+fn the_course_has_one_walk_away_rule_for_every_planner() {
+	let out = run(
+		"",
+		&way_back(),
+		"",
+		r#"
+		local R = Polestar.Course.Reach
+		local min, n, away = R.Away(nil, nil, 100, 1)
+		emit({ min, n, away })
+		-- Nearer: the nearest moves. Up to 60 yd past it is no walk away, more is.
+		min, n, away = R.Away(min, n, 20, 1); emit({ min, away })
+		min, n, away = R.Away(min, n, 80, 1); emit({ min, away })
+		min, n, away = R.Away(min, n, 81, 1); emit({ min, away })
+		-- Another count of places (a goal done): measured again from where the player stands.
+		min, n, away = R.Away(min, n, 200, 2); emit({ min, n, away })
+		emit(R.DEVIATE)"#,
+	);
+	assert_eq!(out, vec![json!([100, 1, false]), json!([20, false]), json!([20, false]), json!([20, true]), json!([200, 2, false]), json!(60)]);
+}

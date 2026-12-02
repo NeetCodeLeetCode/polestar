@@ -204,6 +204,33 @@ fn the_step_is_held_handed_back_for_a_walk_away_and_stays_out_until_the_live_ste
 }
 
 #[test]
+fn working_another_goal_of_the_step_shown_is_no_walk_away_from_it() {
+	// The vermin step has a second goal 210 yd east of its first (quest 60's candles): the player works it, standing at
+	// it, and the step stays shown. Measured to the first goal alone it was handed back and rested.
+	let steps = format!(
+		"{}{}",
+		kill("Wolves", 33, 299, 47.6, 85.0),
+		r#"{ title = "Vermin", goals = {
+			{ t = "kill", target = "Vermin", npc = 6, count = 8, quest = 7, oi = 1, map = 1429, x = 47.6, y = 70 },
+			{ t = "kill", target = "Candle Thief", npc = 8, count = 5, quest = 60, oi = 1, map = 1429, x = 54.6, y = 70 } } },"#
+	);
+	let out = run(
+		&guide(&steps, r#"["1:1"] = 33, ["2:1"] = 7"#),
+		ON,
+		r#"
+		emit(shown())
+		at(47.6, 70); at(47.6, 70)
+		emit(shown())
+		at(54.6, 70); at(54.6, 70); stub.advance(5)
+		emit(shown())
+		-- Far off to the east of both: still a walk away.
+		at(90.0, 10.0)
+		emit(shown())"#,
+	);
+	assert_eq!(out, vec![json!(2), json!(2), json!(2), json!(1)]);
+}
+
+#[test]
 fn recalibrate_leaves_the_players_step_alone_with_the_setting_off() {
 	let out = run(&way_back(), "", r#"E.Goto(2); flush(); E.Recalibrate(); emit(shown())"#);
 	assert_eq!(out, vec![json!(2)]);

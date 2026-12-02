@@ -45,6 +45,28 @@ pub fn off_the_way_guide() -> String {
 	guide_with_vermin("x = 52.6, y = 70")
 }
 
+/// The wolves 800 yd south of the player, then the vermin step 500 yd south with two goals of one quest: the vermin
+/// at the road and more of them 90 yd east. The step reorder shows the vermin first. Turn it on with [`REORDER_ON`].
+pub fn reorder_guide() -> String {
+	r#"
+Polestar.RegisterGuide({
+	id = "test/way", pack = "test", title = "Way", minLevel = 1, maxLevel = 10,
+	steps = {
+		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 85 } } },
+		{ title = "Vermin", goals = {
+			{ t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 70 },
+			{ t = "kill", target = "Kobold Digger", npc = 8, count = 10, quest = 7, oi = 2, map = 1429, x = 50.6, y = 70 },
+		} },
+	},
+})
+QUEST = { ["1:1"] = 33, ["2:1"] = 7 }
+"#
+	.into()
+}
+
+/// Setup Lua: the step reorder (behavior.stepReorder) on, the arrow that takes objectives off, so the reorder alone leads.
+pub const REORDER_ON: &str = r#"Polestar.Set("behavior.whileHereAim", false); Polestar.Set("behavior.stepReorder", true); stub.advance(0.6)"#;
+
 /// Setup Lua: the arrow takes objectives up to 60 s out of the way.
 pub const TAKE_DETOURS: &str = r#"Polestar.Set("behavior.whileHereAimSeconds", 60); stub.advance(0.6)"#;
 

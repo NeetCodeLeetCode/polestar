@@ -28,6 +28,19 @@ test('an objective let go as a walk away 11 s after it was taken breaks no-quick
 	assert.match(faults[0].msg, /11 s after it took it/);
 });
 
+test('a step the reorder handed back as a walk away and kept out for minutes while it saved over the bar breaks no-long-reorder-rest', () => {
+	const faults = lintReport(read('reorder-rested-at-camp.txt'));
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.equal(faults[0].rule, 'no-long-reorder-rest');
+	assert.equal(faults[0].at, '17:50:38');
+	assert.match(faults[0].msg, /kept it out for 352 s while it still saved 21.4 s/);
+});
+
+test('a reorder rest that ends once the saving falls under the bar is no fault', () => {
+	const text = read('reorder-rested-at-camp.txt').replace(/saved (21\.4|53\.5|73|80\.3)/g, 'saved 12');
+	assert.deepEqual(lintReport(text), []);
+});
+
 test('an arrow that goes back to its first place by itself within 30 s breaks no-flip-flop', () => {
 	// The guide's goal, the vermin, the guide's goal again 21 s later, the last change for no walk away.
 	const text = read('quick-walk-away.txt')

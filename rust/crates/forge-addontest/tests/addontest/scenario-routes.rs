@@ -3,7 +3,7 @@
 //! and the rules of tests/lua/scenario_rules.lua are checked on every frame. Each test names the evening it plays;
 //! a fault prints the rule, the second and the frames around it.
 
-use forge_addontest::scenario::{camp_guide, check, off_the_way_guide, on_the_way_guide, play, played, AUTOPILOT_ON, HANDS_OFF, TAKE_DETOURS};
+use forge_addontest::scenario::{camp_guide, check, off_the_way_guide, on_the_way_guide, play, played, reorder_guide, AUTOPILOT_ON, HANDS_OFF, REORDER_ON, TAKE_DETOURS};
 use serde_json::json;
 
 #[test]
@@ -58,6 +58,27 @@ mod rules {
 	fn a_line_let_go_after_its_quest_was_done_or_skipped_is_not_a_fault() {
 		assert_eq!(released("50.5", "{ closed = { [7] = 0.2 } }"), Vec::<String>::new());
 		assert_eq!(released("50.5", "{ skipped = { [7] = 0.2 } }"), Vec::<String>::new());
+	}
+
+	// The step reorder shows step 2; its open goals are worked at 50, 50 (a camp of 40 yd across) and the player is 30 yd
+	// from it. With no release for a walk away, or with the player far from the ground, nothing broke.
+	fn handed_back(player_y: &str, why: &str) -> Vec<String> {
+		let shown = "reorder = { shown = 2, places = { { x = 50, y = 50, r = 20 } } }";
+		let back = format!("reorder = {{ released = \"{why}\" }}");
+		check(&format!("{{ fr(0, {{ y = {player_y}, {shown} }}), fr(0.5, {{ y = {player_y}, {back} }}) }}"), "{}")
+	}
+
+	#[test]
+	fn a_step_handed_back_as_a_walk_away_at_its_goals_breaks_reorder_keeps_the_step_at_work() {
+		let out = handed_back("50.5", "went back to the live step: you walked away from the shown step, it rests");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("reorder-keeps-the-step-at-work"), "{out:?}");
+	}
+
+	#[test]
+	fn a_step_handed_back_far_from_its_goals_or_for_another_reason_is_not_a_fault() {
+		assert_eq!(handed_back("56", "went back to the live step: you walked away from the shown step, it rests"), Vec::<String>::new());
+		assert_eq!(handed_back("50.5", "went back to the live step: the guide's order is as good"), Vec::<String>::new());
 	}
 
 	fn flips(extra: &str, state: &str) -> Vec<String> {
@@ -130,6 +151,17 @@ fn working_the_far_side_of_a_camp_keeps_the_line_and_the_strip() {
 		assert!(p.stats["held"].as_u64().unwrap() > 0, "{mode}: the arrow never took the line: {}", p.stats);
 		assert!(p.broke.is_empty(), "{mode}:\n{}", p.broke.join("\n"));
 	}
+}
+
+// The evening of the Barrens report: the step reorder shows the vermin step first, the player gets to its first goal and
+// then works its other goal 90 yd east. That is the step's ground: the reorder must keep the step (it handed it back as
+// a walk away, measured to the first goal's point, and it rested for minutes).
+#[test]
+fn working_another_goal_of_the_step_the_reorder_shows_keeps_the_step() {
+	let events = r#"{ { at = 1, when = "reorder-shown", kind = "wander", x = 50.6, y = 70, secs = 25 } }"#;
+	let p = played(&reorder_guide(), REORDER_ON, &format!("events = {events}"), 200);
+	assert!(p.stats["reorder"].as_u64().unwrap_or(0) > 0, "the reorder never showed a step: {}", p.stats);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
 }
 
 // A line the arrow takes that adds under Detour.MIN_SECS (3 s) has no strip today, so the window does not say where the
