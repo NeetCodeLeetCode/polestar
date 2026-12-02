@@ -18413,7 +18413,7 @@ function Own.hereDistance(e, c, px, py)
 	local gc, gx, gy = goalWorld(goal)
 	if gc ~= c then return nil end
 	local d = ((gx - px) ^ 2 + (gy - py) ^ 2) ^ 0.5
-	e.detour = Own.hereDetour(c, px, py, gx, gy, d)
+	e.detour = Own.hereDetour(c, px, py, gx, gy, d, Own.autoGoal ~= nil and goal == Own.autoGoal)
 	e.city = ns.Fork.On("capitalHandins") and not Own.HERE_STOPS[e.kind] and goal.map ~= nil and goal.map == Own.hereCapital()
 	e.town = e.city or (d <= Own.HERE_TOWN and Own.hereResting())
 	return d
@@ -18438,6 +18438,28 @@ function Own.hereHeading()
 	return Own.hereWpC, Own.hereWpX, Own.hereWpY
 end
 
+-- The waypoint the route goes by, the measure of what is "on the way" (a detour, a walk check): the live step's, and
+-- while the arrow holds a line it took by itself, the guide's stop it left (Own.autoHead), not the held line. Measured
+-- against the held line, every other line would be on or off the way by where the arrow leads now: a pick-up on the
+-- way to the guide's stop leaves the weigh when the arrow turns to a line behind the player, the held line loses the
+-- path through it, the arrow lets it go, and the pick-up comes back (the travel-aware bench, undead-warlock-33).
+function Own.hereRouteWp()
+	if Own.autoGoal ~= nil and aim == Own.autoGoal and Own.autoHead ~= nil then return Own.autoHead end
+	return waypoint
+end
+
+-- Own.hereHeading for the route (Own.hereRouteWp): a trip or a point of the player's own that holds the arrow still
+-- leads. Allocation-free: resolved once per waypoint.
+function Own.hereRoute()
+	local wp = Own.hereRouteWp()
+	if wp == waypoint or Own.headingHeld() then return Own.hereHeading() end
+	if wp ~= Own.hereRouteWpOf then
+		Own.hereRouteWpOf, Own.hereRouteC = wp, nil
+		if wp.map and wp.x and wp.y then Own.hereRouteC, Own.hereRouteX, Own.hereRouteY = Compat().MapToWorld(wp.map, wp.x, wp.y, wp.f) end
+	end
+	return Own.hereRouteC, Own.hereRouteX, Own.hereRouteY
+end
+
 -- Whether a trip or a point of the player's own holds the arrow (Nav's override), so the player heads there.
 function Own.headingHeld()
 	local Nav = ns.Nav
@@ -18450,8 +18472,10 @@ end
 -- (HERE_SPEED), as the walking router counts a walk it has no path for, so
 -- the two agree on open ground. Headed nowhere, or to another continent:
 -- there and back. Allocation-free.
-function Own.hereDetour(c, px, py, gx, gy, d)
-	local tc, tx, ty = Own.hereHeading()
+function Own.hereDetour(c, px, py, gx, gy, d, held)
+	-- The line the arrow holds is measured to where the arrow leads (itself); every other line to the route.
+	local tc, tx, ty
+	if held then tc, tx, ty = Own.hereHeading() else tc, tx, ty = Own.hereRoute() end
 	local extra
 	if tc == c then
 		extra = d + ((gx - tx) ^ 2 + (gy - ty) ^ 2) ^ 0.5 - ((px - tx) ^ 2 + (py - ty) ^ 2) ^ 0.5
@@ -18602,8 +18626,8 @@ function Own.hereTurninOk(e, d)
 	end
 	local extra = 2 * there
 	local c = Compat().GetPlayerWorldPosition()
-	local wp = waypoint
-	if wp and Own.hereHeading() == c then
+	local wp = Own.hereRouteWp()
+	if wp and Own.hereRoute() == c then
 		local back = Own.hereBack
 		back.map, back.f, back.x, back.y = wp.map, wp.f, wp.x, wp.y
 		local ok1, on = pcall(nav.EstimateTravel, to, back, true, true)
@@ -21485,7 +21509,7 @@ end
 -- lead to the flight master in town), else the waypoint VENDOR_OUT yards past p or on another continent.
 function Own.hereVendorLeaving(p)
 	if Own.hereVendorAway then return true end
-	local tc, tx, ty = Own.hereHeading()
+	local tc, tx, ty = Own.hereRoute()
 	if not tc then return false end
 	local out = Own.VENDOR_OUT
 	return tc ~= p.c or (tx - p.wx) ^ 2 + (ty - p.wy) ^ 2 > out * out
