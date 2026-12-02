@@ -1,0 +1,40 @@
+Polestar routing report
+Arrow source: a goal picked by a row, a click or a waypoint key
+Arrow target: Enter Blackfathom Deeps · Ashenvale (map 1440 @15.10,13.20 live) · 2486 yd straight, 444 s (7:24) by the travel planner · step 5 goal 1 (goto)
+Arrow state: taxi
+Guide goal: step 5 goal 1 (goto) · Enter Blackfathom Deeps · Ashenvale (map 1440 @15.10,13.20 live) · 2486 yd straight, 444 s (7:24) by the travel planner
+The arrow is on the guide's goal
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: none
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: set · THE ARROW FOLLOWS THIS
+Arrow chain 4, an objective the arrow took: none
+Arrow chain 5, the guide's own goal: step 5 goal 1 (goto)
+Guide window banner: none
+Arrow changes, oldest first (the last 16 kept):
+  19:01:26 (41:53 ago) · the guide's own next goal · Click Bael Modan Flying Machine · The Barrens (map 1413 @46.97,85.63 live) · step 6 (guide step 20) goal 2 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215 · announced 2 times, last 41:53 ago
+  19:02:42 (40:38 ago) · the guide's own next goal · Turn in “Revenge of Gann” · The Barrens (map 1413 @46.10,80.80 live) · step 6 (guide step 21) goal 1 · because the guide moved to step 21 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:04:11 (39:08 ago) · the guide's own next goal · Turn in “Revenge of Gann” · The Barrens (map 1413 @46.00,79.40 live) · step 6 (guide step 21) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:04:20 (38:59 ago) · the guide's own next goal · Turn in “Revenge of Gann” · The Barrens (map 1413 @45.80,78.00 live) · step 6 (guide step 21) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:04:33 (38:46 ago) · the guide's own next goal · Turn in “Revenge of Gann” · The Barrens (map 1413 @46.00,76.10 live) · step 6 (guide step 21) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:04:46 (38:33 ago) · the guide's own next goal · Turn in “Betrayal from Within” · The Barrens (map 1413 @51.50,30.41 live) · step 6 (guide step 26) goal 1 · because the guide moved to step 26 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:07:58 (35:21 ago) · the guide's own next goal · Turn in “Betrayal from Within” · The Barrens (map 1413 @51.47,30.83 live) · step 6 (guide step 26) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:09:48 (33:32 ago) · the guide's own next goal · Accept “Jin'Zil's Forest Magic” · The Barrens (map 1413 @35.30,27.90 live) · step 6 (guide step 34) goal 1 · because the guide moved to step 34 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:10:07 (33:12 ago) · the guide's own next goal · Kill Blackfathom Tide Priestess (elite) for Damp Note · Ashenvale (map 1440 @13.60,12.10 live) · step 2 goal 1 · because the guide moved to step 2 after the guide changed: forever/horde/04-the-barrens to lookup/pickup/blackfathom-deeps, you (a click), from Core/Engine.lua:13278 OpenTab < Lookup/Guide.lua:1567 < UI/DungeonOffer.lua:155 Pi...
+  19:21:04 (22:16 ago) · a goal picked by a row, a click or a waypoint key · Collect Sapphire of Aku'Mai · Ashenvale (map 1440 @13.40,12.90 live) · step 3 goal 1 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:21:04 (22:15 ago) · a goal picked by a row, a click or a waypoint key · Kill Blackfathom Tide Priestess (elite) for Damp Note · Ashenvale (map 1440 @13.60,12.10 live) · step 2 goal 1 · set by you (a click) via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:23:29 (19:50 ago) · a goal picked by a row, a click or a waypoint key · Accept “Allegiance to the Old Gods” · Ashenvale (map 1440 @13.60,12.10 live) · step 2 goal 2 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:24:56 (18:23 ago) · the guide's own next goal · Collect Sapphire of Aku'Mai · Ashenvale (map 1440 @13.40,12.90 live) · step 3 goal 1 · because the guide moved to step 3 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:28:05 (15:14 ago) · the guide's own next goal · Turn in “Allegiance to the Old Gods” · Ashenvale (map 1440 @11.50,34.30 live) · step 4 goal 1 · because the guide moved to step 4 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:34:21 (8:58 ago) · the guide's own next goal · Accept “Allegiance to the Old Gods” · Ashenvale (map 1440 @11.50,34.30 live) · step 4 goal 2 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+  19:34:21 (8:58 ago) · the guide's own next goal · Enter Blackfathom Deeps · Ashenvale (map 1440 @15.10,13.20 live) · step 5 goal 1 · because the guide moved to step 5 · set by the addon on its own via Nav/ArrowLog.lua:138 OnTarget < Nav/ArrowLog.lua:184 < Nav/Nav.lua:215
+Who moved things: guide changes: 1 by you (a click), 2 by the addon on its own · step changes: 1 by you (a click), 13 by the addon on its own
+Guide changes, oldest first (the last 16 kept):
+  18:09:24 (93:59 ago) · no guide to forever/horde/04-the-barrens · the addon on its own via Core/Engine.lua:24133
+  18:09:25 (93:54 ago) · forever/horde/04-the-barrens to forever/horde/04-the-barrens · the addon on its own via Core/Engine.lua:13238 < Core/Engine.lua:23934 feedTabs < Core/Engine.lua:24037
+  19:10:07 (33:12 ago) · forever/horde/04-the-barrens to lookup/pickup/blackfathom-deeps · you (a click) via Core/Engine.lua:13278 OpenTab < Lookup/Guide.lua:1567 < UI/DungeonOffer.lua:155 PickUp
+Step changes, oldest first (the last 16 kept):
+  19:10:07 (33:12 ago) · lookup/pickup/blackfathom-deeps: no step to guide step 2 · you (a click) via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13282 OpenTab
+  19:24:56 (18:23 ago) · lookup/pickup/blackfathom-deeps: guide step 2 to guide step 3 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:28:05 (15:14 ago) · lookup/pickup/blackfathom-deeps: guide step 3 to guide step 4 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+  19:34:21 (8:58 ago) · lookup/pickup/blackfathom-deeps: guide step 4 to guide step 5 · the addon on its own via Core/Engine.lua:12969 < Core/Engine.lua:13145 < Core/Engine.lua:13217
+Build stamp: fd1db753b
