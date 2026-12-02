@@ -19487,11 +19487,18 @@ function Own.hereWay(Plan, n)
 	-- The arrow took a line or let one go since the last weigh: the held row leads the list (Own.wayRank).
 	local held = Own.autoGoal ~= nil and aim == Own.autoGoal and Own.autoGoal or false
 	if held ~= Own.wayHeldWas then moved, Own.wayHeldWas = true, held end
-	if moved and Own.listOn() and not Own.wayQuiet then ns.Fire("WHILE_HERE_CHANGED") end
+	-- A quiet weigh (Own.wayFresh, inside a read) owes its change to the next weigh that may speak, so the views that
+	-- read the list's answer (the Route now strip, the On the way toast) never keep the answer from before it.
+	if moved and Own.listOn() then Own.wayOwed = true end
+	if Own.wayOwed and not Own.wayQuiet then
+		Own.wayOwed = false
+		ns.Fire("WHILE_HERE_CHANGED")
+	end
 end
 
 -- A line the poll added after its weigh (the poll weighs first, then takes new lines) has no place on the way yet.
--- The list weighs once more before it reads, measure only, so a new row lands in its walking place at once and does
+-- Every reader of the way (the list, Engine.ListHoldsArrow, Engine.HeldWay, Engine.WayCounts) weighs once more before
+-- it reads, measure only, so each one reads the same answer, and a new row lands in its walking place at once and does
 -- not jump at the next poll. Nothing to do on most reads.
 function Own.wayFresh()
 	for i = 1, Own.hereOnN do
@@ -19513,6 +19520,7 @@ end
 -- toast then leave it to the row, so one place names each line.
 function Engine.ListHoldsArrow()
 	if not (Own.listOn() and Own.hereVisible()) then return false end
+	Own.wayFresh()
 	local i = Own.heldIndex()
 	local e = i and Own.hereOn[i]
 	return e ~= nil and aim == e.goal and not Own.wayHides(e)
@@ -19520,6 +19528,7 @@ end
 
 -- The place on the way of the line the arrow holds (Own.hereWay), or nil without one (the scenario kit, the report).
 function Engine.HeldWay()
+	Own.wayFresh()
 	local i = Own.heldIndex()
 	return i and Own.hereOn[i].way or nil
 end
@@ -19528,6 +19537,7 @@ end
 function Engine.WayCounts()
 	local a, b, o = 0, 0, 0
 	if not Own.hereVisible() then return a, b, o end
+	Own.wayFresh()
 	for i = 1, Own.hereOnN do
 		local w = Own.hereOn[i].way
 		if w == "now" then a = a + 1 elseif w == "later" then b = b + 1 elseif w == "off" then o = o + 1 end
