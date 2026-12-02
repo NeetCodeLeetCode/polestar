@@ -22,6 +22,8 @@
 --   GuideLog.Recent() -> entry | nil     the guide change of the last REASON_SECS seconds
 --   GuideLog.Describe(entry) -> text     "<from> to <to>, <who>, <why or via>"
 --   GuideLog.Clear()                     forget both logs (Clear routing report; the tests)
+-- Each new entry (not a repeat that folds into the last) fires ROUTING_LOGGED("guide" | "step", entry): the session log
+-- (Polestar_SessionLog) keeps them all.
 --
 -- Plain tables only.
 
@@ -174,6 +176,7 @@ ns.On("GUIDE_CHANGED", function(id)
 	if not GL.On() then return end
 	local w = GL.Who()
 	local e = push(guides, { at = now(), wall = wall(), from = from, to = id, who = w.who, via = w.via, why = reason(), n = 1 })
+	if e.n == 1 then ns.Fire("ROUTING_LOGGED", "guide", e) end
 	-- The arrow goes without a target while the guide is placed: its log says what the change was.
 	local AL = ns.Nav and ns.Nav.ArrowLog
 	if AL and AL.Because then AL.Because("the guide changed: " .. GL.Describe(e)) end
@@ -189,5 +192,6 @@ ns.On("STEP_CHANGED", function(step)
 	local w = GL.Who()
 	-- A step that changed because the guide did is the guide's change, not a second one to explain: the guide's
 	-- change took the reason, so this one has none. Otherwise a caller's reason (a reset, a planner's move) goes here.
-	push(steps, { at = now(), wall = wall(), guide = gid, from = from, to = step, who = w.who, via = w.via, why = reason(), n = 1 })
+	local e = push(steps, { at = now(), wall = wall(), guide = gid, from = from, to = step, who = w.who, via = w.via, why = reason(), n = 1 })
+	if e.n == 1 then ns.Fire("ROUTING_LOGGED", "step", e) end
 end)

@@ -11,6 +11,7 @@
 --   guide's own arrow, nil without one), places (what NextStop.Rank was given), ranking (what it returned),
 --   key (the card's "level:place" key), told (that key was shown before)
 -- A look that stopped early holds only the fields it had by then.
+-- A look that showed the card fires ROUTING_LOGGED("nextstop", look): the session log (Polestar_SessionLog) keeps it.
 
 local ADDON, ns = ...
 
@@ -24,7 +25,10 @@ function NL.Look(why, ctx, wasShown)
 	for k, v in pairs(ctx or {}) do look[k] = v end
 	look.why, look.at = why, GetTime and GetTime() or 0
 	last = look
-	if wasShown then shown = look end
+	if wasShown then
+		shown = look
+		ns.Fire("ROUTING_LOGGED", "nextstop", look)
+	end
 	return look
 end
 

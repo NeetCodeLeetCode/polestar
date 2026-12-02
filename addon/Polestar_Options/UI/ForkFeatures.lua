@@ -23,7 +23,16 @@ local function rows(group)
 		if s.key then
 			out[#out + 1] = W.Ref(s.kind, s.key)
 		else
-			out[#out + 1] = { kind = "toggle", key = s.path, label = s.label, help = s.help, search = s.search }
+			local row = { kind = "toggle", key = s.path, label = s.label, help = s.help, search = s.search }
+			-- A switch that works only while another is on (spec.needs): greyed out, and its tooltip says which.
+			if s.needs then
+				row.disabled = function() return Fork.Needs(s.id) ~= nil end
+				row.offWhy = function()
+					local need = Fork.Needs(s.id)
+					return need and string.format(L["Turn on %s first."], need.label or need.id) or nil
+				end
+			end
+			out[#out + 1] = row
 		end
 	end
 	return out

@@ -140,6 +140,19 @@ local function bannerLine(add)
 	add("Guide window banner: " .. ((ok and kind) and tostring(kind) or "none"))
 end
 
+-- One arrow log entry without its time: "<owner> · <label> · <place> · step 4 goal 1 · because ... · set by ...". The
+-- arrow changes block and the session log (Polestar_SessionLog) write an entry with it.
+function RR.ArrowChangeText(e)
+	local parts = { e.text or e.source }
+	if e.source ~= "none" and e.label then parts[#parts + 1] = tostring(e.label) end
+	if e.map then parts[#parts + 1] = F.point(e.map, e.x, e.y) end
+	if e.step then parts[#parts + 1] = RR.StepName(e.step) .. (e.goal and (" goal " .. e.goal) or "") end
+	if e.why then parts[#parts + 1] = "because " .. e.why end
+	if e.who then parts[#parts + 1] = "set by " .. F.by(e.who, e.via) end
+	if (e.count or 1) > 1 then parts[#parts + 1] = ("announced %d times, last %s"):format(e.count, F.ago(e.last)) end
+	return table.concat(parts, SEP)
+end
+
 local function logLines(add)
 	local AL = log()
 	if not AL then return end
@@ -150,14 +163,7 @@ local function logLines(add)
 	end
 	add(("Arrow changes, oldest first (the last %d kept):"):format(AL.MAX))
 	for _, e in ipairs(entries) do
-		local parts = { e.clock and (e.clock .. " (" .. F.ago(e.at) .. ")") or F.ago(e.at), e.text or e.source }
-		if e.source ~= "none" and e.label then parts[#parts + 1] = tostring(e.label) end
-		if e.map then parts[#parts + 1] = F.point(e.map, e.x, e.y) end
-		if e.step then parts[#parts + 1] = RR.StepName(e.step) .. (e.goal and (" goal " .. e.goal) or "") end
-		if e.why then parts[#parts + 1] = "because " .. e.why end
-		if e.who then parts[#parts + 1] = "set by " .. F.by(e.who, e.via) end
-		if (e.count or 1) > 1 then parts[#parts + 1] = ("announced %d times, last %s"):format(e.count, F.ago(e.last)) end
-		add("  " .. table.concat(parts, SEP))
+		add("  " .. (e.clock and (e.clock .. " (" .. F.ago(e.at) .. ")") or F.ago(e.at)) .. SEP .. RR.ArrowChangeText(e))
 	end
 end
 

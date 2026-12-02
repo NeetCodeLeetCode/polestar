@@ -80,6 +80,16 @@ function RR.Clear()
 	return #done
 end
 
+-- "Clear routing report" from the menu row or /polestar routing clear: the shared dialog asks first, and Clear acts.
+-- Without the dialog (no Widgets) nothing is cleared, so nothing goes without an answer. -> the dialog or nil
+function RR.AskClear()
+	local W = ns.Widgets
+	if not (W and W.Modal) then return nil end
+	return W.Modal({ title = L["Clear the routing report?"], icon = "reset", danger = true, action = L["Clear"], cancel = L["Keep it"],
+		text = L["The report forgets the arrow's recent changes, Next stop's looks, the Recalibrate count and the rest of its history. The arrow, the guide and your settings stay as they are. A session log keeps what it already saved."],
+		onAccept = function() RR.Clear() end })
+end
+
 RR.AddClearer("arrow weighings", function()
 	local E = ns.Engine
 	if E and E.ClearRoutingHistory then E.ClearRoutingHistory() end
@@ -367,4 +377,4 @@ function UI.ShowRoutingReport()
 end
 
 ns.On("SHOW_ROUTING_REPORT", function() UI.ShowRoutingReport() end)
-ns.On("CLEAR_ROUTING_REPORT", function() RR.Clear() end)
+ns.On("CLEAR_ROUTING_REPORT", function() RR.AskClear() end)
