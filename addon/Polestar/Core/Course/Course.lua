@@ -55,7 +55,8 @@
 --   Course.Head() -> { who, what, since, why, step, quest, kind, line, yards } | nil   where the Course leads now and why
 --                                    (a copy of the holder's last move; the same with the log or the claims switched off)
 --   Course.ClearLog()                forget the decisions (Clear routing report); the claim stays
---   Course.Reset()                   forget the claim, the Back, the rests and the walk-away counts (Recalibrate)
+--   Course.Reset()                   forget the claim (a trip under way keeps its own), the Back, the rests and the
+--                                    walk-away counts (Recalibrate)
 --   Course.Clear()                   forget the decisions and the claim (the tests)
 --   Course.On() / Course.ClaimsOn()  the switches fork.routingReport (the log) and fork.courseClaims
 --
@@ -69,7 +70,7 @@ ns.Course = Course
 
 Course.MAX = 32 -- decisions kept
 Course.OFFERS = 8 -- offers kept in one decision
-Course.CLAIM_SECS = 60 -- a claim older than this is dropped, whatever it says
+Course.CLAIM_SECS = 60 -- a claim with no `alive` check is dropped after this; one with a check lives as long as its move
 Course.DETAIL_SECS = 2 -- a repeated answer takes new numbers at most this often
 Course.PLAYER = "player"
 
@@ -197,8 +198,12 @@ function Course.Note(who, why, detail, result, arg)
 	if log[count] then log[count].numbersAt = t end
 end
 
+-- A claim lives exactly as long as its move (the routing review of 2026-12-02): a planner's `alive` says so. A trip
+-- of minutes or a camp held longer than a minute keeps its claim, so no other planner moves the arrow under it. Only a
+-- claim with no check ends by the clock.
 local function live(c)
-	return now() - c.since <= Course.CLAIM_SECS and not (c.alive and not c.alive())
+	if c.alive then return c.alive() and true or false end
+	return now() - c.since <= Course.CLAIM_SECS
 end
 
 -- The claim now, dropped when it is old or its move is gone. A detour's claim that is dropped gives the arrow back to
@@ -322,8 +327,14 @@ function Course.Move(who, what, arg, why, apply, alive, detail)
 		end
 		record(who, what, arg, why, "released", nil, detail)
 	else
-		-- A line taken on the way to the step on screen rides on the step's claim (Course.Blocker).
-		local under = held and held.who ~= who and what == "aim" and held.what == "view" and held or nil
+		-- A line taken on the way to the step on screen rides on the step's claim (Course.Blocker). The same planner
+		-- moving again (the arrow from one line to the next) keeps the claim its last move rode on.
+		local under
+		if held and held.who == who then
+			under = held.under
+		elseif held and what == "aim" and held.what == "view" then
+			under = held
+		end
 		claim = { who = who, what = what, since = now(), alive = alive, why = why, wrote = wroteOf(arg, detail), under = under }
 		record(who, what, arg, why, "done", held and held.who ~= who and held.who or nil, detail)
 	end
@@ -451,7 +462,11 @@ end
 -- their claims. (Before, the Course cleared the claims when RECALIBRATED fired, after the planners had chosen, so the new
 -- step was held by nobody; and the counts stayed, so one walk-away after a Recalibrate rested a line for the zone.)
 function Course.Reset()
-	claim = nil
+	-- A trip under way keeps its claim: Nav still leads to it, and a claim dropped under it let other planners move the
+	-- arrow while the trip ran on (the routing review of 2026-12-02). Its owner or the player's Back ends it.
+	local trip = Course.Holder()
+	while trip and trip.what ~= "trip" do trip = trip.under end
+	claim = trip and { who = trip.who, what = trip.what, since = trip.since, alive = trip.alive, why = trip.why, wrote = trip.wrote } or nil
 	setBack(nil)
 	for k in pairs(rests) do rests[k] = nil end
 	for k in pairs(strikes) do strikes[k] = nil end
@@ -460,6 +475,7 @@ end
 function Course.Clear()
 	Course.ClearLog()
 	Course.Reset()
+	claim = nil
 end
 
 -- Every "Back to the guide" the player presses goes through Nav.BackToGuide, which fires NAV_BACK.

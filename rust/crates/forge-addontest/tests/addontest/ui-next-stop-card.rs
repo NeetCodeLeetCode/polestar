@@ -1683,3 +1683,32 @@ fn an_outgrown_guides_near_arrow_does_not_keep_the_card_away() {
 	));
 	assert_eq!(out["card"], "Go to Merrow Fields", "{out}");
 }
+
+// One owner for a trip (the routing review of 2026-12-02, findings 1 and 2): a trip by itself ends only by its owner,
+// the player's Back or its arrival. A step change (the reorder's step, a goal done on the road) does not end it, and
+// its claim lives as long as the trip does, not 60 seconds, so no other planner moves the arrow under it.
+#[test]
+fn a_trip_by_itself_outlives_a_step_change_and_its_claim_lasts_as_long_as_the_trip() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		E.SetGuide("test/fields"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		look()
+		local function state()
+			local h = Polestar.Course.Holder()
+			return {{ trip = Polestar.Nav.Trip() ~= nil, holder = h and h.who or false }}
+		end
+		local r = {{ start = state() }}
+		Polestar.Fire("STEP_CHANGED", E.GetStepIndex()); stub.advance(1)
+		r.step = state()
+		stub.advance(70)
+		r.late = state()
+		emit(r)"#
+	));
+	assert_eq!(out["start"], json!({ "trip": true, "holder": "trip" }), "{out}");
+	assert_eq!(out["step"], json!({ "trip": true, "holder": "trip" }), "a step change does not end the trip: {out}");
+	assert_eq!(out["late"], json!({ "trip": true, "holder": "trip" }), "the claim lives while the trip does: {out}");
+}
