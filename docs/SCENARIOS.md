@@ -22,12 +22,20 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 |---|---|
 | `no-release-at-target` | The arrow does not hand a held line back while the player is on its ground and its work is open. |
 | `no-flip-flop` | The arrow does not go to A, B, A within 30 seconds unless work ended or the player left the arrow. |
-| `strip-follows-held-line` | While the arrow holds a line big enough for the strip, the Route now strip shows. |
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |
-| `arrow-target-visible` (pending) | Whenever the arrow leads to a line it took, the strip says where. It stays pending until the fix lands. |
+| `no-card-while-busy` | A Next stop card, a Route advice card or a trip by itself does not start while the player is in combat, dead, in an instance or on a flight. |
+| `autopilot-asks-nothing` | With Autopilot's hands off, the On the way toast and the cards that ask the player to choose stay quiet. A Hardcore character keeps the card. |
+| `reroute-clears-the-bar` | A card or trip names another place only when it pays 1.5 times what staying pays, and another zone only when it pays 1.5 times the open guide's own zone. |
+| `hardcore-no-trip-by-itself` | A Hardcore character is never sent on a trip by itself. |
+| `hardcore-no-deathskip` | The arrow never leads a Hardcore character to a `die` goal. |
+| `hardcore-no-high-quests` | A Hardcore character's Next stop ranking counts no escort and no quest more than 2 levels above the player. |
+| `free-leaves-out-quests` | Free mode's arrow never leads to a quest the player left out. |
+| `free-pin-first` | A pinned quest in the log is the quest Free mode's arrow leads to. |
+| `free-arrow-in-log` | Free mode's arrow never leads to a quest that is not in the log. |
+| `arrow-target-visible` | Whenever the arrow leads to a line it took, of any size, the strip in the guide window says where. |
 
-A pending rule runs only in a test that names it, so the default set stays green.
+`HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule (the `pending` option of `SCN.rule`) runs only in a test that names it, so the default set stays green.
 
 ## Add a rule
 
@@ -39,13 +47,13 @@ Every scenario and every random evening checks the new rule at once.
 
 ## Add a scenario
 
-1. Pick a guide: `on_the_way_guide`, `off_the_way_guide` or `camp_guide` in `scenario.rs`, or write one.
+1. Pick a scene. `Scene::way` is Elwynn with a guide of your own (`on_the_way_guide`, `off_the_way_guide`, `camp_guide`). `Scene::cards` is the world of the Next stop card tests: guides `test/far`, `test/fields` and others, open one with `E.SetGuide` in `setup`. `Scene::free` is the same character with an open log for Free mode: `take(7001, 7002)` and `F.Start()` in `setup`, then play with `byQuest = true` so the player does the work of the quest the arrow names.
 2. List the events as Lua. Each has `at` seconds and a `kind`: `fight`, `die`, `revive`, `fly`, `wander`, `stand`, `progress`, `finish`, `abandon`, `skip`, `set` or `call`. An event with `when = "near-held"` waits until the arrow holds a line and the player is within 15 yards of it.
-3. Call `played(guide, setup, "events = ...", seconds)`. Assert that `broke` is empty and that `stats` shows the play was not empty (a line was held, the strip showed).
+3. Call `played(guide, setup, "events = ...", seconds)`, or `played_in(&scene, setup, ...)` for another scene. Assert that `broke` is empty and that `stats` shows the play was not empty (a line was held, the strip showed).
 
 ## Random evenings
 
-`SCN.fuzz(seed, options)` makes a list of events from a seed. The same seed gives the same list. A failure prints the seed and the events, so the evening can be played again. To search more seeds, raise the range in `random_evenings_break_no_rule`.
+`SCN.fuzz(seed, options)` makes a list of events from a seed. Each kind is a function in `SCN.FUZZ`; a scene adds kinds of its own (Free mode adds `pin`, `unpin`, `leaveout` and `take`). The same seed gives the same list. A failure prints the seed and the events, so the evening can be played again. To search more seeds, raise the range in `random_evenings_break_no_rule`.
 
 ## Reports
 
@@ -53,6 +61,5 @@ Every scenario and every random evening checks the new rule at once.
 
 ## Not covered yet
 
-- Free mode and its sync quest mode: they need the codex fixture of `free-mode.rs`.
-- Cards (Next stop, Route advice) and toasts: the scenario world loads the window but a rule for them needs a frame field for each card.
-- Hardcore: set `C_GameRules.IsHardcoreActive` in `setup` and add a rule for the reroute limits.
+- The balanced order of Free mode and its sync quest mode.
+- The Route advice card: its frames are in the kit (`card = "routeadvice"`) but no scene gives it quests to judge.

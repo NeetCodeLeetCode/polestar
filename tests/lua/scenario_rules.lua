@@ -91,3 +91,96 @@ SCN.rule("arrow-target-visible",
 		end
 		return ("the arrow led to %s for a second and the strip was hidden"):format(f.held.key)
 	end)
+
+-- The cards and the trip by itself (Core/Hands.lua, UI/NextStopCard.lua, UI/RouteAdviceCard.lua).
+-- The bar a change of place must clear, as the user set it (Core/Bar.lua holds the addon's copy, Bar.LEAVE): a mutation of the
+-- addon's number must not move the rule.
+SCN.LEAVE_BAR = 1.5
+
+-- Cards that ask the player to choose a place or a quest; "nextstopauto" is only a notice with Back.
+local ASKS = { nextstop = true, routeadvice = true }
+
+SCN.rule("no-card-while-busy",
+	"a card or a trip by itself does not start while the player is in combat, dead, in an instance or on a flight",
+	function(f, h)
+		local p = prev(h)
+		local new = f.card and (f.card == "nextstop" or f.card == "nextstopauto" or f.card == "routeadvice") and not (p and p.card == f.card)
+		if not (new or f.autoTripStarted) then return end
+		local why = f.combat and "in combat" or f.dead and "dead" or f.taxi and "on a flight" or f.blocked and tostring(f.blocked) or nil
+		if why then return ("%s came up while the player was %s"):format(f.autoTripStarted and "a trip by itself" or ("the " .. f.card .. " card"), why) end
+	end)
+
+SCN.rule("autopilot-asks-nothing",
+	"with Autopilot's hands off the toast and the cards that ask the player to choose stay quiet (a Hardcore character keeps the card)",
+	function(f)
+		if not f.autopilot then return end
+		if f.toast then return "the On the way toast showed with Autopilot on" end
+		if f.card and ASKS[f.card] and not f.hardcore then return ("the %s card asked the player to choose with Autopilot on"):format(f.card) end
+	end)
+
+SCN.rule("reroute-clears-the-bar",
+	"the Next stop card or trip names another place or zone only when it pays Bar.LEAVE (1.5) times what staying or the open guide's own zone pays",
+	function(f)
+		local n = f.newLook
+		if not n then return end
+		local bar = SCN.LEAVE_BAR
+		if n.stay and n.reason == "leave" and n.top < n.stay * bar then
+			return ("the card named a place at %.2f a minute against %.2f for staying (bar %.2f times)"):format(n.top, n.stay, bar)
+		end
+		if n.own and n.guideZone and n.topMap ~= n.guideZone and n.top < n.own * bar then
+			return ("the card named another zone at %.2f a minute against %.2f for the open guide's own zone (bar %.2f times)"):format(n.top, n.own, bar)
+		end
+	end)
+
+-- A Hardcore character (C_GameRules.IsHardcoreActive): a death there is the end.
+SCN.rule("hardcore-no-trip-by-itself",
+	"a Hardcore character is never sent on a trip by itself, and the Next stop card stays a card",
+	function(f)
+		if f.hardcore and f.autoTripStarted then return "a trip by itself started on a Hardcore character" end
+	end)
+
+SCN.rule("hardcore-no-deathskip",
+	"the arrow never leads a Hardcore character to a deathskip (a die goal)",
+	function(f)
+		if f.hardcore and f.arrow and f.arrow.kind == "die" then return "the arrow led a Hardcore character to a deathskip at " .. f.arrow.key end
+	end)
+
+SCN.rule("hardcore-no-high-quests",
+	"a Hardcore character's Next stop ranking counts no escort and no quest more than 2 levels above the player",
+	function(f)
+		local n = f.newLook
+		if n and f.hardcore and n.counted and n.counted > n.allowed then
+			return ("the ranking counted %d quests at the place, a Hardcore character may count %d"):format(n.counted, n.allowed)
+		end
+	end)
+
+-- Free mode: the character's own quest log as a guide (Polestar_FreeMode).
+SCN.rule("free-leaves-out-quests",
+	"Free mode's arrow never leads to a quest the player left out",
+	function(f)
+		local q = f.freeMode and f.arrow and f.arrow.quest
+		if q and f.freeOut[q] then return ("the arrow led to quest %d, which the player left out"):format(q) end
+	end)
+
+SCN.rule("free-pin-first",
+	"a pinned quest in the log is the quest Free mode's arrow leads to",
+	function(f, h)
+		if not (f.freeMode and f.freePin and f.freePinOpen and f.arrow and f.arrow.quest) then return end
+		-- A second and a half of grace after a pin or a new arrival: the plan looks again at the next tick.
+		for i = 0, 2 do
+			local x = prev(h, i)
+			if not (x and x.freePin == f.freePin and x.freePinOpen and x.arrow and x.arrow.quest and x.arrow.quest ~= f.freePin) then return end
+		end
+		return ("the arrow led to quest %d for 1.5 s while quest %d was pinned"):format(f.arrow.quest, f.freePin)
+	end)
+
+SCN.rule("free-arrow-in-log",
+	"Free mode's arrow never leads to a quest that is not in the log",
+	function(f, h)
+		if not (f.freeMode and f.arrow and f.arrow.quest and not f.arrow.open) then return end
+		for i = 1, 2 do
+			local x = prev(h, i)
+			if not (x and x.arrow and x.arrow.quest == f.arrow.quest and not x.arrow.open) then return end
+		end
+		return ("the arrow led to quest %d for 1.5 s and it is not in the log"):format(f.arrow.quest)
+	end)

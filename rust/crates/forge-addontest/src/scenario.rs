@@ -62,6 +62,26 @@ pub const AUTOPILOT_ON: &str = r#"Polestar.Set("behavior.fastestXp", true); stub
 /// the vermin as a line it took, as in the tests of ui-on-the-way.rs.
 pub const HANDS_OFF: &str = r#"Polestar.FastestXP.On = function() return true end; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)"#;
 
+/// Setup Lua: a Hardcore character (`C_GameRules.IsHardcoreActive`, what the addon reads).
+pub const HARDCORE: &str = r#"C_GameRules = C_GameRules or {}; C_GameRules.IsHardcoreActive = function() return true end; stub.advance(0.6)"#;
+
+/// A guide with a deathskip: a stop 150 yd south of the player, then a `die` step, then a stop. With behavior.deathskips
+/// on a player of level 10 or less is led to the `die` step; a Hardcore character is never led there.
+pub fn deathskip_guide() -> String {
+	r#"
+Polestar.RegisterGuide({
+	id = "test/way", pack = "test", title = "Way", minLevel = 1, maxLevel = 10,
+	steps = {
+		{ title = "Road", goals = { { t = "goto", map = 1429, x = 47.6, y = 52, r = 10 } } },
+		{ title = "Deathskip", goals = { { t = "die", location = "Goldshire", map = 1429, x = 47.6, y = 60 } } },
+		{ title = "Town", goals = { { t = "goto", map = 1429, x = 47.6, y = 70, r = 10 } } },
+	},
+})
+QUEST = {}
+"#
+	.into()
+}
+
 fn guide_with_vermin(place: &str) -> String {
 	format!(
 		r#"
@@ -88,7 +108,146 @@ pub struct Played {
 	pub stats: serde_json::Value,
 }
 
-/// Plays a scenario on the full addon and returns what the rules found, one line each (empty: nothing broke).
+/// A world and the guides to play in. [`Scene::way`] is Elwynn with a guide of your own; [`Scene::cards`] is the world
+/// of the Next stop card tests (Hale's Reach and Merrow Fields on the synthetic codex of free-mode.json).
+pub struct Scene {
+	before: String,
+	/// Lua run after the login: the guides, `QUEST` and `SCN.config`.
+	body: String,
+	/// Lua run once the kit is loaded: fuzz kinds of the scene.
+	after: &'static str,
+	saved: String,
+	login: bool,
+}
+
+thread_local! {
+	static CARDS_PACK: crate::codex::CodexPack = crate::codex::write_codex_pack(&crate::codex::fixture("free-mode.json"), &crate::codex::CodexOpts::default());
+}
+
+impl Scene {
+	/// Elwynn with `guide` (its id must be `test/way`) open and the arrow taking objectives.
+	pub fn way(guide: &str) -> Scene {
+		Scene {
+			before: WORLD.into(),
+			body: [TEST_PACK, TEST_SOURCE, guide, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, r#"Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#]
+				.join("\n"),
+			after: "",
+			saved: r#"PolestarCharDB = { schema = 1, guide = "test/way" }"#.into(),
+			login: false,
+		}
+	}
+
+	/// A level 20 Human Warrior in Hale's Reach (map 9001, 2,000 yd across: a map percent is 20 yd) with Merrow Fields
+	/// (map 9002) a trip away, where the Next stop card has a place to name. The guides of `ui-next-stop-card.rs` are
+	/// registered: `test/far` (its arrow in Far Isle), `test/zone`, `test/near`, `test/fields` (the zone guide of
+	/// Merrow Fields, its arrow 90,90 there), `test/low` and `test/merrow`. Open one with `E.SetGuide(...)` in `setup`.
+	pub fn cards() -> Scene {
+		Scene {
+			before: codex_world("w.moveTo(9001, 10, 90)\nw.complete({ 7001, 7002, 7003, 7004, 7005, 7106, 7110 })"),
+			body: [TEST_PACK, CARD_GUIDES, "stub.advance(0.5)", r#"Polestar.Set("fork.betterWay", false)"#, "QUEST = {}", "SCN_CONFIG = { map = 9001, sx = 20, sy = 20 }"].join("\n"),
+			after: "",
+			saved: String::new(),
+			login: true,
+		}
+	}
+
+	/// The same character at the middle of Hale's Reach with no quest done, for Free mode (the character's own quest
+	/// log as a guide, Polestar_FreeMode). `take(7001, 7002, ...)` puts quests of the codex in the log and `F` is
+	/// `Polestar.Free`; start it with `F.Start()` in `setup`. The player does the work of the quest the arrow names
+	/// (`byQuest`) and turns it in at its giver. Events of its own are fuzz kinds `pin`, `leaveout` and `take`.
+	pub fn free() -> Scene {
+		Scene {
+			before: codex_world("w.moveTo(9001, 50, 50)"),
+			body: [TEST_PACK, "stub.advance(0.5)", FREE_HELPERS, "QUEST = {}", "SCN_CONFIG = { map = 9001, sx = 20, sy = 20 }"].join("\n"),
+			after: FREE_FUZZ,
+			saved: String::new(),
+			login: true,
+		}
+	}
+}
+
+/// The world of the card tests: the maps of the synthetic codex, a level 20 Human Warrior, and `extra` Lua (where it
+/// stands, what is done).
+fn codex_world(extra: &str) -> String {
+	let codex = crate::codex::fixture("free-mode.json");
+	let mut frames: Vec<(&String, &serde_json::Value)> = codex["frames"].as_object().unwrap().iter().collect();
+	frames.sort_by_key(|(id, _)| id.parse::<u64>().unwrap_or(u64::MAX));
+	let maps = frames
+		.into_iter()
+		.map(|(id, f)| {
+			format!(
+				"w.addMap({id}, {{ name = {}, c = {}, left = {}, right = {}, top = {}, bottom = {} }})",
+				serde_json::to_string(&codex["zones"][id.as_str()]["name"]).unwrap(),
+				f["c"],
+				f["left"],
+				f["right"],
+				f["top"],
+				f["bottom"]
+			)
+		})
+		.collect::<Vec<_>>()
+		.join("\n");
+	let pack = CARDS_PACK.with(|p| p.stub_lua.clone());
+	format!("{pack}\nlocal w = stub.world\n{maps}\nw.level, w.race, w.raceName, w.faction = 20, \"Human\", \"Human\", \"Alliance\"\nw.class, w.className = \"WARRIOR\", \"Warrior\"\n{extra}")
+}
+
+/// Free mode's helpers (as free-mode.rs): the quests of the codex as the log takes them, and `take`.
+const FREE_HELPERS: &str = r#"
+E, F = Polestar.Engine, Polestar.Free
+local Q = {
+	[7001] = { { text = "Ridge Gnoll slain: 0/5", required = 5 } },
+	[7002] = { { text = "Boar Tusk: 0/4", required = 4, type = "item" } },
+	[7003] = { { text = "Marsh Lurker slain: 0/6", required = 6 } },
+	[7005] = { { text = "Gnoll Ear: 0/6", required = 6, type = "item" } },
+	[7006] = { { text = "Field Rat slain: 0/5", required = 5 } },
+	[7007] = { { text = "Ridge Gnoll slain: 0/3", required = 3 } },
+}
+local TITLE = { [7001] = "Gnoll Trouble", [7002] = "Boar Hunt", [7003] = "Lurkers in the Marsh", [7005] = "Gnoll Ears",
+	[7006] = "Rat Problem", [7007] = "Gnoll Bounty" }
+FREE_QUESTS = { 7001, 7002, 7003, 7005, 7006, 7007 }
+function take(...)
+	for _, q in ipairs({ ... }) do if not stub.world.log[q] and not stub.world.completed[q] then stub.world.accept(q, Q[q], TITLE[q]) end end
+	stub.advance(1)
+end
+"#;
+
+/// The fuzz kinds of the Free scene, registered once the kit is loaded: the player pins a quest, leaves one out or
+/// takes another from the board.
+const FREE_FUZZ: &str = r#"
+local function quest(r) return FREE_QUESTS[r(1, #FREE_QUESTS)] end
+function SCN.FUZZ.pin(r, at)
+	local q = quest(r)
+	return { { at = at, kind = "call", fn = function() if stub.world.log[q] then F.Pin(q, true) end end } }
+end
+function SCN.FUZZ.unpin(r, at)
+	return { { at = at, kind = "call", fn = function() local q = F.Pinned(); if q then F.Pin(q, false) end end } }
+end
+function SCN.FUZZ.leaveout(r, at)
+	local q = quest(r)
+	return { { at = at, kind = "call", fn = function() if stub.world.log[q] then F.LeaveOut(q, true) end end } }
+end
+function SCN.FUZZ.take(r, at)
+	local q = quest(r)
+	return { { at = at, kind = "call", fn = function() take(q) end } }
+end
+"#;
+
+/// The guides of the card scene.
+const CARD_GUIDES: &str = r#"
+Polestar.Set("behavior.suggestFrom", "test")
+local function guide(id, o, map, x, y)
+	Polestar.RegisterGuide({ id = id, pack = "test", title = o.title, zone = o.zone, minLevel = o.lo or 1, maxLevel = o.hi or 60, steps = {
+		{ title = "Stop", goals = { { t = "goto", map = map, x = x, y = y, text = "Stop" } } } } })
+end
+guide("test/far", { title = "Far" }, 9003, 50, 50)
+guide("test/zone", { title = "Zone" }, 9001, 95, 10)
+guide("test/near", { title = "Near" }, 9001, 12, 88)
+guide("test/low", { title = "Low", lo = 5, hi = 15 }, 9001, 95, 10)
+guide("test/merrow", { title = "Merrow", zone = 9002, lo = 18, hi = 25 }, 9002, 50, 50)
+guide("test/fields", { title = "Fields", zone = 9002, lo = 18, hi = 25 }, 9002, 90, 90)
+"#;
+
+/// Plays a scenario in the Elwynn scene and returns what the rules found, one line each (empty: nothing broke).
 /// `setup` is Lua run before the play (settings), `events` a Lua list of events (see tests/lua/scenario.lua),
 /// `seconds` the length. The failure line is followed by the frames around it.
 pub fn play(guide: &str, setup: &str, events: &str, seconds: u32) -> Vec<String> {
@@ -97,25 +256,27 @@ pub fn play(guide: &str, setup: &str, events: &str, seconds: u32) -> Vec<String>
 
 /// [`play`] with the rest of the options of `SCN.play` given as Lua (`events = ..., seed = 3`), and the coverage.
 pub fn played(guide: &str, setup: &str, options: &str, seconds: u32) -> Played {
+	played_in(&Scene::way(guide), setup, options, seconds)
+}
+
+/// [`played`] in any scene.
+pub fn played_in(scene: &Scene, setup: &str, options: &str, seconds: u32) -> Played {
 	let script = [
-		TEST_PACK,
-		TEST_SOURCE,
-		guide,
-		"stub.login()",
-		r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
-		r#"Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#,
+		scene.body.as_str(),
 		setup,
 		SCENARIO.as_str(),
+		"if SCN_CONFIG then SCN.config(SCN_CONFIG) end",
+		scene.after,
 		&format!("local r = SCN.play({{ quest = QUEST, seconds = {seconds}, {options} }}); emit(SCN.report(r, 6)); emit(r.stats)"),
 	]
 	.join("\n");
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		before: WORLD.into(),
+		before: scene.before.clone(),
 		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/way" }"#.into())],
+		saved: if scene.saved.is_empty() { vec![] } else { vec![("Polestar".into(), scene.saved.clone())] },
+		login: scene.login,
 		script,
-		..Default::default()
 	});
 	let broke = out[0].as_array().map(|a| a.as_slice()).unwrap_or(&[]).iter().map(|v| v.as_str().unwrap().to_string()).collect();
 	Played { broke, stats: out[1].clone() }

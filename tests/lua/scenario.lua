@@ -77,12 +77,61 @@ local function sample(S)
 		strip = D and D.Active() ~= nil or false,
 		stripSecs = D and D.MIN_SECS or 0,
 	}
+	-- The cards and the trip: the card on the guide window (a kind such as "nextstop", "nextstopauto", "routeadvice",
+	-- "reroute"), the On the way toast, the trip the arrow leads, and who started the newest trip (the Course's log:
+	-- "trip" is a trip by itself, "player" one the player chose).
+	local CT = Polestar.UI and Polestar.UI.ClassToast
+	local cur = CT and CT.current
+	f.card = cur and cur.kind or false
+	local toast = _G.PolestarOnTheWayToast
+	f.toast = toast and toast:IsShown() and true or false
+	local Nav = Polestar.Nav
+	local trip = Nav and Nav.Trip and Nav.Trip()
+	f.trip = trip and true or false
+	local entry = Polestar.Course and Polestar.Course.Last and Polestar.Course.Last("trip") or nil
+	local mine = Polestar.Course and Polestar.Course.Last and Polestar.Course.Last("player") or nil
+	if entry ~= S.lastAutoTrip then S.lastAutoTrip, f.autoTripStarted = entry, entry ~= nil and entry.what == "trip" and entry.result == "done" end
+	if mine ~= S.lastOwnTrip then S.lastOwnTrip = mine end
+	f.hardcore = Polestar.FastestXP and Polestar.FastestXP.Hardcore and Polestar.FastestXP.Hardcore() or false
+	-- What the card weighed when it last showed (Core/NextStopLog.lua): the rate of the top place and of staying.
+	local NL = Polestar.NextStopLog
+	local look = NL and NL.Shown and NL.Shown() or nil
+	if look ~= S.lastLook then
+		S.lastLook = look
+		local r = look and look.ranking
+		if r and r.top then
+			-- The open guide's own zone (Core/NextStop.lua guideEntry): the best entry of the ranking in it.
+			local NSC = Polestar.UI.NextStopCard
+			local zone = NSC and NSC.GuideZone and NSC.GuideZone() or nil
+			local own
+			for _, e in ipairs(r.ranked or {}) do
+				if zone and e.place.map == zone and e.place.kind ~= "dungeon" and e ~= r.stay then own = e break end
+			end
+			-- What a Hardcore character may count at the place (Core/NextStop.lua work): a quest with XP, no escort, at most
+			-- NS.HC_ABOVE (2) levels above the player. `counted` is what the ranking counted.
+			local allowed = 0
+			for _, q in ipairs(r.top.place and r.top.place.quests or {}) do
+				if (q.xp or 0) > 0 and not q.escort and (q.level or 0) <= (UnitLevel("player") or 1) + 2 then allowed = allowed + 1 end
+			end
+			f.newLook = { counted = r.top.quests, allowed = allowed, top = r.top.rate, stay = r.stay and r.stay.rate or nil, reason = r.top.reason, hardcore = look.hardcore,
+				topMap = r.top.place and r.top.place.map, guideZone = zone, own = own and own.rate or nil }
+		end
+	end
+	-- Free mode (Polestar_FreeMode): the tab is open, the quest pinned first, and the quests left out.
+	local Free = Polestar.Free
+	if Free and Free.IsOn and Free.IsOn() then
+		f.freeMode = true
+		f.freePin = Free.Pinned and Free.Pinned() or nil
+		f.freePinOpen = f.freePin ~= nil and w.log[f.freePin] ~= nil
+		f.freeOut = {}
+		for q, on in pairs(Free.State().out or {}) do if on then f.freeOut[q] = true end end
+	end
 	-- The strip as the window shows it (UI/RouteStrip.lua): its text, or false while hidden.
 	local RS = Polestar.UI and Polestar.UI.RouteStrip
 	local frame = RS and RS.Frame and RS.Frame()
 	f.uiStrip = frame and frame:IsShown() and (frame.Text and frame.Text:GetText() or "") ~= "" or false
 	if wp then
-		f.arrow = { key = wp.stepIndex .. ":" .. wp.goalIndex, x = wp.x, y = wp.y, step = wp.stepIndex }
+		f.arrow = { key = wp.stepIndex .. ":" .. wp.goalIndex, x = wp.x, y = wp.y, step = wp.stepIndex, kind = wp.kind, quest = wp.quest, open = wp.quest ~= nil and w.log[wp.quest] ~= nil }
 		f.dist = SCN.yards(w.x, w.y, wp.x, wp.y)
 	end
 	if held then
@@ -224,6 +273,7 @@ local function move(S, o)
 		if S.now >= S.wander.untilT then S.wander = nil else gx, gy = S.wander.x, S.wander.y end
 	end
 	local wp = E.GetWaypoint()
+	if wp and wp.map and wp.map ~= SCN.map then wp = nil end -- an arrow on another map: the player stays
 	if not gx and wp then gx, gy = wp.x, wp.y end
 	if not gx then return end
 	local d = SCN.yards(w.x, w.y, gx, gy)
@@ -232,7 +282,23 @@ local function move(S, o)
 		if wp and not S.wander then
 			local key = wp.stepIndex .. ":" .. wp.goalIndex
 			local q = o.quest and o.quest[key]
-			if q and w.log[q] then
+			if o.byQuest and wp.quest and w.log[wp.quest] then
+				-- A guide whose steps change as the log does (Free mode): the work of the quest the arrow names is done
+				-- at its place, and its hand-in turns it in.
+				local wq = wp.quest
+				S.working = S.working or { key = key, untilT = S.now + o.work }
+				if S.now >= S.working.untilT then
+					S.working = nil
+					-- The first end of work counts: the work done, then the hand-in.
+					S.closed[wq] = S.closed[wq] or S.now
+					if wp.kind == "turnin" then
+						w.turnIn(wq, 100)
+					else
+						w.finish(wq)
+					end
+					stub.fire("QUEST_LOG_UPDATE")
+				end
+			elseif q and w.log[q] then
 				S.working = S.working or { key = key, untilT = S.now + o.work }
 				if S.now >= S.working.untilT then
 					w.finish(q)
@@ -280,16 +346,22 @@ function SCN.play(o)
 	stub.inCombat, w.onTaxi, UnitIsDeadOrGhost = false, false, deadBefore
 	-- What the play covered, so a test can see it was not empty: frames with a held line, with the strip, the arrow's
 	-- places in order, and the quests whose work ended.
-	local stats, last = { held = 0, strip = 0, combat = 0, places = {}, closed = {} }, nil
+	local stats, last = { held = 0, strip = 0, combat = 0, freeMode = 0, cards = 0, asks = 0, trips = 0, places = {}, closed = {}, kinds = {} }, nil
 	for _, f in ipairs(frames) do
 		if f.held then stats.held = stats.held + 1 end
 		if f.strip then stats.strip = stats.strip + 1 end
 		if f.combat then stats.combat = stats.combat + 1 end
+		if f.card then stats.cards = stats.cards + 1 end
+		if f.freeMode then stats.freeMode = stats.freeMode + 1 end
+		if f.card == "nextstop" or f.card == "routeadvice" then stats.asks = stats.asks + 1 end
+		if f.autoTripStarted then stats.trips = stats.trips + 1 end
+		if f.arrow and f.arrow.kind then stats.kinds[f.arrow.kind] = true end
 		local k = arrowKeyOf(f)
 		if k ~= last then stats.places[#stats.places + 1] = k; last = k end
 	end
 	for q in pairs(S.closed) do stats.closed[#stats.closed + 1] = q end
-	table.sort(stats.closed)
+	-- In the order the work ended.
+	table.sort(stats.closed, function(a, b) if S.closed[a] ~= S.closed[b] then return S.closed[a] < S.closed[b] end return a < b end)
 	stats.places = table.concat(stats.places, " ")
 	return {
 		stats = stats,
@@ -318,7 +390,19 @@ function SCN.report(result, around)
 	return out
 end
 
--- A random but repeatable list of events: the same seed gives the same list. o.kinds names the kinds it may use.
+-- A random but repeatable list of events: the same seed gives the same list. o.kinds names the kinds it may use. A kind
+-- is a function in SCN.FUZZ: fn(r, at, o) -> list of events; r is the random generator (r(lo, hi) or r() in 0..1).
+-- A scene adds kinds of its own (a scene's quests to pin, to leave out, to take).
+SCN.FUZZ = {}
+local function spot(r, o) return r(o.xlo or 44, o.xhi or 52), r(o.ylo or 30, o.yhi or 80) end
+function SCN.FUZZ.fight(r, at) return { { at = at, kind = "fight", secs = r(4, 20), radius = r(5, 40) } } end
+function SCN.FUZZ.die(r, at) return { { at = at, kind = "die" }, { at = at + r(5, 20), kind = "revive" } } end
+function SCN.FUZZ.fly(r, at, o) local x, y = spot(r, o) return { { at = at, kind = "fly", x = x, y = y, secs = r(10, 30) } } end
+function SCN.FUZZ.wander(r, at, o) local x, y = spot(r, o) return { { at = at, kind = "wander", x = x, y = y, secs = r(5, 25) } } end
+function SCN.FUZZ.stand(r, at) return { { at = at, kind = "stand", secs = r(3, 15) } } end
+function SCN.FUZZ.autopilot(r, at) return { { at = at, kind = "set", key = "behavior.fastestXp", value = r(0, 1) == 1 } } end
+function SCN.FUZZ.skip(r, at) return { { at = at, kind = "skip" } } end
+
 local FUZZ_KINDS = { "fight", "fight", "die", "fly", "wander", "wander", "stand", "autopilot", "skip" }
 function SCN.fuzz(seed, o)
 	o = o or {}
@@ -328,17 +412,7 @@ function SCN.fuzz(seed, o)
 	for _ = 1, n do
 		local at = r(2, span - 10)
 		local kind = kinds[r(1, #kinds)]
-		local lo, hi = o.xlo or 44, o.xhi or 52
-		if kind == "fight" then out[#out + 1] = { at = at, kind = "fight", secs = r(4, 20), radius = r(5, 40) }
-		elseif kind == "die" then
-			out[#out + 1] = { at = at, kind = "die" }
-			out[#out + 1] = { at = at + r(5, 20), kind = "revive" }
-		elseif kind == "fly" then out[#out + 1] = { at = at, kind = "fly", x = r(lo, hi), y = r(o.ylo or 30, o.yhi or 80), secs = r(10, 30) }
-		elseif kind == "wander" then out[#out + 1] = { at = at, kind = "wander", x = r(lo, hi), y = r(o.ylo or 30, o.yhi or 80), secs = r(5, 25) }
-		elseif kind == "stand" then out[#out + 1] = { at = at, kind = "stand", secs = r(3, 15) }
-		elseif kind == "autopilot" then out[#out + 1] = { at = at, kind = "set", key = "behavior.fastestXp", value = r(0, 1) == 1 }
-		elseif kind == "skip" then out[#out + 1] = { at = at, kind = "skip" }
-		end
+		for _, e in ipairs(assert(SCN.FUZZ[kind], "unknown fuzz kind " .. tostring(kind))(r, at, o)) do out[#out + 1] = e end
 	end
 	table.sort(out, function(a, b) return a.at < b.at end)
 	return out
