@@ -4142,3 +4142,129 @@ emit(out)"#),
 	assert_eq!(at("questdb"), (json!([1740]), 1), "the quest database loaded: built again: {out}");
 	assert_eq!(at("codex"), (json!([1740]), 1), "the Codex loaded: built again: {out}");
 }
+
+// ---------------------------------------------------------------------------
+// Random evenings with a pick-up guide: the player opens it from a leveling guide, takes and hands in its quests,
+// skips, dies, flies, levels, switches and closes tabs, and the rules below hold after every act. SCENARIO_SEEDS
+// and SCENARIO_KEEP_GOING hunt more seeds (docs/SCENARIOS.md).
+// ---------------------------------------------------------------------------
+
+const HUNT_DRIVER: &str = r#"
+local E, w, D = Polestar.Engine, stub.world, Polestar.Dungeons
+local CT = Polestar.UI and Polestar.UI.ClassToast
+local seed, broke, log = SEED, {}, {}
+local function rnd(n) seed = (seed * 1103515245 + 12345) % 2147483648; return math.floor(seed / 65536) % n + 1 end
+local dead, aloft = false, false
+-- The real candidates need a character the codex pays for; here every level-up finds the keep until it is told.
+local DT, real = Polestar.UI.DungeonToast, Polestar.UI.DungeonToast.Candidates
+DT.Candidates = function(level, mode, q)
+	local r = real(level, mode, q)
+	local told = Polestar.CharState().dungeonToastSeen
+	if #r == 0 and not (told and told["{KEY}"]) then
+		r = { { key = "{KEY}", name = "Shadowfang Keep", zoneName = "Silverpine Forest", minLevel = 22, maxLevel = 30, best = 22, take = 2, level = level or w.level, due = 22 } }
+	end
+	return r
+end
+local cards, lastCard = 0, nil
+-- The Warlock's class quest card at each level-up would sit in front of the dungeon card all evening.
+if CT then CT.Check = function() return false end end
+UnitIsDeadOrGhost = function(u) return u == "player" and dead end
+Polestar.RegisterGuide({ id = "test/level", pack = "test", title = "Level", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "A", goals = { { t = "goto", map = 1413, x = 50, y = 57, r = 10 } } },
+	{ title = "B", goals = { { t = "goto", map = 1413, x = 55, y = 60, r = 10 } } },
+	{ title = "C", goals = { { t = "goto", map = 1413, x = 45, y = 50, r = 10 } } },
+} })
+Polestar.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 60, steps = {
+	{ title = "D", goals = { { t = "goto", map = 1421, x = 45, y = 40, r = 10 } } },
+	{ title = "E", goals = { { t = "goto", map = 1421, x = 50, y = 45, r = 10 } } },
+} })
+E.SetGuide("test/level"); stub.advance(1)
+-- The step each guide was last seen at: a guide the player comes back to is where it was left, or further on.
+local seenAt = {}
+local function ids() local t = {} for i, x in ipairs(E.GetTabs()) do t[i] = x.guideId end return t end
+local function activeIndex()
+	local g = E.GetGuide()
+	for i, id in ipairs(ids()) do if g and id == g.id then return i end end
+end
+local function check(act)
+	local function bad(why) broke[#broke + 1] = ("after %s: %s [%s]"):format(act, why, table.concat(ids(), ",")) end
+	local tabs, g, seen = ids(), E.GetGuide(), {}
+	for _, id in ipairs(tabs) do if seen[id] then bad("a tab twice: " .. id) end seen[id] = true end
+	if #tabs > 0 and not g then bad("tabs open and no guide") end
+	if g and not activeIndex() then bad("the active guide is in no tab: " .. g.id) end
+	if g and g.id:match("^test/") and act ~= "skip" and act ~= "restart" then
+		local i, was = E.GetStepIndex(), seenAt[g.id]
+		if type(i) == "number" and was and i < was then bad(("%s went back from step %d to %d"):format(g.id, was, i)) end
+	end
+	if g and type(E.GetStepIndex()) == "number" then seenAt[g.id] = E.GetStepIndex() end
+	if g then
+		local i, tab = E.GetStepIndex(), E.GetTabs()[activeIndex() or 0]
+		local finished = tab and tab.complete
+		if not finished and (type(i) ~= "number" or i < 1 or i > #g.steps) then bad("step " .. tostring(i) .. " of " .. #g.steps) end
+	end
+	local cur = CT and CT.current
+	-- A card that was up when the player died stays; a new one waits.
+	if cur and cur.dungeon and cur ~= lastCard then
+		cards = cards + 1
+		local why = (dead and "dead") or (aloft and "on a flight") or (Polestar.Busy.Why())
+		if why then bad("the dungeon card came up while " .. why) end
+	end
+	lastCard = cur
+end
+local QUESTS = { 1010, 1011, 1014, 1740 }
+local ACTS = {
+	pickup = function() D.PickUp("{KEY}") end,
+	skip = function() E.Skip() end,
+	close = function() local i = activeIndex(); if i then E.CloseTab(i) end end,
+	select = function() local n = #E.GetTabs(); if n > 0 then E.SelectTab(rnd(n)) end end,
+	reopen = function() local c = E.ClosedTabs(); if c and c[1] then E.ReopenClosedTab(c[1].id or c[1]) end end,
+	accept = function() w.accept(QUESTS[rnd(#QUESTS)], { 1 }) end,
+	finish = function() local q = QUESTS[rnd(#QUESTS)]; if w.questLog and w.questLog[q] then w.finish(q) end end,
+	turnin = function() local q = QUESTS[rnd(#QUESTS)]; w.turnIn(q, 100, 0) end,
+	abandon = function() w.abandon(QUESTS[rnd(#QUESTS)]) end,
+	die = function() dead = true end,
+	revive = function() dead = false end,
+	fly = function() aloft = true; w.onTaxi = true; stub.fire("PLAYER_CONTROL_LOST") end,
+	land = function() aloft = false; w.onTaxi = false; stub.fire("PLAYER_CONTROL_GAINED"); stub.fire("FLIGHT_ENDED") end,
+	level = function() local n = (w.level or 21) + 1; if n <= 40 then w.setLevel(n); stub.fire("PLAYER_LEVEL_UP", n) end end,
+	move = function()
+		local at = ({ { 1458, 66, 44 }, { 1413, 50, 57 }, { 1421, 45, 40 } })[rnd(3)]
+		w.moveTo(at[1], at[2], at[3])
+	end,
+	wait = function() stub.advance(rnd(12)) end,
+	-- Another leveling guide from the menu, and back.
+	other = function() E.SetGuide("test/other") end,
+	home = function() E.SetGuide("test/level") end,
+	autopilot = function() Polestar.Set("behavior.fastestXp", not Polestar.Get("behavior.fastestXp")) end,
+	restart = function() if E.GetGuide() then E.Goto(1) end end,
+}
+local NAMES = {}
+for k in pairs(ACTS) do NAMES[#NAMES + 1] = k end
+table.sort(NAMES)
+for step = 1, COUNT do
+	local name = NAMES[rnd(#NAMES)]
+	local ok, err = pcall(ACTS[name])
+	log[#log + 1] = name
+	if not ok then broke[#broke + 1] = ("%s raised: %s"):format(name, tostring(err)) end
+	stub.advance(0.4)
+	check(name)
+	if #broke > 0 then broke[#broke + 1] = "acts: " .. table.concat(log, " ") break end
+end
+emit({ broke = broke, cards = cards })
+"#;
+
+#[test]
+fn random_evenings_with_a_pick_up_guide_keep_the_tabs_the_step_and_the_cards_in_order() {
+	use forge_addontest::scenario::{scale, seeds, Hunt};
+	let pack = default_pack();
+	let (mut hunt, mut cards) = (Hunt::default(), 0);
+	for seed in seeds(12) {
+		let script = k(HUNT_DRIVER).replace("SEED", &seed.to_string()).replace("COUNT", &scale(60).to_string());
+		let out = run(&pack, &script, Opts { whole: true, ..Default::default() });
+		let broke: Vec<String> = out[0]["broke"].as_array().map(|a| a.iter().map(|x| js(x)).collect()).unwrap_or_default();
+		cards += out[0]["cards"].as_u64().unwrap_or(0);
+		hunt.seed(&format!("seed {seed}"), &broke);
+	}
+	hunt.finish();
+	assert!(cards > 0, "the dungeon card never showed, so the hunt tests nothing about it");
+}
