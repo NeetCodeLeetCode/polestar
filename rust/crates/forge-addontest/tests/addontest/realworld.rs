@@ -8,6 +8,7 @@
 //! are those of place_faults: Next stop counts only quests the character can take from a giver who is there, and picks
 //! another place only for 1.5 times the XP a minute, never across the sea while near work pays nearly as much.
 
+use super::engine_scenarios;
 use forge_addontest::codex::{write_codex_pack, CodexOpts, CodexPack};
 use forge_addontest::run::root;
 use forge_addontest::{emitted, Addon, RunAddon};
@@ -132,7 +133,7 @@ pub(crate) fn run(c: &Char, script: &str) -> Vec<Value> {
 
 /// Next stop's places for the character, and its ranking of them as NSC.Look ranks them (UI/NextStopCard.lua: the
 /// plan the player is on, the open guide's zone), for a softcore and a Hardcore character. Each place holds its
-/// quests with the giver, the giver's side and its spawns.
+/// quests with their level and giver.
 const PLACES: &str = r#"
 local Places, NS, NSC = Polestar.NextStop.Places, Polestar.NextStop, Polestar.UI.NextStopCard
 Places.Reset()
@@ -147,9 +148,7 @@ local out = {}
 for _, p in ipairs(places) do
 	local qs = {}
 	for _, q in ipairs(p.quests or {}) do
-		local npc = q.giver and q.giver.npc and Polestar.Codex.Npc(q.giver.npc)
-		qs[#qs + 1] = { id = q.id, level = q.level or 0, npc = q.giver and q.giver.npc or false, side = npc and npc.faction or false,
-			spawns = npc and npc.spawns and #npc.spawns or 0 }
+		qs[#qs + 1] = { id = q.id, level = q.level or 0, npc = q.giver and q.giver.npc or false }
 	end
 	out[#out + 1] = { id = tostring(p.id), map = p.map or 0, kind = p.kind, quests = qs }
 end
@@ -167,17 +166,70 @@ emit({ ready = Places.Ready(), places = out, soft = rank(false), hard = rank(tru
 /// The leave margin (Core/Bar.lua LEAVE): another place pays 1.5 times staying, or the player stays.
 const MARGIN: f64 = 1.5;
 
+/// The data's answer to "can this character take quest `id` from npc `npc` now": None, or the fault. A holiday quest
+/// (the world slice's `event`), a giver of the other side or a giver with no spawn in the Codex is a fault. With no
+/// npc (`npc` not a number), the quest's own Codex givers are judged.
+pub(crate) struct Oracle {
+	pub events: BTreeSet<u64>,
+	pub codex: Value,
+}
+
+impl Oracle {
+	pub fn new() -> Oracle {
+		Oracle { events: event_quests(), codex: codex() }
+	}
+
+	pub fn quest_fault(&self, faction: &str, id: u64, npc: &Value) -> Option<String> {
+		if self.events.contains(&id) {
+			return Some(format!("holiday quest {id} (giver {npc})"));
+		}
+		let Some(npc) = npc.as_u64() else { return self.start_fault(faction, id) };
+		self.npc_fault(faction, npc, true).map(|f| format!("quest {id} from npc {npc}, {f}"))
+	}
+
+	/// Why npc `id` cannot give this character a quest, or None: a giver of the other side, or (with `spawns`) one with
+	/// no spawn. An NPC outside the slice is not judged.
+	fn npc_fault(&self, faction: &str, id: u64, spawns: bool) -> Option<String> {
+		let n = &self.codex["npcs"][id.to_string()];
+		if n.is_null() {
+			return None;
+		}
+		let side = n["faction"].as_str().unwrap_or("");
+		if !side.is_empty() && !side.contains(&faction[..1]) {
+			return Some(format!("of side {side}"));
+		}
+		(spawns && n["spawns"].as_array().map_or(0, Vec::len) == 0).then(|| "who has no spawn".to_string())
+	}
+
+	/// A quest with no giver named (a guide's own quest): it starts at an object or an item, or at one of its Codex
+	/// givers of this character's side. The spawns are not judged: the slice cuts the spawns outside its five zones,
+	/// and a guide's quest can start in another (the Barrens guide's Sample for Helbrim starts in Undercity).
+	fn start_fault(&self, faction: &str, id: u64) -> Option<String> {
+		let start = &self.codex["quests"][id.to_string()]["start"];
+		let any = |k: &str| start[k].as_array().is_some_and(|a| !a.is_empty());
+		let npcs: Vec<u64> = start["npc"].as_array().into_iter().flatten().filter_map(Value::as_u64).collect();
+		if any("object") || any("item") || npcs.iter().any(|n| self.npc_fault(faction, *n, false).is_none()) {
+			return None;
+		}
+		Some(format!("quest {id}, whose givers {npcs:?} this character cannot take it from"))
+	}
+
+	/// The continent of map `map` (its frame's `c`).
+	pub fn continent(&self, map: u64) -> Option<u64> {
+		self.codex["frames"][map.to_string()]["c"].as_u64()
+	}
+}
+
 /// The faults of Next stop's places and its picks for `c`, and how many quests it counted.
 /// - A place counts a holiday quest, a quest whose giver the character's side cannot talk to, or a giver with no spawn.
 /// - A pick away from the plan pays less than MARGIN times staying.
 /// - A pick on another continent while a place on the character's own pays a MARGIN share of it.
 /// - A Hardcore pick has no quest of the character's level or up to 2 above.
-fn place_faults(c: &Char, events: &BTreeSet<u64>, codex: &Value) -> (usize, Vec<String>) {
+fn place_faults(c: &Char, o: &Oracle) -> (usize, Vec<String>) {
 	let out = run(c, PLACES).remove(0);
 	assert_eq!(out["ready"], json!(true), "the scan finished");
 	let who = format!("{} level {}", c.race, c.level);
-	let own = if c.faction == "Horde" { "H" } else { "A" };
-	let continent = |map: u64| codex["frames"][map.to_string()]["c"].as_u64();
+	let continent = |map: u64| o.continent(map);
 	let places: Vec<Value> = out["places"].as_array().cloned().unwrap_or_default();
 	let place = |id: &str| places.iter().find(|p| p["id"] == id);
 	let mut faults = Vec::new();
@@ -185,15 +237,8 @@ fn place_faults(c: &Char, events: &BTreeSet<u64>, codex: &Value) -> (usize, Vec<
 	for p in &places {
 		for q in p["quests"].as_array().into_iter().flatten() {
 			counted += 1;
-			let (id, npc) = (q["id"].as_u64().unwrap_or(0), &q["npc"]);
-			if events.contains(&id) {
-				faults.push(format!("{who}: place {} counts holiday quest {id} (giver {npc})", p["id"]));
-			}
-			if let Some(side) = q["side"].as_str().filter(|s| !s.is_empty() && !s.contains(own)) {
-				faults.push(format!("{who}: place {} counts quest {id} from npc {npc} of side {side}", p["id"]));
-			}
-			if q["spawns"].as_u64().unwrap_or(0) == 0 {
-				faults.push(format!("{who}: place {} counts quest {id} from npc {npc}, who has no spawn", p["id"]));
+			if let Some(f) = o.quest_fault(c.faction, q["id"].as_u64().unwrap_or(0), &q["npc"]) {
+				faults.push(format!("{who}: place {} counts {f}", p["id"]));
 			}
 		}
 	}
@@ -242,14 +287,140 @@ const CHARS: &[Char] = &[
 // (and a live report: the Midsummer Festival Talespinner, who is in Orgrimmar only while the festival runs).
 #[test]
 fn next_stop_counts_and_picks_only_what_the_character_can_take_on_real_data() {
-	let (events, codex) = (event_quests(), codex());
-	assert!(events.len() > 5, "the oracle has the slice's holiday quests: {}", events.len());
+	let o = Oracle::new();
+	assert!(o.events.len() > 5, "the oracle has the slice's holiday quests: {}", o.events.len());
+	// The oracle sees a fault: Winter Veil in Orgrimmar, and Marshal McBride of Northshire for a Horde character.
+	assert!(o.quest_fault("Horde", 6961, &json!(13418)).is_some() && o.quest_fault("Horde", 7, &json!(197)).is_some());
+	assert_eq!(o.quest_fault("Alliance", 7, &json!(197)), None);
 	let (mut counted, mut faults) = (0, Vec::new());
 	for c in CHARS {
-		let (n, f) = place_faults(c, &events, &codex);
+		let (n, f) = place_faults(c, &o);
 		counted += n;
 		faults.extend(f);
 	}
 	assert!(counted > 50, "Next stop counted quests at all: {counted}");
 	assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
+/// Every place Next stop put on a card or took by itself in an evening (NSC.Model builds both), with its quests and
+/// givers, the rate and the rate of staying. In EXTRA, which the scene's metrics carry back as `extra`.
+const PICKS: &str = r#"
+EXTRA = { picks = {}, why = {} }
+local NSC = Polestar.UI.NextStopCard
+local Log = Polestar.NextStopLog
+local look = Log.Look
+Log.Look = function(why, ctx, shown)
+	local k = (tostring(why):gsub("%d+", "N"))
+	EXTRA.why[k] = (EXTRA.why[k] or 0) + 1
+	-- A look that stopped at "the guide has work here" while the open guide is outgrown (Engine.Outgrown).
+	local E = Polestar.Engine
+	local g = E.GetGuide()
+	if tostring(why):find("the guide has work here", 1, true) and g and E.Outgrown(g, Polestar.Compat.GetPlayerInfo()) then
+		EXTRA.quietOutgrown = (EXTRA.quietOutgrown or 0) + 1
+		EXTRA.outgrownGuide = g.id
+	end
+	return look(why, ctx, shown)
+end
+local model = NSC.Model
+NSC.Model = function(e, stay)
+	local qs = {}
+	for _, q in ipairs(e.place.quests or {}) do qs[#qs + 1] = { id = q.id or 0, npc = q.giver and q.giver.npc or false } end
+	EXTRA.picks[#EXTRA.picks + 1] = { place = tostring(e.place.id), kind = e.place.kind, map = e.place.map or 0, rate = e.rate,
+		stay = stay and stay.rate or false, reason = e.reason, level = stub.world.level, quests = qs }
+	return model(e, stay)
+end
+"#;
+
+/// An evening on the real slice: the arrow player plays the shipped guide from the start with the whole addon and the
+/// golden Codex, through deaths, walks away and abandoned quests, for each mode.
+fn evening(c: &(&'static str, &'static str, &'static str, &'static str, u32, &'static str), seed: u64, mode: &str) -> Value {
+	let secs = forge_addontest::scenario::scale(3600);
+	let mut s = engine_scenarios::seeded(c, seed, secs, &["die", "wander", "afk", "abandon", "level", "level"]);
+	s.codex = Some(PACK.with(|p| p.stub_lua.clone()));
+	s.lua = PICKS.into();
+	match mode {
+		"autopilot" => s.settings.extend_from_slice(engine_scenarios::FASTEST),
+		"hardcore" => {
+			s.settings.extend_from_slice(engine_scenarios::FASTEST);
+			s.hardcore = true;
+		}
+		_ => {}
+	}
+	engine_scenarios::play(&s)
+}
+
+/// The faults of an evening: a pick the data says the character cannot take, a pick away that pays under the bar, an
+/// outgrown guide that keeps Next stop quiet, a stuck player or a broken rule of the arrow player.
+fn evening_faults(name: &str, faction: &str, mode: &str, m: &Value, o: &Oracle) -> Vec<String> {
+	let who = format!("{name} {mode}");
+	let mut faults = Vec::new();
+	for p in m["extra"]["picks"].as_array().into_iter().flatten() {
+		for q in p["quests"].as_array().into_iter().flatten() {
+			if let Some(f) = o.quest_fault(faction, q["id"].as_u64().unwrap_or(0), &q["npc"]) {
+				faults.push(format!("{who}: level {} pick {} counts {f}", p["level"], p["place"]));
+			}
+		}
+		let (rate, stay) = (p["rate"].as_f64().unwrap_or(0.0), p["stay"].as_f64());
+		if p["reason"] == "leave" && stay.is_some_and(|st| rate < st * MARGIN - 1e-9) {
+			faults.push(format!("{who}: level {} pick {} pays {rate:.3} a minute, under {MARGIN} times staying ({stay:?})", p["level"], p["place"]));
+		}
+	}
+	// Next stop is how an outgrown guide hands over (NSC.SwitchTo): a near arrow of an outgrown guide is no work to stay for.
+	if let Some(n) = m["extra"]["quietOutgrown"].as_u64() {
+		faults.push(format!("{who}: {n} looks of Next stop stopped at \"the guide has work here\" in the outgrown guide {}", m["extra"]["outgrownGuide"]));
+	}
+	if !m["stuck"].is_null() {
+		faults.push(format!("{who}: stuck: {}", m["stuck"]));
+	}
+	for b in m["breaks"].as_array().into_iter().flatten() {
+		faults.push(format!("{who}: {b}"));
+	}
+	faults
+}
+
+/// The starts of the slice (engine_scenarios::CHARS: Durotar for an Orc and a Troll, Elwynn Forest for a Human, the
+/// Barrens at 12), and two characters who outgrew the guide they open, so Next stop has somewhere else to send them.
+const EVENING_CHARS: &[(&str, &str, &str, &str, u32, &str)] = &[
+	("orc-warrior-1", "Horde", "Orc", "WARRIOR", 1, "forever/horde/orc/01-durotar"),
+	("troll-priest-1", "Horde", "Troll", "PRIEST", 1, "forever/horde/troll/01-durotar"),
+	("human-paladin-1", "Alliance", "Human", "PALADIN", 1, "forever/alliance/human/01-elwynn-forest"),
+	("orc-shaman-12", "Horde", "Orc", "SHAMAN", 12, "forever/horde/02-the-barrens"),
+	("tauren-warrior-16-durotar", "Horde", "Tauren", "WARRIOR", 16, "forever/horde/orc/01-durotar"),
+	("human-rogue-15-elwynn", "Alliance", "Human", "ROGUE", 15, "forever/alliance/human/01-elwynn-forest"),
+];
+
+/// Autopilot, Hardcore or not, earns at least this share of the plain guide's XP a minute in the same evening. Below 1:
+/// one choice sends a run down another path, so an evening can lose a little (docs/BENCH.md, "Read the table").
+const SCORE: f64 = 0.85;
+
+#[test]
+fn evenings_on_real_data_pick_only_what_the_character_can_take_and_never_stick() {
+	let o = Oracle::new();
+	let mut hunt = forge_addontest::scenario::Hunt::default();
+	for seed in forge_addontest::scenario::seeds(1) {
+		for c in EVENING_CHARS {
+			let mut plain = 0.0;
+			for mode in ["guide", "autopilot", "hardcore"] {
+				let m = evening(c, seed as u64, mode);
+				let rate = m["xpPerMin"].as_f64().unwrap_or(0.0);
+				let mut faults = evening_faults(c.0, c.1, mode, &m, &o);
+				if mode == "guide" {
+					plain = rate;
+				} else if rate < plain * SCORE {
+					faults.push(format!("{} {mode}: {rate:.0} XP a minute, under {SCORE} times the plain guide's {plain:.0}", c.0));
+				}
+				eprintln!(
+					"{} {mode} seed {seed}: level {} -> {}, {rate:.0} XP a minute, {} yd, {} picks, looks {}",
+					c.0,
+					m["level0"],
+					m["level"],
+					m["yards"],
+					m["extra"]["picks"].as_array().map_or(0, Vec::len),
+					m["extra"]["why"]
+				);
+				hunt.seed(&format!("{} {mode} seed {seed}", c.0), &faults);
+			}
+		}
+	}
+	hunt.finish();
 }
