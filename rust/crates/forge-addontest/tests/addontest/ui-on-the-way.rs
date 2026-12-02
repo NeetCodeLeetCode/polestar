@@ -642,6 +642,38 @@ fn with_the_list_on_and_autopilot_the_close_on_the_held_row_puts_the_objective_a
 	assert_eq!(out[0], json!({ "before": 7, "after": false, "never": 1 }), "{out:?}");
 }
 
+// Skip (the row's close button) hands the arrow back to the guide, and the arrow's colour and the map's walk line go
+// back to the guide's with it, with Autopilot on or off: no pink left behind a line that is let go.
+#[test]
+fn skipping_the_held_row_swaps_the_arrow_the_dotted_line_and_the_colour_back_to_the_guide() {
+	for autopilot in [false, true] {
+		let out = run_real(
+			LIST_ON,
+			&format!(
+				r#"
+		if {autopilot} then
+			Polestar.FastestXP.On = function() return true end
+			Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		end
+		local T, N = Polestar.Theme, Polestar.Nav
+		local function same(a, b) return math.abs(a[1] - b[1]) < 0.01 and math.abs(a[2] - b[2]) < 0.01 and math.abs(a[3] - b[3]) < 0.01 end
+		local pink = {{ T.Color("detour") }}
+		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
+		local before = {{ from = E.RoutingState().arrowFrom, arrow = same({{ N.RGB("arrow") }}, pink), walk = same({{ Polestar.RouteLines.WalkColor() }}, pink) }}
+		Polestar.UI.GuideFrame.here.Rows[1].Close:Click()
+		stub.advance(3)
+		emit({{ before = before, from = E.RoutingState().arrowFrom, arrow = same({{ N.RGB("arrow") }}, pink), walk = same({{ Polestar.RouteLines.WalkColor() }}, pink), held = Polestar.UI.WayNames() }})"#
+			),
+		);
+		let o = &out[0];
+		assert_eq!(o["before"]["arrow"], true, "autopilot {autopilot}: pink while held: {out:?}");
+		assert_eq!(o["before"]["walk"], true, "autopilot {autopilot}: the map walk line pink while held: {out:?}");
+		assert_eq!(o["from"], "guide", "autopilot {autopilot}: the arrow is back on the guide: {out:?}");
+		assert_eq!(o["arrow"], false, "autopilot {autopilot}: the arrow colour is back: {out:?}");
+		assert_eq!(o["walk"], false, "autopilot {autopilot}: the map walk line is back: {out:?}");
+	}
+}
+
 // The routing report says how the list measures the shown lines, whether the panel is the list, and whether its
 // first row is the arrow's line.
 #[test]
