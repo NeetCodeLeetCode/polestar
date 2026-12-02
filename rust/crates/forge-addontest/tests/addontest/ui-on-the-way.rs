@@ -681,3 +681,20 @@ fn with_the_list_on_a_toast_up_goes_when_the_list_takes_its_line() {
 	);
 	assert_eq!(out[0], json!({ "before": true, "toast": false, "names": true }), "the toast goes when the row names the line: {out:?}");
 }
+
+// One place names each line (the Human rogue evening of 2026-12-02, rule one-place-per-line): when the list's first row
+// takes the line the strip says, whether the arrow took the line or the player switched the list on, the strip goes at
+// once, not on a timer 50 ms later.
+#[test]
+fn when_the_list_takes_the_line_the_strip_says_the_strip_goes_at_once() {
+	let out = run(
+		"",
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local before = strip()
+		Polestar.Set("fork.onTheWayList", true)
+		emit({ before = before, strip = strip(), names = Polestar.UI.WayNames() })"#,
+	);
+	assert_eq!(out[0], json!({ "before": "Route now: Kobold Vermin, then Young Wolf", "strip": false, "names": true }), "{out:?}");
+}
