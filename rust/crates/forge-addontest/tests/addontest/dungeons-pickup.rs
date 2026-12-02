@@ -4261,7 +4261,7 @@ fn random_evenings_with_a_pick_up_guide_keep_the_tabs_the_step_and_the_cards_in_
 	for seed in seeds(12) {
 		let script = k(HUNT_DRIVER).replace("SEED", &seed.to_string()).replace("COUNT", &scale(60).to_string());
 		let out = run(&pack, &script, Opts { whole: true, ..Default::default() });
-		let broke: Vec<String> = out[0]["broke"].as_array().map(|a| a.iter().map(|x| js(x)).collect()).unwrap_or_default();
+		let broke: Vec<String> = out[0]["broke"].as_array().map(|a| a.iter().map(js).collect()).unwrap_or_default();
 		cards += out[0]["cards"].as_u64().unwrap_or(0);
 		hunt.seed(&format!("seed {seed}"), &broke);
 	}
