@@ -415,13 +415,46 @@ EXTRA.finish = function()
 end
 "#;
 
+/// The slice's edge. The arrow player pays a quest the Codex slice does not hold by the open guide's level for it
+/// (tests/lua/arrow_player.lua, ARROW.reward), as the game's Codex holds every quest. The Codex here answers for the
+/// same quests with that level and reward, so Next stop weighs the work the player is paid for (the Durotar guide's
+/// Tirisfal Glades and Silverpine Forest).
+const SLICE_EDGE: &str = r#"
+local Cx, E, G = Polestar.Codex, Polestar.Engine, Polestar.Guides
+local quest, levels = Cx.Quest, setmetatable({}, { __mode = "k" })
+local function levelIn(g, id)
+	local map = levels[g]
+	if not map then
+		map = {}
+		for _, step in ipairs(g.steps or {}) do
+			for _, goal in ipairs(type(step.goals) == "table" and step.goals or {}) do
+				local l = goal.quest and tonumber(goal.qlvl)
+				if l and l > 0 and not map[goal.quest] then map[goal.quest] = l end
+			end
+		end
+		levels[g] = map
+	end
+	return map[id]
+end
+Cx.Quest = function(id)
+	local rec = quest(id)
+	id = tonumber(id)
+	if rec ~= nil or not id then return rec end
+	local g = E.GetGuide()
+	g = g and G.Get(g.id) or g
+	-- Before the arrow player loads (the addon's own start), the slice answers alone.
+	local lv, reward = g and levelIn(g, id), ARROW and ARROW.reward
+	return lv and reward and { id = id, level = lv, xp = reward(lv) } or nil
+end
+"#;
+
 /// An evening on the real slice: the arrow player plays the shipped guide from the start with the whole addon and the
 /// golden Codex, through deaths, walks away and abandoned quests, for each mode.
 fn evening(c: &(&'static str, &'static str, &'static str, &'static str, u32, &'static str), seed: u64, mode: &str) -> Value {
 	let secs = forge_addontest::scenario::scale(3600);
 	let mut s = engine_scenarios::seeded(c, seed, secs, &["die", "wander", "afk", "abandon", "level", "level"]);
 	s.codex = Some(PACK.with(|p| p.stub_lua.clone()));
-	s.lua = format!("{PICKS}\n{}\n{FLOW}", forge_addontest::scenario::SCENARIO.as_str());
+	s.lua = format!("{PICKS}\n{SLICE_EDGE}\n{}\n{FLOW}", forge_addontest::scenario::SCENARIO.as_str());
 	match mode {
 		"autopilot" => s.settings.extend_from_slice(engine_scenarios::FASTEST),
 		"hardcore" => {

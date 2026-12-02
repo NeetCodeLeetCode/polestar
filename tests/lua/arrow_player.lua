@@ -80,6 +80,7 @@ local function reward(lv)
 	lv = math.max(1, math.min(lv or w.level, LV.MAX_LEVEL - 1))
 	return math.floor((LV.LEVEL_XP[lv] or 1000) * math.max(0.06, 0.2 - 0.0066 * lv))
 end
+ARROW.reward = reward
 
 local function hypot(a, b) return (a * a + b * b) ^ 0.5 end
 local speed0 -- set in run: the yards a second on foot now
