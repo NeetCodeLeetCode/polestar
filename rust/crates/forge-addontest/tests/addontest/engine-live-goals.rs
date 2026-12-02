@@ -159,3 +159,26 @@ fn the_player_looking_at_a_step_is_theirs() {
 	let out = run(&two_in_one_step(), ON, r#"E.Goto(1); flush(); at(47.6, 45.1); emit(shown())"#);
 	assert_eq!(out, vec![json!(1)]);
 }
+
+// The goal the live order leads to belongs to the guide it was chosen in. On another tab whose order the live order
+// leaves as it is, the routing state (and the routing report's "the arrow leads to") names no goal; back on the first
+// tab, the arrow leads to its goal again.
+#[test]
+fn the_led_goal_stays_with_its_guide_when_the_tab_changes() {
+	let other = r#"Polestar.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 10, steps = {
+	{ title = "Near", goals = { { t = "kill", target = "Candles", npc = 12, count = 8, quest = 60, oi = 1, map = 1429, x = 47.6, y = 47.0 } } },
+} })"#;
+	let script = format!(
+		r#"{other}
+local function lead() local g = E.RoutingState().reorder.ledGoal; return g and (g.quest .. "@" .. g.step) or false end
+emit({{ led(), lead() }})
+E.OpenTab("test/other", true, true); flush(); flush()
+emit({{ E.GetGuide() and E.GetGuide().id, lead() }})
+E.OpenTab("test/order", true, true); flush(); flush()
+emit({{ led(), lead() }})"#
+	);
+	let out = run(&two_in_one_step(), ON, &script);
+	assert_eq!(out[0], json!(["2:2", "60@2"]), "{out:?}");
+	assert_eq!(out[1], json!(["test/other", false]), "{out:?}");
+	assert_eq!(out[2], json!(["2:2", "60@2"]), "{out:?}");
+}
