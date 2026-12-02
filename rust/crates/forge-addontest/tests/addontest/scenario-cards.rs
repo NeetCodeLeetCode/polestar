@@ -89,6 +89,27 @@ mod rules {
 		assert_eq!(out, Vec::<String>::new());
 	}
 
+	// Every card counts, the class quest heads-up too (a card with no kind of its own samples as "classquest").
+	#[test]
+	fn a_class_card_that_comes_up_in_combat_breaks_no_card_while_busy() {
+		let out = card("card = \"classquest\", combat = true");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("no-card-while-busy"), "{out:?}");
+		assert_eq!(card("card = \"classquest\""), Vec::<String>::new());
+	}
+
+	#[test]
+	fn a_card_that_takes_the_place_of_another_breaks_no_card_over_card() {
+		let out = check("{ fr(0, { card = \"nextstopauto\" }), fr(0.5, { card = \"classquest\" }) }", "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("no-card-over-card"), "{out:?}");
+		// A card that comes up after the other went, or the same card again, is fine.
+		assert_eq!(check("{ fr(0, { card = \"nextstopauto\" }), fr(0.5, {}), fr(1, { card = \"classquest\" }) }", "{}"), Vec::<String>::new());
+		assert_eq!(check("{ fr(0, { card = \"nextstop\" }), fr(0.5, { card = \"nextstop\" }) }", "{}"), Vec::<String>::new());
+		// The other card went between the two frames (a hide counted), then this one came up: no replacement.
+		assert_eq!(check("{ fr(0, { card = \"routeadvice\", cardHides = 1 }), fr(0.5, { card = \"levelUp\", cardHides = 2 }) }", "{}"), Vec::<String>::new());
+	}
+
 	#[test]
 	fn a_trip_by_itself_while_blocked_breaks_no_card_while_busy() {
 		let out = card("autoTripStarted = true, taxi = true");

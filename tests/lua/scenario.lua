@@ -58,6 +58,17 @@ end
 
 local function questOf(goal) return goal and goal.quest or nil end
 
+-- How many cards went so far (HEADS_UP_HIDDEN, UI/ClassToast.lua CT.Hide): a card that comes up after the other one
+-- went, between two frames, replaced nothing (the rule no-card-over-card).
+local hides, hideHooked = 0, false
+local function cardHides()
+	if not hideHooked and Polestar.On then
+		hideHooked = true
+		Polestar.On("HEADS_UP_HIDDEN", function() hides = hides + 1 end)
+	end
+	return hides
+end
+
 -- What the player and the route show now.
 local function sample(S)
 	local wp = E.GetWaypoint()
@@ -83,7 +94,9 @@ local function sample(S)
 	-- "trip" is a trip by itself, "player" one the player chose).
 	local CT = Polestar.UI and Polestar.UI.ClassToast
 	local cur = CT and CT.current
-	f.card = cur and cur.kind or false
+	-- A card with no kind of its own is the class quest heads-up (UI/ClassToast.lua CT.Model).
+	f.card = cur and (cur.kind or "classquest") or false
+	f.cardHides = cardHides()
 	f.clock, f.level = GetTime(), UnitLevel("player")
 	-- The quests in the log, and what a Route advice card says (UI/RouteAdviceCard.lua): the quest it names, the button
 	-- that acts, whether the quest is finished and how far along it is.

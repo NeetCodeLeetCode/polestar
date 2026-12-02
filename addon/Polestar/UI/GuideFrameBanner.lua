@@ -258,7 +258,9 @@ ns.UI.GuideFrame.Part(function(GF)
 		local fr = g ~= nil and not notices.freshSeen[g.id] and E.FreshStart and E.FreshStart()
 		if fr then return "fresh", fr end
 		local o = notices.outlevel
-		if o and g ~= nil and g.id == o.guideId and ns.Get("ui.outlevelNotice") then return "outlevel", o end
+		-- Autopilot hands an outgrown guide over by itself, with a Back (UI/NextStopCard.lua NSC.HandsOver): no Jump or Stay.
+		local NSC = UI.NextStopCard
+		if o and g ~= nil and g.id == o.guideId and ns.Get("ui.outlevelNotice") and not (NSC and NSC.HandsOver and NSC.HandsOver()) then return "outlevel", o end
 		if notices.train then return "train", notices.train end
 		if notices.riding then return "riding", notices.riding end
 		if notices.classQuest then return "classQuest", notices.classQuest end
