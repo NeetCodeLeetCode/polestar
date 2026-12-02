@@ -613,3 +613,26 @@ fn with_the_list_on_and_autopilot_the_close_on_the_held_row_puts_the_objective_a
 	);
 	assert_eq!(out[0], json!({ "before": 7, "after": false, "never": 1 }), "{out:?}");
 }
+
+// The routing report says how the list measures the shown lines, whether the panel is the list, and whether its
+// first row is the arrow's line.
+#[test]
+fn the_report_says_the_list_s_counts_and_whether_its_first_row_is_the_arrow_s_line() {
+	let out = run(
+		LIST_ON,
+		r#"
+		local function line()
+			for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do if l:find("^On the way list") then return l end end
+			return false
+		end
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		emit(line())
+		Polestar.Set("fork.onTheWayList", false); stub.advance(0.6)
+		emit(line())"#,
+	);
+	let on = out[0].as_str().unwrap_or_default();
+	assert!(on.starts_with("On the way list: 1 now,") && on.ends_with(" · its first row is the arrow's line"), "{out:?}");
+	let off = out[1].as_str().unwrap_or_default();
+	assert!(off.starts_with("On the way list (switch off, the panel is While you're here): ") && !off.contains("first row"), "{out:?}");
+}
