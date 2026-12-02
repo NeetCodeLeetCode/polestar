@@ -17,7 +17,7 @@ The Course is the one door for the fork's planned moves of the arrow and of the 
 |---|---|---|
 | reorder | the step on screen | `Own.orderTake`, `Own.orderRelease`, `Own.orderTick` |
 | aim | the goal the arrow leads to | `Own.hereAutoTake`, `Own.hereAutoRelease` |
-| trip | a place the arrow is led to | the Go button of the Next stop card |
+| trip | a place the arrow is led to | Next stop by itself (`NSC.Auto`) and the trip that goes on after the guide's goal |
 | player | any of the three, by a click | `Engine.AimWhileHere`, the Next stop Go button |
 
 The player is never refused. A release always runs.
@@ -25,9 +25,18 @@ The player is never refused. A release always runs.
 ## The claim
 
 If `fork.courseClaims` is on, one planner at a time holds the arrow. A second planner that moves while the first holds
-it is refused, and its write does not run. A claim ends when the holder lets go, when the move is gone, after 60
-seconds, or on Recalibrate. The switch is on by default. With it off, every planner moves as before and the log shows
-who held the arrow at the time.
+it is refused, and its write does not run. A claim ends when the holder lets go or when its move is gone: the
+planner's `alive` check says so, however long that takes. A trip of minutes keeps its claim, so no other planner moves
+the arrow under it. Only a claim with no check ends after `Course.CLAIM_SECS` (60 seconds). When the same planner
+moves again (the arrow from one line to the next), the new claim keeps the step's claim it rode on. The switch is on by
+default. With it off, every planner moves as before and the log shows who held the arrow at the time.
+
+A trip ends only by its owner, the player's Back or its arrival. A step change does not end it (`Nav/Nav.lua`, the
+`STEP_CHANGED` handler); a target of the player's own, a goal click or another guide still does.
+
+While a trip or a point of the player's own holds the arrow, every planner and the On the way list measure "on the
+way" to where the arrow leads (`Own.hereHeading`, `Own.headingHeld`), not to the guide's goal behind it. The guide's
+next stops are then left out of the planner's chain.
 
 `Course.Blocker(who, what)` is the one rule for a refusal. `Course.Move` uses it, and a planner asks it before it
 weighs, so it does not ask again at every poll while another planner holds the arrow. A line that the arrow takes
@@ -61,8 +70,9 @@ card and the class quest heads-up read it. `Busy.Later(key, fn)` runs `fn` once 
 
 ## Recalibrate
 
-`Course.Reset()` forgets the claim, the Back, the rests and the walk-away counts. `Engine.Recalibrate` calls it before
-its planners choose again, so the step and the line they choose keep their claims.
+`Course.Reset()` forgets the claim, the Back, the rests and the walk-away counts. A trip under way keeps its claim,
+because Nav still leads to it. `Engine.Recalibrate` calls it before its planners choose again, so the step and the line
+they choose keep their claims.
 
 ## The head
 
