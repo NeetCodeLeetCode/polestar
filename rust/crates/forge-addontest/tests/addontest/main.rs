@@ -668,6 +668,8 @@ mod ui_movers;
 mod ui_next_stop_card;
 #[path = "ui-on-the-way.rs"]
 mod ui_on_the_way;
+#[path = "ui-on-the-way-fx.rs"]
+mod ui_on_the_way_fx;
 #[path = "ui-options.rs"]
 mod ui_options;
 #[path = "ui-packs.rs"]

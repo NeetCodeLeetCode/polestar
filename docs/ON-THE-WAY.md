@@ -62,3 +62,14 @@ While the guide window is open, the held line is the list's first row, with a st
 - `Core/Engine.lua`: `Own.hereWay`, `Own.wayList`, `Own.wayRank`, `Own.waySub`, `Own.wayHides`, `Engine.ListHoldsArrow`.
 - `UI/OnTheWayList.lua`: the panel's name, `UI.WayNames` and the held row's stripe.
 - `UI/GuideFrameHere.lua`, `UI/WhileHere.lua`, `Nav/Layers.lua`: one call each into `UI/OnTheWayList.lua`.
+
+## Look and motion
+
+With the switch on, the panel has a bright bar on its left edge, a soft accent glow behind its rows and a fading rule under its header (`UI/OnTheWayFx.lua`). The bar and the glow breathe slowly while the list shows.
+
+- A row that comes new gets one sweep of light in the accent colour.
+- The row the arrow takes gets one sweep in the pink detour colour.
+- No sweep plays as the panel comes in, while the window is hidden or catching up, in combat, or with reduce motion on.
+- With reduce motion on or in combat, the breath stops. The bar, glow and rule stay.
+
+The client runs each animation. Nothing runs per frame. The same switch turns the look off.
