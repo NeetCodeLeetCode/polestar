@@ -17,6 +17,8 @@
 --   Nav.ArrowLog.Because(text)   what the next change is for: set by the events below, and by a caller that
 --       knows more (the Next stop card)
 --   Nav.ArrowLog.Clear()         forget the log (the tests)
+-- Each new entry (not a repeat that folds into the last) fires ROUTING_LOGGED("arrow", entry): the session log
+-- (Polestar_SessionLog) keeps them all.
 --
 -- Plain tables only; a missing module (no Engine, no Nav) leaves its part out.
 
@@ -117,6 +119,7 @@ local function record(target, t, w)
 	end
 	count = count + 1
 	log[count] = d
+	ns.Fire("ROUTING_LOGGED", "arrow", d)
 end
 
 -- A change of target: one entry, or one more count on the entry it repeats. Written a frame later: describing the

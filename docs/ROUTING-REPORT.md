@@ -1,6 +1,6 @@
 # Routing report
 
-The routing report explains why the arrow and the guide chose what they did. The guide menu row Copy routing report and `/polestar routing` open it in the copy window. Clear routing report and `/polestar routing clear` forget its history.
+The routing report explains why the arrow and the guide chose what they did. The guide menu row Copy routing report and `/polestar routing` open it in the copy window. Clear routing report and `/polestar routing clear` forget its history. Both ask first in the shared dialog (`RoutingReport.AskClear`). Only Clear in the dialog forgets anything.
 
 Every new routing feature must show its state in the report. Follow the steps below.
 
@@ -35,6 +35,10 @@ The report, its menu row and `/polestar routing` share the fork switch `routingR
 | The last line the arrow took, its toast and how it ended | `Core/OnTheWay.lua` | on the way (`OnTheWay.ClearLast`) |
 | Every notice that left the guide's way (the last 30): what it suggested, its reason code and numbers, whether the advisor's words were on it, and how it ended | `Core/Advice.lua` | advice (`Advice.ClearLast`) |
 | The run speed now, the speed kept on land and the speeds the travel planner counts for its walks | `Nav/LandSpeed.lua` | nothing (a state, not a history) |
+
+## The session log
+
+The session log (docs/SESSION-LOG.md) keeps each new entry of the arrow log and the change logs for a whole session. A log that adds an entry fires `ROUTING_LOGGED(kind, entry)`. The text of an entry comes from `RoutingReport.ArrowChangeText`, `GuideChangeText` or `StepChangeText`, the same functions that the report's change blocks use.
 
 ## Tests
 

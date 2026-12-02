@@ -1,7 +1,7 @@
 'use strict';
 // Scores a routing report (tools/lib/routing-report.js reads it) and keeps the scores in a running log, so builds
-// can be compared. A report is one moment of play: the arrow log holds the last 16 changes, so a score covers a
-// few minutes, not a session. Compare builds over many reports, not one.
+// can be compared. A pasted report is one moment of play: the arrow log holds the last 16 changes, so a score covers
+// a few minutes. A report built from the session log (tools/lib/session-log.js) holds every change of a session.
 //
 //   const { scoreReport, formatCard, appendEntry, readLog, formatHistory } = require('./lib/report-score');
 //
@@ -63,7 +63,7 @@ function scoreArrow(r) {
 
 	return {
 		changes: changes.length,
-		logFull: changes.length >= 16,
+		logFull: !r.wholeSession && changes.length >= 16,
 		byWho,
 		byKind,
 		flips: flips.length,

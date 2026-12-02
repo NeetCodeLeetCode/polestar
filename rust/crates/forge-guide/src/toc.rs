@@ -180,6 +180,22 @@ static TEXT: &[(&str, [&str; 9], [&str; 9])] = &[
 			"Polestar 的一部分：自由模式（把你自己的任務當作指南）和繳交已完成任務的指南。開啟其中之一時載入。",
 		],
 	),
+	// The session log (fork): a play session's routing reports in a saved file of its own, loaded when its switch is on.
+	(
+		"Polestar_SessionLog",
+		["Polestar-Sitzungsprotokoll", "Polestar: registro de sesión", "Polestar: registro de sesión", "Polestar : journal de session", "Polestar 세션 기록", "Polestar: registro de sessão", "Polestar: журнал сеанса", "Polestar 会话日志", "Polestar 遊戲階段記錄"],
+		[
+			"Teil von Polestar: speichert die Routenberichte einer Spielsitzung in einer eigenen Datei, ohne Charakternamen. Wird geladen, wenn sein Schalter an ist.",
+			"Parte de Polestar: guarda los informes de ruta de una sesión de juego en su propio archivo, sin nombres de personaje. Se carga cuando su interruptor está activado.",
+			"Parte de Polestar: guarda los informes de ruta de una sesión de juego en su propio archivo, sin nombres de personaje. Se carga cuando su interruptor está activado.",
+			"Fait partie de Polestar : garde les rapports d'itinéraire d'une session de jeu dans son propre fichier, sans nom de personnage. Chargé quand son interrupteur est activé.",
+			"Polestar의 일부: 플레이 세션의 경로 보고서를 캐릭터 이름 없이 자체 저장 파일에 보관합니다. 스위치를 켜면 불러옵니다.",
+			"Parte do Polestar: guarda os relatórios de rota de uma sessão de jogo em seu próprio arquivo, sem nomes de personagem. Carregado quando sua chave está ligada.",
+			"Часть Polestar: сохраняет отчёты о маршруте игрового сеанса в собственный файл, без имён персонажей. Загружается, когда его переключатель включён.",
+			"Polestar 的组成部分：把一次游戏会话的路线报告存入它自己的保存文件，不含角色名。开关打开时加载。",
+			"Polestar 的一部分：把一次遊戲階段的路線報告存入它自己的儲存檔，不含角色名稱。開關開啟時載入。",
+		],
+	),
 	// Polestar's ten skins and the Atlas layout (one folder since 0.4.3, #3507): loaded with the first one used or
 	// listed.
 	(
