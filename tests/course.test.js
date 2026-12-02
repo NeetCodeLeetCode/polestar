@@ -56,7 +56,7 @@ test('with the claims on, a planner is refused while another holds the arrow, an
 		`
 		C.Move("reorder", "view", 5, "a", function() end)
 		local ran = false
-		local ok = C.Move("aim", "aim", { quest = 1 }, "b", function() ran = true end)
+		local ok = C.Move("nextstop", "trip", { name = "Inn" }, "b", function() ran = true end)
 		emit({ ok = ok, ran = ran, e = C.Log()[2], holder = C.Holder().who })`,
 		'courseClaims = true'
 	);
@@ -84,6 +84,23 @@ test('the player is never refused and takes the claim; a release always runs', (
 	assert.equal(out.who2, 'player', 'a release by another planner does not drop the holder\'s claim');
 });
 
+test('a line the arrow takes rides on the step on screen, and the step\'s claim is back when the line goes', () => {
+	// The Thunder Bluff report of 2026-12-02: the arrow that takes lines was refused twice a second while the step
+	// reorder held the step. A line on the way is part of the reorder's plan: it rides on the step's claim.
+	const [out] = run(
+		`
+		C.Move("reorder", "view", 5, "a", function() end, function() return true end)
+		local asked = C.Blocker("aim", "aim") == nil
+		local took = C.Move("aim", "aim", { quest = 1 }, "b", function() end, function() return true end)
+		local during = C.Holder().who
+		local trip = C.Blocker("nextstop", "trip") and C.Blocker("nextstop", "trip").who or false
+		C.Move("aim", "aim", nil, "c", function() end)
+		emit({ asked = asked, took = took, during = during, trip = trip, after = C.Holder() and C.Holder().who or false })`,
+		'courseClaims = true'
+	);
+	assert.deepEqual(out, { asked: true, took: true, during: 'aim', trip: 'aim', after: 'reorder' });
+});
+
 test('a release by the holder frees the arrow for the next planner', () => {
 	const [out] = run(
 		`
@@ -101,13 +118,13 @@ test('a claim whose move is gone is dropped, and a claim expires', () => {
 		`
 		local alive = true
 		C.Move("reorder", "view", 5, "a", function() end, function() return alive end)
-		local held = C.Move("aim", "aim", { quest = 1 }, "b", function() end)
+		local held = C.Move("nextstop", "trip", { name = "Inn" }, "b", function() end)
 		alive = false
-		local freed = C.Move("aim", "aim", { quest = 1 }, "c", function() end)
+		local freed = C.Move("nextstop", "trip", { name = "Inn" }, "c", function() end)
 		C.Clear()
 		C.Move("reorder", "view", 5, "d", function() end)
 		stub.advance(C.CLAIM_SECS + 1)
-		local expired = C.Move("aim", "aim", { quest = 1 }, "e", function() end)
+		local expired = C.Move("nextstop", "trip", { name = "Inn" }, "e", function() end)
 		emit({ held = held, freed = freed, expired = expired })`,
 		'courseClaims = true'
 	);
@@ -153,7 +170,7 @@ test('a step shown is written as its step, a release as going back, and a refusa
 	const [out] = run(
 		`
 		C.Move("reorder", "view", 5, "a", function() end)
-		C.Move("aim", "aim", { quest = 1 }, "b", function() end)
+		C.Move("nextstop", "trip", { name = "Inn" }, "b", function() end)
 		C.Move("reorder", "view", nil, "c", function() end)
 		emit({ log = C.Log() })`,
 		'courseClaims = true'
@@ -431,7 +448,7 @@ test('the routing report lists the Course switches, the holder and the latest de
 		`
 		uistub.setGuide(uistub.elwynn, 3)
 		C.Move("reorder", "view", 5, "showing the step that walks least", function() end)
-		C.Move("aim", "aim", { quest = 7 }, "took a line", function() end)
+		C.Move("nextstop", "trip", { name = "Inn" }, "a trip", function() end)
 		local before = text()
 		UI.RoutingReport.Clear()
 		emit({ before = before, after = text() })`,
@@ -442,7 +459,7 @@ test('the routing report lists the Course switches, the holder and the latest de
 	assert.ok(line(out.before, 'Course head: reorder (view)'), out.before);
 	assert.ok(line(out.before, 'showing the step that walks least, step 5'), out.before);
 	assert.ok(line(out.before, 'reorder view done 5: showing the step that walks least'), out.before);
-	assert.ok(line(out.before, 'aim aim refused quest 7: took a line (held by reorder)'), out.before);
+	assert.ok(line(out.before, 'nextstop trip refused place: a trip (held by reorder)'), out.before);
 	assert.ok(line(out.after, 'Course decisions: none yet'), out.after);
 	// The claim is what the arrow does, not history: Clear routing report leaves it.
 	assert.ok(line(out.after, 'Course head: reorder (view)'), out.after);
