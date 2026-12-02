@@ -1426,6 +1426,62 @@ fn a_level_up_tells_once_that_wailing_caverns_is_open_and_its_button_picks_up_th
 	assert_eq!(out[4], json!({ "shown": true, "asked": ["wailing-caverns"], "after": false, "ui": true }));
 }
 
+// Dead, in an instance, on a timed quest or on a flight master's taxi (Core/Busy.lua, Core/FlightHold.lua): the heads-up
+// waits as the Next stop and Route advice cards do, and one look after the player is free shows it. The dungeon offer
+// (UI/DungeonOffer.lua) rides the same check. Before: only combat and another card made it wait, so a level-up inside
+// a dungeon told the player about another dungeon mid-run.
+#[test]
+fn the_heads_up_waits_while_the_player_is_busy_or_on_a_flight_and_shows_once_free() {
+	let out = run(&format!(
+		r#"{HEADS_UP}
+		local why, aloft = nil, false
+		Polestar.Engine.Blocked = function() return why end
+		Polestar.Compat.IsOnTaxi = function() return aloft end
+		local r = {{}}
+		for _, reason in ipairs({{ "dead", "instance", "timed quest" }}) do
+			why = reason
+			CT.Hide()
+			Polestar.CharState().dungeonToastSeen = nil
+			levelUp(20)
+			r[reason] = card().shown
+			why = nil
+			stub.advance(Polestar.Busy.RETRY + 3)
+			r[reason .. " free"] = card().shown
+		end
+		CT.Hide()
+		Polestar.CharState().dungeonToastSeen = nil
+		aloft = true
+		levelUp(20)
+		r.flight = card().shown
+		aloft = false
+		stub.fire("FLIGHT_ENDED")
+		stub.advance(Polestar.FlightHold.SETTLE + 3)
+		r.landed = card().shown
+		emit(r)"#
+	));
+	assert_eq!(
+		out[0],
+		json!({
+			"dead": false, "dead free": true,
+			"instance": false, "instance free": true,
+			"timed quest": false, "timed quest free": true,
+			"flight": false, "landed": true,
+		})
+	);
+}
+
+#[test]
+fn with_the_busy_switch_off_the_heads_up_shows_while_dead() {
+	let out = run(&format!(
+		r#"{HEADS_UP}
+		Polestar.Set("fork.holdWhenBusy", false)
+		Polestar.Engine.Blocked = function() return "dead" end
+		levelUp(20)
+		emit({{ shown = card().shown }})"#
+	));
+	assert_eq!(out[0], json!({ "shown": true }));
+}
+
 // The level-up check prices the quests' givers from where the player stands (Nav.EstimateTravel, a route plan for
 // each answer Nav's cache lacks, and a level-up empties it): Ragefire Chasm's at 15 on the Barrens was 12 plans,
 // 12-21 ms in the one frame 1.5 s after the level-up (Stutter041's kill harness). They come at most two a frame
