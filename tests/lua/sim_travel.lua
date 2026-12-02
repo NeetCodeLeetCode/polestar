@@ -17,7 +17,7 @@ local T = SIM_TRAVEL
 
 T.NEAR = 300 -- yards: how far a flight master may be from the player who learns its path
 T.HEARTHSTONE, T.HEARTHSTONE_SPELL = 6948, 8690
--- The cooldowns the client tells (Classic Era, wowhead.com/classic): the Hearthstone one hour, Astral Recall 15
+-- The cooldowns the client tells (Classic Era): the Hearthstone one hour, Astral Recall 15
 -- minutes (apart from the Hearthstone's). A mage's city teleports and Teleport: Moonglade have none.
 T.COOLDOWN = { [6948] = 3600, [8690] = 3600, [556] = 900 }
 -- The travel spells of a class, learned at a level (Classic Era: Teleport: Moonglade 10, a mage's city teleports 20,

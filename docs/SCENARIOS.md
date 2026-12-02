@@ -90,7 +90,7 @@ The evenings play the shipped guides with the arrow player on the same data, thr
 
 A guide can lead past the Codex slice, as the Durotar guide does into Tirisfal Glades. The arrow player pays such a quest by the guide's level for it. The Codex then answers for that quest with the same level and reward, from the open guide or any listed guide. Next stop then sees the work that the player is paid for, in Silverpine Forest too.
 
-`SCENARIO_SEEDS` and `SCENARIO_SCALE` work as in random evenings.
+`SCENARIO_SEEDS` and `SCENARIO_SCALE` work as in random evenings. `SCENARIO_ONLY=rogue` plays only the starts whose name holds the text.
 
 ## Reports
 

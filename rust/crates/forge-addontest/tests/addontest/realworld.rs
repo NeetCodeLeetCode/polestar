@@ -528,6 +528,10 @@ fn evenings_on_real_data_pick_only_what_the_character_can_take_and_never_stick()
 	let mut hunt = forge_addontest::scenario::Hunt::default();
 	for seed in forge_addontest::scenario::seeds(1) {
 		for c in EVENING_CHARS {
+			// SCENARIO_ONLY=text plays only the starts whose name holds the text (SCENARIO_ONLY=rogue).
+			if std::env::var("SCENARIO_ONLY").is_ok_and(|only| !c.0.contains(only.trim())) {
+				continue;
+			}
 			let mut plain = 0.0;
 			for mode in ["guide", "autopilot", "hardcore"] {
 				let m = evening(c, seed as u64, mode);
