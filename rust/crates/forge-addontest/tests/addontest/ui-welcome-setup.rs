@@ -3,12 +3,15 @@
 //! first shows; Free mode puts the old settings back, keeps quests accepted and handed in, and starts Free mode when
 //! Install closes; Custom changes nothing and adds a page of the main switches, Autopilot first. An account that had
 //! its Install sees the page alone, once, a while after login, with the mode in use marked and nothing changed by
-//! closing it.
+//! closing it. The Autopilot mode also turns on the quiet helpers (kill counts on nameplates, drop chances on
+//! tooltips) that still have their defaults; Free mode after it puts them back, and an account that picked a mode
+//! before the helpers came keeps its settings.
 
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
-const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
+// Quests/QuestDB.lua registers the quiet helpers' settings (qol.nameplateIcons, qol.questDropChance).
+const FILES: [&str; 4] = ["Core/Core.xml", "Theme/Theme.xml", "Quests/QuestDB.lua", "UI/UI.xml"];
 
 const ACCOUNT_SEEN: &str = "PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1 }";
 const CHAR_SEEN: &str = "PolestarCharDB = { schema = 1, welcomeSeen = 1 }";
@@ -223,4 +226,79 @@ fn the_page_waits_out_a_fight_and_never_shows_with_its_switch_off() {
 		"",
 	);
 	assert_eq!(off, json!({ "shown": false, "seen": false }));
+}
+
+// The quiet helpers' settings, as one table to compare.
+const HELPERS: &str = r#"function helpers()
+	return { plates = Polestar.Get("qol.nameplateIcons"), drops = Polestar.Get("qol.questDropChance") }
+end"#;
+
+#[test]
+fn the_autopilot_mode_turns_the_quiet_helpers_on_and_free_mode_puts_them_back() {
+	let out = run_with(
+		&format!(
+			r#"{HELPERS}
+		stub.advance(3)
+		local before = helpers()
+		PolestarWelcome.Next:Click()
+		local shown = helpers()
+		card("Free mode"):Click()
+		local free = helpers()
+		card("Custom"):Click()
+		local custom = helpers()
+		card("Autopilot (recommended)"):Click()
+		local again = helpers()
+		card("Custom"):Click()
+		emit({{ before = before, shown = shown, free = free, custom = custom, again = again, kept = helpers() }})"#
+		),
+		None,
+		"",
+	);
+	assert_eq!(out["before"], json!({ "plates": false, "drops": false }), "off until the page shows");
+	assert_eq!(out["shown"], json!({ "plates": true, "drops": true }), "Autopilot is set when the page shows, with its helpers");
+	assert_eq!(out["free"], json!({ "plates": false, "drops": false }), "Free mode puts them back");
+	assert_eq!(out["custom"], json!({ "plates": false, "drops": false }), "Custom changes nothing");
+	assert_eq!(out["again"], json!({ "plates": true, "drops": true }), "a new pick of Autopilot turns them on again");
+	assert_eq!(out["kept"], json!({ "plates": true, "drops": true }), "Custom keeps what Autopilot set");
+}
+
+#[test]
+fn a_helper_the_player_set_stays_as_it_is() {
+	let out = run_with(
+		&format!(
+			r#"{HELPERS}
+		Polestar.Set("qol.questDropChance", true)
+		stub.advance(3)
+		PolestarWelcome.Next:Click()
+		local auto = helpers()
+		Polestar.Set("qol.nameplateIcons", false)
+		card("Free mode"):Click()
+		emit({{ auto = auto, free = helpers() }})"#
+		),
+		None,
+		"",
+	);
+	assert_eq!(out["auto"], json!({ "plates": true, "drops": true }));
+	assert_eq!(out["free"], json!({ "plates": false, "drops": true }), "Free mode puts back only what Autopilot turned on");
+}
+
+#[test]
+fn an_account_that_picked_a_mode_before_the_helpers_keeps_its_settings() {
+	for choice in ["autopilot", "custom", "free"] {
+		let out = run_with(
+			&format!(
+				r#"{HELPERS}
+		Polestar.Set("behavior.fastestXp", true)
+		stub.advance(60)
+		local up = {{ shown = shown(), picked = picked() }}
+		card("Autopilot (recommended)"):Click()
+		emit({{ up = up, after = helpers(), on = FX.On(), mark = PolestarDB.setupHelpers }})"#
+			),
+			Some(&format!("PolestarDB = {{ schema = 1, settings = {{}}, welcomeSeen = 1, setupChoice = \"{choice}\" }}\n{CHAR_SEEN}")),
+			"",
+		);
+		assert_eq!(out["after"], json!({ "plates": false, "drops": false }), "{choice}: the settings stay: {out}");
+		assert_eq!(out["on"], true, "{choice}: {out}");
+		assert_eq!(out["mark"], "kept", "{choice}: {out}");
+	}
 }

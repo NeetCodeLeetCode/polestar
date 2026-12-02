@@ -1,7 +1,8 @@
 -- The setup page of Install (fork, switch fork.setupPage): "How do you want to level?", three modes, each with the
 -- player it fits and the defaults it writes.
 --
---   Autopilot  Autopilot on (Core/FastestXP.lua writes its settings and keeps the ones it replaces).
+--   Autopilot  Autopilot on (Core/FastestXP.lua writes its settings and keeps the ones it replaces), and the quiet
+--              helpers on (WS.HELPERS: kill counts on nameplates, drop chances on tooltips).
 --   Free mode  Autopilot off (its settings come back), quests accepted and handed in for you, and Free mode
 --              (your own quest log as the route) starts when Install closes. Guides you open later start from your
 --              quest log, as they do in every mode (the placement switches).
@@ -13,7 +14,7 @@
 -- sees the page alone once, a while after login: the mode in use is marked, so closing it changes nothing.
 -- The mode in use is read from the settings (Autopilot on, and customized or not) and the last pick, so it is never
 -- out of step. Per account: PolestarDB.setupSeen (the page was shown), PolestarDB.setupChoice (the last pick; the
--- older "recommended" and "power" read as Autopilot and Custom).
+-- older "recommended" and "power" read as Autopilot and Custom), PolestarDB.setupHelpers (the helpers, below).
 --
 --   UI.WelcomeSetup.Choice() -> "autopilot" | "free" | "custom"
 --   UI.WelcomeSetup.Choose(value)      the same as a click on that card
@@ -50,6 +51,39 @@ end
 -- Free mode starts once Install closes (the last pick Free mode), not under the window.
 local freeDue = false
 
+-- The quiet helpers of the Autopilot mode: more to read where the player looks already, never a popup. A pick of
+-- Autopilot turns on each one that still has its default. A pick of Free mode after it puts back the ones that pick
+-- turned on, as it puts back Autopilot's own settings; Custom changes nothing. An account that picked a mode before
+-- the helpers came keeps its settings as they are.
+-- PolestarDB.setupHelpers: nil (a new account before its first pick), "kept" (a mode picked before the helpers came:
+-- never written), false (none written now), or the list of paths the last pick of Autopilot turned on.
+WS.HELPERS = {
+	"qol.nameplateIcons", -- kill counts on the nameplates of mobs a quest needs
+	"qol.questDropChance", -- how often a mob drops the quest item, on its tooltip
+}
+
+local function helpersOn(db)
+	if db.setupHelpers ~= nil and db.setupHelpers ~= false then return end
+	local wrote = {}
+	for _, path in ipairs(WS.HELPERS) do
+		local default = ns.GetDefault(path)
+		if default == false and ns.Get(path) == false then
+			ns.Set(path, true)
+			wrote[#wrote + 1] = path
+		end
+	end
+	db.setupHelpers = wrote
+end
+
+local function helpersBack(db)
+	local wrote = db.setupHelpers
+	if type(wrote) ~= "table" then return end
+	for _, path in ipairs(wrote) do
+		if ns.Get(path) == true then ns.Set(path, false) end
+	end
+	db.setupHelpers = false
+end
+
 -- Writes a choice (no relayout).
 local function apply(value)
 	local fx = FX()
@@ -59,8 +93,10 @@ local function apply(value)
 	if value == "autopilot" then
 		db.setupChoice = "autopilot"
 		if fx.On() then fx.Reapply() else ns.Set("behavior.fastestXp", true) end
+		helpersOn(db)
 	elseif value == "free" then
 		db.setupChoice = "free"
+		helpersBack(db)
 		if fx.On() then ns.Set("behavior.fastestXp", false) end
 		ns.Set("behavior.autoAccept", true)
 		ns.Set("behavior.autoTurnin", true)
@@ -93,7 +129,7 @@ local group
 -- One list for every read: Install repaints its option cards at each setting change.
 local CHOICES = {
 	{ value = "autopilot", name = L["Autopilot (recommended)"],
-		desc = L["For the fastest way to 60 with no decisions. Polestar picks the route, the order of your steps and the next zone, and the arrow leads. Quests are accepted and handed in for you."] },
+		desc = L["For the fastest way to 60 with no decisions. Polestar picks the route, the order of your steps and the next zone, and the arrow leads. Quests are accepted and handed in for you. Nameplates show your kill counts, and tooltips show drop chances."] },
 	{ value = "free", name = L["Free mode"],
 		desc = L["For players who pick up their own quests. Polestar orders the quests in your log, nearest first, and the arrow leads. A guide you open later starts from the quests in your log."] },
 	{ value = "custom", name = L["Custom"],
@@ -244,5 +280,10 @@ function WS.Look()
 	WEL.ShowOnly(WS.KEY, WS.ROWS_KEY)
 end
 
-ns.OnLogin(function() loginAt = GetTime() end)
+ns.OnLogin(function()
+	loginAt = GetTime()
+	-- A mode picked before the helpers came: the player's own settings stay as they are.
+	local db = ns.DB()
+	if db.setupChoice ~= nil and db.setupHelpers == nil then db.setupHelpers = "kept" end
+end)
 ns.OnInit(function() ns.NewTicker(WS.EVERY, WS.Look) end)
