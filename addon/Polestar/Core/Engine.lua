@@ -19062,7 +19062,7 @@ end
 -- of the best path once the score is at least AIM_TRIGGER (or the path is on the way, AIM_FREE). The
 -- walking is measured through the guide's next stops (the lookahead), and a path that scores
 -- AIM_MARGIN times as much done after one of them (cheaper on the way later) waits for it. A line it holds goes back to the guide below
--- AIM_RELEASE (the player walked away), when the player moves AIM_DEVIATE yards farther from it than
+-- AIM_RELEASE (the player walked away), when the player moves Course.Reach.DEVIATE yards farther from it than
 -- they have been (it then rests, Course.Walked), or when the guide's step or the continent changes; and another line takes its place
 -- only when its path scores AIM_MARGIN times as much. Values are percent of a level.
 Own.AIM_TRIGGER, Own.AIM_RELEASE, Own.AIM_MARGIN = 3, 1.5, 1.3
@@ -19083,7 +19083,6 @@ Own.AIM_CHAIN = 1.25 -- a line that finishes a quest whose follow-up the guide t
 Own.AIM_TIGHT, Own.AIM_FINISH = 3, 1.5 -- with this many quest slots or fewer left (Own.logRoom), a line that finishes its quest counts this much more
 Own.AIM_KEEP = 5 -- seconds a line's value is kept
 Own.AIM_HOLD_SLACK = 1.25 -- a held line may cost this much more of the seconds limit than a new one: the line the player nears and passes does not flip the arrow at the limit's edge
-Own.AIM_DEVIATE = ns.Course.Reach.DEVIATE -- yards past the nearest the player got to a held line that hand it back (it then rests: Course.REST_SECS); the Course's one rule (Course/Reach.lua)
 Own.AIM_KINDS = { work = true, turnin = true, take = true } -- the lines the arrow takes by itself
 Own.autoE = {} -- the lines of the path being scored, by the index Plan.x, y and value use
 Own.autoKind = nil -- the kind of the line the arrow holds (Own.AIM_KINDS)
@@ -19218,7 +19217,7 @@ function Engine.IsLeveling() return guide ~= nil and Own.leveling(guide) end
 -- (Own.hereStopValue), and the pick-up's guards (Own.aheadOk, the log's room) hold as for the line.
 -- A line it holds is scored again each poll, through the guide's stops from when the line
 -- was taken (the arrow itself leads to the line now). It goes back to the guide (Own.hereAutoRelease)
--- when the path scores under AIM_RELEASE, the player walks AIM_DEVIATE yards farther from it than
+-- when the path scores under AIM_RELEASE, the player walks Course.Reach.DEVIATE yards farther from it than
 -- they got, the guide's step or the continent changed (it plans again at once), and it gives way to
 -- another line only for one that scores AIM_MARGIN times as much, so the arrow does not flip between
 -- two lines. A line also leaves as any other does: its work is done, the player walks off, or the
@@ -19233,7 +19232,7 @@ function Own.hereAutoAim(c, px, py)
 	if mine and aim ~= mine then
 		-- The player, a row or the guide took the arrow, or the line went: it rests, so it is not taken again at once.
 		-- An objective out of sight (a flight, a hearth: the arrow let it go) is taken again once it shows; it rests
-		-- when the player walks off it (AIM_DEVIATE).
+		-- when the player walks off it (Course.Reach.DEVIATE).
 		if aim ~= nil or Own.autoKind ~= "work" then Own.hereAutoRest(mine) end
 		mine, Own.autoGoal = nil, nil
 	end
@@ -19303,7 +19302,7 @@ function Own.hereAutoAim(c, px, py)
 	if mine then
 		if not held then
 			-- Done, or no longer shown. A hand-in or a pick-up rests, so a line that comes and goes is not taken
-			-- again at once. An objective rests only when the player walks off it (AIM_DEVIATE): one out of sight
+			-- again at once. An objective rests only when the player walks off it (Course.Reach.DEVIATE): one out of sight
 			-- (a flight, a hearth) is taken again once it shows.
 			return Own.hereAutoRelease(Own.autoKind ~= "work", "went back to the guide: the held line went")
 		end

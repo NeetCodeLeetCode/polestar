@@ -2656,13 +2656,13 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   It holds the line against the heading the guide had when it took it (the arrow itself leads
   to the line), goes back to the guide below `Own.AIM_RELEASE` (1.5) or when the guide's step
   changes (it plans again at once), and gives way to another line only for a path that scores
-  `Own.AIM_MARGIN` (1.3) times as much. If the player walks `Own.AIM_DEVIATE` (60) yards past the nearest
+  `Own.AIM_MARGIN` (1.3) times as much. If the player walks `Course.Reach.DEVIATE` (60) yards past the nearest
   point to a held line, it is handed back and rests `Own.AIM_COOL` (30) s. `Engine.Recalibrate`
   (the guide menu's "Recalibrate the arrow" and `/polestar recalibrate`) drops the held line,
   the rests and the saved heading, reads the player and the log again and polls once more
   at once. Before the objectives, `Own.hereAutoStop` takes a shown hand-in or pick-up line
   whose NPC is within the line's own seconds out of the way (`e.budget`), the least out of the
-  way first, and holds it until the line goes or the player walks `Own.AIM_DEVIATE` yards off
+  way first, and holds it until the line goes or the player walks `Course.Reach.DEVIATE` yards off
   (`Own.hereAutoStopHold`). A line that shows only because the player rests in a town is left to
   the player. A flight master and the sell, repair and gathering lines never take the arrow. The guide, its steps and its saved progress do not change; a
   click, a row the player chose or a dismissed line (`Own.hereDismiss`) wins over it. Messages:
@@ -3423,7 +3423,7 @@ the same person never splits that person's group.
     (`Own.HERE_WINDING` / `Own.HERE_SPEED` seconds a yard), held while it
     saves `Own.ORDER_RELEASE` (5), and another first step replaces it only
     when that order is `Own.ORDER_SWITCH` (30) seconds better. The player
-    walking `Own.AIM_DEVIATE` (60) yards past the nearest they got to the
+    walking `Course.Reach.DEVIATE` (60) yards past the nearest they got to the
     shown step hands it back and it rests `Own.AIM_COOL` (30) s. A step of
     the player's own on screen, a fight, a blocked player (`Own.hereBlocked`)
     or an aimed goal leave it as it is. The pin that follows forward when the
