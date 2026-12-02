@@ -29,6 +29,13 @@ it is refused, and its write does not run. A claim ends when the holder lets go,
 seconds, or on Recalibrate. The switch is on by default. With it off, every planner moves as before and the log shows
 who held the arrow at the time.
 
+`Course.Blocker(who, what)` is the one rule for a refusal. `Course.Move` uses it, and a planner asks it before it
+weighs, so it does not ask again at every poll while another planner holds the arrow. A line that the arrow takes
+(`aim`) rides on the step that the reorder shows (`view`). The step stays on screen, and the reorder measures no walk
+away while the arrow leads to the line. When the line goes, the step's claim is back. In one poll the reorder moves
+first, the guide is evaluated, and then the arrow weighs its lines (`Own.plannersTick`). So a line is always taken for
+the step on screen now.
+
 ## The player's Back
 
 Every "Back to the guide" the player presses goes through `Nav.BackToGuide`, which fires `NAV_BACK`. `Course.Back`

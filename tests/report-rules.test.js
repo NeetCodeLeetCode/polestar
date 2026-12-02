@@ -115,3 +115,34 @@ test('a place in the world that pays 1.5 times the guide for the level keeps lev
 	assert.equal(faults.length, 1, JSON.stringify(faults));
 	assert.match(faults[0].msg, /under 1.5 times the 1.2% of the guide for the level/);
 });
+
+test('the Thunder Bluff report breaks no-refusal-storm, no-quick-line-release and no-long-reorder-rest', () => {
+	// The user's report of 2026-12-02 (build fd1db753b, Stonetalon, level 29): the step reorder showed Jin'Zil's hand-in
+	// far off while the player was in Thunder Bluff. The arrow that takes lines was refused twice a second, the reorder
+	// handed its step back as a walk away, the arrow took a hand-in in that poll and let it go a second later, then took
+	// two other lines. The step stayed out for minutes while the player went there.
+	const faults = others(read('stonetalon-thunder-bluff-owners.txt'));
+	const byRule = Object.fromEntries(faults.map((f) => [f.rule, f]));
+	assert.deepEqual(faults.map((f) => f.rule).sort(), ['no-long-reorder-rest', 'no-quick-line-release', 'no-refusal-storm'], JSON.stringify(faults));
+	assert.equal(byRule['no-refusal-storm'].at, '22:13:53');
+	assert.match(byRule['no-refusal-storm'].msg, /refused aim by reorder 4 times in 10 s/);
+	assert.equal(byRule['no-quick-line-release'].at, '22:13:56');
+	assert.match(byRule['no-quick-line-release'].msg, /1 s after it took it, because the step on screen changed/);
+	assert.equal(byRule['no-long-reorder-rest'].at, '22:13:55');
+});
+
+test('two refusals, and a line let go for a step change long after it was taken, are no fault', () => {
+	const text = read('stonetalon-thunder-bluff-owners.txt');
+	// The two refusals at 22:13:54 gone, with their numbers: the planner asked twice.
+	const lines = text.split('\n');
+	const keep = [];
+	for (let i = 0, drop = false; i < lines.length; i++) {
+		if (/^ {2}\d/.test(lines[i])) drop = lines[i].startsWith('  22:13:54 aim aim refused');
+		if (!drop) keep.push(lines[i]);
+	}
+	const two = keep.join('\n');
+	assert.ok(!others(two).some((f) => f.rule === 'no-refusal-storm'), JSON.stringify(others(two)));
+	// The hand-in taken at 22:13:50, six seconds before the release.
+	const late = text.replace('  22:13:55 aim aim done quest 97538: took a line', '  22:13:50 aim aim done quest 97538: took a line');
+	assert.ok(!others(late).some((f) => f.rule === 'no-quick-line-release'), JSON.stringify(others(late)));
+});

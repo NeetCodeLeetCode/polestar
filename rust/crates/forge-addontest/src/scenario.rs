@@ -64,6 +64,34 @@ QUEST = { ["1:1"] = 33, ["2:1"] = 7 }
 	.into()
 }
 
+/// The reorder's evening with a line on the way: the wolves 800 yd south, the vermin 500 yd south (the reorder shows them
+/// first), a level wait that ends the reorder's window, three stops at the wolves, then the candle thieves of quest 60
+/// 140 yd south and 30 yd east of the player: a line of a later step that the arrow takes on the way to the vermin, as the
+/// hand-ins in Thunder Bluff were in the routing report of 2026-12-02. Turn both planners on with [`REORDER_AND_LINES`].
+pub fn reorder_line_guide() -> String {
+	let stay = r#"{ title = "Stay", goals = { { t = "goto", map = 1429, x = 47.6, y = 85, r = 10 } } },"#.repeat(3);
+	format!(
+		r#"
+Polestar.RegisterGuide({{
+	id = "test/way", pack = "test", title = "Way", minLevel = 1, maxLevel = 10,
+	steps = {{
+		{{ title = "Wolves", goals = {{ {{ t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 85 }} }} }},
+		{{ title = "Vermin", goals = {{ {{ t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 70 }} }} }},
+		{{ title = "Wait", goals = {{ {{ t = "level", level = 6 }} }} }},
+		{stay}
+		{{ title = "Candles", goals = {{ {{ t = "kill", target = "Kobold Candler", npc = 9, count = 5, quest = 60, oi = 1, map = 1429, x = 48.6, y = 52 }} }} }},
+	}},
+}})
+QUEST = {{ ["1:1"] = 33, ["2:1"] = 7, ["7:1"] = 60 }}
+"#
+	)
+}
+
+/// Setup Lua for [`reorder_line_guide`]: the candles quest in the log, the step reorder and the arrow that takes
+/// objectives both on.
+pub const REORDER_AND_LINES: &str = r#"stub.world.onQuest(60, { { required = 5, fulfilled = 1 } }, "Candles"); stub.fire("QUEST_LOG_UPDATE")
+Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#;
+
 /// Setup Lua: the step reorder (behavior.stepReorder) on, the arrow that takes objectives off, so the reorder alone leads.
 pub const REORDER_ON: &str = r#"Polestar.Set("behavior.whileHereAim", false); Polestar.Set("behavior.stepReorder", true); stub.advance(0.6)"#;
 
