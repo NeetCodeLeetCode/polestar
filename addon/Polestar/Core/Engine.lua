@@ -19420,6 +19420,9 @@ function Own.hereWay(Plan, n)
 		local e = Own.hereOn[i]
 		if e.way ~= e.wasWay or e.wayLeg ~= e.wasLeg then moved = true end
 	end
+	-- The arrow took a line or let one go since the last weigh: the held row leads the list (Own.wayRank).
+	local held = Own.autoGoal ~= nil and aim == Own.autoGoal and Own.autoGoal or false
+	if held ~= Own.wayHeldWas then moved, Own.wayHeldWas = true, held end
 	if moved and Own.listOn() and not Own.wayQuiet then ns.Fire("WHILE_HERE_CHANGED") end
 end
 
