@@ -1,71 +1,57 @@
--- The On the way list's look and its one-shot shine (fork, switch fork.onTheWayList; UI/OnTheWayList.lua holds the
--- words). The panel gets a bright bar on its left edge, a faint accent wash behind its rows and a fading rule under its
--- header, so the list reads as the route's own block. A row that comes new gets one soft sweep of light in the accent;
--- the row the arrow takes (the held line) gets one in the detour colour (pink: the arrow's row). Nothing loops and
--- nothing runs per frame (the bar and glow also breathe slowly while the list shows, stopped like the sweeps): the client plays each sweep (an AnimationGroup, made on the first play of a row) and then
--- it is idle. No sweep while the window is hidden, while the window catches up after a pause, in combat, or with
--- ui.reduceMotion on; the bar, glow and rule still show then. Plain textures and one frame per row that sweeps.
+-- The On the way list's look (fork, switch fork.onTheWayList; UI/OnTheWayList.lua holds the words). The panel gets a
+-- bright bar on its left edge and a fading rule under its header, so the list reads as the route's own block. While
+-- the list shows, the bar slowly dims and brightens (a looping alpha bounce the client runs: no Lua per frame),
+-- stopped in combat and with ui.reduceMotion on.
 --
---   UI.WayFx.Fill(here, play)   called by GF.FillHere after its rows are set: dresses the panel, and with `play` true
---                               sweeps the rows that came new and the row the arrow took since the last call
---   UI.WayFx.SWEEP              { seconds, width, alpha }: the sweep's pace and its light's width, for the tests
+-- Only two small textures, the bar (3 px wide) and the rule (1 px high), and nothing that covers a row's text: an
+-- earlier glow behind the rows and a sweep of light across them showed in game as a solid block over the text, so
+-- they are gone. Each texture has an explicit low-risk colour and alpha, and is hidden with the switch off.
+--
+--   UI.WayFx.Fill(here)   called by GF.FillHere after its rows are set: dresses the panel (made on the first fill with
+--                         the switch on, hidden with it off) and starts or stops the breath
 
 local ADDON, ns = ...
 local UI, W, Theme = ns.UI, ns.Widgets, ns.Theme
 
 local Fx = {}
 UI.WayFx = Fx
-Fx.SWEEP = { seconds = 0.75, width = 28, alpha = 0.3 }
-Fx.GLOW = { width = 120, alpha = 0.09 }
 Fx.BAR = 3
--- The idle breath: the bar and the glow slowly dim and brighten while the list is on screen, so it does not blend in.
+Fx.BAR_ALPHA = 0.95
+Fx.RULE_ALPHA = 0.45
+-- The idle breath: the bar slowly dims and brightens while the list is on screen, so it does not blend in.
 Fx.BREATH = { seconds = 2.2, low = 0.45 }
 
 local function on() return ns.Fork ~= nil and ns.Fork.On("onTheWayList") end
-
--- A flat tint: the colour at one alpha. No gradient calls: the clients differ (SetGradient with colour objects,
--- SetGradientAlpha with numbers, an older SetGradient without alpha), and a call a client does not take left the glow
--- solid white over the rows in game. SetVertexColor is the one call every client has, so every look here is made
--- of flat, low-alpha tints, the sweep an ADD band.
-local function tint(t, r, g, b, a)
-	t:SetVertexColor(r, g, b, a)
-end
-Fx.Tint = tint
 
 local function quiet()
 	if ns.Anim and ns.Anim.Reduced and ns.Anim.Reduced() then return true end
 	return InCombatLockdown ~= nil and InCombatLockdown() and true or false
 end
 
--- Starts or stops the idle breath: a looping alpha bounce the client runs (no Lua per frame), one group on the bar and
--- one on the glow, made on the first start.
+-- Starts or stops the bar's breath: one looping alpha bounce, made on the first start.
 function Fx.Breathe(d, run)
-	for _, t in ipairs({ d.bar, d.glow }) do
-		local ag = t.psBreath
-		if run then
-			if not ag and t.CreateAnimationGroup then
-				ag = t:CreateAnimationGroup()
-				ag:SetLooping("BOUNCE")
-				local a = ag:CreateAnimation("Alpha")
-				a:SetFromAlpha(1)
-				a:SetToAlpha(Fx.BREATH.low)
-				a:SetDuration(Fx.BREATH.seconds)
-				a:SetSmoothing("IN_OUT")
-				t.psBreath = ag
-			end
-			if ag and not ag:IsPlaying() then ag:Play() end
-		elseif ag and ag:IsPlaying() then
-			ag:Stop()
+	local t = d.bar
+	local ag = t.psBreath
+	if run then
+		if not ag and t.CreateAnimationGroup then
+			ag = t:CreateAnimationGroup()
+			ag:SetLooping("BOUNCE")
+			local a = ag:CreateAnimation("Alpha")
+			a:SetFromAlpha(1)
+			a:SetToAlpha(Fx.BREATH.low)
+			a:SetDuration(Fx.BREATH.seconds)
+			a:SetSmoothing("IN_OUT")
+			t.psBreath = ag
 		end
+		if ag and not ag:IsPlaying() then ag:Play() end
+	elseif ag and ag:IsPlaying() then
+		ag:Stop()
+		t:SetAlpha(1)
 	end
 end
 
-local function accent() return Theme.Accent() end
-local function pink() return Theme.Color("detour") end
-
--- The panel's dress: made on the first fill with the switch on, hidden with it off, coloured again each fill (the
--- accent can change with the look).
-local function dress(here, show)
+function Fx.Fill(here)
+	local show = on()
 	local d = here.psFx
 	if not d then
 		if not show then return end
@@ -75,93 +61,17 @@ local function dress(here, show)
 		d.bar:SetPoint("TOPLEFT", here.Panel, "TOPLEFT", 0, 0)
 		d.bar:SetPoint("BOTTOMLEFT", here.Panel, "BOTTOMLEFT", 0, 0)
 		d.bar:SetWidth(Fx.BAR)
-		d.glow = W.Tex(hb, "BACKGROUND", nil, nil, -5)
-		d.glow:SetPoint("TOPLEFT", here.Panel, "TOPLEFT", 0, 0)
-		d.glow:SetPoint("BOTTOMLEFT", here.Panel, "BOTTOMLEFT", 0, 0)
-		d.glow:SetWidth(Fx.GLOW.width)
 		d.rule = W.Tex(hb, "ARTWORK", nil, nil, 1)
 		d.rule:SetHeight(1)
 		d.rule:SetPoint("TOPLEFT", here.Label, "BOTTOMLEFT", 0, -1)
 		d.rule:SetPoint("RIGHT", here.Panel, "RIGHT", -8, 0)
 		here.psFx = d
 	end
-	for _, t in pairs({ d.bar, d.glow, d.rule }) do t:SetShown(show) end
+	d.bar:SetShown(show)
+	d.rule:SetShown(show)
 	Fx.Breathe(d, show and not quiet())
 	if not show then return end
-	local r, g, b = accent()
-	d.bar:SetVertexColor(r, g, b, 0.95)
-	tint(d.glow, r, g, b, Fx.GLOW.alpha)
-	tint(d.rule, r, g, b, 0.45)
-end
-
--- One sweep across `frame` in the colour (r, g, b): light entering at the left edge, crossing, gone at the right.
--- Made on its first play; a play in progress restarts.
-local function sweep(frame, r, g, b)
-	if not frame.CreateAnimationGroup then return end
-	local width = frame:GetWidth()
-	if not (width and width > 0) then width = 200 end
-	local s = frame.psSweep
-	if not s then
-		local clip = CreateFrame("Frame", nil, frame)
-		clip:SetAllPoints(frame)
-		clip:SetFrameLevel(frame:GetFrameLevel() + 2)
-		if clip.SetClipsChildren then clip:SetClipsChildren(true) end
-		local t = clip:CreateTexture(nil, "OVERLAY")
-		t:SetTexture(Theme.Media("white"))
-		t:SetBlendMode("ADD")
-		t:SetWidth(Fx.SWEEP.width)
-		t:SetPoint("TOPLEFT", clip, "TOPLEFT", -Fx.SWEEP.width, 0)
-		t:SetPoint("BOTTOMLEFT", clip, "BOTTOMLEFT", -Fx.SWEEP.width, 0)
-		t:Hide()
-		local ag = t:CreateAnimationGroup()
-		local move = ag:CreateAnimation("Translation")
-		move:SetDuration(Fx.SWEEP.seconds)
-		move:SetSmoothing("IN_OUT")
-		local fadeOut = ag:CreateAnimation("Alpha")
-		fadeOut:SetFromAlpha(1)
-		fadeOut:SetToAlpha(0)
-		fadeOut:SetDuration(Fx.SWEEP.seconds)
-		fadeOut:SetSmoothing("IN")
-		ag:SetScript("OnPlay", function() t:Show() end)
-		ag:SetScript("OnFinished", function() t:Hide() end)
-		ag:SetScript("OnStop", function() t:Hide() end)
-		s = { tex = t, group = ag, move = move }
-		frame.psSweep = s
-	end
-	if s.group:IsPlaying() then s.group:Stop() end
-	tint(s.tex, r, g, b, Fx.SWEEP.alpha)
-	s.move:SetOffset(width + Fx.SWEEP.width, 0)
-	s.group:Play()
-end
-Fx.Sweep = sweep
-
-function Fx.Fill(here, play)
-	local show = on()
-	dress(here, show)
-	local seen, now, heldKey = here.psFxSeen or {}, {}, nil
-	local fresh = {}
-	for _, r in ipairs(here.Rows) do
-		local v = r:IsShown() and r.psView or nil
-		if v then
-			local key = tostring(v.step) .. ":" .. tostring(v.index)
-			now[key] = true
-			if not seen[key] then fresh[#fresh + 1] = r end
-			if v.wayHeld then heldKey = key end
-			r.psFxKey = key
-		else
-			r.psFxKey = nil
-		end
-	end
-	local held = here.psFxHeld
-	here.psFxSeen, here.psFxHeld = now, heldKey
-	if not (show and play) or quiet() then return end
-	local took
-	for _, r in ipairs(here.Rows) do
-		if heldKey ~= nil and heldKey ~= held and r.psFxKey == heldKey then took = r end
-	end
-	-- A row that comes new in the accent; the row the arrow takes, in pink, which wins when it is also new.
-	for _, r in ipairs(fresh) do
-		if r ~= took then sweep(r, accent()) end
-	end
-	if took then sweep(took, pink()) end
+	local r, g, b = Theme.Accent()
+	d.bar:SetVertexColor(r, g, b, Fx.BAR_ALPHA)
+	d.rule:SetVertexColor(r, g, b, Fx.RULE_ALPHA)
 end

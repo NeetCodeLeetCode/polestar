@@ -223,8 +223,8 @@ ns.UI.GuideFrame.Part(function(GF)
 		here:Show()
 		-- The house card's hairline is made on its first showing (GF.PaintHerePanel).
 		if not wasShown and not here.psHairline and Theme.House("raised") then GF.PaintHerePanel(here.Panel) end
-		-- The On the way list's dress and its one-shot sweeps (UI/OnTheWayFx.lua); none as the panel comes in.
-		if UI.WayFx then UI.WayFx.Fill(here, not fresh and F:IsVisible() and not GF.catchingUp) end
+		-- The On the way list's bar and header rule (UI/OnTheWayFx.lua).
+		if UI.WayFx then UI.WayFx.Fill(here) end
 		if fresh and F:IsVisible() and not GF.catchingUp then
 			Anim.To(body, "alpha", wasShown and body:GetAlpha() or 0, 1, Anim.BASE, "out")
 			Anim.To(body, "offsetX", -8, 0, Anim.BASE, "out")
