@@ -698,3 +698,39 @@ fn when_the_list_takes_the_line_the_strip_says_the_strip_goes_at_once() {
 	);
 	assert_eq!(out[0], json!({ "before": "Route now: Kobold Vermin, then Young Wolf", "strip": false, "names": true }), "{out:?}");
 }
+
+// The Sepulcher report of 2026-12-02. The player skipped the line the arrow had taken and stood still: the arrow and the
+// dotted line stayed on the skipped line (the release was not evaluated), so the player clicked the guide's own goal to
+// bring them back. The arrow goes back to the guide's goal at once.
+#[test]
+fn a_skip_brings_the_arrow_back_to_the_guides_goal_at_once_while_the_player_stands_still() {
+	let out = run(
+		"",
+		r#"
+		Polestar.FastestXP.On = function() return true end
+		Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
+		local function key() local k = E.GetWaypoint(); return k and (k.stepIndex .. ":" .. k.goalIndex) or "none" end
+		local before = key()
+		E.SkipHeldLine(true)
+		emit({ before = before, now = key(), from = E.RoutingState().arrowFrom })"#,
+	);
+	assert_eq!(out[0], json!({ "before": "5:1", "now": "1:1", "from": "guide" }), "{out:?}");
+}
+
+// A click on the goal the guide's arrow leads to anyway is no pick: it must not hold the arrow and block the objectives
+// on the way. Before, the click set the arrow's pick until the step changed.
+#[test]
+fn a_click_on_the_guides_own_goal_is_no_pick_and_the_arrow_still_takes_what_is_on_the_way() {
+	let out = run(
+		"",
+		r#"
+		Polestar.FastestXP.On = function() return true end
+		Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		local ok = E.AimGoal(1, 1)
+		stub.advance(0.6)
+		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
+		emit({ ok = ok, held = E.HeldLine() and E.HeldLine().quest or false, from = E.RoutingState().arrowFrom })"#,
+	);
+	assert_eq!(out[0], json!({ "ok": true, "held": 7, "from": "auto" }), "{out:?}");
+}

@@ -19838,7 +19838,12 @@ function Engine.SkipHeldLine(forever)
 		st.nearbyNever[e.key] = true
 	end
 	Own.hereAutoRelease(false, forever and "went back to the guide: you skipped the line for good" or "went back to the guide: you skipped the line")
-	return Own.dismissAt(i)
+	local gone = Own.dismissAt(i)
+	-- The release is the caller's to evaluate (Own.hereAutoRelease): the dismiss does so only when it let the aim go
+	-- itself, and the release already had. Without this the arrow and the dotted line stayed on the skipped line while the
+	-- player stood still, until the player clicked the guide's goal (the Sepulcher report of 2026-12-02).
+	evaluate()
+	return gone
 end
 
 -- The Course's id of a goal: "q:<quest>:<role>" (role: accept, turnin or work), so a line and another step's copy of
@@ -23175,7 +23180,15 @@ function Engine.AimGoal(stepIndex, goalIndex)
 		return false, "accept", questTitle(accept)
 	end
 	if not waypointOf(goalIndex, goal) then return false end
-	aim = goal
+	-- A pick of the goal the guide's arrow leads to anyway is no pick: the player stays on the route, so the arrow
+	-- goes on taking the objectives on the way. Else the pick would hold the arrow until the step changed (the
+	-- Sepulcher report of 2026-12-02: a click on the top quest blocked every take on the way for minutes).
+	local ok, own = pcall(findWaypoint, true)
+	if ok and own and own.stepIndex == current and own.goalIndex == goalIndex then
+		aim = nil
+	else
+		aim = goal
+	end
 	evaluate()
 	return true
 end

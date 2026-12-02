@@ -24,6 +24,7 @@ The arrow takes a nearby objective only when the planner's worth-it rule passes 
 - A line the arrow took through a path keeps that path's seconds while the seconds limit stays (`Own.autoTookSecs`), so a work line that scored only as the first stop of a hand-in's path is not given up and taken again at every poll.
 - The close on the held line's row puts the objective away for good on this character (`Engine.SkipHeldLine(true)`, `CharState().nearbyNever`). With the list off, the Skip on the Route now strip does the same. The guide's own step for it stays.
   With Autopilot off the list is not read, so the hints work as before.
+- A Skip returns the arrow to the guide in the same pass (`Engine.SkipHeldLine` evaluates). A pick of the goal the guide already leads to clears the aim (`Engine.AimGoal`), so it holds nothing.
 - Work the arrow took on the way (a line it holds, or a step the reorder put on screen before the live one) walks its
   spawn spots ahead. A spot the player stood in for 20 seconds with no fight or progress was cleared on the way, so the
   arrow moves on to the nearest spot not cleared nor searched lately (`Own.wayDwell`, `Own.AIM_IDLE`). It never waits

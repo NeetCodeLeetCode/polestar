@@ -68,6 +68,8 @@ SCN.rule("no-flip-flop",
 		if not p or (p.arrow and p.arrow.key == f.arrow.key) then return end
 		if f.t - leftA > SCN.FLIP_SECS then return end
 		for _, at in pairs(S.closed) do if at >= leftA then return end end
+		-- A Skip the player pressed on the line the arrow held sends the arrow back to the guide at once: not a flip.
+		for _, at in pairs(S.pressed or {}) do if at >= leftA then return end end
 		-- A player who walked off, fought, flew or stood still in between made the arrow's changes: not a flip.
 		for i = #h, 1, -1 do
 			if h[i].t < leftA - 1 then break end
