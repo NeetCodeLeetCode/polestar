@@ -64,7 +64,7 @@ local function sample(S)
 	local held = E.HeldLine and E.HeldLine() or nil
 	local D = Polestar.Detour
 	local f = {
-		t = S.now, x = w.x, y = w.y,
+		t = S.now, x = w.x, y = w.y, map = w.map,
 		combat = stub.inCombat and true or false,
 		taxi = w.onTaxi and true or false,
 		dead = S.dead and true or false,
@@ -264,6 +264,13 @@ function EVENTS.skip(S)
 		if forever then S.skipped[q] = S.now end
 	end
 end
+-- { kind = "back" }: the player presses Back to the guide (the banner's, the arrow's menu, the journey's: Nav.BackToGuide).
+-- The rule `back-holds` reads S.back: no trip by itself and no Next stop card until a new level or map.
+function EVENTS.back(S)
+	if not Polestar.Nav.BackToGuide() then return end -- nothing to go back from: no Back was pressed
+	S.back = { t = S.now, level = UnitLevel("player"), map = w.map }
+	S.settingAt = S.now
+end
 -- { kind = "set", key = "behavior.fastestXp", value = true }
 function EVENTS.set(S, e)
 	S.settingAt = S.now
@@ -283,6 +290,8 @@ SCN.EVENTS = EVENTS
 SCN.WHEN = {
 	-- the arrow holds a line and the player is within 15 yd of it
 	["near-held"] = function(f) return f.held ~= nil and f.dist ~= nil and f.dist <= 15 end,
+	-- a trip leads the arrow (Next stop's, or another)
+	["on-trip"] = function(f) return f.trip == true end,
 	-- the step reorder shows a step and the player is within 15 yd of the arrow's place
 	["reorder-shown"] = function(f) return f.reorder ~= nil and f.reorder.shown ~= nil and f.dist ~= nil and f.dist <= 15 end,
 }

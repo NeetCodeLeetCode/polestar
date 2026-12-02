@@ -191,7 +191,7 @@ end
 local function goGuide(place)
 	local Nav = ns.Nav
 	local function apply()
-		if Nav.BackToGuide then Nav.BackToGuide() end
+		if Nav.BackToGuide then Nav.BackToGuide(true) end
 		return true
 	end
 	if ns.Course then
@@ -282,13 +282,23 @@ local function nextStop(t)
 	Nav.EndTrip(true)
 end
 
+-- Who asks for a trip, and the Course's words for it. Only the card's Go is the player's word, which the Course never
+-- refuses; a trip by itself and a trip that goes on after the guide's goal are the "trip" planner's, which another
+-- planner holding the arrow, or the player's Back (Course.BackHolds), can refuse.
+local ASKS = {
+	card = { who = "player", why = "Go on the Next stop card" },
+	auto = { who = "trip", why = "Next stop went by itself (Autopilot, hands off)" },
+	resume = { who = "trip", why = "Next stop went on after the guide's goal on the way" },
+}
+
 -- rate: the place's percent of a level for each minute (an entry's rate), or nil. With a guide to switch to, Go opens
--- it and its arrow leads: no trip. auto: Autopilot with its hands off goes by itself (NSC.Auto): the trip is the
--- Course's "trip" planner's, which another planner holding the arrow can refuse, not the player's word.
+-- it and its arrow leads: no trip. by: who asks (ASKS: "card", the default, "auto" or "resume").
 -- -> true, how ("switch" | "guide" | "trip"), the guide left (for "switch"), or false
-local function go(place, rate, auto)
+local function go(place, rate, by)
+	local ask = ASKS[by or "card"]
 	local E = ns.Engine
-	local switch = NSC.SwitchTo(place)
+	-- A trip that goes on after the guide's goal only goes on: it never opens another guide behind the Course's back.
+	local switch = by ~= "resume" and NSC.SwitchTo(place)
 	if switch and ns.GuideLog then ns.GuideLog.Because("Go on the Next stop card: the place is in another zone, or the open guide is outgrown") end
 	local left = switch and E.GetGuide and E.GetGuide()
 	if switch and E.OpenTab and E.OpenTab(switch) then
@@ -310,7 +320,7 @@ local function go(place, rate, auto)
 	-- Go is the player's word: the Course records it and never refuses it (Core/Course/Course.lua).
 	local started
 	if ns.Course then
-		started = ns.Course.Move(auto and "trip" or "player", "trip", place, auto and "Next stop went by itself (Autopilot, hands off)" or "Go on the Next stop card", start, function() return Nav.Trip and Nav.Trip() ~= nil end)
+		started = ns.Course.Move(ask.who, "trip", place, ask.why, start, function() return Nav.Trip and Nav.Trip() ~= nil end)
 	else
 		started = start()
 	end
@@ -455,9 +465,17 @@ function NSC.Back(place, how, from)
 	local ok
 	if how == "switch" then
 		ok = from ~= nil and E.OpenTab and E.OpenTab(from) and true or false
+		-- The guide Go left opens again: the player's Back as much as the banner's (Course.Back).
+		if ns.Course then ns.Course.Back("Back on the Next stop notice: the guide it left opens again") end
 	else
 		trip = nil
 		ok = Nav and Nav.BackToGuide and Nav.BackToGuide() or false
+		-- A trip that waits for the guide's goal holds no arrow, so Nav has nothing to end and says nothing: the Back is
+		-- the player's word all the same.
+		if not ok and ns.Course then
+			ns.Course.Back("Back on the Next stop notice")
+			ok = true
+		end
 	end
 	answer(place, "back")
 	local T = CT()
@@ -500,7 +518,7 @@ function NSC.Auto(top, stay, level, zone, ctx)
 	local E = ns.Engine
 	local _, outgrown = NSC.SwitchTo(top.place)
 	local open = outgrown and E.GetGuide and E.GetGuide()
-	local ok, how, from = go(top.place, top.rate, true)
+	local ok, how, from = go(top.place, top.rate, "auto")
 	if not ok then
 		note("the trip by itself did not start (the arrow is held, or the place cannot be led to)", ctx)
 		return false
@@ -532,6 +550,8 @@ function NSC.Look()
 	local ctx = { guideSecs = secs }
 	if secs ~= nil and secs < NSC.NEAR_SECS then note("no card: the guide has work here", ctx) return hideOurs() end
 	if NSC.GuideLeads() then note("no card: the guide fits your level and its next goal is in this zone", ctx) return hideOurs() end
+	-- The player pressed Back to the guide: that holds for every place until a new level or zone (Course.Back).
+	if ns.Course and ns.Course.BackHolds() then note("no card: you went back to the guide, it waits for a new level or zone", ctx) return hideOurs() end
 	local Places, NS = ns.NextStop.Places, ns.NextStop
 	if not Places.Ready() then note("scanning the Codex for places", ctx) return Places.Scan(NSC.Look) end
 	local places, here = Places.Build(nil, gwp and secs and { map = gwp.map, x = gwp.x, y = gwp.y, f = gwp.f, secs = secs } or nil)
@@ -593,6 +613,10 @@ local function guideFirst(t)
 	local E = ns.Engine
 	local wp = E and E.GetWaypoint and E.GetWaypoint()
 	if not (wp and wp.map and wp.x and wp.y and NSC.GUIDE_FIRST[wp.kind]) then return nil end
+	-- A goal of the trip's own quests is the trip's work, not the guide's: the stop is done once they are taken
+	-- (stopDone). Before, the trip let go for it, the arrow took it, and the trip came back once it was taken: four
+	-- owners in 50 seconds for one quest (the routing report of 2026-12-02).
+	if NSC.TripQuest(t, wp.quest) then return nil end
 	local talk = wp.kind == "accept" or wp.kind == "turnin"
 	local budget = tonumber(ns.Get(talk and "behavior.whileHereTurninSeconds" or "behavior.whileHereAimSeconds")) or 0
 	if wp.kind == "turnin" then budget = math.max(budget, worth(wp.quest, t.rate)) end
@@ -605,6 +629,23 @@ local function guideFirst(t)
 	local after, direct = ns.TravelCost(at, to), ns.TravelCost(nil, to)
 	if after and direct and near + after - direct <= budget then return wp end
 	return nil
+end
+
+-- Whether quest q is one the trip picks up: the quests of the givers it walks to (place.stops; a zone place's other
+-- hubs are not on the trip, so their goals still come first).
+function NSC.TripQuest(t, q)
+	if not (t and q and t.place) then return false end
+	for _, pq in ipairs(t.place.stops or {}) do
+		if pq.id == q then return true end
+	end
+	return false
+end
+
+-- Whether a place still has a quest to pick up: its stops' quests, or its own. A dungeon place (no quest ids) is open.
+function NSC.PlaceOpen(place)
+	local quests = place and (place.stops or place.quests)
+	if not quests or place.kind == "dungeon" then return true end
+	return #ns.NextStop.Places.Live(quests) > 0
 end
 
 -- The trip and the guide: wait for a quest goal of the guide's on the way, go on once it is done.
@@ -622,9 +663,17 @@ function NSC.Hold()
 			return
 		end
 		if guideFirst(trip) then return end
-		local place, rate = trip.place, trip.rate
+		local waited = trip
 		trip = nil
-		if go(place, rate) then ns.Notice(format(L["Back on the way to %s (Next stop)."], place.name)) end
+		-- Its quests were taken meanwhile: nothing is left to go for. The going on is the planner's, not the player's Go,
+		-- so a Back or another planner holding the arrow refuses it.
+		if not NSC.PlaceOpen(waited.place) then return end
+		if go(waited.place, waited.rate, "resume") then
+			ns.Notice(format(L["Back on the way to %s (Next stop)."], waited.place.name))
+		elseif not (ns.Course and ns.Course.BackHolds()) then
+			-- Another planner holds the arrow for now (a step the reorder shows): the trip waits on, up to NSC.WAIT_MAX.
+			trip = waited
+		end
 		return
 	end
 	local on = Nav.Trip()

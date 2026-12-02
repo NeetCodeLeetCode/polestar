@@ -941,9 +941,7 @@ ns.UI.GuideFrame.Part(function(GF)
 	function GF.TakeBanner()
 		local kind, n = bannerNotice()
 		local E = Engine()
-		if kind == "trip" then
-			ns.Nav.EndTrip()
-		elseif kind == "own" then
+		if kind == "trip" or kind == "own" then
 			ns.Nav.BackToGuide()
 		elseif kind == "closedTab" then
 			notices.closedTab = nil
@@ -1087,9 +1085,7 @@ ns.UI.GuideFrame.Part(function(GF)
 	-- that guide's, for the session).
 	function GF.DismissBanner(later)
 		local kind, n = bannerNotice()
-		if kind == "trip" then
-			ns.Nav.EndTrip()
-		elseif kind == "own" then
+		if kind == "trip" or kind == "own" then
 			ns.Nav.BackToGuide()
 		elseif kind == "away" then
 			-- Looking ahead or back: closed for this step (awayNotice), another step has its own
