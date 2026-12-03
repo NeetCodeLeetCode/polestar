@@ -124,6 +124,42 @@ fn a_follow_up_above_the_characters_level_is_closed_as_before() {
 	assert_eq!(out, closed_after("CloseQuest 484 nil"));
 }
 
+// The follow-up asks the Quest Room's rule (RoutePlan.Verdict) before it takes a quest the route will drop: poor work
+// (low XP, a rare drop, grey) and a dungeon's quest are closed, good or unmeasured work is taken as before.
+#[test]
+fn a_follow_up_the_quest_room_would_offer_to_abandon_is_closed_not_taken() {
+	for (name, setup) in [
+		("low", r#"Polestar.RoutePlan.Worth = function() return "low", "Low XP for the walk", 20 end"#),
+		("rare", r#"Polestar.RoutePlan.Worth = function() return "rare", "Rare drop, slow", 20 end"#),
+		("dungeon", r#"Polestar.Dungeons = Polestar.Dungeons or {}; Polestar.Dungeons.QuestMark = function() return { key = "shadowfang" } end"#),
+	] {
+		let out = run(
+			IN_LOG,
+			&hand_in(&format!(
+				r#"
+			{setup}
+			w.questDetail(2078, 483, {{ title = "The Second Step" }})
+			stub.runTimers()"#
+			)),
+		);
+		assert_eq!(out, closed_after("CloseQuest 483 nil"), "{name}: {out}");
+	}
+}
+
+#[test]
+fn a_follow_up_that_measures_as_good_xp_is_still_taken() {
+	let out = run(
+		IN_LOG,
+		&hand_in(
+			r#"
+			Polestar.RoutePlan.Worth = function() return "good", "Good XP: worth keeping", 900 end
+			w.questDetail(2078, 483, { title = "The Second Step" })
+			stub.runTimers()"#,
+		),
+	);
+	assert_eq!(out, closed_after("AcceptQuest 483 nil"));
+}
+
 #[test]
 fn a_timed_follow_up_and_one_another_npc_starts_are_closed_as_before() {
 	for q in [486, 485] {

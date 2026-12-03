@@ -8,3 +8,6 @@ section: players
   that only a dungeon run uses, has a quiet Abandon button instead of the red
   one. A follow-up quest that Polestar took for you now says so, instead of
   "Not handed in on this route".
+- The follow-up pick-up no longer takes a quest the route will drop when that
+  quest measures as poor work (low XP, a rare drop) or belongs to a dungeon;
+  it asks the same rule as the Quest Room.
