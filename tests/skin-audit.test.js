@@ -23,22 +23,39 @@ const EXPECTED = [];
 
 const matches = (e, f) => (e.look === '*' || e.look === f.look) && (e.surface === '*' || e.surface === f.surface) && e.check === f.check && `${f.where}: ${f.detail}`.includes(e.match);
 
-test('every bundled look on every surface, at every UI scale', { timeout: 15 * 60 * 1000 }, async () => {
-	const { findings } = await audit();
+// The two audits below run the looks in shards: one test (and one timeout) per few looks. The whole audit took 14 of
+// the 15 minutes one test is given on the CI runners, so a slow runner failed it on branches that had nothing to do with
+// a look. The shards do the same work and the same checks; an EXPECTED entry is matched across all of them, and the last
+// test of each audit takes out the entries nothing matched.
+const SHARDS = 4;
+const shardsOf = (looks) => Array.from({ length: SHARDS }, (_, k) => looks.filter((_, i) => i % SHARDS === k)).filter((s) => s.length);
+
+function auditInShards(title, expected, where, options = {}) {
 	const used = new Set();
-	const unexpected = findings.filter((f) => {
-		const i = EXPECTED.findIndex((e) => matches(e, f));
-		if (i < 0) return true;
-		used.add(i);
-		return false;
+	const shards = shardsOf(LOOKS);
+	shards.forEach((looks, k) => {
+		test(`${title} (shard ${k + 1} of ${shards.length}: ${looks.map((l) => l.id).join(', ')})`, { timeout: 15 * 60 * 1000 }, async () => {
+			const { findings } = await audit({ ...options, looks });
+			const unexpected = findings.filter((f) => {
+				const i = expected.findIndex((e) => matches(e, f));
+				if (i < 0) return true;
+				used.add(i);
+				return false;
+			});
+			assert.deepEqual(
+				unexpected.map(line),
+				[],
+				`${unexpected.length} finding(s) ${where} not in the expected list (fix them, or name each there with its owner)`,
+			);
+		});
 	});
-	const stale = EXPECTED.filter((_, i) => !used.has(i)).map((e) => `${e.look} · ${e.surface} · ${e.check} · ${e.match} (${e.owner})`);
-	assert.deepEqual(
-		{ unexpected: unexpected.map(line), stale },
-		{ unexpected: [], stale: [] },
-		`${unexpected.length} finding(s) on the bundled looks not in EXPECTED (fix them, or name each there with its owner); ${stale.length} EXPECTED entr(ies) no longer found (take them out)`,
-	);
-});
+	test(`${title} (no expected entry left over)`, () => {
+		const stale = expected.filter((_, i) => !used.has(i)).map((e) => `${e.look} · ${e.surface} · ${e.check} · ${e.match} (${e.owner})`);
+		assert.deepEqual(stale, [], `${stale.length} expected entr(ies) no longer found (take them out)`);
+	});
+}
+
+auditInShards('every bundled look on every surface, at every UI scale', EXPECTED, 'on the bundled looks');
 
 // The same bar with a layout picked (Atlas, Polestar_Skins/Layouts/Atlas): every
 // look on every surface, the layout saved before login as a player's is.
@@ -46,22 +63,7 @@ test('every bundled look on every surface, at every UI scale', { timeout: 15 * 6
 // loosened.
 const EXPECTED_ATLAS = [];
 
-test('every bundled look on every surface with the Atlas layout picked, at every UI scale', { timeout: 15 * 60 * 1000 }, async () => {
-	const { findings } = await audit({ layout: 'atlas' });
-	const used = new Set();
-	const unexpected = findings.filter((f) => {
-		const i = EXPECTED_ATLAS.findIndex((e) => matches(e, f));
-		if (i < 0) return true;
-		used.add(i);
-		return false;
-	});
-	const stale = EXPECTED_ATLAS.filter((_, i) => !used.has(i)).map((e) => `${e.look} · ${e.surface} · ${e.check} · ${e.match} (${e.owner})`);
-	assert.deepEqual(
-		{ unexpected: unexpected.map(line), stale },
-		{ unexpected: [], stale: [] },
-		`${unexpected.length} finding(s) with Atlas picked not in EXPECTED_ATLAS (fix them, or name each there with its owner); ${stale.length} EXPECTED_ATLAS entr(ies) no longer found (take them out)`,
-	);
-});
+auditInShards('every bundled look on every surface with the Atlas layout picked, at every UI scale', EXPECTED_ATLAS, 'with Atlas picked', { layout: 'atlas' });
 
 // The same bar with each of the tab styles (Polestar/UI/TabStyles) picked: every look on
 // the guide window's surfaces (the only ones the tab style draws on), the

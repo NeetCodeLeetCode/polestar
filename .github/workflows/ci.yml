@@ -30,7 +30,8 @@ jobs:
   test:
     name: Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # A full run takes 25 to 35 minutes; a slow shared runner has taken 1.6 times that, so the limit leaves room.
+    timeout-minutes: 75
     env:
       # Timing budgets only warn on GitHub's shared runners; the release gate
       # enforces them on a quiet machine (docs/RELEASING.md, step 3).
