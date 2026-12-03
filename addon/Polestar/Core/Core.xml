@@ -32,9 +32,6 @@
 	<Script file="Course/Aside.lua"/>
 	<Script file="Course/Stats.lua"/>
 	<Script file="GuideLog.lua"/>
-	<Script file="Course/Index.lua"/>
-	<Script file="Course/Snapshot.lua"/>
-	<Script file="Course/Sources.lua"/>
 	<Script file="Course/Score.lua"/>
 	<Script file="Course/Solve.lua"/>
 	<Script file="Course/Standing.lua"/>
