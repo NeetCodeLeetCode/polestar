@@ -80,6 +80,15 @@ Polestar.Set("behavior.whileHereRadius", 60)
 stub.world.accept(7, { 10 })
 stub.world.accept(9600, { { text = "Lion Tusk: 3/5", type = "item", required = 5, fulfilled = 3 } })
 stub.advance(0.6)
+-- The report lists quest rows in the On the way section too: read only the lines of the Shared work section.
+function sharedSection(keep)
+	local out, inShared = {}, false
+	for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do
+		if l:find("^Shared work") then inShared = true elseif l:find("^%S") then inShared = false end
+		if inShared and keep(l) then out[#out + 1] = l end
+	end
+	return out
+end
 "#;
 
 // The rule: the tusks are a line beside the vermin the player works for another quest, though the first dropper of
@@ -104,12 +113,7 @@ fn the_routing_report_says_which_log_objectives_share_a_creature_with_the_goal_a
 			stub.world.accept(9610, {{ {{ text = "Lion Mane: 0/4", type = "item", required = 4, fulfilled = 0 }} }}, "Manes")
 			stub.advance(0.6)
 			local out = {{}}
-			-- Only the Shared work section: the On the way section also lists quest 96xx lines.
-			local inShared = false
-			for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do
-				if l:find("^Shared work") then inShared = true elseif l:find("^%S") then inShared = false end
-				if inShared and (l:find("^Shared work") or l:find("^  quest 96")) then out[#out + 1] = l end
-			end
+			out = sharedSection(function(l) return l:find("^Shared work") or l:find("^  quest 96") end)
 			emit(out)"#
 		),
 	);
@@ -127,11 +131,7 @@ fn the_routing_report_says_which_log_objectives_share_a_creature_with_the_goal_a
 // its work again, and the arrow does not stay at the camp for it.
 const SHARED_ROWS: &str = r#"
 function sharedRows()
-	local out = {}
-	for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do
-		if l:find("^  quest 9600") then out[#out + 1] = l end
-	end
-	return out
+	return sharedSection(function(l) return l:find("^  quest 9600") end)
 end
 -- The tusks' quest is worth 1 percent of a level (4 of the 400 XP of the level), the player stands at the vermin camp.
 GetQuestLogRewardXP = function() return 4 end
