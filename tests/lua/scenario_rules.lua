@@ -287,6 +287,28 @@ SCN.rule("autopilot-asks-nothing",
 		if f.card and ASKS[f.card] and not f.hardcore then return ("the %s card asked the player to choose with Autopilot on"):format(f.card) end
 	end)
 
+-- The bank warning (Core/BankWarn.lua) shares the card rule: a notice never shows in a fight, dead, in an instance or on
+-- a flight, nor with Autopilot on, and it never names an item twice while the bank still held it.
+SCN.rule("bank-notice-quiet",
+	"the bank notice never shows while the player is in combat, dead, in an instance or on a flight, nor with Autopilot on",
+	function(f, h)
+		local p = prev(h)
+		if not (p and (f.bankShown or 0) > (p.bankShown or 0)) then return end
+		local why = f.combat and "in combat" or f.dead and "dead" or f.taxi and "on a flight" or f.blocked and tostring(f.blocked) or f.autopilot and "on Autopilot" or nil
+		if why then return ("the bank notice showed while the player was %s"):format(why) end
+	end)
+
+SCN.rule("bank-notice-once",
+	"the bank notice never names an item twice unless the bank held none of it in between",
+	function(f, h, S)
+		local p = prev(h)
+		if not (p and (f.bankShown or 0) > (p.bankShown or 0)) then return end
+		S.bankTold = S.bankTold or {}
+		local was = S.bankTold[f.bankKey]
+		S.bankTold[f.bankKey] = f.bankCleared
+		if was ~= nil and was == f.bankCleared then return ("the bank notice for item %s came up again with nothing taken out between"):format(f.bankKey) end
+	end)
+
 SCN.rule("reroute-clears-the-bar",
 	"the Next stop card or trip names another place or zone only when it pays Bar.LEAVE (1.5) times what staying or the open guide's own zone pays",
 	function(f)

@@ -220,3 +220,6 @@ Fork.Add({ id = "questPath", group = "window", order = 45, label = L["Route icon
 Fork.Add({ id = "dungeonOffer", group = "window", order = 46, label = L["Dungeon offer answers"],
 	help = L["The dungeon card keeps your answer for each dungeon: Pick up the quests, Not this one, or Ask me later, which asks once more. Install asks whether to offer dungeons at all, and Autopilot never starts a dungeon trip by itself. Off: the card as it was."],
 	search = "dungeon, offer, heads-up, card, quests, pick up, later, group, install, setup" })
+Fork.Add({ id = "bankWarn", group = "window", order = 47, label = L["Warn about quest items left in the bank"],
+	help = L["When the current step or one of the next three needs an item that is in your bank and not in your bags, its row says so, and one notice names it. Autopilot shows the row only. Off: neither shows."],
+	search = "bank, quest item, bags, warn, left, forgot, take out, deposit, notice, step" })

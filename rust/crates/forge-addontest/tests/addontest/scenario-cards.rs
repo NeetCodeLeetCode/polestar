@@ -126,6 +126,31 @@ mod rules {
 	}
 
 	#[test]
+	fn a_bank_notice_in_a_fight_on_a_flight_or_with_autopilot_on_breaks_bank_notice_quiet() {
+		for busy in ["combat = true", "dead = true", "taxi = true", "blocked = \"instance\"", "autopilot = true"] {
+			let out = check(&format!("{{ fr(0, {{}}), fr(0.5, {{ bankShown = 1, bankKey = \"750\", {busy} }}) }}"), "{}");
+			assert_eq!(out.len(), 1, "{busy}: {out:?}");
+			assert!(out[0].starts_with("bank-notice-quiet"), "{out:?}");
+		}
+		assert_eq!(check("{ fr(0, {}), fr(0.5, { bankShown = 1, bankKey = \"750\" }) }", "{}"), Vec::<String>::new());
+		// A notice already counted before the fight began is not a new one.
+		assert_eq!(check("{ fr(0, { bankShown = 1 }), fr(0.5, { bankShown = 1, combat = true }) }", "{}"), Vec::<String>::new());
+	}
+
+	#[test]
+	fn a_second_bank_notice_for_an_item_still_in_the_bank_breaks_bank_notice_once() {
+		let twice = "{ fr(0, {}), fr(0.5, { bankShown = 1, bankKey = \"750\", bankCleared = 0 }), fr(1, { bankShown = 2, bankKey = \"750\", bankCleared = 0 }) }";
+		let out = check(twice, "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("bank-notice-once"), "{out:?}");
+		// The bank held none of it in between (the item was taken out), or it is another item.
+		let back = "{ fr(0, {}), fr(0.5, { bankShown = 1, bankKey = \"750\", bankCleared = 0 }), fr(1, { bankShown = 2, bankKey = \"750\", bankCleared = 1 }) }";
+		assert_eq!(check(back, "{}"), Vec::<String>::new());
+		let other = "{ fr(0, {}), fr(0.5, { bankShown = 1, bankKey = \"750\", bankCleared = 0 }), fr(1, { bankShown = 2, bankKey = \"751\", bankCleared = 0 }) }";
+		assert_eq!(check(other, "{}"), Vec::<String>::new());
+	}
+
+	#[test]
 	fn a_place_that_pays_less_than_one_and_a_half_times_staying_breaks_reroute_clears_the_bar() {
 		let look = |top: f64| format!("newLook = {{ top = {top}, stay = 1.0, reason = \"leave\" }}");
 		let out = card(&look(1.4));

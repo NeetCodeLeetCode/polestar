@@ -2673,6 +2673,14 @@
    ]
   },
   {
+   "id": "fork.bankWarn",
+   "kind": "toggle",
+   "label": "Warn about quest items left in the bank",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "label:All my features off",
    "kind": "button",
    "label": "All my features off",
