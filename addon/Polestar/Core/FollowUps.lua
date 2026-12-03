@@ -14,6 +14,8 @@
 --   * it is open to the character now (QuestDB.CheckAvailable: race, class, level, prerequisites, not grey) and
 --     its level is at most the character's level plus ABOVE;
 --   * it is no timed quest, no escort the guide knows and not on the slow list (data/codex/slow-quests.json);
+--   * the route would drop it (no guide takes it), so it must measure as worth it (RoutePlan.Verdict "keep": good XP
+--     now) or measure nothing (no XP data loaded); poor or middling XP and a dungeon's quest are left;
 --   * the log keeps SPARE free places after it;
 --   * the open guide is not Free mode: there the player picks their own quests.
 -- The quest database has no group or elite flag: the level cap is what keeps group quests out.
@@ -78,6 +80,13 @@ function FollowUps.Wants(q)
 	local ctx = Q.PlayerContext(info)
 	local ok, why = Q.CheckAvailable(q, ctx, C.IsQuestCompleted, C.IsOnQuest)
 	if not ok then return false, why end
+	-- The guide does not take it, so the route will drop it (the Quest Room's "Not handed in on this route"): take it
+	-- only when its own measured XP makes it worth it (Verdict "keep") or nothing is measured (no data loaded: as before),
+	-- never poor work, middling XP or a dungeon's quest (RoutePlan.Verdict and Worth, the Room's rule).
+	local P = ns.RoutePlan
+	local group, key
+	if P and P.Verdict then group, key = P.Verdict(q) end
+	if group == "skip" or group == "dungeon" or key == "mid" then return false, "the route drops it and it is not worth it (" .. tostring(key or group) .. ")" end
 	if C.GetLogCap() - #C.GetLogQuests() < SPARE + 1 then return false, "the log is nearly full" end
 	return true
 end

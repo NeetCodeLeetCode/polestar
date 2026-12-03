@@ -37,6 +37,15 @@
 -- quest's tooltip on hover (UI.QuestTip, its second line under it), so a
 -- title or a second line cut short reads whole there.
 --
+-- Make room and Not part of your route list their quests in groups under a
+-- heading (RoutePlan.Verdict, the one reading the quest log's route icons
+-- share): Safe to abandon (no XP any more, a rare drop, low XP), Not handed in
+-- on this route (the player's call), Dungeon quests (only a dungeon run uses
+-- them) and Worth keeping (good XP). A reason is in its group's colour (grey: no
+-- XP; amber: poor value; blue: not handed in; violet: dungeon; green: good XP,
+-- the gain colour); a quest worth keeping or run only with its dungeon has a
+-- quiet Abandon button, not the red one.
+--
 -- Built on first use; colours are Theme tokens only.
 
 local ADDON, ns = ...
@@ -60,7 +69,26 @@ local WHY = {
 	skipped = L["You skipped its hand-in"],
 	unplanned = L["Not handed in on this route"],
 	grey = L["Grey: no XP any more"],
+	followup = L["Follow-up you took: not handed in"],
 }
+-- The tooltip's line under a reason that needs more words.
+local WHY_MORE = {
+	followup = L["You took it as a follow-up. No guide of your route hands it in."],
+}
+
+-- Group order, heading, and the colour of the group's heading and reasons (Theme tokens: the gain colour is green
+-- only for good XP; the arrow's pink and the On the way teal are not used).
+local GROUPS = { "skip", "off", "dungeon", "keep" }
+local HEAD = {
+	skip = L["Safe to abandon"],
+	off = L["Not handed in on this route"],
+	dungeon = L["Dungeon quests"],
+	keep = L["Worth keeping"],
+}
+local TONE = { skip = "warning", off = "npc", dungeon = "dungeon", keep = "success" }
+local TONE_GREY = "textMuted" -- a quest with no XP any more
+-- A quest the player keeps on purpose has a quiet Abandon button; the red one is for the rest.
+local QUIET = { dungeon = true, keep = true }
 
 local function build()
 	F = CreateFrame("Frame", "PolestarQuestRoom", ns.UIParent)
@@ -118,7 +146,7 @@ local function build()
 	end, { ghost = true, height = 28 })
 	F.Switch:Hide()
 
-	F.rows = {}
+	F.rows, F.heads = {}, {}
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.FAST, "out") end)
 	ns.CloseOnEscape("PolestarQuestRoom")
 	if ns.Gamepad and ns.Gamepad.Register then ns.Gamepad.Register(F, {}) end
@@ -157,15 +185,49 @@ local function dungeonButton(r, quest, right)
 end
 
 -- A Make room or Not part of your route row: its plain-word worth
--- (RoutePlan.Worth) on the row, else why the route leaves it; the tooltip
--- has both and what it gives now. -> row line, tooltip lines
-local function worthWhy(quest, status)
-	local P, _, worth, xp = ns.RoutePlan
-	if P.Worth then _, worth, xp = P.Worth(quest) end
+-- (RoutePlan.Worth, via Verdict) on the row, else why the route leaves it; the
+-- tooltip has both and what it gives now. -> row line, tooltip lines
+local function worthWhy(worth, xp, status, more)
 	local tip = { status }
 	if worth and worth ~= status then tip[2] = worth end
+	if more then tip[#tip + 1] = more end
 	if xp and xp > 0 then tip[#tip + 1] = L["%s XP"]:format(ns.Thousands(xp)) end
 	return worth or status, tip
+end
+
+-- One quest of Make room or Not part of your route, judged: -> group (RoutePlan.Verdict), the colour of its reason,
+-- the reason, its tooltip lines. status: the route's word for it (WHY), nil in Not part of your route, which gives
+-- `fallback` (its own reason) where the worth says nothing.
+local function judge(u, fallback)
+	local status = u.status
+	local group, key, worth, xp = ns.RoutePlan.Verdict(u.quest, status)
+	local tone = key == "grey" and TONE_GREY or TONE[group]
+	local base = fallback or WHY[status]
+	if status == "grey" then return group, tone, WHY.grey, { WHY.grey } end
+	if group == "dungeon" then
+		base = key == "good" and L["Good XP, if you run the dungeon"] or L["Only if you run the dungeon"]
+		worth = nil
+	end
+	local why, tip = worthWhy(worth, xp, base, WHY_MORE[status])
+	-- On the way plans the work and the hand-in of any quest in the log that no step of the guide has, when they are
+	-- near (Engine Own.hereOffRoute, Own.hereStranded): a quest to keep or to decide says so.
+	if group == "keep" or group == "off" then tip[#tip + 1] = L["Its work and hand-in show on the way when you are near them."] end
+	return group, tone, why, tip
+end
+
+-- A heading over a group of rows: its words, count and colour.
+local function heading(i)
+	local h = F.heads[i]
+	if h then return h end
+	h = W.SectionHeader(F.List.Child, { plain = true })
+	F.heads[i] = h
+	return h
+end
+
+-- The Abandon button, red for a quest to drop and quiet for one to keep.
+local function abandonStyle(button, quiet)
+	button.psDanger = not quiet
+	W.Color(button.Label, quiet and "textDim" or "danger")
 end
 
 local function row(i)
@@ -280,21 +342,58 @@ function UI.LayoutQuestRoom()
 	local top = HEAD_H + 12 + F.Hint:GetStringHeight() + 12
 	local rowW = WIDTH - PAD * 2
 	local y, guided = 0, carried and list ~= nil and #list > 0
-	for i, u in ipairs(list or {}) do
-		local r = row(i)
+	-- Make room and Not part of your route: the quests in groups, a heading over each (the order of GROUPS).
+	local judged = (mode == nil or mode == "offroute") and {} or nil
+	local order = {}
+	if judged then
+		for i, u in ipairs(list or {}) do
+			local f = mode == "offroute" and (u.ready and L["Finished: no guide of your route hands it in"] or L["Not in any guide of your route"]) or nil
+			local group, tone, why, tip = judge(u, f)
+			judged[i] = { group = group, tone = tone, why = why, tip = tip }
+		end
+		for _, g in ipairs(GROUPS) do
+			for i = 1, #(list or {}) do
+				if judged[i].group == g then order[#order + 1] = i end
+			end
+		end
+	else
+		for i = 1, #(list or {}) do order[i] = i end
+	end
+	local shownHeads, lastGroup = 0, nil
+	for n, i in ipairs(order) do
+		local u = list[i]
+		local j = judged and judged[i]
+		if j and j.group ~= lastGroup then
+			lastGroup = j.group
+			shownHeads = shownHeads + 1
+			local h = heading(shownHeads)
+			local count = 0
+			for _, k in ipairs(order) do if judged[k].group == j.group then count = count + 1 end end
+			h:ClearAllPoints()
+			h:SetPoint("TOPLEFT", F.List.Child, "TOPLEFT", 0, -y)
+			h:SetWidth(rowW)
+			W.SetSection(h, HEAD[j.group], tostring(count))
+			W.Color(h.Text, TONE[j.group])
+			h:Show()
+			y = y + W.PLAIN_SECTION_H
+		end
+		local r = row(n)
 		r:ClearAllPoints()
 		r:SetPoint("TOPLEFT", F.List.Child, "TOPLEFT", 0, -y)
 		r:SetWidth(rowW)
 		r.Title:SetText(u.title or ("#" .. u.quest))
 		r.psTip = nil
+		W.Color(r.Why, "textDim")
+		abandonStyle(r.Abandon, false)
 		if mode == "later" then
 			-- A later guide hands it in: kept, no Abandon.
 			r.Why:SetText(laterWhy(u))
 			r.Abandon:Hide()
-		elseif mode == "offroute" then
-			local why
-			why, r.psTip = worthWhy(u.quest, u.ready and L["Finished: no guide of your route hands it in"] or L["Not in any guide of your route"])
-			r.Why:SetText(why)
+		elseif j then
+			r.Why:SetText(j.why)
+			r.psTip = j.tip
+			W.Color(r.Why, j.tone)
+			abandonStyle(r.Abandon, QUIET[j.group])
 			r.Abandon:Show()
 		elseif carried then
 			local where = carriedWhy(u)
@@ -306,11 +405,6 @@ function UI.LayoutQuestRoom()
 				r.Why:SetText(where)
 			end
 			r.Abandon:SetShown(u.grey)
-		else
-			local why
-			if u.status == "grey" then why = WHY.grey else why, r.psTip = worthWhy(u.quest, WHY[u.status]) end
-			r.Why:SetText(why)
-			r.Abandon:Show()
 		end
 		-- Both lines to the Abandon button, or the row's end without it: cut short past it (the tooltip has them whole).
 		local textW = rowW - (r.Abandon:IsShown() and (r.Abandon:GetWidth() + 8) or 0)
@@ -321,6 +415,7 @@ function UI.LayoutQuestRoom()
 		r:Show()
 		y = y + ROW_H + ROW_GAP
 	end
+	for i = shownHeads + 1, #F.heads do F.heads[i]:Hide() end
 	for i = #(list or {}) + 1, #F.rows do F.rows[i]:Hide() end
 	-- Make room: every finished quest in the log, when there are any.
 	local finished = not (carried or ending) and ns.RoutePlan.Carried(true) or nil

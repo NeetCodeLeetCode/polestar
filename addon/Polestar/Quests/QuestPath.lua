@@ -12,7 +12,7 @@
 --              "skip"     the route does not hand it in and it is not worth it: grey for the character, a rare drop,
 --                         low XP for the walk. These are what the Quest Room offers to abandon.
 --       code   the reason: "now" | "future" | "opens" | "later" | "other" | "held" | "mark" | "missed" | "skipped"
---              | "unplanned" | "grey" | "rare" | "low"
+--              | "unplanned" | "followup" | "grey" | "rare" | "low"
 --       step   the step number the player counts (state "on", code "future"), else nil
 --       guide  the title of the guide that hands it in later ("later"), or of the dungeon ("dungeon")
 --       level  the character's level (code "grey")
@@ -98,12 +98,11 @@ local function compute(q)
 	local level = (C.GetPlayerInfo() or {}).level
 	local why = P.LeftOut(q, r, level)
 	if not why then return { state = "on", code = "opens" } end
-	if why == "grey" then return { state = "skip", code = "grey", level = level } end
-	local mark = D and D.QuestMark and D.QuestMark(q)
-	if mark then return { state = "dungeon", code = "mark", guide = dungeonName(mark) } end
-	local key, text, xp
-	if P.Worth then key, text, xp = P.Worth(q) end
-	if key == "rare" or key == "low" then return { state = "skip", code = key, text = text } end
+	-- The Quest Room's own grouping (Plan.Verdict): one reading for both.
+	local group, key, text, xp, mark = P.Verdict(q, why)
+	if group == "dungeon" then return { state = "dungeon", code = "mark", guide = dungeonName(mark) } end
+	if key == "grey" then return { state = "skip", code = "grey", level = level } end
+	if group == "skip" then return { state = "skip", code = key, text = text } end
 	local need = xp and ns.Levels and ns.Levels.LEVEL_XP and ns.Levels.LEVEL_XP[level]
 	return { state = "off", code = why, text = text, pct = need and need > 0 and floor(xp / need * 100 + 0.5) or nil }
 end
@@ -148,6 +147,7 @@ local OFF_WHY = {
 	missed = function() return L["The route passed its hand-in"] end,
 	skipped = function() return L["You skipped its hand-in"] end,
 	unplanned = function() return L["Not handed in on this route"] end,
+	followup = function() return L["You took it as a follow-up. No guide of your route hands it in."] end,
 }
 
 -- The sentence under the state's word.
