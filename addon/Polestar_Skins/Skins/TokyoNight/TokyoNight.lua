@@ -4,9 +4,10 @@
 -- layout and the Atlas layout alike.
 --
 -- Where the palette gives a hue, Polestar's colour meanings keep their hue:
---   * pink    the arrow's On the way line and the route's modified colour (token `faction`, which `detour` follows):
---             magenta2 #ff007c lifted until it reads on every ground;
---   * teal    the accent, which marks the On the way block and the arrow's far colour: blue1 #2ac3de;
+--   * pink    everything On the way: the arrow's line, the block, the map areas (token `faction`, which `detour`
+--             follows; the shared On the way colour rule reads it): magenta2 #ff007c lifted until it reads on
+--             every ground;
+--   * blue    the accent, the main route and the arrow's far colour: the palette's blue #7aa2f7;
 --   * green   gains, arrival and "done" (token `success`, which `arrive` follows): the palette's green #9ece6a.
 -- The palette's red is pink-red, too close to the pink above, so `danger` takes a coral red.
 --
@@ -32,12 +33,12 @@ local function check(what, ok, message)
 	end
 end
 
--- The accent: the palette's blue1, a cyan-teal (the On the way mark and the arrow read the accent).
-local ACCENT = "#2ac3de"
+-- The accent: the palette's blue, the colour of the main route (the arrow and the current goal read the accent).
+local ACCENT = "#7aa2f7"
 
 check("scheme tokyonight", Theme.RegisterScheme("tokyonight", {
 	api = 2, name = "Tokyo Night", addon = ADDON, author = "Polestar",
-	desc = "The Tokyo Night colours: blue-black grounds, lavender text, a cyan accent.",
+	desc = "The Tokyo Night colours: blue-black grounds, lavender text, a blue accent.",
 	tokens = {
 		bg = "#1a1b26f7", panel = "#1f2335fa", panelAlt = "#292e42", sidebar = "#16161e", footer = "#16161e", sky = "#24283b",
 		text = "#c0caf5", textDim = "#a9b1d6", textMuted = "#8e95ba",
@@ -51,7 +52,7 @@ check("skin tokyonight", Theme.RegisterSkin("tokyonight", {
 	name = "Tokyo Night",
 	addon = ADDON,
 	author = "Polestar",
-	desc = "The Tokyo Night colours on Polestar's own frames: blue-black grounds, a cyan accent, a pink arrow line, green gains.",
+	desc = "The Tokyo Night colours on Polestar's own frames: blue-black grounds, a blue accent, pink for On the way, green gains.",
 	base = "polestar",
 	scheme = "tokyonight",
 	tokens = {
@@ -61,7 +62,7 @@ check("skin tokyonight", Theme.RegisterSkin("tokyonight", {
 		area = "#e8c79a", achievement = "#ff9e64", dungeon = "#a98be4", experimental = "#c7a9ff", rare = "#ff8f6b",
 		-- The faint haze in a night header, in the palette's blue.
 		haze = "#7aa2f71f",
-		accent2 = "#7aa2f7",
+		accent2 = "#7dcfff",
 	},
 	arrow = "3d",
 	mapIcons = "polestar",

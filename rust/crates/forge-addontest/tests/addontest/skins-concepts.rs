@@ -10,7 +10,7 @@
 //! continent's picture, its colour following the continent, a heads-up card's rose at its foot; Lanterns'
 //! rounded window and its two lights in each mood but Plain, the window opacity on its windows alone; Sheen's
 //! bevelled, glossed glass pane and its pins
-//! in the class colour; Tokyo Night's palette: its pink on the route's modified colour, its cyan accent, its green on
+//! in the class colour; Tokyo Night's palette: its pink on the route's modified colour, its blue accent, its green on
 //! gains and arrival, and the same colours under the Atlas layout.
 
 use forge_addontest::run::root;
@@ -437,7 +437,7 @@ T.SetLayout()
 	let p = &out["pal"];
 	assert_eq!(p["bg"], "1a1b26", "the palette's night ground");
 	assert_eq!(p["text"], "c0caf5", "the palette's text");
-	assert_eq!(p["accent"], "2ac3de", "the accent the On the way mark and the arrow read, a cyan-teal");
+	assert_eq!(p["accent"], "7aa2f7", "the accent, the main route's blue");
 	assert_eq!(p["detour"], "ff74b1", "the route's modified colour and the On the way line stay pink");
 	assert_eq!(p["detour"], p["faction"], "one pink for both");
 	assert_eq!(p["success"], "9ece6a", "gains stay green");
