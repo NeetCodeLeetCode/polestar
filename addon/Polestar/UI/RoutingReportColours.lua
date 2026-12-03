@@ -17,16 +17,37 @@ local ipairs, tostring, concat = ipairs, tostring, table.concat
 
 local SEP = " \194\183 "
 
--- What a Theme token reads as in the report. The colours are the user's words: blue is the main route, pink On the way.
-local function word(token)
-	if token == "detour" then return "pink" end
-	if token == "arrow" then
-		local N = ns.Nav
-		return N and N.OwnArrowColour and N.OwnArrowColour() and "the player's own arrow colour" or "blue"
-	end
+-- The name of a colour, from what is drawn (never from what the design hopes for): the hue's name, or white, grey or black
+-- for a colour with no hue. The routing report says "pink" only when the colour is pink and "blue" only when it is blue.
+local function hueName(r, g, b)
+	local hi, lo = math.max(r, g, b), math.min(r, g, b)
+	local d = hi - lo
+	if d < 0.12 then return hi > 0.8 and "white" or hi < 0.25 and "black" or "grey" end
+	local h
+	if hi == r then h = ((g - b) / d) % 6 elseif hi == g then h = (b - r) / d + 2 else h = (r - g) / d + 4 end
+	h = h * 60
+	if h < 15 or h >= 345 then return "red" end
+	if h < 30 then return "orange" end
+	if h < 65 then return "gold" end
+	if h < 160 then return "green" end
+	if h < 195 then return "teal" end
+	if h < 255 then return "blue" end
+	if h < 290 then return "violet" end
+	return "pink"
+end
+
+-- What a Theme token reads as in the report: the colour it is drawn in now. `rgb`: a colour the surface took from the
+-- player's own setting, which the token does not hold.
+local function word(token, rgb)
+	local N, T = ns.Nav, ns.Theme
+	if token == "own" and rgb then return "the player's own colour, " .. hueName(rgb[1], rgb[2], rgb[3]) end
 	if token == "place" then return "the goals' colour, fainter" end
-	if token == "own" then return "the player's own colour" end
-	if token == "accent" then return "the accent" end
+	if token == "arrow" and N and N.RGB then
+		local own = N.OwnArrowColour and N.OwnArrowColour()
+		return (own and "the player's own arrow colour, " or "") .. hueName(N.RGB("arrow"))
+	end
+	if token == "detour" and T and T.Color then return hueName(T.Color("detour")) end
+	if token == "accent" and N and N.RGB then return "the accent, " .. hueName(N.RGB("accent")) end
 	return tostring(token)
 end
 
@@ -37,7 +58,7 @@ local function surfaceLine(e)
 		local key = tostring(item.token) .. "|" .. tostring(item.why)
 		local g = groups[key]
 		if not g then
-			g = { token = item.token, why = item.why, subjects = {} }
+			g = { token = item.token, why = item.why, rgb = item.rgb, subjects = {} }
 			groups[key] = g
 			order[#order + 1] = g
 		end
@@ -45,7 +66,7 @@ local function surfaceLine(e)
 	end
 	local parts = {}
 	for i, g in ipairs(order) do
-		parts[i] = ("%s %s%s%s"):format(concat(g.subjects, ", "), word(g.token), SEP, tostring(g.why))
+		parts[i] = ("%s %s%s%s"):format(concat(g.subjects, ", "), word(g.token, g.rgb), SEP, tostring(g.why))
 	end
 	return ("  %s (%s): %s"):format(e.surface, F.ago(e.at), concat(parts, "; "))
 end

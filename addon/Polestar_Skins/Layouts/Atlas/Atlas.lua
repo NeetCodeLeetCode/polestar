@@ -1943,6 +1943,9 @@ end
 on("guidePlace", function(name, part, width, height)
 	if name == "here" then
 		hereLook(part, true)
+		-- The caps heading is muted like the other cards'; the On the way block's colour is Polestar's (UI.WayFx.PaintLabel).
+		local Fx = P.UI and P.UI.WayFx
+		if Fx and Fx.PaintLabel then Fx.PaintLabel(part) end
 		local h = math.max(1, hereRows(part, height))
 		part:SetHeight(h)
 		local body = rawget(part, "Body")

@@ -165,6 +165,8 @@ fn the_on_the_way_block_wears_the_pink_and_gives_it_back_with_the_list_off() {
 	assert_eq!(out[1], serde_json::json!({ "bar": false, "wash": false, "edge": false, "label": false, "labelAccent": true }), "{out:?}");
 }
 
+// The report names the colour that is drawn, never the colour the design hopes for: the test world's accent is gold, so the
+// main route is "gold" in it, not "blue".
 // The report says what colour each surface got and why, and why the arrow did or did not take each row.
 #[test]
 fn the_report_says_each_surface_s_colour_and_why_and_why_the_arrow_did_not_take_a_row() {
@@ -182,8 +184,8 @@ fn the_report_says_each_surface_s_colour_and_why_and_why_the_arrow_did_not_take_
 	let guide = text(0);
 	assert!(guide.contains("Colours: On the way cues on"), "{guide}");
 	assert!(guide.contains("map areas, On the way") && guide.contains("quest 60 pink") && guide.contains("On the way work is always pink"), "{guide}");
-	assert!(guide.contains("map areas, guide and goals") && guide.contains("quest 33 blue") && guide.contains("the main route: the guide's goal"), "{guide}");
-	assert!(guide.contains("dotted line, route line") && guide.contains("walk blue") && guide.contains("not an On the way line"), "{guide}");
+	assert!(guide.contains("map areas, guide and goals") && guide.contains("quest 33 gold") && guide.contains("the main route: the guide's goal"), "{guide}");
+	assert!(guide.contains("dotted line, route line") && guide.contains("walk gold") && guide.contains("not an On the way line"), "{guide}");
 	assert!(guide.contains("guide window, On the way block") && guide.contains("pink"), "{guide}");
 	assert!(guide.contains("quest 60 (work)") && guide.contains("the arrow is not on it: Take nearby objectives is off"), "{guide}");
 	let picked = text(1);
@@ -192,4 +194,46 @@ fn the_report_says_each_surface_s_colour_and_why_and_why_the_arrow_did_not_take_
 	assert!(picked.contains("guide window, row stripe") && picked.contains("quest 60 pink"), "{picked}");
 	let took = text(2);
 	assert!(took.contains("the arrow took it") && took.contains("the arrow is on an On the way line it took"), "{took}");
+}
+
+// The route colour the player set (nav.dotColor) tints every walk and wins over the pink, as a walk colour of their own
+// does. The report said "pink" or the accent's colour for a line that was drawn white: it names what is drawn.
+#[test]
+fn the_report_names_the_route_colour_the_player_set_for_the_dotted_line() {
+	let out = run(&format!(
+		r#"
+		{AIM_OFF}
+		Polestar.Set("nav.dotColor", "white"); stub.advance(0.6)
+		emit({{ lines = report(), white = same({{ Polestar.RouteLines.WalkColor() }}, {{ 1, 1, 1 }}) }})
+		E.AimWhileHere(listRow(60)); stub.advance(1.2)
+		emit({{ lines = report(), white = same({{ Polestar.RouteLines.WalkColor() }}, {{ 1, 1, 1 }}) }})"#
+	));
+	for i in 0..2 {
+		let text = out[i]["lines"].as_array().unwrap().iter().map(|l| l.as_str().unwrap()).collect::<Vec<_>>().join("\n");
+		assert_eq!(out[i]["white"], true, "the player's colour is what is drawn: {out:?}");
+		assert!(text.contains("walk the player's own colour, white") && text.contains("nav.dotColor"), "{text}");
+		assert!(!text.contains("walk pink") && !text.contains("walk gold"), "{text}");
+	}
+}
+
+// The On the way block's header keeps the pink, and the report keeps saying the block was drawn, when a layout puts the goal
+// after the label and sets it in capitals (Atlas: "ON THE WAY  ·  → WITCHWING TALON") and mutes its colour. The window says
+// which panel it is; the label's text is not a sign of it.
+#[test]
+fn the_block_s_header_keeps_the_pink_when_a_layout_rewrites_the_label() {
+	let out = run(&format!(
+		r#"
+		{AIM_OFF}
+		local muted = {{ Polestar.Theme.Color("textMuted") }}
+		H.Label:SetText("ON THE WAY  \194\183  \226\134\146 WITCHWING TALON"); H.Label:SetTextColor(muted[1], muted[2], muted[3], 1)
+		Polestar.UI.WayFx.Fill(H)
+		emit({{ label = same({{ H.Label:GetTextColor() }}, pink), report = report() }})
+		H.Label:SetTextColor(muted[1], muted[2], muted[3], 1)
+		Polestar.UI.WayFx.PaintLabel(H)
+		emit(same({{ H.Label:GetTextColor() }}, pink))"#
+	));
+	assert_eq!(out[0]["label"], true, "the header is pink after the block paints: {out:?}");
+	let text = out[0]["report"].as_array().unwrap().iter().map(|l| l.as_str().unwrap()).collect::<Vec<_>>().join("\n");
+	assert!(text.contains("guide window, On the way block") && text.contains("bar, rule and header pink"), "{text}");
+	assert_eq!(out[1], true, "a layout that mutes the heading asks for the pink again: {out:?}");
 }

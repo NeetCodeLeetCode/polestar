@@ -1270,9 +1270,14 @@ local function recolor()
 		-- gave the arrow. A walk colour of their own wins. The routing report says which, and why.
 		local look, why
 		if kind == "walk" and Co and Co.Look then look, why = Co.Look("trail") end
+		-- A walk colour of the player's own, or the route colour they set (nav.dotColor: it tints every walk, pink or not),
+		-- is what is drawn; the report says that colour, not the one the Course would have chosen.
+		local set = kind == "walk" and (mine or RouteLines.DOT_COLORS[ns.Get("nav.dotColor")]) or nil
 		if kind == "walk" and Co and Co.Paint then
-			Co.Paint("dotted line, route line", { { subject = "walk", token = mine and "own" or look or token,
-				why = mine and "the player's own walk colour" or why or "no Course" } })
+			Co.Paint("dotted line, route line", { {
+				subject = "walk", token = set and "own" or look or token, rgb = set,
+				why = mine and "the player's own walk colour" or set and "the player's own route colour (nav.dotColor)" or why or "no Course",
+			} })
 		end
 		if mine then
 			c[1], c[2], c[3] = mine[1], mine[2], mine[3]
