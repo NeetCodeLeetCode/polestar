@@ -67,13 +67,13 @@ end
 
 // The toast's rule for a small line (OTW.Small) is off in most tests: the stub world's line is on the way, 0 s off the
 // guide's path, which the real rule takes without a toast. The tests of that rule use run_real.
-const LOUD: &str = r#"Polestar.OnTheWay.QUIET_SECS, Polestar.OnTheWay.MIN_PCT, Polestar.Detour.MIN_SECS = -1, 0, -1"#;
+const LOUD: &str = r#"Polestar.OnTheWay.QUIET_SECS, Polestar.OnTheWay.MIN_PCT = -1, 0"#;
 
-fn run(setup: &str, script: &str) -> Vec<Value> {
+pub(super) fn run(setup: &str, script: &str) -> Vec<Value> {
 	run_with(&format!("{LOUD}\n{setup}"), script)
 }
 
-fn run_real(setup: &str, script: &str) -> Vec<Value> {
+pub(super) fn run_real(setup: &str, script: &str) -> Vec<Value> {
 	run_with(setup, script)
 }
 
@@ -124,23 +124,21 @@ fn the_toast_says_what_the_arrow_took_and_why_and_asks_for_no_press() {
 	assert_eq!(out[1], json!({ "from": "auto", "toast": false, "held": 7 }), "nobody pressed: the toast goes, the arrow keeps the line");
 }
 
-// A line with little walking is taken without a toast (OTW.Small) and without the detour colour on the arrow
-// (Detour.MIN_SECS), but the window still says where the arrow leads: the arrow never points at something the window
-// does not name. The record still says why there was no toast.
+// A line with little walking is taken without a toast (OTW.Small), but the window still says where the arrow leads: the
+// arrow never points at something the window does not name. The record still says why there was no toast. The arrow
+// wears the On the way pink for a line of any size (Course.Colour): a pick-up a foot away is a line too.
 #[test]
 fn a_small_line_is_taken_without_a_toast_but_the_strip_still_says_where_the_arrow_leads() {
 	let out = run_real(
 		"",
 		r#"
 		local N = Polestar.Nav
-		local before = { N.RGB("arrow") }
+		local before = N.OnLine()
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
 		local last = Polestar.OnTheWay.Last()
-		local after = { N.RGB("arrow") }
 		emit({ from = E.RoutingState().arrowFrom, toast = toast(), told = last.told or false, why = last.quiet, strip = strip(),
-			line = Polestar.Detour.Line() ~= nil, active = Polestar.Detour.Active() ~= nil, tint = Polestar.Detour.TintsArrow(),
-			arrowSame = before[1] == after[1] and before[2] == after[2] and before[3] == after[3] })"#,
+			line = Polestar.Detour.Line() ~= nil, before = before, onLine = N.OnLine() })"#,
 	);
 	assert_eq!(out[0]["from"], "auto", "{out:?}");
 	assert_eq!(out[0]["toast"], false, "{out:?}");
@@ -148,9 +146,8 @@ fn a_small_line_is_taken_without_a_toast_but_the_strip_still_says_where_the_arro
 	assert_eq!(out[0]["why"], "10 s or less of extra walking", "{out:?}");
 	assert_eq!(out[0]["strip"], "Route now: Kobold Vermin, then Young Wolf", "the arrow leads to the vermin: the window says so: {out:?}");
 	assert_eq!(out[0]["line"], true, "{out:?}");
-	assert_eq!(out[0]["active"], false, "a line that adds under 3 s is no modified route for the colour cues: {out:?}");
-	assert_eq!(out[0]["tint"], false, "{out:?}");
-	assert_eq!(out[0]["arrowSame"], true, "the arrow keeps its colour for a pick-up a foot away: {out:?}");
+	assert_eq!(out[0]["before"], false, "on the guide: the normal colour: {out:?}");
+	assert_eq!(out[0]["onLine"], true, "a line of any size is pink: {out:?}");
 }
 
 // A pick-up has no XP to count, so the 2% rule cannot pass it: it gets no toast, whatever the walking costs. The strip
@@ -412,42 +409,68 @@ fn a_line_let_go_stays_said_for_a_moment_so_the_strip_does_not_blink() {
 		stub.advance(0.5)
 		emit({ held = E.HeldLine() ~= nil, strip = strip() })
 		stub.advance(2.5)
-		emit({ strip = strip(), active = Polestar.Detour.Active() ~= nil })"#,
+		emit({ strip = strip() })"#,
 	);
 	assert_eq!(out[0], json!({ "held": false, "strip": "Route now: Kobold Vermin, then Young Wolf" }), "{out:?}");
-	assert_eq!(out[1], json!({ "strip": false, "active": false }), "{out:?}");
+	assert_eq!(out[1], json!({ "strip": false }), "{out:?}");
 }
 
-// One colour for a modified route, its own: not the gain's green, not the arrow's gold, not its near green.
+// One colour for an On the way line, its own: not the gain's green, not the arrow's gold, not its near green. The
+// arrow's body wears it at every distance (no blend toward the near colour); the near colour stays for the arrival.
+// A colour the player gave the arrow keeps the body and shows the line on a thin ring; the map's dotted lines stay pink.
 #[test]
-fn the_modified_route_has_its_own_colour_and_the_arrow_wears_it_far_away_only() {
+fn the_on_the_way_colour_is_its_own_and_the_arrow_wears_it_at_every_distance() {
 	let out = run(
 		"",
 		r#"
-		local T, N = Polestar.Theme, Polestar.Nav
+		local T, N, A = Polestar.Theme, Polestar.Nav, Polestar.Nav.arrow
 		local function same(a, b) return math.abs(a[1] - b[1]) < 0.01 and math.abs(a[2] - b[2]) < 0.01 and math.abs(a[3] - b[3]) < 0.01 end
 		local pal = T.Palette()
 		local function c(name) return { T.Color(name) } end
-		local before = { N.RGB("arrow") }
+		local function drawn() local t = A.sheet:IsShown() and A.sheet or A.body; local r, g, b = t:GetVertexColor(); return { r, g, b } end
+		local before = drawn()
 		at(47.6, 62); at(47.6, 62)
 		stub.advance(0.5)
-		local tinted = { N.RGB("arrow") }
-		local near = { N.RGB("arrowNear") }
-		Polestar.Set("nav.arrowColor", { 0.2, 0.4, 0.9 })
-		local own = { N.RGB("arrow") }
+		local far = drawn()
+		-- 26 yd from the line (1 map % of y is 20 yd here) and on top of it.
+		at(47.6, 68.7)
+		local near = drawn()
+		local dist = N.GetDistance()
+		local nearColour = { N.RGB("arrowNear") }
+		local live = { N.LiveRGB("arrow", true) }
+		-- Let the line go (a walk away from it), give the arrow a colour of its own (and no blend toward the near colour,
+		-- so the body is that colour alone) and take the line again.
+		Polestar.Set("nav.arrowColor", { 0.2, 0.4, 0.9 }); Polestar.Set("nav.arrowNearRange", 0)
+		at(47.6, 40); at(47.6, 40); at(47.6, 62); at(47.6, 62); stub.advance(0.5)
+		local own = drawn()
+		local mine = { N.LiveRGB("arrow", true) }
+		local trail = { N.LiveRGB("arrow", false) }
+		local ring = A.LineRing()
 		emit({
 			apart = not same(c("detour"), c("success")) and not same(c("detour"), c("accent")) and not same(c("detour"), pal.arrowNear),
-			tinted = same(tinted, c("detour")), moved = not same(before, tinted),
-			nearKept = same(near, pal.arrowNear), ownWins = same(own, { 0.2, 0.4, 0.9 }),
+			moved = not same(before, far), farPink = same(far, c("detour")), near = math.floor(dist), nearPink = same(near, c("detour")),
+			nearColourKept = same(nearColour, pal.arrowNear), live = same(live, c("detour")),
+			ownBody = same(own, { 0.2, 0.4, 0.9 }), ownKept = same(mine, { 0.2, 0.4, 0.9 }), trailPink = same(trail, c("detour")),
+			ring = ring ~= nil and ring:IsShown() and same({ ring:GetVertexColor() }, c("detour")),
 		})"#,
 	);
-	assert_eq!(out[0], json!({ "apart": true, "tinted": true, "moved": true, "nearKept": true, "ownWins": true }), "{out:?}");
+	assert_eq!(out[0]["apart"], true, "{out:?}");
+	assert_eq!(out[0]["moved"], true, "{out:?}");
+	assert_eq!(out[0]["farPink"], true, "{out:?}");
+	assert_eq!(out[0]["near"], 26, "the user's distance: {out:?}");
+	assert_eq!(out[0]["nearPink"], true, "pink at 26 yd, not the near colour: {out:?}");
+	assert_eq!(out[0]["nearColourKept"], true, "{out:?}");
+	assert_eq!(out[0]["live"], true, "{out:?}");
+	assert_eq!(out[0]["ownBody"], true, "the player's own colour keeps the body: {out:?}");
+	assert_eq!(out[0]["ownKept"], true, "{out:?}");
+	assert_eq!(out[0]["trailPink"], true, "the dotted trail shows the line over the player's colour: {out:?}");
+	assert_eq!(out[0]["ring"], true, "and the ring round the arrow: {out:?}");
 }
 
-// One pink for the line the arrow holds, whatever its size: with the list on, the first row's stripe, the arrow and the
-// map's dotted trail (Nav.RGB("arrow") draws it) all wear the detour colour, also for a line too small for the toast.
+// One pink for any line the arrow leads to, whatever its size and whichever switch carries the cue: the list on or off.
+// The arrow, the map's dotted walk line and the list's stripe wear it together.
 #[test]
-fn with_the_list_on_the_arrow_and_trail_wear_the_pink_for_any_held_line_and_the_list_off_keeps_the_gate() {
+fn the_arrow_and_the_dotted_walk_line_wear_the_pink_for_any_held_line_with_the_list_on_or_off() {
 	let out = run_real(
 		LIST_ON,
 		r#"
@@ -456,25 +479,29 @@ fn with_the_list_on_the_arrow_and_trail_wear_the_pink_for_any_held_line_and_the_
 		local pink = { T.Color("detour") }
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
 		local held = E.ListHoldsArrow()
-		local on = { N.RGB("arrow") }
+		local on = { N.LiveRGB("arrow", true) }
 		local walkOn = { Polestar.RouteLines.WalkColor() }
-		local small = Polestar.Detour.Active() == nil
 		Polestar.Set("fork.onTheWayList", false); stub.advance(0.6)
-		local off = { N.RGB("arrow") }
+		local off = { N.LiveRGB("arrow", true) }
 		local walkOff = { Polestar.RouteLines.WalkColor() }
-		emit({ held = held, onPink = same(on, pink), small = small, offPink = same(off, pink), walkOn = same(walkOn, pink), walkOff = same(walkOff, pink) })"#,
+		Polestar.Set("fork.onTheWayToast", false); stub.advance(0.6)
+		local none = { N.LiveRGB("arrow", true) }
+		emit({ held = held, onPink = same(on, pink), walkOn = same(walkOn, pink), offPink = same(off, pink), walkOff = same(walkOff, pink),
+			noSwitch = same(none, pink), noSwitchLine = N.OnLine() })"#,
 	);
 	assert_eq!(out[0]["held"], true, "the list holds the arrow: {out:?}");
 	assert_eq!(out[0]["onPink"], true, "pink with the list on: {out:?}");
 	assert_eq!(out[0]["walkOn"], true, "the map's dotted walk line is pink too: {out:?}");
-	assert_eq!(out[0]["walkOff"], false, "and plain with the list off: {out:?}");
-	assert_eq!(out[0]["small"], true, "the held line is too small for the toast: {out:?}");
-	assert_eq!(out[0]["offPink"], false, "list off: the old gate keeps a small line plain: {out:?}");
+	assert_eq!(out[0]["offPink"], true, "pink with the list off too, whatever the line's size: {out:?}");
+	assert_eq!(out[0]["walkOff"], true, "{out:?}");
+	assert_eq!(out[0]["noSwitch"], false, "both switches off: the arrow keeps the guide's look: {out:?}");
+	assert_eq!(out[0]["noSwitchLine"], false, "{out:?}");
 }
 
-// The routing report says what the player sees of the modified route now, and the gates (UI/RoutingReportOnTheWay.lua).
+// The routing report says what the player sees of the modified route now, and what the arrow is on with the colour it
+// wears (UI/RoutingReportOnTheWay.lua).
 #[test]
-fn the_report_says_whether_the_strip_and_the_arrow_color_show_and_the_gates() {
+fn the_report_says_what_the_arrow_is_on_and_the_colour_it_wears_and_the_gates() {
 	let out = run(
 		"",
 		r#"
@@ -487,9 +514,9 @@ fn the_report_says_whether_the_strip_and_the_arrow_color_show_and_the_gates() {
 		stub.advance(0.5)
 		emit(cues())"#,
 	);
-	let gates = "strip held 2 s \u{b7} arrow color from -1 s of extra walking \u{b7} toast over -1 s and 0% of a level";
-	assert_eq!(out[0], format!("Route cues: none showing \u{b7} {gates}"), "{out:?}");
-	assert_eq!(out[1], format!("Route cues: showing quest 7, 0 s extra \u{b7} strip on screen \u{b7} arrow color detour \u{b7} {gates}"), "{out:?}");
+	let gates = "strip held 2 s \u{b7} toast over -1 s and 0% of a level";
+	assert_eq!(out[0], format!("Route cues: none showing \u{b7} arrow on guide, color normal \u{b7} {gates}"), "{out:?}");
+	assert_eq!(out[1], format!("Route cues: showing quest 7, 0 s extra \u{b7} strip on screen \u{b7} arrow on took, color line pink \u{b7} {gates}"), "{out:?}");
 }
 
 // On a flight nothing can be done on the way yet: the toast waits, and the record says why. Off the flight, or with
@@ -602,7 +629,7 @@ fn with_autopilot_the_strip_has_a_skip_that_puts_the_objective_away_for_good() {
 // The One On the way list on (the default). With the guide window open, the list's first row names the line the
 // arrow holds, with the detour colour's stripe: the strip and the toast do not repeat it. With Autopilot on, the close
 // on that row puts the objective away for good, as the strip's Skip does with the list off.
-const LIST_ON: &str = r#"Polestar.Set("fork.onTheWayList", true); stub.advance(0.6)"#;
+pub(super) const LIST_ON: &str = r#"Polestar.Set("fork.onTheWayList", true); stub.advance(0.6)"#;
 
 #[test]
 fn with_the_list_on_its_first_row_names_the_held_line_and_the_strip_and_toast_step_aside() {
@@ -659,10 +686,10 @@ fn skipping_the_held_row_swaps_the_arrow_the_dotted_line_and_the_colour_back_to_
 		local function same(a, b) return math.abs(a[1] - b[1]) < 0.01 and math.abs(a[2] - b[2]) < 0.01 and math.abs(a[3] - b[3]) < 0.01 end
 		local pink = {{ T.Color("detour") }}
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
-		local before = {{ from = E.RoutingState().arrowFrom, arrow = same({{ N.RGB("arrow") }}, pink), walk = same({{ Polestar.RouteLines.WalkColor() }}, pink) }}
+		local before = {{ from = E.RoutingState().arrowFrom, arrow = same({{ N.LiveRGB("arrow", true) }}, pink), walk = same({{ Polestar.RouteLines.WalkColor() }}, pink) }}
 		Polestar.UI.GuideFrame.here.Rows[1].Close:Click()
 		stub.advance(3)
-		emit({{ before = before, from = E.RoutingState().arrowFrom, arrow = same({{ N.RGB("arrow") }}, pink), walk = same({{ Polestar.RouteLines.WalkColor() }}, pink), held = Polestar.UI.WayNames() }})"#
+		emit({{ before = before, from = E.RoutingState().arrowFrom, arrow = same({{ N.LiveRGB("arrow", true) }}, pink), walk = same({{ Polestar.RouteLines.WalkColor() }}, pink), held = Polestar.UI.WayNames() }})"#
 			),
 		);
 		let o = &out[0];

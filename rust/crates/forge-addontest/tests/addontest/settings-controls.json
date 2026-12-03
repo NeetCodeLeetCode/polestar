@@ -2673,9 +2673,25 @@
    ]
   },
   {
+   "id": "fork.bankWarn",
+   "kind": "toggle",
+   "label": "Warn about quest items left in the bank",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "fork.killMark",
    "kind": "toggle",
    "label": "Skull beside the cursor on quest kill targets",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
+   "id": "fork.killPing",
+   "kind": "toggle",
+   "label": "Quiet ping when you aim at a quest kill target",
    "at": [
     "My features > Guide window and tools"
    ]

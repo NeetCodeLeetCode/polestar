@@ -60,20 +60,23 @@ local function lastLine(add)
 	add(table.concat(parts, SEP))
 end
 
--- What the player sees of the modified route now (Core/Detour.lua): the strip in the guide window and the arrow's
--- far colour, with the gates that decide them (the strip's and the toast's).
+-- What the player sees of the modified route now (Core/Detour.lua): the strip in the guide window and the colour the
+-- arrow wears (Core/Course/Colour.lua: what it is on, and the class), with the gates that decide them (the strip's and
+-- the toast's).
 local function cuesLine(add)
 	local D, OTW, RS = ns.Detour, ns.OnTheWay, UI.RouteStrip
 	if not (D and OTW and RS) then return end
 	local d = D.Line()
 	local now = "none showing"
 	if d then
-		now = ("showing quest %s, %d s extra%sstrip %s%sarrow color %s"):format(
-			tostring(d.quest), math.floor((d.secs or 0) + 0.5), SEP, RS.Wants() and "on screen" or "window closed", SEP,
-			D.TintsArrow() and "detour" or "unchanged")
+		now = ("showing quest %s, %d s extra%sstrip %s"):format(
+			tostring(d.quest), math.floor((d.secs or 0) + 0.5), SEP, RS.Wants() and "on screen" or "window closed")
 	end
-	add(("Route cues: %s%sstrip held %d s%sarrow color from %d s of extra walking%stoast over %d s and %d%% of a level"):format(
-		now, SEP, D.HOLD, SEP, D.MIN_SECS, SEP, OTW.QUIET_SECS, OTW.MIN_PCT))
+	local C = ns.Course
+	local owner, class = "?", "?"
+	if C and C.Owner then owner, class = C.Owner(), C.Colour() end
+	add(("Route cues: %s%sarrow on %s, color %s%sstrip held %d s%stoast over %d s and %d%% of a level"):format(
+		now, SEP, owner, class == "line" and "line pink" or "normal", SEP, D.HOLD, SEP, OTW.QUIET_SECS, OTW.MIN_PCT))
 end
 
 RR.AddSection("on the way", function(add)

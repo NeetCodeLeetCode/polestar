@@ -83,6 +83,15 @@ they choose keep their claims.
 what it wrote (a step, a quest, a goal kind, a line, the yards). It is a copy of the holder's last move. It does not
 depend on the log or on the claims switch. A source, the report and the Standing offer read it; nothing writes to it.
 
+## The colour
+
+`Course.Colour()` (Core/Course/Colour.lua) says whether the arrow leads to an On the way line: `"line"` or `"normal"`. It
+reads live state, so it is never out of date. `Course.Owner()` names what the arrow is on: `hold` (a corpse run), `point`
+(a point set by hand or a trip), `took` (a line the arrow took), `picked` (a row the player clicked), `guide` or `none`.
+The arrow, the map's dotted trail, the walk line of the maps and the minimap, and the list's row stripe all ask the same
+rule. A new surface that wears the pink calls `Nav.OnLine()` or `Nav.LiveRGB`. It does not keep a verdict of its own.
+The event `COURSE_COLOUR_CHANGED` tells a surface that paints once to paint again.
+
 ## Add a planned move
 
 If your change picks where the arrow or the step goes, call `Own.move` (in `Engine.lua`) or `Course.Move`. Do not

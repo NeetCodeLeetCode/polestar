@@ -19188,6 +19188,7 @@ end
 -- in Own.hereOn, which a click, a dismiss and WHILE_HERE_MOVED go by.
 function Own.wayList(all)
 	Own.wayFresh()
+	local _, lead = Engine.ArrowLine()
 	local idx, rank = {}, {}
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
@@ -19209,6 +19210,8 @@ function Own.wayList(all)
 		v.wayOff = e.way == "off" or nil
 		-- The line the arrow holds (the window marks its row; the scenario kit checks it leads the list).
 		v.wayHeld = rank[i] == Own.WAY_HELD or nil
+		-- The row the arrow leads to, taken by itself or clicked (Engine.ArrowLine): the row's stripe, with Course.Colour.
+		v.wayLead = e == lead or nil
 		-- A wide objective, worked as the player meets it (Own.hereWide): its row ranks with the work on the way now.
 		v.wayWide = Own.hereWide(e) or nil
 		out[k], at[k] = v, i
@@ -19744,7 +19747,10 @@ function Own.hereAutoAim(c, px, py)
 		Own.hereWeigh(Plan, c, px, py, nil)
 		return Own.autoNote("the " .. tostring(blocker.who) .. " planner holds the arrow")
 	end
-	if mine and (Own.autoStep ~= current or Own.autoC ~= c) then return Own.hereAutoRelease(false, "went back to the guide: its step or the continent changed") end
+	if mine and Own.autoC ~= c then return Own.hereAutoRelease(false, "went back to the guide: the continent changed") end
+	-- The guide moved to another step (a quest taken, a goal done) while the arrow holds a line: the line stays, its
+	-- scores are measured through the guide's new stops. Only a line done, gone, walked away from or skipped goes.
+	if mine and Own.autoStep ~= current then Own.autoRestop(Plan, c) end
 	local now = GetTime()
 	Own.aimSafe = not ns.Get("behavior.whileHereAim")
 	local n, m, held, limit, k = Own.hereFill(Plan, c, px, py, mine, now)
@@ -19798,6 +19804,23 @@ function Own.hereAutoAim(c, px, py)
 	if later and later > score * Own.AIM_MARGIN and secs > ns.Bar.FREE_SECS then return Own.autoNote("waiting: the path scores more after one of the guide's next stops") end
 	local took = Own.hereAutoTake(Own.autoE[first], c, m, secs, limit)
 	return Own.autoNote(took and "took the first line of the best path" or "could not aim at the first line", took)
+end
+
+-- The guide's next stops from its new live step, for the line the arrow holds (the step changed under it): the stops
+-- the line was taken through are the old step's. The first stop is the guide's own goal (not where the arrow leads
+-- now, which is the held line); the rest follow it as Own.hereFillChain lists them.
+function Own.autoRestop(Plan, c)
+	local m = 0
+	for _, p in ipairs(Own.routePoints()) do
+		if m >= Plan.AHEAD then break end
+		local pc, wx, wy = Compat().MapToWorld(p.map, p.x, p.y, p.f)
+		if pc ~= c then break end
+		m = m + 1
+		Own.autoGX[m], Own.autoGY[m], Own.autoHG[m] = wx, wy, m > 1 and p.goal or false
+	end
+	Own.autoM, Own.autoStep = m, current
+	local ok, own = pcall(findWaypoint, true)
+	if ok and own then Own.autoHead = own end
 end
 
 -- Line e becomes the arrow's aim by Own.hereAutoAim, with the m next stops of the guide in ns.StopPlanner
@@ -19889,6 +19912,27 @@ function Engine.HeldLine()
 	if d and not d.let and d.goal ~= nil and aim == d.goal then return d end
 	return nil
 end
+
+-- Whether the arrow leads to an On the way line now, the one rule Course.Colour reads (the colour of the arrow, the dotted
+-- lines and the row's stripe): "took", a line the arrow took by itself (Own.autoGoal), or "picked", a row of the list the
+-- player clicked. Never the guide's own goal: a click on a goal of the step on screen leads to the guide's stop. Not
+-- while the player is dead or on a flight: the arrow is about to lead somewhere else (a corpse run) or is hidden.
+-- Also returns the row of the list (the record Own.hereOn holds), nil for a line the list does not show now (the window
+-- on another step than the live one). Read only, a few comparisons. -> how, row
+function Engine.ArrowLine()
+	if aim == nil then return nil end
+	if aim == Own.autoGoal then
+		if (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) or (UnitOnTaxi and UnitOnTaxi("player")) then return nil end
+		return "took", Own.hereVisible() and Own.hereOf(aim) or nil
+	end
+	if not Own.hereVisible() then return nil end
+	local e = Own.hereOf(aim)
+	if e == nil then return nil end
+	local st = Own.orderOf()
+	if e.s == current or (st and e.s == st.pin) then return nil end
+	return "picked", e
+end
+
 -- forever (the Route now strip's Skip with Autopilot on, fork): the objective is never offered again on this
 -- character (Own.hereNever).
 function Engine.SkipHeldLine(forever)

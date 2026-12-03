@@ -217,9 +217,15 @@ Fork.Add({ id = "spellVerdict", group = "fixes", order = 27, label = L["Train no
 Fork.Add({ id = "questPath", group = "window", order = 45, label = L["Route icons in the quest log"],
 	help = L["Each quest in the quest log and the tracker shows an icon: on your route, later, a dungeon quest, off your route, or skip. The hover says why. Off: the older guide mark and kept text."],
 	search = "quest log, tracker, icon, route, on route, later, dungeon, off route, skip, outgrown, kept, guide mark" })
-Fork.Add({ id = "killMark", group = "window", order = 47, default = false, label = L["Skull beside the cursor on quest kill targets"],
-	help = L["While the mouse rests on a mob an open quest objective still needs, a skull with the count (3/10) shows beside the cursor. It needs no target key and no nameplates, and it never changes your raid markers. Off: nothing shows."],
+Fork.Add({ id = "killMark", group = "window", order = 47, label = L["Skull beside the cursor on quest kill targets"],
+	help = L["While the mouse rests on a mob an open quest objective still needs, a skull with the count (3/10) shows beside the cursor. It needs no target key and no nameplates, and it never changes your raid markers. In mouselook it reads the soft enemy target. Off: nothing shows."],
 	search = "skull, mouseover, kill, target, quest mob, cursor, mark, marker, count, nameplate" })
+Fork.Add({ id = "killPing", group = "window", order = 48, default = false, label = L["Quiet ping when you aim at a quest kill target"],
+	help = L["A short quiet sound, and a small pulse of the skull, the first time the mouse or the crosshair lands on a mob an open quest objective still needs. It plays once for each mob, at most once a second, and never in a fight. Works with or without the skull."],
+	search = "ping, sound, beep, chime, kill, target, quest mob, aim, crosshair, mouseover, skull" })
 Fork.Add({ id = "dungeonOffer", group = "window", order = 46, label = L["Dungeon offer answers"],
 	help = L["The dungeon card keeps your answer for each dungeon: Pick up the quests, Not this one, or Ask me later, which asks once more. Install asks whether to offer dungeons at all, and Autopilot never starts a dungeon trip by itself. Off: the card as it was."],
 	search = "dungeon, offer, heads-up, card, quests, pick up, later, group, install, setup" })
+Fork.Add({ id = "bankWarn", group = "window", order = 48, label = L["Warn about quest items left in the bank"],
+	help = L["When the current step or one of the next three needs an item that is in your bank and not in your bags, its row says so, and one notice names it. Autopilot shows the row only. Off: neither shows."],
+	search = "bank, quest item, bags, warn, left, forgot, take out, deposit, notice, step" })

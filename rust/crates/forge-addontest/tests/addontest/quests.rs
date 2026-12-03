@@ -2099,6 +2099,7 @@ fn the_kill_mark_skull_follows_the_mouse_over_a_needed_mob_and_never_calls_set_r
 		r#"
 local calls = 0
 function SetRaidTarget() calls = calls + 1 end
+Polestar.Set("fork.killPing", false)
 local exists, dead, attack = true, false, true
 function UnitExists(u) return u == "player" or (u == "mouseover" and exists) end
 function UnitIsDead() return dead end
@@ -2114,8 +2115,9 @@ local function shown() local s, t = Q.KillMarkShown() return { s, t or "" } end
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 w.progress(7, 1, 3)
 stub.advance(0.3)
+Polestar.Set("fork.killMark", false)
 over(6)
-emit(shown()) -- switch off by default
+emit(shown()) -- the switch off
 Polestar.Set("fork.killMark", true)
 over(6)
 emit(shown())
@@ -2135,7 +2137,7 @@ emit(calls)
 "#,
 		"w.complete({ 783 })",
 	);
-	assert_eq!(out[0], json!([false, ""]), "off by default");
+	assert_eq!(out[0], json!([false, ""]), "the switch off");
 	assert_eq!(out[1], json!([true, "3/10"]), "the skull with the count");
 	assert_eq!(out[2], json!([false, ""]), "a mob nothing needs");
 	assert_eq!(out[3], json!([false, ""]), "a dead mob");
@@ -2162,7 +2164,7 @@ function UnitIsDead() return false end
 function UnitCanAttack() return true end
 function UnitIsPlayer() return false end
 function GetCursorPosition() return 400, 300 end
-Polestar.Set("fork.killMark", true)
+Polestar.Set("fork.killPing", false)
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 w.progress(7, 1, 3)
 stub.advance(0.3)
@@ -2188,4 +2190,57 @@ emit({ ignored = a[1] or false, shown = shown, text = text, aimed = aimedUnit, o
 		"w.complete({ 783 })",
 	);
 	assert_eq!(out[0], json!({ "ignored": false, "shown": true, "text": "3/10", "aimed": "softenemy", "other": false, "free": "mouseover", "back": true }), "{}", out[0]);
+}
+
+// The ping (fork.killPing): one quiet sound when the aim first lands on a needed mob, once per mob, one second
+// apart at most, never in a fight, with or without the skull.
+#[test]
+fn the_kill_ping_sounds_once_per_needed_mob_a_second_apart_never_in_a_fight() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+local sounds, fight = 0, false
+function PlaySound() sounds = sounds + 1 return true end
+function UnitAffectingCombat() return fight end
+local exists = false
+function UnitExists(u) return u == "player" or (u == "mouseover" and exists) end
+function UnitIsDead() return false end
+function UnitCanAttack() return true end
+function UnitIsPlayer() return false end
+function GetCursorPosition() return 400, 300 end
+local n = 0
+local function over(npc)
+	n = n + 1
+	w.units.mouseover = npc and (w.npcGUID(npc) .. "-" .. n) or nil
+	exists = npc ~= nil
+	stub.fire("UPDATE_MOUSEOVER_UNIT")
+end
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+w.progress(7, 1, 3)
+stub.advance(0.3)
+local r = {}
+over(6); r.offByDefault = sounds
+over(nil)
+Polestar.Set("fork.killPing", true)
+stub.advance(1.2)
+over(6); r.first = sounds
+stub.fire("UPDATE_MOUSEOVER_UNIT"); r.same = sounds -- the same mob again: nothing
+over(nil); over(6); r.tooSoon = sounds -- another mob inside the second: nothing
+stub.advance(1.2)
+over(nil); over(6); r.later = sounds
+stub.advance(1.2)
+fight = true; over(nil); over(6); r.fight = sounds
+fight = false
+stub.advance(1.2)
+Polestar.Set("fork.killMark", false)
+over(nil); over(6); r.noSkull = sounds; r.skullShown = Q.KillMarkShown()
+stub.advance(1.2)
+Polestar.Set("fork.killPing", false)
+over(nil); over(6); r.off = sounds
+emit(r)
+"#,
+		"w.complete({ 783 })",
+	);
+	assert_eq!(out[0], json!({ "offByDefault": 0, "first": 1, "same": 1, "tooSoon": 1, "later": 2, "fight": 2, "noSkull": 3, "skullShown": false, "off": 3 }), "{}", out[0]);
 }

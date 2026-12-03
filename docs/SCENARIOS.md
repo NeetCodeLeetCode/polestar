@@ -33,6 +33,8 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `no-closed-giver` | The place that the Next stop card or trip names never counts a holiday quest, a quest not seen on Forever yet, or a quest left untaken at its giver at this level. |
 | `level-guide-first` | Past the open guide's top level, the Next stop card or trip names a place in the world only when it pays 1.5 times the guide for the level. |
 | `autopilot-asks-nothing` | With Autopilot's hands off, the On the way toast and the cards that ask the player to choose stay quiet. A Hardcore character keeps the card. |
+| `bank-notice-quiet` | The bank notice (`docs/BANK-WARN.md`) never shows while the player is in combat, dead, in an instance or on a flight, nor with Autopilot on. |
+| `bank-notice-once` | The bank notice never names an item twice unless the bank held none of it in between. |
 | `reroute-clears-the-bar` | A card or trip names another place only when it pays 1.5 times what staying pays, and another zone only when it pays 1.5 times the open guide's own zone. |
 | `hardcore-no-trip-by-itself` | A Hardcore character is never sent on a trip by itself. |
 | `hardcore-no-deathskip` | The arrow never leads a Hardcore character to a `die` goal. |
@@ -54,6 +56,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `list-in-walking-order` | The On the way list's rows read in walking order: the held line, the work on the way now, each later leg, then the work off the route. |
 | `arrow-line-is-a-row` | While the On the way list shows rows, the line the arrow holds is its first row. |
 | `one-place-per-line` | The Route now strip and the On the way list never both name the line the arrow holds. |
+| `arrow-colour-follows-owner` | The arrow's drawn body is pink at every distance while it leads to a line it took, and not pink on a corpse run, a point set by hand or a trip. |
 
 `HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule (the `pending` option of `SCN.rule`) runs only in a test that names it, so the default set stays green.
 
