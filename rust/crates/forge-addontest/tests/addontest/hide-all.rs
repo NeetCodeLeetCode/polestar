@@ -555,6 +555,7 @@ const SURFACES: &[(&str, &str, usize, &str, &str)] = &[
 		"the quest item, Hearthstone, target, rare and bag buttons, their holder, the step key, the target list's rows (secure) and its Polestar mark: with ns.GuideShown, changed out of combat; the step key draws nothing",
 	),
 	("Polestar/Rares/Toast.lua", "UIParent", 1, "POLESTAR_HIDDEN", "the rare card's secure Target button: let go of with the card"),
+	("Polestar/Quests/KillMark.lua", "UIParent", 1, "POLESTAR_HIDDEN", "the skull beside the cursor on a quest kill target: hidden while Polestar is"),
 	("Polestar/UI/NameTargets.lua", "UIParent", 1, "POLESTAR_HIDDEN", "the guide's clickable names (secure): hidden with the window, out of combat (in a fight their driver hides them)"),
 	(
 		"Polestar/UI/GuideFrameKindCraft.lua",

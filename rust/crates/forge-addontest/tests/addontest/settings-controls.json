@@ -2681,6 +2681,14 @@
    ]
   },
   {
+   "id": "fork.killMark",
+   "kind": "toggle",
+   "label": "Skull beside the cursor on quest kill targets",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "label:All my features off",
    "kind": "button",
    "label": "All my features off",
