@@ -173,4 +173,3 @@ fn once_the_goal_is_done_the_shared_line_costs_its_work_again_and_the_arrow_does
 	assert_eq!(r["after"], json!([false, false, false, false, false, false]), "the line is let go once nothing is shared: {r}");
 	assert!(!r["rows"][0].as_str().unwrap().contains("free"), "{r}");
 }
-
