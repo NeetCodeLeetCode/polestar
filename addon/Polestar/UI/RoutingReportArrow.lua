@@ -110,7 +110,7 @@ local function chainLines(add)
 	local aim = st and st.aim
 	local auto = from == "auto"
 	local autoText = auto and (aim and aim.held and ("holding the line of quest " .. tostring(aim.held.quest)) or "set") or ((aim and aim.on) and "none" or "none (Take nearby objectives is off)")
-	chainLine(add, 4, "an objective the arrow took", autoText, d.source == "objective")
+	chainLine(add, 4, "an On the way line the arrow took", autoText, d.source == "objective")
 	local wp = guideGoal()
 	chainLine(add, 5, "the guide's own goal", wp and goalText(wp) or "none", d.source == "guide")
 	if target == nil then

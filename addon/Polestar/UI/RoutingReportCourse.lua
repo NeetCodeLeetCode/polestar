@@ -59,7 +59,7 @@ end
 RR.AddSection("Course", function(add)
 	local C = ns.Course
 	if not (C and C.Log) then return end
-	add(("Course: log %s, one planner holds the arrow %s"):format(F.onOff(C.On()), F.onOff(C.ClaimsOn())))
+	add(("Course: log %s, claims %s (one planner at a time holds the arrow)"):format(F.onOff(C.On()), F.onOff(C.ClaimsOn())))
 	local head = C.Head and C.Head()
 	if head then
 		local at = {}

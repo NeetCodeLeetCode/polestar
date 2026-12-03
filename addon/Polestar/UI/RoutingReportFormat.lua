@@ -5,7 +5,8 @@
 --   F.clock(seconds) -> "5:35"              F.ago(at) -> "312 s ago" | "5:12 ago" | "just now" (at: GetTime)
 --   F.yards(n) -> "1052 yd"                 F.percent(n) -> "18.2%"
 --   F.point(map, x, y, f) -> "The Barrens (map 1413 @52.10,31.40 live)"   the place as a guide writes it, with its name
---   F.straight(map, x, y, f) -> yards | nil   the straight distance from the player to a point, on one continent
+--   F.straight(map, x, y, f) -> yards | nil, why   the straight distance from the player to a point, on one continent;
+--                                                  why: "another continent" or "no position" when there is none
 --   F.travel(map, x, y, f) -> seconds | nil   the travel planner's estimate to a point
 --   F.away(map, x, y, f) -> "45 yd straight, 8 s by the planner" | nil
 
@@ -52,10 +53,11 @@ end
 
 function F.straight(map, x, y, f)
 	local C = ns.Compat
-	if not (C and C.GetPlayerWorldPosition and C.MapToWorld and map and x and y) then return nil end
+	if not (C and C.GetPlayerWorldPosition and C.MapToWorld and map and x and y) then return nil, "no position" end
 	local pc, px, py = C.GetPlayerWorldPosition()
 	local c, wx, wy = C.MapToWorld(map, x, y, f)
-	if not (pc and c and pc == c) then return nil end
+	if not (pc and c) then return nil, "no position" end
+	if pc ~= c then return nil, "another continent" end
 	return sqrt((wx - px) ^ 2 + (wy - py) ^ 2)
 end
 
@@ -66,9 +68,10 @@ function F.travel(map, x, y, f)
 end
 
 function F.away(map, x, y, f)
-	local d, secs = F.straight(map, x, y, f), F.travel(map, x, y, f)
+	local d, why = F.straight(map, x, y, f)
+	local secs = F.travel(map, x, y, f)
 	local parts = {}
-	if d then parts[#parts + 1] = F.yards(d) .. " straight" else parts[#parts + 1] = "another continent or no position" end
+	if d then parts[#parts + 1] = F.yards(d) .. " straight" else parts[#parts + 1] = why or "no position" end
 	if secs then parts[#parts + 1] = ("%d s (%s) by the travel planner"):format(floor(secs + 0.5), F.clock(secs)) end
 	return table.concat(parts, ", ")
 end

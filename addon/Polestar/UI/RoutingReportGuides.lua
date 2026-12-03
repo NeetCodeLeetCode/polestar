@@ -53,7 +53,7 @@ end
 -- One guide change or step change without its time. The change blocks and the session log (Polestar_SessionLog)
 -- write an entry with these.
 function RR.GuideChangeText(e)
-	return tail({ ("%s to %s"):format(e.from or "no guide", e.to or "no guide") }, e)
+	return tail({ ("from %s to %s"):format(e.from or "no guide", e.to or "no guide") }, e)
 end
 
 function RR.StepChangeText(e)

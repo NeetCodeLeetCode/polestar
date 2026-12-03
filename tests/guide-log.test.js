@@ -185,7 +185,7 @@ test('the report says who moved the guide and the steps, and where from', () => 
 		Polestar.Fire("STEP_CHANGED", 134)`);
 	const text = lines.join('\n');
 	assert.ok(text.includes('Who moved things: guide changes: 1 by you (a click) · step changes: 1 by the addon on its own'), text);
-	const g = lines.find((l) => l.includes('no guide to lookup/pickup/ruins-of-lordaeron'));
+	const g = lines.find((l) => l.includes('from no guide to lookup/pickup/ruins-of-lordaeron'));
 	assert.ok(g && g.includes('you (a click) via Core/Engine.lua:11940 SelectTab < UI/GuideFrameTabs.lua:46'), g);
 	const s = lines.find((l) => l.includes('step 134') && l.includes('the addon on its own'));
 	assert.ok(s && s.includes('via Core/Engine.lua:11621 evaluate'), s);
