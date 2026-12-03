@@ -6,7 +6,7 @@ use std::path::Path;
 /// our experimental guides inside it since 0.4.3), our guides, the walking router and maps, and the settings
 /// window and the quest-log modes, Free mode and the finished-quest planner (loaded on demand; all committed).
 pub const RELEASE_ADDONS: [&str; 5] = ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options"];
-/// Our ten skins and the Atlas layout, one folder loaded on demand with the first one used or listed (#3507:
+/// Our eleven skins and the Atlas layout, one folder loaded on demand with the first one used or listed (#3507:
 /// their own folders before 0.4.3; not in the settings folder, so a player on one of them never loads the
 /// settings for it); shipped when present (committed), right after the settings.
 pub const SKINS: &str = "Polestar_Skins";

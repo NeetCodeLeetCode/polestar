@@ -126,7 +126,7 @@ for _, key in ipairs(T.SKIN_ORDER) do
 end
 -- Our skins (Polestar_Skins): the guide kinds' parts painted in each.
 out.own = {}
-for _, key in ipairs({ "vellum", "lumen", "beacon", "aurora", "hairline", "umbra", "waymark", "lanterns", "sheen", "atlas" }) do
+for _, key in ipairs({ "vellum", "lumen", "beacon", "aurora", "hairline", "umbra", "waymark", "lanterns", "sheen", "tokyonight", "atlas" }) do
 	Polestar.Set("ui.skin", key)
 	out.own[key] = { registered = T.SkinInfo(key) ~= nil, kind = kindSkins() }
 end
@@ -166,7 +166,7 @@ for _, key in ipairs(T.SKIN_ORDER) do
 	Polestar.Set("ui.skin", key)
 	out.pair[key] = pairSkins()
 end
-for _, key in ipairs({ "vellum", "lumen", "beacon", "aurora", "hairline", "umbra", "waymark", "lanterns", "sheen", "atlas" }) do
+for _, key in ipairs({ "vellum", "lumen", "beacon", "aurora", "hairline", "umbra", "waymark", "lanterns", "sheen", "tokyonight", "atlas" }) do
 	Polestar.Set("ui.skin", key)
 	out.pair[key] = pairSkins()
 end
@@ -212,14 +212,14 @@ fn switching_the_skin_restyles_the_flight_timer_and_every_polestar_frame_live_13
 	// A paired guide's two skill meters (UI/GuideFrameKindCraft.lua): both rows shown, their names in the skill colour and
 	// their bars' tracks in the progress wash of the skin in use, in every look.
 	let pair = out["pair"].as_object().unwrap();
-	assert_eq!(pair.len(), 16, "every look swept");
+	assert_eq!(pair.len(), 17, "every look swept");
 	for (key, p) in pair {
 		assert_eq!(p, &json!({ "shown": true, "name": [true, true], "track": [true, true] }), "{key}: the paired guide's meters painted in it");
 	}
 	assert_ne!(skins["polestar"]["wash"], skins["hearth"]["wash"], "the skins' hover washes differ");
 	assert!(skins["polestar"]["item"] != json!(false), "the quest item button was built");
 	let own = out["own"].as_object().unwrap();
-	assert_eq!(own.len(), 10, "every skin of Polestar_Skins swept");
+	assert_eq!(own.len(), 11, "every skin of Polestar_Skins swept");
 	for (key, s) in own {
 		assert_eq!(s["registered"], true, "{key}: registered");
 		for (name, skin) in s["kind"].as_object().unwrap() {

@@ -1631,7 +1631,7 @@ end` : ''}`;
 const LOOKS = ['polestar', 'hearth', 'halo', 'forever', 'blizzard', 'classic'];
 // The dungeon kind (docs/DESIGN.md, "The Guide Window" and "The Dungeon Tracker"): every built-in look,
 // Polestar's own and Polestar_Skins' (loaded whole for the scene).
-const ALL_LOOKS = [...LOOKS, 'atlas', 'aurora', 'beacon', 'hairline', 'lanterns', 'lumen', 'sheen', 'umbra', 'vellum', 'waymark'];
+const ALL_LOOKS = [...LOOKS, 'atlas', 'aurora', 'beacon', 'hairline', 'lanterns', 'lumen', 'sheen', 'tokyonight', 'umbra', 'vellum', 'waymark'];
 const SKINS_ADDON = ['Polestar_Skins'];
 // Polestar_Skins registers its skins and the Atlas layout when Polestar loads installed skins (as the
 // settings' list does). A skin's preset names settings of the route lines, the arrow and the pins, whose

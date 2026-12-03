@@ -19,6 +19,7 @@ pub(crate) const SKINS: &[(&str, &str, &[&str])] = &[
 	("waymark", "Polestar", &[]),
 	("lanterns", "Polestar", &["forge", "tidepool", "glade", "hoarfrost", "duskrose", "starfall", "ashen", "highsun", "gloam", "plain"]),
 	("sheen", "Polestar", &[]),
+	("tokyonight", "Polestar", &[]),
 ];
 
 /// Polestar and the folder that holds our skins.
