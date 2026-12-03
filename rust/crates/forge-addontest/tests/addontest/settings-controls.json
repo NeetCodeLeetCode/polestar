@@ -2689,6 +2689,14 @@
    ]
   },
   {
+   "id": "fork.killPing",
+   "kind": "toggle",
+   "label": "Quiet ping when you aim at a quest kill target",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "label:All my features off",
    "kind": "button",
    "label": "All my features off",

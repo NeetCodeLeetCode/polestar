@@ -77,6 +77,7 @@ return {
 		["fork.dungeonOffer"] = { probe = on("dungeonOffer") },
 		["fork.bankWarn"] = { probe = on("bankWarn") },
 		["fork.killMark"] = { probe = on("killMark") },
+		["fork.killPing"] = { probe = on("killPing") },
 		["My features:All my features off"] = { press = true, probe = count },
 		["My features:Back to the defaults"] = { press = true, prepare = function() Polestar.Set("fork.routePicks", false) end, probe = count },
 	},

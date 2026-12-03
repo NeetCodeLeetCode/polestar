@@ -78,6 +78,7 @@
 	"fork.holdOnFlights",
 	"fork.holdWhenBusy",
 	"fork.killMark",
+	"fork.killPing",
 	"fork.landSpeed",
 	"fork.liveOrder",
 	"fork.menuGroups",
