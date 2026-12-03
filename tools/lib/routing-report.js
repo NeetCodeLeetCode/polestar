@@ -73,7 +73,8 @@ function classifyKind(text) {
 	if (t.startsWith("the guide's own")) return 'guide';
 	if (t.startsWith('your own waypoint')) return 'waypoint';
 	if (t.startsWith('a point set')) return 'point';
-	if (t.startsWith('an objective')) return 'objective';
+	// Builds before 2026-12-03 wrote "an objective the arrow took"; the window calls it On the way.
+	if (t.startsWith('an objective') || t.startsWith('an on the way')) return 'objective';
 	if (t.startsWith('a trip')) return 'trip';
 	if (t.includes('corpse') || t.includes('held on a point')) return 'held';
 	if (t.includes('row') || t.includes('click') || t.includes('waypoint') || t.includes('picked')) return 'picked';

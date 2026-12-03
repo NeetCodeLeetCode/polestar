@@ -7,7 +7,7 @@
 --         trip       a place the player asked to be taken to (Nav.StartTrip): a Next stop, a trainer, a dungeon
 --         waypoint   a point the player picked on a map or with /way
 --         point      any other point a card or a button set by hand (Nav.SetTarget) that is no trip
---         objective  an objective line the arrow took by itself (Take nearby objectives)
+--         objective  an On the way line the arrow took by itself (Take nearby objectives); older builds wrote "an objective"
 --         picked     a goal the player picked by a row, a click or a waypoint key
 --         guide      the guide's own next goal
 --   Nav.ArrowLog.Entries() -> { entry, ... }   oldest first; an entry is a Describe table plus
@@ -52,7 +52,7 @@ local TEXT = {
 	held = "held on a point (the way back to a corpse)",
 	waypoint = "your own waypoint (a point you picked)",
 	point = "a point set by a card or a button, not a trip",
-	objective = "an objective the arrow took by itself (Take nearby objectives)",
+	objective = "an On the way line the arrow took by itself (Take nearby objectives)",
 	picked = "a goal picked by a row, a click or a waypoint key",
 	guide = "the guide's own next goal",
 }

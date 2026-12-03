@@ -80,3 +80,18 @@ test('the Course line says what its two switches mean', () => {
 	const line = lineWith(out.text, 'Course: log ');
 	if (line) assert.ok(/claims (on|off) \(one planner at a time holds the arrow\)/.test(line), line);
 });
+
+test('chain 4 and the arrow log name a line the arrow took as On the way, and the report tool reads both names', () => {
+	const [out] = run(`
+		uistub.setGuide(uistub.elwynn, 3)
+		Polestar.Engine.RoutingState = function()
+			return { reorder = { on = false, live = 3, take = 20, switch = 30, release = 5 },
+				aim = { on = true, limit = 15, trigger = 3, release = 1.5, margin = 1.3, free = 3 }, arrowFrom = "auto" }
+		end
+		emit({ text = report(), source = N.ArrowLog.Describe({ label = "Kobold Vermin", map = 1429, x = 50, y = 50 }).text })`);
+	assert.ok(lineWith(out.text, 'Arrow chain 4, an On the way line the arrow took'), out.text);
+	assert.ok(!out.text.includes('an objective the arrow took'), out.text);
+	const { classifyKind } = require('../tools/lib/routing-report');
+	assert.equal(classifyKind(out.source), 'objective', out.source);
+	assert.equal(classifyKind('an objective the arrow took by itself (Take nearby objectives)'), 'objective', 'reports of older builds');
+});
