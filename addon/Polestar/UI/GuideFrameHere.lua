@@ -215,6 +215,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			here.Rows[i].psView, here.Rows[i].psOff = nil, nil
 			here.Rows[i]:Hide()
 		end
+		here.psWay = list[1] ~= nil
 		here.Label:SetText(list[1] and (UI.WayLabel and UI.WayLabel() or L["While you're here"]) or L["Timed quest"])
 		-- The panel slides in when it comes; rows coming and going inside it do not.
 		local fresh = here.psKey == nil

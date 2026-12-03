@@ -89,6 +89,7 @@ The user's rule (2026-12-03): blue is the main route, pink always means On the w
 
 - A corpse run, a point set by hand, a trip, the guide's own goal and a click on it use the blue. So do death and a flight, while the list hides its rows.
 - A color the player gave the arrow (`nav.arrowColor`) keeps the arrow's body. The line then shows on a thin ring round the arrow, and on the map's dotted lines. A color the player gave a surface of its own (`nav.walkColor`, a `nav.dotColor` tint) wins on that surface.
+- "Blue" is the arrow's color, whatever the scheme makes it: gold in Dusk, blue in Tokyo Night. The routing report names the color that is drawn.
 - With both switches off (`fork.onTheWayToast`, `fork.onTheWayList`) the maps and the panel keep the older accent.
 - Green marks gains only. Dimmed rows are off the route.
 
@@ -99,3 +100,5 @@ The map layers draw the area of the line the arrow leads to from the list's lead
 ## In the Atlas layout
 
 Atlas puts the list on a card above the window with one line a row. A row keeps its second line (`waySub`, "On your way, 12 s more") under the first, because that line is the list's point. A row with no such line, and every row of Polestar's own While you're here list, keeps Atlas's one line. Right-click still dismisses a row. The check is `Core.wayLine` in `Polestar_Skins/Layouts/Atlas/Atlas.lua`; the test is in `tests/atlas-cards.test.js`.
+
+The card's heading keeps the pink of the On the way block: Atlas sets its caps heading in the muted color, then asks `UI.WayFx.PaintLabel` for the pink, so the heading is the same color whichever painted last.

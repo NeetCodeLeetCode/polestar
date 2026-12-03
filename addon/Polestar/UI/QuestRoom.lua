@@ -77,7 +77,7 @@ local WHY_MORE = {
 }
 
 -- Group order, heading, and the colour of the group's heading and reasons (Theme tokens: the gain colour is green
--- only for good XP; the arrow's pink and the On the way teal are not used).
+-- only for good XP; the On the way pink is not used).
 local GROUPS = { "skip", "off", "dungeon", "keep" }
 local HEAD = {
 	skip = L["Safe to abandon"],

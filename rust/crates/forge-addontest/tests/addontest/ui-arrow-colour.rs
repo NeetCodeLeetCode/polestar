@@ -143,3 +143,27 @@ fn a_walk_colour_of_the_players_own_stays_on_the_walk_line() {
 		emit({ pink = isPink(), walkOwn = same({ r, g, b }, { 0.1, 0.8, 0.8 }) })"#);
 	assert_eq!(out[0], json!({ "pink": true, "walkOwn": true }), "{out:?}");
 }
+
+// A row the player clicked is not an On the way line while the player is dead or on a flight, as a line the arrow took by
+// itself is not (Engine.ArrowLine, one rule for both): the arrow is hidden or about to lead to the corpse, and the maps'
+// dotted lines must not stay pink under it.
+#[test]
+fn a_clicked_row_is_not_pink_while_dead_or_on_a_flight() {
+	let out = run(r#"
+		Polestar.Set("behavior.whileHereAim", false); stub.advance(0.6)
+		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
+		E.AimWhileHere(1); stub.advance(1.2)
+		emit(snap("clicked row"))
+		local taxi = UnitOnTaxi
+		UnitOnTaxi = function() return true end; stub.advance(1.2)
+		emit(snap("on a flight"))
+		UnitOnTaxi = taxi; stub.advance(1.2)
+		emit(snap("landed"))
+		local alive = UnitIsDeadOrGhost
+		UnitIsDeadOrGhost = function() return true end; stub.advance(1.2)
+		emit(snap("dead"))
+		UnitIsDeadOrGhost = alive; stub.advance(1.2)
+		emit(snap("alive"))"#);
+	let rows: Vec<_> = out.iter().map(|o| (o["at"].as_str().unwrap(), o["walk"].as_bool().unwrap(), o["owner"].as_str().unwrap())).collect();
+	assert_eq!(rows, vec![("clicked row", true, "picked"), ("on a flight", false, "guide"), ("landed", true, "picked"), ("dead", false, "guide"), ("alive", true, "picked"),], "{out:?}");
+}
