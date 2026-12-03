@@ -1161,3 +1161,34 @@ fn the_on_the_way_card_names_the_guides_goal_and_nothing_while_the_arrow_is_else
 	);
 	assert_eq!(out, vec![json!(["Young Wolf", [V, "none"], "none"])]);
 }
+
+// The worth-it bar (fork.worthIt, Own.worthBar): off-route work is worth the walk when it scores 1.5 times the route's own
+// XP a minute (Own.routeRate: the XP the guide's next steps hand in over the minutes of their walk and work). Here the
+// route hands in two quests at the wolves, and the vermin sit about 33 s off the way.
+const HAND_INS: &str = r#"{ title = "Hand in", goals = { { t = "turnin", quest = 33, title = "Q33", npc = 533, map = 1429, x = 47.6, y = 85 }, { t = "turnin", quest = 60, title = "Q60", npc = 560, map = 1429, x = 47.6, y = 85 } } },"#;
+const WORTH_ON: &str = r#"Polestar.Set("fork.worthIt", true); flush()"#;
+const WORTH_WALK: &str = "at(47.6, 60)\nat(47.6, 66)\nat(47.6, 68)\nflush()\nemit({ wp(), (E.RoutingState().aim or {}).worth or false })";
+
+#[test]
+fn with_the_worth_it_bar_the_arrow_takes_work_off_the_route_that_pays_more_than_the_route() {
+	let g = guide("", OFF_THE_WAY, HAND_INS);
+	let xp = format!("{XP}; XP[33], XP[60] = 10, 10");
+	// Worth 10 percent of a level for about a minute of walk and work: far more than the route's own pace.
+	let rich = run(&g, &format!("{ON}\n{xp}; XP[7] = 40\n{WORTH_ON}"), WORTH_WALK);
+	assert_eq!(rich[0][0], json!(V), "{rich:?}");
+	assert!(rich[0][1].as_f64().is_some_and(|b| b > 0.0), "the bar comes from the route's rate: {rich:?}");
+	// The same line under the fixed bars: 33 s is over the 15 s limit.
+	let fixed = run(&g, &format!("{ON}\n{xp}; XP[7] = 40"), WORTH_WALK);
+	assert_eq!(fixed[0][0], json!("1:1"), "{fixed:?}");
+	// Worth a quarter of a percent: under the route's own pace, the arrow stays with the guide.
+	let poor = run(&g, &format!("{ON}\n{xp}; XP[7] = 1\n{WORTH_ON}"), WORTH_WALK);
+	assert_eq!(poor[0][0], json!("1:1"), "{poor:?}");
+}
+
+#[test]
+fn with_the_worth_it_bar_and_no_known_xp_on_the_route_the_fixed_bars_hold() {
+	let g = guide("", OFF_THE_WAY, HAND_INS);
+	// The route's hand-ins have no known XP: the route's rate is a guess, so no bar comes from it.
+	let out = run(&g, &format!("{ON}\n{XP}; XP[7] = 40\n{WORTH_ON}"), WORTH_WALK);
+	assert_eq!(out[0], json!(["1:1", false]), "{out:?}");
+}

@@ -19574,7 +19574,7 @@ end
 -- A hand-in's or a pick-up's value: the seconds of extra walking its line allows (e.budget) as a value at
 -- AIM_TRIGGER, so a path of it alone reaches the trigger at that many seconds.
 function Own.hereStopValue(e)
-	return ((e.budget or 0) + Own.AIM_FLOOR) * Own.AIM_TRIGGER / 60
+	return ((e.budget or 0) + Own.AIM_FLOOR) * (Own.aimT or Own.AIM_TRIGGER) / 60
 end
 
 function Own.hereValue(e, now)
@@ -19658,6 +19658,16 @@ function Own.hereFill(Plan, c, px, py, mine, now)
 	local m, n, held = 0, 0, nil
 	local shown = Own.orderOf().pin
 	local limit = tonumber(ns.Get("behavior.whileHereAimSeconds")) or 15
+	-- The worth-it bar (fork.worthIt, Own.worthBar): the score a path needs, from the route's own XP a minute. A held line
+	-- keeps the bar it was taken at, so a step of the route under it does not hand it back. With a bar, each line's own
+	-- seconds say what it is worth (Own.worthAllow), so the limit is only the walk that is right on the way.
+	local bar
+	if mine then bar = Own.autoTookBar else bar = Own.worthBar(c) end
+	Own.aimT, Own.aimR = Own.AIM_TRIGGER, Own.AIM_RELEASE
+	if bar then
+		Own.aimT, Own.aimR, limit = bar, bar / 2, ns.Bar.FREE_SECS
+	end
+	Own.aimBar = bar
 	if mine then
 		m = Own.autoM
 		for k = 1, m do Plan.gx[k], Plan.gy[k], Own.autoGG[k] = Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] end
@@ -19681,6 +19691,7 @@ function Own.hereFill(Plan, c, px, py, mine, now)
 				-- A held line keeps its place a little past the seconds that took it (Own.AIM_HOLD_SLACK): the player runs
 				-- near it and a step farther would hand it back, and a step nearer take it again, at every poll.
 				local allow = e.kind ~= "work" and e.budget or nil
+				if bar and e.kind == "work" then allow = Own.worthAllow(Plan.value[n], Own.hereWork(e, now), bar) end
 				-- A line the arrow took through a longer path (a work line that scored only as the first stop of a hand-in's
 				-- path) keeps that path's seconds, so it scores at least as long as the path that took it: else the other
 				-- stop's own allowance dropped back and the arrow gave the line up and took it again, at every poll.
@@ -19939,7 +19950,7 @@ function Own.hereAutoAim(c, px, py)
 		local keep = Plan.score[held]
 		-- No score: no path of the line fits the seconds limit any more (the line's own seconds, with the slack).
 		if not keep then return Own.hereAutoRelease(false, "went back to the guide: the held line's detour is over the seconds limit") end
-		if keep < Own.AIM_RELEASE and Plan.secs[held] > ns.Bar.FREE_SECS then
+		if keep < Own.aimR and Plan.secs[held] > ns.Bar.FREE_SECS then
 			return Own.hereAutoRelease(false, "went back to the guide: the held line no longer scores enough")
 		end
 		if first ~= held and score >= keep * Own.AIM_MARGIN and Own.hereAutoTake(Own.autoE[first], c, m, secs, limit) then
@@ -19949,7 +19960,7 @@ function Own.hereAutoAim(c, px, py)
 	end
 	if n == 0 then return Own.autoNote("no objective lines to weigh") end
 	if not first then return Own.autoNote("no path of lines fits the seconds limit") end
-	if not (score >= Own.AIM_TRIGGER or secs <= ns.Bar.FREE_SECS) then return Own.autoNote("the best path scores under the trigger") end
+	if not (score >= Own.aimT or secs <= ns.Bar.FREE_SECS) then return Own.autoNote("the best path scores under the trigger") end
 	-- Cheaper on the way later (after one of the guide's next stops): wait for it, unless this one is on the way anyway.
 	if later and later > score * Own.AIM_MARGIN and secs > ns.Bar.FREE_SECS then return Own.autoNote("waiting: the path scores more after one of the guide's next stops") end
 	local took = Own.hereAutoTake(Own.autoE[first], c, m, secs, limit)
@@ -19981,7 +19992,7 @@ function Own.hereAutoTake(e, c, m, secs, limit)
 	if not Own.move("aim", "aim", e.goal, "took a line", function() return Own.hereAimAt(e) end, function() return Own.autoGoal ~= nil end, Own.autoDetail(e)) then return false end
 	local Plan = ns.StopPlanner
 	Own.autoGoal, Own.autoStep, Own.autoC, Own.autoM, Own.autoMinD, Own.autoKind = e.goal, current, c, m, nil, e.kind
-	Own.autoTookSecs, Own.autoTookLimit = secs, limit
+	Own.autoTookSecs, Own.autoTookLimit, Own.autoTookBar = secs, limit, Own.aimBar
 	for k = 1, m do Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] = Plan.gx[k], Plan.gy[k], Own.autoGG[k] end
 	Own.autoHead = head
 	Own.onTheWayTook(e)
@@ -20317,7 +20328,7 @@ end
 function Own.hereAutoRelease(cool, why, walked)
 	local goal = Own.autoGoal
 	if cool and goal then Own.hereAutoRest(goal, walked) end
-	Own.autoGoal, Own.autoMinD, Own.autoTookSecs = nil, nil, nil
+	Own.autoGoal, Own.autoMinD, Own.autoTookSecs, Own.autoTookBar = nil, nil, nil, nil
 	Own.move("aim", "aim", nil, why, function() aim = nil end, nil, Own.autoDetail())
 	if ns.OnTheWay then ns.OnTheWay.Let(why) end
 	return Own.autoNote(why or "went back to the guide", true)
@@ -20327,6 +20338,7 @@ end
 -- and the guide's next stops it kept (Engine.Recalibrate).
 function Own.autoReset()
 	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM, Own.autoHead, Own.autoTookSecs = nil, nil, nil, 0, nil, nil
+	Own.autoTookBar = nil
 	if ns.OnTheWay then ns.OnTheWay.Reset() end
 	for i = 1, Own.hereAllN do Own.hereAll[i].aimAt, Own.hereAll[i].workAt = nil, nil end
 	for i = 1, Own.hereOnN do Own.hereOn[i].aimAt, Own.hereOn[i].workAt = nil, nil end
@@ -20416,21 +20428,28 @@ end
 -- The quest ids a step's open goals touch, and whether every open goal of the step can be done
 -- now, from world position c: -> entry x, y, exit x, y, `ready`, the XP the step pays and the
 -- seconds its work takes (Own.orderPoints); nil when the step cannot move.
-function Own.orderPoints(s, c, quests)
+function Own.orderPoints(s, c, quests, loose)
 	local step = guide.steps[s]
-	if step.when ~= nil or step.skipto ~= nil or not Own.lookable(s) or Own.groupPending(step) or Own.dungeonPending(step) then return nil end
+	if not loose and (step.when ~= nil or step.skipto ~= nil or not Own.lookable(s) or Own.groupPending(step) or Own.dungeonPending(step)) then return nil end
 	local C, ex, ey, ox, oy, ready = Compat(), nil, nil, nil, nil, true
 	local Score = ns.Course.Score
-	local accepted, xp, kills, ends = {}, 0, 0, 0
+	local accepted, xp, kills, ends, known = {}, 0, 0, 0, 0
 	for q in pairs(quests) do quests[q] = nil end
 	for g, goal in ipairs(step.goals) do
-		if Own.orderOpen(s, g, goal) then
-			if not Own.ORDER_KINDS[goal.t] or goal.escort or goal.limit or goal.group or goal.either then return nil end
+		-- Loose (Own.routeRate, which only measures): a goal the reorder cannot move is left out, and a trip ends the window.
+		local open, moves = Own.orderOpen(s, g, goal), Own.orderMoves(goal)
+		if open and loose and Own.ROUTE_TRIPS[goal.t] then return nil end
+		if open and (moves or not loose) then
+			if not moves then return nil end
 			local q = goal.quest
 			local kind = goal.t
 			local k, n = Score.Units(kind, goal.count)
 			kills, ends = kills + k, ends + n
-			if kind == "turnin" and q then xp = xp + (Own.questXp(q) or Own.AIM_NEUTRAL / 100 * (player.xpMax or 0)) end
+			if kind == "turnin" and q then
+				local real = Own.questXp(q)
+				if real then known = known + 1 end
+				xp = xp + (real or Own.AIM_NEUTRAL / 100 * (player.xpMax or 0))
+			end
 			if q then
 				quests[q] = true
 				if goal.t == "accept" then
@@ -20448,8 +20467,73 @@ function Own.orderPoints(s, c, quests)
 			end
 		end
 	end
-	if not ex then return nil end
-	return ex, ey, ox, oy, ready, xp, Score.Work(kills, ends)
+	-- Loose, a step with no place of its own (a note, a level wait) is passed over: false, the window goes on.
+	if not ex then return not loose and nil end
+	return ex, ey, ox, oy, ready, xp, Score.Work(kills, ends), known
+end
+
+-- The route's own XP a minute (fork.worthIt): the XP the guide's next steps hand in (at most ROUTE_RATE_STEPS, from the
+-- live step, as the step reorder reads them: Own.orderPoints) over the minutes of their walk and work, in percent of a
+-- level a minute, the unit of the planner's scores. Measured from the live step, not from the player, so it changes
+-- only with the step, the quest log or the level. Sure only when ROUTE_RATE_SURE hand-ins of the window have a known
+-- XP: a guess is no bar to weigh off-route work against. -> rate or nil, how many hand-ins have a known XP.
+Own.ROUTE_RATE_STEPS, Own.ROUTE_RATE_SURE, Own.ROUTE_RATE_SECS = 8, 2, 60
+Own.ROUTE_TRIPS = { fly = true, hearth = true, enter = true, die = true } -- goals that leave the walk: the window ends
+Own.routeRateOf = { quests = {} }
+function Own.routeRate(c)
+	local from = computed or current
+	if not (guide and from and player and (player.xpMax or 0) > 0) then return nil, 0 end
+	local st = Own.routeRateOf
+	local key = table.concat({ guide.id, tostring(from), tostring(Own.logStamp), tostring(player.level), tostring(c) }, ":")
+	if st.key == key then return st.rate, st.known end
+	local per = Own.HERE_WINDING / Own.HERE_SPEED
+	local xp, secs, known, n, s, lx, ly, seen = 0, 0, 0, 0, from, nil, nil, 0
+	while s and n < Own.ROUTE_RATE_STEPS and seen < 3 * Own.ROUTE_RATE_STEPS do
+		seen = seen + 1
+		local ex, ey, ox, oy, _, x, work, k = Own.orderPoints(s, c, st.quests, true)
+		if ex == nil then break end
+		if ex then
+			if lx then secs = secs + per * ((ex - lx) ^ 2 + (ey - ly) ^ 2) ^ 0.5 end
+			secs = secs + per * ((ox - ex) ^ 2 + (oy - ey) ^ 2) ^ 0.5 + work
+			xp, known, n, lx, ly = xp + x, known + k, n + 1, ox, oy
+		end
+		s = nextOpen(s)
+	end
+	local rate = nil
+	-- A window of under ROUTE_RATE_SECS (hand-ins side by side) is no measure of the route's pace.
+	if known >= Own.ROUTE_RATE_SURE and secs >= Own.ROUTE_RATE_SECS then rate = 100 * xp / player.xpMax / (secs / 60) end
+	st.key, st.rate, st.known = key, rate, known
+	return rate, known
+end
+
+-- The score a path of lines needs to be worth the walk (fork.worthIt): Bar.LEAVE (1.5) times the route's own XP a
+-- minute, the bar the reroute asks of another place. Nil while the switch is off or the route's rate is not sure:
+-- the fixed bars hold (Own.AIM_TRIGGER and the seconds limit).
+function Own.worthBar(c)
+	if not ns.Fork.On("worthIt") then return nil end
+	local rate = Own.routeRate(c)
+	return rate and rate * ns.Bar.LEAVE or nil
+end
+
+-- The most extra walking, in seconds, a work line worth `value` (percent of a level) with `work` seconds of work may
+-- add and still score `bar`: value / ((walk + work + AIM_FLOOR) / 60) >= bar. At most Bar.NEAR_PLACE_SECS: a longer
+-- trip is another place, Next stop's to weigh.
+function Own.worthAllow(value, work, bar)
+	local allow = 60 * value / bar - Own.AIM_FLOOR - (work or 0)
+	if allow > ns.Bar.NEAR_PLACE_SECS then allow = ns.Bar.NEAR_PLACE_SECS end
+	return allow > 0 and allow or 0
+end
+
+-- The route's own XP a minute where the player is (Own.routeRate). -> rate or nil, known hand-ins
+function Engine.RouteRate()
+	local c = Compat().GetPlayerWorldPosition()
+	if not c then return nil, 0 end
+	return Own.routeRate(c)
+end
+
+-- Whether the step reorder can move goal (Own.orderPoints): a kind it knows, with no escort, time limit, group or choice.
+function Own.orderMoves(goal)
+	return Own.ORDER_KINDS[goal.t] and not (goal.escort or goal.limit or goal.group or goal.either) and true or false
 end
 
 -- Where goal is done: its own point, else the candidate picked for the character (a smart goal such
@@ -21127,7 +21211,7 @@ function Engine.RoutingState()
 	out.reorder = r
 	local last = Own.autoLast
 	local a = { on = ns.Get("behavior.whileHereAim") and true or false, limit = tonumber(ns.Get("behavior.whileHereAimSeconds")) or 15,
-		trigger = Own.AIM_TRIGGER, release = Own.AIM_RELEASE, margin = Own.AIM_MARGIN, free = ns.Bar.FREE_SECS, why = last.why }
+		trigger = Own.aimT or Own.AIM_TRIGGER, release = Own.aimR or Own.AIM_RELEASE, worth = Own.aimBar or false, margin = Own.AIM_MARGIN, free = ns.Bar.FREE_SECS, why = last.why }
 	if Own.autoGoal then a.held = { quest = Own.autoGoal.quest, step = Own.autoStep } end
 	if last.at then
 		a.ago = math.floor(now - last.at + 0.5)
@@ -22650,7 +22734,7 @@ function Own.autoDetail(e)
 		wrote = e and { step = e.s, line = e.kind, yards = e.d and math.floor(e.d + 0.5) or nil } or nil,
 		score = {
 			best = last.score0, secs = last.secs0, later = last.later, limit = last.limit, lines = last.n, stops = last.m,
-			trigger = Own.AIM_TRIGGER, release = Own.AIM_RELEASE, margin = Own.AIM_MARGIN, age = math.floor(GetTime() - last.scored + 0.5),
+			trigger = Own.aimT or Own.AIM_TRIGGER, release = Own.aimR or Own.AIM_RELEASE, worth = Own.aimBar or false, margin = Own.AIM_MARGIN, age = math.floor(GetTime() - last.scored + 0.5),
 		},
 	}
 end
