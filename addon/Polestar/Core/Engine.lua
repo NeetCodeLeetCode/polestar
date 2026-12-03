@@ -17800,6 +17800,97 @@ function Own.hereOffRoute(list, n, live)
 	return n
 end
 
+-- The routing report's shared-work rows (fork): for each open objective of a quest in the log, whether it shares a creature
+-- with the goal the arrow leads to (the held line's, else the guide's own), and why its line shows, was taken or is not
+-- shown now. The reason comes from the same state the planner reads (Own.hereAll, the Course's rests, the list's way), so
+-- a missed line says where it stopped. Read only and allocating: the report asks, nothing else does.
+-- -> { goal = the goal's words or nil, mobs = { names }, rows = { { quest, line, left, text, shares = { names }, why } } }
+Own.SHARED_ROWS = 12
+function Engine.SharedWork()
+	local out = { mobs = {}, rows = {} }
+	local Q = ns.QuestDB
+	if not (guide and Q and Q.IsLoaded()) then return out end
+	local C = Compat()
+	local ref = aim
+	if not ref then
+		local ok, own = pcall(findWaypoint, true)
+		ref = ok and own and guide.steps[own.stepIndex] and guide.steps[own.stepIndex].goals[own.goalIndex] or nil
+	end
+	local mine, ids = {}, ref and Own.hereNpcsOf(ref) or false
+	for i = 1, ids and #ids or 0 do
+		mine[ids[i]] = true
+		out.mobs[#out.mobs + 1] = Q.EntityName(ids[i]) or tostring(ids[i])
+	end
+	if ref then
+		local verb, subject = describe(ref, current)
+		out.goal = (verb and (verb .. " ") or "") .. (type(subject) == "string" and subject or "")
+	end
+	local map = C.GetPlayerMapPosition()
+	local pc, px, py = C.GetPlayerWorldPosition()
+	local radius = Own.hereRadius or tonumber(ns.Get("behavior.whileHereRadius")) or 180
+	local lines = {}
+	for i = 1, Own.hereAllN do
+		local e = Own.hereAll[i]
+		if e.goal.quest and e.goal.oi and e.kind == "work" then lines[e.goal.quest .. ":" .. e.goal.oi] = e end
+	end
+	for _, q in ipairs(C.GetLogQuests() or NONE) do
+		if #out.rows >= Own.SHARED_ROWS then break end
+		for line, o in ipairs(C.GetQuestObjectives(q) or NONE) do
+			if not o.finished and #out.rows < Own.SHARED_ROWS then
+				local goal = Own.objectiveGoal(q, line, o)
+				local row = { quest = q, line = line, left = o.numRequired - o.numFulfilled, text = goal.itemName or goal.target or goal.objName or goal.text,
+					shares = {} }
+				-- The creatures that give the objective's units: its kill target, or the droppers the line's places come from.
+				local sources, kind = goal.npc and { goal.npc }, "npc"
+				if goal.item then
+					local item = Q.GetItem(goal.item)
+					if item then sources, kind = Own.itemSources(Q, item) end
+				end
+				for k = 1, kind == "npc" and sources and #sources or 0 do
+					if mine[sources[k]] then row.shares[#row.shares + 1] = Q.EntityName(sources[k]) or tostring(sources[k]) end
+				end
+				-- The nearest place of the objective on the player's continent, in yards.
+				local near
+				for k = 1, goal.spots and #goal.spots or 0 do
+					local d = pc and Spots.dist(goal, goal.spots[k], pc, px, py)
+					if d and (not near or d < near) then near = d end
+				end
+				local e = lines[q .. ":" .. line]
+				if e and e.on then
+					local way = e.way == "now" and "on the way now" or e.way == "later" and "on the way later" or e.way == "off" and "off the route" or "not weighed yet"
+					row.why = "shown, " .. way .. (e.waySecs and (", +%d s"):format(math.floor(e.waySecs + 0.5)) or "")
+					if e.goal == Own.autoGoal then row.why = row.why .. ", the arrow holds it" end
+				elseif Own.questSkipped(q) then
+					row.why = "no line: the quest is skipped"
+				elseif C.IsQuestFailed(q) then
+					row.why = "no line: the quest failed"
+				elseif e and Own.hereNever(e) then
+					row.why = "no line: you skipped it for good"
+				elseif e and Own.lineRests(e) then
+					row.why = "no line: it rests (you let it go, or walked away from it)"
+				elseif not (goal.map and goal.spots) then
+					row.why = "no line: the quest database places it nowhere on a map"
+				elseif goal.map ~= map then
+					row.why = ("no line: its places are on another map (%s)"):format(tostring(goal.map))
+				elseif not near then
+					row.why = "no line: its places are on another continent"
+				elseif near > radius then
+					row.why = ("no line: its nearest place is %d yd away, over the radius of %d yd"):format(math.floor(near + 0.5), radius)
+				elseif Own.fighting() then
+					row.why = ("a line is possible: its nearest place is %d yd away; no line appears during a fight"):format(math.floor(near + 0.5))
+				elseif Own.workedAhead(q, computed or 1) then
+					row.why = "the guide works it at a later step: that step's line stands for it"
+				else
+					row.why = ("a line is possible: its nearest place is %d yd away, not shown now"):format(math.floor(near + 0.5))
+				end
+				if near and not (e and e.on) then row.near = math.floor(near + 0.5) end
+				out.rows[#out.rows + 1] = row
+			end
+		end
+	end
+	return out
+end
+
 -- Pick-ups for the guides after the loaded one (see "Accepts ahead"): an
 -- accept of one of Own.laterGuides whose giver stands on the player's
 -- continent, for a quest the loaded guide does not take, that the player
@@ -21911,8 +22002,8 @@ end
 
 -- An objective goal for line `line` (objective `o`) of quest q, from the
 -- quest database: a kill of its mob, a collect of its item or a click on its
--- object, at that NPC's (the item's best dropper's, else its object's)
--- spawns on the player's map, else on the map with most of them; the
+-- object, at that NPC's (every creature dropping the item well, Own.itemSpawns,
+-- else its object's) spawns on the player's map, else on the map with most of them; the
 -- objective's own words, by the line's type, when the database has nothing
 -- to name. Kept for the pinned quest (Own.pinBuilt).
 function Own.pinBuild(q, line, o)
@@ -21927,13 +22018,50 @@ function Own.pinBuild(q, line, o)
 	return goal
 end
 
+-- Where an item objective is worked (fork): at every creature that drops the item well, not at the first of the list alone
+-- (the report of 2026-12-03: Savannah Lion Tusks drop from the Savannah Prowlers the player was killing for another quest,
+-- but the line stood at the Savannah Patriarch's far camp, so it never showed beside the prowlers). A dropper counts when it
+-- drops the item at Own.DROP_SHARE of the best chance or more (an unknown chance counts as the best); a database with no such
+-- creature falls back to the objects that yield it (a chest, a plant). The one rule for every line built from an objective (the
+-- work lines of a held quest, a pinned quest's lines) and for the routing report's shared-work rows (Engine.SharedWork).
+-- -> the ids, best chance first, and their kind ("npc" or "object")
+Own.DROP_SHARE, Own.DROP_SPOTS = 0.5, 160
+function Own.itemSources(Q, item)
+	local function pick(list)
+		local top, ids = 0, {}
+		for _, s in ipairs(list) do top = math.max(top, s.chance or 0) end
+		for _, s in ipairs(list) do
+			if (s.chance or top) >= top * Own.DROP_SHARE then ids[#ids + 1] = s.id end
+		end
+		return ids
+	end
+	local ids = pick(item.droppers)
+	if #ids > 0 then return ids, "npc" end
+	return pick(item.objects), "object"
+end
+
+-- The spawns of Own.itemSources, up to Own.DROP_SPOTS rows (the planner measures each spot on every poll). -> a list of
+-- { map, x, y, r, f }
+function Own.itemSpawns(Q, item)
+	local ids, kind = Own.itemSources(Q, item)
+	local view, out = kind == "npc" and Q.GetNpc or Q.GetObject, {}
+	for _, id in ipairs(ids) do
+		local at = view(id)
+		for _, sp in ipairs(at and at.spawns or NONE) do
+			if #out >= Own.DROP_SPOTS then return out end
+			out[#out + 1] = sp
+		end
+	end
+	return out
+end
+
 -- Own.pinBuild's goal, built afresh.
 function Own.objectiveGoal(q, line, o)
 	local Q = ns.QuestDB
 	local rec = Q and Q.IsLoaded() and Q.GetQuest(q)
 	local ob = rec and rec.objectives[line]
 	local goal = { quest = q, oi = line, title = rec and rec.title or nil, t = "kill", text = Compat().ObjectiveLabel(o.text) }
-	local at
+	local at, spawns
 	if ob and ob.kind == "kill" then
 		at = Q.GetNpc(ob.id)
 		goal.npc, goal.target = ob.id, at and at.name
@@ -21944,7 +22072,7 @@ function Own.objectiveGoal(q, line, o)
 	elseif ob and ob.kind == "item" then
 		local item = Q.GetItem(ob.id)
 		goal.t, goal.item, goal.itemName = "collect", ob.id, item and item.name
-		at = item and ((item.droppers[1] and Q.GetNpc(item.droppers[1].id)) or (item.objects[1] and Q.GetObject(item.objects[1].id)))
+		spawns = item and Own.itemSpawns(Q, item)
 	elseif ob and ob.kind == "object" then
 		at = Q.GetObject(ob.id)
 		goal.t, goal.object, goal.objName = "interact", ob.id, at and at.name
@@ -21961,16 +22089,18 @@ function Own.objectiveGoal(q, line, o)
 		end
 	end
 	if goal.target or goal.npcName or goal.itemName or goal.objName then goal.text = nil end
-	if at and at.spawns and #at.spawns > 0 then
+	-- Where it is worked: an item's droppers together (Own.itemSpawns), else the one creature's or object's spawns.
+	spawns = spawns or (at and at.spawns)
+	if spawns and #spawns > 0 then
 		local here = Compat().GetPlayerMapPosition()
 		local count, best = {}, nil
-		for _, sp in ipairs(at.spawns) do
+		for _, sp in ipairs(spawns) do
 			count[sp.map] = (count[sp.map] or 0) + 1
 			if not best or count[sp.map] > count[best] then best = sp.map end
 		end
 		local map = count[here or 0] and here or best
 		local spots = {}
-		for _, sp in ipairs(at.spawns) do
+		for _, sp in ipairs(spawns) do
 			if sp.map == map then
 				spots[#spots + 1] = { x = sp.x, y = sp.y, r = sp.r or 0 }
 				goal.f = goal.f or sp.f
@@ -23315,6 +23445,15 @@ function Engine.AimGoal(stepIndex, goalIndex)
 	-- Sepulcher report of 2026-12-02: a click on the top quest blocked every take on the way for minutes).
 	local ok, own = pcall(findWaypoint, true)
 	local ownGoal = ok and own and own.stepIndex == current and own.goalIndex == goalIndex
+	-- But a click on the guide's goal while the arrow holds a line it took says "not that line": the line rests until the
+	-- step changes (the report of 2026-12-03: three clicks on the prowlers in eight seconds, and each time the arrow took
+	-- the kidney row again at the next poll, so a manual choice did not hold). Not the player's own pick, which the click ends.
+	local held = ownGoal and aim ~= nil and aim == Own.autoGoal and Own.heldIndex()
+	if held then
+		local e = Own.hereOn[held]
+		ns.Course.Rest(Own.handsRestId(e) or Own.lineId(e.goal), "step", "you clicked the guide's goal: the line comes back on a later leg")
+		Own.hereAutoRelease(false, "went back to the guide: you clicked the guide's goal")
+	end
 	aim = not ownGoal and goal or nil
 	evaluate()
 	return true

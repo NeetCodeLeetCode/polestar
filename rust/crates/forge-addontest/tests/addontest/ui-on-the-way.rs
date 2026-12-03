@@ -843,6 +843,31 @@ fn a_click_on_the_guides_own_goal_is_no_pick_and_the_arrow_still_takes_what_is_o
 	assert_eq!(out[0], json!({ "ok": true, "held": 7, "from": "auto" }), "{out:?}");
 }
 
+// But a click on the guide's goal while the arrow holds a line it took says "not that line": it rests until the step
+// changes, and the arrow stays on the guide however often the planner polls (the report of 2026-12-03: three clicks on
+// the prowlers in eight seconds, each answered by the arrow taking the kidney row again).
+#[test]
+fn a_click_on_the_guides_goal_while_the_arrow_holds_a_line_puts_the_line_off_until_the_step_changes() {
+	let out = run(
+		"",
+		r#"
+		Polestar.FastestXP.On = function() return true end
+		Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)
+		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
+		local held = E.HeldLine() and E.HeldLine().quest or false
+		E.AimGoal(1, 1)
+		local after = {}
+		for _ = 1, 8 do
+			stub.advance(1.2)
+			after[#after + 1] = E.HeldLine() and E.HeldLine().quest or false
+		end
+		emit({ held = held, after = after, from = E.RoutingState().arrowFrom })"#,
+	);
+	assert_eq!(out[0]["held"], json!(7), "{out:?}");
+	assert_eq!(out[0]["after"], json!([false, false, false, false, false, false, false, false]), "{out:?}");
+	assert_eq!(out[0]["from"], json!("guide"), "{out:?}");
+}
+
 // A pick of the player's own holds the arrow like the Back: until the level or the zone changes. A Hearthstone or a new
 // zone shows the player has moved on, so the pick ends and the arrow goes back to the guide (the Sepulcher report of
 // 2026-12-02: a click, then a hearth, then the arrow still led to the old pick).

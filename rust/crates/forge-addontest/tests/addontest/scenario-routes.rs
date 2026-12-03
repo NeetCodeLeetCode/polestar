@@ -87,6 +87,24 @@ mod rules {
 		assert_eq!(quick(1, 4.0), Vec::<String>::new());
 	}
 
+	// The player clicked the guide's goal at second 0 with quest 7's line held; frame at 5 s holds quest `held` on live step `live`.
+	fn clicked(held: u32, live: u32) -> Vec<String> {
+		let frames = format!(
+			"{{ fr(0, {{ y = 70, live = 1, held = {{ quest = 7, key = \"q7\", secs = 3 }} }}), fr(5, {{ y = 70, live = {live}, held = {{ quest = {held}, key = \"q{held}\", secs = 1 }} }}) }}"
+		);
+		check_rules(&frames, "{ clicked = { t = 0, quest = 7, step = 1 } }", r#"{ "click-holds" }"#)
+	}
+
+	#[test]
+	fn the_arrow_taking_the_clicked_off_line_again_on_the_same_live_step_breaks_click_holds() {
+		let out = clicked(7, 1);
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("click-holds: the arrow took quest 7 again 5 s after the player clicked the guide's goal"), "{out:?}");
+		// Another quest's line, or the live step moved on: no fault.
+		assert_eq!(clicked(33, 1), Vec::<String>::new());
+		assert_eq!(clicked(7, 2), Vec::<String>::new());
+	}
+
 	// The step reorder holds the arrow and a trip asks `n` times in a row.
 	fn storm(n: u32) -> Vec<String> {
 		let frames = format!(
@@ -382,5 +400,18 @@ fn a_skipped_line_is_not_taken_again_however_the_evening_goes() {
 		{ at = 90, kind = "wander", x = 52.6, y = 70, secs = 30 },
 	}"#;
 	let p = played(&off_the_way_guide(), &format!("{TAKE_DETOURS}\n{HANDS_OFF}"), &format!("events = {events}"), 200);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+}
+
+// The player clicks the goal the guide's arrow leads to while the arrow holds a line it took (the report of 2026-12-03: three
+// clicks on the prowlers, each answered by the arrow taking the kidney row again). The line stays off for the rest of the
+// step (rule click-holds), and the evening plays on.
+#[test]
+fn a_click_on_the_guides_goal_while_a_line_is_held_keeps_the_line_off_for_the_step() {
+	let events = r#"{
+		{ at = 1, when = "near-held", kind = "click" },
+	}"#;
+	let p = played(&off_the_way_guide(), TAKE_DETOURS, &format!("events = {events}"), 120);
+	assert_eq!(p.stats["clicked"], json!(true), "the click happened while a line was held: {}", p.stats);
 	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
 }

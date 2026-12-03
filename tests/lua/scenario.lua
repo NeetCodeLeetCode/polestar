@@ -358,6 +358,19 @@ function EVENTS.skip(S)
 		if forever then S.skipped[q] = S.now end
 	end
 end
+-- { kind = "click" }: the player clicks the goal the guide's arrow leads to while the arrow holds a line it took (a click on
+-- the goal row of the step on screen). The rule `click-holds` reads S.clicked: the line stays off until the live step changes.
+function EVENTS.click(S)
+	local held = E.HeldLine and E.HeldLine()
+	local q = held and questOf(held.goal)
+	local gw = E.GuideWaypoint and E.GuideWaypoint()
+	if not (q and gw and gw.stepIndex and E.AimGoal(gw.stepIndex, gw.goalIndex)) then return end
+	S.clicked = { t = S.now, quest = q, step = E.GetLiveStep() }
+	-- The click lets the line go on purpose, as a Skip does (`pressed`).
+	S.pressed = S.pressed or {}
+	S.pressed[q] = S.now
+	S.settingAt = S.now
+end
 -- { kind = "back" }: the player presses Back to the guide (the banner's, the arrow's menu, the journey's: Nav.BackToGuide).
 -- The rule `back-holds` reads S.back: no trip by itself and no Next stop card until a new level or map.
 function EVENTS.back(S)
@@ -546,6 +559,7 @@ function SCN.play(o)
 	-- In the order the work ended.
 	table.sort(stats.closed, function(a, b) if S.closed[a] ~= S.closed[b] then return S.closed[a] < S.closed[b] end return a < b end)
 	stats.places = table.concat(stats.places, " ")
+	stats.clicked = S.clicked ~= nil
 	return {
 		stats = stats,
 		events = events,

@@ -147,6 +147,18 @@ SCN.rule("skipped-line-stays-gone",
 		if q and S.skipped[q] and f.t > S.skipped[q] then return ("the arrow took quest %d again after the player skipped it"):format(q) end
 	end)
 
+-- The player's click on the guide's goal while the arrow holds a line is a no to that line (Engine.AimGoal). The user's report
+-- of 2026-12-03: three clicks on the prowlers in eight seconds, each answered by the arrow taking the kidney row again.
+SCN.rule("click-holds",
+	"after the player clicks the guide's goal while the arrow holds a line, the arrow does not take that line again until the live step changes",
+	function(f, _, S)
+		local c = S.clicked
+		if not (c and f.t > c.t and f.live == c.step) then return end
+		if f.held and f.held.quest == c.quest then
+			return ("the arrow took quest %d again %d s after the player clicked the guide's goal"):format(c.quest, math.floor(f.t - c.t))
+		end
+	end)
+
 -- From the thread that shows the arrow's task in the guide window: wherever the arrow leads off the step on screen
 -- (a line it took: later, passed, log or next), the strip says so, whatever the line's extra walking and whether
 -- Autopilot is on or off. A Next stop or trainer trip (the trip banner), an own pin and a goal row of the step on

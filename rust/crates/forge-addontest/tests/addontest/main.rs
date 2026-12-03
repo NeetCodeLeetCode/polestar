@@ -257,6 +257,8 @@ mod engine_scenarios;
 mod engine_sections;
 #[path = "engine-sell-repair.rs"]
 mod engine_sell_repair;
+#[path = "engine-shared-drops.rs"]
+mod engine_shared_drops;
 #[path = "engine-skip-ahead.rs"]
 mod engine_skip_ahead;
 #[path = "engine-skip-undo.rs"]
