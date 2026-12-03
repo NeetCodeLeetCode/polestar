@@ -157,6 +157,8 @@ local function build()
 	c.Better:SetMaxLines(2)
 	c.Skip = W.Button(c, L["Skip"], skip, { ghost = true, width = BUTTON_W, height = BUTTON_H })
 	c.Skip:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", -PAD, 8)
+	c.Skip.psTip = L["Skip"]
+	c.Skip.psTipLines = { L["The arrow goes back to the guide and leaves this objective alone around here. Skip it again and it stays away for the whole zone. The guide's own step for it stays."] }
 	local TS = looks()
 	if TS then TS.Attach("whilehere", c, { shared = true, hide = function() T.Hide() end, relayout = layout }) end
 	c:Hide()

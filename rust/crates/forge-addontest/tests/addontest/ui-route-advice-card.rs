@@ -107,6 +107,9 @@ fn a_log_quest_far_off_the_route_is_told_to_be_abandoned_with_its_detour() {
 	assert_eq!(out["card"]["title"], "We recommend abandoning Lurkers in the Marsh");
 	let lines = out["card"]["lines"].as_str().unwrap();
 	assert!(lines.starts_with("Finishing it adds about "), "{lines}");
+	// The time reads as the toast and the Next stop card read it: "40 s" or "6 min", never "40s" or "6m".
+	let unit = lines["Finishing it adds about ".len()..].split(' ').nth(1).unwrap_or_default();
+	assert!(unit == "s" || unit == "min", "{lines}");
 	assert_eq!(out["card"]["act"], "Abandon");
 	assert_eq!(out["card"]["off"], "Keep it");
 }

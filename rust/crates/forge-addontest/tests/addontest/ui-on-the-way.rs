@@ -184,6 +184,27 @@ fn the_strip_follows_the_held_line_and_goes_when_the_arrow_lets_it_go() {
 	assert_eq!(out[2], json!({ "skipped": false, "line": false }), "Skip: the strip goes with the line: {out:?}");
 }
 
+// The strip has the same gap above and below it, so it never touches the goal row under it, and the toast's Skip says
+// what it does (the strip's Skip, with Autopilot on, is for good: the two buttons share a name, not a meaning).
+#[test]
+fn the_strip_keeps_one_gap_on_both_sides_and_the_toast_skip_says_what_it_does() {
+	let out = run(
+		"",
+		r#"
+		at(47.6, 62); at(47.6, 62)
+		stub.advance(0.5)
+		local RS, f = Polestar.UI.RouteStrip, Polestar.UI.RouteStrip.Frame()
+		local used = RS.Layout(300, 0)
+		local _, _, _, _, top = f:GetPoint()
+		local skip = PolestarOnTheWayToast.Skip
+		emit({ gapAbove = -top, gapBelow = used - f:GetHeight() + top, tip = skip.psTip, lines = #(skip.psTipLines or {}) })"#,
+	);
+	assert_eq!(out[0]["gapAbove"], out[0]["gapBelow"], "{out:?}");
+	assert!(out[0]["gapAbove"].as_f64().unwrap_or(0.0) > 0.0, "{out:?}");
+	assert_eq!(out[0]["tip"], "Skip", "{out:?}");
+	assert_eq!(out[0]["lines"], 1, "{out:?}");
+}
+
 #[test]
 fn with_the_switch_off_there_is_no_strip() {
 	let out = run(

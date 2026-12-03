@@ -99,11 +99,6 @@ function RAC.Pacing()
 	return pace, told
 end
 
-local function duration(seconds)
-	local Q = ns.QoL
-	return Q and Q.Duration and Q.Duration(seconds) or format(L["%ds"], seconds)
-end
-
 -- The quests the character said to keep (per character).
 local function keepSet()
 	local st = ns.CharState()
@@ -204,7 +199,7 @@ function RAC.Model(a)
 	local leave = { label = L["Leave it"], run = done(function() return E.DismissEarlier(e.quest) end) }
 	if a.verdict == "abandon" then
 		m.icon, m.head, m.title = RAC.ICON_STOP, L["OFF COURSE"], format(L["We recommend abandoning %s"], e.title)
-		m.giver = format(L["Finishing it adds about %s to the stops ahead on your guide."], duration(e.seconds))
+		m.giver = format(L["Finishing it adds about %s to the stops ahead on your guide."], ns.Advice.Span(e.seconds))
 		m.route = L["It frees a log slot. You can also finish it when you pass by."]
 		m.act, m.off = abandon, stay
 	elseif a.verdict == "listed" then
@@ -214,7 +209,7 @@ function RAC.Model(a)
 		m.act, m.off = abandon, stay
 	else
 		m.head, m.title = L["MISSED PICKUP"], format(L["You did not pick up %s"], e.title)
-		m.giver = format(L["Its giver adds about %s to the stops ahead on your guide."], duration(e.seconds))
+		m.giver = format(L["Its giver adds about %s to the stops ahead on your guide."], ns.Advice.Span(e.seconds))
 		m.route = L["That is close to your route. We recommend taking it."]
 		m.act, m.off = take, leave
 	end

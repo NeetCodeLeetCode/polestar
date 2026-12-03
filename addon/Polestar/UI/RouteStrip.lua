@@ -120,7 +120,7 @@ function RS.Layout(width, y)
 	local fresh = not f:IsShown()
 	f:Show()
 	if fresh then Anim.To(f, "alpha", 0, 1, Anim.BASE, "out") end
-	return h + GAP
+	return h + GAP * 2 -- the same gap above and below, so the strip never touches the goal row
 end
 
 -- The detour came, changed or went: the window lays out again. A hidden window does not: its OnShow renders it afresh.

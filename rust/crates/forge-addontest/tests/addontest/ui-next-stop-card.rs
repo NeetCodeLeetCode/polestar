@@ -484,6 +484,9 @@ fn a_dungeon_is_offered_only_to_a_group_of_three_or_when_the_route_takes_dungeon
 	let lines = out["group"]["lines"].as_str().unwrap();
 	assert!(lines.starts_with("5 quests inside are ready for you. About 120% of a level in "), "{lines}");
 	assert!(lines.ends_with(", not counting kills."), "{lines}");
+	// The time reads as the toast and the advice lines read it: "40 s" or "6 min", never "40s" or "6m".
+	let time = lines.trim_end_matches(", not counting kills.").rsplit(" in ").next().unwrap_or_default();
+	assert!(time.ends_with(" s") || time.ends_with(" min"), "{lines}");
 	assert_eq!(out["route"], "Go do Test Dungeon now");
 }
 

@@ -117,11 +117,6 @@ end
 
 local function CT() return UI.ClassToast end
 
-local function duration(seconds)
-	local Q = ns.QoL
-	return Q and Q.Duration and Q.Duration(seconds) or format(L["%ds"], seconds)
-end
-
 -- The guide's own arrow and the seconds to it, or nil.
 local function guideStop()
 	local E = ns.Engine
@@ -407,11 +402,11 @@ function NSC.Model(e, stay)
 	m.where = A and A.Where(change) -- the place's name opens the map there (UI/AdviceLink.lua)
 	if place.kind == "dungeon" then
 		m.title = format(L["Go do %s now"], place.name)
-		m.giver = format(L["%d quests inside are ready for you. About %.0f%% of a level in %s, not counting kills."], place.count or e.quests, e.xp, duration(e.minutes * 60))
+		m.giver = format(L["%d quests inside are ready for you. About %.0f%% of a level in %s, not counting kills."], place.count or e.quests, e.xp, ns.Advice.Span(e.minutes * 60))
 	else
 		m.title = format(L["Go to %s"], place.name)
 		local where = place.kind == "zone" and place.name or format(L["%s, in %s"], place.name, place.zone)
-		local time = duration(e.minutes * 60)
+		local time = ns.Advice.Span(e.minutes * 60)
 		if e.quests == 1 then
 			m.giver = format(L["1 quest for your level at %s. About %.0f%% of a level in %s."], where, e.xp, time)
 		else
