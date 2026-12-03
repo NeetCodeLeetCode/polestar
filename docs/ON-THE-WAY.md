@@ -76,20 +76,21 @@ The client runs each animation. Nothing runs per frame. The same switch turns th
 
 ## One color scheme
 
-The user's rule (2026-12-03): blue is the main route, pink always means On the way work. One question, `Course.Look(role)` (Core/Course/Colour.lua), answers for every surface. A surface never keeps a verdict of its own.
+The user's rule (2026-12-03): the route color is the main route, pink always means On the way work. One question, `Course.Look(role)` (Core/Course/Colour.lua), answers for every surface. A surface never keeps a verdict of its own.
 
 | Surface | Color |
 |---|---|
-| The guide's goal: its map area, and its dotted line while the arrow is on it | Blue (the arrow's color) |
+| The guide's goal: its map area, and its dotted line while the arrow is on it | The route color (the arrow's color) |
 | An On the way line's map area and mark, whether or not the arrow is on it | Pink (the theme's `detour` token: each skin's `faction` pink, so every skin, Tokyo Night included, shows its own pink for On the way) |
 | The On the way block: bar, header rule, header words, edge, a faint shade behind the rows | Pink |
 | The row the arrow leads to: its stripe | Pink |
-| The dotted line (route line, trail dots) | Pink only while the arrow is on an On the way line (`Course.Colour()` is `line`: taken by itself or picked by a click), else blue |
+| The dotted line (route line, trail dots) | Pink only while the arrow is on an On the way line (`Course.Colour()` is `line`: taken by itself or picked by a click), else the route color |
 | The arrow | Pink while it leads to an On the way line, at every distance. The near color stays for the arrival ring. |
 
-- A corpse run, a point set by hand, a trip, the guide's own goal and a click on it use the blue. So do death and a flight, while the list hides its rows.
+- A corpse run, a point set by hand, a trip, the guide's own goal and a click on it use the route color. So do death and a flight, while the list hides its rows.
 - A color the player gave the arrow (`nav.arrowColor`) keeps the arrow's body. The line then shows on a thin ring round the arrow, and on the map's dotted lines. A color the player gave a surface of its own (`nav.walkColor`, a `nav.dotColor` tint) wins on that surface.
-- "Blue" is the arrow's color, whatever the scheme makes it: gold in Dusk, blue in Tokyo Night. The routing report names the color that is drawn.
+- The route color is the arrow's color, whatever the scheme makes it: gold in Dusk, blue in Tokyo Night. The routing report names the color that is drawn.
+- The pink keeps at least `Theme.DETOUR_APART` (50) degrees of hue from the route color (`Theme.ApartFrom`, one rule that makes the `detour` token). A pink accent, the Paladin class color or a pink arrow color of the player's own turns the pink toward violet, so an On the way area never looks like the guide's goal. A route color with no hue (grey, white) leaves it alone.
 - With both switches off (`fork.onTheWayToast`, `fork.onTheWayList`) the maps and the panel keep the older accent.
 - Green marks gains only. Dimmed rows are off the route.
 

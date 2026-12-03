@@ -18,11 +18,11 @@
 --   Course.CueOn() -> bool               the switches that carry the cue (fork.onTheWayToast or fork.onTheWayList) are on
 --   event COURSE_COLOUR_CHANGED (class)  the class changed; a surface that paints once paints again
 --
--- The colours of the map and the window (the user's rule, 2026-12-03). Blue is the main route, the guide's goal: its
--- map areas, its dotted line. Pink always means On the way work, "while you are here, knock these out as you go": the
+-- The colours of the map and the window (the user's rule, 2026-12-03). The route colour (the arrow's) is the main route, the
+-- guide's goal: its map areas, its dotted line. The pink keeps its distance from it (Theme.ApartFrom). Pink always means On the way work, "while you are here, knock these out as you go": the
 -- On the way map areas, their marks, the On the way block and its row stripe, whether or not the arrow is on the line.
 -- The dotted line is the one surface that follows the arrow: pink only while the arrow is on an On the way line (taken by
--- itself, or picked by a click), else blue. One question for every surface, Course.Look, and each surface says what it
+-- itself, or picked by a click), else the route colour. One question for every surface, Course.Look, and each surface says what it
 -- drew (Course.Painted) so the routing report can say what colour each got and why.
 --
 --   Course.Look(role) -> token, why      the Theme token a surface wears, and the reason in words
