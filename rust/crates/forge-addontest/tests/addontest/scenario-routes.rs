@@ -4,8 +4,8 @@
 //! a fault prints the rule, the second and the frames around it.
 
 use forge_addontest::scenario::{
-	camp_guide, check, check_rules, wide_camp_guide, off_the_way_guide, on_the_way_guide, play, played, reorder_guide, reorder_line_guide, scale, seeds, Hunt, AUTOPILOT_ON, HANDS_OFF, REORDER_AND_LINES, REORDER_ON,
-	TAKE_DETOURS,
+	camp_guide, check, check_rules, off_the_way_guide, on_the_way_guide, play, played, reorder_guide, reorder_line_guide, scale, seeds, wide_camp_guide, Hunt, AUTOPILOT_ON, HANDS_OFF,
+	REORDER_AND_LINES, REORDER_ON, TAKE_DETOURS,
 };
 use serde_json::json;
 
