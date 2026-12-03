@@ -84,3 +84,7 @@ The client runs each animation. Nothing runs per frame. The same switch turns th
 - The accent color marks the On the way block itself: bar, glow, header rule and the sweep on a new row.
 - Green marks gains only.
 - Dimmed rows are off the route.
+
+## In the Atlas layout
+
+Atlas puts the list on a card above the window with one line a row. A row keeps its second line (`waySub`, "On your way, 12 s more") under the first, because that line is the list's point. A row with no such line, and every row of Polestar's own While you're here list, keeps Atlas's one line. Right-click still dismisses a row. The check is `Core.wayLine` in `Polestar_Skins/Layouts/Atlas/Atlas.lua`; the test is in `tests/atlas-cards.test.js`.

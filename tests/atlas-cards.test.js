@@ -164,6 +164,33 @@ emit({ rows = list, height = here:GetHeight(), lines = { aimed(here.Rows[1]), ai
 	assert.deepEqual(out.lines, [{ lit: false, line: false }, { lit: true, line: false }], 'the row at the target is lit, not underlined');
 });
 
+test("an On the way row keeps the line that says how the route meets it, under its first line", () => {
+	const out = run(`
+E.GetWhileHereList = function()
+	return {
+		{ step = 2, index = 1, here = "goal", t = "kill", hereText = "Kill Kobold Vermin", waySub = "On your way, 12 s more", yards = 40 },
+		{ step = 2, index = 2, here = "goal", t = "kill", hereText = "Kill Young Wolf", yards = 90 },
+	}
+end
+GF.FillHere(E)
+draw()
+local here = parts.here
+local list = {}
+for i = 1, 2 do
+	local r = here.Rows[i]
+	local _, _, _, _, y = r:GetPoint(1)
+	list[i] = { y = y, h = r:GetHeight(), text = r.Text:GetStringHeight(), sub = r.Sub:IsShown() and r.Sub:GetAlpha() > 0, subText = r.Sub:GetText(), subH = r.Sub:GetStringHeight() }
+end
+emit({ rows = list, height = here:GetHeight() })`);
+	const [way, plain] = out.rows;
+	assert.equal(way.sub, true, 'the On the way line stays');
+	assert.equal(way.subText, 'On your way, 12 s more');
+	assert.ok(way.h >= way.text + way.subH, `the row holds its text and its line: ${JSON.stringify(way)}`);
+	assert.equal(plain.sub, false, "a row with no route line keeps Atlas's one line");
+	assert.equal(plain.y, way.y - way.h, 'row 2 right under row 1');
+	assert.ok(out.height >= -plain.y + plain.h, `the card holds its last row: ${out.height}`);
+});
+
 // In Classic the kit draws its frame 3 in from each frame's edge (the chat
 // rim's clear outer pixels, Theme.KitSeam). The cards above stand that much
 // closer, so 5 shows between the drawn frames as in the house look, and the

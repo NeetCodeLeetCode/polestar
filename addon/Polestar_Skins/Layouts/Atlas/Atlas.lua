@@ -114,6 +114,12 @@ function Core.aim(goal)
 end
 function Core.canSkip() local E = P.Engine; return E ~= nil and E.SkipGoal ~= nil end
 function Core.skipGoal(step, index) local E = P.Engine; if E and E.SkipGoal and step then E.SkipGoal(step, index) end end
+-- A row of the On the way list (fork): its line says how the route meets the work ("On your way, 12 s more"),
+-- which is the list's point, so the row keeps it. Polestar's own rows carry no `waySub`.
+function Core.wayLine(row)
+	local v = rawget(row, "psView")
+	return type(v) == "table" and type(v.waySub) == "string" and v.waySub ~= ""
+end
 -- The window laid out again (a card of Atlas's own changed its content).
 function Core.relayout() local G = frame(); if G and G.Layout then G.Layout() end end
 
@@ -1133,7 +1139,8 @@ local function hereLook(here, on)
 	end
 end
 
--- Its rows as the target's line: no step line under it and no × of its own
+-- Its rows as the target's line: no step line under it (but the On the way list's
+-- line, which says how the route meets the work) and no × of its own
 -- (the card's × stays), the count beside the distance ("2/12 · 80 yd").
 -- An off-route timer's row keeps its line and its × (they are its point).
 -- Each row as tall as its text wraps to at the width left it (the count
@@ -1162,8 +1169,9 @@ local function hereRows(here, height)
 		if r:IsShown() and r.Text and r.Sub and r.Close and r.Dist and not r.psOff then
 			-- Unseen rather than hidden: Polestar shows the line again at each
 			-- refresh of the distances, between two layouts.
-			r.Sub:SetAlpha(0)
-			own._sub = true
+			local wayLine = Core.wayLine(r) and r.Sub:IsShown()
+			r.Sub:SetAlpha(wayLine and 1 or 0)
+			own._sub = not wayLine or nil
 			if r.Close:IsShown() then
 				r.Close:Hide()
 				own._close = true
@@ -1216,6 +1224,13 @@ local function hereRows(here, height)
 				chip:ClearAllPoints()
 				chip:SetPoint("TOPLEFT", r.Text, "BOTTOMLEFT", 0, -4)
 				h = h + 4 + math.floor((chip:GetHeight() or 0) + 0.5)
+			end
+			-- The On the way list's line under the first line, in the text's column.
+			if wayLine then
+				r.Sub:ClearAllPoints()
+				r.Sub:SetPoint("TOPLEFT", r.Text, "BOTTOMLEFT", 0, -2)
+				r.Sub:SetWidth(math.max(40, (r:GetWidth() or 0) - (tx or 0) - OPT_PAD))
+				h = h + 2 + math.floor((r.Sub:GetStringHeight() or 0) + 0.5)
 			end
 			r:SetHeight(h)
 		end
