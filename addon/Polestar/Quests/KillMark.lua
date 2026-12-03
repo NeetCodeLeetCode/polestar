@@ -12,6 +12,8 @@
 --   * Hidden when the mouse leaves the unit, the unit dies, the objective is done, the switch turns off,
 --     or Polestar is hidden. It follows the cursor in an OnUpdate that runs only while it shows.
 --   * Every API read is guarded: a missing function or a secret value means no skull, never an error.
+--   * The ping (fork.killPing) is a quiet sound, with a short pulse of the skull, once per mob the aim lands on;
+--     one second apart at most, never in a fight. Skull and ping are two switches, so each, both or neither.
 --   Quests.KillMarkShown() -> bool, text   (tests)
 
 local ADDON, ns = ...
@@ -81,8 +83,31 @@ local function hide()
 	end
 end
 
-local function on()
-	return ns.Fork and ns.Fork.On("killMark") and Q.IsRunning() and not ns.Hidden()
+local function running()
+	return Q.IsRunning() and not ns.Hidden()
+end
+local function skullOn() return ns.Fork and ns.Fork.On("killMark") and running() end
+local function pingOn() return ns.Fork and ns.Fork.On("killPing") and running() end
+
+-- The ping (fork.killPing): one quiet sound when the aim first lands on a needed mob, and a short pulse of the
+-- skull when it shows. Once per mob (by GUID), at least PING_GAP seconds apart, never in a fight, so a pack or
+-- a mouse sweeping over mobs cannot spam it.
+local PING_GAP = 1
+local lastGuid, lastAt = nil, -10
+local function ping(unit)
+	if not pingOn() then return end
+	if UnitAffectingCombat and UnitAffectingCombat("player") then return end
+	local guid = ns.Compat.Readable(UnitGUID and UnitGUID(unit))
+	if not guid or guid == lastGuid then return end
+	local now = GetTime and GetTime() or 0
+	lastGuid = guid -- a mob skipped by the gap is not pinged later: the next one is
+	if now - lastAt < PING_GAP then return end
+	lastAt = now
+	ns.PlaySound((SOUNDKIT and SOUNDKIT.MAP_PING) or 3175, "SFX")
+	if frame and frame:IsShown() then
+		frame:SetScale(1.6)
+		ns.After(0.15, function() if frame then frame:SetScale(1) end end)
+	end
 end
 
 -- The needed npc id under the mouse, or nil.
@@ -98,8 +123,15 @@ end
 
 local refresh
 function refresh()
-	local npc = on() and target()
-	if not npc then return hide() end
+	local npc = (skullOn() or pingOn()) and target()
+	if not npc then
+		lastGuid = nil
+		return hide()
+	end
+	if not skullOn() then
+		hide()
+		return ping(aimed())
+	end
 	frame = frame or build()
 	local text = Q.KillCountText(npc)
 	frame.count:SetText(text or "")
@@ -114,6 +146,7 @@ function refresh()
 		end
 	end)
 	frame:Show()
+	ping(aimed()) -- once per mob: it knows the one it pinged last
 end
 
 function Q.KillMarkShown()
@@ -127,6 +160,6 @@ for _, event in ipairs({ "UPDATE_MOUSEOVER_UNIT", "PLAYER_SOFT_ENEMY_CHANGED", "
 end
 ns.On("QUESTDB_UPDATED", refresh)
 ns.On("SETTING_CHANGED", function(path)
-	if path == "fork.killMark" or path == "fork" or path == "" then refresh() end
+	if path == "fork.killMark" or path == "fork.killPing" or path == "fork" or path == "" then refresh() end
 end)
 ns.On("POLESTAR_HIDDEN", hide)
