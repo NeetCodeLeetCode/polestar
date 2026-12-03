@@ -127,6 +127,27 @@ fn an_objective_on_the_way_is_taken_and_the_walk_gets_shorter() {
 	assert_eq!(out, vec![json!(["1:1 5:1 1:1", 790])]);
 }
 
+// One reading of a fight for every planner (the routing review of 2026-12-02, finding 9). The client's combat lockdown can
+// hold while the player is no longer "affecting combat"; the cards and the trips read the lockdown, the arrow's poll read
+// the other call, so the arrow moved while a card and a trip waited. The arrow takes nothing while either holds.
+#[test]
+fn the_arrow_takes_no_line_while_the_combat_lockdown_holds() {
+	let out = run(
+		&guide("", ON_THE_WAY, ""),
+		ON,
+		r#"
+		UnitAffectingCombat = function() return false end
+		InCombatLockdown = function() return true end
+		w.moveTo(1429, 47.6, 62); stub.advance(0.6)
+		local seen = {}
+		for _ = 1, 4 do stub.advance(0.6); seen[#seen + 1] = wp() end
+		InCombatLockdown = function() return false end
+		for _ = 1, 3 do stub.advance(0.6) end
+		emit({ table.concat(seen, " "), wp() })"#,
+	);
+	assert_eq!(out, vec![json!(["1:1 1:1 1:1 1:1", "5:1"])]);
+}
+
 // The routing report of 2026-12-03 (Barrens): the arrow took a hand-in beside the player, the guide moved to its next step,
 // and the arrow let the line go ("its step changed") and then waited for a cheaper path later. A line the arrow took stays
 // through a step change; only a line done, gone, walked away from or skipped goes back to the guide.

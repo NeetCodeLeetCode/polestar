@@ -4726,7 +4726,7 @@ end
 -- and for Spots.SETTLE seconds after a fight or progress: the arrow never
 -- moves under a fight or right after a kill (the arrow's replay of recorded sessions).
 function Spots.busy(now)
-	if UnitAffectingCombat and UnitAffectingCombat("player") then return true end
+	if Own.fighting() then return true end
 	return (now or GetTime()) - Spots.lastWork <= Spots.SETTLE
 end
 
@@ -9430,7 +9430,7 @@ function Own.dwelt(s, g, goal, c, px, py, idle)
 		st.place, st.since, st.sign, st.x, st.y = place, now, sign, px, py
 		return false
 	end
-	if (UnitAffectingCombat and UnitAffectingCombat("player")) or Own.channelling() or st.sign ~= sign then
+	if Own.fighting() or Own.channelling() or st.sign ~= sign then
 		Spots.noteWork(c, px, py, now)
 		st.since, st.sign = now, sign
 		return false
@@ -9464,7 +9464,7 @@ function Own.nearestField(s, list)
 	end
 	if not open then cur = nil end
 	local c, px, py = Compat().GetPlayerWorldPosition()
-	local fighting = UnitAffectingCombat and UnitAffectingCombat("player")
+	local fighting = Own.fighting()
 	local pick = cur
 	-- Held while the player fights and Spots.SETTLE seconds after (Spots.busy).
 	if c and not (cur and (fighting or Spots.busy())) then
@@ -11330,7 +11330,7 @@ local function checkArrival()
 	end
 	local hit = false
 	-- A fight is work where it happens (Spots.noteWork): no dwell leaves that ground.
-	if UnitAffectingCombat and UnitAffectingCombat("player") then Spots.noteWork(c, px, py, GetTime()) end
+	if Own.fighting() then Spots.noteWork(c, px, py, GetTime()) end
 	for i = 1, #tabs do
 		use(tabs[i])
 		if Own.arriveLoaded(c, px, py) then hit = true end
@@ -18381,6 +18381,23 @@ function Own.hereBlocked()
 end
 Engine.Blocked = Own.hereBlocked -- the reason nothing can be done now, or false (Core/Busy.lua)
 
+-- Whether the player is in a fight: the one reading for every planner and card (Compat.InCombat). Before, five copies read
+-- three calls (UnitAffectingCombat, InCombatLockdown, Compat.InCombat), so the planners and the cards could disagree.
+function Own.fighting()
+	return Compat().InCombat() and true or false
+end
+
+-- The one answer to "can the player act on the route now", for every planner (the routing review of 2026-12-02,
+-- finding 9): Engine.Blocked's reasons ("dead", "instance", "flight", "timed quest", "hearthing", "escort"), else "combat";
+-- nil when the player can act. The arrow's takes, the step reorder, the list and the trips (Course.Busy, which adds the
+-- pause) read it. The cards' own rule (Busy.CardWaits) adds what only a card needs: hidden, another card up, the switches.
+function Engine.Busy()
+	local why = Own.hereBlocked()
+	if why then return why end
+	if Own.fighting() then return "combat" end
+	return nil
+end
+
 -- Yards from the player to candidate e: a goal's nearest spawn spot (its
 -- centre, at the player's level; e.spot: that spot; every place the target
 -- spawns, the alternatives too; once the player aimed the arrow at it, the
@@ -18860,7 +18877,7 @@ function Own.hereTick(c, px, py)
 	elseif Own.hereParkedN > 0 then
 		Own.hereUnpark()
 	end
-	if UnitAffectingCombat and UnitAffectingCombat("player") then return parked end
+	if Own.fighting() then return parked end
 	local step, on, aimed, now = Own.HERE_STEP, Own.hereOn, parked, GetTime()
 	-- Autopilot (or Take nearby objectives) went off with more lines kept than rows may show (Own.hereCap): the
 	-- farthest go, not muted, so the rows stay at most HERE_SHOW.
@@ -20653,9 +20670,9 @@ function Own.orderPoll(c, px, py)
 		Own.orderRelease(false)
 		moved = true
 	end
-	local blocked = placing and "the guide is being placed" or Own.hereBlocked()
-	if blocked or (UnitAffectingCombat and UnitAffectingCombat("player")) then
-		st.why = blocked or "in combat"
+	local blocked = placing and "the guide is being placed" or Engine.Busy()
+	if blocked then
+		st.why = blocked
 		return moved
 	end
 	-- The arrow leads to a line on the way, or to a goal the player picked, while the step stays on screen: going there
@@ -20885,11 +20902,9 @@ function Engine.WhileHereState()
 	elseif not c then
 		st.why = "no position"
 	else
-		local blocked = Own.hereBlocked()
+		local blocked = Engine.Busy()
 		if blocked then
 			st.why = blocked
-		elseif UnitAffectingCombat and UnitAffectingCombat("player") then
-			st.why = "in combat"
 		elseif best and Own.hereQuiet[best.goal] then
 			st.why = "quiet (dismissed twice, this zone)"
 		elseif best and Own.hereMuted(best) then
