@@ -1084,6 +1084,61 @@ fn a_line_taken_through_a_hand_ins_path_stays_held_and_the_arrow_does_not_flip()
 	assert!(out[0].as_u64().unwrap() <= 4, "the arrow flipped between the lines: {out:?}");
 }
 
+// The On the way list holds a row's place like the arrow holds a line (Own.AIM_HOLD_SLACK): a line the route passes stays
+// on the way a little past the seconds limit, and a line off the route comes back only under the limit itself. Before,
+// both used the one limit, so a line at its edge went on and off the route at every few polls, and with Autopilot on its
+// row came and went while the player stood still (the Barrens report of 2026-12-03: Plainstrider Kidney at 14 s, then
+// over 15 s, against a limit of 15 s). The arrow's take is not changed: it still asks the limit itself.
+#[test]
+fn a_row_on_the_way_stays_a_little_past_the_seconds_limit_and_a_row_off_the_route_comes_back_only_under_it() {
+	let g = guide("", OFF_THE_WAY, "");
+	// Measure only (Take nearby objectives off): 22 s at y 66, 27 s at y 68, 41 s at y 72, against a limit of 25 s.
+	let walk = run(&g, LIMIT_25, &format!("at(47.6, 66)\n{WAY}\nat(47.6, 68)\n{WAY}\nat(47.6, 72)\n{WAY}\nat(47.6, 68)\n{WAY}\nat(47.6, 66)\n{WAY}"));
+	let ways: Vec<Value> = walk.iter().map(|v| v[1][0][0].clone()).collect();
+	assert_eq!(ways, vec![json!("now"), json!("now"), json!("off"), json!("off"), json!("now")], "{walk:?}");
+	// A line first met at 27 s is off the route: the hold is for a line the route already passed.
+	let fresh = run(&g, LIMIT_25, &format!("at(47.6, 68)\n{WAY}"));
+	assert_eq!(fresh[0][1][0][0], json!("off"), "{fresh:?}");
+}
+
+// With Autopilot on, the row of a line worth too little for the arrow to take stays in the window while the player stands
+// at the limit's edge. The arrow stays with the guide throughout.
+#[test]
+fn with_autopilot_a_row_at_the_seconds_limit_edge_does_not_come_and_go() {
+	let g = guide("", OFF_THE_WAY, "");
+	let shown = r#"
+for _ = 1, 4 do flush() end
+local n = 0
+for _, v in ipairs(E.GetWhileHereList()) do if v.quest == 7 then n = n + 1 end end
+emit({ n, wp() })"#;
+	let setup = format!("{LIMIT_25}\n{HANDS}\n{XP}; XP[7] = 1\nPolestar.Set(\"behavior.whileHereAim\", true); flush()");
+	let out = run(&g, &setup, &format!("at(47.6, 66)\n{shown}\nat(47.6, 68)\n{shown}\nat(47.6, 66)\n{shown}\nat(47.6, 68)\n{shown}"));
+	let row = json!([1, "1:1"]);
+	assert_eq!(out, vec![row.clone(), row.clone(), row.clone(), row]);
+}
+
+// An objective is worked anywhere in its camp (Own.hereWorkPlace): the planner measures to the nearest point of the camp's
+// edge, the player's own place inside it, for a line the arrow holds and one it may take alike. Before, a held line
+// measured to the centre of the spot the arrow led to, so a player working a wide camp away from its centre was handed
+// back at the seconds limit and taken again a few seconds later (the Thousand Needles report of 2026-12-03: Unrefined Ore
+// Sample, a camp of 189 yd, the player 60 yd from its centre, four takes in seven minutes).
+const WIDE_CAMP: &str = "x = 52.6, y = 70, spots = { { x = 52.6, y = 70, r = 120, n = 4 } }";
+
+#[test]
+fn inside_a_wide_camp_the_line_is_on_the_way_and_the_arrow_keeps_it_while_the_player_works_away_from_its_centre() {
+	let g = guide("", WIDE_CAMP, "");
+	// 108 yd west of the camp's centre, inside its 120 yd: no extra walking to work it.
+	let way = run(&g, "", &format!("at(49.0, 70)\n{WAY}"));
+	assert_eq!(way[0][1][0][0], json!("now"), "{way:?}");
+	// Taken while the player stands in the camp, held while the player works its west side, north to south.
+	let held = run(
+		&g,
+		&format!("{ON}\n{XP}; XP[7] = 40"),
+		"at(51.0, 70); at(51.0, 70); local out = { wp() }\nfor _, y in ipairs({ 68, 66, 70, 72, 74, 70 }) do at(49.2, y); at(49.2, y); out[#out + 1] = wp() end\nemit(out)",
+	);
+	assert_eq!(held, vec![json!([V, V, V, V, V, V, V])]);
+}
+
 // What the On the way card leads on to (Engine.WayTo, the Atlas card's heading): the guide goal's subject while the arrow
 // follows the guide, nothing while it holds an On the way line or a point set by hand (the row or the banner names those).
 #[test]
