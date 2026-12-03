@@ -1151,6 +1151,16 @@ function CT.Show(q)
 end
 
 -- Paint card c for model m (without placing it).
+-- The tooltip of one of the card's buttons, from its model entry { label, run, tip }: the label is the title and `tip`
+-- one sentence of what the button does. An entry with no tip leaves the button without one (W.Button's own hover).
+local function buttonTip(btn, entry)
+	if entry and entry.tip then
+		btn.psTip, btn.psTipLines = entry.label, { entry.tip }
+	else
+		btn.psTip, btn.psTipLines = nil, nil
+	end
+end
+
 local function fillCard(c, m)
 	c.psModel = m
 	paint(c, m.class)
@@ -1196,6 +1206,11 @@ local function fillCard(c, m)
 	c.Off:SetShown(m.off ~= nil)
 	if m.off then W.SetButtonText(c.Off, m.off.label) end
 	W.SetButtonText(c.Later, m.later and m.later.label or L["Later"])
+	-- A button that says what it does when the pointer rests on it: its model's `tip` (one sentence) under its label.
+	buttonTip(c.Act, m.act)
+	buttonTip(c.More, m.more)
+	buttonTip(c.Off, m.off)
+	buttonTip(c.Later, m.later or { label = L["Later"] })
 	c.Open:SetShown(m.act == nil and not m.noAct and m.guideId ~= nil)
 	c.ShowMe:SetShown(m.act == nil and not m.noAct and m.guideId == nil)
 end
@@ -1212,7 +1227,8 @@ end
 -- { head, facts (the house look's line under the title, sentence case),
 -- title, giver, route, badge, icon, class (nil: the accent),
 -- titleColor, iconColor, art, act = { label, run }, more = { label, run },
--- off = { label, run }, later = { label, run }, spells, spellTip, spellRight,
+-- off = { label, run }, later = { label, run } (each button's entry may carry `tip`: one sentence its tooltip shows),
+-- spells, spellTip, spellRight,
 -- hideAfter, quiet }. later: the Later button's own words and what it does
 -- before the card hides (UI/UpdateCard.lua's "Got it").
 -- art = { file, l, r, t, b, lift }: a picture

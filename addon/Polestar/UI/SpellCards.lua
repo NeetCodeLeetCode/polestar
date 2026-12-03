@@ -105,7 +105,7 @@ function SC.LevelModel(n)
 	m.spellTip = function(tip, s)
 		if s.cost and s.cost > 0 then tip:AddLine(format(L["Training cost: %s"], money(s.cost)), 1, 1, 1) end
 	end
-	m.off = { label = L["Turn these off"], run = function()
+	m.off = { label = L["Turn these off"], tip = L["Stops the level-up spell cards. Settings > Quality of Life > Leveling > Trainers turns them back on."], run = function()
 		ns.Set("qol.levelUpSpells", false)
 		ns.Print(L["Level-up spell cards are off. Turn them back on under Settings > Quality of Life > Leveling > Trainers."])
 	end }
@@ -146,7 +146,7 @@ function SC.RanksModel(n)
 		if GameTooltip then GameTooltip:Hide() end
 		S.CheckRanks(true)
 	end
-	m.off = { label = L["Turn these off"], run = function()
+	m.off = { label = L["Turn these off"], tip = L["Stops the old rank cards. Settings > Quality of Life > Leveling > Trainers turns them back on."], run = function()
 		ns.Set("qol.oldRanks", false)
 		ns.Print(L["Old rank cards are off. Turn them back on under Settings > Quality of Life > Leveling > Trainers."])
 	end }

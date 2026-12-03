@@ -193,10 +193,10 @@ function RAC.Model(a)
 	-- where: the quest's name in the title opens the map at its place (fork.betterWay, UI/AdviceLink.lua).
 	local m = { kind = RAC.KIND, icon = RAC.ICON_QUEST, iconColor = "accent", titleColor = "text",
 		where = { quest = e.quest, label = e.title } }
-	local abandon = { label = L["Abandon"], run = done(function() return C.AskAbandonQuest(e.quest) end) }
-	local stay = { label = L["Keep it"], run = done(function() return keep(e.quest) end) }
-	local take = { label = L["Take it"], run = done(function() return E.TakeEarlier(e.quest) end) }
-	local leave = { label = L["Leave it"], run = done(function() return E.DismissEarlier(e.quest) end) }
+	local abandon = { label = L["Abandon"], tip = L["The game asks you to confirm before it drops the quest."], run = done(function() return C.AskAbandonQuest(e.quest) end) }
+	local stay = { label = L["Keep it"], tip = L["The quest stays in your log. Route advice does not mention it again."], run = done(function() return keep(e.quest) end) }
+	local take = { label = L["Take it"], tip = L["The pick-up is back in your route at once."], run = done(function() return E.TakeEarlier(e.quest) end) }
+	local leave = { label = L["Leave it"], tip = L["The pick-up stays out of your route."], run = done(function() return E.DismissEarlier(e.quest) end) }
 	if a.verdict == "abandon" then
 		m.icon, m.head, m.title = RAC.ICON_STOP, L["OFF COURSE"], format(L["We recommend abandoning %s"], e.title)
 		m.giver = format(L["Finishing it adds about %s to the stops ahead on your guide."], ns.Advice.Span(e.seconds))

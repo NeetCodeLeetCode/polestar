@@ -212,7 +212,7 @@ function DT.Model(c)
 	local pick = { label = c.pickLabel or L["Pick up the quests"], run = function() return DT.PickUp(c.key) end }
 	local page = { label = L["Open in Dungeons"], run = function() return DT.SeePage(c.key) end }
 	if enemy then m.act, m.more = page, pick else m.act, m.more = pick, page end
-	m.off = { label = L["Turn these off"], run = DT.TurnOff }
+	m.off = { label = L["Turn these off"], tip = L["Stops the dungeon heads-up cards. Settings > Discovery > Lookup turns them back on."], run = DT.TurnOff }
 	-- Later below the dungeon's best-at level: back once at best-at.
 	local best = c.best or (Dg.BestAt and Dg.BestAt(c.key))
 	m.later = { label = L["Later"], run = function(shown) if best and c.level < best then shown.backAtBest = true end end }

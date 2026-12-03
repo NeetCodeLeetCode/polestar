@@ -140,7 +140,7 @@ function AU.CardModel(kind, list, town)
 		m.act = { label = L["See the list"], run = list_ }
 		m.later = { label = L["Got it"] }
 	end
-	m.off = { label = L["Turn these off"], run = turnOff }
+	m.off = { label = L["Turn these off"], tip = L["Stops the auction house buys cards. Settings > Questing > Quests turns them back on."], run = turnOff }
 	return m
 end
 
