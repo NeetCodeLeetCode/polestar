@@ -118,7 +118,7 @@ fn a_clicked_on_the_way_row_is_pink_and_a_click_on_the_guides_goal_is_not() {
 		assert_eq!((out[1]["from"].as_str(), out[1]["pink"].as_bool(), out[1]["walk"].as_bool()), (Some("picked"), Some(true), Some(true)), "list {list}: {out:?}");
 		assert_eq!(out[1]["owner"], "picked", "list {list}: {out:?}");
 		assert_eq!(out[1]["stripe"], json!(list), "the stripe is the list's: {list}: {out:?}");
-		assert_eq!((out[2]["from"].as_str(), out[2]["pink"].as_bool(), out[2]["walk"].as_bool()), (Some("picked"), Some(false), Some(false)), "list {list}: {out:?}");
+		assert_eq!((out[2]["from"].as_str(), out[2]["pink"].as_bool(), out[2]["walk"].as_bool()), (Some("guide"), Some(false), Some(false)), "list {list}: {out:?}");
 		assert_eq!(out[2]["owner"], "guide", "list {list}: {out:?}");
 	}
 }
