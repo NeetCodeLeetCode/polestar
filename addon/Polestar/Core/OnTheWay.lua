@@ -47,7 +47,7 @@ local toldAt = -math.huge
 local told = {} -- quest -> the XP it was told with (0: not known)
 
 local function quiet()
-	if InCombatLockdown and InCombatLockdown() then return true end
+	if ns.Compat.InCombat() then return true end
 	return (ns.Hidden and ns.Hidden()) or (ns.PauseHides and ns.PauseHides("nagging")) or false
 end
 

@@ -552,7 +552,7 @@ function NSC.Auto(top, stay, level, zone, ctx)
 	local Nav = ns.Nav
 	-- A trip by itself never starts while the player is dead, on a flight, in an instance or otherwise cannot act, whether
 	-- or not the switches that hold the cards (Core/FlightHold.lua, Core/Busy.lua) are on: no card is there to wait.
-	local blocked = ns.Engine and ns.Engine.Blocked and ns.Engine.Blocked()
+	local blocked = ns.Course and ns.Course.Busy()
 	if blocked then
 		note("no trip by itself: you cannot act now (" .. blocked .. "), it looks again in a few seconds", ctx)
 		return false

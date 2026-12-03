@@ -25,7 +25,7 @@ local function on() return ns.Fork ~= nil and ns.Fork.On("onTheWayList") end
 
 local function quiet()
 	if ns.Anim and ns.Anim.Reduced and ns.Anim.Reduced() then return true end
-	return InCombatLockdown ~= nil and InCombatLockdown() and true or false
+	return ns.Compat.InCombat() and true or false
 end
 
 -- Starts or stops the bar's breath: one looping alpha bounce, made on the first start.

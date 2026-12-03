@@ -235,6 +235,18 @@ SCN.rule("no-card-while-busy",
 		if why then return ("%s came up while the player was %s"):format(f.autoTripStarted and "a trip by itself" or ("the " .. f.card .. " card"), why) end
 	end)
 
+-- A fight holds every planner (the one busy rule, Engine.Busy): the arrow's takes, the step reorder and a trip by itself
+-- wait until it ends, so the arrow never moves under the player's hands. The routing review of 2026-12-02, finding 9: five
+-- copies of "the player is busy" read three different combat calls.
+SCN.rule("no-planner-move-in-combat",
+	"no planner moves the arrow, the step on screen or a trip while the player is in a fight",
+	function(f, h)
+		local p = prev(h)
+		if f.moved and f.combat and p and p.combat then
+			return ("the %s moved while the player was in combat"):format(f.moved)
+		end
+	end)
+
 -- One card at a time: a card never takes the place of another card that is still up, so a question or a notice with
 -- its Back is not lost (Busy.CardWaits "card"). The class quest heads-up replaced the trip's notice before.
 SCN.rule("no-card-over-card",

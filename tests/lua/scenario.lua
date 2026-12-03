@@ -115,6 +115,17 @@ local function sample(S)
 	end
 	local toast = _G.PolestarOnTheWayToast
 	f.toast = toast and toast:IsShown() and true or false
+	-- The newest move a planner made since the last frame (Course log: a done move, not the player's): who and what. A
+	-- fight holds every planner (the rule no-planner-move-in-combat).
+	local C = Polestar.Course
+	local since = S.moveAt or -1
+	S.moveAt = GetTime()
+	f.moved = false
+	for _, e in ipairs(C and C.Log and C.Log() or {}) do
+		if e.at > since and e.result == "done" and e.who ~= "player" and (e.what == "aim" or e.what == "view" or e.what == "trip") then
+			f.moved = e.who .. " " .. e.what
+		end
+	end
 	local Nav = Polestar.Nav
 	local trip = Nav and Nav.Trip and Nav.Trip()
 	f.trip = trip and true or false

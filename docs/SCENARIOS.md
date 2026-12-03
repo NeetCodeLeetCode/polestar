@@ -27,6 +27,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |
 | `no-card-while-busy` | No card on the guide window and no trip by itself starts while the player is in combat, dead, in an instance or on a flight. The class quest heads-up counts too. |
+| `no-planner-move-in-combat` | No planner moves the arrow, the step on screen or a trip while the player is in a fight. |
 | `no-card-over-card` | A card on the guide window never replaces another card that is still up. |
 | `back-holds` | After the player presses Back to the guide, no trip by itself and no Next stop card start until a new level or map. |
 | `no-closed-giver` | The place that the Next stop card or trip names never counts a holiday quest, a quest not seen on Forever yet, or a quest left untaken at its giver at this level. |

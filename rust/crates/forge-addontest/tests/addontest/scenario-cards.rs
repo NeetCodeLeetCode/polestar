@@ -98,6 +98,17 @@ mod rules {
 		assert_eq!(card("card = \"classquest\""), Vec::<String>::new());
 	}
 
+	// A fight holds every planner: the arrow's takes, the step reorder and a trip by itself (finding 9 of the routing review).
+	#[test]
+	fn a_planner_that_moves_in_a_fight_breaks_no_planner_move_in_combat() {
+		let out = check("{ fr(0, { combat = true }), fr(0.5, { combat = true, moved = \"aim aim\" }) }", "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("no-planner-move-in-combat"), "{out:?}");
+		// Out of a fight, or on the frame the fight begins, a move is fine.
+		assert_eq!(check("{ fr(0, {}), fr(0.5, { moved = \"aim aim\" }) }", "{}"), Vec::<String>::new());
+		assert_eq!(check("{ fr(0, {}), fr(0.5, { combat = true, moved = \"aim aim\" }) }", "{}"), Vec::<String>::new());
+	}
+
 	#[test]
 	fn a_card_that_takes_the_place_of_another_breaks_no_card_over_card() {
 		let out = check("{ fr(0, { card = \"nextstopauto\" }), fr(0.5, { card = \"classquest\" }) }", "{}");

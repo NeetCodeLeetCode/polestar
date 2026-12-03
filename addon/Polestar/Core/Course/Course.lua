@@ -286,10 +286,8 @@ end
 -- the one by itself, the one that goes on after the guide's goal, and each next pick-up. The player's own Go never waits.
 function Course.Busy()
 	local E = ns.Engine
-	local why = E and E.Blocked and E.Blocked()
+	local why = E and E.Busy and E.Busy()
 	if why then return why end
-	local C = ns.Compat
-	if C and C.InCombat and C.InCombat() then return "combat" end
 	-- Paused (Core/Pause.lua): the arrow and the window are away, so no trip starts that the player cannot see or undo.
 	if ns.PauseHides and ns.PauseHides("arrow") then return "paused" end
 	return nil
