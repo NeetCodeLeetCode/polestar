@@ -82,7 +82,7 @@ local FALLBACK = {
 	-- follow accent and success unless the player picked their own.
 	arrow = { 0.902, 0.729, 0.4 },
 	arrowNear = { 0.42, 0.85, 0.6 },
-	detour = { 0.97, 0.6, 0.79 }, -- the arrow's far colour on a modified route (Core/Detour.lua)
+	detour = { 0.97, 0.6, 0.79 }, -- the arrow's colour while it leads to an On the way line (Core/Course/Colour.lua)
 	arrowText = { 0.902, 0.729, 0.4 },
 	arrowNearText = { 0.42, 0.85, 0.6 },
 	text = { 0.969, 0.973, 0.992 },
@@ -167,9 +167,29 @@ local function paletteMoved()
 end
 
 function Nav.RGB(name)
-	if name == "arrow" and ns.Detour and ns.Detour.TintsArrow() then name = "detour" end -- fork: a modified route
 	local c = palette[name] or palette.text
 	return c[1], c[2], c[3]
+end
+
+-- Whether the arrow leads to an On the way line now, taken by itself or clicked (fork, Core/Course/Colour.lua: the one
+-- rule every surface asks). A corpse run, a point set by hand, a trip and the guide's own goal are not.
+function Nav.OnLine()
+	local C = ns.Course
+	return C ~= nil and C.Colour ~= nil and C.Colour() == "line"
+end
+
+-- The player picked an arrow colour of their own (nav.arrowColor).
+function Nav.OwnArrowColour()
+	return type(ns.Get("nav.arrowColor")) == "table"
+end
+
+-- A colour as a surface of the live route wears it: the arrow's colour, in the detour pink while the arrow leads to an
+-- On the way line. `ownWins`: the player's own arrow colour keeps the surface (the arrow's body and the pins that wear
+-- it); without it the line's pink shows over the player's colour (the dotted lines of the maps). Only the live
+-- surfaces ask: a preview of the arrow's colours (the settings, the skin cards) reads Nav.RGB.
+function Nav.LiveRGB(name, ownWins)
+	if name == "arrow" and Nav.OnLine() and not (ownWins and Nav.OwnArrowColour()) then name = "detour" end
+	return Nav.RGB(name)
 end
 
 -- (): the theme's colours read again, as on every theme change; the skin

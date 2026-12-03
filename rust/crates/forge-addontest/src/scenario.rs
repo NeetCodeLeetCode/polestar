@@ -488,7 +488,7 @@ pub fn check(frames: &str, state: &str) -> Vec<String> {
 pub fn check_rules(frames: &str, state: &str, rules: &str) -> Vec<String> {
 	let script = [
 		SCENARIO.as_str(),
-		"local function fr(t, o) o.t = t; o.x = o.x or 50; o.y = o.y or 50; o.stripSecs = o.stripSecs or 3; return o end",
+		"local function fr(t, o) o.t = t; o.x = o.x or 50; o.y = o.y or 50; return o end",
 		&format!("local out = {{}}; for _, v in ipairs(SCN.check({frames}, {state}, {rules})) do out[#out + 1] = v.rule .. \": \" .. v.msg end; emit(out)"),
 	]
 	.join("\n");

@@ -213,6 +213,34 @@ SCN.rule("arrow-line-is-a-row",
 		end
 	end)
 
+-- The colour of the arrow follows what it is on (Core/Course/Colour.lua), read off the arrow's own texture: pink at every
+-- distance while it leads to an On the way line, and the guide's colours otherwise. The old rule blended to the near
+-- colour inside 250 yd (the 26 yd report of 2026-12-02: blue on an On the way row) and kept the pink over a corpse run.
+-- A frame in which the arrow has no frames, or the cues are off, or the player gave the arrow a colour of their own, says
+-- nothing. A change of owner shows on the arrow's next sample: two frames of grace.
+local function pinkWants(f)
+	if f.arrowPink == nil or not f.cues or f.ownArrowColour or not f.arrowShown then return nil end
+	if f.navHold or f.navPoint then return false end
+	if f.held and not (f.dead or f.taxi or f.blocked) then return true end
+	if not f.held then return false end
+	return nil
+end
+
+SCN.rule("arrow-colour-follows-owner",
+	"the arrow is pink at every distance while it leads to a line it took, and not pink on a corpse run, a point set by hand, a trip or the guide's goal",
+	function(f, h)
+		local want = pinkWants(f)
+		if want == nil or f.arrowPink == want then return end
+		for i = 1, 2 do
+			local x = prev(h, i)
+			if not (x and pinkWants(x) == want and x.arrowPink ~= want) then return end
+		end
+		if want then
+			return ("the arrow leads to %s, %s yd away, and is not pink"):format(f.held and f.held.key or "a line", f.dist and ("%d"):format(f.dist) or "?")
+		end
+		return ("the arrow is pink while it leads to %s"):format(f.navHold and "a corpse run" or f.navPoint and "a point set by hand or a trip" or "the guide's goal")
+	end)
+
 -- The cards and the trip by itself (Core/Hands.lua, UI/NextStopCard.lua, UI/RouteAdviceCard.lua).
 -- The bar a change of place must clear, as the user set it (Core/Bar.lua holds the addon's copy, Bar.LEAVE): a mutation of the
 -- addon's number must not move the rule.

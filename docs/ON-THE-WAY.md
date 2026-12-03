@@ -76,7 +76,11 @@ The client runs each animation. Nothing runs per frame. The same switch turns th
 
 ## One color scheme
 
-- Pink (the theme's `detour` token) means the line the arrow leads to. The first row's stripe, the sweep when the arrow takes a row, the arrow's far color and the map's dotted trail all wear it. With the list on, this holds for a line of any size (`Detour.TintsArrow`). An arrow color the player picked (`nav.arrowColor`) wins.
+- Pink (the theme's `detour` token) means the arrow leads to an On the way line, taken by the arrow or clicked as a row. One rule says so, `Course.Colour()` (Core/Course/Colour.lua), and the arrow, the map's dotted trail, the walk line of the maps and the minimap, and the row's stripe all ask it. They never keep a verdict of their own.
+- The arrow wears the pink at every distance, for a line of any size. There is no blend toward the near color. The near color stays for the arrival ring.
+- A corpse run, a point set by hand, a trip, the guide's own goal and a click on it use the normal colors. So do death and a flight, while the list hides its rows.
+- A color the player gave the arrow (`nav.arrowColor`) keeps the arrow's body. The line then shows on a thin ring round the arrow, and on the map's dotted lines. A color the player gave a surface of its own (`nav.walkColor`, a `nav.dotColor` tint) wins on that surface.
+- The sweep when the arrow takes a row wears the pink too.
 - The accent color marks the On the way block itself: bar, glow, header rule and the sweep on a new row.
 - Green marks gains only.
 - Dimmed rows are off the route.
