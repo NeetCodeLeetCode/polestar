@@ -209,6 +209,9 @@ local function judge(u, fallback)
 		worth = nil
 	end
 	local why, tip = worthWhy(worth, xp, base, WHY_MORE[status])
+	-- On the way plans the work and the hand-in of any quest in the log that no step of the guide has, when they are
+	-- near (Engine Own.hereOffRoute, Own.hereStranded): a quest to keep or to decide says so.
+	if group == "keep" or group == "off" then tip[#tip + 1] = L["Its work and hand-in show on the way when you are near them."] end
 	return group, tone, why, tip
 end
 

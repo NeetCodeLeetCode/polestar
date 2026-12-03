@@ -12,3 +12,5 @@ section: players
   quest measures as poor work (low or middling XP, a rare drop) or belongs to
   a dungeon; it asks the same rule as the Quest Room. Good XP, or a quest with
   no XP data loaded, is taken as before.
+- The hover of a quest to keep or decide in "Make room" says that "On the way"
+  offers its work and hand-in when you are near them.

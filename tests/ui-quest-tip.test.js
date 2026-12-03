@@ -72,6 +72,7 @@ emit({ lines = lines, owned = owned, hidden = not GameTooltip:IsShown(), abandon
 		'Faction | Alliance',
 		'Crawler Mucus: 3/8',
 		'Not in any guide of your route',
+		'Its work and hand-in show on the way when you are near them.',
 	]);
 	assert.ok(out.hidden, 'leaving the row hides it');
 	assert.ok(out.abandon, 'the Abandon button stays');
@@ -125,7 +126,8 @@ test('XP between low and good is measured but has no words: the row keeps the ro
 Polestar.UI.ShowQuestRoom()\n${HOVER.replace('emit({', 'emit({ key = k, xp = xp, ')}`);
 	assert.equal(out.key, 'mid');
 	assert.equal(out.why, 'Not handed in on this route');
-	assert.equal(out.lines.at(-1), '1,200 XP');
+	assert.equal(out.lines.at(-2), '1,200 XP');
+	assert.equal(out.lines.at(-1), 'Its work and hand-in show on the way when you are near them.');
 });
 
 test('a Make room row says a good-XP quest is worth keeping', () => {
@@ -151,5 +153,5 @@ Polestar.UI.ShowQuestRoom("offroute", "x")\n${HOVER}`);
 	const none = worth('{ quests = {} }', `Polestar.RoutePlan.OffRoute = function() return { { quest = 1, title = "Crawler Mucus" } } end
 Polestar.UI.ShowQuestRoom("offroute", "x")\n${HOVER}`);
 	assert.equal(none.why, 'Not in any guide of your route');
-	assert.equal(none.lines.at(-1), 'Not in any guide of your route');
+	assert.equal(none.lines.at(-2), 'Not in any guide of your route');
 });

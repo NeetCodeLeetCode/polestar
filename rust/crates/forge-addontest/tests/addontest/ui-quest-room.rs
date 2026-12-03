@@ -346,7 +346,8 @@ emit({ heads = heads,
 	order = { first.psQuest, F.rows[2].psQuest, last2.psQuest, last.psQuest },
 	why = { first.Why:GetText(), F.rows[2].Why:GetText(), last2.Why:GetText(), last.Why:GetText() },
 	tones = { colour(first.Why, "warning"), colour(F.rows[2].Why, "npc"), colour(last2.Why, "dungeon"), colour(last.Why, "success") },
-	danger = { first.Abandon.psDanger, F.rows[2].Abandon.psDanger, last2.Abandon.psDanger, last.Abandon.psDanger } })"#,
+	danger = { first.Abandon.psDanger, F.rows[2].Abandon.psDanger, last2.Abandon.psDanger, last.Abandon.psDanger },
+	onway = { first.psTip[#first.psTip], last.psTip[#last.psTip], last2.psTip[#last2.psTip] } })"#,
 	);
 	assert_eq!(out["heads"], json!([["Safe to abandon", "1"], ["Not handed in on this route", "27"], ["Dungeon quests", "1"], ["Worth keeping", "1"]]), "{out}");
 	assert_eq!(out["order"], json!([9001, 9004, 9003, 9002]), "{out}");
@@ -356,6 +357,11 @@ emit({ heads = heads,
 	assert_eq!(out["why"][3], "Good XP: worth keeping", "{out}");
 	assert_eq!(out["tones"], json!([true, true, true, true]), "{out}");
 	assert_eq!(out["danger"], json!([true, true, false, false]), "a quest to keep has no red Abandon button: {out}");
+	assert_eq!(
+		out["onway"],
+		json!(["40 XP", "Its work and hand-in show on the way when you are near them.", "900 XP"]),
+		"a quest to keep or decide says On the way offers it; poor work and a dungeon's quest do not: {out}"
+	);
 }
 
 // A follow-up the addon took itself (Core/FollowUps.lua) that no guide of the route hands in says so, instead of
@@ -367,8 +373,15 @@ fn a_follow_up_the_addon_took_says_where_it_came_from_in_make_room() {
 		r#"Polestar.FollowUps.Took = function(q) return q == 9002 end
 measure()
 local why
-for _, r in ipairs(F.rows) do if r.psQuest == 9002 then why = { r.Why:GetText(), r.Abandon.psDanger } end end
+for _, r in ipairs(F.rows) do if r.psQuest == 9002 then why = { r.Why:GetText(), r.Abandon.psDanger, r.psTip } end end
 emit({ why = why })"#,
 	);
-	assert_eq!(out["why"], json!(["Follow-up you took: not handed in", true]), "{out}");
+	assert_eq!(out["why"][0], "Follow-up you took: not handed in", "{out}");
+	assert_eq!(out["why"][1], true, "{out}");
+	// The route plans such a quest's work and hand-in on the way (Own.hereOffRoute), so the panel says so.
+	assert_eq!(
+		out["why"][2],
+		json!(["Follow-up you took: not handed in", "You took it as a follow-up. No guide of your route hands it in.", "Its work and hand-in show on the way when you are near them."]),
+		"{out}"
+	);
 }
