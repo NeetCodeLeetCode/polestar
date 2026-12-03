@@ -104,8 +104,11 @@ fn the_routing_report_says_which_log_objectives_share_a_creature_with_the_goal_a
 			stub.world.accept(9610, {{ {{ text = "Lion Mane: 0/4", type = "item", required = 4, fulfilled = 0 }} }}, "Manes")
 			stub.advance(0.6)
 			local out = {{}}
+			-- Only the Shared work section: the On the way section also lists quest 96xx lines.
+			local inShared = false
 			for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do
-				if l:find("^Shared work") or l:find("^  quest 96") then out[#out + 1] = l end
+				if l:find("^Shared work") then inShared = true elseif l:find("^%S") then inShared = false end
+				if inShared and (l:find("^Shared work") or l:find("^  quest 96")) then out[#out + 1] = l end
 			end
 			emit(out)"#
 		),
