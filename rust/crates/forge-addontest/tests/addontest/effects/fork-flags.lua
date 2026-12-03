@@ -2,7 +2,7 @@
 -- The My features page (Polestar_Options/UI/ForkFeatures.lua, Core/ForkFlags.lua): each switch of a feature that
 -- always ran is read where its hook reads it (Polestar.Fork.On). What each hook does with the switch off is checked
 -- in fork-flags.rs and in the engine tests the hook belongs to (engine-route-picks.rs, engine-objectives-first.rs,
--- engine-while-here.rs). The deathskip cap is also read as the step it passes (engine-die.rs's guide, level 20).
+-- engine-while-here.rs, engine-shared-drops.rs). The deathskip cap is also read as the step it passes (engine-die.rs's guide, level 20).
 local w, E
 local function on(id) return function() return Polestar.Fork.On(id) end end
 -- How many switches read on.
@@ -36,6 +36,7 @@ return {
 		["fork.guideOrder"] = { probe = on("guideOrder") },
 		["fork.travelShown"] = { probe = on("travelShown") },
 		["fork.passedWork"] = { probe = on("passedWork") },
+		["fork.sharedWork"] = { probe = on("sharedWork") },
 		["fork.onTheWayToast"] = { probe = on("onTheWayToast") },
 		-- The panel's name: "On the way" with the switch on, "While you're here" with it off (UI/OnTheWayList.lua).
 		["fork.onTheWayList"] = { probe = function() return Polestar.UI.WayLabel() end },
