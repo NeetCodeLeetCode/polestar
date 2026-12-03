@@ -35,16 +35,21 @@ use serde_json::Value;
 const ROUNDS: u32 = 3;
 const PER_KIND: u32 = 2;
 const KEPT_SLACK: f64 = 64.0;
-// (action, median ms, median KiB): the run's median and 30 percent (ms; 0.2 at least) or a fifth (KiB; 2 at
+// The least a time budget is, for an action that costs next to nothing (a close, a scroll, a cancel). The instruction
+// clock counts in steps of 0.0385 ms and an action of a few steps moves by one between runs of the same build:
+// "colour close" read 0.17 and 0.21 ms in one run here, 0.21 and 0.214 ms on CI, against the 0.2 this floor was.
+// 0.3 is eight steps: past that noise, and a long way under what a real slowdown of one of these costs.
+const FLOOR_MS: f64 = 0.3;
+// (action, median ms, median KiB): the run's median and 30 percent (ms; FLOOR_MS at least) or a fifth (KiB; 2 at
 // least). Measured on the wall clock (2026-11-15): open 8.4 ms / 92.6 KiB, a tab 4.4 / 48.8, a search keystroke 12.4 / 130, a switch
 // 4.0 / 31, a dropdown's pick 3.9 / 19, a slider's step 1.7 / 1.2 and its release 4.2 / 36, the colour wheel
 // 10.8 / 1.5 a move and 0.14 / 1.1 closed after Cancel, Reset page with three settings off 24.6 / 588 and its
 // Undo 25.4 / 553, a profile switch 29.0 / 556, an Install page 3.5 / 72.6.
 const BUDGETS: &[(&str, f64, f64)] = &[
 	("open", 28.0, 112.0),
-	("close", 0.2, 2.0),
+	("close", FLOOR_MS, 2.0),
 	("select", 16.3, 59.0),
-	("scroll", 0.2, 2.0),
+	("scroll", FLOOR_MS, 2.0),
 	("search type", 38.5, 156.0),
 	("search clear", 16.8, 102.0),
 	("toggle", 9.7, 37.0),
@@ -55,18 +60,18 @@ const BUDGETS: &[(&str, f64, f64)] = &[
 	("slider step", 4.6, 2.0),
 	// 44 KiB on next. The fork's "My features" page (20 more rows the release walks) took it to 44.5 KiB: 46.
 	("slider release", 10.8, 46.0),
-	("colour open", 0.2, 2.2),
+	("colour open", FLOOR_MS, 2.2),
 	("colour drag", 22.6, 2.0),
-	("colour close", 0.2, 2.0),
-	("keybind capture", 0.2, 2.0),
-	("keybind cancel", 0.2, 2.0),
+	("colour close", FLOOR_MS, 2.0),
+	("keybind capture", FLOOR_MS, 2.0),
+	("keybind cancel", FLOOR_MS, 2.0),
 	("reset page", 96.5, 706.0),
 	("undo", 93.5, 664.0),
 	("profile switch", 92.1, 667.0),
 	("install page", 15.2, 87.0),
-	("install close", 0.2, 2.0),
+	("install close", FLOOR_MS, 2.0),
 	("path open", 2.4, 16.0),
-	("path close", 0.2, 2.0),
+	("path close", FLOOR_MS, 2.0),
 ];
 
 const SCRIPT: &str = include_str!("settings-session.lua");
