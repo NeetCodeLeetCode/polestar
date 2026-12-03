@@ -502,6 +502,43 @@ fn the_route_s_unneeded_quests_are_the_ones_it_never_hands_in_and_none_while_a_c
 	assert_eq!(out, json!({ "open": [["One", "Stray"], "missed", "unplanned"], "undecided": true }));
 }
 
+// A pick-up the addon made itself (Core/FollowUps.lua) is never "unplanned": the Quest Room and the quest log's route
+// icons both name it (RoutePlan.LeftOut), while a grey one stays grey and the guide's own passed hand-in stays "missed".
+#[test]
+fn a_follow_up_the_addon_took_is_left_out_as_a_follow_up_not_as_never_handed_in() {
+	let out = run(
+		&format!(
+			"{ROOM}{}",
+			r#"
+    local took = { [77] = true, [1] = true }
+    P.FollowUps.Took = function(q) return took[q] == true end
+    local list = R.Unneeded()
+    local out = {}
+    for i, d in ipairs(list) do out[d.title] = d.status end
+    emit(out)
+  "#
+		),
+		false,
+	);
+	assert_eq!(out, json!({ "One": "followup", "Stray": "followup" }), "{out}");
+}
+
+// RoutePlan.Verdict: the one grouping of the Quest Room and the quest log's icons.
+#[test]
+fn the_verdict_groups_a_left_out_quest_by_worth_and_dungeon() {
+	let out = run(
+		r#"
+    local worth = { [1] = { "low", "Low XP", 10 }, [2] = { "good", "Good XP", 900 }, [3] = { "good", "Good XP", 900 }, [4] = { "rare", "Rare", 5 } }
+    R.Worth = function(q) local w = worth[q] if w then return w[1], w[2], w[3] end end
+    P.Dungeons = P.Dungeons or {}; P.Dungeons.QuestMark = function(q) if q == 3 then return { key = "d" } end end
+    local function g(q, status) return (R.Verdict(q, status)) end
+    emit({ low = g(1), good = g(2), dungeon = g(3), rare = g(4), unknown = g(5), grey = g(2, "grey"), greyDungeon = g(3, "grey") })
+  "#,
+		false,
+	);
+	assert_eq!(out, json!({ "low": "skip", "good": "keep", "dungeon": "dungeon", "rare": "skip", "unknown": "off", "grey": "skip", "greyDungeon": "skip" }), "{out}");
+}
+
 // #3132: a quest an accept still ahead on the route needs first (its `pre` or `preAny`) is never offered for
 // abandoning, though the route passed (One) or never makes (Stray) its hand-in: abandoning it closes that accept
 // and sends the player back to take it again. An accept the route has passed needs nothing any more.

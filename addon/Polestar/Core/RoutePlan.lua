@@ -326,7 +326,7 @@ local function grey(C, q, level)
 end
 
 -- Why the route leaves quest q out, or nil when it still wants it: "missed" | "skipped" | "unplanned" (GetTurnIn's
--- word) or "grey" (grey for the character and no guide of the route hands it in, as in Unneeded). One reading for
+-- word), "followup" (one of those that Core/FollowUps.lua took itself) or "grey" (grey for the character and no guide of the route hands it in, as in Unneeded). One reading for
 -- the abandon lists and the quest log's route icons (Quests/QuestPath.lua). r: GetTurnIn's answer for q and level:
 -- the character's, when the caller has them.
 function Plan.LeftOut(q, r, level)
@@ -339,7 +339,12 @@ function Plan.LeftOut(q, r, level)
 	elseif (status == "later" or (status == "other" and r.via == "later")) and grey(C, q, level) and E and E.GreyLeftOut and E.GreyLeftOut(r.guide, q, level) then
 		status = "grey"
 	end
-	if (NEVER[status] or status == "grey") and not Plan.OpensAhead(q) then return status end
+	if (NEVER[status] or status == "grey") and not Plan.OpensAhead(q) then
+		-- A pick-up this addon made itself (Core/FollowUps.lua: the follow-up at the NPC of a hand-in, the guide
+		-- never takes it) is no quest "never in the route": its own word says where it came from.
+		if status ~= "grey" and ns.FollowUps and ns.FollowUps.Took(q) then return "followup" end
+		return status
+	end
 	return nil
 end
 
@@ -633,6 +638,26 @@ function Plan.Worth(q)
 		if xp >= need * GOOD then return "good", WORTH.good, xp end
 	end
 	return nil
+end
+
+-- Where a quest the route leaves out stands, the one reading of the Quest Room (UI/QuestRoom.lua) and the quest log's
+-- route icons (Quests/QuestPath.lua): what to do with it, by group, in the order the Room lists them.
+--   "skip"     nothing to gain: grey for the character, a rare drop, low XP for the walk (abandon it)
+--   "off"      the route never hands it in and its worth is unknown or middling: the player's call
+--   "dungeon"  a dungeon's quest, or one that leads to one: only a dungeon run uses it
+--   "keep"     it gives good XP now (Plan.Worth "good")
+-- status: LeftOut's word for q ("grey" skips the worth sums), or nil.
+-- -> group, key (Plan.Worth's key, "grey", or "dungeon"), text (Plan.Worth's words, or nil), xp (or nil), mark (the
+-- dungeon's mark, group "dungeon")
+function Plan.Verdict(q, status)
+	if status == "grey" then return "skip", "grey" end
+	local D = ns.Dungeons
+	local mark = D and D.QuestMark and D.QuestMark(q)
+	local key, text, xp = Plan.Worth(q)
+	if mark then return "dungeon", key or "dungeon", text, xp, mark end
+	if key == "grey" or key == "rare" or key == "low" then return "skip", key, text, xp end
+	if key == "good" then return "keep", key, text, xp end
+	return "off", key, text, xp
 end
 
 -- The finished quests in the log that the active tab's route hands in from

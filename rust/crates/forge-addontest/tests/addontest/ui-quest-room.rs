@@ -324,3 +324,51 @@ emit({{ label = label, disabled = disabled, id = guide and guide.id or false, qu
 	assert_eq!(out["id"], "lookup/carried/log", "{out}");
 	assert_eq!(out["quests"], json!([9005, 9010, 9015, 9020, 9025, 9030]), "{out}");
 }
+
+// The Make room list in groups (RoutePlan.Verdict): abandon candidates first, then the player's call, the dungeon
+// quests and, last, the ones worth keeping, each group under its heading, each reason in its group's colour, and a
+// quiet Abandon button where the quest is one to keep.
+#[test]
+fn make_room_lists_abandon_candidates_first_and_the_worth_keeping_apart_in_their_own_colours() {
+	let out = run(
+		1080,
+		r#"local P, T = Polestar.RoutePlan, Polestar.Theme
+local worth = { [9001] = { "low", "Low XP for the walk", 40 }, [9002] = { "good", "Good XP: worth keeping", 900 }, [9003] = { "good", "Good XP: worth keeping", 900 } }
+P.Worth = function(q) local w = worth[q] if w then return w[1], w[2], w[3] end end
+Polestar.Dungeons.QuestMark = function(q) if q == 9003 then return { key = "shadowfang" } end end
+Polestar.Dungeons.MarkTooltip = function() return "Shadowfang Keep" end
+measure()
+local function colour(fs, token) local r, g, b = fs:GetTextColor(); local tr, tg, tb = T.Color(token); return math.abs(r - tr) < 0.01 and math.abs(g - tg) < 0.01 and math.abs(b - tb) < 0.01 end
+local heads = {}
+for _, h in ipairs(F.heads) do if h:IsShown() then heads[#heads + 1] = { h.Text:GetText(), h.Count:GetText() } end end
+local first, last2, last = F.rows[1], F.rows[29], F.rows[30]
+emit({ heads = heads,
+	order = { first.psQuest, F.rows[2].psQuest, last2.psQuest, last.psQuest },
+	why = { first.Why:GetText(), F.rows[2].Why:GetText(), last2.Why:GetText(), last.Why:GetText() },
+	tones = { colour(first.Why, "warning"), colour(F.rows[2].Why, "npc"), colour(last2.Why, "dungeon"), colour(last.Why, "success") },
+	danger = { first.Abandon.psDanger, F.rows[2].Abandon.psDanger, last2.Abandon.psDanger, last.Abandon.psDanger } })"#,
+	);
+	assert_eq!(out["heads"], json!([["Safe to abandon", "1"], ["Not handed in on this route", "27"], ["Dungeon quests", "1"], ["Worth keeping", "1"]]), "{out}");
+	assert_eq!(out["order"], json!([9001, 9004, 9003, 9002]), "{out}");
+	assert_eq!(out["why"][0], "Low XP for the walk", "{out}");
+	assert_eq!(out["why"][1], "Not handed in on this route", "{out}");
+	assert_eq!(out["why"][2], "Good XP, if you run the dungeon", "a dungeon's quest is not worth keeping for a route that skips the dungeon: {out}");
+	assert_eq!(out["why"][3], "Good XP: worth keeping", "{out}");
+	assert_eq!(out["tones"], json!([true, true, true, true]), "{out}");
+	assert_eq!(out["danger"], json!([true, true, false, false]), "a quest to keep has no red Abandon button: {out}");
+}
+
+// A follow-up the addon took itself (Core/FollowUps.lua) that no guide of the route hands in says so, instead of
+// "Not handed in on this route" next to the pick-up chat line.
+#[test]
+fn a_follow_up_the_addon_took_says_where_it_came_from_in_make_room() {
+	let out = run(
+		1080,
+		r#"Polestar.FollowUps.Took = function(q) return q == 9002 end
+measure()
+local why
+for _, r in ipairs(F.rows) do if r.psQuest == 9002 then why = { r.Why:GetText(), r.Abandon.psDanger } end end
+emit({ why = why })"#,
+	);
+	assert_eq!(out["why"], json!(["Follow-up you took: not handed in", true]), "{out}");
+}

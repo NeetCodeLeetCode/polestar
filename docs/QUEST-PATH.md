@@ -24,7 +24,11 @@ legend.
 - The route decides "on route", "later" and "dungeon". `RoutePlan.GetTurnIn` gives the answer. A step behind a `when
   dungeon` answer the route holds back counts as "dungeon".
 - A quest the route leaves out is "dungeon" if it belongs to a dungeon (`Dungeons.QuestMark`). If not, it is "skip" when it is grey
-  or `RoutePlan.Worth` calls it a rare drop or low XP. Else it is "off route".
+  or `RoutePlan.Worth` calls it a rare drop or low XP. Else it is "off route". `RoutePlan.Verdict` holds this grouping
+  (skip, off, dungeon, keep): the Quest Room lists its groups under headings in that order, and the icons read the same call.
+- A quest that `Core/FollowUps.lua` took (the follow-up of a hand-in, which no guide takes) is left out as "followup", not
+  "unplanned". Its hover and its Quest Room row say that it was a follow-up, so the chat line that said it was taken and the
+  list never disagree.
 - `RoutePlan.LeftOut` is the one rule for "the route leaves it out". The Quest Room and the icons both read it, so they
   always agree.
 - A change of route only ever gives "off route". "Skip" depends on the quest alone, and a level only goes up. A reroute
