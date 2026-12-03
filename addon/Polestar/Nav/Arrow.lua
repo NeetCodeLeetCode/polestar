@@ -451,6 +451,22 @@ local function glowRGB(r, g, b)
 	return r, g, b
 end
 
+-- A thin ring in the detour colour round the arrow: the cue of an On the way line for a player whose own arrow colour
+-- keeps the body. Made on first use, shown only on the live arrow in travel.
+local function dialLineRing(d, on)
+	local t = d.lineRingTex
+	if not t then
+		if not on then return end
+		t = d.dial:CreateTexture(nil, "ARTWORK")
+		t:SetTexture(MEDIA .. "arrived-ring")
+		t:SetSize(DIAL, DIAL)
+		t:SetPoint("CENTER")
+		d.lineRingTex = t
+	end
+	if on then t:SetVertexColor(Nav.RGB("detour")) t:SetAlpha(0.9) end
+	t:SetShown(on)
+end
+
 local function dialTint(d, r, g, b, lk)
 	d.body:SetVertexColor(r, g, b, 1)
 	local gr, gg, gb = glowRGB(r, g, b)
@@ -465,7 +481,7 @@ local function dialTint(d, r, g, b, lk)
 		-- baked gold for Hearth's design away from Hearth. Every other dart
 		-- (Hearth's, Halo's, a skin's own), and every dart up close, is tinted.
 		local own = type(ns.Get("nav.arrowColor")) == "table"
-		local baked = not d.near and not own and (skinDartArt or (s == "hearth" and not skinDart and ns.Theme.SkinKey() ~= "hearth"))
+		local baked = not d.near and not own and not d.line and (skinDartArt or (s == "hearth" and not skinDart and ns.Theme.SkinKey() ~= "hearth"))
 		local tex = skinDart or (UI_DIR .. (baked and "dart-gold" or "dart"))
 		local k = tex == skinDart and skinDartScale or 1
 		if d.dartTex ~= tex or d.dartScale ~= k then
@@ -487,13 +503,19 @@ end
 -- The colour at `dist` yards from a target of `radius`: the far colour away,
 -- the near colour up close, smoothstep over nav.arrowNearRange; the skins'
 -- darts turn to the near colour within 40 m (scaled with the range).
+-- `line`: the arrow leads to an On the way line and wears its pink at every distance, no blend toward the near colour
+-- (the live arrow only: Nav.LiveRGB; a preview passes nothing).
 -- -> r, g, b, near (the skins' arrival colour is on)
-local function blend(style, dist, radius, lk)
+local function blend(style, dist, radius, lk, line)
 	local range = lk.nearRange
 	if isSkin(style) then
 		local near = dist <= (range == CLOSE_RANGE and DART_NEAR or DART_NEAR * range / CLOSE_RANGE)
-		local r, g, b = Nav.RGB(near and "arrowNear" or "arrow")
+		local r, g, b = Nav.RGB(line and "detour" or near and "arrowNear" or "arrow")
 		return r, g, b, near
+	end
+	if line then
+		local r, g, b = Nav.RGB("detour")
+		return r, g, b, false
 	end
 	local t
 	if range > 0 then t = 1 - (dist - radius) / range else t = dist <= radius and 1 or 0 end
@@ -735,6 +757,8 @@ Arrow.skinParts = {
 	dial = dial, body = body, glow = glow, dart = dart, dartEdge = dartEdge, ring = ring, halo = halo,
 	distance = distText, label = labelText, eta = etaText, timer = timerText, travel = legIcon,
 }
+-- The thin ring that shows an On the way line over the player's own arrow colour (dialLineRing), or nil before it was made.
+function Arrow.LineRing() return D.lineRingTex end
 Nav.arrow = Arrow
 
 ---------------------------------------------------------------------------
@@ -1018,6 +1042,7 @@ local function setMode(m)
 	if m == mode then return end
 	mode = m
 	if m == "travel" then D.near = nil end -- repaint after a mode or theme change
+	if D.lineRing then D.lineRing = nil dialLineRing(D, false) end -- the ring of an On the way line shows in travel only
 	turnVel = 0 -- a speed from before an arrival or an instruction does not carry into the next walk
 	if roamWide and m ~= "roam" then roamWidth(false) end
 	local travel, done, act, idle = m == "travel", m == "arrived" or m == "arrived-underwater" or m == "search" or m == "roam", m == "instruction", m == "idle"
@@ -1156,7 +1181,18 @@ end
 
 -- The far colour away, the near colour up close (blend).
 local function applyColor(dist, radius)
-	local r, g, b, near = blend(style, dist, radius, look)
+	-- On an On the way line (Nav.OnLine, one rule for every surface) the body is pink at every distance; the player's own
+	-- arrow colour keeps the body and the line shows on a thin ring round it (dialLineRing).
+	local onLine = Nav.OnLine()
+	local own = onLine and Nav.OwnArrowColour()
+	local line = onLine and not own
+	local ring = onLine and own and true or false
+	if ring ~= D.lineRing then
+		D.lineRing = ring
+		dialLineRing(D, ring)
+	end
+	D.line = line
+	local r, g, b, near = blend(style, dist, radius, look, line)
 	if near == D.near and r == tintR and g == tintG and b == tintB then return end
 	D.near = near
 	tint(r, g, b)

@@ -7,7 +7,8 @@
 --   UI.WayTipLabel() -> text       the same with a colon, for a tooltip's head
 --   UI.WayNames() -> bool          the open guide window's list names the line the arrow leads to (its first row): the
 --                                  Route now strip and the On the way toast then leave that line to the row
---   UI.WayMark(row, v)             the held line's row wears the detour colour's stripe (v nil: a row of another kind)
+--   UI.WayMark(row, v)             the row the arrow leads to wears the detour colour's stripe, taken by itself or clicked,
+--                                  while Course.Colour says the arrow is on a line (v nil: a row of another kind)
 
 local ADDON, ns = ...
 local UI, L, W = ns.UI, ns.L, ns.Widgets
@@ -31,7 +32,8 @@ function UI.WayNames()
 end
 
 function UI.WayMark(row, v)
-	local held = v ~= nil and v.wayHeld == true
+	local C = ns.Course
+	local held = v ~= nil and v.wayLead == true and C ~= nil and C.Colour() == "line"
 	if not row.psWayStripe then
 		if not held then return end
 		local t = W.Tex(row, "ARTWORK", nil, "detour")

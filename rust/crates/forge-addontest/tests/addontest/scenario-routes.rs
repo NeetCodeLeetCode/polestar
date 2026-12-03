@@ -201,6 +201,30 @@ mod rules {
 		assert_eq!(check(&format!("{{ {} }}", frames("true")), "{}"), Vec::<String>::new());
 	}
 
+	// The arrow's body colour as the frame read it off the arrow's texture (arrowPink), with the switches on (cues).
+	fn pink(pink: bool, owner: &str) -> Vec<String> {
+		let one = |i: u32| format!("fr({}, {{ {HELD}, strip = true, uiStrip = true, cues = true, arrowShown = true, arrowPink = {pink}, {owner} }})", f64::from(i) / 2.0);
+		check_rules(&format!("{{ {} }}", (0..4).map(one).collect::<Vec<_>>().join(", ")), "{}", r#"{ "arrow-colour-follows-owner" }"#)
+	}
+
+	#[test]
+	fn an_arrow_not_pink_on_a_line_breaks_arrow_colour_follows_owner_and_a_pink_one_does_not() {
+		let out = pink(false, "navHold = false");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("arrow-colour-follows-owner: the arrow leads to q7") && out[0].ends_with("and is not pink"), "{out:?}");
+		assert_eq!(pink(true, "navHold = false"), Vec::<String>::new());
+	}
+
+	#[test]
+	fn a_pink_arrow_on_a_corpse_run_or_a_point_set_by_hand_breaks_arrow_colour_follows_owner() {
+		for (owner, words) in [("navHold = true", "a corpse run"), ("navPoint = true", "a point set by hand or a trip")] {
+			let out = pink(true, owner);
+			assert_eq!(out.len(), 1, "{owner}: {out:?}");
+			assert!(out[0].ends_with(&format!("the arrow is pink while it leads to {words}")), "{out:?}");
+			assert_eq!(pink(false, owner), Vec::<String>::new(), "{owner}");
+		}
+	}
+
 	#[test]
 	fn a_line_taken_while_dead_breaks_no_new_line_while_blocked_but_a_flight_does_not() {
 		let frames =
@@ -313,9 +337,8 @@ fn a_line_on_the_way_to_the_step_the_reorder_shows_is_taken_and_the_step_stays()
 	assert!(busy.broke.is_empty(), "{}", busy.broke.join("\n"));
 }
 
-// A line the arrow takes that adds under Detour.MIN_SECS (3 s) has no strip today, so the window does not say where the
-// arrow leads. The rule `arrow-target-visible` (pending in tests/lua/scenario_rules.lua) holds the promise; the fix
-// removes the `pending` of the rule and the `ignore` here.
+// A line the arrow takes of any size has a strip, so the window always says where the arrow leads. The rule
+// `arrow-target-visible` (tests/lua/scenario_rules.lua) holds the promise.
 #[test]
 fn a_line_on_the_way_is_in_the_strip_too() {
 	for (mode, setup) in [("Autopilot off", ""), ("Autopilot's hands off", HANDS_OFF)] {

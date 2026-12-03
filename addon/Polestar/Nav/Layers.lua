@@ -35,8 +35,10 @@ local TARGET, ROUTE, GOALS, SPOTS = "nav.target", "nav.route", "nav.goals", "nav
 local AREAS, GOAL_AREAS = "nav.areas", "nav.goalAreas"
 local HERE, HERE_AREAS = "nav.here", "nav.hereAreas"
 
-local function color(name)
-	local r, g, b = Nav.RGB(name)
+-- A colour of the live map pins: the arrow's own colour wins over the On the way pink (Nav.LiveRGB), so a pin and the
+-- arrow agree. `line`: the dotted trail, which wears the pink whatever the arrow's colour.
+local function color(name, line)
+	local r, g, b = Nav.LiveRGB(name, not line)
 	return { r, g, b, 1 }
 end
 
@@ -107,7 +109,7 @@ local function updateSpots(world, minimap)
 	local Engine = ns.Engine
 	local checkedOf = target.exact and Engine and Engine.SpotChecked
 	local pins, n, label = {}, #spots, target.label
-	local r, g, b = Nav.RGB("arrow")
+	local r, g, b = Nav.LiveRGB("arrow", true)
 	for i, s in ipairs(spots) do
 		if i ~= target.spot then
 			local alt, checked = s.alt, checkedOf and checkedOf(s)
@@ -321,7 +323,7 @@ local function updateAreas(world, minimap, index, view)
 	if not (world or minimap) then view = nil end
 	local guide = view and view.goals and Engine.GetGuide and Engine.GetGuide()
 	local step = guide and guide.steps and guide.steps[index]
-	local ar, ag, ab = Nav.RGB("arrow")
+	local ar, ag, ab = Nav.LiveRGB("arrow", true)
 	local pr, pg, pb = Nav.RGB("place")
 	local sig = { world, minimap, ar, ag, ab, pr, pg, pb }
 	local shown = {} -- goal places (placesOf), each with whether they are the target's goal's
@@ -523,7 +525,7 @@ local function updateTrail(world, minimap)
 		end
 		run[1] = { c = c, wx = wx, wy = wy }
 	end
-	Pins.SetTrail(runs, { world = world, minimap = minimap, color = color("arrow") })
+	Pins.SetTrail(runs, { world = world, minimap = minimap, color = color("arrow", true) })
 end
 
 local function surfaces()
@@ -598,8 +600,8 @@ end)
 -- The guide window shown or hidden (an instance hide too, ns.GuideShown): the
 -- pins go and come back with it while nav.hidePinsWithGuide is on.
 ns.On("GUIDE_SHOWN", function() if ns.Get("nav.hidePinsWithGuide") then Layers.Update() end end)
--- The arrow's colour turned to or from the detour pink (Core/Detour.lua): the trail and pins paint again.
-ns.On("DETOUR_CHANGED", Layers.Update)
+-- The arrow's colour turned to or from the On the way pink (Core/Course/Colour.lua): the trail and pins paint again.
+ns.On("COURSE_COLOUR_CHANGED", Layers.Update)
 ns.On("ROUTE_ADVANCED", onAdvanced)
 ns.On("NAV_ROUTE_GEOMETRY", function()
 	local world, minimap = surfaces()

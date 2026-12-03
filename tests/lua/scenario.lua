@@ -86,8 +86,7 @@ local function sample(S)
 		step = E.GetStepIndex(),
 		live = E.GetLiveStep and E.GetLiveStep() or nil,
 		autopilot = Polestar.Hands and Polestar.Hands.On() or false,
-		strip = D and D.Active() ~= nil or false,
-		stripSecs = D and D.MIN_SECS or 0,
+		strip = D and D.Line() ~= nil or false,
 	}
 	-- The cards and the trip: the card on the guide window (a kind such as "nextstop", "nextstopauto", "routeadvice",
 	-- "reroute"), the On the way toast, the trip the arrow leads, and who started the newest trip (the Course's log:
@@ -234,6 +233,23 @@ local function sample(S)
 		-- Where the On the way list puts the held line (Engine Own.hereWay): "now", "later", "off" or nil.
 		f.held.way = E.HeldWay and E.HeldWay() or nil
 	end
+	-- The colour the live arrow draws (Core/Course/Colour.lua): whether its body is the detour pink now, read off the
+	-- arrow's own texture, not off Nav.RGB, and what holds the arrow over the guide's goals (a corpse run, a point set by
+	-- hand or a trip). Without the arrow's frames (the kit's fabricated frames) the fields stay nil.
+	local A = Nav and Nav.arrow
+	local body = A and (A.sheet and A.sheet:IsShown() and A.sheet or A.body)
+	if body and body.GetVertexColor and Polestar.Theme then
+		local r, g, b = body:GetVertexColor()
+		local pr, pg, pb = Polestar.Theme.Color("detour")
+		f.arrowPink = math.abs(r - pr) < 0.02 and math.abs(g - pg) < 0.02 and math.abs(b - pb) < 0.02
+		-- The body is drawn only while the arrow travels: inside the arrival radius the dial shows the arrival ring and the body keeps its last colour.
+		f.arrowShown = (A.sheet:IsShown() or A.body:IsShown()) and true or false
+	end
+	f.navHold = Nav and Nav.IsHeld and Nav.IsHeld() or false
+	f.navPoint = Nav and ((Nav.IsOverride and Nav.IsOverride()) or (Nav.Trip and Nav.Trip())) and true or false
+	f.ownArrowColour = type(Polestar.Get("nav.arrowColor")) == "table"
+	local Fork = Polestar.Fork
+	f.cues = Fork ~= nil and (Fork.On("onTheWayToast") or Fork.On("onTheWayList")) or false
 	return f
 end
 

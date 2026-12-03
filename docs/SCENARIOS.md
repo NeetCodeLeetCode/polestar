@@ -55,6 +55,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `list-in-walking-order` | The On the way list's rows read in walking order: the held line, the work on the way now, each later leg, then the work off the route. |
 | `arrow-line-is-a-row` | While the On the way list shows rows, the line the arrow holds is its first row. |
 | `one-place-per-line` | The Route now strip and the On the way list never both name the line the arrow holds. |
+| `arrow-colour-follows-owner` | The arrow's drawn body is pink at every distance while it leads to a line it took, and not pink on a corpse run, a point set by hand or a trip. |
 
 `HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule (the `pending` option of `SCN.rule`) runs only in a test that names it, so the default set stays green.
 

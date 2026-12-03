@@ -19171,6 +19171,7 @@ end
 -- in Own.hereOn, which a click, a dismiss and WHILE_HERE_MOVED go by.
 function Own.wayList(all)
 	Own.wayFresh()
+	local _, lead = Engine.ArrowLine()
 	local idx, rank = {}, {}
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
@@ -19192,6 +19193,8 @@ function Own.wayList(all)
 		v.wayOff = e.way == "off" or nil
 		-- The line the arrow holds (the window marks its row; the scenario kit checks it leads the list).
 		v.wayHeld = rank[i] == Own.WAY_HELD or nil
+		-- The row the arrow leads to, taken by itself or clicked (Engine.ArrowLine): the row's stripe, with Course.Colour.
+		v.wayLead = e == lead or nil
 		-- A wide objective, worked as the player meets it (Own.hereWide): its row ranks with the work on the way now.
 		v.wayWide = Own.hereWide(e) or nil
 		out[k], at[k] = v, i
@@ -19892,6 +19895,27 @@ function Engine.HeldLine()
 	if d and not d.let and d.goal ~= nil and aim == d.goal then return d end
 	return nil
 end
+
+-- Whether the arrow leads to an On the way line now, the one rule Course.Colour reads (the colour of the arrow, the dotted
+-- lines and the row's stripe): "took", a line the arrow took by itself (Own.autoGoal), or "picked", a row of the list the
+-- player clicked. Never the guide's own goal: a click on a goal of the step on screen leads to the guide's stop. Not
+-- while the player is dead or on a flight: the arrow is about to lead somewhere else (a corpse run) or is hidden.
+-- Also returns the row of the list (the record Own.hereOn holds), nil for a line the list does not show now (the window
+-- on another step than the live one). Read only, a few comparisons. -> how, row
+function Engine.ArrowLine()
+	if aim == nil then return nil end
+	if aim == Own.autoGoal then
+		if (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) or (UnitOnTaxi and UnitOnTaxi("player")) then return nil end
+		return "took", Own.hereVisible() and Own.hereOf(aim) or nil
+	end
+	if not Own.hereVisible() then return nil end
+	local e = Own.hereOf(aim)
+	if e == nil then return nil end
+	local st = Own.orderOf()
+	if e.s == current or (st and e.s == st.pin) then return nil end
+	return "picked", e
+end
+
 -- forever (the Route now strip's Skip with Autopilot on, fork): the objective is never offered again on this
 -- character (Own.hereNever).
 function Engine.SkipHeldLine(forever)

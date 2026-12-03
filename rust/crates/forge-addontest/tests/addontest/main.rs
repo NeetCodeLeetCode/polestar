@@ -616,6 +616,8 @@ mod travel_transit;
 mod ui;
 #[path = "ui-along.rs"]
 mod ui_along;
+#[path = "ui-arrow-colour.rs"]
+mod ui_arrow_colour;
 #[path = "ui-card.rs"]
 mod ui_card;
 #[path = "ui-card-gate.rs"]
