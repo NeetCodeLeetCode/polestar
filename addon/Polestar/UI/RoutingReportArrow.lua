@@ -47,7 +47,7 @@ local function chainLine(add, n, name, state, leads)
 end
 
 local function sourceLines(add)
-	local N, E, AL = nav(), ns.Engine, log()
+	local N, AL = nav(), log()
 	if not (N and AL) then return end
 	local target = N.GetTarget and N.GetTarget()
 	local d = AL.Describe(target)

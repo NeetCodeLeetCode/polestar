@@ -39,7 +39,7 @@ Plan.leg, Plan.legSecs = {}, {}
 local X, Y, V, ALLOW, GX, GY, GOWN, SCORE, SECS = Plan.x, Plan.y, Plan.value, Plan.allow, Plan.gx, Plan.gy, Plan.gown, Plan.score, Plan.secs
 local WORK, LEG, LEGSECS = Plan.work, Plan.leg, Plan.legSecs
 local USED, OWNED, FX, FY, PL, SL = {}, {}, {}, {}, {}, {}
-local N, M, PX, PY, PER, FLOOR, LIMIT, BASE
+local N, M, PX, PY, PER, FLOOR, BASE
 local bestFirst, bestScore, bestSecs, laterScore
 local legsOnly = false -- Plan.Legs: each stop's own leg only, no scores
 
@@ -52,7 +52,7 @@ end
 -- the path visits (Plan.gown) are left out of the way on, which is walked as it stands without the path:
 -- doing a stop of the guide early saves going back for it. Extra walking under 0 counts as none.
 -- Headed nowhere (M = 0) the path comes back to the player, as a hand-in's detour counts it.
--- `limit`: the most extra seconds of walking the path may add (LIMIT, or more for a stop with its own allow).
+-- `limit`: the most extra seconds of walking the path may add (the limit, or more for a stop with its own allow).
 -- `work`: the seconds of work its stops add (Plan.work); they count in its score and its seconds, not in the limit.
 local function close(first, last, inner, value, limit, work)
 	local f = 0
@@ -123,9 +123,9 @@ end
 -- one of the guide's stops; nil when none fits). The first is nil when no path done now fits.
 -- Plan.score and Plan.secs hold the best path done now of each first stop; Plan.leg and Plan.legSecs each stop's
 -- cheapest path of its own, on any leg.
-local function setUp(n, m, px, py, perYard, floor, limit)
+local function setUp(n, m, px, py, perYard, floor)
 	if m > AHEAD then m = AHEAD end
-	N, M, PX, PY, PER, FLOOR, LIMIT = n, m, px, py, perYard, floor, limit
+	N, M, PX, PY, PER, FLOOR = n, m, px, py, perYard, floor
 	BASE = 0
 	for k = 1, m do BASE = BASE + (k == 1 and leg(px, py, GX[1], GY[1]) or leg(GX[k - 1], GY[k - 1], GX[k], GY[k])) end
 end
@@ -135,7 +135,7 @@ end
 -- so the MAX that Plan.Best searches are the ones the route passes, not the nearest, and every shown line has an answer
 -- (the routing review of 2026-12-02, finding 4).
 function Plan.Legs(n, m, px, py, perYard, limit)
-	setUp(n, m, px, py, perYard, 0, limit)
+	setUp(n, m, px, py, perYard, 0)
 	for i = 1, n do LEG[i], LEGSECS[i], USED[i] = nil, nil, false end
 	legsOnly = true
 	for i = 1, n do
@@ -149,7 +149,7 @@ end
 
 function Plan.Best(n, m, px, py, perYard, floor, limit)
 	if n > MAX then n = MAX end
-	setUp(n, m, px, py, perYard, floor, limit)
+	setUp(n, m, px, py, perYard, floor)
 	bestFirst, bestScore, bestSecs, laterScore = nil, nil, nil, nil
 	for i = 1, MAX do SCORE[i], SECS[i], USED[i], OWNED[i], LEG[i], LEGSECS[i] = nil, nil, false, false, nil, nil end
 	if not Plan.ownFirst then

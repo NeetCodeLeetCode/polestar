@@ -31,7 +31,7 @@
 
 local ADDON, ns = ...
 local Course = ns.Course
-local sqrt, floor = math.sqrt, math.floor
+local sqrt = math.sqrt
 
 local Solve = {}
 Course.Solve = Solve
@@ -53,7 +53,6 @@ Solve.evals = 0 -- the orders measured by the last Best (the routing report)
 local EX, EY, OX, OY, NEED, XP, WORK, DELTA = Solve.ex, Solve.ey, Solve.ox, Solve.oy, Solve.need, Solve.xp, Solve.work, Solve.delta
 local ORDER, FIRST = Solve.order, Solve.first
 
-local N = 0
 local LEG, FROM, INNER, NEEDL = {}, {}, {}, {} -- seconds between units, from the player, inside a unit; the units each needs
 local DONE, STAMP = {}, 0
 local W, XPMODE, TOTALW, ROOM = {}, false, 0, nil
@@ -66,7 +65,6 @@ end
 
 local function prepare(n, px, py)
 	local per = Solve.per or 1
-	N = n
 	TOTALW = 0
 	for i = 1, n do
 		INNER[i] = dist(EX[i], EY[i], OX[i], OY[i]) * per + (WORK[i] or 0)

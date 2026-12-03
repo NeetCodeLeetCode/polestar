@@ -28,7 +28,7 @@
 -- Plain tables only.
 
 local ADDON, ns = ...
-local type, tostring = type, tostring
+local type = type
 local concat, remove = table.concat, table.remove
 
 local GL = {}

@@ -20,7 +20,7 @@
 --   UI.RouteStrip.Frame()
 
 local ADDON, ns = ...
-local UI, Theme, W, Anim, L = ns.UI, ns.Theme, ns.Widgets, ns.Anim, ns.L
+local UI, W, Anim, L = ns.UI, ns.Widgets, ns.Anim, ns.L
 local max, floor = math.max, math.floor
 
 local RS = {}
