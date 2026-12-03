@@ -186,6 +186,15 @@ local function bannerBusy(alerts)
 	return b ~= nil and b.IsShown ~= nil and b:IsShown()
 end
 
+-- Whether the bank holds any item the active guide asks for: the cheap look before any step view is built (a view
+-- ranks the goals' candidates, and that must not run in the air or in a fight for a bank that holds nothing of use).
+local function anyBanked()
+	for item in pairs(wanted()) do
+		if BankWarn.Banked(item) > 0 then return true end
+	end
+	return false
+end
+
 function BankWarn.Check()
 	if not BankWarn.On() then return end
 	local s = state()
@@ -195,18 +204,20 @@ function BankWarn.Check()
 			BankWarn.cleared = BankWarn.cleared + 1
 		end
 	end
-	local fresh = {}
-	for _, e in ipairs(BankWarn.Pending()) do
-		if not s.told[e.item] then fresh[#fresh + 1] = e end
-	end
-	if #fresh == 0 then return end
+	if not anyBanked() then return end
 	-- Autopilot informs through the row line only.
 	if ns.Hands and ns.Hands.On() then return end
+	-- Before any step view is built: none in a fight, dead, in an instance, on a flight or with a card up.
 	local Busy = ns.Busy
 	if Busy and Busy.CardWaits() then
 		Busy.Later("bankWarn", BankWarn.Check)
 		return
 	end
+	local fresh = {}
+	for _, e in ipairs(BankWarn.Pending()) do
+		if not s.told[e.item] then fresh[#fresh + 1] = e end
+	end
+	if #fresh == 0 then return end
 	local alerts = ns.Nav and ns.Nav.alerts
 	if not (alerts and alerts.ShowNotice) then return end
 	if bannerBusy(alerts) then

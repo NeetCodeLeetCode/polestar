@@ -146,3 +146,24 @@ test('the bank as at the last visit holds while the client reports none away fro
 	assert.equal(out.open, 3);
 	assert.equal(out.away, 3);
 });
+
+test('no step view is built while the bank holds nothing the guide needs, or while the player is on a flight', () => {
+	const [out] = play(['step Loot', '  collect 750', 'step Then', '  task "End"'],
+		`local views = 0
+		local get = E.GetStepView
+		E.GetStepView = function(...) views = views + 1 return get(...) end
+		stub.fire("PLAYER_ENTERING_WORLD")
+		stub.advance(3)
+		local empty = views
+		w.bank[750] = 2
+		w.onTaxi = true
+		BW.Check()
+		local aloft = views
+		w.onTaxi = false
+		stub.advance(12)
+		emit({ empty = empty, aloft = aloft, landed = views > aloft, notices = #R.notices })`);
+	assert.equal(out.empty, 0, 'an empty bank costs no step view');
+	assert.equal(out.aloft, 0, 'no step view in the air (a view ranks the goals\' candidates)');
+	assert.equal(out.landed, true);
+	assert.equal(out.notices, 1, 'told after the landing');
+});
