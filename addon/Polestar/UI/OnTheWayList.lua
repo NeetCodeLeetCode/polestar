@@ -9,8 +9,9 @@
 --                                  Route now strip and the On the way toast then leave that line to the row
 --   UI.WayToken() -> token, why   the Theme token the On the way block wears (bar, rule, label, edge): the detour pink, always,
 --                                  with the list on (Course.Look "way", Core/Course/Colour.lua); the accent with it off
---   UI.WayMark(row, v)             the row the arrow leads to wears the detour colour's stripe, taken by itself or clicked,
---                                  while Course.Colour says the arrow is on a line (v nil: a row of another kind)
+--   UI.WayHeld(v) -> bool          the view is the row the arrow leads to, with Course.Colour saying the arrow is on a line
+--   UI.WayMark(row, v)             the row the arrow leads to wears the detour colour's stripe, taken by itself or clicked
+--                                  (UI.WayHeld; v nil: a row of another kind)
 
 local ADDON, ns = ...
 local UI, L, W = ns.UI, ns.L, ns.Widgets
@@ -39,9 +40,15 @@ function UI.WayNames()
 	return G ~= nil and G.frame ~= nil and G.frame:IsVisible() and true or false
 end
 
-function UI.WayMark(row, v)
+-- Whether a row's view is the row the arrow leads to while the arrow is on an On the way line (the one rule the stripe and
+-- the routing report both read).
+function UI.WayHeld(v)
 	local C = ns.Course
-	local held = v ~= nil and v.wayLead == true and C ~= nil and C.Colour() == "line"
+	return v ~= nil and v.wayLead == true and C ~= nil and C.Colour() == "line"
+end
+
+function UI.WayMark(row, v)
+	local held = UI.WayHeld(v)
 	if not row.psWayStripe then
 		if not held then return end
 		local t = W.Tex(row, "ARTWORK", nil, (UI.WayToken()))

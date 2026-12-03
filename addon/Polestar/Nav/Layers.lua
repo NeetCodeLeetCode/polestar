@@ -360,8 +360,7 @@ local function updateAreas(world, minimap, index, view)
 	local ar, ag, ab = Nav.RGB("arrow")
 	local pr, pg, pb = Nav.RGB("place")
 	local wr, wg, wb, _, wayWhy = wayLook()
-	local C = ns.Course
-	local onLine = C ~= nil and C.Colour ~= nil and C.Colour() == "line"
+	local onLine = Nav.OnLine()
 	local sig = { world, minimap, ar, ag, ab, pr, pg, pb, wr, wg, wb, onLine }
 	local shown = {} -- goal places (placesOf), each with whether they are the target's goal's, its text and its name
 	if step then

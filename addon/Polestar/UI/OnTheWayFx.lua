@@ -61,6 +61,15 @@ function Fx.Breathe(d, run)
 	end
 end
 
+-- The header's words: the pink of On the way work while the panel holds On the way rows (here.psWay, set by the window as it
+-- fills the panel), the accent for a timed quest's panel. Also asked by a layout that sets the label's colour itself (Atlas's
+-- caps heading), so the heading is the same colour whichever of the two painted last.
+function Fx.PaintLabel(here)
+	if not on() or not here.psFx then return end
+	local token = UI.WayToken()
+	W.Color(here.Label, here.psWay and token or "accent")
+end
+
 function Fx.Fill(here)
 	local show = on()
 	local d = here.psFx
@@ -96,14 +105,16 @@ function Fx.Fill(here)
 	W.Color(d.rule, token, Fx.RULE_ALPHA)
 	W.Color(d.wash, token, Fx.WASH_ALPHA)
 	W.Color(here.Edge, token, 0.9)
-	-- The header's words (a timed quest's panel says "Timed quest" in the accent as before).
-	local way = here.Label:GetText() == UI.WayLabel()
-	W.Color(here.Label, way and token or "accent")
+	-- The header's words (a timed quest's panel says "Timed quest" in the accent as before). The window says which panel it
+	-- is (here.psWay): the label's text is not a sign of it, a layout may put the goal after it or set it in capitals.
+	if here.psWay == nil then here.psWay = here.Label:GetText() == UI.WayLabel() end
+	local way = here.psWay
+	Fx.PaintLabel(here)
 	paint("guide window, On the way block", way and { { subject = "bar, rule and header", token = token, why = why } } or {})
 	-- The row the arrow leads to wears a stripe (UI.WayMark); say which.
-	local held, C = nil, ns.Course
+	local held = nil
 	for _, r in ipairs(here.Rows) do
-		if r:IsShown() and r.psView and r.psView.wayLead and C and C.Colour() == "line" then held = r.psView end
+		if r:IsShown() and UI.WayHeld(r.psView) then held = r.psView end
 	end
 	paint("guide window, row stripe", held and { {
 		subject = held.quest and ("quest " .. held.quest) or ("step " .. tostring(held.step) .. " goal " .. tostring(held.index)),
