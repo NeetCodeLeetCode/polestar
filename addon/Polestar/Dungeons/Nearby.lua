@@ -4,7 +4,7 @@
 -- quests and the start of their chains are picked up during the normal
 -- guide, with no pick-up guide of their own.
 --
---   Dungeons.TakeNow(level) -> { { quest, title, key, name, minLevel, maxLevel, giver, forQuest } }
+--   Dungeons.TakeNow(level) -> { { quest, title, key, name, minLevel, maxLevel, map, giver, forQuest } }
 --       quest: a quest the character can take now (level, side, class, its
 --       prerequisites done) from a giver out in the world; giver: its point
 --       { kind = "npc" | "object", id, name, map, x, y, f }; forQuest: the
@@ -70,7 +70,7 @@ local function build(level)
 				if giver and giver.kind ~= "drop" and giver.map and giver.x and giver.y and lowest <= level and not seen[id] and open(id) then
 					seen[id] = true
 					out[#out + 1] = { quest = id, title = (rec and rec.title) or (not first and t.quest.title) or nil, key = d.key, name = d.name,
-						minLevel = d.minLevel, maxLevel = d.maxLevel, giver = giver, forQuest = first and t.quest or nil }
+						minLevel = d.minLevel, maxLevel = d.maxLevel, map = d.map, giver = giver, forQuest = first and t.quest or nil }
 				end
 			end
 		end
