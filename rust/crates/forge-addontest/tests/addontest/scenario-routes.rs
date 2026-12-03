@@ -225,6 +225,38 @@ mod rules {
 		}
 	}
 
+	// The colours of the map as the frame read them off the pins and the route line (hereAreasKind, areasKind, walkPink), with
+	// the cues on. Three frames of the same fault break the rule (a change of owner shows a moment later).
+	fn areas(fields: &str) -> Vec<String> {
+		let one = |i: u32| format!("fr({}, {{ {HELD}, cues = true, colourLine = true, {fields} }})", f64::from(i) / 2.0);
+		check_rules(&format!("{{ {} }}", (0..4).map(one).collect::<Vec<_>>().join(", ")), "{}", r#"{ "on-the-way-areas-are-pink" }"#)
+	}
+
+	#[test]
+	fn an_on_the_way_area_drawn_in_the_main_routes_colour_breaks_on_the_way_areas_are_pink_and_a_pink_one_does_not() {
+		let out = areas("hereAreasKind = \"arrow\"");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("on-the-way-areas-are-pink: an On the way area is drawn in the main route's colour, not pink"), "{out:?}");
+		assert_eq!(areas("hereAreasKind = \"pink\", areasKind = \"pink\", walkPink = true"), Vec::<String>::new());
+	}
+
+	#[test]
+	fn the_arrows_line_not_pink_and_the_guides_goal_pink_break_on_the_way_areas_are_pink() {
+		let out = areas("areasKind = \"arrow\"");
+		assert!(out.len() == 1 && out[0].ends_with("the area of the On the way line the arrow is on is not pink"), "{out:?}");
+		let one = |i: u32| format!("fr({}, {{ {HELD}, cues = true, colourLine = false, areasKind = \"pink\" }})", f64::from(i) / 2.0);
+		let out = check_rules(&format!("{{ {} }}", (0..4).map(one).collect::<Vec<_>>().join(", ")), "{}", r#"{ "on-the-way-areas-are-pink" }"#);
+		assert!(out.len() == 1 && out[0].ends_with("the area of the guide's goal is pink"), "{out:?}");
+	}
+
+	#[test]
+	fn a_dotted_line_not_following_the_arrow_breaks_on_the_way_areas_are_pink_unless_the_player_chose_the_colour() {
+		let out = areas("walkPink = false");
+		assert!(out.len() == 1 && out[0].ends_with("the dotted line is not pink while the arrow is on an On the way line"), "{out:?}");
+		assert_eq!(areas("walkPink = false, ownWalkColour = true"), Vec::<String>::new());
+		assert_eq!(areas("walkPink = true"), Vec::<String>::new());
+	}
+
 	#[test]
 	fn a_line_taken_while_dead_breaks_no_new_line_while_blocked_but_a_flight_does_not() {
 		let frames =

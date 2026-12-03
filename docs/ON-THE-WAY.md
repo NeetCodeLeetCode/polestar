@@ -76,11 +76,22 @@ The client runs each animation. Nothing runs per frame. The same switch turns th
 
 ## One color scheme
 
-- Pink (the theme's `detour` token) means the arrow leads to an On the way line, taken by the arrow or clicked as a row. One rule says so, `Course.Colour()` (Core/Course/Colour.lua), and the arrow, the map's dotted trail, the walk line of the maps and the minimap, and the row's stripe all ask it. They never keep a verdict of their own.
-- The arrow wears the pink at every distance, for a line of any size. There is no blend toward the near color. The near color stays for the arrival ring.
-- A corpse run, a point set by hand, a trip, the guide's own goal and a click on it use the normal colors. So do death and a flight, while the list hides its rows.
+The user's rule (2026-12-03): blue is the main route, pink always means On the way work. One question, `Course.Look(role)` (Core/Course/Colour.lua), answers for every surface. A surface never keeps a verdict of its own.
+
+| Surface | Color |
+|---|---|
+| The guide's goal: its map area, and its dotted line while the arrow is on it | Blue (the arrow's color) |
+| An On the way line's map area and mark, whether or not the arrow is on it | Pink (the theme's `detour` token: each skin's `faction` pink, so every skin, Tokyo Night included, shows its own pink for On the way) |
+| The On the way block: bar, header rule, header words, edge, a faint shade behind the rows | Pink |
+| The row the arrow leads to: its stripe | Pink |
+| The dotted line (route line, trail dots) | Pink only while the arrow is on an On the way line (`Course.Colour()` is `line`: taken by itself or picked by a click), else blue |
+| The arrow | Pink while it leads to an On the way line, at every distance. The near color stays for the arrival ring. |
+
+- A corpse run, a point set by hand, a trip, the guide's own goal and a click on it use the blue. So do death and a flight, while the list hides its rows.
 - A color the player gave the arrow (`nav.arrowColor`) keeps the arrow's body. The line then shows on a thin ring round the arrow, and on the map's dotted lines. A color the player gave a surface of its own (`nav.walkColor`, a `nav.dotColor` tint) wins on that surface.
-- The sweep when the arrow takes a row wears the pink too.
-- The accent color marks the On the way block itself: bar, glow, header rule and the sweep on a new row.
-- Green marks gains only.
-- Dimmed rows are off the route.
+- With both switches off (`fork.onTheWayToast`, `fork.onTheWayList`) the maps and the panel keep the older accent.
+- Green marks gains only. Dimmed rows are off the route.
+
+The routing report says what color each surface got and why (`UI/RoutingReportColours.lua`, fed by `Course.Paint`), and for each On the way row whether the arrow took it and, if not, why not (the weighing of Take nearby objectives, `RR.WhyObjective`). Scenario rule `on-the-way-areas-are-pink` checks the maps.
+
+The map layers draw the area of the line the arrow leads to from the list's lead row (`wayLead`), not from the list's first row, so a line picked from the middle of the list keeps its area.

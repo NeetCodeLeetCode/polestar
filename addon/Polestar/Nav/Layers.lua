@@ -42,6 +42,27 @@ local function color(name, line)
 	return { r, g, b, 1 }
 end
 
+-- The colour of On the way work on the maps and its reason: pink, always, whether or not the arrow is on the line
+-- (Course.Look "way", Core/Course/Colour.lua: one rule for every surface). Without the Course, the accent as before.
+local function wayLook()
+	local C = ns.Course
+	local token, why = "accent", "no Course"
+	if C and C.Look then token, why = C.Look("way") end
+	local r, g, b = Nav.RGB(token)
+	return r, g, b, token, why
+end
+
+-- A goal's name for the routing report: ids only, never a title.
+local function subjectOf(goal, step, index)
+	return goal and goal.quest and ("quest " .. goal.quest) or ("step " .. tostring(step) .. " goal " .. tostring(index))
+end
+
+-- Say to the routing report what a surface drew (Course.Paint).
+local function paint(surface, list)
+	local C = ns.Course
+	if C and C.Paint then C.Paint(surface, list) end
+end
+
 local function targetTooltip(tip)
 	local target = Nav.GetTarget()
 	if not target then return end
@@ -318,15 +339,31 @@ local function sameSig(sig)
 	return true
 end
 
+-- The On the way line the arrow leads to, as the list's row (`wayLead`: taken by itself or picked), else the list's first
+-- line. The arrow's line is not always the first: a line picked from the middle of the list lost its areas on both layers
+-- (updateHere leaves out the arrow's line, and this layer looked only at the first one).
+local function leadLine(Engine)
+	local rows = Engine.GetWhileHereList and Engine.GetWhileHereList(true)
+	for _, v in ipairs(rows or {}) do
+		if v.wayLead then return v end
+	end
+	return Engine.GetWhileHere and Engine.GetWhileHere() or nil
+end
+
 local function updateAreas(world, minimap, index, view)
 	local Engine = ns.Engine
 	if not (world or minimap) then view = nil end
 	local guide = view and view.goals and Engine.GetGuide and Engine.GetGuide()
 	local step = guide and guide.steps and guide.steps[index]
-	local ar, ag, ab = Nav.LiveRGB("arrow", true)
+	-- The main route (the guide's goal) wears the arrow's colour; an On the way line the arrow is on wears the pink of
+	-- On the way work (wayLook), so the same area is the same colour before and after the arrow takes it.
+	local ar, ag, ab = Nav.RGB("arrow")
 	local pr, pg, pb = Nav.RGB("place")
-	local sig = { world, minimap, ar, ag, ab, pr, pg, pb }
-	local shown = {} -- goal places (placesOf), each with whether they are the target's goal's
+	local wr, wg, wb, _, wayWhy = wayLook()
+	local C = ns.Course
+	local onLine = C ~= nil and C.Colour ~= nil and C.Colour() == "line"
+	local sig = { world, minimap, ar, ag, ab, pr, pg, pb, wr, wg, wb, onLine }
+	local shown = {} -- goal places (placesOf), each with whether they are the target's goal's, its text and its name
 	if step then
 		local target = Nav.GetTarget()
 		local tg = target and target.stepIndex == index and target.goalIndex or nil
@@ -335,7 +372,7 @@ local function updateAreas(world, minimap, index, view)
 			local places = placesOf(goal)
 			local mine = v.index == tg
 			if places and not (mine and places == goal) then
-				shown[#shown + 1], shown[#shown + 2], shown[#shown + 3] = places, mine, v.text or false
+				shown[#shown + 1], shown[#shown + 2], shown[#shown + 3], shown[#shown + 4] = places, mine, v.text or false, subjectOf(goal, index, v.index)
 				sig[#sig + 1], sig[#sig + 2] = places, mine
 			end
 		end
@@ -349,38 +386,46 @@ local function updateAreas(world, minimap, index, view)
 					local places = placesOf(goal)
 					local mine = target and target.stepIndex == v.step and target.goalIndex == v.index or false
 					if places and not (mine and places == goal) then
-						shown[#shown + 1], shown[#shown + 2], shown[#shown + 3] = places, mine, v.text or false
+						shown[#shown + 1], shown[#shown + 2], shown[#shown + 3], shown[#shown + 4] = places, mine, v.text or false, subjectOf(goal, v.step, v.index)
 						sig[#sig + 1], sig[#sig + 2] = places, mine
 					end
 				end
 			end
-			local nearby = Engine.GetWhileHere and Engine.GetWhileHere()
+			local nearby = leadLine(Engine)
 			local goal = nearby and Engine.AlongGoal(nearby.step, nearby.index)
 			local places = placesOf(goal)
 			local mine = places and target and target.stepIndex == nearby.step and target.goalIndex == nearby.index
 			if mine and places ~= goal then
-				shown[#shown + 1], shown[#shown + 2], shown[#shown + 3] = places, mine, false
+				shown[#shown + 1], shown[#shown + 2], shown[#shown + 3], shown[#shown + 4] = places, mine, false, subjectOf(goal, nearby.step, nearby.index)
 				sig[#sig + 1], sig[#sig + 2] = places, mine
 			end
 		end
 	end
 	if sameSig(sig) then return end
 	shownSig = sig
-	local own, others = {}, {}
-	for i = 1, #shown, 3 do
+	local own, others, said = {}, {}, {}
+	for i = 1, #shown, 4 do
 		local places, mine = shown[i], shown[i + 1]
 		local list = mine and own or others
+		-- The target's goal is the main route, unless the arrow is on an On the way line (Course.Colour): then it is that line.
+		local way = mine and onLine
+		said[#said + 1] = {
+			subject = shown[i + 3], token = way and "detour" or mine and "arrow" or "place",
+			why = way and wayWhy or mine and "the main route: the guide's goal" or "another goal of the step, fainter",
+		}
 		if places.spots then
-			pointMarks(list, places, pr, pg, pb, 0.6, 0.35, shown[i + 2] or nil)
+			if way then pointMarks(list, places, wr, wg, wb, 0.75, 0.4, shown[i + 2] or nil)
+			else pointMarks(list, places, pr, pg, pb, 0.6, 0.35, shown[i + 2] or nil) end
 		else
 			for _, rg in ipairs(places) do
 				list[#list + 1] = {
 					c = rg.c, wx = rg.wx, wy = rg.wy, hull = rg.hull, areaOnly = true,
-					color = mine and { ar, ag, ab, rg.alt and 0.6 or 1 } or { pr, pg, pb, rg.alt and 0.35 or 0.6 },
+					color = way and { wr, wg, wb, rg.alt and 0.6 or 1 } or mine and { ar, ag, ab, rg.alt and 0.6 or 1 } or { pr, pg, pb, rg.alt and 0.35 or 0.6 },
 				}
 			end
 		end
 	end
+	paint("map areas, guide and goals", said)
 	if #own > 0 then
 		Pins.SetLayer(AREAS, own, { world = world, minimap = minimap, minimapAreas = true })
 	else
@@ -394,10 +439,10 @@ local function updateAreas(world, minimap, index, view)
 end
 
 -- The While you're here lines (Engine.GetWhileHereList) on both surfaces
--- until the arrow leads to one: each one's mark in the accent with a soft
+-- until the arrow leads to one: each one's mark in the On the way pink (the accent with the cues off) with a soft
 -- glow, clamped to the minimap's rim with the edge pointer when it is off it
 -- (an edge layer), and their spawn areas (a goal of exact points: its points)
--- in the accent on the minimap too, so the minimap shows what the lines and
+-- in the same pink on the minimap too, so the minimap shows what the lines and
 -- their chime point at. A mark pings once as its line appears (Pins `ping`:
 -- the line's `appeared`; a line coming back has a new one). Set again only
 -- when the lines, their colour or the surfaces changed.
@@ -412,7 +457,8 @@ local function updateHere(world, minimap)
 			lines[#lines + 1] = { v = v, i = i }
 		end
 	end
-	local r, g, b = Nav.RGB("accent")
+	-- On the way work wears its own pink, always (wayLook): the same colour whether the arrow is on the line or not.
+	local r, g, b, wayToken, wayWhy = wayLook()
 	local s = hereSig
 	local same = s.n == #lines and s.r == r and s.g == g and s.b == b and s.world == world and s.minimap == minimap
 	for k, e in ipairs(lines) do
@@ -424,15 +470,20 @@ local function updateHere(world, minimap)
 	if #lines == 0 or not (world or minimap) then
 		Pins.ClearLayer(HERE)
 		Pins.ClearLayer(HERE_AREAS)
+		paint("map marks, On the way", {})
+		paint("map areas, On the way", {})
 		return
 	end
-	local pins, areas = {}, {}
+	local pins, areas, saidPins, saidAreas = {}, {}, {}, {}
 	for _, e in ipairs(lines) do
 		local v, i = e.v, e.i
 		local text = v.hereText
+		local goal = Engine.AlongGoal and Engine.AlongGoal(v.step, v.index)
+		local subject = subjectOf(goal, v.step, v.index)
 		-- A hand-in line gets no mark, as a step's hand-in gets no pin (updateGoals); its NPC's spawn areas (one who
 		-- walks about: the circle the line tells the player to look inside, #3019) still draw.
 		if v.here ~= "turnin" then
+			saidPins[#saidPins + 1] = { subject = subject, token = wayToken, why = wayWhy }
 			pins[#pins + 1] = {
 				map = v.map, x = v.x, y = v.y, f = v.f, icon = "map:pin", color = { r, g, b, 1 }, glow = true, priority = 40,
 				ping = v.appeared, label = text,
@@ -452,8 +503,8 @@ local function updateHere(world, minimap)
 				end,
 			}
 		end
-		local goal = Engine.AlongGoal and Engine.AlongGoal(v.step, v.index)
 		local places = placesOf(goal)
+		if places then saidAreas[#saidAreas + 1] = { subject = subject, token = wayToken, why = wayWhy } end
 		if places and places == goal then
 			pointMarks(areas, goal, r, g, b, 0.75, 0.4, text)
 		else
@@ -462,6 +513,8 @@ local function updateHere(world, minimap)
 			end
 		end
 	end
+	paint("map marks, On the way", saidPins)
+	paint("map areas, On the way", saidAreas)
 	if #pins > 0 then
 		Pins.SetLayer(HERE, pins, { world = world, minimap = minimap, edge = true })
 	else
@@ -485,6 +538,7 @@ local function updateTrail(world, minimap)
 	minimap = minimap and ns.Get("nav.minimapRoute") ~= false
 	if lines or Nav.HandedOff() or not (target and ns.Get("nav.trailDots") and (world or minimap)) then
 		Pins.ClearTrail()
+		paint("dotted line, trail dots", {})
 		return
 	end
 	local run = { live = true }
@@ -526,6 +580,11 @@ local function updateTrail(world, minimap)
 		run[1] = { c = c, wx = wx, wy = wy }
 	end
 	Pins.SetTrail(runs, { world = world, minimap = minimap, color = color("arrow", true) })
+	local C = ns.Course
+	if C and C.Look then
+		local token, why = C.Look("trail")
+		paint("dotted line, trail dots", { { subject = "trail", token = token, why = why } })
+	end
 end
 
 local function surfaces()

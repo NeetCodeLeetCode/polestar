@@ -7,6 +7,8 @@
 --   UI.WayTipLabel() -> text       the same with a colon, for a tooltip's head
 --   UI.WayNames() -> bool          the open guide window's list names the line the arrow leads to (its first row): the
 --                                  Route now strip and the On the way toast then leave that line to the row
+--   UI.WayToken() -> token, why   the Theme token the On the way block wears (bar, rule, label, edge): the detour pink, always,
+--                                  with the list on (Course.Look "way", Core/Course/Colour.lua); the accent with it off
 --   UI.WayMark(row, v)             the row the arrow leads to wears the detour colour's stripe, taken by itself or clicked,
 --                                  while Course.Colour says the arrow is on a line (v nil: a row of another kind)
 
@@ -25,6 +27,12 @@ function UI.WayTipLabel()
 	return on() and L["On the way:"] or L["While you're here:"]
 end
 
+function UI.WayToken()
+	local C = ns.Course
+	if on() and C and C.Look then return C.Look("way") end
+	return "accent", "the On the way list is off"
+end
+
 function UI.WayNames()
 	local E, G = ns.Engine, UI.GuideFrame
 	if not (E and E.ListHoldsArrow and E.ListHoldsArrow()) then return false end
@@ -36,7 +44,7 @@ function UI.WayMark(row, v)
 	local held = v ~= nil and v.wayLead == true and C ~= nil and C.Colour() == "line"
 	if not row.psWayStripe then
 		if not held then return end
-		local t = W.Tex(row, "ARTWORK", nil, "detour")
+		local t = W.Tex(row, "ARTWORK", nil, (UI.WayToken()))
 		t:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
 		t:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
 		t:SetWidth(STRIPE)
