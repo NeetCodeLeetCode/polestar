@@ -261,3 +261,34 @@ emit({ openH = openH, headShown = headShown, folded = folded, alongShown = along
 	assert.equal(out.stripAfter, false);
 	assert.equal(out.saved, false);
 });
+
+// The On the way card names the goal its work is on the way to (Engine.WayTo), in the route's colour, after its label:
+// "ON THE WAY  ·  → WITCHWING TALON". A long goal is cut at a word with "…"; one that cannot be cut, or no goal (the
+// arrow on the card's own row, a trip, a corpse), leaves the label alone. The heading follows the arrow to its next goal.
+test("the On the way card's heading names the goal it is on the way to, short, and follows the arrow", () => {
+	const out = run(`
+E.GetWhileHereList = function()
+	return { { step = 2, index = 1, here = "goal", t = "kill", hereText = "Collect Plainstrider Kidney", yards = 140 } }
+end
+local TO = "Witchwing Talon"
+E.WayTo = function() return TO end
+local function head()
+	GF.FillHere(E)
+	draw()
+	return (parts.here.Label:GetText() or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+end
+local out = { head() }
+TO = "Kreenig Snarlsnout's Tusk of the Far Hills"; out[2] = head()
+TO = "Supercalifragilisticexpialidocious"; out[3] = head()
+TO = nil; out[4] = head()
+TO = "Witchwing Talon"; head()
+TO = "Serena Bloodfeather"; Polestar.Fire("WAYPOINT_CHANGED")
+out[5] = (parts.here.Label:GetText() or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+emit(out)`);
+	const label = out[3];
+	assert.ok(/^\S/.test(label) && !label.includes('\u2192'), `no goal: the label alone: ${label}`);
+	assert.equal(out[0], `${label}  \u00b7  \u2192 WITCHWING TALON`);
+	assert.equal(out[1], `${label}  \u00b7  \u2192 KREENIG SNARLSNOUT'S\u2026`, 'cut at a word');
+	assert.equal(out[2], label, 'a word too long to cut names no goal');
+	assert.equal(out[4], `${label}  \u00b7  \u2192 SERENA BLOODFEATHER`, 'the heading follows the arrow');
+});

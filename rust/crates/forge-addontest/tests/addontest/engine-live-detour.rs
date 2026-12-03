@@ -1083,3 +1083,26 @@ fn a_line_taken_through_a_hand_ins_path_stays_held_and_the_arrow_does_not_flip()
 	// The arrow settles on a stop: a few changes at most (taking the line, then the hand-in), never one for every poll.
 	assert!(out[0].as_u64().unwrap() <= 4, "the arrow flipped between the lines: {out:?}");
 }
+
+// What the On the way card leads on to (Engine.WayTo, the Atlas card's heading): the guide goal's subject while the arrow
+// follows the guide, nothing while it holds an On the way line or a point set by hand (the row or the banner names those).
+#[test]
+fn the_on_the_way_card_names_the_guides_goal_and_nothing_while_the_arrow_is_elsewhere() {
+	let g = guide("", ON_THE_WAY, "");
+	let out = run(
+		&g,
+		"",
+		r#"
+		local function to() return E.WayTo() or "none" end
+		local a = to()
+		Polestar.Set("behavior.whileHereAim", true); flush(); at(47.6, 65); at(47.6, 65)
+		local b = { wp(), to() }
+		Polestar.Set("behavior.whileHereAim", false); flush(); flush()
+		-- A point set by hand holds the heading (Own.headingHeld reads these two of Nav).
+		Polestar.Nav = Polestar.Nav or {}
+		local N = Polestar.Nav
+		N.IsOverride, N.GetTargetWorld = function() return true end, N.GetTargetWorld or function() return 0, 0, 0 end
+		emit({ a, b, to() })"#,
+	);
+	assert_eq!(out, vec![json!(["Young Wolf", [V, "none"], "none"])]);
+}
