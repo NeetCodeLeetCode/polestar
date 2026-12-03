@@ -239,7 +239,8 @@ local function sample(S)
 		local r, g, b = body:GetVertexColor()
 		local pr, pg, pb = Polestar.Theme.Color("detour")
 		f.arrowPink = math.abs(r - pr) < 0.02 and math.abs(g - pg) < 0.02 and math.abs(b - pb) < 0.02
-		f.arrowShown = A.dial ~= nil and A.dial:IsShown() or false
+		-- The body is drawn only while the arrow travels: inside the arrival radius the dial shows the arrival ring and the body keeps its last colour.
+		f.arrowShown = (A.sheet:IsShown() or A.body:IsShown()) and true or false
 	end
 	f.navHold = Nav and Nav.IsHeld and Nav.IsHeld() or false
 	f.navPoint = Nav and ((Nav.IsOverride and Nav.IsOverride()) or (Nav.Trip and Nav.Trip())) and true or false
