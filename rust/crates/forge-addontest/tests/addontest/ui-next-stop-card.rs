@@ -1743,3 +1743,27 @@ fn a_trip_by_itself_outlives_a_step_change_and_its_claim_lasts_as_long_as_the_tr
 	assert_eq!(out["step"], json!({ "trip": true, "holder": "trip" }), "a step change does not end the trip: {out}");
 	assert_eq!(out["late"], json!({ "trip": true, "holder": "trip" }), "the claim lives while the trip does: {out}");
 }
+
+// The routing report of 2026-12-03 (Orgrimmar): the arrow held a pick-up line and the trip by itself was refused ("held by
+// aim"). A refused trip is no answer: nothing is kept, so the place comes back at the next look, after the line.
+#[test]
+fn a_trip_by_itself_refused_while_the_arrow_holds_a_line_starts_when_the_line_is_done() {
+	let out = run(&format!(
+		r#"
+		{OUTGROWN}
+		{FIELDS}
+		E.SetGuide("test/fields"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		autoOn(); stub.advance(0.5)
+		local C = Polestar.Course
+		C.Move("aim", "aim", "the pick-up line", "took a line", function() return true end, function() return true end)
+		look()
+		local held = {{ trip = Polestar.Nav.Trip() ~= nil, answers = #NSC.Answers() }}
+		C.Move("aim", "aim", nil, "the line is done", function() return true end)
+		stub.advance(1)
+		look()
+		emit({{ held = held, after = {{ trip = Polestar.Nav.Trip() ~= nil, answers = #NSC.Answers() }} }})"#
+	));
+	assert_eq!(out["held"], json!({ "trip": false, "answers": 0 }), "{out}");
+	assert_eq!(out["after"], json!({ "trip": true, "answers": 1 }), "{out}");
+}
