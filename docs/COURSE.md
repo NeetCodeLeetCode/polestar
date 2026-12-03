@@ -7,9 +7,6 @@ The Course is the one door for the fork's planned moves of the arrow and of the 
 
 - `Course.Move(who, what, arg, why, apply, alive, detail)` runs a planned write and records it with what the planner weighed.
 - `Course.Note(who, why, detail)` records an answer that moved nothing.
-- `Course.Index.Of(guide)` lists each quest's accept, work and hand-in, the walls, and a stable key for each step.
-- `Course.AddSource{ id, switch, collect }` registers a source of offers. Nothing reads the offers yet.
-- `Course.Snapshot.Take()` reads the game once for a source.
 
 ## Who moves
 
@@ -100,11 +97,6 @@ write `aim`, `pin` or the arrow's override yourself.
 `tests/course-writers.test.js` lists every write of the arrow and the step by file and function. A new write fails the
 test. If the write is the player's own word or the maintainer's code, run the test with `COURSE_WRITERS_UPDATE=1` and
 commit the new list in `tests/fixtures/course/writers.json`.
-
-## Add a source
-
-Call `Course.AddSource` with an id, an optional switch id and a `collect(snapshot, index, out)` function. Append offers
-to `out`. The offer shape is in `Core/Course/Sources.lua`. A source never writes the arrow.
 
 ## Standing
 
