@@ -41,8 +41,7 @@ fn assert_apart(cases: &[Value]) {
 // Every skin and every variant of it (the Lanterns moods among them), and every scheme.
 #[test]
 fn every_skin_mood_and_scheme_keeps_the_pink_apart_from_the_route_colour() {
-	let out = run(
-		r#"
+	let out = run(r#"
 local cases = {}
 for _, s in ipairs(T.SchemeChoices()) do
 	Polestar.Set("ui.scheme", s.value); stub.advance(0.5)
@@ -57,8 +56,7 @@ for _, s in ipairs(T.SkinChoices()) do
 		cases[#cases + 1] = case("skin " .. tostring(s.value) .. " " .. tostring(v and v.id or ""))
 	end
 end
-emit(cases)"#,
-	);
+emit(cases)"#);
 	let cases = out[0].as_array().unwrap();
 	assert!(cases.len() >= 20, "schemes, skins and moods all visited: {}", cases.len());
 	assert!(cases.iter().any(|c| c["at"].as_str().unwrap().starts_with("skin lanterns duskrose")), "Dusk Rose was visited");
@@ -70,8 +68,7 @@ emit(cases)"#,
 // A class colour as the accent (the Paladin's is pink) and a pink arrow colour of the player's own.
 #[test]
 fn a_class_colour_or_a_pink_the_player_picked_keeps_the_pink_apart() {
-	let out = run(
-		r#"
+	let out = run(r#"
 local cases = {}
 for _, file in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }) do
 	local r, g, b = T.ClassColor(file)
@@ -85,8 +82,7 @@ for i, c in ipairs({ { 0.96, 0.55, 0.73 }, { 1, 0.4, 0.7 }, { 0.9, 0.3, 0.6 }, {
 end
 Polestar.Set("nav.arrowColor", false); stub.advance(0.5)
 cases[#cases + 1] = case("default")
-emit(cases)"#,
-	);
+emit(cases)"#);
 	let cases = out[0].as_array().unwrap();
 	assert_apart(cases);
 	let by = |at: &str| cases.iter().find(|c| c["at"] == at).unwrap();
@@ -98,15 +94,13 @@ emit(cases)"#,
 // The rule itself: far apart is left alone, near is turned to the gap, a colour with no hue is never near.
 #[test]
 fn the_rule_turns_a_near_pink_and_leaves_the_rest() {
-	let out = run(
-		r#"
+	let out = run(r#"
 local pink = { 0.97, 0.6, 0.79, 1 }
 local same = function(a, b) return math.abs(a[1] - b[1]) + math.abs(a[2] - b[2]) + math.abs(a[3] - b[3]) < 1e-6 end
 local gold, grey, rose = { 0.9, 0.73, 0.4 }, { 0.5, 0.5, 0.5 }, { 1, 0.48, 0.66 }
 local moved = T.ApartFrom(pink, rose)
 emit({ gold = same(T.ApartFrom(pink, gold), pink), grey = same(T.ApartFrom(pink, grey), pink),
-	movedAway = not same(moved, pink), gap = math.abs(T.HueGap(moved, rose)), alpha = moved[4] })"#,
-	);
+	movedAway = not same(moved, pink), gap = math.abs(T.HueGap(moved, rose)), alpha = moved[4] })"#);
 	assert_eq!(out[0]["gold"], true);
 	assert_eq!(out[0]["grey"], true);
 	assert_eq!(out[0]["movedAway"], true);
