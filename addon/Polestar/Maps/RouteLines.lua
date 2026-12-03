@@ -1266,7 +1266,7 @@ local function recolor()
 		local c, mine = colors[kind], ownColor(RouteLines.COLOR_KEYS[kind])
 		if mine then
 			c[1], c[2], c[3] = mine[1], mine[2], mine[3]
-		elseif kind == "walk" and T and T.Color and ns.Nav and ns.Nav.OnLine() then
+		elseif kind == "walk" and T and T.Color and ns.Nav and ns.Nav.OnLine and ns.Nav.OnLine() then
 			-- The arrow leads to an On the way line (Core/Course/Colour.lua, one rule for every surface): the walk wears
 			-- the detour colour, whatever colour the player gave the arrow. A walk colour of their own wins (above).
 			c[1], c[2], c[3] = T.Color("detour")
