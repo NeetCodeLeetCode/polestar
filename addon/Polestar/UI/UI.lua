@@ -1092,6 +1092,9 @@ function UI.GoalSubline(goal, shownMap, noParty, noMissing, noEscort, noFinder)
 	-- A material: the bank's, the mail's and the other characters' counts, what is still to buy.
 	local mats = UI.MaterialsLine(goal)
 	if mats then parts[#parts + 1] = mats end
+	-- An item the bags are short of that waits in the bank (Core/BankWarn.lua).
+	local banked = ns.BankWarn and ns.BankWarn.Line(goal)
+	if banked then parts[#parts + 1] = banked end
 	-- A grey accept "Skip grey quests" keeps, and the quest it opens.
 	if goal.keptGreyText and goal.status ~= "skipped" then parts[#parts + 1] = goal.keptGreyText end
 	local source = UI.SourceLine(goal)

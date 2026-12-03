@@ -122,6 +122,9 @@ local function sample(S)
 	local mine = Polestar.Course and Polestar.Course.Last and Polestar.Course.Last("player") or nil
 	if entry ~= S.lastAutoTrip then S.lastAutoTrip, f.autoTripStarted = entry, entry ~= nil and entry.what == "trip" and entry.result == "done" end
 	if mine ~= S.lastOwnTrip then S.lastOwnTrip = mine end
+	-- The bank warning's notices (Core/BankWarn.lua): how many showed, the items of the last, the items forgotten since.
+	local BW = Polestar.BankWarn
+	f.bankShown, f.bankKey, f.bankCleared = BW and BW.shown or 0, BW and BW.key or "", BW and BW.cleared or 0
 	f.hardcore = Polestar.FastestXP and Polestar.FastestXP.Hardcore and Polestar.FastestXP.Hardcore() or false
 	-- What the card weighed when it last showed (Core/NextStopLog.lua): the rate of the top place and of staying.
 	local NL = Polestar.NextStopLog

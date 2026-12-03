@@ -46,6 +46,7 @@
 	<Script file="FlightHold.lua"/>
 	<Script file="Busy.lua"/>
 	<Script file="Hands.lua"/>
+	<Script file="BankWarn.lua"/>
 	<Script file="Advice.lua"/>
 	<Script file="API.lua"/>
 	<Script file="Materials.lua"/>
