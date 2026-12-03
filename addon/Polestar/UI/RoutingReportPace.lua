@@ -91,7 +91,7 @@ local function deathskipLines(add)
 end
 
 local function adviceLines(add)
-	local RAC, RA, E = UI.RouteAdviceCard, ns.RouteAdvice, ns.Engine
+	local RAC, RA = UI.RouteAdviceCard, ns.RouteAdvice
 	if not (RAC and RA) then return end
 	local enabled = RAC.Enabled()
 	add(("Route advice: %s%scard %s"):format(F.onOff(ns.Get("behavior.routeAdvice") == true), SEP, enabled and "can show" or (ns.Hands and ns.Hands.On() and not RAC.Hardcore() and "is quiet: Autopilot decides (Hands off with Autopilot)" or "is off (needs the setting on and a level-range guide)")))

@@ -24,7 +24,6 @@
 
 local ADDON, ns = ...
 local Course = ns.Course
-local ipairs = ipairs
 
 local Standing = {}
 Course.Standing = Standing

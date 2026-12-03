@@ -76,9 +76,6 @@ function Course.LookColour()
 	ns.After(0.05, look)
 end
 
--- The arrow's colour as the surfaces last heard it (the report and the tests).
-function Course.ColourHeard() return last end
-
 for _, event in ipairs({
 	"ON_THE_WAY_TOOK", "ON_THE_WAY_DONE", "WHILE_HERE_CHANGED", "WAYPOINT_CHANGED", "STEP_CHANGED", "GUIDE_CHANGED",
 	"POLESTAR_PAUSED",

@@ -505,7 +505,7 @@ end
 -- Back on a trip that went by itself: the arrow is the guide's again (a trip), or the guide Go left opens again (a
 -- switch, at the step it was left at). The answer for the place holds for its levels, so it does not come back.
 function NSC.Back(place, how, from)
-	local E, Nav = ns.Engine, ns.Nav
+	local Nav = ns.Nav
 	local ok
 	if how == "switch" then
 		ok = from ~= nil and NSC.OpenGuide(from, true) or false
