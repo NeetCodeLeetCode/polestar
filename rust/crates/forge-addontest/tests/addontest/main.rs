@@ -674,8 +674,6 @@ mod ui_next_stop_card;
 mod ui_on_the_way;
 #[path = "ui-on-the-way-fx.rs"]
 mod ui_on_the_way_fx;
-#[path = "ui-way-colours.rs"]
-mod ui_way_colours;
 #[path = "ui-options.rs"]
 mod ui_options;
 #[path = "ui-packs.rs"]
@@ -720,6 +718,8 @@ mod ui_thanks;
 mod ui_transparent;
 #[path = "ui-update.rs"]
 mod ui_update;
+#[path = "ui-way-colours.rs"]
+mod ui_way_colours;
 #[path = "ui-welcome.rs"]
 mod ui_welcome;
 #[path = "ui-welcome-setup.rs"]

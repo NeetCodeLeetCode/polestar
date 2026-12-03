@@ -86,17 +86,7 @@ fn run(script: &str) -> Vec<Value> {
 		before: WORLD.into(),
 		addons: vec![Addon::name("Polestar")],
 		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/colours" }"#.into())],
-		script: [
-			TEST_PACK,
-			TEST_SOURCE,
-			GUIDE,
-			r#"Polestar.Set("behavior.whileHereRadius", 400)"#,
-			"stub.login()",
-			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
-			HELPERS,
-			script,
-		]
-		.join("\n"),
+		script: [TEST_PACK, TEST_SOURCE, GUIDE, r#"Polestar.Set("behavior.whileHereRadius", 400)"#, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, HELPERS, script].join("\n"),
 		..Default::default()
 	})
 }
@@ -135,11 +125,9 @@ fn an_on_the_way_area_is_pink_whether_or_not_the_arrow_is_on_it_and_the_guides_g
 // The arrow takes the line by itself: the same colours as a click.
 #[test]
 fn a_line_the_arrow_takes_by_itself_keeps_the_pink() {
-	let out = run(
-		r#"
+	let out = run(r#"
 		Polestar.Set("behavior.whileHereAim", true); stub.advance(1.5)
-		emit({ look = look(), walk = walkIsPink() })"#,
-	);
+		emit({ look = look(), walk = walkIsPink() })"#);
 	assert_eq!(out[0]["look"]["owner"], "took", "{out:?}");
 	assert_eq!(out[0]["look"]["areas"], "pink", "{out:?}");
 	assert_eq!(out[0]["walk"], true, "{out:?}");
