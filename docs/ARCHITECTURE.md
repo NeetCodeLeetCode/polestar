@@ -3072,9 +3072,12 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   route, #2652) gets a work line per open quest-log line, after the stranded
   hand-ins (`Own.hereOffRoute`, step `Own.OFF_STEP` (-4), `g` = quest × 100 +
   line): its goal built from the quest database (`Own.objectiveGoal`, as a
-  pinned quest's: its mob, its item's best dropper or its object) when that
-  places it on the player's map, cached per map, only while the database is
-  loaded, with the stranded sub-lines.
+  pinned quest's: its mob, every creature that drops its item well or its
+  object) when that places it on the player's map, cached per map, only while
+  the database is loaded, with the stranded sub-lines. An item's places are
+  the spawns of every dropper at half the best chance or more, up to 160
+  rows (`Own.itemSpawns`), so the line shows beside any of them, not only
+  beside the first of the list (the Savannah Lion Tusk report, 2026-12-03).
 - **Missable quests** (`Core/Closes.lua`, setting `behavior.warnClosing`,
   default off). `Closes.For(q, title)` lists what taking `q` closes for good
   for this character: the guide accepts whose `closedBy` names `q`, across

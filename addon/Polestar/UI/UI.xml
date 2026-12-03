@@ -79,6 +79,7 @@
 	<Script file="RoutingReportOnTheWay.lua"/>
 	<Script file="RoutingReportColours.lua"/>
 	<Script file="RoutingReportAdvice.lua"/>
+	<Script file="RoutingReportShared.lua"/>
 	<Script file="RoutingReportSpeed.lua"/>
 	<Script file="RoutingReportCost.lua"/>
 	<Script file="RoutingReportBuild.lua"/>
