@@ -123,13 +123,13 @@ end
 -- With a setting of their own: the row is a reference to the home of that setting.
 Fork.Add({ id = "fastestXp", group = "routing", order = 10, key = "behavior.fastestXp" })
 Fork.Add({ id = "nextStop", group = "routing", order = 11, key = "behavior.nextStop" })
-Fork.Add({ id = "routeAdvice", group = "routing", order = 12, key = "behavior.routeAdvice" })
-Fork.Add({ id = "stepReorder", group = "routing", order = 13, key = "behavior.stepReorder" })
-Fork.Add({ id = "stepReorderXp", group = "routing", order = 14, key = "behavior.stepReorderXp" })
+Fork.Add({ id = "routeAdvice", group = "routing", order = 19, key = "behavior.routeAdvice" })
+Fork.Add({ id = "stepReorder", group = "routing", order = 12, key = "behavior.stepReorder" })
+Fork.Add({ id = "stepReorderXp", group = "routing", order = 13, key = "behavior.stepReorderXp" })
 Fork.Add({ id = "whileHereAim", group = "routing", order = 15, key = "behavior.whileHereAim" })
-Fork.Add({ id = "skipSlow", group = "routing", order = 16, key = "behavior.skipSlow" })
-Fork.Add({ id = "rareDrops", group = "routing", order = 17, key = "behavior.rareDrops", kind = "dropdown", off = "optional" })
-Fork.Add({ id = "liminalScroll", group = "fixes", order = 18, key = "nav.liminalScroll" })
+Fork.Add({ id = "skipSlow", group = "routing", order = 20, key = "behavior.skipSlow" })
+Fork.Add({ id = "rareDrops", group = "routing", order = 21, key = "behavior.rareDrops", kind = "dropdown", off = "optional" })
+Fork.Add({ id = "liminalScroll", group = "fixes", order = 32, key = "nav.liminalScroll" })
 Fork.Add({ id = "hideButtonsWithGuide", group = "window", order = 40, key = "qol.hideButtonsWithGuide", off = true })
 
 -- Always on: a setting fork.<id>, read by the hook named in the help text's feature.
@@ -139,43 +139,43 @@ Fork.Add({ id = "routePicks", group = "fixes", order = 20, label = L["Route-awar
 Fork.Add({ id = "objectivesFirst", group = "fixes", order = 21, label = L["Objectives before the hand-in"],
 	help = L["Before a hand-in that is not ready, the arrow leads to any open objective of the quest in your log. Off: only to work the guide lists along the way."],
 	search = "arrow, objective, hand-in, turn in, open objective" })
-Fork.Add({ id = "followUps", group = "fixes", order = 24, label = L["Take the follow-up of the quest you just handed in"],
+Fork.Add({ id = "followUps", group = "fixes", order = 22, label = L["Take the follow-up of the quest you just handed in"],
 	help = L["After a hand-in, the guide takes the quest's follow-up from the same giver if no guide step does. Off: only the guide's own steps."],
 	search = "follow-up, follow up, next quest, hand-in, chain, pick up" })
-Fork.Add({ id = "capitalHandins", group = "fixes", order = 22, label = L["Hand-ins across a capital"],
+Fork.Add({ id = "capitalHandins", group = "fixes", order = 24, label = L["Hand-ins across a capital"],
 	help = L["In a capital, While you are here shows a hand-in or a pick-up anywhere in the city. Off: only within 250 yards."],
 	search = "while you are here, capital, city, hand-in, pick-up" })
-Fork.Add({ id = "travelShown", group = "fixes", order = 27, label = L["Show the way the arrow takes on a flight step"],
+Fork.Add({ id = "travelShown", group = "fixes", order = 25, label = L["Show the way the arrow takes on a flight step"],
 	help = L["On a flight step, a walk to a flight master the arrow does not take reads as not needed, with why. Off: the step reads as the guide writes it."],
 	search = "flight, fly, flight master, walk, travel, route, not needed" })
-Fork.Add({ id = "passedWork", group = "fixes", order = 28, label = L["Passed quests come back on the way"],
+Fork.Add({ id = "passedWork", group = "fixes", order = 23, label = L["Passed quests come back on the way"],
 	help = L["Work of a quest in your log whose step the route already passed shows in While you're here when you come near it, so the arrow can take it on the way. Quests you skipped by hand stay skipped. Off: the route leaves it."],
 	search = "passed, left out, quest log, on the way, while you're here, catch-up" })
-Fork.Add({ id = "onTheWayToast", group = "routing", order = 29, label = L["Say on screen why the arrow leaves the guide"],
+Fork.Add({ id = "onTheWayToast", group = "routing", order = 17, label = L["Say on screen why the arrow leaves the guide"],
 	help = L["When the arrow leaves the guide's next stop for work on the way, a line at the top of the guide window says where the arrow leads now, and the arrow's far color turns pink. A bigger detour also gets a toast with the work, why, the XP and the extra walking, and Skip. Off: the arrow takes it without a word."],
 	search = "toast, on the way, why, detour, while you're here, skip, arrow, strip, route now, auto accept, take" })
-Fork.Add({ id = "onTheWayList", group = "routing", order = 29, label = L["One On the way list for work along the route"],
+Fork.Add({ id = "onTheWayList", group = "routing", order = 16, label = L["One On the way list for work along the route"],
 	help = L["The While you're here panel becomes On the way: the work your route passes, in the order you meet it, with the seconds each adds. With Autopilot on it lists only what the route passes. With Autopilot off, work close by but off the route shows dimmed at the end. Off: the panel works as before."],
 	search = "on the way, while you're here, list, rows, walking order, route, nearby, objectives, autopilot" })
-Fork.Add({ id = "betterWay", group = "routing", order = 30, label = L["Say what the guide says and the better way"],
+Fork.Add({ id = "betterWay", group = "routing", order = 18, label = L["Say what the guide says and the better way"],
 	help = L["The toast for work on the way and the Next stop card say what the guide says, the better way with its next 2 or 3 stops, and why. Off: they say only what they take."],
 	search = "advice, advisor, better way, guide says, why, next stops, toast, next stop, reroute" })
-Fork.Add({ id = "landSpeed", group = "routing", order = 32, label = L["Count your speed on land in walk times"],
+Fork.Add({ id = "landSpeed", group = "routing", order = 22, label = L["Count your speed on land in walk times"],
 	help = L["The arrow's travel planner times its walks at the speed you keep on land: cat form, travel form, an aspect or a mount. Walks it measured count that speed in full. Straight lines, which can cross water, count at most 40% faster than a plain run. Off: every walk counts a plain run."],
 	search = "speed, run speed, travel form, cat form, feline swiftness, ghost wolf, cheetah, mount, walk, fly, travel planner" })
-Fork.Add({ id = "holdOnFlights", group = "fixes", order = 25, label = L["Hold route suggestions during a flight"],
+Fork.Add({ id = "holdOnFlights", group = "fixes", order = 28, label = L["Hold route suggestions during a flight"],
 	help = L["While you ride a flight master's taxi, the Next stop card, Route advice and the toast for work on the way wait. A look from where you land decides if they still apply. Off: they can show in flight."],
 	search = "flight, taxi, gryphon, wind rider, fly, land, suggestion, card, toast, next stop, route advice, hold" })
-Fork.Add({ id = "holdWhenBusy", group = "fixes", order = 26, label = L["Hold route suggestions while you cannot act"],
+Fork.Add({ id = "holdWhenBusy", group = "fixes", order = 29, label = L["Hold route suggestions while you cannot act"],
 	help = L["While you are dead, in a dungeon, on a timed quest, escorting, or casting a Hearthstone, the Next stop card, Route advice and the first-login card wait. Off: they can show then."],
 	search = "dead, ghost, instance, dungeon, timed quest, escort, hearthstone, suggestion, card, next stop, route advice, hold, busy" })
-Fork.Add({ id = "deathskipCap", group = "fixes", order = 23, label = L["Deathskips stop at level 10"],
+Fork.Add({ id = "deathskipCap", group = "fixes", order = 30, label = L["Deathskips stop at level 10"],
 	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
 	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })
-Fork.Add({ id = "guideOrder", group = "fixes", order = 31, label = L["Polestar Plus guide"],
+Fork.Add({ id = "guideOrder", group = "fixes", order = 27, label = L["Polestar Plus guide"],
 	help = L["The leveling guides with the fork's own changes, each proven faster in the simulator. Today: runs of steps in a shorter order that keeps every quest rule. Takes effect when the guide is read in again (a reload). Off: the guides as written."],
 	search = "polestar plus, own guide, guide order, step order, reorder, back and forth, walking, route" })
-Fork.Add({ id = "liveOrder", group = "routing", order = 33, default = false, label = L["Live order"],
+Fork.Add({ id = "liveOrder", group = "routing", order = 14, default = false, label = L["Live order"],
 	help = L["The arrow puts the next goals of the guide in the order that pays XP soonest, built from your level, your quests and where you stand: a quest's pick-up, work and hand-in stay in order and the log stays under its room. It takes no longer in all than the guide's order. Off: the guide's order, with the step reorder if that is on."],
 	search = "live order, reorder, quest order, all over the place, back and forth, walking, route, goal, xp" })
 Fork.Add({ id = "placementHistory", group = "placement", order = 30, label = L["Start guides where your finished quests leave off"],
@@ -211,21 +211,21 @@ Fork.Add({ id = "setupPage", group = "window", order = 43, label = L["Setup page
 Fork.Add({ id = "menuGroups", group = "window", order = 44, label = L["Fold the guide menu"],
 	help = L["The guide window's menu keeps the rows you use most in view and puts quest tools, other tools and the resets under headers that open and close. Off: one flat list."],
 	search = "menu, guide window, fold, collapse, group, tools, reset, clean" })
-Fork.Add({ id = "spellVerdict", group = "fixes", order = 27, label = L["Train now or wait on the new spells card"],
+Fork.Add({ id = "spellVerdict", group = "fixes", order = 31, label = L["Train now or wait on the new spells card"],
 	help = L["The new spells card has an OK button and a line that says Train now or Wait, from your money, your guide's next training stop and the nearest class trainer. Off: the card as before, with Later."],
 	search = "spells, train, trainer, new spells, level up, card, ok, wait, later" })
 Fork.Add({ id = "questPath", group = "window", order = 45, label = L["Route icons in the quest log"],
 	help = L["Each quest in the quest log and the tracker shows an icon: on your route, later, a dungeon quest, off your route, or skip. The hover says why. Off: the older guide mark and kept text."],
 	search = "quest log, tracker, icon, route, on route, later, dungeon, off route, skip, outgrown, kept, guide mark" })
-Fork.Add({ id = "killMark", group = "window", order = 47, label = L["Skull beside the cursor on quest kill targets"],
+Fork.Add({ id = "killMark", group = "window", order = 48, label = L["Skull beside the cursor on quest kill targets"],
 	help = L["While the mouse rests on a mob an open quest objective still needs, a skull with the count (3/10) shows beside the cursor. It needs no target key and no nameplates, and it never changes your raid markers. In mouselook it reads the soft enemy target. Off: nothing shows."],
 	search = "skull, mouseover, kill, target, quest mob, cursor, mark, marker, count, nameplate" })
-Fork.Add({ id = "killPing", group = "window", order = 48, default = false, label = L["Quiet ping when you aim at a quest kill target"],
+Fork.Add({ id = "killPing", group = "window", order = 49, default = false, label = L["Quiet ping when you aim at a quest kill target"],
 	help = L["A short quiet sound, and a small pulse of the skull, the first time the mouse or the crosshair lands on a mob an open quest objective still needs. It plays once for each mob, at most once a second, and never in a fight. Works with or without the skull."],
 	search = "ping, sound, beep, chime, kill, target, quest mob, aim, crosshair, mouseover, skull" })
 Fork.Add({ id = "dungeonOffer", group = "window", order = 46, label = L["Dungeon offer answers"],
 	help = L["The dungeon card keeps your answer for each dungeon: Pick up the quests, Not this one, or Ask me later, which asks once more. Install asks whether to offer dungeons at all, and Autopilot never starts a dungeon trip by itself. Off: the card as it was."],
 	search = "dungeon, offer, heads-up, card, quests, pick up, later, group, install, setup" })
-Fork.Add({ id = "bankWarn", group = "window", order = 48, label = L["Warn about quest items left in the bank"],
+Fork.Add({ id = "bankWarn", group = "window", order = 47, label = L["Warn about quest items left in the bank"],
 	help = L["When the current step or one of the next three needs an item that is in your bank and not in your bags, its row says so, and one notice names it. Autopilot shows the row only. Off: neither shows."],
 	search = "bank, quest item, bags, warn, left, forgot, take out, deposit, notice, step" })
