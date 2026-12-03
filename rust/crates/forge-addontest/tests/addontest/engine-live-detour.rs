@@ -1116,3 +1116,25 @@ emit({ n, wp() })"#;
 	let row = json!([1, "1:1"]);
 	assert_eq!(out, vec![row.clone(), row.clone(), row.clone(), row]);
 }
+
+// An objective is worked anywhere in its camp (Own.hereWorkPlace): the planner measures to the nearest point of the camp's
+// edge, the player's own place inside it, for a line the arrow holds and one it may take alike. Before, a held line
+// measured to the centre of the spot the arrow led to, so a player working a wide camp away from its centre was handed
+// back at the seconds limit and taken again a few seconds later (the Thousand Needles report of 2026-12-03: Unrefined Ore
+// Sample, a camp of 189 yd, the player 60 yd from its centre, four takes in seven minutes).
+const WIDE_CAMP: &str = "x = 52.6, y = 70, spots = { { x = 52.6, y = 70, r = 120, n = 4 } }";
+
+#[test]
+fn inside_a_wide_camp_the_line_is_on_the_way_and_the_arrow_keeps_it_while_the_player_works_away_from_its_centre() {
+	let g = guide("", WIDE_CAMP, "");
+	// 108 yd west of the camp's centre, inside its 120 yd: no extra walking to work it.
+	let way = run(&g, "", &format!("at(49.0, 70)\n{WAY}"));
+	assert_eq!(way[0][1][0][0], json!("now"), "{way:?}");
+	// Taken while the player stands in the camp, held while the player works its west side, north to south.
+	let held = run(
+		&g,
+		&format!("{ON}\n{XP}; XP[7] = 40"),
+		"at(51.0, 70); at(51.0, 70); local out = { wp() }\nfor _, y in ipairs({ 68, 66, 70, 72, 74, 70 }) do at(49.2, y); at(49.2, y); out[#out + 1] = wp() end\nemit(out)",
+	);
+	assert_eq!(held, vec![json!([V, V, V, V, V, V, V])]);
+}

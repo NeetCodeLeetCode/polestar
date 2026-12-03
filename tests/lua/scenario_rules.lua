@@ -181,12 +181,13 @@ SCN.rule("on-the-way-agrees",
 
 -- A line's place on the way holds like the arrow holds a line (Engine Own.wayKeep): once on the way it stays a little
 -- past the seconds limit, and once off the route it comes back only under the limit. A line that goes on, off and on
--- again within SCN.FLIP_SECS while the player stays within SCN.STILL yards, follows the arrow and the arrow leads to the
--- same goal flips at the limit's edge (the Barrens report of 2026-12-03: with Autopilot on, the Plainstrider Kidney row
--- came and went while the player stood and the arrow led to the same goal). A new goal for the arrow is a new route, and a
--- walk can bring another spot of the line onto the way: the lines' places move with either. Only a return to the same
--- answer ("now" again, or "later" again) is a flip: a line off "now" that comes back "later" found a new way.
-SCN.STILL = 20
+-- again within SCN.FLIP_SECS while the player stays within SCN.STILL yards (stands or fights in place), follows the
+-- arrow and the arrow leads to the same goal flips at the limit's edge (the Barrens report of 2026-12-03: with
+-- Autopilot on, the Plainstrider Kidney row came and went while the player stood and the arrow led to the same goal).
+-- A new goal for the arrow is a new route, and a walk can bring another spot of the line onto the way: the lines'
+-- places move with either. Only a return to the same answer ("now" again, or "later" again) is a flip: a line off
+-- "now" that comes back "later" found a new way.
+SCN.STILL = 10
 local function onWay(w) return w == "now" or w == "later" end
 SCN.rule("way-holds",
 	"a line of the On the way list does not go on the way, off the route and on the way again within a short time",

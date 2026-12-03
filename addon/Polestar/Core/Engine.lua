@@ -4764,6 +4764,20 @@ function Spots.dist(goal, s, c, px, py)
 	return ((w[2] - px) ^ 2 + (w[3] - py) ^ 2) ^ 0.5
 end
 
+-- The point of a circle (centre gx, gy, radius r yards) nearest the player at px, py: the player's own place inside
+-- it, else the point of its edge on the way to its centre. Work in a camp is done anywhere in it, so a planner that
+-- prices the extra walk to a camp's work (the arrow's lines and the On the way list, Own.hereWorkPlace, and the step
+-- reorder and the walk-away check through Spots.edge) measures to this point, not to the centre. The tour of a step's
+-- own camps (Own.fieldPoint) orders whole camps the arrow leads into, by their centres: no extra walk. -> x, y
+function Spots.toward(gx, gy, r, px, py)
+	r = r or 0
+	if r <= 0 then return gx, gy end
+	local d = ((gx - px) ^ 2 + (gy - py) ^ 2) ^ 0.5
+	if d <= r then return px, py end
+	local k = (d - r) / d
+	return px + (gx - px) * k, py + (gy - py) * k
+end
+
 -- Yards from the player to a spot's edge (0 inside), nil on another continent.
 function Spots.edge(goal, s, c, px, py)
 	local d = Spots.dist(goal, s, c, px, py)
@@ -19343,7 +19357,16 @@ end
 
 -- The world place objective line e (a "work" line) leads to: x, y on continent c; nil when
 -- it is on another continent or Own.hereTick has not measured its distance (e.d) yet.
-function Own.hereWorkPlace(e, c)
+function Own.hereWorkPlace(e, c, px, py)
+	if not e.d then return nil end
+	-- An objective is worked anywhere in its camp: the point of the row's camp (e.spot, Own.hereDistance: the spot the
+	-- arrow leads to while it holds the line, else the nearest open one, which the arrow then leads to) nearest the
+	-- player (Spots.toward), the player's own place inside it. So a line the arrow may take and one it holds measure to
+	-- the same camp and the same point. Before, a held line measured to the centre of its camp and a free one to the
+	-- nearest centre: a player working a wide camp 60 yd from its centre was handed back at the seconds limit and taken
+	-- again three seconds later (the Thousand Needles report of 2026-12-03, Unrefined Ore Sample, a camp of 189 yd).
+	-- Nor is it the camp whose edge is nearest: between two camps that one changes at every step, and the arrow took a
+	-- line through the camp on the way and let it go a second later, measured to the other one.
 	local w = e.spot and Spots.world[e.spot]
 	local gc, gx, gy
 	if w then
@@ -19351,8 +19374,12 @@ function Own.hereWorkPlace(e, c)
 	else
 		gc, gx, gy = goalWorld(e.goal)
 	end
-	if gc ~= c or not e.d then return nil end
-	return gx, gy
+	if gc ~= c then return nil end
+	if e.kind ~= "work" or not px then return gx, gy end
+	-- A camp's radius, or a goal's without spots: its work is done anywhere within it (Own.hereGoalEdge).
+	local r
+	if w then r = e.spot.r else r = e.goal.r end
+	return Spots.toward(gx, gy, r, px, py)
 end
 
 -- What the arrow that takes objectives (Own.hereAutoAim) weighs a line by, how it chooses:
@@ -19547,7 +19574,7 @@ function Own.hereFill(Plan, c, px, py, mine, now)
 		if Own.AIM_KINDS[e.kind] and not (Own.aimSafe and e.kind == "work") and e.s ~= current and e.s ~= shown
 			and (isMine or (not Own.hereQuiet[e.goal] and not Own.lineRests(e) and not Own.hereNever(e) and not Own.hereDungeonHeld(e)
 				and (e.kind == "work" or (e.budget and not e.soon)))) then
-			local gx, gy = Own.hereWorkPlace(e, c)
+			local gx, gy = Own.hereWorkPlace(e, c, px, py)
 			if gx then
 				n = n + 1
 				Own.autoE[n], Plan.x[n], Plan.y[n], Plan.value[n] = e, gx, gy, Own.hereValue(e, now)

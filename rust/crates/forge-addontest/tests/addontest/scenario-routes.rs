@@ -4,7 +4,7 @@
 //! a fault prints the rule, the second and the frames around it.
 
 use forge_addontest::scenario::{
-	camp_guide, check, check_rules, off_the_way_guide, on_the_way_guide, play, played, reorder_guide, reorder_line_guide, scale, seeds, Hunt, AUTOPILOT_ON, HANDS_OFF, REORDER_AND_LINES, REORDER_ON,
+	camp_guide, check, check_rules, wide_camp_guide, off_the_way_guide, on_the_way_guide, play, played, reorder_guide, reorder_line_guide, scale, seeds, Hunt, AUTOPILOT_ON, HANDS_OFF, REORDER_AND_LINES, REORDER_ON,
 	TAKE_DETOURS,
 };
 use serde_json::json;
@@ -320,6 +320,21 @@ mod rules {
 // reaches their camp and works its far side, 90 yd west of the camp's centre. That is still the objective's ground: the
 // arrow must keep the line, and the strip must stay, until the work is done.
 const WORK_THE_FAR_SIDE: &str = r#"{ { at = 1, when = "near-held", kind = "wander", x = 49.6, y = 70, secs = 25 } }"#;
+
+// The Thousand Needles report of 2026-12-03: at the default 15 s the arrow takes the line of a wide camp whose edge is
+// 30 yd off the way (its centre is 150 yd off), and the player works the camp 100 yd west of its centre. The arrow keeps
+// the line the whole time (no-release-at-target, no-flip-flop). Measured to the centre, it never took it.
+const WORK_THE_WIDE_CAMP: &str = r#"{ { at = 1, when = "near-held", kind = "wander", x = 49.3, y = 70, secs = 40 } }"#;
+const DEFAULT_LIMIT: &str = r#"Polestar.Set("behavior.whileHereAimSeconds", 15); stub.advance(0.6)"#;
+
+#[test]
+fn working_the_edge_of_a_wide_camp_keeps_the_line() {
+	for (mode, setup) in [("Autopilot off", ""), ("Autopilot's hands off", HANDS_OFF)] {
+		let p = played(&wide_camp_guide(), &format!("{DEFAULT_LIMIT}\n{setup}"), &format!("events = {WORK_THE_WIDE_CAMP}"), 200);
+		assert!(p.stats["held"].as_u64().unwrap() > 0, "{mode}: the arrow never took the line: {}", p.stats);
+		assert!(p.broke.is_empty(), "{mode}:\n{}", p.broke.join("\n"));
+	}
+}
 
 #[test]
 fn working_the_far_side_of_a_camp_keeps_the_line_and_the_strip() {

@@ -104,6 +104,12 @@ pub fn camp_guide() -> String {
 	guide_with_vermin("x = 52.6, y = 70, spots = { { x = 52.6, y = 70, r = 40 } }")
 }
 
+/// The camp guide with a wide camp (120 yd), as the Thousand Needles report's Unrefined Ore Sample (189 yd): a player at
+/// work can stand far from its centre and still be in it.
+pub fn wide_camp_guide() -> String {
+	guide_with_vermin("x = 52.6, y = 70, spots = { { x = 52.6, y = 70, r = 120 } }")
+}
+
 /// Setup Lua: Autopilot's whole mode, with its levers (the live order, the step reorder, the arrow's objectives). The
 /// vermin come as a step of the mode's own order, so the arrow holds no line for them.
 pub const AUTOPILOT_ON: &str = r#"Polestar.Set("behavior.fastestXp", true); stub.advance(0.6)"#;
