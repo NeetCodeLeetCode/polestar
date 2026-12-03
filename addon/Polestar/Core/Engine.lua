@@ -20997,6 +20997,13 @@ function Engine.RoutingState()
 	out.aim = a
 	-- Whose choice the arrow follows now.
 	out.arrowFrom = (Own.autoGoal and aim == Own.autoGoal) and "auto" or aim and "picked" or "guide"
+	-- The arrow follows the aim only while the aim's own waypoint leads. A flight, or a line done under a poll that waits
+	-- (Engine.Busy), keeps the aim while the arrow falls back to the guide's goal: then the report says the guide's (the
+	-- routing report of 2026-12-03: "Fly to Zoram'gar" read as an objective the arrow took).
+	if aim then
+		local ok, own = pcall(findWaypoint, true)
+		if ok and own and waypoint and sameWaypoint(waypoint, own) then out.arrowFrom = "guide" end
+	end
 	if Own.recalAt then out.recalibrated = { count = Own.recalN, ago = math.floor(now - Own.recalAt + 0.5) } end
 	return out
 end

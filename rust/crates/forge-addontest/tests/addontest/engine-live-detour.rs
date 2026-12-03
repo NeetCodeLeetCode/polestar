@@ -168,6 +168,28 @@ fn a_line_the_arrow_took_stays_when_the_guide_moves_to_its_next_step() {
 	assert_eq!(out, vec![json!(["5:1", "5:1 5:1 5:1 5:1 5:1"])]);
 }
 
+// The routing report of 2026-12-03 (Ashenvale): the arrow took a hand-in, the player hearthed or flew, the hand-in was done
+// under a poll that waits, and the arrow fell back to the guide's goal while the report still said "an objective the arrow
+// took by itself". The report names whose goal the arrow follows, not whose goal the planner holds.
+#[test]
+fn the_report_says_the_guide_when_the_arrow_follows_the_guide_while_the_planner_keeps_a_line() {
+	let out = run(
+		&guide("", ON_THE_WAY, ""),
+		ON,
+		r#"
+		w.moveTo(1429, 47.6, 62); stub.advance(0.6); stub.advance(0.6)
+		local before = Polestar.Engine.RoutingState().arrowFrom
+		w.finish(7)
+		local out = { before }
+		for _, dt in ipairs({ 0.05, 0.1, 0.2, 0.3 }) do
+			stub.advance(dt)
+			out[#out + 1] = Polestar.Engine.RoutingState().arrowFrom .. "@" .. wp()
+		end
+		emit(out)"#,
+	);
+	assert_eq!(out, vec![json!(["auto", "guide@1:1", "guide@1:1", "guide@1:1", "guide@1:1"])]);
+}
+
 // The On the way list's answer (Own.hereWay): with Take nearby objectives off the arrow stays with the guide, and the
 // line still says whether the route passes it, by the arrow's own planner.
 const WAY: &str = r#"
