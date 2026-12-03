@@ -1673,6 +1673,14 @@ local function rowOf(view, c)
 	local bare = c.kind == "cards" and not view.psSearch and labelOf(c) == c.section
 	W.CompactRow(w, { tip = tipOf(c, view.psSearch), info = c.info, extras = extras, cog = cog,
 		height = view.psRowH, bare = bare })
+	-- A tag after the label (c.rowTag: its text, or a function that gives it, nil for none), as W.LayoutCompact's psAfter.
+	local tag = c.rowTag
+	if type(tag) == "function" then tag = tag() end
+	if tag and not rawget(w, "psAfter") then
+		local chip = W.Chip(w)
+		W.Painter(chip, function(x) W.SetChip(x, tag) end)
+		w.psAfter = chip
+	end
 	-- New to the player: a 6px accent ring in the label's gutter, the changed
 	-- mark's place (markSections shows the one that applies).
 	if rowIsNew(c) and rawget(w, "ModDot") then
