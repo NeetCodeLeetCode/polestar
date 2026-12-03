@@ -133,8 +133,10 @@ const SHARED_ROWS: &str = r#"
 function sharedRows()
 	return sharedSection(function(l) return l:find("^  quest 9600") end)
 end
--- The tusks' quest is worth 1 percent of a level (4 of the 400 XP of the level), the player stands at the vermin camp.
-GetQuestLogRewardXP = function() return 4 end
+-- The tusks' quest is worth 0.75 percent of a level (3 of the 400 XP of the level), the player stands at the vermin camp.
+-- The camp's work costs no walk from inside it (Own.hereWorkPlace), so two units of work (30 s) score 0.75 / (40 / 60):
+-- about 1.1, under the release bar of 1.5. At 1 percent the line scored the bar itself and stayed.
+GetQuestLogRewardXP = function() return 3 end
 stub.world.moveTo(1429, 47.6, 35.1)
 function heldQuest() local h = E.HeldLine(); return h and h.quest or false end
 function lineSecs() local l = E.RoutingState().aim.last; return l and l.lines[1] and math.floor(l.lines[1].secs + 0.5) or false end
