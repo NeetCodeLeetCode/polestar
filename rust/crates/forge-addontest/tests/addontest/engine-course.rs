@@ -182,6 +182,29 @@ fn the_arrow_that_takes_a_line_logs_the_lines_it_scored() {
 	assert!(e["score"]["best"].as_f64().unwrap() > 0.0, "{out:?}");
 }
 
+// A line the arrow took ends under it (its work is done): the arrow goes back to the guide through the Course, as
+// every other release does, so the log names the move and its reason (Own.hereLetGo).
+#[test]
+fn a_line_the_arrow_took_that_ends_under_it_is_released_through_the_course() {
+	let script = r#"
+		Polestar.Set("behavior.whileHereAim", true); stub.advance(3)
+		at(47.6, 45.1); at(47.6, 45.1)
+		local took = false
+		for _, e in ipairs(Polestar.Course.Log()) do
+			if e.who == "aim" and e.result == "done" then took = true end
+		end
+		w.finish(7); stub.fire("QUEST_LOG_UPDATE"); stub.advance(3)
+		local out = {}
+		for _, e in ipairs(Polestar.Course.Log()) do
+			if e.who == "aim" and e.result == "released" then out[#out + 1] = e.why end
+		end
+		emit(took); emit(out)"#;
+	let near = guide(&format!("{}{}", kill("Wolves", 33, 299, 47.6, 85.0), kill("Vermin", 7, 6, 47.6, 43.0)), r#"["1:1"] = 33, ["2:1"] = 7"#);
+	let out = run("", &near, "", script);
+	assert_eq!(out[0], json!(true), "the arrow did not take the line: {out:?}");
+	assert_eq!(out[1], json!(["went back to the guide: the line went"]), "{out:?}");
+}
+
 // From a real report: the arrow took a line, the player walked away from it, and 30 s later (the arrow's own rest)
 // it took the same line again, four times in seven minutes. The walk-away now rests the line in the Course, for every
 // planner, until the live step changes. With the claims switch off the old 30 s rest is all there is.

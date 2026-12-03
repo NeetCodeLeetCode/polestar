@@ -18328,8 +18328,19 @@ function Own.hereNearest(i, c, px, py)
 	return best, bestD
 end
 
--- End line i (dismissed: Own.hereDismiss). True when the player had clicked
--- it: the arrow goes back to the guide. Allocation-free unless dismissed.
+-- A shown line ends while the arrow leads to its goal: the arrow goes back to the guide, through the Course like every
+-- other release (Own.hereAutoRelease), so the log and the On the way toast say so. The one door for the two ways a line
+-- ends under the arrow (Own.hereRemove, Own.herePark). True when the arrow led to it.
+function Own.hereLetGo(goal, why)
+	if aim ~= goal then return false end
+	local mine = Own.autoGoal == goal
+	Own.move(mine and "aim" or ns.Course.PLAYER, "aim", nil, why, function() aim = nil end, nil, mine and Own.autoDetail() or nil)
+	if mine and ns.OnTheWay then ns.OnTheWay.Let(why) end
+	return true
+end
+
+-- End line i (dismissed: Own.hereDismiss). True when the arrow led to it:
+-- it goes back to the guide. Allocation-free unless dismissed.
 function Own.hereRemove(i, dismissed)
 	local on, n = Own.hereOn, Own.hereOnN
 	local cur = on[i]
@@ -18340,8 +18351,7 @@ function Own.hereRemove(i, dismissed)
 	Own.hereOnN = n - 1
 	cur.on, cur.view = false, false
 	Own.here = on[1]
-	local aimed = aim == cur.goal
-	if aimed then aim = nil end
+	local aimed = Own.hereLetGo(cur.goal, "went back to the guide: the line went")
 	ns.Fire("WHILE_HERE_CHANGED")
 	return aimed
 end
@@ -18770,7 +18780,7 @@ function Own.herePark()
 			Own.hereParkedN = Own.hereParkedN + 1
 			Own.hereParked[Own.hereParkedN] = e
 			e.on = false
-			if aim == e.goal then aim, aimed = nil, true end
+			if Own.hereLetGo(e.goal, "went back to the guide: a timed quest runs") then aimed = true end
 			moved = true
 		end
 	end
