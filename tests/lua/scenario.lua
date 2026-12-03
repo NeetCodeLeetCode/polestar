@@ -256,6 +256,30 @@ local function sample(S)
 		-- The body is drawn only while the arrow travels: inside the arrival radius the dial shows the arrival ring and the body keeps its last colour.
 		f.arrowShown = (A.sheet:IsShown() or A.body:IsShown()) and true or false
 	end
+	-- The colours of the map's areas and the dotted line (Core/Course/Colour.lua, Course.Look), read off the pins and the route
+	-- line themselves, not off the rule: the colour class of the arrow (a line), the kind of colour the areas of On the way
+	-- lines (nav.hereAreas) and of the target's goal (nav.areas) wear ("pink", "arrow" or "other"; nil: none drawn), and
+	-- whether the dotted line wears the pink.
+	local Pins, Co, Th = Polestar.Pins, Polestar.Course, Polestar.Theme
+	if Pins and Co and Co.Colour and Th and Nav and Nav.RGB then
+		local pk, ar = { Th.Color("detour") }, { Nav.RGB("arrow") }
+		local function eq(c, k) return math.abs(c[1] - k[1]) < 0.02 and math.abs(c[2] - k[2]) < 0.02 and math.abs(c[3] - k[3]) < 0.02 end
+		local function kind(layer)
+			local out
+			for _, p in ipairs(Pins.GetLayer(layer) or {}) do
+				if p.areaOnly then
+					local k = eq(p.color, pk) and "pink" or eq(p.color, ar) and "arrow" or "other"
+					out = (out and out ~= k) and "other" or k
+				end
+			end
+			return out
+		end
+		f.colourLine = Co.Colour() == "line"
+		f.hereAreasKind, f.areasKind = kind("nav.hereAreas"), kind("nav.areas")
+		local RL = Polestar.RouteLines
+		if RL and RL.WalkColor then f.walkPink = eq({ RL.WalkColor() }, pk) end
+		f.ownWalkColour = type(Polestar.Get("nav.walkColor")) == "table"
+	end
 	f.navHold = Nav and Nav.IsHeld and Nav.IsHeld() or false
 	f.navPoint = Nav and ((Nav.IsOverride and Nav.IsOverride()) or (Nav.Trip and Nav.Trip())) and true or false
 	f.ownArrowColour = type(Polestar.Get("nav.arrowColor")) == "table"

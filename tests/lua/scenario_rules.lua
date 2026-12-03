@@ -243,6 +243,39 @@ SCN.rule("arrow-colour-follows-owner",
 		return ("the arrow is pink while it leads to %s"):format(f.navHold and "a corpse run" or f.navPoint and "a point set by hand or a trip" or "the guide's goal")
 	end)
 
+-- The colours of the map follow one rule (Core/Course/Colour.lua, Course.Look), the user's of 2026-12-03: blue is the main
+-- route, the guide's goal; pink always means On the way work. The areas of the On the way lines are pink whether or not the
+-- arrow is on them, the area of the line the arrow is on is pink and the guide's goal's is not, and the dotted line is pink
+-- exactly while the arrow is on an On the way line. The report that started it: the player stood inside an On the way row's
+-- area and it was drawn in the colour of the guide's goal. A frame in which the cues are off says nothing. A change of owner
+-- shows a moment later: three frames of grace.
+local function colourFault(f)
+	if not f.cues or f.colourLine == nil then return nil end
+	if f.hereAreasKind and f.hereAreasKind ~= "pink" then
+		return ("an On the way area is drawn %s, not pink"):format(f.hereAreasKind == "arrow" and "in the main route's colour" or "in another colour")
+	end
+	if f.areasKind then
+		if f.colourLine and f.areasKind ~= "pink" then return "the area of the On the way line the arrow is on is not pink" end
+		if not f.colourLine and f.areasKind == "pink" then return "the area of the guide's goal is pink" end
+	end
+	if f.walkPink ~= nil and not f.ownWalkColour and f.walkPink ~= f.colourLine then
+		return f.colourLine and "the dotted line is not pink while the arrow is on an On the way line" or "the dotted line is pink while the arrow is not on an On the way line"
+	end
+	return nil
+end
+
+SCN.rule("on-the-way-areas-are-pink",
+	"the areas of On the way lines are always pink, the guide's goal's area is not, and the dotted line is pink only while the arrow is on an On the way line",
+	function(f, h)
+		local why = colourFault(f)
+		if not why then return end
+		for i = 1, 2 do
+			local x = prev(h, i)
+			if not (x and colourFault(x) == why) then return end
+		end
+		return why
+	end)
+
 -- The cards and the trip by itself (Core/Hands.lua, UI/NextStopCard.lua, UI/RouteAdviceCard.lua).
 -- The bar a change of place must clear, as the user set it (Core/Bar.lua holds the addon's copy, Bar.LEAVE): a mutation of the
 -- addon's number must not move the rule.

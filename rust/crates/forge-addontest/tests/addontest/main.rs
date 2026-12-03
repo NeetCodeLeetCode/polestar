@@ -718,6 +718,8 @@ mod ui_thanks;
 mod ui_transparent;
 #[path = "ui-update.rs"]
 mod ui_update;
+#[path = "ui-way-colours.rs"]
+mod ui_way_colours;
 #[path = "ui-welcome.rs"]
 mod ui_welcome;
 #[path = "ui-welcome-setup.rs"]

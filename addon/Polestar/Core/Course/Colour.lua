@@ -17,6 +17,21 @@
 --   Course.Colour() -> "line" | "normal"  the class every surface wears
 --   Course.CueOn() -> bool               the switches that carry the cue (fork.onTheWayToast or fork.onTheWayList) are on
 --   event COURSE_COLOUR_CHANGED (class)  the class changed; a surface that paints once paints again
+--
+-- The colours of the map and the window (the user's rule, 2026-12-03). Blue is the main route, the guide's goal: its
+-- map areas, its dotted line. Pink always means On the way work, "while you are here, knock these out as you go": the
+-- On the way map areas, their marks, the On the way block and its row stripe, whether or not the arrow is on the line.
+-- The dotted line is the one surface that follows the arrow: pink only while the arrow is on an On the way line (taken by
+-- itself, or picked by a click), else blue. One question for every surface, Course.Look, and each surface says what it
+-- drew (Course.Painted) so the routing report can say what colour each got and why.
+--
+--   Course.Look(role) -> token, why      the Theme token a surface wears, and the reason in words
+--       role "way"    an On the way surface (area, mark, block, stripe): pink (detour) with the cues on
+--       role "route"  a surface of the main route (a goal's area): the arrow's colour
+--       role "trail"  the dotted line: pink while Course.Colour is "line", else the arrow's colour
+--   Course.Paint(surface, list)          a surface says what it drew: list = { { subject, token, why }, ... }
+--   Course.Painted() -> { { surface, at, list }, ... }   what the surfaces drew last, newest first
+--   Course.ClearPainted()                forget it (Clear routing report)
 
 local ADDON, ns = ...
 local Course = ns.Course
@@ -47,6 +62,51 @@ function Course.Colour()
 	if not (E and E.ArrowLine and E.ArrowLine()) or not Course.CueOn() then return Course.NORMAL end
 	local owner = Course.Owner()
 	return (owner == "took" or owner == "picked") and Course.LINE or Course.NORMAL
+end
+
+-- The colour rule of the map and the window (see the head of this file).
+Course.WAY, Course.ROUTE, Course.TRAIL = "way", "route", "trail"
+
+local OWNERS = {
+	hold = "a corpse run", point = "a point set by hand or a trip", took = "an On the way line it took",
+	picked = "an On the way line the player picked", guide = "the guide's goal", none = "nothing",
+}
+
+function Course.Look(role)
+	if role == Course.WAY then
+		if Course.CueOn() then return "detour", "On the way work is always pink" end
+		return "accent", "the On the way cues are off: the older accent"
+	elseif role == Course.TRAIL then
+		local owner = Course.Owner()
+		if Course.Colour() == Course.LINE then return "detour", "the arrow is on " .. OWNERS[owner] end
+		return "arrow", "the arrow is on " .. (OWNERS[owner] or owner) .. ", not an On the way line"
+	end
+	return "arrow", "the main route: the guide's goal"
+end
+
+-- What the surfaces drew: one list for each surface, replaced whole each time the surface paints.
+local painted = {}
+
+function Course.Paint(surface, list)
+	local e = painted[surface]
+	if not e then
+		e = {}
+		painted[surface] = e
+	end
+	e.surface, e.at, e.list = surface, GetTime(), list
+end
+
+function Course.Painted()
+	local out = {}
+	for _, e in pairs(painted) do
+		if e.list and #e.list > 0 then out[#out + 1] = e end
+	end
+	table.sort(out, function(a, b) return a.surface < b.surface end)
+	return out
+end
+
+function Course.ClearPainted()
+	for k in pairs(painted) do painted[k] = nil end
 end
 
 -- Tell the surfaces that paint once. Events come in bunches (a line taken fires several): one look, a moment later,

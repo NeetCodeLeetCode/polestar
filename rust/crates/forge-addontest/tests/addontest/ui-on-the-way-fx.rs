@@ -53,7 +53,7 @@ fn run(script: &str) -> Vec<Value> {
 const NEAR: &str = r#"w.moveTo(1429, 47.6, 37.6); stub.advance(1.1)"#;
 const WIDEN: &str = r#"Polestar.Set("behavior.whileHereRadius", 400); stub.advance(1.1)"#;
 
-// Every texture the look makes, idle: only the bar and the rule, each narrow, with an explicit alpha under 1 for the
+// Every texture the look makes, idle: only the bar, the rule and a faint wash behind the text, the first two narrow, with an explicit alpha under 1 for the
 // rule and no wide opaque block, and no frame or sweep added to a row.
 #[test]
 fn the_look_makes_only_a_narrow_bar_and_a_faint_rule_and_adds_nothing_to_the_rows() {
@@ -62,14 +62,18 @@ fn the_look_makes_only_a_narrow_bar_and_a_faint_rule_and_adds_nothing_to_the_row
 		{NEAR}
 		{WIDEN}
 		local d = H.psFx
-		local bar, rule = {{ d.bar:GetVertexColor() }}, {{ d.rule:GetVertexColor() }}
+		local bar, rule, wash = {{ d.bar:GetVertexColor() }}, {{ d.rule:GetVertexColor() }}, {{ d.wash:GetVertexColor() }}
 		local rowsClean = true
 		for _, r in ipairs(H.Rows) do if r.psSweep ~= nil then rowsClean = false end end
-		emit({{ made = keys(d), bar = {{ d.bar:IsShown(), d.bar:GetWidth(), bar[4] }}, rule = {{ d.rule:IsShown(), d.rule:GetHeight(), rule[4] }}, rowsClean = rowsClean }})
+		emit({{ made = keys(d), bar = {{ d.bar:IsShown(), d.bar:GetWidth(), bar[4] }}, rule = {{ d.rule:IsShown(), d.rule:GetHeight(), rule[4] }}, wash = {{ d.wash:IsShown(), wash[4], (d.wash:GetDrawLayer()) }}, rowsClean = rowsClean }})
 	"#
 	));
 	let o = &out[0];
-	assert_eq!(o["made"], json!(["bar", "rule"]), "no glow, no sweep: {out:?}");
+	assert_eq!(o["made"], json!(["bar", "rule", "wash"]), "no glow, no sweep: {out:?}");
+	// The pink shade of the whole block (the user, 2026-12-03): faint, and behind the text.
+	assert_eq!(o["wash"][0], true);
+	assert!(o["wash"][1].as_f64().unwrap() > 0.0 && o["wash"][1].as_f64().unwrap() <= 0.15, "a faint wash: {out:?}");
+	assert_eq!(o["wash"][2], "BACKGROUND", "behind the text: {out:?}");
 	assert_eq!(o["bar"][0], true);
 	assert!(o["bar"][1].as_f64().unwrap() <= 4.0, "the bar is narrow: {out:?}");
 	assert!(o["bar"][2].as_f64().unwrap() > 0.0, "an explicit alpha: {out:?}");

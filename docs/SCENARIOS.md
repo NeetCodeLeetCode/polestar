@@ -57,6 +57,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `arrow-line-is-a-row` | While the On the way list shows rows, the line the arrow holds is its first row. |
 | `one-place-per-line` | The Route now strip and the On the way list never both name the line the arrow holds. |
 | `arrow-colour-follows-owner` | The arrow's drawn body is pink at every distance while it leads to a line it took, and not pink on a corpse run, a point set by hand or a trip. |
+| `on-the-way-areas-are-pink` | The map areas of On the way lines are pink whether or not the arrow is on them. The area of the guide's goal is not pink. The dotted line is pink only while the arrow is on an On the way line. |
 
 `HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule (the `pending` option of `SCN.rule`) runs only in a test that names it, so the default set stays green.
 
