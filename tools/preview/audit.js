@@ -75,6 +75,7 @@ const LOOKS = [
 	{ id: 'waymark', name: 'Waymark', addon: OWN_SKINS },
 	{ id: 'lanterns', name: 'Lanterns', addon: OWN_SKINS },
 	{ id: 'sheen', name: 'Sheen', addon: OWN_SKINS },
+	{ id: 'tokyonight', name: 'Tokyo Night', addon: OWN_SKINS },
 ];
 
 // The game's UI scale (UIParent's): the rule's three.

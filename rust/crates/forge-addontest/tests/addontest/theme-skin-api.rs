@@ -1805,7 +1805,7 @@ fn the_skin_picker_shows_every_installed_look_in_its_group_on_a_grid_that_fits_t
 		end
 		emit({ count = #ids, cards = cards, heads = heads, narrow = grid(560), mid = grid(720), wide = grid(980) })"##,
 	);
-	assert_eq!(out["count"], 17, "the six built in, the nine in the download, Atlas (in the same folder) and the example");
+	assert_eq!(out["count"], 18, "the six built in, the ten in the download, Atlas (in the same folder) and the example");
 	for c in out["cards"].as_array().unwrap() {
 		let id = c["id"].as_str().unwrap();
 		assert_eq!(c["shown"], true, "{id}: its card");

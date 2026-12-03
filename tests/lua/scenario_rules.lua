@@ -147,6 +147,18 @@ SCN.rule("skipped-line-stays-gone",
 		if q and S.skipped[q] and f.t > S.skipped[q] then return ("the arrow took quest %d again after the player skipped it"):format(q) end
 	end)
 
+-- The player's click on the guide's goal while the arrow holds a line is a no to that line (Engine.AimGoal). The user's report
+-- of 2026-12-03: three clicks on the prowlers in eight seconds, each answered by the arrow taking the kidney row again.
+SCN.rule("click-holds",
+	"after the player clicks the guide's goal while the arrow holds a line, the arrow does not take that line again until the live step changes",
+	function(f, _, S)
+		local c = S.clicked
+		if not (c and f.t > c.t and f.live == c.step) then return end
+		if f.held and f.held.quest == c.quest then
+			return ("the arrow took quest %d again %d s after the player clicked the guide's goal"):format(c.quest, math.floor(f.t - c.t))
+		end
+	end)
+
 -- From the thread that shows the arrow's task in the guide window: wherever the arrow leads off the step on screen
 -- (a line it took: later, passed, log or next), the strip says so, whatever the line's extra walking and whether
 -- Autopilot is on or off. A Next stop or trainer trip (the trip banner), an own pin and a goal row of the step on
@@ -273,6 +285,39 @@ SCN.rule("arrow-colour-follows-owner",
 			return ("the arrow leads to %s, %s yd away, and is not pink"):format(f.held and f.held.key or "a line", f.dist and ("%d"):format(f.dist) or "?")
 		end
 		return ("the arrow is pink while it leads to %s"):format(f.navHold and "a corpse run" or f.navPoint and "a point set by hand or a trip" or "the guide's goal")
+	end)
+
+-- The colours of the map follow one rule (Core/Course/Colour.lua, Course.Look), the user's of 2026-12-03: blue is the main
+-- route, the guide's goal; pink always means On the way work. The areas of the On the way lines are pink whether or not the
+-- arrow is on them, the area of the line the arrow is on is pink and the guide's goal's is not, and the dotted line is pink
+-- exactly while the arrow is on an On the way line. The report that started it: the player stood inside an On the way row's
+-- area and it was drawn in the colour of the guide's goal. A frame in which the cues are off says nothing. A change of owner
+-- shows a moment later: three frames of grace.
+local function colourFault(f)
+	if not f.cues or f.colourLine == nil then return nil end
+	if f.hereAreasKind and f.hereAreasKind ~= "pink" then
+		return ("an On the way area is drawn %s, not pink"):format(f.hereAreasKind == "arrow" and "in the main route's colour" or "in another colour")
+	end
+	if f.areasKind then
+		if f.colourLine and f.areasKind ~= "pink" then return "the area of the On the way line the arrow is on is not pink" end
+		if not f.colourLine and f.areasKind == "pink" then return "the area of the guide's goal is pink" end
+	end
+	if f.walkPink ~= nil and not f.ownWalkColour and f.walkPink ~= f.colourLine then
+		return f.colourLine and "the dotted line is not pink while the arrow is on an On the way line" or "the dotted line is pink while the arrow is not on an On the way line"
+	end
+	return nil
+end
+
+SCN.rule("on-the-way-areas-are-pink",
+	"the areas of On the way lines are always pink, the guide's goal's area is not, and the dotted line is pink only while the arrow is on an On the way line",
+	function(f, h)
+		local why = colourFault(f)
+		if not why then return end
+		for i = 1, 2 do
+			local x = prev(h, i)
+			if not (x and colourFault(x) == why) then return end
+		end
+		return why
 	end)
 
 -- The cards and the trip by itself (Core/Hands.lua, UI/NextStopCard.lua, UI/RouteAdviceCard.lua).

@@ -196,21 +196,21 @@ static TEXT: &[(&str, [&str; 9], [&str; 9])] = &[
 			"Polestar 的一部分：把一次遊戲階段的路線報告存入它自己的儲存檔，不含角色名稱。開關開啟時載入。",
 		],
 	),
-	// Polestar's ten skins and the Atlas layout (one folder since 0.4.3, #3507): loaded with the first one used or
+	// Polestar's eleven skins and the Atlas layout (one folder since 0.4.3, #3507): loaded with the first one used or
 	// listed.
 	(
 		"Polestar_Skins",
 		["Polestar-Skins", "Polestar: aspectos", "Polestar: aspectos", "Polestar : skins", "Polestar 스킨", "Polestar: aparências", "Polestar: облики", "Polestar 皮肤", "Polestar 外觀主題"],
 		[
-			"Teil von Polestar: seine zehn Skins und das Atlas-Layout. Wird geladen, wenn du einen davon verwendest oder die Einstellungen sie auflisten.",
-			"Parte de Polestar: sus diez aspectos y el diseño Atlas. Se carga al usar uno de ellos o cuando la configuración los muestra.",
-			"Parte de Polestar: sus diez aspectos y el diseño Atlas. Se carga al usar uno de ellos o cuando la configuración los muestra.",
-			"Fait partie de Polestar : ses dix skins et la disposition Atlas. Chargé quand vous en utilisez un ou quand les réglages les affichent.",
-			"Polestar의 일부: 스킨 열 가지와 Atlas 레이아웃. 그중 하나를 쓰거나 설정에서 목록을 보일 때 불러옵니다.",
-			"Parte do Polestar: suas dez aparências e o layout Atlas. Carregado ao usar uma delas ou quando as configurações as mostram.",
-			"Часть Polestar: его десять обликов и макет Atlas. Загружается, когда выбран один из них или когда настройки показывают их список.",
-			"Polestar 的组成部分：十款皮肤和 Atlas 布局。使用其中之一或在设置中列出它们时加载。",
-			"Polestar 的一部分：十款外觀主題與 Atlas 版面。使用其中之一或在設定中列出它們時載入。",
+			"Teil von Polestar: seine elf Skins und das Atlas-Layout. Wird geladen, wenn du einen davon verwendest oder die Einstellungen sie auflisten.",
+			"Parte de Polestar: sus once aspectos y el diseño Atlas. Se carga al usar uno de ellos o cuando la configuración los muestra.",
+			"Parte de Polestar: sus once aspectos y el diseño Atlas. Se carga al usar uno de ellos o cuando la configuración los muestra.",
+			"Fait partie de Polestar : ses onze skins et la disposition Atlas. Chargé quand vous en utilisez un ou quand les réglages les affichent.",
+			"Polestar의 일부: 스킨 열한 가지와 Atlas 레이아웃. 그중 하나를 쓰거나 설정에서 목록을 보일 때 불러옵니다.",
+			"Parte do Polestar: suas onze aparências e o layout Atlas. Carregado ao usar uma delas ou quando as configurações as mostram.",
+			"Часть Polestar: его одиннадцать обликов и макет Atlas. Загружается, когда выбран один из них или когда настройки показывают их список.",
+			"Polestar 的组成部分：十一款皮肤和 Atlas 布局。使用其中之一或在设置中列出它们时加载。",
+			"Polestar 的一部分：十一款外觀主題與 Atlas 版面。使用其中之一或在設定中列出它們時載入。",
 		],
 	),
 	(

@@ -257,6 +257,8 @@ mod engine_scenarios;
 mod engine_sections;
 #[path = "engine-sell-repair.rs"]
 mod engine_sell_repair;
+#[path = "engine-shared-drops.rs"]
+mod engine_shared_drops;
 #[path = "engine-skip-ahead.rs"]
 mod engine_skip_ahead;
 #[path = "engine-skip-undo.rs"]
@@ -718,6 +720,8 @@ mod ui_thanks;
 mod ui_transparent;
 #[path = "ui-update.rs"]
 mod ui_update;
+#[path = "ui-way-colours.rs"]
+mod ui_way_colours;
 #[path = "ui-welcome.rs"]
 mod ui_welcome;
 #[path = "ui-welcome-setup.rs"]

@@ -10,7 +10,8 @@
 //! continent's picture, its colour following the continent, a heads-up card's rose at its foot; Lanterns'
 //! rounded window and its two lights in each mood but Plain, the window opacity on its windows alone; Sheen's
 //! bevelled, glossed glass pane and its pins
-//! in the class colour.
+//! in the class colour; Tokyo Night's palette: its pink on the route's modified colour, its blue accent, its green on
+//! gains and arrival, and the same colours under the Atlas layout.
 
 use forge_addontest::run::root;
 use forge_addontest::{emitted, Addon, RunAddon};
@@ -410,4 +411,42 @@ out.kept = kept()
 	for part in ["bevelTop", "bevelFoot", "bevelLeft", "bevelRight", "gloss", "glare", "glow:sheen"] {
 		assert_eq!(k[part].as_i64(), Some(1), "the glass pane's {part}: {k}");
 	}
+}
+
+#[test]
+fn tokyo_night_loads_paints_everything_keeps_the_colour_meanings_and_wears_the_atlas_layout() {
+	let out = run(
+		"tokyonight",
+		&[],
+		"",
+		r#"
+local P = T.Palette()
+out.pal = { bg = hexOf(P.bg), text = hexOf(P.text), accent = hexOf(P.accent), detour = hexOf(P.detour), faction = hexOf(P.faction),
+	success = hexOf(P.success), arrive = hexOf(P.arrive), danger = hexOf(P.danger) }
+out.arrow = hexOf(P.arrow)
+-- The same colours under the Atlas layout, painted without a raise.
+T.SetLayout("atlas")
+paintAll()
+local P2 = T.Palette()
+out.atlas = { layout = T.LayoutId and T.LayoutId() or "atlas", failed = T.SkinInfo("tokyonight").failed or false,
+	detour = hexOf(P2.detour), accent = hexOf(P2.accent), success = hexOf(P2.success) }
+T.SetLayout()
+"#,
+	);
+	loads_and_paints(&out, "Tokyo Night", &[]);
+	let p = &out["pal"];
+	assert_eq!(p["bg"], "1a1b26", "the palette's night ground");
+	assert_eq!(p["text"], "c0caf5", "the palette's text");
+	assert_eq!(p["accent"], "7aa2f7", "the accent, the main route's blue");
+	assert_eq!(p["detour"], "ff74b1", "the route's modified colour and the On the way line stay pink");
+	assert_eq!(p["detour"], p["faction"], "one pink for both");
+	assert_eq!(p["success"], "9ece6a", "gains stay green");
+	assert_eq!(p["arrive"], p["success"], "arrival follows the green");
+	assert_ne!(p["danger"], p["detour"], "an error is not the pink");
+	assert_eq!(out["arrow"], p["accent"], "the arrow's far colour is the accent");
+	let a = &out["atlas"];
+	assert_eq!(a["failed"], false, "the skin under the Atlas layout raised");
+	assert_eq!(a["detour"], p["detour"], "the pink under the Atlas layout");
+	assert_eq!(a["accent"], p["accent"], "the accent under the Atlas layout");
+	assert_eq!(a["success"], p["success"], "the green under the Atlas layout");
 }

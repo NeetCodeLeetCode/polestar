@@ -26,6 +26,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `no-flip-flop` | The arrow does not go to A, B, A within 30 seconds unless work ended or the player left the arrow. |
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |
+| `click-holds` | After the player clicks the guide's goal while the arrow holds a line, the arrow does not take that line again until the live step changes. |
 | `no-card-while-busy` | No card on the guide window and no trip by itself starts while the player is in combat, dead, in an instance or on a flight. The class quest heads-up counts too. |
 | `no-planner-move-in-combat` | No planner moves the arrow, the step on screen or a trip while the player is in a fight. |
 | `no-card-over-card` | A card on the guide window never replaces another card that is still up. |
@@ -58,6 +59,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `arrow-line-is-a-row` | While the On the way list shows rows, the line the arrow holds is its first row. |
 | `one-place-per-line` | The Route now strip and the On the way list never both name the line the arrow holds. |
 | `arrow-colour-follows-owner` | The arrow's drawn body is pink at every distance while it leads to a line it took, and not pink on a corpse run, a point set by hand or a trip. |
+| `on-the-way-areas-are-pink` | The map areas of On the way lines are pink whether or not the arrow is on them. The area of the guide's goal is not pink. The dotted line is pink only while the arrow is on an On the way line. |
 
 `HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule (the `pending` option of `SCN.rule`) runs only in a test that names it, so the default set stays green.
 
@@ -72,7 +74,7 @@ Every scenario and every random evening checks the new rule at once.
 ## Add a scenario
 
 1. Pick a scene. `Scene::way` is Elwynn with a guide of your own (`on_the_way_guide`, `off_the_way_guide`, `camp_guide`). `Scene::cards` is the world of the Next stop card tests: guides `test/far`, `test/fields` and others, open one with `E.SetGuide` in `setup`. `Scene::free` is the same character with an open log for Free mode: `take(7001, 7002)` and `F.Start()` in `setup`, then play with `byQuest = true` so the player does the work of the quest the arrow names. Set `free.pick` to `near`, `xp` or `balanced` first. `Scene::advice` holds quests in the log for the Route advice card: turn on `behavior.routeAdvice`, open `test/near` with `E.SetGuide`, and change the detour of a quest in `DETOUR`.
-2. List the events as Lua. Each has `at` seconds and a `kind`: `fight`, `die`, `revive`, `fly`, `wander`, `stand`, `progress`, `finish`, `abandon`, `skip`, `set`, `back` or `call`. An event with `when = "near-held"` waits until the arrow holds a line and the player is within 15 yards of it.
+2. List the events as Lua. Each has `at` seconds and a `kind`: `fight`, `die`, `revive`, `fly`, `wander`, `stand`, `progress`, `finish`, `abandon`, `skip`, `click`, `set`, `back` or `call`. An event with `when = "near-held"` waits until the arrow holds a line and the player is within 15 yards of it.
 3. Call `played(guide, setup, "events = ...", seconds)`, or `played_in(&scene, setup, ...)` for another scene. Assert that `broke` is empty and that `stats` shows the play was not empty (a line was held, the strip showed).
 
 ## Random evenings

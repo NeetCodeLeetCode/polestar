@@ -1262,13 +1262,21 @@ end
 -- token for it; the outline under them the theme's scrim.
 local function recolor()
 	local T = ns.Theme
+	local Co = ns.Course
 	for kind, token in pairs(TOKEN) do
 		local c, mine = colors[kind], ownColor(RouteLines.COLOR_KEYS[kind])
+		-- The dotted line follows the arrow (Course.Look "trail", Core/Course/Colour.lua, one rule for every surface): the
+		-- detour pink while the arrow is on an On the way line, else the main route's colour, whatever colour the player
+		-- gave the arrow. A walk colour of their own wins. The routing report says which, and why.
+		local look, why
+		if kind == "walk" and Co and Co.Look then look, why = Co.Look("trail") end
+		if kind == "walk" and Co and Co.Paint then
+			Co.Paint("dotted line, route line", { { subject = "walk", token = mine and "own" or look or token,
+				why = mine and "the player's own walk colour" or why or "no Course" } })
+		end
 		if mine then
 			c[1], c[2], c[3] = mine[1], mine[2], mine[3]
-		elseif kind == "walk" and T and T.Color and ns.Nav and ns.Nav.OnLine and ns.Nav.OnLine() then
-			-- The arrow leads to an On the way line (Core/Course/Colour.lua, one rule for every surface): the walk wears
-			-- the detour colour, whatever colour the player gave the arrow. A walk colour of their own wins (above).
+		elseif look == "detour" and T and T.Color then
 			c[1], c[2], c[3] = T.Color("detour")
 		elseif T and T.Color then
 			c[1], c[2], c[3] = T.Color(token)

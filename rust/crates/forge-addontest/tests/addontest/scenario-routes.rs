@@ -87,6 +87,24 @@ mod rules {
 		assert_eq!(quick(1, 4.0), Vec::<String>::new());
 	}
 
+	// The player clicked the guide's goal at second 0 with quest 7's line held; frame at 5 s holds quest `held` on live step `live`.
+	fn clicked(held: u32, live: u32) -> Vec<String> {
+		let frames = format!(
+			"{{ fr(0, {{ y = 70, live = 1, held = {{ quest = 7, key = \"q7\", secs = 3 }} }}), fr(5, {{ y = 70, live = {live}, held = {{ quest = {held}, key = \"q{held}\", secs = 1 }} }}) }}"
+		);
+		check_rules(&frames, "{ clicked = { t = 0, quest = 7, step = 1 } }", r#"{ "click-holds" }"#)
+	}
+
+	#[test]
+	fn the_arrow_taking_the_clicked_off_line_again_on_the_same_live_step_breaks_click_holds() {
+		let out = clicked(7, 1);
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("click-holds: the arrow took quest 7 again 5 s after the player clicked the guide's goal"), "{out:?}");
+		// Another quest's line, or the live step moved on: no fault.
+		assert_eq!(clicked(33, 1), Vec::<String>::new());
+		assert_eq!(clicked(7, 2), Vec::<String>::new());
+	}
+
 	// The step reorder holds the arrow and a trip asks `n` times in a row.
 	fn storm(n: u32) -> Vec<String> {
 		let frames = format!(
@@ -223,6 +241,38 @@ mod rules {
 			assert!(out[0].ends_with(&format!("the arrow is pink while it leads to {words}")), "{out:?}");
 			assert_eq!(pink(false, owner), Vec::<String>::new(), "{owner}");
 		}
+	}
+
+	// The colours of the map as the frame read them off the pins and the route line (hereAreasKind, areasKind, walkPink), with
+	// the cues on. Three frames of the same fault break the rule (a change of owner shows a moment later).
+	fn areas(fields: &str) -> Vec<String> {
+		let one = |i: u32| format!("fr({}, {{ {HELD}, cues = true, colourLine = true, {fields} }})", f64::from(i) / 2.0);
+		check_rules(&format!("{{ {} }}", (0..4).map(one).collect::<Vec<_>>().join(", ")), "{}", r#"{ "on-the-way-areas-are-pink" }"#)
+	}
+
+	#[test]
+	fn an_on_the_way_area_drawn_in_the_main_routes_colour_breaks_on_the_way_areas_are_pink_and_a_pink_one_does_not() {
+		let out = areas("hereAreasKind = \"arrow\"");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("on-the-way-areas-are-pink: an On the way area is drawn in the main route's colour, not pink"), "{out:?}");
+		assert_eq!(areas("hereAreasKind = \"pink\", areasKind = \"pink\", walkPink = true"), Vec::<String>::new());
+	}
+
+	#[test]
+	fn the_arrows_line_not_pink_and_the_guides_goal_pink_break_on_the_way_areas_are_pink() {
+		let out = areas("areasKind = \"arrow\"");
+		assert!(out.len() == 1 && out[0].ends_with("the area of the On the way line the arrow is on is not pink"), "{out:?}");
+		let one = |i: u32| format!("fr({}, {{ {HELD}, cues = true, colourLine = false, areasKind = \"pink\" }})", f64::from(i) / 2.0);
+		let out = check_rules(&format!("{{ {} }}", (0..4).map(one).collect::<Vec<_>>().join(", ")), "{}", r#"{ "on-the-way-areas-are-pink" }"#);
+		assert!(out.len() == 1 && out[0].ends_with("the area of the guide's goal is pink"), "{out:?}");
+	}
+
+	#[test]
+	fn a_dotted_line_not_following_the_arrow_breaks_on_the_way_areas_are_pink_unless_the_player_chose_the_colour() {
+		let out = areas("walkPink = false");
+		assert!(out.len() == 1 && out[0].ends_with("the dotted line is not pink while the arrow is on an On the way line"), "{out:?}");
+		assert_eq!(areas("walkPink = false, ownWalkColour = true"), Vec::<String>::new());
+		assert_eq!(areas("walkPink = true"), Vec::<String>::new());
 	}
 
 	#[test]
@@ -419,5 +469,18 @@ fn a_skipped_line_is_not_taken_again_however_the_evening_goes() {
 		{ at = 90, kind = "wander", x = 52.6, y = 70, secs = 30 },
 	}"#;
 	let p = played(&off_the_way_guide(), &format!("{TAKE_DETOURS}\n{HANDS_OFF}"), &format!("events = {events}"), 200);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+}
+
+// The player clicks the goal the guide's arrow leads to while the arrow holds a line it took (the report of 2026-12-03: three
+// clicks on the prowlers, each answered by the arrow taking the kidney row again). The line stays off for the rest of the
+// step (rule click-holds), and the evening plays on.
+#[test]
+fn a_click_on_the_guides_goal_while_a_line_is_held_keeps_the_line_off_for_the_step() {
+	let events = r#"{
+		{ at = 1, when = "near-held", kind = "click" },
+	}"#;
+	let p = played(&off_the_way_guide(), TAKE_DETOURS, &format!("events = {events}"), 120);
+	assert_eq!(p.stats["clicked"], json!(true), "the click happened while a line was held: {}", p.stats);
 	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
 }

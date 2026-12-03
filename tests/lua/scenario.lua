@@ -261,6 +261,30 @@ local function sample(S)
 		-- The body is drawn only while the arrow travels: inside the arrival radius the dial shows the arrival ring and the body keeps its last colour.
 		f.arrowShown = (A.sheet:IsShown() or A.body:IsShown()) and true or false
 	end
+	-- The colours of the map's areas and the dotted line (Core/Course/Colour.lua, Course.Look), read off the pins and the route
+	-- line themselves, not off the rule: the colour class of the arrow (a line), the kind of colour the areas of On the way
+	-- lines (nav.hereAreas) and of the target's goal (nav.areas) wear ("pink", "arrow" or "other"; nil: none drawn), and
+	-- whether the dotted line wears the pink.
+	local Pins, Co, Th = Polestar.Pins, Polestar.Course, Polestar.Theme
+	if Pins and Co and Co.Colour and Th and Nav and Nav.RGB then
+		local pk, ar = { Th.Color("detour") }, { Nav.RGB("arrow") }
+		local function eq(c, k) return math.abs(c[1] - k[1]) < 0.02 and math.abs(c[2] - k[2]) < 0.02 and math.abs(c[3] - k[3]) < 0.02 end
+		local function kind(layer)
+			local out
+			for _, p in ipairs(Pins.GetLayer(layer) or {}) do
+				if p.areaOnly then
+					local k = eq(p.color, pk) and "pink" or eq(p.color, ar) and "arrow" or "other"
+					out = (out and out ~= k) and "other" or k
+				end
+			end
+			return out
+		end
+		f.colourLine = Co.Colour() == "line"
+		f.hereAreasKind, f.areasKind = kind("nav.hereAreas"), kind("nav.areas")
+		local RL = Polestar.RouteLines
+		if RL and RL.WalkColor then f.walkPink = eq({ RL.WalkColor() }, pk) end
+		f.ownWalkColour = type(Polestar.Get("nav.walkColor")) == "table"
+	end
 	f.navHold = Nav and Nav.IsHeld and Nav.IsHeld() or false
 	f.navPoint = Nav and ((Nav.IsOverride and Nav.IsOverride()) or (Nav.Trip and Nav.Trip())) and true or false
 	f.ownArrowColour = type(Polestar.Get("nav.arrowColor")) == "table"
@@ -362,6 +386,19 @@ function EVENTS.skip(S)
 		S.pressed[q] = S.now
 		if forever then S.skipped[q] = S.now end
 	end
+end
+-- { kind = "click" }: the player clicks the goal the guide's arrow leads to while the arrow holds a line it took (a click on
+-- the goal row of the step on screen). The rule `click-holds` reads S.clicked: the line stays off until the live step changes.
+function EVENTS.click(S)
+	local held = E.HeldLine and E.HeldLine()
+	local q = held and questOf(held.goal)
+	local gw = E.GuideWaypoint and E.GuideWaypoint()
+	if not (q and gw and gw.stepIndex and E.AimGoal(gw.stepIndex, gw.goalIndex)) then return end
+	S.clicked = { t = S.now, quest = q, step = E.GetLiveStep() }
+	-- The click lets the line go on purpose, as a Skip does (`pressed`).
+	S.pressed = S.pressed or {}
+	S.pressed[q] = S.now
+	S.settingAt = S.now
 end
 -- { kind = "back" }: the player presses Back to the guide (the banner's, the arrow's menu, the journey's: Nav.BackToGuide).
 -- The rule `back-holds` reads S.back: no trip by itself and no Next stop card until a new level or map.
@@ -551,6 +588,7 @@ function SCN.play(o)
 	-- In the order the work ended.
 	table.sort(stats.closed, function(a, b) if S.closed[a] ~= S.closed[b] then return S.closed[a] < S.closed[b] end return a < b end)
 	stats.places = table.concat(stats.places, " ")
+	stats.clicked = S.clicked ~= nil
 	return {
 		stats = stats,
 		events = events,
