@@ -70,3 +70,13 @@ for (const [file, names] of [['NextStopCard.lua', ['act', 'later', 'off']], ['Ro
 		}
 	});
 }
+
+// The "Turn these off" button of the other cards says what it stops and where it comes back.
+for (const file of ['SpellCards.lua', 'DungeonToast.lua', 'AuctionBuys.lua', 'LiminalCard.lua']) {
+	test(`${file}: every "Turn these off" button carries a tip`, () => {
+		const src = fs.readFileSync(path.join(__dirname, '..', 'addon', 'Polestar', 'UI', file), 'utf8');
+		const entries = [...src.matchAll(/m\.off = \{ label = L\["Turn these off"\](.*)/g)];
+		assert.ok(entries.length >= 1, `found a Turn these off entry in ${file}`);
+		for (const [, rest] of entries) assert.ok(/^, tip = L\["Stops the /.test(rest), `${file}: ${rest}`);
+	});
+}
