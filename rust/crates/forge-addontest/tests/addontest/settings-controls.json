@@ -2513,6 +2513,14 @@
    ]
   },
   {
+   "id": "fork.sharedWork",
+   "kind": "toggle",
+   "label": "Kills for the guide's goal count for other quests too",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "fork.onTheWayToast",
    "kind": "toggle",
    "label": "Say on screen why the arrow leaves the guide",

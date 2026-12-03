@@ -20,7 +20,8 @@ RR.AddSection("Shared work", function(add)
 	add(("Shared work: the arrow's goal is %s%s"):format(sw.goal and sw.goal ~= "" and sw.goal or "none",
 		#sw.mobs > 0 and (" · its creatures: " .. table.concat(sw.mobs, ", ")) or ""))
 	for _, r in ipairs(sw.rows) do
-		add(("  quest %s objective %d · %s, %d left · %s · %s"):format(tostring(r.quest), r.line, tostring(r.text or "?"), r.left,
-			#r.shares > 0 and ("shares " .. table.concat(r.shares, ", ") .. " with the goal") or "shares no creature with the goal", r.why))
+		add(("  quest %s objective %d · %s, %d left · %s%s · %s"):format(tostring(r.quest), r.line, tostring(r.text or "?"), r.left,
+			#r.shares > 0 and ("shares " .. table.concat(r.shares, ", ") .. " with the goal") or "shares no creature with the goal",
+			r.free > 0 and (" · %d of its units are free beside the goal"):format(r.free) or "", r.why))
 	end
 end, "after")
