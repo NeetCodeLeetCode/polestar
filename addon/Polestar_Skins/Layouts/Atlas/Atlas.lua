@@ -1117,17 +1117,17 @@ end
 -- The On the way card's heading names where the work is on the way to (fork): "ON THE WAY  ·  → WITCHWING TALON", the
 -- goal in the main route's colour (the arrow's own, Nav.RGB "arrow"), so the card reads "go there, and on the way do
 -- this" from the top. The goal is Engine.WayTo's: nil while the arrow leads to the card's own row, a trip, a point or a
--- corpse, and the heading is then "ON THE WAY" alone. A long goal is cut at a word, with "…", to WAY_TO_MAX bytes;
--- a cut that leaves under WAY_TO_MIN, or a word too long to cut, names no goal (a cut goal reads worse than none).
-local WAY_TO_MAX, WAY_TO_MIN = 22, 8
+-- corpse, and the heading is then "ON THE WAY" alone. A long goal is cut at a word, with "…", to Core.WAY_TO_MAX bytes;
+-- a cut that leaves under Core.WAY_TO_MIN, or a word too long to cut, names no goal (a cut goal reads worse than none).
+Core.WAY_TO_MAX, Core.WAY_TO_MIN = 22, 8
 function Core.wayTo()
 	local E = P.Engine
 	local s = E and E.WayTo and E.WayTo()
 	if type(s) ~= "string" or s == "" or s:find("[{|]") then return nil end
 	s = Core.upper(s)
-	if #s <= WAY_TO_MAX then return s end
-	local cut = s:sub(1, WAY_TO_MAX):match("^(.*%S)%s")
-	if not cut or #cut < WAY_TO_MIN then return nil end
+	if #s <= Core.WAY_TO_MAX then return s end
+	local cut = s:sub(1, Core.WAY_TO_MAX):match("^(.*%S)%s")
+	if not cut or #cut < Core.WAY_TO_MIN then return nil end
 	return cut .. "\226\128\166"
 end
 
