@@ -438,15 +438,15 @@ function NSC.Model(e, stay)
 	if better then m.giver = UI.AdviceStyle.Gain(better) .. ". " .. m.giver end
 	if says then m.giver = says .. ". " .. m.giver end
 	m.advice, m.said = change, advice ~= nil
-	m.act = { label = L["Go"], run = function()
+	m.act = { label = L["Go"], tip = L["The arrow leads you to this stop."], run = function()
 		if A then A.Answer("take", nil, m.logged) end
 		local ok = go(place, e.rate)
 		if ok then answer(place, "go") end
 		return ok
 	end }
 	-- Later and the close button: the answer holds for the zone's levels, so the card does not come back at the next level.
-	m.later = { label = L["Later"], run = function() answer(place, "later") end }
-	m.off = { label = L["Turn these off"], run = function()
+	m.later = { label = L["Later"], tip = L["Not now. The card does not ask about this stop again at your levels here."], run = function() answer(place, "later") end }
+	m.off = { label = L["Turn these off"], tip = L["Stops every Next stop card. Settings > Guide > Automation > Autopilot turns them back on."], run = function()
 		if A then A.Answer("skip", nil, m.logged) end
 		return turnOff()
 	end }
@@ -535,7 +535,7 @@ local function autoModel(m, place, how, from, outgrownTitle)
 		local to = E.GetGuide and E.GetGuide()
 		if to then m.route = m.route .. " " .. format(L["Opened %s, the guide for your level there."], to.title or to.id) end
 	end
-	m.act = { label = L["Back"], run = function() return NSC.Back(place, how, from) end }
+	m.act = { label = L["Back"], tip = L["Ends the trip. The arrow goes back to the guide, and a guide it switched from opens again."], run = function() return NSC.Back(place, how, from) end }
 	m.later = { label = L["Got it"], run = function() end }
 	return m
 end
