@@ -120,6 +120,14 @@ test('a Make room row says its XP is low for the walk; the tooltip keeps why the
 	assert.deepEqual(out.lines.slice(-3), ['Not handed in on this route', 'Low XP for the walk', '500 XP']);
 });
 
+test('XP between low and good is measured but has no words: the row keeps the route\'s reason and the tooltip the XP', () => {
+	const out = worth('{ quests = { [1] = { level = 18, xp = 1200, objectives = {} } } }', `local k, t, xp = Polestar.RoutePlan.Worth(1)
+Polestar.UI.ShowQuestRoom()\n${HOVER.replace('emit({', 'emit({ key = k, xp = xp, ')}`);
+	assert.equal(out.key, 'mid');
+	assert.equal(out.why, 'Not handed in on this route');
+	assert.equal(out.lines.at(-1), '1,200 XP');
+});
+
 test('a Make room row says a good-XP quest is worth keeping', () => {
 	const out = worth('{ quests = { [1] = { level = 18, xp = 3000, objectives = {} } } }', `Polestar.UI.ShowQuestRoom()\n${HOVER}`);
 	assert.equal(out.why, 'Good XP: worth keeping');

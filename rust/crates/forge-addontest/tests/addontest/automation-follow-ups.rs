@@ -125,12 +125,13 @@ fn a_follow_up_above_the_characters_level_is_closed_as_before() {
 }
 
 // The follow-up asks the Quest Room's rule (RoutePlan.Verdict) before it takes a quest the route will drop: poor work
-// (low XP, a rare drop, grey) and a dungeon's quest are closed, good or unmeasured work is taken as before.
+// (low or middling XP, a rare drop, grey) and a dungeon's quest are closed, good or unmeasured work is taken as before.
 #[test]
 fn a_follow_up_the_quest_room_would_offer_to_abandon_is_closed_not_taken() {
 	for (name, setup) in [
 		("low", r#"Polestar.RoutePlan.Worth = function() return "low", "Low XP for the walk", 20 end"#),
 		("rare", r#"Polestar.RoutePlan.Worth = function() return "rare", "Rare drop, slow", 20 end"#),
+		("middling", r#"Polestar.RoutePlan.Worth = function() return "mid", nil, 300 end"#),
 		("dungeon", r#"Polestar.Dungeons = Polestar.Dungeons or {}; Polestar.Dungeons.QuestMark = function() return { key = "shadowfang" } end"#),
 	] {
 		let out = run(

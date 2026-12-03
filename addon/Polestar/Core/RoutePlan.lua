@@ -613,6 +613,7 @@ end
 -- more a drop); what it gives now (xpNow) against the level's XP, under LOW
 -- low and from GOOD good. -> key ("grey" | "rare" | "low" | "good"), text,
 -- xp (what it gives now | nil) | nil (nothing known). Never loads the Codex.
+-- "mid": its XP is known and lies between LOW and GOOD: no words, and the XP.
 local RARE, LOW, GOOD = 8, 0.04, 0.12
 local WORTH = { grey = L["Grey for your level"], rare = L["Rare drop, slow"],
 	low = L["Low XP for the walk"], good = L["Good XP: worth keeping"] }
@@ -636,6 +637,7 @@ function Plan.Worth(q)
 	if xp and need and need > 0 then
 		if xp < need * LOW then return "low", WORTH.low, xp end
 		if xp >= need * GOOD then return "good", WORTH.good, xp end
+		return "mid", nil, xp
 	end
 	return nil
 end
