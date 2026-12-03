@@ -341,12 +341,12 @@ Theme.Shifted = shifted
 --   Theme.DetourFor(c, route) -> { r, g, b, a }     the On the way colour for pink `c` against the route colour
 Theme.DETOUR_CHOOSE = 60 -- the pink is kept at least this many degrees of hue from the route colour
 Theme.DETOUR_ALT_HUE = -150 -- OKLab degrees: cyan
-local HUE_MIN_CHROMA = 0.04
+Theme.HUE_MIN_CHROMA = 0.04 -- a route colour with less chroma has no hue to be near
 
 function Theme.HueGap(c, from)
 	local _, a, b = toLab(c[1], c[2], c[3])
 	local _, fa, fb = toLab(from[1], from[2], from[3])
-	if math.sqrt(a * a + b * b) < 0.02 or math.sqrt(fa * fa + fb * fb) < HUE_MIN_CHROMA then return nil end
+	if math.sqrt(a * a + b * b) < 0.02 or math.sqrt(fa * fa + fb * fb) < Theme.HUE_MIN_CHROMA then return nil end
 	return ((math.atan2(b, a) - math.atan2(fb, fa)) * 180 / math.pi + 180) % 360 - 180
 end
 
