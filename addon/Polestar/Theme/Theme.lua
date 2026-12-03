@@ -329,17 +329,20 @@ end
 -- paints (Hearth's lit tab in UI/GuideFrame.lua). -> { r, g, b, a }
 Theme.Shifted = shifted
 
--- The On the way pink never wears the route's colour (the user's rule of 2026-12-03: the route colour is the main route,
--- the pink is On the way work). A route colour near the pink (a pink accent, the Paladin class accent, a pink arrow colour
--- of the player's own) would make an On the way area look like the guide's goal, so the pink turns away from it to at
--- least Theme.DETOUR_APART degrees of hue (the hue of OKLab, perceptual), keeping its lightness and chroma. A route colour
--- with no hue (grey, white) is never near. The one rule for every surface: it makes the `detour` token, which Course.Look,
--- the arrow, the maps and the window all read.
-Theme.DETOUR_APART = 50
+-- The On the way colour never wears the route's colour (the user's rule of 2026-12-03: the route colour is the main route,
+-- the On the way colour is On the way work). It is pink where pink is clearly apart from the route colour, which is nearly
+-- every theme. Where the route colour is near the pink (a pink accent, Lanterns' Dusk Rose, the Paladin and Death Knight
+-- class colours, Vellum's dark red, a violet or a pink arrow colour of the player's own), it turns to cyan, the one hue far
+-- from all of those, keeping its lightness and chroma (so Vellum's dark plum becomes a dark teal). Two colours only, the
+-- same cue in every theme: a longer list adds hues that clash with the gain green, the warning amber, the danger red and
+-- the dungeon violet (second opinion, 2026-12-03). A route colour with no hue (grey, white) is never near. It makes the
+-- `detour` token, which Course.Look, the arrow, the maps and the window all read.
+--   Theme.HueGap(c, from) -> degrees | nil         the signed OKLab hue gap, nil when either colour has no hue
+--   Theme.DetourFor(c, route) -> { r, g, b, a }     the On the way colour for pink `c` against the route colour
+Theme.DETOUR_CHOOSE = 60 -- the pink is kept at least this many degrees of hue from the route colour
+Theme.DETOUR_ALT_HUE = -150 -- OKLab degrees: cyan
 local HUE_MIN_CHROMA = 0.04
 
--- The signed hue gap from colour `from` to colour `c` in OKLab degrees (-180 to 180), nil when either has no hue to speak
--- of (grey, white, black). -> degrees | nil
 function Theme.HueGap(c, from)
 	local _, a, b = toLab(c[1], c[2], c[3])
 	local _, fa, fb = toLab(from[1], from[2], from[3])
@@ -347,14 +350,12 @@ function Theme.HueGap(c, from)
 	return ((math.atan2(b, a) - math.atan2(fb, fa)) * 180 / math.pi + 180) % 360 - 180
 end
 
-function Theme.ApartFrom(c, route, degrees)
+function Theme.DetourFor(c, route)
 	local gap = Theme.HueGap(c, route)
-	local need = degrees or Theme.DETOUR_APART
-	if not gap or math.abs(gap) >= need then return c end
+	if not gap or math.abs(gap) >= Theme.DETOUR_CHOOSE then return c end
 	local L, a, b = toLab(c[1], c[2], c[3])
-	local _, ra, rb = toLab(route[1], route[2], route[3])
 	local chroma = math.sqrt(a * a + b * b)
-	local to = math.atan2(rb, ra) + (gap >= 0 and need or -need) * math.pi / 180
+	local to = Theme.DETOUR_ALT_HUE * math.pi / 180
 	local r, g, bb = fromLab(L, chroma * math.cos(to), chroma * math.sin(to))
 	return { r, g, bb, c[4] or 1 }
 end
@@ -985,7 +986,7 @@ local function resolveSkin(skin)
 	out.arrowText = copy(out.arrow)
 	out.arrowNearText = copy(out.arrowNear)
 	out.arrowGlow = copy(stoks and stoks.glow or out.arrowNear)
-	out.detour = Theme.ApartFrom(out.detour, out.arrow)
+	out.detour = Theme.DetourFor(out.detour, out.arrow)
 	Theme.kindColours(out)
 	return out
 end
@@ -1105,7 +1106,7 @@ local function resolve(id, schemeKey)
 	derived("inputBg", { out.shade[1], out.shade[2], out.shade[3], 0.35 })
 	derived("accent2", { r, g, b, 1 })
 	out.arrowGlow = copy(stoks and stoks.glow or out.arrowNear)
-	out.detour = Theme.ApartFrom(out.detour, out.arrow)
+	out.detour = Theme.DetourFor(out.detour, out.arrow)
 	Theme.kindColours(out)
 	out.skin, out.skinId = "polestar", id
 	return out

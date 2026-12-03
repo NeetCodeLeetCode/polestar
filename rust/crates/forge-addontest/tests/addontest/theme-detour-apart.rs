@@ -1,20 +1,22 @@
-//! The On the way pink never wears the route's colour (addon/Polestar/Theme/Theme.lua, Theme.ApartFrom; the user's rule
-//! of 2026-12-03: the route colour is the main route, the pink is On the way work). A route colour near the pink would make
-//! an On the way area look like the guide's goal, which is the report that started the rule. Every skin, every Lanterns
-//! mood, every class colour as the accent and a pink arrow colour of the player's own keep the `detour` token at least
-//! Theme.DETOUR_APART degrees of hue (OKLab) from the arrow's colour, less a little the gamut takes back.
+//! The On the way colour never wears the route's colour (addon/Polestar/Theme/Theme.lua, Theme.DetourFor; the user's
+//! rule of 2026-12-03: the route colour is the main route, the On the way colour is On the way work). It is pink where
+//! pink is at least Theme.DETOUR_CHOOSE degrees of hue from the route colour, else cyan. A route colour near the pink
+//! would make an On the way area look like the guide's goal, which is the report that started the rule. Every scheme,
+//! every skin, every Lanterns mood, every class colour as the accent and several pinks of the player's own keep the
+//! `detour` token well apart from the arrow's colour.
 
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
-const MIN_DEGREES: f64 = 40.0;
+const MIN_DEGREES: f64 = 55.0;
 
 const HELPERS: &str = r#"
 local T = Polestar.Theme
 -- One case: what the pink and the route colour are, and the hue gap between them.
 local function case(label)
 	local pink, route = { T.Color("detour") }, { T.Color("arrow") }
-	return { at = label, gap = T.HueGap(pink, route) or false, pink = pink, faction = { T.Color("faction") } }
+	return { at = label, gap = T.HueGap(pink, route) or false, pink = pink, faction = { T.Color("faction") },
+		contrast = T.Contrast(pink, { T.Color("bg") }) }
 end
 "#;
 
@@ -32,6 +34,7 @@ fn run(script: &str) -> Vec<Value> {
 fn assert_apart(cases: &[Value]) {
 	assert!(!cases.is_empty());
 	for c in cases {
+		assert!(c["contrast"].as_f64().unwrap() >= 3.0, "{}: the colour needs 3:1 on the ground: {c}", c["at"]);
 		if let Some(gap) = c["gap"].as_f64() {
 			assert!(gap.abs() >= MIN_DEGREES, "{}: the pink is only {gap:.0} degrees from the route colour: {c}", c["at"]);
 		}
@@ -87,23 +90,28 @@ emit(cases)"#);
 	assert_apart(cases);
 	let by = |at: &str| cases.iter().find(|c| c["at"] == at).unwrap();
 	assert_ne!(by("class accent PALADIN")["pink"], by("class accent PALADIN")["faction"], "the Paladin's pink accent moved the pink: {cases:?}");
+	let paladin = by("class accent PALADIN")["pink"].as_array().unwrap();
+	assert!(paladin[2].as_f64().unwrap() > paladin[0].as_f64().unwrap(), "cyan against the pink Paladin accent: {paladin:?}");
 	assert_eq!(by("class accent HUNTER")["pink"], by("class accent HUNTER")["faction"], "a green accent leaves the house pink alone");
 	assert_eq!(by("default")["pink"], by("default")["faction"], "and so does the gold default");
 }
 
-// The rule itself: far apart is left alone, near is turned to the gap, a colour with no hue is never near.
+// The rule itself: far apart is left alone, near turns to cyan (a hue well away from the pink), a colour with no hue is
+// never near.
 #[test]
-fn the_rule_turns_a_near_pink_and_leaves_the_rest() {
+fn the_rule_turns_a_near_pink_to_cyan_and_leaves_the_rest() {
 	let out = run(r#"
 local pink = { 0.97, 0.6, 0.79, 1 }
 local same = function(a, b) return math.abs(a[1] - b[1]) + math.abs(a[2] - b[2]) + math.abs(a[3] - b[3]) < 1e-6 end
 local gold, grey, rose = { 0.9, 0.73, 0.4 }, { 0.5, 0.5, 0.5 }, { 1, 0.48, 0.66 }
-local moved = T.ApartFrom(pink, rose)
-emit({ gold = same(T.ApartFrom(pink, gold), pink), grey = same(T.ApartFrom(pink, grey), pink),
-	movedAway = not same(moved, pink), gap = math.abs(T.HueGap(moved, rose)), alpha = moved[4] })"#);
+local moved = T.DetourFor(pink, rose)
+emit({ gold = same(T.DetourFor(pink, gold), pink), grey = same(T.DetourFor(pink, grey), pink),
+	movedAway = not same(moved, pink), fromRose = math.abs(T.HueGap(moved, rose)), fromPink = math.abs(T.HueGap(moved, pink)),
+	alpha = moved[4] })"#);
 	assert_eq!(out[0]["gold"], true);
 	assert_eq!(out[0]["grey"], true);
 	assert_eq!(out[0]["movedAway"], true);
-	assert!(out[0]["gap"].as_f64().unwrap() >= MIN_DEGREES, "{out:?}");
+	assert!(out[0]["fromRose"].as_f64().unwrap() >= MIN_DEGREES, "{out:?}");
+	assert!(out[0]["fromPink"].as_f64().unwrap() >= 100.0, "cyan, not a nudge of the pink: {out:?}");
 	assert_eq!(out[0]["alpha"], json!(1));
 }

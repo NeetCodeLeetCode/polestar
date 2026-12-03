@@ -30,7 +30,8 @@ local function hueName(r, g, b)
 	if h < 30 then return "orange" end
 	if h < 65 then return "gold" end
 	if h < 160 then return "green" end
-	if h < 195 then return "teal" end
+	if h < 180 then return "teal" end
+	if h < 195 then return "cyan" end
 	if h < 255 then return "blue" end
 	if h < 290 then return "violet" end
 	return "pink"
