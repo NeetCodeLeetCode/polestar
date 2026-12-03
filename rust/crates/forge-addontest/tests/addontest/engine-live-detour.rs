@@ -127,6 +127,26 @@ fn an_objective_on_the_way_is_taken_and_the_walk_gets_shorter() {
 	assert_eq!(out, vec![json!(["1:1 5:1 1:1", 790])]);
 }
 
+// The routing report of 2026-12-03 (Barrens): the arrow took a hand-in beside the player, the guide moved to its next step,
+// and the arrow let the line go ("its step changed") and then waited for a cheaper path later. A line the arrow took stays
+// through a step change; only a line done, gone, walked away from or skipped goes back to the guide.
+#[test]
+fn a_line_the_arrow_took_stays_when_the_guide_moves_to_its_next_step() {
+	let out = run(
+		&guide("", ON_THE_WAY, ""),
+		ON,
+		r#"
+		w.moveTo(1429, 47.6, 62); stub.advance(0.6); stub.advance(0.6)
+		local before = wp()
+		w.finish(33)
+		stub.fire("QUEST_LOG_UPDATE")
+		local seen = {}
+		for _ = 1, 5 do stub.advance(0.6); seen[#seen + 1] = wp() end
+		emit({ before, table.concat(seen, " ") })"#,
+	);
+	assert_eq!(out, vec![json!(["5:1", "5:1 5:1 5:1 5:1 5:1"])]);
+}
+
 // The On the way list's answer (Own.hereWay): with Take nearby objectives off the arrow stays with the guide, and the
 // line still says whether the route passes it, by the arrow's own planner.
 const WAY: &str = r#"

@@ -19727,7 +19727,10 @@ function Own.hereAutoAim(c, px, py)
 		Own.hereWeigh(Plan, c, px, py, nil)
 		return Own.autoNote("the " .. tostring(blocker.who) .. " planner holds the arrow")
 	end
-	if mine and (Own.autoStep ~= current or Own.autoC ~= c) then return Own.hereAutoRelease(false, "went back to the guide: its step or the continent changed") end
+	if mine and Own.autoC ~= c then return Own.hereAutoRelease(false, "went back to the guide: the continent changed") end
+	-- The guide moved to another step (a quest taken, a goal done) while the arrow holds a line: the line stays, its
+	-- scores are measured through the guide's new stops. Only a line done, gone, walked away from or skipped goes.
+	if mine and Own.autoStep ~= current then Own.autoRestop(Plan, c) end
 	local now = GetTime()
 	Own.aimSafe = not ns.Get("behavior.whileHereAim")
 	local n, m, held, limit, k = Own.hereFill(Plan, c, px, py, mine, now)
@@ -19781,6 +19784,23 @@ function Own.hereAutoAim(c, px, py)
 	if later and later > score * Own.AIM_MARGIN and secs > ns.Bar.FREE_SECS then return Own.autoNote("waiting: the path scores more after one of the guide's next stops") end
 	local took = Own.hereAutoTake(Own.autoE[first], c, m, secs, limit)
 	return Own.autoNote(took and "took the first line of the best path" or "could not aim at the first line", took)
+end
+
+-- The guide's next stops from its new live step, for the line the arrow holds (the step changed under it): the stops
+-- the line was taken through are the old step's. The first stop is the guide's own goal (not where the arrow leads
+-- now, which is the held line); the rest follow it as Own.hereFillChain lists them.
+function Own.autoRestop(Plan, c)
+	local m = 0
+	for _, p in ipairs(Own.routePoints()) do
+		if m >= Plan.AHEAD then break end
+		local pc, wx, wy = Compat().MapToWorld(p.map, p.x, p.y, p.f)
+		if pc ~= c then break end
+		m = m + 1
+		Own.autoGX[m], Own.autoGY[m], Own.autoHG[m] = wx, wy, m > 1 and p.goal or false
+	end
+	Own.autoM, Own.autoStep = m, current
+	local ok, own = pcall(findWaypoint, true)
+	if ok and own then Own.autoHead = own end
 end
 
 -- Line e becomes the arrow's aim by Own.hereAutoAim, with the m next stops of the guide in ns.StopPlanner
