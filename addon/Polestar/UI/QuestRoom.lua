@@ -203,7 +203,7 @@ local function judge(u, fallback)
 	local group, key, worth, xp = ns.RoutePlan.Verdict(u.quest, status)
 	local tone = key == "grey" and TONE_GREY or TONE[group]
 	local base = fallback or WHY[status]
-	if key == "grey" then return group, tone, WHY.grey, { WHY.grey } end
+	if status == "grey" then return group, tone, WHY.grey, { WHY.grey } end
 	if group == "dungeon" then
 		base = key == "good" and L["Good XP, if you run the dungeon"] or L["Only if you run the dungeon"]
 		worth = nil
