@@ -41,6 +41,7 @@ const SKINS = {
 	'lanterns-tidepool': ['lanterns', OWN, 'tidepool'],
 	'lanterns-plain': ['lanterns', OWN, 'plain'],
 	sheen: ['sheen', OWN],
+	tokyonight: ['tokyonight', OWN],
 };
 
 const luaStr = (s) => JSON.stringify(String(s));

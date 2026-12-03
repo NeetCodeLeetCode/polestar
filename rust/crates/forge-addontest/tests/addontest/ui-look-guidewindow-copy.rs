@@ -13,7 +13,7 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::Value;
 
 // The skins in the download (Polestar_Skins/Skins since 0.4.3, #3507), each a look of its own.
-const SKINS: &[&str] = &["vellum", "lumen", "beacon", "aurora", "hairline", "umbra", "waymark", "lanterns", "sheen"];
+const SKINS: &[&str] = &["vellum", "lumen", "beacon", "aurora", "hairline", "umbra", "waymark", "lanterns", "sheen", "tokyonight"];
 // The six built in: Polestar's own, Halo, Hearth, and the game's looks.
 const BUILT_IN: [&str; 6] = ["polestar", "halo", "hearth", "forever", "blizzard", "classic"];
 

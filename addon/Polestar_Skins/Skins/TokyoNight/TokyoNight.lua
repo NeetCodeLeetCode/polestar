@@ -1,0 +1,70 @@
+-- Tokyo Night: the public Tokyo Night colour scheme (the "night" variant of folke's tokyonight palette) through the
+-- Skin API (docs/skins in the Polestar repository). Deep blue-black grounds, a lavender-blue text ladder, and the
+-- palette's own hues for the subjects. Colours only: Polestar's own frames, fonts and arrow, so it wears the Standard
+-- layout and the Atlas layout alike.
+--
+-- Where the palette gives a hue, Polestar's colour meanings keep their hue:
+--   * pink    the arrow's On the way line and the route's modified colour (token `faction`, which `detour` follows):
+--             magenta2 #ff007c lifted until it reads on every ground;
+--   * teal    the accent, which marks the On the way block and the arrow's far colour: blue1 #2ac3de;
+--   * green   gains, arrival and "done" (token `success`, which `arrive` follows): the palette's green #9ece6a.
+-- The palette's red is pink-red, too close to the pink above, so `danger` takes a coral red.
+--
+-- Every other palette entry used here is the palette's own value (bg #1a1b26, bg_dark #16161e, bg_highlight #292e42,
+-- fg #c0caf5, fg_dark #a9b1d6, blue #7aa2f7, cyan #7dcfff, magenta #bb9af7, purple #9d7cd8, orange #ff9e64, yellow
+-- #e0af68, green1 #73daca). The muted step of the text ladder and the lifted pinks are the only values off the
+-- palette: the palette's own comment grey is under the 4.5:1 floor for hints.
+
+local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/TokyoNight/
+
+local Theme = Polestar and Polestar.Theme
+if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
+
+-- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
+-- loading the folder builds none of its skins.
+Theme.SkinBuilder("tokyonight", function()
+
+local function check(what, ok, message)
+	if not ok then
+		print(("|cffff8040%s|r: %s refused: %s"):format(ADDON, what, tostring(message)))
+	elseif message then
+		print(("%s: %s: %s"):format(ADDON, what, message))
+	end
+end
+
+-- The accent: the palette's blue1, a cyan-teal (the On the way mark and the arrow read the accent).
+local ACCENT = "#2ac3de"
+
+check("scheme tokyonight", Theme.RegisterScheme("tokyonight", {
+	api = 2, name = "Tokyo Night", addon = ADDON, author = "Polestar",
+	desc = "The Tokyo Night colours: blue-black grounds, lavender text, a cyan accent.",
+	tokens = {
+		bg = "#1a1b26f7", panel = "#1f2335fa", panelAlt = "#292e42", sidebar = "#16161e", footer = "#16161e", sky = "#24283b",
+		text = "#c0caf5", textDim = "#a9b1d6", textMuted = "#8e95ba",
+		ink = "#c0caf5", star = "#c0caf533", shade = "#0c0e14", scrim = "#16161e", onAccent = "#16161e", shadow = "#0c0e14b3",
+	},
+	accent = ACCENT,
+}))
+
+check("skin tokyonight", Theme.RegisterSkin("tokyonight", {
+	api = 2,
+	name = "Tokyo Night",
+	addon = ADDON,
+	author = "Polestar",
+	desc = "The Tokyo Night colours on Polestar's own frames: blue-black grounds, a cyan accent, a pink arrow line, green gains.",
+	base = "polestar",
+	scheme = "tokyonight",
+	tokens = {
+		accent = ACCENT,
+		success = "#9ece6a", warning = "#ff9e64", danger = "#ff6b6b", quest = "#e0af68", npc = "#7aa2f7", item = "#bb9af7",
+		place = "#ffb27a", object = "#b4c2f0", level = "#c0caf5", skill = "#73daca", spell = "#7dcfff", faction = "#ff74b1",
+		area = "#e8c79a", achievement = "#ff9e64", dungeon = "#a98be4", experimental = "#c7a9ff", rare = "#ff8f6b",
+		-- The faint haze in a night header, in the palette's blue.
+		haze = "#7aa2f71f",
+		accent2 = "#7aa2f7",
+	},
+	arrow = "3d",
+	mapIcons = "polestar",
+	preset = { ["ui.style"] = "standard" },
+}))
+end)
