@@ -234,6 +234,11 @@ local function sample(S)
 		for i, v in ipairs(E.GetWhileHereList()) do
 			f.rows[i] = { way = v.way or "none", leg = v.wayLeg or 0, held = v.wayHeld == true, live = v.step == f.step, wide = v.wayWide == true }
 		end
+		-- Every line's place on the way, hidden rows too (Autopilot leaves a line off the route out of the rows), by line.
+		f.ways = {}
+		for _, v in ipairs(E.GetWhileHereList(true)) do
+			f.ways[tostring(v.quest or "?") .. ":" .. tostring(v.step) .. ":" .. tostring(v.here)] = v.way or "none"
+		end
 	end
 	-- Why the arrow that takes nearby objectives last took or let go of a line (the Course's log).
 	local CL = Polestar.Course and Polestar.Course.Last and Polestar.Course.Last("aim")

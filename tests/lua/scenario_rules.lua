@@ -179,6 +179,33 @@ SCN.rule("on-the-way-agrees",
 		if f.held and f.held.way == "off" then return ("the arrow holds %s and the list says it is off the route"):format(f.held.key) end
 	end)
 
+-- A line's place on the way holds like the arrow holds a line (Engine Own.wayKeep): once on the way it stays a little
+-- past the seconds limit, and once off the route it comes back only under the limit. A line that goes on, off and on
+-- again within SCN.FLIP_SECS while the arrow leads to the same goal and the player follows it flips at the limit's edge
+-- (the Barrens report of 2026-12-03: with Autopilot on, the Plainstrider Kidney row came and went while the player stood
+-- and the arrow led to the same goal). A new goal for the arrow is a new route: the lines' places move with it.
+local function onWay(w) return w == "now" or w == "later" end
+SCN.rule("way-holds",
+	"a line of the On the way list does not go on the way, off the route and on the way again within a short time",
+	function(f, h)
+		if not f.ways then return end
+		for key, way in pairs(f.ways) do
+			if onWay(way) then
+				local off = false
+				for i = #h - 1, 1, -1 do
+					local p = h[i]
+					if f.t - p.t > SCN.FLIP_SECS or p.live ~= f.live or p.free or not p.ways then break end
+					if (p.arrow and p.arrow.key) ~= (f.arrow and f.arrow.key) then break end
+					local was = p.ways[key]
+					if was == "off" then off = true
+					elseif onWay(was) and off then
+						return ("%s went on the way, off the route and on the way again within %d s"):format(key, math.floor(f.t - p.t + 0.5))
+					elseif was == nil then break end
+				end
+			end
+		end
+	end)
+
 -- The One On the way list reads in walking order: the held line, then the work on the way now (and the step on
 -- screen's lines, and wide objectives worked as the player meets them), then each later leg in turn, then the lines not weighed yet, then the work off the route.
 local function wayOrder(r)

@@ -246,6 +246,28 @@ mod rules {
 		assert_eq!(check(&frame("nil"), "{}"), Vec::<String>::new());
 	}
 
+	// A line at the seconds limit's edge: on the way, off the route, on the way again in 10 s while the player follows the
+	// arrow (the Barrens report of 2026-12-03). A line that stays off, or one the player walked off and back to, is not.
+	fn ways(seq: &[&str], free: bool) -> Vec<String> {
+		let frames = seq
+			.iter()
+			.enumerate()
+			.map(|(i, w)| format!("fr({}, {{ arrow = {{ key = \"1:1\", x = 50, y = 90 }}, live = 1, free = {}, ways = {{ [\"821:-4:work\"] = \"{w}\" }} }})", i * 5, free && i == 1))
+			.collect::<Vec<_>>()
+			.join(", ");
+		check(&format!("{{ {frames} }}"), "{}")
+	}
+
+	#[test]
+	fn a_line_that_goes_on_off_and_on_the_way_within_thirty_seconds_breaks_way_holds() {
+		let out = ways(&["now", "off", "now"], false);
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("way-holds"), "{out:?}");
+		assert_eq!(ways(&["now", "off", "off"], false), Vec::<String>::new());
+		assert_eq!(ways(&["off", "now", "now"], false), Vec::<String>::new());
+		assert_eq!(ways(&["now", "off", "now"], true), Vec::<String>::new(), "the player walked off in between");
+	}
+
 	#[test]
 	fn rows_out_of_walking_order_break_list_in_walking_order() {
 		let frame = |rows: &str| format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 50 }}, rows = {{ {rows} }} }}) }}");

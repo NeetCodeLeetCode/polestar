@@ -19559,6 +19559,9 @@ function Own.hereFill(Plan, c, px, py, mine, now)
 				-- stop's own allowance dropped back and the arrow gave the line up and took it again, at every poll.
 				if isMine then allow = math.max(allow or 0, limit, Own.autoTookLimit == limit and Own.autoTookSecs or 0) * Own.AIM_HOLD_SLACK end
 				Plan.allow[n] = allow
+				-- A line the route passed at the last weigh keeps its place on the way a little past the limit, as a held line
+				-- keeps the arrow (Own.wayKeep): at the limit's edge its row no longer comes and goes at every few polls.
+				Plan.keep[n] = Own.wayKeep(e)
 				-- Work the route would not do otherwise costs its time (Own.hereWork).
 				Plan.work[n] = Own.hereWork(e, now)
 				if isMine then held = n end
@@ -19577,7 +19580,7 @@ function Own.hereRank(Plan, k, m, px, py, held, limit)
 	if k <= Plan.MAX then return k, m, held, limit, k end
 	Own.hereOwners(Plan, m, k)
 	Plan.Legs(k, m, px, py, Own.HERE_WINDING / Own.HERE_SPEED, limit)
-	local E, X, Y, V, A, W, LEG, LS = Own.autoE, Plan.x, Plan.y, Plan.value, Plan.allow, Plan.work, Plan.leg, Plan.legSecs
+	local E, X, Y, V, A, W, LEG, LS, KP = Own.autoE, Plan.x, Plan.y, Plan.value, Plan.allow, Plan.work, Plan.leg, Plan.legSecs, Plan.keep
 	local function key(i)
 		if i == held then return math.huge end
 		local s = LS[i]
@@ -19593,6 +19596,7 @@ function Own.hereRank(Plan, k, m, px, py, held, limit)
 			X[slot], X[best], Y[slot], Y[best] = X[best], X[slot], Y[best], Y[slot]
 			V[slot], V[best], A[slot], A[best], W[slot], W[best] = V[best], V[slot], A[best], A[slot], W[best], W[slot]
 			LEG[slot], LEG[best], LS[slot], LS[best] = LEG[best], LEG[slot], LS[best], LS[slot]
+			KP[slot], KP[best] = KP[best], KP[slot]
 			if held == best then held = slot elseif held == slot then held = best end
 		end
 	end
@@ -19609,6 +19613,15 @@ function Own.hereBest(Plan, n, m, px, py, limit, k)
 	-- Lines past the first n keep the leg Own.hereRank gave them.
 	Own.hereWay(Plan, k or n)
 	return first, score, secs, later
+end
+
+-- How far past the seconds limit line e's own leg may go and keep its place on the way (StopPlanner's keep): the
+-- arrow's hold (Own.AIM_HOLD_SLACK) for a line the route passed (now or later) at the last weigh, else nil. A line off
+-- the route comes back only under the limit itself, so a line at the limit's edge does not flip between the two while
+-- the player stands still (the Barrens report of 2026-12-03: Plainstrider Kidney at 14 s, then over 15 s, and with
+-- Autopilot on its row came and went). The leg only: the arrow's take still asks the limit itself.
+function Own.wayKeep(e)
+	return (e.way == "now" or e.way == "later") and Own.AIM_HOLD_SLACK or nil
 end
 
 -- Measure only (Take nearby objectives off, or a guide where the arrow takes nothing): the lines' places on the

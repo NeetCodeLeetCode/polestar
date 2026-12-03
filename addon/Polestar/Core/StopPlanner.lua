@@ -22,7 +22,10 @@ Plan.MAX, Plan.AHEAD = MAX, AHEAD
 --   gx[k], gy[k]  where the guide's k-th next stop is, in order (the first is where the arrow leads now)
 --   gown[k]       the stop i whose work the guide's k-th stop is (0: none): a path that visits i
 --                 leaves the guide's stop out, as the guide then reads it done
-Plan.x, Plan.y, Plan.value, Plan.allow, Plan.work = {}, {}, {}, {}, {}
+--   keep[i]       fork: how much past its seconds limit stop i's own leg (Plan.leg) may go, as a factor (the Engine's
+--                 hold for a line the route already passed, so its place on the way does not flip at the limit's edge);
+--                 nil: none. It changes the leg only, never a score, so the arrow takes nothing it would not take
+Plan.x, Plan.y, Plan.value, Plan.allow, Plan.work, Plan.keep = {}, {}, {}, {}, {}, {}
 -- ownFirst: whether a stop that is one of the guide's next stops (gown) may come first. The Engine sets it false
 -- while the step reorder orders the guide's own stops, so the two do not take turns with the arrow.
 Plan.ownFirst = true
@@ -37,7 +40,7 @@ Plan.score, Plan.secs = {}, {}
 Plan.leg, Plan.legSecs = {}, {}
 
 local X, Y, V, ALLOW, GX, GY, GOWN, SCORE, SECS = Plan.x, Plan.y, Plan.value, Plan.allow, Plan.gx, Plan.gy, Plan.gown, Plan.score, Plan.secs
-local WORK, LEG, LEGSECS = Plan.work, Plan.leg, Plan.legSecs
+local WORK, LEG, LEGSECS, KEEP = Plan.work, Plan.leg, Plan.legSecs, Plan.keep
 local USED, OWNED, FX, FY, PL, SL = {}, {}, {}, {}, {}, {}
 local N, M, PX, PY, PER, FLOOR, BASE
 local bestFirst, bestScore, bestSecs, laterScore
@@ -81,10 +84,15 @@ local function close(first, last, inner, value, limit, work)
 		local extra = cost - BASE
 		if extra < 0 then extra = 0 end
 		local secs = extra * PER
-		if secs <= limit then
+		local fits = secs <= limit
+		-- A path of one stop: the stop's cheapest leg (strictly cheaper only, so the earliest of equal legs stays), within
+		-- the limit, or within its hold (Plan.keep) for a stop the route already passed.
+		if first == last and (fits or (KEEP[first] and secs <= limit * KEEP[first])) then
+			local own = secs + work
+			if not LEGSECS[first] or own < LEGSECS[first] then LEG[first], LEGSECS[first] = k, own end
+		end
+		if fits then
 			secs = secs + work
-			-- A path of one stop: the stop's cheapest leg (strictly cheaper only, so the earliest of equal legs stays).
-			if first == last and (not LEGSECS[first] or secs < LEGSECS[first]) then LEG[first], LEGSECS[first] = k, secs end
 			-- A path done now that starts at `first` puts it on the way now, even when `first` alone is over the limit: the path
 			-- may hold a stop with an allow of its own (a hand-in), which lifts the limit for the whole path. The list and the
 			-- arrow then read one answer: a line that scores (SCORE) is never "off" (no leg).
