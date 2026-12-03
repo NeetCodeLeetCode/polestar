@@ -338,7 +338,19 @@ fn probe_one() {
 	if std::env::var("SCENARIO_FAST").is_ok() {
 		s = s.with(FASTEST);
 	}
+	// SCENARIO_WITHOUT=<lever group>: the mode with that group at its defaults (as in `campaign`). SCENARIO_LOG=1 keeps
+	// every change of the arrow in m.arrowLog.
+	if let Ok(group) = std::env::var("SCENARIO_WITHOUT") {
+		s = s.with(FASTEST);
+		s.lua = super::engine_live_ablation::without(&group);
+	}
+	if std::env::var("SCENARIO_LOG").is_ok() {
+		s.opts.push_str("arrowLog = true,");
+	}
 	let mut m = play(&s);
+	if let Ok(path) = std::env::var("SCENARIO_OUT") {
+		std::fs::write(path, m.to_string()).unwrap();
+	}
 	eprintln!("{}", summary(&only, &m));
 	let trace = if m["stuck"].is_null() { m["trace"].clone() } else { m["stuck"]["trace"].clone() };
 	eprintln!("grind: {}", m["grindWhy"]);

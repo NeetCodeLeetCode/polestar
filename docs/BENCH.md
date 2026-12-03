@@ -102,6 +102,10 @@ The tool reads the report with the reader of `score-report.js` (`tools/lib/routi
 
 `whatif` plays the set with settings changed and compares it with the baseline. Each `--set key=value` becomes `Polestar.Set` after the mode's own settings. Use `--lua` for anything else, such as a change to a constant. Use `--arms F` or `--only` to play less. The compare then covers only what was played.
 
+## With and without a lever group
+
+`SCENARIO_WITHOUT=aim` plays the mode with the arrow's takes ("Take nearby objectives") put back to the default. The other groups are `here`, `reorder`, `reorderXp`, `skips`, `automation`, `travel` and `deathskips`. Play to each start's target level, with `SCENARIO_SECONDS=40000` and no `SCENARIO_LEVEL`. Compare the seconds to the level, not the XP in a fixed window: a window ends before a late hand-in pays. Leave out the seconds of the random events (the `event` buckets), because a run that finishes sooner meets fewer of them. `engine_scenarios::probe_one` plays one run whole with `SCENARIO_WITHOUT`, `SCENARIO_LOG=1` (the arrow log) and `SCENARIO_OUT=<file>`.
+
 ## First divergence
 
 `diverge` reads the arrow log of two runs that `run --trace` made. A log keeps 5000 changes; a run with more says so. The arrow log holds each change of the arrow with its time, step, goal, quest, who set it and why (`Course.Head`, `RoutingState`). `diverge` prints the first change that the two runs do not share, with the reasons of both, and the time of each level after it. Use `--arm-b` to compare two modes of one file.

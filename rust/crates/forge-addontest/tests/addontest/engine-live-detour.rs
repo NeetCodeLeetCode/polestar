@@ -655,6 +655,30 @@ fn a_held_line_stays_a_little_past_the_seconds_limit_that_took_it_and_a_new_one_
 }
 
 #[test]
+fn a_pick_up_on_the_way_to_the_guide_stays_in_the_list_while_the_arrow_holds_a_line_behind_the_player() {
+	// The vermin are 40 yd behind the player, the wolves 800 yd ahead, the pick-up on the way to them. Measured against the
+	// vermin the pick-up is far out of the way, against the guide's stop it is on the way. While the arrow holds the vermin
+	// the pick-up must stay in the list: the held line's path goes through it, and a list that changes with the arrow's own
+	// aim lets the arrow go and take the line again at every poll (the travel-aware bench, undead-warlock-33).
+	let take = r#"t = "accept", quest = 106, title = "Young Lovers""#;
+	let step = format!(r#"{{ title = "Maybell", goals = {{ {{ {take}, npc = 251, npcName = "Maybell Maclure", qlvl = 5, map = 1429, x = 47.6, y = 72 }} }} }}"#);
+	let out = run(
+		&guide("", "x = 47.6, y = 64", &step),
+		&format!("{ON}\n{XP}; XP[7] = 400; XP[106] = 0\nPolestar.Set(\"behavior.whileHereTurninSeconds\", 5); flush()"),
+		r#"
+		local function listed()
+			for _, v in ipairs(E.GetWhileHereList(true)) do if v.quest == 106 then return true end end
+			return false
+		end
+		w.moveTo(1429, 47.6, 66)
+		local out = {}
+		for _ = 1, 8 do stub.advance(0.6); out[#out + 1] = wp() .. (listed() and "+" or "-") end
+		emit(table.concat(out, " "))"#,
+	);
+	assert_eq!(out, vec![json!("1:1+ 5:1+ 5:1+ 5:1+ 5:1+ 5:1+ 5:1+ 5:1+")]);
+}
+
+#[test]
 fn the_guides_own_goal_is_not_the_line_the_arrow_took() {
 	let g = guide("", OFF_THE_WAY, "");
 	let setup = format!("{ON}\n{LIMIT_25}\n{XP}; XP[7] = 40");
