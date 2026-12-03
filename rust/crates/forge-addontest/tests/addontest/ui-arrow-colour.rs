@@ -165,15 +165,5 @@ fn a_clicked_row_is_not_pink_while_dead_or_on_a_flight() {
 		UnitIsDeadOrGhost = alive; stub.advance(1.2)
 		emit(snap("alive"))"#);
 	let rows: Vec<_> = out.iter().map(|o| (o["at"].as_str().unwrap(), o["walk"].as_bool().unwrap(), o["owner"].as_str().unwrap())).collect();
-	assert_eq!(
-		rows,
-		vec![
-			("clicked row", true, "picked"),
-			("on a flight", false, "guide"),
-			("landed", true, "picked"),
-			("dead", false, "guide"),
-			("alive", true, "picked"),
-		],
-		"{out:?}"
-	);
+	assert_eq!(rows, vec![("clicked row", true, "picked"), ("on a flight", false, "guide"), ("landed", true, "picked"), ("dead", false, "guide"), ("alive", true, "picked"),], "{out:?}");
 }
