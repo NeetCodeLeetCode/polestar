@@ -22,6 +22,7 @@ The arrow takes a nearby objective only when the planner's worth-it rule passes 
 - A walk away from a line the arrow took puts off that objective only (`Own.handsRestId`). It rests until the live step changes, never for the zone. On a later leg the arrow takes it again only when the path passes near it.
 - On a Hardcore character the arrow takes hand-ins and pick-ups only (`Own.aimOn`, `Own.aimSafe`); kills stay the player's own, as the "Take nearby objectives" setting leaves them. A finished quest is never stranded after a trip.
 - A line the arrow took through a path keeps that path's seconds while the seconds limit stays (`Own.autoTookSecs`), so a work line that scored only as the first stop of a hand-in's path is not given up and taken again at every poll.
+- A line the arrow took stays when the guide moves to its next step. The held line's scores are measured through the guide's new stops (`Own.autoRestop`). Only a line done, gone, walked away from, skipped or on another continent goes back to the guide.
 - The close on the held line's row puts the objective away for good on this character (`Engine.SkipHeldLine(true)`, `CharState().nearbyNever`). With the list off, the Skip on the Route now strip does the same. The guide's own step for it stays.
   With Autopilot off the list is not read, so the hints work as before.
 - Work the arrow took on the way (a line it holds, or a step the reorder put on screen before the live one) walks its
