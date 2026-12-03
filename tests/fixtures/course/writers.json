@@ -19,6 +19,7 @@
 	"Polestar/Core/Engine.lua::Engine.SkipUpTo::view": 1,
 	"Polestar/Core/Engine.lua::Engine.UndoPlacement::aim": 1,
 	"Polestar/Core/Engine.lua::Engine.UndoPlacement::pin": 1,
+	"Polestar/Core/Engine.lua::Own.aimHoldTick::aim": 1,
 	"Polestar/Core/Engine.lua::Own.hereAimAt::aim": 1,
 	"Polestar/Core/Engine.lua::Own.hereAutoRelease::aim": 1,
 	"Polestar/Core/Engine.lua::Own.hereBuild::aim": 1,

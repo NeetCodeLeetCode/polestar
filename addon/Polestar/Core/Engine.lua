@@ -12918,15 +12918,15 @@ function Own.aimHoldTick()
 	local level, zone = C.Situation()
 	local held = Own.aimHeld
 	if not held or held.goal ~= aim then
-		Own.aimHeld = { goal = aim, level = level, zone = zone }
+		Own.aimHeld = { level = level, zone = zone, goal = aim }
 	elseif held.level ~= level or held.zone ~= zone then
-		Own.aimHeld, aim = nil, nil
+		-- The player's word ran out: the release is the player's own, so the claim of the pick goes with it.
+		Own.aimHeld = nil
+		Own.move(C.PLAYER, "aim", nil, "moved on: a new level or zone", function() aim = nil end)
 		Own.hereDirty = true
 	end
 end
 
--- Evaluate the loaded tab. Only the active tab announces step and waypoint
--- changes; background tabs keep their state for GetTabs and automation.
 local function evaluateLoaded(active)
 	Own.aimHoldTick()
 	if not guide then
@@ -23213,11 +23213,8 @@ function Engine.AimGoal(stepIndex, goalIndex)
 	-- goes on taking the objectives on the way. Else the pick would hold the arrow until the step changed (the
 	-- Sepulcher report of 2026-12-02: a click on the top quest blocked every take on the way for minutes).
 	local ok, own = pcall(findWaypoint, true)
-	if ok and own and own.stepIndex == current and own.goalIndex == goalIndex then
-		aim = nil
-	else
-		aim = goal
-	end
+	local ownGoal = ok and own and own.stepIndex == current and own.goalIndex == goalIndex
+	aim = not ownGoal and goal or nil
 	evaluate()
 	return true
 end
