@@ -34,7 +34,7 @@ fn run(script: &str) -> Vec<Value> {
 fn assert_apart(cases: &[Value]) {
 	assert!(!cases.is_empty());
 	for c in cases {
-		assert!(c["contrast"].as_f64().unwrap() >= 3.0, "{}: the colour needs 3:1 on the ground: {c}", c["at"]);
+		assert!(c["contrast"].as_f64().unwrap() >= 4.5, "{}: the colour needs 4.5:1 on the ground: {c}", c["at"]);
 		if let Some(gap) = c["gap"].as_f64() {
 			assert!(gap.abs() >= MIN_DEGREES, "{}: the pink is only {gap:.0} degrees from the route colour: {c}", c["at"]);
 		}
@@ -65,6 +65,8 @@ emit(cases)"#);
 	assert!(cases.iter().any(|c| c["at"].as_str().unwrap().starts_with("skin lanterns duskrose")), "Dusk Rose was visited");
 	assert_apart(cases);
 	let rose = cases.iter().find(|c| c["at"].as_str().unwrap().starts_with("skin lanterns duskrose")).unwrap();
+	let umbra = cases.iter().find(|c| c["at"].as_str().unwrap().starts_with("skin umbra")).unwrap();
+	assert_ne!(umbra["pink"], umbra["faction"], "Umbra's muted pink is lifted to the chroma floor: {umbra}");
 	assert_ne!(rose["pink"], rose["faction"], "Dusk Rose's pink accent moved the On the way pink away: {rose}");
 }
 
@@ -114,4 +116,25 @@ emit({ gold = same(T.DetourFor(pink, gold), pink), grey = same(T.DetourFor(pink,
 	assert!(out[0]["fromRose"].as_f64().unwrap() >= MIN_DEGREES, "{out:?}");
 	assert!(out[0]["fromPink"].as_f64().unwrap() >= 100.0, "cyan, not a nudge of the pink: {out:?}");
 	assert_eq!(out[0]["alpha"], json!(1));
+}
+
+// The colour pops on whatever ground it meets: a light, a mid-grey and a dark ground all get 4.5:1 (the grounds of the
+// themes are dark but Vellum's, and a player's own window colour keeps the scheme's lightness), and a muted pink is
+// lifted to the chroma floor.
+#[test]
+fn the_colour_is_moved_in_lightness_until_it_pops_on_the_ground() {
+	let out = run(r#"
+local pink, route = { 0.97, 0.6, 0.79, 1 }, { 0.9, 0.73, 0.4 }
+local cases = {}
+for i, ground in ipairs({ { 0.96, 0.96, 0.92 }, { 0.55, 0.55, 0.55 }, { 0.3, 0.3, 0.35 }, { 0.02, 0.02, 0.04 } }) do
+	local c = T.DetourFor(pink, route, ground)
+	cases[i] = { contrast = T.Contrast(c, ground), gap = T.HueGap(c, route) }
+end
+local muted = T.DetourFor({ 0.89, 0.65, 0.78, 1 }, route, { 0.02, 0.02, 0.04 })
+emit({ cases = cases, mutedLifted = muted[1] ~= 0.89 })"#);
+	for c in out[0]["cases"].as_array().unwrap() {
+		assert!(c["contrast"].as_f64().unwrap() >= 4.5, "{c}");
+		assert!(c["gap"].as_f64().unwrap().abs() >= MIN_DEGREES, "{c}");
+	}
+	assert_eq!(out[0]["mutedLifted"], true);
 }

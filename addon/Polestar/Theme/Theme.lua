@@ -338,9 +338,11 @@ Theme.Shifted = shifted
 -- the dungeon violet (second opinion, 2026-12-03). A route colour with no hue (grey, white) is never near. It makes the
 -- `detour` token, which Course.Look, the arrow, the maps and the window all read.
 --   Theme.HueGap(c, from) -> degrees | nil         the signed OKLab hue gap, nil when either colour has no hue
---   Theme.DetourFor(c, route) -> { r, g, b, a }     the On the way colour for pink `c` against the route colour
+--   Theme.DetourFor(c, route, ground) -> { r, g, b, a }   the On the way colour for pink `c` against the route colour, popping on the ground
 Theme.DETOUR_CHOOSE = 60 -- the pink is kept at least this many degrees of hue from the route colour
 Theme.DETOUR_ALT_HUE = -150 -- OKLab degrees: cyan
+Theme.DETOUR_MIN_CHROMA = 0.10 -- the colour is never duller than this (OKLab chroma; the house pink is 0.11)
+Theme.DETOUR_CONTRAST = 4.5 -- and at least this contrast on the window's ground
 Theme.HUE_MIN_CHROMA = 0.04 -- a route colour with less chroma has no hue to be near
 
 function Theme.HueGap(c, from)
@@ -350,13 +352,25 @@ function Theme.HueGap(c, from)
 	return ((math.atan2(b, a) - math.atan2(fb, fa)) * 180 / math.pi + 180) % 360 - 180
 end
 
-function Theme.DetourFor(c, route)
-	local gap = Theme.HueGap(c, route)
-	if not gap or math.abs(gap) >= Theme.DETOUR_CHOOSE then return c end
+function Theme.DetourFor(c, route, ground)
 	local L, a, b = toLab(c[1], c[2], c[3])
 	local chroma = math.sqrt(a * a + b * b)
-	local to = Theme.DETOUR_ALT_HUE * math.pi / 180
-	local r, g, bb = fromLab(L, chroma * math.cos(to), chroma * math.sin(to))
+	local hue, moved = math.atan2(b, a), false
+	local gap = Theme.HueGap(c, route)
+	if gap and math.abs(gap) < Theme.DETOUR_CHOOSE then hue, moved = Theme.DETOUR_ALT_HUE * math.pi / 180, true end
+	-- It pops: a skin's muted pink (Umbra's) is lifted to a chroma floor, and the colour is moved in lightness until it is
+	-- Theme.DETOUR_CONTRAST:1 on the ground (a light or mid-grey ground included: whichever of lighter or darker can reach it).
+	if chroma < Theme.DETOUR_MIN_CHROMA then chroma, moved = Theme.DETOUR_MIN_CHROMA, true end
+	local r, g, bb = fromLab(L, chroma * math.cos(hue), chroma * math.sin(hue))
+	if ground then
+		local step = Theme.Luminance(ground[1], ground[2], ground[3]) < 0.18 and 0.03 or -0.03
+		for _ = 1, 30 do
+			if Theme.Contrast({ r, g, bb }, ground) >= Theme.DETOUR_CONTRAST then break end
+			L, moved = L + step, true
+			r, g, bb = fromLab(L, chroma * math.cos(hue), chroma * math.sin(hue))
+		end
+	end
+	if not moved then return c end
 	return { r, g, bb, c[4] or 1 }
 end
 
@@ -986,7 +1000,7 @@ local function resolveSkin(skin)
 	out.arrowText = copy(out.arrow)
 	out.arrowNearText = copy(out.arrowNear)
 	out.arrowGlow = copy(stoks and stoks.glow or out.arrowNear)
-	out.detour = Theme.DetourFor(out.detour, out.arrow)
+	out.detour = Theme.DetourFor(out.detour, out.arrow, out.bg)
 	Theme.kindColours(out)
 	return out
 end
@@ -1106,7 +1120,7 @@ local function resolve(id, schemeKey)
 	derived("inputBg", { out.shade[1], out.shade[2], out.shade[3], 0.35 })
 	derived("accent2", { r, g, b, 1 })
 	out.arrowGlow = copy(stoks and stoks.glow or out.arrowNear)
-	out.detour = Theme.DetourFor(out.detour, out.arrow)
+	out.detour = Theme.DetourFor(out.detour, out.arrow, out.bg)
 	Theme.kindColours(out)
 	out.skin, out.skinId = "polestar", id
 	return out
