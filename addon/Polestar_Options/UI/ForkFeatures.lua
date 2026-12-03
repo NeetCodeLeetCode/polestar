@@ -16,14 +16,21 @@ local function register(spec)
 	if not ok and geterrorhandler then geterrorhandler()(err) end
 end
 
+-- The tag of a switch that starts off, read when its row is built (the defaults of every module are in by then).
+local function offTag(s)
+	return function()
+		if Fork.StartsOff(s.id) then return L["Off by default"] end
+	end
+end
+
 -- The rows of one group, in the registry's order.
 local function rows(group)
 	local out = {}
 	for _, s in ipairs(Fork.List(group)) do
 		if s.key then
-			out[#out + 1] = W.Ref(s.kind, s.key)
+			out[#out + 1] = W.Ref(s.kind, s.key, { rowTag = offTag(s) })
 		else
-			local row = { kind = "toggle", key = s.path, label = s.label, help = s.help, search = s.search }
+			local row = { kind = "toggle", key = s.path, label = s.label, help = s.help, search = s.search, rowTag = offTag(s) }
 			-- A switch that works only while another is on (spec.needs): greyed out, and its tooltip says which.
 			if s.needs then
 				row.disabled = function() return Fork.Needs(s.id) ~= nil end

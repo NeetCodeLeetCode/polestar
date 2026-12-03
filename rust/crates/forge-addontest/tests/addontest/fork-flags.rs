@@ -66,17 +66,27 @@ fn every_switch_is_on_by_default_and_an_unknown_one_reads_on() {
 	let out = run(
 		"",
 		r#"
-		local off = {}
-		for _, s in ipairs(Fork.List()) do if not Fork.On(s.id) then off[#off + 1] = s.id end end
+		local off, startsOff = {}, {}
+		for _, s in ipairs(Fork.List()) do
+			if not Fork.On(s.id) then off[#off + 1] = s.id end
+			if Fork.StartsOff(s.id) then startsOff[#startsOff + 1] = s.id end
+		end
 		table.sort(off)
+		table.sort(startsOff)
 		-- The test loads Core only: the Nav, QoL and UI modules' own defaults (liminalScroll, nextStop) are not registered.
 		local shown = {}
 		for _, id in ipairs(off) do if id ~= "liminalScroll" and id ~= "nextStop" then shown[#shown + 1] = id end end
-		emit({ off = shown, unknown = Fork.On("nobody-registered-this"), count = #Fork.List() })"#,
+		emit({ off = shown, startsOff = startsOff, unknown = Fork.On("nobody-registered-this"), unknownStartsOff = Fork.StartsOff("nobody-registered-this"), count = #Fork.List() })"#,
 	);
 	// The ones with a setting of their own follow it: off by default as their setting is, or the setting's default.
 	assert_eq!(out["off"], json!(["fastestXp", "killPing", "liveOrder", "rareDrops", "routeAdvice", "sessionLog", "skipSlow", "stepReorder", "stepReorderXp", "whileHereAim"]), "{out}");
 	assert_eq!(out["unknown"], true);
+	// With nothing saved, a switch starts off exactly when it reads off; an id nobody registered does not.
+	let mut all_off: Vec<Value> = out["off"].as_array().unwrap().clone();
+	all_off.extend(["liminalScroll", "nextStop"].iter().map(|id| json!(id)));
+	all_off.sort_by_key(|v| v.as_str().unwrap().to_string());
+	assert_eq!(out["startsOff"], json!(all_off), "{out}");
+	assert_eq!(out["unknownStartsOff"], false);
 	assert_eq!(out["count"], 42, "{out}");
 }
 

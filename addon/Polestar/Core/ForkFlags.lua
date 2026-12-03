@@ -11,6 +11,7 @@
 --                            needs = "<id>": the switch works only while that switch is on; the page greys its row
 --                            out and says so (Fork.Needs)
 --   Fork.On(id) -> bool      the feature is on; an id nobody registered reads on
+--   Fork.StartsOff(id) -> bool   the feature is off at its default (the page tags its row)
 --   Fork.List(group?) -> { spec, ... }   in order, all or one group's
 --   Fork.GROUPS              { { key, label }, ... } the page's sections
 --   Fork.AllOff() / Fork.Defaults()      the page's two buttons
@@ -57,16 +58,28 @@ function Fork.Add(spec)
 	return spec
 end
 
-function Fork.On(id)
-	local s = byId[id]
-	if not s then return true end
-	local v = ns.Get(s.path)
+-- Whether value v of the switch's setting means the feature is on. The one place that says what on means.
+local function onValue(s, v)
 	if s.key then
 		if s.off ~= nil then return v ~= s.off end
 		return v and true or false
 	end
 	if s.default == false then return v == true end
 	return v ~= false
+end
+
+function Fork.On(id)
+	local s = byId[id]
+	if not s then return true end
+	return onValue(s, ns.Get(s.path))
+end
+
+-- The feature is off until the player turns it on: the default its setting goes back to reads off.
+-- An id nobody registered is on, so it does not start off.
+function Fork.StartsOff(id)
+	local s = byId[id]
+	if not s then return false end
+	return not onValue(s, ns.GetDefault(s.path))
 end
 
 -- The switch `id` waits for, when that one is off: its spec. nil when `id` needs none or that one is on.
