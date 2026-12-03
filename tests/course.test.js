@@ -355,7 +355,7 @@ test('the routing report lists the Course switches, the holder and the latest de
 		'courseClaims = true'
 	);
 	const line = (t, needle) => t.split('\n').find((l) => l.includes(needle));
-	assert.ok(line(out.before, 'Course: log on, one planner holds the arrow on'), out.before);
+	assert.ok(line(out.before, 'Course: log on, claims on (one planner at a time holds the arrow)'), out.before);
 	assert.ok(line(out.before, 'Course head: reorder (view)'), out.before);
 	assert.ok(line(out.before, 'showing the step that walks least, step 5'), out.before);
 	assert.ok(line(out.before, 'reorder view done 5: showing the step that walks least'), out.before);

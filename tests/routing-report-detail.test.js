@@ -292,7 +292,7 @@ test('the guide order section says whether the order is on and lists the guides 
 		local before = report()
 		Polestar.GuideOrder.Apply({ id = "forever/none" }, {})
 		emit({ text = before })`);
-	assert.ok(lineWith(out.text, 'Improved guide order: on'), out.text);
+	assert.ok(lineWith(out.text, 'Polestar Plus guide: on'), out.text);
 	assert.ok(lineWith(out.text, 'applied to no guide when the guides were read in'), out.text);
 });
 

@@ -20,7 +20,7 @@
 --       entry = { at (GetTime), wall (time()), from, to (guide ids; from is nil for the first), who, via, why, n }
 --   GuideLog.StepEntries() -> { entry, ... }   step changes, same shape: { at, wall, guide, from, to (the guide's step index), who, via, why, n }
 --   GuideLog.Recent() -> entry | nil     the guide change of the last REASON_SECS seconds
---   GuideLog.Describe(entry) -> text     "<from> to <to>, <who>, <why or via>"
+--   GuideLog.Describe(entry) -> text     "from <from> to <to>, <who>, <why or via>"
 --   GuideLog.Clear()                     forget both logs (Clear routing report; the tests)
 -- Each new entry (not a repeat that folds into the last) fires ROUTING_LOGGED("guide" | "step", entry): the session log
 -- (Polestar_SessionLog) keeps them all.
@@ -146,7 +146,7 @@ function GL.Recent()
 end
 
 function GL.Describe(e)
-	return ("%s to %s, %s%s"):format(e.from or "no guide", e.to or "no guide", GL.WhoText(e.who), e.why and (", " .. e.why) or (e.via and (", from " .. e.via) or ""))
+	return ("from %s to %s, %s%s"):format(e.from or "no guide", e.to or "no guide", GL.WhoText(e.who), e.why and (", " .. e.why) or (e.via and (", from " .. e.via) or ""))
 end
 
 function GL.Clear()
