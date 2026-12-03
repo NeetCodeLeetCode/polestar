@@ -151,6 +151,9 @@ Fork.Add({ id = "travelShown", group = "fixes", order = 25, label = L["Show the 
 Fork.Add({ id = "passedWork", group = "fixes", order = 23, label = L["Passed quests come back on the way"],
 	help = L["Work of a quest in your log whose step the route already passed shows in While you're here when you come near it, so the arrow can take it on the way. Quests you skipped by hand stay skipped. Off: the route leaves it."],
 	search = "passed, left out, quest log, on the way, while you're here, catch-up" })
+Fork.Add({ id = "sharedWork", group = "routing", order = 16, label = L["Kills for the guide's goal count for other quests too"],
+	help = L["A quest item that the creatures you are killing for the guide's goal also drop costs no extra work while that goal is open, so the arrow takes the line at once. Off: the line costs its whole work."],
+	search = "shared, same creature, mob, drops, kills, free, on the way, objective, quest log" })
 Fork.Add({ id = "onTheWayToast", group = "routing", order = 17, label = L["Say on screen why the arrow leaves the guide"],
 	help = L["When the arrow leaves the guide's next stop for work on the way, a line at the top of the guide window says where the arrow leads now, and the arrow's far color turns pink. A bigger detour also gets a toast with the work, why, the XP and the extra walking, and Skip. Off: the arrow takes it without a word."],
 	search = "toast, on the way, why, detour, while you're here, skip, arrow, strip, route now, auto accept, take" })

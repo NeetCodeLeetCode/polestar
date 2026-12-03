@@ -3078,6 +3078,11 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   the spawns of every dropper at half the best chance or more, up to 160
   rows (`Own.itemSpawns`), so the line shows beside any of them, not only
   beside the first of the list (the Savannah Lion Tusk report, 2026-12-03).
+  The work such a line adds (`Own.hereWork`) leaves out the units the live
+  step's open kill and collect goals give too: the creatures of both come from
+  `Own.goalCreatures`, the step's units left from `Own.liveUnits`, and
+  `Own.hereCovered` takes the smaller (fork switch `sharedWork`), so the cost
+  returns the moment the step's goal is done.
 - **Missable quests** (`Core/Closes.lua`, setting `behavior.warnClosing`,
   default off). `Closes.For(q, title)` lists what taking `q` closes for good
   for this character: the guide accepts whose `closedBy` names `q`, across

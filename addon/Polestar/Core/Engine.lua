@@ -17801,23 +17801,21 @@ function Own.hereOffRoute(list, n, live)
 end
 
 -- The routing report's shared-work rows (fork): for each open objective of a quest in the log, whether it shares a creature
--- with the goal the arrow leads to (the held line's, else the guide's own), and why its line shows, was taken or is not
+-- with the goal the guide leads to, and why its line shows, was taken or is not
 -- shown now. The reason comes from the same state the planner reads (Own.hereAll, the Course's rests, the list's way), so
 -- a missed line says where it stopped. Read only and allocating: the report asks, nothing else does.
--- -> { goal = the goal's words or nil, mobs = { names }, rows = { { quest, line, left, text, shares = { names }, why } } }
+-- -> { goal = the goal's words or nil, mobs = { names }, rows = { { quest, line, left, text, shares = { names }, free = units, why } } }
 Own.SHARED_ROWS = 12
 function Engine.SharedWork()
 	local out = { mobs = {}, rows = {} }
 	local Q = ns.QuestDB
 	if not (guide and Q and Q.IsLoaded()) then return out end
 	local C = Compat()
-	local ref = aim
-	if not ref then
-		local ok, own = pcall(findWaypoint, true)
-		ref = ok and own and guide.steps[own.stepIndex] and guide.steps[own.stepIndex].goals[own.goalIndex] or nil
-	end
-	local mine, ids = {}, ref and Own.hereNpcsOf(ref) or false
-	for i = 1, ids and #ids or 0 do
+	-- The guide's own goal, whatever line the arrow holds (Engine.GuideWaypoint): the work the player does anyway.
+	local ok, own = pcall(findWaypoint, true)
+	local ref = ok and own and guide.steps[own.stepIndex] and guide.steps[own.stepIndex].goals[own.goalIndex] or nil
+	local mine, ids = {}, ref and Own.goalCreatures(Q, ref) or NONE
+	for i = 1, #ids do
 		mine[ids[i]] = true
 		out.mobs[#out.mobs + 1] = Q.EntityName(ids[i]) or tostring(ids[i])
 	end
@@ -17841,14 +17839,12 @@ function Engine.SharedWork()
 				local row = { quest = q, line = line, left = o.numRequired - o.numFulfilled, text = goal.itemName or goal.target or goal.objName or goal.text,
 					shares = {} }
 				-- The creatures that give the objective's units: its kill target, or the droppers the line's places come from.
-				local sources, kind = goal.npc and { goal.npc }, "npc"
-				if goal.item then
-					local item = Q.GetItem(goal.item)
-					if item then sources, kind = Own.itemSources(Q, item) end
-				end
-				for k = 1, kind == "npc" and sources and #sources or 0 do
+				local sources = Own.goalCreatures(Q, goal)
+				for k = 1, #sources do
 					if mine[sources[k]] then row.shares[#row.shares + 1] = Q.EntityName(sources[k]) or tostring(sources[k]) end
 				end
+				-- The units the live step's own kills give it too (Own.hereCovered): no work of its own.
+				row.free = row.left > 0 and Own.hereCovered({ goal = goal, crew = sources }, row.left) or 0
 				-- The nearest place of the objective on the player's continent, in yards.
 				local near
 				for k = 1, goal.spots and #goal.spots or 0 do
@@ -20257,7 +20253,9 @@ function Own.hereWork(e, now)
 	local objs = q and Compat().GetQuestObjectives(q)
 	local own = objs and oi and objs[oi]
 	local units = own and Score.Remaining({ own }) or objs and Score.Remaining(objs) or e.left or 1
-	e.workAt, e.workSecs = now, Score.Work(units, 0)
+	-- Units the live step's own kills give this line too cost no work (Own.hereCovered).
+	local covered = Own.hereCovered(e, units)
+	e.workAt, e.workSecs, e.covered = now, Score.Work(units - covered, 0), covered
 	return e.workSecs
 end
 
@@ -22053,6 +22051,67 @@ function Own.itemSpawns(Q, item)
 		end
 	end
 	return out
+end
+
+-- The ids of the creatures that give a goal's units (fork): a kill's target, or the creatures that drop a collect's item
+-- (Own.itemSources; the one the guide names too). The same answer for a line's objective, the guide's goal being worked and the
+-- routing report. Other verbs give none. -> a list of ids (a new table)
+function Own.goalCreatures(Q, goal)
+	local ids = {}
+	if goal.t == "kill" then
+		for _, id in ipairs(type(goal.npc) == "table" and goal.npc or { goal.npc }) do
+			if type(id) == "number" then ids[#ids + 1] = id end
+		end
+	elseif goal.t == "collect" then
+		if goal.fromKind == "npc" and type(goal.fromId) == "number" then ids[1] = goal.fromId end
+		local item = goal.item and Q.GetItem(goal.item)
+		if item then
+			local from, kind = Own.itemSources(Q, item)
+			for _, id in ipairs(kind == "npc" and from or NONE) do ids[#ids + 1] = id end
+		end
+	end
+	return ids
+end
+
+-- The units still to do of the open kill and collect goals of the live step that are of a quest in the log, for each creature
+-- that gives them (fork, Own.hereCovered): a kill of the prowlers for one quest leaves 5, so 5 for the prowler. Kept until the
+-- step or the quest log changes. Read by the work a line adds. -> { [creature id] = units }
+Own.liveKey, Own.liveSet = nil, {}
+function Own.liveUnits(Q)
+	local s = computed or current
+	local key = (guide and guide.id or "") .. ":" .. tostring(s) .. ":" .. Own.logStamp
+	if Own.liveKey == key then return Own.liveSet end
+	local set = {}
+	Own.liveKey, Own.liveSet = key, set
+	local step = s and guide and guide.steps[s]
+	if not (step and stepApplies(step) and not isSkipped(s)) then return set end
+	local C = Compat()
+	for g, goal in ipairs(step.goals) do
+		if Own.HERE_VERBS[goal.t] and goal.quest and goal.oi and C.IsOnQuest(goal.quest) and goalApplies(goal) and not goalDone(s, g, goal) then
+			local objs = C.GetQuestObjectives(goal.quest)
+			local o = objs and objs[Own.objectiveLine(goal, objs)]
+			if o and not o.finished then
+				local left = math.max(1, (tonumber(o.numRequired) or 1) - (tonumber(o.numFulfilled) or 0))
+				for _, id in ipairs(Own.goalCreatures(Q, goal)) do set[id] = math.max(set[id] or 0, left) end
+			end
+		end
+	end
+	return set
+end
+
+-- How many of a line's `units` the live step's own work does anyway (fork sharedWork): the creatures that give the line's units
+-- are also the ones the step's open goals kill or loot, so each kill counts for both. At most the units the step has left for
+-- that creature, so once the step's goal is done nothing is shared and the line costs its whole work again. Units are the
+-- planner's own measure (Score.Remaining), no drop rate. -> units (0 when nothing is shared)
+function Own.hereCovered(e, units)
+	local Q = ns.QuestDB
+	if not (Q and Q.IsLoaded() and ns.Fork.On("sharedWork")) then return 0 end
+	local live = Own.liveUnits(Q)
+	if next(live) == nil then return 0 end
+	if e.crew == nil then e.crew = Own.goalCreatures(Q, e.goal) end
+	local best = 0
+	for _, id in ipairs(e.crew) do best = math.max(best, live[id] or 0) end
+	return math.min(units, best)
 end
 
 -- Own.pinBuild's goal, built afresh.
