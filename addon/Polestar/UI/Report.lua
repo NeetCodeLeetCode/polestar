@@ -445,7 +445,7 @@ local function platesLine()
 	local Q = ns.QuestDB
 	if not (Q and Q.PlateRange and Q.PlateRange.Status) then return nil end
 	local st = Q.PlateRange.Status()
-	local why = st.capped and L["client cap"] or st.wanted and L["asked"] or st.switch and L["held back"] or L["switch off"]
+	local why = st.capped and L["client cap"] or st.applied and L["asked"] or st.wanted and L["not applied"] or st.switch and L["held back"] or L["switch off"]
 	local function on(path, letter) return ns.Get(path) ~= false and letter or "" end
 	local look = on("qol.markFrame", "F") .. on("qol.markGlow", "G") .. on("qol.markPulse", "P")
 	return cut((L["Plates: enemies %s, %s yd (%s), %s, %d icons, marker %s %s %s"]):format(

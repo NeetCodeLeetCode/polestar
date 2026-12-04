@@ -17106,8 +17106,12 @@ end
 -- `ready`: for a visit planned before its hand-ins, the quests it hands in
 -- first (they count as done for a's prerequisites); nil at the NPC's window,
 -- where the game offering it says they are met. `near`: step i is one of the
--- route's next AHEAD (a timed quest may be, Own.aheadLimitOk).
-function Own.aheadOk(i, j, a, ready, near)
+-- route's next AHEAD (a timed quest may be, Own.aheadLimitOk). `taking`: the
+-- auto-accept at the giver's window for step i within those AHEAD: the guide
+-- takes the accept itself in a moment, at this level, so the quest level cap
+-- (HERE_ABOVE) is for the quests it would not take yet and does not apply
+-- (the quest's own `minLevel` still does).
+function Own.aheadOk(i, j, a, ready, near, taking)
 	local q = a.quest
 	if not q then return false, "no quest" end
 	if a.optional then return false, "optional" end
@@ -17127,7 +17131,7 @@ function Own.aheadOk(i, j, a, ready, near)
 	local lvl = tonumber(a.minLevel)
 	if lvl and (player.level or 1) < lvl then return false, "needs level " .. lvl end
 	local qlvl = tonumber(a.qlvl)
-	if qlvl and qlvl > (player.level or 1) + Own.HERE_ABOVE then return false, "quest level " .. qlvl .. " too high" end
+	if qlvl and qlvl > (player.level or 1) + Own.HERE_ABOVE and not taking then return false, "quest level " .. qlvl .. " too high" end
 	if a.limit and not near then return false, "timed" end
 	-- An escort (compiled `escort`) starts walking the moment it is taken:
 	-- never ahead of its own step, which carries the warning (#1618).
@@ -17189,7 +17193,7 @@ function Own.aheadWants(q)
 			k = k + 1
 			for j, a in ipairs(step.goals) do
 				if a.t == "accept" and a.quest == q and a.npc == npc then
-					local ok, why = Own.aheadOk(i, j, a, nil, k <= Own.AHEAD)
+					local ok, why = Own.aheadOk(i, j, a, nil, k <= Own.AHEAD, k <= Own.AHEAD)
 					if not ok then return false, ("%s (step %d)"):format(why, i) end
 					local room = Own.logRoom()
 					if room < 1 then return false, ("log full (room %d, step %d)"):format(room, i) end

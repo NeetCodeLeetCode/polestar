@@ -142,6 +142,55 @@ fn a_timed_accept_whose_walk_does_not_fit_a_full_log_or_auto_accept_off_takes_no
 	assert_eq!(off["calls"], "", "{off}");
 }
 
+// Tauren Druid 32 at Thousand Needles: auto-accept left quest 1111 (quest level 36, "too high") three times, though
+// the guide's step 27 listed it two steps on. The guide takes that accept itself in a moment, at the same level: the
+// quest level cap is for quests the guide would not take yet. A listed accept within the route's next five steps is
+// taken at the giver whatever its level (the quest's own level need, `minLevel`, still holds); one further on stays
+// left, as does a quest no step lists. 1 live; 2 Kobold Camp Cleanup (7, quest level 6) and 3 Wolves (33, quest level
+// 6, level 8 needed) from Dughan, near; 4-9 walks; 10 Young Lovers (106, quest level 6), far.
+#[test]
+fn the_guides_own_accept_within_the_next_five_steps_is_taken_whatever_its_quest_level() {
+	let walks: Vec<String> = (0..6).map(|i| format!("{{ goals = {{ {{ t = \"goto\", map = 1429, x = {}, y = 80 }} }} }},", 10 + i)).collect();
+	let source = format!(
+		r#"Polestar.RegisterGuide({{
+	id = "test/near", pack = "test", title = "Near", minLevel = 1, maxLevel = 10,
+	steps = {{
+		{{ goals = {{ {{ t = "accept", quest = 783, title = "A Threat Within", npc = 823, npcName = "Deputy Willem", map = 1429, x = 48, y = 42 }} }} }},
+		{{ goals = {{ {{ t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 240, npcName = "Marshal Dughan", qlvl = 6, map = 1429, x = 48.5, y = 42 }} }} }},
+		{{ goals = {{ {{ t = "accept", quest = 33, title = "Wolves Across the Border", npc = 240, npcName = "Marshal Dughan", qlvl = 6, minLevel = 8, map = 1429, x = 48.5, y = 42 }} }} }},
+		{}
+		{{ goals = {{ {{ t = "accept", quest = 106, title = "Young Lovers", npc = 240, npcName = "Marshal Dughan", qlvl = 6, map = 1429, x = 48.5, y = 42 }} }} }},
+	}},
+}})
+"#,
+		walks.join("\n\t\t")
+	);
+	let guide = ["", TEST_PACK, TEST_SOURCE, &source].join("\n");
+	let out = run(
+		"",
+		&guide,
+		r#"
+	E = Polestar.Engine
+	E.SetGuide("test/near"); flush()
+	for _, q in ipairs({ 7, 33, 106, 999 }) do w.questDetail(240, q); flush(); w.close() end
+	local c, found = {}, {}
+	for _, x in ipairs(w.calls) do if x[1] == "AcceptQuest" then c[#c + 1] = x[2] end end
+	for _, line in ipairs(Polestar.DebugLog()) do if line:find("auto-accept left", 1, true) then found[#found + 1] = line:sub(10) end end
+	emit({ taken = c, left = found })
+"#,
+	);
+	assert_eq!(out["taken"], json!([7]), "{out}");
+	assert_eq!(
+		out["left"],
+		json!([
+			"auto-accept left 33 (detail 240): needs level 8 (step 3)",
+			"auto-accept left 106 (detail 240): quest level 6 too high (step 10)",
+			"auto-accept left 999 (detail 240): no accept here after step 1"
+		]),
+		"{out}"
+	);
+}
+
 // The debug log says why auto-accept left each quest a window offered (Engine.AcceptRefusal): a report, or chat with
 // /polestar debug on, shows it. Dughan's gossip offers 88 (level 9, step 7), 18 (optional, step 6) and 999 (not in the
 // guide); off, the setting.
