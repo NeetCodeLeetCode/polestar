@@ -5,8 +5,9 @@
 --   nameplateShowEnemies  "1": enemy plates on (the V key's switch)
 --   nameplateMaxDistance  60 yards, or the most the game gives: raised, never lowered
 --
--- It asks once when the switch turns on (at login too, while nothing is lent yet), never at a loading screen: the
--- player's own V key and distance win after that. It lends the player's settings, as Toggles.lua does for
+-- Enemy plates are asked for once, when the switch turns on: the player's own V key wins after that. The distance is
+-- asked for again at login, at a reload and when the switch changes (the client puts its own default back then, and an
+-- older build's record never stops the ask), never at a zone loading screen: a value the player lowers stays. It lends the player's settings, as Toggles.lua does for
 -- instantQuestText: the value it replaces is saved (PolestarDB.plateRange), and turning the switch off puts it back, but only for a CVar that still holds the value
 -- this file left. Every write waits for the end of a fight. A client without a CVar, or one that keeps its own cap,
 -- is left to its answer: the value the game kept is read back and /polestar plates says it. The names the game draws
@@ -71,15 +72,25 @@ function Range.Apply()
 	local saved = lent()
 	if Range.Wanted() then
 		for _, name in ipairs(CVARS) do
-			-- Once for each value, when the switch turns on: a value already lent stays the player's to change (the V key
-			-- turns enemy plates off and a loading screen never turns them on again).
 			local cur = getCVar(name)
-			if saved[name] == nil and cur ~= nil then
+			local rec = saved[name]
+			-- Enemy plates: once for each value, when the switch turns on (the V key turns them off and a loading screen
+			-- never turns them on again). The distance: every call, raised and never lowered.
+			if cur ~= nil and (rec == nil or name == "nameplateMaxDistance") then
 				local to = want(name, cur)
-				saved[name] = { from = cur, left = cur }
+				if rec == nil then
+					rec = { from = cur, left = cur }
+					saved[name] = rec
+				elseif cur ~= rec.left then
+					rec.from = cur -- changed since: the value that comes back is the player's latest
+				end
+				rec.kept = nil
 				if to then
 					setCVar(name, to)
-					saved[name].left = getCVar(name) -- what the game kept, its cap included
+					rec.left = getCVar(name) -- what the game kept, its cap included
+					if name == "nameplateMaxDistance" then rec.kept = rec.left end
+				else
+					rec.left = cur
 				end
 			end
 		end
@@ -101,14 +112,19 @@ function Range.Report()
 end
 
 -- What the report says about the plates: { shows = "1"|"0"|nil, distance = number|nil, asked = MAX_DISTANCE, switch = bool,
--- wanted = bool, capped = bool }. `capped`: the switch asked for the most and the game kept less, so the client's own cap
--- holds the range; with the switch off the value is the game's or the player's own.
+-- wanted = bool, capped = bool, applied = bool }. `capped`: the last ask for the most read back less, so the client's own
+-- cap holds the range. `applied`: the game holds the most now; a lower value that was not asked for just now (a fight,
+-- a value the player lowered, a client that put its default back) is neither.
 function Range.Status()
 	local rows = Range.Report()
 	local distance = tonumber(rows[2].value)
 	local wanted = Range.Wanted()
+	local rec = lent().nameplateMaxDistance
+	local kept = rec and tonumber(rec.kept)
+	local low = wanted and distance ~= nil and distance < MAX_DISTANCE
 	return { shows = rows[1].value, distance = distance, asked = MAX_DISTANCE, switch = ns.Fork and ns.Fork.On("plateRange") and true or false,
-		wanted = wanted, capped = wanted and distance ~= nil and distance < MAX_DISTANCE }
+		wanted = wanted, capped = low and kept ~= nil and kept < MAX_DISTANCE and kept == distance or false,
+		applied = wanted and distance ~= nil and distance >= MAX_DISTANCE or false }
 end
 
 -- Asks the game for more than the range the switch asks for and reads back what it kept, then puts the value back:
@@ -128,6 +144,10 @@ end
 ns.OnLogin(Range.Apply)
 ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
 	if pending then Range.Apply() end
+end)
+-- The first loading screen of a session and a reload, not a zone change: the client puts its own distance back there.
+ns.RegisterEvent("PLAYER_ENTERING_WORLD", function(_, initialLogin, reloadingUi)
+	if initialLogin or reloadingUi then Range.Apply() end
 end)
 ns.On("SETTING_CHANGED", function(path)
 	if path == "fork.plateRange" or path == "qol.nameplateIcons" or path == "qol.questDB" or path == "fork" or path == "qol"

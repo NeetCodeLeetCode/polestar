@@ -438,6 +438,14 @@ SCN.rule("trip-quests-accepted",
 		end
 	end)
 
+SCN.rule("near-accept-not-level-capped",
+	"an accept the loaded guide lists in its next five steps is never left at its giver for its quest level: the guide takes it there in a moment, at the same level",
+	function(f)
+		if f.nearLeft and #f.nearLeft > 0 then
+			return ("auto-accept would leave an accept the guide takes within five steps for its level: %s"):format(table.concat(f.nearLeft, ", "))
+		end
+	end)
+
 SCN.rule("autopilot-asks-nothing",
 	"with Autopilot's hands off the toast and the cards that ask the player to choose stay quiet (a Hardcore character keeps the card)",
 	function(f)

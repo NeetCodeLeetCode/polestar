@@ -1863,6 +1863,80 @@ emit(seen)
 	assert_eq!(s["report"], json!(["nameplateShowEnemies", "1", "nameplateMaxDistance", "41", true]), "{s}");
 }
 
+// The report of a Tauren Druid showed "41 yd (client cap)" on a client that gives 60 yards: an older build had lent the
+// distance (a record of 41 stayed), and the client puts its own 41 back at a loading screen. The distance is asked for
+// again at login, at a reload and when the switch changes, and "client cap" is said only
+// when the game read back less than was asked for just now. The V key still stays off.
+#[test]
+fn the_plate_range_asks_for_the_distance_again_and_says_client_cap_only_when_the_game_kept_less() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+local cap = 60
+local cv = { nameplateShowEnemies = "1", nameplateMaxDistance = "41" }
+function GetCVar(n) return cv[n] end
+function SetCVar(n, v)
+	if n == "nameplateMaxDistance" then v = math.min(tonumber(v), cap) end
+	cv[n] = tostring(v)
+end
+local R = Q.PlateRange
+local function line()
+	for _, l in ipairs(Polestar.UI.Report.Details().lines) do if l:find("^Plates: ") then return l:match("^Plates: enemies %a+, (%d+ yd %b())") end end
+end
+local seen = {}
+-- a record an older build left: the distance was lent at 41 and the client keeps 60
+Polestar.DB().plateRange = { nameplateMaxDistance = { from = "41", left = "41" } }
+R.Apply()
+seen.again = cv.nameplateMaxDistance
+seen.againLine = line()
+-- the client puts its own 41 back at the first loading screen of the session
+cv.nameplateMaxDistance = "41"
+stub.fire("PLAYER_ENTERING_WORLD", true, false)
+seen.reset = cv.nameplateMaxDistance
+-- a value the player lowers later stays through the next loading screens
+cv.nameplateMaxDistance = "30"
+stub.fire("PLAYER_ENTERING_WORLD", false, false)
+seen.theirs = cv.nameplateMaxDistance
+seen.theirsLine = line()
+-- the V key stays off
+cv.nameplateShowEnemies = "0"
+R.Apply()
+seen.vOff = cv.nameplateShowEnemies
+-- a client that really caps at 41 says so
+Polestar.Set("fork.plateRange", false)
+cap = 41
+cv.nameplateMaxDistance = "20"
+Polestar.Set("fork.plateRange", true)
+seen.cap = cv.nameplateMaxDistance
+seen.capLine = line()
+-- a fight holds the write: the report says the value was not applied, not that the client caps it
+Polestar.Set("fork.plateRange", false)
+cap = 60
+cv.nameplateMaxDistance = "41"
+stub.inCombat = true
+Polestar.Set("fork.plateRange", true)
+seen.fightLine = line()
+stub.inCombat = false
+stub.fire("PLAYER_REGEN_ENABLED")
+seen.afterFight = line()
+emit(seen)
+"#,
+		"w.complete({ 783 })",
+	);
+	let s = &out[0];
+	assert_eq!(s["again"], json!("60"), "an old record does not stop the ask: {s}");
+	assert_eq!(s["againLine"], json!("60 yd (asked)"), "{s}");
+	assert_eq!(s["reset"], json!("60"), "the loading screen of a login asks again: {s}");
+	assert_eq!(s["theirs"], json!("30"), "the player's own lower value stays: {s}");
+	assert_eq!(s["theirsLine"], json!("30 yd (not applied)"), "{s}");
+	assert_eq!(s["vOff"], json!("0"), "{s}");
+	assert_eq!(s["cap"], json!("41"), "{s}");
+	assert_eq!(s["capLine"], json!("41 yd (client cap)"), "{s}");
+	assert_eq!(s["fightLine"], json!("41 yd (not applied)"), "{s}");
+	assert_eq!(s["afterFight"], json!("60 yd (asked)"), "{s}");
+}
+
 // FlareUI Nameplates keep Blizzard's UnitFrame at alpha 0 and draw their own holder over the base plate: holder >
 // root > box > health bar, with a hidden cast bar beside the box and the quest progress text ("3/8") in an overlay
 // under the box. The icon sits beside that health bar, and shows no second count while the overlay has one.

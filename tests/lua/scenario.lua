@@ -257,6 +257,33 @@ local function sample(S)
 		end
 		w.units.npc = was
 	end
+	-- Every accept the loaded guide lists in its next five steps (the live one's own aside) that auto-accept would still
+	-- leave at that giver's window (Engine.WantsQuest): "quest (why)". The guide takes each of them in a moment, so a
+	-- level cap on the early take only sends the player back (Tauren Druid 32: quest 1111, level 36, step 27 of 25).
+	f.nearLeft = {}
+	local ng, live = E.GetGuide and E.GetGuide(), E.GetLiveStep and E.GetLiveStep()
+	if ng and live and ng.steps then
+		local was = w.units.npc
+		local seen, k = {}, 0
+		for i = live + 1, #ng.steps do
+			local step = ng.steps[i]
+			if step and k < 5 then
+				k = k + 1
+				for _, a in ipairs(step.goals or {}) do
+					if a.t == "accept" and a.quest and a.npc and not seen[a.quest] and not a.optional and not a.group and not a.either
+							and not a.limit and not a.escort and not a.minLevel and not step.when then
+						seen[a.quest] = true
+						w.units.npc = w.npcGUID(a.npc)
+						if not E.WantsQuest("accept", a.quest) then
+							local why = tostring(E.AcceptRefusal(a.quest))
+							if why:find("too high", 1, true) then f.nearLeft[#f.nearLeft + 1] = ("%s (%s)"):format(tostring(a.quest), why) end
+						end
+					end
+				end
+			end
+		end
+		w.units.npc = was
+	end
 	-- The On the way list as the window reads it (Engine.GetWhileHereList with the switch on): each row's place on the
 	-- way ("now", "later", "off" or "none") and leg, which row is the held line, and what the row tells the player to do
 	-- (Core/WayVerdict.lua: "now", "pass", "later", "off" or "none").
