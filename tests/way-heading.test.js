@@ -1,6 +1,7 @@
 'use strict';
 // The On the way panel's heading in the Standard window names the goal the work is on the way to (Engine.WayTo), in the
-// main route's colour, as Atlas's card does (UI.WayHead, UI/OnTheWayList.lua): "On the way  ·  → Witchwing Talon". A long goal
+// main route's colour, as Atlas's card does (UI.WayHead, UI/OnTheWayList.lua): "On the way  ·  → Witchwing Talon"
+// ("->" in a face without "→", Theme.Arrow). A long goal
 // is cut at a word; one that cannot be cut, or no goal, leaves the label alone; the heading follows the arrow; with the
 // list switch off the panel keeps its old name.
 const { test } = require('node:test');
@@ -46,12 +47,14 @@ TO = "Witchwing Talon"; draw()
 TO = "Serena Bloodfeather"; Polestar.Fire("WAYPOINT_CHANGED"); stub.advance(0.1)
 out[5] = head()
 Polestar.Set("fork.onTheWayList", false); draw(); out[6] = head()
+out[7] = Polestar.Theme.Arrow((GF.here.Label:GetFont()))
 emit(out)`);
 	const label = out[3];
+	const arrow = out[6]; // "→" in a face that has it, "->" in the game font (Theme.Arrow)
 	assert.equal(label, 'On the way', 'no goal: the label alone');
-	assert.equal(out[0], `${label}  ·  → Witchwing Talon`);
-	assert.equal(out[1], `${label}  ·  → Kreenig Snarlsnout's…`, 'cut at a word');
+	assert.equal(out[0], `${label}  ·  ${arrow} Witchwing Talon`);
+	assert.equal(out[1], `${label}  ·  ${arrow} Kreenig Snarlsnout's…`, 'cut at a word');
 	assert.equal(out[2], label, 'a word too long to cut names no goal');
-	assert.equal(out[4], `${label}  ·  → Serena Bloodfeather`, 'the heading follows the arrow');
+	assert.equal(out[4], `${label}  ·  ${arrow} Serena Bloodfeather`, 'the heading follows the arrow');
 	assert.equal(out[5], "While you're here", 'with the list off the panel keeps its old name and names no goal');
 });

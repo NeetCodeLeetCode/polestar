@@ -92,7 +92,7 @@ fn the_line_slides_in_between_the_goals_and_then_a_click_points_the_arrow_a_righ
 	assert_eq!(out[0]["shown"], false, "nothing close by");
 	let shown = &out[1];
 	assert_eq!(shown["line"]["shown"], true);
-	assert_eq!(shown["line"]["label"], "On the way  \u{b7}  \u{2192} Young Wolf", "the panel's own label (One On the way list, on by default), then the goal the work is on the way to");
+	assert_eq!(shown["line"]["label"], "On the way  \u{b7}  -> Young Wolf", "the panel's own label (One On the way list, on by default), then the goal the work is on the way to");
 	assert_eq!(shown["line"]["text"], "Kill Kobold Vermin  8/10", "the row reads as the step's goal rows");
 	assert_eq!(shown["line"]["sub"], "Right on your way", "the One On the way list's words: step 2 is the guide's next stop");
 	assert_eq!(shown["line"]["dist"], "50 yd");

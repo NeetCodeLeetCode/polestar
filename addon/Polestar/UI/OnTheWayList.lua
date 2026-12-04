@@ -10,7 +10,7 @@
 --   UI.WayToken() -> token, why   the Theme token the On the way block wears (bar, rule, label, edge): the detour pink, always,
 --                                  with the list on (Course.Look "way", Core/Course/Colour.lua); the accent with it off
 --   UI.WayHeld(v) -> bool          the view is the row the arrow leads to, with Course.Colour saying the arrow is on a line
---   UI.WayHead(label, fold) -> text    the heading: the label, then "  ·  → GOAL", the goal the work is on the way to
+--   UI.WayHead(label, fold) -> text    the heading: the label, then "  ·  → GOAL" (the arrow is Theme.Arrow: "->" in a face without "→"), the goal the work is on the way to
 --                                  (Engine.WayTo), in the main route's colour; the label alone with no goal. fold: a function
 --                                  that sets the goal's name in the layout's case (Atlas's capitals) before it is cut
 --   UI.WayHeading(label) -> text   UI.WayHead with the list on, else the label as it is (the Standard window's panel)
@@ -87,7 +87,8 @@ function UI.WayHead(label, fold)
 	local r, g, b
 	if N and N.RGB then r, g, b = N.RGB("arrow") end
 	if not r then r, g, b = ns.Theme.Color("textDim") end
-	return ("%s  \194\183  |cff%02x%02x%02x\226\134\146 %s|r"):format(label, math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5), to)
+	-- The arrow of the face the text is drawn in (Theme.Arrow): the game font has no "→" and drew a box here.
+	return ("%s  \194\183  |cff%02x%02x%02x%s %s|r"):format(label, math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5), ns.Theme.Arrow(), to)
 end
 
 function UI.WayHeading(label)

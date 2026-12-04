@@ -1844,6 +1844,55 @@ function Theme.DotText(text, face)
 	return (text:gsub(Dot.CHAR, "-"))
 end
 
+-- Arrows ("→", "↔"): the enUS game font (FRIZQT__) has neither, and a face
+-- without a glyph draws a box (the On the way heading, 2026-12-04, client
+-- 1.60.1). One rule, as for "·": a string drawn in a face without the glyph
+-- shows its ASCII form ("->", "<->") instead, whoever set the text (Theme.Font
+-- strings; an edit box is left alone, its text is the player's or one they
+-- copy). The faces that have each glyph are listed from their cmaps (the
+-- bundled ones: tests/glyph-safe.test.js checks them); every other face, the
+-- game's and another addon's, gets the ASCII form, which every font has.
+-- Polestar's own text takes the arrow from Theme.Arrow, never a literal.
+Dot.GLYPHS = {
+	{ char = "\226\134\146", ascii = "->", faces = {
+		"inter-regular.ttf", "inter-medium.ttf", "inter-semibold.ttf",
+		"firasans-regular.ttf", "firasans-medium.ttf", "firasans-semibold.ttf",
+	} },
+	{ char = "\226\134\148", ascii = "<->", faces = {
+		"inter-regular.ttf", "inter-medium.ttf", "inter-semibold.ttf",
+	} },
+}
+for _, g in ipairs(Dot.GLYPHS) do
+	local set = {}
+	for _, file in ipairs(g.faces) do set[file] = true end
+	g.has = set
+end
+Theme.GLYPHS = Dot.GLYPHS
+Theme.ARROW_CHAR = Dot.GLYPHS[1].char
+Theme.ARROW_FACES = Dot.GLYPHS[1].has
+Dot.glyphLess = setmetatable({}, { __mode = "k" }) -- Theme.Font strings (not edit boxes)
+
+function Dot.faceFile(face)
+	if face == nil then face = Theme.FontSpec("body") end
+	local file = type(face) == "string" and face:match("([^\\/]+)$")
+	return file and file:lower()
+end
+
+-- `text` as drawn in `face` (nil: Polestar's): each arrow the face lacks as ASCII.
+function Theme.GlyphText(text, face)
+	if type(text) ~= "string" or not text:find("\226\134", 1, true) then return text end
+	local file = Dot.faceFile(face)
+	for _, g in ipairs(Dot.GLYPHS) do
+		if not (file and g.has[file]) then text = text:gsub(g.char, g.ascii) end
+	end
+	return text
+end
+
+-- -> "→" | "->": the arrow for text drawn in `face` (nil: Polestar's).
+function Theme.Arrow(face)
+	return Theme.GlyphText(Theme.ARROW_CHAR, face)
+end
+
 -- `text` as the game's tooltip font draws it (Theme.DotText), for a line
 -- Polestar adds to a game tooltip. -> text (nil and non-strings as given)
 function Theme.TipText(text)
@@ -2083,9 +2132,14 @@ local retextQueued = false
 -- is drawn as "-" (#4015), whoever set it (a join, a translation, a guide
 -- text). Not an edit box: the text there is the player's, or one they copy.
 function Dot.undo(fs)
-	if not Dot.less[fs] then return end
+	local dots, glyphs = Dot.less[fs], Dot.glyphLess[fs]
+	if not (dots or glyphs) then return end
 	local text = fs:GetText()
-	if type(text) == "string" and text:find(Dot.CHAR, 1, true) then fs:SetText((text:gsub(Dot.CHAR, "-"))) end
+	if type(text) ~= "string" then return end
+	local shown = text
+	if dots and shown:find(Dot.CHAR, 1, true) then shown = shown:gsub(Dot.CHAR, "-") end
+	if glyphs and fs.GetFont then shown = Theme.GlyphText(shown, (fs:GetFont())) end
+	if shown ~= text then fs:SetText(shown) end
 end
 
 local function paintFont(fs, role)
@@ -2104,7 +2158,9 @@ local function paintFont(fs, role)
 	if flat[fs] and flags then flags = flags:gsub("THICKOUTLINE", ""):gsub("OUTLINE", ""):gsub("^,+", ""):gsub(",+$", ""):gsub(",,+", ",") end
 	local changed = Theme.SetFace(fs, path, size, flags)
 	paintShadow(fs)
-	Dot.less[fs] = (not (fs.GetObjectType and fs:GetObjectType() == "EditBox") and not Theme.HasDot(path)) or nil
+	local editBox = fs.GetObjectType and fs:GetObjectType() == "EditBox"
+	Dot.less[fs] = (not editBox and not Theme.HasDot(path)) or nil
+	Dot.glyphLess[fs] = (not editBox) or nil
 	-- Its text again only after a new font (the string it drew stays as it was otherwise).
 	if changed then textAgain(fs) end
 	Dot.undo(fs)
