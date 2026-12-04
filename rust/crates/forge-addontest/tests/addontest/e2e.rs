@@ -347,7 +347,7 @@ fn the_map_page_gathers_every_map_setting_from_its_modules_into_the_declared_tab
 	assert_eq!(
 		out["sections"],
 		json!({
-			"Guide & quests": ["Guide", "Quest markers"],
+			"Guide & quests": ["Guide", "Quest markers", "Quest mob marker"],
 			"Rares, travel & zones": ["Rares and treasures", "Dungeons and travel", "NPC services", "Zones and coordinates"],
 		})
 	);
@@ -366,6 +366,11 @@ fn the_map_page_gathers_every_map_setting_from_its_modules_into_the_declared_tab
 			"qol.guideHighlight",
 			"qol.lowLevelQuests",
 			"qol.mapObjectives",
+			"qol.markColour",
+			"qol.markFrame",
+			"qol.markGlow",
+			"qol.markIcon",
+			"qol.markPulse",
 			"qol.minimapObjectives",
 			"qol.objectiveAreaAlpha",
 			"qol.objectiveSpots",
