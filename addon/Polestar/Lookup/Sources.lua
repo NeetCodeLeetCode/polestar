@@ -550,6 +550,36 @@ function Lookup.OfferBlock(q, p)
 	return nil
 end
 
+-- OfferBlock for quest `id` by its Codex record. nil too when the Codex has no record: nothing is known against it, and
+-- the guide's own data stands.
+function Lookup.OfferBlockOf(id)
+	local rec = ns.Codex and ns.Codex.Quest and ns.Codex.Quest(id)
+	if not rec then return nil end
+	return Lookup.OfferBlock(rec, Lookup.PlayerInfo())
+end
+
+-- The facts behind an offer of quest `id`, as one plain line for the routing report: whether it is handed in, in the log
+-- or not taken, its level against the player's, each prerequisite as handed in, in the log or not done, and what the
+-- one offer rule (OfferBlock) says. A quest the Codex has no record of says so. No names of the player.
+function Lookup.OfferFacts(id)
+	local K = ns.Compat
+	local rec = ns.Codex and ns.Codex.Quest and ns.Codex.Quest(id)
+	local state = K.IsQuestCompleted(id) and "handed in" or K.IsOnQuest(id) and "in the log" or "not taken"
+	if not rec then return ("quest %s: %s, no Codex record"):format(tostring(id), state) end
+	local p = Lookup.PlayerInfo()
+	local pre = {}
+	local function mark(list, tag)
+		for _, x in ipairs(list or {}) do
+			pre[#pre + 1] = ("%d %s%s"):format(x, K.IsQuestCompleted(x) and "handed in" or K.IsOnQuest(x) and "in the log" or "not done", tag)
+		end
+	end
+	mark(rec.pre, "")
+	mark(rec.preAny, " (one of them is enough)")
+	local why = Lookup.OfferBlock(rec, p)
+	return ("quest %s: %s · level %s from %s, you are %d · prerequisites: %s · the rule: %s"):format(tostring(id), state, tostring(rec.level or "?"),
+		tostring(rec.minLevel or 1), p.level, #pre > 0 and table.concat(pre, ", ") or "none", why and ("shut, " .. why) or "open")
+end
+
 -- Unfinished prerequisites: all of `pre` plus one of `preAny` unless one is done.
 local function openPrereqs(q)
 	local C = Codex()

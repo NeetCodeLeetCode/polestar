@@ -45,11 +45,13 @@ local here = {}
 for _, v in ipairs(E.GetWhileHereList()) do
 	if v.here == "take" then here[#here + 1] = { quest = v.index, text = v.hereText, sub = v.hereSub } end
 end
-emit({ here = here })`;
+Polestar.Codex = Polestar.Codex or {}
+Polestar.Codex.Quest = function(id) if id == 70 then return quest end end
+emit({ here = here, facts = Polestar.Lookup.OfferFacts(70) })`;
 
 const run = (o) => {
 	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: script(o) }).emitted[0];
-	return { here: Array.isArray(out.here) ? out.here : Object.values(out.here || {}) };
+	return { here: Array.isArray(out.here) ? out.here : Object.values(out.here || {}), facts: out.facts };
 };
 
 test("a dungeon quest you can take now shows as a pick-up line at its giver, naming the dungeon", () => {
@@ -90,4 +92,13 @@ test("a quest of the other side, or a holiday's, is not offered", () => {
 	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, faction: 'H' }).here.length, 0, 'the other faction');
 	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, holiday: true }).here.length, 0, 'a holiday quest');
 	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, faction: 'A' }).here.length, 1, 'own side still offered');
+});
+
+test('the report says why a quest is shut: its chain, the log and the rule (Lookup.OfferFacts)', () => {
+	const shut = run({ on: true, level: 20, floor: 28, minLevel: 18, needs: true, held: true }).facts;
+	assert.match(shut, /quest 70: not taken · level [^ ]+ from 18, you are 20/);
+	assert.match(shut, /prerequisites: 71 in the log/);
+	assert.match(shut, /the rule: shut, pre/);
+	const open = run({ on: true, level: 20, floor: 28, minLevel: 18 }).facts;
+	assert.match(open, /prerequisites: none · the rule: open/);
 });

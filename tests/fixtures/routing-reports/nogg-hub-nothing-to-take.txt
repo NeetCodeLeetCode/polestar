@@ -1,0 +1,96 @@
+Polestar routing report
+Arrow source: a trip: Next stop to Sovik · started 0:12 ago
+Arrow target: Sovik · Orgrimmar (map 1454 @75.40,25.30 live) · 5 yd straight, 1 s (0:01) by the travel planner · step 14 (guide step 25) (manual)
+Arrow state: arrived · 5 yd to the next point of its route
+Guide goal: step 14 (guide step 25) goal 1 (accept, quest 1110) · Accept “Rocket Car Parts” · Thousand Needles (map 1441 @77.67,77.21 live) · 8319 yd straight, 603 s (10:03) by the travel planner
+The arrow is NOT on the guide's goal · the arrow's target is 602 s nearer than the guide's goal by the travel planner
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: a trip: Next stop to Sovik, started 0:12 ago · THE ARROW FOLLOWS THIS
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: none
+Arrow chain 4, an On the way line the arrow took: none
+Arrow chain 5, the guide's own goal: step 14 (guide step 25) goal 1 (accept, quest 1110)
+Trip: Next stop to Sovik · ends on arrival · also on Back to the guide, or any other target the arrow takes
+Trip started: 0:12 ago
+Trip target: Sovik · Orgrimmar (map 1454 @75.40,25.30 live) · 5 yd straight, 1 s (0:01) by the travel planner
+Guide window banner: trip
+Arrow changes, oldest first (the last 16 kept):
+  21:59:14 (12:36 ago) · the guide's own next goal · Accept “Rocket Car Parts” · Thousand Needles (map 1441 @77.67,77.21 live) · step 14 (guide step 25) goal 1 · because the guide moved to step 25 after the guide changed: from no guide to forever/horde/30-40/02-thousand-needles, the addon on its own, from Core/Engine.lua:25179 · set by the addon on its own via Nav/ArrowLog.lua:145 OnT...
+  22:08:08 (3:35 ago) · a trip: Next stop to Nogg · Nogg · Orgrimmar (map 1454 @75.70,25.20 live) · step 14 (guide step 25) · because a trip started: Next stop to Nogg · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  22:11:31 (12 s ago) · a trip: Next stop to Sovik · Sovik · Orgrimmar (map 1454 @75.40,25.30 live) · step 14 (guide step 25) · because a trip started: Next stop to Sovik · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+Who moved things: guide changes: 1 by the addon on its own · step changes: 1 by the addon on its own
+Guide changes, oldest first (the last 16 kept):
+  21:59:10 (12:36 ago) · from no guide to forever/horde/30-40/02-thousand-needles · the addon on its own via Core/Engine.lua:25179
+Step changes, oldest first (the last 16 kept):
+  21:59:10 (12:36 ago) · forever/horde/30-40/02-thousand-needles: no step to guide step 25 · the addon on its own via Core/Engine.lua:13074 < Core/Engine.lua:13271 < Core/Engine.lua:25180
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is off
+Next stop: on · Autopilot on · level-range guide yes · places shown: 15
+Next stop latest look: 19 s ago · no card: staying here pays the most
+Next stop guide check: the guide's own arrow is 603 s away; the card stays quiet when it is under 300 s
+Next stop trip: to Sovik · started 0:12 ago · from the card shown 3:35 ago
+Next stop weighed when the card showed (3:35 ago) · level 32 · standing at no hub with quests · 2 players · dungeons skip · 20 places built, 16 ranked
+  1. Orgrimmar (zone) · trip 244 s + work 480 s = 12.1 min · 2 quests · 16.0% of a level · 1.33% a minute · chosen: 1.33 a minute is 1.5 times the 0.88 a minute of staying here, and leaving needs 1.5 times
+  2. going on: Thousand Needles & Desolace and the log's quests here · trip 712 s + work 5280 s = 99.9 min · 22 quests · 88.1% of a level · 0.88% a minute · stay: pays 0.88 a minute; the best other place needs 1.5 times that (1.32 a minute) to pull you away
+  3. Alterac Mountains (zone) · trip 829 s + work 1680 s = 41.8 min · 7 quests · 29.4% of a level · 0.70% a minute · lost: 0.70 a minute against the best's 1.33 (53%)
+  4. Ashenvale (zone) · trip 281 s + work 240 s = 8.7 min · 1 quest · 5.6% of a level · 0.64% a minute · lost: 0.64 a minute against the best's 1.33 (49%)
+  and 6 more ranked below
+Next stop weighed in the latest look (19 s ago) · level 32 · standing at Nogg · 2 players · dungeons skip · 22 places built, 17 ranked
+  1. Nogg (hub, in Orgrimmar) · trip 0 s + work 480 s = 8.0 min · 2 quests · 16.0% of a level · 2.00% a minute · chosen: staying here; the best other place, Borstan, pays 2.61 a minute, under 1.5 times the 2.00 of staying
+  2. Borstan (hub, in Orgrimmar) · trip 53 s + work 240 s = 4.9 min · 1 quest · 12.8% of a level · 2.61% a minute · lost: 2.61 a minute, and leaving needs 1.5 times the 2.00 of staying, 3.00
+  3. Ashenvale (zone) · trip 172 s + work 240 s = 6.9 min · 1 quest · 5.6% of a level · 0.81% a minute · lost: 0.81 a minute, and leaving needs 1.5 times the 2.00 of staying, 3.00
+Course: log on, claims on (one planner at a time holds the arrow)
+Course head: trip (trip), 12 s ago, Next stop: the next pick-up
+Course standing: forever/horde/30-40/02-thousand-needles is in at level 32 (guide levels 30 to 34), leads here: elsewhere
+Course decisions: the last 4, newest first (the log keeps 32)
+  22:11:31 trip trip done place: Next stop: the next pick-up
+      wrote: nothing more
+  22:11:43 aim kept: the trip planner holds the arrow (297 polls in a row)
+  22:08:08 trip trip done place: Next stop went by itself (Autopilot, hands off)
+      wrote: nothing more
+  22:07:55 aim kept: no objective lines to weigh (759 polls in a row)
+Step reorder: off
+Take nearby objectives: on · up to 15 s of extra walking · the trip planner holds the arrow (0 s ago)
+Arrow follows: a trip: Next stop to Sovik
+Level pace: level 32, 52.0% into it · 0 XP/h now, 0 for the session · 5.2% rested
+Session: 12:36 long · 0 XP · 0 quests · 0 kills · 311:51 a level so far
+On the way: 6 While you're here candidates, 0 from steps the route passed · passed quests on the way on · flight step shown on
+On the way rows: 2 · Take nearby objectives on · up to 15 s of extra walking
+  quest 2842 (take) · 5 yd · not weighed · the arrow is not on it: it did not weigh this line in its last poll (a kind it does not take, or a line it rests)
+  quest 95697 (take) · 370 yd · not weighed · the arrow is not on it: it did not weigh this line in its last poll (a kind it does not take, or a line it rests)
+Advice: on · 1 in the log: 1 taken, 0 skipped, 0 timed out, 0 let go, 0 replaced, 0 open
+Advice 1, 3:35 ago: course from nextstop, reason pays (ratio 1.50), place zone:1454, the guide's stop step 25 goal 1, 712 s away, 3 stops, words shown · take after 0 s
+Build stamp: c7a6ae877
+Finished quests: 332 · ids and ranges
+  2, 23-25, 27-28, 30-31, 216, 235, 356, 421-425, 429-430, 435, 437-441, 447, 449-451,
+  477-479, 481-482, 493, 496, 498-499, 501-502, 516, 527-529, 546, 549, 742-753, 755, 757,
+  761, 763-769, 771-773, 775-776, 780-781, 819, 824, 832-833, 843-846, 848-853, 855, 858,
+  860-861, 863, 865, 867, 869-872, 875-883, 885-887, 890-896, 898-903, 905-906, 908-909,
+  914, 959, 962, 1013-1014, 1058, 1087-1088, 1098, 1130-1131, 1149-1150, 1358-1359, 1483,
+  1486-1487, 1489-1492, 1656, 1918, 3094, 3221, 3261, 3281, 3366, 3369, 3376, 3921-3923,
+  4542, 4767, 4770, 4821, 4841, 4865, 4881, 4904, 4921, 4966, 5041, 5052, 5062, 5064, 5147,
+  5151, 5722-5730, 5761, 5881, 5922, 5930, 5932, 6002, 6126, 6301, 6361-6364, 6382-6383,
+  6441, 6462, 6482, 6503, 6541, 6544, 6561, 6563-6565, 6621, 6641, 6921-6922, 6981, 76156,
+  79007, 79192, 79974-79976, 79980, 91920-91921, 92401, 92421-92422, 92706, 95189, 95204,
+  95216, 95805, 95883-95885, 95981, 95998, 96031, 96047, 96050, 96056, 96101, 96130, 96259,
+  96261, 96294, 96604-96608, 96626-96630, 96634, 96638, 96646, 96652, 96655-96656,
+  96658-96659, 96661, 97003, 97250, 97253, 97288-97292, 97485, 97538, 97903-97904, 97906,
+  97908, 97919-97920, 97922, 97924, 97931-97932, 97934, 97936, 97942-97943, 97946, 97949,
+  97955-97956, 97958, 97960, 97965, 97967, 97969, 97971, 98069-98070, 98093-98094,
+  98251-98252, 98289, 98340-98342, 98362, 98393-98394, 98396-98397, 98404-98405, 98424,
+  98427, 98430, 98731, 98738-98739, 99079-99082, 99101, 99108, 99156, 99411, 99582
+Polestar 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
+Tauren Druid · level 32 (51%) · Horde
+Guide: Thousand Needles & Desolace (forever/horde/30-40/02-thousand-needles) · pack Polestar Gui...
+Step 14 of 47 (guide step 25): Mirage Raceway
+[>] Accept “Rocket Car Parts” · quest 1110 · npc 4452 · map 1441 @77.67,77.21 live
+[ ] Accept “Hemet Nesingwary” · quest 5762 · npc 4452 · map 1441 @77.67,77.21 live
+Arrow: Sovik · 5 yd · a trip: Next stop to Sovik map 1454 @75.40,25.30 live
+Where: Orgrimmar, Valley of Honor · map 1454 @75.71,25.04 live · z 29 · height zero
+While here: Take “Chief Engineer Scooty” from Sovik: saves a trip back · quest 2842 · flight path · 5 yd; Take “Changing Tastes” from Borstan: saves a trip back · quest 95697 · flight path · 370 yd · radius 180 yd · hand-ins 20 s · 6 candidates
+Errors: none
+Quest log 22/40: 6504 0/3, 96988 0/1, 96986 0/1, 93680 0/1, 2841 0/2, 532 0/4, 567 3/4, 547 0/1, 544 0/4, 1221 0/4, 1109 0/1, 1102 0/1, 1049 0/1, 6393 0/1, 6381 0/1, 86576 0/1, 6282 0/4, 629 0/1, 5...
+Log:
+> 22:11:11 auto-accept left 2841 (gossip 3412): no accept here after step 25
+> 22:11:13 auto-accept left 2841 (detail 3412): no accept here after step 25
+> 22:11:16 auto-accept left 2841 (gossip 3412): no accept here after step 25
+> 22:11:24 auto-accept left 2841 (gossip 3412): no accept here after step 25
+> 22:11:25 auto-accept left 2841 (detail 3412): no accept here after step 25
