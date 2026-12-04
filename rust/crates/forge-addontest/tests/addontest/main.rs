@@ -626,6 +626,8 @@ mod ui_arrow_colour;
 mod ui_card;
 #[path = "ui-card-gate.rs"]
 mod ui_card_gate;
+#[path = "cozy-bag-offer.rs"]
+mod cozy_bag_offer;
 #[path = "ui-dungeon-offer.rs"]
 mod ui_dungeon_offer;
 #[path = "ui-dungeons.rs"]

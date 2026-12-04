@@ -68,5 +68,6 @@ and the page row to `settings-controls.json`.
 | killPing | A quiet ping, with a pulse of the skull, once per quest kill target the aim lands on; at most once a second, never in a fight | `Quests/KillMark.lua` |
 | questPath | Route icons in the quest log and the tracker: on route, later, dungeon, off route, skip (`docs/QUEST-PATH.md`) | `Quests/QuestPathMarks.lua`; `QuestPath.Owns` in `Quests/KeptFor.lua` and `Quests/QuestGuides.lua` |
 | spellVerdict | The new spells card has an OK button and a Train now or Wait line, from your money, the guide's next training stop and the nearest class trainer | `UI/SpellVerdict.lua`, called from `SC.LevelModel` in `UI/SpellCards.lua` |
+| cozyBag | One card at level 27 for a Horde character that recommends the Cozy Sleeping Bag chain (3% XP for the rest of the leveling), with Ask me later at 30, 33 and 36 and Never ask me again | `UI/CozyBagOffer.lua` |
 | bankWarn | A row line and one notice when the live step or one of the next three needs an item that is in your bank and not in your bags (`docs/BANK-WARN.md`) | `BankWarn.Line` in `UI.GoalSubline` (`UI/UI.lua`); `Core/BankWarn.lua` |
 | bestSettings | The Best settings row on the page: Autopilot on and every lever of `FX.LEVERS` in force, in one click (`docs/FASTEST-XP.md`) | `FX.Best` (Core/FastestXP.lua), the row in `Polestar_Options/UI/ForkFeatures.lua` |
