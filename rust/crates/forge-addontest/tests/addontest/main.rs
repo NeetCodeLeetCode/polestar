@@ -297,6 +297,8 @@ mod engine_vendor;
 mod engine_via_steps;
 #[path = "engine-wait.rs"]
 mod engine_wait;
+#[path = "engine-way-owned.rs"]
+mod engine_way_owned;
 #[path = "engine-waypoint-keys.rs"]
 mod engine_waypoint_keys;
 #[path = "engine-when.rs"]
@@ -742,5 +744,3 @@ mod ui_window_drag;
 mod ui_zoneart;
 #[path = "where.rs"]
 mod where_;
-#[path = "engine-way-owned.rs"]
-mod engine_way_owned;
