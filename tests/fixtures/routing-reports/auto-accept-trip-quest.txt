@@ -1,0 +1,54 @@
+Polestar routing report
+Arrow source: a trip: Next stop to Sovik · started 0:12 ago
+Arrow target: Sovik · Orgrimmar (map 1454 @75.40,25.30 live) · 5 yd straight, 1 s (0:01) by the travel planner · step 14 (guide step 25) (manual)
+Arrow state: arrived · 5 yd to the next point of its route
+Guide goal: step 14 (guide step 25) goal 1 (accept, quest 1110) · Accept “Rocket Car Parts” · Thousand Needles (map 1441 @77.67,77.21 live) · 8319 yd straight, 603 s (10:03) by the travel planner
+The arrow is NOT on the guide's goal · the arrow's target is 602 s nearer than the guide's goal by the travel planner
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: a trip: Next stop to Sovik, started 0:12 ago · THE ARROW FOLLOWS THIS
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: none
+Arrow chain 4, an On the way line the arrow took: none
+Arrow chain 5, the guide's own goal: step 14 (guide step 25) goal 1 (accept, quest 1110)
+Trip: Next stop to Sovik · ends on arrival · also on Back to the guide, or any other target the arrow takes
+Trip started: 0:12 ago
+Trip target: Sovik · Orgrimmar (map 1454 @75.40,25.30 live) · 5 yd straight, 1 s (0:01) by the travel planner
+Guide window banner: trip
+Arrow changes, oldest first (the last 16 kept):
+  21:59:14 (12:36 ago) · the guide's own next goal · Accept “Rocket Car Parts” · Thousand Needles (map 1441 @77.67,77.21 live) · step 14 (guide step 25) goal 1 · because the guide moved to step 25 after the guide changed: from no guide to forever/horde/30-40/02-thousand-needles, the addon on its own, from Core/Engine.lua:25179 · set by the addon on its own via Nav/ArrowLog.lua:145 OnT...
+  22:08:08 (3:35 ago) · a trip: Next stop to Nogg · Nogg · Orgrimmar (map 1454 @75.70,25.20 live) · step 14 (guide step 25) · because a trip started: Next stop to Nogg · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  22:11:31 (12 s ago) · a trip: Next stop to Sovik · Sovik · Orgrimmar (map 1454 @75.40,25.30 live) · step 14 (guide step 25) · because a trip started: Next stop to Sovik · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+Who moved things: guide changes: 1 by the addon on its own · step changes: 1 by the addon on its own
+Guide changes, oldest first (the last 16 kept):
+  21:59:10 (12:36 ago) · from no guide to forever/horde/30-40/02-thousand-needles · the addon on its own via Core/Engine.lua:25179
+Step changes, oldest first (the last 16 kept):
+  21:59:10 (12:36 ago) · forever/horde/30-40/02-thousand-needles: no step to guide step 25 · the addon on its own via Core/Engine.lua:13074 < Core/Engine.lua:13271 < Core/Engine.lua:25180
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is off
+Next stop: on · Autopilot on · level-range guide yes · places shown: 15
+Next stop trip: to Sovik · started 0:12 ago · from the card shown 3:35 ago
+Course: log on, claims on (one planner at a time holds the arrow)
+Course head: trip (trip), 12 s ago, Next stop: the next pick-up
+Course standing: forever/horde/30-40/02-thousand-needles is in at level 32 (guide levels 30 to 34), leads here: elsewhere
+Course decisions: the last 4, newest first (the log keeps 32)
+  22:11:31 trip trip done place: Next stop: the next pick-up
+      wrote: nothing more
+  22:11:43 aim kept: the trip planner holds the arrow (297 polls in a row)
+  22:08:08 trip trip done place: Next stop went by itself (Autopilot, hands off)
+      wrote: nothing more
+  22:07:55 aim kept: no objective lines to weigh (759 polls in a row)
+Step reorder: off
+Autopilot: customized · changed by hand since the mode wrote them: behavior.stepReorder
+Polestar 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
+Tauren Druid · level 32 (51%) · Horde
+Guide: Thousand Needles & Desolace (forever/horde/30-40/02-thousand-needles) · pack Polestar Gui...
+Step 14 of 47 (guide step 25): Mirage Raceway
+[>] Accept “Rocket Car Parts” · quest 1110 · npc 4452 · map 1441 @77.67,77.21 live
+Arrow: Sovik · 5 yd · a trip: Next stop to Sovik map 1454 @75.40,25.30 live
+Where: Orgrimmar, Valley of Honor · map 1454 @75.71,25.04 live · z 29 · height zero
+Errors: none
+Quest log 22/40: 6504 0/3, 96988 0/1, 96986 0/1, 93680 0/1, 2841 0/2, 532 0/4, 567 3/4, 547 0/1, 544 0/4, 1221 0/4, 1109 0/1, 1102 0/1, 1049 0/1, 6393 0/1, 6381 0/1, 86576 0/1, 6282 0/4, 629 0/1, 5...
+Log:
+> 22:11:11 auto-accept left 2841 (gossip 3412): no accept here after step 25
+> 22:11:13 auto-accept left 2841 (detail 3412): no accept here after step 25
+> 22:11:16 auto-accept left 2841 (gossip 3412): no accept here after step 25
+> 22:11:24 auto-accept left 2841 (gossip 3412): no accept here after step 25
+> 22:11:25 auto-accept left 2841 (detail 3412): no accept here after step 25

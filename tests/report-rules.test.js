@@ -159,3 +159,16 @@ test('the same offer with its prerequisite handed in breaks no rule', () => {
 	const text = read('hearts-of-zeal-prerequisite-in-log.txt').replace('1109 0/1, ', '').replace('  2, 23-25,', '  2, 1109, 23-25,');
 	assert.deepEqual(lintReport(text).filter((f) => f.rule === 'no-offer-before-prerequisite'), []);
 });
+
+test('auto-accept leaving Rig Wars at Nogg while a Next stop trip led the arrow there breaks auto-accept-takes-trip-quest', () => {
+	// The user's report of 2026-12-04 (build c7a6ae877, Orgrimmar, level 32): the trip to Nogg for quest 2841 ended with
+	// five "no accept here" lines. The rule reads the giver from forever-db/data/quest_start.jsonl.
+	const faults = lintReport(read('auto-accept-trip-quest.txt')).filter((f) => f.rule === 'auto-accept-takes-trip-quest');
+	assert.equal(faults.length, 5, JSON.stringify(faults));
+	assert.match(faults[0].msg, /quest 2841 at Nogg \(npc 3412\) while the Next stop trip led the arrow there/);
+});
+
+test('the same refusals with no trip to that giver break no rule', () => {
+	const text = read('auto-accept-trip-quest.txt').replace('a trip: Next stop to Nogg', 'a trip: Next stop to Borstan');
+	assert.deepEqual(lintReport(text).filter((f) => f.rule === 'auto-accept-takes-trip-quest'), []);
+});

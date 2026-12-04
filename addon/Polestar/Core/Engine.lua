@@ -24769,9 +24769,16 @@ function Engine.WantsQuest(verb, questID, span)
 	end
 	useActive()
 	if not found and (verb == "turnin" or verb == "direct") then found = Own.hereWants(questID, "turnin") end
-	if not found and verb == "accept" then found = Own.aheadWants(questID) or Own.hereWants(questID, "take") or Own.retakeWants(questID) end
+	if not found and verb == "accept" then found = ns.AcceptAllow.Wants(questID) end
 	return found
 end
+
+-- The guides' feeds of the accept allow list (Core/AcceptAllow.lua): the loaded guide's and a later guide's accepts at
+-- this NPC, a While-you're-here pick-up line (a dungeon's too), and a quest kept from an earlier guide. Other
+-- features feed it too (Nav.StartTrip's `gives`).
+ns.AcceptAllow.Feed("guide", function(q) return Own.aheadWants(q) end)
+ns.AcceptAllow.Feed("here", function(q) return Own.hereWants(q, "take") end)
+ns.AcceptAllow.Feed("kept", function(q) return Own.retakeWants(q) end)
 
 -- Why auto-accept leaves quest q, offered by the NPC whose window is open
 -- (Automation's debug log): nil when Engine.WantsQuest("accept", q) holds.
@@ -24779,7 +24786,7 @@ end
 function Engine.AcceptRefusal(questID)
 	if not questID or questID == 0 then return "no quest id" end
 	if Engine.WantsQuest("accept", questID) then return nil end
-	local _, why = Own.aheadWants(questID)
+	local _, why = ns.AcceptAllow.Wants(questID)
 	return why or "not wanted"
 end
 

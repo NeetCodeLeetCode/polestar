@@ -558,11 +558,13 @@ local function inInstance()
 end
 
 -- `t`: what Nav.SetTarget just returned; `name`: the place, said on arrival;
--- `label`: what it is ("Repair", "Dungeon"). -> the trip, or nil when `t`
--- is not the arrow's own waypoint.
-function Nav.StartTrip(t, name, label, ends)
+-- `label`: what it is ("Repair", "Dungeon"). `gives`: a trip to a quest giver says which quests it came for,
+-- { npc = the giver's id (optional), quests = { id, ... } }: auto-accept takes those at that giver (the "trip" feed of
+-- ns.AcceptAllow). -> the trip, or nil when `t` is not the arrow's own waypoint.
+function Nav.StartTrip(t, name, label, ends, gives)
 	if not (t and Nav.IsOverride() and target == t) then return nil end
-	trip = { target = t, name = name or t.label, label = label, ends = (ends == "instance" or ends == "owner") and ends or "arrive", inside = inInstance() }
+	trip = { target = t, name = name or t.label, label = label, ends = (ends == "instance" or ends == "owner") and ends or "arrive", inside = inInstance(),
+		gives = gives }
 	ns.Fire("NAV_TRIP", trip)
 	return trip
 end

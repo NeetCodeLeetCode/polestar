@@ -406,6 +406,14 @@ SCN.rule("no-offer-before-prerequisite",
 		end
 	end)
 
+SCN.rule("trip-quests-accepted",
+	"a trip to a giver for quests: auto-accept takes each quest the trip came for at that giver, when the one offer rule allows it",
+	function(f)
+		if f.tripLeft and #f.tripLeft > 0 then
+			return ("auto-accept would leave a quest the trip came for: %s"):format(table.concat(f.tripLeft, ", "))
+		end
+	end)
+
 SCN.rule("autopilot-asks-nothing",
 	"with Autopilot's hands off the toast and the cards that ask the player to choose stay quiet (a Hardcore character keeps the card)",
 	function(f)
