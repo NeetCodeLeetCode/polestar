@@ -6,8 +6,8 @@
 //
 //   node tools/guide-order.js [--guide TEXT] [--all] [--lua FILE] [--md FILE] [--json FILE]
 //
-// Only the guides the scenario simulator showed faster are written (tools/lib/guide-order/sim-verdicts.json); --all
-// writes every guide with a candidate.
+// Only the guides the scenario simulator showed faster are written (tools/lib/guide-order/sim-verdicts.json), plus the
+// step moves of tools/guide-order-sweep.js that it proved (moves-verdicts.json); --all writes every guide with a candidate.
 //
 // With no output option it prints the report. The overlay is the fork's: Forge's guides stay as written.
 
@@ -25,12 +25,13 @@ function main(argv) {
 	const { opts, error } = parseArgs(argv, { flags: ['--all'], options: ['--guide', '--lua', '--md', '--json'] });
 	if (error) throw new Error(error);
 	if (opts.help) return console.log(USAGE);
+	const guides = loadCompiled();
 	const result = analyse({
-		guides: loadCompiled(),
+		guides,
 		ref: loadRef(),
 		only: opts.guide ? (g) => g.id.includes(opts.guide) : null,
 	});
-	if (!opts.all) shipped(result);
+	if (!opts.all) shipped(result, guides);
 	if (opts.lua) fs.writeFileSync(opts.lua, lua(result));
 	if (opts.json) fs.writeFileSync(opts.json, `${JSON.stringify(result, null, '\t')}\n`);
 	if (opts.md) fs.writeFileSync(opts.md, markdown(result));

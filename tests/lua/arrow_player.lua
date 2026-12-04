@@ -848,6 +848,11 @@ function ARROW.run(o)
 		end
 		local g = E.GetGuide()
 		if not g then m.left = "no guide"; break end
+		-- oneGuide: play the opening guide to its end and stop where the next guide loads (a guide against its own change).
+		if o.oneGuide then
+			m.firstGuide = m.firstGuide or g.id
+			if g.id ~= m.firstGuide then m.endedBy = "guide"; break end
+		end
 		if G ~= g then dropPasses(); learn(g); fillLog() end
 		local wp = E.GetWaypoint()
 		if not wp then

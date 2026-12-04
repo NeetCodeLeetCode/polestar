@@ -167,6 +167,8 @@ mod engine_guide_end;
 mod engine_guide_order;
 #[path = "engine-guide-order-sim.rs"]
 mod engine_guide_order_sim;
+#[path = "engine-guide-order-sweep.rs"]
+mod engine_guide_order_sweep;
 #[path = "engine-heights.rs"]
 mod engine_heights;
 #[path = "engine-held-quests.rs"]
