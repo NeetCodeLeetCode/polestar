@@ -1062,7 +1062,7 @@ local function syncNote()
 	if now - noteAt < NOTE_EVERY and onEta == noteEta then return end
 	noteAt = now
 	local W = ns.WayVerdict
-	local text
+	local _, text
 	if W then _, text = W.ArrowNote() end -- (`W and f()` would keep one value only)
 	if text == noteText and onEta == noteEta then return end
 	noteText, noteEta = text, onEta
