@@ -19535,7 +19535,7 @@ Own.autoChain, Own.autoChainKey = {}, nil -- the world points of the guide's ste
 -- What the last poll of the arrow that takes objectives weighed and decided, for the routing report (Engine.RoutingState):
 -- n lines (quest, value, score, secs by line), the best path's first line, score, extra seconds and its score
 -- after a later stop, the held line's index, and `why`: what it did, in words, as of `at`. Reused, never rebuilt.
-Own.autoLast = { n = 0, quest = {}, id = {}, value = {}, score = {}, secs = {}, work = {} }
+Own.autoLast = { n = 0, quest = {}, id = {}, value = {}, score = {}, secs = {}, work = {}, allow = {} }
 function Own.autoNote(why, took)
 	local last = Own.autoLast
 	last.why, last.at = why, GetTime()
@@ -19768,7 +19768,8 @@ end
 --   e.wayLeg   the leg (Plan.leg: 0 now, k after the guide's k-th next stop), or nil
 --   e.wayTo    for "later": the goal of the guide's stop the leg leads on to (Own.autoGG), or false at the last one
 --              and for a line that is that stop itself
--- A change of any line's way or leg asks the list to draw again (WHILE_HERE_CHANGED, the On the way list only).
+-- A change of any line's way or leg asks the list to draw again (WHILE_HERE_CHANGED, the On the way list only), and a
+-- change of the seconds a line's row says, its way and leg the same, asks the window alone to (WHILE_HERE_SECS).
 -- Allocation-free.
 Own.wayPoll = 0 -- counts the weighs: each line shown at a weigh carries its count (e.wayAt), so Own.wayFresh finds one added since
 function Own.hereWay(Plan, n)
@@ -19777,6 +19778,7 @@ function Own.hereWay(Plan, n)
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
 		e.wasWay, e.wasLeg, e.wayAt = e.way, e.wayLeg, Own.wayPoll
+		e.wasSecs = e.waySecs and math.floor(e.waySecs + 0.5) or nil -- the seconds the row says (Own.waySub)
 		e.way, e.waySecs, e.wayLeg, e.wayTo = nil, nil, nil, nil
 	end
 	for i = 1, n do
@@ -19789,9 +19791,11 @@ function Own.hereWay(Plan, n)
 			e.wayTo = to ~= e.goal and to or false
 		end
 	end
+	local secs = false
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
 		if e.way ~= e.wasWay or e.wayLeg ~= e.wasLeg then moved = true end
+		if e.way and e.way == e.wasWay and e.waySecs and math.floor(e.waySecs + 0.5) ~= e.wasSecs then secs = true end
 	end
 	-- The arrow took a line or let one go since the last weigh: the held row leads the list (Own.wayRank).
 	local held = Own.autoGoal ~= nil and aim == Own.autoGoal and Own.autoGoal or false
@@ -19799,9 +19803,14 @@ function Own.hereWay(Plan, n)
 	-- A quiet weigh (Own.wayFresh, inside a read) owes its change to the next weigh that may speak, so the views that
 	-- read the list's answer (the Route now strip, the On the way toast) never keep the answer from before it.
 	if moved and Own.listOn() then Own.wayOwed = true end
+	if secs and Own.listOn() then Own.secsOwed = true end
 	if Own.wayOwed and not Own.wayQuiet then
-		Own.wayOwed = false
+		Own.wayOwed, Own.secsOwed = false, false
 		ns.Fire("WHILE_HERE_CHANGED")
+	elseif Own.secsOwed and not Own.wayQuiet then
+		-- The seconds a row says moved while its place did not: the row says the planner's number, not the one it drew with.
+		Own.secsOwed = false
+		ns.Fire("WHILE_HERE_SECS")
 	end
 end
 
@@ -19929,6 +19938,7 @@ function Own.hereAutoAim(c, px, py)
 	last.scored = now
 	for i = 1, n do
 		last.quest[i], last.id[i], last.value[i], last.score[i], last.secs[i], last.work[i] = Own.autoE[i].goal.quest, Own.lineId(Own.autoE[i].goal), Plan.value[i], Plan.score[i], Plan.secs[i], Plan.work[i]
+		last.allow[i] = Plan.allow[i] -- the seconds a line may add on its own (a pick-up's budget), above the setting's limit
 	end
 	if mine then
 		if not held then
@@ -21202,7 +21212,7 @@ function Engine.RoutingState()
 		a.ago = math.floor(now - last.at + 0.5)
 		a.last = { n = last.n, first = last.first, score = last.score0, secs = last.secs0, later = last.later, held = last.held, lines = {} }
 		for i = 1, last.n do
-			a.last.lines[i] = { quest = last.quest[i], value = last.value[i], score = last.score[i], secs = last.secs[i] }
+			a.last.lines[i] = { quest = last.quest[i], value = last.value[i], score = last.score[i], secs = last.secs[i], allow = last.allow[i] }
 		end
 	end
 	out.aim = a
