@@ -20154,6 +20154,7 @@
 	},
 	"97946": {
 		"set": {
+			"races": 4294967373,
 			"objectives": [
 				{
 					"type": "event",
@@ -20171,9 +20172,17 @@
 			{
 				"kind": "recording",
 				"ref": "players' in-game recordings to 2026-11-12: the quest log listed one objective at the accept, \"Raise your leatherworking skill to 20\" (x1) (#1952)"
+			},
+			{
+				"kind": "eg",
+				"ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 4294967373"
+			},
+			{
+				"kind": "questie",
+				"ref": "QuestieDB 1.1.5 requiredRaces 8: Night Elf only, no Skyborne bit"
 			}
 		],
-		"note": "Camping 101: Leatherworking: the objective is to raise Leatherworking to 20 before the trainer takes it, not a talk with the trainer (#1952)."
+		"note": "Camping 101: Leatherworking: the objective is to raise Leatherworking to 20 before the trainer takes it, not a talk with the trainer (#1952). It is open to every Alliance race and to the High Order Skyborne; QuestieDB 1.1.5 gives it the Night Elf bit alone, so a data build from it offered the quest to no Alliance Skyborne character."
 	},
 	"97948": {
 		"set": {
@@ -21581,12 +21590,14 @@
 		"note": "Vengeful Trail (98417) is a level 28 quest on Forever; the data had 30."
 	},
 	"98545": {
-		"set": { "level": 12 },
+		"set": { "level": 12, "races": 8589934770 },
 		"source": [
 			{ "kind": "eg", "ref": "players' caches (EG Link), server quest data on build 1.60.1.70959: level 12" },
-			{ "kind": "questie", "ref": "QuestieDB 2026-11-20 build: quest 98545 questLevel 12" }
+			{ "kind": "questie", "ref": "QuestieDB 2026-11-20 build: quest 98545 questLevel 12" },
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 8589934770" },
+			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 18: Orc and Undead only, no Skyborne bit" }
 		],
-		"note": "Leonid's Letter (98545) is a level 12 quest on Forever; the data had 13."
+		"note": "Leonid's Letter (98545) is a level 12 quest on Forever; the data had 13. It is open to the Orc, Undead, Tauren and Troll races and to the Windshaper Skyborne; QuestieDB 1.1.5 gives it the Orc and Undead bits alone, so a data build from it offered the quest to no Horde Skyborne character."
 	},
 	"99051": {
 		"set": { "minLevel": 8 },
@@ -23166,5 +23177,53 @@
 		"source": [{"kind": "tdb", "ref": "creature_queststarter: Tirion Fordring (1855) only; creature: no spawn of Lord Tirion Fordring (12126)"},
 			{"kind": "recording", "ref": "players' in-game recordings (to 2026-11-28; excluded contributors left out): Blood Tinged Skies (5543), taken with this quest, 25 accepts at Tirion Fordring's house, 7 at Lord Tirion Fordring in Hearthglen"},
 			{"kind": "in-game-check", "ref": "#4636 (ScottJ, 0.4.3.1): Lookup's pick-up step sent him to Hearthglen, where no one gave it; he names Tirion's house as the place"}],
-		"note": "Carrion Grubbage: starts with Tirion Fordring (npc 1855) at his house by the Thondroril River, where it ends. The merged data also listed Lord Tirion Fordring (npc 12126), who appears in Hearthglen for In Dreams' ending and has no spawn of his own in the server's data, and Lookup sent players there." }
+		"note": "Carrion Grubbage: starts with Tirion Fordring (npc 1855) at his house by the Thondroril River, where it ends. The merged data also listed Lord Tirion Fordring (npc 12126), who appears in Hearthglen for In Dreams' ending and has no spawn of his own in the server's data, and Lookup sent players there." },
+	"92646": {
+		"set": { "races": 8589934770 },
+		"source": [
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 8589934770" },
+			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 32: Tauren only, no Skyborne bit" }
+		],
+		"note": "Confront Lorthuna (92646) is open to the Orc, Undead, Tauren and Troll races and to the Windshaper Skyborne. QuestieDB 1.1.5 gives it the Tauren bit alone, so a data build from it offered the quest to no Horde Skyborne character."
+	},
+	"92700": {
+		"set": { "races": 8589934770 },
+		"source": [
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 8589934770" },
+			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 32: Tauren only, no Skyborne bit" }
+		],
+		"note": "The Grand Skyseer (92700) is open to the Orc, Undead, Tauren and Troll races and to the Windshaper Skyborne. QuestieDB 1.1.5 gives it the Tauren bit alone, so a data build from it offered the quest to no Horde Skyborne character."
+	},
+	"94013": {
+		"set": { "races": 12884901888 },
+		"source": [
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 12884901888" },
+			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 4294967296: High Order bit only, no Windshaper bit" }
+		],
+		"note": "Taming the Beast (94013, the Hunter's third part) is open to Skyborne Hunters of both sides, High Order and Windshaper. QuestieDB 1.1.5 gives it the High Order bit alone, so a data build from it offered the quest to no Horde Skyborne Hunter."
+	},
+	"94050": {
+		"set": { "races": 12884901888 },
+		"source": [
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 12884901888" },
+			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 4294967296: High Order bit only, no Windshaper bit" }
+		],
+		"note": "Training the Beast (94050) is open to Skyborne Hunters of both sides, High Order and Windshaper. QuestieDB 1.1.5 gives it the High Order bit alone, so a data build from it offered the quest to no Horde Skyborne Hunter."
+	},
+	"94978": {
+		"set": { "races": 12884901888 },
+		"source": [
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 12884901888" },
+			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 4294967296: High Order bit only, no Windshaper bit" }
+		],
+		"note": "Taming the Beast (94978, the Hunter's first part) is open to Skyborne Hunters of both sides, High Order and Windshaper. QuestieDB 1.1.5 gives it the High Order bit alone, so a data build from it offered the quest to no Horde Skyborne Hunter."
+	},
+	"94979": {
+		"set": { "races": 12884901888 },
+		"source": [
+			{ "kind": "eg", "ref": "players' caches (EG Link): races, as the release data (forever-db 2026.11.2 and the Polestar_QuestDB pack) holds them: 12884901888" },
+			{ "kind": "questie", "ref": "QuestieDB 1.1.5 requiredRaces 4294967296: High Order bit only, no Windshaper bit" }
+		],
+		"note": "Taming the Beast (94979, the Hunter's second part) is open to Skyborne Hunters of both sides, High Order and Windshaper. QuestieDB 1.1.5 gives it the High Order bit alone, so a data build from it offered the quest to no Horde Skyborne Hunter."
+	}
 }
