@@ -1,6 +1,8 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="UI.lua"/>
 	<Script file="OnTheWayList.lua"/>
+	<Script file="CloseHold.lua"/>
+	<Script file="StillHush.lua"/>
 	<Script file="OnTheWayFx.lua"/>
 	<Script file="Gamepad.lua"/>
 	<Script file="ZoneArt.lua"/>
@@ -59,6 +61,7 @@
 	<Script file="Welcome.lua"/>
 	<Script file="WelcomeSetup.lua"/>
 	<Script file="DungeonOffer.lua"/>
+	<Script file="CozyBagOffer.lua"/>
 	<Script file="WhatsNew.lua"/>
 	<Script file="LayoutCard.lua"/>
 	<Script file="Copy.lua"/>

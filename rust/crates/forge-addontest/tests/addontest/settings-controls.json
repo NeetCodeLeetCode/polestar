@@ -2713,6 +2713,14 @@
    ]
   },
   {
+   "id": "fork.cozyBag",
+   "kind": "toggle",
+   "label": "Cozy Sleeping Bag card",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "fork.dungeonOffer",
    "kind": "toggle",
    "label": "Dungeon offer answers",

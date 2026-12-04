@@ -16,6 +16,12 @@
 --   UI.WayHeading(label) -> text   UI.WayHead with the list on, else the label as it is (the Standard window's panel)
 --   UI.WayMark(row, v)             the row the arrow leads to wears the detour colour's stripe, taken by itself or clicked
 --                                  (UI.WayHeld; v nil: a row of another kind)
+--   UI.WayVerdict(v) -> word, token, tip   what to do with a row (Core/WayVerdict.lua): "Now", "If passing" or "Later", the
+--                                  Theme token it wears (the On the way colour for Now, muted for the others) and its
+--                                  tooltip sentence; nil with the list off, or for a row the planner did not weigh
+--   UI.WayLine(v) -> text          the row's line under it: the verdict's word in its colour, then the planner's seconds (and
+--                                  the stop a later row leads on to). Both layouts read it (UI.HereStep) and the compact window
+--                                  keeps it. Nil: the row keeps its own words (off the route, not weighed, the switch off)
 
 local ADDON, ns = ...
 local UI, L, W = ns.UI, ns.L, ns.Widgets
@@ -114,4 +120,39 @@ end
 
 function UI.StillVerdictText(verdict, token)
 	return "|c" .. ns.Theme.Hex(token) .. verdict .. "|r"
+end
+
+-- What to do with a row, in words (Core/WayVerdict.lua gives the answer; the words live here). "Off" has no word: the row is
+-- dimmed. The tip says it in a sentence, with the planner's seconds when it counted any.
+local VERDICT = {
+	now = { "Now", false, "The arrow leads here. Finish it before you move on." },
+	pass = { "If passing", "textMuted", "Close to your path. Do it only if you walk past it, then keep going to the goal." },
+	later = { "Later", "textMuted", "It fits on a later leg of your route. Leave it for now." },
+}
+
+function UI.WayVerdict(v)
+	local W = ns.WayVerdict
+	if not (on() and W) then return nil end
+	local key, secs = W.Of(v)
+	local d = key and VERDICT[key]
+	if not d then return nil end
+	local tip = L[d[3]]
+	if secs and secs > 0 then tip = tip .. " " .. L["About %d s."]:format(secs) end
+	return L[d[1]], d[2] or (UI.WayToken()), tip
+end
+
+-- The row's line under it: "Now · the arrow leads here", "If passing · +120 s", "Later · on the way to Marshal McBride · +4 s".
+-- `wayToName` is the guide stop a later row leads on to (the work is done before it) (Engine Own.wayList). A row that says nothing (UI.WayVerdict nil) gets nil, so
+-- its own words stay.
+function UI.WayLine(v)
+	-- A row with words of its own (a stranded hand-in, a pick-up for a later guide: v.hereSub) keeps them.
+	if type(v) ~= "table" or v.hereSub then return nil end
+	local word, token = UI.WayVerdict(v)
+	if not word then return nil end
+	local key, secs = ns.WayVerdict.Of(v)
+	local parts = { "|c" .. ns.Theme.Hex(token) .. word .. "|r" }
+	if key == "now" then parts[2] = L["the arrow leads here"] end
+	if key == "later" and v.wayToName then parts[#parts + 1] = L["on the way to %s"]:format(v.wayToName) end
+	if secs and secs > 0 and not v.wayWide then parts[#parts + 1] = L["+%d s"]:format(secs) end
+	return table.concat(parts, " \194\183 ")
 end

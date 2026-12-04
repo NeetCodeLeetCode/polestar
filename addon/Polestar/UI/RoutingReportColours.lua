@@ -128,9 +128,11 @@ local function rowsSection(add)
 			add(("  and %d more"):format(#rows - 12))
 			break
 		end
-		add(("  %s (%s)%s%s%s%s%s"):format(
+		-- What the row tells the player to do (UI.WayVerdict, Core/WayVerdict.lua): the word on screen, or none.
+		local word = UI.WayVerdict and UI.WayVerdict(v)
+		add(("  %s (%s)%s%s%s%s%s%s"):format(
 			v.quest and ("quest " .. tostring(v.quest)) or ("step " .. tostring(v.step) .. " goal " .. tostring(v.index)), tostring(v.here or "?"),
-			v.yards and (SEP .. math.floor(v.yards + 0.5) .. " yd") or "", SEP, wayWords(v), SEP, arrowWords(v, a)))
+			v.yards and (SEP .. math.floor(v.yards + 0.5) .. " yd") or "", SEP, wayWords(v), word and (SEP .. 'the row says "' .. word .. '"') or "", SEP, arrowWords(v, a)))
 	end
 end
 

@@ -251,6 +251,9 @@ Fork.Add({ id = "plateRange", group = "window", order = 51, label = L["Enemy nam
 Fork.Add({ id = "dungeonOffer", group = "window", order = 46, label = L["Dungeon offer answers"],
 	help = L["The dungeon card keeps your answer for each dungeon: Pick up the quests, Not this one, or Ask me later, which asks once more. Install asks whether to offer dungeons at all, and Autopilot never starts a dungeon trip by itself. Off: the card as it was."],
 	search = "dungeon, offer, heads-up, card, quests, pick up, later, group, install, setup" })
+Fork.Add({ id = "cozyBag", group = "window", order = 46, label = L["Cozy Sleeping Bag card"],
+	help = L["At level 27 a Horde character gets one card that recommends the Cozy Sleeping Bag quest chain: 3% more XP from kills and quest hand-ins for the rest of your leveling. Ask me later asks again at levels 30, 33 and 36, and Never ask me again stops it. Off: no card."],
+	search = "cozy sleeping bag, sleeping bag, bag, xp, experience, buff, quest chain, offer, card, later, never ask" })
 Fork.Add({ id = "bankWarn", group = "window", order = 47, label = L["Warn about quest items left in the bank"],
 	help = L["When the current step or one of the next three needs an item that is in your bank and not in your bags, its row says so, and one notice names it. Autopilot shows the row only. Off: neither shows."],
 	search = "bank, quest item, bags, warn, left, forgot, take out, deposit, notice, step" })

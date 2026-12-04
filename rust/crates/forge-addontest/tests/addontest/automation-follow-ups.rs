@@ -18,6 +18,10 @@ AddRecords("quests", {
 	[487] = { "Unrelated", 5, 1, nil, nil, nil, { 2078 } },
 })
 Polestar.QuestDB.SetMeta({})
+-- The accept allow list asks the shared offer rule (Lookup.OfferBlock), which reads the Codex: each follow-up has a record.
+local recs = {}
+for _, id in ipairs({ 483, 484, 485, 486, 487 }) do recs[id] = { id = id, title = "Quest " .. id, level = 5, minLevel = 1, pre = { 476 } } end
+Polestar.Codex.Quest = function(id) return recs[id] end
 "#;
 
 fn guide() -> String {
@@ -261,4 +265,34 @@ fn the_line_that_says_a_follow_up_was_taken_follows_the_chat_messages_switch() {
 		emit({ on = on, off = #stub.messages })"#,
 	);
 	assert_eq!(out, json!({ "on": 1, "off": 0 }));
+}
+
+// The follow-up is a feed of the accept allow list (Core/AcceptAllow.lua): its shared gate and the shared offer rule
+// (Lookup.OfferBlock, from the Codex) apply to it as to every other feed.
+#[test]
+fn a_follow_up_the_player_skipped_by_hand_is_closed_not_taken() {
+	let out = run(
+		IN_LOG,
+		&hand_in(
+			r#"
+			Polestar.CharState().skippedQuests = { [483] = true }
+			w.questDetail(2078, 483, { title = "The Second Step" })
+			stub.runTimers()"#,
+		),
+	);
+	assert_eq!(out, closed_after("CloseQuest 483 nil"));
+}
+
+#[test]
+fn a_follow_up_the_codex_has_no_record_of_is_closed_not_taken() {
+	let out = run(
+		IN_LOG,
+		&hand_in(
+			r#"
+			Polestar.Codex.Quest = function() return nil end
+			w.questDetail(2078, 483, { title = "The Second Step" })
+			stub.runTimers()"#,
+		),
+	);
+	assert_eq!(out, closed_after("CloseQuest 483 nil"));
 }

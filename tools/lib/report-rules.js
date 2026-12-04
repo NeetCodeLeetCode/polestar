@@ -89,7 +89,45 @@ const offersOf = (r) => {
 	return m ? [Number(m[1])] : [];
 };
 
+// Where quests start, from the repository's public quest data (forever-db/data/quest_start.jsonl, npc.jsonl): npc id ->
+// { name, quests: Set }. Read once.
+let givers = null;
+const giversOf = () => {
+	if (!givers) {
+		givers = new Map();
+		const read = (file, each) => {
+			const f = path.join(ROOT, 'forever-db', 'data', file);
+			for (const line of fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n') : []) if (line.trim()) each(JSON.parse(line));
+		};
+		const at = (id) => givers.get(id) || givers.set(id, { name: null, quests: new Set() }).get(id);
+		read('quest_start.jsonl', (r) => { if (r.kind === 'npc') at(r.id).quests.add(r.quest); });
+		read('npc.jsonl', (r) => { if (givers.has(r.id)) givers.get(r.id).name = r.name; });
+	}
+	return givers;
+};
+
 const RULES = {
+	// Auto-accept left a quest at the giver a Next stop trip had just led the arrow to: "no accept here". A trip to a
+	// giver comes for that giver's quests, so auto-accept takes them (the report of 2026-12-04: Next stop led to Nogg
+	// for Rig Wars and the window was left five times). The shared accept allow list, Core/AcceptAllow.lua.
+	'auto-accept-takes-trip-quest': (r) => {
+		const arrow = (r.changes && r.changes.arrow) || [];
+		const out = [];
+		for (const l of r.log || []) {
+			const m = /^auto-accept left (\d+) \(\w+ (\d+)\): no accept here/.exec(l.text);
+			if (!m) continue;
+			const at = secsOf(l.time);
+			const giver = giversOf().get(Number(m[2]));
+			if (!(giver && giver.name && giver.quests.has(Number(m[1])))) continue;
+			let now = null;
+			for (const c of arrow) if (c.clock <= at) now = c;
+			if (now && now.kind === 'trip' && now.what === `a trip: Next stop to ${giver.name}`) {
+				out.push({ at: l.time, msg: `auto-accept left quest ${m[1]} at ${giver.name} (npc ${m[2]}) while the Next stop trip led the arrow there: "no accept here"` });
+			}
+		}
+		return out;
+	},
+
 	// A quest offered to take while a prerequisite of it is still in the log, not handed in: the user's report of
 	// 2026-12-04, Hearts of Zeal offered at Master Apothecary Faranell with Going, Going, Guano! in the log. The game gives
 	// a follow-up only after the hand-in (scenario rule no-offer-before-prerequisite).

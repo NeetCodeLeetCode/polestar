@@ -77,6 +77,7 @@ return {
 		["fork.setupPage"] = { probe = on("setupPage") },
 		["fork.menuGroups"] = { probe = on("menuGroups") },
 		["fork.questPath"] = { probe = on("questPath") },
+		["fork.cozyBag"] = { probe = on("cozyBag") },
 		["fork.dungeonOffer"] = { probe = on("dungeonOffer") },
 		["fork.bankWarn"] = { probe = on("bankWarn") },
 		["fork.killMark"] = { probe = on("killMark") },

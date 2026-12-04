@@ -1433,7 +1433,7 @@ end
 function CT.ShowMe()
 	local m, N = CT.current, ns.Nav
 	if not (m and m.map and m.x and m.y) then return false end
-	if N and N.SetTarget then N.StartTrip(N.SetTarget(m.map, m.x, m.y, m.who, "e", nil, giverHeight(m.quest, { nil, m.map, m.x, m.y })), nil, L["Quest giver"]) end
+	if N and N.SetTarget then N.StartTrip(N.SetTarget(m.map, m.x, m.y, m.who, "e", nil, giverHeight(m.quest, { nil, m.map, m.x, m.y })), nil, L["Quest giver"], nil, { quests = { m.quest } }) end
 	CT.Hide()
 	return true
 end

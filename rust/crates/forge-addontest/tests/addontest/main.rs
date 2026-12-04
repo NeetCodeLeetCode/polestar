@@ -41,6 +41,8 @@ mod compile;
 #[path = "compile-pack.rs"]
 mod compile_pack;
 mod core;
+#[path = "cozy-bag-offer.rs"]
+mod cozy_bag_offer;
 #[path = "data-addons.rs"]
 mod data_addons;
 #[path = "death-arrow.rs"]
