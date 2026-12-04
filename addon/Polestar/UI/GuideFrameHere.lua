@@ -216,7 +216,11 @@ ns.UI.GuideFrame.Part(function(GF)
 			here.Rows[i]:Hide()
 		end
 		here.psWay = list[1] ~= nil
-		here.Label:SetText(list[1] and (UI.WayLabel and UI.WayLabel() or L["While you're here"]) or L["Timed quest"])
+		-- The On the way heading names the goal the work is on the way to (UI.WayHeading) unless a layout sets its own
+		-- heading (here.psHeadOwned: Atlas's capitals); psWayLabel is the label a layout starts from.
+		local label = list[1] and (UI.WayLabel and UI.WayLabel() or L["While you're here"]) or L["Timed quest"]
+		here.psWayLabel = label
+		here.Label:SetText(list[1] and not here.psHeadOwned and UI.WayHeading and UI.WayHeading(label) or label)
 		-- The panel slides in when it comes; rows coming and going inside it do not.
 		local fresh = here.psKey == nil
 		local wasShown = here:IsShown()
@@ -403,5 +407,12 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- The arrow's colour class changed (Core/Course/Colour.lua): the row it leads to wears its stripe, or gives it back.
 		ns.On("COURSE_COLOUR_CHANGED", whenReady(GF.HereChanged))
 		ns.On("WHILE_HERE_MOVED", whenReady(GF.HereMoved))
+		-- The arrow moved to another goal without a new list: the heading follows (a layout with its own heading does it itself).
+		ns.On("WAYPOINT_CHANGED", whenReady(function()
+			local here = GF.here
+			if here and here.psWay and here.psWayLabel and not here.psHeadOwned and here:IsShown() and UI.WayHeading then
+				here.Label:SetText(UI.WayHeading(here.psWayLabel))
+			end
+		end))
 	end
 end)

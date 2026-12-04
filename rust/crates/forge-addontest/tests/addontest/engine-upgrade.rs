@@ -162,7 +162,7 @@ emit({{ left = #E.GetBehind(), live = E.GetLiveStep() }})"#,
 	// 108 is still to do, back in Elwynn Forest, 30 yd off (49,50 vs 50,50 on a 3000-yard-wide map).
 	assert_eq!(ui["behind"], json!({ "quest": 108, "zone": "Elwynn Forest", "yards": 30 }), "{ui}");
 	assert_eq!(ui["header"], "Still to do", "{ui}");
-	assert_eq!(ui["rows"], json!(["Still to do: “Quest 108”, back in Elwynn Forest, 30 yd"]), "{ui}");
+	assert_eq!(ui["rows"], json!(["“Quest 108”, back in Elwynn Forest, 30 yd"]), "{ui}");
 	// While-here offers its kill near; a click on the row points the arrow at it.
 	assert!(ui["cands"].as_array().unwrap().contains(&json!("2:2")), "{ui}");
 	assert_eq!(ui["wp"], "2:2", "{ui}");

@@ -2916,6 +2916,7 @@ GF.Part(function(GF)
 		-- First the quests an update left behind the player (Engine.GetBehind):
 		-- "Still to do: <quest>, back in <zone>, 240 yd".
 		local back = 0
+		local behindRows = {}
 		for _, b in ipairs(stillToDo and E.GetBehind and E.GetBehind() or {}) do
 			if n < ALONG_MAX then
 				n, back = n + 1, back + 1
@@ -2926,12 +2927,11 @@ GF.Part(function(GF)
 				r.psPlace, r.psCarried = true, nil
 				-- Its facts, for a layout that lays the row out its own way.
 				-- Whether the trip back pays more than the route ahead (fork.worthIt, Engine Own.tripWorth).
-				local verdict = b.worth and (b.worth >= ns.Bar.LEAVE and string.format(L["worth the trip, %.1fx your route"], b.worth) or L["not worth the trip"]) or nil
+				local verdict, token = UI.StillVerdict(b.worth)
 				r.psWorth, r.psTripSecs = b.worth, b.tripSecs
-				r.psFacts = { quest = quest, zone = b.zone, yards = b.yards, verdict = verdict }
+				r.psFacts = { quest = quest, zone = b.zone, yards = b.yards, verdict = verdict, verdictToken = token }
 				r.Icon:SetTexture(Theme.VerbIcon("turnin"))
-				local text = where and string.format(L["Still to do: %s, %s"], quest, where) or string.format(L["Still to do: %s"], quest)
-				r.Text:SetText(verdict and (text .. " \194\183 " .. verdict) or text)
+				behindRows[#behindRows + 1] = { row = r, quest = quest, where = where, verdict = verdict, token = token }
 				r:Show()
 			end
 		end
@@ -2988,6 +2988,17 @@ GF.Part(function(GF)
 				UI.SetCounted(r.Text, UI.GoalLine(gv))
 				r:Show()
 			end
+		end
+		-- A Still to do row names its quest and where it is; the heading says "Still to do" when these are all the rows, else
+		-- each row says it itself. The verdict (UI.StillVerdict) ends the row, in its colour.
+		for _, e in ipairs(behindRows) do
+			local text
+			if back == n then
+				text = e.where and string.format("%s, %s", e.quest, e.where) or e.quest
+			else
+				text = e.where and string.format(L["Still to do: %s, %s"], e.quest, e.where) or string.format(L["Still to do: %s"], e.quest)
+			end
+			e.row.Text:SetText(e.verdict and (text .. " \194\183 " .. UI.StillVerdictText(e.verdict, e.token)) or text)
 		end
 		along.Label:SetText(back == n and L["Still to do"] or (untilStep and not mixed) and string.format(L["Along the way, until step %d"], UI.StepNo(untilStep, E)) or L["Along the way"])
 		along:SetShown(n > 0)

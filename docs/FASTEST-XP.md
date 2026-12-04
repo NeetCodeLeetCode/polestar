@@ -20,7 +20,27 @@ A lever with `hardcore = "leave"` is not written on a Hardcore character.
 A key that no module registers is passed over.
 `tests/fastest-xp.test.js` names a lever whose key no module registers.
 
-`behavior.routeAdvice` is a lever: the cards of docs/ROUTE-ADVICE.md come on with the mode.
+## Best settings
+
+The My features page has a Best settings row in "Routing and arrow", behind the switch `fork.bestSettings`.
+If Autopilot is off, the row turns it on, which writes every lever. If Autopilot is on, the row writes every lever again
+over a change you made by hand. Both ways are the commands `/polestar autopilot on` and `restore` (`FX.Best`).
+
+`FX.LEVERS` is the one table of the best-time mix. Change a value there and nowhere else.
+The mix leaves `fork.liveOrder`, the order by XP (`behavior.stepReorderXp`) and Route advice (`behavior.routeAdvice`) off.
+It turns on the next stop, the On the way list, shared kills, the toast, the worth-it rows and the land speed.
+The sims of 2026-12-03 and 12-04 (8 level 1 starts; calm to level 60, seed 1; calm and life families to level 30, seeds 1 to 3) set this:
+- Autopilot is 3.8% faster than the plain guide at level 60. About 86% of that is quest work the skip settings leave out.
+- The live order gains 0.11% and the order by XP 0.09% at level 30. Both are under the 0.5% bar for a lever.
+- Route advice cannot be measured in the sim. It is a card, so Autopilot keeps it off. It stays in My features.
+- The step reorder (`behavior.stepReorder`) gains no time over 30 levels, but it stays on. While it is on, the arrow planner
+  leaves the guide's own next stops to the guide's order (`Plan.ownFirst`). Without that, the first hour of a new Durotar
+  character is about 10% slower (XP a minute, 6 of 6 runs), and six scenario tests fail: the bears on the way, a calm
+  run, the radius, the camp evening, real-data evenings and the speed budget.
+To turn a lever back on or off, change its value in `FX.LEVERS` with new sim proof and those tests.
+The order by XP works only while the step reorder or the live order is on.
+
+`behavior.routeAdvice` is a lever with the value off: Autopilot turns the cards of docs/ROUTE-ADVICE.md off.
 
 Autopilot asks fewer questions: the route decides and the screen informs.
 The While you're here rows of objectives, hand-ins and pick-ups, the On the way toast and the Route advice card stay quiet.

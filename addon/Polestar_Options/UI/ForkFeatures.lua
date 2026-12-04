@@ -47,6 +47,14 @@ end
 
 for i, g in ipairs(Fork.GROUPS) do
 	local controls = rows(g.key)
+	-- Best settings: first in the Routing and arrow section, shown while its switch is on (Autopilot's own table, FX.LEVERS).
+	if g.key == "routing" and ns.FastestXP then
+		table.insert(controls, 1, { kind = "button", button = L["Apply"], label = L["Best settings"],
+			help = L["Turns Autopilot on and sets the routing switches to the mix Autopilot uses. After a change by hand, click again to put the mix back. Autopilot off puts back what it changed."],
+			search = "best settings, preset, one click, recommended, fastest, autopilot, mix, routing switches, reset routing",
+			needs = function() return Fork.On("bestSettings") end,
+			onClick = function() ns.FastestXP.Best() end })
+	end
 	if i == #Fork.GROUPS then
 		controls[#controls + 1] = { kind = "button", button = L["Turn all off"], label = L["All my features off"],
 			help = L["Switches every feature on this page off, so the game acts as the original Polestar does."],

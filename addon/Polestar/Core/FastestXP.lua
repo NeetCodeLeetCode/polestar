@@ -31,7 +31,7 @@ ns.RegisterDefaults("behavior", { fastestXp = false })
 -- hardcore = "leave": a Hardcore character keeps its own value. A key no module registered (its addon is not
 -- loaded) is passed over.
 -- The switch's help, the one text Quick settings and the Options row both show.
-FX.HELP = L["Sets up your leveling for speed. The arrow takes nearby objectives and puts your next steps in the order that pays XP soonest. Slow and grey quests are skipped, and the route moves on to the next place by itself, with a Back button. Off puts back what it changed."]
+FX.HELP = L["Sets up your leveling for speed. The arrow takes nearby objectives and work on the way. Slow and grey quests are skipped, and the route moves on to the next place by itself, with a Back button. Off puts back what it changed."]
 
 FX.LEVERS = {
 	{ key = "behavior.whileHere", value = true, group = "here", label = L["Dynamic Questing"] },
@@ -44,15 +44,27 @@ FX.LEVERS = {
 	{ key = "behavior.whileHereRepairPercent", value = 30, group = "here", label = L["Repair: gear worn below"] },
 	{ key = "behavior.whileHereAim", value = true, group = "aim", label = L["Take nearby objectives"], hardcore = "leave" },
 	{ key = "behavior.whileHereAimSeconds", value = 15, group = "aim", label = L["Objectives: how far out of your way"], hardcore = "leave" },
+	-- The best-time mix (Best settings, My features). The sims move these values; change one here, nowhere else.
+	-- The step reorder stays on although it gains no time over 30 levels (0.0% at level 30 and 60, ablation 2026-12-03/04):
+	-- with it on, the arrow planner leaves the guide's own next stops to the guide's order (Plan.ownFirst), and that
+	-- keeps the first hour of a new Durotar character 10% faster (XP a minute, 6 of 6 runs) than the arrow taking them.
+	-- The live order (0.11% at level 30) and the order by XP (0.09%) are under the 0.5% bar for a lever, so they stay off.
 	{ key = "behavior.stepReorder", value = true, group = "reorder", label = L["Reorder the next steps"] },
-	{ key = "behavior.stepReorderXp", value = true, group = "reorderXp", label = L["Order the next steps by XP"] },
+	{ key = "fork.liveOrder", value = false, group = "reorder", label = L["Live order"] },
+	{ key = "behavior.stepReorderXp", value = false, group = "reorderXp", label = L["Order the next steps by XP"] },
 	{ key = "behavior.autoAccept", value = true, group = "automation", label = L["Auto-accept"] },
 	{ key = "behavior.autoTurnin", value = true, group = "automation", label = L["Auto turn-in"] },
 	{ key = "behavior.skipGrey", value = true, group = "skips", label = L["Skip grey quests"] },
 	{ key = "behavior.skipSlow", value = true, group = "skips", label = L["Skip slow quests"] },
 	{ key = "behavior.rareDrops", value = "hide", group = "skips", label = L["Quests started by a rare drop"],
 		names = { optional = L["Optional"], chase = L["Chase them"], hide = L["Hide them"] } },
-	{ key = "behavior.routeAdvice", value = true, group = "advice", label = L["Route advice"] },
+	{ key = "behavior.routeAdvice", value = false, group = "advice", label = L["Route advice"] },
+	{ key = "behavior.nextStop", value = true, group = "nextStop", label = L["Suggest the next stop"] },
+	{ key = "fork.onTheWayList", value = true, group = "onTheWay", label = L["One On the way list for work along the route"] },
+	{ key = "fork.sharedWork", value = true, group = "onTheWay", label = L["Kills for the guide's goal count for other quests too"] },
+	{ key = "fork.onTheWayToast", value = true, group = "onTheWay", label = L["Say on screen why the arrow leaves the guide"] },
+	{ key = "fork.worthIt", value = true, group = "onTheWay", label = L["Say if a quest left behind is worth the trip back"] },
+	{ key = "fork.landSpeed", value = true, group = "travel", label = L["Count your speed on land in walk times"] },
 	{ key = "behavior.deathskips", value = false, group = "deathskips", label = L["Use deathskips"], hardcore = "leave" },
 	{ key = "nav.travel", value = true, group = "travel", label = L["Plan travel routes"] },
 	-- Route choices with no opinion in them: the recommended next zone, and the next guide at a guide's end.
@@ -257,6 +269,13 @@ local function command(rest)
 end
 ns.RegisterCommand("autopilot", command, L["Autopilot: on, off, restore, or no word for its state"], true)
 ns.RegisterCommand("fast", command, L["Same as /polestar autopilot"], true) -- the name it had before it was Autopilot
+
+-- Best settings (the button on My features): every lever at its value in one click. Autopilot off: it turns on and
+-- writes them, saving what they replace. Autopilot on: it writes them again over a change by hand, keeping the saved
+-- values. Both ways are the commands "on" and "restore".
+function FX.Best()
+	command(FX.On() and "restore" or "on")
+end
 
 -- Quick settings (UI/QuickSettings.lua) lists the switch first, and the arrow's Recalibrate under it. Its rows are
 -- built when it opens.

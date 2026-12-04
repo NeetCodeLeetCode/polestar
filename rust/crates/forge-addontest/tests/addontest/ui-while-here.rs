@@ -39,7 +39,7 @@ local function top(f) local _, _, _, _, y = f:GetPoint(1); return y end
 local function row(i) return H.Rows[i or 1] end
 local function line()
 	local r = row(1)
-	return { shown = H:IsShown(), text = r and plain(r.Text:GetText()) or false, label = H.Label:GetText(), sub = r and r.Sub:GetText() or false,
+	return { shown = H:IsShown(), text = r and plain(r.Text:GetText()) or false, label = plain(H.Label:GetText()), sub = r and r.Sub:GetText() or false,
 		dist = r and r.Dist:GetText() or false, top = H:IsShown() and top(H) or false, after = GF.parts.after:IsShown() and top(GF.parts.after) or false }
 end
 -- What the toast says: its header, then its line, as shown (the house look's band over the card, else the card).
@@ -92,7 +92,7 @@ fn the_line_slides_in_between_the_goals_and_then_a_click_points_the_arrow_a_righ
 	assert_eq!(out[0]["shown"], false, "nothing close by");
 	let shown = &out[1];
 	assert_eq!(shown["line"]["shown"], true);
-	assert_eq!(shown["line"]["label"], "On the way", "the panel's own label (One On the way list, on by default)");
+	assert_eq!(shown["line"]["label"], "On the way  \u{b7}  \u{2192} Young Wolf", "the panel's own label (One On the way list, on by default), then the goal the work is on the way to");
 	assert_eq!(shown["line"]["text"], "Kill Kobold Vermin  8/10", "the row reads as the step's goal rows");
 	assert_eq!(shown["line"]["sub"], "Right on your way", "the One On the way list's words: step 2 is the guide's next stop");
 	assert_eq!(shown["line"]["dist"], "50 yd");
@@ -287,7 +287,7 @@ fn two_suggestions_are_two_rows_of_one_panel_each_aiming_and_dismissing_its_own(
 		end
 		local labels = 0
 		for _, region in ipairs({ H.Body:GetRegions() }) do
-			if region.GetText and region:GetText() == "On the way" then labels = labels + 1 end
+			if region.GetText and plain(region:GetText()):find("^On the way") then labels = labels + 1 end
 		end
 		local first = { rows = rows(), list = #E.GetWhileHereList(), labels = labels }
 		local second = H.Rows[2]
@@ -935,10 +935,10 @@ fn on_the_way_list_a_click_and_a_dismiss_on_a_row_mean_its_own_line() {
 		r.Close:Click(); stub.advance(0.6)
 		local left = {}
 		for i, v in ipairs(E.GetWhileHereList()) do left[i] = v.step end
-		emit({ label = H.Label:GetText(), rows = rows, aimed = aimed, gone = last, left = left })"#,
+		emit({ label = plain(H.Label:GetText()), rows = rows, aimed = aimed, gone = last, left = left })"#,
 	);
 	let o = &out[0];
-	assert_eq!(o["label"], "On the way", "{o}");
+	assert!(o["label"].as_str().unwrap().starts_with("On the way"), "the panel's own label, then the goal it is on the way to: {o}");
 	let rows = o["rows"].as_array().unwrap();
 	assert_eq!(rows.len(), 2, "the vermin and the candles: {o}");
 	for (i, r) in rows.iter().enumerate() {

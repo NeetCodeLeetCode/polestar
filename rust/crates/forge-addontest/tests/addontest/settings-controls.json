@@ -2705,6 +2705,22 @@
    ]
   },
   {
+   "id": "fork.bestSettings",
+   "kind": "toggle",
+   "label": "Best settings button",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
+   "id": "label:Best settings",
+   "kind": "button",
+   "label": "Best settings",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "label:All my features off",
    "kind": "button",
    "label": "All my features off",
