@@ -45,7 +45,9 @@ local function groupMenu(items, button, reopen)
 	local kept, held, count = {}, {}, 0
 	for _, it in ipairs(items) do
 		local key = it.section
-		if key and not it.separator then
+		if it.idle then
+			-- A greyed row that only says nothing is waiting (None to hand in): the short menu leaves it out.
+		elseif key and not it.separator then
 			held[key] = held[key] or {}
 			table.insert(held[key], it)
 			count = count + 1

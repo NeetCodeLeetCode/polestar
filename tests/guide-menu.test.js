@@ -258,6 +258,7 @@ test('the short menu: the rows used while questing stay in view, the rest sits o
 	for (const t of ['Reset window size', 'Copy routing report', 'Clear routing report', 'Reset from here', 'Reset everything']) {
 		assert.ok(!items.includes(t), `${t} is on the More page: ${items}`);
 	}
+	assert.ok(!items.includes('None to hand in'), 'no greyed row for a hand-in that is not there');
 	assert.equal(items[items.length - 1], 'More', 'More is the last row');
 	const rows = items.filter((t) => t !== '-' && t !== '[bar]' && !t.startsWith('('));
 	assert.ok(rows.length <= 12, `the first level holds at most 12 rows: ${rows}`);

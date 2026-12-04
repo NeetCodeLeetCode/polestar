@@ -147,7 +147,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			if ready and #ready > 0 then
 				add({ text = L["Hand in finished quests (%d)"]:format(#ready), icon = "icon-turnin", onClick = function() UI.GuideCarried() end })
 			else
-				add({ text = L["None to hand in"], icon = "icon-turnin", disabled = true })
+				add({ text = L["None to hand in"], icon = "icon-turnin", disabled = true, idle = true })
 			end
 		end
 		section = "quests"
