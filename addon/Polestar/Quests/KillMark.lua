@@ -1,4 +1,4 @@
--- A skull beside the mouse cursor while it rests on a mob an open quest objective still needs
+-- The quest mark (a sword, a bag, a skull or a !: Quests/QuestMark.lua) beside the mouse cursor while it rests on a mob an open quest objective still needs
 -- (fork switch fork.killMark, the "My features" page). It tells a kill target at a glance, with no
 -- target key and no nameplates. A raid marker would do the same, but SetRaidTarget is protected for addon
 -- code (#4201, #4449), so the skull is drawn by this file and never touches the game's markers or a group's.
@@ -30,9 +30,6 @@ local function build()
 	f:SetFrameStrata("TOOLTIP")
 	f.tex = f:CreateTexture(nil, "OVERLAY")
 	f.tex:SetAllPoints(f)
-	local skull = ns.Theme and ns.Theme.Media and ns.Theme.Media("icon-skull")
-		or "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8"
-	f.tex:SetTexture(skull)
 	local fs = f:CreateFontString(nil, "OVERLAY")
 	local T = ns.Theme
 	if T and T.Font then
@@ -133,6 +130,10 @@ function refresh()
 		return ping(aimed())
 	end
 	frame = frame or build()
+	-- The shared marker (Quests/QuestMark.lua), the one the nameplate icon and the map pins show.
+	frame.tex:SetTexture(Q.MarkTexture(Q.MarkKind(npc) or "kill"))
+	local r, g, b = Q.MarkColour()
+	frame.tex:SetVertexColor(r, g, b, 1)
 	local text = Q.KillCountText(npc)
 	frame.count:SetText(text or "")
 	follow(frame)
@@ -159,6 +160,7 @@ for _, event in ipairs({ "UPDATE_MOUSEOVER_UNIT", "PLAYER_SOFT_ENEMY_CHANGED", "
 	ns.RegisterEvent(event, refresh) -- an event the client lacks is skipped there
 end
 ns.On("QUESTDB_UPDATED", refresh)
+ns.On("QUEST_MARK_CHANGED", refresh)
 ns.On("SETTING_CHANGED", function(path)
 	if path == "fork.killMark" or path == "fork.killPing" or path == "fork" or path == "" then refresh() end
 end)

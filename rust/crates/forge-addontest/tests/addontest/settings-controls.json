@@ -1474,6 +1474,38 @@
    ]
   },
   {
+   "id": "qol.markColour",
+   "kind": "dropdown",
+   "label": "Quest mob marker colour",
+   "at": [
+    "Questing > Quests > Tooltips and quest log"
+   ]
+  },
+  {
+   "id": "qol.markFrame",
+   "kind": "toggle",
+   "label": "Frame round the health bar",
+   "at": [
+    "Questing > Quests > Tooltips and quest log"
+   ]
+  },
+  {
+   "id": "qol.markGlow",
+   "kind": "toggle",
+   "label": "Glow behind the marker",
+   "at": [
+    "Questing > Quests > Tooltips and quest log"
+   ]
+  },
+  {
+   "id": "qol.markIcon",
+   "kind": "dropdown",
+   "label": "Quest mob marker",
+   "at": [
+    "Questing > Quests > Tooltips and quest log"
+   ]
+  },
+  {
    "id": "qol.markMob",
    "kind": "dropdown",
    "label": "Icon on mobs",
@@ -1487,6 +1519,14 @@
    "label": "Icon on NPCs",
    "at": [
     "Questing > Buttons > Action buttons"
+   ]
+  },
+  {
+   "id": "qol.markPulse",
+   "kind": "toggle",
+   "label": "Pulse the marker",
+   "at": [
+    "Questing > Quests > Tooltips and quest log"
    ]
   },
   {

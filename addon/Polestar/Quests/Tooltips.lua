@@ -394,22 +394,22 @@ end
 -- base plate at alpha 0.
 local EUI_LISTS = { "plates", "friendlyPlates" }
 
--- host: the addon's frame for this unit; bar: its health bar (or nil).
+-- host: the addon's frame for this unit; bar: its health bar (or nil); then the addon's name for the report.
 local function knownPlate(plate, unit)
 	local eui = _G.EllesmereNameplates_NS
 	if type(eui) == "table" then
 		for i = 1, #EUI_LISTS do
 			local list = eui[EUI_LISTS[i]]
 			local p = type(list) == "table" and list[unit]
-			if type(p) == "table" and p.nameplate == plate and shown(p) then return p, p.health end
+			if type(p) == "table" and p.nameplate == plate and shown(p) then return p, p.health, "EllesmereUI" end
 		end
 	end
 	local uf = plate.unitFrame -- Plater (.healthBar), ElvUI and other oUF plates (.Health)
-	if uf ~= plate.UnitFrame and shown(uf) then return uf, uf.healthBar or uf.Health end
+	if uf ~= plate.UnitFrame and shown(uf) then return uf, uf.healthBar or uf.Health, "Plater, ElvUI or another oUF plate" end
 	local kui = plate.kui -- KuiNameplates
-	if shown(kui) then return kui, kui.HealthBar end
+	if shown(kui) then return kui, kui.HealthBar, "Kui Nameplates" end
 	local tp = plate.TPFrame -- Threat Plates
-	if shown(tp) then return tp, type(tp.visual) == "table" and tp.visual.healthbar or nil end
+	if shown(tp) then return tp, type(tp.visual) == "table" and tp.visual.healthbar or nil, "Threat Plates" end
 	return nil
 end
 
@@ -605,11 +605,10 @@ local function updatePlate(unit)
 			end)
 		end
 	end
-	-- All objectives on nameplates are mobs to kill or loot: show the game's skull.
-	local skullTex = ns.Theme and ns.Theme.Media and ns.Theme.Media("icon-skull")
-		or "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8"
-	f.tex:SetTexture(skullTex)
-	f.tex:SetVertexColor(1, 1, 1, 1)
+	-- The shared marker (Quests/QuestMark.lua): a sword for a mob to kill, a bag for one that drops a quest item.
+	f.tex:SetTexture(Q.MarkTexture(Q.MarkKind(npc) or "kill"))
+	local r, g, b = Q.MarkColour()
+	f.tex:SetVertexColor(r, g, b, 1)
 	-- Show our count left of the bar only when no other addon is already showing
 	-- an "N/M" FontString on the plate (e.g. EllesmereUINameplates classText).
 	-- Walk plate + children to depth 3; skip our own frames via isIcon.
@@ -726,6 +725,26 @@ function Q.NameplateIcons()
 	return out
 end
 
+-- Which plate addon draws the plates now, for the report: the name of the first one found on a visible plate, "another
+-- plate addon" for one no code here knows by name, "Blizzard" for the game's own, or nil with no plate.
+function Q.PlateAddon()
+	local list = C_NamePlate and C_NamePlate.GetNamePlates and C_NamePlate.GetNamePlates()
+	if type(list) ~= "table" then return nil end
+	for i = 1, #list do
+		local plate = list[i]
+		local ok, name = pcall(function()
+			local unit = plate.namePlateUnitToken or plate.unitToken
+			local host, _, label = knownPlate(plate, unit)
+			if host then return label end
+			if genericPlate(plate) then return "another plate addon" end
+			if blizzardPlate(plate) then return "Blizzard" end
+			return nil
+		end)
+		if ok and name then return name end
+	end
+	return nil
+end
+
 -- The icon frame on a unit's nameplate, or nil (tests, debugging).
 function Q.NameplateIcon(unit)
 	return icons[unit]
@@ -758,3 +777,8 @@ ns.On("SETTING_CHANGED", function(path)
 	if path == "qol.nameplateIcons" or path == "qol.questTooltips" or path == "qol.questDB" or path == "qol" or path == "" then refreshAll() end
 end)
 ns.On("POLESTAR_HIDDEN", refreshPlates)
+-- A new shape or colour: every plate's icon is drawn again (its look is PlateLoud's, from the same signal).
+ns.On("QUEST_MARK_CHANGED", function()
+	for unit in pairs(plateUnits) do updatePlate(unit) end
+	replaceIcons()
+end)

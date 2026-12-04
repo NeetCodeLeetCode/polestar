@@ -3,6 +3,7 @@
 	<Script file="NewQuestIds.lua"/>
 	<Script file="QuestDB.lua"/>
 	<Script file="Tracker.lua"/>
+	<Script file="QuestMark.lua"/>
 	<Script file="Tooltips.lua"/>
 	<Script file="PlateLoud.lua"/>
 	<Script file="PlateRange.lua"/>

@@ -22,7 +22,9 @@ local function objectivesOff() return not ns.Get("qol.questDB") or not ns.Get("q
 local function areasOff() return objectivesOff() or ns.Get("qol.objectiveSpots") == "icons" end
 local function guideOff() return not ns.Get("qol.questDB") or not ns.Get("qol.guideHighlight") end
 local function platesOff() return not ns.Get("qol.questDB") or not ns.Get("qol.nameplateIcons") end
-local function tooltipsOff() return not ns.Get("qol.questDB") or not ns.Get("qol.questTooltips") end
+-- The frame, glow and pulse belong to the loud nameplate look (fork switch fork.plateLoud).
+local function loudOff() return platesOff() or not ns.Fork or not ns.Fork.On("plateLoud") end
+local function tooltipsOff()return not ns.Get("qol.questDB") or not ns.Get("qol.questTooltips") end
 
 -- "Your level", "+5", "Any level" at the top of the slider.
 local function levelWindow(v)
@@ -98,6 +100,23 @@ if Q then
 					search = "nameplates, move icon, overlap, quest icon, counter",
 					help = L["Where the quest icon and your progress sit on a nameplate: left or right of the health bar, or above the name. Move them if another addon's icon covers them."],
 					choices = { { value = "left", label = L["Left"] }, { value = "right", label = L["Right"] }, { value = "above", label = L["Above"] } } },
+				{ kind = "dropdown", key = "qol.markIcon", label = L["Quest mob marker"], disabled = dbOff,
+					search = "skull, sword, bag, exclamation mark, quest mob, nameplate icon, cursor mark, map pin",
+					help = L["The shape that marks a mob a quest still needs, on its nameplate, beside your cursor and on the map. Automatic draws a sword for a mob to kill and a bag for a mob that drops a quest item."],
+					choices = { { value = "auto", label = L["Sword and bag"] }, { value = "skull", label = L["Skull"] }, { value = "bang", label = L["Exclamation mark"] } } },
+				{ kind = "dropdown", key = "qol.markColour", label = L["Quest mob marker colour"], disabled = dbOff, child = true,
+					search = "gold, red, white, colour, color, tint",
+					help = L["The colour of the marker on nameplates and beside your cursor. The map keeps its own colour for each quest."],
+					choices = { { value = "quest", label = L["Quest gold"] }, { value = "red", label = L["Red"] }, { value = "white", label = L["White"] } } },
+				{ kind = "toggle", key = "qol.markFrame", label = L["Frame round the health bar"], disabled = loudOff, child = true,
+					search = "outline, border, nameplate frame",
+					help = L["Draw a thin frame in the marker colour round the health bar of a mob a quest still needs."] },
+				{ kind = "toggle", key = "qol.markGlow", label = L["Glow behind the marker"], disabled = loudOff, child = true,
+					search = "glow, halo, nameplate",
+					help = L["Draw a soft glow in the marker colour behind the icon."] },
+				{ kind = "toggle", key = "qol.markPulse", label = L["Pulse the marker"], disabled = loudOff, child = true,
+					search = "pulse, blink, animation, nameplate",
+					help = L["Let the icon and its glow swell and fade slowly, so they stand out in a crowd."] },
 			},
 		},
 		-- Quest items: what bags and buying do with a quest's items (QoL adds the auction house's row).

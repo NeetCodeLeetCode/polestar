@@ -7314,18 +7314,30 @@ the progress shown (tests).
 
 The icons are on by default (`qol.nameplateIcons`). While `fork.plateLoud` is on
 (the default), `Quests/PlateLoud.lua` restyles each icon after `place` anchors
-it (`Q.PlateStyle.Place(f, bar)`): 26–34 px (1.7 times the bar), a red glow, a
-red frame of four lines round the bar, a pulse, strata HIGH, and the plate's
-fade ignored. All of it is a region of the icon frame, so no other addon's bar,
+it (`Q.PlateStyle.Place(f, bar)`): 26–34 px (1.7 times the bar), a glow, a
+frame of four lines round the bar, a pulse (each its own switch, `qol.markGlow`,
+`qol.markFrame`, `qol.markPulse`, in the marker colour), strata HIGH, and the
+plate's fade ignored. All of it is a region of the icon frame, so no other addon's bar,
 colour or name is written. A unit that is a corpse (`Q.IsCorpse`, shared with
 the cursor skull) carries no icon; a twice-a-second upkeep (only while plates are
 on) drops a corpse's icon, reads a mob id that was secret when the plate came,
 and places again an icon whose plate frame is hidden. Plates up when the
 switch turns on are read at once (`C_NamePlate.GetNamePlates`). `fork.plateRange`
-(off by default, on in Best settings) turns enemy plates on and raises
+(on by default) turns enemy plates on and raises
 `nameplateMaxDistance` to 60, lending the player's two values and putting them
 back (`Quests/PlateRange.lua`, `/polestar plates`). The names the game draws over
 units' heads are engine text, not frames: no icon rides on them.
+
+One marker shape and colour (`Quests/QuestMark.lua`) serves the plate icon, the
+cursor skull (`Quests/KillMark.lua`) and the map pins (`Maps/MobMarkers.lua`):
+`qol.markIcon` (`auto`: a sword for a mob to kill and a bag for a mob that drops
+a quest item; `skull`; `bang`, a "!") and `qol.markColour` (`quest` gold, `red`,
+`white`; the map keeps each quest's own colour). `Q.MarkKind(npcID)`,
+`Q.MarkTexture(kind)`, `Q.MarkColour()` and `Q.MarkIsBag(kind)` are the one
+reading; a change fires `QUEST_MARK_CHANGED` and every drawer paints again.
+The routing report has a Nameplates line (enemy plates, range, the plate addon
+found, icons shown), a Plate range switch line (asked and kept, so a 41-yard
+client cap shows apart from a switch that is off) and a Quest marker line.
 
 Settings (`qol.*`, Questing → Quests; the markers under Map → Guide & quests →
 Quest markers): `questDB`, `availableQuests`,

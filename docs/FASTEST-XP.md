@@ -88,7 +88,7 @@ Result, 9 scenarios for each row (zones 1 to 3 and zones 4 to 6), with the mode 
   Aim stays in the mode until the in-game test shows it costs time. The test holds it at 5 percent at most.
 - Order by XP changes when the XP arrives, not the yards, so this walk cannot show its gain. It never takes longer in all than the guide's order (PR 35).
 - Skips, automation, travel and deathskips cannot change a yard in this walk. The table lists them as "not measured here".
-- The plates group (quest data, nameplate icons, their loud look and the enemy plate range) shows quest mobs on screen and walks nothing. It is in Best settings so the skulls are on, and no sim measures it.
+- The plates group (quest data, nameplate icons, their loud look, the enemy plate range and the marker shape, colour, frame, glow and pulse) shows quest mobs on screen and walks nothing. It is in Best settings so the skulls are on, and no sim measures it.
 - The detour budget (5 to 60 seconds) changes nothing with the reorder on. The radius at 180 yards walks at most 3 percent more than the best of 60 to 400.
 - Not measured yet: Forge hours to level 60 and the alternate-level test in the game.
 

@@ -71,6 +71,13 @@ FX.LEVERS = {
 	{ key = "qol.nameplateIcons", value = true, group = "plates", label = L["Nameplate icons"] },
 	{ key = "fork.plateLoud", value = true, group = "plates", label = L["Loud quest skulls on nameplates"] },
 	{ key = "fork.plateRange", value = true, group = "plates", label = L["Enemy nameplates at full range for the quest skulls"] },
+	{ key = "qol.markIcon", value = "auto", group = "plates", label = L["Quest mob marker"],
+		names = { auto = L["Sword and bag"], skull = L["Skull"], bang = L["Exclamation mark"] } },
+	{ key = "qol.markColour", value = "quest", group = "plates", label = L["Quest mob marker colour"],
+		names = { quest = L["Quest gold"], red = L["Red"], white = L["White"] } },
+	{ key = "qol.markFrame", value = true, group = "plates", label = L["Frame round the health bar"] },
+	{ key = "qol.markGlow", value = true, group = "plates", label = L["Glow behind the marker"] },
+	{ key = "qol.markPulse", value = true, group = "plates", label = L["Pulse the marker"] },
 	{ key = "behavior.deathskips", value = false, group = "deathskips", label = L["Use deathskips"], hardcore = "leave" },
 	{ key = "nav.travel", value = true, group = "travel", label = L["Plan travel routes"] },
 	-- Route choices with no opinion in them: the recommended next zone, and the next guide at a guide's end.

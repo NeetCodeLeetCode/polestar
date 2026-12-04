@@ -506,8 +506,13 @@ local function paint(f, m, size, lit)
 	f:SetSize(d, d)
 	f.medal:SetSize(d, d)
 	f.medal:SetVertexColor(1, 1, 1, fa)
-	f.skull:SetTexture(m[11] or SKULL)
-	local g = d * SKULL_SCALE * (m[11] and BAG_SCALE or 1)
+	-- The shape is the shared quest mark's (Quests/QuestMark.lua): a sword for a mob to kill, a bag for a mob that
+	-- drops an item and for an object; the colour stays the quest's own.
+	local Q = ns.QuestDB
+	local kind = m[9] and "loot" or "kill"
+	local shared = not m[11] and Q and Q.MarkTexture and Q.MarkTexture(kind) or nil
+	f.skull:SetTexture(m[11] or shared or SKULL)
+	local g = d * SKULL_SCALE * ((m[11] or (shared and Q.MarkIsBag(kind))) and BAG_SCALE or 1)
 	f.skull:SetSize(g, g)
 	f.skull:SetVertexColor(m[3][1], m[3][2], m[3][3], BORDER_ALPHA)
 	local several = m[4] ~= m[3] -- one mob: its border is the quest's own colour table
@@ -1000,6 +1005,8 @@ ns.On("SETTING_CHANGED", function(path)
 end)
 -- Hiding the guide (ui.shown off, or an instance hide) hides the markers and legend with it.
 ns.On("GUIDE_SHOWN", function() if on() then changed("shown") end end)
+-- The shared quest mark changed shape: every marker repaints.
+ns.On("QUEST_MARK_CHANGED", function() if on() then changed("mark") end end)
 
 ns.OnLogin(function()
 	pruneHidden()

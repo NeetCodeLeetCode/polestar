@@ -1,22 +1,22 @@
 -- The loud look of the quest icon on nameplates (fork switch fork.plateLoud, the "My features" page). The icon
--- itself, where it sits and which mobs get one are Quests/Tooltips.lua's; this file only restyles it, so a mob a quest
--- still needs reads from across the pull without a target or the mouse:
+-- itself, where it sits and which mobs get one are Quests/Tooltips.lua's, its shape and colour Quests/QuestMark.lua's;
+-- this file only restyles it, so a mob a quest still needs reads from across the pull without a target or the mouse:
 --
---   * the skull grows to 26-34 px (about 1.7 times the health bar) and keeps its place beside the bar;
---   * a red glow sits behind it, a red frame round the health bar, and the skull pulses;
+--   * the icon grows to 26-34 px (about 1.7 times the health bar) and keeps its place beside the bar;
+--   * in the mark colour: a glow behind it (qol.markGlow), a frame round the health bar (qol.markFrame), and a pulse
+--     (qol.markPulse), each its own switch;
 --   * it ignores its plate's fade, so a plate dimmed as not the target, or far away, still shows it.
 --
 -- Everything drawn is a region of the icon frame (Polestar's own, never protected): nothing is written into another
 -- addon's bar, colour or name, so no plate addon fights it and a protected plate cannot be tainted. Tooltips.lua calls
 -- Q.PlateStyle.Place(f, bar) after it places an icon; with the switch off the icon is as it was. Every call is guarded.
---   Q.PlateLoudState(f) -> { size, edges, glow, pulsing }   (tests)
+--   Q.PlateLoudState(f) -> { size, edges, glow, pulse, pulsing, strata }   (tests)
 
 local ADDON, ns = ...
 local Q = ns.QuestDB
 
 local GROW = 1.7 -- icon size per health bar height
 local SIZE_MIN, SIZE_MAX, SIZE_NO_BAR = 26, 34, 30
-local RED = { 1, 0.16, 0.1 }
 local EDGE, EDGE_GAP = 2, 1 -- px: thickness of the frame round the bar, and its gap to the bar
 local GLOW_TEXTURE = "Interface\\Buttons\\UI-ActionButton-Border" -- the action button glow, in every client
 local GLOW_SCALE = 1.9 -- the glow's size per icon size
@@ -56,9 +56,7 @@ local function pulse(region, kind)
 	return g
 end
 
-local function paint(tex, a)
-	tex:SetColorTexture(RED[1], RED[2], RED[3], a)
-end
+local ALPHA = 0.9
 
 -- What the loud look adds to an icon frame, made once for each pooled frame. A client missing one of the calls
 -- leaves that part out, never half a build: the frame's `loud` is set first, and each part is guarded alone.
@@ -69,25 +67,23 @@ local function build(f)
 		local glow = f:CreateTexture(nil, "BACKGROUND")
 		glow:SetTexture(GLOW_TEXTURE)
 		glow:SetBlendMode("ADD")
-		glow:SetVertexColor(RED[1], RED[2], RED[3], 0.9)
 		glow:SetPoint("CENTER", f, "CENTER", 0, 0)
 		extra.glow = glow
 		extra.pulseGlow = pulse(glow, "Alpha")
 	end)
 	pcall(function()
 		for i = 1, 4 do
-			local e = f:CreateTexture(nil, "BACKGROUND")
-			paint(e, 0.9)
-			extra.edges[i] = e
+			extra.edges[i] = f:CreateTexture(nil, "BACKGROUND")
 		end
 	end)
 	pcall(function() extra.pulseSkull = pulse(f.tex, "Scale") end)
 	if f.HookScript then
 		f:HookScript("OnShow", function(self)
 			local x = self.loud
-			if not (x and x.on) then return end
-			if x.pulseSkull then x.pulseSkull:Play() end
-			if x.pulseGlow then x.pulseGlow:Play() end
+			if x and x.on and x.pulsing then
+				if x.pulseSkull then x.pulseSkull:Play() end
+				if x.pulseGlow then x.pulseGlow:Play() end
+			end
 		end)
 	end
 	return extra
@@ -126,12 +122,14 @@ local function stop(extra)
 	if extra.pulseGlow then extra.pulseGlow:Stop() end
 end
 
+local function on(path) return ns.Get(path) ~= false end
+
 -- Called by Tooltips.lua after it sizes and anchors icon `f` (bar: the health bar it sits beside, or nil).
 function Style.Place(f, bar)
 	local x = f.loud
 	if not Style.On() then
 		if x and x.on then
-			x.on = false
+			x.on, x.pulsing = false, false
 			stop(x)
 			if x.glow then x.glow:Hide() end
 			setEdges(x, false)
@@ -147,14 +145,20 @@ function Style.Place(f, bar)
 	f:SetSize(size, size)
 	f:SetFrameStrata("HIGH")
 	if f.SetIgnoreParentAlpha then f:SetIgnoreParentAlpha(true) end
+	local r, g, b = Q.MarkColour()
 	if x.glow then
+		x.glow:SetVertexColor(r, g, b, ALPHA)
 		x.glow:SetSize(size * GLOW_SCALE, size * GLOW_SCALE)
-		x.glow:Show()
+		x.glow:SetShown(on("qol.markGlow"))
 	end
-	setEdges(x, true, bar)
-	if f:IsShown() then
+	for i = 1, #x.edges do x.edges[i]:SetColorTexture(r, g, b, ALPHA) end
+	setEdges(x, on("qol.markFrame"), bar)
+	x.pulsing = on("qol.markPulse")
+	if x.pulsing and f:IsShown() then
 		if x.pulseSkull then x.pulseSkull:Play() end
 		if x.pulseGlow then x.pulseGlow:Play() end
+	elseif not x.pulsing then
+		stop(x)
 	end
 end
 
@@ -164,6 +168,6 @@ function Q.PlateLoudState(f)
 	if not (x and x.on) then return nil end
 	local edges = 0
 	for i = 1, #x.edges do if x.edges[i]:IsShown() then edges = edges + 1 end end
-	return { size = f:GetWidth(), edges = edges, glow = x.glow ~= nil and x.glow:IsShown(), pulse = x.pulseSkull ~= nil and x.pulseGlow ~= nil,
+	return { size = f:GetWidth(), edges = edges, glow = x.glow ~= nil and x.glow:IsShown(), pulse = x.pulseSkull ~= nil and x.pulseGlow ~= nil, pulsing = x.pulsing == true,
 		strata = f:GetFrameStrata() }
 end

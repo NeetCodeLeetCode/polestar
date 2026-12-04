@@ -35,6 +35,17 @@ local function plate()
 	local point, rel, relPoint = f:GetPoint(1)
 	return point .. " " .. (rel and rel.label or "?") .. " " .. relPoint
 end
+-- The marker on a Kobold Vermin's plate (Quests/QuestMark.lua, PlateLoud.lua): its picture, colour, frame, glow and pulse.
+local function mark()
+	sq.removePlate("nameplate1")
+	sq.addPlate("nameplate1", 6, false, blizzard)
+	stub.advance(0.1)
+	local f = Q.NameplateIcon("nameplate1")
+	if not (f and f:IsShown()) then return false end
+	local st = Q.PlateLoudState(f) or {}
+	local r, g, b = f.tex:GetVertexColor()
+	return { f.tex:GetTexture(), r, g, b, st.edges, st.glow, st.pulsing }
+end
 -- At a merchant, the eight Large Candles Kobold Candles needs are sold: the buy-back question, or none.
 local function sale()
 	local C = Polestar.QoL.Client
@@ -101,6 +112,11 @@ return {
 		["qol.questTooltipsNpc"] = function() return table.concat(sq.hoverUnit(196), " / ") end,
 		["qol.questSellWarning"] = sale,
 		["qol.nameplateIcons"] = plate,
+		["qol.markIcon"] = { value = "skull", probe = mark },
+		["qol.markColour"] = { value = "red", probe = mark },
+		["qol.markFrame"] = { value = false, probe = mark },
+		["qol.markGlow"] = { value = false, probe = mark },
+		["qol.markPulse"] = { value = false, probe = mark },
 		["qol.nameplateIconSide"] = { with = { ["qol.nameplateIcons"] = true }, value = "right", probe = plate },
 		-- The quest log drawn: Kobold Camp Cleanup's title.
 		["qol.questLevels"] = function() ql.updateLog(); return ql.logText(7) end,

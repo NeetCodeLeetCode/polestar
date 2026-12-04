@@ -438,6 +438,42 @@ end
 
 -- Polestar folders from different versions (Core/Data.lua): a mixed install
 -- explains reports a clean reinstall fixes. Nil when every folder matches.
+-- The quest skulls on nameplates: whether enemy plates are on, the range the game keeps, the plate addon found and the
+-- icons shown now; the range switch on its own line says if 41 yards is the client's own cap or the switch is off.
+local function platesLine()
+	local Q = ns.QuestDB
+	if not (Q and Q.PlateRange and Q.PlateRange.Status) then return nil end
+	local st = Q.PlateRange.Status()
+	local addon = Q.PlateAddon and Q.PlateAddon()
+	return cut((L["Nameplates: enemy plates %s"] .. SEP .. L["range %s yards"] .. SEP .. L["from %s"] .. SEP .. L["%d quest icons"]):format(
+		st.shows == "1" and L["on"] or st.shows == "0" and L["off"] or "?", st.distance and floor(st.distance + 0.5) or "?",
+		addon or L["no plates seen"], #(Q.NameplateIcons and Q.NameplateIcons() or {})))
+end
+
+local function rangeLine()
+	local Q = ns.QuestDB
+	if not (Q and Q.PlateRange and Q.PlateRange.Status) then return nil end
+	local st = Q.PlateRange.Status()
+	local text
+	if st.wanted and st.capped then
+		text = (L["on, asked %d, the game kept %s: this client's cap"]):format(st.asked, tostring(floor((st.distance or 0) + 0.5)))
+	elseif st.wanted then
+		text = L["on, asked for the most"]
+	elseif st.switch then
+		text = L["on, but off while quest data or nameplate icons are off"]
+	else
+		text = L["off, the range is the game's own"]
+	end
+	return cut((L["Plate range switch: %s"]):format(text))
+end
+
+-- The quest marker's look (Quests/QuestMark.lua), on its own line: shape, colour, frame, glow and pulse.
+local function markerLine()
+	local function on(path) return ns.Get(path) ~= false and L["on"] or L["off"] end
+	return cut((L["Quest marker: %s, %s, frame %s, glow %s, pulse %s"]):format(tostring(ns.Get("qol.markIcon")),
+		tostring(ns.Get("qol.markColour")), on("qol.markFrame"), on("qol.markGlow"), on("qol.markPulse")))
+end
+
 local function installLine()
 	local D = ns.Data
 	local line = D and D.InstallLine and D.InstallLine()
@@ -603,7 +639,8 @@ for rank, keys in ipairs({
 	{ "qol.questDB", "qol.availableQuests", "qol.lowLevelQuests", "qol.questLevelWindow", "qol.turnInMarkers",
 		"qol.mapObjectives", "qol.minimapObjectives", "qol.objectiveSpots", "qol.questTooltips", "qol.questSellWarning",
 		"qol.questBagMarks", "qol.questLevels", "qol.questTimerAlerts", "qol.instanceTrack", "qol.hideQuestTracker",
-		"qol.guideHighlight", "qol.guideDim", "qol.nameplateIcons", "ui.newInForever" },
+		"qol.guideHighlight", "qol.guideDim", "qol.nameplateIcons", "qol.markIcon", "qol.markColour", "qol.markFrame",
+		"qol.markGlow", "qol.markPulse", "ui.newInForever" },
 	{ "qol.targetButton", "qol.targetPlate", "qol.targetAnnounce", "qol.guideNameTarget", "qol.markTarget", "qol.pingTarget",
 		"qol.markMob", "qol.markNpc", "qol.itemButton", "qol.questLoot", "qol.bagGlow", "qol.rareButton", "qol.hearthButton" },
 	{ "qol.wearOffer", "qol.rewardHighlight" },
@@ -939,6 +976,9 @@ function R.Details()
 	add(d, "whilehere", whileHereLine())
 	add(d, "packs", packsLine())
 	add(d, "install", installLine())
+	add(d, "plates", platesLine())
+	add(d, "plates", rangeLine())
+	add(d, "plates", markerLine())
 	errorLines(d)
 	add(d, "questlog", questLogLine())
 	-- The perf probe's figures when it ran this session (Core/Perf.lua).
@@ -1042,6 +1082,7 @@ local function cutOrder(details)
 	all("flights")
 	all("whilehere")
 	all("travel")
+	all("plates")
 	all("install")
 	all("routes")
 	all("perfhead")

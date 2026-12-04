@@ -1,5 +1,4 @@
--- Enemy nameplates at the longest range, for the quest skulls (fork switch fork.plateRange, off by default; Best
--- settings turns it on). A skull rides on a nameplate, and the game draws a plate only for an enemy in range while
+-- Enemy nameplates at the longest range, for the quest skulls (fork switch fork.plateRange, on by default). A skull rides on a nameplate, and the game draws a plate only for an enemy in range while
 -- enemy plates are on, so this file asks the game for both:
 --
 --   nameplateShowEnemies  "1": enemy plates on (the V key's switch)
@@ -10,7 +9,7 @@
 -- this file left. Every write waits for the end of a fight. A client without a CVar, or one that keeps its own cap,
 -- is left to its answer: the value the game kept is read back and /polestar plates says it. The names the game draws
 -- over units' heads are engine text, not frames, so no icon can ride on them: only plates carry skulls.
---   Q.PlateRange.Apply()  Q.PlateRange.Report() -> { { cvar, value, from } ... }
+--   Q.PlateRange.Apply()  Q.PlateRange.Report() -> { { cvar, value, from } ... }  Q.PlateRange.Probe() -> { asked, kept, from }
 
 local ADDON, ns = ...
 local L = ns.L
@@ -98,6 +97,31 @@ function Range.Report()
 	return out
 end
 
+-- What the report says about the plates: { shows = "1"|"0"|nil, distance = number|nil, asked = MAX_DISTANCE, switch = bool,
+-- wanted = bool, capped = bool }. `capped`: the switch asked for the most and the game kept less, so the client's own cap
+-- holds the range; with the switch off the value is the game's or the player's own.
+function Range.Status()
+	local rows = Range.Report()
+	local distance = tonumber(rows[2].value)
+	local wanted = Range.Wanted()
+	return { shows = rows[1].value, distance = distance, asked = MAX_DISTANCE, switch = ns.Fork and ns.Fork.On("plateRange") and true or false,
+		wanted = wanted, capped = wanted and distance ~= nil and distance < MAX_DISTANCE }
+end
+
+-- Asks the game for more than the range the switch asks for and reads back what it kept, then puts the value back:
+-- { asked, kept, from } or nil in a fight or without the CVar. A kept value above the cap is not proof the plates reach
+-- that far (a client can keep a number its engine ignores): the report says what the game kept, nothing more.
+local PROBE = 100
+function Range.Probe()
+	if inFight() then return nil end
+	local from = getCVar("nameplateMaxDistance")
+	if from == nil then return nil end
+	setCVar("nameplateMaxDistance", tostring(PROBE))
+	local kept = getCVar("nameplateMaxDistance")
+	setCVar("nameplateMaxDistance", from)
+	return { asked = PROBE, kept = kept, from = from }
+end
+
 ns.OnLogin(Range.Apply)
 ns.RegisterEvent("PLAYER_ENTERING_WORLD", Range.Apply) -- the game's own interface resets some values on entering
 ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
@@ -110,8 +134,17 @@ ns.On("SETTING_CHANGED", function(path)
 	end
 end)
 
-ns.RegisterCommand("plates", function()
+ns.RegisterCommand("plates", function(rest)
+	if rest == "probe" then
+		local p = Range.Probe()
+		if not p then
+			ns.Print(L["Nameplate range probe: not now (in a fight, or this client has no such setting)."])
+		else
+			ns.Print(L["Nameplate range probe: asked %d yards, the game kept %s. Your value of %s is back."]:format(p.asked, tostring(p.kept), tostring(p.from)))
+		end
+		return
+	end
 	local rows = Range.Report()
 	ns.Print(L["Nameplates: enemy plates %s, range %s yards. Quest skulls on %d plates."]:format(
 		rows[1].value == "1" and L["on"] or L["off"], rows[2].value or "?", #(Q.NameplateIcons and Q.NameplateIcons() or {})))
-end, L["Nameplate range for the quest skulls: what the game holds now"], true)
+end, L["Nameplate range for the quest skulls: what the game holds now (plates probe asks for more)"], true)

@@ -1458,10 +1458,113 @@ emit({ default = Polestar.GetDefault("qol.nameplateIcons"), loud = loud, small =
 	);
 	assert_eq!(out[0]["default"], true, "the plate icons are on for a profile that never stored the setting");
 	assert_eq!(out[0]["loud"]["size"], 26, "1.7 times a 12 px bar is 20: the least is 26: {}", out[0]);
-	assert_eq!(out[0]["loud"]["state"], json!({ "size": 26, "edges": 4, "glow": true, "pulse": true, "strata": "HIGH" }), "{}", out[0]);
+	assert_eq!(out[0]["loud"]["state"], json!({ "size": 26, "edges": 4, "glow": true, "pulse": true, "pulsing": true, "strata": "HIGH" }), "{}", out[0]);
 	assert_eq!(out[0]["small"]["state"], json!(null), "{}", out[0]);
 	assert_eq!(out[0]["small"]["size"], 14, "{}", out[0]);
 	assert_eq!(out[0]["again"]["state"]["size"], 26, "{}", out[0]);
+}
+
+// The one marker (Quests/QuestMark.lua): a gold sword for a mob to kill, the shape, the colour and the frame, glow and
+// pulse each their own setting, read by the plate, the cursor mark and the map pin; a change redraws the plate.
+#[test]
+fn the_quest_marker_follows_its_shape_colour_and_look_switches_on_every_drawer() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+stub.advance(0.3)
+local function blizzard(plate)
+	plate.UnitFrame = CreateFrame("Frame", nil, plate)
+	plate.UnitFrame.healthBar = CreateFrame("StatusBar", nil, plate.UnitFrame)
+	plate.UnitFrame.healthBar:SetSize(120, 12)
+end
+sq.addPlate("nameplate1", 6, false, blizzard)
+local function look()
+	local f = Q.NameplateIcon("nameplate1")
+	local st = Q.PlateLoudState(f)
+	local r, g, b = f.tex:GetVertexColor()
+	return { tex = f.tex:GetTexture():match("[^\\]+\\[^\\]+$"), rgb = { r, g, b }, edges = st.edges, glow = st.glow, pulsing = st.pulsing }
+end
+local seen = { default = look(), kind = Q.MarkKind(6), loot = Q.MarkTexture("loot"):match("[^\\]+$"), bag = Q.MarkIsBag("loot"), sword = Q.MarkIsBag("kill") }
+Polestar.Set("qol.markIcon", "skull")
+seen.skull = look()
+seen.skullLoot = Q.MarkTexture("loot"):match("[^\\]+\\[^\\]+$")
+Polestar.Set("qol.markIcon", "bang")
+seen.bang = look().tex
+Polestar.Set("qol.markIcon", "auto")
+Polestar.Set("qol.markColour", "red")
+seen.red = look().rgb
+Polestar.Set("qol.markColour", "white")
+seen.white = look().rgb
+Polestar.Set("qol.markColour", "nonsense")
+seen.fallback = look().rgb
+Polestar.Set("qol.markColour", "quest")
+Polestar.Set("qol.markFrame", false)
+seen.noFrame = look()
+Polestar.Set("qol.markFrame", true)
+Polestar.Set("qol.markGlow", false)
+Polestar.Set("qol.markPulse", false)
+seen.noGlowPulse = look()
+emit(seen)
+"#,
+		"w.complete({ 783 })",
+	);
+	let s = &out[0];
+	assert_eq!(s["default"]["tex"], json!("UI\\icon-kill"), "a sword for a kill: {s}");
+	assert_eq!(s["default"]["rgb"], json!([1, 0.79, 0.2]), "quest gold: {s}");
+	assert_eq!(s["default"]["edges"], json!(4));
+	assert_eq!(s["kind"], json!("kill"));
+	assert_eq!(s["loot"], json!("icon-collect"), "a bag for a mob that drops a quest item");
+	assert_eq!(s["bag"], json!(true));
+	assert_eq!(s["sword"], json!(false));
+	assert_eq!(s["skull"]["tex"], json!("Map\\icon-kill"), "{s}");
+	assert_eq!(s["skullLoot"], json!("Map\\icon-kill"), "the skull stands for both kinds");
+	assert_eq!(s["bang"], json!("Map\\icon-quest-available"));
+	assert_eq!(s["red"], json!([1, 0.16, 0.1]), "{s}");
+	assert_eq!(s["white"], json!([1, 1, 1]));
+	assert_eq!(s["fallback"], json!([1, 0.79, 0.2]), "an unknown colour is the quest gold");
+	assert_eq!(s["noFrame"]["edges"], json!(0), "{s}");
+	assert_eq!(s["noFrame"]["glow"], json!(true), "the glow keeps its own switch");
+	assert_eq!(s["noGlowPulse"]["glow"], json!(false), "{s}");
+	assert_eq!(s["noGlowPulse"]["pulsing"], json!(false));
+	assert_eq!(s["noGlowPulse"]["edges"], json!(4), "the frame keeps its own switch");
+}
+
+// The report's Nameplates line says whether enemy plates are on, what range was asked and kept, who draws the plates,
+// how many icons show and the marker's look; the range line says if the client's cap holds the distance or the switch is off.
+#[test]
+fn the_report_has_a_nameplates_line_that_says_if_the_client_caps_the_range_or_the_switch_is_off() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+local cv = { nameplateShowEnemies = "1", nameplateMaxDistance = "41" }
+function GetCVar(n) return cv[n] end
+function SetCVar(n, v)
+	if n == "nameplateMaxDistance" then v = math.min(tonumber(v), 41) end
+	cv[n] = tostring(v)
+end
+local function line(head)
+	for _, l in ipairs(Polestar.UI.Report.Details().lines) do if l:find("^" .. head) then return l end end
+end
+Polestar.Set("fork.plateRange", false)
+local seen = { off = line("Nameplates: "), offRange = line("Plate range switch: ") }
+for _, l in ipairs(Polestar.UI.Report.Details().lines) do if l:find("^Quest marker: ") then seen.marker = l end end
+Polestar.Set("fork.plateRange", true)
+seen.capped = line("Plate range switch: ")
+emit(seen)
+"#,
+		"w.complete({ 783 })",
+	);
+	let s = &out[0];
+	let off = s["off"].as_str().unwrap_or("");
+	assert!(off.starts_with("Nameplates: enemy plates on"), "{s}");
+	assert!(off.contains("range 41 yards"), "{s}");
+	assert_eq!(s["offRange"], json!("Plate range switch: off, the range is the game's own"), "{s}");
+	assert!(s["marker"].as_str().unwrap_or("").starts_with("Quest marker: auto, quest, frame on, glow on, pulse on"), "{s}");
+	let capped = s["capped"].as_str().unwrap_or("");
+	assert_eq!(capped, "Plate range switch: on, asked 60, the game kept 41: this client's cap", "{s}");
 }
 
 // Plates already up when the icons switch on sent their event before anyone listened (a /reload, the switch): they get
@@ -1561,7 +1664,8 @@ function SetCVar(n, v)
 end
 local R = Q.PlateRange
 local function now() return { cv.nameplateShowEnemies, cv.nameplateMaxDistance } end
-local seen = { start = now() }
+local seen = { start = now(), default = Polestar.Fork.On("plateRange") }
+Polestar.Set("fork.plateRange", false)
 Polestar.Set("fork.plateRange", true)
 seen.on = now()
 Polestar.Set("fork.plateRange", false)
@@ -1585,6 +1689,11 @@ seen.noIcons = now()
 -- the report
 Polestar.Set("qol.nameplateIcons", true)
 local rows = R.Report()
+seen.probe = R.Probe()
+seen.afterProbe = now()
+stub.inCombat = true
+seen.probeFight = R.Probe() == nil
+stub.inCombat = false
 seen.report = { rows[1].cvar, rows[1].value, rows[2].cvar, rows[2].value, Polestar.FastestXP.Values()["fork.plateRange"] }
 emit(seen)
 "#,
@@ -1592,12 +1701,16 @@ emit(seen)
 	);
 	let s = &out[0];
 	assert_eq!(s["start"], json!(["0", "20"]));
+	assert_eq!(s["default"], json!(true), "the range switch is on for a profile that never stored it");
 	assert_eq!(s["on"], json!(["1", "41"]), "enemy plates on, the distance the client kept");
 	assert_eq!(s["off"], json!(["0", "20"]), "the player's own values are back");
 	assert_eq!(s["fight"], json!(["0", "20"]), "nothing is written in a fight");
 	assert_eq!(s["after"], json!(["1", "41"]), "it is written when the fight ends");
 	assert_eq!(s["theirs"], json!(["0", "30"]), "a value the player changed since stays: {s}");
 	assert_eq!(s["noIcons"], json!(["0", "30"]), "no icons, no range");
+	assert_eq!(s["probe"], json!({ "asked": 100, "kept": "41", "from": "41" }), "the probe asks for 100 and reads back the cap: {s}");
+	assert_eq!(s["afterProbe"], json!(["1", "41"]), "the probe puts the value back: {s}");
+	assert_eq!(s["probeFight"], json!(true), "no probe in a fight");
 	assert_eq!(s["report"], json!(["nameplateShowEnemies", "1", "nameplateMaxDistance", "41", true]), "{s}");
 }
 
