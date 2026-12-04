@@ -334,3 +334,80 @@ emit({ off = off, on = c.disabled() })"#
 	.remove(0);
 	assert_eq!(out, json!({ "off": true, "on": false }));
 }
+
+// Best settings (My features > Routing and arrow): one click puts the routing mix in force. The mix is FX.LEVERS, the
+// one table the sims move.
+#[test]
+fn best_settings_turns_autopilot_on_and_sets_the_mix() {
+	let out = run(
+		"",
+		r#"
+		FX.Best()
+		local function on(id) return Polestar.Fork.On(id) end
+		emit({ state = FX.State(), reorder = Polestar.Get("behavior.stepReorder"), xp = Polestar.Get("behavior.stepReorderXp"),
+			live = on("liveOrder"), list = on("onTheWayList"), shared = on("sharedWork"), toast = on("onTheWayToast"),
+			worth = on("worthIt"), land = on("landSpeed"), aim = Polestar.Get("behavior.whileHereAim"),
+			slow = Polestar.Get("behavior.skipSlow") })"#,
+	);
+	assert_eq!(
+		out,
+		json!({ "state": "on", "reorder": true, "xp": true, "live": false, "list": true, "shared": true, "toast": true, "worth": true,
+			"land": true, "aim": true, "slow": true })
+	);
+}
+
+#[test]
+fn best_settings_overwrites_a_change_by_hand_and_autopilot_off_puts_the_old_values_back() {
+	let out = run(
+		"",
+		r#"
+		Polestar.Set("fork.liveOrder", true)
+		Polestar.Set("fork.landSpeed", false)
+		Polestar.Set("behavior.skipSlow", false)
+		FX.Best()
+		local first = { slow = Polestar.Get("behavior.skipSlow"), live = Polestar.Fork.On("liveOrder"), land = Polestar.Fork.On("landSpeed") }
+		Polestar.Set("behavior.stepReorder", false)
+		Polestar.Set("behavior.whileHereAim", false)
+		local custom = FX.State()
+		FX.Best() -- on and customized: writes the mix again
+		local again = { state = FX.State(), reorder = Polestar.Get("behavior.stepReorder"), aim = Polestar.Get("behavior.whileHereAim") }
+		Polestar.Set("behavior.fastestXp", false)
+		emit({ first = first, custom = custom, again = again, slow = Polestar.Get("behavior.skipSlow"), live = Polestar.Fork.On("liveOrder"),
+			land = Polestar.Fork.On("landSpeed"), reorder = Polestar.Get("behavior.stepReorder") })"#,
+	);
+	assert_eq!(out["first"], json!({ "slow": true, "live": false, "land": true }), "{out}");
+	assert_eq!(out["custom"], "customized");
+	assert_eq!(out["again"], json!({ "state": "on", "reorder": true, "aim": true }), "{out}");
+	assert_eq!(out["slow"], false, "what the player had comes back: {out}");
+	assert_eq!(out["live"], true, "{out}");
+	assert_eq!(out["land"], false, "{out}");
+	assert_eq!(out["reorder"], false, "{out}");
+}
+
+#[test]
+fn the_best_settings_row_is_first_in_routing_and_hidden_with_its_switch_off() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		addons: vec![Addon::name("Polestar")],
+		login: true,
+		script: r#"stub.advance(1)
+assert(Polestar.UI.LoadOptions())
+local row
+for _, c in ipairs(Polestar.UI.Options.AllControls()) do
+	if c.kind == "button" and c.label == "Best settings" then row = c end
+end
+local shown = row ~= nil and row.needs()
+Polestar.Set("fork.bestSettings", false)
+local hidden = row ~= nil and not row.needs()
+Polestar.Set("fork.bestSettings", nil)
+row.onClick()
+emit({ found = row ~= nil, shown = shown, hidden = hidden, on = Polestar.FastestXP.On(), section = row and row.psSection and row.psSection.name })"#
+			.into(),
+		..Default::default()
+	})
+	.remove(0);
+	assert_eq!(out["found"], true, "{out}");
+	assert_eq!(out["shown"], true);
+	assert_eq!(out["hidden"], true);
+	assert_eq!(out["on"], true, "the button turns Autopilot on");
+}
