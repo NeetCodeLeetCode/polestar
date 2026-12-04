@@ -160,6 +160,20 @@ do
 		RestParts = function() return nil end,
 		Target = function() return TARGET end,
 	}
+
+	-- SAMPLE with the On the way block filled (Install's layout page: the layouts differ most in where that block sits).
+	-- Two rows of the sample step's zone, each as Engine.GetWhileHereList gives one; the words under them are fixed, as a
+	-- sample's numbers are, so no planner or live state is read.
+	local WAY = {
+		{ step = 12, index = 1, t = "collect", here = "work", verb = L["Collect"], subject = ns.Names.Or("item", 772, "Large Candle"), subjectKind = "item",
+			status = "active", text = L["Collect"] .. " " .. ns.Names.Or("item", 772, "Large Candle"), map = MAP, x = 40, y = 80, yards = 15,
+			waySub = L["Now"] },
+		{ step = 12, index = 2, t = "kill", here = "work", verb = L["Kill"], subject = ns.Names.Or("npc", 299, "Young Wolf"), subjectKind = "npc",
+			status = "active", text = L["Kill"] .. " " .. ns.Names.Or("npc", 299, "Young Wolf"), map = MAP, x = 41, y = 79, yards = 20,
+			progress = { cur = 0, max = 6 }, waySub = L["If passing"] .. " \194\183 " .. L["+%d s"]:format(45) },
+	}
+	local WITH_WAY = setmetatable({ GetWhileHereList = function() return WAY end }, { __index = SAMPLE })
+	function UI.GuideWindowSample(withWay) return withWay and WITH_WAY or SAMPLE end
 end
 
 -- The guide window as a part of a band: a copy of it, drawn by the window's
@@ -938,7 +952,28 @@ if O and O.PresetCards and O.Ref then
 	-- layout's own defaults; its width fills the card, its foot cut there.
 	-- A layout whose addon is not loaded yet shows its name alone: drawing
 	-- the card never loads it (picking it does, and the card draws again).
-	local function drawLayoutCard(art, p, values)
+	-- How far what a layout stacks above the window reaches over its top edge, in the window's own units. A layout that
+	-- stands cards there (Atlas) hangs one shown frame under the window with its foot on the window's top edge (BOTTOM*
+	-- to TOP*, its gap as the offset): its height and gap are the reach. Read from the anchors, not the screen, so the
+	-- copy's scale and whether it has been laid out on screen do not matter.
+	local function reachAbove(F)
+		local up = 0
+		for _, child in ipairs({ F:GetChildren() }) do
+			if child:IsShown() then
+				local point, rel, relPoint, _, y = child:GetPoint(1)
+				if rel == F and type(point) == "string" and point:find("^BOTTOM") and type(relPoint) == "string" and relPoint:find("^TOP") then
+					up = max(up, (y or 0) + (child:GetHeight() or 0))
+				end
+			end
+		end
+		return up
+	end
+	-- Polestar's own layout (p.layout false): a copy with no layout's hooks, as a built-in preset's card draws it.
+	local OWN_LAYOUT = { defaults = {}, preset = nil }
+	-- extra.way: the sample has its On the way block filled; extra.fit: the whole window shrunk to the card, never cropped
+	-- (Install's layout page: it is the block's place the cards compare). UI.DrawLayoutCard is the one door for both.
+	local function drawLayoutCard(art, p, values, extra)
+		extra = extra or {}
 		local cw, ch = art:GetWidth(), art:GetHeight()
 		if not (cw and cw > 0) then cw = W.CARD_W - 2 end
 		if not (ch and ch > 0) then ch = W.CARD_ART end
@@ -946,7 +981,7 @@ if O and O.PresetCards and O.Ref then
 			art.psSky = Theme.Band(art, "BACKGROUND", -6)
 			art.psSky:SetAllPoints(art)
 		end
-		local info = Theme.LayoutInfo and Theme.LayoutInfo(p.layout)
+		local info = p.layout == false and OWN_LAYOUT or (Theme.LayoutInfo and Theme.LayoutInfo(p.layout))
 		if not info then
 			if not art.psLabel then
 				art.psLabel = W.Text(art, "title", "textDim")
@@ -960,7 +995,7 @@ if O and O.PresetCards and O.Ref then
 		if art.psLabel then art.psLabel:Hide() end
 		local G = art.psCopy
 		if not G then
-			G = UI.GuideFrame.Copy(art, SAMPLE, { layout = p.layout })
+			G = UI.GuideFrame.Copy(art, UI.GuideWindowSample(extra.way), { layout = p.layout })
 			art.psCopy = G
 		end
 		local with = {}
@@ -970,14 +1005,35 @@ if O and O.PresetCards and O.Ref then
 		end
 		for k, v in pairs(info.preset and info.preset.set or {}) do with[k] = v end
 		O.WithSettings(with, G.Draw)
+		-- A layout that stands the On the way block above the window (Atlas's card) shows it from the second draw: the first
+		-- makes the window it stacks on.
+		if extra.way then O.WithSettings(with, G.Draw) end
 		local F = G.frame
 		local w = F:GetWidth()
 		if not (w and w > 0) then w = 340 end
 		local k = max(0.05, (cw - 12) / w)
+		if extra.fit then
+			-- Tabs drawn outside the window (a layout's rail) and what it hangs under it keep their room in the card.
+			local ol = G.TabsOutside and select(1, G.TabsOutside()) or 0
+			local up = reachAbove(F)
+			local h = F:GetHeight() + (G.Below and G.Below() or 0) + up
+			if not (h and h > 0) then h = 420 end
+			k = max(0.05, min((cw - 12) / (w + ol), (ch - 10) / h))
+			F:SetScale(k)
+			F:ClearAllPoints()
+			F:SetPoint("TOPLEFT", art, "TOPLEFT", (cw / k - w + ol) / 2, -(5 / k + up))
+			F:Show()
+			return
+		end
 		F:SetScale(k)
 		F:ClearAllPoints()
 		F:SetPoint("TOPLEFT", art, "TOPLEFT", (cw / k - w) / 2, -8 / k)
 		F:Show()
+	end
+	-- A layout's picture for another window (Install's layout page, UI/WelcomeLayout.lua): layout `id` (false: Polestar's
+	-- own) drawn on `art` as the Presets row draws its card, with the On the way block filled and the whole window shown.
+	function UI.DrawLayoutCard(art, id, label)
+		drawLayoutCard(art, { layout = id, label = label or "" }, nil, { way = true, fit = true })
 	end
 	local LARGE = 1.2
 	local PRESETS = {

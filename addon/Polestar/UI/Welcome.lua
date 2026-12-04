@@ -2621,6 +2621,8 @@ do
 				choices = function()
 					local list = Theme.LayoutPresets and Theme.LayoutPresets() or {}
 					if #list == 0 then return {} end
+					-- The fork's layout page (UI/WelcomeLayout.lua) is the one place Install picks a layout.
+					if UI.WelcomeLayout and UI.WelcomeLayout.Owns() then return {} end
 					local out = { { value = "", name = L["Polestar"], desc = L["The step card, Up next under it."] } }
 					F.LayoutPick.psStage = {}
 					for _, lp in ipairs(list) do
@@ -3412,6 +3414,7 @@ WEL.Kit = {
 	FOOT_H = FOOT_H, FOOT_PAD = FOOT_PAD, SIDE_X = SIDE_X, SIDE_Y = SIDE_Y, CHERO_TEXT_W = CHERO_TEXT_W,
 	-- For the fork's setup pages (UI/WelcomeSetup.lua): the page list, the choice pages' blocks and what this showing is.
 	Pages = PAGES, compactHero = compactHero, layoutCompactHero = layoutCompactHero, optionGroup = optionGroup,
+	solid = solid, outline = outline, paintOutline = paintOutline, inCombat = inCombat,
 	layGroup = layGroup, toggleRow = toggleRow, layRows = layRows, keepLine = keepLine,
 	Full = function() return full end,
 	Only = function() return only ~= nil end,

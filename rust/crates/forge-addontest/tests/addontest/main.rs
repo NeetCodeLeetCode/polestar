@@ -730,6 +730,8 @@ mod ui_way_colours;
 mod ui_welcome;
 #[path = "ui-welcome-setup.rs"]
 mod ui_welcome_setup;
+#[path = "ui-welcome-layout.rs"]
+mod ui_welcome_layout;
 #[path = "ui-whatsnew.rs"]
 mod ui_whatsnew;
 #[path = "ui-when-passed.rs"]

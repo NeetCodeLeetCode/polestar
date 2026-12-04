@@ -62,7 +62,7 @@ and the page row to `settings-controls.json`.
 | sessionLog | Session log, off by default: a play session's timeline and routing reports in a saved file of its own (`docs/SESSION-LOG.md`). It needs routingReport. | `UI/RoutingReportSession.lua` loads the folder `Polestar_SessionLog`, which listens to `ROUTING_LOGGED` |
 | courseClaims | Only one feature moves the arrow at a time | `Own.move` in `Engine.lua` |
 | liveOrder | The next goals of the guide in the order that pays XP soonest, built from the character as it is now | `Own.liveOn` in `Own.orderFill` and `Own.orderPoll`, `Core/Course/Solve.lua` |
-| setupPage | The setup page of Install: Recommended, Customize, Power user (`docs/SETUP-PAGE.md`) | `pageList` in `UI/Welcome.lua` through `WEL.Kit.Pages`, `UI/WelcomeSetup.lua` |
+| setupPage | The setup page of Install: Autopilot, Free mode, Custom, and the layout page (`docs/SETUP-PAGE.md`) | `pageList` in `UI/Welcome.lua` through `WEL.Kit.Pages`, `UI/WelcomeSetup.lua`, `UI/WelcomeLayout.lua` |
 | menuGroups | Fold the guide menu: quest tools, tools and the resets under headers | `GF.GroupMenu` in `UI/GuideMenuGroups.lua`, called from `UI/GuideFrameMenu.lua` |
 | killMark | A skull with the count beside the cursor (or the crosshair in mouselook) on a quest kill target; on by default (a raid marker is protected for addon code) | `Quests/KillMark.lua` |
 | killPing | A quiet ping, with a pulse of the skull, once per quest kill target the aim lands on; at most once a second, never in a fight | `Quests/KillMark.lua` |

@@ -50,3 +50,17 @@ A pick of the Autopilot mode also turns on a helper that shows more where the pl
 `UI/Welcome.lua` gives the page list and the choice blocks in `WEL.Kit`. `WEL.ShowOnly(keys...)` opens Install on those pages alone.
 `tests/addontest/ui-welcome.rs` takes the two setup pages out of the list, so it tests the maintainer's pages as before.
 `ui-welcome-setup.rs` tests the setup pages.
+
+## The layout page
+
+The layout page comes after the mode pages (`addon/Polestar/UI/WelcomeLayout.lua`). It has one card for each layout.
+The switch `fork.setupPage` turns it off with the setup page.
+
+- Standard is first and in use by default. It puts the On the way block under the step.
+- Atlas follows when its addon is installed. It puts the On the way card on top, with a compact guide below.
+- Each card shows the real guide window in that layout with two On the way rows. `UI.DrawLayoutCard` draws it.
+  The Presets row of Settings, Guide window uses the same drawing code.
+- A click writes `ui.layout` through `Theme.SetLayout`. A right-click puts Standard back.
+- The page shows only in the full Install, and only while a layout besides Standard is installed.
+- An account that had its Install does not see the page alone. It picks the layout in Settings, Guide window, Presets.
+- While the page shows, the look page leaves out its own "Guide window layout" group.

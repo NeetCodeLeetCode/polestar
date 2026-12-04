@@ -60,6 +60,7 @@
 	<Script file="GuideEnd.lua"/>
 	<Script file="Welcome.lua"/>
 	<Script file="WelcomeSetup.lua"/>
+	<Script file="WelcomeLayout.lua"/>
 	<Script file="DungeonOffer.lua"/>
 	<Script file="CozyBagOffer.lua"/>
 	<Script file="WhatsNew.lua"/>
