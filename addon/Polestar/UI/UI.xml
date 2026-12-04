@@ -1,6 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="UI.lua"/>
 	<Script file="OnTheWayList.lua"/>
+	<Script file="CloseHold.lua"/>
 	<Script file="StillHush.lua"/>
 	<Script file="OnTheWayFx.lua"/>
 	<Script file="Gamepad.lua"/>

@@ -1137,7 +1137,7 @@ local function hereLook(here, on)
 	here.psHeadOwned = on or nil
 	if on then
 		hereFont = nil
-		own._label = own._label or here.psWayLabel or here.Label:GetText()
+		own._label = here.psWayLabel or own._label or here.Label:GetText()
 		capsLabel(here.Label)
 		here.Label:SetText(Core.wayHead(Core.upper(own._label or "")))
 		Core.wayCard = here
@@ -1284,8 +1284,8 @@ end)
 -- "STILL TO DO"), no rule over it. Its rows as While you're here's: the
 -- count beside the distance ("6/10  ·  80 yd"), the "optional" tag kept in
 -- the line; a click points the arrow (Polestar's own row does it).
--- Atlas's Still to do card has a × that holds (UI.StillHush); the Standard window has none, so it never hushes.
-if P.UI and P.UI.StillHush then P.UI.StillHush.closes.atlas = true end
+-- Atlas's Still to do, On the way and Optional cards have a × that holds (UI.CloseHold); the Standard window has none, so it never hushes.
+if P.UI and P.UI.CloseHold then P.UI.CloseHold.closes.atlas = true end
 local ALONG_EVERY = 0.25
 local alongViews -- step:goal -> goal view, read once a render (guideRender)
 
@@ -1795,7 +1795,13 @@ local function layoutOptional(stack, window, step)
 	local c = optCard(stack)
 	local o = opt[window]
 	local n, m = o and #o.goals or 0, o and #o.notes or 0
-	if n + m == 0 or closedOn.opt == step then
+	-- The card's × holds (UI.CloseHold): its goals stay shut until new optional work comes, even on a step visited again.
+	local hold, items = P.UI.CloseHold.For("opt", tr("new work"), math.huge), {}
+	for _, g in ipairs(o and o.goals or {}) do items[#items + 1] = { key = "o" .. (o.step or 0) .. ":" .. g.index } end
+	for _, g in ipairs(o and o.notes or {}) do items[#items + 1] = { key = "n" .. (o.step or 0) .. ":" .. g.index } end
+	local live = Theme.GuideParts and Theme.GuideParts()
+	local hidden, why = hold:Check(items, live ~= nil and live.window == window, step)
+	if n + m == 0 or hidden or closedOn.opt == step then
 		c:Hide()
 		return nil
 	end
@@ -1823,7 +1829,7 @@ local function layoutOptional(stack, window, step)
 	c.Label:ClearAllPoints()
 	c.Label:SetPoint("TOPLEFT", c, "TOPLEFT", OPT_PAD, -lh)
 	capsLabel(c.Label)
-	c.Label:SetText(Core.upper(tr("Optional")))
+	c.Label:SetText(Core.upper(tr("Optional") .. (why and "  \194\183  " .. why or "")))
 	c.Label:SetShown(n > 0)
 	infoIcon(c, c.Label, tr("Optional objectives during this step"))
 	if n > 0 then lh = lh + math.ceil(c.Label:GetStringHeight()) + CARD_UNDER end
@@ -2133,7 +2139,16 @@ local function layoutStack(parts)
 		if closedOn.here == step then
 			s.here:Hide()
 		else
-			fold("here", s.here, function() closedOn.here = step relay() end, s.here.Label, shown(rawget(s.here, "Rows")))
+			fold("here", s.here, function()
+				local hold = P.UI.CloseHold.For("here")
+				if hold:Has() and hold:Close() then
+					local G = P.UI.GuideFrame
+					if G and G.HereChanged then G.HereChanged() end
+				else
+					closedOn.here = step
+				end
+				relay()
+			end, s.here.Label, shown(rawget(s.here, "Rows")))
 		end
 	end
 	if s.along and isUnder(s.along, window) then
@@ -2157,7 +2172,11 @@ local function layoutStack(parts)
 	local optional = layoutOptional(stack, window, step)
 	if optional then
 		local o = opt[window]
-		fold("opt", optional, function() closedOn.opt = step relay() end, optional.Label, o and #o.goals or 0)
+		fold("opt", optional, function()
+			local hold = P.UI.CloseHold.For("opt")
+			if hold:Has() and hold:Close() then else closedOn.opt = step end
+			relay()
+		end, optional.Label, o and #o.goals or 0)
 	end
 	-- The guide kinds' cards (Core.regionCard).
 	for _, r in ipairs(s.regions or {}) do

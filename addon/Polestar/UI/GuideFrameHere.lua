@@ -145,6 +145,16 @@ ns.UI.GuideFrame.Part(function(GF)
 			end
 			list = kept
 		end
+		-- A close of the card that holds (UI.CloseHold, Atlas's ×): the rows stay shut until new work comes on the way, and the
+		-- heading says why when it does. The settings preview copy never reads or writes the hold.
+		local why
+		if GF.live then
+			local hold, items = UI.CloseHold.For("here", L["new work"]), {}
+			for _, v in ipairs(list or {}) do items[#items + 1] = { key = "h" .. v.step .. ":" .. v.index } end
+			local hidden
+			hidden, why = hold:Check(items, true, E.GetStepIndex and E.GetStepIndex() or nil)
+			if hidden then list, at = {}, {} end
+		end
 		local Timed = GF.live and ns.Timed or nil
 		if Timed and Timed.OffRoute and not GF.InCombat() then GF.offs = Timed.OffRoute(GF.offs) end
 		local offs = Timed and GF.offs or {}
@@ -221,6 +231,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- The On the way heading names the goal the work is on the way to (UI.WayHeading) unless a layout sets its own
 		-- heading (here.psHeadOwned: Atlas's capitals); psWayLabel is the label a layout starts from.
 		local label = list[1] and (UI.WayLabel and UI.WayLabel() or L["While you're here"]) or L["Timed quest"]
+		if why and list[1] then label = label .. "  \194\183  " .. why end
 		here.psWayLabel = label
 		here.Label:SetText(list[1] and not here.psHeadOwned and UI.WayHeading and UI.WayHeading(label) or label)
 		-- The panel slides in when it comes; rows coming and going inside it do not.
