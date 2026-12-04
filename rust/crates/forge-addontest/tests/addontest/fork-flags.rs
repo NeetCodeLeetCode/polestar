@@ -87,7 +87,7 @@ fn every_switch_is_on_by_default_and_an_unknown_one_reads_on() {
 	all_off.sort_by_key(|v| v.as_str().unwrap().to_string());
 	assert_eq!(out["startsOff"], json!(all_off), "{out}");
 	assert_eq!(out["unknownStartsOff"], false);
-	assert_eq!(out["count"], 43, "{out}");
+	assert_eq!(out["count"], 44, "{out}");
 }
 
 #[test]
@@ -291,7 +291,8 @@ fn the_page_lists_the_route_switches_first_and_the_small_fixes_in_their_own_sect
 			"skipSlow",
 			"stepReorder",
 			"stepReorderXp",
-			"whileHereAim"
+			"whileHereAim",
+			"worthIt"
 		]),
 		"{out}"
 	);
@@ -314,5 +315,5 @@ fn the_page_lists_the_route_switches_first_and_the_small_fixes_in_their_own_sect
 		]),
 		"{out}"
 	);
-	assert_eq!(out["count"], 43, "{out}");
+	assert_eq!(out["count"], 44, "{out}");
 }

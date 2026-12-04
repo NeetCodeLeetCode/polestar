@@ -167,6 +167,9 @@ Fork.Add({ id = "passedWork", group = "fixes", order = 23, label = L["Passed que
 Fork.Add({ id = "sharedWork", group = "routing", order = 16, label = L["Kills for the guide's goal count for other quests too"],
 	help = L["A quest item that the creatures you are killing for the guide's goal also drop costs no extra work while that goal is open, so the arrow takes the line at once. Off: the line costs its whole work."],
 	search = "shared, same creature, mob, drops, kills, free, on the way, objective, quest log" })
+Fork.Add({ id = "worthIt", group = "routing", order = 16, label = L["Say if a quest left behind is worth the trip back"],
+	help = L["Each Still to do row says if going back pays more than the route ahead: the quest's XP a minute, with the walk there and back and its work, against the XP a minute of the guide's next steps. At 1.5 times or more it reads worth the trip. Off: the rows say only where the quest is."],
+	search = "worth it, worth the trip, still to do, left behind, detour, off the route, xp a minute" })
 Fork.Add({ id = "onTheWayToast", group = "routing", order = 17, label = L["Say on screen why the arrow leaves the guide"],
 	help = L["When the arrow leaves the guide's next stop for work on the way, a line at the top of the guide window says where the arrow leads now, and the arrow turns pink at any distance. With an arrow color of your own, the arrow keeps it and the ring and the map line turn pink. A bigger detour also gets a toast with the work, why, the XP and the extra walking, and Skip. Off: the arrow takes it without a word."],
 	search = "toast, on the way, why, detour, while you're here, skip, arrow, strip, route now, auto accept, take" })

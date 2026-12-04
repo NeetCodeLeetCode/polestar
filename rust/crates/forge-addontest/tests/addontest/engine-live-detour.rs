@@ -1161,3 +1161,35 @@ fn the_on_the_way_card_names_the_guides_goal_and_nothing_while_the_arrow_is_else
 	);
 	assert_eq!(out, vec![json!(["Young Wolf", [V, "none"], "none"])]);
 }
+
+// The Still to do rows' verdict (fork.worthIt, Engine Own.tripWorth): a trip back to a quest left behind is worth it
+// when its XP a minute, over the walk there and back and its work, is 1.5 times the route's own (Own.routeRate: the XP
+// the guide's next steps hand in over the minutes of their walk and work). Here the route hands in two quests at the
+// wolves, and the vermin of quest 7, left behind, are about 520 yd away.
+const HAND_INS: &str = r#"{ title = "Hand in", goals = { { t = "turnin", quest = 33, title = "Q33", npc = 533, map = 1429, x = 47.6, y = 85 }, { t = "turnin", quest = 60, title = "Q60", npc = 560, map = 1429, x = 47.6, y = 85 } } },"#;
+const BEHIND: &str = r#"Polestar.CharState().behind = { ["test/detour"] = { [7] = true } }
+local out = {}
+for _, b in ipairs(E.GetBehind()) do out[#out + 1] = { b.quest, b.worth and math.floor(b.worth * 10 + 0.5) / 10 or false } end
+emit(out)"#;
+
+#[test]
+fn a_still_to_do_row_says_if_the_trip_back_pays_more_than_the_route() {
+	let g = guide("", OFF_THE_WAY, HAND_INS);
+	let xp = format!("{XP}; XP[33], XP[60] = 10, 10");
+	// Worth 10 percent of a level for about four minutes there and back: far more than the route's own pace.
+	let rich = run(&g, &format!("{xp}; XP[7] = 40"), BEHIND);
+	assert!(rich[0][0][1].as_f64().is_some_and(|r| r >= 1.5), "{rich:?}");
+	// Worth a quarter of a percent: under the route's own pace.
+	let poor = run(&g, &format!("{xp}; XP[7] = 1"), BEHIND);
+	assert!(poor[0][0][1].as_f64().is_some_and(|r| r < 1.5), "{poor:?}");
+	// With the switch off, the row says only where the quest is.
+	let off = run(&g, &format!("{xp}; XP[7] = 40\nPolestar.Set(\"fork.worthIt\", false)"), BEHIND);
+	assert_eq!(off[0], json!([[7, false]]), "{off:?}");
+}
+
+#[test]
+fn a_still_to_do_row_gives_no_verdict_while_the_routes_hand_in_xp_is_not_known() {
+	// The route's hand-ins have no known XP: the route's rate is a guess, so there is nothing to weigh the trip against.
+	let out = run(&guide("", OFF_THE_WAY, HAND_INS), &format!("{XP}; XP[7] = 40"), BEHIND);
+	assert_eq!(out[0], json!([[7, false]]), "{out:?}");
+}

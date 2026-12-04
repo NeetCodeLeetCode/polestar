@@ -10771,7 +10771,8 @@ function Own.behindList()
 				seen[q] = true
 				local gc, gx, gy = goalWorld(goal)
 				local yards = c and gc == c and math.floor(math.sqrt((gx - px) ^ 2 + (gy - py) ^ 2) + 0.5) or nil
-				out[#out + 1] = { quest = q, title = titleOfQuest(q), step = j, goal = g, zone = C.MapName(goal.map), yards = yards }
+				local worth, secs = Own.tripWorth(q, yards, c)
+				out[#out + 1] = { quest = q, title = titleOfQuest(q), step = j, goal = g, zone = C.MapName(goal.map), yards = yards, worth = worth, tripSecs = secs }
 			end
 		end
 	end
@@ -20416,21 +20417,28 @@ end
 -- The quest ids a step's open goals touch, and whether every open goal of the step can be done
 -- now, from world position c: -> entry x, y, exit x, y, `ready`, the XP the step pays and the
 -- seconds its work takes (Own.orderPoints); nil when the step cannot move.
-function Own.orderPoints(s, c, quests)
+function Own.orderPoints(s, c, quests, loose)
 	local step = guide.steps[s]
-	if step.when ~= nil or step.skipto ~= nil or not Own.lookable(s) or Own.groupPending(step) or Own.dungeonPending(step) then return nil end
+	if not loose and (step.when ~= nil or step.skipto ~= nil or not Own.lookable(s) or Own.groupPending(step) or Own.dungeonPending(step)) then return nil end
 	local C, ex, ey, ox, oy, ready = Compat(), nil, nil, nil, nil, true
 	local Score = ns.Course.Score
-	local accepted, xp, kills, ends = {}, 0, 0, 0
+	local accepted, xp, kills, ends, known = {}, 0, 0, 0, 0
 	for q in pairs(quests) do quests[q] = nil end
 	for g, goal in ipairs(step.goals) do
-		if Own.orderOpen(s, g, goal) then
-			if not Own.ORDER_KINDS[goal.t] or goal.escort or goal.limit or goal.group or goal.either then return nil end
+		-- Loose (Own.routeRate, which only measures): a goal the reorder cannot move is left out, and a trip ends the window.
+		local open, moves = Own.orderOpen(s, g, goal), Own.orderMoves(goal)
+		if open and loose and Own.ROUTE_TRIPS[goal.t] then return nil end
+		if open and (moves or not loose) then
+			if not moves then return nil end
 			local q = goal.quest
 			local kind = goal.t
 			local k, n = Score.Units(kind, goal.count)
 			kills, ends = kills + k, ends + n
-			if kind == "turnin" and q then xp = xp + (Own.questXp(q) or Own.AIM_NEUTRAL / 100 * (player.xpMax or 0)) end
+			if kind == "turnin" and q then
+				local real = Own.questXp(q)
+				if real then known = known + 1 end
+				xp = xp + (real or Own.AIM_NEUTRAL / 100 * (player.xpMax or 0))
+			end
 			if q then
 				quests[q] = true
 				if goal.t == "accept" then
@@ -20448,8 +20456,69 @@ function Own.orderPoints(s, c, quests)
 			end
 		end
 	end
-	if not ex then return nil end
-	return ex, ey, ox, oy, ready, xp, Score.Work(kills, ends)
+	-- Loose, a step with no place of its own (a note, a level wait) is passed over: false, the window goes on.
+	if not ex then return not loose and nil end
+	return ex, ey, ox, oy, ready, xp, Score.Work(kills, ends), known
+end
+
+-- The route's own XP a minute (fork.worthIt): the XP the guide's next steps hand in (at most ROUTE_RATE_STEPS, from the
+-- live step, as the step reorder reads them: Own.orderPoints) over the minutes of their walk and work, in percent of a
+-- level a minute, the unit of the planner's scores. Measured from the live step, not from the player, so it changes
+-- only with the step, the quest log or the level. Sure only when ROUTE_RATE_SURE hand-ins of the window have a known
+-- XP: a guess is no bar to weigh off-route work against. -> rate or nil, how many hand-ins have a known XP.
+Own.ROUTE_RATE_STEPS, Own.ROUTE_RATE_SURE, Own.ROUTE_RATE_SECS = 8, 2, 60
+Own.ROUTE_TRIPS = { fly = true, hearth = true, enter = true, die = true } -- goals that leave the walk: the window ends
+Own.routeRateOf = { quests = {} }
+function Own.routeRate(c)
+	local from = computed or current
+	if not (guide and from and player and (player.xpMax or 0) > 0) then return nil, 0 end
+	local st = Own.routeRateOf
+	local key = table.concat({ guide.id, tostring(from), tostring(Own.logStamp), tostring(player.level), tostring(c) }, ":")
+	if st.key == key then return st.rate, st.known end
+	local per = Own.HERE_WINDING / Own.HERE_SPEED
+	local xp, secs, known, n, s, lx, ly, seen = 0, 0, 0, 0, from, nil, nil, 0
+	while s and n < Own.ROUTE_RATE_STEPS and seen < 3 * Own.ROUTE_RATE_STEPS do
+		seen = seen + 1
+		local ex, ey, ox, oy, _, x, work, k = Own.orderPoints(s, c, st.quests, true)
+		if ex == nil then break end
+		if ex then
+			if lx then secs = secs + per * ((ex - lx) ^ 2 + (ey - ly) ^ 2) ^ 0.5 end
+			secs = secs + per * ((ox - ex) ^ 2 + (oy - ey) ^ 2) ^ 0.5 + work
+			xp, known, n, lx, ly = xp + x, known + k, n + 1, ox, oy
+		end
+		s = nextOpen(s)
+	end
+	local rate = nil
+	-- A window of under ROUTE_RATE_SECS (hand-ins side by side) is no measure of the route's pace.
+	if known >= Own.ROUTE_RATE_SURE and secs >= Own.ROUTE_RATE_SECS then rate = 100 * xp / player.xpMax / (secs / 60) end
+	st.key, st.rate, st.known = key, rate, known
+	return rate, known
+end
+
+-- What a trip back to quest q's open work is worth (fork.worthIt, the Still to do rows): the quest's XP a minute over
+-- the walk there and back (`yards` each way) and its work left, as a share of the route's own XP a minute
+-- (Own.routeRate). At Bar.LEAVE (1.5) or more the trip pays more than the route, the bar the reroute asks of another
+-- place. -> that ratio and the trip's seconds; nil while the switch is off or either XP is not known.
+function Own.tripWorth(q, yards, c)
+	if not (yards and c and ns.Fork.On("worthIt") and player and (player.xpMax or 0) > 0) then return nil end
+	local rate = Own.routeRate(c)
+	local xp = Own.questXp(q)
+	if not (rate and rate > 0 and xp) then return nil end
+	local Score = ns.Course.Score
+	local secs = 2 * yards * Own.HERE_WINDING / Own.HERE_SPEED + Score.Work(Score.Remaining(Compat().GetQuestObjectives(q)), 1)
+	return 100 * xp / player.xpMax / ((secs + Own.AIM_FLOOR) / 60) / rate, secs
+end
+
+-- The route's own XP a minute where the player is (Own.routeRate). -> rate or nil, known hand-ins
+function Engine.RouteRate()
+	local c = Compat().GetPlayerWorldPosition()
+	if not c then return nil, 0 end
+	return Own.routeRate(c)
+end
+
+-- Whether the step reorder can move goal (Own.orderPoints): a kind it knows, with no escort, time limit, group or choice.
+function Own.orderMoves(goal)
+	return Own.ORDER_KINDS[goal.t] and not (goal.escort or goal.limit or goal.group or goal.either) and true or false
 end
 
 -- Where goal is done: its own point, else the candidate picked for the character (a smart goal such

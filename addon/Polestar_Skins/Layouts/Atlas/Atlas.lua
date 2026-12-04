@@ -1426,7 +1426,7 @@ local function alongRows(along, height)
 			-- A click lists them (QuestRoom "carried"): one line, as Optional's
 			-- rows are, its View on the right while the pointer is on the card.
 			own.view = carried and not facts.quest and true or nil
-			r.Text:SetText(facts.quest or carried or facts.text)
+			r.Text:SetText(facts.quest and facts.verdict and (facts.quest .. "  \194\183  " .. facts.verdict) or facts.quest or carried or facts.text)
 			if facts.zone then
 				factsMeta = facts.yards and (facts.zone .. "  \194\183  " .. (Core.distanceText(facts.yards) or "")) or facts.zone
 			elseif facts.xp and P.Thousands then
