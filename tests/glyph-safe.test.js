@@ -58,7 +58,7 @@ test('the faces Theme lists have the glyph, and no other bundled face has it (re
 	const [listed] = lua(`local out = {}
 for _, g in ipairs(Polestar.Theme.GLYPHS) do local t = {}; for k in pairs(g.has) do t[#t + 1] = k end; table.sort(t); out[#out + 1] = { char = g.char, faces = t } end
 emit(out)`);
-	assert.equal(listed.length, 2);
+	assert.equal(listed.length, 4);
 	for (const g of listed) {
 		const cp = g.char.codePointAt(0);
 		for (const f of fonts) {
@@ -114,11 +114,10 @@ const CP1252 = new Set([...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–
 
 // A symbol the source spells for a reason: the file and the code points it may hold, with the reason.
 const KNOWN = {
-	'addon/Polestar/Theme/Theme.lua': { cps: [0x2248, 0x2192, 0x2194], why: '"≈" is chosen per face by Theme.Approx; the arrows are the table Theme.GlyphText reads' },
+	'addon/Polestar/Theme/Theme.lua': { cps: [0x2248, 0x2192, 0x2194, 0x2713, 0x221e], why: '"≈" is chosen per face by Theme.Approx; the arrows, tick and infinity are the table Theme.GlyphText reads' },
 	'addon/Polestar/UI/UI.lua': { cps: [0x202f], why: 'a list of spaces to match around a quote, never drawn' },
-	'addon/Polestar/UI/GuideFrameKindCraft.lua': { cps: [0x2713], why: 'the tick in a craft goal\'s count column: not yet checked in the game font (follow-up)' },
-	'addon/Polestar_Options/UI/Looks/GuideWindow.lua': { cps: [0x2713], why: 'a tooltip line quoting the "✓ N done" fold line: not yet checked in the game font (follow-up)' },
-	'addon/Polestar/UI/WhatsNew.lua': { cps: [0x221e], why: 'the "∞" of the Forever mark in a What\'s new line: not yet checked in the game font (follow-up)' },
+	'addon/Polestar_Options/UI/Looks/GuideWindow.lua': { cps: [0x2713], why: 'a help line quoting the "✓ N done" fold line: drawn by a Theme.Font string, so a face without "✓" shows "OK"' },
+	'addon/Polestar/UI/WhatsNew.lua': { cps: [0x221e], why: 'the "∞" of the Forever mark in a What\'s new line: drawn by a Theme.Font string, so a face without it shows "inf"' },
 };
 const SKIP_DIRS = new Set(['Libs', 'Locales', 'locales']);
 const SKIP_ADDONS = /^Polestar_(deDE|frFR|esES|esMX|ptBR|ruRU|koKR|zhCN|zhTW|Guides|Guides_Alliance|Guides_Horde|ItemDB|Nav|Nav_EK|Nav_Kalimdor)$/;
@@ -166,4 +165,25 @@ test('every KNOWN entry still holds its symbol (a stale entry hides a new one)',
 		for (const line of fs.readFileSync(path.join(ROOT, rel), 'utf8').split('\n')) for (const c of symbols(line)) seen.add(c);
 		for (const c of k.cps) assert.ok(seen.has(c), `${rel} no longer spells U+${c.toString(16)}: drop it from KNOWN (${k.why})`);
 	}
+});
+
+test('Theme.Tick and a Theme.Font string: "✓" in Inter, "OK" in the game font; "∞" is "inf" there and kept in Fira Sans', () => {
+	const [r] = lua(`local T = Polestar.Theme
+local function drawn(face, text)
+	local fs = UIParent:CreateFontString(nil, "OVERLAY")
+	T.Font(fs, "small")
+	fs:SetFont(face, 12)
+	fs:SetText(text)
+	return fs:GetText()
+end
+emit({
+	tickInter = T.Tick("${INTER}"), tickGame = T.Tick("${GAME}"), tickFira = T.Tick("${FIRA}"),
+	foldGame = drawn("${GAME}", "\\226\\156\\147 3 done"), foldInter = drawn("${INTER}", "\\226\\156\\147 3 done"),
+	infGame = drawn("${GAME}", "a small \\226\\136\\158 mark"), infFira = drawn("${FIRA}", "a small \\226\\136\\158 mark"),
+})`);
+	assert.deepEqual(r, {
+		tickInter: '✓', tickGame: 'OK', tickFira: 'OK',
+		foldGame: 'OK 3 done', foldInter: '✓ 3 done',
+		infGame: 'a small inf mark', infFira: 'a small ∞ mark',
+	});
 });
