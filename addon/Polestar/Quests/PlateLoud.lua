@@ -60,22 +60,28 @@ local function paint(tex, a)
 	tex:SetColorTexture(RED[1], RED[2], RED[3], a)
 end
 
--- What the loud look adds to an icon frame, made once for each pooled frame.
+-- What the loud look adds to an icon frame, made once for each pooled frame. A client missing one of the calls
+-- leaves that part out, never half a build: the frame's `loud` is set first, and each part is guarded alone.
 local function build(f)
 	local extra = { edges = {} }
-	local glow = f:CreateTexture(nil, "BACKGROUND")
-	glow:SetTexture(GLOW_TEXTURE)
-	glow:SetBlendMode("ADD")
-	glow:SetVertexColor(RED[1], RED[2], RED[3], 0.9)
-	glow:SetPoint("CENTER", f, "CENTER", 0, 0)
-	extra.glow = glow
-	for i = 1, 4 do
-		local e = f:CreateTexture(nil, "BACKGROUND")
-		paint(e, 0.9)
-		extra.edges[i] = e
-	end
-	extra.pulseSkull, extra.pulseGlow = pulse(f.tex, "Scale"), pulse(glow, "Alpha")
 	f.loud = extra
+	pcall(function()
+		local glow = f:CreateTexture(nil, "BACKGROUND")
+		glow:SetTexture(GLOW_TEXTURE)
+		glow:SetBlendMode("ADD")
+		glow:SetVertexColor(RED[1], RED[2], RED[3], 0.9)
+		glow:SetPoint("CENTER", f, "CENTER", 0, 0)
+		extra.glow = glow
+		extra.pulseGlow = pulse(glow, "Alpha")
+	end)
+	pcall(function()
+		for i = 1, 4 do
+			local e = f:CreateTexture(nil, "BACKGROUND")
+			paint(e, 0.9)
+			extra.edges[i] = e
+		end
+	end)
+	pcall(function() extra.pulseSkull = pulse(f.tex, "Scale") end)
 	if f.HookScript then
 		f:HookScript("OnShow", function(self)
 			local x = self.loud
@@ -110,6 +116,7 @@ local function frameRound(extra, bar)
 end
 
 local function setEdges(extra, shown, bar)
+	if #extra.edges < 4 then return end
 	if shown and bar then frameRound(extra, bar) end
 	for i = 1, #extra.edges do extra.edges[i]:SetShown(shown and bar ~= nil) end
 end
@@ -126,7 +133,7 @@ function Style.Place(f, bar)
 		if x and x.on then
 			x.on = false
 			stop(x)
-			x.glow:Hide()
+			if x.glow then x.glow:Hide() end
 			setEdges(x, false)
 			if f.SetIgnoreParentAlpha then f:SetIgnoreParentAlpha(false) end
 		end
@@ -140,8 +147,10 @@ function Style.Place(f, bar)
 	f:SetSize(size, size)
 	f:SetFrameStrata("HIGH")
 	if f.SetIgnoreParentAlpha then f:SetIgnoreParentAlpha(true) end
-	x.glow:SetSize(size * GLOW_SCALE, size * GLOW_SCALE)
-	x.glow:Show()
+	if x.glow then
+		x.glow:SetSize(size * GLOW_SCALE, size * GLOW_SCALE)
+		x.glow:Show()
+	end
 	setEdges(x, true, bar)
 	if f:IsShown() then
 		if x.pulseSkull then x.pulseSkull:Play() end
@@ -155,6 +164,6 @@ function Q.PlateLoudState(f)
 	if not (x and x.on) then return nil end
 	local edges = 0
 	for i = 1, #x.edges do if x.edges[i]:IsShown() then edges = edges + 1 end end
-	return { size = f:GetWidth(), edges = edges, glow = x.glow:IsShown(), pulse = x.pulseSkull ~= nil and x.pulseGlow ~= nil,
+	return { size = f:GetWidth(), edges = edges, glow = x.glow ~= nil and x.glow:IsShown(), pulse = x.pulseSkull ~= nil and x.pulseGlow ~= nil,
 		strata = f:GetFrameStrata() }
 end

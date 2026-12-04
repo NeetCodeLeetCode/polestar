@@ -1509,6 +1509,42 @@ emit({ seeded = seeded, kept = kept, unread = unread })
 	assert_eq!(out[0]["unread"], json!({ "first": false, "later": true }), "{}", out[0]);
 }
 
+// A plate addon that builds its bar after the icon was placed (or hides its frame for a moment): the icon sits on the
+// base plate's edge first, and the upkeep looks again until it finds the bar, then stops looking.
+#[test]
+fn an_icon_placed_before_the_plate_addon_built_its_bar_finds_the_bar_within_a_second() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+Polestar.Set("fork.plateLoud", false)
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+stub.advance(0.3)
+local host
+sq.addPlate("nameplate1", 6, false, function(plate)
+	plate.label = "base"
+	host = CreateFrame("Frame", nil, plate)
+	host.label = "late host"
+	local bar = CreateFrame("StatusBar", nil, host)
+	bar.label = "late bar"
+	bar:SetSize(100, 12)
+	host:Hide()
+end)
+local function where()
+	local f = Q.NameplateIcon("nameplate1")
+	local point, rel, relPoint = f:GetPoint(1)
+	return point .. " " .. (rel.label or "?") .. " " .. relPoint
+end
+local first = where()
+host:Show()
+stub.advance(1.1)
+emit({ first = first, later = where() })
+"#,
+		"w.complete({ 783 })",
+	);
+	assert_eq!(out[0], json!({ "first": "BOTTOM base TOP", "later": "RIGHT late bar LEFT" }), "{}", out[0]);
+}
+
 // The range (fork.plateRange): enemy plates on and the longest distance the game keeps, lent: the player's own values
 // come back when it goes off, unless the player changed one since; a fight holds every write until it ends.
 #[test]

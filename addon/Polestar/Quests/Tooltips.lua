@@ -294,7 +294,7 @@ Q.NeedsKill = needsKill -- shared with Quests/KillMark.lua
 -- plate icons and the cursor skull. An unreadable answer counts as alive.
 function Q.IsCorpse(unit)
 	if not (UnitIsDead and unit) then return false end
-	local ok, dead = pcall(UnitIsDead, unit)
+	local ok, dead = pcall(function() return UnitIsDead(unit) == true end) -- a secret answer raises: alive
 	return ok and dead == true
 end
 
@@ -557,6 +557,7 @@ local function acquire(plate, unit)
 		f.count = fs
 		isIcon[f] = true
 	end
+	f._fixes = nil
 	local ok, replaced = place(f, plate, unit)
 	if not ok then
 		f:Hide()
@@ -667,6 +668,7 @@ end
 -- secret value in a fight) may be readable now, and another addon may have moved the plate's bar since the icon
 -- was placed. Twice a second, over the units that hold an icon or wait for their id, and only while plates are on.
 local UPKEEP = 0.5
+local FIX_TRIES = 8 -- places again for one icon, four seconds of looking for its bar
 local upkeep
 local function keepUp()
 	for unit, npc in pairs(plateUnits) do
@@ -681,7 +683,9 @@ local function keepUp()
 	for unit, f in pairs(icons) do
 		if Q.IsCorpse(unit) then
 			release(unit)
-		elseif not f:IsVisible() then
+		elseif (not f._hasBar or not f:IsVisible()) and (f._fixes or 0) < FIX_TRIES then
+			-- (an icon on the base plate's edge, or under a hidden frame: the plate addon may have built its bar since)
+			f._fixes = (f._fixes or 0) + 1
 			local plate = plateFor(unit)
 			if plate then place(f, plate, unit) end
 		end
