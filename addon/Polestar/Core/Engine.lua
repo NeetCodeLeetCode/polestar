@@ -19615,7 +19615,7 @@ Own.autoChain, Own.autoChainKey = {}, nil -- the world points of the guide's ste
 -- What the last poll of the arrow that takes objectives weighed and decided, for the routing report (Engine.RoutingState):
 -- n lines (quest, value, score, secs by line), the best path's first line, score, extra seconds and its score
 -- after a later stop, the held line's index, and `why`: what it did, in words, as of `at`. Reused, never rebuilt.
-Own.autoLast = { n = 0, quest = {}, id = {}, value = {}, score = {}, secs = {}, work = {}, allow = {} }
+Own.autoLast = { n = 0, quest = {}, id = {}, value = {}, score = {}, secs = {}, work = {}, allow = {}, owned = {} }
 function Own.autoNote(why, took)
 	local last = Own.autoLast
 	last.why, last.at = why, GetTime()
@@ -20032,6 +20032,7 @@ function Own.hereAutoAim(c, px, py)
 	for i = 1, n do
 		last.quest[i], last.id[i], last.value[i], last.score[i], last.secs[i], last.work[i] = Own.autoE[i].goal.quest, Own.lineId(Own.autoE[i].goal), Plan.value[i], Plan.score[i], Plan.secs[i], Plan.work[i]
 		last.allow[i] = Plan.allow[i] -- the seconds a line may add on its own (a pick-up's budget), above the setting's limit
+		last.owned[i] = Plan.Owned(i) -- one of the guide's own next stops, which the step reorder owns: it never starts a path
 	end
 	if mine then
 		if not held then
@@ -21307,7 +21308,7 @@ function Engine.RoutingState()
 		a.ago = math.floor(now - last.at + 0.5)
 		a.last = { n = last.n, first = last.first, score = last.score0, secs = last.secs0, later = last.later, held = last.held, lines = {} }
 		for i = 1, last.n do
-			a.last.lines[i] = { quest = last.quest[i], value = last.value[i], score = last.score[i], secs = last.secs[i], allow = last.allow[i] }
+			a.last.lines[i] = { quest = last.quest[i], value = last.value[i], score = last.score[i], secs = last.secs[i], allow = last.allow[i], owned = last.owned[i] }
 		end
 	end
 	out.aim = a

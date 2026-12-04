@@ -174,5 +174,23 @@ function Plan.Best(n, m, px, py, perYard, floor, limit)
 			USED[i] = false
 		end
 	end
+	-- A stop the guide owns never starts a path the arrow takes, but where it lies on the way is a plain measure (the
+	-- list, the maps and the report read it): its own leg, with no score. Left unmeasured it read "off the route" even
+	-- when the work lay right on the way (the Thousand Needles report of 2026-12-04).
+	legsOnly = true
+	for i = 1, n do
+		if OWNED[i] then
+			USED[i] = true
+			local a = ALLOW[i]
+			close(i, i, 0, V[i], a and a > limit and a or limit, WORK[i] or 0)
+			USED[i] = false
+		end
+	end
+	legsOnly = false
 	return bestFirst, bestScore, bestSecs, laterScore
+end
+
+-- Whether stop i (of the last Plan.Best) is one the guide owns: it never starts a path (Plan.ownFirst false).
+function Plan.Owned(i)
+	return OWNED[i] == true
 end

@@ -191,6 +191,21 @@ SCN.rule("on-the-way-agrees",
 		if f.held and f.held.way == "off" then return ("the arrow holds %s and the list says it is off the route"):format(f.held.key) end
 	end)
 
+-- Work whose nearest camp adds no more than SCN.ALL_BUT_ON_WAY yards to the straight walk to where the arrow leads is on the
+-- way, whoever owns the guide's stop for it: a line that is one of the guide's own next stops was never weighed while the
+-- step reorder was on, and read "off the route" at 155 yd on the way (the Thousand Needles report of 2026-12-04).
+SCN.ALL_BUT_ON_WAY = 20
+SCN.rule("work-on-the-way-is-not-off",
+	"an objective line whose nearest camp adds only a few yards to the walk the arrow leads is never off the route in the On the way list",
+	function(f)
+		if not (f.ways and f.onTheWay) then return end
+		for key, extra in pairs(f.onTheWay) do
+			if extra <= SCN.ALL_BUT_ON_WAY and f.ways[key] == "off" then
+				return ("%s adds %d yd to the walk and the list says it is off the route"):format(key, math.floor(extra + 0.5))
+			end
+		end
+	end)
+
 -- A line's place on the way holds like the arrow holds a line (Engine Own.wayKeep): once on the way it stays a little
 -- past the seconds limit, and once off the route it comes back only under the limit. A line that goes on, off and on
 -- again within SCN.FLIP_SECS while the player stays within SCN.STILL yards (stands or fights in place), follows the
