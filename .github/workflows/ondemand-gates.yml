@@ -310,6 +310,7 @@ jobs:
         with:
           forge: ${{ env.FORGE }}
           root: base
+          questie: "1.0.10"
 
       # Each gate writes, per side, a sorted list of its findings to $RUNNER_TEMP/<gate>-<side>.txt; the
       # verdict compares them. Line numbers and step numbers are dropped so an inserted step does not

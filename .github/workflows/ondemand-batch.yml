@@ -96,7 +96,7 @@ jobs:
     uses: ./.github/workflows/ondemand-suites.yml
     with:
       sha: ${{ needs.ref.outputs.sha }}
-      data: ${{ inputs.suites_data || 'none' }}
+      data: ${{ inputs.suites_data || 'public' }}
 
   guides:
     name: Guides

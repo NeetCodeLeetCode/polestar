@@ -178,6 +178,7 @@ jobs:
         with:
           forge: ${{ github.workspace }}/head/rust/target/quick/forge
           root: base
+          questie: "1.0.10"
 
       # Every compile check into a scratch folder (the committed Guides.lua is compiled from the
       # release data; this one is not, so it is not compared), then the honest playthrough per guide
