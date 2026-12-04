@@ -232,7 +232,7 @@ for _, c in ipairs({ F:GetChildren() }) do if type(c) == "table" and c.psCount t
 local tabs = {}
 for _, b in ipairs({ strip:GetChildren() }) do
 	if type(b) == "table" and type(rawget(b, "Label")) == "table" and type(rawget(b, "Range")) == "table" and b:IsShown() then
-		tabs[#tabs + 1] = { title = b.Label:IsShown() and b.Label:GetWidth() or 0, full = b.psTitleW, range = b.Range:IsShown(), w = b:GetWidth() }
+		tabs[#tabs + 1] = { title = b.Label:IsShown() and b.Label:GetWidth() or 0, full = b.psTitleW, range = b.Range:IsShown(), w = b:GetWidth(), active = b.psActive and true or false }
 	end
 end
 emit({ n = strip.psCount, tabs = tabs })`);
@@ -243,6 +243,43 @@ emit({ n = strip.psCount, tabs = tabs })`);
 		assert.ok(t.title >= 1, `every tab shows some of its title: ${JSON.stringify(out.tabs)}`);
 		if (t.range) assert.ok(t.title >= Math.min(t.full, 30), `a range shows only beside a few letters of the title: ${JSON.stringify(t)}`);
 	}
+});
+
+// The tab in view reads its whole title ("Thousand Needles", not "Thousand N..."): where the title and the
+// range do not both fit, the range gives way on that tab, and the title takes the room.
+test('the active tab shows its whole title before its level range', () => {
+	const script = SCRIPT.replace(/Polestar\.Set\("guideWindow\.tabStyle", "edge"\)[\s\S]*$/, `
+for i = 2, 3 do
+	Polestar.RegisterGuide({ id = "test/tabs" .. i, pack = "test", title = "Westfall and the Dead Mines " .. i, minLevel = 10, maxLevel = 20,
+		steps = { { goals = { { t = "accept", quest = 30 + i, title = "Quest " .. i } } } } })
+end
+Polestar.Set("guideWindow.tabStyle", "underline")
+Polestar.Engine.OpenTab("test/tabs2", false)
+Polestar.Engine.OpenTab("test/tabs3", false)
+Polestar.Engine.SelectTab(2)
+stub.advance(0.6)
+local out = {}
+for _, width in ipairs({ 300, 380, 460 }) do
+	F:SetWidth(width)
+	draw()
+	local strip
+	for _, c in ipairs({ F:GetChildren() }) do if type(c) == "table" and c.psCount then strip = c end end
+	for _, b in ipairs({ strip:GetChildren() }) do
+		if type(b) == "table" and b.psActive and type(rawget(b, "Label")) == "table" and b:IsShown() then
+			out[#out + 1] = { width = width, title = b.Label:IsShown() and b.Label:GetWidth() or 0, full = b.psTitleW, range = b.Range:IsShown() }
+		end
+	end
+end
+emit(out)`);
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script }).emitted;
+	assert.equal(out.length, 3, JSON.stringify(out));
+	for (const t of out) {
+		if (t.range) assert.ok(t.title >= t.full, `a range shows only beside the whole title: ${JSON.stringify(t)}`);
+		else assert.ok(t.title >= Math.min(t.full, 1), `the title stays: ${JSON.stringify(t)}`);
+	}
+	assert.ok(out.some((t) => !t.range && t.title > 0), `one width is too narrow for both, so the range gave way: ${JSON.stringify(out)}`);
+	const wide = out.find((t) => t.width === 460);
+	assert.ok(wide.title >= wide.full, `at 460 the tab in view reads its whole title: ${JSON.stringify(wide)}`);
 });
 
 // A game look leaves its frame open on the window's side of the side strip
