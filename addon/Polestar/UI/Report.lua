@@ -438,40 +438,20 @@ end
 
 -- Polestar folders from different versions (Core/Data.lua): a mixed install
 -- explains reports a clean reinstall fixes. Nil when every folder matches.
--- The quest skulls on nameplates: whether enemy plates are on, the range the game keeps, the plate addon found and the
--- icons shown now; the range switch on its own line says if 41 yards is the client's own cap or the switch is off.
+-- The quest skulls on nameplates, one line: enemy plates on or off, the range the game keeps and why (the switch off,
+-- held back, or the client's cap, so 41 yards reads apart from a switch that is off), the plate addon found, the icons
+-- shown now and the marker's look (shape, colour, then F, G, P for the frame, glow and pulse that are on).
 local function platesLine()
 	local Q = ns.QuestDB
 	if not (Q and Q.PlateRange and Q.PlateRange.Status) then return nil end
 	local st = Q.PlateRange.Status()
-	local addon = Q.PlateAddon and Q.PlateAddon()
-	return cut((L["Nameplates: enemy plates %s"] .. SEP .. L["range %s yards"] .. SEP .. L["from %s"] .. SEP .. L["%d quest icons"]):format(
-		st.shows == "1" and L["on"] or st.shows == "0" and L["off"] or "?", st.distance and floor(st.distance + 0.5) or "?",
-		addon or L["no plates seen"], #(Q.NameplateIcons and Q.NameplateIcons() or {})))
-end
-
-local function rangeLine()
-	local Q = ns.QuestDB
-	if not (Q and Q.PlateRange and Q.PlateRange.Status) then return nil end
-	local st = Q.PlateRange.Status()
-	local text
-	if st.wanted and st.capped then
-		text = (L["on, asked %d, the game kept %s: this client's cap"]):format(st.asked, tostring(floor((st.distance or 0) + 0.5)))
-	elseif st.wanted then
-		text = L["on, asked for the most"]
-	elseif st.switch then
-		text = L["on, but off while quest data or nameplate icons are off"]
-	else
-		text = L["off, the range is the game's own"]
-	end
-	return cut((L["Plate range switch: %s"]):format(text))
-end
-
--- The quest marker's look (Quests/QuestMark.lua), on its own line: shape, colour, frame, glow and pulse.
-local function markerLine()
-	local function on(path) return ns.Get(path) ~= false and L["on"] or L["off"] end
-	return cut((L["Quest marker: %s, %s, frame %s, glow %s, pulse %s"]):format(tostring(ns.Get("qol.markIcon")),
-		tostring(ns.Get("qol.markColour")), on("qol.markFrame"), on("qol.markGlow"), on("qol.markPulse")))
+	local why = st.capped and L["client cap"] or st.wanted and L["asked"] or st.switch and L["held back"] or L["switch off"]
+	local function on(path, letter) return ns.Get(path) ~= false and letter or "" end
+	local look = on("qol.markFrame", "F") .. on("qol.markGlow", "G") .. on("qol.markPulse", "P")
+	return cut((L["Plates: enemies %s, %s yd (%s), %s, %d icons, marker %s %s %s"]):format(
+		st.shows == "1" and L["on"] or st.shows == "0" and L["off"] or "?", st.distance and floor(st.distance + 0.5) or "?", why,
+		Q.PlateAddon and Q.PlateAddon() or L["no plates"], #(Q.NameplateIcons and Q.NameplateIcons() or {}),
+		tostring(ns.Get("qol.markIcon")), tostring(ns.Get("qol.markColour")), look ~= "" and look or "-"))
 end
 
 local function installLine()
@@ -977,8 +957,6 @@ function R.Details()
 	add(d, "packs", packsLine())
 	add(d, "install", installLine())
 	add(d, "plates", platesLine())
-	add(d, "plates", rangeLine())
-	add(d, "plates", markerLine())
 	errorLines(d)
 	add(d, "questlog", questLogLine())
 	-- The perf probe's figures when it ran this session (Core/Perf.lua).
