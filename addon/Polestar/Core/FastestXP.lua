@@ -44,19 +44,21 @@ FX.LEVERS = {
 	{ key = "behavior.whileHereRepairPercent", value = 30, group = "here", label = L["Repair: gear worn below"] },
 	{ key = "behavior.whileHereAim", value = true, group = "aim", label = L["Take nearby objectives"], hardcore = "leave" },
 	{ key = "behavior.whileHereAimSeconds", value = 15, group = "aim", label = L["Objectives: how far out of your way"], hardcore = "leave" },
-	-- The best-time mix (Best settings, My features): the step reorder and the live order cost time in the sims
-	-- (ablation 2026-12-03: the reorder costs 0.43% at level 60, in 8 of 8 starts), so both stay off. Their order by XP
-	-- below works only with one of them on. The one table the sims move: change a value here, nowhere else.
+	-- The best-time mix (Best settings, My features). The sims move these values; change one here, nowhere else.
+	-- The step reorder stays on although it gains no time over 30 levels (0.0% at level 30 and 60, ablation 2026-12-03/04):
+	-- with it on, the arrow planner leaves the guide's own next stops to the guide's order (Plan.ownFirst), and that
+	-- keeps the first hour of a new Durotar character 10% faster (XP a minute, 6 of 6 runs) than the arrow taking them.
+	-- The live order (0.11% at level 30) and the order by XP (0.09%) are under the 0.5% bar for a lever, so they stay off.
 	{ key = "behavior.stepReorder", value = true, group = "reorder", label = L["Reorder the next steps"] },
 	{ key = "fork.liveOrder", value = false, group = "reorder", label = L["Live order"] },
-	{ key = "behavior.stepReorderXp", value = true, group = "reorderXp", label = L["Order the next steps by XP"] },
+	{ key = "behavior.stepReorderXp", value = false, group = "reorderXp", label = L["Order the next steps by XP"] },
 	{ key = "behavior.autoAccept", value = true, group = "automation", label = L["Auto-accept"] },
 	{ key = "behavior.autoTurnin", value = true, group = "automation", label = L["Auto turn-in"] },
 	{ key = "behavior.skipGrey", value = true, group = "skips", label = L["Skip grey quests"] },
 	{ key = "behavior.skipSlow", value = true, group = "skips", label = L["Skip slow quests"] },
 	{ key = "behavior.rareDrops", value = "hide", group = "skips", label = L["Quests started by a rare drop"],
 		names = { optional = L["Optional"], chase = L["Chase them"], hide = L["Hide them"] } },
-	{ key = "behavior.routeAdvice", value = true, group = "advice", label = L["Route advice"] },
+	{ key = "behavior.routeAdvice", value = false, group = "advice", label = L["Route advice"] },
 	{ key = "behavior.nextStop", value = true, group = "nextStop", label = L["Suggest the next stop"] },
 	{ key = "fork.onTheWayList", value = true, group = "onTheWay", label = L["One On the way list for work along the route"] },
 	{ key = "fork.sharedWork", value = true, group = "onTheWay", label = L["Kills for the guide's goal count for other quests too"] },

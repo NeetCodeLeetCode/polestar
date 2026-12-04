@@ -1,7 +1,7 @@
 # Route advice
 
 Route advice is a card that speaks up when the quest log and the guide drift apart.
-The setting is `behavior.routeAdvice` (off by default; Fastest XP turns it on).
+The setting is `behavior.routeAdvice` (off by default; Autopilot keeps it off).
 It only advises. It never abandons, takes or leaves a quest by itself.
 
 The judge is `ns.RouteAdvice` (`addon/Polestar/Core/RouteAdvice.lua`): plain numbers, no game calls.
