@@ -1861,6 +1861,17 @@ Dot.GLYPHS = {
 	{ char = "\226\134\148", ascii = "<->", faces = {
 		"inter-regular.ttf", "inter-medium.ttf", "inter-semibold.ttf",
 	} },
+	-- The tick of "✓ 3 done" and a met craft count: Inter alone. Its plain form is OK.
+	{ char = "\226\156\147", ascii = "OK", faces = {
+		"inter-regular.ttf", "inter-medium.ttf", "inter-semibold.ttf",
+	} },
+	-- The infinity of the "New in Forever" mark's name: every bundled face; the game's font is not known to have it.
+	{ char = "\226\136\158", ascii = "inf", faces = {
+		"inter-regular.ttf", "inter-medium.ttf", "inter-semibold.ttf",
+		"firasans-regular.ttf", "firasans-medium.ttf", "firasans-semibold.ttf",
+		"opensans-regular.ttf", "opensans-bold.ttf",
+		"barlowsemicondensed-light.ttf", "barlowsemicondensed-regular.ttf", "barlowsemicondensed-medium.ttf",
+	} },
 }
 for _, g in ipairs(Dot.GLYPHS) do
 	local set = {}
@@ -1870,6 +1881,7 @@ end
 Theme.GLYPHS = Dot.GLYPHS
 Theme.ARROW_CHAR = Dot.GLYPHS[1].char
 Theme.ARROW_FACES = Dot.GLYPHS[1].has
+Theme.TICK_CHAR = Dot.GLYPHS[3].char
 Dot.glyphLess = setmetatable({}, { __mode = "k" }) -- Theme.Font strings (not edit boxes)
 
 function Dot.faceFile(face)
@@ -1880,7 +1892,7 @@ end
 
 -- `text` as drawn in `face` (nil: Polestar's): each arrow the face lacks as ASCII.
 function Theme.GlyphText(text, face)
-	if type(text) ~= "string" or not text:find("\226\134", 1, true) then return text end
+	if type(text) ~= "string" or not text:find("\226", 1, true) then return text end
 	local file = Dot.faceFile(face)
 	for _, g in ipairs(Dot.GLYPHS) do
 		if not (file and g.has[file]) then text = text:gsub(g.char, g.ascii) end
@@ -1891,6 +1903,11 @@ end
 -- -> "→" | "->": the arrow for text drawn in `face` (nil: Polestar's).
 function Theme.Arrow(face)
 	return Theme.GlyphText(Theme.ARROW_CHAR, face)
+end
+
+-- -> "✓" | "OK": the tick for text drawn in `face` (nil: Polestar's).
+function Theme.Tick(face)
+	return Theme.GlyphText(Theme.TICK_CHAR, face)
 end
 
 -- `text` as the game's tooltip font draws it (Theme.DotText), for a line

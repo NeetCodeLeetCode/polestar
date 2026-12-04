@@ -669,7 +669,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			for i, v in ipairs(m.goals) do
 				local p = v.progress
 				local met = v.status == "done" or (p and p.max and (p.cur or 0) >= p.max) or false
-				local text = p and p.max and format("%d/%d", min(p.cur or 0, p.max), p.max) or (met and "\226\156\147" or "-")
+				local text = p and p.max and format("%d/%d", min(p.cur or 0, p.max), p.max) or (met and Theme.Tick() or "-")
 				parts[i] = met and ("|c" .. Theme.Hex("success") .. text .. "|r") or text
 				all = all and met
 			end
