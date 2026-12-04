@@ -167,3 +167,46 @@ fn a_clicked_row_is_not_pink_while_dead_or_on_a_flight() {
 	let rows: Vec<_> = out.iter().map(|o| (o["at"].as_str().unwrap(), o["walk"].as_bool().unwrap(), o["owner"].as_str().unwrap())).collect();
 	assert_eq!(rows, vec![("clicked row", true, "picked"), ("on a flight", false, "guide"), ("landed", true, "picked"), ("dead", false, "guide"), ("alive", true, "picked"),], "{out:?}");
 }
+
+// The note under the arrow (Core/WayVerdict.lua, ArrowNote) says what to do with the line the arrow leads to, in the row's own
+// words: "Clear it now" on a line the arrow took or the player clicked, "Only if passing" on the guide's goal while the list
+// holds work the planner does not stop for, and nothing for a corpse run, a point set by hand or the guide's goal alone.
+// The report that started it (2026-12-04): the player could not tell whether to clear the pink area first or keep walking.
+#[test]
+fn the_note_under_the_arrow_says_clear_it_now_on_a_taken_line_and_only_if_passing_on_the_goal() {
+	let out = run(r#"
+		local function note() return A.Note and A.Note() or false end
+		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
+		emit({ at = "took", owner = Polestar.Course.Owner(), note = note() })
+		N.Hold(1429, 47.6, 50, "Your corpse"); stub.advance(1.2)
+		emit({ at = "corpse run", owner = Polestar.Course.Owner(), note = note() })
+		N.Unhold(); stub.advance(1.2)
+		emit({ at = "back", owner = Polestar.Course.Owner(), note = note() })
+		N.SetTarget(1429, 47.6, 55, "Waypoint"); stub.advance(1.2)
+		emit({ at = "point by hand", owner = Polestar.Course.Owner(), note = note() })
+		N.ReleaseTarget(); stub.advance(1.2)
+		Polestar.Set("fork.onTheWayList", false); stub.advance(1.2)
+		emit({ at = "list off", owner = Polestar.Course.Owner(), note = note() })"#);
+	assert_eq!(out[0]["note"], "Clear it now", "{out:?}");
+	assert_eq!(out[1]["note"], false, "a corpse run has no note: {out:?}");
+	assert_eq!(out[2]["note"], "Clear it now", "{out:?}");
+	assert_eq!(out[3]["note"], false, "a point set by hand has no note: {out:?}");
+	assert_eq!(out[4]["note"], false, "with the list switch off there is no note: {out:?}");
+}
+
+#[test]
+fn a_clicked_row_says_clear_it_now_and_the_guides_goal_says_only_if_passing_or_nothing() {
+	let out = run(r#"
+		local function note() return A.Note and A.Note() or false end
+		Polestar.Set("behavior.whileHereAim", false); stub.advance(0.6)
+		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
+		emit({ at = "nothing taken", owner = Polestar.Course.Owner(), note = note(), pass = E.PassCount() })
+		E.AimWhileHere(1); stub.advance(1.2)
+		emit({ at = "clicked row", owner = Polestar.Course.Owner(), note = note() })
+		E.AimGoal(1, 1); stub.advance(1.2)
+		emit({ at = "clicked the goal", owner = Polestar.Course.Owner(), note = note(), pass = E.PassCount() })"#);
+	assert_eq!(out[1]["note"], "Clear it now", "{out:?}");
+	assert_eq!(out[2]["owner"], "guide", "{out:?}");
+	assert_eq!(out[2]["pass"], 1, "the vermin stay in the list as work to do if passing: {out:?}");
+	assert_eq!(out[2]["note"], "Only if passing", "{out:?}");
+}

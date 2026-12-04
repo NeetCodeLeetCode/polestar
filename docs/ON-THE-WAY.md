@@ -39,6 +39,18 @@ The line under each row starts with a word that says what to do with the row. Th
 
 The seconds are the ones the planner counted, walking and work together. The tooltip ends with them ("About 120 s."). Its next line says that the guide's later step does the work too, and that the step is shorter or skipped when the work is done on the way. Now wears the On the way colour. The other words are muted. A word at the row's right end made the quest name wrap, so the word starts the line under the row instead. The words ride on the `fork.onTheWayList` switch. The routing report names the word of each row ("the row says ..."), and the scenario rule `row-verdict-agrees` checks it.
 
+## The note under the arrow
+
+A muted line under the arrow's time says what to do with the work around it. It reads the same rule as the rows (`WayVerdict.Key`, `WayVerdict.ArrowNote` in `Core/WayVerdict.lua`). It adds no new number.
+
+| Note | When |
+|---|---|
+| Clear it now | The arrow leads to an On the way line, taken by itself or by a click. |
+| Only if passing | The arrow leads to the guide's goal, and the list holds at least one "If passing" row (`Engine.PassCount`). |
+| (no note) | A corpse run, a point set by hand, a flight, or the guide's goal with no such row. |
+
+The words differ from the rows on purpose. "Here" is wrong while the arrow is far from the work, and a command ("Kill as you pass") reads badly for work the player may skip. The note shows in travel mode only. It asks the rule four times a second and lays out again only when its words, or the time line above it, change. It rides on the `fork.onTheWayList` switch.
+
 ## One answer for every surface
 
 The arrow's own planner gives each line one answer (`Own.hereWay`, PR 142). It sets `e.way` to "now", "later" or "off", with the seconds the line adds and its leg. The poll weighs the lines also when Take nearby objectives is off, so the list always has an answer. The arrow, the list, the routing report and the scenario kit all read this answer.
