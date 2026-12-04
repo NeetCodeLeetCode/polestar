@@ -497,3 +497,22 @@ fn a_line_taken_in_the_poll_the_reorder_moves_the_step_is_held_for_the_step_show
 	assert_eq!(out[0], json!([2, "7:1"]), "the reorder shows the vermin and the arrow holds the line: {out:?}");
 	assert_eq!(out[1], json!(""), "{out:?}");
 }
+
+// The routing report of 2026-12-04 (build 2047212ac): the step went 48 to 53 to 59 to 48 in one second and the arrow
+// followed each. The reorder put step 53 on screen; the next evaluation found it done and followed it forward, as it
+// does a step the player looked at, to 59 (a step the reorder never chose); the next poll handed 59 back. A step the
+// reorder shows goes back to the live step in the same evaluation. The vermin (step 2) is shown; its work is done.
+#[test]
+fn a_step_the_reorder_shows_goes_back_to_the_live_step_when_it_is_done_not_forward() {
+	let g = guide(&format!("{}{}{}", kill("Wolves", 33, 299, 47.6, 85.0), kill("Vermin", 7, 6, 47.6, 70.0), kill("Boars", 60, 77, 47.6, 72.0)), r#"["1:1"] = 33, ["2:1"] = 7, ["3:1"] = 60"#);
+	let out = run("", &g, &format!("{LOG}\n{ON}"), r#"emit(shown()); w.finish(7); stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.3); emit(shown()); emit(Polestar.Course.Last("reorder").why)"#);
+	assert_eq!(out, vec![json!(2), json!(1), json!("went back to the live step: the step shown was done")], "{out:?}");
+}
+
+// A step the player looked at (Next) still follows forward when it is done: it is theirs, not the reorder's.
+#[test]
+fn a_step_the_player_looked_at_still_follows_forward_when_it_is_done() {
+	let g = guide(&format!("{}{}{}", kill("Wolves", 33, 299, 47.6, 85.0), kill("Vermin", 7, 6, 47.6, 70.0), kill("Boars", 60, 77, 47.6, 72.0)), r#"["1:1"] = 33, ["2:1"] = 7, ["3:1"] = 60"#);
+	let out = run("", &g, "", r#"E.Next(); flush(); emit(shown()); w.finish(7); stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.3); emit(shown())"#);
+	assert_eq!(out, vec![json!(2), json!(3)], "{out:?}");
+}
