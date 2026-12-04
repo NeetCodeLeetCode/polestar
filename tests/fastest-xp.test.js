@@ -76,3 +76,38 @@ test('a Hardcore character keeps its own Route advice, nearby objectives and dea
 	assert.equal(out.skips, true);
 	assert.equal(out.reorder, true, 'the other levers still apply');
 });
+
+test('Autopilot on from an older table is brought up to date once, and a hand change holds', () => {
+	const out = runAddon({
+		stubs: ['stub_world.lua', 'stub_ui.lua'],
+		saved: { Polestar: 'PolestarDB = { settings = {} }' },
+		addons: [{ name: 'Polestar', files: ALL }],
+		script: `uistub.install()
+			stub.login()
+			local FX = Polestar.FastestXP
+			Polestar.Set("behavior.fastestXp", true)
+			-- what an older build wrote: the order by XP and Route advice on, no table version; the reorder changed by hand
+			Polestar.Set("behavior.stepReorderXp", true)
+			Polestar.Set("behavior.routeAdvice", true)
+			Polestar.Set("behavior.stepReorder", false)
+			Polestar.Set("fastest.levers", nil)
+			local before = FX.State()
+			local done = FX.Upgrade()
+			local changed = {}
+			for _, lv in ipairs(FX.Changed()) do changed[#changed + 1] = lv.key end
+			local out = { before = before, done = #done, xp = Polestar.Get("behavior.stepReorderXp"),
+				advice = Polestar.Get("behavior.routeAdvice"), reorder = Polestar.Get("behavior.stepReorder"), changed = changed }
+			Polestar.Set("behavior.routeAdvice", true) -- a hand change after the upgrade
+			out.again = #FX.Upgrade()
+			out.adviceAfter = Polestar.Get("behavior.routeAdvice")
+			emit(out)`,
+	}).emitted[0];
+	assert.equal(out.before, 'customized');
+	assert.equal(out.done, 2);
+	assert.equal(out.xp, false);
+	assert.equal(out.advice, false);
+	assert.equal(out.reorder, false, 'a change by hand holds');
+	assert.deepEqual(list(out.changed), ['behavior.stepReorder'], 'only the hand change reads as customized');
+	assert.equal(out.again, 0);
+	assert.equal(out.adviceAfter, true, 'a hand change after the upgrade holds');
+});
