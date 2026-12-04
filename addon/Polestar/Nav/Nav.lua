@@ -552,6 +552,11 @@ end
 
 local trip
 
+-- A trip that ends on arrival hands the arrow back before the player clicks the giver, so what it came for stays
+-- claimed for a while (LANDED_FOR seconds) after the arrival, until a new trip starts or Back ends one.
+local LANDED_FOR = 120
+local landed
+
 local function inInstance()
 	local C = ns.Compat
 	return C and C.IsInInstance and C.IsInInstance() and true or false
@@ -575,11 +580,6 @@ function Nav.Trip()
 	if trip and not (Nav.IsOverride() and target == trip.target) then trip = nil end
 	return trip
 end
-
--- A trip that ends on arrival hands the arrow back before the player clicks the giver, so what it came for stays
--- claimed for a while (LANDED_FOR seconds) after the arrival, until a new trip starts or Back ends one.
-local LANDED_FOR = 120
-local landed
 
 -- What the trip under way, or one that ended on arrival a moment ago, came for (Nav.StartTrip's `gives`), or nil.
 function Nav.Gives()
