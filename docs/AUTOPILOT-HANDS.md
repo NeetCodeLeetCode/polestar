@@ -8,7 +8,7 @@ With Autopilot on, the route decides and the screen informs. These prompts stay 
 |---|---|
 | While you're here rows | With the On the way list on, only the work the route passes is listed, in walking order. With the list off, objectives, hand-ins and pick-ups are not listed. Either way, the arrow that takes nearby objectives weighs them and takes the ones worth it. |
 | On the way toast | The toast does not show. The list's first row says where the arrow leads, or the Route now strip with the list off. |
-| Route advice card | The card does not show. Autopilot never abandons a quest by itself. A Hardcore character keeps the card. |
+| Route advice card | The card does not show. Autopilot never abandons a quest by itself. A Hardcore character keeps the card while its own Route advice setting is on; Autopilot never writes that setting there. |
 | Next stop card | The trip starts by itself, with the card's gates (Go on the card). A notice says why, with Back. A Hardcore character keeps the card. |
 
 Sell, repair, rune, flight path and gathering reminders stay as they are. They are not route choices.

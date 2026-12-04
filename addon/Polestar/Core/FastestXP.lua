@@ -15,7 +15,7 @@
 --
 -- A hand change leaves the mode on and reads "customized". Turning it off puts back only the settings the player did
 -- not change since. A character on Hardcore keeps `hardcore = "leave"` levers as they are (the arrow's own pick of a
--- nearby objective, deathskips). Safety that does not depend on this file stays where it was: class quests and
+-- nearby objective, deathskips, Route advice). Safety that does not depend on this file stays where it was: class quests and
 -- chains are never skipped, a quest in the log stays, deathskips stop at level 10 (Core/Engine.lua).
 
 local ADDON, ns = ...
@@ -58,7 +58,7 @@ FX.LEVERS = {
 	{ key = "behavior.skipSlow", value = true, group = "skips", label = L["Skip slow quests"] },
 	{ key = "behavior.rareDrops", value = "hide", group = "skips", label = L["Quests started by a rare drop"],
 		names = { optional = L["Optional"], chase = L["Chase them"], hide = L["Hide them"] } },
-	{ key = "behavior.routeAdvice", value = false, group = "advice", label = L["Route advice"] },
+	{ key = "behavior.routeAdvice", value = false, group = "advice", label = L["Route advice"], hardcore = "leave" },
 	{ key = "behavior.nextStop", value = true, group = "nextStop", label = L["Suggest the next stop"] },
 	{ key = "fork.onTheWayList", value = true, group = "onTheWay", label = L["One On the way list for work along the route"] },
 	{ key = "fork.sharedWork", value = true, group = "onTheWay", label = L["Kills for the guide's goal count for other quests too"] },
@@ -185,7 +185,7 @@ local function say(done)
 		ns.Print((L["Autopilot is on. It changed %d settings. /polestar autopilot lists them."]):format(#done))
 	end
 	if hardcore() then
-		ns.Print(L["Hardcore character: Autopilot leaves Take nearby objectives and Use deathskips as they are."])
+		ns.Print(L["Hardcore character: Autopilot leaves Take nearby objectives, Use deathskips and Route advice as they are."])
 	end
 	FX.SayScope()
 end

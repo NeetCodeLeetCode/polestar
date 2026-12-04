@@ -55,3 +55,24 @@ test('Quick settings lists the switch first and the arrow\'s Recalibrate under i
 	assert.equal(survey().emitted[0].row, 'behavior.fastestXp');
 	assert.equal(survey().emitted[0].button, 'recalibrate');
 });
+
+test('a Hardcore character keeps its own Route advice, nearby objectives and deathskips: Autopilot writes none of them', () => {
+	const out = runAddon({
+		stubs: ['stub_world.lua', 'stub_ui.lua'],
+		saved: { Polestar: 'PolestarDB = { settings = {} }' },
+		addons: [{ name: 'Polestar', files: ALL }],
+		script: `uistub.install()
+			stub.login()
+			local FX = Polestar.FastestXP
+			local plain = FX.Values()
+			C_GameRules = { IsHardcoreActive = function() return true end }
+			local hc = FX.Values()
+			emit({ plain = plain["behavior.routeAdvice"], hc = hc["behavior.routeAdvice"] == nil,
+				aim = hc["behavior.whileHereAim"] == nil, skips = hc["behavior.deathskips"] == nil, reorder = hc["behavior.stepReorder"] })`,
+	}).emitted[0];
+	assert.equal(out.plain, false, 'a plain character: Route advice stays off under Autopilot');
+	assert.equal(out.hc, true, 'Hardcore: Route advice is not written');
+	assert.equal(out.aim, true);
+	assert.equal(out.skips, true);
+	assert.equal(out.reorder, true, 'the other levers still apply');
+});
