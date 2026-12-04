@@ -404,6 +404,8 @@ ns.UI.GuideFrame.Part(function(GF)
 	end
 	if GF.live then
 		ns.On("WHILE_HERE_CHANGED", whenReady(GF.HereChanged))
+		-- The seconds a row says moved, its place on the way not: the window draws again, as for a change (Engine Own.hereWay).
+		ns.On("WHILE_HERE_SECS", whenReady(GF.HereChanged))
 		-- The arrow's colour class changed (Core/Course/Colour.lua): the row it leads to wears its stripe, or gives it back.
 		ns.On("COURSE_COLOUR_CHANGED", whenReady(GF.HereChanged))
 		ns.On("WHILE_HERE_MOVED", whenReady(GF.HereMoved))

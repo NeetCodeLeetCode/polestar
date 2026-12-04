@@ -256,10 +256,12 @@ end
 function RR.WhyObjective(i, line, last, a)
 	if last.first == i then return " · starts the best path" end
 	local first = last.lines[last.first or 0]
+	-- A pick-up has a budget of its own (the planner lifts the limit to it), so the limit it meets is the larger one.
+	local limit = math.max(a.limit, line.allow or 0)
 	if not (line.score and line.secs) or line.score <= 0 then
-		return (" · lost: no path through it fits the limit of %d s"):format(a.limit)
+		return (" · lost: no path through it fits the limit of %d s"):format(limit)
 	end
-	if line.secs > a.limit then return (" · lost: its path adds %s s, over the limit of %d s"):format(fixed(line.secs), a.limit) end
+	if line.secs > limit then return (" · lost: its path adds %s s, over the limit of %d s"):format(fixed(line.secs), limit) end
 	if line.score < a.trigger and line.secs > a.free then
 		return (" · lost: scores %s a minute, under the %s it takes at, and adds more than %d s"):format(fixed(line.score), fixed(a.trigger), a.free)
 	end
