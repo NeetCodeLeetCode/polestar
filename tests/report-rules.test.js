@@ -146,3 +146,16 @@ test('two refusals, and a line let go for a step change long after it was taken,
 	const late = text.replace('  22:13:55 aim aim done quest 97538: took a line', '  22:13:50 aim aim done quest 97538: took a line');
 	assert.ok(!others(late).some((f) => f.rule === 'no-quick-line-release'), JSON.stringify(others(late)));
 });
+
+test('Hearts of Zeal offered while Going, Going, Guano! sits in the log breaks no-offer-before-prerequisite', () => {
+	// The user's report of 2026-12-04 (build c7a6ae877, Undercity, level 32): quest 1113 follows quest 1109, which the
+	// player had just taken and not handed in. The rule reads the prerequisites from forever-db/data/quest_prereq.jsonl.
+	const faults = lintReport(read('hearts-of-zeal-prerequisite-in-log.txt')).filter((f) => f.rule === 'no-offer-before-prerequisite');
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.match(faults[0].msg, /quest 1113 is offered to take while its prerequisite 1109 is in the log, not handed in/);
+});
+
+test('the same offer with its prerequisite handed in breaks no rule', () => {
+	const text = read('hearts-of-zeal-prerequisite-in-log.txt').replace('1109 0/1, ', '').replace('  2, 23-25,', '  2, 1109, 23-25,');
+	assert.deepEqual(lintReport(text).filter((f) => f.rule === 'no-offer-before-prerequisite'), []);
+});

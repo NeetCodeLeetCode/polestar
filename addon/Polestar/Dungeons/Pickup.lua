@@ -610,18 +610,10 @@ local function startsAt(r, ends)
 	return false
 end
 
--- Whether every prerequisite of record r is done (all of `pre`, one of
--- `preAny`). Dungeons.PreDone: the hand-in guide's direct hand-ins ask it too.
+-- Whether every prerequisite of record r is done (Lookup.PrereqsDone, the one rule).
+-- Dungeons.PreDone: the hand-in guide's direct hand-ins ask it too.
 local function preDone(r)
-	for _, id in ipairs(r.pre or {}) do
-		if not done(id) then return false end
-	end
-	local any = r.preAny or {}
-	if #any == 0 then return true end
-	for _, id in ipairs(any) do
-		if done(id) then return true end
-	end
-	return false
+	return LK().PrereqsDone(r)
 end
 Dungeons.PreDone = preDone
 

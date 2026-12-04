@@ -1,0 +1,77 @@
+Polestar routing report
+Arrow source: a goal picked by a row, a click or a waypoint key
+Arrow target: Accept “Hearts of Zeal” · Undercity (map 1458 @48.70,69.30 live) · 13 yd straight, 2 s (0:02) by the travel planner · step 12 (guide step -5) goal 1113 (accept, quest 1113)
+Arrow state: travel · 13 yd to the next point of its route
+Guide goal: step 12 (guide step -5) goal 1113 (accept, quest 1113) · Accept “Hearts of Zeal” · Undercity (map 1458 @48.70,69.30 live) · 13 yd straight, 2 s (0:02) by the travel planner
+The arrow is on the guide's goal
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: none
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: set · THE ARROW FOLLOWS THIS
+Arrow chain 4, an On the way line the arrow took: none
+Arrow chain 5, the guide's own goal: step 12 (guide step -5) goal 1113 (accept, quest 1113)
+Guide window banner: none
+Arrow changes, oldest first (the last 16 kept):
+  20:06:56 (38:01 ago) · the guide's own next goal · Go to Path into the hills · Stonetalon Mountains (map 1442 @50.90,52.30 live) · step 4 (guide step 7) goal 1 · because the guide moved to step 7 after the guide changed: from no guide to forever/miscellaneous/cozy-sleeping-bag, the addon on its own, from Core/Engine.lua:25179 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarg...
+  20:18:01 (26:50 ago) · the guide's own next goal · Turn in “Stepping Stones” · Stonetalon Mountains (map 1442 @40.67,52.51 live) · step 4 (guide step 7) goal 2 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  20:19:17 (25:34 ago) · the guide's own next goal · Accept “Scramble” · Stonetalon Mountains (map 1442 @40.67,52.51 live) · step 4 (guide step 7) goal 3 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  20:19:17 (25:34 ago) · the guide's own next goal · Go to The drop to the ledge · Stonetalon Mountains (map 1442 @39.90,52.20 live) · step 5 (guide step 8) goal 1 · because the guide moved to step 8 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  20:19:39 (25:12 ago) · the guide's own next goal · Turn in “Scramble” · Stonetalon Mountains (map 1442 @39.56,49.86 live) · step 5 (guide step 8) goal 2 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  20:20:18 (24:32 ago) · the guide's own next goal · Accept “Wet Job” · Stonetalon Mountains (map 1442 @39.56,49.86 live) · step 5 (guide step 8) goal 3 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  20:20:19 (24:32 ago) · the guide's own next goal · Set your home to Tarren Mill · Hillsbrad Foothills (map 1424 @62.63,19.09 live) · step 6 (guide step 9) goal 1 · because the guide moved to step 9 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  20:42:22 (2:29 ago) · a goal picked by a row, a click or a waypoint key · Accept “Going, Going, Guano!” · Undercity (map 1458 @48.70,69.30 live) · step 12 (guide step -5) goal 1109 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  20:43:37 (74 s ago) · the guide's own next goal · Set your home to Tarren Mill · Hillsbrad Foothills (map 1424 @62.63,19.09 live) · step 6 (guide step 9) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  20:43:45 (66 s ago) · a goal picked by a row, a click or a waypoint key · Accept “Hearts of Zeal” · Undercity (map 1458 @48.70,69.30 live) · step 12 (guide step -5) goal 1113 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  20:44:15 (36 s ago) · a goal picked by a row, a click or a waypoint key · Accept “Source of Power” · Undercity (map 1458 @46.15,73.76 live) · step 12 (guide step -5) goal 96988 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  20:44:25 (25 s ago) · the guide's own next goal · Set your home to Tarren Mill · Hillsbrad Foothills (map 1424 @62.63,19.09 live) · step 6 (guide step 9) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  20:44:40 (10 s ago) · a goal picked by a row, a click or a waypoint key · Accept “Hearts of Zeal” · Undercity (map 1458 @48.70,69.30 live) · step 12 (guide step -5) goal 1113 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+Who moved things: guide changes: 1 by the addon on its own · step changes: 3 by the addon on its own
+Guide changes, oldest first (the last 16 kept):
+  20:06:53 (38:01 ago) · from no guide to forever/miscellaneous/cozy-sleeping-bag · the addon on its own via Core/Engine.lua:25179
+Step changes, oldest first (the last 16 kept):
+  20:06:53 (38:01 ago) · forever/miscellaneous/cozy-sleeping-bag: no step to guide step 7 · the addon on its own via Core/Engine.lua:13074 < Core/Engine.lua:13271 < Core/Engine.lua:25180
+  20:19:17 (25:34 ago) · forever/miscellaneous/cozy-sleeping-bag: guide step 7 to guide step 8 · the addon on its own via Core/Engine.lua:13074 < Core/Engine.lua:13271 < Core/Engine.lua:13335
+  20:20:19 (24:32 ago) · forever/miscellaneous/cozy-sleeping-bag: guide step 8 to guide step 9 · the addon on its own via Core/Engine.lua:13074 < Core/Engine.lua:13271 < Core/Engine.lua:13335
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is off
+Next stop: on · Autopilot on · level-range guide no · places shown: 15
+Course head: player (aim), 10 s ago, clicked a line, step -5, quest 1113, goal accept, 40.612197900282 yd away
+Course standing: forever/miscellaneous/cozy-sleeping-bag is top at level 32 (guide levels 14 to 32), leads here: fits
+Course decisions: the last 7, newest first (the log keeps 32)
+  20:44:40 player aim done quest 1113: clicked a line
+      wrote: step -5, quest 1113, goal accept, 40.612197900282 yd away
+  20:44:26 player aim released: went back to the guide: the line went
+      wrote: the arrow and the step went back to the guide's live step
+  20:44:15 player aim done quest 96988: clicked a line
+      wrote: step -5, quest 96988, goal accept, 40.555287959854 yd away
+  20:43:54 player aim done quest 1113: clicked a line
+      wrote: step -5, quest 1113, goal accept, 2.5283113704522 yd away
+  20:43:44 player aim done quest 1113: clicked a line
+      wrote: step -5, quest 1113, goal accept, 15.284411282424 yd away
+  20:43:37 player aim released: went back to the guide: the line went
+      wrote: the arrow and the step went back to the guide's live step
+  20:42:22 player aim done quest 1109: clicked a line
+      wrote: step -5, quest 1109, goal accept, 191.84042594416 yd away
+Step reorder: off
+Take nearby objectives: on · up to 15 s of extra walking
+Arrow follows: a goal picked by a row, a click or a waypoint key
+Level pace: level 32, 36.4% into it · 0 XP/h now, 5557 for the session · 6h 14m to level at that rate · 5.0% rested
+Session: 38:01 long · 3521 XP · 3 quests · 0 kills · 228:36 a level so far
+On the way: 2 While you're here candidates, 0 from steps the route passed · passed quests on the way on · flight step shown on
+On the way rows: 1 · Take nearby objectives on · up to 15 s of extra walking
+  quest 1113 (take) · 15 yd · not weighed · the player picked it
+Build stamp: c7a6ae877
+Finished quests: 329 · ids and ranges
+  2, 23-25, 27-28, 30-31, 216, 235, 356, 421-425, 429-430, 435, 437-441, 447, 449-451,
+  477-479, 481-482, 493, 496, 498-499, 501-502, 516, 527-529, 546, 549, 742-753, 755, 757,
+  761, 763-769, 771-773, 775-776, 780-781, 819, 824, 832-833, 843-846, 848-853, 855, 858,
+  860-861, 863, 865, 867, 869-872, 875-883, 885-887, 890-896, 898-903, 905-906, 908-909,
+  914, 959, 962, 1013-1014, 1058, 1087-1088, 1098, 1130-1131, 1149-1150, 1358-1359, 1483
+Polestar 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
+Tauren Druid · level 32 (36%) · Horde
+Guide: Cozy Sleeping Bag (forever/miscellaneous/cozy-sleeping-bag) · pack Polestar Guides 0.4.4.2
+Step 6 of 11 (guide step 9): Tarren Mill on the way
+[>] Set your home to Tarren Mill · npc 2388 · map 1424 @62.63,19.09 live
+Arrow: Accept “Hearts of Zeal” · 13 yd
+Where: Undercity, The Apothecarium · map 1458 @49.53,70.84 live · z -85 · height zero
+While here: Take “Hearts of Zeal” from Master Apothecary Faranell: saves a trip back · quest 1113 · flight path · 15 yd · radius 180 yd · hand-ins 20 s · 2 candidates
+Errors: none
+Quest log 20/40: 6504 0/3, 96988 0/1, 96986 0/1, 532 0/4, 567 3/4, 547 0/1, 1221 0/4, 1109 0/1, 1102 0/1, 1049 0/1, 6393 0/1, 6381 0/1, 86576 0/1, 6282 0/4, 79974 done, 629 0/1, 5088 0/2, 1151 done...

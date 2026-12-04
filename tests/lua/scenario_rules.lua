@@ -398,6 +398,14 @@ SCN.rule("no-closed-giver",
 		end
 	end)
 
+SCN.rule("no-offer-before-prerequisite",
+	"no row offers a quest to take that the character cannot take now: one whose prerequisite is not handed in (it may be in the log), of the other side, race or class, or a holiday's",
+	function(f)
+		if f.offers and #f.offers > 0 then
+			return ("a row offers a quest the character cannot take: %s"):format(table.concat(f.offers, ", "))
+		end
+	end)
+
 SCN.rule("autopilot-asks-nothing",
 	"with Autopilot's hands off the toast and the cards that ask the player to choose stay quiet (a Hardcore character keeps the card)",
 	function(f)

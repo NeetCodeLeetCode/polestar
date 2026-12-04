@@ -8,7 +8,8 @@ const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
 // opts: on (the setting), level, floor (the dungeon's), minLevel (the quest's),
-// pre (a prerequisite before it), done (that prerequisite done).
+// pre (a prerequisite before it), done (that prerequisite done), held (the prerequisite is in the log),
+// needs (the quest's own record names quest 71 as its prerequisite), faction (the quest's side), holiday.
 const script = (o) => `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
@@ -24,7 +25,7 @@ D.List = function()
 	return { { key = "hall", name = "The Hall", kind = "dungeon", minLevel = ${o.floor}, maxLevel = ${o.floor + 8}, floor = ${o.floor}, quests = { A = 1, H = 0 } } }
 end
 D.EnemyCapital = function() return nil end
-local quest = { id = 70, title = "Into the Hall", minLevel = ${o.minLevel} }
+local quest = { id = 70, title = "Into the Hall", minLevel = ${o.minLevel}${o.needs ? ', pre = { 71 }' : ''}${o.faction ? `, faction = "${o.faction}"` : ''}${o.holiday ? ', holiday = true' : ''} }
 local giver = { kind = "npc", id = 240, name = "Marshal Dughan", map = 1429, x = 42.0, y = 35.1 }
 local pre = ${o.pre ? `{ { id = 71, title = "Word from the Hall", minLevel = 5 } }` : '{}'}
 D.PickupPlan = function(key)
@@ -33,6 +34,7 @@ D.PickupPlan = function(key)
 end
 D.PreDone = function() return ${o.done === false ? 'false' : 'true'} end
 D.Giver = function(pq) if pq.id == 71 then return { kind = "npc", id = 241, name = "Brother Anton", map = 1429, x = 42.2, y = 35.4 } end end
+${o.held ? 'w.onQuest(71, {})' : ''}
 stub.login()
 Polestar.Set("behavior.whileHereDungeons", ${o.on ? 'true' : 'false'}); Polestar.Set("behavior.whileHereTurnins", true); Polestar.Set("ui.shown", true)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
@@ -75,4 +77,17 @@ test("a chain's first open quest shows in its place, once its own prerequisites 
 	assert.equal(out.here[0].quest, 71);
 	assert.match(out.here[0].text, /Brother Anton/);
 	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, pre: true, done: false }).here.length, 0, 'its prerequisite not done');
+});
+
+test('a quest whose prerequisite is in the log, not handed in, is not offered (Hearts of Zeal after Going, Going, Guano!)', () => {
+	const held = run({ on: true, level: 20, floor: 28, minLevel: 18, pre: true, held: true });
+	assert.equal(held.here.length, 0, 'the chain waits for the hand-in: ' + JSON.stringify(held));
+	const named = run({ on: true, level: 20, floor: 28, minLevel: 18, needs: true, held: true });
+	assert.equal(named.here.length, 0, "the quest's own prerequisite is not done: " + JSON.stringify(named));
+});
+
+test("a quest of the other side, or a holiday's, is not offered", () => {
+	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, faction: 'H' }).here.length, 0, 'the other faction');
+	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, holiday: true }).here.length, 0, 'a holiday quest');
+	assert.equal(run({ on: true, level: 20, floor: 28, minLevel: 18, faction: 'A' }).here.length, 1, 'own side still offered');
 });

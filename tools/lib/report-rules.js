@@ -8,7 +8,10 @@
 //
 // To add a rule: add a function to RULES. It gets the parsed report and its scorecard and returns a list of { at, msg }.
 
+const fs = require('node:fs');
+const path = require('node:path');
 const { scoreReport } = require('./report-score');
+const { ROOT } = require('./paths');
 
 // Seconds in which an arrow that goes A, B, A counts as flipping, as in the scenario rule no-flip-flop.
 const FLIP_SECS = 30;
@@ -60,7 +63,60 @@ const LEVEL_BAR = 1.5;
 // Whether an arrow change is the player's Back: the guide's own goal again, by a click, because a trip ended.
 const isBack = (c) => c.who === 'you' && c.kind === 'guide' && /trip ended/.test(c.because || '');
 
+// The prerequisites of each quest, from the repository's public quest data (forever-db/data/quest_prereq.jsonl, the
+// table the addon's Codex is built from): quest -> { all: [ids], any: [ids] }. Breadcrumbs never block. Read once.
+let prereqs = null;
+const prereqsOf = (id) => {
+	if (!prereqs) {
+		prereqs = new Map();
+		const file = path.join(ROOT, 'forever-db', 'data', 'quest_prereq.jsonl');
+		for (const line of fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n') : []) {
+			if (!line.trim()) continue;
+			const r = JSON.parse(line);
+			if (r.breadcrumb) continue;
+			const e = prereqs.get(r.quest) || { all: [], any: [] };
+			(r.mode === 'any' ? e.any : e.all).push(r.pre);
+			prereqs.set(r.quest, e);
+		}
+	}
+	return prereqs.get(id) || { all: [], any: [] };
+};
+
+// The quests a report shows as an offer to take: the arrow's accept, a While you're here "Take" row and an On the way
+// "(take)" row.
+const offersOf = (r) => {
+	const ids = new Set();
+	const grab = (text, re) => {
+		const m = re.exec(text || '');
+		if (m) ids.add(Number(m[1]));
+	};
+	grab(r.arrow && r.arrow.target, /\(accept, quest (\d+)\)/);
+	for (const l of r.lines || []) {
+		if (/^While here: Take /.test(l)) grab(l, /· quest (\d+)\b/);
+		grab(l, /^\s+quest (\d+) \(take\)/);
+	}
+	return [...ids];
+};
+
 const RULES = {
+	// A quest offered to take while a prerequisite of it is still in the log, not handed in: the user's report of
+	// 2026-12-04, Hearts of Zeal offered at Master Apothecary Faranell with Going, Going, Guano! in the log. The game gives
+	// a follow-up only after the hand-in (scenario rule no-offer-before-prerequisite).
+	'no-offer-before-prerequisite': (r) => {
+		const log = new Set(((r.questLog && r.questLog.entries) || []).filter((e) => !e.done).map((e) => e.id));
+		const finished = new Set((r.finishedQuests && r.finishedQuests.ids) || []);
+		const at = r.reportAt != null ? clockOf(r.reportAt) : null;
+		const out = [];
+		for (const q of offersOf(r)) {
+			const pre = prereqsOf(q);
+			const heldAll = pre.all.filter((id) => !finished.has(id) && log.has(id));
+			const heldAny = pre.any.length && !pre.any.some((id) => finished.has(id)) ? pre.any.filter((id) => log.has(id)) : [];
+			const held = [...heldAll, ...heldAny];
+			if (held.length) out.push({ at, msg: `quest ${q} is offered to take while its prerequisite ${held.join(', ')} is in the log, not handed in` });
+		}
+		return out;
+	},
+
 	// The arrow flipped on its own within a short time. A flip the player made (a click) is theirs.
 	'no-flip-flop': (r, card) =>
 		card.arrow.flipList

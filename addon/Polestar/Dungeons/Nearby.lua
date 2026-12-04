@@ -41,33 +41,48 @@ local function open(id)
 	return not (C.IsOnQuest(id) or C.IsQuestCompleted(id))
 end
 
+-- The quest a chain asks first: the first prerequisite not handed in, in chain order. One still in the log blocks
+-- the chain (the game gives the next quest only after the hand-in), so nothing is offered for it. -> record | nil, blocked
+local function firstOpen(pre)
+	local C = ns.Compat
+	for _, r in ipairs(pre or {}) do
+		if not C.IsQuestCompleted(r.id) then
+			if C.IsOnQuest(r.id) then return nil, true end
+			return r, false
+		end
+	end
+	return nil, false
+end
+
 local function build(level)
 	local out, seen = {}, {}
 	local side = SIDE[UnitFactionGroup("player") or ""]
 	if not (side and Dungeons.IsEnabled() and Dungeons.PickupPlan and Dungeons.PreDone) then return out end
 	local from = ns.PlayerPoint()
+	-- The offered record answers the one rule of every offer (Lookup.OfferBlock): side, race, class, level, holiday,
+	-- the log and the prerequisites handed in. A record the Codex lacks is no promise: nothing is offered for it.
+	local Lk = ns.Lookup
+	local info = Lk.PlayerInfo()
 	for _, d in ipairs(Dungeons.List()) do
 		local floor = d.floor or d.minLevel
 		if d.kind == "dungeon" and floor and floor <= level + Dungeons.TAKE_AHEAD and not (d.maxLevel and level > d.maxLevel)
 			and (d.quests and d.quests[side] or 0) > 0 and not (Dungeons.EnemyCapital and Dungeons.EnemyCapital(d.key, side)) then
 			local plan = Dungeons.PickupPlan(d.key)
 			for _, t in ipairs(plan and plan.take or {}) do
-				-- The first open quest of its chain, else the planned quest itself.
-				local id, rec, giver, first
-				for _, r in ipairs(t.pre or {}) do
-					if open(r.id) then
-						first = r
-						break
-					end
-				end
-				if first then
+				-- The first open quest of its chain, else the planned quest itself; none while a prerequisite is in the log.
+				local id, rec, giver
+				local first, blocked = firstOpen(t.pre)
+				if blocked then
+					id = nil
+				elseif first then
 					id, rec = first.id, first
 					if Dungeons.PreDone(first) then giver = Dungeons.Giver({ id = id }, from, first) end
 				else
-					id, rec, giver = t.quest.id, t.rec, t.giver
+					id, rec, giver = t.quest.id, t.rec or ns.Codex.Quest(t.quest.id), t.giver
 				end
 				local lowest = (rec and rec.minLevel) or (not first and t.quest.minLevel) or 1
-				if giver and giver.kind ~= "drop" and giver.map and giver.x and giver.y and lowest <= level and not seen[id] and open(id) then
+				if id and giver and giver.kind ~= "drop" and giver.map and giver.x and giver.y and lowest <= level and not seen[id] and open(id)
+					and rec and not Lk.OfferBlock(rec, info) then
 					seen[id] = true
 					out[#out + 1] = { quest = id, title = (rec and rec.title) or (not first and t.quest.title) or nil, key = d.key, name = d.name,
 						minLevel = d.minLevel, maxLevel = d.maxLevel, map = d.map, giver = giver, forQuest = first and t.quest or nil }
