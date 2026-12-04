@@ -351,7 +351,7 @@ fn best_settings_turns_autopilot_on_and_sets_the_mix() {
 	);
 	assert_eq!(
 		out,
-		json!({ "state": "on", "reorder": true, "xp": true, "live": false, "list": true, "shared": true, "toast": true, "worth": true,
+		json!({ "state": "on", "reorder": true, "xp": false, "live": false, "list": true, "shared": true, "toast": true, "worth": true,
 			"land": true, "aim": true, "slow": true })
 	);
 }

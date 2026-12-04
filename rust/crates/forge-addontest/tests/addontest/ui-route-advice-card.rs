@@ -83,7 +83,7 @@ fn run(before: &str, script: &str) -> Value {
 const FAR_QUEST: &str = "w.onQuest(7003, { 6 })";
 
 #[test]
-fn it_is_off_by_default_and_fastest_xp_turns_it_on_and_off() {
+fn it_is_off_by_default_and_autopilot_keeps_it_off() {
 	let out = run(
 		FAR_QUEST,
 		r#"
@@ -97,7 +97,7 @@ fn it_is_off_by_default_and_fastest_xp_turns_it_on_and_off() {
 		r.off = Polestar.Get("behavior.routeAdvice")
 		emit(r)"#,
 	);
-	assert_eq!(out, json!({ "default": false, "card": false, "on": true, "off": false }));
+	assert_eq!(out, json!({ "default": false, "card": false, "on": false, "off": false }));
 }
 
 #[test]

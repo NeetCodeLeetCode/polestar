@@ -543,6 +543,7 @@ fn on_the_trip_a_hand_in_of_the_guides_on_the_way_comes_first_and_the_trip_goes_
 		local r = {{}}
 		E.SetGuide("test/hand"); stub.advance(1)
 		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		Polestar.Set("behavior.stepReorderXp", true); stub.advance(1) -- the order by XP is what puts the hand-in first; Autopilot leaves it off
 		look()
 		r.card = card() and card().title
 		CT.current.act.run()
@@ -596,6 +597,7 @@ fn a_finished_hand_in_off_the_way_comes_first_when_its_xp_pays_for_the_detour() 
 		local r = {{}}
 		E.SetGuide("test/hand"); stub.advance(1)
 		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		Polestar.Set("behavior.stepReorderXp", true); stub.advance(1) -- the order by XP puts the hand-in first; Autopilot leaves it off
 		look()
 		CT.current.act.run()
 		stub.advance(1.5)
