@@ -84,7 +84,10 @@ return {
 		-- Best settings: pressed, Autopilot is on and the live order is off.
 		["My features:Best settings"] = { press = true, prepare = function() Polestar.Set("fork.liveOrder", true) end,
 			probe = function() return { Polestar.FastestXP.On(), Polestar.Fork.On("liveOrder") } end,
-			cleanup = function() Polestar.Set("behavior.fastestXp", false) end },
+			cleanup = function()
+				Polestar.Set("behavior.fastestXp", false)
+				Polestar.Set("fork.liveOrder", nil)
+			end },
 		["My features:All my features off"] = { press = true, probe = count },
 		["My features:Back to the defaults"] = { press = true, prepare = function() Polestar.Set("fork.routePicks", false) end, probe = count },
 	},
