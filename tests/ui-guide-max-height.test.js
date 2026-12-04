@@ -50,10 +50,10 @@ F.GetTop = function() return 1080 end
 local function short() uistub.setGuide("test/class/warlock", 1); stub.advance(1) end
 `;
 
-function run(script) {
+function run(script, extra = []) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }, ...extra],
 		script: PRE + script,
 	}).emitted;
 }
@@ -187,7 +187,7 @@ local function drop() stub.RunScript(grip, "OnMouseUp", "LeftButton") end
 local function gripAt() local p, rel, rp = grip:GetPoint(1); return { p = p, rp = rp, onF = rel == F } end
 `;
 
-test('the grip sits on the edge that moves while it drags the height: with Grow upward just over the top right under Fixed and Automatic; under Follows the step it keeps the bottom-right corner and widens the window', () => {
+test('the grip sits on the edge that moves while it drags the height: with Grow upward just over the top right under every height mode, Follows the step included', () => {
 	const [down, fit, fitDrag, fixed, auto, back] = run(`${DRAG}
 		emit(gripAt())
 		Polestar.Set("ui.growUp", true)
@@ -202,11 +202,58 @@ test('the grip sits on the edge that moves while it drags the height: with Grow 
 		Polestar.Set("ui.heightMode", "fit")
 		emit(gripAt())`);
 	assert.deepEqual(down, { p: 'BOTTOMRIGHT', rp: 'BOTTOMRIGHT', onF: true });
-	assert.deepEqual(fit, down, 'Follows the step (the default) with Grow upward: the grip sets the width alone and stays in the corner');
-	assert.deepEqual(fitDrag, { w: 400, saved: 400 }, 'and a drag of it widens the window');
-	assert.deepEqual(fixed, { p: 'BOTTOMRIGHT', rp: 'TOPRIGHT', onF: true });
+	assert.deepEqual(fit, { p: 'BOTTOMRIGHT', rp: 'TOPRIGHT', onF: true }, 'Follows the step (the default) with Grow upward: the grip stands on the edge that moves, as under Fixed');
+	assert.deepEqual(fitDrag, { w: 400, saved: 400 }, 'and a sideways drag of it widens the window');
+	assert.deepEqual(fixed, fit);
 	assert.deepEqual(auto, fixed);
-	assert.deepEqual(back, down);
+	assert.deepEqual(back, fit);
+});
+
+test('Follows the step: dragging the grip down raises the height the window grows to, by how far it moved; the mode stays and ui.maxHeight is written on release', () => {
+	const [mid, done] = run(`${DRAG}
+		drag(500, 600, 500, 500)
+		local line = GF.limitLine
+		emit({ mode = Polestar.Get("ui.heightMode"), max = Polestar.Get("ui.maxHeight"), cap = GF.CapHeight(), line = line:IsShown(), text = line.Text:GetText() })
+		drop()
+		emit({ mode = Polestar.Get("ui.heightMode"), line = line:IsShown(), max = Polestar.Get("ui.maxHeight"), cap = GF.CapHeight() })`);
+	assert.equal(mid.mode, 'fit');
+	assert.equal(mid.cap, 532, 'the 432 px height grew by the 100 px drag');
+	assert.equal(mid.max, 0.4, 'nothing written while dragging');
+	assert.equal(mid.line, true);
+	assert.equal(mid.text, '532 px');
+	assert.equal(done.mode, 'fit', 'a drag never turns Follows the step into Fixed');
+	assert.equal(done.line, false);
+	assert.ok(Math.abs(done.max - 532 / 1080) < 1e-6, 'and the height stays');
+	assert.equal(done.cap, 532);
+});
+
+test('Follows the step: a taller drag shows more of a long step at once, and a short step keeps the window short', () => {
+	const [before, after, tall] = run(`${DRAG}
+		emit({ h = F:GetHeight(), over = goals.psOver })
+		drag(500, 600, 500, 400)
+		drop()
+		emit({ h = F:GetHeight(), over = goals.psOver })
+		short()
+		emit({ h = F:GetHeight() })`);
+	assert.equal(before.over, true, 'the long step scrolls under the first cap');
+	assert.ok(after.h > before.h + 150, 'the window grew with the drag: ' + JSON.stringify([before, after]));
+	assert.ok(tall.h < after.h - 100, 'a short step keeps the window short under the dragged cap: ' + JSON.stringify([after, tall]));
+});
+
+test('Follows the step: the height drag keeps within 30% and 100% of the screen and Lock window still locks it', () => {
+	const [lo, hi, locked] = run(`${DRAG}
+		drag(500, 600, 500, 900)
+		drop()
+		emit({ max = Polestar.Get("ui.maxHeight") })
+		drag(500, 600, 500, -900)
+		drop()
+		emit({ max = Polestar.Get("ui.maxHeight") })
+		Polestar.Set("ui.locked", true)
+		drag(500, 600, 500, 400)
+		emit({ max = Polestar.Get("ui.maxHeight") })`);
+	assert.equal(lo.max, 0.3);
+	assert.equal(hi.max, 1);
+	assert.equal(locked.max, 1);
 });
 
 test('Fixed: dragging the grip down sets the height by how far it moved, the top edge pinned, the line shows it, and ui.maxHeight is written on release', () => {
@@ -298,17 +345,22 @@ test('Lock window locks the height drag too', () => {
 	assert.equal(c.grip, false);
 });
 
-test('Follows the step (the default): the grip sets the width alone, whatever the vertical drift', () => {
-	const [mid, done] = run(`${DRAG}
+test('Follows the step (the default): a diagonal drag sets the width and the height together, a few px of vertical drift set no height, and the mode stays', () => {
+	const [mid, done, drift] = run(`${DRAG}
 		drag(500, 600, 560, 500)
-		emit({ max = Polestar.Get("ui.maxHeight"), cap = GF.CapHeight(), line = GF.limitLine and GF.limitLine:IsShown() or false, w = F:GetWidth() })
+		emit({ cap = GF.CapHeight(), line = GF.limitLine and GF.limitLine:IsShown() or false, w = F:GetWidth() })
 		drop()
-		emit({ max = Polestar.Get("ui.maxHeight"), mode = Polestar.Get("ui.heightMode") })`);
-	assert.equal(mid.max, 0.4);
-	assert.equal(mid.cap, 432, 'the height cap stays put');
-	assert.equal(mid.line, false, 'no height line');
+		emit({ max = Polestar.Get("ui.maxHeight"), mode = Polestar.Get("ui.heightMode") })
+		Polestar.Set("ui.maxHeight", 0.4)
+		drag(500, 600, 560, 602)
+		drop()
+		emit({ max = Polestar.Get("ui.maxHeight") })`);
+	assert.equal(mid.cap, 532, 'the height grew by the 100 px drag');
+	assert.equal(mid.line, true);
 	assert.ok(mid.w > 340, 'the width follows: ' + mid.w);
-	assert.deepEqual(done, { max: 0.4, mode: 'fit' });
+	assert.equal(done.mode, 'fit');
+	assert.ok(Math.abs(done.max - 532 / 1080) < 1e-6);
+	assert.equal(drift.max, 0.4, 'under 3 px of drift the height stays as it was');
 });
 
 test('Fixed never runs off the bottom of the screen: capped by the room under its top edge, as Automatic', () => {
@@ -527,4 +579,21 @@ test('Fixed with the bar on the edge, and Follows the step: the bar on the windo
 	assert.equal(edge.h, edge.cap);
 	assert.deepEqual(fit.foot, { p: 'BOTTOMLEFT', rp: 'BOTTOMLEFT', rel: 'F' }, 'Follows the step is unchanged');
 	assert.deepEqual(fit.bodyAt.rel, 'other', 'the goals under the step bar, as before');
+});
+
+// One layout rule for both looks: the Atlas layout draws the same goals area under the same cap.
+const ATLAS = [{ name: 'Polestar_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] }];
+test('Atlas: Follows the step takes the same grip drag, and the window grows to the dragged height', () => {
+	const [before, after] = run(`${DRAG}
+		Polestar.Theme.SetLayout("atlas")
+		GF.Layout(); stub.advance(1)
+		emit({ h = F:GetHeight(), over = goals.psOver, mode = Polestar.Get("ui.heightMode") })
+		drag(500, 600, 500, 400)
+		drop()
+		GF.Layout(); stub.advance(1)
+		emit({ h = F:GetHeight(), over = goals.psOver, mode = Polestar.Get("ui.heightMode"), max = Polestar.Get("ui.maxHeight") })`, ATLAS);
+	assert.equal(before.mode, 'fit');
+	assert.equal(after.mode, 'fit');
+	assert.ok(after.h > before.h + 100, 'the Atlas window grew with the drag: ' + JSON.stringify([before, after]));
+	assert.ok(after.max > 0.4);
 });
