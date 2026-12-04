@@ -1193,3 +1193,34 @@ fn a_still_to_do_row_gives_no_verdict_while_the_routes_hand_in_xp_is_not_known()
 	let out = run(&guide("", OFF_THE_WAY, HAND_INS), &format!("{XP}; XP[7] = 40"), BEHIND);
 	assert_eq!(out[0], json!([[7, false]]), "{out:?}");
 }
+
+// The row's seconds ("On your way · +30 s") are the planner's own number, which moves as the player walks. The list draws
+// from events, so a change of the rounded seconds with the line's place unchanged asks the window to draw again
+// (WHILE_HERE_SECS): the row never keeps the number it drew with while the report and the planner say another.
+#[test]
+fn a_row_that_says_seconds_is_drawn_again_when_the_seconds_move() {
+	let setup = format!("{ON}\nPolestar.Set(\"behavior.whileHereAimSeconds\", 90); flush()");
+	let out = run(
+		&guide("", OFF_THE_WAY, ""),
+		&setup,
+		r#"
+		local n = { changed = 0, secs = 0 }
+		Polestar.On("WHILE_HERE_CHANGED", function() n.changed = n.changed + 1 end)
+		Polestar.On("WHILE_HERE_SECS", function() n.secs = n.secs + 1 end)
+		local function sub()
+			for _, r in ipairs(E.GetWhileHereList()) do if r.quest == 7 then return (r.waySub or "none") end end
+			return "no row"
+		end
+		at(47.6, 69); flush()
+		local first, before = sub(), n.secs
+		for _, y in ipairs({ 68, 67, 66, 65, 64 }) do at(47.6, y); flush() end
+		local last, moved = sub(), n.secs - before
+		local still = n.secs
+		flush(); flush()
+		emit({ first, last, moved, n.secs - still })"#,
+	);
+	assert_eq!(out[0][0], "On your way \u{b7} +30 s", "{out:?}");
+	assert_eq!(out[0][1], "On your way \u{b7} +19 s", "{out:?}");
+	assert!(out[0][2].as_i64().unwrap() >= 3, "each move of the seconds asks the window to draw again: {out:?}");
+	assert_eq!(out[0][3], 0, "standing still asks nothing: {out:?}");
+}

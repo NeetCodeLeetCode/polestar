@@ -191,6 +191,27 @@ emit({ rows = list, height = here:GetHeight() })`);
 	assert.ok(out.height >= -plain.y + plain.h, `the card holds its last row: ${out.height}`);
 });
 
+test("an On the way row the arrow leads to keeps its verdict line in Atlas, as in the Standard layout", () => {
+	const out = run(`
+E.GetWhileHereList = function()
+	return {
+		{ step = 2, index = 1, here = "goal", t = "kill", hereText = "Kill Kobold Vermin", wayLead = true, yards = 40 },
+		{ step = 2, index = 2, here = "goal", t = "kill", hereText = "Kill Young Wolf", yards = 90 },
+	}
+end
+GF.FillHere(E)
+draw()
+local list = {}
+for i = 1, 2 do
+	local r = parts.here.Rows[i]
+	list[i] = { sub = r.Sub:IsShown() and r.Sub:GetAlpha() > 0, subText = ((r.Sub:GetText() or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) }
+end
+emit({ rows = list })`);
+	assert.equal(out.rows[0].sub, true, JSON.stringify(out.rows[0]));
+	assert.match(out.rows[0].subText, /^Now/);
+	assert.equal(out.rows[1].sub, false, 'a row with no answer keeps Atlas\'s one line');
+});
+
 // In Classic the kit draws its frame 3 in from each frame's edge (the chat
 // rim's clear outer pixels, Theme.KitSeam). The cards above stand that much
 // closer, so 5 shows between the drawn frames as in the house look, and the

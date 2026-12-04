@@ -552,17 +552,25 @@ end
 
 local trip
 
+-- A trip that ends on arrival hands the arrow back before the player clicks the giver, so what it came for stays
+-- claimed for a while (LANDED_FOR seconds) after the arrival, until a new trip starts or Back ends one.
+local LANDED_FOR = 120
+local landed
+
 local function inInstance()
 	local C = ns.Compat
 	return C and C.IsInInstance and C.IsInInstance() and true or false
 end
 
 -- `t`: what Nav.SetTarget just returned; `name`: the place, said on arrival;
--- `label`: what it is ("Repair", "Dungeon"). -> the trip, or nil when `t`
--- is not the arrow's own waypoint.
-function Nav.StartTrip(t, name, label, ends)
+-- `label`: what it is ("Repair", "Dungeon"). `gives`: a trip to a quest giver says which quests it came for,
+-- { npc = the giver's id (optional), quests = { id, ... } }: auto-accept takes those at that giver (the "trip" feed of
+-- ns.AcceptAllow). -> the trip, or nil when `t` is not the arrow's own waypoint.
+function Nav.StartTrip(t, name, label, ends, gives)
 	if not (t and Nav.IsOverride() and target == t) then return nil end
-	trip = { target = t, name = name or t.label, label = label, ends = (ends == "instance" or ends == "owner") and ends or "arrive", inside = inInstance() }
+	trip = { target = t, name = name or t.label, label = label, ends = (ends == "instance" or ends == "owner") and ends or "arrive", inside = inInstance(),
+		gives = gives }
+	landed = nil
 	ns.Fire("NAV_TRIP", trip)
 	return trip
 end
@@ -573,12 +581,21 @@ function Nav.Trip()
 	return trip
 end
 
+-- What the trip under way, or one that ended on arrival a moment ago, came for (Nav.StartTrip's `gives`), or nil.
+function Nav.Gives()
+	local t = Nav.Trip()
+	return t and t.gives or landed and landed.gives or nil
+end
+
 -- Back to the guide: the trip's target lets go. `arrived`: said as "At <name>".
 -- False when there is no trip.
 function Nav.EndTrip(arrived)
 	local t = Nav.Trip()
 	if not t then return false end
 	trip = nil
+	local mine = arrived and t.gives and { gives = t.gives } or nil
+	landed = mine
+	if mine then ns.After(LANDED_FOR, function() if landed == mine then landed = nil end end) end
 	Nav.ReleaseTarget()
 	ns.Print(arrived and string.format(L["At %s: the arrow is back on the guide."], t.name) or L["The arrow is back on the guide."])
 	ns.Fire("NAV_TRIP", nil)

@@ -145,6 +145,16 @@ ns.UI.GuideFrame.Part(function(GF)
 			end
 			list = kept
 		end
+		-- A close of the card that holds (UI.CloseHold, Atlas's ×): the rows stay shut until new work comes on the way, and the
+		-- heading says why when it does. The settings preview copy never reads or writes the hold.
+		local why
+		if GF.live then
+			local hold, items = UI.CloseHold.For("here", L["new work"]), {}
+			for _, v in ipairs(list or {}) do items[#items + 1] = { key = "h" .. v.step .. ":" .. v.index } end
+			local hidden
+			hidden, why = hold:Check(items, true, E.GetStepIndex and E.GetStepIndex() or nil)
+			if hidden then list, at = {}, {} end
+		end
 		local Timed = GF.live and ns.Timed or nil
 		if Timed and Timed.OffRoute and not GF.InCombat() then GF.offs = Timed.OffRoute(GF.offs) end
 		local offs = Timed and GF.offs or {}
@@ -196,7 +206,9 @@ ns.UI.GuideFrame.Part(function(GF)
 			r.Icon:SetTexture(Theme.VerbIcon(v.here == "turnin" and "turnin" or v.t))
 			UI.SetCounted(r.Text, v.here ~= "work" and UI.HereText(v) or UI.GoalLine(v, nil, true))
 			r.Sub:SetText(UI.HereStep(v))
-			r.Sub:SetShown(not tight)
+			-- The On the way list's line says what to do with the row (UI.WayLine): it is the list's point, so the compact
+			-- window keeps it, as it keeps a timer row's line.
+			r.Sub:SetShown(not tight or (UI.WayLine ~= nil and UI.WayLine(v) ~= nil))
 			-- A gathering spot's line while the minimap tracks its profession's nodes (Engine's `tracking`): a chip,
 			-- made on the first such line (psChip).
 			if v.tracking and not tight then
@@ -219,6 +231,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- The On the way heading names the goal the work is on the way to (UI.WayHeading) unless a layout sets its own
 		-- heading (here.psHeadOwned: Atlas's capitals); psWayLabel is the label a layout starts from.
 		local label = list[1] and (UI.WayLabel and UI.WayLabel() or L["While you're here"]) or L["Timed quest"]
+		if why and list[1] then label = label .. "  \194\183  " .. why end
 		here.psWayLabel = label
 		here.Label:SetText(list[1] and not here.psHeadOwned and UI.WayHeading and UI.WayHeading(label) or label)
 		-- The panel slides in when it comes; rows coming and going inside it do not.
@@ -339,6 +352,10 @@ ns.UI.GuideFrame.Part(function(GF)
 			local v = self.psView
 			if not v then return end
 			local lines = { UI.HereStep(v, true) }
+			-- What to do with the row comes first (UI.WayVerdict): stop for it, do it if you pass, or leave it for later.
+			local word, token, tip
+			if UI.WayVerdict then word, token, tip = UI.WayVerdict(v) end
+			if word then table.insert(lines, 1, { word .. ": " .. tip, Theme.Color(token) }) end
 			if v.tracking then lines[#lines + 1] = L["Tracking is on: your minimap shows the ones that are up."] end
 			local new = (v.here == "turnin" or v.here == "take") and ns.NewQuests and ns.NewQuests.TooltipText(v.quest)
 			if new then lines[#lines + 1] = { new, Theme.Accent() } end
@@ -404,6 +421,8 @@ ns.UI.GuideFrame.Part(function(GF)
 	end
 	if GF.live then
 		ns.On("WHILE_HERE_CHANGED", whenReady(GF.HereChanged))
+		-- The seconds a row says moved, its place on the way not: the window draws again, as for a change (Engine Own.hereWay).
+		ns.On("WHILE_HERE_SECS", whenReady(GF.HereChanged))
 		-- The arrow's colour class changed (Core/Course/Colour.lua): the row it leads to wears its stripe, or gives it back.
 		ns.On("COURSE_COLOUR_CHANGED", whenReady(GF.HereChanged))
 		ns.On("WHILE_HERE_MOVED", whenReady(GF.HereMoved))

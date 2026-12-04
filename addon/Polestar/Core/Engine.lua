@@ -19366,6 +19366,8 @@ function Own.wayList(all)
 		v.wayLead = e == lead or nil
 		-- A wide objective, worked as the player meets it (Own.hereWide): its row ranks with the work on the way now.
 		v.wayWide = Own.hereWide(e) or nil
+		-- The guide stop a later row leads on to (UI.WayLine says it).
+		v.wayToName = e.way == "later" and e.wayTo and Own.goalSubject(e.wayTo) or nil
 		out[k], at[k] = v, i
 	end
 	if not all then Own.handsAt = at end
@@ -19575,7 +19577,7 @@ Own.autoChain, Own.autoChainKey = {}, nil -- the world points of the guide's ste
 -- What the last poll of the arrow that takes objectives weighed and decided, for the routing report (Engine.RoutingState):
 -- n lines (quest, value, score, secs by line), the best path's first line, score, extra seconds and its score
 -- after a later stop, the held line's index, and `why`: what it did, in words, as of `at`. Reused, never rebuilt.
-Own.autoLast = { n = 0, quest = {}, id = {}, value = {}, score = {}, secs = {}, work = {} }
+Own.autoLast = { n = 0, quest = {}, id = {}, value = {}, score = {}, secs = {}, work = {}, allow = {} }
 function Own.autoNote(why, took)
 	local last = Own.autoLast
 	last.why, last.at = why, GetTime()
@@ -19808,7 +19810,8 @@ end
 --   e.wayLeg   the leg (Plan.leg: 0 now, k after the guide's k-th next stop), or nil
 --   e.wayTo    for "later": the goal of the guide's stop the leg leads on to (Own.autoGG), or false at the last one
 --              and for a line that is that stop itself
--- A change of any line's way or leg asks the list to draw again (WHILE_HERE_CHANGED, the On the way list only).
+-- A change of any line's way or leg asks the list to draw again (WHILE_HERE_CHANGED, the On the way list only), and a
+-- change of the seconds a line's row says, its way and leg the same, asks the window alone to (WHILE_HERE_SECS).
 -- Allocation-free.
 Own.wayPoll = 0 -- counts the weighs: each line shown at a weigh carries its count (e.wayAt), so Own.wayFresh finds one added since
 function Own.hereWay(Plan, n)
@@ -19817,6 +19820,7 @@ function Own.hereWay(Plan, n)
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
 		e.wasWay, e.wasLeg, e.wayAt = e.way, e.wayLeg, Own.wayPoll
+		e.wasSecs = e.waySecs and math.floor(e.waySecs + 0.5) or nil -- the seconds the row says (Own.waySub)
 		e.way, e.waySecs, e.wayLeg, e.wayTo = nil, nil, nil, nil
 	end
 	for i = 1, n do
@@ -19829,9 +19833,11 @@ function Own.hereWay(Plan, n)
 			e.wayTo = to ~= e.goal and to or false
 		end
 	end
+	local secs = false
 	for i = 1, Own.hereOnN do
 		local e = Own.hereOn[i]
 		if e.way ~= e.wasWay or e.wayLeg ~= e.wasLeg then moved = true end
+		if e.way and e.way == e.wasWay and e.waySecs and math.floor(e.waySecs + 0.5) ~= e.wasSecs then secs = true end
 	end
 	-- The arrow took a line or let one go since the last weigh: the held row leads the list (Own.wayRank).
 	local held = Own.autoGoal ~= nil and aim == Own.autoGoal and Own.autoGoal or false
@@ -19839,9 +19845,14 @@ function Own.hereWay(Plan, n)
 	-- A quiet weigh (Own.wayFresh, inside a read) owes its change to the next weigh that may speak, so the views that
 	-- read the list's answer (the Route now strip, the On the way toast) never keep the answer from before it.
 	if moved and Own.listOn() then Own.wayOwed = true end
+	if secs and Own.listOn() then Own.secsOwed = true end
 	if Own.wayOwed and not Own.wayQuiet then
-		Own.wayOwed = false
+		Own.wayOwed, Own.secsOwed = false, false
 		ns.Fire("WHILE_HERE_CHANGED")
+	elseif Own.secsOwed and not Own.wayQuiet then
+		-- The seconds a row says moved while its place did not: the row says the planner's number, not the one it drew with.
+		Own.secsOwed = false
+		ns.Fire("WHILE_HERE_SECS")
 	end
 end
 
@@ -19880,6 +19891,19 @@ function Engine.HeldWay()
 	Own.wayFresh()
 	local i = Own.heldIndex()
 	return i and Own.hereOn[i].way or nil
+end
+
+-- How many shown lines the route passes but the arrow does not stop for (the arrow's note, Core/WayVerdict.lua): each line's
+-- verdict is "pass", the one rule the rows read. Allocation-free.
+function Engine.PassCount()
+	if not Own.hereVisible() then return 0 end
+	Own.wayFresh()
+	local n = 0
+	for i = 1, Own.hereOnN do
+		local e = Own.hereOn[i]
+		if not Own.wayHides(e) and ns.WayVerdict.Key(false, false, e.way, Own.hereWide(e)) == "pass" then n = n + 1 end
+	end
+	return n
 end
 
 -- How many shown lines are on the way now, later and off (the routing report). -> now, later, off
@@ -19969,6 +19993,7 @@ function Own.hereAutoAim(c, px, py)
 	last.scored = now
 	for i = 1, n do
 		last.quest[i], last.id[i], last.value[i], last.score[i], last.secs[i], last.work[i] = Own.autoE[i].goal.quest, Own.lineId(Own.autoE[i].goal), Plan.value[i], Plan.score[i], Plan.secs[i], Plan.work[i]
+		last.allow[i] = Plan.allow[i] -- the seconds a line may add on its own (a pick-up's budget), above the setting's limit
 	end
 	if mine then
 		if not held then
@@ -21242,7 +21267,7 @@ function Engine.RoutingState()
 		a.ago = math.floor(now - last.at + 0.5)
 		a.last = { n = last.n, first = last.first, score = last.score0, secs = last.secs0, later = last.later, held = last.held, lines = {} }
 		for i = 1, last.n do
-			a.last.lines[i] = { quest = last.quest[i], value = last.value[i], score = last.score[i], secs = last.secs[i] }
+			a.last.lines[i] = { quest = last.quest[i], value = last.value[i], score = last.score[i], secs = last.secs[i], allow = last.allow[i] }
 		end
 	end
 	out.aim = a
@@ -24793,7 +24818,8 @@ function Own.hereWants(questID, kind)
 	return false
 end
 
-function Engine.WantsQuest(verb, questID, span)
+-- guidesOnly: leave the accept allow list's other feeds out (a trip, a follow-up), as the guide's own word.
+function Engine.WantsQuest(verb, questID, span, guidesOnly)
 	if not questID then return false end
 	if not player then refreshPlayer() end
 	-- The live step after what just happened: a hand-in that finished the step
@@ -24809,9 +24835,22 @@ function Engine.WantsQuest(verb, questID, span)
 	end
 	useActive()
 	if not found and (verb == "turnin" or verb == "direct") then found = Own.hereWants(questID, "turnin") end
-	if not found and verb == "accept" then found = Own.aheadWants(questID) or Own.hereWants(questID, "take") or Own.retakeWants(questID) end
+	if not found and verb == "accept" and not guidesOnly then found = ns.AcceptAllow.Wants(questID) end
 	return found
 end
+
+-- The guides' feeds of the accept allow list (Core/AcceptAllow.lua): the loaded guide's and a later guide's accepts at
+-- this NPC, a While-you're-here pick-up line (a dungeon's too), and a quest kept from an earlier guide. Other
+-- features feed it too (Nav.StartTrip's `gives`).
+ns.AcceptAllow.Feed("guide", function(q) return Own.aheadWants(q) end)
+ns.AcceptAllow.Feed("here", function(q) return Own.hereWants(q, "take") end)
+ns.AcceptAllow.Feed("kept", function(q) return Own.retakeWants(q) end)
+-- The check every feed shares: a quest the player skipped by hand is never taken, nor one with no room in the log.
+ns.AcceptAllow.Gate(function(q)
+	if Own.questSkipped(q) then return "you skipped it" end
+	local C = Compat()
+	if C.GetLogCap() - #C.GetLogQuests() < 1 then return "the quest log is full" end
+end)
 
 -- Why auto-accept leaves quest q, offered by the NPC whose window is open
 -- (Automation's debug log): nil when Engine.WantsQuest("accept", q) holds.
@@ -24819,7 +24858,7 @@ end
 function Engine.AcceptRefusal(questID)
 	if not questID or questID == 0 then return "no quest id" end
 	if Engine.WantsQuest("accept", questID) then return nil end
-	local _, why = Own.aheadWants(questID)
+	local _, why = ns.AcceptAllow.Wants(questID)
 	return why or "not wanted"
 end
 

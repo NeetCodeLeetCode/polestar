@@ -34,6 +34,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `no-closed-giver` | The place that the Next stop card or trip names never counts a holiday quest, a quest not seen on Forever yet, or a quest left untaken at its giver at this level. |
 | `level-guide-first` | Past the open guide's top level, the Next stop card or trip names a place in the world only when it pays 1.5 times the guide for the level. |
 | `no-offer-before-prerequisite` | No dungeon pick-up row of the On the way list or While you're here offers a quest to take that the character cannot take now: a prerequisite not handed in (one in the log counts as not handed in), the other side, race or class, or a holiday's. One rule, `Lookup.OfferBlock`, answers for Next stop's places and the dungeon pick-ups. The report rule of the same name reads a pasted report. |
+| `trip-quests-accepted` | A trip to a giver (a Next stop pick-up stop, "Show me") for quests: auto-accept takes each quest the trip came for at that giver, when the one offer rule (`Lookup.OfferBlock`) allows it. One accept allow list (`Core/AcceptAllow.lua`) holds what every feature sent the player for. The report rule `auto-accept-takes-trip-quest` reads a pasted report. |
 | `autopilot-asks-nothing` | With Autopilot's hands off, the On the way toast and the cards that ask the player to choose stay quiet. A Hardcore character keeps the card. |
 | `bank-notice-quiet` | The bank notice (`docs/BANK-WARN.md`) never shows while the player is in combat, dead, in an instance or on a flight, nor with Autopilot on. |
 | `bank-notice-once` | The bank notice never names an item twice unless the bank held none of it in between. |
@@ -57,6 +58,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `on-the-way-agrees` | The line the arrow holds is never off the route in the On the way list. |
 | `way-holds` | A line of the On the way list does not go on the way, off the route and on the way again within 30 s while the player stays within 10 yd and the arrow leads to the same goal. |
 | `list-in-walking-order` | The On the way list's rows read in walking order: the held line, the work on the way now, each later leg, then the work off the route. |
+| `row-verdict-agrees` | A row of the On the way list says Now only while the arrow holds it. A line on the way says If passing, a line on a later leg says Later, and a line off the route or not weighed says nothing. |
 | `arrow-line-is-a-row` | While the On the way list shows rows, the line the arrow holds is its first row. |
 | `one-place-per-line` | The Route now strip and the On the way list never both name the line the arrow holds. |
 | `arrow-colour-follows-owner` | The arrow's drawn body is pink at every distance while it leads to a line it took, and not pink on a corpse run, a point set by hand or a trip. |

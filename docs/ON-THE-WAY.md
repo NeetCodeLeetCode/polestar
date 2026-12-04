@@ -26,6 +26,31 @@ The line under each row says how the route meets it:
 
 A line with words of its own (a stranded hand-in, a pick-up for a later guide) keeps them.
 
+## What to do with a row
+
+The line under each row starts with a word that says what to do with the row. The compact window keeps this line. One function reads the planner's answer: `WayVerdict.Of` (`Core/WayVerdict.lua`). It adds no new number.
+
+| Line | When | The row's tooltip adds |
+|---|---|---|
+| Now · the arrow leads here | The arrow leads to the row, taken by itself or by a click. | Finish it before you move on. |
+| If passing · +120 s | The work is near the path, but the planner does not stop for it. A wide objective says it too. | Do it only if you walk past it, then keep going to the goal. |
+| Later · on the way to Marshal McBride · +8 s | The work fits on a later leg, before that guide stop. | Leave it for now. |
+| (the old words) | The row is off the route (dimmed), has words of its own, or the planner did not weigh it. | |
+
+The seconds are the ones the planner counted, walking and work together. The tooltip ends with them ("About 120 s."). Its next line says that the guide's later step does the work too, and that the step is shorter or skipped when the work is done on the way. Now wears the On the way colour. The other words are muted. A word at the row's right end made the quest name wrap, so the word starts the line under the row instead. The words ride on the `fork.onTheWayList` switch. The routing report names the word of each row ("the row says ..."), and the scenario rule `row-verdict-agrees` checks it.
+
+## The note under the arrow
+
+A muted line under the arrow's time says what to do with the work around it. It reads the same rule as the rows (`WayVerdict.Key`, `WayVerdict.ArrowNote` in `Core/WayVerdict.lua`). It adds no new number.
+
+| Note | When |
+|---|---|
+| Clear it now | The arrow leads to an On the way line, taken by itself or by a click. |
+| Only if passing | The arrow leads to the guide's goal, and the list holds at least one "If passing" row (`Engine.PassCount`). |
+| (no note) | A corpse run, a point set by hand, a flight, or the guide's goal with no such row. |
+
+The words differ from the rows on purpose. "Here" is wrong while the arrow is far from the work, and a command ("Kill as you pass") reads badly for work the player may skip. The note shows in travel mode only. It asks the rule four times a second and lays out again only when its words, or the time line above it, change. It rides on the `fork.onTheWayList` switch.
+
 ## One answer for every surface
 
 The arrow's own planner gives each line one answer (`Own.hereWay`, PR 142). It sets `e.way` to "now", "later" or "off", with the seconds the line adds and its leg. The poll weighs the lines also when Take nearby objectives is off, so the list always has an answer. The arrow, the list, the routing report and the scenario kit all read this answer.
@@ -60,7 +85,8 @@ While the guide window is open, the held line is the list's first row, with a st
 
 - `Core/StopPlanner.lua`: `Plan.leg` and `Plan.legSecs`, each stop's cheapest leg.
 - `Core/Engine.lua`: `Own.hereWay`, `Own.wayList`, `Own.wayRank`, `Own.waySub`, `Own.wayHides`, `Engine.ListHoldsArrow`.
-- `UI/OnTheWayList.lua`: the panel's name, `UI.WayNames` and the held row's stripe.
+- `Core/WayVerdict.lua`: `WayVerdict.Of`, the word of a row.
+- `UI/OnTheWayList.lua`: the panel's name, `UI.WayNames`, the held row's stripe, `UI.WayVerdict` and `UI.WayLine`.
 - `UI/GuideFrameHere.lua`, `UI/WhileHere.lua`, `Nav/Layers.lua`: one call each into `UI/OnTheWayList.lua`.
 
 ## Look and motion
@@ -105,3 +131,24 @@ Atlas puts the list on a card above the window with one line a row. A row keeps 
 The heading names the goal the work is on the way to: "On the way · → Witchwing Talon" in the Standard window, "ON THE WAY · → WITCHWING TALON" in Atlas. One function builds both (`UI.WayHead`, from `Engine.WayTo`); Atlas passes its capitals as the `fold` argument. A long goal is cut at a word, and a goal that cannot be cut, or no goal, leaves the label alone. A layout that sets its own heading marks the panel `psHeadOwned`, and the Standard window leaves the text to it.
 
 The card's heading keeps the On the way color of the block: Atlas sets its caps heading in the muted color, then asks `UI.WayFx.PaintLabel` for the On the way color, so the heading is the same color whichever painted last.
+
+## Still to do, quiet
+
+Two rules keep the Still to do block quiet: the close hold (`UI/CloseHold.lua`, shared with two other cards) and the fold of rows that are not worth it (`UI/StillHush.lua`). Both layouts read them.
+
+- The × on the Atlas card hushes the Still to do rows. It used to close the card for the step only, so each step brought it back. The rows stay shut until a quest comes that the block did not hold, or a quest that was not worth it becomes worth it. A quest that goes away, or a worth that falls, brings nothing back. The hush is kept per character. When the rows come back, the heading says why ("Still to do · new quest left behind", "Still to do · now worth it") until the step changes. The block's Along the way rows are not part of the hush. A block that holds only Along the way rows still closes for the step. The Standard window has no ×, so it never hushes.
+- Rows that say "not worth it" fold into one line: "2 more, not worth it", or "3 quests, none worth it" when no row pays. A click lists them and a click again folds them. A row with no verdict is never folded. The verdicts come from the `fork.worthIt` switch.
+
+The test is `tests/still-to-do-quiet.test.js`.
+
+## The × on the cards holds
+
+Three Atlas cards share one close rule, `CloseHold` (`UI/CloseHold.lua`): Still to do, On the way and Optional. The × hushes the rows the card held. The card stays shut until something real changes.
+
+| Card | A new row is | Heading when it returns | A row forgotten after |
+|---|---|---|---|
+| Still to do | a quest the block did not hold, or a quest that became worth it | new quest left behind, now worth it | 120 s |
+| On the way | an objective the card did not hold | new work | 120 s |
+| Optional | a goal the card did not hold (each step has its own goals) | new work | never |
+
+A row that goes away, or a worth that falls, brings nothing back. A row that is away for longer than its grace counts as new when it returns, so an On the way row you walked past comes back. The Optional card keeps its close when you visit the step again. The hold is kept per character. The heading names the reason until the step changes. A card that holds nothing the × can hush still closes for the step. The Standard window has no ×, so it never hushes. The test is `tests/close-hold.test.js`.

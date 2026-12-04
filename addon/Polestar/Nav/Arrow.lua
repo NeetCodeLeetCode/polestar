@@ -351,12 +351,19 @@ local function buildDial(parent)
 	etaText:SetJustifyH("CENTER")
 	d.etaText = etaText
 
+	-- What to do with the work around the route (Core/WayVerdict.lua, ArrowNote): a small line under the others in two states
+	-- only (d.noteOn, syncNote).
+	local noteText = parent:CreateFontString(nil, "OVERLAY")
+	noteText:SetJustifyH("CENTER")
+	noteText:Hide()
+	d.noteText = noteText
+
 	-- The plate behind the text (nav.arrowBacking), over the mover's wash.
 	local backing = parent:CreateTexture(nil, "BACKGROUND", nil, -7)
 	backing:SetColorTexture(1, 1, 1, 1)
 	backing:Hide()
 	d.backing = backing
-	d.plateTexts = { distText, timerText, labelText, etaText }
+	d.plateTexts = { distText, timerText, labelText, etaText, noteText }
 	for _, fs in ipairs(d.plateTexts) do
 		hooksecurefunc(fs, "SetText", function() fitPlate(d) end)
 	end
@@ -598,6 +605,8 @@ local function dialText(d, lk)
 	hudFont(d.distText, "number", "semibold", textSize(skin and 20 or 16, lk.distSize), lk)
 	hudFont(d.labelText, "body", "medium", textSize(12, lk.labelSize), lk)
 	hudFont(d.etaText, "small", "medium", textSize(skin and 11 or 12, lk.etaSize), lk)
+	hudFont(d.noteText, "small", "medium", textSize(skin and 10 or 11, lk.etaSize), lk)
+	do local r, g, b = Nav.RGB("text"); d.noteText:SetTextColor(r, g, b, 0.65) end -- a step behind the time line
 	local c = lk.labelColor
 	if c then d.labelText:SetTextColor(c[1], c[2], c[3]) else d.labelText:SetTextColor(Nav.RGB(skin and "npc" or "text")) end
 	d.labelText:SetMaxLines(max(1, lk.lines))
@@ -643,6 +652,11 @@ local function dialLayout(d, lk, showDist, noLabel)
 		prev, gap = label, 4
 	end
 	eta:SetPoint(edge, prev, away, 0, sign * gap)
+	-- The note under the time (or under the line above it while the time is hidden).
+	local note = d.noteText
+	note:ClearAllPoints()
+	if d.noteOn then note:SetPoint(edge, eta:IsShown() and eta or prev, away, 0, sign * 3) end
+	note:SetShown(d.noteOn == true)
 	-- The plate covers the text's side of the frame, and any line wider (fitPlate).
 	local plate = d.backing
 	plate:SetShown(lk.backing)
@@ -759,6 +773,8 @@ Arrow.skinParts = {
 }
 -- The thin ring that shows an On the way line over the player's own arrow colour (dialLineRing), or nil before it was made.
 function Arrow.LineRing() return D.lineRingTex end
+-- The words of the note under the arrow while it shows (syncNote), or nil.
+function Arrow.Note() return D.noteOn and D.noteText:IsShown() and D.noteText:GetText() or nil end
 Nav.arrow = Arrow
 
 ---------------------------------------------------------------------------
@@ -1036,6 +1052,25 @@ local function syncWait(T)
 	legIcon:SetDesaturated(secs > 0)
 end
 
+-- The note under the arrow (Core/WayVerdict.lua, ArrowNote): asked a few times a second while the arrow leads somewhere on
+-- foot, laid out again only when its words, or whether the time line above it shows, change.
+local noteText, noteEta, noteAt = nil, nil, 0
+local NOTE_EVERY = 0.25
+local function syncNote()
+	local now = GetTime()
+	local onEta = etaText:IsShown()
+	if now - noteAt < NOTE_EVERY and onEta == noteEta then return end
+	noteAt = now
+	local W = ns.WayVerdict
+	local _, text
+	if W then _, text = W.ArrowNote() end -- (`W and f()` would keep one value only)
+	if text == noteText and onEta == noteEta then return end
+	noteText, noteEta = text, onEta
+	D.noteOn = text ~= nil
+	if text then D.noteText:SetText(text) end
+	dialLayout(D, look, mode ~= "travel" or look.distance, mode == "roam")
+end
+
 local routingPointed = false -- in the "routing" mode, the arrow shown on its straight bearing
 
 local function setMode(m)
@@ -1056,6 +1091,7 @@ local function setMode(m)
 	if act then halo:SetShown(look.glow) end
 	legIcon:SetAlpha(1)
 	legIcon:SetShown(act)
+	if not travel then D.noteOn, noteText, noteEta = false, nil, nil end
 	dialLayout(D, look, not travel or look.distance)
 	lastYards = nil
 	lastDist, closeMoving, closeNow, closeSum, closeWeight = nil, false, 0, CLOSE_PRIOR, CLOSE_PRIOR
@@ -1406,6 +1442,7 @@ local function sample(elapsed)
 	end
 	local target = Nav.GetTarget()
 	applyColor(dist, target and target.r or Nav.DEFAULT_RADIUS)
+	syncNote()
 
 	if showEta then
 		if routed then
@@ -1692,6 +1729,7 @@ function Arrow.SetBusy(on)
 	distText:SetAlpha(a)
 	labelText:SetAlpha(a)
 	etaText:SetAlpha(a)
+	D.noteText:SetAlpha(a)
 	timerText:SetAlpha(a)
 end
 

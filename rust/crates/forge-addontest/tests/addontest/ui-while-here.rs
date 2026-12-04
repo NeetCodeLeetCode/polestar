@@ -94,7 +94,7 @@ fn the_line_slides_in_between_the_goals_and_then_a_click_points_the_arrow_a_righ
 	assert_eq!(shown["line"]["shown"], true);
 	assert_eq!(shown["line"]["label"], "On the way  \u{b7}  -> Young Wolf", "the panel's own label (One On the way list, on by default), then the goal the work is on the way to");
 	assert_eq!(shown["line"]["text"], "Kill Kobold Vermin  8/10", "the row reads as the step's goal rows");
-	assert_eq!(shown["line"]["sub"], "Right on your way", "the One On the way list's words: step 2 is the guide's next stop");
+	assert!(shown["line"]["sub"].as_str().unwrap().contains("If passing"), "the One On the way list's words (Core/WayVerdict.lua): step 2 is on the way, no stop of the arrow's: {shown}");
 	assert_eq!(shown["line"]["dist"], "50 yd");
 	assert!(shown["line"]["after"].is_number(), "\"Then:\" shows: {shown}");
 	assert!(shown["line"]["top"].as_f64().unwrap() > shown["line"]["after"].as_f64().unwrap(), "the line sits above \"Then:\": {shown}");
@@ -313,7 +313,7 @@ fn two_suggestions_are_two_rows_of_one_panel_each_aiming_and_dismissing_its_own(
 		assert!(r["dist"].as_str().unwrap().ends_with(" yd"), "each row has its own distance: {r}");
 		// The One On the way list's words for how the route meets the line (Own.waySub).
 		let sub = r["sub"].as_str().unwrap();
-		assert!(["Right on your way", "On your way", "Later on your way"].iter().any(|w| sub.starts_with(w)), "{r}");
+		assert!(["If passing", "Now", "Later"].iter().any(|w| sub.contains(w)), "{r}");
 	}
 	assert_eq!(o["aimed"], o["aimAt"], "a click on the second row aims at its step: {o}");
 	let left = o["after"]["rows"].as_array().unwrap();
@@ -422,9 +422,9 @@ fn two_suggestions_show_as_two_rows_in_every_window_mode_and_style() {
 		assert_eq!(r["toast"], false, "{mode}: the window shows them, no toast");
 		let rows = r["rows"].as_array().unwrap();
 		assert_eq!(rows.len(), 2, "{mode}: two visible rows: {r}");
-		let step = !mode.starts_with("compact");
+		// The On the way list's line says what to do with the row (UI.WayLine), so the compact window keeps it too.
 		for row in rows {
-			assert_eq!(row, &json!({ "text": true, "dist": true, "close": true, "step": step, "h": true }), "{mode}: {r}");
+			assert_eq!(row, &json!({ "text": true, "dist": true, "close": true, "step": true, "h": true }), "{mode}: {r}");
 		}
 	}
 }
@@ -945,7 +945,7 @@ fn on_the_way_list_a_click_and_a_dismiss_on_a_row_mean_its_own_line() {
 		assert_eq!(r["shown"], true, "{o}");
 		assert_eq!(o["aimed"][i], r["step"], "a click on row {} aims at its own line: {o}", i + 1);
 		let sub = r["sub"].as_str().unwrap();
-		assert!(["Right on your way", "On your way", "Later on your way"].iter().any(|w| sub.starts_with(w)), "{o}");
+		assert!(["If passing", "Now", "Later"].iter().any(|w| sub.contains(w)), "{o}");
 	}
 	let left = o["left"].as_array().unwrap();
 	assert_eq!(left.len(), 1, "a dismiss takes one row: {o}");
