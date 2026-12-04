@@ -19424,17 +19424,24 @@ function Own.waySub(e)
 	return nil
 end
 
--- What the On the way card leads on to (fork): the subject of the guide goal the arrow leads to ("Witchwing Talon"), else
--- its step's title for a bare place ("The Dry Hills"). Nil while the arrow leads elsewhere: an On the way line, a trip,
--- a point set by hand or the way back to a corpse (Own.headingHeld), or nothing. The card then names no goal: its row or
--- the banner already says where the arrow goes. Read only.
-function Engine.WayTo()
-	if not (guide and current and waypoint) or Own.headingHeld() then return nil end
-	if aim ~= nil and Own.hereOf(aim) ~= nil then return nil end
-	local step = guide.steps[waypoint.stepIndex]
-	local goal = step and step.goals[waypoint.goalIndex]
+-- The guide goal the work is on the way to (fork): the subject of the goal the guide leads to ("Witchwing Talon"), else its
+-- step's title for a bare place ("The Dry Hills"), wherever the arrow is. Nil on the way back to a corpse (Own.headingHeld)
+-- or with no guide goal. The Now row reads it ("Now, then -> Witchwing Talon"). Read only.
+function Engine.WayNext()
+	local wp = Engine.GuideWaypoint()
+	if not (guide and current and wp) or Own.headingHeld() then return nil end
+	local step = guide.steps[wp.stepIndex]
+	local goal = step and step.goals[wp.goalIndex]
 	if not goal then return nil end
 	return Own.goalSubject(goal) or step.title
+end
+
+-- What the On the way card's heading leads on to (fork): Engine.WayNext. Nil while the arrow leads elsewhere: an On the way
+-- line, a trip, a point set by hand or the way back to a corpse. The heading then names no goal: the row the arrow leads to
+-- says it, with its own words (the Now row names the goal it goes on to). Read only.
+function Engine.WayTo()
+	if aim ~= nil and Own.hereOf(aim) ~= nil then return nil end
+	return Engine.WayNext()
 end
 
 -- A goal's subject in a few words ("Bael'dun Excavator", "Marshal McBride"), or nil for a bare place.
@@ -22456,10 +22463,11 @@ end
 
 function Engine.GetWaypoint() return waypoint or nil end
 
--- The goal the guide itself leads to: what the arrow would lead to without the line it took by itself (Own.hereAutoAim)
--- held. The arrow's own waypoint when no such line is held. For the routing report, which names the guide's goal.
+-- The goal the guide itself leads to: what the arrow would lead to without the On the way line it holds, taken by itself
+-- (Own.hereAutoAim) or clicked as a row. The arrow's own waypoint when no such line is held. For the routing report, which
+-- names the guide's goal, and the Now row, which goes on to it (Engine.WayNext).
 function Engine.GuideWaypoint()
-	if not (aim and aim == Own.autoGoal) then return waypoint or nil end
+	if not (aim and (aim == Own.autoGoal or Own.hereOf(aim) ~= nil)) then return waypoint or nil end
 	local ok, wp = pcall(findWaypoint, true)
 	return ok and wp or nil
 end

@@ -55,7 +55,7 @@ rows = {
 }
 draw()
 emit(subs())`);
-	assert.equal(out[0], 'Now · the arrow leads here', 'the row the arrow leads to');
+	assert.match(out[0], /^Now · then (→|->) Go to the hill$/, 'the row the arrow leads to, and on to the guide goal');
 	assert.equal(out[1], 'If passing · +120 s', 'on the way, over what the planner stops for');
 	assert.equal(out[2], 'If passing', 'a wide objective is worked as the player meets it');
 	assert.equal(out[3], 'Later · on the way to Marshal McBride · +8 s');
@@ -85,4 +85,23 @@ emit({ tip, none })`);
 	assert.match(out[0], /walk past it/);
 	assert.match(out[0], /About 120 s\.$/);
 	assert.doesNotMatch(out[1], /About/);
+});
+
+// The Now row says where the arrow goes after the row: "Now · then -> <guide goal>" (Engine.WayNext). With no goal to name, or
+// one too long to cut, it keeps "the arrow leads here". The arrow is Theme.Arrow (the game font has no "→").
+test('the Now row says where the arrow goes next, the guide goal, and keeps its old words with none', () => {
+	const out = run(`
+rows = { row({ wayLead = true, wayHeld = true, way = "now", waySecs = 0 }), row({ way = "now", waySecs = 120 }) }
+local r = {}
+E.WayNext = function() return "Vrang Wildgore" end
+draw(); r.named = subs()
+E.WayNext = function() return nil end
+draw(); r.none = subs()
+E.WayNext = function() return "Vrang Wildgore of the Burning Plains and the Barrens beyond" end
+draw(); r.long = subs()
+emit(r)`);
+	assert.match(out.named[0], /^Now · then (→|->) Vrang Wildgore$/, out.named[0]);
+	assert.equal(out.named[1], 'If passing · +120 s', 'only the Now row goes on to the goal');
+	assert.equal(out.none[0], 'Now · the arrow leads here');
+	assert.match(out.long[0], /^Now · then (→|->) Vrang Wildgore.*…$|^Now · the arrow leads here$/, out.long[0]);
 });

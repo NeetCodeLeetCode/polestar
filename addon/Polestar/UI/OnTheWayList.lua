@@ -73,11 +73,10 @@ function UI.WayMark(row, v)
 	row.psWayStripe:SetShown(held)
 end
 
--- The goal the work is on the way to, cut to fit, or nil: Engine.WayTo is nil while the arrow leads to the panel's own row, a
--- trip, a point or a corpse (the heading then names no goal).
-local function wayGoal(fold)
+-- A goal's name cut to fit, or nil. `read`: the Engine function that names it.
+local function goalName(read, fold)
 	local E = ns.Engine
-	local s = E and E.WayTo and E.WayTo()
+	local s = E and E[read] and E[read]()
 	if type(s) ~= "string" or s == "" or s:find("[{|]") then return nil end
 	if fold then s = fold(s) end
 	if #s <= WAY_TO_MAX then return s end
@@ -85,6 +84,10 @@ local function wayGoal(fold)
 	if not cut or #cut < WAY_TO_MIN then return nil end
 	return cut .. "\226\128\166"
 end
+
+-- The goal the work is on the way to, cut to fit, or nil: Engine.WayTo is nil while the arrow leads to the panel's own row, a
+-- trip, a point or a corpse (the heading then names no goal).
+local function wayGoal(fold) return goalName("WayTo", fold) end
 
 function UI.WayHead(label, fold)
 	local to = wayGoal(fold)
@@ -141,7 +144,7 @@ function UI.WayVerdict(v)
 	return L[d[1]], d[2] or (UI.WayToken()), tip
 end
 
--- The row's line under it: "Now · the arrow leads here", "If passing · +120 s", "Later · on the way to Marshal McBride · +4 s".
+-- The row's line under it: "Now · then -> Vrang Wildgore" ("Now · the arrow leads here" with no guide goal), "If passing · +120 s", "Later · on the way to Marshal McBride · +4 s".
 -- `wayToName` is the guide stop a later row leads on to (the work is done before it) (Engine Own.wayList). A row that says nothing (UI.WayVerdict nil) gets nil, so
 -- its own words stay.
 function UI.WayLine(v)
@@ -151,7 +154,11 @@ function UI.WayLine(v)
 	if not word then return nil end
 	local key, secs = ns.WayVerdict.Of(v)
 	local parts = { "|c" .. ns.Theme.Hex(token) .. word .. "|r" }
-	if key == "now" then parts[2] = L["the arrow leads here"] end
+	if key == "now" then
+		-- The arrow leads here, and then on to the guide's goal (Engine.WayNext): the line says where it goes next.
+		local onTo = goalName("WayNext")
+		parts[2] = onTo and L["then %s"]:format(ns.Theme.Arrow() .. " " .. onTo) or L["the arrow leads here"]
+	end
 	if key == "later" and v.wayToName then parts[#parts + 1] = L["on the way to %s"]:format(v.wayToName) end
 	if secs and secs > 0 and not v.wayWide then parts[#parts + 1] = L["+%d s"]:format(secs) end
 	return table.concat(parts, " \194\183 ")
