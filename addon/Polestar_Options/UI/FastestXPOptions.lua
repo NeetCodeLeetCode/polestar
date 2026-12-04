@@ -11,7 +11,7 @@ local ok, err = ns.RegisterOptions({
 	page = L["Guide"], tab = L["Automation"], section = L["Autopilot"],
 	controls = {
 		{ kind = "toggle", key = "behavior.fastestXp", label = L["Autopilot"], new = "0.4.4",
-			help = FX.HELP .. " " .. L["Solo or group, dungeons and gathering stay yours. A Hardcore character keeps Take nearby objectives and Use deathskips as they are."],
+			help = FX.HELP .. " " .. L["Solo or group, dungeons and gathering stay yours. A Hardcore character keeps Take nearby objectives, Use deathskips and Route advice as they are."],
 			search = "autopilot, auto pilot, fastest xp, fastest leveling, speed, quickest, preset, one click, best settings, recommended, level faster" },
 		{ kind = "toggle", key = "behavior.nextStop", label = L["Suggest the next stop"], new = "0.4.4", child = true,
 			disabled = function() return not FX.On() end,
