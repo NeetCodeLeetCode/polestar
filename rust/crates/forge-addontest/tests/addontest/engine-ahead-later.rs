@@ -71,10 +71,14 @@ fn run(script: &str) -> Value {
 }
 
 fn run_with(guides: &str, script: &str) -> Value {
+	run_files(guides, script, &["Core/Core.xml"])
+}
+
+fn run_files(guides: &str, script: &str, files: &[&str]) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("Polestar", files)],
 		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/elwynn" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guides, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
@@ -113,6 +117,32 @@ fn walking_past_that_giver_shows_the_next_guides_quest_as_a_pick_up_line_naming_
 			"-3:9 Take “The Killing Fields” from Marshal Dughan: saves a trip back | For Westfall, later on your route.",
 		])
 	);
+}
+
+// The one offer rule (Lookup.OfferBlock): where the Codex says a quest is shut (here a prerequisite, quest 77, not handed
+// in), a pick-up of Polestar's own is not offered, and a guide's own accept stays the guide's word. Both are told to the
+// routing report (Engine.OfferDisagreements). The user's report of 2026-12-04 offered Hearts of Zeal this way.
+#[test]
+fn a_quest_the_codex_shuts_is_no_later_guide_pick_up_and_a_guides_own_accept_stays_and_is_reported() {
+	let out = run_files(
+		GUIDES,
+		r#"
+		Polestar.Set("behavior.autoAccept", false)
+		Polestar.Codex = Polestar.Codex or {}
+		local CQ = Polestar.Codex.Quest
+		Polestar.Codex.Quest = function(id)
+			if id == 9 or id == 7 then return { id = id, title = "Shut", minLevel = 1, pre = { 77 } } end
+			return CQ and CQ(id) or nil
+		end
+		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+		w.moveTo(1429, 48.6, 42.2); stub.advance(0.6); stub.advance(0.6)
+		local said = {}
+		for _, o in ipairs(E.OfferDisagreements()) do said[#said + 1] = o.quest .. " " .. o.why .. " " .. o.who end
+		emit({ lines = lines(), said = said })
+	"#,
+		&["Core/Core.xml", "Lookup/Lookup.xml"],
+	);
+	assert_eq!(out, json!({ "lines": ["2:1 Take “Kobold Camp Cleanup” from Marshal Dughan: saves a trip back | nil"], "said": ["7 pre guide", "9 pre later guide"] }));
 }
 
 // gidi_ (#3652, Riverglades): at Fuzzle's cage the line said taking Biting the Hand "saves a trip back", while the

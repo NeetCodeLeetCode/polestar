@@ -79,7 +79,40 @@ local function cuesLine(add)
 		now, SEP, owner, class == "line" and "line pink" or "normal", SEP, D.HOLD, SEP, OTW.QUIET_SECS, OTW.MIN_PCT))
 end
 
+-- Quests a guide's accept offers that the Codex shuts (a prerequisite not handed in, the other side): the guide's word
+-- stands for its own accept, a pick-up of Polestar's own is not offered (Engine Own.offerCheck).
+local function offerLine(add)
+	local E = ns.Engine
+	local list = E and E.OfferDisagreements and E.OfferDisagreements() or {}
+	if #list == 0 then return end
+	local parts = {}
+	for i, o in ipairs(list) do
+		if i > 8 then break end
+		parts[#parts + 1] = ("quest %d (%s, %s)"):format(o.quest, o.why, o.who == "guide" and "the guide's accept stands" or "not offered")
+	end
+	add("Offer data, the Codex shuts: " .. table.concat(parts, ", "))
+end
+
+-- The facts behind each pick-up the lists offer now (a "take" row, hidden rows too): handed in or in the log, level,
+-- each prerequisite, the Codex record and what the one offer rule says (Lookup.OfferFacts), so a report tells a bug from
+-- a quest whose chain the player had not done. At most OFFER_LINES lines.
+local OFFER_LINES = 6
+local function offerFactsLines(add)
+	local E, Lk = ns.Engine, ns.Lookup
+	if not (E and E.GetWhileHereList and Lk and Lk.OfferFacts) then return end
+	local seen, n = {}, 0
+	for _, v in ipairs(E.GetWhileHereList(true)) do
+		local q = v.here == "take" and v.quest
+		if q and not seen[q] and n < OFFER_LINES then
+			seen[q], n = true, n + 1
+			add("Offer facts, " .. Lk.OfferFacts(q) .. (v.step == -5 and " · a dungeon pick-up" or v.step == -3 and " · a later guide's pick-up" or ""))
+		end
+	end
+end
+
 RR.AddSection("on the way", function(add)
+	offerLine(add)
+	offerFactsLines(add)
 	candidateLine(add)
 	heldLine(add)
 	lastLine(add)

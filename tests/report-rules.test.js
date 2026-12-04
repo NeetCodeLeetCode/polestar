@@ -159,3 +159,14 @@ test('the same offer with its prerequisite handed in breaks no rule', () => {
 	const text = read('hearts-of-zeal-prerequisite-in-log.txt').replace('1109 0/1, ', '').replace('  2, 23-25,', '  2, 1109, 23-25,');
 	assert.deepEqual(lintReport(text).filter((f) => f.rule === 'no-offer-before-prerequisite'), []);
 });
+
+test("the Nogg report of 2026-12-04 parses, and a pick-up row whose own facts say the rule shuts it breaks no-offer-before-prerequisite", () => {
+	// Build c7a6ae877 (level 32, Orgrimmar): Chief Engineer Scooty (2842) offered at Sovik while Rig Wars (2841) was in the log.
+	// That build wrote no facts lines; a newer one writes them, as here.
+	const text = read('nogg-hub-nothing-to-take.txt');
+	assert.deepEqual(lintReport(text).filter((f) => f.rule === 'no-offer-before-prerequisite'), []);
+	const facts = 'Offer facts, quest 2842: not taken · level 35 from 20, you are 32 · prerequisites: 2841 in the log (one of them is enough) · the rule: shut, pre · a dungeon pick-up';
+	const faults = lintReport(text.replace('Errors: none', `${facts}\nErrors: none`)).filter((f) => f.rule === 'no-offer-before-prerequisite');
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.match(faults[0].msg, /quest 2842 is offered as a dungeon pick-up while the offer rule shuts it \(pre\)/);
+});

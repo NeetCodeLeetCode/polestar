@@ -98,6 +98,12 @@ const RULES = {
 		const finished = new Set((r.finishedQuests && r.finishedQuests.ids) || []);
 		const at = r.reportAt != null ? clockOf(r.reportAt) : null;
 		const out = [];
+		// A newer build writes the facts behind each pick-up ("Offer facts, quest N: ... the rule: shut, pre · a dungeon pick-up"):
+		// one that its own rule shuts is offered anyway.
+		for (const l of r.lines || []) {
+			const m = /^Offer facts, quest (\d+):.*the rule: shut, (\w+).* · (a dungeon pick-up|a later guide's pick-up)$/.exec(l);
+			if (m) out.push({ at, msg: `quest ${m[1]} is offered as ${m[3]} while the offer rule shuts it (${m[2]})` });
+		}
 		for (const q of offersOf(r)) {
 			const pre = prereqsOf(q);
 			const heldAll = pre.all.filter((id) => !finished.has(id) && log.has(id));
