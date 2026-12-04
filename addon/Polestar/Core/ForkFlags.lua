@@ -227,9 +227,9 @@ Fork.Add({ id = "courseClaims", group = "fixes", order = 26, label = L["Only one
 Fork.Add({ id = "setupPage", group = "window", order = 43, label = L["Setup page in Install"],
 	help = L["Install asks how you want to level: Autopilot, Free mode or Custom. An account that had its Install sees that page once. Off: neither shows."],
 	search = "setup, install, welcome, mode, autopilot, free mode, custom, recommended, first run" })
-Fork.Add({ id = "menuGroups", group = "window", order = 44, label = L["Fold the guide menu"],
-	help = L["The guide window's menu keeps the rows you use most in view and puts quest tools, other tools and the resets under headers that open and close. Off: one flat list."],
-	search = "menu, guide window, fold, collapse, group, tools, reset, clean" })
+Fork.Add({ id = "menuGroups", group = "window", order = 44, label = L["Short guide menu"],
+	help = L["The guide window's menu keeps the rows you use while questing in view and puts quest log tools, window tools, extras and the resets on one More page. Off: one flat list."],
+	search = "menu, guide window, short, more, fold, collapse, group, tools, reset, clean" })
 Fork.Add({ id = "spellVerdict", group = "fixes", order = 31, label = L["Train now or wait on the new spells card"],
 	help = L["The new spells card has an OK button and a line that says Train now or Wait, from your money, your guide's next training stop and the nearest class trainer. Off: the card as before, with Later."],
 	search = "spells, train, trainer, new spells, level up, card, ok, wait, later" })

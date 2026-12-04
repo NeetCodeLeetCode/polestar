@@ -248,51 +248,56 @@ test('Recalibrate the arrow: a row next to Sync with my quests, and a click reca
 	assert.equal(out.said, 'Recalibrated.', 'the chat says what it did');
 });
 
-test('the folded menu: the rows in use stay in view, quest tools, tools and the resets sit under headers', () => {
+test('the short menu: the rows used while questing stay in view, the rest sits on one More page', () => {
 	const [out] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}\nemit(menu())`, { folds: true });
 	const { items } = out;
 	assert.equal(items[0], '[bar]');
 	assert.notEqual(items[items.length - 1], '-');
 	for (let i = 1; i < items.length; i++) assert.ok(!(items[i] === '-' && items[i - 1] === '-'), `doubled separator: ${items}`);
 	for (const t of ['Choose guide', 'Open in new tab', 'Sync with my quests', 'Recalibrate the arrow', 'Quick settings', 'Settings']) assert.ok(items.includes(t), `${t} stays in view: ${items}`);
-	for (const t of ['Reset window size', 'Copy routing report', 'Reset from here', 'Reset everything']) {
-		assert.ok(!items.includes(t), `${t} is under a header: ${items}`);
+	for (const t of ['Reset window size', 'Copy routing report', 'Clear routing report', 'Reset from here', 'Reset everything']) {
+		assert.ok(!items.includes(t), `${t} is on the More page: ${items}`);
 	}
-	const rows = items.filter((t) => t !== '-' && !t.startsWith('('));
-	assert.deepEqual(rows.slice(-3), ['Quest tools', 'Tools', 'Reset progress'], 'the headers come last, the resets\' in the danger colour');
-	assert.equal(items[items.indexOf('Reset progress') + 1], '(danger)');
+	assert.ok(!items.includes('None to hand in'), 'no greyed row for a hand-in that is not there');
+	assert.equal(items[items.length - 1], 'More', 'More is the last row');
+	const rows = items.filter((t) => t !== '-' && t !== '[bar]' && !t.startsWith('('));
+	assert.ok(rows.length <= 12, `the first level holds at most 12 rows: ${rows}`);
 });
 
-test('a fold opens in place on its header\'s click, the menu drawn again with its rows, and the others stay shut', () => {
+test('More opens a page: Back first, groups apart, the extras before the resets, the resets last and in red', () => {
 	const [out] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}
 		local shown = W.ShowMenu
-		local last
-		W.ShowMenu = function(_, items, opts) last = items end
+		local last, calls = nil, 0
+		W.ShowMenu = function(_, items) last = items calls = calls + 1 end
 		GF.OpenMenu(GF.menuButton)
-		local function names() local t = {} for _, it in ipairs(last) do t[#t + 1] = it.text or (it.bar and "[bar]" or "-") end return t end
-		local function find(text) for _, it in ipairs(last) do if it.text == text then return it end end end
-		local before = names()
-		local head = find("Quest tools")
-		local right, icon = head.right, head.icon
-		head.onClick()
-		local after = names()
-		local openIcon, openRight = find("Quest tools").icon, find("Quest tools").right
-		find("Quest tools").onClick()
-		local closed = names()
+		local first = last
+		local function find(items, text) for _, it in ipairs(items) do if it.text == text then return it end end end
+		find(first, "More").onClick()
+		local page = last
+		local function names(items) local t = {} for _, it in ipairs(items) do t[#t + 1] = it.text or "-" if it.color then t[#t + 1] = "(" .. it.color .. ")" end end return t end
+		local pageNames = names(page)
+		find(page, "Back").onClick()
 		W.ShowMenu = shown
-		emit({ before = before, after = after, right = right, icon = icon, openIcon = openIcon, openRight = openRight or false, closed = closed })`, { folds: true });
-	assert.ok(!out.before.includes('Quest log is clean'));
-	assert.ok(out.after.includes('Quest log is clean'), out.after.join('|'));
-	assert.ok(!out.after.includes('Reset window size'), 'Tools stays shut');
-	assert.equal(out.icon, 'chevron-right');
-	assert.equal(out.openIcon, 'chevron-down');
-	assert.match(out.right, /^\d+$/, 'a shut fold says how many rows it holds');
-	assert.equal(out.openRight, false);
-	assert.deepEqual(out.closed, out.before, 'a second click shuts it');
+		emit({ page = pageNames, back = names(last), first = names(first), calls = calls })`, { folds: true });
+	const p = out.page;
+	assert.equal(p[0], 'Back');
+	assert.equal(p[1], '-');
+	for (let i = 1; i < p.length; i++) assert.ok(!(p[i] === '-' && p[i - 1] === '-'), `doubled separator: ${p}`);
+	assert.notEqual(p[p.length - 1], '-');
+	for (const t of ['Quest log is clean', 'Reset window size', 'Copy routing report', 'Clear routing report', 'Reset from here', 'Reset everything']) {
+		assert.ok(p.includes(t), `${t} is on the page: ${p}`);
+	}
+	const at = (t) => p.indexOf(t);
+	assert.ok(at('Copy routing report') < at('Clear routing report'), 'the extras follow the tools');
+	assert.ok(at('Clear routing report') < at('Reset from here'), 'the resets come last');
+	assert.deepEqual(p.slice(-4), ['Reset from here', '(danger)', 'Reset everything', '(danger)']);
+	assert.equal(p[p.indexOf('Reset from here') - 1], '-', 'the resets stand apart');
+	assert.equal(p[p.indexOf('Clear routing report') + 1], '(danger)', 'the destructive row of a group is last in it');
+	assert.deepEqual(out.back, out.first, 'Back draws the first level again');
 });
 
 test('with the fold switch off the menu is the flat list', () => {
 	const [out] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}\nemit(menu())`);
 	assert.ok(out.items.includes('Recalibrate the arrow') && out.items.includes('Reset everything'));
-	assert.ok(!out.items.includes('Tools'));
+	assert.ok(!out.items.includes('More'));
 });

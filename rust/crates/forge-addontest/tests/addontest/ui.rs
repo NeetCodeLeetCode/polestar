@@ -2030,10 +2030,10 @@ fn the_menu_offers_the_quest_log_cleanup_with_its_count_and_shows_it_off_when_th
 	}
 }
 
-// The fork's folded menu (UI/GuideMenuGroups.lua): the rows in use stay in view, the rest sit under headers that
-// open and close in place, and the resets, in the danger colour, still ask twice.
+// The fork's short menu (UI/GuideMenuGroups.lua): the rows in use stay in view, the rest sit on one More page that
+// Back leaves, and the resets, in the danger colour, still ask twice.
 #[test]
-fn the_guide_menu_folds_quest_tools_tools_and_resets_under_headers_that_open_in_place() {
+fn the_guide_menu_keeps_the_rows_in_use_and_puts_the_rest_on_a_more_page() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
 		local function shown()
@@ -2046,41 +2046,27 @@ fn the_guide_menu_folds_quest_tools_tools_and_resets_under_headers_that_open_in_
 		local function header(text)
 			for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == text then return r end end
 		end
-		header("Tools"):Click()
-		local tools = shown()
-		header("Reset progress"):Click()
-		local both = shown()
-		header("Tools"):Click()
-		local resets = shown()
+		header("More"):Click()
+		local page = shown()
+		header("Back"):Click()
+		local back = shown()
+		header("More"):Click()
 		local armed = header("Reset everything")
 		armed:Click()
 		local ask = armed.Text:GetText()
-		emit({ closed = closed, tools = tools, both = both, resets = resets, ask = ask, open = PolestarMenu:IsShown(), calls = lastCall("ResetProgress") or false })"#)
+		emit({ closed = closed, page = page, back = back, ask = ask, open = PolestarMenu:IsShown(), calls = lastCall("ResetProgress") or false })"#)
 	.remove(0);
 	assert_eq!(
 		out["closed"],
-		json!([
-			"Choose guide",
-			"Open in new tab",
-			"All steps",
-			"Sync with my quests",
-			"Recalibrate the arrow",
-			"None to hand in",
-			"Quick settings",
-			"Settings",
-			"Quest tools",
-			"Tools",
-			"Reset progress"
-		]),
-		"the rows in use stay, Sync and Recalibrate with them; the rest are three headers"
+		json!(["Choose guide", "Open in new tab", "All steps", "Sync with my quests", "Recalibrate the arrow", "Quick settings", "Settings", "More"]),
+		"the rows in use stay, Sync and Recalibrate with them; the rest is one More row, and no greyed hand-in row"
 	);
-	let tools = joined(&out["tools"]);
-	assert!(tools.contains("Reset window size") && tools.contains("Copy routing report"), "Tools opened in place: {tools}");
-	assert!(!tools.contains("Reset everything"), "the other folds stay shut: {tools}");
-	let both = joined(&out["both"]);
-	assert!(both.contains("Reset from here") && both.contains("Reset everything"), "a second fold opens beside the first: {both}");
-	assert!(both.contains("Reset window size"), "the first stays open: {both}");
-	assert!(!joined(&out["resets"]).contains("Reset window size"), "Tools closed again");
+	let page = joined(&out["page"]);
+	assert!(page.starts_with("Back"), "the page leads with Back: {page}");
+	assert!(page.contains("Reset window size") && page.contains("Copy routing report") && page.contains("Clear routing report"), "the tools and extras are on the page: {page}");
+	assert!(page.contains("Reset from here") && page.contains("Reset everything"), "the resets are on the page: {page}");
+	assert!(!page.contains("Choose guide"), "the first level's rows are not repeated: {page}");
+	assert_eq!(out["back"], out["closed"], "Back draws the first level again");
 	assert_eq!(out["ask"], "Click again to confirm");
 	assert_eq!(out["open"], true);
 	assert_eq!(out["calls"], false, "the first click only asks");

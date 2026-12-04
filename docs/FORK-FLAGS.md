@@ -63,7 +63,7 @@ and the page row to `settings-controls.json`.
 | courseClaims | Only one feature moves the arrow at a time | `Own.move` in `Engine.lua` |
 | liveOrder | The next goals of the guide in the order that pays XP soonest, built from the character as it is now | `Own.liveOn` in `Own.orderFill` and `Own.orderPoll`, `Core/Course/Solve.lua` |
 | setupPage | The setup page of Install: Autopilot, Free mode, Custom, and the layout page (`docs/SETUP-PAGE.md`) | `pageList` in `UI/Welcome.lua` through `WEL.Kit.Pages`, `UI/WelcomeSetup.lua`, `UI/WelcomeLayout.lua` |
-| menuGroups | Fold the guide menu: quest tools, tools and the resets under headers | `GF.GroupMenu` in `UI/GuideMenuGroups.lua`, called from `UI/GuideFrameMenu.lua` |
+| menuGroups | Short guide menu: the rows used while questing in view, the rest on one More page | `GF.GroupMenu` in `UI/GuideMenuGroups.lua`, called from `UI/GuideFrameMenu.lua` |
 | killMark | A skull with the count beside the cursor (or the crosshair in mouselook) on a quest kill target; on by default (a raid marker is protected for addon code) | `Quests/KillMark.lua` |
 | killPing | A quiet ping, with a pulse of the skull, once per quest kill target the aim lands on; at most once a second, never in a fight | `Quests/KillMark.lua` |
 | plateLoud | The marker on a quest mob's nameplate grows and, each by its own setting (`qol.markGlow`, `qol.markPulse`, `qol.markFrame`), glows, pulses and gets a frame round the bar in the marker colour; it follows `qol.nameplateIcons`, now on by default | `Quests/PlateLoud.lua`, called from `place` in `Quests/Tooltips.lua` |
