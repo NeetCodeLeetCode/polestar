@@ -2739,7 +2739,7 @@
   {
    "id": "fork.killMark",
    "kind": "toggle",
-   "label": "Skull beside the cursor on quest kill targets",
+   "label": "Quest marker beside the cursor on kill targets",
    "at": [
     "My features > Guide window and tools"
    ]
@@ -2755,7 +2755,7 @@
   {
    "id": "fork.plateLoud",
    "kind": "toggle",
-   "label": "Loud quest skulls on nameplates",
+   "label": "Loud quest markers on nameplates",
    "at": [
     "My features > Guide window and tools"
    ]
@@ -2763,7 +2763,7 @@
   {
    "id": "fork.plateRange",
    "kind": "toggle",
-   "label": "Enemy nameplates at full range for the quest skulls",
+   "label": "Enemy nameplates at full range for the quest markers",
    "at": [
     "My features > Guide window and tools"
    ]
