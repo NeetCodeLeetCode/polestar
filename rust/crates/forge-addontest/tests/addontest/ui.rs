@@ -2058,16 +2058,7 @@ fn the_guide_menu_keeps_the_rows_in_use_and_puts_the_rest_on_a_more_page() {
 	.remove(0);
 	assert_eq!(
 		out["closed"],
-		json!([
-			"Choose guide",
-			"Open in new tab",
-			"All steps",
-			"Sync with my quests",
-			"Recalibrate the arrow",
-			"Quick settings",
-			"Settings",
-			"More"
-		]),
+		json!(["Choose guide", "Open in new tab", "All steps", "Sync with my quests", "Recalibrate the arrow", "Quick settings", "Settings", "More"]),
 		"the rows in use stay, Sync and Recalibrate with them; the rest is one More row, and no greyed hand-in row"
 	);
 	let page = joined(&out["page"]);
