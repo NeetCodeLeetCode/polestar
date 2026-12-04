@@ -118,7 +118,10 @@ function Core.skipGoal(step, index) local E = P.Engine; if E and E.SkipGoal and 
 -- which is the list's point, so the row keeps it. Polestar's own rows carry no `waySub`.
 function Core.wayLine(row)
 	local v = rawget(row, "psView")
-	return type(v) == "table" and type(v.waySub) == "string" and v.waySub ~= ""
+	if type(v) ~= "table" then return false end
+	local u = ui() -- (the line the Standard layout draws: UI.WayLine, then the planner's own words)
+	if u and u.WayLine and u.WayLine(v) then return true end
+	return type(v.waySub) == "string" and v.waySub ~= ""
 end
 -- The window laid out again (a card of Atlas's own changed its content).
 function Core.relayout() local G = frame(); if G and G.Layout then G.Layout() end end
