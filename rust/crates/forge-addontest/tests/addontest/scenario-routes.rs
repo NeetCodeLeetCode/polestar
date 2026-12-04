@@ -332,6 +332,18 @@ mod rules {
 	}
 
 	#[test]
+	fn a_row_saying_now_while_the_arrow_does_not_hold_it_breaks_row_verdict_agrees() {
+		let frame = |rows: &str| format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 50 }}, rows = {{ {rows} }} }}) }}");
+		let row = |way: &str, held: bool, verdict: &str| format!("{{ way = \"{way}\", leg = 0, held = {held}, verdict = \"{verdict}\" }}");
+		let out = check(&frame(&row("now", false, "now")), "{}");
+		assert!(out.len() == 1 && out[0].starts_with("row-verdict-agrees"), "{out:?}");
+		let out = check(&frame(&row("later", false, "pass")), "{}");
+		assert!(out.len() == 1 && out[0].starts_with("row-verdict-agrees"), "a later leg is not a pass: {out:?}");
+		let good = [row("now", true, "now"), row("now", false, "pass"), row("later", false, "later"), row("none", false, "none"), row("off", false, "off")];
+		assert_eq!(check(&frame(&good.join(", ")), "{}"), Vec::<String>::new());
+	}
+
+	#[test]
 	fn a_held_line_not_first_in_the_list_breaks_arrow_line_is_a_row() {
 		let frame = |rows: &str, way: &str| {
 			format!("{{ fr(0, {{ held = {{ quest = 7, key = \"q7\", secs = 30, way = {way} }}, arrow = {{ key = \"5:1\", x = 50, y = 50 }}, strip = true, uiStrip = true, rows = {{ {rows} }} }}) }}")

@@ -57,6 +57,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `on-the-way-agrees` | The line the arrow holds is never off the route in the On the way list. |
 | `way-holds` | A line of the On the way list does not go on the way, off the route and on the way again within 30 s while the player stays within 10 yd and the arrow leads to the same goal. |
 | `list-in-walking-order` | The On the way list's rows read in walking order: the held line, the work on the way now, each later leg, then the work off the route. |
+| `row-verdict-agrees` | A row of the On the way list says Now only while the arrow holds it. A line on the way says If passing, a line on a later leg says Later, and a line off the route or not weighed says nothing. |
 | `arrow-line-is-a-row` | While the On the way list shows rows, the line the arrow holds is its first row. |
 | `one-place-per-line` | The Route now strip and the On the way list never both name the line the arrow holds. |
 | `arrow-colour-follows-owner` | The arrow's drawn body is pink at every distance while it leads to a line it took, and not pink on a corpse run, a point set by hand or a trip. |

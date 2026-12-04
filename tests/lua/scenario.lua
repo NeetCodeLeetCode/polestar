@@ -240,11 +240,13 @@ local function sample(S)
 		end
 	end
 	-- The On the way list as the window reads it (Engine.GetWhileHereList with the switch on): each row's place on the
-	-- way ("now", "later", "off" or "none") and leg, and which row is the held line.
+	-- way ("now", "later", "off" or "none") and leg, which row is the held line, and what the row tells the player to do
+	-- (Core/WayVerdict.lua: "now", "pass", "later", "off" or "none").
 	if Polestar.Fork and Polestar.Fork.On("onTheWayList") and E.GetWhileHereList then
 		f.rows = {}
 		for i, v in ipairs(E.GetWhileHereList()) do
-			f.rows[i] = { way = v.way or "none", leg = v.wayLeg or 0, held = v.wayHeld == true, live = v.step == f.step, wide = v.wayWide == true }
+			f.rows[i] = { way = v.way or "none", leg = v.wayLeg or 0, held = v.wayHeld == true, live = v.step == f.step, wide = v.wayWide == true,
+				verdict = Polestar.WayVerdict and Polestar.WayVerdict.Of(v) or "none" }
 		end
 		-- Every line's place on the way, hidden rows too (Autopilot leaves a line off the route out of the rows), by line.
 		f.ways = {}

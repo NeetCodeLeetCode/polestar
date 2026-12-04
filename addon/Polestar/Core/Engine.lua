@@ -19366,6 +19366,8 @@ function Own.wayList(all)
 		v.wayLead = e == lead or nil
 		-- A wide objective, worked as the player meets it (Own.hereWide): its row ranks with the work on the way now.
 		v.wayWide = Own.hereWide(e) or nil
+		-- The guide stop a later row leads on to (UI.WayLine says it).
+		v.wayToName = e.way == "later" and e.wayTo and Own.goalSubject(e.wayTo) or nil
 		out[k], at[k] = v, i
 	end
 	if not all then Own.handsAt = at end
