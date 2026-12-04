@@ -50,12 +50,13 @@ ${script}`,
 
 const MOVED = ['settingsButton', 'quickSettingsButton', 'handInButton', 'chooseGuideButton'];
 
-test('by default Lookup and Nearby services are in the header, the menu has Settings, Quick settings, Hand in and Choose guide', () => {
+test('by default Lookup and Nearby services are in the header, the menu has Settings, Quick settings and Choose guide', () => {
 	const [out] = run('emit(snap())');
 	for (const k of ['Lookup', 'Nearby']) assert.ok(out.shown.includes(k), `${k} in the header: ${out.shown}`);
 	for (const k of ['Settings', 'QuickSettings', 'HandIn', 'ChooseGuide']) assert.ok(!out.shown.includes(k), `${k} not in the header: ${out.shown}`);
 	for (const t of ['Settings', 'Quick settings', 'Choose guide']) assert.ok(out.rows.includes(t), `${t} in the menu: ${out.rows}`);
-	assert.ok(out.rows.some((t) => t.startsWith('Hand in') || t === 'None to hand in'), `a hand-in row: ${out.rows}`);
+	// With nothing ready the short menu leaves out the greyed hand-in row (UI/GuideMenuGroups.lua); the row with a count is tested in guide-menu-hand-in.test.js.
+	assert.ok(!out.rows.includes('None to hand in'), `no greyed hand-in row: ${out.rows}`);
 	assert.ok(!out.rows.includes('Lookup'), 'Lookup is in the header, not the menu');
 	assert.ok(!out.rows.some((t) => t.startsWith('Nearby services')), 'Nearby is in the header, not the menu');
 });
