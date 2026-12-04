@@ -19884,6 +19884,19 @@ function Engine.HeldWay()
 	return i and Own.hereOn[i].way or nil
 end
 
+-- How many shown lines the route passes but the arrow does not stop for (the arrow's note, Core/WayVerdict.lua): each line's
+-- verdict is "pass", the one rule the rows read. Allocation-free.
+function Engine.PassCount()
+	if not Own.hereVisible() then return 0 end
+	Own.wayFresh()
+	local n = 0
+	for i = 1, Own.hereOnN do
+		local e = Own.hereOn[i]
+		if not Own.wayHides(e) and ns.WayVerdict.Key(false, false, e.way, Own.hereWide(e)) == "pass" then n = n + 1 end
+	end
+	return n
+end
+
 -- How many shown lines are on the way now, later and off (the routing report). -> now, later, off
 function Engine.WayCounts()
 	local a, b, o = 0, 0, 0
