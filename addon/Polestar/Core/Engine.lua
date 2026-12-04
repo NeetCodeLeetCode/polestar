@@ -13034,8 +13034,19 @@ local function evaluateLoaded(active)
 		local done = stepDone(pin)
 		if done and not pinDone then
 			latchPassed(pin, pin)
-			pin = nextOpen(pin, (computed and computed > pin) and computed or nil)
-			pinDone = pin and stepDone(pin) or nil
+			-- The step the reorder put on screen (Own.orderTake) was done: it goes back to the live step in this very
+			-- evaluation, not forward to a step the reorder never chose (the routing report of 2026-12-04: step 48 to 53
+			-- to 59 to 48 in one second, the arrow following each). Only a step the player looked at follows forward.
+			local own = Own.orderStates[guide]
+			if own and own.pin == pin then
+				own.pin, own.plan, own.min, own.lead = nil, nil, nil, nil
+				own.why = "went back to the live step: the step shown was done"
+				ns.Course.Note("reorder", own.why, Own.orderDetail, nil, own)
+				pin, pinDone = nil, nil
+			else
+				pin = nextOpen(pin, (computed and computed > pin) and computed or nil)
+				pinDone = pin and stepDone(pin) or nil
+			end
 		else
 			pinDone = done
 		end
