@@ -227,14 +227,14 @@ local function sample(S)
 		f.arrow.goalQuest = goal and goal.quest or nil
 		f.dist = SCN.yards(w.x, w.y, wp.x, wp.y)
 	end
-	-- Every dungeon pick-up row (Own.DUNGEON_STEP, -5: its quest comes from the Codex, not from a guide) whose quest the one
+	-- Every pick-up row of Polestar's own (Own.DUNGEON_STEP -5, a dungeon quest from the Codex; Own.NEXT_STEP -3, a later guide's accept) whose quest the one
 	-- offer rule (Lookup.OfferBlock) shuts: "quest (why)". A guide's own accept is the guide's word (Own.aheadOk).
 	f.offers = {}
 	if E.GetWhileHereList and Polestar.Lookup and Polestar.Lookup.OfferBlock then
 		local Lk = Polestar.Lookup
 		local info = Lk.PlayerInfo()
 		for _, v in ipairs(E.GetWhileHereList(true)) do
-			local rec = v.here == "take" and v.step == -5 and v.quest and Polestar.Codex.Quest(v.quest)
+			local rec = v.here == "take" and (v.step == -5 or v.step == -3) and v.quest and Polestar.Codex.Quest(v.quest)
 			local why = rec and Lk.OfferBlock(rec, info)
 			if why then f.offers[#f.offers + 1] = ("%s (%s)"):format(tostring(v.quest), why) end
 		end
