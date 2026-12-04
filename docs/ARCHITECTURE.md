@@ -7298,7 +7298,7 @@ Nameplate icons (`qol.nameplateIcons`): a mob an open objective still needs
 gets a 16px objective icon (14–20) 3px from the health bar the player
 sees: EllesmereUI Nameplates' unit frame, Plater/ElvUI/oUF, KuiNameplates or
 Threat Plates when present, else the shown child of the base plate holding
-the largest status bar, else Blizzard's health bar, else the plate itself;
+the largest status bar up to three frames down (FlareUI: holder, root, box, bar), else Blizzard's health bar, else the plate itself;
 parented to that frame so it follows its fading and scaling. Which side is
 `qol.nameplateIconSide` (#995, for another addon's icon at the bar's left
 end): `left` (default) left of the bar; `right` right of it, past Blizzard's

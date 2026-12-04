@@ -405,7 +405,11 @@ local function knownPlate(plate, unit)
 	return nil
 end
 
--- The widest shown StatusBar at or up to two levels under `f`.
+-- How far under a plate's shown child its health bar and an "N/M" text can sit: FlareUI nests them holder >
+-- root > box > bar, and the quest text in an overlay under the box.
+local BAR_DEPTH, TEXT_DEPTH = 3, 5
+
+-- The widest shown StatusBar at or up to BAR_DEPTH levels under `f`.
 local function statusBarIn(f, depth)
 	if f:IsObjectType("StatusBar") then return f end
 	if depth == 0 then return nil end
@@ -430,7 +434,7 @@ local function genericPlate(plate)
 	for i = 1, #kids do
 		local k = kids[i]
 		if k ~= plate.UnitFrame and not isIcon[k] and shown(k) then
-			local b = statusBarIn(k, 2)
+			local b = statusBarIn(k, BAR_DEPTH)
 			local a = b and b:GetWidth() * b:GetHeight()
 			if b and (not host or a > area) then host, bar, area = k, b, a end
 		end
@@ -600,7 +604,7 @@ local function updatePlate(unit)
 	-- Walk plate + children to depth 3; skip our own frames via isIcon.
 	-- Also skip when icon is in the no-bar fallback (sits near the name).
 	local plate = f._hasBar and plateFor(unit) or nil
-	local text = plate and not hasExternalCount(plate, 3) and countText(npc) or nil
+	local text = plate and not hasExternalCount(plate, TEXT_DEPTH) and countText(npc) or nil
 	if text then
 		local tc = Q.Color("text")
 		f.count:SetTextColor(tc.r, tc.g, tc.b, tc.a or 1)

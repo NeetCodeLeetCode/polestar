@@ -1430,6 +1430,62 @@ emit(out)
 	);
 }
 
+// FlareUI Nameplates keep Blizzard's UnitFrame at alpha 0 and draw their own holder over the base plate: holder >
+// root > box > health bar, with a hidden cast bar beside the box and the quest progress text ("3/8") in an overlay
+// under the box. The icon sits beside that health bar, and shows no second count while the overlay has one.
+#[test]
+fn nameplate_icons_find_the_health_bar_of_flareui_four_frames_down() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+Polestar.Set("qol.nameplateIcons", true)
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+stub.advance(0.3)
+local function frame(kind, parent, label, level, wd, ht)
+	local f = CreateFrame(kind, nil, parent)
+	f.label, f.level = label, level
+	if wd then f:SetSize(wd, ht) end
+	return f
+end
+local function flare(plate, text)
+	plate.label, plate.level = "base", 3
+	plate.UnitFrame = frame("Frame", plate, "unitframe", 4)
+	plate.UnitFrame.healthBar = frame("StatusBar", plate.UnitFrame, "blizzard bar", 5, 120, 8)
+	plate.UnitFrame:SetAlpha(0)
+	local holder = frame("Frame", plate, "flare holder", 4)
+	local root = frame("Frame", holder, "flare root", 5)
+	local box = frame("Frame", root, "flare box", 6)
+	frame("StatusBar", box, "flare bar", 7, 130, 12)
+	local cast = frame("StatusBar", root, "flare cast", 7, 130, 14)
+	cast:Hide()
+	if text then
+		local overlay = frame("Frame", box, "flare overlay", 9)
+		overlay:CreateFontString(nil, "OVERLAY"):SetText(text)
+	end
+end
+local function where(unit)
+	local f = Q.NameplateIcon(unit)
+	local point, rel, relPoint, x, y = f:GetPoint(1)
+	return { at = point .. " " .. (rel.label or "?") .. " " .. relPoint .. " " .. x .. "," .. y,
+		parent = f:GetParent().label or "?", count = Q.NameplateCount(unit) }
+end
+sq.addPlate("nameplate1", 6, false, function(plate) flare(plate) end)
+sq.addPlate("nameplate2", 6, false, function(plate) flare(plate, "3/8") end)
+stub.runTimers()
+emit({ where("nameplate1"), where("nameplate2") })
+"#,
+		"w.complete({ 783 })",
+	);
+	assert_eq!(
+		out[0],
+		json!([
+			{ "at": "RIGHT flare bar LEFT -3,0", "parent": "flare holder", "count": "0/10" },
+			{ "at": "RIGHT flare bar LEFT -3,0", "parent": "flare holder" },
+		])
+	);
+}
+
 // #995: another addon's quest icon sits at the left end of the bar, on top of
 // ours; qol.nameplateIconSide moves the skull and its count right of the bar
 // (past Blizzard's level badge) or above the name, and a change moves the
