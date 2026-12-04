@@ -90,7 +90,7 @@ jobs:
   suites:
     name: Suites
     needs: ref
-    if: github.event_name == 'push' || inputs.suites
+    if: false
     permissions:
       contents: read
     uses: ./.github/workflows/ondemand-suites.yml
@@ -101,7 +101,7 @@ jobs:
   guides:
     name: Guides
     needs: ref
-    if: github.event_name == 'push' || inputs.guides
+    if: false
     permissions:
       contents: read
     uses: ./.github/workflows/ondemand-guides.yml

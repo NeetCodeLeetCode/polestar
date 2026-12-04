@@ -383,6 +383,7 @@ jobs:
               echo "$(wc -l < "$RUNNER_TEMP/new.txt"):"
             fi
             echo '```'; head -n 100 "$RUNNER_TEMP/new.txt"; echo '```'
+          sed "s/^/NEWFINDING $2: /" "$RUNNER_TEMP/new.txt" | head -n 100 >&2
             if [ -s "$RUNNER_TEMP/new.txt" ]; then rc=1; fi
             return 0
           }
