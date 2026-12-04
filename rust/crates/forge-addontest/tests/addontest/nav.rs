@@ -1596,6 +1596,7 @@ fn a_target_of_exact_points_marks_every_point_once_on_both_maps_checked_ones_fai
 		end
 		table.sort(r.traps, function(a, b) return a[1] < b[1] end)
 		r.minimap = #Pins.GetMinimapFrames("nav.spots")
+		r.otherMarksOnMinimap = #Pins.GetMinimapFrames("nav.goalAreas")
 		r.regions = { Pins.GetLayer("nav.areas") == nil, #nav.pins("hulls") }
 		Polestar.Set("nav.worldPins", false)
 		stub.advance(0.3)
@@ -1609,6 +1610,7 @@ fn a_target_of_exact_points_marks_every_point_once_on_both_maps_checked_ones_fai
 	assert_eq!(out["minimap"], 3, "the same marks on the minimap");
 	assert_eq!(out["regions"], json!([true, 0]), "no shaded region for points");
 	assert_eq!(out["kegs"], 2, "the step's other goal of points: a mark per point");
+	assert_eq!(out["otherMarksOnMinimap"], 0, "the other goal's marks stay on the world map: the minimap shades areas only");
 	assert_eq!(out["minimapOnly"], json!([3, 0]), "world map pins off: the minimap keeps its marks");
 }
 
@@ -1679,7 +1681,7 @@ fn the_regions_the_step_s_open_goals_spawn_in_are_on_the_map_the_target_s_goal_s
 	assert_eq!(out["others"], json!([[8, 60, true], [8, 60, true], [8, 35, true]]), "the other goal's regions, a step fainter");
 	assert_eq!(out["ownColor"], true, "the target's goal wears the arrow's colour");
 	assert_eq!(out["otherColor"], true, "the other goals wear their pins' colour");
-	assert_eq!(out["minimap"], json!([0, 3, 0]), "the minimap: the target's goal's regions in reach, not the other goals'");
+	assert_eq!(out["minimap"], json!([0, 3, 2]), "the minimap: the target's goal's regions in reach, and the other goals' regions in reach, shading only");
 	assert_eq!(out["cycled"], json!([2, 3, true]));
 	assert_eq!(out["manual"], json!([false, 6]));
 	assert_eq!(out["minimapOff"], json!([0, 0, 0]));
