@@ -6,7 +6,8 @@
 --   * One rule says which unit the player aims at (Aimed): with the mouse in free mode, the unit under the cursor
 --     ("mouseover"); in mouselook (Action Combat Mode and other action cameras, where the cursor is hidden and
 --     mouseover does not follow the crosshair), the soft enemy target under the crosshair, else the target.
---     In mouselook the skull sits at a fixed spot beside the crosshair, at the screen center.
+--     In mouselook the skull sits beside the crosshair: where the game holds the hidden cursor, which an action
+--     camera setup can move off the screen centre.
 --   * Shown on a change of the aimed unit (mouseover, soft enemy or target) for a living, attackable unit whose npc id Quests.NeedsKill accepts;
 --     the progress ("3/10") sits beside it when the objective has a count.
 --   * Hidden when the mouse leaves the unit, the unit dies, the objective is done, the switch turns off,
@@ -57,20 +58,38 @@ local function aimed()
 end
 Q.KillMarkAimed = aimed -- (tests)
 
-local LOOK_DX, LOOK_DY = 22, -26 -- px from the screen center (the crosshair) in mouselook
+local LOOK_DX, LOOK_DY = 22, -26 -- px from the crosshair to the mark's top left in mouselook
+
+-- The game's CVar for where its centred cursor and reticle sit: 0 to 1 of the screen height from the bottom.
+local function centredY()
+	local get = C_CVar and C_CVar.GetCVar or GetCVar
+	local ok, v = pcall(get or function() end, "CursorCenteredYPos")
+	v = ok and tonumber(v) or nil
+	if v and v >= 0 and v <= 1 then return v end
+	return 0.5
+end
+
+-- Where the crosshair is, in UIParent units from the bottom left. In mouselook the game holds the hidden cursor on
+-- the crosshair, so the cursor is the crosshair wherever an action camera setup put it (not always the screen centre:
+-- the game's own reticle sits at CursorCenteredYPos of the height, and an addon can move it). With no cursor to read,
+-- the centre column at that height.
+local function crosshair()
+	local scale = UIParent:GetEffectiveScale()
+	if GetCursorPosition and scale and scale ~= 0 then
+		local x, y = GetCursorPosition()
+		if type(x) == "number" and type(y) == "number" then return x / scale, y / scale end
+	end
+	local w, h = UIParent:GetWidth(), UIParent:GetHeight()
+	if type(w) == "number" and type(h) == "number" and w > 0 and h > 0 then return w / 2, h * centredY() end
+	return nil
+end
 
 local function follow(f)
-	if IsMouselooking and IsMouselooking() then
-		f:ClearAllPoints()
-		f:SetPoint("TOPLEFT", UIParent, "CENTER", LOOK_DX, LOOK_DY)
-		return
-	end
-	if not GetCursorPosition then return end
-	local x, y = GetCursorPosition()
-	local scale = UIParent:GetEffectiveScale()
-	if type(x) ~= "number" or type(y) ~= "number" or not scale or scale == 0 then return end
+	local x, y = crosshair()
+	if not x then return end
+	local look = IsMouselooking and IsMouselooking()
 	f:ClearAllPoints()
-	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale + CURSOR_DX, y / scale + CURSOR_DY)
+	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x + (look and LOOK_DX or CURSOR_DX), y + (look and LOOK_DY or CURSOR_DY))
 end
 
 local function hide()
@@ -149,6 +168,8 @@ function refresh()
 	frame:Show()
 	ping(aimed()) -- once per mob: it knows the one it pinged last
 end
+
+function Q.KillMarkFrame() return frame end -- (tests)
 
 function Q.KillMarkShown()
 	if not (frame and frame:IsShown()) then return false, nil end

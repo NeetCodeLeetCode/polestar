@@ -2636,6 +2636,72 @@ emit({ ignored = a[1] or false, shown = shown, text = text, aimed = aimedUnit, o
 	assert_eq!(out[0], json!({ "ignored": false, "shown": true, "text": "3/10", "aimed": "softenemy", "other": false, "free": "mouseover", "back": true }), "{}", out[0]);
 }
 
+// In mouselook the game holds the hidden cursor on the crosshair, so the mark sits beside the cursor's spot, wherever
+// an action camera setup put the crosshair (not the screen centre: #crosshair), and beside the game's reticle height
+// (CursorCenteredYPos) when no cursor can be read.
+#[test]
+fn in_mouselook_the_kill_mark_follows_a_crosshair_that_is_not_at_the_screen_centre() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+local look = true
+function IsMouselooking() return look end
+function UnitExists(u) return u == "player" or u == "softenemy" end
+function UnitIsDead() return false end
+function UnitCanAttack() return true end
+function UnitIsPlayer() return false end
+local cursor = { 300, 700 }
+function GetCursorPosition() return cursor and cursor[1], cursor and cursor[2] end
+local centred = "0.8"
+local realGet = GetCVar
+function GetCVar(n) if n == "CursorCenteredYPos" then return centred end return realGet and realGet(n) end
+Polestar.Set("fork.killPing", false)
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+w.progress(7, 1, 3)
+stub.advance(0.3)
+w.units.softenemy = w.npcGUID(6)
+stub.fire("PLAYER_SOFT_ENEMY_CHANGED")
+local function where()
+	local f = Q.KillMarkFrame()
+	local point, rel, relPoint, x, y = f:GetPoint(1)
+	return { point, rel == UIParent and "UIParent" or "?", relPoint, x, y }
+end
+local scale = UIParent:GetEffectiveScale()
+local r = { scale = scale, h = UIParent:GetHeight(), w = UIParent:GetWidth() }
+r.moved = where()
+cursor = { 1000, 100 }
+stub.advance(0.1)
+r.moved2 = where()
+cursor = nil
+stub.advance(0.1)
+r.reticle = where()
+centred = "bogus"
+stub.advance(0.1)
+r.centre = where()
+look = false
+cursor = { 400, 300 }
+stub.advance(0.1)
+r.free = where()
+emit(r)
+"#,
+		"w.complete({ 783 })",
+	);
+	let r = &out[0];
+	let (scale, w, h) = (r["scale"].as_f64().unwrap(), r["w"].as_f64().unwrap(), r["h"].as_f64().unwrap());
+	// The anchor as numbers: the JSON keeps 322 and 322.0 apart.
+	let at = |key: &str| {
+		let v = &r[key];
+		assert_eq!((v[0].as_str(), v[1].as_str(), v[2].as_str()), (Some("TOPLEFT"), Some("UIParent"), Some("BOTTOMLEFT")), "{key}: {r}");
+		(v[3].as_f64().unwrap(), v[4].as_f64().unwrap())
+	};
+	assert_eq!(at("moved"), (300.0 / scale + 22.0, 700.0 / scale - 26.0), "{r}");
+	assert_eq!(at("moved2"), (1000.0 / scale + 22.0, 100.0 / scale - 26.0), "it follows the crosshair: {r}");
+	assert_eq!(at("reticle"), (w / 2.0 + 22.0, h * 0.8 - 26.0), "the game's reticle height: {r}");
+	assert_eq!(at("centre"), (w / 2.0 + 22.0, h * 0.5 - 26.0), "an unreadable CVar is the centre: {r}");
+	assert_eq!(at("free"), (400.0 / scale + 14.0, 300.0 / scale - 22.0), "free mode is the cursor as before: {r}");
+}
+
 // The ping (fork.killPing): one quiet sound when the aim first lands on a needed mob, once per mob, one second
 // apart at most, never in a fight, with or without the skull.
 #[test]
