@@ -24779,6 +24779,12 @@ end
 ns.AcceptAllow.Feed("guide", function(q) return Own.aheadWants(q) end)
 ns.AcceptAllow.Feed("here", function(q) return Own.hereWants(q, "take") end)
 ns.AcceptAllow.Feed("kept", function(q) return Own.retakeWants(q) end)
+-- The check every feed shares: a quest the player skipped by hand is never taken, nor one with no room in the log.
+ns.AcceptAllow.Gate(function(q)
+	if Own.questSkipped(q) then return "you skipped it" end
+	local C = Compat()
+	if C.GetLogCap() - #C.GetLogQuests() < 1 then return "the quest log is full" end
+end)
 
 -- Why auto-accept leaves quest q, offered by the NPC whose window is open
 -- (Automation's debug log): nil when Engine.WantsQuest("accept", q) holds.

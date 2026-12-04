@@ -11,7 +11,8 @@ const QUEST = 2841;
 const GIVER = 3412;
 
 // o.gives: the trip says what it came for; o.npc: the NPC whose window is open; o.pre: the quest's prerequisite is in the log;
-// o.end: the trip ended before the window; o.ask: the quest the window offers; o.leg: the trip is a Next stop leg.
+// o.end: the trip ended before the window; o.arrive: a "Show me" trip (it ends on arrival) arrived; o.late: seconds waited after;
+// o.skipped: the player skipped the quest by hand; o.full: the quest log is full; o.ask: the quest the window offers; o.leg: the trip is a Next stop leg.
 const script = (o) => `
 w = stub.world
 w.addMap(1454, { name = "Orgrimmar", c = 1, left = 1500, right = -1500, top = 500, bottom = -1500 })
@@ -33,7 +34,13 @@ local t = N.SetTarget(1454, 51, 50, "Nogg", "e")
 ${o.leg
 	? `NSC.Leg({ npc = ${GIVER}, name = "Nogg", map = 1454, x = 51, y = 50, f = "e", quests = { { id = ${QUEST} } } }, true)`
 	: `N.StartTrip(t, "Nogg", "Next stop", "owner"${o.gives ? `, { npc = ${GIVER}, quests = { ${QUEST} } }` : ''})`}
+${o.arrive ? `N.StartTrip(t, "Nogg", "Quest giver", nil, { quests = { ${QUEST} } })
+Polestar.Fire("NAV_ARRIVED", t)
+stub.advance(0.1)` : ''}
+${o.late ? `stub.advance(${o.late})` : ''}
 ${o.end ? 'N.EndTrip()' : ''}
+${o.skipped ? `Polestar.CharState().skippedQuests = { [${QUEST}] = true }` : ''}
+${o.full ? 'for i = 1, 40 do w.onQuest(9000 + i, {}) end' : ''}
 local E = Polestar.Engine
 emit({ wants = E.WantsQuest("accept", ${o.ask || QUEST}), why = E.AcceptRefusal(${o.ask || QUEST}) or false })`;
 
@@ -65,4 +72,28 @@ test('a quest that fails the offer rule is left, with the rule named: a prerequi
 	const r = run({ gives: true, pre: true });
 	assert.equal(r.wants, false, JSON.stringify(r));
 	assert.match(r.why, /offer rule says pre/);
+});
+
+test('a "Show me" trip ends on arrival, and its quest is still taken at that giver', () => {
+	const r = run({ arrive: true });
+	assert.equal(r.wants, true, JSON.stringify(r));
+});
+
+test('a "Show me" claim ends after a while', () => {
+	assert.equal(run({ arrive: true, late: 130 }).wants, false);
+});
+
+test('a quest the player skipped by hand, or with no room in the log, is left', () => {
+	const a = run({ gives: true, skipped: true });
+	assert.equal(a.wants, false, JSON.stringify(a));
+	assert.match(a.why, /you skipped it/);
+	const b = run({ gives: true, full: true });
+	assert.equal(b.wants, false, JSON.stringify(b));
+	assert.match(b.why, /quest log is full/);
+});
+
+test('a trip that came to another giver does not hide the guide\'s own reason for a different quest', () => {
+	const r = run({ gives: true, npc: 9999, ask: 7 });
+	assert.equal(r.wants, false);
+	assert.doesNotMatch(r.why || '', /another giver/);
 });
