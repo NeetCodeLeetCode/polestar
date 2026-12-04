@@ -17576,25 +17576,37 @@ end
 -- own data (Own.aheadOk, missingPre). Where the two disagree on a quest, a pick-up of Polestar's own is not offered (the
 -- Codex is checked data, and doubt falls back to the guide), a guide's own accept stays the guide's word. Each
 -- disagreement is kept for the routing report (Engine.OfferDisagreements). -> why | nil
-Own.offerWhy = {} -- quest -> { stamp, why, who }
+Own.offerWhy = {} -- who .. ":" .. quest -> { quest, stamp, why, who }
 function Own.offerCheck(q, who)
-	local e = Own.offerWhy[q]
-	if not (e and e.stamp == Own.logStamp and e.who == who) then
+	local stamp = Own.logStamp .. ":" .. tostring(player and player.level) -- the rule reads the log and the level
+	local key = who .. ":" .. q
+	local e = Own.offerWhy[key]
+	if not (e and e.stamp == stamp) then
 		local why = ns.Lookup and ns.Lookup.OfferBlockOf and ns.Lookup.OfferBlockOf(q) or nil
 		if why == "log" then why = nil end
-		e = { stamp = Own.logStamp, why = why, who = who }
-		Own.offerWhy[q] = e
+		e = { quest = q, stamp = stamp, why = why, who = who }
+		Own.offerWhy[key] = e
 	end
 	return e.why
 end
 
--- Quests the guide's data offers that the Codex shuts: { { quest, why, who } }, by quest.
+Engine.OfferCheck = Own.offerCheck
+
+-- Quests the guide's data offers that the Codex shuts: { { quest, why, who } }, by quest. Each is asked again, so a
+-- quest the Codex has opened since (its prerequisite handed in, a level gained) is not listed.
 function Engine.OfferDisagreements()
 	local out = {}
-	for q, e in pairs(Own.offerWhy) do
-		if e.why then out[#out + 1] = { quest = q, why = e.why, who = e.who } end
+	for _, e in pairs(Own.offerWhy) do
+		local why = e.why and Own.offerCheck(e.quest, e.who)
+		if why then out[#out + 1] = { quest = e.quest, why = why, who = e.who } end
 	end
-	table.sort(out, function(a, b) return a.quest < b.quest end)
+	table.sort(out, function(a, b)
+		if a.quest ~= b.quest then return a.quest < b.quest end
+		return a.who < b.who
+	end)
+	for i = #out, 2, -1 do
+		if out[i].quest == out[i - 1].quest then table.remove(out, i) end -- the guide's word first, the quest once
+	end
 	return out
 end
 
