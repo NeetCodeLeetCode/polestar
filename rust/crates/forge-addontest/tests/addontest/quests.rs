@@ -1562,10 +1562,10 @@ fn autopilot_leaves_the_quest_marker_look_alone_and_best_settings_resets_it_once
 	assert_eq!(out["later"], "bang", "{out}");
 }
 
-// The report's Nameplates line says whether enemy plates are on, what range was asked and kept, who draws the plates,
-// how many icons show and the marker's look; the range line says if the client's cap holds the distance or the switch is off.
+// The report's Plates line says whether enemy plates are on, the range and why (the switch off, or the client's cap),
+// the plate addon, the icons shown and the marker's look.
 #[test]
-fn the_report_has_a_nameplates_line_that_says_if_the_client_caps_the_range_or_the_switch_is_off() {
+fn the_report_has_a_plates_line_that_says_if_the_client_caps_the_range_or_the_switch_is_off() {
 	let db = fixture();
 	let out = run(
 		&db,
@@ -1576,26 +1576,24 @@ function SetCVar(n, v)
 	if n == "nameplateMaxDistance" then v = math.min(tonumber(v), 41) end
 	cv[n] = tostring(v)
 end
-local function line(head)
-	for _, l in ipairs(Polestar.UI.Report.Details().lines) do if l:find("^" .. head) then return l end end
+local function line()
+	for _, l in ipairs(Polestar.UI.Report.Details().lines) do if l:find("^Plates: ") then return l end end
 end
 Polestar.Set("fork.plateRange", false)
-local seen = { off = line("Nameplates: "), offRange = line("Plate range switch: ") }
-for _, l in ipairs(Polestar.UI.Report.Details().lines) do if l:find("^Quest marker: ") then seen.marker = l end end
+local seen = { off = line() }
 Polestar.Set("fork.plateRange", true)
-seen.capped = line("Plate range switch: ")
+seen.capped = line()
+Polestar.Set("qol.markIcon", "skull")
+Polestar.Set("qol.markPulse", false)
+seen.look = line()
 emit(seen)
 "#,
 		"w.complete({ 783 })",
 	);
 	let s = &out[0];
-	let off = s["off"].as_str().unwrap_or("");
-	assert!(off.starts_with("Nameplates: enemy plates on"), "{s}");
-	assert!(off.contains("range 41 yards"), "{s}");
-	assert_eq!(s["offRange"], json!("Plate range switch: off, the range is the game's own"), "{s}");
-	assert!(s["marker"].as_str().unwrap_or("").starts_with("Quest marker: auto, quest, frame on, glow on, pulse on"), "{s}");
-	let capped = s["capped"].as_str().unwrap_or("");
-	assert_eq!(capped, "Plate range switch: on, asked 60, the game kept 41: this client's cap", "{s}");
+	assert_eq!(s["off"], json!("Plates: enemies on, 41 yd (switch off), no plates, 0 icons, marker auto quest FGP"), "{s}");
+	assert_eq!(s["capped"], json!("Plates: enemies on, 41 yd (client cap), no plates, 0 icons, marker auto quest FGP"), "{s}");
+	assert_eq!(s["look"], json!("Plates: enemies on, 41 yd (client cap), no plates, 0 icons, marker skull quest FG"), "{s}");
 }
 
 // Plates already up when the icons switch on sent their event before anyone listened (a /reload, the switch): they get

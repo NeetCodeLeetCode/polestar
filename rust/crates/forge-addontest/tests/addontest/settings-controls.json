@@ -1476,9 +1476,9 @@
   {
    "id": "qol.markColour",
    "kind": "dropdown",
-   "label": "Quest mob marker colour",
+   "label": "Marker colour",
    "at": [
-    "Questing > Quests > Tooltips and quest log"
+    "Map > Guide & quests > Quest mob marker"
    ]
   },
   {
@@ -1486,7 +1486,7 @@
    "kind": "toggle",
    "label": "Frame round the health bar",
    "at": [
-    "Questing > Quests > Tooltips and quest log"
+    "Map > Guide & quests > Quest mob marker"
    ]
   },
   {
@@ -1494,15 +1494,15 @@
    "kind": "toggle",
    "label": "Glow behind the marker",
    "at": [
-    "Questing > Quests > Tooltips and quest log"
+    "Map > Guide & quests > Quest mob marker"
    ]
   },
   {
    "id": "qol.markIcon",
    "kind": "dropdown",
-   "label": "Quest mob marker",
+   "label": "Marker shape",
    "at": [
-    "Questing > Quests > Tooltips and quest log"
+    "Map > Guide & quests > Quest mob marker"
    ]
   },
   {
@@ -1526,7 +1526,7 @@
    "kind": "toggle",
    "label": "Pulse the marker",
    "at": [
-    "Questing > Quests > Tooltips and quest log"
+    "Map > Guide & quests > Quest mob marker"
    ]
   },
   {
