@@ -1648,6 +1648,73 @@ emit({ first = first, later = where() })
 	assert_eq!(out[0], json!({ "first": "BOTTOM base TOP", "later": "RIGHT late bar LEFT" }), "{}", out[0]);
 }
 
+// The upkeep that finds a late bar must also look at the count again: the count shows only beside a bar.
+#[test]
+fn an_icon_that_finds_a_late_bar_shows_its_count_there() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+stub.advance(0.3)
+local host
+sq.addPlate("nameplate1", 6, false, function(plate)
+	plate.label = "base"
+	host = CreateFrame("Frame", nil, plate)
+	host.label = "late host"
+	local bar = CreateFrame("StatusBar", nil, host)
+	bar.label = "late bar"
+	bar:SetSize(100, 12)
+	host:Hide()
+end)
+stub.advance(0.1) -- the next-frame looks pass while the bar is still missing
+local first = Q.NameplateCount("nameplate1")
+host:Show()
+stub.advance(1.1)
+emit({ first = first or false, later = Q.NameplateCount("nameplate1") or false })
+"#,
+		"w.complete({ 783 })",
+	);
+	assert_eq!(out[0], json!({ "first": false, "later": "0/10" }), "{}", out[0]);
+}
+
+// A plate addon that shows a cast bar beside its health bar (FlareUI): the bar that follows the unit's health is the
+// health bar, whichever is wider, so a plate that appears mid-cast keeps the icon on the health bar.
+#[test]
+fn nameplate_icons_sit_by_the_bar_that_follows_health_not_a_wider_cast_bar() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+function UnitHealth() return 50 end
+function UnitHealthMax() return 100 end
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+stub.advance(0.3)
+local function bar(parent, label, wd, ht, value)
+	local b = CreateFrame("StatusBar", nil, parent)
+	b.label = label
+	b:SetSize(wd, ht)
+	b:SetMinMaxValues(0, 100)
+	b:SetValue(value)
+	return b
+end
+sq.addPlate("nameplate1", 6, false, function(plate)
+	plate.label = "base"
+	local root = CreateFrame("Frame", nil, plate)
+	root.label = "flare root"
+	local box = CreateFrame("Frame", nil, root)
+	bar(box, "flare health", 130, 12, 50)
+	bar(root, "flare cast", 130, 14, 20) -- shown, and larger
+end)
+stub.runTimers()
+local point, rel = Q.NameplateIcon("nameplate1"):GetPoint(1)
+emit(point .. " " .. (rel.label or "?"))
+"#,
+		"w.complete({ 783 })",
+	);
+	assert_eq!(out[0], json!("RIGHT flare health"), "{}", out[0]);
+}
+
 // The range (fork.plateRange): enemy plates on and the longest distance the game keeps, lent: the player's own values
 // come back when it goes off, unless the player changed one since; a fight holds every write until it ends.
 #[test]

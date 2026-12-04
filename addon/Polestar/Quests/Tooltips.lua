@@ -417,34 +417,54 @@ end
 -- root > box > bar, and the quest text in an overlay under the box.
 local BAR_DEPTH, TEXT_DEPTH = 3, 5
 
--- The widest shown StatusBar at or up to BAR_DEPTH levels under `f`.
-local function statusBarIn(f, depth)
+-- Whether `bar` is filled as far as `unit`'s health: a cast bar beside the health bar fills by its own clock.
+-- False when either number is not readable (a secret value in a fight, no unit).
+local function tracksHealth(bar, unit)
+	if not unit then return false end
+	local ok, same = pcall(function()
+		local hp, max = UnitHealth(unit), UnitHealthMax(unit)
+		local lo, hi = bar:GetMinMaxValues()
+		local v = bar:GetValue()
+		if not (hp and max and max > 0 and lo and hi and v and hi > lo) then return false end
+		return math.abs(hp / max - (v - lo) / (hi - lo)) < 0.05
+	end)
+	return ok and same == true
+end
+
+-- A health bar is the shown StatusBar that follows the unit's health; among the others, or when none can be told, the
+-- widest wins. Returns the better of two candidates (either may be nil).
+local function betterBar(a, b, unit)
+	if not (a and b) then return a or b end
+	local ta, tb = tracksHealth(a, unit), tracksHealth(b, unit)
+	if ta ~= tb then return ta and a or b end
+	return a:GetWidth() * a:GetHeight() >= b:GetWidth() * b:GetHeight() and a or b
+end
+
+-- The best shown StatusBar at or up to BAR_DEPTH levels under `f`.
+local function statusBarIn(f, depth, unit)
 	if f:IsObjectType("StatusBar") then return f end
 	if depth == 0 then return nil end
-	local best, bestW
+	local best
 	local kids = { f:GetChildren() }
 	for i = 1, #kids do
 		local k = kids[i]
 		if not isIcon[k] and shown(k) then
-			local bar = statusBarIn(k, depth - 1)
-			local w = bar and bar:GetWidth() * bar:GetHeight()
-			if bar and (not best or w > bestW) then best, bestW = bar, w end
+			best = betterBar(best, statusBarIn(k, depth - 1, unit), unit)
 		end
 	end
 	return best
 end
 
 -- Any other nameplate addon: the shown child of the base plate (not
--- Blizzard's UnitFrame) holding the largest status bar.
-local function genericPlate(plate)
-	local host, bar, area
+-- Blizzard's UnitFrame) holding the best status bar.
+local function genericPlate(plate, unit)
+	local host, bar
 	local kids = { plate:GetChildren() }
 	for i = 1, #kids do
 		local k = kids[i]
 		if k ~= plate.UnitFrame and not isIcon[k] and shown(k) then
-			local b = statusBarIn(k, BAR_DEPTH)
-			local a = b and b:GetWidth() * b:GetHeight()
-			if b and (not host or a > area) then host, bar, area = k, b, a end
+			local b = statusBarIn(k, BAR_DEPTH, unit)
+			if b and betterBar(bar, b, unit) == b and b ~= bar then host, bar = k, b end
 		end
 	end
 	return host, bar
@@ -463,7 +483,7 @@ end
 -- badge right of the bar, if shown).
 local function locate(plate, unit)
 	local host, bar = knownPlate(plate, unit)
-	if not host then host, bar = genericPlate(plate) end
+	if not host then host, bar = genericPlate(plate, unit) end
 	if host then
 		-- Parented to the replacement frame: it follows that frame's alpha and
 		-- scale (non-target fading, target scaling) and hides with it.
@@ -522,8 +542,10 @@ local function place(f, plate, unit)
 	f._hasBar = bar ~= nil
 	f._countChecked = nil
 	local style = Q.PlateStyle -- the loud look (Quests/PlateLoud.lua): size, glow and pulse over what is placed
-	if style then pcall(style.Place, f, ok and bar or nil) end
-	if ok or owner == plate then return ok, ok and replaced end
+	if ok or owner == plate then
+		if style then pcall(style.Place, f, ok and bar or nil) end
+		return ok, ok and replaced
+	end
 	ok = pcall(function()
 		f:SetParent(plate)
 		f:ClearAllPoints()
@@ -532,6 +554,7 @@ local function place(f, plate, unit)
 	end)
 	f._hasBar = false
 	f._countChecked = nil
+	if style then pcall(style.Place, f, nil) end -- over the base size the fallback just set
 	return ok, false
 end
 
@@ -614,7 +637,8 @@ local function updatePlate(unit)
 	-- Walk plate + children to depth 3; skip our own frames via isIcon.
 	-- Also skip when icon is in the no-bar fallback (sits near the name).
 	local plate = f._hasBar and plateFor(unit) or nil
-	local text = plate and not hasExternalCount(plate, TEXT_DEPTH) and countText(npc) or nil
+	local text = plate and countText(npc) -- (the walk costs frames: only for a mob that has a count to show)
+	if text and hasExternalCount(plate, TEXT_DEPTH) then text = nil end
 	if text then
 		local tc = Q.Color("text")
 		f.count:SetTextColor(tc.r, tc.g, tc.b, tc.a or 1)
@@ -686,7 +710,11 @@ local function keepUp()
 			-- (an icon on the base plate's edge, or under a hidden frame: the plate addon may have built its bar since)
 			f._fixes = (f._fixes or 0) + 1
 			local plate = plateFor(unit)
-			if plate then place(f, plate, unit) end
+			if plate then
+				local hadBar = f._hasBar
+				place(f, plate, unit)
+				if f._hasBar and not hadBar then updatePlate(unit) end -- the count waited for a bar to sit by
+			end
 		end
 	end
 end
@@ -736,7 +764,7 @@ function Q.PlateAddon()
 			local unit = plate.namePlateUnitToken or plate.unitToken
 			local host, _, label = knownPlate(plate, unit)
 			if host then return label end
-			if genericPlate(plate) then return "another plate addon" end
+			if genericPlate(plate, unit) then return "another plate addon" end
 			if blizzardPlate(plate) then return "Blizzard" end
 			return nil
 		end)
