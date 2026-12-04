@@ -127,7 +127,7 @@ end
 local VERDICT = {
 	now = { "Now", false, "The arrow leads here. Finish it before you move on." },
 	pass = { "If passing", "textMuted", "Close to your path. Do it only if you walk past it, then keep going to the goal." },
-	later = { "Later", "textMuted", "It fits after your next stop. Leave it for now." },
+	later = { "Later", "textMuted", "It fits on a later leg of your route. Leave it for now." },
 }
 
 function UI.WayVerdict(v)
@@ -141,8 +141,8 @@ function UI.WayVerdict(v)
 	return L[d[1]], d[2] or (UI.WayToken()), tip
 end
 
--- The row's line under it: "Now · the arrow leads here", "If passing · +120 s", "Later · after Marshal McBride · +4 s".
--- `wayToName` is the guide stop a later row leads on to (Engine Own.wayList). A row that says nothing (UI.WayVerdict nil) gets nil, so
+-- The row's line under it: "Now · the arrow leads here", "If passing · +120 s", "Later · on the way to Marshal McBride · +4 s".
+-- `wayToName` is the guide stop a later row leads on to (the work is done before it) (Engine Own.wayList). A row that says nothing (UI.WayVerdict nil) gets nil, so
 -- its own words stay.
 function UI.WayLine(v)
 	-- A row with words of its own (a stranded hand-in, a pick-up for a later guide: v.hereSub) keeps them.
@@ -152,7 +152,7 @@ function UI.WayLine(v)
 	local key, secs = ns.WayVerdict.Of(v)
 	local parts = { "|c" .. ns.Theme.Hex(token) .. word .. "|r" }
 	if key == "now" then parts[2] = L["the arrow leads here"] end
-	if key == "later" and v.wayToName then parts[#parts + 1] = L["after %s"]:format(v.wayToName) end
+	if key == "later" and v.wayToName then parts[#parts + 1] = L["on the way to %s"]:format(v.wayToName) end
 	if secs and secs > 0 and not v.wayWide then parts[#parts + 1] = L["+%d s"]:format(secs) end
 	return table.concat(parts, " \194\183 ")
 end

@@ -6,7 +6,7 @@
 --       key   "now"    the arrow leads to this row (taken by itself or clicked): stop and do it
 --             "pass"   the work is near the path but the planner does not stop for it: do it if you walk past, keep going
 --                      (also a wide objective, worked as the player meets it)
---             "later"  the work fits after one of the guide's next stops: not yet
+--             "later"  the work fits on a later leg of the route, before one of the guide's next stops or after the last: not yet
 --             "off"    off the route (shown dimmed, Autopilot off): no word
 --             nil      the planner gave the row no answer (a vendor, a flight path, a line of the step on screen,
 --                      one not weighed yet): the row says nothing rather than guess

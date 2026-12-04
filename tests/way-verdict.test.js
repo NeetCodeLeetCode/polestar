@@ -58,7 +58,7 @@ emit(subs())`);
 	assert.equal(out[0], 'Now · the arrow leads here', 'the row the arrow leads to');
 	assert.equal(out[1], 'If passing · +120 s', 'on the way, over what the planner stops for');
 	assert.equal(out[2], 'If passing', 'a wide objective is worked as the player meets it');
-	assert.equal(out[3], 'Later · after Marshal McBride · +8 s');
+	assert.equal(out[3], 'Later · on the way to Marshal McBride · +8 s');
 	assert.equal(out[4], 'Off the route', 'off the route: dimmed, the row keeps its words');
 	assert.equal(out[5], 'Kept for Barrens', 'a row with words of its own keeps them');
 });
