@@ -1271,6 +1271,9 @@ test('the install offers Atlas as the guide window layout, tagged Beta', () => {
 		script: `
 stub.addons = { { name = "Polestar", loaded = true }, { name = "Polestar_Skins", loaded = true } }
 stub.addonMeta["Polestar_Skins"] = { ${fields.join(', ')} }
+-- The fork's layout page (UI/WelcomeLayout.lua) picks the layout in Install and takes this group off the look page: these
+-- tests are of the maintainer's look page, so the fork's page is off.
+Polestar.Set("fork.setupPage", false)
 local UI = Polestar.UI
 UI.Welcome.Show("look")
 stub.advance(0.5)
@@ -1302,6 +1305,7 @@ test("under Atlas a look's card drawn again shows that look alone", () => {
 		script: `
 stub.addons = { { name = "Polestar", loaded = true }, { name = "Polestar_Skins", loaded = true } }
 stub.addonMeta["Polestar_Skins"] = { ${fields.join(', ')} }
+Polestar.Set("fork.setupPage", false) -- the maintainer's look page, as above
 local T, UI = Polestar.Theme, Polestar.UI
 UI.Welcome.Show("look")
 stub.advance(0.5)
