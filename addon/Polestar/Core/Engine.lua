@@ -59,6 +59,8 @@ ns.RegisterDefaults("behavior", {
 	whileHereAim = false, -- the arrow leads to a nearby objective of a later step by itself when it costs few seconds off the way (Own.hereAutoAim)
 	whileHereAimSeconds = 15, -- seconds of extra walking such a detour may cost (5-60)
 	stepReorder = false, -- the window shows the next of the guide's steps that walks least first (Own.orderTick, Core/StepOrder.lua)
+	returnCheck = false, -- before the guide leaves this area for work it comes back to later, the work that can be done now is weighed against the trip back (Own.returnTick, Core/ReturnVisit.lua)
+	returnMeasure = false, -- the same look only counted (Engine.GetReturnCheck), for the sims
 	stepReorderXp = false, -- with stepReorder: the order is the one that pays XP soonest, taking no longer in all than the guide's (Own.orderFill)
 	whileHereSound = true, -- a soft chime for each line that appears, at least 5 s apart (UI/WhileHere.lua)
 	whileHereStepKey = true, -- the step key also targets the lines' mobs, after the step's own (QoL/Buttons.lua, Buttons.HereNames)
@@ -21111,6 +21113,88 @@ function Own.orderTick(c, px, py)
 	return moved
 end
 
+-- Return check (behavior.returnCheck, Core/ReturnVisit.lua). The guide leaves this area and comes back to it later:
+-- the run it comes back for, when the player can do all of it from here now, is priced two ways by the route planner
+-- (the trip back against the detour now). behavior.returnMeasure only counts them (Engine.GetReturnCheck), for the sims.
+Own.returnState = { stats = { looks = 0, found = 0, saving = 0 }, list = {} }
+
+-- Whether every open goal of step i can be done from here now, for ReturnVisit.Find. `taken`: the quests the run's
+-- earlier steps take. Anything but a note, a pick-up the guide's own rules allow now, a hand-in that is ready, or an
+-- objective of a quest in the log (or taken in the run) says no.
+function Own.returnDoable(i, taken)
+	local C = Compat()
+	for j, goal in ipairs(guide.steps[i].goals) do
+		if goalApplies(goal) and not Own.goalSkipped(i, j) and not goalDone(i, j, goal) then
+			local t, q = goal.t, goal.quest
+			if t == "note" then
+				-- nothing to do
+			elseif t == "accept" then
+				if not Own.aheadOk(i, j, goal, {}, true) then return false end
+				taken[q] = true
+			elseif t == "turnin" then
+				if not (q and C.IsQuestReadyForTurnIn(q)) then return false end
+			elseif t == "kill" or t == "collect" or t == "complete" or t == "use" or t == "interact" then
+				if not (q and (C.IsOnQuest(q) or taken[q])) then return false end
+			else
+				return false
+			end
+		end
+	end
+	return true
+end
+
+-- The guide as ReturnVisit.Find reads it.
+Own.returnCtx = {
+	applies = function(i) return stepApplies(guide.steps[i]) and not isSkipped(i) end,
+	entry = function(i) return Own.stepPoint(i, false) end,
+	exit = function(i) return Own.stepPoint(i, true) end,
+	doable = function(i, taken) return Own.returnDoable(i, taken) end,
+}
+
+-- Seconds from one world point to another as the planner prices them (the Hearthstone and flights from where the
+-- player will be then, `later`), nil when it cannot tell.
+function Own.returnSeconds(from, to)
+	local nav = ns.Nav
+	if not (nav and nav.EstimateTravel) then return nil end
+	local ok, s = pcall(nav.EstimateTravel, from, to, nil, nil, nil, true)
+	return ok and s or nil
+end
+
+-- One look for the return check from world position c, px, py: once per live step. Counts what it finds.
+function Own.returnTick(c, px, py)
+	local st = Own.returnState
+	local RV = ns.ReturnVisit
+	local on = RV and guide and computed and c and (ns.Get("behavior.returnCheck") == true or ns.Get("behavior.returnMeasure") == true)
+		and not Own.everyStep(guide)
+	if not on then return false end
+	local key = tostring(guide.id) .. ":" .. computed
+	if st.key == key then return false end
+	st.key = key
+	st.stats.looks = st.stats.looks + 1
+	local ctx = Own.returnCtx
+	ctx.n = #guide.steps
+	local cand = RV.Find(ctx, { c = c, wx = px, wy = py }, computed)
+	st.cand = cand
+	if not cand then
+		st.why = "the guide does not come back to this area for work the player can do now"
+		return false
+	end
+	local saving, later, now = RV.Saving(cand, Own.returnSeconds)
+	cand.saving, cand.later, cand.now = saving, later, now
+	st.stats.found = st.stats.found + 1
+	st.why = saving and ("a return trip of %d s against %d s now (%d s saved)"):format(later, now, saving) or "the planner could not price it"
+	if saving and saving >= RV.SAVE_MIN then
+		st.stats.saving = st.stats.saving + saving
+		local list = st.list
+		list[#list + 1] = { at = GetTime(), level = player.level, step = computed, leaveStep = cand.leaveStep, steps = cand.steps, saving = saving, later = later, now = now }
+		if #list > 40 then table.remove(list, 1) end
+	end
+	return false
+end
+
+-- The return check's counts and candidates, for the sims and the routing report.
+function Engine.GetReturnCheck() return Own.returnState end
+
 -- The steps the route plays from the live one, in the order shown: the reorder's plan while the
 -- step it chose is on screen, then the guide's own order after it. Fills `out` with at most `max`
 -- applicable steps. -> how many.
@@ -21340,6 +21424,9 @@ function Own.plannersTick(c, px, py)
 	local moved = Own.orderTick(c, px, py)
 	Stats.End("reorder poll", t0)
 	if moved then evaluate() end
+	t0 = Stats.Begin()
+	Own.returnTick(c, px, py)
+	Stats.End("return check", t0)
 	t0 = Stats.Begin()
 	local aimed = Own.hereTick(c, px, py)
 	Stats.End("While-here poll", t0)

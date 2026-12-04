@@ -54,11 +54,11 @@ function follow(limit)
 end
 "#;
 
-fn kill(title: &str, quest: u32, npc: u32, x: f64, y: f64) -> String {
+pub fn kill(title: &str, quest: u32, npc: u32, x: f64, y: f64) -> String {
 	format!(r#"{{ title = "{title}", goals = {{ {{ t = "kill", target = "{title}", npc = {npc}, count = 8, quest = {quest}, oi = 1, map = 1429, x = {x}, y = {y} }} }} }},"#)
 }
 
-fn guide(steps: &str, quests: &str) -> String {
+pub fn guide(steps: &str, quests: &str) -> String {
 	format!(
 		r#"
 Polestar.RegisterGuide({{ id = "test/order", pack = "test", title = "Order", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})
@@ -67,7 +67,7 @@ QUEST = {{ {quests} }}
 	)
 }
 
-fn run(fork: &str, guide: &str, setup: &str, script: &str) -> Vec<Value> {
+pub fn run(fork: &str, guide: &str, setup: &str, script: &str) -> Vec<Value> {
 	let saved = format!(r#"PolestarCharDB = {{ schema = 1, guide = "test/order" }}; PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}"#);
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],

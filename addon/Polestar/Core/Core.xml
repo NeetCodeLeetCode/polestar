@@ -28,6 +28,7 @@
 	<Script file="NextStopLog.lua"/>
 	<Script file="RouteAdvice.lua"/>
 	<Script file="StepOrder.lua"/>
+	<Script file="ReturnVisit.lua"/>
 	<Script file="Course/Course.lua"/>
 	<Script file="Course/Reach.lua"/>
 	<Script file="Course/Aside.lua"/>
