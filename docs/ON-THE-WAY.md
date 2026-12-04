@@ -108,9 +108,21 @@ The card's heading keeps the On the way color of the block: Atlas sets its caps 
 
 ## Still to do, quiet
 
-Two rules in `UI/StillHush.lua` keep the Still to do block quiet. Both layouts read them.
+Two rules keep the Still to do block quiet: the close hold (`UI/CloseHold.lua`, shared with two other cards) and the fold of rows that are not worth it (`UI/StillHush.lua`). Both layouts read them.
 
 - The × on the Atlas card hushes the Still to do rows. It used to close the card for the step only, so each step brought it back. The rows stay shut until a quest comes that the block did not hold, or a quest that was not worth it becomes worth it. A quest that goes away, or a worth that falls, brings nothing back. The hush is kept per character. When the rows come back, the heading says why ("Still to do · new quest left behind", "Still to do · now worth it") until the step changes. The block's Along the way rows are not part of the hush. A block that holds only Along the way rows still closes for the step. The Standard window has no ×, so it never hushes.
 - Rows that say "not worth it" fold into one line: "2 more, not worth it", or "3 quests, none worth it" when no row pays. A click lists them and a click again folds them. A row with no verdict is never folded. The verdicts come from the `fork.worthIt` switch.
 
 The test is `tests/still-to-do-quiet.test.js`.
+
+## The × on the cards holds
+
+Three Atlas cards share one close rule, `CloseHold` (`UI/CloseHold.lua`): Still to do, On the way and Optional. The × hushes the rows the card held. The card stays shut until something real changes.
+
+| Card | A new row is | Heading when it returns | A row forgotten after |
+|---|---|---|---|
+| Still to do | a quest the block did not hold, or a quest that became worth it | new quest left behind, now worth it | 120 s |
+| On the way | an objective the card did not hold | new work | 120 s |
+| Optional | a goal the card did not hold (each step has its own goals) | new work | never |
+
+A row that goes away, or a worth that falls, brings nothing back. A row that is away for longer than its grace counts as new when it returns, so an On the way row you walked past comes back. The Optional card keeps its close when you visit the step again. The hold is kept per character. The heading names the reason until the step changes. A card that holds nothing the × can hush still closes for the step. The Standard window has no ×, so it never hushes. The test is `tests/close-hold.test.js`.

@@ -121,7 +121,7 @@ T.SetLayout("atlas")
 draw()
 UI.StillHush.Close(); draw()
 local hushed = view()
-T.SetLayout("standard"); draw()
+T.SetLayout(false); draw()
 UI.StillHush.Close(); draw()
 emit({ hushed, view().shown })`, ['Polestar', ATLAS]);
 	const [hushed, standardShown] = out;
