@@ -71,7 +71,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		end
 		items[#items + 1] = several and { text = string.format(L["Open tabs (%d)"], #open) .. "  \226\128\186", icon = "guides", onClick = function() openTabsPage(button) end }
 				or { text = L["Open in new tab"], icon = "plus", disabled = not (E and E.OpenTab), onClick = function() UI.ShowPicker({ newTab = true }) end }
-		-- `section` names the fork's fold the rows after it fall in (UI/GuideMenuGroups.lua), nil for the rows that stay in view.
+		-- `section` names the group of the fork's More page the rows after it fall in (UI/GuideMenuGroups.lua), nil for the rows that stay in view.
 		local section
 		local function add(it) it.section = section items[#items + 1] = it end
 		local function group(name) section = name if #items > 0 and not items[#items].separator then add({ separator = true }) end end
@@ -181,10 +181,12 @@ ns.UI.GuideFrame.Part(function(GF)
 		if ns.Fork.On("routingReport") then add({ text = L["Copy routing report"], icon = "layers", disabled = not UI.ShowRoutingReport,
 			tip = L["Opens a report of what the arrow and the step order weighed, with your settings, selected for Ctrl+C. It holds no character name, realm, guild, account, party names or chat."],
 			onClick = function() UI.ShowRoutingReport() end })
+		section = "extras"
 		-- Forget what the report shows of the past (the arrow's changes, Next stop's looks, the Recalibrate count).
 		add({ text = L["Clear routing report"], icon = "reset", color = "danger", disabled = not (UI.RoutingReport and UI.RoutingReport.AskClear),
 			tip = L["Forgets the arrow's recent changes, Next stop's looks and the Recalibrate count in the routing report. The arrow, the guide and your settings stay as they are."],
 			onClick = function() UI.RoutingReport.AskClear() end }) end
+		section = "extras"
 		-- The flight games (Maps/Arcade.lua): the chosen one, else the first there.
 		local game = ns.Arcade and ns.Arcade.MenuGame()
 		if game then
@@ -205,7 +207,7 @@ ns.UI.GuideFrame.Part(function(GF)
 					onClick = function() if E and E.ResetProgress then E.ResetProgress(reset.everything) end end })
 			end
 		end
-		-- The fork's folds (UI/GuideMenuGroups.lua): the rows tagged above under headers that open and close.
+		-- The fork's More page (UI/GuideMenuGroups.lua): the rows tagged above leave the first level.
 		if GF.GroupMenu then items = GF.GroupMenu(items, button, openMenu) end
 		-- A skin's own entries (Skin API 2, hooks.guideMenu(items, button)): it
 		-- may add, remove or reorder them; the list is made anew at each opening.
