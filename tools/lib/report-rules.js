@@ -82,20 +82,11 @@ const prereqsOf = (id) => {
 	return prereqs.get(id) || { all: [], any: [] };
 };
 
-// The quests a report shows as an offer to take: the arrow's accept, a While you're here "Take" row and an On the way
-// "(take)" row.
+// The quests a report shows as a dungeon pick-up offer: the arrow's accept at guide step -5 (Own.DUNGEON_STEP), whose quest
+// comes from the Codex. A guide's own accept is the guide's word.
 const offersOf = (r) => {
-	const ids = new Set();
-	const grab = (text, re) => {
-		const m = re.exec(text || '');
-		if (m) ids.add(Number(m[1]));
-	};
-	grab(r.arrow && r.arrow.target, /\(accept, quest (\d+)\)/);
-	for (const l of r.lines || []) {
-		if (/^While here: Take /.test(l)) grab(l, /· quest (\d+)\b/);
-		grab(l, /^\s+quest (\d+) \(take\)/);
-	}
-	return [...ids];
+	const m = /\(guide step -5\).*\(accept, quest (\d+)\)/.exec((r.arrow && r.arrow.target) || '');
+	return m ? [Number(m[1])] : [];
 };
 
 const RULES = {
