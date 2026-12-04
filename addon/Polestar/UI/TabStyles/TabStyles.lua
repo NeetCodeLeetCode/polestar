@@ -408,6 +408,9 @@ ns.UI.GuideFrame.Part(function(GF)
 		c.r:SetPoint("TOPLEFT", t, "TOPLEFT", 0, -(tt - bb - px))
 		c.r:SetPoint("BOTTOMLEFT", t, "BOTTOMLEFT", 0, 0)
 		c.r:SetWidth(w)
+		-- The line's own alpha, taken before the line is hidden: its colour's alpha is its texture's (as in cutUnder), so the
+		-- pieces drawn at it first, not at 1 (a solid white line beside the lit tab until the next repaint).
+		if not c.on then c.alpha = select(4, t:GetVertexColor()) end
 		c.on = true
 		t:SetAlpha(0)
 		mirror(t)

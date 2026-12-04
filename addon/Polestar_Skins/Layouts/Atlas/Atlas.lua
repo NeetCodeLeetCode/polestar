@@ -1115,31 +1115,10 @@ local function aimedAt(t, s, g, at)
 end
 
 -- The On the way card's heading names where the work is on the way to (fork): "ON THE WAY  ·  → WITCHWING TALON", the
--- goal in the main route's colour (the arrow's own, Nav.RGB "arrow"), so the card reads "go there, and on the way do
--- this" from the top. The goal is Engine.WayTo's: nil while the arrow leads to the card's own row, a trip, a point or a
--- corpse, and the heading is then "ON THE WAY" alone. A long goal is cut at a word, with "…", to Core.WAY_TO_MAX bytes;
--- a cut that leaves under Core.WAY_TO_MIN, or a word too long to cut, names no goal (a cut goal reads worse than none).
-Core.WAY_TO_MAX, Core.WAY_TO_MIN = 22, 8
-function Core.wayTo()
-	local E = P.Engine
-	local s = E and E.WayTo and E.WayTo()
-	if type(s) ~= "string" or s == "" or s:find("[{|]") then return nil end
-	s = Core.upper(s)
-	if #s <= Core.WAY_TO_MAX then return s end
-	local cut = s:sub(1, Core.WAY_TO_MAX):match("^(.*%S)%s")
-	if not cut or #cut < Core.WAY_TO_MIN then return nil end
-	return cut .. "\226\128\166"
-end
-
--- The heading's text: the card's label, then the goal it leads on to (Core.wayTo).
+-- goal in the main route's colour, so the card reads "go there, and on the way do this" from the top. The words, the cut
+-- and the colour are the Standard window's too (UI.WayHead, UI/OnTheWayList.lua); Atlas sets the goal in capitals.
 function Core.wayHead(label)
-	local to = Core.wayTo()
-	if not to then return label end
-	local N = P.Nav
-	local r, g, b
-	if N and N.RGB then r, g, b = N.RGB("arrow") end
-	if not r then r, g, b = Theme.Color("textDim") end
-	return ("%s  \194\183  |cff%02x%02x%02x\226\134\146 %s|r"):format(label, math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5), to)
+	return P.UI.WayHead(label, Core.upper)
 end
 
 -- While you're here: on its card, its label in caps as the other cards'.
@@ -1152,9 +1131,10 @@ local function hereLook(here, on)
 		if t and t.SetAlpha then t:SetAlpha(on and 0 or 1) end
 	end
 	if not here.Label then return end
+	here.psHeadOwned = on or nil
 	if on then
 		hereFont = nil
-		own._label = own._label or here.Label:GetText()
+		own._label = own._label or here.psWayLabel or here.Label:GetText()
 		capsLabel(here.Label)
 		here.Label:SetText(Core.wayHead(Core.upper(own._label or "")))
 		Core.wayCard = here

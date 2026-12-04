@@ -10,6 +10,10 @@
 --   UI.WayToken() -> token, why   the Theme token the On the way block wears (bar, rule, label, edge): the detour pink, always,
 --                                  with the list on (Course.Look "way", Core/Course/Colour.lua); the accent with it off
 --   UI.WayHeld(v) -> bool          the view is the row the arrow leads to, with Course.Colour saying the arrow is on a line
+--   UI.WayHead(label, fold) -> text    the heading: the label, then "  ·  → GOAL", the goal the work is on the way to
+--                                  (Engine.WayTo), in the main route's colour; the label alone with no goal. fold: a function
+--                                  that sets the goal's name in the layout's case (Atlas's capitals) before it is cut
+--   UI.WayHeading(label) -> text   UI.WayHead with the list on, else the label as it is (the Standard window's panel)
 --   UI.WayMark(row, v)             the row the arrow leads to wears the detour colour's stripe, taken by itself or clicked
 --                                  (UI.WayHeld; v nil: a row of another kind)
 
@@ -17,6 +21,9 @@ local ADDON, ns = ...
 local UI, L, W = ns.UI, ns.L, ns.Widgets
 
 local STRIPE = 3
+-- A long goal is cut at a word, with "…", to WAY_TO_MAX bytes; a cut that leaves under WAY_TO_MIN, or a word too long to cut,
+-- names no goal (a cut goal reads worse than none).
+local WAY_TO_MAX, WAY_TO_MIN = 22, 8
 
 local function on() return ns.Fork ~= nil and ns.Fork.On("onTheWayList") end
 
@@ -58,4 +65,31 @@ function UI.WayMark(row, v)
 		row.psWayStripe = t
 	end
 	row.psWayStripe:SetShown(held)
+end
+
+-- The goal the work is on the way to, cut to fit, or nil: Engine.WayTo is nil while the arrow leads to the panel's own row, a
+-- trip, a point or a corpse (the heading then names no goal).
+local function wayGoal(fold)
+	local E = ns.Engine
+	local s = E and E.WayTo and E.WayTo()
+	if type(s) ~= "string" or s == "" or s:find("[{|]") then return nil end
+	if fold then s = fold(s) end
+	if #s <= WAY_TO_MAX then return s end
+	local cut = s:sub(1, WAY_TO_MAX):match("^(.*%S)%s")
+	if not cut or #cut < WAY_TO_MIN then return nil end
+	return cut .. "\226\128\166"
+end
+
+function UI.WayHead(label, fold)
+	local to = wayGoal(fold)
+	if not to then return label end
+	local N = ns.Nav
+	local r, g, b
+	if N and N.RGB then r, g, b = N.RGB("arrow") end
+	if not r then r, g, b = ns.Theme.Color("textDim") end
+	return ("%s  \194\183  |cff%02x%02x%02x\226\134\146 %s|r"):format(label, math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5), to)
+end
+
+function UI.WayHeading(label)
+	return on() and UI.WayHead(label) or label
 end

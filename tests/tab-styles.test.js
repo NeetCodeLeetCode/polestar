@@ -373,3 +373,26 @@ emit({ count = copy.parts.nav.Steps.Count:GetText(), side = copy.parts.tabSide ~
 	assert.equal(typeof out.count, 'string');
 	assert.equal(out.side, true);
 });
+
+// The window's left line is cut beside the lit tab of the side strip and drawn again as two pieces. A texture's alpha is
+// its colour's, so the cut has to take the line's own alpha before it hides the line: the pieces were drawn at alpha 1,
+// a solid white line down the window's side, until the next repaint.
+test('the left line cut beside the side strip is drawn again at the line\'s own alpha, not at 1', () => {
+	const script = SCRIPT.replace(/Polestar\.Set\("guideWindow\.tabStyle", "edge"\); draw\(\)[\s\S]*$/, `
+local left = F.psBorder[3]
+local own = select(4, left:GetVertexColor())
+Polestar.Set("guideWindow.tabStyle", "strip"); draw()
+local pieces = {}
+for _, r in ipairs({ F:GetRegions() }) do
+	if r ~= left and r:IsShown() and r:GetObjectType() == "Texture" and r:GetDrawLayer() == left:GetDrawLayer() and r:GetWidth() == left:GetWidth() then
+		local cr, cg, cb, ca = r:GetVertexColor()
+		if cr == 1 and cg == 1 and cb == 1 and r:GetAlpha() ~= 0 and r:GetHeight() == 0 then pieces[#pieces + 1] = ca end
+	end
+end
+emit({ own = own, cut = left:GetAlpha(), pieces = pieces })`);
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script }).emitted;
+	assert.ok(out.own > 0 && out.own < 1, `the line has an alpha of its own: ${out.own}`);
+	assert.equal(out.cut, 0, 'the whole line is hidden beside the lit tab');
+	assert.ok(out.pieces.length >= 2, `two pieces stand for it: ${JSON.stringify(out)}`);
+	for (const a of out.pieces) assert.equal(a, out.own, `a piece at the line's own alpha: ${JSON.stringify(out)}`);
+});
