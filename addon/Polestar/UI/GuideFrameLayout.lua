@@ -606,16 +606,25 @@ ns.UI.GuideFrame.Part(function(GF)
 		return top * uiScale / scale - bottom
 	end
 
-	-- The grip sits on the edge that moves while it drags the height (Fixed or
-	-- Automatic): the bottom-right corner, or with Grow upward just over the
-	-- top-right one, clear of the header's menu button. Under Follows the step
-	-- it sets the width alone and keeps the corner, Grow upward or not: over
-	-- the top it was where no one looks for it, and the corner moved the window.
+	-- Whether the grip drags the height. The live window's does under Fixed and
+	-- Automatic, and under Follows the step (the default), where it sets the
+	-- height the window grows to (ui.maxHeight) and the goals take the room
+	-- before anything else. Follows the step with Grow upward keeps the grip in
+	-- the corner to set the width alone: over the top edge it was where no one
+	-- looks for it, and the corner moved the window. One rule for the drag
+	-- (GuideFrameWindow.lua) and for where the grip stands (GF.PlaceGrip).
+	function GF.GripDragsHeight()
+		if not GF.live then return false end
+		return ns.Get("ui.heightMode") ~= "fit" or not ns.Get("ui.growUp")
+	end
+
+	-- The grip sits on the edge that moves while it drags the height: the
+	-- bottom-right corner, or with Grow upward just over the top-right one,
+	-- clear of the header's menu button.
 	function GF.PlaceGrip()
 		local grip = GF.grip
 		if not grip then return end
-		local mode = ns.Get("ui.heightMode")
-		local up = ns.Get("ui.growUp") and (mode == "fixed" or mode == "auto")
+		local up = ns.Get("ui.growUp") and GF.GripDragsHeight()
 		grip:ClearAllPoints()
 		grip:SetPoint("BOTTOMRIGHT", F, up and "TOPRIGHT" or "BOTTOMRIGHT", -1, 1)
 		grip.Icon:SetTexCoord(0, 1, up and 1 or 0, up and 0 or 1)
