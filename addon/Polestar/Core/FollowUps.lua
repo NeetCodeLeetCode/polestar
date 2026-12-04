@@ -112,3 +112,7 @@ function FollowUps.Tell(q, title)
 	if not title or title == "" then title = tostring(q) end
 	ns.Notice(L["Took %s: it follows the quest you just handed in, and the guide does not take it."]:format(ns.Quoted(title)))
 end
+
+-- A follow-up is Polestar's own offer: the accept allow list takes it only where the shared offer rule (Lookup.OfferBlock)
+-- agrees too, and with its gate (a quest skipped by hand, a full log).
+ns.AcceptAllow.Feed("followUp", function(q) return FollowUps.Wants(q) end, { offer = true })

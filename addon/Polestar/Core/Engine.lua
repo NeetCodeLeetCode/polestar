@@ -24803,7 +24803,8 @@ function Own.hereWants(questID, kind)
 	return false
 end
 
-function Engine.WantsQuest(verb, questID, span)
+-- guidesOnly: leave the accept allow list's other feeds out (a trip, a follow-up), as the guide's own word.
+function Engine.WantsQuest(verb, questID, span, guidesOnly)
 	if not questID then return false end
 	if not player then refreshPlayer() end
 	-- The live step after what just happened: a hand-in that finished the step
@@ -24819,7 +24820,7 @@ function Engine.WantsQuest(verb, questID, span)
 	end
 	useActive()
 	if not found and (verb == "turnin" or verb == "direct") then found = Own.hereWants(questID, "turnin") end
-	if not found and verb == "accept" then found = ns.AcceptAllow.Wants(questID) end
+	if not found and verb == "accept" and not guidesOnly then found = ns.AcceptAllow.Wants(questID) end
 	return found
 end
 
