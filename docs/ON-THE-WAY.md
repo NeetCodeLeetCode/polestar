@@ -26,6 +26,19 @@ The line under each row says how the route meets it:
 
 A line with words of its own (a stranded hand-in, a pick-up for a later guide) keeps them.
 
+## What to do with a row
+
+The line under each row starts with a word that says what to do with the row. The compact window keeps this line. One function reads the planner's answer: `WayVerdict.Of` (`Core/WayVerdict.lua`). It adds no new number.
+
+| Line | When | The row's tooltip adds |
+|---|---|---|
+| Now · the arrow leads here | The arrow leads to the row, taken by itself or by a click. | Finish it before you move on. |
+| If passing · +120 s | The work is near the path, but the planner does not stop for it. A wide objective says it too. | Do it only if you walk past it, then keep going to the goal. |
+| Later · after Marshal McBride · +8 s | The work fits after one of the guide's next stops. | Leave it for now. |
+| (the old words) | The row is off the route (dimmed), has words of its own, or the planner did not weigh it. | |
+
+The seconds are the ones the planner counted, walking and work together. The tooltip ends with them ("About 120 s."). Its next line says that the guide's later step does the work too, and that the step is shorter or skipped when the work is done on the way. Now wears the On the way colour. The other words are muted. A word at the row's right end made the quest name wrap, so the word starts the line under the row instead. The words ride on the `fork.onTheWayList` switch. The routing report names the word of each row ("the row says ..."), and the scenario rule `row-verdict-agrees` checks it.
+
 ## One answer for every surface
 
 The arrow's own planner gives each line one answer (`Own.hereWay`, PR 142). It sets `e.way` to "now", "later" or "off", with the seconds the line adds and its leg. The poll weighs the lines also when Take nearby objectives is off, so the list always has an answer. The arrow, the list, the routing report and the scenario kit all read this answer.
@@ -60,7 +73,8 @@ While the guide window is open, the held line is the list's first row, with a st
 
 - `Core/StopPlanner.lua`: `Plan.leg` and `Plan.legSecs`, each stop's cheapest leg.
 - `Core/Engine.lua`: `Own.hereWay`, `Own.wayList`, `Own.wayRank`, `Own.waySub`, `Own.wayHides`, `Engine.ListHoldsArrow`.
-- `UI/OnTheWayList.lua`: the panel's name, `UI.WayNames` and the held row's stripe.
+- `Core/WayVerdict.lua`: `WayVerdict.Of`, the word of a row.
+- `UI/OnTheWayList.lua`: the panel's name, `UI.WayNames`, the held row's stripe, `UI.WayVerdict` and `UI.WayLine`.
 - `UI/GuideFrameHere.lua`, `UI/WhileHere.lua`, `Nav/Layers.lua`: one call each into `UI/OnTheWayList.lua`.
 
 ## Look and motion

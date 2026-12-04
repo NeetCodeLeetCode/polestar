@@ -42,6 +42,7 @@
 	<Script file="ChainValue.lua"/>
 	<Script file="OnTheWay.lua"/>
 	<Script file="Detour.lua"/>
+	<Script file="WayVerdict.lua"/>
 	<Script file="FlightHold.lua"/>
 	<Script file="Busy.lua"/>
 	<Script file="Hands.lua"/>

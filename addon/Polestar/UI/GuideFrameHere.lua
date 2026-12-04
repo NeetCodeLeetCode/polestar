@@ -196,7 +196,9 @@ ns.UI.GuideFrame.Part(function(GF)
 			r.Icon:SetTexture(Theme.VerbIcon(v.here == "turnin" and "turnin" or v.t))
 			UI.SetCounted(r.Text, v.here ~= "work" and UI.HereText(v) or UI.GoalLine(v, nil, true))
 			r.Sub:SetText(UI.HereStep(v))
-			r.Sub:SetShown(not tight)
+			-- The On the way list's line says what to do with the row (UI.WayLine): it is the list's point, so the compact
+			-- window keeps it, as it keeps a timer row's line.
+			r.Sub:SetShown(not tight or (UI.WayLine ~= nil and UI.WayLine(v) ~= nil))
 			-- A gathering spot's line while the minimap tracks its profession's nodes (Engine's `tracking`): a chip,
 			-- made on the first such line (psChip).
 			if v.tracking and not tight then
@@ -339,6 +341,10 @@ ns.UI.GuideFrame.Part(function(GF)
 			local v = self.psView
 			if not v then return end
 			local lines = { UI.HereStep(v, true) }
+			-- What to do with the row comes first (UI.WayVerdict): stop for it, do it if you pass, or leave it for later.
+			local word, token, tip
+			if UI.WayVerdict then word, token, tip = UI.WayVerdict(v) end
+			if word then table.insert(lines, 1, { word .. ": " .. tip, Theme.Color(token) }) end
 			if v.tracking then lines[#lines + 1] = L["Tracking is on: your minimap shows the ones that are up."] end
 			local new = (v.here == "turnin" or v.here == "take") and ns.NewQuests and ns.NewQuests.TooltipText(v.quest)
 			if new then lines[#lines + 1] = { new, Theme.Accent() } end

@@ -244,6 +244,30 @@ SCN.rule("list-in-walking-order",
 		end
 	end)
 
+-- What a row tells the player to do (Core/WayVerdict.lua) is the planner's answer in one word: the row the arrow holds says
+-- "now" and no other row does; a line on the way that the arrow does not hold says "pass"; a line on a later leg says
+-- "later"; a line off the route or not weighed says nothing. The row "now" for a line the arrow only passes is the
+-- Barrens report of 2026-12-04 turned round: two rows on the way, over the limit, with no word that said "keep walking".
+local function verdictWant(r)
+	if r.held then return "now" end
+	if r.way == "off" then return "off" end
+	if r.way == "later" then return "later" end
+	if r.way == "now" or r.wide then return "pass" end
+	return "none"
+end
+SCN.rule("row-verdict-agrees",
+	"a row of the On the way list says Now only while the arrow holds it, and its other words follow the planner's place for it",
+	function(f)
+		for i, r in ipairs(f.rows or {}) do
+			if r.verdict then
+				local want = verdictWant(r)
+				if r.verdict ~= want then
+					return ("row %d (%s, leg %d, %s) says %s, the planner's answer is %s"):format(i, r.way, r.leg, r.held and "held" or "not held", r.verdict, want)
+				end
+			end
+		end
+	end)
+
 -- A line of the list the arrow holds (f.held.way: the poll weighed it) is the list's first row while the list shows
 -- rows (on a flight the lines wait, hidden), so the arrow and the list agree. Only one row is ever the held one.
 SCN.rule("arrow-line-is-a-row",
