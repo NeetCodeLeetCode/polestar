@@ -2135,7 +2135,18 @@ local function layoutStack(parts)
 		if closedOn.along == step then
 			s.along:Hide()
 		else
-			fold("along", s.along, function() closedOn.along = step relay() end, s.along.Label, #alongRowList(s.along))
+			-- A block that holds Still to do rows stays shut until something real changes (UI.StillHush, one rule for both layouts):
+			-- a quest it did not hold, or one that became worth the trip. A block of Along the way rows closes for the step.
+			fold("along", s.along, function()
+				local Hush = P.UI and P.UI.StillHush
+				if Hush and Hush.Has() and Hush.Close() then
+					local G = P.UI.GuideFrame
+					if G and G.Update then G.Update() end
+				else
+					closedOn.along = step
+				end
+				relay()
+			end, s.along.Label, #alongRowList(s.along))
 		end
 	end
 	local optional = layoutOptional(stack, window, step)

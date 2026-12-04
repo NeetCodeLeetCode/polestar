@@ -46,6 +46,7 @@ const run = (script, addons = ['Polestar']) => runAddon({ stubs: ['stub_world.lu
 
 test('Standard: the heading says Still to do, so a row ends in a short verdict and does not say it again', () => {
 	const out = run(`
+Polestar.UI.StillHush.Toggle() -- the rows not worth the trip are folded by default (tests/still-to-do-quiet.test.js)
 draw()
 local along = GF.parts and GF.parts.along or T.GuideParts().along
 emit({ label = along.Label:GetText(), rows = rows(along) })`);

@@ -2194,6 +2194,12 @@ GF.Part(function(GF)
 			local E = Engine()
 			-- A quest's row (psQuest): a middle-click shows it in the quest log, a shift-click links it in chat (#2545).
 			if ns.QuestRowClick and ns.QuestRowClick(self.psQuest, button) then return end
+			-- The fold's line: the rows not worth the trip show or fold (UI.StillHush).
+			if self.psMore then
+				UI.StillHush.Toggle()
+				GF.Update()
+				return
+			end
 			-- The finished quests no open route hands in (RoutePlan.Carried):
 			-- their list, with who takes each and a hand-in guide.
 			if self.psCarried then
@@ -2231,6 +2237,9 @@ GF.Part(function(GF)
 				if self.psWorth then
 					lines[#lines + 1] = { string.format(L["About %d min there and back with its work. It pays %.1f times the XP a minute of your route. %.1f times or more is worth the trip, and the word holds until it falls a little below that."], math.max(1, math.floor((self.psTripSecs or 0) / 60 + 0.5)), self.psWorth, ns.Bar.LEAVE), Theme.Color("textDim") }
 				end
+			end
+			if self.psMore then
+				lines[#lines + 1] = { L["The route ahead pays more than these. Click to list or fold them."], Theme.Color("textDim") }
 			end
 			if self.psCarried then
 				lines[#lines + 1] = { L["The route ahead never hands these in. Click to see who takes each, with a guide there."], Theme.Color("textDim") }
@@ -2914,38 +2923,65 @@ GF.Part(function(GF)
 		-- ones stay in the menu's Hand in finished quests.
 		local stillToDo = GF.KindHas("stillToDo", "stillToDo")
 		-- First the quests an update left behind the player (Engine.GetBehind):
-		-- "Still to do: <quest>, back in <zone>, 240 yd".
+		-- "Still to do: <quest>, back in <zone>, 240 yd". Each one's verdict (fork.worthIt) first: a row not worth the trip
+		-- folds into one line (UI.StillHush.Split) and a close of the block holds until something real changes.
+		local Hush = UI.StillHush
 		local back = 0
-		local behindRows = {}
+		local behindRows, items, entries = {}, {}, {}
 		for _, b in ipairs(stillToDo and E.GetBehind and E.GetBehind() or {}) do
-			if n < ALONG_MAX then
+			local verdict, token = UI.StillVerdict(b.worth, b.quest)
+			entries[#entries + 1] = { b = b, verdict = verdict, token = token, notWorth = token == "textMuted" }
+			items[#items + 1] = Hush.Item("b" .. b.quest, token == "success")
+		end
+		-- The finished quests no open route hands in (RoutePlan.Carried). The player's own quest log: the live window's row only.
+		-- Off with the quest log notices too (guideWindow.questLogNotices, #4112).
+		local carried = stillToDo and GF.On("questLogNotices") and GF.live and ns.RoutePlan and ns.RoutePlan.Carried()
+		for i = 1, carried and #carried or 0 do items[#items + 1] = Hush.Item("c" .. i, false) end
+		local hidden, why = Hush.Check(items)
+		if hidden then
+			along:Hide()
+			return
+		end
+		local shown, folded = Hush.Split(entries, Hush.Open())
+		for _, e in ipairs(entries) do
+			local b = e.b
+			if n < ALONG_MAX and (Hush.Open() or not e.notWorth) then
 				n, back = n + 1, back + 1
 				local r = alongRow(n)
 				local where = b.zone and (b.yards and string.format(L["back in %s, %s"], b.zone, ns.FormatDistance(b.yards)) or string.format(L["back in %s"], b.zone)) or nil
 				local quest = ns.Quoted(b.title or (L["Quest"] .. " " .. b.quest))
-				r.psStep, r.psGoal, r.psTitle, r.psPin, r.psBehind, r.psQuest = nil, nil, b.title, nil, b.quest, b.quest
+				r.psStep, r.psGoal, r.psTitle, r.psPin, r.psBehind, r.psQuest, r.psMore = nil, nil, b.title, nil, b.quest, b.quest, nil
 				r.psPlace, r.psCarried = true, nil
 				-- Its facts, for a layout that lays the row out its own way.
 				-- Whether the trip back pays more than the route ahead (fork.worthIt, Engine Own.tripWorth).
-				local verdict, token = UI.StillVerdict(b.worth, b.quest)
 				r.psWorth, r.psTripSecs = b.worth, b.tripSecs
-				r.psFacts = { quest = quest, zone = b.zone, yards = b.yards, verdict = verdict, verdictToken = token }
+				r.psFacts = { quest = quest, zone = b.zone, yards = b.yards, verdict = e.verdict, verdictToken = e.token }
 				r.Icon:SetTexture(Theme.VerbIcon("turnin"))
-				behindRows[#behindRows + 1] = { row = r, quest = quest, where = where, verdict = verdict, token = token }
+				behindRows[#behindRows + 1] = { row = r, quest = quest, where = where, verdict = e.verdict, token = e.token }
 				r:Show()
 			end
 		end
-		-- Then, in one row, the finished quests no open route hands in
-		-- (RoutePlan.Carried): "3 finished quests to hand in elsewhere (410 XP)";
-		-- a click lists them (UI/QuestRoom.lua, "carried"). The player's own
-		-- quest log: the live window's row only. Off with the quest log notices
-		-- too (guideWindow.questLogNotices, #4112).
-		local carried = stillToDo and GF.On("questLogNotices") and GF.live and ns.RoutePlan and ns.RoutePlan.Carried()
+		-- Rows not worth the trip, in one line (a click lists them, a click again folds them).
+		local notWorth = 0
+		for _, e in ipairs(entries) do if e.notWorth then notWorth = notWorth + 1 end end
+		if notWorth > 0 and n < ALONG_MAX then
+			n, back = n + 1, back + 1
+			local r = alongRow(n)
+			local text = Hush.FoldText(notWorth, shown)
+			r.psStep, r.psGoal, r.psTitle, r.psPin, r.psBehind, r.psQuest, r.psMore = nil, nil, L["Not worth the trip"], nil, nil, nil, true
+			r.psPlace, r.psCarried, r.psWorth = nil, nil, nil
+			r.psFacts = { text = text }
+			r.Icon:SetTexture(Theme.VerbIcon("turnin"))
+			r.Text:SetText(text)
+			r:Show()
+		end
+		-- Then, in one row, the finished quests no open route hands in (RoutePlan.Carried): "3 finished quests to hand in
+		-- elsewhere (410 XP)"; a click lists them (UI/QuestRoom.lua, "carried").
 		if carried and #carried > 0 and n < ALONG_MAX then
 			n, back = n + 1, back + 1
 			local r, xp = alongRow(n), 0
 			for _, c in ipairs(carried) do xp = xp + (c.xp or 0) end
-			r.psStep, r.psGoal, r.psTitle, r.psPin, r.psBehind, r.psQuest = nil, nil, L["Finished quests you're still carrying"], nil, nil, nil
+			r.psStep, r.psGoal, r.psTitle, r.psPin, r.psBehind, r.psQuest, r.psMore = nil, nil, L["Finished quests you're still carrying"], nil, nil, nil, nil
 			r.psPlace, r.psCarried = nil, true
 			r.Icon:SetTexture(Theme.VerbIcon("turnin"))
 			local text = #carried == 1 and L["1 finished quest to hand in elsewhere"] or string.format(L["%d finished quests to hand in elsewhere"], #carried)
@@ -2982,7 +3018,7 @@ GF.Part(function(GF)
 				if not s.untilStep or (untilStep and untilStep ~= s.untilStep) then mixed = true end
 				untilStep = untilStep or s.untilStep
 				local r = alongRow(n)
-				r.psStep, r.psGoal, r.psTitle, r.psPin, r.psBehind, r.psQuest = e.step, gv.index, s.title or UI.GoalLine(gv), e.pin, nil, gv.quest
+				r.psStep, r.psGoal, r.psTitle, r.psPin, r.psBehind, r.psQuest, r.psMore = e.step, gv.index, s.title or UI.GoalLine(gv), e.pin, nil, gv.quest, nil
 				r.psPlace, r.psCarried, r.psFacts = e.place, nil, nil
 				r.Icon:SetTexture(Theme.VerbIcon(gv.t))
 				UI.SetCounted(r.Text, UI.GoalLine(gv))
@@ -3000,7 +3036,10 @@ GF.Part(function(GF)
 			end
 			e.row.Text:SetText(e.verdict and (text .. " \194\183 " .. UI.StillVerdictText(e.verdict, e.token)) or text)
 		end
-		along.Label:SetText(back == n and L["Still to do"] or (untilStep and not mixed) and string.format(L["Along the way, until step %d"], UI.StepNo(untilStep, E)) or L["Along the way"])
+		local label = back == n and L["Still to do"] or (untilStep and not mixed) and string.format(L["Along the way, until step %d"], UI.StepNo(untilStep, E)) or L["Along the way"]
+		-- A block that came back after a close says why, until the player closes it again (UI.StillHush).
+		if why and back > 0 then label = label .. "  \194\183  " .. why end
+		along.Label:SetText(label)
 		along:SetShown(n > 0)
 	end
 
