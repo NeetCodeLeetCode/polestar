@@ -9028,6 +9028,28 @@ local function goalWorld(goal)
 	return w[1], w[2], w[3]
 end
 
+-- The world point the arrow leads to for a goal done at one NPC or object (a hand-in, a pick-up): the spot it picks
+-- among the NPC's spawn records (posOf), else the goal's own point. A planner or the On the way list that measures
+-- such a line must measure to this point, not to goal.x, goal.y: an NPC with several spawn places weighed to one point
+-- by the list and led to another by the arrow made the list drop the line the arrow had taken (a reversal of the arrow,
+-- calm run to level 60). -> continent, x, y
+function Own.leadWorld(goal)
+	local spots = goal.spots
+	if spots and #spots > 1 and Own.onePlace(goal) then
+		local s = Spots.get(goal)
+		if s then
+			local w = Spots.world[s]
+			if w == nil then
+				local sc, wx, wy = Compat().MapToWorld(goal.map, s.x, s.y, goal.f)
+				w = sc and { sc, wx, wy } or false
+				Spots.world[s] = w
+			end
+			if w then return w[1], w[2], w[3] end
+		end
+	end
+	return goalWorld(goal)
+end
+
 -- Field goals: work done out at a place, where a step can hold several
 -- (Garren's Haunt: the Graverobbers, the Mongrels, the Doom Weed). With two
 -- or more open, the arrow plans the remaining independent work instead of
@@ -18601,7 +18623,7 @@ function Own.hereDistance(e, c, px, py)
 		if seen and not (best and best <= Own.HERE_SEEN) then best = Own.HERE_SEEN end
 		return best
 	end
-	local gc, gx, gy = goalWorld(goal)
+	local gc, gx, gy = Own.leadWorld(goal)
 	if gc ~= c then return nil end
 	local d = ((gx - px) ^ 2 + (gy - py) ^ 2) ^ 0.5
 	e.detour = Own.hereDetour(c, px, py, gx, gy, d, Own.autoGoal ~= nil and goal == Own.autoGoal)
@@ -19515,7 +19537,7 @@ function Own.hereWorkPlace(e, c, px, py)
 	if w then
 		gc, gx, gy = w[1], w[2], w[3]
 	else
-		gc, gx, gy = goalWorld(e.goal)
+		gc, gx, gy = Own.leadWorld(e.goal)
 	end
 	if gc ~= c then return nil end
 	if e.kind ~= "work" or not px then return gx, gy end
