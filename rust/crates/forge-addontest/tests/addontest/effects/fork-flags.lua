@@ -38,6 +38,7 @@ return {
 		["fork.passedWork"] = { probe = on("passedWork") },
 		["fork.sharedWork"] = { probe = on("sharedWork") },
 		["fork.worthIt"] = { probe = on("worthIt") },
+		["fork.bestSettings"] = { probe = on("bestSettings") },
 		["fork.onTheWayToast"] = { probe = on("onTheWayToast") },
 		-- The panel's name: "On the way" with the switch on, "While you're here" with it off (UI/OnTheWayList.lua).
 		["fork.onTheWayList"] = { probe = function() return Polestar.UI.WayLabel() end },
@@ -80,6 +81,10 @@ return {
 		["fork.bankWarn"] = { probe = on("bankWarn") },
 		["fork.killMark"] = { probe = on("killMark") },
 		["fork.killPing"] = { probe = on("killPing") },
+		-- Best settings: pressed, Autopilot is on and the live order is off.
+		["My features:Best settings"] = { press = true, prepare = function() Polestar.Set("fork.liveOrder", true) end,
+			probe = function() return { Polestar.FastestXP.On(), Polestar.Fork.On("liveOrder") } end,
+			cleanup = function() Polestar.Set("behavior.fastestXp", false) end },
 		["My features:All my features off"] = { press = true, probe = count },
 		["My features:Back to the defaults"] = { press = true, prepare = function() Polestar.Set("fork.routePicks", false) end, probe = count },
 	},

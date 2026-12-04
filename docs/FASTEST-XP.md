@@ -20,6 +20,20 @@ A lever with `hardcore = "leave"` is not written on a Hardcore character.
 A key that no module registers is passed over.
 `tests/fastest-xp.test.js` names a lever whose key no module registers.
 
+## Best settings
+
+The My features page has a Best settings row in "Routing and arrow", behind the switch `fork.bestSettings`.
+If Autopilot is off, the row turns it on, which writes every lever. If Autopilot is on, the row writes every lever again
+over a change you made by hand. Both ways are the commands `/polestar autopilot on` and `restore` (`FX.Best`).
+
+`FX.LEVERS` is the one table of the best-time mix. Change a value there and nowhere else.
+The mix leaves `fork.liveOrder` off. It turns on the next stop, the On the way list, shared kills, the toast, the
+worth-it rows and the land speed.
+The step reorder (`behavior.stepReorder`) stays on. The ablation of 2026-12-03 found it costs 0.43% at level 60, in 8 of 8
+starts. If its lever is false, six scenario tests fail: the bears on the way, a calm run, the radius, the camp evening,
+real-data evenings and the speed budget. Change it only with new sim proof and those tests updated.
+The order by XP (`behavior.stepReorderXp`) works only while the step reorder or the live order is on.
+
 `behavior.routeAdvice` is a lever: the cards of docs/ROUTE-ADVICE.md come on with the mode.
 
 Autopilot asks fewer questions: the route decides and the screen informs.
