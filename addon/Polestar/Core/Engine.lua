@@ -13041,7 +13041,7 @@ local function evaluateLoaded(active)
 			if own and own.pin == pin then
 				-- Through the reorder's own hand-back, so the Course door logs it and a planner that holds the arrow refuses it.
 				own.why = "went back to the live step: the step shown was done"
-				Own.orderRelease(false)
+				Own.orderRelease(false, true)
 			end
 			if pin == shown then pin = nextOpen(pin, (computed and computed > pin) and computed or nil) end
 			pinDone = pin and stepDone(pin) or nil
@@ -20810,10 +20810,12 @@ function Own.liveFill(Order, c)
 end
 
 -- Back to the live step: the step this module showed goes, the plan with it.
-function Own.orderRelease(cool)
+function Own.orderRelease(cool, keepRest)
 	local st = Own.orderOf()
 	local was = st.pin
-	st.pin, st.plan, st.min, st.rest, st.lead = nil, nil, nil, nil, nil
+	-- keepRest: the step it showed was done; the steps still to do keep the order it was going by (Order.keep).
+	st.pin, st.plan, st.min, st.lead = nil, nil, nil, nil
+	if not keepRest then st.rest = nil end
 	if cool then
 		-- Handed back for a walk away: nothing is taken for REST_SECS, and the step walked away from stays out until the
 		-- live step changes (the Course's "step" rest).
