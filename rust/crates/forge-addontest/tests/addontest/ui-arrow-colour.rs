@@ -210,3 +210,31 @@ fn a_clicked_row_says_clear_it_now_and_the_guides_goal_says_only_if_passing_or_n
 	assert_eq!(out[2]["pass"], 1, "the vermin stay in the list as work to do if passing: {out:?}");
 	assert_eq!(out[2]["note"], "Only if passing", "{out:?}");
 }
+
+// The On the way heading names no goal while the arrow leads to a line (Engine.WayTo is nil: the row says where the arrow goes),
+// and the Now row goes on to the guide's goal (Engine.WayNext), which the arrow comes back to. Both read the guide's own goal,
+// so they agree with the arrow once it is on the goal. The report that asked (2026-12-04): "Now, the arrow leads here" did not
+// say where the arrow went after it.
+#[test]
+fn the_now_row_goes_on_to_the_guides_goal_and_the_heading_names_none_while_the_arrow_is_on_a_line() {
+	let out = run(r#"
+		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
+		local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+		local function lead()
+			for _, r in ipairs(Polestar.UI.GuideFrame.here.Rows) do
+				if r:IsShown() and r.psView and r.psView.wayLead then return plain(r.Sub:GetText()) end
+			end
+			return false
+		end
+		emit({ at = "arrow on the line", owner = Polestar.Course.Owner(), to = E.WayTo() or false, next = E.WayNext() or false, lead = lead() })
+		E.AimGoal(1, 1); stub.advance(1.2)
+		emit({ at = "arrow on the goal", owner = Polestar.Course.Owner(), to = E.WayTo() or false, next = E.WayNext() or false })"#);
+	assert_eq!(out[0]["owner"], "took", "{out:?}");
+	assert_eq!(out[0]["to"], false, "the heading names no goal while the arrow is on the line: {out:?}");
+	let next = out[0]["next"].as_str().expect("a goal to go on to");
+	let lead = out[0]["lead"].as_str().expect("the row the arrow leads to");
+	assert!(lead.starts_with("Now · then ") && lead.ends_with(next), "the Now row goes on to {next}: {out:?}");
+	assert_eq!(out[1]["owner"], "guide", "{out:?}");
+	assert_eq!(out[1]["to"], out[1]["next"], "on the goal the heading and the row read one name: {out:?}");
+	assert_eq!(out[1]["next"], out[0]["next"], "the goal does not change with the arrow: {out:?}");
+}

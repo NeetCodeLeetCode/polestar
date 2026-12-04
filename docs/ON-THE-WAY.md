@@ -32,12 +32,12 @@ The line under each row starts with a word that says what to do with the row. Th
 
 | Line | When | The row's tooltip adds |
 |---|---|---|
-| Now · the arrow leads here | The arrow leads to the row, taken by itself or by a click. | Finish it before you move on. |
+| Now · then -> Vrang Wildgore | The arrow leads to the row, taken by itself or by a click. The line names the guide's own goal it goes on to (`Engine.WayNext`). With no goal to name it says "the arrow leads here". | Finish it before you move on. |
 | If passing · +120 s | The work is near the path, but the planner does not stop for it. A wide objective says it too. | Do it only if you walk past it, then keep going to the goal. |
 | Later · on the way to Marshal McBride · +8 s | The work fits on a later leg, before that guide stop. | Leave it for now. |
 | (the old words) | The row is off the route (dimmed), has words of its own, or the planner did not weigh it. | |
 
-The seconds are the ones the planner counted, walking and work together. The tooltip ends with them ("About 120 s."). Its next line says that the guide's later step does the work too, and that the step is shorter or skipped when the work is done on the way. Now wears the On the way colour. The other words are muted. A word at the row's right end made the quest name wrap, so the word starts the line under the row instead. The words ride on the `fork.onTheWayList` switch. The routing report names the word of each row ("the row says ..."), and the scenario rule `row-verdict-agrees` checks it.
+The seconds are the ones the planner counted, walking and work together. The tooltip ends with them ("About 120 s."). Its next line says that the guide's later step does the work too, and that the step is shorter or skipped when the work is done on the way. Now wears the On the way colour. The heading names no goal while the arrow is on a row, because the Now line already says where the arrow goes next. The heading names the goal when the arrow is on the goal itself. The other words are muted. A word at the row's right end made the quest name wrap, so the word starts the line under the row instead. The words ride on the `fork.onTheWayList` switch. The routing report names the word of each row ("the row says ..."), and the scenario rule `row-verdict-agrees` checks it.
 
 ## The note under the arrow
 
