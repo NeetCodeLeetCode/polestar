@@ -2228,6 +2228,9 @@ GF.Part(function(GF)
 			if self.psBehind then
 				lines[#lines + 1] = { L["You carry this quest; the update moved what is left of it before your place in the guide."], Theme.Color("textDim") }
 				lines[#lines + 1] = { L["Right-click to skip or abandon it."], Theme.Color("textDim") }
+				if self.psWorth then
+					lines[#lines + 1] = { string.format(L["About %d min there and back with its work. It pays %.1f times the XP a minute of your route; 1.5 times or more is worth the trip."], math.max(1, math.floor((self.psTripSecs or 0) / 60 + 0.5)), self.psWorth), Theme.Color("textDim") }
+				end
 			end
 			if self.psCarried then
 				lines[#lines + 1] = { L["The route ahead never hands these in. Click to see who takes each, with a guide there."], Theme.Color("textDim") }
@@ -2922,9 +2925,13 @@ GF.Part(function(GF)
 				r.psStep, r.psGoal, r.psTitle, r.psPin, r.psBehind, r.psQuest = nil, nil, b.title, nil, b.quest, b.quest
 				r.psPlace, r.psCarried = true, nil
 				-- Its facts, for a layout that lays the row out its own way.
-				r.psFacts = { quest = quest, zone = b.zone, yards = b.yards }
+				-- Whether the trip back pays more than the route ahead (fork.worthIt, Engine Own.tripWorth).
+				local verdict = b.worth and (b.worth >= ns.Bar.LEAVE and string.format(L["worth the trip, %.1fx your route"], b.worth) or L["not worth the trip"]) or nil
+				r.psWorth, r.psTripSecs = b.worth, b.tripSecs
+				r.psFacts = { quest = quest, zone = b.zone, yards = b.yards, verdict = verdict }
 				r.Icon:SetTexture(Theme.VerbIcon("turnin"))
-				r.Text:SetText(where and string.format(L["Still to do: %s, %s"], quest, where) or string.format(L["Still to do: %s"], quest))
+				local text = where and string.format(L["Still to do: %s, %s"], quest, where) or string.format(L["Still to do: %s"], quest)
+				r.Text:SetText(verdict and (text .. " \194\183 " .. verdict) or text)
 				r:Show()
 			end
 		end

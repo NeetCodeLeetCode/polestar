@@ -1162,33 +1162,34 @@ fn the_on_the_way_card_names_the_guides_goal_and_nothing_while_the_arrow_is_else
 	assert_eq!(out, vec![json!(["Young Wolf", [V, "none"], "none"])]);
 }
 
-// The worth-it bar (fork.worthIt, Own.worthBar): off-route work is worth the walk when it scores 1.5 times the route's own
-// XP a minute (Own.routeRate: the XP the guide's next steps hand in over the minutes of their walk and work). Here the
-// route hands in two quests at the wolves, and the vermin sit about 33 s off the way.
+// The Still to do rows' verdict (fork.worthIt, Engine Own.tripWorth): a trip back to a quest left behind is worth it
+// when its XP a minute, over the walk there and back and its work, is 1.5 times the route's own (Own.routeRate: the XP
+// the guide's next steps hand in over the minutes of their walk and work). Here the route hands in two quests at the
+// wolves, and the vermin of quest 7, left behind, are about 520 yd away.
 const HAND_INS: &str = r#"{ title = "Hand in", goals = { { t = "turnin", quest = 33, title = "Q33", npc = 533, map = 1429, x = 47.6, y = 85 }, { t = "turnin", quest = 60, title = "Q60", npc = 560, map = 1429, x = 47.6, y = 85 } } },"#;
-const WORTH_ON: &str = r#"Polestar.Set("fork.worthIt", true); flush()"#;
-const WORTH_WALK: &str = "at(47.6, 60)\nat(47.6, 66)\nat(47.6, 68)\nflush()\nemit({ wp(), (E.RoutingState().aim or {}).worth or false })";
+const BEHIND: &str = r#"Polestar.CharState().behind = { ["test/detour"] = { [7] = true } }
+local out = {}
+for _, b in ipairs(E.GetBehind()) do out[#out + 1] = { b.quest, b.worth and math.floor(b.worth * 10 + 0.5) / 10 or false } end
+emit(out)"#;
 
 #[test]
-fn with_the_worth_it_bar_the_arrow_takes_work_off_the_route_that_pays_more_than_the_route() {
+fn a_still_to_do_row_says_if_the_trip_back_pays_more_than_the_route() {
 	let g = guide("", OFF_THE_WAY, HAND_INS);
 	let xp = format!("{XP}; XP[33], XP[60] = 10, 10");
-	// Worth 10 percent of a level for about a minute of walk and work: far more than the route's own pace.
-	let rich = run(&g, &format!("{ON}\n{xp}; XP[7] = 40\n{WORTH_ON}"), WORTH_WALK);
-	assert_eq!(rich[0][0], json!(V), "{rich:?}");
-	assert!(rich[0][1].as_f64().is_some_and(|b| b > 0.0), "the bar comes from the route's rate: {rich:?}");
-	// The same line under the fixed bars: 33 s is over the 15 s limit.
-	let fixed = run(&g, &format!("{ON}\n{xp}; XP[7] = 40"), WORTH_WALK);
-	assert_eq!(fixed[0][0], json!("1:1"), "{fixed:?}");
-	// Worth a quarter of a percent: under the route's own pace, the arrow stays with the guide.
-	let poor = run(&g, &format!("{ON}\n{xp}; XP[7] = 1\n{WORTH_ON}"), WORTH_WALK);
-	assert_eq!(poor[0][0], json!("1:1"), "{poor:?}");
+	// Worth 10 percent of a level for about four minutes there and back: far more than the route's own pace.
+	let rich = run(&g, &format!("{xp}; XP[7] = 40"), BEHIND);
+	assert!(rich[0][0][1].as_f64().is_some_and(|r| r >= 1.5), "{rich:?}");
+	// Worth a quarter of a percent: under the route's own pace.
+	let poor = run(&g, &format!("{xp}; XP[7] = 1"), BEHIND);
+	assert!(poor[0][0][1].as_f64().is_some_and(|r| r < 1.5), "{poor:?}");
+	// With the switch off, the row says only where the quest is.
+	let off = run(&g, &format!("{xp}; XP[7] = 40\nPolestar.Set(\"fork.worthIt\", false)"), BEHIND);
+	assert_eq!(off[0], json!([[7, false]]), "{off:?}");
 }
 
 #[test]
-fn with_the_worth_it_bar_and_no_known_xp_on_the_route_the_fixed_bars_hold() {
-	let g = guide("", OFF_THE_WAY, HAND_INS);
-	// The route's hand-ins have no known XP: the route's rate is a guess, so no bar comes from it.
-	let out = run(&g, &format!("{ON}\n{XP}; XP[7] = 40\n{WORTH_ON}"), WORTH_WALK);
-	assert_eq!(out[0], json!(["1:1", false]), "{out:?}");
+fn a_still_to_do_row_gives_no_verdict_while_the_routes_hand_in_xp_is_not_known() {
+	// The route's hand-ins have no known XP: the route's rate is a guess, so there is nothing to weigh the trip against.
+	let out = run(&guide("", OFF_THE_WAY, HAND_INS), &format!("{XP}; XP[7] = 40"), BEHIND);
+	assert_eq!(out[0], json!([[7, false]]), "{out:?}");
 }

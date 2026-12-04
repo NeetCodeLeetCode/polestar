@@ -79,7 +79,7 @@ fn every_switch_is_on_by_default_and_an_unknown_one_reads_on() {
 		emit({ off = shown, startsOff = startsOff, unknown = Fork.On("nobody-registered-this"), unknownStartsOff = Fork.StartsOff("nobody-registered-this"), count = #Fork.List() })"#,
 	);
 	// The ones with a setting of their own follow it: off by default as their setting is, or the setting's default.
-	assert_eq!(out["off"], json!(["fastestXp", "killPing", "liveOrder", "rareDrops", "routeAdvice", "sessionLog", "skipSlow", "stepReorder", "stepReorderXp", "whileHereAim", "worthIt"]), "{out}");
+	assert_eq!(out["off"], json!(["fastestXp", "killPing", "liveOrder", "rareDrops", "routeAdvice", "sessionLog", "skipSlow", "stepReorder", "stepReorderXp", "whileHereAim"]), "{out}");
 	assert_eq!(out["unknown"], true);
 	// With nothing saved, a switch starts off exactly when it reads off; an id nobody registered does not.
 	let mut all_off: Vec<Value> = out["off"].as_array().unwrap().clone();
