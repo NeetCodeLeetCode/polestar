@@ -3,7 +3,7 @@
 
 local ADDON, ns = ...
 ns.UI.GuideFrame.Part(function(GF)
-	local UI, Theme, W, Anim, floor, max, min = ns.UI, ns.Theme, ns.Widgets, ns.Anim, math.floor, math.max, math.min
+	local UI, Theme, W, Anim, L, floor, max, min = ns.UI, ns.Theme, ns.Widgets, ns.Anim, ns.L, math.floor, math.max, math.min
 	local Engine, compact, CARD, area, fit = GF.Engine, GF.Compact, GF.CARD, GF.area, GF.fit
 	local twoLines, contentHeight, fitGoals, sizeWindow, measureRow = GF.TwoLines, GF.ContentHeight, GF.FitGoals, GF.SizeWindow, GF.MeasureRow
 	local upcomingOpen, upRows, alongRows, tabButtons, bannerNotice = GF.UpcomingOpen, GF.upRows, GF.alongRows, GF.tabs, GF.BannerNotice
@@ -76,6 +76,28 @@ ns.UI.GuideFrame.Part(function(GF)
 		end
 		for i = #fold, n + 1, -1 do fold[i] = nil end
 		return table.concat(fold, "\n"), n
+	end
+
+	-- The hover on a folded tip (fork.noteHover): the whole note, when the fold cut it (a line past the
+	-- first, or a first line wider than its room), with how to keep it open. Nothing when the note is open
+	-- or whole, so a short note never shows a tooltip that repeats it.
+	function GF.NoteTip(tip)
+		if not (ns.Fork and ns.Fork.On("noteHover")) then return end
+		local note = tip.psNote
+		if not note or note == "" or tip.psOpen or tip.psLine then return end
+		local folded, shown = foldNote(note)
+		local _, all = note:gsub("[^\n]+", "")
+		local text = tip.Text
+		-- GetStringWidth stops at the set width; the unbounded one is the whole line (the client has both).
+		local whole = (text.GetUnboundedStringWidth and text:GetUnboundedStringWidth() or text:GetStringWidth()) or 0
+		local cut = all > shown or whole > (text:GetWidth() or 0) + 1
+		if not cut then return end
+		local lines = {}
+		for line in (note .. "\n"):gmatch("([^\n]*)\n") do
+			if line ~= "" then lines[#lines + 1] = { line, Theme.TipColor("text") } end
+		end
+		lines[#lines + 1] = { L["Click to keep it open"], Theme.Accent() }
+		GF.TipAbove(tip, L["Step note"], lines)
 	end
 
 	-- Measure and place the card's parts; the goals area's own height is left

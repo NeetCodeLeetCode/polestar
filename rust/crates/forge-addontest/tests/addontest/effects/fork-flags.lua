@@ -84,6 +84,7 @@ return {
 		["fork.killPing"] = { probe = on("killPing") },
 		["fork.plateLoud"] = { probe = on("plateLoud") },
 		["fork.plateRange"] = { probe = on("plateRange") },
+		["fork.noteHover"] = { probe = on("noteHover") },
 		-- Best settings: pressed, Autopilot is on and the live order is off.
 		["My features:Best settings"] = { press = true, prepare = function() Polestar.Set("fork.liveOrder", true) end,
 			probe = function() return { Polestar.FastestXP.On(), Polestar.Fork.On("liveOrder") } end,

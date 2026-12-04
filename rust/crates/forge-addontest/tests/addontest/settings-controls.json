@@ -2769,6 +2769,14 @@
    ]
   },
   {
+   "id": "fork.noteHover",
+   "kind": "toggle",
+   "label": "Full step note on hover",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "fork.bestSettings",
    "kind": "toggle",
    "label": "Best settings button",
