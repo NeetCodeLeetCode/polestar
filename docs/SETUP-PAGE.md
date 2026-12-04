@@ -14,14 +14,13 @@ If Autopilot is on and reads "customized", or you picked Customize, it is Custom
 
 ## The quiet helpers
 
-A pick of the Autopilot mode also turns on two helpers that show more where the player looks already. Neither is a popup.
+A pick of the Autopilot mode also turns on a helper that shows more where the player looks already. It is not a popup. The nameplate skulls (`qol.nameplateIcons`) are on by default, and Autopilot adds their loud look and enemy plate range through its levers (`FX.LEVERS`).
 
 | Setting | What it shows |
 |---|---|
-| `qol.nameplateIcons` | Kill counts on the nameplates of mobs a quest needs |
 | `qol.questDropChance` | How often a mob drops the quest item, on its tooltip |
 
-- Each helper turns on only if it has its default (off). A helper the player turned on stays as it is.
+- A helper turns on only if it has its default (off). A helper the player turned on stays as it is.
 - `PolestarDB.setupHelpers` holds the settings the pick turned on. A later pick of Free mode puts those back. Custom changes nothing.
 - An account that picked a mode before the helpers came reads `"kept"`: a pick of Autopilot never writes the helpers there.
 - The list is `WS.HELPERS` in `UI/WelcomeSetup.lua`. The Quests page of Settings still turns each one off.

@@ -81,6 +81,8 @@ return {
 		["fork.bankWarn"] = { probe = on("bankWarn") },
 		["fork.killMark"] = { probe = on("killMark") },
 		["fork.killPing"] = { probe = on("killPing") },
+		["fork.plateLoud"] = { probe = on("plateLoud") },
+		["fork.plateRange"] = { probe = on("plateRange") },
 		-- Best settings: pressed, Autopilot is on and the live order is off.
 		["My features:Best settings"] = { press = true, prepare = function() Polestar.Set("fork.liveOrder", true) end,
 			probe = function() return { Polestar.FastestXP.On(), Polestar.Fork.On("liveOrder") } end,

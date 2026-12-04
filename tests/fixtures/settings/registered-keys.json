@@ -90,6 +90,8 @@
 	"fork.placeWhilePlaying",
 	"fork.placementHistory",
 	"fork.placementTools",
+	"fork.plateLoud",
+	"fork.plateRange",
 	"fork.prereqHandoff",
 	"fork.questPath",
 	"fork.resetEverything",

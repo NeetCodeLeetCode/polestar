@@ -65,6 +65,12 @@ FX.LEVERS = {
 	{ key = "fork.onTheWayToast", value = true, group = "onTheWay", label = L["Say on screen why the arrow leaves the guide"] },
 	{ key = "fork.worthIt", value = true, group = "onTheWay", label = L["Say if a quest left behind is worth the trip back"] },
 	{ key = "fork.landSpeed", value = true, group = "travel", label = L["Count your speed on land in walk times"] },
+	-- The quest skulls on nameplates (Quests/Tooltips.lua, PlateLoud.lua, PlateRange.lua): the data they read, the
+	-- icon, its loud look and enemy plates at full range.
+	{ key = "qol.questDB", value = true, group = "plates", label = L["Quest data for markers and tooltips"] },
+	{ key = "qol.nameplateIcons", value = true, group = "plates", label = L["Nameplate icons"] },
+	{ key = "fork.plateLoud", value = true, group = "plates", label = L["Loud quest skulls on nameplates"] },
+	{ key = "fork.plateRange", value = true, group = "plates", label = L["Enemy nameplates at full range for the quest skulls"] },
 	{ key = "behavior.deathskips", value = false, group = "deathskips", label = L["Use deathskips"], hardcore = "leave" },
 	{ key = "nav.travel", value = true, group = "travel", label = L["Plan travel routes"] },
 	-- Route choices with no opinion in them: the recommended next zone, and the next guide at a guide's end.

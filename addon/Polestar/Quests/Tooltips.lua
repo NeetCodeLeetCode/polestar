@@ -290,6 +290,14 @@ end
 
 Q.NeedsKill = needsKill -- shared with Quests/KillMark.lua
 
+-- A dead mob keeps its plate and its mouse-over for a while: the one rule that says a unit is a corpse, for the
+-- plate icons and the cursor skull. An unreadable answer counts as alive.
+function Q.IsCorpse(unit)
+	if not (UnitIsDead and unit) then return false end
+	local ok, dead = pcall(UnitIsDead, unit)
+	return ok and dead == true
+end
+
 -- The counts of the objectives the mob is still needed for, by quest:
 -- "3/10", or "3/10 · 1/8" when it counts for two. Nil when none has a
 -- count to show (a single kill or item: the icon says it all).
@@ -513,6 +521,8 @@ local function place(f, plate, unit)
 	placeCount(f, side)
 	f._hasBar = bar ~= nil
 	f._countChecked = nil
+	local style = Q.PlateStyle -- the loud look (Quests/PlateLoud.lua): size, glow and pulse over what is placed
+	if style then pcall(style.Place, f, ok and bar or nil) end
 	if ok or owner == plate then return ok, ok and replaced end
 	ok = pcall(function()
 		f:SetParent(plate)
@@ -571,7 +581,7 @@ end
 local function updatePlate(unit)
 	local npc = plateUnits[unit]
 	local need, o = false, nil
-	if npc and platesOn() and not ns.Hidden() then need, o = needsKill(npc) end
+	if npc and platesOn() and not ns.Hidden() and not Q.IsCorpse(unit) then need, o = needsKill(npc) end
 	if not need then
 		release(unit)
 		return
@@ -628,6 +638,7 @@ end
 local function onPlateAdded(_, unit)
 	if type(unit) ~= "string" then return end
 	plateUnits[unit] = ns.Compat.GetNpcID(unit) or false
+	release(unit) -- a plate the game reuses for a new unit is placed afresh, whatever its last owner left
 	updatePlate(unit)
 end
 
@@ -637,11 +648,58 @@ local function onPlateRemoved(_, unit)
 	release(unit)
 end
 
+-- Plates already up when the icons switch on (a /reload, the switch, the data loading) sent their event before
+-- anyone listened: read them now.
+local function seedPlates()
+	if not (C_NamePlate and C_NamePlate.GetNamePlates) then return end
+	local ok, list = pcall(C_NamePlate.GetNamePlates)
+	if not (ok and type(list) == "table") then return end
+	for i = 1, #list do
+		local plate = list[i]
+		local unit = type(plate) == "table" and ns.Compat.Readable(plate.namePlateUnitToken or plate.unitToken)
+		if type(unit) == "string" and plateUnits[unit] == nil then
+			plateUnits[unit] = ns.Compat.GetNpcID(unit) or false
+		end
+	end
+end
+
+-- What no event tells: a mob that dies keeps its plate for a while, a mob id unreadable when the plate came (a
+-- secret value in a fight) may be readable now, and another addon may have moved the plate's bar since the icon
+-- was placed. Twice a second, over the units that hold an icon or wait for their id, and only while plates are on.
+local UPKEEP = 0.5
+local upkeep
+local function keepUp()
+	for unit, npc in pairs(plateUnits) do
+		if npc == false then
+			npc = ns.Compat.GetNpcID(unit)
+			if npc then
+				plateUnits[unit] = npc
+				updatePlate(unit)
+			end
+		end
+	end
+	for unit, f in pairs(icons) do
+		if Q.IsCorpse(unit) then
+			release(unit)
+		elseif not f:IsVisible() then
+			local plate = plateFor(unit)
+			if plate then place(f, plate, unit) end
+		end
+	end
+end
+
 local function refreshPlates()
 	local on = platesOn()
+	if on and not upkeep then
+		upkeep = ns.NewTicker(UPKEEP, keepUp)
+	elseif not on and upkeep then
+		upkeep:Cancel()
+		upkeep = nil
+	end
 	if on and not platesRegistered then
 		platesRegistered = ns.RegisterEvent("NAME_PLATE_UNIT_ADDED", onPlateAdded)
 		ns.RegisterEvent("NAME_PLATE_UNIT_REMOVED", onPlateRemoved)
+		seedPlates()
 	elseif not on and platesRegistered then
 		ns.UnregisterEvent("NAME_PLATE_UNIT_ADDED", onPlateAdded)
 		ns.UnregisterEvent("NAME_PLATE_UNIT_REMOVED", onPlateRemoved)
@@ -692,7 +750,7 @@ local function replaceIcons()
 end
 
 ns.On("SETTING_CHANGED", function(path)
-	if path == "qol.nameplateIconSide" or path == "qol" or path == "" then replaceIcons() end
+	if path == "qol.nameplateIconSide" or path == "fork.plateLoud" or path == "qol" or path == "" then replaceIcons() end
 	if path == "qol.nameplateIcons" or path == "qol.questTooltips" or path == "qol.questDB" or path == "qol" or path == "" then refreshAll() end
 end)
 ns.On("POLESTAR_HIDDEN", refreshPlates)

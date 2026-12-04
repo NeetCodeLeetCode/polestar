@@ -66,6 +66,8 @@ and the page row to `settings-controls.json`.
 | menuGroups | Fold the guide menu: quest tools, tools and the resets under headers | `GF.GroupMenu` in `UI/GuideMenuGroups.lua`, called from `UI/GuideFrameMenu.lua` |
 | killMark | A skull with the count beside the cursor (or the crosshair in mouselook) on a quest kill target; on by default (a raid marker is protected for addon code) | `Quests/KillMark.lua` |
 | killPing | A quiet ping, with a pulse of the skull, once per quest kill target the aim lands on; at most once a second, never in a fight | `Quests/KillMark.lua` |
+| plateLoud | The skull on a quest mob's nameplate grows, glows red, pulses and gets a red frame round the bar; it follows `qol.nameplateIcons`, now on by default | `Quests/PlateLoud.lua`, called from `place` in `Quests/Tooltips.lua` |
+| plateRange | Enemy nameplates on and at the longest range the game gives, for the quest skulls; off by default, on in Best settings; lends the player's two CVars and puts them back | `Quests/PlateRange.lua` |
 | questPath | Route icons in the quest log and the tracker: on route, later, dungeon, off route, skip (`docs/QUEST-PATH.md`) | `Quests/QuestPathMarks.lua`; `QuestPath.Owns` in `Quests/KeptFor.lua` and `Quests/QuestGuides.lua` |
 | spellVerdict | The new spells card has an OK button and a Train now or Wait line, from your money, the guide's next training stop and the nearest class trainer | `UI/SpellVerdict.lua`, called from `SC.LevelModel` in `UI/SpellCards.lua` |
 | bankWarn | A row line and one notice when the live step or one of the next three needs an item that is in your bank and not in your bags (`docs/BANK-WARN.md`) | `BankWarn.Line` in `UI.GoalSubline` (`UI/UI.lua`); `Core/BankWarn.lua` |

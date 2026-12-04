@@ -13,7 +13,8 @@
 --       rows: the client's own quest rows, { { type = "QuestTitle", id = questID, leftText = "..." },
 --       { type = "QuestObjective", leftText = "..." }, ... }; each is drawn before the post-calls unless a
 --       TooltipDataProcessor.AddLinePreCall for its type returns true
---   sq.addPlate(unit, npcID [, secret]); sq.removePlate(unit)
+--   sq.addPlate(unit, npcID [, secret [, build]]); sq.removePlate(unit); sq.silentPlate(unit, npcID) (a plate up before its
+--       event: C_NamePlate.GetNamePlates lists it, no NAME_PLATE_UNIT_ADDED)
 --   sq.secret(value)                          -- issecretvalue(value) is true from now on
 --   sq.collapsed[questID] = true              -- in the log, hidden from enumeration (collapsed header)
 
@@ -149,6 +150,12 @@ C_NamePlate = {}
 function C_NamePlate.GetNamePlateForUnit(unit)
 	return sq.plates[unit]
 end
+function C_NamePlate.GetNamePlates()
+	local out = {}
+	for unit, plate in pairs(sq.plates) do out[#out + 1] = plate end
+	table.sort(out, function(a, b) return a.namePlateUnitToken < b.namePlateUnitToken end)
+	return out
+end
 
 -- build(plate), when given, adds frames to the base plate before the event
 -- (a replacement nameplate addon that built its plate first).
@@ -157,8 +164,15 @@ function sq.addPlate(unit, npc, secret, build)
 	if secret then sq.secret(guid) end
 	world.units[unit] = guid
 	sq.plates[unit] = CreateFrame("Frame", nil, UIParent)
+	sq.plates[unit].namePlateUnitToken = unit
 	if build then build(sq.plates[unit]) end
 	stub.fire("NAME_PLATE_UNIT_ADDED", unit)
+end
+
+function sq.silentPlate(unit, npc)
+	world.units[unit] = world.npcGUID(npc)
+	sq.plates[unit] = CreateFrame("Frame", nil, UIParent)
+	sq.plates[unit].namePlateUnitToken = unit
 end
 
 function sq.removePlate(unit)

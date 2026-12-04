@@ -10,7 +10,7 @@
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
-// Quests/QuestDB.lua registers the quiet helpers' settings (qol.nameplateIcons, qol.questDropChance).
+// Quests/QuestDB.lua registers the quiet helpers' settings (qol.questDropChance; qol.nameplateIcons is on by default now).
 const FILES: [&str; 4] = ["Core/Core.xml", "Theme/Theme.xml", "Quests/QuestDB.lua", "UI/UI.xml"];
 
 const ACCOUNT_SEEN: &str = "PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1 }";
@@ -230,7 +230,7 @@ fn the_page_waits_out_a_fight_and_never_shows_with_its_switch_off() {
 
 // The quiet helpers' settings, as one table to compare.
 const HELPERS: &str = r#"function helpers()
-	return { plates = Polestar.Get("qol.nameplateIcons"), drops = Polestar.Get("qol.questDropChance") }
+	return { drops = Polestar.Get("qol.questDropChance") }
 end"#;
 
 #[test]
@@ -254,12 +254,12 @@ fn the_autopilot_mode_turns_the_quiet_helpers_on_and_free_mode_puts_them_back() 
 		None,
 		"",
 	);
-	assert_eq!(out["before"], json!({ "plates": false, "drops": false }), "off until the page shows");
-	assert_eq!(out["shown"], json!({ "plates": true, "drops": true }), "Autopilot is set when the page shows, with its helpers");
-	assert_eq!(out["free"], json!({ "plates": false, "drops": false }), "Free mode puts them back");
-	assert_eq!(out["custom"], json!({ "plates": false, "drops": false }), "Custom changes nothing");
-	assert_eq!(out["again"], json!({ "plates": true, "drops": true }), "a new pick of Autopilot turns them on again");
-	assert_eq!(out["kept"], json!({ "plates": true, "drops": true }), "Custom keeps what Autopilot set");
+	assert_eq!(out["before"], json!({ "drops": false }), "off until the page shows");
+	assert_eq!(out["shown"], json!({ "drops": true }), "Autopilot is set when the page shows, with its helpers");
+	assert_eq!(out["free"], json!({ "drops": false }), "Free mode puts them back");
+	assert_eq!(out["custom"], json!({ "drops": false }), "Custom changes nothing");
+	assert_eq!(out["again"], json!({ "drops": true }), "a new pick of Autopilot turns them on again");
+	assert_eq!(out["kept"], json!({ "drops": true }), "Custom keeps what Autopilot set");
 }
 
 #[test]
@@ -271,15 +271,14 @@ fn a_helper_the_player_set_stays_as_it_is() {
 		stub.advance(3)
 		PolestarWelcome.Next:Click()
 		local auto = helpers()
-		Polestar.Set("qol.nameplateIcons", false)
 		card("Free mode"):Click()
 		emit({{ auto = auto, free = helpers() }})"#
 		),
 		None,
 		"",
 	);
-	assert_eq!(out["auto"], json!({ "plates": true, "drops": true }));
-	assert_eq!(out["free"], json!({ "plates": false, "drops": true }), "Free mode puts back only what Autopilot turned on");
+	assert_eq!(out["auto"], json!({ "drops": true }));
+	assert_eq!(out["free"], json!({ "drops": true }), "Free mode puts back only what Autopilot turned on");
 }
 
 #[test]
@@ -297,7 +296,7 @@ fn an_account_that_picked_a_mode_before_the_helpers_keeps_its_settings() {
 			Some(&format!("PolestarDB = {{ schema = 1, settings = {{}}, welcomeSeen = 1, setupChoice = \"{choice}\" }}\n{CHAR_SEEN}")),
 			"",
 		);
-		assert_eq!(out["after"], json!({ "plates": false, "drops": false }), "{choice}: the settings stay: {out}");
+		assert_eq!(out["after"], json!({ "drops": false }), "{choice}: the settings stay: {out}");
 		assert_eq!(out["on"], true, "{choice}: {out}");
 		assert_eq!(out["mark"], "kept", "{choice}: {out}");
 	}

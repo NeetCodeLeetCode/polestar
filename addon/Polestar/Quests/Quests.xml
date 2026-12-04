@@ -4,6 +4,8 @@
 	<Script file="QuestDB.lua"/>
 	<Script file="Tracker.lua"/>
 	<Script file="Tooltips.lua"/>
+	<Script file="PlateLoud.lua"/>
+	<Script file="PlateRange.lua"/>
 	<Script file="KillMark.lua"/>
 	<Script file="BagMarks.lua"/>
 	<Script file="DeleteWarning.lua"/>

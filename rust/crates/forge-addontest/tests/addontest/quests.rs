@@ -1358,6 +1358,7 @@ fn nameplate_icons_sit_beside_the_health_bar_the_player_sees_above_the_frame_tha
 		&db,
 		r#"
 Polestar.Set("qol.nameplateIcons", true)
+Polestar.Set("fork.plateLoud", false) -- the plain icon's size; the loud look has its own test
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 stub.advance(0.3)
 local function frame(kind, parent, label, level, wd, ht)
@@ -1428,6 +1429,140 @@ emit(out)
 			{ "at": "RIGHT generic bar LEFT -3,0", "parent": "generic", "level": 15, "size": 18 },
 		])
 	);
+}
+
+// The loud look (fork.plateLoud, on by default): the icon on a quest mob's plate is large, strata HIGH, with a glow, a
+// red frame round the health bar and a pulse. Off, it is the small icon again.
+#[test]
+fn the_loud_plate_icon_is_big_glows_and_frames_the_bar_and_goes_back_to_small_when_the_switch_is_off() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+stub.advance(0.3)
+local function blizzard(plate)
+	plate.UnitFrame = CreateFrame("Frame", nil, plate)
+	plate.UnitFrame.healthBar = CreateFrame("StatusBar", nil, plate.UnitFrame)
+	plate.UnitFrame.healthBar:SetSize(120, 12)
+end
+sq.addPlate("nameplate1", 6, false, blizzard)
+local function look() local f = Q.NameplateIcon("nameplate1"); return { state = Q.PlateLoudState(f), size = f:GetWidth(), strata = f:GetFrameStrata() } end
+local loud = look()
+Polestar.Set("fork.plateLoud", false)
+local small = look()
+Polestar.Set("fork.plateLoud", true)
+emit({ default = Polestar.GetDefault("qol.nameplateIcons"), loud = loud, small = small, again = look() })
+"#,
+		"w.complete({ 783 })",
+	);
+	assert_eq!(out[0]["default"], true, "the plate icons are on for a profile that never stored the setting");
+	assert_eq!(out[0]["loud"]["size"], 26, "1.7 times a 12 px bar is 20: the least is 26: {}", out[0]);
+	assert_eq!(out[0]["loud"]["state"], json!({ "size": 26, "edges": 4, "glow": true, "pulse": true, "strata": "HIGH" }), "{}", out[0]);
+	assert_eq!(out[0]["small"]["state"], json!(null), "{}", out[0]);
+	assert_eq!(out[0]["small"]["size"], 14, "{}", out[0]);
+	assert_eq!(out[0]["again"]["state"]["size"], 26, "{}", out[0]);
+}
+
+// Plates already up when the icons switch on sent their event before anyone listened (a /reload, the switch): they get
+// their icon at once. A mob that dies loses it within half a second and gets none on its corpse; a mob id that was a
+// secret value when the plate came is read again.
+#[test]
+fn plates_up_before_the_icons_switch_on_get_one_and_a_corpse_and_an_unread_id_are_kept_up() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+stub.advance(0.3)
+Polestar.Set("qol.nameplateIcons", false)
+sq.silentPlate("nameplate1", 6)
+sq.silentPlate("nameplate2", 197)
+local seeded = { before = Q.NameplateIcons() }
+Polestar.Set("qol.nameplateIcons", true)
+seeded.after = Q.NameplateIcons()
+-- a corpse
+local dead = {}
+function UnitIsDead(u) return dead[u] == true end
+sq.addPlate("nameplate3", 6)
+local kept = { alive = Q.NameplateIcons() }
+dead.nameplate1, dead.nameplate3 = true, true
+stub.advance(0.6)
+kept.dead = Q.NameplateIcons()
+sq.addPlate("nameplate4", 6)
+dead.nameplate4 = true
+stub.fire("NAME_PLATE_UNIT_ADDED", "nameplate4")
+kept.newCorpse = Q.NameplateIcons()
+-- an unread id
+local guid = w.npcGUID(6)
+sq.addPlate("nameplate5", 6, true)
+local unread = { first = Q.NameplateIcon("nameplate5") ~= nil }
+sq.secrets[w.units.nameplate5] = nil
+stub.advance(0.6)
+unread.later = Q.NameplateIcon("nameplate5") ~= nil
+emit({ seeded = seeded, kept = kept, unread = unread })
+"#,
+		"w.complete({ 783 })",
+	);
+	assert_eq!(out[0]["seeded"], json!({ "before": {}, "after": ["nameplate1"] }), "{}", out[0]);
+	assert_eq!(out[0]["kept"], json!({ "alive": ["nameplate1", "nameplate3"], "dead": {}, "newCorpse": {} }), "{}", out[0]);
+	assert_eq!(out[0]["unread"], json!({ "first": false, "later": true }), "{}", out[0]);
+}
+
+// The range (fork.plateRange): enemy plates on and the longest distance the game keeps, lent: the player's own values
+// come back when it goes off, unless the player changed one since; a fight holds every write until it ends.
+#[test]
+fn the_plate_range_switch_lends_two_cvars_and_puts_them_back() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+local cv = { nameplateShowEnemies = "0", nameplateMaxDistance = "20" }
+function GetCVar(n) return cv[n] end
+function SetCVar(n, v)
+	if n == "nameplateMaxDistance" then v = math.min(tonumber(v), 41) end -- the client's own cap
+	cv[n] = tostring(v)
+end
+local R = Q.PlateRange
+local function now() return { cv.nameplateShowEnemies, cv.nameplateMaxDistance } end
+local seen = { start = now() }
+Polestar.Set("fork.plateRange", true)
+seen.on = now()
+Polestar.Set("fork.plateRange", false)
+seen.off = now()
+-- in a fight nothing is written until it ends
+stub.inCombat = true
+Polestar.Set("fork.plateRange", true)
+seen.fight = now()
+stub.inCombat = false
+stub.fire("PLAYER_REGEN_ENABLED")
+seen.after = now()
+-- a value the player changed since is theirs
+cv.nameplateMaxDistance = "30"
+Polestar.Set("fork.plateRange", false)
+seen.theirs = now()
+-- needs the plate icons
+Polestar.Set("qol.nameplateIcons", false)
+cv.nameplateShowEnemies = "0"
+Polestar.Set("fork.plateRange", true)
+seen.noIcons = now()
+-- the report
+Polestar.Set("qol.nameplateIcons", true)
+local rows = R.Report()
+seen.report = { rows[1].cvar, rows[1].value, rows[2].cvar, rows[2].value, Polestar.FastestXP.Values()["fork.plateRange"] }
+emit(seen)
+"#,
+		"w.complete({ 783 })",
+	);
+	let s = &out[0];
+	assert_eq!(s["start"], json!(["0", "20"]));
+	assert_eq!(s["on"], json!(["1", "41"]), "enemy plates on, the distance the client kept");
+	assert_eq!(s["off"], json!(["0", "20"]), "the player's own values are back");
+	assert_eq!(s["fight"], json!(["0", "20"]), "nothing is written in a fight");
+	assert_eq!(s["after"], json!(["1", "41"]), "it is written when the fight ends");
+	assert_eq!(s["theirs"], json!(["0", "30"]), "a value the player changed since stays: {s}");
+	assert_eq!(s["noIcons"], json!(["0", "30"]), "no icons, no range");
+	assert_eq!(s["report"], json!(["nameplateShowEnemies", "1", "nameplateMaxDistance", "41", true]), "{s}");
 }
 
 // FlareUI Nameplates keep Blizzard's UnitFrame at alpha 0 and draw their own holder over the base plate: holder >
@@ -1618,7 +1753,7 @@ emit(other)
 		out[0],
 		json!({
 			"questDB": true, "mapObjectives": false, "minimapObjectives": false, "objectiveSpots": "groups", "objectiveAreaAlpha": 0.6, "questMarkerSize": 1, "turnInMarkers": false,
-			"availableQuests": false, "lowLevelQuests": false, "questLevelWindow": 5, "questTooltips": true, "nameplateIcons": false,
+			"availableQuests": false, "lowLevelQuests": false, "questLevelWindow": 5, "questTooltips": true, "nameplateIcons": true,
 			"nameplateIconSide": "left", "questLevels": true, "guideHighlight": true, "guideDim": false,
 		})
 	);

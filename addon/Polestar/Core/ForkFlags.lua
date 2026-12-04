@@ -242,6 +242,12 @@ Fork.Add({ id = "killMark", group = "window", order = 48, label = L["Skull besid
 Fork.Add({ id = "killPing", group = "window", order = 49, default = false, label = L["Quiet ping when you aim at a quest kill target"],
 	help = L["A short quiet sound, and a small pulse of the skull, the first time the mouse or the crosshair lands on a mob an open quest objective still needs. It plays once for each mob, at most once a second, and never in a fight. Works with or without the skull."],
 	search = "ping, sound, beep, chime, kill, target, quest mob, aim, crosshair, mouseover, skull" })
+Fork.Add({ id = "plateLoud", group = "window", order = 50, label = L["Loud quest skulls on nameplates"],
+	help = L["The skull on the nameplate of a mob a quest still needs gets bigger, glows red, pulses and gets a red frame round the health bar, so you see it without a target or the mouse. It follows the Nameplate icons switch (Questing, Quests) and works with Plater, ElvUI, Kui, Threat Plates, EllesmereUI, FlareUI and the game's own plates. It needs enemy nameplates on in the game. Off: the small icon."],
+	search = "skull, nameplate, plate, quest mob, kill, loud, glow, pulse, big, mark, marker, count, plater, elvui, flareui" })
+Fork.Add({ id = "plateRange", group = "window", order = 51, default = false, label = L["Enemy nameplates at full range for the quest skulls"],
+	help = L["Turns enemy nameplates on and raises their range to the most the game gives, so the quest skull shows on mobs farther away. A skull rides on a nameplate, and the game draws a nameplate only for a mob in that range. It puts your own two values back when you turn this off, and it waits for the end of a fight. Best settings turns it on. /polestar plates says what the game holds. Needs Nameplate icons."],
+	search = "nameplate, plate, range, distance, enemy plates, v key, quest skull, far, longer, max distance" })
 Fork.Add({ id = "dungeonOffer", group = "window", order = 46, label = L["Dungeon offer answers"],
 	help = L["The dungeon card keeps your answer for each dungeon: Pick up the quests, Not this one, or Ask me later, which asks once more. Install asks whether to offer dungeons at all, and Autopilot never starts a dungeon trip by itself. Off: the card as it was."],
 	search = "dungeon, offer, heads-up, card, quests, pick up, later, group, install, setup" })

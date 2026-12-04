@@ -7312,6 +7312,21 @@ shows the progress of the open objectives with a count above 1
 `Quests.NameplateIcon(unit)` returns the icon and `Quests.NameplateCount(unit)`
 the progress shown (tests).
 
+The icons are on by default (`qol.nameplateIcons`). While `fork.plateLoud` is on
+(the default), `Quests/PlateLoud.lua` restyles each icon after `place` anchors
+it (`Q.PlateStyle.Place(f, bar)`): 26–34 px (1.7 times the bar), a red glow, a
+red frame of four lines round the bar, a pulse, strata HIGH, and the plate's
+fade ignored. All of it is a region of the icon frame, so no other addon's bar,
+colour or name is written. A unit that is a corpse (`Q.IsCorpse`, shared with
+the cursor skull) carries no icon; a twice-a-second upkeep (only while plates are
+on) drops a corpse's icon, reads a mob id that was secret when the plate came,
+and places again an icon whose plate frame is hidden. Plates up when the
+switch turns on are read at once (`C_NamePlate.GetNamePlates`). `fork.plateRange`
+(off by default, on in Best settings) turns enemy plates on and raises
+`nameplateMaxDistance` to 60, lending the player's two values and putting them
+back (`Quests/PlateRange.lua`, `/polestar plates`). The names the game draws over
+units' heads are engine text, not frames: no icon rides on them.
+
 Settings (`qol.*`, Questing → Quests; the markers under Map → Guide & quests →
 Quest markers): `questDB`, `availableQuests`,
 `questLevelWindow` (0–10, 10 = any; default 5), `lowLevelQuests`,

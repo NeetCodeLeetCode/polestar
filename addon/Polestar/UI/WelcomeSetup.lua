@@ -2,7 +2,7 @@
 -- player it fits and the defaults it writes.
 --
 --   Autopilot  Autopilot on (Core/FastestXP.lua writes its settings and keeps the ones it replaces), and the quiet
---              helpers on (WS.HELPERS: kill counts on nameplates, drop chances on tooltips).
+--              helpers on (WS.HELPERS: drop chances on tooltips; the nameplate skulls are on by default).
 --   Free mode  Autopilot off (its settings come back), quests accepted and handed in for you, and Free mode
 --              (your own quest log as the route) starts when Install closes. Guides you open later start from your
 --              quest log, as they do in every mode (the placement switches).
@@ -58,7 +58,6 @@ local freeDue = false
 -- PolestarDB.setupHelpers: nil (a new account before its first pick), "kept" (a mode picked before the helpers came:
 -- never written), false (none written now), or the list of paths the last pick of Autopilot turned on.
 WS.HELPERS = {
-	"qol.nameplateIcons", -- kill counts on the nameplates of mobs a quest needs
 	"qol.questDropChance", -- how often a mob drops the quest item, on its tooltip
 }
 

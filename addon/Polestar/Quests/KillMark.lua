@@ -114,7 +114,7 @@ end
 local function target()
 	local unit = aimed()
 	if not (unit and UnitExists and UnitExists(unit)) then return nil end
-	if UnitIsDead and UnitIsDead(unit) then return nil end
+	if Q.IsCorpse(unit) then return nil end
 	if UnitCanAttack and not UnitCanAttack("player", unit) then return nil end
 	local npc = ns.Compat.GetNpcID(unit)
 	if npc and Q.NeedsKill(npc) then return npc end

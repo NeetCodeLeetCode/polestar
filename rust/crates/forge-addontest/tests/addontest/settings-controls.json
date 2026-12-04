@@ -2705,6 +2705,22 @@
    ]
   },
   {
+   "id": "fork.plateLoud",
+   "kind": "toggle",
+   "label": "Loud quest skulls on nameplates",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
+   "id": "fork.plateRange",
+   "kind": "toggle",
+   "label": "Enemy nameplates at full range for the quest skulls",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "fork.bestSettings",
    "kind": "toggle",
    "label": "Best settings button",
