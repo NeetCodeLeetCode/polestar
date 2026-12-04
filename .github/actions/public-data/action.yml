@@ -19,7 +19,7 @@ inputs:
     description: >-
       QuestieDB release to build with (a version listed in the step below; the release data's is in
       its data/forever/meta.json), or none for the data without Forever's quest store
-    default: "1.1.10"
+    default: "1.1.5"
 
 runs:
   using: composite
@@ -61,7 +61,7 @@ runs:
         case "$VERSION" in
           1.0.6) asset=QuestieDB-Forever.zip sha=d78b066c362eaf28258d9e2d041c0a7b03d6943a2dfc741dec70c6bfd8e1fc27 ;;
           1.0.10) asset=QuestieDB-Forever.zip sha=7bd476d25e1f20f9716b9fc6f6415ba366c4600b6297a93f0e116f239136df83 ;;
-          1.1.10) asset=QuestieDB-1.1.10-Forever.zip sha=b10b30cc5f93c74abaffc14cb1c2cd16f1201fc9232b02cb2d8421b9507e1ff4 ;;
+          1.1.5) asset=QuestieDB-1.1.5-Forever.zip sha=1d2843cc8f6f3d074644142a8f79ab045224fc4f6b0ce4b213469c3002d9165b ;;
           *) echo "::error::QuestieDB $VERSION has no pinned digest in .github/actions/public-data"; exit 1 ;;
         esac
         dir="$RUNNER_TEMP/questiedb-$VERSION"
