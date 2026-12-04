@@ -187,26 +187,26 @@ local function drop() stub.RunScript(grip, "OnMouseUp", "LeftButton") end
 local function gripAt() local p, rel, rp = grip:GetPoint(1); return { p = p, rp = rp, onF = rel == F } end
 `;
 
-test('the grip sits on the edge that moves while it drags the height: with Grow upward just over the top right under every height mode, Follows the step included', () => {
+test('the grip sits on the edge that moves while it drags the height: with Grow upward just over the top right under Fixed and Automatic; under Follows the step it keeps the bottom-right corner and widens the window', () => {
 	const [down, fit, fitDrag, fixed, auto, back] = run(`${DRAG}
 		emit(gripAt())
 		Polestar.Set("ui.growUp", true)
 		emit(gripAt())
-		drag(500, 600, 560, 600)
+		drag(500, 600, 560, 500)
 		drop()
-		emit({ w = F:GetWidth(), saved = Polestar.Get("ui.width") })
+		emit({ w = F:GetWidth(), saved = Polestar.Get("ui.width"), max = Polestar.Get("ui.maxHeight") })
 		Polestar.Set("ui.heightMode", "fixed")
 		emit(gripAt())
 		Polestar.Set("ui.heightMode", "auto")
 		emit(gripAt())
 		Polestar.Set("ui.heightMode", "fit")
 		emit(gripAt())`);
-	assert.deepEqual(down, { p: 'BOTTOMRIGHT', rp: 'BOTTOMRIGHT', onF: true });
-	assert.deepEqual(fit, { p: 'BOTTOMRIGHT', rp: 'TOPRIGHT', onF: true }, 'Follows the step (the default) with Grow upward: the grip stands on the edge that moves, as under Fixed');
-	assert.deepEqual(fitDrag, { w: 400, saved: 400 }, 'and a sideways drag of it widens the window');
-	assert.deepEqual(fixed, fit);
+	assert.deepEqual(down, { p: 'BOTTOMRIGHT', rp: 'BOTTOMRIGHT', onF: true }, 'grows down: the grip stands in the corner under every mode');
+	assert.deepEqual(fit, down, 'Follows the step with Grow upward: the grip sets the width alone and stays in the corner');
+	assert.deepEqual(fitDrag, { w: 400, saved: 400, max: 0.4 }, 'a drag of it widens the window and leaves the height');
+	assert.deepEqual(fixed, { p: 'BOTTOMRIGHT', rp: 'TOPRIGHT', onF: true });
 	assert.deepEqual(auto, fixed);
-	assert.deepEqual(back, fit);
+	assert.deepEqual(back, down);
 });
 
 test('Follows the step: dragging the grip down raises the height the window grows to, by how far it moved; the mode stays and ui.maxHeight is written on release', () => {
@@ -225,6 +225,17 @@ test('Follows the step: dragging the grip down raises the height the window grow
 	assert.equal(done.line, false);
 	assert.ok(Math.abs(done.max - 532 / 1080) < 1e-6, 'and the height stays');
 	assert.equal(done.cap, 532);
+});
+
+test('Follows the step with Grow upward: the grip stays in the corner and a drag sets the width alone', () => {
+	const [c] = run(`${DRAG}
+		Polestar.Set("ui.growUp", true)
+		drag(500, 600, 560, 500)
+		emit({ cap = GF.CapHeight(), line = GF.limitLine and GF.limitLine:IsShown() or false, w = F:GetWidth() })
+		drop()`);
+	assert.equal(c.cap, 432);
+	assert.equal(c.line, false);
+	assert.ok(c.w > 340);
 });
 
 test('Follows the step: a taller drag shows more of a long step at once, and a short step keeps the window short', () => {

@@ -606,13 +606,16 @@ ns.UI.GuideFrame.Part(function(GF)
 		return top * uiScale / scale - bottom
 	end
 
-	-- Whether the grip drags the height: the live window's always, under every
-	-- ui.heightMode. Fixed and Automatic set the height itself; Follows the step
-	-- sets the height it grows to (ui.maxHeight), the goals taking the room
-	-- before anything else. One rule for the drag (GuideFrameWindow.lua) and for
-	-- where the grip stands (GF.PlaceGrip).
+	-- Whether the grip drags the height. The live window's does under Fixed and
+	-- Automatic, and under Follows the step (the default), where it sets the
+	-- height the window grows to (ui.maxHeight) and the goals take the room
+	-- before anything else. Follows the step with Grow upward keeps the grip in
+	-- the corner to set the width alone: over the top edge it was where no one
+	-- looks for it, and the corner moved the window. One rule for the drag
+	-- (GuideFrameWindow.lua) and for where the grip stands (GF.PlaceGrip).
 	function GF.GripDragsHeight()
-		return GF.live and true or false
+		if not GF.live then return false end
+		return ns.Get("ui.heightMode") ~= "fit" or not ns.Get("ui.growUp")
 	end
 
 	-- The grip sits on the edge that moves while it drags the height: the
