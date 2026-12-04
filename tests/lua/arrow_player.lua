@@ -893,6 +893,12 @@ function ARROW.run(o)
 				if before == key and not finished[key] and not finished[last] then
 					m.reversals = m.reversals + 1
 					trace("reversal " .. last .. " -> " .. key)
+					-- Who moved the arrow to the goal it just left, and who moved it back, for the first few reversals.
+					local head = Polestar.Course and Polestar.Course.Head and Polestar.Course.Head()
+					m.reversalLog = m.reversalLog or {}
+					if #m.reversalLog < 20 then
+						m.reversalLog[#m.reversalLog + 1] = { t = math.floor(now), level = w.level, was = last, to = key, kind = wp.kind, quest = wp.quest, who = head and head.who, why = head and head.why }
+					end
 				end
 				before, last = last, key
 				trace("arrow " .. key .. " " .. tostring(wp.kind) .. " q" .. tostring(wp.quest))

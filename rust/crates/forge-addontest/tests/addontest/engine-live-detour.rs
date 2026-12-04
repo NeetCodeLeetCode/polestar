@@ -350,6 +350,28 @@ fn a_hand_in_on_the_way_is_taken_and_the_arrow_goes_back_to_the_guide_once_it_is
 	assert_eq!(stop_at("47.6", hand, ""), vec![json!("1:1")]);
 }
 
+// The flip the calm sims of 2026-12-04 found (8 reversals in 16 runs): a hand-in NPC with several spawn spots. The arrow
+// leads to the spot it picks (posOf), the one nearest the player, but the On the way list weighed the line to the goal's
+// own point, far out of the way, so the list dropped the line the arrow had taken and the arrow went back to the guide.
+// One rule measures a line, the point the arrow leads to (leadWorld). The NPC's route point is 370 yd east, a second
+// spawn spot lies on the way to the wolves: the line is on the way and the arrow takes it.
+#[test]
+fn a_hand_in_with_several_spawn_spots_is_measured_to_the_spot_the_arrow_leads_to() {
+	let hand = r#"t = "turnin", quest = 60, title = "Candles""#;
+	let step = format!(
+		r#"{{ title = "Maybell", goals = {{ {{ {hand}, npc = 251, npcName = "Maybell Maclure", qlvl = 5, map = 1429, x = 60, y = 70, spots = {{ {{ x = 60, y = 70, r = 0 }}, {{ x = 47.6, y = 70, r = 0 }} }} }} }} }}"#
+	);
+	let out = run(
+		&guide("", "x = 47.6, y = 20", &step),
+		ON,
+		r#"
+		w.finish(60); stub.fire("QUEST_LOG_UPDATE"); flush()
+		at(47.6, 62); at(47.6, 62); stub.advance(2); emit(wp())
+		stub.advance(15); emit(wp())"#,
+	);
+	assert_eq!(out, vec![json!("6:1"), json!("6:1")], "the arrow takes the line and the list keeps it: {out:?}");
+}
+
 // What a line is worth, the order of several, and when the arrow lets one go. The detour of OFF_THE_WAY is 20 s when its
 // line first shows; the wolves' hunt is 800 yd south. The client's XP for a quest is set with GetQuestLogRewardXP; the
 // level bar is 400 XP, so 4 XP is 1 percent of a level.
