@@ -6949,13 +6949,27 @@ test('Alliance 40-50 (0.4.3): Hostile Takeover rides with Kebok\'s tusks, the cr
 	assert.ok(list.some(({ s: step, goal }) => step === s('turnin', 209) + 1 && is('turnin', 213)(goal)), 'the ordinary hand-in stays with the tusks');
 });
 
+// Where a written step is played: the Polestar Plus guide (Core/GuideOrderData.lua) may move it inside its run.
+const playedStep = (file, raw, race = 'Human') => {
+	const data = fs.readFileSync(path.join(__dirname, '..', 'addon', 'Polestar', 'Core', 'GuideOrderData.lua'), 'utf8');
+	const block = data.split('\n\t["').find(b => b.startsWith(`${file.replace(/\.guide$/, '')}"]`)) || '';
+	for (const run of block.split('{ from = ').slice(1)) {
+		const from = Number(run.match(/^\d+/)[0]);
+		const order = (run.match(/order = \{([^}]*)\}/) || [, ''])[1].split(',').map(Number);
+		if (!new RegExp(`"${race}"`).test(run.split('order =')[0])) continue;
+		const at = order.indexOf(raw);
+		if (at >= 0) return from + at;
+	}
+	return raw;
+};
+
 test('Alliance Booty Bay: pay a carried Hostile Takeover at the first visit only when already ready', { skip }, () => {
 	const file = 'forever/alliance/40-50/01-stranglethorn-vale.guide';
 	const pack = buildSimPack([file]);
 	try {
 		const g = pack.guides[0];
 		const step = (verb, quest) => 1 + g.steps.findIndex(s => s.goals.some(x => x.t === verb && x.quest === quest));
-		const first = step('accept', 209), early = step('turnin', 213), lake = step('collect', 213), last = step('turnin', 209) + 1;
+		const first = step('accept', 209), early = step('turnin', 213), lake = playedStep(file, step('collect', 213)), last = step('turnin', 209) + 1;
 		assert.equal(early, first + 1);
 		assert.ok(early < lake && lake < last);
 		const tracked = SIMULATE.replace('local function act(i, g, r)', `local function act(i, g, r)
