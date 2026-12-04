@@ -523,6 +523,33 @@ function Lookup.PlannerBlock(q, p)
 	return nil
 end
 
+-- Whether every prerequisite of Codex quest q is handed in (all of `pre`, one of `preAny`). A prerequisite still in
+-- the log is not done: the game gives the follow-up only after the hand-in. Every reader that asks "can the
+-- character take it" asks this (Lookup.OfferBlock, Dungeons.PreDone).
+function Lookup.PrereqsDone(q)
+	local K = ns.Compat
+	for _, id in ipairs(q.pre or {}) do
+		if not K.IsQuestCompleted(id) then return false end
+	end
+	local any = q.preAny or {}
+	if #any == 0 then return true end
+	for _, id in ipairs(any) do
+		if K.IsQuestCompleted(id) then return true end
+	end
+	return false
+end
+
+-- Whether a planner may offer quest q as a pick-up now: PlannerBlock's reasons, a quest already in the log
+-- ("log") and one whose prerequisites are not all handed in ("pre"). The one rule of every feature that offers a
+-- quest to take (Next stop's places, While you're here's dungeon pick-ups). -> why | nil
+function Lookup.OfferBlock(q, p)
+	local why = Lookup.PlannerBlock(q, p)
+	if why then return why end
+	if ns.Compat.IsOnQuest(q.id) then return "log" end
+	if not Lookup.PrereqsDone(q) then return "pre" end
+	return nil
+end
+
 -- Unfinished prerequisites: all of `pre` plus one of `preAny` unless one is done.
 local function openPrereqs(q)
 	local C = Codex()

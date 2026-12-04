@@ -227,6 +227,18 @@ local function sample(S)
 		f.arrow.goalQuest = goal and goal.quest or nil
 		f.dist = SCN.yards(w.x, w.y, wp.x, wp.y)
 	end
+	-- Every dungeon pick-up row (Own.DUNGEON_STEP, -5: its quest comes from the Codex, not from a guide) whose quest the one
+	-- offer rule (Lookup.OfferBlock) shuts: "quest (why)". A guide's own accept is the guide's word (Own.aheadOk).
+	f.offers = {}
+	if E.GetWhileHereList and Polestar.Lookup and Polestar.Lookup.OfferBlock then
+		local Lk = Polestar.Lookup
+		local info = Lk.PlayerInfo()
+		for _, v in ipairs(E.GetWhileHereList(true)) do
+			local rec = v.here == "take" and v.step == -5 and v.quest and Polestar.Codex.Quest(v.quest)
+			local why = rec and Lk.OfferBlock(rec, info)
+			if why then f.offers[#f.offers + 1] = ("%s (%s)"):format(tostring(v.quest), why) end
+		end
+	end
 	-- The On the way list as the window reads it (Engine.GetWhileHereList with the switch on): each row's place on the
 	-- way ("now", "later", "off" or "none") and leg, and which row is the held line.
 	if Polestar.Fork and Polestar.Fork.On("onTheWayList") and E.GetWhileHereList then

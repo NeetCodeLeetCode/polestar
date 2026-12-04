@@ -65,25 +65,10 @@ local function greyLevel(level)
 	return Q and Q.GreyLevel and Q.GreyLevel(level) or 0
 end
 
-local function prereqsDone(q)
-	local K = ns.Compat
-	for _, id in ipairs(q.pre or {}) do
-		if not K.IsQuestCompleted(id) then return false end
-	end
-	local any = q.preAny or {}
-	if #any == 0 then return true end
-	for _, id in ipairs(any) do
-		if K.IsQuestCompleted(id) then return true end
-	end
-	return false
-end
-
 local function takeable(q, p, grey)
 	if type(q) ~= "table" or not q.level then return false end
 	if q.level <= grey or q.level > p.level + Places.ABOVE then return false end
-	if ns.Lookup.PlannerBlock(q, p) then return false end
-	if ns.Compat.IsOnQuest(q.id) then return false end
-	return prereqsDone(q)
+	return not ns.Lookup.OfferBlock(q, p)
 end
 
 -- Quest q's giver for the character, at its spawn on the quest's zone (else its first), or nil.

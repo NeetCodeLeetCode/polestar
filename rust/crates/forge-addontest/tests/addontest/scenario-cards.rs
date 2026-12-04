@@ -212,6 +212,17 @@ mod rules {
 		assert!(out[0].starts_with("no-closed-giver") && out[0].contains("7101 (unseen)"), "{out:?}");
 		assert_eq!(check(&look("{}"), "{}"), Vec::<String>::new());
 	}
+
+	// The user's report of 2026-12-04: Hearts of Zeal (1113) offered at Undercity while Going, Going, Guano! (1109) was in
+	// the log and not handed in. The frame lists each "take" row the one offer rule (Lookup.OfferBlock) shuts.
+	#[test]
+	fn a_row_that_offers_a_quest_with_a_prerequisite_in_the_log_breaks_no_offer_before_prerequisite() {
+		let offers = |list: &str| format!("{{ fr(0, {{ offers = {list} }}) }}");
+		let out = check(&offers(r#"{ "1113 (pre)" }"#), "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("no-offer-before-prerequisite") && out[0].contains("1113 (pre)"), "{out:?}");
+		assert_eq!(check(&offers("{}"), "{}"), Vec::<String>::new());
+	}
 }
 
 // The player presses Back to the guide on the banner while a trip by itself is on. Then the place it led to is done

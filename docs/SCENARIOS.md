@@ -33,6 +33,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `back-holds` | After the player presses Back to the guide, no trip by itself and no Next stop card start until a new level or map. |
 | `no-closed-giver` | The place that the Next stop card or trip names never counts a holiday quest, a quest not seen on Forever yet, or a quest left untaken at its giver at this level. |
 | `level-guide-first` | Past the open guide's top level, the Next stop card or trip names a place in the world only when it pays 1.5 times the guide for the level. |
+| `no-offer-before-prerequisite` | No dungeon pick-up row of the On the way list or While you're here offers a quest to take that the character cannot take now: a prerequisite not handed in (one in the log counts as not handed in), the other side, race or class, or a holiday's. One rule, `Lookup.OfferBlock`, answers for Next stop's places and the dungeon pick-ups. The report rule of the same name reads a pasted report. |
 | `autopilot-asks-nothing` | With Autopilot's hands off, the On the way toast and the cards that ask the player to choose stay quiet. A Hardcore character keeps the card. |
 | `bank-notice-quiet` | The bank notice (`docs/BANK-WARN.md`) never shows while the player is in combat, dead, in an instance or on a flight, nor with Autopilot on. |
 | `bank-notice-once` | The bank notice never names an item twice unless the bank held none of it in between. |
