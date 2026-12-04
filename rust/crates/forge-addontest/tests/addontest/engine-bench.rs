@@ -165,7 +165,7 @@ fn row(case: &Case, arm: &str, m: &Value, trace: bool) -> Value {
 		"back": num(m, "back"), "backLegs": num(m, "backLegs"), "legs": num(m, "legs"), "passes": num(m, "passes"), "passedNever": num(m, "passedNever"),
 		"reversals": num(m, "reversals"), "stuck": !m["stuck"].is_null(), "breaks": breaks.len(),
 		"cpuMax": num(m, "cpuMax"), "mem": num(m, "mem"),
-		"guide0": m["guide0"], "step0": m["step0"], "arrow0": m["arrow0"], "levelAt": m["levelAt"], "buckets": m["buckets"],
+		"returnCheck": m["returnCheck"], "guide0": m["guide0"], "step0": m["step0"], "arrow0": m["arrow0"], "levelAt": m["levelAt"], "buckets": m["buckets"],
 	});
 	if let Some(at) = m["stuck"].get("at") {
 		out["stuckAt"] = at.clone();

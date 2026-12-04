@@ -21129,14 +21129,15 @@ function Own.returnDoable(i, taken)
 			if t == "note" then
 				-- nothing to do
 			elseif t == "accept" then
-				if not Own.aheadOk(i, j, goal, {}, true) then return false end
+				local ok, why = Own.aheadOk(i, j, goal, {}, true)
+				if not ok then return false, "accept " .. tostring(q) .. ": " .. tostring(why) end
 				taken[q] = true
 			elseif t == "turnin" then
-				if not (q and C.IsQuestReadyForTurnIn(q)) then return false end
+				if not (q and C.IsQuestReadyForTurnIn(q)) then return false, "hand-in " .. tostring(q) .. " is not ready" end
 			elseif t == "kill" or t == "collect" or t == "complete" or t == "use" or t == "interact" then
-				if not (q and (C.IsOnQuest(q) or taken[q])) then return false end
+				if not (q and (C.IsOnQuest(q) or taken[q])) then return false, t .. " of quest " .. tostring(q) .. ", not in the log" end
 			else
-				return false
+				return false, "a " .. tostring(t) .. " goal"
 			end
 		end
 	end
@@ -21173,10 +21174,16 @@ function Own.returnTick(c, px, py)
 	st.stats.looks = st.stats.looks + 1
 	local ctx = Own.returnCtx
 	ctx.n = #guide.steps
-	local cand = RV.Find(ctx, { c = c, wx = px, wy = py }, computed)
+	local cand, why = RV.Find(ctx, { c = c, wx = px, wy = py }, computed)
 	st.cand = cand
 	if not cand then
-		st.why = "the guide does not come back to this area for work the player can do now"
+		st.why = why
+		-- The reasons a return was refused, by kind (the words before the first colon or digit), for the sims.
+		local kind = (why or "?"):gsub("^step %d+: ", ""):gsub("%d+", "N")
+		local reasons = st.stats.reasons
+		if not reasons then reasons = {}; st.stats.reasons = reasons end
+		reasons[kind] = (reasons[kind] or 0) + 1
+		if why and why:find("^step ") then st.refused = { at = GetTime(), level = player.level, step = computed, why = why } end
 		return false
 	end
 	local saving, later, now = RV.Saving(cand, Own.returnSeconds)
@@ -21186,7 +21193,7 @@ function Own.returnTick(c, px, py)
 	if saving and saving >= RV.SAVE_MIN then
 		st.stats.saving = st.stats.saving + saving
 		local list = st.list
-		list[#list + 1] = { at = GetTime(), level = player.level, step = computed, leaveStep = cand.leaveStep, steps = cand.steps, saving = saving, later = later, now = now }
+		list[#list + 1] = { at = GetTime(), level = player.level, guide = guide.id, title = guide.steps[cand.steps[1]].title, step = computed, leaveStep = cand.leaveStep, steps = cand.steps, saving = saving, later = later, now = now }
 		if #list > 40 then table.remove(list, 1) end
 	end
 	return false

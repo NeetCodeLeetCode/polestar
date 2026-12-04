@@ -111,8 +111,6 @@ mod engine_catchup;
 mod engine_chain_value;
 #[path = "engine-course.rs"]
 mod engine_course;
-#[path = "engine-return-visit.rs"]
-mod engine_return_visit;
 #[path = "engine-current-log.rs"]
 mod engine_current_log;
 #[path = "engine-die.rs"]
@@ -243,6 +241,8 @@ mod engine_repeatable;
 mod engine_reroute;
 #[path = "engine-reset.rs"]
 mod engine_reset;
+#[path = "engine-return-visit.rs"]
+mod engine_return_visit;
 #[path = "engine-returning.rs"]
 mod engine_returning;
 #[path = "engine-review.rs"]

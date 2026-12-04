@@ -109,13 +109,7 @@ fn a_candidate_the_planner_cannot_price_has_no_saving() {
 // leaves the area and comes back to it for the candles.
 fn there_and_back() -> String {
 	guide(
-		&format!(
-			"{}{}{}{}",
-			kill("Wolves", 33, 299, 47.6, 45.1),
-			kill("Vermin", 7, 6, 47.6, 95.0),
-			kill("Candles", 60, 12, 47.6, 47.0),
-			kill("Boars", 61, 13, 47.6, 95.0)
-		),
+		&format!("{}{}{}{}", kill("Wolves", 33, 299, 47.6, 45.1), kill("Vermin", 7, 6, 47.6, 95.0), kill("Candles", 60, 12, 47.6, 47.0), kill("Boars", 61, 13, 47.6, 95.0)),
 		r#"["1:1"] = 33, ["2:1"] = 7, ["3:1"] = 60, ["4:1"] = 61"#,
 	)
 }

@@ -31,8 +31,10 @@ end
 --   ctx.applies(i)   step i is on the route (it applies to the character and is not skipped)
 --   ctx.entry(i), ctx.exit(i)   -> c, x, y: where step i is entered and left (nil: no place)
 --   ctx.doable(i, taken)   every open goal of step i can be done from here now; `taken[quest]` holds the
---                          quests the returned steps before it take (and the caller's own quests)
--- -> nil, or {
+--                          quests the returned steps before it take (and the caller's own quests). When not:
+--                          false and why
+-- -> nil and why (a line of words: the guide never leaves, never comes back, or a step of the run cannot be
+-- done now), or {
 --   from      where the guide's last step in this area is left (here, when it has none)
 --   leave     where the guide's first step away is entered
 --   away      where the guide's last step away is left
@@ -75,11 +77,14 @@ function RV.Find(ctx, here, live, radius, ahead)
 			end
 		end
 	end
-	if not (leave and run and after) then return nil end
+	if not leave then return nil, "the guide stays in this area" end
+	if not run then return nil, "the guide does not come back to this area" end
+	if not after then return nil, "the guide ends with the run" end
 	-- A run the player cannot do from here now brings nothing: the trip back stays.
 	local taken = {}
 	for _, i in ipairs(run.steps) do
-		if not ctx.doable(i, taken) then return nil end
+		local ok, why = ctx.doable(i, taken)
+		if not ok then return nil, ("step %d: %s"):format(i, why or "cannot be done now") end
 	end
 	return {
 		from = from, leave = leave, away = away, first = run.first, last = run.last,

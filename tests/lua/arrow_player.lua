@@ -1066,7 +1066,7 @@ function ARROW.run(o)
 	m.step = E.GetStepIndex()
 	-- What the return check counted (Engine.GetReturnCheck): looks, candidates and their predicted saving, and the first few.
 	local rc = E.GetReturnCheck and E.GetReturnCheck()
-	if rc and rc.stats.looks > 0 then m.returnCheck = { looks = rc.stats.looks, found = rc.stats.found, saving = rc.stats.saving, list = rc.list } end
+	if rc and rc.stats.looks > 0 then m.returnCheck = { looks = rc.stats.looks, found = rc.stats.found, saving = rc.stats.saving, list = rc.list, reasons = rc.stats.reasons } end
 	if o.snapAt then m.final = snap() end
 	-- A returning character's start, as the scene set it (engine-returning.rs: the wander).
 	m.wander = o.wander
