@@ -258,6 +258,8 @@ function RR.WhyObjective(i, line, last, a)
 	local first = last.lines[last.first or 0]
 	-- A pick-up has a budget of its own (the planner lifts the limit to it), so the limit it meets is the larger one.
 	local limit = math.max(a.limit, line.allow or 0)
+	-- One of the guide's own next stops, which the step reorder owns: the arrow never starts a path with it, whatever it is worth.
+	if line.owned then return " · lost: the guide's own next stop, which the step reorder owns" end
 	if not (line.score and line.secs) or line.score <= 0 then
 		return (" · lost: no path through it fits the limit of %d s"):format(limit)
 	end

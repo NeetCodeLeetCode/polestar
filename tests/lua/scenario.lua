@@ -298,6 +298,29 @@ local function sample(S)
 		for _, v in ipairs(E.GetWhileHereList(true)) do
 			f.ways[tostring(v.quest or "?") .. ":" .. tostring(v.step) .. ":" .. tostring(v.here)] = v.way or "none"
 		end
+		-- Each objective line whose camp, the one its row measures to (the row's yards reach its centre), lies all but on the
+		-- straight way to where the arrow leads, measured here with plain geometry and not by the planner: the yards the
+		-- walk through the edge of that camp adds, by line. Several camps can lie at the row's yards: the line is measured by
+		-- the one that adds most, so only a line whose every such camp lies on the way is named. A row whose yards match no
+		-- camp (a mob seen, a camp left) is not measured.
+		f.onTheWay = {}
+		local from = wp and wp.x and wp.y and E.AlongGoal and E.GetWhileHereList(true)
+		for _, v in ipairs(from or {}) do
+			local goal = v.here == "work" and v.yards and E.AlongGoal(v.step, v.index)
+			local worst
+			for _, sp in ipairs(goal and goal.spots or {}) do
+				local d = SCN.yards(w.x, w.y, sp.x, sp.y)
+				if math.abs(d - v.yards) < 2 then
+					-- The point of the camp's edge nearest the player (inside it: the player's own place).
+					local r = sp.r or 0
+					local k = d > r and (d - r) / d or 0
+					local ex, ey = w.x + (sp.x - w.x) * k, w.y + (sp.y - w.y) * k
+					local extra = SCN.yards(w.x, w.y, ex, ey) + SCN.yards(ex, ey, wp.x, wp.y) - SCN.yards(w.x, w.y, wp.x, wp.y)
+					if not worst or extra > worst then worst = extra end
+				end
+			end
+			if worst then f.onTheWay[tostring(v.quest or "?") .. ":" .. tostring(v.step) .. ":" .. tostring(v.here)] = worst end
+		end
 	end
 	-- Why the arrow that takes nearby objectives last took or let go of a line (the Course's log).
 	local CL = Polestar.Course and Polestar.Course.Last and Polestar.Course.Last("aim")

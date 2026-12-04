@@ -55,6 +55,8 @@ The words differ from the rows on purpose. "Here" is wrong while the arrow is fa
 
 The arrow's own planner gives each line one answer (`Own.hereWay`, PR 142). It sets `e.way` to "now", "later" or "off", with the seconds the line adds and its leg. The poll weighs the lines also when Take nearby objectives is off, so the list always has an answer. The arrow, the list, the routing report and the scenario kit all read this answer.
 
+A line that is one of the guide's own next stops belongs to the step reorder while it is on, so the arrow never starts a path with it (`Plan.ownFirst`). The planner still measures its own leg (`Plan.Best`), so the list and the maps place it on the way as any other line. The arrow's own take does not change. The routing report names the owner ("the guide's own next stop, which the step reorder owns") in place of a limit that was not reached.
+
 ## With Autopilot on
 
 - The list shows only the work that the route passes: "now" and "later" lines. A line off the route stays out of the rows. The full list (`Engine.GetWhileHereList(true)`) keeps it for the quest item button and the log.
@@ -76,6 +78,7 @@ While the guide window is open, the held line is the list's first row, with a st
 | Rule | What it checks |
 |---|---|
 | `on-the-way-agrees` | The line the arrow holds is never off the route in the list. |
+| `work-on-the-way-is-not-off` | Work whose nearest camp adds under 20 yd to the walk is never off the route, whoever owns the guide's stop for it. |
 | `list-in-walking-order` | The rows read in walking order. |
 | `arrow-line-is-a-row` | While the list shows rows, the held line is its first row. |
 | `one-place-per-line` | The strip and the list never both name the held line. |

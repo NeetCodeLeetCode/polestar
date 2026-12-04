@@ -296,6 +296,20 @@ mod rules {
 		assert_eq!(check(&frame("nil"), "{}"), Vec::<String>::new());
 	}
 
+	// Work whose nearest camp adds a few yards to the walk is on the way, whoever owns the guide's stop for it (the Thousand
+	// Needles report of 2026-12-04). Far work, and work the list does not call off the route, is not.
+	#[test]
+	fn near_work_the_list_calls_off_the_route_breaks_work_on_the_way_is_not_off() {
+		let frame = |way: &str, extra: u32| {
+			format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 90 }}, ways = {{ [\"1175:18:work\"] = \"{way}\" }}, onTheWay = {{ [\"1175:18:work\"] = {extra} }} }}) }}")
+		};
+		let out = check(&frame("off", 3), "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("work-on-the-way-is-not-off"), "{out:?}");
+		assert_eq!(check(&frame("now", 3), "{}"), Vec::<String>::new());
+		assert_eq!(check(&frame("off", 300), "{}"), Vec::<String>::new(), "a camp far off the way is off the route");
+	}
+
 	// A line at the seconds limit's edge: on the way, off the route, on the way again in 10 s while the player follows the
 	// arrow (the Barrens report of 2026-12-03). A line that stays off, or one the player walked off and back to, is not.
 	fn ways(seq: &[&str], free: bool) -> Vec<String> {
