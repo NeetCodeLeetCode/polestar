@@ -1281,6 +1281,8 @@ end)
 -- "STILL TO DO"), no rule over it. Its rows as While you're here's: the
 -- count beside the distance ("6/10  ·  80 yd"), the "optional" tag kept in
 -- the line; a click points the arrow (Polestar's own row does it).
+-- Atlas's Still to do card has a × that holds (UI.StillHush); the Standard window has none, so it never hushes.
+if P.UI and P.UI.StillHush then P.UI.StillHush.closes.atlas = true end
 local ALONG_EVERY = 0.25
 local alongViews -- step:goal -> goal view, read once a render (guideRender)
 
@@ -2135,7 +2137,18 @@ local function layoutStack(parts)
 		if closedOn.along == step then
 			s.along:Hide()
 		else
-			fold("along", s.along, function() closedOn.along = step relay() end, s.along.Label, #alongRowList(s.along))
+			-- A block that holds Still to do rows stays shut until something real changes (UI.StillHush, one rule for both layouts):
+			-- a quest it did not hold, or one that became worth the trip. A block of Along the way rows closes for the step.
+			fold("along", s.along, function()
+				local Hush = P.UI and P.UI.StillHush
+				if Hush and Hush.Has() and Hush.Close() then
+					local G = P.UI.GuideFrame
+					if G and G.Update then G.Update() end
+				else
+					closedOn.along = step
+				end
+				relay()
+			end, s.along.Label, #alongRowList(s.along))
 		end
 	end
 	local optional = layoutOptional(stack, window, step)

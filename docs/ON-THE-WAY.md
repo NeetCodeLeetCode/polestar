@@ -105,3 +105,12 @@ Atlas puts the list on a card above the window with one line a row. A row keeps 
 The heading names the goal the work is on the way to: "On the way · → Witchwing Talon" in the Standard window, "ON THE WAY · → WITCHWING TALON" in Atlas. One function builds both (`UI.WayHead`, from `Engine.WayTo`); Atlas passes its capitals as the `fold` argument. A long goal is cut at a word, and a goal that cannot be cut, or no goal, leaves the label alone. A layout that sets its own heading marks the panel `psHeadOwned`, and the Standard window leaves the text to it.
 
 The card's heading keeps the On the way color of the block: Atlas sets its caps heading in the muted color, then asks `UI.WayFx.PaintLabel` for the On the way color, so the heading is the same color whichever painted last.
+
+## Still to do, quiet
+
+Two rules in `UI/StillHush.lua` keep the Still to do block quiet. Both layouts read them.
+
+- The × on the Atlas card hushes the Still to do rows. It used to close the card for the step only, so each step brought it back. The rows stay shut until a quest comes that the block did not hold, or a quest that was not worth it becomes worth it. A quest that goes away, or a worth that falls, brings nothing back. The hush is kept per character. When the rows come back, the heading says why ("Still to do · new quest left behind", "Still to do · now worth it") until the step changes. The block's Along the way rows are not part of the hush. A block that holds only Along the way rows still closes for the step. The Standard window has no ×, so it never hushes.
+- Rows that say "not worth it" fold into one line: "2 more, not worth it", or "3 quests, none worth it" when no row pays. A click lists them and a click again folds them. A row with no verdict is never folded. The verdicts come from the `fork.worthIt` switch.
+
+The test is `tests/still-to-do-quiet.test.js`.
