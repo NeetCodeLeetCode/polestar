@@ -152,7 +152,7 @@ function refresh()
 	-- The shared marker (Quests/QuestMark.lua), the one the nameplate icon and the map pins show.
 	frame.tex:SetTexture(Q.MarkTexture(Q.MarkKind(npc) or "kill"))
 	local r, g, b = Q.MarkColour()
-	frame.tex:SetVertexColor(r, g, b, 1)
+	frame.tex:SetVertexColor(r, g, b, Q.MarkAlpha())
 	local text = Q.KillCountText(npc)
 	frame.count:SetText(text or "")
 	follow(frame)

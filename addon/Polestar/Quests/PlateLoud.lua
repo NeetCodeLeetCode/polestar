@@ -17,6 +17,7 @@ local Q = ns.QuestDB
 
 local GROW = 1.7 -- icon size per health bar height
 local SIZE_MIN, SIZE_MAX, SIZE_NO_BAR = 26, 34, 30
+local GROW_QUIET, SIZE_QUIET_MIN, SIZE_QUIET_MAX = 1.15, 18, 24 -- the immersive look: a smaller icon, no extras
 local EDGE, EDGE_GAP = 2, 1 -- px: thickness of the frame round the bar, and its gap to the bar
 local GLOW_TEXTURE = "Interface\\Buttons\\UI-ActionButton-Border" -- the action button glow, in every client
 local GLOW_SCALE = 1.9 -- the glow's size per icon size
@@ -139,21 +140,27 @@ function Style.Place(f, bar)
 	end
 	x = x or build(f)
 	x.on = true
+	local quiet = Q.MarkImmersive and Q.MarkImmersive() -- the immersive look: the icon alone, in the plate's own light
 	local size = SIZE_NO_BAR
 	local h = bar and bar.GetHeight and bar:GetHeight()
-	if type(h) == "number" and h > 0 then size = clamp(math.floor(h * GROW + 0.5), SIZE_MIN, SIZE_MAX) end
+	if quiet then
+		size = SIZE_QUIET_MAX
+		if type(h) == "number" and h > 0 then size = clamp(math.floor(h * GROW_QUIET + 0.5), SIZE_QUIET_MIN, SIZE_QUIET_MAX) end
+	elseif type(h) == "number" and h > 0 then
+		size = clamp(math.floor(h * GROW + 0.5), SIZE_MIN, SIZE_MAX)
+	end
 	f:SetSize(size, size)
 	f:SetFrameStrata("HIGH")
-	if f.SetIgnoreParentAlpha then f:SetIgnoreParentAlpha(true) end
+	if f.SetIgnoreParentAlpha then f:SetIgnoreParentAlpha(not quiet) end
 	local r, g, b = Q.MarkColour()
 	if x.glow then
 		x.glow:SetVertexColor(r, g, b, ALPHA)
 		x.glow:SetSize(size * GLOW_SCALE, size * GLOW_SCALE)
-		x.glow:SetShown(on("qol.markGlow"))
+		x.glow:SetShown(not quiet and on("qol.markGlow"))
 	end
 	for i = 1, #x.edges do x.edges[i]:SetColorTexture(r, g, b, ALPHA) end
-	setEdges(x, on("qol.markFrame"), bar)
-	x.pulsing = on("qol.markPulse")
+	setEdges(x, not quiet and on("qol.markFrame"), bar)
+	x.pulsing = not quiet and on("qol.markPulse")
 	if x.pulsing and f:IsShown() then
 		if x.pulseSkull then x.pulseSkull:Play() end
 		if x.pulseGlow then x.pulseGlow:Play() end

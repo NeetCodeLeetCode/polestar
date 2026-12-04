@@ -7340,7 +7340,12 @@ One marker shape and colour (`Quests/QuestMark.lua`) serves the plate icon, the
 cursor skull (`Quests/KillMark.lua`) and the map pins (`Maps/MobMarkers.lua`):
 `qol.markIcon` (`auto`: a sword for a mob to kill and a bag for a mob that drops
 a quest item; `skull`; `bang`, a "!") and `qol.markColour` (`quest` gold, `red`,
-`white`; the map keeps each quest's own colour). `Q.MarkKind(npcID)`,
+`white`; the map keeps each quest's own colour). `immersive` (a fourth choice of
+`qol.markIcon`) draws the game's own attack and pick-up cursor art
+(`Interface\CURSOR\Attack`, `Pickup`) in its own colours at 0.9 opacity, 18–24 px,
+with no frame, glow or pulse and no tint; the map pins keep the `auto` shapes
+(`Q.MarkTexture(kind, "map")`). In mouselook the cursor mark sits beside the
+cursor's spot, which the game holds on the crosshair (`Quests/KillMark.lua`). `Q.MarkKind(npcID)`,
 `Q.MarkTexture(kind)`, `Q.MarkColour()` and `Q.MarkIsBag(kind)` are the one
 reading; a change fires `QUEST_MARK_CHANGED` and every drawer paints again.
 The routing report has a Nameplates line (enemy plates, range, the plate addon

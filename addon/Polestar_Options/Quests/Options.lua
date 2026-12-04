@@ -23,7 +23,8 @@ local function areasOff() return objectivesOff() or ns.Get("qol.objectiveSpots")
 local function guideOff() return not ns.Get("qol.questDB") or not ns.Get("qol.guideHighlight") end
 local function platesOff() return not ns.Get("qol.questDB") or not ns.Get("qol.nameplateIcons") end
 -- The frame, glow and pulse belong to the loud nameplate look (fork switch fork.plateLoud).
-local function loudOff() return platesOff() or not ns.Fork or not ns.Fork.On("plateLoud") end
+local function immersive() return ns.Get("qol.markIcon") == "immersive" end
+local function loudOff() return platesOff() or not ns.Fork or not ns.Fork.On("plateLoud") or immersive() end
 local function tooltipsOff()return not ns.Get("qol.questDB") or not ns.Get("qol.questTooltips") end
 
 -- "Your level", "+5", "Any level" at the top of the slider.
@@ -82,9 +83,9 @@ if Q then
 			controls = {
 				{ kind = "dropdown", key = "qol.markIcon", label = L["Marker shape"], disabled = dbOff,
 					search = "skull, sword, bag, exclamation mark, quest mob, nameplate icon, cursor mark, map pin",
-					help = L["The shape that marks a mob a quest still needs, on its nameplate, beside your cursor and on the map. Automatic draws a sword for a mob to kill and a bag for a mob that drops a quest item."],
-					choices = { { value = "auto", label = L["Sword and bag"] }, { value = "skull", label = L["Skull"] }, { value = "bang", label = L["Exclamation mark"] } } },
-				{ kind = "dropdown", key = "qol.markColour", label = L["Marker colour"], disabled = dbOff, child = true,
+					help = L["The shape that marks a mob a quest still needs, on its nameplate, beside your cursor and on the map. Automatic draws a sword for a mob to kill and a bag for a mob that drops a quest item. Immersive uses the game's own attack and pick-up cursor art, a little smaller and see-through, with no frame, glow or pulse; the map keeps its own shapes."],
+					choices = { { value = "auto", label = L["Sword and bag"] }, { value = "skull", label = L["Skull"] }, { value = "bang", label = L["Exclamation mark"] }, { value = "immersive", label = L["Immersive"] } } },
+				{ kind = "dropdown", key = "qol.markColour", label = L["Marker colour"], disabled = function() return dbOff() or immersive() end, child = true,
 					search = "gold, red, white, colour, color, tint",
 					help = L["The colour of the marker on nameplates and beside your cursor. The map keeps its own colour for each quest."],
 					choices = { { value = "quest", label = L["Quest gold"] }, { value = "red", label = L["Red"] }, { value = "white", label = L["White"] } } },

@@ -510,9 +510,9 @@ local function paint(f, m, size, lit)
 	-- drops an item and for an object; the colour stays the quest's own.
 	local Q = ns.QuestDB
 	local kind = m[9] and "loot" or "kill"
-	local shared = not m[11] and Q and Q.MarkTexture and Q.MarkTexture(kind) or nil
+	local shared = not m[11] and Q and Q.MarkTexture and Q.MarkTexture(kind, "map") or nil
 	f.skull:SetTexture(m[11] or shared or SKULL)
-	local g = d * SKULL_SCALE * ((m[11] or (shared and Q.MarkIsBag(kind))) and BAG_SCALE or 1)
+	local g = d * SKULL_SCALE * ((m[11] or (shared and Q.MarkIsBag(kind, "map"))) and BAG_SCALE or 1)
 	f.skull:SetSize(g, g)
 	f.skull:SetVertexColor(m[3][1], m[3][2], m[3][3], BORDER_ALPHA)
 	local several = m[4] ~= m[3] -- one mob: its border is the quest's own colour table

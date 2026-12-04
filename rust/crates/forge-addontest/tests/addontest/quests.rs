@@ -1562,6 +1562,51 @@ fn autopilot_leaves_the_quest_marker_look_alone_and_best_settings_resets_it_once
 	assert_eq!(out["later"], "bang", "{out}");
 }
 
+// The immersive look (qol.markIcon = "immersive"): the game's own attack and pick-up cursor art in its own colours,
+// a little see-through and smaller, with no frame, glow or pulse; the map pins keep the usual shapes.
+#[test]
+fn the_immersive_marker_uses_the_games_cursor_art_with_no_frame_glow_or_pulse_and_the_map_keeps_its_shapes() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
+stub.advance(0.3)
+local function blizzard(plate)
+	plate.UnitFrame = CreateFrame("Frame", nil, plate)
+	plate.UnitFrame.healthBar = CreateFrame("StatusBar", nil, plate.UnitFrame)
+	plate.UnitFrame.healthBar:SetSize(120, 12)
+end
+sq.addPlate("nameplate1", 6, false, blizzard)
+local function look()
+	local f = Q.NameplateIcon("nameplate1")
+	local st = Q.PlateLoudState(f)
+	local r, g, b, a = f.tex:GetVertexColor()
+	return { tex = f.tex:GetTexture(), rgba = { r, g, b, a }, size = f:GetWidth(), edges = st.edges, glow = st.glow, pulsing = st.pulsing }
+end
+Polestar.Set("qol.markIcon", "immersive")
+local seen = { plate = look(), loot = Q.MarkTexture("loot"), map = Q.MarkTexture("kill", "map"), mapBag = Q.MarkIsBag("loot", "map"), bag = Q.MarkIsBag("loot"), immersive = Q.MarkImmersive() }
+Polestar.Set("qol.markIcon", "auto")
+seen.back = look()
+emit(seen)
+"#,
+		"w.complete({ 783 })",
+	);
+	let s = &out[0];
+	assert_eq!(s["plate"]["tex"], json!("Interface\\CURSOR\\Attack"), "{s}");
+	assert_eq!(s["loot"], json!("Interface\\CURSOR\\Pickup"), "{s}");
+	assert_eq!(s["plate"]["rgba"], json!([1, 1, 1, 0.9]), "the art keeps its own colours, a little see-through: {s}");
+	assert_eq!(s["plate"]["size"], json!(18), "1.15 times a 12 px bar is 14: the least is 18: {s}");
+	assert_eq!(s["plate"]["edges"], json!(0), "{s}");
+	assert_eq!(s["plate"]["glow"], json!(false), "{s}");
+	assert_eq!(s["plate"]["pulsing"], json!(false), "{s}");
+	assert_eq!(s["map"], json!("Interface\\AddOns\\Polestar\\Media\\UI\\icon-kill"), "the map keeps the usual sword: {s}");
+	assert_eq!(s["mapBag"], json!(true), "{s}");
+	assert_eq!(s["bag"], json!(false), "{s}");
+	assert_eq!(s["back"]["tex"], json!("Interface\\AddOns\\Polestar\\Media\\UI\\icon-kill"), "{s}");
+	assert_eq!(s["back"]["edges"], json!(4), "the loud look is back: {s}");
+}
+
 // The report's Plates line says whether enemy plates are on, the range and why (the switch off, or the client's cap),
 // the plate addon, the icons shown and the marker's look.
 #[test]

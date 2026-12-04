@@ -631,7 +631,7 @@ local function updatePlate(unit)
 	-- The shared marker (Quests/QuestMark.lua): a sword for a mob to kill, a bag for one that drops a quest item.
 	f.tex:SetTexture(Q.MarkTexture(Q.MarkKind(npc) or "kill"))
 	local r, g, b = Q.MarkColour()
-	f.tex:SetVertexColor(r, g, b, 1)
+	f.tex:SetVertexColor(r, g, b, Q.MarkAlpha())
 	-- Show our count left of the bar only when no other addon is already showing
 	-- an "N/M" FontString on the plate (e.g. EllesmereUINameplates classText).
 	-- Walk plate + children to depth 3; skip our own frames via isIcon.
