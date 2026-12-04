@@ -1,11 +1,13 @@
--- Enemy nameplates at the longest range, for the quest skulls (fork switch fork.plateRange, on by default). A skull rides on a nameplate, and the game draws a plate only for an enemy in range while
--- enemy plates are on, so this file asks the game for both:
+-- Enemy nameplates at the longest range, for the quest skulls (fork switch fork.plateRange, on by default). A skull
+-- rides on a nameplate, and the game draws a plate only for an enemy in range while enemy plates are on, so this file
+-- asks the game for both:
 --
 --   nameplateShowEnemies  "1": enemy plates on (the V key's switch)
 --   nameplateMaxDistance  60 yards, or the most the game gives: raised, never lowered
 --
--- It lends the player's settings, as Toggles.lua does for instantQuestText: the value it replaces is saved
--- (PolestarDB.plateRange), and turning the switch off puts it back, but only for a CVar that still holds the value
+-- It asks once when the switch turns on (at login too, while nothing is lent yet), never at a loading screen: the
+-- player's own V key and distance win after that. It lends the player's settings, as Toggles.lua does for
+-- instantQuestText: the value it replaces is saved (PolestarDB.plateRange), and turning the switch off puts it back, but only for a CVar that still holds the value
 -- this file left. Every write waits for the end of a fight. A client without a CVar, or one that keeps its own cap,
 -- is left to its answer: the value the game kept is read back and /polestar plates says it. The names the game draws
 -- over units' heads are engine text, not frames, so no icon can ride on them: only plates carry skulls.
@@ -69,15 +71,16 @@ function Range.Apply()
 	local saved = lent()
 	if Range.Wanted() then
 		for _, name in ipairs(CVARS) do
+			-- Once for each value, when the switch turns on: a value already lent stays the player's to change (the V key
+			-- turns enemy plates off and a loading screen never turns them on again).
 			local cur = getCVar(name)
-			local to = cur ~= nil and want(name, cur) or nil
-			if to then
-				if saved[name] == nil or saved[name].left ~= cur then
-					-- (a value other than the one left last time is the player's own: it is the one to put back)
-					saved[name] = { from = cur }
+			if saved[name] == nil and cur ~= nil then
+				local to = want(name, cur)
+				saved[name] = { from = cur, left = cur }
+				if to then
+					setCVar(name, to)
+					saved[name].left = getCVar(name) -- what the game kept, its cap included
 				end
-				setCVar(name, to)
-				saved[name].left = getCVar(name) -- what the game kept, its cap included
 			end
 		end
 	else
@@ -123,7 +126,6 @@ function Range.Probe()
 end
 
 ns.OnLogin(Range.Apply)
-ns.RegisterEvent("PLAYER_ENTERING_WORLD", Range.Apply) -- the game's own interface resets some values on entering
 ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
 	if pending then Range.Apply() end
 end)

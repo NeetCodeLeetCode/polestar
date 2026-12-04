@@ -1531,6 +1531,37 @@ emit(seen)
 	assert_eq!(s["noGlowPulse"]["edges"], json!(4), "the frame keeps its own switch");
 }
 
+// The quest marker's look is the player's choice: Autopilot never resets it, a click on Best settings puts it at the
+// defaults once.
+#[test]
+fn autopilot_leaves_the_quest_marker_look_alone_and_best_settings_resets_it_once() {
+	let db = fixture();
+	let out = run(
+		&db,
+		r#"
+		local FX = Polestar.FastestXP
+		Polestar.Set("qol.markIcon", "skull")
+		Polestar.Set("qol.markColour", "red")
+		Polestar.Set("qol.markPulse", false)
+		Polestar.Set("behavior.fastestXp", true)
+		FX.Reapply()
+		local kept = { Polestar.Get("qol.markIcon"), Polestar.Get("qol.markColour"), Polestar.Get("qol.markPulse") }
+		local lever = false
+		for _, lv in ipairs(FX.LEVERS) do if lv.key:find("^qol%.mark") then lever = true end end
+		FX.Best()
+		local after = { Polestar.Get("qol.markIcon"), Polestar.Get("qol.markColour"), Polestar.Get("qol.markPulse") }
+		Polestar.Set("qol.markIcon", "bang")
+		FX.Reapply()
+		emit({ kept = kept, lever = lever, after = after, later = Polestar.Get("qol.markIcon") })"#,
+		"w.complete({ 783 })",
+	);
+	let out = &out[0];
+	assert_eq!(out["kept"], json!(["skull", "red", false]), "{out}");
+	assert_eq!(out["lever"], false, "{out}");
+	assert_eq!(out["after"], json!(["auto", "quest", true]), "{out}");
+	assert_eq!(out["later"], "bang", "{out}");
+}
+
 // The report's Nameplates line says whether enemy plates are on, what range was asked and kept, who draws the plates,
 // how many icons show and the marker's look; the range line says if the client's cap holds the distance or the switch is off.
 #[test]
@@ -1677,6 +1708,13 @@ seen.fight = now()
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
 seen.after = now()
+-- the player's own V key turns enemy plates off: a loading screen, a login and a later check leave it off
+cv.nameplateShowEnemies = "0"
+stub.fire("PLAYER_ENTERING_WORLD")
+R.Apply()
+Polestar.Set("qol.nameplateIcons", true)
+seen.vOff = now()
+cv.nameplateShowEnemies = "1"
 -- a value the player changed since is theirs
 cv.nameplateMaxDistance = "30"
 Polestar.Set("fork.plateRange", false)
@@ -1706,6 +1744,7 @@ emit(seen)
 	assert_eq!(s["off"], json!(["0", "20"]), "the player's own values are back");
 	assert_eq!(s["fight"], json!(["0", "20"]), "nothing is written in a fight");
 	assert_eq!(s["after"], json!(["1", "41"]), "it is written when the fight ends");
+	assert_eq!(s["vOff"], json!(["0", "41"]), "the V key is respected after the first ask: {s}");
 	assert_eq!(s["theirs"], json!(["0", "30"]), "a value the player changed since stays: {s}");
 	assert_eq!(s["noIcons"], json!(["0", "30"]), "no icons, no range");
 	assert_eq!(s["probe"], json!({ "asked": 100, "kept": "41", "from": "41" }), "the probe asks for 100 and reads back the cap: {s}");

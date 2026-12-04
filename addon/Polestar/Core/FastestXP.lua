@@ -67,18 +67,13 @@ FX.LEVERS = {
 	{ key = "fork.worthIt", value = true, group = "onTheWay", label = L["Say if a quest left behind is worth the trip back"] },
 	{ key = "fork.landSpeed", value = true, group = "travel", label = L["Count your speed on land in walk times"] },
 	-- The quest skulls on nameplates (Quests/Tooltips.lua, PlateLoud.lua, PlateRange.lua): the data they read, the
-	-- icon, its loud look and enemy plates at full range.
+	-- icon, its loud look and enemy plates at full range. The marker's own look (shape, colour, frame, glow, pulse) is the
+-- player's choice and no lever: Autopilot never resets it; the Best settings button sets it to the defaults once
+-- (FX.MARK_LOOK).
 	{ key = "qol.questDB", value = true, group = "plates", label = L["Quest data for markers and tooltips"] },
 	{ key = "qol.nameplateIcons", value = true, group = "plates", label = L["Nameplate icons"] },
 	{ key = "fork.plateLoud", value = true, group = "plates", label = L["Loud quest skulls on nameplates"] },
 	{ key = "fork.plateRange", value = true, group = "plates", label = L["Enemy nameplates at full range for the quest skulls"] },
-	{ key = "qol.markIcon", value = "auto", group = "plates", label = L["Quest mob marker"],
-		names = { auto = L["Sword and bag"], skull = L["Skull"], bang = L["Exclamation mark"] } },
-	{ key = "qol.markColour", value = "quest", group = "plates", label = L["Quest mob marker colour"],
-		names = { quest = L["Quest gold"], red = L["Red"], white = L["White"] } },
-	{ key = "qol.markFrame", value = true, group = "plates", label = L["Frame round the health bar"] },
-	{ key = "qol.markGlow", value = true, group = "plates", label = L["Glow behind the marker"] },
-	{ key = "qol.markPulse", value = true, group = "plates", label = L["Pulse the marker"] },
 	{ key = "behavior.deathskips", value = false, group = "deathskips", label = L["Use deathskips"], hardcore = "leave" },
 	{ key = "nav.travel", value = true, group = "travel", label = L["Plan travel routes"] },
 	-- Route choices with no opinion in them: the recommended next zone, and the next guide at a guide's end.
@@ -310,8 +305,13 @@ ns.RegisterCommand("fast", command, L["Same as /polestar autopilot"], true) -- t
 -- Best settings (the button on My features): every lever at its value in one click. Autopilot off: it turns on and
 -- writes them, saving what they replace. Autopilot on: it writes them again over a change by hand, keeping the saved
 -- values. Both ways are the commands "on" and "restore".
+-- The marker's look settings (Quests/QuestMark.lua): not levers, so Autopilot never writes them, but a click on Best
+-- settings puts each at its default once (nil: the default).
+FX.MARK_LOOK = { "qol.markIcon", "qol.markColour", "qol.markFrame", "qol.markGlow", "qol.markPulse" }
+
 function FX.Best()
 	command(FX.On() and "restore" or "on")
+	for _, key in ipairs(FX.MARK_LOOK) do ns.Set(key, nil) end
 end
 
 -- Quick settings (UI/QuickSettings.lua) lists the switch first, and the arrow's Recalibrate under it. Its rows are

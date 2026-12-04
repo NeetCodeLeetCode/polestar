@@ -7324,8 +7324,9 @@ on) drops a corpse's icon, reads a mob id that was secret when the plate came,
 and places again an icon whose plate frame is hidden. Plates up when the
 switch turns on are read at once (`C_NamePlate.GetNamePlates`). `fork.plateRange`
 (on by default) turns enemy plates on and raises
-`nameplateMaxDistance` to 60, lending the player's two values and putting them
-back (`Quests/PlateRange.lua`, `/polestar plates`). The names the game draws over
+`nameplateMaxDistance` to 60 once, when the switch turns on (never at a loading
+screen: the V key and the player's own distance win after that), lending the
+player's two values and putting them back when it goes off (`Quests/PlateRange.lua`, `/polestar plates`). The names the game draws over
 units' heads are engine text, not frames: no icon rides on them.
 
 One marker shape and colour (`Quests/QuestMark.lua`) serves the plate icon, the
