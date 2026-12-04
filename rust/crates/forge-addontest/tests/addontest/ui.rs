@@ -1404,8 +1404,10 @@ fn the_tab_strip_s_tooltips_open_under_their_button_when_the_screen_has_no_room_
 fn a_narrow_tab_truncates_its_title_and_keeps_its_level_range_whole_also_with_the_close_button_shown() {
 	let out = run(r#"
 		-- Wide enough for the range beside a few letters of the title in every look (a narrower tab drops the range first).
-		Polestar.Set("ui.width", 360)
-		uistub.openTabs(TABS, 1)
+		-- The tab in view reads its whole title and drops its range before it cuts the title, so the tab measured is
+		-- another one (the first, with the second in view).
+		Polestar.Set("ui.width", 500)
+		uistub.openTabs(TABS, 2)
 		local b = shownTabs()[1]
 		local function measure()
 			local _, _, _, x = b.Range:GetPoint(1)
@@ -1436,8 +1438,9 @@ fn a_narrow_tab_truncates_its_title_and_keeps_its_level_range_whole_also_with_th
 #[test]
 fn in_the_game_looks_a_narrow_tab_s_text_ends_6_clear_of_its_close_and_classic_s_close_rests_whole() {
 	let out = run(r#"
-		Polestar.Set("ui.width", 360)
-		uistub.openTabs(TABS, 1)
+		-- The tab in view drops its range before it cuts its title, so the first tab is measured with the second in view.
+		Polestar.Set("ui.width", 500)
+		uistub.openTabs(TABS, 2)
 		local out = {}
 		for _, look in ipairs({ "forever", "blizzard", "classic" }) do
 			Polestar.Set("ui.skin", look)
