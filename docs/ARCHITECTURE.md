@@ -4653,9 +4653,9 @@ of its spots (`members`: their indexes); `alt` when all its spots are. A groupin
 goal's regions as `hull` pins in the arrow's colour (alpha 1, `alt` 0.6), on
 the world map and the minimap (`nav.worldPins`, `nav.minimapPins`);
 `nav.goalAreas` the step's other goals' regions in `place` at 0.6 (`alt`
-0.35), on the world map only. A goal of exact points (`Engine.SpotsExact`) has
+0.35), on the world map, and on the minimap too (shading only) while `fork.minimapGoalAreas` is on. A goal of exact points (`Engine.SpotsExact`) has
 no regions: the target's goal's points are `nav.spots`' marks, another goal's
-are small marks in `place` (0.6, `alt` 0.35) in `nav.goalAreas`, and a While
+are small marks in `place` (0.6, `alt` 0.35) in `nav.goalAreas`, with `worldOnly` so the minimap never draws them, and a While
 you're here line's in the accent in `nav.hereAreas`. A point picked by hand
 (`SetTarget`) leaves every goal's regions (and points) in `nav.goalAreas`. The
 layers are set again only when what they show changed (step, open goals, the

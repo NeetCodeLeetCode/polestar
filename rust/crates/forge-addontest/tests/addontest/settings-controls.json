@@ -2729,6 +2729,14 @@
    ]
   },
   {
+   "id": "fork.minimapGoalAreas",
+   "kind": "toggle",
+   "label": "Shade the step's other goals on the minimap",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "fork.bankWarn",
    "kind": "toggle",
    "label": "Warn about quest items left in the bank",

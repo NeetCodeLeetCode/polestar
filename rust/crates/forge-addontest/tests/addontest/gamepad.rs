@@ -422,8 +422,9 @@ fn the_settings_search_dropdown_holds_the_gamepad_while_open_a_opens_a_row_b_clo
 		local at = G.Focused(PolestarOptionsMatches)
 		r.down = at and at.psIndex
 		local page = rows[r.down] and rows[r.down].where
+		-- A row of My features names its page alone ("My features"), the others "Page  ·  Section".
 		stub.press("PAD1")
-		r.opened = { shown = PolestarOptionsMatches:IsShown(), owner = G.owner == PolestarOptions, page = UI.Options.page.name == (page or ""):match("^(.-)  \194\183  ") }
+		r.opened = { shown = PolestarOptionsMatches:IsShown(), owner = G.owner == PolestarOptions, page = UI.Options.page.name == ((page or ""):match("^(.-)  \194\183  ") or page) }
 		typed("minimap icon")
 		stub.press("PAD2")
 		r.back = { shown = PolestarOptionsMatches:IsShown(), owner = G.owner == PolestarOptions, window = PolestarOptions:IsShown() }
