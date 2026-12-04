@@ -263,7 +263,7 @@ emit({ openH = openH, headShown = headShown, folded = folded, alongShown = along
 });
 
 // The On the way card names the goal its work is on the way to (Engine.WayTo), in the route's colour, after its label:
-// "ON THE WAY  ·  → WITCHWING TALON". A long goal is cut at a word with "…"; one that cannot be cut, or no goal (the
+// "ON THE WAY  ·  → WITCHWING TALON" ("->" in a face without "→", Theme.Arrow). A long goal is cut at a word with "…"; one that cannot be cut, or no goal (the
 // arrow on the card's own row, a trip, a corpse), leaves the label alone. The heading follows the arrow to its next goal.
 test("the On the way card's heading names the goal it is on the way to, short, and follows the arrow", () => {
 	const out = run(`
@@ -284,11 +284,13 @@ TO = nil; out[4] = head()
 TO = "Witchwing Talon"; head()
 TO = "Serena Bloodfeather"; Polestar.Fire("WAYPOINT_CHANGED")
 out[5] = (parts.here.Label:GetText() or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+out[6] = Polestar.Theme.Arrow((parts.here.Label:GetFont()))
 emit(out)`);
 	const label = out[3];
-	assert.ok(/^\S/.test(label) && !label.includes('\u2192'), `no goal: the label alone: ${label}`);
-	assert.equal(out[0], `${label}  \u00b7  \u2192 WITCHWING TALON`);
-	assert.equal(out[1], `${label}  \u00b7  \u2192 KREENIG SNARLSNOUT'S\u2026`, 'cut at a word');
+	const arrow = out[5]; // "\u2192" in a face that has it, "->" in the game font (Theme.Arrow)
+	assert.ok(/^\S/.test(label) && !label.includes('\u2192') && !label.includes('->'), `no goal: the label alone: ${label}`);
+	assert.equal(out[0], `${label}  \u00b7  ${arrow} WITCHWING TALON`);
+	assert.equal(out[1], `${label}  \u00b7  ${arrow} KREENIG SNARLSNOUT'S\u2026`, 'cut at a word');
 	assert.equal(out[2], label, 'a word too long to cut names no goal');
-	assert.equal(out[4], `${label}  \u00b7  \u2192 SERENA BLOODFEATHER`, 'the heading follows the arrow');
+	assert.equal(out[4], `${label}  \u00b7  ${arrow} SERENA BLOODFEATHER`, 'the heading follows the arrow');
 });
