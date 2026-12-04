@@ -117,7 +117,9 @@ local function noteLeft(kind, list)
 		else
 			why = ns.Engine.AcceptRefusal(q) or "wanted"
 		end
-		ns.Debug(("auto-accept left %s (%s %s): %s"):format(tostring(q), kind, npc, why))
+		-- With the facts behind the offer (Lookup.OfferFacts), so a report tells a bug from a quest the NPC never had.
+		local facts = ns.Lookup and ns.Lookup.OfferFacts and ns.Lookup.OfferFacts(q)
+		ns.Debug(("auto-accept left %s (%s %s): %s%s"):format(tostring(q), kind, npc, why, facts and (" · " .. facts) or ""))
 	end
 end
 

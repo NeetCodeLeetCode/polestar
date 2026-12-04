@@ -92,7 +92,7 @@ R.Plain, R.Cut, R.Where, R.SEP = plain, cut, where, SEP
 local MARK = { done = "[x]", skipped = "[-]", na = "[n/a]" }
 -- The window's current goal, and the goal the arrow leads to when the player
 -- picked another one (a row click, the waypoint keys: #1385).
-local CURRENT, ARROW = "[>]", "[\226\134\146]"
+local CURRENT, ARROW = "[>]", "[->]"
 
 -- One goal: its state (`mark`: CURRENT the window's current goal, ARROW the
 -- arrow's when it is another; else [x] done, [-] skipped, [n/a] not for this

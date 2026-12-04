@@ -17572,6 +17572,44 @@ function Own.waitForHuntPartner(s, goal, live, nearTo)
 	return deferred
 end
 
+-- The one offer rule for the pick-ups Polestar offers on its own (Lookup.OfferBlock, from the Codex) beside the guide's
+-- own data (Own.aheadOk, missingPre). Where the two disagree on a quest, a pick-up of Polestar's own is not offered (the
+-- Codex is checked data, and doubt falls back to the guide), a guide's own accept stays the guide's word. Each
+-- disagreement is kept for the routing report (Engine.OfferDisagreements). -> why | nil
+Own.offerWhy = {} -- who .. ":" .. quest -> { quest, stamp, why, who }
+function Own.offerCheck(q, who)
+	local stamp = Own.logStamp .. ":" .. tostring(player and player.level) -- the rule reads the log and the level
+	local key = who .. ":" .. q
+	local e = Own.offerWhy[key]
+	if not (e and e.stamp == stamp) then
+		local why = ns.Lookup and ns.Lookup.OfferBlockOf and ns.Lookup.OfferBlockOf(q) or nil
+		if why == "log" then why = nil end
+		e = { quest = q, stamp = stamp, why = why, who = who }
+		Own.offerWhy[key] = e
+	end
+	return e.why
+end
+
+Engine.OfferCheck = Own.offerCheck
+
+-- Quests the guide's data offers that the Codex shuts: { { quest, why, who } }, by quest. Each is asked again, so a
+-- quest the Codex has opened since (its prerequisite handed in, a level gained) is not listed.
+function Engine.OfferDisagreements()
+	local out = {}
+	for _, e in pairs(Own.offerWhy) do
+		local why = e.why and Own.offerCheck(e.quest, e.who)
+		if why then out[#out + 1] = { quest = e.quest, why = why, who = e.who } end
+	end
+	table.sort(out, function(a, b)
+		if a.quest ~= b.quest then return a.quest < b.quest end
+		return a.who < b.who
+	end)
+	for i = #out, 2, -1 do
+		if out[i].quest == out[i - 1].quest then table.remove(out, i) end -- the guide's word first, the quest once
+	end
+	return out
+end
+
 -- Whether goal g of later step s, one of Own.hereGoalsOn's for a quest in
 -- the log (an accept: one not taken), is a candidate, as what ("work",
 -- "turnin" or "take"), how many are left (see above), and for a hand-in or a
@@ -17593,6 +17631,8 @@ function Own.hereFits(s, g, goal, live, shown, nearTo)
 		for _, other in ipairs(liveGoals) do
 			if other.t == "accept" and other.quest == q then return nil end
 		end
+		-- The guide's own accept stays the guide's word; where the Codex shuts it, the report says so.
+		Own.offerCheck(q, "guide")
 		return "take", 0, Own.hereSoonOf(s, goal, live)
 	end
 	if not (goalApplies(goal) or Own.behindGoal(goal) or Own.leftOutOnWay(goal)) or Own.goalSkipped(s, g) or unavailableFor(goal) then return nil end
@@ -17931,7 +17971,7 @@ function Own.hereNext(list, n)
 			local q = goal.quest
 			if goal.t == "accept" and not mine.accepts[q] and not dropped[q] and not goal.limit and not goal.optional and not goal.either
 				and (tonumber(goal.qlvl) or 0) <= topQ and (tonumber(goal.minLevel) or 0) <= level
-				and not C.IsOnQuest(q) and not questDone(q) and not missingPre(goal) then
+				and not C.IsOnQuest(q) and not questDone(q) and not missingPre(goal) and not Own.offerCheck(q, "later guide") then
 				if not have then
 					have = {}
 					for m = 1, n do have[list[m].key or false] = true end

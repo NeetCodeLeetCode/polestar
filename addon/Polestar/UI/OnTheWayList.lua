@@ -10,7 +10,7 @@
 --   UI.WayToken() -> token, why   the Theme token the On the way block wears (bar, rule, label, edge): the detour pink, always,
 --                                  with the list on (Course.Look "way", Core/Course/Colour.lua); the accent with it off
 --   UI.WayHeld(v) -> bool          the view is the row the arrow leads to, with Course.Colour saying the arrow is on a line
---   UI.WayHead(label, fold) -> text    the heading: the label, then "  ·  → GOAL", the goal the work is on the way to
+--   UI.WayHead(label, fold) -> text    the heading: the label, then "  ·  → GOAL" (the arrow is Theme.Arrow: "->" in a face without "→"), the goal the work is on the way to
 --                                  (Engine.WayTo), in the main route's colour; the label alone with no goal. fold: a function
 --                                  that sets the goal's name in the layout's case (Atlas's capitals) before it is cut
 --   UI.WayHeading(label) -> text   UI.WayHead with the list on, else the label as it is (the Standard window's panel)
@@ -87,7 +87,8 @@ function UI.WayHead(label, fold)
 	local r, g, b
 	if N and N.RGB then r, g, b = N.RGB("arrow") end
 	if not r then r, g, b = ns.Theme.Color("textDim") end
-	return ("%s  \194\183  |cff%02x%02x%02x\226\134\146 %s|r"):format(label, math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5), to)
+	-- The arrow of the face the text is drawn in (Theme.Arrow): the game font has no "→" and drew a box here.
+	return ("%s  \194\183  |cff%02x%02x%02x%s %s|r"):format(label, math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5), ns.Theme.Arrow(), to)
 end
 
 function UI.WayHeading(label)
@@ -98,9 +99,16 @@ end
 -- ratio and the bar): "worth it, 2.1x" or "not worth it", with the Theme token it wears (green marks a gain, so
 -- the worth-it verdict is green and the other muted). nil for a row with no worth (the switch is off, or none was weighed).
 -- Both layouts read this one rule: the Standard row ends in it, Atlas's row carries it on a line of its own.
-function UI.StillVerdict(worth)
+-- A row that says "worth it" keeps the word until its ratio falls below HOLD times the bar, so the verdict does not flip
+-- back and forth as the walk to the quest changes the ratio by a few hundredths (`quest`: the row's quest).
+UI.VERDICT_HOLD = 0.9
+local held = {} -- quest -> true: the row said "worth it"
+function UI.StillVerdict(worth, quest)
 	if not worth then return nil end
-	if worth >= ns.Bar.LEAVE then return string.format(L["worth it, %.1fx"], worth), "success" end
+	local bar = ns.Bar.LEAVE
+	local ok = worth >= bar or (quest ~= nil and held[quest] == true and worth >= bar * UI.VERDICT_HOLD)
+	if quest ~= nil then held[quest] = ok or nil end
+	if ok then return string.format(L["worth it, %.1fx"], worth), "success" end
 	return L["not worth it"], "textMuted"
 end
 

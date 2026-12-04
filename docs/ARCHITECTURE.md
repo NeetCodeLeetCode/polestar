@@ -11377,7 +11377,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   race, class, level (XP %) and faction (never the name or realm); the guide
   (title, id, pack and version); "Step n of N: title", with "the guide is at
   step m" while another step is looked at, or "skipped"; each goal (the first
-  six, then "... k more goals") as `[>]` the window's current goal, `[→]` the
+  six, then "... k more goals") as `[>]` the window's current goal, `[->]` the
   arrow's when the player picked another (a row click, the waypoint keys),
   `[x]` done, `[-]` skipped, `[n/a]` not for this character or `[ ]` open, its line and count,
   `quest`, `npc`, `item`, `object` ids, `map <id> @x,y` as a guide writes it

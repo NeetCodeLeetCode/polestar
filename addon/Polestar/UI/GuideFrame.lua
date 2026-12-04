@@ -2229,7 +2229,7 @@ GF.Part(function(GF)
 				lines[#lines + 1] = { L["You carry this quest; the update moved what is left of it before your place in the guide."], Theme.Color("textDim") }
 				lines[#lines + 1] = { L["Right-click to skip or abandon it."], Theme.Color("textDim") }
 				if self.psWorth then
-					lines[#lines + 1] = { string.format(L["About %d min there and back with its work. It pays %.1f times the XP a minute of your route; 1.5 times or more is worth the trip."], math.max(1, math.floor((self.psTripSecs or 0) / 60 + 0.5)), self.psWorth), Theme.Color("textDim") }
+					lines[#lines + 1] = { string.format(L["About %d min there and back with its work. It pays %.1f times the XP a minute of your route. %.1f times or more is worth the trip, and the word holds until it falls a little below that."], math.max(1, math.floor((self.psTripSecs or 0) / 60 + 0.5)), self.psWorth, ns.Bar.LEAVE), Theme.Color("textDim") }
 				end
 			end
 			if self.psCarried then
@@ -2927,7 +2927,7 @@ GF.Part(function(GF)
 				r.psPlace, r.psCarried = true, nil
 				-- Its facts, for a layout that lays the row out its own way.
 				-- Whether the trip back pays more than the route ahead (fork.worthIt, Engine Own.tripWorth).
-				local verdict, token = UI.StillVerdict(b.worth)
+				local verdict, token = UI.StillVerdict(b.worth, b.quest)
 				r.psWorth, r.psTripSecs = b.worth, b.tripSecs
 				r.psFacts = { quest = quest, zone = b.zone, yards = b.yards, verdict = verdict, verdictToken = token }
 				r.Icon:SetTexture(Theme.VerbIcon("turnin"))

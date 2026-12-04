@@ -82,3 +82,17 @@ emit(list)`, ['Polestar', ATLAS]);
 	assert.match(out[0].raw, /^“Wolves Across the Border”\n\|c[0-9a-f]{8}worth it, 2\.1x\|r$/);
 	assert.equal(out[0].lines, 3);
 });
+
+test('a row that says worth it keeps the word until the ratio falls well below the bar', () => {
+	const out = run(`
+local UI = Polestar.UI
+local function say(w, q) return (UI.StillVerdict(w, q)) end
+emit({ up = say(1.55, 100), near = say(1.45, 100), low = say(1.2, 100), back = say(1.45, 100),
+	other = say(1.45, 101), none = UI.StillVerdict(nil, 100) == nil })`);
+	assert.equal(out.up, 'worth it, 1.6x', 'at the bar (1.5) or more: worth it');
+	assert.equal(out.near, 'worth it, 1.4x', 'a little below the bar: the word holds');
+	assert.equal(out.low, 'not worth it', 'well below: it goes');
+	assert.equal(out.back, 'not worth it', 'and does not come back until the ratio reaches the bar again');
+	assert.equal(out.other, 'not worth it', 'another quest holds nothing');
+	assert.equal(out.none, true);
+});

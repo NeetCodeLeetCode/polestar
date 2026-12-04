@@ -10,12 +10,13 @@
 --   FX.Changed() -> { lever, ... }        the levers whose setting the player changed since the mode wrote it
 --   FX.Apply(fresh?) -> { { lever, from, to }, ... }   write the values (fresh: forget the saved ones first)
 --   FX.Reapply() -> list                  write the values again, keeping what was saved at turn on
+--   FX.Upgrade() -> list                  once per lever-table version: a lever still at an older value takes the new one
 --   FX.Release() -> list                  put back the saved value of each setting still at the mode's value
 --   FX.Values(skip?) -> { [key] = value } the values the mode writes now, none of a group in `skip` ({ aim = true })
 --
 -- A hand change leaves the mode on and reads "customized". Turning it off puts back only the settings the player did
 -- not change since. A character on Hardcore keeps `hardcore = "leave"` levers as they are (the arrow's own pick of a
--- nearby objective, deathskips). Safety that does not depend on this file stays where it was: class quests and
+-- nearby objective, deathskips, Route advice). Safety that does not depend on this file stays where it was: class quests and
 -- chains are never skipped, a quest in the log stays, deathskips stop at level 10 (Core/Engine.lua).
 
 local ADDON, ns = ...
@@ -51,14 +52,14 @@ FX.LEVERS = {
 	-- The live order (0.11% at level 30) and the order by XP (0.09%) are under the 0.5% bar for a lever, so they stay off.
 	{ key = "behavior.stepReorder", value = true, group = "reorder", label = L["Reorder the next steps"] },
 	{ key = "fork.liveOrder", value = false, group = "reorder", label = L["Live order"] },
-	{ key = "behavior.stepReorderXp", value = false, group = "reorderXp", label = L["Order the next steps by XP"] },
+	{ key = "behavior.stepReorderXp", value = false, was = true, group = "reorderXp", label = L["Order the next steps by XP"] },
 	{ key = "behavior.autoAccept", value = true, group = "automation", label = L["Auto-accept"] },
 	{ key = "behavior.autoTurnin", value = true, group = "automation", label = L["Auto turn-in"] },
 	{ key = "behavior.skipGrey", value = true, group = "skips", label = L["Skip grey quests"] },
 	{ key = "behavior.skipSlow", value = true, group = "skips", label = L["Skip slow quests"] },
 	{ key = "behavior.rareDrops", value = "hide", group = "skips", label = L["Quests started by a rare drop"],
 		names = { optional = L["Optional"], chase = L["Chase them"], hide = L["Hide them"] } },
-	{ key = "behavior.routeAdvice", value = false, group = "advice", label = L["Route advice"] },
+	{ key = "behavior.routeAdvice", value = false, was = true, group = "advice", label = L["Route advice"], hardcore = "leave" },
 	{ key = "behavior.nextStop", value = true, group = "nextStop", label = L["Suggest the next stop"] },
 	{ key = "fork.onTheWayList", value = true, group = "onTheWay", label = L["One On the way list for work along the route"] },
 	{ key = "fork.sharedWork", value = true, group = "onTheWay", label = L["Kills for the guide's goal count for other quests too"] },
@@ -87,6 +88,10 @@ FX.LEVERS = {
 		names = { ask = L["Ask me"], continue = L["Continue automatically"] } },
 }
 
+-- FX.VERSION counts the lever table's changes. A lever whose value changed carries the old one (`was`); a character with
+-- the mode on since an older build is brought up to date once (FX.Upgrade), so it does not read "customized".
+FX.VERSION = 2
+local VERSION = "fastest.levers" -- the version the mode last wrote at (saved with the settings; none: the first)
 local UNDO = "fastest.undo" -- path -> the value each written setting held before (saved with the settings)
 local busy = false -- the mode is writing: its own changes are no turn on or off
 
@@ -149,6 +154,7 @@ function FX.Apply(fresh)
 		end
 	end
 	ns.Set(UNDO, undo)
+	ns.Set(VERSION, FX.VERSION)
 	busy = false
 	return done
 end
@@ -156,6 +162,24 @@ end
 function FX.Reapply()
 	return FX.Apply(false)
 end
+
+-- Mode on, written by an older table: each lever still at its old value (`was`) takes the new one, once. A value the
+-- player changed by hand is not the old one, so it holds. -> { { lever, from, to }, ... }
+function FX.Upgrade()
+	local done = {}
+	if not FX.On() or (tonumber(ns.Get(VERSION)) or 1) >= FX.VERSION then return done end
+	busy = true
+	for _, lv in ipairs(levers()) do
+		if lv.was ~= nil and ns.Get(lv.key) == lv.was then
+			ns.Set(lv.key, lv.value)
+			done[#done + 1] = { lever = lv, from = lv.was, to = lv.value }
+		end
+	end
+	ns.Set(VERSION, FX.VERSION)
+	busy = false
+	return done
+end
+ns.OnInit(function() FX.Upgrade() end)
 
 function FX.Release()
 	local undo = ns.Get(UNDO)
@@ -198,7 +222,7 @@ local function say(done)
 		ns.Print((L["Autopilot is on. It changed %d settings. /polestar autopilot lists them."]):format(#done))
 	end
 	if hardcore() then
-		ns.Print(L["Hardcore character: Autopilot leaves Take nearby objectives and Use deathskips as they are."])
+		ns.Print(L["Hardcore character: Autopilot leaves Take nearby objectives, Use deathskips and Route advice as they are."])
 	end
 	FX.SayScope()
 end

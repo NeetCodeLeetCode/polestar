@@ -1,7 +1,7 @@
 //! #1385: a goal picked for the arrow (a row click, Engine.AimGoal; the waypoint keys, Engine.CycleWaypoint)
 //! whose quest waits for its accept in the step is not where the arrow goes: it stays on the accept, the click says
 //! "Take <quest> first", and the keys pass the goal. Once the quest is taken the pick holds, and the report marks
-//! both the window's current goal (`[>]`) and the arrow's (`[→]`). The whole addon, the stub world, a Scourge
+//! both the window's current goal (`[>]`) and the arrow's (`[->]`). The whole addon, the stub world, a Scourge
 //! Priest at General Twinbraid's Strongbox in Bael Modan, as in the report.
 
 use forge_addontest::{emitted, text, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
@@ -102,7 +102,7 @@ fn once_the_quest_is_taken_a_pick_holds_and_the_report_marks_the_current_goal_an
 	let report: Vec<&str> = out["report"].as_array().unwrap().iter().map(text).collect();
 	assert_eq!(
 		report,
-		["[x] Accept “The Tear of the Moons”", "[>] Collect Tear of the Moons from General Twinbraid's Strongbox 0/1", "[\u{2192}] Turn in “The Tear of the Moons”"],
-		"[>] the window's current goal, [→] the arrow's"
+		["[x] Accept “The Tear of the Moons”", "[>] Collect Tear of the Moons from General Twinbraid's Strongbox 0/1", "[->] Turn in “The Tear of the Moons”"],
+		"[>] the window's current goal, [->] the arrow's"
 	);
 }
