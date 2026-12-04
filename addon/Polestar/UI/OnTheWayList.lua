@@ -98,9 +98,16 @@ end
 -- ratio and the bar): "worth it, 2.1x" or "not worth it", with the Theme token it wears (green marks a gain, so
 -- the worth-it verdict is green and the other muted). nil for a row with no worth (the switch is off, or none was weighed).
 -- Both layouts read this one rule: the Standard row ends in it, Atlas's row carries it on a line of its own.
-function UI.StillVerdict(worth)
+-- A row that says "worth it" keeps the word until its ratio falls below HOLD times the bar, so the verdict does not flip
+-- back and forth as the walk to the quest changes the ratio by a few hundredths (`quest`: the row's quest).
+UI.VERDICT_HOLD = 0.9
+local held = {} -- quest -> true: the row said "worth it"
+function UI.StillVerdict(worth, quest)
 	if not worth then return nil end
-	if worth >= ns.Bar.LEAVE then return string.format(L["worth it, %.1fx"], worth), "success" end
+	local bar = ns.Bar.LEAVE
+	local ok = worth >= bar or (quest ~= nil and held[quest] == true and worth >= bar * UI.VERDICT_HOLD)
+	if quest ~= nil then held[quest] = ok or nil end
+	if ok then return string.format(L["worth it, %.1fx"], worth), "success" end
 	return L["not worth it"], "textMuted"
 end
 
