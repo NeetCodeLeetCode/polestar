@@ -37,3 +37,6 @@ tools/discord-bot/.env
 
 # forge data publish --zip writes the release zip beside forever-db/; never committed
 /forever-db-*.zip
+
+# luac output (luac -l writes it)
+luac.out
