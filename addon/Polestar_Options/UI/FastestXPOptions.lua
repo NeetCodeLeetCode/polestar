@@ -18,7 +18,7 @@ local ok, err = ns.RegisterOptions({
 			help = L["Needs Autopilot on. When nothing is left to do here, a card names the best place to go next for XP. Go points the arrow there. It never moves the arrow by itself."],
 			search = "next stop, where to go next, next zone, next hub, suggest, go do this dungeon" },
 		{ kind = "toggle", key = "behavior.routeAdvice", label = L["Route advice"], new = "0.4.4",
-			help = L["A card tells you when a quest in your log is far off your route, when you did not pick up a quest on it, or when a quest players skip is in your log. It only advises: Abandon asks the game first, and it never abandons by itself. Autopilot turns it on."],
+			help = L["A card tells you when a quest in your log is far off your route, when you did not pick up a quest on it, or when a quest players skip is in your log. It only advises: Abandon asks the game first, and it never abandons by itself. Autopilot leaves it off."],
 			search = "route advice, off course, abandon quest, missed pickup, running back and forth" },
 		{ kind = "button", wide = true, button = L["Restore"], label = L["Put Autopilot's settings back"],
 			help = L["Writes its values again into the settings you changed by hand since you turned it on."],

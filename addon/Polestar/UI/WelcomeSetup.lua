@@ -191,13 +191,12 @@ local function rareSet(v) ns.Set("behavior.rareDrops", v and "hide" or "optional
 local function rowSpecs()
 	local qGet, qSet = both("behavior.autoAccept", "behavior.autoTurnin")
 	local sGet, sSet = both("behavior.skipGrey", "behavior.skipSlow")
-	local oGet, oSet = both("behavior.stepReorder", "behavior.stepReorderXp")
 	return {
 		{ L["Autopilot"], "behavior.fastestXp", L["One switch for the fastest route. Off puts your own settings back."] },
 		{ L["Accept and turn in quests for me"], "behavior.autoAccept", L["Only quests of your guide. Hold Shift to skip."], qGet, qSet },
 		{ L["Skip grey and slow quests"], "behavior.skipGrey", L["Leaves out quests that cost more time than they pay."], sGet, sSet },
 		{ L["Let the arrow take nearby objectives"], "behavior.whileHereAim", L["A short detour when it pays. The window says why."] },
-		{ L["Put my next steps in the best order"], "behavior.stepReorder", L["The order that pays XP soonest, with little walking."], oGet, oSet },
+		{ L["Put my next steps in the best order"], "behavior.stepReorder", L["The order that pays XP soonest, with little walking."] },
 		{ L["Suggest where to go next"], "behavior.nextStop", L["A card names the best place for XP. Go points the arrow there."] },
 		{ L["Route advice cards"], "behavior.routeAdvice", L["Tells you about quests that are far off your route."] },
 		{ L["Hide quests that start from a rare drop"], "behavior.rareDrops", L["They come back when the item drops."], rareGet, rareSet },
