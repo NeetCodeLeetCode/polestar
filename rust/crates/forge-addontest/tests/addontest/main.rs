@@ -608,6 +608,8 @@ mod syntax;
 mod talents;
 mod tetris;
 mod theme;
+#[path = "theme-detour-apart.rs"]
+mod theme_detour_apart;
 #[path = "theme-skin-api.rs"]
 mod theme_skin_api;
 mod travel;

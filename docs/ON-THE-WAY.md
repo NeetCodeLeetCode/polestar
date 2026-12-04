@@ -76,20 +76,21 @@ The client runs each animation. Nothing runs per frame. The same switch turns th
 
 ## One color scheme
 
-The user's rule (2026-12-03): blue is the main route, pink always means On the way work. One question, `Course.Look(role)` (Core/Course/Colour.lua), answers for every surface. A surface never keeps a verdict of its own.
+The user's rule (2026-12-03): the route color is the main route, the On the way color (pink, cyan against a route color near pink) always means On the way work. One question, `Course.Look(role)` (Core/Course/Colour.lua), answers for every surface. A surface never keeps a verdict of its own.
 
 | Surface | Color |
 |---|---|
-| The guide's goal: its map area, and its dotted line while the arrow is on it | Blue (the arrow's color) |
-| An On the way line's map area and mark, whether or not the arrow is on it | Pink (the theme's `detour` token: each skin's `faction` pink, so every skin, Tokyo Night included, shows its own pink for On the way) |
-| The On the way block: bar, header rule, header words, edge, a faint shade behind the rows | Pink |
-| The row the arrow leads to: its stripe | Pink |
-| The dotted line (route line, trail dots) | Pink only while the arrow is on an On the way line (`Course.Colour()` is `line`: taken by itself or picked by a click), else blue |
-| The arrow | Pink while it leads to an On the way line, at every distance. The near color stays for the arrival ring. |
+| The guide's goal: its map area, and its dotted line while the arrow is on it | The route color (the arrow's color) |
+| An On the way line's map area and mark, whether or not the arrow is on it | The On the way color (the theme's `detour` token: each skin's `faction` pink, or cyan against a route color near pink) |
+| The On the way block: bar, header rule, header words, edge, a faint shade behind the rows | The On the way color |
+| The row the arrow leads to: its stripe | The On the way color |
+| The dotted line (route line, trail dots) | The On the way color only while the arrow is on an On the way line (`Course.Colour()` is `line`: taken by itself or picked by a click), else the route color |
+| The arrow | The On the way color while it leads to an On the way line, at every distance. The near color stays for the arrival ring. |
 
-- A corpse run, a point set by hand, a trip, the guide's own goal and a click on it use the blue. So do death and a flight, while the list hides its rows.
+- A corpse run, a point set by hand, a trip, the guide's own goal and a click on it use the route color. So do death and a flight, while the list hides its rows.
 - A color the player gave the arrow (`nav.arrowColor`) keeps the arrow's body. The line then shows on a thin ring round the arrow, and on the map's dotted lines. A color the player gave a surface of its own (`nav.walkColor`, a `nav.dotColor` tint) wins on that surface.
-- "Blue" is the arrow's color, whatever the scheme makes it: gold in Dusk, blue in Tokyo Night. The routing report names the color that is drawn.
+- The route color is the arrow's color, whatever the scheme makes it: gold in Dusk, blue in Tokyo Night. The routing report names the color that is drawn.
+- The On the way color is pink where pink is at least `Theme.DETOUR_CHOOSE` (60) degrees of hue from the route color, which is nearly every theme. Against a route color near pink (a pink accent, Lanterns' Dusk Rose, the Paladin and Death Knight colors, Vellum's dark red, a violet or a pink arrow color of the player's own) it is cyan (`Theme.DetourFor`, one rule that makes the `detour` token). It keeps the pink's lightness and chroma, so Vellum's dark plum becomes a dark teal. Two colors only: more hues clash with the gain green, the warning amber, the danger red and the dungeon violet. A route color with no hue (grey, white) leaves the pink alone. The color also pops: a muted pink (Umbra's) is lifted to an OKLab chroma of 0.10, and the color moves in lightness until it has 4.5:1 contrast on the window's ground (`Theme.DETOUR_MIN_CHROMA`, `Theme.DETOUR_CONTRAST`). The pink and the route color are told apart by hue, not by lightness: both are bright on a dark ground.
 - With both switches off (`fork.onTheWayToast`, `fork.onTheWayList`) the maps and the panel keep the older accent.
 - Green marks gains only. Dimmed rows are off the route.
 
@@ -101,4 +102,4 @@ The map layers draw the area of the line the arrow leads to from the list's lead
 
 Atlas puts the list on a card above the window with one line a row. A row keeps its second line (`waySub`, "On your way, 12 s more") under the first, because that line is the list's point. A row with no such line, and every row of Polestar's own While you're here list, keeps Atlas's one line. Right-click still dismisses a row. The check is `Core.wayLine` in `Polestar_Skins/Layouts/Atlas/Atlas.lua`; the test is in `tests/atlas-cards.test.js`.
 
-The card's heading keeps the pink of the On the way block: Atlas sets its caps heading in the muted color, then asks `UI.WayFx.PaintLabel` for the pink, so the heading is the same color whichever painted last.
+The card's heading keeps the On the way color of the block: Atlas sets its caps heading in the muted color, then asks `UI.WayFx.PaintLabel` for the On the way color, so the heading is the same color whichever painted last.
