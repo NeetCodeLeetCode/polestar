@@ -401,7 +401,7 @@ fn the_still_to_do_rows_turn_off_with_their_switch_and_come_back_on() {
 	assert_eq!(out["on"]["header"], "Still to do", "{out}");
 	let rows = out["on"]["rows"].as_array().unwrap();
 	assert_eq!(rows.len(), 2, "{out}");
-	assert!(is_match(text(&rows[0]), r"^Still to do: .Wolves Across the Border., back in Elwynn Forest, "), "{out}");
+	assert!(is_match(text(&rows[0]), r"^.Wolves Across the Border., back in Elwynn Forest, "), "{out}");
 	assert_eq!(rows[1], "1 finished quest to hand in elsewhere (800 XP)", "{out}");
 	assert_eq!(out["off"]["shown"], false, "{out}");
 	assert_eq!(out["off"]["n"], 0, "{out}");
@@ -460,7 +460,7 @@ fn the_quest_log_notices_switch_hides_the_cleanup_line_and_the_finished_quests_r
 	"#,
 	);
 	assert_eq!(out["default"], true, "{out}");
-	let behind = "Still to do: \u{201c}Wolves Across the Border\u{201d}, back in Elwynn Forest";
+	let behind = "\u{201c}Wolves Across the Border\u{201d}, back in Elwynn Forest";
 	assert_eq!(out["on"], json!({ "off": "3 quests aren't part of your route", "carried": "1 finished quest to hand in elsewhere (800 XP)", "behind": behind }), "{out}");
 	assert_eq!(out["off"], json!({ "off": false, "carried": false, "behind": behind }), "{out}");
 	for key in ["menuOn", "menuOff"] {

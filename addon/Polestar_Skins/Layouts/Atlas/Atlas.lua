@@ -1406,7 +1406,10 @@ local function alongRows(along, height)
 			-- A click lists them (QuestRoom "carried"): one line, as Optional's
 			-- rows are, its View on the right while the pointer is on the card.
 			own.view = carried and not facts.quest and true or nil
-			r.Text:SetText(facts.quest and facts.verdict and (facts.quest .. "  \194\183  " .. facts.verdict) or facts.quest or carried or facts.text)
+			-- The verdict (UI.StillVerdict) has a line of its own under the quest, in its colour, so it is never cut.
+			r.Text:SetText(facts.quest and facts.verdict and (facts.quest .. "\n" .. P.UI.StillVerdictText(facts.verdict, facts.verdictToken)) or facts.quest or carried or facts.text)
+			-- The quest may wrap to two lines, and the verdict is a third: never cut.
+			if facts.verdict then own._lines = true; r.Text:SetMaxLines(3) end
 			if facts.zone then
 				factsMeta = facts.yards and (facts.zone .. "  \194\183  " .. (Core.distanceText(facts.yards) or "")) or facts.zone
 			elseif facts.xp and P.Thousands then
@@ -1488,7 +1491,8 @@ local function alongRowsBack(along)
 			if own._color then r.Text:SetTextColor(Theme.Color("textDim")) end
 			if own._font and own._font[1] then r.Text:SetFont(own._font[1], own._font[2], own._font[3]) end
 			if own._icon then r.Icon:SetVertexColor(Theme.Color("textMuted")) end
-			own._text, own._color, own._font, own._icon = nil, nil, nil, nil
+			if own._lines then r.Text:SetMaxLines(2) end
+			own._text, own._color, own._font, own._icon, own._lines = nil, nil, nil, nil, nil
 			if own.meta then
 				own.meta.psPaint, own.meta.psView = nil, nil
 				if rawget(own.meta, "ViewLabel") then own.meta.ViewLabel:Hide() end

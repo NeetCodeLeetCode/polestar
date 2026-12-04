@@ -93,3 +93,17 @@ end
 function UI.WayHeading(label)
 	return on() and UI.WayHead(label) or label
 end
+
+-- The verdict at the end of a Still to do row (fork.worthIt; the row's tooltip has the long form: minutes there and back, the
+-- ratio and the bar): "worth it, 2.1x" or "not worth it", with the Theme token it wears (green marks a gain, so
+-- the worth-it verdict is green and the other muted). nil for a row with no worth (the switch is off, or none was weighed).
+-- Both layouts read this one rule: the Standard row ends in it, Atlas's row carries it on a line of its own.
+function UI.StillVerdict(worth)
+	if not worth then return nil end
+	if worth >= ns.Bar.LEAVE then return string.format(L["worth it, %.1fx"], worth), "success" end
+	return L["not worth it"], "textMuted"
+end
+
+function UI.StillVerdictText(verdict, token)
+	return "|c" .. ns.Theme.Hex(token) .. verdict .. "|r"
+end
