@@ -356,6 +356,59 @@ fn best_settings_turns_autopilot_on_and_sets_the_mix() {
 	);
 }
 
+// The mix Best settings sets is the one the sims of 2026-12-03 and 12-04 proved (docs/FASTEST-XP.md). It is written out
+// here, apart from FX.LEVERS, so a change to the table needs a change here too, and with it new sim proof.
+// Not in the mix, by design: the answers that are the player's opinion (group quests, dungeons, lost quests, gathering
+// spots, the route style) and the marker's look.
+#[test]
+fn best_settings_is_the_mix_the_sims_proved_and_leaves_opinions_alone() {
+	let out = run(
+		"",
+		r#"
+		Polestar.Set("behavior.groupQuests", "skip")
+		Polestar.Set("behavior.dungeons", "run")
+		Polestar.Set("behavior.lostQuests", "skip")
+		Polestar.Set("behavior.whileHereGather", true)
+		Polestar.Set("behavior.whileHereDungeons", true)
+		Polestar.Set("nav.routeStyle", "roads")
+		FX.Best()
+		local mix = {}
+		for _, lv in ipairs(FX.LEVERS) do mix[lv.key] = lv.value end
+		emit({ mix = mix, state = FX.State(), group = Polestar.Get("behavior.groupQuests"), dungeons = Polestar.Get("behavior.dungeons"),
+			lost = Polestar.Get("behavior.lostQuests"), gather = Polestar.Get("behavior.whileHereGather"),
+			hereDungeons = Polestar.Get("behavior.whileHereDungeons"), style = Polestar.Get("nav.routeStyle") })"#,
+	);
+	assert_eq!(
+		out["mix"],
+		json!({
+			// the arrow takes nearby work, and everything it needs around it
+			"behavior.whileHere": true, "behavior.whileHereRadius": 180, "behavior.whileHereTurnins": true,
+			"behavior.whileHereTurninSeconds": 20, "behavior.whileHereFlights": true, "behavior.whileHereVendors": true,
+			"behavior.whileHereSellSlots": 4, "behavior.whileHereRepairPercent": 30,
+			"behavior.whileHereAim": true, "behavior.whileHereAimSeconds": 15,
+			// the step reorder on and the order by XP and the live order off; Route advice off
+			"behavior.stepReorder": true, "behavior.stepReorderXp": false, "fork.liveOrder": false, "behavior.routeAdvice": false,
+			// skips and automation
+			"behavior.skipSlow": true, "behavior.skipGrey": true, "behavior.rareDrops": "hide",
+			"behavior.autoAccept": true, "behavior.autoTurnin": true,
+			// the route decides: next stop, zone choice, next guide, travel, no deathskips
+			"behavior.nextStop": true, "behavior.routeChoice": "recommended", "behavior.guideEnd": "continue",
+			"nav.travel": true, "fork.landSpeed": true, "behavior.deathskips": false,
+			// the On the way work: one list, shared kills, the toast, the worth-it verdict
+			"fork.onTheWayList": true, "fork.sharedWork": true, "fork.onTheWayToast": true, "fork.worthIt": true,
+			// the quest skulls
+			"qol.questDB": true, "qol.nameplateIcons": true, "fork.plateLoud": true, "fork.plateRange": true,
+		}),
+		"{out}"
+	);
+	assert_eq!(out["state"], "on");
+	assert_eq!(
+		json!([out["group"], out["dungeons"], out["lost"], out["gather"], out["hereDungeons"], out["style"]]),
+		json!(["skip", "run", "skip", true, true, "roads"]),
+		"Best settings leaves the player's own answers as they are: {out}"
+	);
+}
+
 #[test]
 fn best_settings_overwrites_a_change_by_hand_and_autopilot_off_puts_the_old_values_back() {
 	let out = run(
