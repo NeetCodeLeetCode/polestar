@@ -1,6 +1,6 @@
 'use strict';
 // The Still to do block, quiet (UI/StillHush.lua, switch fork.worthIt for the verdicts):
-// 1. rows not worth the trip fold into one line ("1 more, not worth the trip", or "2 quests, none worth the trip"); a row with no
+// 1. rows not worth the trip fold into one line ("1 more, not worth it", or "2 quests, none worth it"); a row with no
 //    verdict never folds; a click lists them and a click again folds them;
 // 2. a close of the block holds across steps until a quest comes that it did not hold, or one that was not worth the trip becomes
 //    worth it; the heading then says why. The Atlas card's × closed it for the step only, so every step brought it back.
@@ -61,12 +61,12 @@ emit({ a, b, view() })`);
 	const [folded, open, again] = out;
 	assert.equal(folded.label, 'Still to do');
 	assert.deepEqual(folded.rows, [
-		'1 more, not worth the trip',
+		'1 more, not worth it',
 		'“The Fargodeep Mine”, back in Elwynn Forest, 150 yd',
 		'“Wolves Across the Border”, back in Elwynn Forest, 410 yd · worth it, 2.1x',
 	].sort());
 	assert.ok(open.rows.some((t) => t.startsWith('“Bounty on Garrick Padfoot”') && t.endsWith('not worth it')), open.rows.join(' | '));
-	assert.ok(open.rows.includes('Hide the ones not worth the trip'));
+	assert.ok(open.rows.includes('Hide these again'));
 	assert.deepEqual(again.rows, folded.rows, 'a click again folds them');
 });
 
@@ -75,14 +75,16 @@ test('with no row worth the trip the block is one line', () => {
 BEHIND = { BEHIND[2], { quest = 103, title = "Cleanup", zone = "Elwynn Forest", yards = 60, worth = 0.2, tripSecs = 300, step = 1, goal = 1 } }
 draw()
 emit(view())`);
-	assert.deepEqual(out.rows, ['2 quests, none worth the trip']);
+	assert.deepEqual(out.rows, ['2 quests, none worth it']);
 	assert.equal(out.label, 'Still to do');
 });
 
-test('a close holds across steps and comes back for a new quest or a worth, saying why', () => {
+test('a close holds across steps and comes back for a new quest or a worth, saying why (until the step changes)', () => {
 	const out = run(`
+T.SetLayout("atlas")
 draw()
 local steps = {}
+local function up() return view().label:upper() end
 UI.StillHush.Close(); draw()
 steps.closed = view().shown
 E.Goto(2); stub.advance(0.6); draw()
@@ -96,18 +98,37 @@ BEHIND = { { quest = 100, title = "Wolves Across the Border", zone = "Elwynn For
 steps.fell = view().shown
 -- A quest it did not hold comes.
 BEHIND = { keep[1], keep[2], { quest = 104, title = "Fresh Work", zone = "Elwynn Forest", yards = 60, worth = 0.3, tripSecs = 300, step = 1, goal = 1 } }; draw()
-local fresh = view()
+local fresh = up()
+E.Goto(1); stub.advance(0.6); draw()
+local later = up()
 UI.StillHush.Close(); draw()
 steps.closedAgain = view().shown
 -- A quest that was not worth it becomes worth it.
 BEHIND = { keep[1], { quest = 101, title = "Bounty on Garrick Padfoot", zone = "Westfall", yards = 900, worth = 2.4, tripSecs = 420, step = 1, goal = 1 }, BEHIND[3] }; draw()
-local worth = view()
-emit({ steps, fresh.label, worth.label, worth.shown })`);
-	const [steps, fresh, worth, worthShown] = out;
+emit({ steps, fresh, later, up(), view().shown })`, ['Polestar', ATLAS]);
+	const [steps, fresh, later, worth, worthShown] = out;
 	assert.deepEqual(steps, { closed: false, nextStep: false, goneQuest: false, fell: false, closedAgain: false });
-	assert.equal(fresh, 'Still to do  ·  new quest');
+	assert.equal(fresh, 'STILL TO DO  ·  NEW QUEST LEFT BEHIND');
+	assert.equal(later, 'STILL TO DO', 'the reason goes when the step changes');
 	assert.equal(worthShown, true);
-	assert.equal(worth, 'Still to do  ·  worth the trip');
+	assert.equal(worth, 'STILL TO DO  ·  NOW WORTH IT');
+});
+
+test('a close keeps the Along the way rows, and the Standard window (no ×) never hushes', () => {
+	const out = run(`
+E.GetAlong = function() return { { index = 1, title = "Wolves", goals = { { index = 1, step = 1, t = "kill", text = "Kill Plainstrider", status = "active", progress = { cur = 3, max = 7 }, map = 1429, x = 0.5, y = 0.5 } } } } end
+T.SetLayout("atlas")
+draw()
+UI.StillHush.Close(); draw()
+local hushed = view()
+T.SetLayout("standard"); draw()
+UI.StillHush.Close(); draw()
+emit({ hushed, view().shown })`, ['Polestar', ATLAS]);
+	const [hushed, standardShown] = out;
+	assert.equal(hushed.shown, true, 'the along rows stay');
+	assert.equal(hushed.label.toLowerCase(), 'along the way');
+	assert.ok(hushed.rows.some((t) => t.startsWith('Kill Plainstrider')) && hushed.rows.length === 1, hushed.rows.join(' | '));
+	assert.equal(standardShown, true, 'a layout with no × never hides the rows');
 });
 
 test("Atlas: the card's × holds across steps (it used to close the card for the step only)", () => {

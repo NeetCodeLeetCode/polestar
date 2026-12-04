@@ -2936,16 +2936,20 @@ GF.Part(function(GF)
 		-- The finished quests no open route hands in (RoutePlan.Carried). The player's own quest log: the live window's row only.
 		-- Off with the quest log notices too (guideWindow.questLogNotices, #4112).
 		local carried = stillToDo and GF.On("questLogNotices") and GF.live and ns.RoutePlan and ns.RoutePlan.Carried()
-		for i = 1, carried and #carried or 0 do items[#items + 1] = Hush.Item("c" .. i, false) end
-		local hidden, why = Hush.Check(items)
-		if hidden then
-			along:Hide()
-			return
-		end
-		local shown, folded = Hush.Split(entries, Hush.Open())
+		for i = 1, carried and #carried or 0 do items[#items + 1] = Hush.Item("c" .. (carried[i].quest or i), false) end
+		-- The live window's Still to do rows stay shut after a close until something real changes (UI.StillHush); the block's
+		-- Along the way rows below do not go with them. The settings preview copy never reads or writes the hush.
+		local hidden, why = false, nil
+		if GF.live then hidden, why = Hush.Check(items, stillToDo and true or false, E.GetStepIndex and E.GetStepIndex() or nil) end
+		if hidden then entries, carried = {}, nil end
+		local shown = Hush.Split(entries, Hush.Open())
+		local notWorth = 0
+		for _, e in ipairs(entries) do if e.notWorth then notWorth = notWorth + 1 end end
+		-- The fold's line keeps its place: the rows before it leave it one.
+		local cap = ALONG_MAX - (notWorth > 0 and 1 or 0)
 		for _, e in ipairs(entries) do
 			local b = e.b
-			if n < ALONG_MAX and (Hush.Open() or not e.notWorth) then
+			if n < cap and (Hush.Open() or not e.notWorth) then
 				n, back = n + 1, back + 1
 				local r = alongRow(n)
 				local where = b.zone and (b.yards and string.format(L["back in %s, %s"], b.zone, ns.FormatDistance(b.yards)) or string.format(L["back in %s"], b.zone)) or nil
@@ -2962,13 +2966,11 @@ GF.Part(function(GF)
 			end
 		end
 		-- Rows not worth the trip, in one line (a click lists them, a click again folds them).
-		local notWorth = 0
-		for _, e in ipairs(entries) do if e.notWorth then notWorth = notWorth + 1 end end
 		if notWorth > 0 and n < ALONG_MAX then
 			n, back = n + 1, back + 1
 			local r = alongRow(n)
 			local text = Hush.FoldText(notWorth, shown)
-			r.psStep, r.psGoal, r.psTitle, r.psPin, r.psBehind, r.psQuest, r.psMore = nil, nil, L["Not worth the trip"], nil, nil, nil, true
+			r.psStep, r.psGoal, r.psTitle, r.psPin, r.psBehind, r.psQuest, r.psMore = nil, nil, L["Not worth it"], nil, nil, nil, true
 			r.psPlace, r.psCarried, r.psWorth = nil, nil, nil
 			r.psFacts = { text = text }
 			r.Icon:SetTexture(Theme.VerbIcon("turnin"))
@@ -3037,7 +3039,7 @@ GF.Part(function(GF)
 			e.row.Text:SetText(e.verdict and (text .. " \194\183 " .. UI.StillVerdictText(e.verdict, e.token)) or text)
 		end
 		local label = back == n and L["Still to do"] or (untilStep and not mixed) and string.format(L["Along the way, until step %d"], UI.StepNo(untilStep, E)) or L["Along the way"]
-		-- A block that came back after a close says why, until the player closes it again (UI.StillHush).
+		-- Still to do rows that came back after a close say why, until the step changes (UI.StillHush).
 		if why and back > 0 then label = label .. "  \194\183  " .. why end
 		along.Label:SetText(label)
 		along:SetShown(n > 0)

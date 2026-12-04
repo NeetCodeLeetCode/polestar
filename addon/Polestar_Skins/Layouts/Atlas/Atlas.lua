@@ -1281,6 +1281,8 @@ end)
 -- "STILL TO DO"), no rule over it. Its rows as While you're here's: the
 -- count beside the distance ("6/10  ·  80 yd"), the "optional" tag kept in
 -- the line; a click points the arrow (Polestar's own row does it).
+-- Atlas's Still to do card has a × that holds (UI.StillHush); the Standard window has none, so it never hushes.
+if P.UI and P.UI.StillHush then P.UI.StillHush.closes.atlas = true end
 local ALONG_EVERY = 0.25
 local alongViews -- step:goal -> goal view, read once a render (guideRender)
 

@@ -110,7 +110,7 @@ The card's heading keeps the On the way color of the block: Atlas sets its caps 
 
 Two rules in `UI/StillHush.lua` keep the Still to do block quiet. Both layouts read them.
 
-- The × on the Atlas card hushes the block. It used to close the card for the step only, so each step brought it back. The block stays shut until a quest comes that it did not hold, or a quest that was not worth the trip becomes worth it. A quest that goes away, or a worth that falls, brings nothing back. The hush is kept per character. When the block comes back, its heading says why ("Still to do · new quest", "Still to do · worth the trip"). A block that holds only Along the way rows still closes for the step.
-- Rows that say "not worth it" fold into one line: "2 more, not worth the trip", or "3 quests, none worth the trip" when no row pays. A click lists them and a click again folds them. A row with no verdict is never folded. The verdicts come from the `fork.worthIt` switch.
+- The × on the Atlas card hushes the Still to do rows. It used to close the card for the step only, so each step brought it back. The rows stay shut until a quest comes that the block did not hold, or a quest that was not worth it becomes worth it. A quest that goes away, or a worth that falls, brings nothing back. The hush is kept per character. When the rows come back, the heading says why ("Still to do · new quest left behind", "Still to do · now worth it") until the step changes. The block's Along the way rows are not part of the hush. A block that holds only Along the way rows still closes for the step. The Standard window has no ×, so it never hushes.
+- Rows that say "not worth it" fold into one line: "2 more, not worth it", or "3 quests, none worth it" when no row pays. A click lists them and a click again folds them. A row with no verdict is never folded. The verdicts come from the `fork.worthIt` switch.
 
 The test is `tests/still-to-do-quiet.test.js`.
