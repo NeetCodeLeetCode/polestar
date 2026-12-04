@@ -2444,6 +2444,13 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   hand-in (a follow-up: Thork's The Disruption Ends after Disrupt the
   Attacks). Each quest a gossip, greeting or quest window offers that
   auto-accept leaves gets a debug-log line saying why (`Engine.AcceptRefusal`).
+  What auto-accept takes is one list, `Core/AcceptAllow.lua`: each feature that
+  sends the player to a giver feeds it (`AcceptAllow.Feed`): the guides, the
+  While-you're-here pick-up lines, a quest kept from an earlier guide, and a trip
+  to a giver (`Nav.StartTrip`'s `gives`: Next stop's pick-up stops, the class
+  quest's "Show me"). A feed that Polestar itself made (a trip) must also pass
+  `Lookup.OfferBlock`; a guide's own accept is the guide's word. Scenario rule
+  `trip-quests-accepted`.
   Pick-ups (Fitz on 0.3.6, walking past Thork with The Disruption Ends open
   since Disrupt the Attacks went in earlier): with
   `behavior.whileHereTurnins`, whatever the auto-accept setting, such an

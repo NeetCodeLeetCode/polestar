@@ -239,6 +239,24 @@ local function sample(S)
 			if why then f.offers[#f.offers + 1] = ("%s (%s)"):format(tostring(v.quest), why) end
 		end
 	end
+	-- Every quest a trip to a giver came for (Nav.StartTrip's `gives`) that the one offer rule allows and that auto-accept
+	-- would still leave at that giver's window (Engine.WantsQuest): "quest (why)". The accept allow list takes what the arrow
+	-- was sent for.
+	f.tripLeft = {}
+	local gives = trip and trip.gives
+	if gives and gives.npc and Polestar.Lookup and Polestar.Lookup.OfferBlock and Polestar.Codex then
+		local Lk = Polestar.Lookup
+		local info = Lk.PlayerInfo()
+		local was = w.units.npc
+		w.units.npc = w.npcGUID(gives.npc)
+		for _, q in ipairs(gives.quests or {}) do
+			local rec = Polestar.Codex.Quest(q)
+			if rec and not Lk.OfferBlock(rec, info) and not E.WantsQuest("accept", q) then
+				f.tripLeft[#f.tripLeft + 1] = ("%s (%s)"):format(tostring(q), tostring(E.AcceptRefusal(q)))
+			end
+		end
+		w.units.npc = was
+	end
 	-- The On the way list as the window reads it (Engine.GetWhileHereList with the switch on): each row's place on the
 	-- way ("now", "later", "off" or "none") and leg, and which row is the held line.
 	if Polestar.Fork and Polestar.Fork.On("onTheWayList") and E.GetWhileHereList then

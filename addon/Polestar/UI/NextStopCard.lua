@@ -224,7 +224,13 @@ function NSC.Leg(stop, pickUp)
 	local Nav = ns.Nav
 	local target = Nav.SetTarget(stop.map, stop.x, stop.y, stop.name, stop.f)
 	if not target then return nil end
-	if not Nav.StartTrip(target, stop.name, L["Next stop"], pickUp and "owner" or "arrive") then return nil end
+	-- A giver's stop says which quests it came for, so auto-accept takes them there (Nav.StartTrip's `gives`).
+	local gives
+	if pickUp then
+		gives = { npc = stop.npc, quests = {} }
+		for _, q in ipairs(stop.quests or {}) do gives.quests[#gives.quests + 1] = q.id end
+	end
+	if not Nav.StartTrip(target, stop.name, L["Next stop"], pickUp and "owner" or "arrive", gives) then return nil end
 	return target
 end
 
