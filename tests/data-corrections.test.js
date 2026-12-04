@@ -1257,3 +1257,65 @@ test('Right Place, Wrong Time (95285) is a talk with Sergeant Ulka before the ha
 	assert.equal(objs.length, 1, 'one objective');
 	assert.deepEqual([objs[0].type, objs[0].id, objs[0].count], ['talk', 260383, 1]);
 });
+
+// QuestieDB 1.1.5, the public data build's pin, holds these quests' race masks without the Skyborne bit of the
+// side that plays them (a Horde quest with the High Order bit, a Tauren-only mask). The release data and the shipped
+// Polestar_QuestDB pack have it, so players have the quests; a data build from the public sources did not, and the
+// guide check called the Skyborne lines "not available to any race" (Zephras Isle, Taming the Beast). Each id:
+// the race mask a correction gives it, and the mask QuestieDB 1.1.5 holds.
+const QUESTIE_SKYBORNE_GAPS = {
+	92646: { races: 8589934770, questie: 32 },
+	92700: { races: 8589934770, questie: 32 },
+	94013: { races: 12884901888, questie: 4294967296 },
+	94050: { races: 12884901888, questie: 4294967296 },
+	94978: { races: 12884901888, questie: 4294967296 },
+	94979: { races: 12884901888, questie: 4294967296 },
+	97946: { races: 4294967373, questie: 8 },
+	98545: { races: 8589934770, questie: 18 },
+};
+const HIGH_ORDER = 1n << 32n; // Alliance Skyborne
+const WINDSHAPER = 1n << 33n; // Horde Skyborne
+
+function releaseRaces() {
+	const rows = new Map();
+	for (const line of fs.readFileSync(path.join(__dirname, '..', 'forever-db', 'data', 'quest.jsonl'), 'utf8').split('\n')) {
+		if (line) rows.set(JSON.parse(line).id, BigInt(JSON.parse(line).races || 0));
+	}
+	return rows;
+}
+
+test('quests QuestieDB 1.1.5 closes to a Skyborne side carry the release data\'s race mask as a correction', () => {
+	const release = releaseRaces();
+	const bad = [];
+	for (const [id, gap] of Object.entries(QUESTIE_SKYBORNE_GAPS)) {
+		const set = (corrections.quests[id] || {}).set || {};
+		if (set.races !== gap.races) bad.push(`${id}: correction races ${set.races}, want ${gap.races}`);
+		if (release.has(Number(id)) && release.get(Number(id)) !== BigInt(gap.races)) bad.push(`${id}: release data races ${release.get(Number(id))}`);
+		// The gap itself: QuestieDB's mask lacks a Skyborne bit the release mask has.
+		const lost = BigInt(gap.races) & ~BigInt(gap.questie) & (HIGH_ORDER | WINDSHAPER);
+		if (!lost) bad.push(`${id}: QuestieDB ${gap.questie} lacks no Skyborne bit`);
+	}
+	assert.deepEqual(bad, []);
+});
+
+// The quests the Skyborne start guides give or take in are for Skyborne alone, so each must be open to the guide's own
+// Skyborne side in the data the public build ends with (the release mask, or a correction over it).
+test('every quest in a Skyborne start guide is open to its faction\'s Skyborne bit', () => {
+	const release = releaseRaces();
+	const bad = [];
+	let checked = 0;
+	for (const [faction, bit] of [['alliance', HIGH_ORDER], ['horde', WINDSHAPER]]) {
+		const file = `guides/forever/${faction}/skyborne/01-zephras-isle.guide`;
+		const text = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+		for (const m of text.matchAll(/^\s*(?:accept|turnin)\s+(\d+)\b/gm)) {
+			const id = Number(m[1]);
+			const set = (corrections.quests[id] || {}).set || {};
+			const mask = 'races' in set ? BigInt(set.races || 0) : release.get(id);
+			if (mask === undefined || mask === 0n) continue;
+			checked++;
+			if (!(mask & bit)) bad.push(`${file}: quest ${id} races ${mask}`);
+		}
+	}
+	assert.ok(checked > 20, `${checked} quests checked`);
+	assert.deepEqual([...new Set(bad)], []);
+});
