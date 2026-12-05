@@ -518,6 +518,34 @@ fn the_first_change_of_a_setting_with_a_cog_points_out_the_cog_once() {
 	assert_eq!(out["opened"], true, "a cog opened: no cue left to give");
 }
 
+// Include quests I picked up by hand asks first when it turns on (ns.ConfirmOn, W.FlipSetting): "Are you sure?", a
+// two-line reason, OK or Cancel. Cancel leaves it off, OK turns it on, and turning it off asks nothing.
+#[test]
+fn ticking_hand_picked_quests_on_asks_first_and_cancel_leaves_it_off() {
+	let out = run(r#"
+		Polestar.Set("behavior.fastestXp", true)
+		UI.ShowOptions("guide")
+		local row = ctl("behavior.handPicked")
+		row:Click()
+		local box = PolestarModal.Box
+		local asked = { W.ModalShown(), box.Title:GetText(), Polestar.Get("behavior.handPicked"), box.Text:GetText() }
+		box.Cancel:Click()
+		local cancelled = { W.ModalShown(), Polestar.Get("behavior.handPicked") }
+		row:Click()
+		box.Action:Click()
+		local accepted = { W.ModalShown(), Polestar.Get("behavior.handPicked") }
+		row:Click()
+		local off = { W.ModalShown(), Polestar.Get("behavior.handPicked") }
+		emit({ asked = asked, cancelled = cancelled, accepted = accepted, off = off })"#);
+	assert_eq!(out["asked"][0], true, "{out}");
+	assert_eq!(out["asked"][1], "Are you sure?");
+	assert_eq!(out["asked"][2], false, "nothing changes before OK");
+	assert!(out["asked"][3].as_str().unwrap().contains("slower"), "the reason says why: {out}");
+	assert_eq!(out["cancelled"], json!([false, false]), "Cancel leaves it off");
+	assert_eq!(out["accepted"], json!([false, true]), "OK turns it on");
+	assert_eq!(out["off"], json!([false, false]), "turning it off asks nothing");
+}
+
 // Enter takes the action of a dialog that destroys nothing (not of a danger one). Reset all settings says whose
 // profile goes back; the account's (or a class's) asks for a word first: the action waits until the field holds it
 // (any case), and Enter there takes it. A character's own profile needs no word.
