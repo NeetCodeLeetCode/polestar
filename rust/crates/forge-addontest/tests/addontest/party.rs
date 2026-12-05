@@ -1015,7 +1015,11 @@ emit(#stub.messages)"#
 	let said: Vec<&str> = out[0].as_array().unwrap().iter().filter_map(|m| m.as_str()).map(|m| m.trim_start_matches("|cff4fd1c5HopHopQuest|r: ")).filter(|m| !m.contains("Party sync is on")).collect();
 	assert_eq!(
 		said,
-		vec!["Ana is on HopHopQuest 0.3.6: your guides can differ.", "Ben is on HopHopQuest 999.0: your guides can differ. A newer version is out.", "Ben has a newer Test guide pack (4; yours is 3).",],
+		vec![
+			"Ana is on HopHopQuest 0.3.6: your guides can differ.",
+			"Ben is on HopHopQuest 999.0: your guides can differ. A newer version is out.",
+			"Ben has a newer Test guide pack (4; yours is 3).",
+		],
 		"once per member and version; nothing for the same version or a dev build"
 	);
 	assert_eq!(out[1], 0);
