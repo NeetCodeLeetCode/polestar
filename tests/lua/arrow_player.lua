@@ -306,6 +306,15 @@ function ARROW.run(o)
 		local ob = goal.oi and l.objectives[goal.oi]
 		return ob ~= nil and not ob.finished
 	end
+	-- A step the player looked at (Next or Prev) can hold an accept the giver does not offer yet: its prerequisite is
+	-- handed in on a step that is still ahead. The player talks to the giver and gets no offer, so nothing is accepted and
+	-- the goal stays open (m.notOffered). On the live step the same accept is the guide's own fault: act() records it.
+	local function notOffered(goal, si)
+		if goal.t ~= "accept" or preMet(goal) or si == E.GetLiveStep() then return false end
+		m.notOffered = (m.notOffered or 0) + 1
+		trace(("not offered: accept %s on the looked-at step %s (its prerequisite is not handed in)"):format(tostring(goal.quest), tostring(si)))
+		return true
+	end
 	local function bump(t, k, v)
 		m[t] = m[t] or {}
 		m[t][k] = (m[t][k] or 0) + (v or 1)
@@ -489,7 +498,13 @@ function ARROW.run(o)
 		if t == "getfp" and goal.node then known[goal.node] = true end
 		if t == "accept" then
 			bucket = "talk.accept"
-			if not preMet(goal) then m.breaks[#m.breaks + 1] = ("t=%d accept %s with its prerequisites not handed in"):format(now, tostring(q)) end
+			if not preMet(goal) then
+				local g = E.GetGuide()
+				m.breaks[#m.breaks + 1] = ("t=%d accept %s with its prerequisites not handed in (guide %s step %s, all of %s, any of %s)"):format(now, tostring(q), tostring(g and g.id), tostring(E.GetStepIndex()), table.concat(goal.preAll or {}, ","), table.concat(goal.pre or {}, ","))
+				for _, list in ipairs({ goal.preAll or {}, goal.pre or {} }) do
+					for _, p in ipairs(list) do m.breaks[#m.breaks] = m.breaks[#m.breaks] .. (" [%s: %s]"):format(p, w.completed[p] and "done" or w.log[p] and "in the log" or "never taken") end
+				end
+			end
 			if not w.log[q] and not w.completed[q] then w.accept(q, objectivesFor(q), goal.subject) end
 		elseif t == "turnin" then
 			bucket = "talk.turnin"
@@ -776,6 +791,10 @@ function ARROW.run(o)
 			m.lineGoals = (m.lineGoals or 0) + 1
 		end
 		if not goal then return end
+		if notOffered(goal, wp.stepIndex) then
+			spend(ACT.accept or 6, "work", "talk.accept")
+			return false
+		end
 		local view = wp.stepIndex >= 1 and E.GetStepView(wp.stepIndex) or nil
 		local vg = view and view.goals[wp.goalIndex]
 		-- Work of a quest whose accept has no place (an item that starts it, used from the bags): the player takes it
@@ -894,8 +913,11 @@ function ARROW.run(o)
 				for _, goal in ipairs(view.goals) do
 					if goal.status ~= "done" and goal.status ~= "na" and goal.status ~= "skipped" and not goal.optional and not goal.side and goal.t ~= "note" then open = goal; break end
 				end
-				if open and not open.unavailable and open.t ~= "goto" then
-					local secs, bucket = act(g.steps[i].goals[open.index], open, i)
+				local openGoal = open and g.steps[i].goals[open.index]
+				if open and not open.unavailable and open.t ~= "goto" and openGoal and notOffered(openGoal, i) then
+					spend(ACT.accept or 6, "work", "talk.accept")
+				elseif open and not open.unavailable and open.t ~= "goto" then
+					local secs, bucket = act(openGoal, open, i)
 					spend(secs, "work", bucket)
 				else
 					-- Nothing to do here until a level or a quest turns up: grind.
