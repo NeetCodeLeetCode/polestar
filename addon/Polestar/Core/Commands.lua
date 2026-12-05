@@ -345,19 +345,14 @@ local function memoryNames()
 end
 
 local function readMemory(names, into)
-	UpdateAddOnMemoryUsage()
-	local total = 0
-	for i, name in ipairs(names) do
-		into[i] = GetAddOnMemoryUsage(name) or 0
-		total = total + into[i]
-	end
-	return total
+	ns.Compat.AddonMemory.Update()
+	return ns.Compat.AddonMemory.Read(names, into)
 end
 
 local function megabytes(kib) return ("%.2f MB"):format(kib / 1024) end
 
 ns.RegisterCommand("memory", function()
-	if not (UpdateAddOnMemoryUsage and GetAddOnMemoryUsage) then return end
+	if not ns.Compat.AddonMemory.Available() then return end
 	local names, before, after = memoryNames(), {}, {}
 	local b = readMemory(names, before)
 	collectgarbage("collect")

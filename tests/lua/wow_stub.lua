@@ -1331,7 +1331,16 @@ function UpdateAddOnMemoryUsage()
 		memoryRead[name] = v or (name == "Polestar" and collectgarbage("count")) or 0
 	end
 end
-function GetAddOnMemoryUsage(name) return memoryRead[name] or 0 end
+-- The client refuses a secure (Blizzard) addon's count with an error, as it does in game; Core/AddonMemory.lua leaves
+-- these out. stub.secureMemoryCalls counts the refusals.
+stub.secureMemoryCalls = 0
+function GetAddOnMemoryUsage(name)
+	if type(name) == "string" and name:lower():find("^blizzard_") then
+		stub.secureMemoryCalls = stub.secureMemoryCalls + 1
+		error("GetAddOnMemoryUsage(): Cannot get memory usage for secure AddOns", 2)
+	end
+	return memoryRead[name] or 0
+end
 
 ---------------------------------------------------------------------------
 -- SavedVariables round trip

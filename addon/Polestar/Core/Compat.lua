@@ -1691,3 +1691,52 @@ function Compat.GetAchievement(id)
 	end
 	return { completed = completed and true or false, name = name, criteria = criteria }
 end
+
+-- AddonMemory: the one door to the client's per-addon memory count. Every reader of an addon's memory goes through
+-- here (/polestar memory, Data.Info, the About page, Polestar_Diagnostics); tests/addon-memory.test.js fails on a raw
+-- GetAddOnMemoryUsage call anywhere else.
+--
+-- The client refuses a secure addon's count: GetAddOnMemoryUsage("Blizzard_PlayerChoice") raises "Cannot get memory
+-- usage for secure AddOns", and an error raised in an addon's code is reported (BugGrabber) as that addon's taint.
+-- Here the secure addons are not asked at all, and a call the client still refuses is caught.
+--
+--   Compat.AddonMemory.Available() -> bool     the client has the count
+--   Compat.AddonMemory.Secure(name) -> bool    true when the addon is Blizzard's (its count is never asked)
+--   Compat.AddonMemory.Update() -> bool        ask the client to count again (it walks the heap: not every frame);
+--                                              false when it cannot
+--   Compat.AddonMemory.Get(name) -> KiB | nil  one addon's last count; nil for a secure addon, an unknown one, a refusal
+--   Compat.AddonMemory.Read(names, into) -> total KiB   each name's count (0 when nil) into into[i]; the sum
+
+local pcall, tostring, ipairs = pcall, tostring, ipairs
+local AddonMemory = {}
+Compat.AddonMemory = AddonMemory
+
+-- Every folder Blizzard ships is secure: Blizzard_*, and no other prefix is.
+function AddonMemory.Secure(name)
+	return type(name) ~= "string" or tostring(name):lower():find("^blizzard_") ~= nil
+end
+
+function AddonMemory.Available()
+	return UpdateAddOnMemoryUsage ~= nil and GetAddOnMemoryUsage ~= nil
+end
+
+function AddonMemory.Update()
+	if not AddonMemory.Available() then return false end
+	return (pcall(UpdateAddOnMemoryUsage))
+end
+
+function AddonMemory.Get(name)
+	if not AddonMemory.Available() or AddonMemory.Secure(name) then return nil end
+	local ok, kb = pcall(GetAddOnMemoryUsage, name)
+	kb = ok and Compat.Readable(kb) or nil
+	return type(kb) == "number" and kb or nil
+end
+
+function AddonMemory.Read(names, into)
+	local total = 0
+	for i, name in ipairs(names) do
+		into[i] = AddonMemory.Get(name) or 0
+		total = total + into[i]
+	end
+	return total
+end

@@ -1010,10 +1010,6 @@ end
 
 -- Polestar's memory in KB (nil when the client hides it), for About.
 function W.AddonMemory()
-	if not (UpdateAddOnMemoryUsage and GetAddOnMemoryUsage) then return nil end
-	local ok = pcall(UpdateAddOnMemoryUsage)
-	if not ok then return nil end
-	local ok2, kb = pcall(GetAddOnMemoryUsage, "Polestar")
-	if ok2 and type(kb) == "number" then return kb end
-	return nil
+	if not ns.Compat.AddonMemory.Update() then return nil end
+	return ns.Compat.AddonMemory.Get("Polestar")
 end
