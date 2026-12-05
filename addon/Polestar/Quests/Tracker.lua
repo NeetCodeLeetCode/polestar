@@ -39,6 +39,7 @@ local LAYER_AVAILABLE = "quests.available"
 Q.LAYERS = { objectives = LAYER_OBJECTIVES, turnin = LAYER_TURNIN, available = LAYER_AVAILABLE }
 
 local KIND_KILL, KIND_ITEM, KIND_OBJECT, KIND_EVENT, KIND_TALK = 1, 2, 3, 4, 5
+local NONE = {}
 
 -- Marker look: map mark and colour per kind, in the skin's medallion so it
 -- reads over any map art; size on the world map, mini on the minimap; rank
@@ -166,6 +167,8 @@ local function newEntry(q)
 			e.objs[#e.objs + 1] = {
 				q = q, entry = e, kind = kind, id = id, count = obj[i + 2],
 				name = entityName(kind, id), cur = 0, max = obj[i + 2] or 1, done = false, ci = nil,
+				-- Every creature that counts for a kill line, its own target first (QuestDB.LineNpcs, #1614); one id for the rest.
+				ids = kind == KIND_KILL and Q.LineNpcs(r, (i + 2) / 3) or nil,
 			}
 		end
 	end
@@ -426,7 +429,7 @@ local function rebuildIndex()
 		for i = 1, #e.objs do
 			local o = e.objs[i]
 			if o.kind == KIND_KILL then
-				push(index.npc, o.id, o)
+				for k = 1, #(o.ids or NONE) do push(index.npc, o.ids[k], o) end
 			elseif o.kind == KIND_TALK then
 				push(index.talk, o.id, o)
 			elseif o.kind == KIND_OBJECT then
@@ -711,7 +714,7 @@ local function objectivePins(e, byKey)
 		local o = e.objs[i]
 		if not o.done then
 			if o.kind == KIND_KILL then
-				spawnPins(LAYER_OBJECTIVES, "objective", "skull", o.id, o, byKey)
+				for k = 1, #(o.ids or NONE) do spawnPins(LAYER_OBJECTIVES, "objective", "skull", o.ids[k], o, byKey) end
 			elseif o.kind == KIND_OBJECT then
 				spawnPins(LAYER_OBJECTIVES, "objective", "gear", -o.id, o, byKey)
 			elseif o.kind == KIND_ITEM then

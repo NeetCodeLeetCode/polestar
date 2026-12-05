@@ -104,6 +104,19 @@ A guide can lead past the Codex slice, as the Durotar guide does into Tirisfal G
 
 `SCENARIO_SEEDS` and `SCENARIO_SCALE` work as in random evenings. `SCENARIO_ONLY=rogue` plays only the starts whose name holds the text.
 
+## Creature lists
+
+A quest line is worked at every creature that counts for it. A kill line may count several (Kodo Roundup: an Aged, a Dying or an Ancient Kodo). An item line may drop from many (Centaur Bounty: every centaur at 20 percent). One list answers for every reader. In the quest database it is `QuestDB.ObjectiveNpcs` and the item's drop sources. In the engine it is `Own.goalNpcs`. In the Codex it is `Codex.KillNpcs`.
+
+| Test | The promise |
+|---|---|
+| `quests::every_creature_a_kill_line_counts_is_marked_on_nameplates_the_skull_and_the_map_1614` | Each creature of a kill line has a nameplate icon, a skull and a map spot. |
+| `quests::every_creature_that_drops_a_quest_item_at_the_best_chance_gets_the_loot_mark_1614` | Past the eight best droppers, every creature within half of the best chance keeps the loot mark. |
+| `engine_credit_creatures::*` | The routing report's shared-work line, and the work line beside the creatures, name and use every creature of the line. |
+| `mob_markers::every_creature_a_kill_line_counts_gets_its_spawns_marked_1614` | The map's spawn markers cover every creature of the line. |
+
+`forge data questdb` prints how many quests and lines have a creature list, and how many items have more drop sources than the cap.
+
 ## Reports
 
 `node tools/check-report.js report.txt` checks a pasted routing report against the rules that a report can show. The report keeps the last 16 arrow changes, so it can show a flip and a quick walk away. It cannot show where the player stood. Add a fixture to `tests/fixtures/routing-reports/` and a test to `tests/report-rules.test.js` for each new report fault. The fixture `reorder-rested-at-camp.txt` holds the report of a step the reorder rested for six minutes (rule `no-long-reorder-rest`). The fixture `festival-trip-after-back.txt` holds the user's report of 2026-12-02: a trip that let go of the arrow for its own quest and came back 7 s later (rule `no-trip-restart`), then a trip by itself 20 s after a Back (rule `back-holds`). The fixture `collect-line-walk-away-old-build.txt` holds a line let go as a walk away 16 s after the arrow took it (rule `no-quick-walk-away`), from a build before the nearest-edge fix. The fixture `stonetalon-thunder-bluff-owners.txt` holds the user's Thunder Bluff report of 2026-12-02. The arrow that takes lines was refused four times in two seconds while the step reorder held the step (rule `no-refusal-storm`). It let a hand-in go one second after it took it (rule `no-quick-line-release`). The reorder then kept its step out for minutes (rule `no-long-reorder-rest`).

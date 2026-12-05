@@ -11588,7 +11588,7 @@ local function latch(kind, npc)
 				local ok = goal.t == kind and goalApplies(goal)
 				if ok then
 					if kind == "talk" then
-						ok = goal.npc == npc and Own.talkCounts(goal)
+						ok = Own.goalNpcIs(goal, npc) and Own.talkCounts(goal)
 					elseif kind == "sethome" then
 						-- `sethome nearest` on any bind; a located one at its inn's
 						-- innkeeper (Engine.IsSethomeInnkeeper).
@@ -16825,6 +16825,56 @@ function Own.hereShown()
 	return shown
 end
 
+-- The one rule for "which creatures count for this goal" (the creature a kill, a tame, an item used on a creature or the
+-- talk that counts a tamed one names, and every other creature its objective credits): Kodo Roundup counts an Aged, a Dying
+-- or an Ancient Kodo, so a goal that kept the first would mark, route and report on one of three (#1614). A kill goal's
+-- `npc` (one id or a list), the creatures its data lists for it (`fromNpcs`: a kill or a use), and the creatures the quest
+-- database credits to the goal's objective line (QuestDB.ObjectiveNpcs). A talk goal has them only when its line is a
+-- creature's kill line. Every reader asks this; none reads `goal.npc` for the work's creatures. -> a list of ids, the
+-- goal's own first (shared, do not change it); empty for any other verb. Kept per goal once the database is loaded.
+Own.goalNpcCache = setmetatable({}, { __mode = "k" })
+function Own.goalNpcs(goal)
+	local t = goal.t
+	if t ~= "kill" and t ~= "use" and t ~= "talk" then return NONE end
+	local Q = ns.QuestDB
+	local loaded = Q and Q.IsLoaded and Q.IsLoaded() and true or false
+	local hit = Own.goalNpcCache[goal]
+	if hit and (hit.loaded or not loaded) then return hit.ids end
+	local ids, seen = {}, {}
+	local function add(id)
+		if type(id) == "number" and not seen[id] then
+			seen[id] = true
+			ids[#ids + 1] = id
+		end
+	end
+	if t == "kill" then
+		if type(goal.npc) == "table" then
+			for _, id in ipairs(goal.npc) do add(id) end
+		else
+			add(goal.npc)
+		end
+	end
+	if t ~= "talk" and type(goal.fromNpcs) == "table" then
+		for _, e in ipairs(goal.fromNpcs) do add(type(e) == "table" and e.npc or e) end
+	end
+	local line = loaded and goal.quest and goal.oi and Q.ObjectiveNpcs and Q.ObjectiveNpcs(goal.quest, goal.oi)
+	for i = 1, line and #line or 0 do add(line[i]) end
+	if t == "talk" and #ids > 0 then add(goal.npc) end
+	if #ids == 0 then ids = NONE end
+	Own.goalNpcCache[goal] = { ids = ids, loaded = loaded }
+	return ids
+end
+
+-- Whether npc is one of the creatures that count for goal (Own.goalNpcs), or the goal's own npc.
+function Own.goalNpcIs(goal, npc)
+	if goal.npc == npc then return true end
+	local ids = Own.goalNpcs(goal)
+	for i = 1, #ids do
+		if ids[i] == npc then return true end
+	end
+	return false
+end
+
 -- The creatures a kill or collect goal needs (its npc, the drop source it
 -- names, and with the quest database loaded every creature that drops its
 -- item), or false.
@@ -16835,8 +16885,8 @@ function Own.hereNpcsOf(goal)
 	local function add(id)
 		if type(id) == "number" then ids[#ids + 1] = id end
 	end
-	if type(goal.npc) == "table" then
-		for _, id in ipairs(goal.npc) do add(id) end
+	if t == "kill" then
+		for _, id in ipairs(Own.goalNpcs(goal)) do add(id) end
 	else
 		add(goal.npc)
 	end
@@ -17488,7 +17538,11 @@ end
 
 -- A kill and a drop are both work on the creatures that give credit.
 function Own.huntSources(goal)
-	if goal.t == "kill" then return goal.npc end
+	if goal.t == "kill" then
+		local ids = Own.goalNpcs(goal)
+		if #ids > 1 then return ids end -- every creature that counts, not the first alone (#1614)
+		return goal.npc
+	end
 	if goal.t ~= "collect" or goal.fromKind == "object" then return nil end
 	local list = goal.fromNpcs
 	if list and #list > 1 then return list end
@@ -22290,10 +22344,8 @@ end
 -- routing report. Other verbs give none. -> a list of ids (a new table)
 function Own.goalCreatures(Q, goal)
 	local ids = {}
-	if goal.t == "kill" then
-		for _, id in ipairs(type(goal.npc) == "table" and goal.npc or { goal.npc }) do
-			if type(id) == "number" then ids[#ids + 1] = id end
-		end
+	if goal.t == "kill" or goal.t == "use" or goal.t == "talk" then
+		for _, id in ipairs(Own.goalNpcs(goal)) do ids[#ids + 1] = id end
 	elseif goal.t == "collect" then
 		if goal.fromKind == "npc" and type(goal.fromId) == "number" then ids[1] = goal.fromId end
 		local item = goal.item and Q.GetItem(goal.item)
@@ -22356,6 +22408,17 @@ function Own.objectiveGoal(q, line, o)
 	if ob and ob.kind == "kill" then
 		at = Q.GetNpc(ob.id)
 		goal.npc, goal.target = ob.id, at and at.name
+		-- Every creature that counts for the line is a place to work it (#1614).
+		if ob.credit then
+			spawns = {}
+			for _, id in ipairs(ob.credit) do
+				local view = id == ob.id and at or Q.GetNpc(id)
+				for _, sp in ipairs(view and view.spawns or NONE) do
+					if #spawns >= Own.DROP_SPOTS then break end
+					spawns[#spawns + 1] = sp
+				end
+			end
+		end
 	elseif ob and ob.kind == "talk" then
 		-- A story to hear or an item to show (The True Masters' Ragged John, #2543): Talk to.
 		at = Q.GetNpc(ob.id)

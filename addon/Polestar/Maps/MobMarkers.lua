@@ -221,7 +221,7 @@ local function questGroups(qid)
 	for oi, o in ipairs(q and q.objectives or {}) do
 		if o.type == "kill" and o.id then
 			local name = C.Name("npc", o.id) or o.text or ""
-			if not objectiveDone(objs, oi, name) then group(oi, name, nil, { o.id }) end
+			if not objectiveDone(objs, oi, name) then group(oi, name, nil, C.KillNpcs(o)) end
 		elseif o.type == "object" and o.id then
 			local name = C.Name("object", o.id) or o.text or ""
 			if not objectiveDone(objs, oi, name) then group(oi, name, nil, nil, { o.id }) end
