@@ -323,10 +323,11 @@ local function aimLines(a, from, add)
 	end
 end
 
--- Every line of the report, in order: what was weighed, then the bug report's details.
+-- Every line of the report, in order: what was weighed, then the bug report's details. No line is cut: the copy window
+-- wraps a long one for the eye, and the text keeps it whole (the tools that read a report read one fact per line).
 function RR.Lines()
 	local lines = {}
-	local function add(line) lines[#lines + 1] = UI.Report.Cut(line, 400) end
+	local function add(line) lines[#lines + 1] = tostring(line) end
 	add(L["Polestar routing report"])
 	local E = ns.Engine
 	local st = E and E.RoutingState and E.RoutingState()
@@ -356,14 +357,14 @@ function RR.Lines()
 		end
 	end
 	add(line)
-	local d = UI.Report.Details()
+	local d = UI.Report.Details({ full = true })
 	-- The packed settings line is for the Discord bot; the list above it reads as it is.
 	for i, line in ipairs(d.lines) do
-		if d.kinds[i] ~= "settingcode" then lines[#lines + 1] = line end
+		if d.kinds[i] ~= "settingcode" then add(line) end
 	end
 	if #(d.tail or {}) > 0 then
-		lines[#lines + 1] = L["Log:"]
-		for _, line in ipairs(d.tail) do lines[#lines + 1] = "> " .. line end
+		lines[#lines + 1] = L["Log:"] .. (" the last %d debug lines, oldest first, each with its clock time"):format(#d.tail)
+		for _, line in ipairs(d.tail) do add("> " .. line) end
 	end
 	return lines
 end

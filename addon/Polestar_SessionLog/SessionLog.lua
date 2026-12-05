@@ -53,11 +53,11 @@ SL.SNAPSHOT_GAP = 120
 SL.MARK_GAP = 10
 SL.FLIP_SECS = 120
 SL.CONTINUE_SECS = 300
-SL.MAX_EVENTS = 6000
-SL.MAX_SNAPSHOTS = 60
+SL.MAX_EVENTS = 12000
+SL.MAX_SNAPSHOTS = 100
 SL.MAX_SESSIONS = 6
-SL.MAX_BYTES = 6 * 1024 * 1024
-SL.LINE_MAX = 400
+SL.MAX_BYTES = 10 * 1024 * 1024
+SL.LINE_MAX = 1000
 SL.NAMES_SECS = 60
 
 local db, session
@@ -308,6 +308,9 @@ P.On("ROUTING_LOGGED", function(kind, e)
 		SL.Ask("the guide changed")
 	elseif kind == "step" then
 		SL.Event("step", RR.StepChangeText(e))
+	elseif kind == "quest" then
+		-- Accept, hand-in, abandon and progress, each with who and the guide's verdict (Core/QuestTimeline.lua).
+		SL.Event("quest", RR.QuestEntryText(e))
 	elseif kind == "player" then
 		SL.Event("player", RR.PlayerActionText(e))
 	elseif kind == "nextstop" then
@@ -316,24 +319,12 @@ P.On("ROUTING_LOGGED", function(kind, e)
 	end
 end)
 
--- QUEST_ACCEPTED sends (index, id) on most clients and (id) on some: the id is the last number.
-local function lastNumber(...)
-	local id
-	for i = 1, select("#", ...) do
-		local v = select(i, ...)
-		if type(v) == "number" then id = v end
-	end
-	return id
-end
-
 local onTaxi = false
 local EVENTS = {
 	PLAYER_LEVEL_UP = function(level)
 		SL.Event("level", "level " .. tostring(level))
 		SL.Ask("level up")
 	end,
-	QUEST_ACCEPTED = function(...) SL.Event("quest", "accepted quest " .. tostring(lastNumber(...))) end,
-	QUEST_TURNED_IN = function(id, xp) SL.Event("quest", ("handed in quest %s · %s XP"):format(tostring(id), tostring(xp or 0))) end,
 	PLAYER_DEAD = function()
 		SL.Event("died", "died")
 		SL.Ask("death")

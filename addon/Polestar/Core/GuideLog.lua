@@ -34,7 +34,7 @@ local concat, remove = table.concat, table.remove
 local GL = {}
 ns.GuideLog = GL
 
-GL.MAX = 16 -- changes kept in each log
+GL.MAX = 40 -- changes kept in each log
 GL.REASON_SECS = 2 -- a reason older than this belongs to an earlier change
 GL.FRAMES = 3 -- frames of the call stack kept in `via`
 

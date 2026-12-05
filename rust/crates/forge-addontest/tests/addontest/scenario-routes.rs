@@ -317,6 +317,16 @@ mod rules {
 		assert_eq!(check(&frames("false"), "{}"), Vec::<String>::new());
 	}
 
+	// With Autopilot on, a quest no guide of the route plans gets no line (the Desolace report of 2026-12-05).
+	#[test]
+	fn a_line_of_a_quest_no_guide_plans_breaks_off_guide_pick_ignored() {
+		let frame = |shown: &str| format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 90 }}, ignoredShown = {shown} }}) }}");
+		let out = check(&frame("{ \"5386\" }"), "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("off-guide-pick-ignored: a line of a quest no guide of the route plans is on the list: 5386"), "{out:?}");
+		assert_eq!(check(&frame("{}"), "{}"), Vec::<String>::new());
+	}
+
 	#[test]
 	fn a_held_line_the_list_calls_off_the_route_breaks_on_the_way_agrees() {
 		let frame = |way: &str| format!("{{ fr(0, {{ held = {{ quest = 7, key = \"q7\", secs = 30, way = {way} }}, arrow = {{ key = \"5:1\", x = 50, y = 50 }}, strip = true, uiStrip = true }}) }}");
