@@ -88,7 +88,8 @@ fn the_follow_up_of_the_quest_handed_in_is_taken_where_the_player_stands() {
 	assert_eq!(out, closed_after("AcceptQuest 483 nil"));
 }
 
-// Route advice must not call off course a quest this file took a moment ago (Engine.AdviceHold).
+// Route advice must not call off course a quest this file took a moment ago (Engine.AdviceHold), and the accept allow list
+// remembers the offer was Polestar's own (AcceptAllow.Offered: Autopilot's off-guide rule, Core/OffGuide.lua, leaves it be).
 #[test]
 fn route_advice_says_nothing_about_a_quest_the_follow_up_took() {
 	let out = emitted(&RunAddon {
@@ -106,13 +107,13 @@ fn route_advice_says_nothing_about_a_quest_the_follow_up_took() {
 				r#"
 			w.questDetail(2078, 483, { title = "The Second Step" })
 			stub.runTimers()
-			emit({ took = Polestar.FollowUps.Took(483), hold = Polestar.Engine.AdviceHold(483) or "none", other = Polestar.Engine.AdviceHold(999) or "none" })"#,
+			emit({ took = Polestar.FollowUps.Took(483), hold = Polestar.Engine.AdviceHold(483) or "none", other = Polestar.Engine.AdviceHold(999) or "none", offered = Polestar.AcceptAllow.Offered(483) or "none" })"#,
 			),
 		]
 		.join("\n"),
 		..Default::default()
 	});
-	assert_eq!(out[0], json!({ "took": true, "hold": "follow-up", "other": "none" }), "{out:?}");
+	assert_eq!(out[0], json!({ "took": true, "hold": "follow-up", "other": "none", "offered": "followUp" }), "{out:?}");
 }
 
 #[test]

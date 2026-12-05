@@ -109,7 +109,52 @@ const giversOf = () => {
 	return givers;
 };
 
+// The quest ids the guides of one faction name anywhere (guides/forever, the other faction's folder left out), as a Set. A
+// quest in none of them is on no guide of the route. Comments are left out. A quest id follows accept, turnin, complete or abandon, or `quest` on a work line (other numbers are items and creatures).
+const guideQuests = {};
+const guideQuestsOf = (faction) => {
+	const key = String(faction || '').toLowerCase();
+	if (!guideQuests[key]) {
+		const ids = new Set();
+		const other = key === 'horde' ? 'alliance' : key === 'alliance' ? 'horde' : null;
+		const walk = (dir) => {
+			for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+				const f = path.join(dir, e.name);
+				if (e.isDirectory()) {
+					if (!(dir === path.join(ROOT, 'guides', 'forever') && e.name === other)) walk(f);
+				} else if (e.name.endsWith('.guide')) {
+					for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
+						for (const m of line.replace(/(--|#).*$/, '').matchAll(/\b(?:(?:accept|turnin|complete|abandon)|quest)\s+(\d+)/g)) ids.add(Number(m[1]));
+					}
+				}
+			}
+		};
+		walk(path.join(ROOT, 'guides', 'forever'));
+		guideQuests[key] = ids;
+	}
+	return guideQuests[key];
+};
+
 const RULES = {
+	// With Autopilot on, the arrow takes no line for the work of a quest that no guide of the route plans: a quest the
+	// player took by hand is the player's own (the report of 2026-12-05: Desolace, Collect Bloodbelly Fish for quest 5386,
+	// on no guide). The offline reading is the strict one: a quest named by no guide of the faction at all, whatever the route
+	// (scenario rule off-guide-pick-ignored; the shared rule is Core/OffGuide.lua). A line the arrow took (step -4, the
+	// quest log's own work lines) carries its quest in its goal number: quest * 100 + the objective line.
+	'autopilot-ignores-unplanned-picks': (r) => {
+		if (!(r.lines || []).some((l) => /^Autopilot: on\b/.test(l)) || !r.who) return [];
+		const known = guideQuestsOf(r.who.faction);
+		const out = [];
+		for (const c of (r.changes && r.changes.arrow) || []) {
+			if (c.kind !== 'objective' || c.guideStep !== -4) continue;
+			const m = /\(guide step -4\) goal (\d+)/.exec(c.text);
+			if (!m) continue;
+			const quest = Math.floor(Number(m[1]) / 100);
+			if (!known.has(quest)) out.push({ at: c.time, msg: `the arrow took work of quest ${quest} with Autopilot on, and no guide names that quest` });
+		}
+		return out;
+	},
+
 	// Auto-accept left a quest at the giver a Next stop trip had just led the arrow to: "no accept here". A trip to a
 	// giver comes for that giver's quests, so auto-accept takes them (the report of 2026-12-04: Next stop led to Nogg
 	// for Rig Wars and the window was left five times). The shared accept allow list, Core/AcceptAllow.lua.

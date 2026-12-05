@@ -306,8 +306,11 @@ function Places.Plan(guideSecs)
 		id = type(id) == "table" and id.id or id
 		local rec = C and C.Quest and C.Quest(id)
 		local xp = rec and percent(rec, p.level)
-		if xp and not named[id] and zone and rec.zone == zone then
-			local ready = K.IsQuestReadyForTurnIn and K.IsQuestReadyForTurnIn(id)
+		-- A quest no guide of the route plans is the player's own with Autopilot on (Core/OffGuide.lua): its work is no
+		-- work of the route here. Its hand-in, once finished, still pays and stays.
+		local OG = ns.OffGuide
+		local ready = K.IsQuestReadyForTurnIn and K.IsQuestReadyForTurnIn(id)
+		if xp and not named[id] and zone and rec.zone == zone and (ready or not (OG and OG.Ignores(id))) then
 			quests[#quests + 1] = { xp = xp, secs = ready and Places.HANDIN_SECS or Places.WORK_SECS, level = rec.level, id = id }
 		end
 	end

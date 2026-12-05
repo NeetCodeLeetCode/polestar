@@ -239,6 +239,19 @@ local function sample(S)
 			if why then f.offers[#f.offers + 1] = ("%s (%s)"):format(tostring(v.quest), why) end
 		end
 	end
+	-- Every quest the On the way list holds a line for (hidden rows too) or the arrow holds that Autopilot ignores
+	-- (Core/OffGuide.lua: a quest taken by hand that no guide of the route plans), by quest. The one rule answers. A line shown only because the live step's own kills do all its work (`ownFree`) is fine.
+	f.ignoredShown = {}
+	local OG = Polestar.OffGuide
+	if OG and E.GetWhileHereList then
+		local seen = {}
+		for _, v in ipairs(E.GetWhileHereList(true)) do
+			if v.quest and not seen[v.quest] and v.step == -4 and not v.ownFree and OG.Ignores(v.quest) then
+				seen[v.quest] = true
+				f.ignoredShown[#f.ignoredShown + 1] = tostring(v.quest)
+			end
+		end
+	end
 	-- Every quest a trip to a giver came for (Nav.StartTrip's `gives`) that the one offer rule allows and that auto-accept
 	-- would still leave at that giver's window (Engine.WantsQuest): "quest (why)". The accept allow list takes what the arrow
 	-- was sent for.

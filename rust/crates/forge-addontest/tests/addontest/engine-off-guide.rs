@@ -1,0 +1,145 @@
+//! Quests the player took by hand that no guide of the route plans (addon/Polestar/Core/OffGuide.lua). The report of
+//! 2026-12-05 (Desolace, Autopilot on): the arrow took "Collect Bloodbelly Fish" for quest 5386, which no guide takes,
+//! and let it go a few minutes later. With Autopilot on in a level-range guide the work of such a quest gets no line, so
+//! the arrow, Take nearby objectives and the On the way list leave it alone. A quest a later guide of the route hands in,
+//! one Polestar offered itself, and every quest with Autopilot off stay as they were. Real Core manifest, stub world, a
+//! quest database built from the fixture plus three quests.
+
+use forge_addontest::questdb::{build_db, data_with, QuestDb};
+use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
+use serde_json::{json, Value};
+
+const WORLD: &str = r#"
+local w = stub.world
+w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
+w.level = 5
+w.zone, w.subzone = "Elwynn Forest", ""
+w.moveTo(1429, 47.6, 35.1)
+w.titles[7] = "Kobold Camp Cleanup"
+w.titles[9600] = "Tusks"
+w.titles[9620] = "Whiskers"
+w.titles[9630] = "Hides"
+w.titles[9640] = "Fur"
+"#;
+
+// Step 1 (live): kill the vermin for quest 7. Quest 9600 (tusks) is in the log and no guide takes it. The next guide hands
+// in 9620 (whiskers). 9630 (hides) is in the log, no guide takes it, and Polestar offered it itself in one test.
+const GUIDES: &str = r#"
+Polestar.RegisterGuide({
+	id = "test/off", pack = "test", title = "Off", minLevel = 1, maxLevel = 10, next = "test/later",
+	steps = {
+		{ title = "Kobolds", goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 35.1 } } },
+		{ title = "End", goals = { { t = "level", level = 6 } } },
+	},
+})
+Polestar.RegisterGuide({
+	id = "test/later", pack = "test", title = "Later", minLevel = 5, maxLevel = 12,
+	steps = {
+		{ title = "Hand in", goals = { { t = "turnin", quest = 9620, title = "Whiskers", npc = 998, npcName = "Someone", map = 1429, x = 70, y = 70 } } },
+	},
+})
+"#;
+
+const HELPERS: &str = r#"
+E = Polestar.Engine
+function flush() stub.advance(0.25) end
+-- The quests of every line the On the way list holds, hidden rows too, by quest.
+function quests()
+	local out = {}
+	for _, v in ipairs(E.GetWhileHereList(true)) do
+		if v.step == -4 then out[#out + 1] = v.quest end
+	end
+	table.sort(out)
+	return out
+end
+function heldQuest() local h = E.HeldLine(); return h and h.quest or false end
+function ignores()
+	for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do
+		if l:find("^Autopilot ignores") then return l end
+	end
+	return false
+end
+"#;
+
+fn db() -> QuestDb {
+	let data = data_with(|files| {
+		// A boar camp beside the player (47.6,35.1), no part of the live step's kills (the vermin, npc 6).
+		files.get_mut("npcs.json").unwrap()["9702"] = json!({ "id": 9702, "name": "Near Boar", "level": 5, "faction": null, "spawns": { "1429": { "f": "e", "pts": [[48.2, 35.4], [48.0, 35.0]] } } });
+		files.get_mut("items.json").unwrap()["9601"] = json!({ "id": 9601, "name": "Lion Tusk", "drops": { "npc": { "9702": 55 }, "object": {} }, "vendors": [] });
+		files.get_mut("items.json").unwrap()["9621"] = json!({ "id": 9621, "name": "Boar Whisker", "drops": { "npc": { "9702": 55 }, "object": {} }, "vendors": [] });
+		files.get_mut("items.json").unwrap()["9631"] = json!({ "id": 9631, "name": "Boar Hide", "drops": { "npc": { "9702": 55 }, "object": {} }, "vendors": [] });
+		// Vermin fur drops from the vermin the live step kills: its work is free beside the step's own.
+		files.get_mut("items.json").unwrap()["9641"] = json!({ "id": 9641, "name": "Vermin Fur", "drops": { "npc": { "6": 55 }, "object": {} }, "vendors": [] });
+		for (q, item, title) in [(9600, 9601, "Tusks"), (9620, 9621, "Whiskers"), (9630, 9631, "Hides"), (9640, 9641, "Fur")] {
+			files.get_mut("quests.json").unwrap()[q.to_string()] = json!({
+				"id": q, "title": title, "level": 5, "minLevel": 1, "races": null, "classes": null,
+				"start": { "npc": [197], "object": [], "item": [] }, "end": { "npc": [197], "object": [] },
+				"pre": [], "excl": [], "next": null,
+				"objectives": [{ "type": "item", "id": item, "count": 5, "text": "Item" }],
+				"objectiveText": "", "zone": 1429, "xp": null, "skill": null, "event": null, "source": ["fixture"]
+			});
+		}
+	});
+	build_db(data.path())
+}
+
+fn run(db: &QuestDb, script: &str) -> Vec<Value> {
+	emitted(&RunAddon {
+		stubs: vec!["stub_world.lua", "stub_quests.lua"],
+		before: format!("stub.quests.dbFiles = {}\n{WORLD}", db.lua_files()),
+		addons: vec![Addon::name("Polestar")],
+		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/off" }"#.into())],
+		script: [TEST_PACK, TEST_SOURCE, GUIDES, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
+		..Default::default()
+	})
+}
+
+const SETUP: &str = r#"
+Polestar.Set("behavior.whileHereRadius", 60)
+stub.world.accept(7, { 10 })
+for q, item in pairs({ [9600] = "Lion Tusk", [9620] = "Boar Whisker", [9630] = "Boar Hide", [9640] = "Vermin Fur" }) do
+	stub.world.accept(q, { { text = item .. ": 0/5", type = "item", required = 5, fulfilled = 0 } })
+end
+GetQuestLogRewardXP = function() return 3 end
+stub.advance(0.6)
+"#;
+
+#[test]
+fn with_autopilot_off_every_quest_in_the_log_has_its_line() {
+	let out = run(&db(), &format!("{SETUP}\nemit({{ quests = quests(), ignores = ignores() }})"));
+	// The list keeps its first three lines with Autopilot off (HERE_SHOW): the unplanned quests 9600 and 9630 are among them.
+	assert_eq!(out[0]["quests"], json!([9600, 9620, 9630]), "{}", out[0]);
+	assert_eq!(out[0]["ignores"], json!(false), "the report line is there with Autopilot on only: {}", out[0]);
+}
+
+#[test]
+fn with_autopilot_on_a_quest_no_guide_plans_gets_no_line_unless_the_goals_own_kills_do_all_its_work() {
+	let out = run(
+		&db(),
+		&format!("{SETUP}\nPolestar.Set(\"behavior.fastestXp\", true)\nPolestar.Set(\"behavior.whileHereAim\", true)\nstub.advance(3)\nemit({{ quests = quests(), held = heldQuest(), ignores = ignores() }})"),
+	);
+	let r = &out[0];
+	// 9620 is handed in by the next guide of the route: planned. 9600, 9630 and 9640 are on no guide, but the vermin the live
+	// step kills drop 9640's fur: its work is free beside the step's own, so that line stays.
+	assert_eq!(r["quests"], json!([9620, 9640]), "{r}");
+	assert_ne!(r["held"], json!(9600), "{r}");
+	assert_ne!(r["held"], json!(9630), "{r}");
+	assert_eq!(r["ignores"], json!("Autopilot ignores: 9600, 9630, 9640 · no guide of the route takes them (quests you took by hand)"), "{r}");
+}
+
+#[test]
+fn a_quest_polestar_offered_and_auto_accept_took_keeps_its_line_with_autopilot_on() {
+	let out = run(
+		&db(),
+		&format!("{SETUP}\nPolestar.Set(\"behavior.fastestXp\", true)\nPolestar.AcceptAllow.Took(9630, \"trip\")\nstub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(3)\nemit({{ quests = quests(), ignores = ignores() }})"),
+	);
+	let r = &out[0];
+	assert_eq!(r["quests"], json!([9620, 9630, 9640]), "{r}");
+	assert_eq!(r["ignores"], json!("Autopilot ignores: 9600, 9640 · no guide of the route takes them (quests you took by hand)"), "{r}");
+}
+
+#[test]
+fn a_guide_feed_is_no_offer_of_polestar_so_its_quest_is_not_kept_by_that() {
+	let out = run(&db(), &format!("{SETUP}\nPolestar.AcceptAllow.Took(9600, \"guide\")\nemit(Polestar.AcceptAllow.Offered(9600) or false)"));
+	assert_eq!(out[0], json!(false), "{}", out[0]);
+}
