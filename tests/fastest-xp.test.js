@@ -34,7 +34,7 @@ function survey() {
 			local values = 0
 			for _ in pairs(FX.Values()) do values = values + 1 end
 			emit({ levers = #FX.LEVERS, values = values, missing = missing, wrongType = wrongType, repeated = repeated,
-				row = Polestar.UI.QuickSettings.ROWS[1].key, button = Polestar.UI.QuickSettings.ROWS[2].id })`,
+				row = Polestar.UI.QuickSettings.ROWS[1].key, picked = Polestar.UI.QuickSettings.ROWS[2].key, button = Polestar.UI.QuickSettings.ROWS[3].id })`,
 	});
 	return cached;
 }
@@ -51,8 +51,9 @@ test('with every module loaded, every lever is in force', () => {
 	assert.equal(out.values, out.levers);
 });
 
-test('Quick settings lists the switch first and the arrow\'s Recalibrate under it', () => {
+test('Quick settings lists the switch first, the hand-picked quests box under it, then the arrow\'s Recalibrate', () => {
 	assert.equal(survey().emitted[0].row, 'behavior.fastestXp');
+	assert.equal(survey().emitted[0].picked, 'behavior.handPicked');
 	assert.equal(survey().emitted[0].button, 'recalibrate');
 });
 

@@ -143,3 +143,29 @@ fn a_guide_feed_is_no_offer_of_polestar_so_its_quest_is_not_kept_by_that() {
 	let out = run(&db(), &format!("{SETUP}\nPolestar.AcceptAllow.Took(9600, \"guide\")\nemit(Polestar.AcceptAllow.Offered(9600) or false)"));
 	assert_eq!(out[0], json!(false), "{}", out[0]);
 }
+
+// The player's choice, "Include quests I picked up by hand" (behavior.handPicked, Autopilot's rows and Quick settings): on, the
+// work of every quest in the log has its line as before, through the same one rule; the report says why nothing is ignored.
+#[test]
+fn including_quests_picked_up_by_hand_brings_every_line_back_with_autopilot_on() {
+	let out =
+		run(&db(), &format!("{SETUP}\nPolestar.Set(\"behavior.fastestXp\", true)\nPolestar.Set(\"behavior.handPicked\", true)\nstub.advance(3)\nemit({{ quests = quests(), ignores = ignores() }})"));
+	let r = &out[0];
+	assert_eq!(r["quests"], json!([9600, 9620, 9630, 9640]), "{r}");
+	assert_eq!(r["ignores"], json!("Autopilot ignores: none · you chose to include quests you picked up by hand (behavior.handPicked)"), "{r}");
+}
+
+#[test]
+fn the_choice_is_off_by_default_and_shows_in_autopilots_rows_and_quick_settings() {
+	let out = run(
+		&db(),
+		r#"local ok, rows = pcall(function() return Polestar.UI.QuickSettings.ROWS end)
+		local keys = {}
+		for _, r in ipairs(ok and rows or {}) do keys[#keys + 1] = r.key or r.id end
+		emit({ default = Polestar.Get("behavior.handPicked"), keys = keys, fork = Polestar.Fork.On("handPicked") })"#,
+	);
+	let r = &out[0];
+	assert_eq!(r["default"], json!(false), "{r}");
+	assert_eq!(r["fork"], json!(false), "{r}");
+	assert_eq!(r["keys"].as_array().unwrap()[..3], [json!("behavior.fastestXp"), json!("behavior.handPicked"), json!("recalibrate")], "{r}");
+}

@@ -12,6 +12,10 @@ local table = table
 RR.AddSection("Autopilot ignores", function(add)
 	local OG = ns.OffGuide
 	if not (OG and OG.On()) then return end
+	if OG.Included() then
+		add("Autopilot ignores: none · you chose to include quests you picked up by hand (behavior.handPicked)")
+		return
+	end
 	local list = OG.List()
 	if #list == 0 then
 		add("Autopilot ignores: none")
