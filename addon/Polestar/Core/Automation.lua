@@ -249,6 +249,7 @@ local function onDetail()
 	elseif AcceptQuest then
 		AcceptQuest()
 	end
+	ns.AcceptAllow.Took(q, by)
 	if later then
 		local title = GetTitleText and GetTitleText()
 		if not title or title == "" then title = named or tostring(q) end

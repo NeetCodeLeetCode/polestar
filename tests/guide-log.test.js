@@ -105,11 +105,11 @@ test('with the routing report switch off nothing is logged and no stack is read'
 	assert.deepEqual(out, { n: 0, steps: 0, reads: 0 });
 });
 
-test('the log keeps its last 16 changes', () => {
-	const [out] = core(`for i = 1, 40 do Polestar.Fire("GUIDE_CHANGED", "g" .. i) end
+test('the log keeps its last 40 changes', () => {
+	const [out] = core(`for i = 1, 60 do Polestar.Fire("GUIDE_CHANGED", "g" .. i) end
 		local e = GL.Entries()
 		emit({ n = #e, first = e[1].to, last = e[#e].to })`);
-	assert.deepEqual(out, { n: 16, first: 'g25', last: 'g40' });
+	assert.deepEqual(out, { n: 40, first: 'g21', last: 'g60' });
 });
 
 test('an answer repeated each poll builds nothing and stamps no clock string; the numbers refresh every 2 s', () => {

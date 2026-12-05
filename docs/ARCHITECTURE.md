@@ -2482,7 +2482,11 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   to a giver (`Nav.StartTrip`'s `gives`: Next stop's pick-up stops, the class
   quest's "Show me"). A feed that Polestar itself made (a trip) must also pass
   `Lookup.OfferBlock`; a guide's own accept is the guide's word. Scenario rule
-  `trip-quests-accepted`.
+  `trip-quests-accepted`. `AcceptAllow.Took` remembers a quest auto-accept took for such a feed
+  (`AcceptAllow.Offered`).
+  A quest the player took by hand that no guide of the route plans is left alone with Autopilot on:
+  `Core/OffGuide.lua` (`OffGuide.Ignores`) is the one rule the On the way list, the arrow, Next stop's places and the
+  routing report ask. Scenario rule `off-guide-pick-ignored`.
   Pick-ups (Fitz on 0.3.6, walking past Thork with The Disruption Ends open
   since Disrupt the Attacks went in earlier): with
   `behavior.whileHereTurnins`, whatever the auto-accept setting, such an

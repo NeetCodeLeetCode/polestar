@@ -62,10 +62,13 @@ local function plain(s)
 	return (s:gsub("\1", "||"))
 end
 
+-- With R.Details({ full = true }) nothing is cut: the routing report wraps long lines instead (UI/RoutingReport.lua).
+local noCut = false
+
 -- s cut to n bytes, never inside a character.
 local function cut(s, n)
 	n = n or LINE_MAX
-	if #s <= n then return s end
+	if noCut or #s <= n then return s end
 	return (s:sub(1, n - 3):gsub("[\192-\255][\128-\191]*$", "")) .. "..."
 end
 
@@ -918,10 +921,10 @@ local function settingsSection(d)
 end
 
 -- The rolling debug log's last lines (ns.DebugLog), each cut to a line.
-local LOG_LINES = 5
+local LOG_LINES, LOG_LINES_FULL = 5, 100
 local function logTail()
 	local out = {}
-	for i, line in ipairs(ns.DebugLog and ns.DebugLog(LOG_LINES) or {}) do out[i] = cut(line) end
+	for i, line in ipairs(ns.DebugLog and ns.DebugLog(noCut and LOG_LINES_FULL or LOG_LINES) or {}) do out[i] = cut(line) end
 	return out
 end
 
@@ -943,7 +946,7 @@ end
 --             the line "+N more" comes after (at), the list's lines -> the
 --             settings on each (counts), the settings left out of the list
 --             (more) and the Adler-32 of them all (hash)
-function R.Details()
+local function details()
 	local on = onScreen()
 	local who = character()
 	local d = { lines = {}, kinds = {}, context = context(on), names = otherAddons(), addons = otherAddons(true),
@@ -977,6 +980,16 @@ function R.Details()
 	if on.view then
 		d.issue = { guide = oneLine(on.title), index = on.index, step = oneLine(plain(on.view.title or "")), character = who }
 	end
+	return d
+end
+
+-- `opts.full`: nothing is cut and the log tail is the last LOG_LINES_FULL lines, for the routing report, which wraps instead.
+function R.Details(opts)
+	local was = noCut
+	noCut = opts and opts.full and true or false
+	local ok, d = pcall(details)
+	noCut = was
+	if not ok then error(d, 0) end
 	return d
 end
 

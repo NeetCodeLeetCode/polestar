@@ -1,0 +1,50 @@
+Polestar routing report
+Arrow source: the guide's own next goal
+Arrow target: Turn in “Sceptre of Light” · Desolace (map 1443 @38.83,27.10 live) · 2 yd straight, 0 s (0:00) by the travel planner
+Arrow state: arrived · 2 yd to the next point of its route
+Guide goal: step 40 (guide step 54) goal 1 (turnin, quest 5741) · Turn in “Sceptre of Light” · Desolace (map 1443 @38.83,27.10 live) · 2 yd straight, 0 s (0:00) by the travel planner
+The arrow is on the guide's goal
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: none
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: none
+Arrow chain 4, an On the way line the arrow took: none
+Arrow chain 5, the guide's own goal: step 40 (guide step 54) goal 1 (turnin, quest 5741) · THE ARROW FOLLOWS THIS
+Guide window banner: none
+Arrow changes, oldest first (the last 16 kept):
+  19:12:47 (48:08 ago) · the guide's own next goal · Turn in “Centaur Bounty” · Desolace (map 1443 @56.17,59.49 live) · step 37 (guide step 51) goal 1 · because the guide moved to step 51 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  19:31:28 (29:27 ago) · the guide's own next goal · Turn in “Carved Centaur Totems” · Desolace (map 1443 @56.22,59.56 live) · step 37 (guide step 51) goal 2 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  19:31:38 (29:16 ago) · the guide's own next goal · Set your home to Shadowprey Village · Desolace (map 1443 @24.03,68.25 live) · step 38 (guide step 52) goal 1 · because the guide moved to step 52 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  19:31:46 (29:08 ago) · an On the way line the arrow took by itself (Take nearby objectives) · Turn in “The Corrupter” · Desolace (map 1443 @52.10,53.40 live) · step 48 (guide step -2) goal 1480 · because took the first line of the best path · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  19:32:20 (28:34 ago) · the guide's own next goal · Set your home to Shadowprey Village · Desolace (map 1443 @24.03,68.25 live) · step 38 (guide step 52) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  19:45:53 (15:01 ago) · the guide's own next goal · Accept “Clam Bait” · Desolace (map 1443 @22.61,71.92 live) · step 38 (guide step 52) goal 3 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  19:45:54 (15:01 ago) · an On the way line the arrow took by itself (Take nearby objectives) · Collect Bloodbelly Fish · Desolace (map 1443 @22.40,73.10 live) · step 48 (guide step -4) goal 538601 · because took the first line of the best path · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  19:50:24 (10:30 ago) · the guide's own next goal · Turn in “Sceptre of Light” · Desolace (map 1443 @38.83,27.10 live) · step 40 (guide step 54) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+Who moved things: guide changes: 1 by the addon on its own · step changes: 4 by the addon on its own
+Guide changes, oldest first (the last 16 kept):
+  18:59:37 (61:22 ago) · from no guide to forever/horde/30-40/02-thousand-needles · the addon on its own via Core/Engine.lua:25289
+Step changes, oldest first (the last 16 kept):
+  18:59:37 (61:22 ago) · forever/horde/30-40/02-thousand-needles: no step to guide step 50 · the addon on its own via Core/Engine.lua:13106 < Core/Engine.lua:13303 < Core/Engine.lua:25290
+  19:49:58 (10:57 ago) · forever/horde/30-40/02-thousand-needles: guide step 52 to guide step 54 · the addon on its own via Core/Engine.lua:13106 < Core/Engine.lua:13303 < Core/Engine.lua:13367
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is on
+Next stop: on · Autopilot on · level-range guide yes · places shown: 16
+Course rest: o:5386:o1, until the live step changes
+Course decisions: the last 32, newest first (the log keeps 32)
+  19:50:24 aim aim released: went back to the guide: you walked away from the line, it rests
+      numbers: age 1, best 5.3, limit 15, lines 1, margin 1.3, release 1.5, secs 30.6, stops 4, trigger 3
+      won q:5386:work (aim): xp 3.6, work 30s, walk 0.6s, score 5.3
+      wrote: the arrow and the step went back to the guide's live step
+  19:50:24 course rested: o:5386:o1 rests until the live step changes: you walked past it: it comes back on a later leg that passes near it
+      numbers: strikes 0
+      rested o:5386:o1 (?)
+  19:45:54 aim aim done quest 5386: took a line
+      numbers: age 0, best 4.1, later 4.7, limit 15, lines 1, margin 1.3, release 1.5, secs 42.2, stops 4, trigger 3
+      won q:5386:work (aim): xp 3.6, work 30s, walk 12.2s, chain 4.7, score 4.1
+      wrote: step -4, quest 5386, goal collect, line work, 164 yd away
+Autopilot: on
+Last line taken: quest 5386 (log), about 2100 XP for 42 s · no toast: Autopilot decides: the arrow and the Route now strip say where the route goes · let go 10:30 ago: went back to the guide: you walked away from the line, it rests
+Polestar 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
+Tauren Druid · level 33 (63%) · Horde
+Guide: Thousand Needles & Desolace (forever/horde/30-40/02-thousand-needles) · pack Polestar Gui...
+Step 40 of 47 (guide step 54): Ethel Rethor
+Quest log 32/40: 5763 done, 97265 0/5, 5741 done, 1481 0/1, 6142 0/1, 6143 0/3, 5386 0/1, 7926 done, 96988 0/1, 96986 0/1, 93680 0/1, 95697 0/1, 2841 0/2, 532 0/4, 567 3/4, 547 0/1, 544 0/4, 1221 0...
+Errors: none

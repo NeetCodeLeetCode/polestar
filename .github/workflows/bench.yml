@@ -120,6 +120,16 @@ jobs:
           cat "$RUNNER_TEMP/table.md" >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
 
+      # Every saved routing report with a start (tests/fixtures/routing-reports, tests/fixtures/replay) plays as a start:
+      # the job fails when a play is stuck, breaks a scenario rule or reverses the arrow twice. The times are a table only.
+      - name: Replay the saved routing reports
+        if: always()
+        run: |
+          status=0
+          node tools/replay-fixtures.js --bin rust/target/addontest-bin/addontest --md "$RUNNER_TEMP/replays.md" || status=$?
+          if [ -f "$RUNNER_TEMP/replays.md" ]; then cat "$RUNNER_TEMP/replays.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

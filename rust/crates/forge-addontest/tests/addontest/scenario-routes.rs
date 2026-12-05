@@ -36,6 +36,20 @@ fn random_evenings_break_no_rule() {
 	hunt.finish();
 }
 
+// The player's own acts and a new zone: Next and Prev look at a step, a zone places the guide again. The look stays (rule
+// picked-step-holds), no planner turns the arrow back and forth, and the other rules hold, on the step reorder's evening.
+#[test]
+fn random_evenings_with_step_looks_and_new_zones_break_no_rule() {
+	let mut hunt = Hunt::default();
+	for seed in seeds(24) {
+		let (count, secs) = (scale(10), scale(240));
+		let kinds = r#"{ "next", "prev", "zone", "zone", "stand", "fight", "skip" }"#;
+		let p = played(&reorder_line_guide(), REORDER_AND_LINES, &format!("events = SCN.fuzz({seed}, {{ count = {count}, seconds = {secs}, kinds = {kinds} }}), seed = {seed}"), secs + 40);
+		hunt.seed(&format!("seed {seed}"), &p.broke);
+	}
+	hunt.finish();
+}
+
 // The On the way toast is up (Autopilot off), then the player turns Autopilot on: the toast goes at once, not when its
 // ten seconds end. The walk is the first minute of the random evening of seed 362 of the long set.
 #[test]
@@ -103,6 +117,23 @@ mod rules {
 		// Another quest's line, or the live step moved on: no fault.
 		assert_eq!(clicked(33, 1), Vec::<String>::new());
 		assert_eq!(clicked(7, 2), Vec::<String>::new());
+	}
+
+	// The player looked at step 3 (the live step is 1) at second 0; the frame at 10 s shows step `shown` with live step `live`.
+	fn looked(shown: u32, live: u32, secs: u32) -> Vec<String> {
+		let frames = format!("{{ fr(0, {{ step = 3, live = 1 }}), fr({secs}, {{ step = {shown}, live = {live} }}) }}");
+		check_rules(&frames, "{ picked = { t = 0, step = 3, live = 1, closed = true } }", r#"{ "picked-step-holds" }"#)
+	}
+
+	#[test]
+	fn a_looked_at_step_replaced_on_the_same_live_step_breaks_picked_step_holds() {
+		let out = looked(1, 1, 10);
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("picked-step-holds: the player looked at step 3 (the live step is 1) and 10 s later step 1 was on screen"), "{out:?}");
+		// The look stays, the live step moved on, or two minutes passed: no fault.
+		assert_eq!(looked(3, 1, 10), Vec::<String>::new());
+		assert_eq!(looked(1, 2, 10), Vec::<String>::new());
+		assert_eq!(looked(1, 1, 130), Vec::<String>::new());
 	}
 
 	// The step reorder holds the arrow and a trip asks `n` times in a row.
@@ -284,6 +315,16 @@ mod rules {
 		assert!(out[0].starts_with("no-new-line-while-blocked"), "{out:?}");
 		assert_eq!(check(&frames("\"flight\""), "{}"), Vec::<String>::new());
 		assert_eq!(check(&frames("false"), "{}"), Vec::<String>::new());
+	}
+
+	// With Autopilot on, a quest no guide of the route plans gets no line (the Desolace report of 2026-12-05).
+	#[test]
+	fn a_line_of_a_quest_no_guide_plans_breaks_off_guide_pick_ignored() {
+		let frame = |shown: &str| format!("{{ fr(0, {{ arrow = {{ key = \"1:1\", x = 50, y = 90 }}, ignoredShown = {shown} }}) }}");
+		let out = check(&frame("{ \"5386\" }"), "{}");
+		assert_eq!(out.len(), 1, "{out:?}");
+		assert!(out[0].starts_with("off-guide-pick-ignored: a line of a quest no guide of the route plans is on the list: 5386"), "{out:?}");
+		assert_eq!(check(&frame("{}"), "{}"), Vec::<String>::new());
 	}
 
 	#[test]

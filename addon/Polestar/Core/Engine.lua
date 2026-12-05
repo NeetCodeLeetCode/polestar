@@ -18222,6 +18222,21 @@ function Own.workedAhead(q, live)
 	return false
 end
 
+-- Whether Autopilot leaves quest q's work alone: no guide of the route plans a quest the player took by hand (Core/OffGuide.lua,
+-- the one rule every reader asks: this list, the routing report, Next stop's places).
+function Own.offGuide(q)
+	local OG = ns.OffGuide
+	return OG ~= nil and (OG.Ignores(q)) == true
+end
+
+-- Whether the loaded guide has a step that accepts, works or hands in quest q, anywhere in it (the plan says the guide
+-- hands it in or not; this says the guide names it at all, a kill step with no hand-in too).
+function Engine.GuideNames(q)
+	if not (guide and q) then return false end
+	local l = layoutOf(guide)
+	return (l.accepts[q] or l.turnins[q] or l.works[q]) ~= nil
+end
+
 -- Add the lines above to candidates list[1..n], after Own.hereStranded; -> the new n.
 function Own.hereOffRoute(list, n, live)
 	local Q = ns.QuestDB
@@ -18239,6 +18254,10 @@ function Own.hereOffRoute(list, n, live)
 				for i = 1, n do have[list[i].goal.quest or 0] = true end
 			end
 			if not have[q] then
+				-- A quest no guide of the route plans is the player's own with Autopilot on (Core/OffGuide.lua): its work
+				-- gets a line only where the live step's own kills do all of it (Own.hereCovered), a min-max the route
+				-- takes anyway.
+				local own = Own.offGuide(q)
 				for line, o in ipairs(C.GetQuestObjectives(q) or NONE) do
 					if not o.finished then
 						local g = q * 100 + line
@@ -18248,14 +18267,16 @@ function Own.hereOffRoute(list, n, live)
 							if not (goal.map == map and goal.spots and Own.HERE_VERBS[goal.t]) then goal = false end
 							Own.offGoals[g] = goal
 						end
+						local left = o.numRequired - o.numFulfilled
+						if goal and own and Own.hereCovered({ goal = goal }, left) < left then goal = false end
 						if goal then
 							local plan = ns.RoutePlan and ns.RoutePlan.GetTurnIn(q)
 							local later = plan and not plan.pickupOnly and (plan.status == "later" or plan.status == "future" or plan.status == "other")
 							n = n + 1
-							list[n] = { s = Own.OFF_STEP, g = g, goal = goal, kind = "work", left = o.numRequired - o.numFulfilled, places = #goal.spots,
+							list[n] = { s = Own.OFF_STEP, g = g, goal = goal, kind = "work", left = left, places = #goal.spots,
 								npcs = Own.hereNpcsOf(goal), wait = false, seen = false, spot = false, d = false, pick = 0,
 								budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, city = false, near = false,
-								key = q .. ":o" .. line,
+								key = q .. ":o" .. line, ownFree = own or nil,
 								sub = later and L["Handed in later on the route"] or L["Not handed in on the route ahead"],
 								tip = L["A quest in your log with an objective nearby that the route doesn't do here."],
 								opened = false, on = false, since = 0, yards = 0, serial = 0, view = false }
@@ -18326,6 +18347,8 @@ function Engine.SharedWork()
 					if e.goal == Own.autoGoal then row.why = row.why .. ", the arrow holds it" end
 				elseif Own.questSkipped(q) then
 					row.why = "no line: the quest is skipped"
+				elseif Own.offGuide(q) and not Own.workedAhead(q, computed or 1) then
+					row.why = "no line: Autopilot ignores it (" .. ns.OffGuide.WHY .. ") unless the goal's own kills do all its work"
 				elseif C.IsQuestFailed(q) then
 					row.why = "no line: the quest failed"
 				elseif e and Own.hereNever(e) then
@@ -19601,6 +19624,8 @@ function Own.hereViewOf(e)
 		local goal, left = e.goal, e.left
 		v = goalView(e.s, e.g, goal, "current", nil)
 		v.step, v.firstStep, v.here, v.left, v.appeared, v.later = e.s, e.first or e.s, e.kind, left, e.serial, not e.near
+		-- A quest no guide of the route plans, shown because the live step's own kills do all its work (Own.hereOffRoute).
+		v.ownFree = e.ownFree
 		-- A stranded hand-in's line and a later guide's pick-up say why
 		-- (Own.hereStranded, Own.hereNext), not a step.
 		if e.sub then v.hereSub, v.hereTip = e.sub, e.tip or L["Finished, and no step from here on hands it in: handing it in now saves a trip back."] end
@@ -23306,6 +23331,16 @@ end
 function Own.view(s)
 	if not s or (computed and s == computed) then
 		pin, pinDone = nil, nil
+		-- The reorder's record of the step it shows goes with the view: a Prev, Next or Goto that lands on the live step, or a
+		-- skip, cleared the view and left the reorder believing it still showed its step, so it never took it again (the same
+		-- fault as Own.resetView's, from the player's own look: the scenario rule reorder-view-holds). The step rests until the
+		-- live step changes, as after a walk away: the player went back on purpose. The reorder's own hand-backs clear
+		-- its record first, so they find nothing here.
+		local st = guide and Own.orderStates[guide]
+		if st and st.pin then
+			st.why = "you went back to the live step"
+			Own.orderRelease(true)
+		end
 	else
 		pin, pinDone = s, stepDone(s)
 	end
@@ -23793,12 +23828,13 @@ end
 -- Own.placeAgain, Engine.UndoPlacement and the reset of a placement). The view and the step the reorder shows
 -- (Own.orderOf().pin) are one fact: clearing the view alone left the reorder believing it still showed its step, so it
 -- never took it again and the arrow went back to the live step and stayed (the routing report of 2026-12-05,
--- Desolace: guide step 39, 43, 39 after a zone event). With `keepHeld` (a placement in play, Own.placeIfMoved) the step the
--- reorder shows stays on screen: nothing the placement works out says it was wrong, and the evaluation drops it if it
--- is done or no longer shown. Without it (the player's own Sync, Undo or Reset) the view and the reorder's step go together.
+-- Desolace: guide step 39, 43, 39 after a zone event). With `keepHeld` (a placement in play, Own.placeIfMoved) the step on
+-- screen stays, the reorder's or the player's own look: nothing the placement works out says it was wrong, and the
+-- evaluation drops it if it is done or no longer shown. Without it (the player's own Sync, Undo or Reset) the view and the reorder's step go together.
 function Own.resetView(keepHeld)
 	local st = guide and Own.orderStates[guide]
-	local held = keepHeld and st and st.pin
+	-- The step on screen stays whoever chose it: the reorder's (its record) or the player's own look (Next, Prev, Goto).
+	local held = keepHeld and ((st and st.pin) or pin)
 	if held then
 		Own.view(held)
 	else
