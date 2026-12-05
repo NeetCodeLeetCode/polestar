@@ -352,7 +352,7 @@ fn a_look_at_an_accept_that_is_not_offered_yet_takes_nothing() {
 	s.seconds = 14_000;
 	s.stop_level = 30;
 	let f = play(&s);
-	assert!(f["breaks"].as_array().map_or(true, |b| b.is_empty()), "a look made the sim take an accept the giver does not offer: {}", f["breaks"]);
+	assert!(f["breaks"].as_array().is_none_or(|b| b.is_empty()), "a look made the sim take an accept the giver does not offer: {}", f["breaks"]);
 	assert!(num(&f, "notOffered") >= 1.0, "the look at the accept was played: {}", f["notOffered"]);
 }
 
