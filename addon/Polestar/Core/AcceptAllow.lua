@@ -9,6 +9,9 @@
 --   AcceptAllow.Wants(quest) -> true, name | false, why   whether some feed claims the quest (and the rule allows it)
 --   AcceptAllow.Names() -> { name, ... }    the feeds, in the order they are asked (the routing report)
 --
+--   AcceptAllow.Took(quest, name)   auto-accept took the quest for feed `name`; kept when Polestar made the offer.
+--   AcceptAllow.Offered(quest) -> name | nil   the feed whose offer Polestar made and auto-accept took (a trip, a follow-up).
+--
 -- Feeds: the guides (Core/Engine.lua: accepts ahead, a later guide's, the While-you're-here pick-up lines, a quest
 -- kept from an earlier guide), a trip to a giver (Nav.StartTrip's `gives`: Next stop's pick-up stops, "Show me").
 
@@ -45,6 +48,34 @@ function AA.OfferWhy(q)
 	local rec = C and C.Quest and C.Quest(q)
 	if not (rec and Lk and Lk.OfferBlock) then return "no Codex record" end
 	return Lk.OfferBlock(rec, Lk.PlayerInfo())
+end
+
+-- Quests auto-accept took for a feed Polestar made the offer for (opts.offer), by quest, for the character: the route
+-- may not plan them (a follow-up the guide leaves out, a trip's pick-up), yet Polestar chose them, so no rule that
+-- ignores quests no guide plans (Core/OffGuide.lua) touches them. A quest that left the log leaves the list.
+local function offered()
+	local st = ns.CharState()
+	if type(st.offered) ~= "table" then st.offered = {} end
+	return st.offered
+end
+
+function AA.Took(q, name)
+	if not (q and name) then return end
+	local made = false
+	for _, f in ipairs(feeds) do
+		if f.name == name then made = f.offer end
+	end
+	if not made then return end
+	local list, C = offered(), ns.Compat
+	for id in pairs(list) do
+		if not C.IsOnQuest(id) then list[id] = nil end
+	end
+	list[q] = name
+end
+
+function AA.Offered(q)
+	local st = ns.CharState()
+	return type(st.offered) == "table" and st.offered[q] or nil
 end
 
 function AA.Wants(q)

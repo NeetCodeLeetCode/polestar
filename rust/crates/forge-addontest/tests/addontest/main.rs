@@ -263,6 +263,8 @@ mod engine_sections;
 mod engine_sell_repair;
 #[path = "engine-shared-drops.rs"]
 mod engine_shared_drops;
+#[path = "engine-off-guide.rs"]
+mod engine_off_guide;
 #[path = "engine-skip-ahead.rs"]
 mod engine_skip_ahead;
 #[path = "engine-skip-undo.rs"]

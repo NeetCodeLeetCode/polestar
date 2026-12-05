@@ -64,6 +64,7 @@
 	<Script file="Closes.lua"/>
 	<Script file="Unlocks.lua"/>
 	<Script file="FollowUps.lua"/>
+	<Script file="OffGuide.lua"/>
 	<Script file="Automation.lua"/>
 	<Script file="Commands.lua"/>
 	<Script file="PlayerLog.lua"/>

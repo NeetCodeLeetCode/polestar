@@ -445,6 +445,18 @@ SCN.rule("no-offer-before-prerequisite",
 		end
 	end)
 
+-- With Autopilot on, a quest the player took by hand that no guide of the route plans is the player's own: the work of it gets
+-- no line, so the arrow never takes it and no row or pink area shows it (the Desolace report of 2026-12-05: the arrow took
+-- Collect Bloodbelly Fish for quest 5386, which no guide takes). One rule, Core/OffGuide.lua. The frame names the lines
+-- of such quests that the On the way list holds (hidden rows too).
+SCN.rule("off-guide-pick-ignored",
+	"with Autopilot on, no line of the On the way list and no line the arrow holds is the work of a quest no guide of the route plans, unless the live step's own kills do all of it",
+	function(f)
+		if f.ignoredShown and #f.ignoredShown > 0 then
+			return ("a line of a quest no guide of the route plans is on the list: %s"):format(table.concat(f.ignoredShown, ", "))
+		end
+	end)
+
 SCN.rule("trip-quests-accepted",
 	"a trip to a giver for quests: auto-accept takes each quest the trip came for at that giver, when the one offer rule allows it",
 	function(f)
