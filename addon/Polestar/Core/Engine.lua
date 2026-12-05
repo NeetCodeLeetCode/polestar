@@ -17333,7 +17333,11 @@ end
 -- accepts (above) and a later guide's (Own.laterWants) say it the same way.
 function Own.noAcceptHere(q)
 	local list = layoutOf(guide).accepts[q]
-	local note = list and "the guide's accept of it is at another giver or before this step" or "no guide of the route takes it here"
+	local P = ns.RoutePlan
+	-- The route's one answer (RoutePlan.Planned): "no guide of the route takes it" only for a quest it plans nowhere.
+	local note = list and "the guide's accept of it is at another giver or before this step"
+		or P and P.Planned and P.Planned(q) == true and "a guide of the route works or hands it in, but none takes it here"
+		or "no guide of the route takes it here"
 	return ("no accept here after step %d (%s)"):format(computed, note)
 end
 

@@ -57,6 +57,43 @@ test('a quest in the log without auto-accept: on the plan, early, or off the gui
 	assert.equal(out.goneListed[0], 'choice');
 });
 
+// "Off the guide" is claimed only when the route's one answer (RoutePlan.Planned) is false: a quest a later guide hands in, or a
+// guide of the route works, is the player's early pick, and an answer the route cannot give is no accusation either.
+test('a quest the route plans, or cannot judge, is not called off the guide', () => {
+	const [out] = core(`
+		local function v(kind, f) local c, t = PL.Verdict(kind, f) return { c, t } end
+		emit({
+			planned = v("accept", { quest = 5, planned = true }),
+			unknown = v("accept", { quest = 6, planned = "unknown" }),
+			off = v("accept", { quest = 7, planned = false }),
+			goneKept = v("abandon", { quest = 5, planned = true }),
+			goneUnknown = v("abandon", { quest = 6, planned = "unknown" }),
+			goneOff = v("abandon", { quest = 7, planned = false }),
+		})`);
+	assert.equal(out.planned[0], 'choice');
+	assert.match(out.planned[1], /the route plans it/);
+	assert.equal(out.unknown[0], 'view');
+	assert.match(out.unknown[1], /cannot say whether it plans it/);
+	assert.equal(out.off[0], 'off');
+	assert.equal(out.goneKept[0], 'choice');
+	assert.match(out.goneKept[1], /The route still plans it/);
+	assert.equal(out.goneUnknown[0], 'view');
+	assert.equal(out.goneOff[0], 'off');
+});
+
+test('the quest the player takes by hand carries the route\'s planned answer into the log', () => {
+	const [out] = core(`
+		Polestar.RoutePlan.Planned = function(q) if q == 5 then return true elseif q == 6 then return nil end return false end
+		debugstack = function() return "Interface/AddOns/Polestar/UI/GuideFrame.lua:1: in function <x>" end
+		PL.Clear()
+		stub.fire("QUEST_ACCEPTED", 1, 5)
+		stub.fire("QUEST_ACCEPTED", 2, 6)
+		stub.fire("QUEST_ACCEPTED", 3, 7)
+		local list = PL.Entries()
+		emit({ classes = { list[1] and list[1].class, list[2] and list[2].class, list[3] and list[3].class } })`);
+	assert.deepEqual(out.classes, ['choice', 'view', 'off']);
+});
+
 test('a guide the player opened is judged against the route\'s own next guide', () => {
 	const [out] = core(`
 		local _, same = PL.Verdict("guide", { to = "g/b", expected = "g/b" })
@@ -102,6 +139,7 @@ test('a wrapped Engine call keeps its results and notes a move only when the vie
 
 test('a quest Polestar accepted itself is not a player action; one it did not is, once', () => {
 	const [out] = core(`
+		Polestar.RoutePlan.Planned = function() return false end -- a route that plans none of them
 		PL.Auto(7001)
 		stub.fire("QUEST_ACCEPTED", 1, 7001)
 		stub.fire("QUEST_ACCEPTED", 2, 5386)
