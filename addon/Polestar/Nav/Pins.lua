@@ -2713,7 +2713,7 @@ local function drawMinimap()
 							end
 						end
 					end
-					if not p.areaOnly and (edge or d2 <= reach2) then
+					if not p.areaOnly and not p.worldOnly and (edge or d2 <= reach2) then
 						local f = assigned[p]
 						local size = Pins.MinimapPinSize(p, layerScale, sZoomK, sSizeK)
 						if not f or f.layer ~= layer or f.version ~= layer.version or f.zoomK ~= sZoomK or f.sizeK ~= sSizeK then

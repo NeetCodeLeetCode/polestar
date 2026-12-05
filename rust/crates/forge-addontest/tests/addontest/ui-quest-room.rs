@@ -256,6 +256,7 @@ fn the_menu_keeps_an_empty_handin_action_disabled_and_refreshes_readiness_on_ope
 		768,
 		&format!(
 			r#"{HANDIN_MENU}
+Polestar.Set("fork.menuGroups", false) -- the flat list keeps the greyed row; the short menu leaves it out
 for i = 5, 30, 5 do stub.world.abandon(9000 + i) end
 local starts, start = 0, Polestar.Handins.Start
 Polestar.Handins.Start = function(...) starts = starts + 1; return start(...) end

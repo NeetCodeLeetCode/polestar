@@ -72,7 +72,7 @@ FX.LEVERS = {
 -- (FX.MARK_LOOK).
 	{ key = "qol.questDB", value = true, group = "plates", label = L["Quest data for markers and tooltips"] },
 	{ key = "qol.nameplateIcons", value = true, group = "plates", label = L["Nameplate icons"] },
-	{ key = "fork.plateLoud", value = true, group = "plates", label = L["Loud quest skulls on nameplates"] },
+	{ key = "fork.plateLoud", value = true, group = "plates", label = L["Loud quest markers on nameplates"] },
 	{ key = "fork.plateRange", value = true, group = "plates", label = L["Enemy nameplates at full range for the quest skulls"] },
 	{ key = "behavior.deathskips", value = false, group = "deathskips", label = L["Use deathskips"], hardcore = "leave" },
 	{ key = "nav.travel", value = true, group = "travel", label = L["Plan travel routes"] },

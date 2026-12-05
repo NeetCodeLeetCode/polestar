@@ -33,9 +33,16 @@ local got
 local show = W.ShowMenu
 W.ShowMenu = function(_, items) got = items end
 GF.OpenMenu(CreateFrame("Button", nil, UIParent))
--- The fork's menu folds (UI/GuideMenuGroups.lua) keep the quest log rows under "Quest tools": open it to list them.
-for _, it in ipairs(got or {}) do
-	if it.text == "Quest tools" and it.onClick then it.onClick() break end
+-- The fork's menu folds (UI/GuideMenuGroups.lua) put the quest log rows on the More page: open it to list them.
+local level1 = got or {}
+for _, it in ipairs(level1) do
+	if it.text == "More" and it.onClick then it.onClick() break end
+end
+if got ~= level1 then
+	local both = {}
+	for _, it in ipairs(level1) do both[#both + 1] = it end
+	for i = 3, #got do both[#both + 1] = got[i] end
+	got = both
 end
 W.ShowMenu = show
 local menu = {}

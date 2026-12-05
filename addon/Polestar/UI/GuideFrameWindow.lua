@@ -279,14 +279,14 @@ ns.UI.GuideFrame.Part(function(GF)
 			h = max(120, floor(h + dy + 0.5))
 		else
 			h = nil
-			-- Vertical, under Fixed or Automatic (ui.heightMode): the height follows
-			-- the mouse by how far it moved, down with the top edge pinned, up with
-			-- Grow upward. Under Automatic, a few px of it switch to Fixed; under
-			-- Follows the step the grip sets the width alone.
+			-- Vertical, under every ui.heightMode: the height follows the mouse by
+			-- how far it moved, down with the top edge pinned, up with Grow upward.
+			-- Under Automatic, a few px of it switch to Fixed; under Follows the
+			-- step it sets the height the window grows to and the mode stays.
 			local mode = ns.Get("ui.heightMode")
 			local y = select(2, GetCursorPosition()) / F:GetEffectiveScale()
 			local dy = (self.psStartY - y) * (ns.Get("ui.growUp") and -1 or 1)
-			if (mode == "fixed" or mode == "auto") and self.psStartCap and (self.psSized or math.abs(dy) >= 3) then
+			if GF.GripDragsHeight() and self.psStartCap and (self.psSized or math.abs(dy) >= 3) then
 				self.psSized = true
 				-- The screen's own pixels (GetPhysicalScreenSize), whatever the UI scale, as the Options row reads them.
 				local screen = UIParent:GetHeight() * Theme.PixelsPerUnit(UIParent)

@@ -227,26 +227,26 @@ Fork.Add({ id = "courseClaims", group = "fixes", order = 26, label = L["Only one
 Fork.Add({ id = "setupPage", group = "window", order = 43, label = L["Setup page in Install"],
 	help = L["Install asks how you want to level: Autopilot, Free mode or Custom. An account that had its Install sees that page once. Off: neither shows."],
 	search = "setup, install, welcome, mode, autopilot, free mode, custom, recommended, first run" })
-Fork.Add({ id = "menuGroups", group = "window", order = 44, label = L["Fold the guide menu"],
-	help = L["The guide window's menu keeps the rows you use most in view and puts quest tools, other tools and the resets under headers that open and close. Off: one flat list."],
-	search = "menu, guide window, fold, collapse, group, tools, reset, clean" })
+Fork.Add({ id = "menuGroups", group = "window", order = 44, label = L["Short guide menu"],
+	help = L["The guide window's menu keeps the rows you use while questing in view and puts quest log tools, window tools, extras and the resets on one More page. Off: one flat list."],
+	search = "menu, guide window, short, more, fold, collapse, group, tools, reset, clean" })
 Fork.Add({ id = "spellVerdict", group = "fixes", order = 31, label = L["Train now or wait on the new spells card"],
 	help = L["The new spells card has an OK button and a line that says Train now or Wait, from your money, your guide's next training stop and the nearest class trainer. Off: the card as before, with Later."],
 	search = "spells, train, trainer, new spells, level up, card, ok, wait, later" })
 Fork.Add({ id = "questPath", group = "window", order = 45, label = L["Route icons in the quest log"],
 	help = L["Each quest in the quest log and the tracker shows an icon: on your route, later, a dungeon quest, off your route, or skip. The hover says why. Off: the older guide mark and kept text."],
 	search = "quest log, tracker, icon, route, on route, later, dungeon, off route, skip, outgrown, kept, guide mark" })
-Fork.Add({ id = "killMark", group = "window", order = 48, label = L["Skull beside the cursor on quest kill targets"],
-	help = L["While the mouse rests on a mob an open quest objective still needs, a skull with the count (3/10) shows beside the cursor. It needs no target key and no nameplates, and it never changes your raid markers. In mouselook it reads the soft enemy target. Off: nothing shows."],
+Fork.Add({ id = "killMark", group = "window", order = 48, label = L["Quest marker beside the cursor on kill targets"],
+	help = L["While the mouse rests on a mob an open quest objective still needs, the quest marker (a sword or bag, or the shape and colour you chose in Questing) with the count (3/10) shows beside the cursor. It needs no target key and no nameplates, and it never changes your raid markers. In mouselook it reads the soft enemy target. Off: nothing shows."],
 	search = "skull, mouseover, kill, target, quest mob, cursor, mark, marker, count, nameplate" })
 Fork.Add({ id = "killPing", group = "window", order = 49, default = false, label = L["Quiet ping when you aim at a quest kill target"],
-	help = L["A short quiet sound, and a small pulse of the skull, the first time the mouse or the crosshair lands on a mob an open quest objective still needs. It plays once for each mob, at most once a second, and never in a fight. Works with or without the skull."],
+	help = L["A short quiet sound, and a small pulse of the marker, the first time the mouse or the crosshair lands on a mob an open quest objective still needs. It plays once for each mob, at most once a second, and never in a fight. Works with or without the cursor marker."],
 	search = "ping, sound, beep, chime, kill, target, quest mob, aim, crosshair, mouseover, skull" })
-Fork.Add({ id = "plateLoud", group = "window", order = 50, label = L["Loud quest skulls on nameplates"],
-	help = L["The skull on the nameplate of a mob a quest still needs gets bigger, glows red, pulses and gets a red frame round the health bar, so you see it without a target or the mouse. It follows the Nameplate icons switch (Questing, Quests) and works with Plater, ElvUI, Kui, Threat Plates, EllesmereUI, FlareUI and the game's own plates. It needs enemy nameplates on in the game. Off: the small icon."],
+Fork.Add({ id = "plateLoud", group = "window", order = 50, label = L["Loud quest markers on nameplates"],
+	help = L["The marker on the nameplate of a mob a quest still needs gets bigger, glows, pulses and gets a frame round the health bar, all in the marker colour (quest gold unless you chose another in Questing), so you see it without a target or the mouse. It follows the Nameplate icons switch (Questing, Quests) and works with Plater, ElvUI, Kui, Threat Plates, EllesmereUI, FlareUI and the game's own plates. It needs enemy nameplates on in the game. Off: the small icon."],
 	search = "skull, nameplate, plate, quest mob, kill, loud, glow, pulse, big, mark, marker, count, plater, elvui, flareui" })
-Fork.Add({ id = "plateRange", group = "window", order = 51, label = L["Enemy nameplates at full range for the quest skulls"],
-	help = L["Turns enemy nameplates on and raises their range to the most the game gives, so the quest skull shows on mobs farther away. A skull rides on a nameplate, and the game draws a nameplate only for a mob in that range. While it is on, a loading screen turns enemy plates on again. It puts your own two values back when you turn this off, and it waits for the end of a fight. /polestar plates says what the game holds, and /polestar plates probe asks for more and says what it kept. Needs Nameplate icons."],
+Fork.Add({ id = "plateRange", group = "window", order = 51, label = L["Enemy nameplates at full range for the quest markers"],
+	help = L["Turns enemy nameplates on and raises their range to the most the game gives, so the quest marker shows on mobs farther away. A marker rides on a nameplate, and the game draws a nameplate only for a mob in that range. While it is on, a loading screen turns enemy plates on again. It puts your own two values back when you turn this off, and it waits for the end of a fight. /polestar plates says what the game holds, and /polestar plates probe asks for more and says what it kept. Needs Nameplate icons."],
 	search = "nameplate, plate, range, distance, enemy plates, v key, quest skull, far, longer, max distance" })
 Fork.Add({ id = "noteHover", group = "window", order = 52, label = L["Full step note on hover"],
 	help = L["When a step's note is cut short in the guide window, hovering it shows the whole note, and clicking keeps it open. A short note shows no tooltip. Off: only the click opens it."],
@@ -257,6 +257,9 @@ Fork.Add({ id = "dungeonOffer", group = "window", order = 46, label = L["Dungeon
 Fork.Add({ id = "cozyBag", group = "window", order = 46, label = L["Cozy Sleeping Bag card"],
 	help = L["At level 27 a Horde character gets one card that recommends the Cozy Sleeping Bag quest chain: 3% more XP from kills and quest hand-ins for the rest of your leveling. Ask me later asks again at levels 30, 33 and 36, and Never ask me again stops it. Off: no card."],
 	search = "cozy sleeping bag, sleeping bag, bag, xp, experience, buff, quest chain, offer, card, later, never ask" })
+Fork.Add({ id = "minimapGoalAreas", group = "window", order = 52, label = L["Shade the step's other goals on the minimap"],
+	help = L["The map areas of the step's other goals, the faint ones, also show on the minimap, so you see the area you stand in. Marks of exact places stay on the world map. Off: the minimap shows only the arrow's goal and the On the way work."],
+	search = "minimap, areas, shading, other goals, step, kill as you meet them, pink, faint" })
 Fork.Add({ id = "bankWarn", group = "window", order = 47, label = L["Warn about quest items left in the bank"],
 	help = L["When the current step or one of the next three needs an item that is in your bank and not in your bags, its row says so, and one notice names it. Autopilot shows the row only. Off: neither shows."],
 	search = "bank, quest item, bags, warn, left, forgot, take out, deposit, notice, step" })

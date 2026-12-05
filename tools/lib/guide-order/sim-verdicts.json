@@ -13,14 +13,6 @@
 			"guide": -225,
 			"fastest": -225
 		},
-		"forever/alliance/40-50/03-feralas": {
-			"guide": -95,
-			"fastest": -95
-		},
-		"forever/alliance/40-50/04-tanaris": {
-			"guide": -46,
-			"fastest": 0
-		},
 		"forever/alliance/50-60/04-western-plaguelands": {
 			"guide": -130,
 			"fastest": -47
@@ -28,14 +20,6 @@
 		"forever/alliance/nightelf/01-teldrassil": {
 			"guide": -58,
 			"fastest": -102
-		},
-		"forever/alliance/nightelf/02-darkshore": {
-			"guide": -26,
-			"fastest": 0
-		},
-		"forever/horde/03-silverpine-forest": {
-			"guide": -27,
-			"fastest": -21
 		},
 		"forever/horde/07-ashenvale": {
 			"guide": -48,
@@ -45,17 +29,9 @@
 			"guide": -91,
 			"fastest": -54
 		},
-		"forever/horde/30-40/05-arathi-highlands": {
-			"guide": -48,
-			"fastest": -173
-		},
 		"forever/horde/40-50/01-stranglethorn-vale": {
 			"guide": -145,
 			"fastest": -115
-		},
-		"forever/horde/40-50/04-tanaris": {
-			"guide": -48,
-			"fastest": -101
 		},
 		"forever/horde/50-60/02-felwood": {
 			"guide": -114,
@@ -150,6 +126,30 @@
 		"forever/horde/skyborne/01-zephras-isle": {
 			"guide": 0,
 			"fastest": 0
+		},
+		"forever/alliance/40-50/03-feralas": {
+			"guide": -95,
+			"fastest": -95
+		},
+		"forever/alliance/40-50/04-tanaris": {
+			"guide": -46,
+			"fastest": 0
+		},
+		"forever/alliance/nightelf/02-darkshore": {
+			"guide": -26,
+			"fastest": 0
+		},
+		"forever/horde/03-silverpine-forest": {
+			"guide": -27,
+			"fastest": -21
+		},
+		"forever/horde/30-40/05-arathi-highlands": {
+			"guide": -48,
+			"fastest": -173
+		},
+		"forever/horde/40-50/04-tanaris": {
+			"guide": -48,
+			"fastest": -101
 		}
 	}
 }

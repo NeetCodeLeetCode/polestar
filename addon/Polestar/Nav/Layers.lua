@@ -11,7 +11,8 @@
 --   nav.areas   the regions the target's goal spawns in, in the arrow's colour (world
 --               map + minimap)
 --   nav.goalAreas  the regions the step's other open goals spawn in, fainter, in the
---               goals' colour (world map); a goal of exact points marks each point instead
+--               goals' colour (world map, and the minimap with fork.minimapGoalAreas: the regions only, so the
+--               minimap shows the area you stand in); a goal of exact points marks each point instead (world map)
 -- the node spawn markers of every open gathering guide's step (Nav/Nodes.lua, on the same surfaces),
 -- and the trail (Pins.SetTrail): dots from the player along the travel route's lines (each
 -- leg's start where the mode changes, and its end), broken at a Hearthstone (a jump, not a
@@ -320,10 +321,21 @@ local function pointMarks(list, goal, r, g, b, a, aAlt, label)
 	end
 end
 
+-- The marks added to `list` from index `from` on stay on the world map: the minimap shades areas only (Pins: worldOnly).
+local function worldOnly(list, from)
+	for i = from, #list do list[i].worldOnly = true end
+end
+
+-- Whether the step's other goals' regions also shade the minimap (fork.minimapGoalAreas, My features).
+local function goalAreasOnMinimap()
+	return ns.Fork == nil or ns.Fork.On("minimapGoalAreas")
+end
+
 -- The spawn regions of the step's open goals. The target's goal's wear the
 -- arrow's colour on both surfaces; the other goals', fainter in their pins'
--- colour, show only on the world map, so the minimap stays about where the
--- arrow leads. Regions of only the other places a target spawns (`alt`) are
+-- colour, show on the world map, and on the minimap too as shading only (no marks) with
+-- fork.minimapGoalAreas, so a player standing in the area of a "kill these as you meet them" step sees it
+-- there. Regions of only the other places a target spawns (`alt`) are
 -- fainter still. A goal of exact points marks each point instead (the
 -- target's goal's are nav.spots', updateSpots). The layers are set again only
 -- when what they show changed (another step, goal opened or closed, the arrow
@@ -361,7 +373,8 @@ local function updateAreas(world, minimap, index, view)
 	local pr, pg, pb = Nav.RGB("place")
 	local wr, wg, wb, _, wayWhy = wayLook()
 	local onLine = Nav.OnLine()
-	local sig = { world, minimap, ar, ag, ab, pr, pg, pb, wr, wg, wb, onLine }
+	local goalsMini = minimap and goalAreasOnMinimap() or false
+	local sig = { world, minimap, ar, ag, ab, pr, pg, pb, wr, wg, wb, onLine, goalsMini }
 	local shown = {} -- goal places (placesOf), each with whether they are the target's goal's, its text and its name
 	if step then
 		local target = Nav.GetTarget()
@@ -414,7 +427,11 @@ local function updateAreas(world, minimap, index, view)
 		}
 		if places.spots then
 			if way then pointMarks(list, places, wr, wg, wb, 0.75, 0.4, shown[i + 2] or nil)
-			else pointMarks(list, places, pr, pg, pb, 0.6, 0.35, shown[i + 2] or nil) end
+			else
+				local from = #list + 1
+				pointMarks(list, places, pr, pg, pb, 0.6, 0.35, shown[i + 2] or nil)
+				worldOnly(list, from)
+			end
 		else
 			for _, rg in ipairs(places) do
 				list[#list + 1] = {
@@ -430,8 +447,8 @@ local function updateAreas(world, minimap, index, view)
 	else
 		Pins.ClearLayer(AREAS)
 	end
-	if world and #others > 0 then
-		Pins.SetLayer(GOAL_AREAS, others, { world = true, minimap = false })
+	if (world or goalsMini) and #others > 0 then
+		Pins.SetLayer(GOAL_AREAS, others, { world = world and true or false, minimap = goalsMini, minimapAreas = goalsMini })
 	else
 		Pins.ClearLayer(GOAL_AREAS)
 	end
@@ -652,7 +669,7 @@ ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
 end)
 ns.On("POLESTAR_PAUSED", Layers.Update)
 ns.On("SETTING_CHANGED", function(path)
-	if path == "pause.map" or path == "pause" then Layers.Update()
+	if path == "pause.map" or path == "pause" or path == "fork.minimapGoalAreas" then Layers.Update()
 	elseif (path == "ui.shown" or path == "ui") and ns.Get("nav.hidePinsWithGuide") then Layers.Update() end
 end)
 -- The guide window shown or hidden (an instance hide too, ns.GuideShown): the

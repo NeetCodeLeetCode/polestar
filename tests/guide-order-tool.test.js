@@ -57,6 +57,7 @@ test('the guard hashes the signatures the way the addon does', () => {
 
 test('the committed data is what the tool writes for the shipped guides', () => {
 	const file = path.join(__dirname, '..', 'addon', 'Polestar', 'Core', 'GuideOrderData.lua');
-	const fresh = lua(shipped(analyse({ guides: loadCompiled(), ref: loadRef() })));
+	const guides = loadCompiled();
+	const fresh = lua(shipped(analyse({ guides, ref: loadRef() }), guides));
 	assert.equal(fs.readFileSync(file, 'utf8'), fresh, 'run `node tools/guide-order.js --lua addon/Polestar/Core/GuideOrderData.lua`');
 });

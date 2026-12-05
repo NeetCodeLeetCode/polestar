@@ -167,6 +167,8 @@ mod engine_guide_end;
 mod engine_guide_order;
 #[path = "engine-guide-order-sim.rs"]
 mod engine_guide_order_sim;
+#[path = "engine-guide-order-sweep.rs"]
+mod engine_guide_order_sweep;
 #[path = "engine-heights.rs"]
 mod engine_heights;
 #[path = "engine-held-quests.rs"]
@@ -420,6 +422,8 @@ mod nav_arrow_look;
 mod nav_crossings;
 #[path = "nav-e2e.rs"]
 mod nav_e2e;
+#[path = "nav-goal-areas-minimap.rs"]
+mod nav_goal_areas_minimap;
 #[path = "nav-handoff.rs"]
 mod nav_handoff;
 #[path = "nav-journey.rs"]
