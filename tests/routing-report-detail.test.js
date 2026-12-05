@@ -100,7 +100,7 @@ test('Next stop: the report lists every place with its numbers, the winner and t
 		uistub.setGuide(uistub.elwynn, 3)
 		local NS, Log = Polestar.NextStop, Polestar.NextStopLog
 		local here = { id = "hub:1:1", kind = "hub", name = "Razor Hill", zone = "Durotar", tripSecs = 0, quests = { { xp = 3, secs = 240 } } }
-		local zone = { id = "zone:2", kind = "zone", name = "The Barrens", zone = "The Barrens", tripSecs = 505, quests = { { xp = 15, secs = 240 }, { xp = 15, secs = 240 } } }
+		local zone = { id = "zone:2", kind = "zone", name = "The Barrens", zone = "The Barrens", tripSecs = 505, quests = { { xp = 15, secs = 240, id = 7101 }, { xp = 15, secs = 240, id = 7102 } } }
 		local near = { id = "hub:1:2", kind = "hub", name = "Sen'jin Village", zone = "Durotar", tripSecs = 120, quests = { { xp = 2, secs = 240 } } }
 		local dungeon = { id = "dungeon:rfc", kind = "dungeon", name = "Ragefire Chasm", zone = "Orgrimmar", tripSecs = 300, quests = { { xp = 20, secs = 2400 } } }
 		local empty = { id = "zone:3", kind = "zone", name = "Mulgore", zone = "Mulgore", tripSecs = 900, quests = {} }
@@ -118,6 +118,8 @@ test('Next stop: the report lists every place with its numbers, the winner and t
 	assert.equal(rows.length, 3, 'the hub, the zone and the near hub are ranked');
 	assert.ok(rows[0].includes('The Barrens (zone') && rows[0].includes('chosen'), rows[0]);
 	assert.ok(rows[0].includes('trip 505 s + work 480 s'), rows[0]);
+	assert.ok(rows[0].includes('2 quests · quests 7101, 7102 · 30.0% of a level'), 'the quest ids of a zone or hub are named: ' + rows[0]);
+	assert.ok(!rows.some((l) => l.includes('Razor Hill') && l.includes(' · quests ')), 'a quest with no id names none');
 	assert.ok(rows.some((l) => l.includes('Razor Hill') && l.includes('stay:')), t);
 	assert.ok(rows.some((l) => l.includes("Sen'jin Village") && l.includes('lost:')), t);
 	assert.ok(lineWith(t, 'Left out, dungeons: Ragefire Chasm').includes('needs a group of 3 (you are 1)'), t);

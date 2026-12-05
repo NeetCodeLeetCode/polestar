@@ -74,11 +74,26 @@ local function why(e, r, NS)
 		top and top.rate > 0 and floor(e.rate / top.rate * 100 + 0.5) or 0)
 end
 
+-- The ids of a hub's or zone's quests, for the report ("quests 5725, 5726"; the first few): the facts behind "1 quest"
+-- (the friend's report of 2026-12-05 gave no way to tell which quest sent the player to Varimathras).
+local IDS_SHOWN = 4
+local function questIds(p)
+	if p.kind ~= "hub" and p.kind ~= "zone" then return "" end
+	local ids = {}
+	for _, q in ipairs(p.quests or {}) do
+		if q.id then ids[#ids + 1] = tostring(q.id) end
+	end
+	if #ids == 0 then return "" end
+	local shown = {}
+	for i = 1, math.min(#ids, IDS_SHOWN) do shown[i] = ids[i] end
+	return SEP .. "quests " .. table.concat(shown, ", ") .. (#ids > IDS_SHOWN and (" and %d more"):format(#ids - IDS_SHOWN) or "")
+end
+
 local function rowLine(i, e, r, NS)
 	local trip = (e == r.stay and e.place.kind ~= "plan") and 0 or (e.place.tripSecs or 0)
 	local work = e.minutes * 60 - trip
-	return ("  %d. %s%strip %d s + work %d s = %s min%s%d quest%s%s%s of a level%s%s a minute%s%s"):format(
-		i, place(e), SEP, floor(trip + 0.5), floor(work + 0.5), F.fixed(e.minutes), SEP, e.quests, e.quests == 1 and "" or "s", SEP,
+	return ("  %d. %s%strip %d s + work %d s = %s min%s%d quest%s%s%s%s of a level%s%s a minute%s%s"):format(
+		i, place(e), SEP, floor(trip + 0.5), floor(work + 0.5), F.fixed(e.minutes), SEP, e.quests, e.quests == 1 and "" or "s", questIds(e.place), SEP,
 		F.percent(e.xp), SEP, F.fixed(e.rate, 2) .. "%", SEP, why(e, r, NS))
 end
 

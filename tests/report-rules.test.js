@@ -222,3 +222,17 @@ test('the reorder handing its step back itself, or a click, is not a view droppe
 	const text = read('reorder-view-dropped-by-placement.txt').replace('guide step 43 to guide step 39 · the addon on its own via Core/Engine.lua:13106 < Core/Engine.lua:13303 < Core/Engine.lua:23334 placeAgain', 'guide step 43 to guide step 39 · the addon on its own via Core/Engine.lua:13106 < Core/Engine.lua:21354 plannersTick · because the reorder planner: went back to the live step');
 	assert.deepEqual(lintReport(text).filter((f) => f.rule === 'reorder-view-holds'), []);
 });
+
+test('Next stop counting a Ragefire Chasm quest as field work for Undercity breaks no-dungeon-quest-as-field-work', () => {
+	// The friend's report of 2026-12-05 (build 8d63a4b1d, level 13): Varimathras's hub held quest 5725, a dungeon quest. The
+	// build wrote no quest ids; the fixture adds them as a newer build writes them, and keeps only the rows that matter.
+	const faults = lintReport(read('undercity-dungeon-quest-trip.txt')).filter((f) => f.rule === 'no-dungeon-quest-as-field-work');
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.match(faults[0].msg, /Undercity \(zone\) counts a dungeon's quest as field work: 5725/);
+});
+
+test('the same rows with a field quest, or with no ids, break no-dungeon-quest-as-field-work', () => {
+	const text = read('undercity-dungeon-quest-trip.txt');
+	assert.deepEqual(lintReport(text.replace(/ · quests 5725/g, ' · quests 99052')).filter((f) => f.rule === 'no-dungeon-quest-as-field-work'), []);
+	assert.deepEqual(lintReport(text.replace(/ · quests 5725/g, '')).filter((f) => f.rule === 'no-dungeon-quest-as-field-work'), []);
+});

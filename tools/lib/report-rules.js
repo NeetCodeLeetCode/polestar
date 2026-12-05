@@ -85,6 +85,22 @@ const prereqsOf = (id) => {
 	return prereqs.get(id) || { all: [], any: [] };
 };
 
+// Quests the public quest data files as a dungeon's (forever-db/data/quest.jsonl, type 81): a run inside the dungeon finishes
+// them. Read once.
+let dungeonQuests = null;
+const isDungeonQuest = (id) => {
+	if (!dungeonQuests) {
+		dungeonQuests = new Set();
+		const file = path.join(ROOT, 'forever-db', 'data', 'quest.jsonl');
+		for (const line of fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n') : []) {
+			if (!line.trim()) continue;
+			const r = JSON.parse(line);
+			if (r.type === 81) dungeonQuests.add(r.id);
+		}
+	}
+	return dungeonQuests.has(id);
+};
+
 // The quests a report shows as a dungeon pick-up offer: the arrow's accept at guide step -5 (Own.DUNGEON_STEP), whose quest
 // comes from the Codex. A guide's own accept is the guide's word.
 const offersOf = (r) => {
@@ -268,6 +284,22 @@ const RULES = {
 		if (!guide) return [{ at, msg: `level ${above.level} is past the open guide's ${above.lo} to ${above.top}, and Next stop chose ${chosen.name} without weighing the guide for the level` }];
 		if (chosen.rate < guide.rate * LEVEL_BAR) return [{ at, msg: `Next stop chose ${chosen.name} at ${chosen.rate}% a minute, under ${LEVEL_BAR} times the ${guide.rate}% of the guide for the level` }];
 		return [];
+	},
+
+	// Next stop counted a dungeon's quest as work of a hub or zone, at a flat 240 s: the friend's report of 2026-12-05 sent a level 13
+	// Hunter to Varimathras in Undercity for The Power to Destroy..., a Ragefire Chasm quest (scenario rule
+	// no-dungeon-quest-as-field-work). Reads the quest ids a newer build writes on each row.
+	'no-dungeon-quest-as-field-work': (r) => {
+		const w = r.nextStop.weighed;
+		if (!w) return [];
+		const at = r.reportAt != null ? clockOf(r.reportAt) : null;
+		const out = [];
+		for (const p of w.places) {
+			if (p.type !== 'hub' && p.type !== 'zone') continue;
+			const own = (p.questIds || []).filter(isDungeonQuest);
+			if (own.length) out.push({ at, msg: `${p.name} (${p.type}) counts a dungeon's quest as field work: ${own.join(', ')}` });
+		}
+		return out;
 	},
 
 	'back-holds': (r) => {

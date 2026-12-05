@@ -1172,6 +1172,34 @@ fn a_holiday_quest_is_never_a_reason_to_go() {
 	assert!(lines.starts_with("1 quest for your level at Merrow Fields"), "{out}");
 }
 
+// A dungeon's own quest (the dungeon mark) is no field work for a hub or zone: Lookup.FieldBlock, the one rule of Next stop's
+// places and Free mode's zone hint. One that only leads to a dungeon still counts. The friend's report of 2026-12-05: a level
+// 13 Hunter was sent to Varimathras in Undercity for The Power to Destroy..., a Ragefire Chasm quest.
+#[test]
+fn a_dungeons_own_quest_is_no_reason_to_go() {
+	let out = run(r#"
+		local P = Polestar.NextStop.Places
+		E.SetGuide("test/far"); stub.advance(1)
+		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+		look()
+		local function merrow()
+			for _, p in ipairs(P.Build()) do
+				if p.name == "Merrow Fields" then return { quests = #p.quests, stops = #P.Stops(p) } end
+			end
+			return false
+		end
+		local r = { before = merrow() }
+		-- 7101 is a dungeon's own quest, 7102 only leads to one.
+		local marks = { [7101] = { key = "tdun" }, [7102] = { key = "tdun", quest = 7110 } }
+		Polestar.Dungeons.QuestMark = function(id) return marks[id] end
+		P.Reset(); stub.advance(2); look()
+		r.after = merrow()
+		emit(r)"#);
+	let before = out["before"]["quests"].as_i64().unwrap();
+	assert_eq!(out["after"]["quests"].as_i64().unwrap(), before - 1, "only the dungeon's own quest leaves the place: {out}");
+	assert_eq!(out["after"]["stops"].as_i64().unwrap(), out["before"]["stops"].as_i64().unwrap() - 1, "{out}");
+}
+
 // The quest database's own holiday flag counts too (Lookup.Holiday), for a Codex built before the Codex carried it.
 #[test]
 fn the_quest_databases_holiday_flag_counts_when_the_codex_has_none() {
@@ -1353,6 +1381,34 @@ fn the_plan_counts_the_guides_quests_from_the_live_step_and_the_logs_quests_here
 	assert_eq!(out["kind"], "plan", "{out}");
 	assert_eq!(out["parts"], json!(["guide:1", "log:7006"]), "the guide's quest, and the log's quest of this zone only: {out}");
 	assert_eq!(out["trip"], 400, "{out}");
+}
+
+// A dungeon's own quest in the log is no work of the plan either until it is finished: a run inside finishes it. Its hand-in
+// still counts (Lookup.DungeonOwn).
+#[test]
+fn the_plan_leaves_out_a_dungeons_own_quest_in_the_log_until_it_is_finished() {
+	let out = run(&format!(
+		r#"
+		{PLAN_GUIDE}
+		Polestar.Set("lookup.enabled", true)
+		w.completed[7006] = nil
+		w.accept(7006, {{ {{ type = "monster", required = 5 }} }}, "Rat Problem")
+		Polestar.Dungeons.QuestMark = function(id) if id == 7006 then return {{ key = "tdun" }} end end
+		E.SetGuide("test/plan"); stub.advance(1)
+		local P = Polestar.NextStop.Places
+		local function parts()
+			local out = {{}}
+			local plan = P.Plan(400)
+			for _, q in ipairs(plan and plan.quests or {{}}) do out[#out + 1] = q.guide and ("guide:" .. q.count) or ("log:" .. tostring(q.id)) end
+			return out
+		end
+		local r = {{ open = parts() }}
+		Polestar.Compat.IsQuestReadyForTurnIn = function(id) return id == 7006 end
+		r.ready = parts()
+		emit(r)"#
+	));
+	assert_eq!(out["open"], json!(["guide:1"]), "an unfinished dungeon quest is no work here: {out}");
+	assert_eq!(out["ready"], json!(["guide:1", "log:7006"]), "its hand-in still counts: {out}");
 }
 
 // The open guide is weighed by the yardstick of the guide for the level (Places.LevelGuide): its quests the player can

@@ -167,13 +167,21 @@ local function sample(S)
 				local why = left[q.id] and "left" or (rec and not w.log[q.id] and ((Polestar.Lookup.Holiday(rec) and "holiday") or (rec.unseen and "unseen")))
 				if why then closed[#closed + 1] = ("%d (%s)"):format(q.id, why) end
 			end
+			-- Quests of the place that only a dungeon run finishes (Lookup.DungeonOwn): a place of the world never counts them as field work.
+			local runOnly = {}
+			if r.top.place and (r.top.place.kind == "hub" or r.top.place.kind == "zone") then
+				for _, q in ipairs(r.top.place.quests or {}) do
+					local key = q.id and Polestar.Lookup.DungeonOwn(q.id)
+					if key then runOnly[#runOnly + 1] = ("%d (%s)"):format(q.id, key) end
+				end
+			end
 			-- The guide for the level (Places.LevelGuide), when the ranking weighed it: what a place in the world must beat.
 			local level
 			for _, e in ipairs(r.ranked or {}) do
 				if e.place.kind == "guide" then level = e break end
 			end
 			f.newLook = { counted = r.top.quests, allowed = allowed, top = r.top.rate, stay = r.stay and r.stay.rate or nil, reason = r.top.reason, hardcore = look.hardcore,
-				topMap = r.top.place and r.top.place.map, guideZone = zone, own = own and own.rate or nil, closed = closed,
+				topMap = r.top.place and r.top.place.map, guideZone = zone, own = own and own.rate or nil, closed = closed, runOnly = runOnly,
 				topKind = r.top.place and r.top.place.kind, level = level and level.rate or nil }
 		end
 	end

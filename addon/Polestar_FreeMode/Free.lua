@@ -424,7 +424,7 @@ end
 local function takeable(q, p, grey)
 	if type(q) ~= "table" or not q.level then return false end
 	if q.level <= grey or q.level > p.level + HINT_ABOVE then return false end
-	return Lookup.OfferBlock(q, p) == nil -- the one offer rule
+	return Lookup.FieldBlock(q, p) == nil -- the one rule for work done in the world (the offer rule, no dungeon's own quest)
 end
 
 -- Starts the scan for the character's level; on its end, plans again.

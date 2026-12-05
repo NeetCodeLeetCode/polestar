@@ -1,0 +1,54 @@
+Polestar routing report
+Player actions vs plan: 2 in the last 24 · 2 your choice
+  Each line below is the player's own action. None is an addon fault; the addon's own moves are under Who moved things.
+Last player actions, oldest first (the last 2 shown):
+  10:49:11 (6:53 ago) · act · your choice · you placed the guide again by hand. The route takes it as your word. · you (a click) via Core/PlayerLog.lua:159 Note < Core/PlayerLog.lua:243 < UI/GuideFrameMenu.lua:128 onClick
+  10:51:30 (4:34 ago) · act · your choice · you recalibrated the guide to your quest log by hand. The route takes it as your word. · you (a click) via Core/PlayerLog.lua:159 Note < Core/PlayerLog.lua:243 < UI/GuideFrameMenu.lua:134 onClick
+Quest timeline: nothing since the game loaded or the last clear
+Arrow source: a trip: Next stop to Varimathras · started 1:59 ago
+Arrow target: Varimathras · Undercity (map 1458 @56.20,92.20 live) · 570 yd straight, 119 s (1:59) by the travel planner · step 24 (guide step 30) (manual)
+Arrow state: travel · 318 yd to the next point of its route
+Guide goal: step 24 (guide step 30) goal 2 (goto) · Get the flight path at The Sepulcher · Silverpine Forest (map 1421 @44.00,40.90) · 1904 yd straight, 349 s (5:49) by the travel planner
+The arrow is NOT on the guide's goal · the arrow's target is 230 s nearer than the guide's goal by the travel planner
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: a trip: Next stop to Varimathras, started 1:59 ago · THE ARROW FOLLOWS THIS
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: none
+Arrow chain 4, an On the way line the arrow took: none
+Arrow chain 5, the guide's own goal: step 24 (guide step 30) goal 2 (goto)
+Trip: Next stop to Varimathras · ends on arrival · also on Back to the guide, or any other target the arrow takes
+Trip started: 1:59 ago
+Trip target: Varimathras · Undercity (map 1458 @56.20,92.20 live) · 570 yd straight, 119 s (1:59) by the travel planner
+Guide window banner: trip
+Arrow changes, oldest first (the last 40 kept):
+  10:49:00 (7:06 ago) · the guide's own next goal · Get the flight path at The Sepulcher · Silverpine Forest (map 1421 @44.00,40.90 live) · step 24 (guide step 30) goal 2 · because the guide moved to step 30 after the guide changed: from no guide to forever/horde/03-silverpine-forest, the addon on its own, from Core/Engine.lua:25872 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235 · announced 2 times, last 7:06 ago
+  10:54:05 (119 s ago) · a trip: Next stop to Varimathras · Varimathras · Undercity (map 1458 @56.20,92.20 live) · step 24 (guide step 30) · because a trip started: Next stop to Varimathras · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+Who moved things: guide changes: 1 by the addon on its own · step changes: 1 by the addon on its own
+Guide changes, oldest first (the last 40 kept):
+  10:48:59 (7:06 ago) · from no guide to forever/horde/03-silverpine-forest · the addon on its own via Core/Engine.lua:25872
+Step changes, oldest first (the last 40 kept):
+  10:48:59 (7:06 ago) · forever/horde/03-silverpine-forest: no step to guide step 30 · the addon on its own via Core/Engine.lua:13287 < Core/Engine.lua:13590 < Core/Engine.lua:25873
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is on
+Next stop: on · Autopilot on · level-range guide yes · places shown: 3
+Next stop answers kept: hub:1411:3 go, levels 1 to 12 · hub:1458:1 go, levels 13 to 13 · zone:1458 go, levels 13 to 13
+Next stop latest look: 5 s ago · no card: you answered (go) for this place, good for levels 13 to 13
+Next stop guide check: the guide's own arrow is 344 s away; the card stays quiet when it is under 300 s
+Next stop trip: to Varimathras · started 1:59 ago · from the card shown 119 s ago
+Next stop weighed when the card showed (119 s ago) · level 13 · standing at no hub with quests · 0 players · dungeons skip · 14 places built, 13 ranked
+  1. Undercity (zone) · trip 125 s + work 240 s = 6.1 min · 1 quest · quests 5725 · 25.9% of a level · 4.25% a minute · chosen: 4.25 a minute is 2.9 times the 1.44 a minute of staying here, and leaving needs 1.5 times
+  2. going on: Silverpine Forest and the log's quests here · trip 344 s + work 6780 s = 118.7 min · 29 quests · 171.4% of a level · 1.44% a minute · stay: pays 1.44 a minute; the best other place needs 1.5 times that (2.16 a minute) to pull you away
+  3. Coleman Farthing (hub, in Tirisfal Glades) · trip 54 s + work 1200 s = 20.9 min · 5 quests · 31.1% of a level · 1.49% a minute · lost: 1.49 a minute against the best's 4.25 (35%)
+  and 3 more ranked below
+  Left out, dungeons: Ragefire Chasm, The Hall of Thanes · needs a group of 3 (you are 0) or Dungeons in my route not on Skip (it is skip)
+Next stop weighed in the latest look (5 s ago) · level 13 · standing at no hub with quests · 0 players · dungeons skip · 14 places built, 13 ranked
+  1. Varimathras (hub, in Undercity) · trip 81 s + work 240 s = 5.4 min · 1 quest · quests 5725 · 25.9% of a level · 4.83% a minute · chosen: 4.83 a minute is 3.4 times the 1.42 a minute of staying here, and leaving needs 1.5 times
+  2. going on: Silverpine Forest and the log's quests here · trip 344 s + work 6720 s = 117.7 min · 28 quests · 167.3% of a level · 1.42% a minute · stay: pays 1.42 a minute; the best other place needs 1.5 times that (2.13 a minute) to pull you away
+  3. Alessandro Luca (hub, in Undercity) · trip 48 s + work 240 s = 4.8 min · 1 quest · 10.1% of a level · 2.10% a minute · lost: 2.10 a minute against the best's 4.83 (44%)
+  and 10 more ranked below
+  Left out, dungeons: Ragefire Chasm, The Hall of Thanes · needs a group of 3 (you are 0) or Dungeons in my route not on Skip (it is skip)
+Course: log on, claims on (one planner at a time holds the arrow)
+Course head: trip (trip), 119 s ago, Next stop went by itself (Autopilot, hands off)
+Autopilot: on
+Polestar 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
+Orc Hunter · level 13 (9%) · Horde
+Guide: Silverpine Forest (forever/horde/03-silverpine-forest) · pack Polestar Guides 0.4.4.2
+Errors: none

@@ -68,7 +68,7 @@ end
 local function takeable(q, p, grey)
 	if type(q) ~= "table" or not q.level then return false end
 	if q.level <= grey or q.level > p.level + Places.ABOVE then return false end
-	return not ns.Lookup.OfferBlock(q, p)
+	return not ns.Lookup.FieldBlock(q, p) -- the one rule for work done in the world
 end
 
 -- Quest q's giver for the character, at its spawn on the quest's zone (else its first), or nil.
@@ -308,9 +308,10 @@ function Places.Plan(guideSecs)
 		local xp = rec and percent(rec, p.level)
 		-- A quest no guide of the route plans is the player's own with Autopilot on (Core/OffGuide.lua): its work is no
 		-- work of the route here. Its hand-in, once finished, still pays and stays.
+		-- Nor is a dungeon's own quest unfinished: a run inside finishes it (Lookup.DungeonOwn), not time spent here.
 		local OG = ns.OffGuide
 		local ready = K.IsQuestReadyForTurnIn and K.IsQuestReadyForTurnIn(id)
-		if xp and not named[id] and zone and rec.zone == zone and (ready or not (OG and OG.Ignores(id))) then
+		if xp and not named[id] and zone and rec.zone == zone and (ready or not ((OG and OG.Ignores(id)) or ns.Lookup.DungeonOwn(id))) then
 			quests[#quests + 1] = { xp = xp, secs = ready and Places.HANDIN_SECS or Places.WORK_SECS, level = rec.level, id = id }
 		end
 	end

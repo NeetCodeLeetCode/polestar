@@ -263,6 +263,22 @@ fn a_giver_not_seen_on_forever_is_never_counted_for_a_place() {
 	}
 }
 
+// Scout Merrow's hub's three quests are a dungeon's own (the dungeon mark): a run inside finishes them, so a hub or zone never
+// counts them as field work (rule no-dungeon-quest-as-field-work), in either way the card world can look. The friend's report of
+// 2026-12-05: Next stop sent a level 13 Hunter to Varimathras for The Power to Destroy..., a Ragefire Chasm quest.
+const MERROW_DUNGEON: &str = r#"
+local D = Polestar.Dungeons
+D.QuestMark = function(id) if id == 7101 or id == 7102 or id == 7103 then return { key = "tdun" } end end
+"#;
+
+#[test]
+fn a_dungeons_own_quest_is_never_counted_as_field_work_for_a_place() {
+	for (mode, extra) in [("card", format!("{CARD}\n{MERROW_DUNGEON}")), ("hands off", MERROW_DUNGEON.to_string())] {
+		let p = played_in(&Scene::cards(), &setup("test/far", &extra), "events = {}", 120);
+		assert!(p.broke.is_empty(), "{mode}: {}", p.broke.join("\n"));
+	}
+}
+
 // The open guide for 15 to 18 at level 20, and the guide for the level in Merrow Fields with Scout Merrow's hub's
 // quests; the other leveling guides are out of the suggestions. Past the open guide's top, every look weighs the guide
 // for the level before a place in the world (rule level-guide-first), with the card and hands off. The user's report
