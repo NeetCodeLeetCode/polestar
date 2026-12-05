@@ -279,6 +279,35 @@ function Q.ItemExtraNpcs(questID, line)
 	return #out > 0 and out or nil
 end
 
+-- Every creature that gives item `itemID` to a quest line, the one list for "who drops it": the pack's own droppers (best
+-- chance first), then the creatures the guide and the Codex add (Q.ItemExtraNpcs) when the line is given. A new table.
+function Q.ItemCreatures(itemID, questID, line)
+	local out, seen = {}, {}
+	local r = itemID and data.items[itemID]
+	for k = 1, r and (r[2] or 0) or 0 do
+		local id = r[1 + 2 * k]
+		if not seen[id] then seen[id] = true; out[#out + 1] = id end
+	end
+	local more = questID and line and Q.ItemExtraNpcs(questID, line)
+	for k = 1, more and #more or 0 do
+		local id = more[k]
+		if not seen[id] then seen[id] = true; out[#out + 1] = id end
+	end
+	return out
+end
+
+-- Every creature that counts for objective line `line` of quest questID, whatever the line asks: the kill line's creatures
+-- (Q.LineNpcs) or the item line's droppers (Q.ItemCreatures). Nameplates, the map pins and the work lines all read this, so
+-- a creature is a target for all of them or for none. A new table; empty for a line that names no creature.
+function Q.LineCreatures(questID, line)
+	local r = questID and line and data.quests[questID]
+	local obj = r and r[QUEST_OBJ]
+	local kind = obj and obj[(line - 1) * 3 + 1]
+	if kind == 1 then return Q.LineNpcs(questID, line) end
+	if kind == 2 then return Q.ItemCreatures(obj[(line - 1) * 3 + 2], questID, line) end
+	return {}
+end
+
 -- A ref is an NPC id (> 0) or an object id (< 0), as in start/finish lists.
 local function entityRecord(ref)
 	if ref > 0 then return data.npcs[ref] end
