@@ -28,7 +28,7 @@ local function toc(id, title, extra)
 	for k, v in pairs(extra or {}) do m[k] = v end
 	return m
 end
-stub.addonMeta.Polestar_Guides = toc("guides", "Polestar Guides")
+stub.addonMeta.Polestar_Guides = toc("guides", "HopHopQuest Guides")
 stub.addonMeta.JoeAddon = toc("joe", "Joe's Routes")
 stub.addonMeta.EmptyAddon = toc("empty", "Empty")
 stub.addonMeta.Off = toc("off", "Switched Off")
@@ -53,7 +53,7 @@ local function guide(id, pack, extra)
 	for k, v in pairs(extra or {}) do g[k] = v end
 	return Polestar.RegisterGuide(g)
 end
-assert(Polestar.RegisterPack(meta("Polestar_Guides", "guides", "Polestar Guides", { author = "Polestar", license = "GPL-3.0" })))
+assert(Polestar.RegisterPack(meta("Polestar_Guides", "guides", "HopHopQuest Guides", { author = "Polestar", license = "GPL-3.0" })))
 guide("forever/a", "guides")
 guide("forever/b", "guides")
 assert(Polestar.RegisterPack(meta("JoeAddon", "joe", JOE_TITLE or "Joe's Routes", { author = "Joe", license = "CC-BY-4.0",
@@ -115,7 +115,7 @@ fn one_row_per_pack_ours_first_credits_count_website_source_and_each_status() {
 	assert_eq!(addons, vec!["Polestar_Guides", "Crash", "Dung", "EmptyAddon", "Future", "JoeAddon", "Old", "Probs", "Off"]);
 	assert_eq!(
 		by("Polestar_Guides"),
-		json!({ "addon": "Polestar_Guides", "title": "Polestar Guides", "credits": "Polestar  ·  1.2.0  ·  GPL-3.0",
+		json!({ "addon": "Polestar_Guides", "title": "HopHopQuest Guides", "credits": "Polestar  ·  1.2.0  ·  GPL-3.0",
 			"count": "2 guides", "switch": true, "enable": false, "status": false, "problems": false, "website": false, "source": false })
 	);
 	assert_eq!(
@@ -131,7 +131,7 @@ fn one_row_per_pack_ours_first_credits_count_website_source_and_each_status() {
 	assert_eq!(by("Off")["status"], "turned off in the AddOns list");
 	assert_eq!(by("Off")["enable"], true);
 	assert_eq!(by("Old")["status"], "not loaded: Out of date");
-	assert_eq!(by("Future")["status"], "needs Polestar 0.4.0 or newer");
+	assert_eq!(by("Future")["status"], "needs HopHopQuest 0.4.0 or newer");
 	assert_eq!(by("Probs")["problems"], "2 problems");
 	assert_eq!(by("Probs")["switch"], true);
 	assert_eq!(by("Probs")["count"], "1 guide");
@@ -140,7 +140,7 @@ fn one_row_per_pack_ours_first_credits_count_website_source_and_each_status() {
 #[test]
 fn a_too_new_pack_without_x_polestar_needs_needs_a_newer_polestar() {
 	let out = run_with(r#"openPage(); emit({ status = shownText(rowOf("Future").Status) })"#, r#"stub.addonMeta.Future["X-Polestar-Needs"] = nil"#);
-	assert_eq!(out["status"], "needs a newer Polestar");
+	assert_eq!(out["status"], "needs a newer HopHopQuest");
 }
 
 #[test]
@@ -201,7 +201,7 @@ fn show_lists_the_problems_copy_report_fills_a_selected_box_with_the_pack_versio
 	}
 	assert!(is_match(report, r"(?m)^Community addon: probs \(Probs\)$"));
 	assert!(is_match(report, r"Community addon version: 1\.2\.0"));
-	assert!(is_match(report, r"Polestar version: 0\.1\.0-test"));
+	assert!(is_match(report, r"HopHopQuest version: 0\.1\.0-test"));
 	assert!(is_match(report, r"1\.60\.1 \(70338\)"));
 	assert_eq!(out["focused"], true, "the report box takes focus");
 	assert_eq!(out["selected"], true, "all of its text selected, after the frame too");
@@ -331,7 +331,7 @@ fn suggest_guides_from_lists_polestar_and_packs_with_leveling_guides_choosing_on
 		emit({ choices = choices, setting = Polestar.Get("behavior.suggestFrom"), source = G.SuggestSource(),
 			shown = view.Source.Button.Label:GetText(), sources = G.SuggestSources() })"#);
 	assert_eq!(out["sources"], json!(["guides", "joe", "probs"]), "the page lists what the core allows");
-	assert_eq!(out["choices"], json!(["Polestar", "Joe's Routes", "Problem Pack"]));
+	assert_eq!(out["choices"], json!(["HopHopQuest", "Joe's Routes", "Problem Pack"]));
 	assert_eq!(out["setting"], "joe");
 	assert_eq!(out["source"], "joe");
 	assert_eq!(out["shown"], "Joe's Routes");
@@ -349,7 +349,7 @@ fn the_navigation_dot_shows_while_a_pack_has_problems_and_goes_with_them() {
 		addons: vec![Addon::files("Polestar", &FILES)],
 		script: r#"uistub.install()
 			Polestar.Guides = uistub.realGuides
-			assert(Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "Polestar Guides", author = "Polestar", version = "1", license = "GPL-3.0" }))
+			assert(Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = "Polestar", version = "1", license = "GPL-3.0" }))
 			assert(Polestar.RegisterGuide({ id = "forever/a", pack = "guides", title = "A", steps = { { goals = { { t = "level", level = 2 } } } } }))
 			stub.login()
 			Polestar.UI.ShowOptions("guide")
@@ -395,7 +395,7 @@ fn the_website_and_the_docs_line_are_links_that_open_the_copy_window_without_x_w
 	let without = run(r#"
 		local view = openPage()
 		emit({ label = view.DocsLabel:GetText(), link = view.Docs:IsShown() })"#);
-	assert_eq!(without, json!({ "label": "Read more: docs/GUIDE_PACKS.md in Polestar's source", "link": false }));
+	assert_eq!(without, json!({ "label": "Read more: docs/GUIDE_PACKS.md in HopHopQuest's source", "link": false }));
 }
 
 #[test]

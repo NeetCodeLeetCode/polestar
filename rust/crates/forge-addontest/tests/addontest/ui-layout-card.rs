@@ -77,7 +77,7 @@ fn after_an_update_it_shows_once_in_what_s_new_the_buttons_switch_the_real_windo
 	assert_eq!(opened["arrow"], "The arrow follows the route step you're on; to go to a quest you already have, open it in Lookup.", "what the arrow follows (#3701)");
 	assert_eq!(out["keepLabel"], "Keep this", "What's new's own button commits what shows");
 	assert!(out["snapName"].as_str().unwrap().starts_with("Before Atlas ("), "{}", out["snapName"]);
-	assert_eq!(out["snapLayout"], false, "the snapshot holds Polestar's own layout");
+	assert_eq!(out["snapLayout"], false, "the snapshot holds HopHopQuest's own layout");
 	assert_eq!(json!([out["atlas"]["layout"], out["atlas"]["lit"]]), json!(["atlas", true]), "Atlas on the real window");
 	assert_eq!(out["atlas"]["tabStyle"], "edge", "Atlas writes only its own key: the player's tab style stays");
 	let mut rest = out["before"].clone();
@@ -99,7 +99,7 @@ fn after_an_update_it_shows_once_in_what_s_new_the_buttons_switch_the_real_windo
 }
 
 // #3876: a player already on Atlas sees a difference too: the buttons are Standard and Atlas, "(your current)" after
-// Atlas; Standard is Polestar's own layout, Atlas puts their whole setup back. Made, the choice is done:
+// Atlas; Standard is HopHopQuest's own layout, Atlas puts their whole setup back. Made, the choice is done:
 // /polestar whatsnew shows the notes without the section and saves no second snapshot.
 #[test]
 fn a_player_already_on_atlas_gets_standard_and_atlas_marked_as_theirs() {
@@ -121,7 +121,7 @@ fn a_player_already_on_atlas_gets_standard_and_atlas_marked_as_theirs() {
 		Some(TUNED),
 	);
 	assert_eq!(out["opened"], json!(["Standard", "Atlas (your current)", true]));
-	assert_eq!(out["standard"][0], false, "Standard: Polestar's own layout");
+	assert_eq!(out["standard"][0], false, "Standard: HopHopQuest's own layout");
 	assert_eq!(out["standard"][1], true);
 	assert_eq!(out["atlas"], json!(["atlas", true, "strip"]), "Atlas, theirs: their setup back, the tab style with it");
 	assert_eq!(out["again"], json!([false, out["snaps"].clone()]), "/polestar whatsnew: the notes, not the choice made already, no second snapshot");
@@ -140,7 +140,7 @@ fn an_account_that_already_chose_gets_the_newer_notes_without_the_section() {
 	);
 	assert_eq!(
 		json!([out["shown"], out["section"], out["title"], out["button"], out["snaps"]]),
-		json!([true, false, "What's new in Polestar 0.4.4", "Got it", 0]),
+		json!([true, false, "What's new in HopHopQuest 0.4.4", "Got it", 0]),
 		"the newer notes, without the choice already made"
 	);
 	assert!(out["view"].as_f64().unwrap() > 200.0, "the notes take the window, not the 200 px they get under the section: {}", out["view"]);
@@ -158,7 +158,7 @@ fn an_account_that_never_chose_gets_the_choice_once_under_the_newer_notes() {
 		emit({ first = first, seen = PolestarDB.layoutCardSeen, again = card() })"#,
 		Some("PolestarDB = { schema = 1, welcomeSeen = 1, whatsNewSeen = \"0.4.3\", settings = {} }\nPolestarCharDB = { schema = 1, welcomeSeen = 1 }"),
 	);
-	assert_eq!(out["first"], json!([true, "What's new in Polestar 0.4.4"]), "the choice, under the newer notes");
+	assert_eq!(out["first"], json!([true, "What's new in HopHopQuest 0.4.4"]), "the choice, under the newer notes");
 	assert_eq!(out["seen"], "0.4.3", "made");
 	assert_eq!(out["again"], false, "not offered again");
 }
@@ -183,12 +183,12 @@ fn the_close_button_and_escape_put_the_setup_back_key_for_key() {
 		);
 		assert_eq!(out["tried"], json!(["atlas", "switcher"]), "{how}");
 		assert_eq!(out["after"], out["before"], "{how}: all identical");
-		assert_eq!(json!([out["shown"], out["seen"], out["layout"]]), json!([false, "0.4.3", false]), "{how}: closed for good, Polestar's own layout");
+		assert_eq!(json!([out["shown"], out["seen"], out["layout"]]), json!([false, "0.4.3", false]), "{how}: closed for good, HopHopQuest's own layout");
 	}
 }
 
 // #4184: after Atlas, Standard or the ✕ gives the live guide window back every part it showed. Atlas kept the step
-// count's anchor (Polestar's ‹ button in it) in its own store, which leaving hides whole, so the ‹ stayed hidden
+// count's anchor (HopHopQuest's ‹ button in it) in its own store, which leaving hides whole, so the ‹ stayed hidden
 // until a reload. Every frame of the window's parts, two levels down, shows as it did before Atlas.
 #[test]
 fn leaving_atlas_gives_the_window_back_every_part_it_showed() {
@@ -236,7 +236,7 @@ fn leaving_atlas_gives_the_window_back_every_part_it_showed() {
 			),
 			Some(TUNED),
 		);
-		assert_eq!(json!([out["atlas"], out["layout"]]), json!(["atlas", false]), "{how}: Atlas, then Polestar's own layout");
+		assert_eq!(json!([out["atlas"], out["layout"]]), json!(["atlas", false]), "{how}: Atlas, then HopHopQuest's own layout");
 		assert_eq!(out["lost"], "", "{how}: every part shown before Atlas shows again");
 		assert_eq!(out["arrows"], json!([true, true]), "{how}: ‹ and › both show");
 	}
@@ -272,7 +272,7 @@ fn presets_list_the_saved_setup_and_picking_a_card_over_the_player_s_own_look_sa
 		Polestar.DB().layoutCardSeen = "0.4.3"
 		-- Atlas installed as the release ships it: in the AddOns list, our skins' folder's TOC naming its layout
 		-- and preset card (settings-essentials.rs).
-		stub.addons[#stub.addons + 1] = { name = "Polestar_Skins", title = "Polestar Skins" }
+		stub.addons[#stub.addons + 1] = { name = "Polestar_Skins", title = "HopHopQuest Skins" }
 		stub.addonMeta["Polestar_Skins"] = { ["X-Polestar-Layout"] = "atlas", ["X-Polestar-Layout-Preset"] = "atlas = Atlas" }
 		Polestar.UI.LoadOptions()
 		local O = Polestar.UI.Options
@@ -294,5 +294,5 @@ fn presets_list_the_saved_setup_and_picking_a_card_over_the_player_s_own_look_sa
 	assert_eq!(out["picked"], json!(["atlas", 1]), "the player's own look saved before Atlas");
 	assert!(out["label"].as_str().unwrap().starts_with("Before Atlas ("), "{}", out["label"]);
 	assert_eq!(out["again"], 1, "a card over another card's look saves nothing more");
-	assert_eq!(out["after"], out["before"], "the saved setup puts back all ten, and Polestar's own layout");
+	assert_eq!(out["after"], out["before"], "the saved setup puts back all ten, and HopHopQuest's own layout");
 }

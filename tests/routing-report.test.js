@@ -56,7 +56,7 @@ test('/polestar routing opens the copy window on the report, selected, with the 
 	assert.ok(out.height <= 720, `the window fits the screen (${out.height})`);
 	assert.equal(out.width, 520);
 	const lines = out.text.split('\n');
-	assert.equal(lines[0], 'Polestar routing report');
+	assert.equal(lines[0], 'HopHopQuest routing report');
 	// The sections of the arrow, Next stop and the pace come before and after these lines (routing-report-detail.test.js).
 	const base = lines.indexOf('Step reorder: off');
 	assert.ok(base >= 1, 'off by default');

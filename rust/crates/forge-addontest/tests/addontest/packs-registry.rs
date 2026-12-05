@@ -116,7 +116,7 @@ fn a_pack_refused_for_a_reserved_id_drops_the_guides_it_registers_while_loading(
 	"#);
 	assert_eq!(out["g"], false);
 	assert_eq!(out["title"], "Guide forever/a");
-	assert_eq!(out["problems"], json!(["pack-refused: Pack id guides is reserved for Polestar. 1 guide dropped."]));
+	assert_eq!(out["problems"], json!(["pack-refused: Pack id guides is reserved for HopHopQuest. 1 guide dropped."]));
 }
 
 #[test]
@@ -227,7 +227,7 @@ fn reserved_internal_and_malformed_pack_ids_are_refused() {
 fn our_pack_is_only_ours_from_polestar_guides_and_comes_first_in_the_list() {
 	let out = run(r#"
 		pack("aaa", "Aaa", { title = "Aardvark" })
-		local ours = pack("guides", "Polestar_Guides", { title = "Polestar Guides" })
+		local ours = pack("guides", "Polestar_Guides", { title = "HopHopQuest Guides" })
 		pack("zed", "Zed", { title = "beta" })
 		guide("forever/a", "guides")
 		guide("draft/b", "guides")
@@ -328,7 +328,7 @@ fn a_pack_misusing_internal_or_the_lookup_id_is_refused_listed_with_its_problem_
 	assert!(is_match(p0, r"^pack-refused: .*internal"));
 	assert!(!is_match(p0, r"reserved"));
 	assert_eq!(out["rows"]["LookAddon"]["status"], "refused");
-	assert_eq!(out["rows"]["LookAddon"]["problems"], json!(["pack-refused: Pack id lookup is reserved for Polestar."]));
+	assert_eq!(out["rows"]["LookAddon"]["problems"], json!(["pack-refused: Pack id lookup is reserved for HopHopQuest."]));
 	assert_eq!(out["count"], 2);
 }
 

@@ -1,4 +1,4 @@
-//! Key bindings in the game's windows: Polestar's buttons in Quick Keybind Mode (addon/Polestar/QoL/QuickBind.lua,
+//! Key bindings in the game's windows: HopHopQuest's buttons in Quick Keybind Mode (addon/Polestar/QoL/QuickBind.lua,
 //! hooked from QoL/Buttons.lua) and the "Polestar" section of Options > Keybindings (both Bindings.xml files, the
 //! names in Core/Commands.lua and Polestar_Recorder/Panel.lua). Runs the real QoL against tests/lua/stub_qol.lua and
 //! tests/lua/stub_quickbind.lua (the window, its EventRegistry signals and the saved bindings, shaped on the 1.60.1
@@ -17,7 +17,7 @@ local TARGET = "CLICK PolestarTargetButton:LeftButton"
 _G["BINDING_NAME_" .. TARGET] = "Target quest mob"
 local function set(key, v) Polestar.Set("qol." .. key, v); stub.runTimers() end
 local function look(b) return { shown = b:IsShown(), alpha = b:GetAlpha() or 1, label = b.Label and b.Label:GetText() or "" } end
-set("targetSimple", true) -- the single target button; the list's Polestar mark: qol-target-list.rs
+set("targetSimple", true) -- the single target button; the list's HopHopQuest mark: qol-target-list.rs
 "#;
 
 fn run(script: &str) -> Vec<Value> {
@@ -82,7 +82,7 @@ fn quick_keybind_hovering_a_button_shows_the_modes_tooltip_and_a_key_binds_it_wi
 	assert_eq!(out[1]["keys"], json!(["SHIFT-F"]));
 	assert_eq!(out[1]["hotkey"], "sF", "the button shows its new key");
 	assert_eq!(out[1]["output"], "Key Bound");
-	assert_eq!(out[1]["saves"], 0, "the window's Okay saves, never Polestar");
+	assert_eq!(out[1]["saves"], 0, "the window's Okay saves, never HopHopQuest");
 	assert_eq!(out[1]["tip"], json!(["highlight: Target quest mob", "instruction: SHIFT-F", "normal: Press Escape to unbind", FORCED]));
 	assert_eq!(out[2]["route"], "frame");
 	assert_eq!(out[2]["keys"], json!({}), "Escape unbinds");
@@ -165,9 +165,9 @@ fn quick_keybind_outside_the_mode_nothing_changes() {
 	assert_eq!(out[0], json!({ "took": false, "owner": true, "route": "game", "keys": {}, "look": { "shown": true, "alpha": 1, "label": "Kobold Vermin" } }));
 }
 
-// Options > Keybindings: every Polestar binding (the Recorder's too) in a "Polestar" section of its own, after AddOns
+// Options > Keybindings: every HopHopQuest binding (the Recorder's too) in a "Polestar" section of its own, after AddOns
 // as the game lists new categories, with a name that fits the list's ~22-character column. The category is a plain
-// string (not a global string's name: `Polestar` is the addon's table, so the game shows the string itself). No
+// string (not a global string's name: `HopHopQuest` is the addon's table, so the game shows the string itself). No
 // binding has search tags: the game reads a tag's global outside securecallfunction when it builds the Options
 // search, so a global of ours there taints every search (options-search.rs, #2207).
 #[test]
@@ -178,7 +178,7 @@ fn key_bindings_sit_in_a_polestar_section_with_short_names_and_no_search_tags() 
 		let xml = std::fs::read_to_string(addons_dir().join(addon).join("Bindings.xml")).unwrap();
 		for m in re.captures_iter(&xml) {
 			let attrs = &m[2];
-			assert!(attrs.contains(r#"category="Polestar""#), "{addon} {}: {attrs}", &m[1]);
+			assert!(attrs.contains(r#"category="HopHopQuest""#), "{addon} {}: {attrs}", &m[1]);
 			assert!(!attrs.contains("searchTags="), "{addon} {}: a tag's global taints the Options search: {attrs}", &m[1]);
 			assert!(!attrs.contains("header="), "{addon} {}: the section is the header", &m[1]);
 			if addon == "Polestar" {
@@ -203,7 +203,7 @@ fn key_bindings_sit_in_a_polestar_section_with_short_names_and_no_search_tags() 
 	for n in &names {
 		let label = out[0]["labels"][n.as_str()].as_str().unwrap_or_else(|| panic!("{n} has no name"));
 		assert!(label.chars().count() <= 22, "{n}: '{label}' is cut in the list");
-		assert!(!label.contains("Polestar:"), "{n}: the section already says Polestar");
+		assert!(!label.contains("HopHopQuest:"), "{n}: the section already says HopHopQuest");
 	}
 	let panel = std::fs::read_to_string(addons_dir().join("Polestar_Recorder").join("Panel.lua")).unwrap();
 	let rec = regex::Regex::new(r#"BINDING_NAME_POLESTAR_RECORDER_\w+ = L\["([^"]+)"\]"#).unwrap();

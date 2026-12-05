@@ -645,7 +645,7 @@ fn mage(level: i32) -> Opts {
 // Reported on Discord, 2026-11-13: a level 36 Mage with Arcane 25, Fire 0, Frost 2 in Forever's talent frame (its
 // Primary tab the active one) was scored for Frost, the Mage default. That frame shows the active spec group's config
 // (C_SpecializationInfo.GetCombatConfigIDForSpecGroup) and treats C_ClassTalents.GetActiveConfigID as optional;
-// Polestar asked only the latter, so no config, or one without the points, read as no points at all. Automatic reads
+// HopHopQuest asked only the latter, so no config, or one without the points, read as no points at all. Automatic reads
 // the spec group's config first, from the ranks bought on its nodes.
 #[test]
 fn spec_automatic_reads_the_active_spec_group_s_talents_a_mage_with_25_arcane_and_2_frost_is_arcane() {
@@ -702,7 +702,7 @@ fn spec_automatic_counts_the_ranks_bought_whatever_shape_the_column_points_come_
 }
 
 // Just after login the client may not have the talents yet (IsInitialized false, no config): Automatic says the
-// default, then reads them again when they come, on TRAIT_CONFIG_LIST_UPDATED (no event Polestar redid the pick on)
+// default, then reads them again when they come, on TRAIT_CONFIG_LIST_UPDATED (no event HopHopQuest redid the pick on)
 // or, with no event at all, a few seconds after login; the advice is redone with them.
 #[test]
 fn spec_automatic_reads_the_talents_again_when_they_load_after_login() {
@@ -781,7 +781,7 @@ fn polestar_gear_spec_prints_what_each_reader_found_and_why_automatic_picks_what
 	assert_eq!(
 		lines,
 		vec![
-			"|cff4fd1c5Polestar|r: Gear weights: Arcane (talents)",
+			"|cff4fd1c5HopHopQuest|r: Gear weights: Arcane (talents)",
 			"  Talent configs: spec group 1: 7, active config: none",
 			"  ranks bought, config 7: Arcane 25, Fire 0, Frost 2",
 			"  column points, config 7: Arcane 25, Fire 0, Frost 2",
@@ -793,10 +793,10 @@ fn polestar_gear_spec_prints_what_each_reader_found_and_why_automatic_picks_what
 		out[0]
 	);
 	let none: Vec<&str> = out[1].as_array().unwrap().iter().map(text).collect();
-	assert_eq!(none[0], "|cff4fd1c5Polestar|r: Gear weights: Frost (default)");
+	assert_eq!(none[0], "|cff4fd1c5HopHopQuest|r: Gear weights: Frost (default)");
 	assert_eq!(none.last().copied(), Some("  Automatic: Frost, the class default (no talent points found)"));
 	let plain: Vec<&str> = out[2].as_array().unwrap().iter().map(text).collect();
-	assert_eq!(plain[0], "|cff4fd1c5Polestar|r: Gear weights: Frost (default)", "today's line: the source in brackets");
+	assert_eq!(plain[0], "|cff4fd1c5HopHopQuest|r: Gear weights: Frost (default)", "today's line: the source in brackets");
 	assert!(is_match(plain[1], r"Settings > Questing > Rewards & gear > Stat weights"), "{}", plain[1]);
 }
 
@@ -909,7 +909,7 @@ fn a_chosen_spec_holds_over_reload_level_up_talent_points_and_cat_form_on_every_
 		assert_eq!(o["saved"], "restoration", "{when}: the setting is still saved");
 		assert!(o["heal"].as_f64().unwrap() > 0.0, "{when}: Restoration weights");
 		assert_eq!(o["pick"], 2, "{when}: the Intellect/Spirit chest over the Agility one");
-		assert!(is_match(text(&o["line"]), r"^Polestar \| "), "{when}: {}", o["line"]);
+		assert!(is_match(text(&o["line"]), r"^HopHopQuest \| "), "{when}: {}", o["line"]);
 		assert_eq!(o["scored"], "Scored for Restoration (healer), as chosen in Settings", "{when}");
 	}
 	assert_eq!(out[4]["key"], "feral", "Automatic follows the Feral points again");
@@ -941,10 +941,10 @@ fn tooltip_line_upgrade_and_downgrade_percentages_empty_slot_later_level_skipped
 	);
 	// The slot it replaces follows the gain; an empty slot needs no name. Under it, the weights it was scored with.
 	let scored = "Scored for Arms until you spend talent points";
-	assert_eq!(out[0], json!(["Polestar | +62% upgrade · Head", scored]));
-	assert_eq!(out[1], json!(["Polestar | -88% downgrade · Head", scored]));
-	assert_eq!(out[2], json!(["Polestar | upgrade (empty slot)", scored]));
-	assert_eq!(out[3], json!(["Polestar | +89% upgrade at level 40 · Head", scored]));
+	assert_eq!(out[0], json!(["HopHopQuest | +62% upgrade · Head", scored]));
+	assert_eq!(out[1], json!(["HopHopQuest | -88% downgrade · Head", scored]));
+	assert_eq!(out[2], json!(["HopHopQuest | upgrade (empty slot)", scored]));
+	assert_eq!(out[3], json!(["HopHopQuest | +89% upgrade at level 40 · Head", scored]));
 	assert_eq!(out[4], json!({}));
 	assert_eq!(out[5], json!({}));
 	assert_eq!(out[6], json!({}));
@@ -966,8 +966,8 @@ fn tooltip_line_the_slot_is_the_client_s_own_word_backslot_chestslot_apart_from_
 	"#,
 		Opts { before: format!("{}\nBACKSLOT, CHESTSLOT = \"Espalda\", \"Pecho\"", fake_locale("itIT", &[("Back", "Atrás"), ("Chest", "Cofre"), ("boss: Chest", "Arca")])), ..Default::default() },
 	);
-	assert!(is_match(text(&out[0][0]), r"^Polestar \| .*upgrade · Espalda$"));
-	assert!(is_match(text(&out[1][0]), r"^Polestar \| .*upgrade · Pecho$"));
+	assert!(is_match(text(&out[0][0]), r"^HopHopQuest \| .*upgrade · Espalda$"));
+	assert!(is_match(text(&out[1][0]), r"^HopHopQuest \| .*upgrade · Pecho$"));
 }
 
 #[test]
@@ -986,9 +986,9 @@ fn quest_reward_tooltips_hovering_a_choice_setquestitem_setquestlogitem_shows_th
 		Opts::default(),
 	);
 	let scored = "Scored for Arms until you spend talent points";
-	assert_eq!(out[0], json!([["Polestar | -88% downgrade · Head", scored], ["Polestar | +62% upgrade · Head", scored]]));
-	assert_eq!(out[1], json!(["Polestar | +62% upgrade · Head", scored]));
-	assert_eq!(out[2], json!(["Polestar | +62% upgrade · Head", scored]));
+	assert_eq!(out[0], json!([["HopHopQuest | -88% downgrade · Head", scored], ["HopHopQuest | +62% upgrade · Head", scored]]));
+	assert_eq!(out[1], json!(["HopHopQuest | +62% upgrade · Head", scored]));
+	assert_eq!(out[2], json!(["HopHopQuest | +62% upgrade · Head", scored]));
 	assert_eq!(out[3], json!({}));
 }
 
@@ -1023,7 +1023,7 @@ fn gear_advice_says_which_weights_it_scored_with_and_where_they_came_from() {
 	assert_eq!(out[2], "Scored for Protection (tank), as chosen in Settings");
 	assert_eq!(out[3], "Scored with your custom weights: Mine");
 	assert_eq!(out[4], "Scored for Arms until your talents load");
-	assert_eq!(out[5], json!(["Polestar | not for your class"]));
+	assert_eq!(out[5], json!(["HopHopQuest | not for your class"]));
 }
 
 // #2035: the guide window's reward pick under a turn-in names the item; hovering it says what a click does, and a click
@@ -1083,7 +1083,7 @@ fn the_guide_window_s_reward_pick_opens_stat_weights_on_a_click() {
 		emit({ text = pick.Text:GetText(), hint = hint, before = before, shown = PolestarOptions:IsShown(), page = O.page and O.page.key,
 			gearAdvice = table.concat(sections, ","):find("Gear advice", 1, true) ~= nil })
 		PolestarOptions:Hide()
-		-- A modified click is the item's (a link, the dressing room): with no cached link, Polestar's item click.
+		-- A modified click is the item's (a link, the dressing room): with no cached link, HopHopQuest's item click.
 		local linked, H = 0, Polestar.Hooks
 		local realHandle, realHook, realModified = HandleModifiedItemClick, H.OnItemClick, IsModifiedClick
 		HandleModifiedItemClick = function() linked = linked + 1 end
@@ -1107,7 +1107,7 @@ fn the_guide_window_s_reward_pick_opens_stat_weights_on_a_click() {
 }
 
 // The reward pick's click hint ("Click: choose the stat weights") is a line on the game's tooltip, a dark ground in
-// every look: it takes the look's muted ink as Theme.TipColor lifts it there, as Polestar's other tooltip lines do
+// every look: it takes the look's muted ink as Theme.TipColor lifts it there, as HopHopQuest's other tooltip lines do
 // (#2032), so in a light look (Vellum) it reads at 4.5:1 instead of its paper's dim ink.
 #[test]
 fn the_reward_pick_s_click_hint_reads_on_the_game_s_tooltip_in_a_light_look() {
@@ -1373,7 +1373,7 @@ fn an_orc_hunters_axe_specialization_counts_by_how_much_a_hunter_fights_in_melee
 	let hunter = run(AXE_AND_DAGGER, orc("HUNTER", "Hunter", 3));
 	// 2.9 x 0.5 + 10 x 1% x (0.5 / 6.5); 6.0 x 0.5 + 0.1.
 	assert_eq!(hunter[0], json!({ "axe": 2.22, "dagger": 3.1 }));
-	assert_eq!(hunter[1], json!(["Polestar | +40% upgrade · Main Hand", "Scored for Beast Mastery until you spend talent points"]));
+	assert_eq!(hunter[1], json!(["HopHopQuest | +40% upgrade · Main Hand", "Scored for Beast Mastery until you spend talent points"]));
 	// A Warrior fights with the axe: Axe Specialization counts whole (the dagger's double DPS still wins).
 	let warrior = run(AXE_AND_DAGGER, orc("WARRIOR", "Warrior", 1));
 	let (axe, dagger) = (warrior[0]["axe"].as_f64().unwrap(), warrior[0]["dagger"].as_f64().unwrap());

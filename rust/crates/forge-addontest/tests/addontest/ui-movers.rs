@@ -1,5 +1,5 @@
 //! Unlock mode (addon/Polestar_Options/UI/Movers.lua, loaded on its first use through core's door,
-//! addon/Polestar/UI/Movers.lua): a box over every movable Polestar frame, dragged with a grid and
+//! addon/Polestar/UI/Movers.lua): a box over every movable HopHopQuest frame, dragged with a grid and
 //! snapping, each frame's spot kept in its own saved key and format, against the whole addon.
 
 use forge_addontest::{emitted, Addon, RunAddon};
@@ -335,8 +335,8 @@ fn a_fight_pauses_the_session_and_its_end_brings_it_back_with_what_moved() {
 		local cmd = M.IsUnlocked()
 		SlashCmdList.POLESTAR("unlock")
 		emit({ fight = fight, refused = refused, after = after, reverted = reverted, esc = esc, cmd = cmd, toggled = M.IsUnlocked() })"#);
-	assert_eq!(out["fight"], json!([false, true, false, "|cff4fd1c5Polestar|r: Unlock mode waits for the fight to end; what you moved is kept."]));
-	assert_eq!(out["refused"], json!([false, false, "|cff4fd1c5Polestar|r: You can't move frames in combat."]));
+	assert_eq!(out["fight"], json!([false, true, false, "|cff4fd1c5HopHopQuest|r: Unlock mode waits for the fight to end; what you moved is kept."]));
+	assert_eq!(out["refused"], json!([false, false, "|cff4fd1c5HopHopQuest|r: You can't move frames in combat."]));
 	assert_eq!(out["after"], json!([true, false, true, "launcher", 1]), "back after the fight: the box selected, the move kept");
 	assert_eq!(out["reverted"], json!([1, [500, 500], 0]), "Revert puts the launcher back where it stood at the unlock");
 	assert_eq!(out["esc"], json!([false, false, true, false]), "Escape with nothing moved locks, no question; nothing left running");
@@ -484,7 +484,7 @@ fn the_bar_lists_every_control_shift_fades_it_and_the_first_unlock_says_how_it_g
 		M.Unlock()
 		emit({ before = before, first = first, info = info, closed = closed, away = away, back = back, typing = typing, again = c:IsShown() })"#);
 	assert_eq!(out["before"], false);
-	assert_eq!(out["first"], json!([true, "Moving Polestar's frames", true]), "the first unlock's callout, marked as shown");
+	assert_eq!(out["first"], json!([true, "Moving HopHopQuest's frames", true]), "the first unlock's callout, marked as shown");
 	assert_eq!(out["info"], json!([true, 6, true]), "the (i) after the title, six lines");
 	assert_eq!(out["closed"], false, "Got it closes it");
 	assert_eq!(out["away"], json!([false, 0]), "Shift held: the bar fades away");

@@ -97,7 +97,7 @@ fn the_game_menu_shows_a_polestar_button_that_opens_the_guide_menu_and_closes_th
 			touched = table.concat(stub.menuTouched, " "), underGame = table.concat(stub.underGameFrames, " "), keys = keys == stub.menuKeys(), same = before.size[1] == after.size[1] and before.size[2] == after.size[2],
 			layout = { before.layout, after.layout } })"#);
 	assert_eq!(out["shown"], true, "shown with the menu");
-	assert_eq!(out["text"], "Polestar");
+	assert_eq!(out["text"], "HopHopQuest");
 	assert_eq!(out["parent"], true, "under the menu, so it hides with it");
 	assert_eq!(out["anchor"], json!(["TOP", true, "BOTTOM"]), "below the menu's bottom edge");
 	assert_eq!(out["hiddenWithMenu"], false);
@@ -319,7 +319,7 @@ emit({ order = order, combat = combat, closed = not GameMenuFrame:IsShown(), pic
 #[test]
 fn on_forevers_menu_polestar_is_a_section_of_its_own_right_after_shop_in_combat_too() {
 	let out = run_forever(false, OPEN);
-	let order = "Options, Shop, Polestar +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20";
+	let order = "Options, Shop, HopHopQuest +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20";
 	assert_eq!(out["order"], order);
 	assert_eq!(out["combat"], order, "the same in combat");
 	assert_eq!(out["closed"], true, "the click closes the game menu");
@@ -329,14 +329,14 @@ fn on_forevers_menu_polestar_is_a_section_of_its_own_right_after_shop_in_combat_
 	assert_eq!(out["kept"], true, "the menu's buttons keep the layoutIndex and topPadding it gave them");
 }
 
-// With EllesmereUI's button under Shop, Polestar's comes right under it (in the same section, the gap below as
+// With EllesmereUI's button under Shop, HopHopQuest's comes right under it (in the same section, the gap below as
 // EllesmereUI leaves under its own); in combat, when
-// EllesmereUI hides its button, Polestar's is the section after Shop again.
+// EllesmereUI hides its button, HopHopQuest's is the section after Shop again.
 #[test]
 fn with_ellesmereui_polestar_comes_right_under_its_button_and_after_shop_in_combat_when_it_hides() {
 	let out = run_forever(true, OPEN);
-	assert_eq!(out["order"], "Options, Shop, EllesmereUI +12, Polestar +4, AddOns +13, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
-	assert_eq!(out["combat"], "Options, Shop, Polestar +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
+	assert_eq!(out["order"], "Options, Shop, EllesmereUI +12, HopHopQuest +4, AddOns +13, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
+	assert_eq!(out["combat"], "Options, Shop, HopHopQuest +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
 	assert_eq!(out["touched"], "");
 	assert_eq!(out["under"], "");
 	assert_eq!(out["kept"], true);
@@ -355,12 +355,12 @@ Polestar.Set("ui.gameMenuButton", true)
 GameMenuFrame:Show()
 emit({ off = off, on = stub.order() })"#,
 	);
-	assert_eq!(out["off"], "Options, Shop, EllesmereUI +12, AddOns +13, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20", "EllesmereUI's own gap, as without Polestar");
-	assert_eq!(out["on"], "Options, Shop, EllesmereUI +12, Polestar +4, AddOns +13, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
+	assert_eq!(out["off"], "Options, Shop, EllesmereUI +12, AddOns +13, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20", "EllesmereUI's own gap, as without HopHopQuest");
+	assert_eq!(out["on"], "Options, Shop, EllesmereUI +12, HopHopQuest +4, AddOns +13, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
 }
 
-// NHDriver4 (#4014, EllesmereUI's Raid Frames standalone): EllesmereUI's button was drawn over Polestar's. The
-// standalone build names its button differently from the suite, so Polestar did not see it and put its own in the
+// NHDriver4 (#4014, EllesmereUI's Raid Frames standalone): EllesmereUI's button was drawn over HopHopQuest's. The
+// standalone build names its button differently from the suite, so HopHopQuest did not see it and put its own in the
 // menu's layout, where EllesmereUI's (anchored under Shop by hand) sits. The same layout as with the suite.
 #[test]
 fn with_a_standalone_ellesmereui_polestar_comes_right_under_its_button_4014() {
@@ -372,15 +372,15 @@ fn with_a_standalone_ellesmereui_polestar_comes_right_under_its_button_4014() {
 		..Default::default()
 	})
 	.remove(0);
-	assert_eq!(out["order"], "Options, Shop, EllesmereUI +12, Polestar +4, AddOns +13, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
-	assert_eq!(out["combat"], "Options, Shop, Polestar +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
+	assert_eq!(out["order"], "Options, Shop, EllesmereUI +12, HopHopQuest +4, AddOns +13, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
+	assert_eq!(out["combat"], "Options, Shop, HopHopQuest +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
 	assert_eq!(out["touched"], "");
 	assert_eq!(out["under"], "");
 	assert_eq!(out["kept"], true);
 }
 
 // The standalone's own settings (not the suite's EllesmereUIDB) say whether it shows its button: hidden there,
-// Polestar's is the section after Shop.
+// HopHopQuest's is the section after Shop.
 #[test]
 fn a_standalone_ellesmereuis_own_settings_decide_whether_polestar_follows_its_button_4014() {
 	let out = emitted(&RunAddon {
@@ -391,7 +391,7 @@ fn a_standalone_ellesmereuis_own_settings_decide_whether_polestar_follows_its_bu
 		..Default::default()
 	})
 	.remove(0);
-	assert_eq!(out["order"], "Options, Shop, Polestar +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
+	assert_eq!(out["order"], "Options, Shop, HopHopQuest +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20");
 }
 
 // Ours mirrors a skinned Shop in a standalone's menu too: its colour and border from the standalone's own
@@ -582,7 +582,7 @@ emit({ first = first, again = again, order = stub.order(), touched = table.conca
 	assert_eq!(out["first"]["shop"], want, "the stub skinned Shop");
 	assert_eq!(out["first"]["polestar"], want, "ours as Shop on the first opening");
 	assert_eq!(out["again"], want, "and on the next");
-	let order = "Options, Shop, Polestar +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20";
+	let order = "Options, Shop, HopHopQuest +20, AddOns +20, Edit Mode, Support, Macros, Log Out +20, Exit Game, Return to Game +20";
 	assert_eq!(out["first"]["order"], order, "laid out at the skin's size on the first opening");
 	assert_eq!(out["order"], order, "and on the next");
 	assert_eq!(out["touched"], "", "nothing of the menu's is laid out or restyled from addon code");
@@ -664,7 +664,7 @@ stub.inCombat = false
 emit({ open = open, combat = combat, touched = table.concat(stub.menuTouched, " "), under = table.concat(stub.underGameFrames, " "), kept = stub.pooledKept() })
 "#,
 	);
-	let order = "Options, Shop, AddOns +20, Edit Mode, Support, Macros, ElvUI, Polestar, Log Out +20, Exit Game, Return to Game +20";
+	let order = "Options, Shop, AddOns +20, Edit Mode, Support, Macros, ElvUI, HopHopQuest, Log Out +20, Exit Game, Return to Game +20";
 	assert_eq!(out["open"]["order"], order, "a row of its own right under ElvUI's button");
 	assert_eq!(out["combat"]["order"], order, "the same in combat");
 	let want = json!({ "slices": "hidden hidden hidden", "backdrop": true, "inside": [1, 1], "font": "FRIZQT__.TTF 16", "size": [200, 35] });

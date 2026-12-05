@@ -958,7 +958,7 @@ fn nearby_no_codex_combat_and_nothing_known_each_say_their_own_line_c14() {
 		r#"
 		Polestar.Codex = nil
 		stub.messages = {}
-		emit({ ok = N.nearby.Go("bank"), said = said("Nearby services need the Polestar Codex addon, which is not installed") })
+		emit({ ok = N.nearby.Go("bank"), said = said("Nearby services need the HopHopQuest Codex addon, which is not installed") })
 	"#,
 		CODEX,
 		r#"
@@ -1004,13 +1004,13 @@ fn nearby_each_codex_failure_says_its_own_line_missing_disabled_empty_any_other_
 	.concat());
 	let (missing, disabled, other, empty) = (&out[0], &out[1], &out[2], &out[3]);
 	assert_eq!(missing["why"], "missing");
-	assert!(is_match(text(&missing["line"]), r"need the Polestar Codex addon, which is not installed"));
+	assert!(is_match(text(&missing["line"]), r"need the HopHopQuest Codex addon, which is not installed"));
 	assert_eq!(disabled["why"], "disabled");
 	assert!(is_match(text(&disabled["line"]), r"turn it on in the AddOns list"));
 	assert_eq!(other["why"], "interface_version");
-	assert!(is_match(text(&other["line"]), r"could not load the Polestar Codex \(interface_version\)"));
+	assert!(is_match(text(&other["line"]), r"could not load the HopHopQuest Codex \(interface_version\)"));
 	assert_eq!(empty["why"], "empty");
-	assert!(is_match(text(&empty["line"]), r"could not read the Polestar Codex: reinstall Polestar"));
+	assert!(is_match(text(&empty["line"]), r"could not read the HopHopQuest Codex: reinstall HopHopQuest"));
 	let lines: HashSet<String> = out.iter().map(|o| o["line"].to_string()).collect();
 	assert_eq!(lines.len(), 4, "four different lines");
 	assert!(out.iter().all(|o| !is_match(text(&o["line"]), r"known for your faction")), "never \"none known\" for a Codex failure");

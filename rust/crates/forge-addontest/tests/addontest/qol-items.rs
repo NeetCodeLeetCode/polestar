@@ -400,10 +400,10 @@ fn run_keys(script: &str) -> Vec<Value> {
 	})
 }
 
-// Ramirez's two keys (Key Bindings > Polestar: Mark as junk, Mark to keep), pressed through their bindings
+// Ramirez's two keys (Key Bindings > HopHopQuest: Mark as junk, Mark to keep), pressed through their bindings
 // (Polestar.Bindings.MarkJunk / MarkKeep) over an item: each gives it that mark, or takes it off when the item has
 // it already, and the tooltip under the cursor shows the new mark at once. Over no item, a spell or a unit (whose
-// GetItem still names the cloth) they say to point at an item; nothing while marks are off or Polestar is hidden.
+// GetItem still names the cloth) they say to point at an item; nothing while marks are off or HopHopQuest is hidden.
 // The Ctrl+Alt-click cycle is unchanged (the test above).
 #[test]
 fn mark_keys_set_or_clear_their_own_mark_on_the_hovered_item_and_its_tooltip_shows_it_at_once() {
@@ -413,7 +413,7 @@ fn mark_keys_set_or_clear_their_own_mark_on_the_hovered_item_and_its_tooltip_sho
 		local cloth = "|Hitem:3|h[Linen Cloth]|h"
 		local function mark() return M.Get(3) or "none" end
 		local function line()
-			for _, l in ipairs(GameTooltip.lines) do if l:find("^Polestar | Marked") then return l end end
+			for _, l in ipairs(GameTooltip.lines) do if l:find("^HopHopQuest | Marked") then return l end end
 			return "none"
 		end
 
@@ -465,11 +465,11 @@ fn mark_keys_set_or_clear_their_own_mark_on_the_hovered_item_and_its_tooltip_sho
 		out[1],
 		json!({
 			"seq": [
-				"junk / Polestar | Marked as junk",
+				"junk / HopHopQuest | Marked as junk",
 				"none / none",
-				"keep / Polestar | Marked to keep",
-				"junk / Polestar | Marked as junk",
-				"keep / Polestar | Marked to keep",
+				"keep / HopHopQuest | Marked to keep",
+				"junk / HopHopQuest | Marked as junk",
+				"keep / HopHopQuest | Marked to keep",
 				"none / none",
 			],
 			"said": true, "kept": true, "cleared": true,
@@ -478,11 +478,11 @@ fn mark_keys_set_or_clear_their_own_mark_on_the_hovered_item_and_its_tooltip_sho
 	);
 	assert_eq!(
 		out[2],
-		json!({ "junk": "Polestar | Marked as junk (CTRL-J clears it)", "keep": "Polestar | Marked to keep (CTRL-K clears it)" }),
+		json!({ "junk": "HopHopQuest | Marked as junk (CTRL-J clears it)", "keep": "HopHopQuest | Marked to keep (CTRL-K clears it)" }),
 		"the tooltip names the bound key that clears the mark"
 	);
 	assert_eq!(out[3], json!({ "off": "none", "quiet": 0 }), "nothing, and nothing said, while marks are off");
-	assert_eq!(out[4], json!({ "hidden": "none", "quiet": 0, "refreshed": 0 }), "nothing while Polestar is hidden");
+	assert_eq!(out[4], json!({ "hidden": "none", "quiet": 0, "refreshed": 0 }), "nothing while HopHopQuest is hidden");
 }
 
 // The Ctrl+Alt click refreshes the hovered item's tooltip too, and a mark set on another item (a chat link) leaves
@@ -504,7 +504,7 @@ fn mark_click_refreshes_the_tooltip_only_when_it_shows_that_item() {
 		emit({ other = other, same = (GameTooltip.refreshes or 0) - before - other, ring = M.Get(5) or "none", line = GameTooltip.lines[#GameTooltip.lines] })
 		"#,
 	);
-	assert_eq!(out[0], json!({ "other": 0, "same": 1, "ring": "junk", "line": "Polestar | Marked as junk" }));
+	assert_eq!(out[0], json!({ "other": 0, "same": 1, "ring": "junk", "line": "HopHopQuest | Marked as junk" }));
 }
 
 // The Ctrl+Alt-click cycles switch under the marks (qol.itemMarksClick, on by default): off, the click marks and

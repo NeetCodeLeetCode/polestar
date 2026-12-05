@@ -207,7 +207,7 @@ local function questButtons()
 	})
 	return buttons
 end
-local label = "Polestar: Start quest guide"
+local label = "HopHopQuest: Start quest guide"
 local start = questButtons()[label]
 start()
 local active = Polestar.Engine.GetGuide().id

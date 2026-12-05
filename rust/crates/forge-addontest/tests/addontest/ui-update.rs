@@ -75,10 +75,10 @@ fn polestar_client_knows_a_newer_release_the_card_shows_10_seconds_after_login_a
 	assert_eq!(out[0], json!({ "early": false }), "not before DELAY");
 	assert_eq!(
 		out[1],
-		json!({ "head": "Polestar update", "title": "Polestar 0.3.7 is out", "line": "You're on 0.3.6.", "how": CLIENT_HOW,
+		json!({ "head": "HopHopQuest update", "title": "HopHopQuest 0.3.7 is out", "line": "You're on 0.3.6.", "how": CLIENT_HOW,
 			"act": "What's new", "later": "Got it" })
 	);
-	assert_eq!(out[2], json!({ "text": "Polestar 0.3.7 is out: you're on 0.3.6.", "link": "Update", "close": true }));
+	assert_eq!(out[2], json!({ "text": "HopHopQuest 0.3.7 is out: you're on 0.3.6.", "link": "Update", "close": true }));
 	assert_eq!(out[3]["shown"], "0.3.7");
 	assert!((0..=2).contains(&out[3]["ago"].as_i64().unwrap()), "marked when it showed: {}", out[3]["ago"]);
 	assert_eq!(out[4], json!({ "again": false, "line": true }));
@@ -125,7 +125,7 @@ fn the_same_or_an_older_release_says_nothing_and_a_fresh_client_check_holds_back
 	// Nothing knows, and this build was first run 30 days ago: the line, no card.
 	let old = run(script, account("", &thirty_days));
 	assert_eq!(old[0]["card"], false);
-	assert_eq!(old[0]["line"], json!({ "text": "This Polestar is 4 weeks old: updates come often, check for a newer one.", "link": "How to update", "close": true }));
+	assert_eq!(old[0]["line"], json!({ "text": "This HopHopQuest is 4 weeks old: updates come often, check for a newer one.", "link": "How to update", "close": true }));
 	// A stale Client check (two weeks) no longer vouches for the build.
 	let stale = run(&format!("client(\"0.3.6\", {{ \"0.3.6\" }}, 14 * 86400){script}"), account("", &thirty_days));
 	assert_eq!(stale[0]["line"]["link"], "How to update");
@@ -155,11 +155,11 @@ fn a_peers_newer_release_shows_the_card_dev_builds_pre_releases_and_made_up_vers
 	assert_eq!(out[3]["ok"], true);
 	assert_eq!(
 		out[3]["card"],
-		json!({ "head": "Polestar update", "title": "Polestar 0.3.7 is out", "line": "You're on 0.3.6.", "how": PLAIN_HOW,
+		json!({ "head": "HopHopQuest update", "title": "HopHopQuest 0.3.7 is out", "line": "You're on 0.3.6.", "how": PLAIN_HOW,
 			"act": "What's new", "later": "Got it" }),
 		"heard during the session: the card then, without the Client's line"
 	);
-	assert_eq!(out[3]["line"]["text"], "Polestar 0.3.7 is out: you're on 0.3.6.");
+	assert_eq!(out[3]["line"]["text"], "HopHopQuest 0.3.7 is out: you're on 0.3.6.");
 	assert_eq!(out[3]["peer"], "0.3.7");
 	// Kept for PEER_DAYS: a week later it no longer counts, and a Client check after it overrules it.
 	let kept = run("stub.login(); stub.advance(11); emit({ card = card() ~= false })", account("", &format!("update = {{ peer = \"0.3.7\", peerAt = {} }}", EPOCH - 2 * DAY)));
@@ -186,8 +186,8 @@ fn two_releases_behind_says_so_cannot_be_closed_and_still_shows_with_the_option_
 		account(off, ""),
 	);
 	assert_eq!(out[0]["line"], "You're on 0.3.6, 2 updates behind: fixes for the quests and arrow issues players report are in the newer versions.");
-	assert_eq!(out[0]["title"], "Polestar 0.3.8 is out");
-	assert_eq!(out[1], json!({ "text": "Polestar 0.3.8 is out: you're on 0.3.6, 2 updates behind.", "link": "Update", "close": false }));
+	assert_eq!(out[0]["title"], "HopHopQuest 0.3.8 is out");
+	assert_eq!(out[1], json!({ "text": "HopHopQuest 0.3.8 is out: you're on 0.3.6, 2 updates behind.", "link": "Update", "close": false }));
 	assert_eq!(out[2], json!({ "line": true }), "not closable two behind");
 	// Shown an hour ago with the option off: not again today; the line stays.
 	let today = run(
@@ -290,7 +290,7 @@ fn whats_new_copies_the_release_notes_link_and_the_lines_update_brings_the_card_
 		emit({ command = card() ~= false })"#,
 		account("", ""),
 	);
-	assert_eq!(out[0], json!({ "title": "Polestar 0.3.7: what's new", "link": "https://github.com/fitzforge/polestar/releases/tag/v0.3.7", "card": true }));
+	assert_eq!(out[0], json!({ "title": "HopHopQuest 0.3.7: what's new", "link": "https://github.com/fitzforge/polestar/releases/tag/v0.3.7", "card": true }));
 	assert_eq!(out[1], json!({ "back": true }));
 	assert_eq!(out[2], json!({ "command": true }));
 }
@@ -309,9 +309,9 @@ fn the_report_window_asks_an_old_polestar_to_update_first_and_its_version_says_o
 		account("", ""),
 	);
 	assert_eq!(out[0]["note"], false);
-	assert!(out[0]["first"].as_str().unwrap().starts_with("Polestar 0.3.6 Beta \u{b7} "), "{}", out[0]["first"]);
-	assert_eq!(out[1]["note"], "You're on an old Polestar (0.3.6): please update first, your problem may already be fixed.");
-	assert!(out[1]["first"].as_str().unwrap().starts_with("Polestar 0.3.6 Beta (outdated: latest 0.3.7) \u{b7} "), "{}", out[1]["first"]);
+	assert!(out[0]["first"].as_str().unwrap().starts_with("HopHopQuest 0.3.6 Beta \u{b7} "), "{}", out[0]["first"]);
+	assert_eq!(out[1]["note"], "You're on an old HopHopQuest (0.3.6): please update first, your problem may already be fixed.");
+	assert!(out[1]["first"].as_str().unwrap().starts_with("HopHopQuest 0.3.6 Beta (outdated: latest 0.3.7) \u{b7} "), "{}", out[1]["first"]);
 }
 
 // The guild hello: Core alone, the party stub's addon channel, a guild.
@@ -363,8 +363,8 @@ fn the_guild_hello_says_the_version_once_a_newer_member_answers_once_and_a_newer
 		emit({ latest = U.Latest() or false, helloAt = PolestarDB.update.helloAt ~= nil })"#,
 		true,
 	);
-	assert_eq!(out[0], json!(["Polestar 1H|0.3.7"]), "once, HELLO_DELAY seconds after login");
-	assert_eq!(out[1], json!(["Polestar 1Y|0.3.7"]));
+	assert_eq!(out[0], json!(["HopHopQuest 1H|0.3.7"]), "once, HELLO_DELAY seconds after login");
+	assert_eq!(out[1], json!(["HopHopQuest 1Y|0.3.7"]));
 	// An empty Lua table is emitted as {}.
 	assert_eq!(out[2], json!({}), "at most one answer per REPLY_GAP");
 	assert_eq!(out[3], json!({}), "Dee already answered with 0.3.7");
@@ -699,7 +699,7 @@ fn a_thousand_mouseovers_at_the_limit_cost_one_comparison_each_and_allocate_noth
 		local gap = collectgarbage("count") - base
 		collectgarbage("restart")
 		local inGap = work
-		-- At the session's limit: the events are gone, so a mouseover reaches nothing of Polestar's.
+		-- At the session's limit: the events are gone, so a mouseover reaches nothing of HopHopQuest's.
 		U.PROBE_SESSION = 1
 		U.Listen()
 		collectgarbage("collect"); collectgarbage("collect")

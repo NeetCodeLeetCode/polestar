@@ -891,6 +891,11 @@ local function escapeTree(t, seen, skip)
 	end
 end
 
+-- A pack's title and notes as the player reads them: in the addon's name (Core/Init.lua, Brand).
+local function shownMeta(key, text)
+	return (key == "title" or key == "notes") and ns.Brand.Text(text) or text
+end
+
 local function newRecord(meta, addon)
 	local r = {
 		id = type(meta.id) == "string" and meta.id or tostring(meta.id),
@@ -902,10 +907,10 @@ local function newRecord(meta, addon)
 		guideCount = 0,
 	}
 	for _, key in ipairs(REQUIRED_META) do
-		if key ~= "addon" and type(meta[key]) == "string" then r[key] = escape(meta[key]) end
+		if key ~= "addon" and type(meta[key]) == "string" then r[key] = escape(shownMeta(key, meta[key])) end
 	end
 	for _, key in ipairs(OPTIONAL_META) do
-		if type(meta[key]) == "string" then r[key] = escape(meta[key]) end
+		if type(meta[key]) == "string" then r[key] = escape(shownMeta(key, meta[key])) end
 	end
 	-- The English of the texts its texts addon translates (GuideTexts.PackText).
 	r.english = { title = type(meta.title) == "string" and meta.title or nil, notes = type(meta.notes) == "string" and meta.notes or nil }
@@ -1654,8 +1659,8 @@ local function relocalise(packId)
 	end
 	for _, r in ipairs(records) do
 		if (packId == nil or r.id == packId) and r.english then
-			if r.english.title then r.title = escape(GuideTexts.PackText(r.id, r.english.title)) end
-			if r.english.notes then r.notes = escape(GuideTexts.PackText(r.id, r.english.notes)) end
+			if r.english.title then r.title = escape(shownMeta("title", GuideTexts.PackText(r.id, r.english.title))) end
+			if r.english.notes then r.notes = escape(shownMeta("notes", GuideTexts.PackText(r.id, r.english.notes))) end
 		end
 	end
 	if changed and loggedIn then ns.Fire("GUIDES_REGISTERED") end

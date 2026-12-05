@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 
 const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
-// Saved variables: an account that has had its Install, a character Polestar knew before Install had a flag,
+// Saved variables: an account that has had its Install, a character HopHopQuest knew before Install had a flag,
 // one that has seen it, one still due.
 const ACCOUNT_SEEN: &str = "PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1 }";
 const ACCOUNT_NEW: &str = "PolestarDB = { schema = 1, settings = {} }";
@@ -218,11 +218,11 @@ fn the_first_page_greets_the_character_by_name_says_what_polestar_does_shows_its
 		Wel.Show()
 		emit({ named = named, line = line, cards = parts, anonymous = title(), ahead = ahead, follow = follow })"#);
 	assert_eq!(out["named"], "Hello, Testchar");
-	assert_eq!(out["anonymous"], "Welcome to Polestar", "without a name");
-	assert_eq!(out["line"], true, "a line on what Polestar does");
+	assert_eq!(out["anonymous"], "Welcome to HopHopQuest", "without a name");
+	assert_eq!(out["line"], true, "a line on what HopHopQuest does");
 	let part = json!({ "shown": true, "title": true, "line": true, "media": true });
 	assert_eq!(out["cards"], json!([part, part, part]), "three parts, each a card with its miniature, title and line");
-	assert_eq!(out["ahead"], "The next pages set Polestar up for how you play. Each choice works at once, and Skip install keeps everything as it is.");
+	assert_eq!(out["ahead"], "The next pages set HopHopQuest up for how you play. Each choice works at once, and Skip install keeps everything as it is.");
 	assert_eq!(
 		out["follow"],
 		json!([true, "The arrow follows the route step you're on; to go to a quest you already have, open it in Lookup.", true]),
@@ -262,7 +262,7 @@ fn the_last_page_names_the_suggested_guide_on_its_painting_for_this_character_le
 	assert_eq!(out["nothing"], "Your first guide");
 	assert_eq!(
 		out["none"],
-		json!({ "title": "Choose your first guide", "facts": "Polestar has no guide to suggest for where you are.",
+		json!({ "title": "Choose your first guide", "facts": "HopHopQuest has no guide to suggest for where you are.",
 			"chip": false, "start": "Choose a guide" })
 	);
 }
@@ -647,7 +647,7 @@ fn the_targeting_page_offers_the_target_button_who_it_targets_its_mark_and_ping_
 	assert_eq!(
 		out["start"],
 		json!({ "title": "Targeting", "button": true, "plate": true, "mark": true, "ping": false, "stage": true, "simple": false, "plateEnabled": false,
-			"note": "No button? The key \"Use the step button\" (Key Bindings, Polestar) targets the same names. Move frames, in Settings, moves the button." }),
+			"note": "No button? The key \"Use the step button\" (Key Bindings, HopHopQuest) targets the same names. Move frames, in Settings, moves the button." }),
 		"their defaults, the preview and the line on the step key and Move frames"
 	);
 	assert_eq!(out["simple"], json!([true, true]), "Simple target button writes qol.targetSimple, and who it targets is the single button's");
@@ -898,13 +898,13 @@ fn the_look_page_lists_the_looks_beside_a_preview_loads_them_only_once_shown_and
 	assert_eq!(out["before"], false, "nothing of the settings' addon before the page shows");
 	assert_eq!(out["title"], "Your look");
 	let names = out["names"].as_array().unwrap();
-	for look in ["Polestar", "Halo", "Hearth", "WoW Forever", "Blizzard", "Classic"] {
+	for look in ["HopHopQuest", "Halo", "Hearth", "WoW Forever", "Blizzard", "Classic"] {
 		assert!(names.contains(&json!(look)), "{look} listed: {names:?}");
 	}
 	assert_eq!(out["loaded"], json!({ "options": true, "card": true, "art": true }), "the settings' skin picker draws the preview");
-	assert_eq!(out["fresh"], json!({ "picked": "Polestar", "preview": "Polestar", "scheme": true, "cards": 3 }), "the house look picked, its schemes offered");
+	assert_eq!(out["fresh"], json!({ "picked": "HopHopQuest", "preview": "HopHopQuest", "scheme": true, "cards": 3 }), "the house look picked, its schemes offered");
 	assert_eq!(out["hover"], json!({ "preview": "Blizzard", "line": true, "skin": "polestar" }), "previewed, not put on");
-	assert_eq!(out["left"], "Polestar", "back to the look in use");
+	assert_eq!(out["left"], "HopHopQuest", "back to the look in use");
 	assert_eq!(
 		out["now"],
 		json!({ "skin": "blizzard", "live": "blizzard", "picked": true, "preview": "Blizzard", "scheme": false, "shown": true }),
@@ -1218,7 +1218,7 @@ fn the_settings_windows_header_has_no_install_button_and_its_search_finds_instal
 		emit({ header = header, found = found, opened = shown() and step() })"#);
 	assert_eq!(out["header"], json!({ "button": false, "inHeader": false }), "no Install in the header");
 	// Install sits on Setup > Profiles' Install & updates card, where a first install and troubleshooting look.
-	let hit = json!({ "title": "Profiles  \u{b7}  Profiles  \u{b7}  Install & updates", "label": "Set Polestar up again" });
+	let hit = json!({ "title": "Profiles  \u{b7}  Profiles  \u{b7}  Install & updates", "label": "Set HopHopQuest up again" });
 	assert_eq!(out["found"], json!({ "install": hit.clone(), "setup": hit.clone(), "wizard": hit.clone(), "first run": hit }));
 	assert_eq!(out["opened"], "1 of 5", "the result opens it, every page");
 }

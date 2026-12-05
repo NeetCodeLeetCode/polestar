@@ -1,9 +1,9 @@
 //! Pause (Core/Init.lua, Core/Pause.lua): one switch per character that makes the guide step aside on the way to a
-//! dungeon and inside it, and resumes by itself once the player is back out alive. It pauses what Polestar shows and
+//! dungeon and inside it, and resumes by itself once the player is back out alive. It pauses what HopHopQuest shows and
 //! steers with, not the Engine, which keeps following the quest log. The arrow drops the Engine's waypoint (a hold
 //! and points the player picks still show), the guide window and what goes with it go, the while-here toast and
 //! chime stay quiet; the step's map pins and the quest automation go too only with their settings. It never writes
-//! ui.shown, nav.arrow or hidden, and it leaves hiding Polestar as it is (hiding leaves it). The arrow on Nav's
+//! ui.shown, nav.arrow or hidden, and it leaves hiding HopHopQuest as it is (hiding leaves it). The arrow on Nav's
 //! harness (tests/lua/stub_nav.lua, as hide-with-guide.rs), the window on the UI harness (tests/lua/stub_ui.lua, as
 //! ui.rs's instance tests), the watcher on the QoL harness's instances and ghost (tests/lua/stub_qol.lua),
 //! automation on Core in the stub world as automation.rs, while-here on the whole addon.
@@ -213,7 +213,7 @@ fn a_command_asking_for_the_arrow_while_paused_says_why_nothing_shows_and_way_st
 			SlashCmdList.POLESTAR(command)
 			local n = 0
 			for i = before + 1, #stub.messages do
-				if stub.messages[i]:find("Polestar is paused: the arrow follows", 1, true) then n = n + 1 end
+				if stub.messages[i]:find("HopHopQuest is paused: the arrow follows", 1, true) then n = n + 1 end
 			end
 			return n
 		end
@@ -254,7 +254,7 @@ local function said(needle)
 	for _, m in ipairs(stub.messages) do if m:find(needle, 1, true) then n = n + 1 end end
 	return n
 end
-local function lastLine() return ((stub.messages[#stub.messages] or ""):gsub("^.-Polestar|r: ", "")) end
+local function lastLine() return ((stub.messages[#stub.messages] or ""):gsub("^.-HopHopQuest|r: ", "")) end
 uistub.setGuide(uistub.elwynn, 3)
 "#;
 
@@ -277,7 +277,7 @@ fn paused_outside_the_window_goes_until_the_player_is_back_out_alive_and_ui_show
 		Polestar.On("GUIDE_SHOWN", function(shown) fired[#fired + 1] = shown end)
 		local before = F:IsShown()
 		Polestar.SetPaused(true, "hand")
-		local armed = { mode = Polestar.Paused(), shown = F:IsShown(), guide = Polestar.GuideShown(), said = said("Polestar is paused: ") }
+		local armed = { mode = Polestar.Paused(), shown = F:IsShown(), guide = Polestar.GuideShown(), said = said("HopHopQuest is paused: ") }
 		enter("party")
 		local inside = { mode = Polestar.Paused(), shown = F:IsShown(), hint = said("hides in dungeons and battlegrounds") }
 		enter(nil)
@@ -289,11 +289,11 @@ fn paused_outside_the_window_goes_until_the_player_is_back_out_alive_and_ui_show
 	.remove(0);
 	assert_eq!(out["before"], true);
 	assert_eq!(out["armed"], json!({ "mode": "armed", "shown": false, "guide": false, "said": 1 }), "armed outside: the window and what goes with it go");
-	assert_eq!(out["notices"], json!([["Polestar is paused", "Type /polestar resume, or open the guide window.", 10]]), "one notice says how to resume");
+	assert_eq!(out["notices"], json!([["HopHopQuest is paused", "Type /polestar resume, or open the guide window.", 10]]), "one notice says how to resume");
 	assert_eq!(out["inside"], json!({ "mode": "inside", "shown": false, "hint": 0 }), "inside: still away, and no instance hint on top");
 	assert_eq!(
 		out["after"],
-		json!({ "mode": false, "shown": true, "guide": true, "saved": false, "line": "Polestar resumed: you are back out of the dungeon." }),
+		json!({ "mode": false, "shown": true, "guide": true, "saved": false, "line": "HopHopQuest resumed: you are back out of the dungeon." }),
 		"out alive: resumed, the window back"
 	);
 	assert_eq!(out["firstFired"], false, "GUIDE_SHOWN as it paused");
@@ -320,7 +320,7 @@ fn asking_for_the_guide_window_resumes_and_shows_it_outside_and_inside() {
 		emit({ outside = outside, inMode = inMode, inside = inside, again = again, show = { mode = Polestar.Paused() or false, shown = F:IsShown() } })"#,
 	)
 	.remove(0);
-	assert_eq!(out["outside"], json!({ "mode": false, "shown": true, "line": "Polestar resumed: the guide window is back." }));
+	assert_eq!(out["outside"], json!({ "mode": false, "shown": true, "line": "HopHopQuest resumed: the guide window is back." }));
 	assert_eq!(out["inMode"], false);
 	assert_eq!(out["inside"], json!({ "mode": false, "shown": true, "stored": true }), "inside, the window opens for the visit");
 	assert_eq!(out["again"], json!({ "mode": "inside", "shown": false }), "paused inside: inside at once");
@@ -349,21 +349,21 @@ fn the_window_menu_and_the_commands_pause_and_resume_and_always_say_what_they_di
 	.remove(0);
 	assert_eq!(out["fromMenu"], "armed");
 	assert!(
-		out["menuLine"].as_str().unwrap().starts_with("Polestar is paused: the arrow and the guide window step aside. It resumes by itself when you leave the dungeon alive."),
+		out["menuLine"].as_str().unwrap().starts_with("HopHopQuest is paused: the arrow and the guide window step aside. It resumes by itself when you leave the dungeon alive."),
 		"{}",
 		out["menuLine"]
 	);
 	let lines = out["lines"].as_array().unwrap();
-	let resumed = "Polestar resumed: the arrow and the guide window are back.";
-	assert_eq!(lines[0], json!(["Polestar is already paused.", "armed"]), "pause on, paused");
+	let resumed = "HopHopQuest resumed: the arrow and the guide window are back.";
+	assert_eq!(lines[0], json!(["HopHopQuest is already paused.", "armed"]), "pause on, paused");
 	assert_eq!(lines[1], json!([resumed, false]), "pause off");
-	assert_eq!(lines[2], json!(["Polestar is not paused.", false]), "pause off, not paused");
-	assert!(lines[3][0].as_str().unwrap().starts_with("Polestar is paused: "), "pause toggles on: {}", lines[3]);
+	assert_eq!(lines[2], json!(["HopHopQuest is not paused.", false]), "pause off, not paused");
+	assert!(lines[3][0].as_str().unwrap().starts_with("HopHopQuest is paused: "), "pause toggles on: {}", lines[3]);
 	assert_eq!(lines[3][1], "armed");
 	assert_eq!(lines[4], json!([resumed, false]), "pause toggles off");
 	assert_eq!(lines[5][1], "armed");
 	assert_eq!(lines[6], json!([resumed, false]), "resume");
-	assert_eq!(lines[7], json!(["Polestar is not paused.", false]), "resume, not paused");
+	assert_eq!(lines[7], json!(["HopHopQuest is not paused.", false]), "resume, not paused");
 }
 
 // A window the player turned off stays off through the pause, and the line does not claim it is back.
@@ -378,7 +378,7 @@ fn a_window_turned_off_stays_off_on_resuming_and_the_line_says_only_that_polesta
 		emit({ shown = F:IsShown(), stored = Polestar.Get("ui.shown"), line = lastLine() })"#,
 	)
 	.remove(0);
-	assert_eq!(out, json!({ "shown": false, "stored": false, "line": "Polestar resumed." }));
+	assert_eq!(out, json!({ "shown": false, "stored": false, "line": "HopHopQuest resumed." }));
 }
 
 // Every other way of asking for the window (a guide picked, a toast's button, the gamepad's focus) sets ui.shown:
@@ -393,7 +393,7 @@ fn turning_ui_shown_on_while_paused_resumes_and_shows_the_window() {
 		emit({ mode = Polestar.Paused() or false, shown = F:IsShown(), line = lastLine() })"#,
 	)
 	.remove(0);
-	assert_eq!(out, json!({ "mode": false, "shown": true, "line": "Polestar resumed: the guide window is back." }));
+	assert_eq!(out, json!({ "mode": false, "shown": true, "line": "HopHopQuest resumed: the guide window is back." }));
 }
 
 #[test]
@@ -443,7 +443,7 @@ fn polestar_dungeons_still_opens_the_journal_and_polestar_pause_toggles_the_paus
 	assert_eq!(out, json!({ "journal": { "opened": 1, "mode": false }, "opened": 1, "mode": "armed" }));
 }
 
-// The key binding: "Pause the guide" in Polestar's own category of the Key Bindings (and on the gamepad's list),
+// The key binding: "Pause the guide" in HopHopQuest's own category of the Key Bindings (and on the gamepad's list),
 // Polestar.Bindings.Pause pausing and resuming.
 #[test]
 fn the_pause_the_guide_key_binding_pauses_and_resumes() {
@@ -465,7 +465,7 @@ fn the_pause_the_guide_key_binding_pauses_and_resumes() {
 	assert!(is_match(&xml, r#"(?s)<Binding name="POLESTAR_PAUSE" category="Polestar">\s*Polestar\.Bindings\.Pause\(\)\s*</Binding>"#), "{xml}");
 }
 
-// Options, Guide, While you play: the Pause switch pauses and resumes, and repaints when Polestar resumes by itself (or by
+// Options, Guide, While you play: the Pause switch pauses and resumes, and repaints when HopHopQuest resumes by itself (or by
 // any other way) while the page is open.
 #[test]
 fn the_options_pause_switch_pauses_and_repaints_when_polestar_resumes_another_way() {
@@ -605,7 +605,7 @@ const TIMER_PRE: &str = r#"
 local function jump(s) stub.now = stub.now + s; stub.runTimers() end
 local function expired(hours)
 	local n = 0
-	local line = ("Paused for %s without a dungeon: Polestar resumed."):format(hours == 1 and "1 hour" or ((hours or 2) .. " hours"))
+	local line = ("Paused for %s without a dungeon: HopHopQuest resumed."):format(hours == 1 and "1 hour" or ((hours or 2) .. " hours"))
 	for _, m in ipairs(stub.messages) do if m:find(line, 1, true) then n = n + 1 end end
 	return n
 end
@@ -774,7 +774,7 @@ const AUTO_MAP: &str = r#"w = stub.world; w.addMap(1429, { name = "Elwynn Forest
 
 const AUTO_CALLS: &str = r#"local c = {}; for i, x in ipairs(w.calls) do c[i] = table.concat({ tostring(x[1]), tostring(x[2]), tostring(x[3]) }, " ") end"#;
 
-// The calls Polestar made at `action` (a quest window), paused or not and "No quest automation while paused" on or not.
+// The calls HopHopQuest made at `action` (a quest window), paused or not and "No quest automation while paused" on or not.
 fn automation(mode: bool, pause: bool, before: &str, action: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
@@ -848,7 +848,7 @@ fn no_quest_automation_while_paused_also_holds_back_the_reward_auto_pick() {
 	assert_eq!(out, json!({ "paused": 1, "held": 1, "taken": [2, 2] }), "paused alone picks; with the setting it waits; resumed it picks again");
 }
 
-// The flight master (QoL/Flight.lua, #2945): with "No quest automation while paused" on, a paused Polestar neither
+// The flight master (QoL/Flight.lua, #2945): with "No quest automation while paused" on, a paused HopHopQuest neither
 // opens the flight map from the gossip (qol.flightAutoOpen, nor qol.skipGossip's pick when the taxi option is the
 // only one) nor takes the route's flight as it opens (qol.flightAutoTake); the player picks both. On the QoL
 // harness, as qol.rs's flight tests.
@@ -867,7 +867,7 @@ fn no_quest_automation_while_paused_also_holds_back_the_flight_master_s_map_and_
 			for _, c in ipairs(q.calls) do if c[1] == name then n = n + 1 end end
 			return n
 		end
-		-- One visit: the gossip, then the map (opened by Polestar or by the player), then away.
+		-- One visit: the gossip, then the map (opened by HopHopQuest or by the player), then away.
 		local function visit(options)
 			q.calls = {}
 			q.openGossip(1, { options = options })

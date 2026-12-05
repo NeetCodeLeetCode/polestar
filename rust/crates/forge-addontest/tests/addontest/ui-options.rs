@@ -254,7 +254,7 @@ fn integrations_lists_questie_only_when_it_is_installed_or_loaded_else_says_none
 	};
 	assert_eq!(values, Vec::<Value>::new());
 	assert_eq!(none["empty"], true);
-	assert_eq!(none["line"], "None of the addons Polestar works with is installed.");
+	assert_eq!(none["line"], "None of the addons HopHopQuest works with is installed.");
 	assert_eq!(none["toggle"], false);
 
 	let loaded = run(&format!("stub.addonsLoaded.Questie = true\n{SHOW}"));
@@ -264,7 +264,7 @@ fn integrations_lists_questie_only_when_it_is_installed_or_loaded_else_says_none
 	assert_eq!(loaded["toggle"], true);
 	assert_eq!(loaded["on"], false, "planned turn-ins stay off until the player turns them on");
 
-	// Installed and enabled but loading after Polestar counts too.
+	// Installed and enabled but loading after HopHopQuest counts too.
 	let installed = run(&(r#"
 		table.insert(stub.addons, { name = "Questie" })
 		function C_AddOns.DoesAddOnExist(name) return name == "Questie" end
@@ -625,7 +625,7 @@ fn recorder_page_not_installed_then_live_counts_and_a_stop_control() {
 	let missing = run(r#"
 		UI.ShowOptions("recorder")
 		emit({ text = O.view.Refresh and select(1, (function() for _, r in ipairs({ O.view:GetRegions() }) do if r.text and r.text:find("not loaded") then return r.text end end end)()) })"#);
-	assert!(is_match(text(&missing["text"]), r"The Polestar Recorder addon is not loaded"));
+	assert!(is_match(text(&missing["text"]), r"The HopHopQuest Recorder addon is not loaded"));
 	let out = run(r#"
 		stub.addonsLoaded.Polestar_Recorder = true
 		PolestarRecorderDB = { schema = 2, enabled = true, install = "k3j9x0q2m7ab", seq = 9, acked = 7, chunks = { [8] = ("x"):rep(1024), [9] = ("x"):rep(2048) } }
@@ -854,9 +854,9 @@ fn switching_the_font_lays_the_page_out_again_a_label_that_no_longer_fits_is_cut
 fn a_blizzard_settings_category_opens_the_options_window() {
 	let out = run(r#"
 		local cat
-		for _, c in ipairs(Settings.categories) do if c.name == "Polestar" then cat = c end end
+		for _, c in ipairs(Settings.categories) do if c.name == "HopHopQuest" then cat = c end end
 		local open
-		for _, child in ipairs(cat.frame.children) do if type(child.Label) == "table" and child.Label:GetText() == "Open Polestar settings" then open = child end end
+		for _, child in ipairs(cat.frame.children) do if type(child.Label) == "table" and child.Label:GetText() == "Open HopHopQuest settings" then open = child end end
 		open:Click()
 		emit({ registered = cat ~= nil, opened = PolestarOptions:IsShown() })"#);
 	assert_eq!(out, json!({ "registered": true, "opened": true }));
@@ -870,7 +870,7 @@ fn a_blizzard_settings_category_opens_the_options_window() {
 fn the_blizzard_settings_canvas_runs_no_show_or_hide_script_of_ours() {
 	let out = run(r#"
 		local cat
-		for _, c in ipairs(Settings.categories) do if c.name == "Polestar" then cat = c end end
+		for _, c in ipairs(Settings.categories) do if c.name == "HopHopQuest" then cat = c end end
 		local frames, found = 0, {}
 		local function walk(f, path)
 			frames = frames + 1
@@ -892,9 +892,9 @@ fn in_combat_the_settings_canvas_button_leaves_the_protected_game_panel_alone() 
 		SettingsPanel = CreateFrame("Frame", "SettingsPanel", UIParent)
 		HideUIPanel = function(f) hidden = hidden + 1; f:Hide() end
 		local cat
-		for _, c in ipairs(Settings.categories) do if c.name == "Polestar" then cat = c end end
+		for _, c in ipairs(Settings.categories) do if c.name == "HopHopQuest" then cat = c end end
 		local open
-		for _, child in ipairs(cat.frame.children) do if type(child.Label) == "table" and child.Label:GetText() == "Open Polestar settings" then open = child end end
+		for _, child in ipairs(cat.frame.children) do if type(child.Label) == "table" and child.Label:GetText() == "Open HopHopQuest settings" then open = child end end
 		stub.inCombat = true
 		open:Click()
 		local inCombat = { hidden = hidden, opened = PolestarOptions:IsShown(), hint = #stub.messages > 0 }
@@ -917,9 +917,9 @@ fn with_the_gamepad_interface_the_settings_canvas_button_leaves_the_game_panel_a
 		SettingsPanel = CreateFrame("Frame", "SettingsPanel", UIParent)
 		HideUIPanel = function(f) hidden = hidden + 1; f:Hide() end
 		local cat
-		for _, c in ipairs(Settings.categories) do if c.name == "Polestar" then cat = c end end
+		for _, c in ipairs(Settings.categories) do if c.name == "HopHopQuest" then cat = c end end
 		local open
-		for _, child in ipairs(cat.frame.children) do if type(child.Label) == "table" and child.Label:GetText() == "Open Polestar settings" then open = child end end
+		for _, child in ipairs(cat.frame.children) do if type(child.Label) == "table" and child.Label:GetText() == "Open HopHopQuest settings" then open = child end end
 		open:Click()
 		emit({ hidden = hidden, opened = PolestarOptions:IsShown(), hint = stub.messages[#stub.messages] })"#,
 		"",
@@ -928,7 +928,7 @@ fn with_the_gamepad_interface_the_settings_canvas_button_leaves_the_game_panel_a
 	);
 	assert_eq!(out["hidden"], 0);
 	assert_eq!(out["opened"], true);
-	assert!(is_match(text(&out["hint"]), r"Close the game menu to see Polestar's settings\.$"));
+	assert!(is_match(text(&out["hint"]), r"Close the game menu to see HopHopQuest's settings\.$"));
 }
 
 #[test]
@@ -1380,7 +1380,7 @@ fn search_forgives_joined_words_typos_prefixes_and_synonyms_and_puts_the_best_ma
 	assert_eq!(out["hyphen"]["key"], "qol.fastLoot");
 	assert_eq!(out["typo"]["key"], "behavior.autoAccept", "\"acept\" is one letter off");
 	assert_eq!(out["prefixes"]["key"], "behavior.autoAccept", "\"acc\" starts accept, \"quest\" quests");
-	// What changes Polestar's frame cost: the walking paths and route planning first, then Reduce motion; never the
+	// What changes HopHopQuest's frame cost: the walking paths and route planning first, then Reduce motion; never the
 	// Quest database, and no three-letter word matches inside another ("lag" in "flag").
 	for (q, v) in out["perf"].as_object().unwrap() {
 		// "Skip slow quests" says "slow" in its label and is about quests, not frame cost.
@@ -1530,7 +1530,7 @@ const QUESTIONS: &[(&str, &str)] = &[
 	("how do I hide the arrow", "nav.arrow"),
 	("where is the arrow size", "nav.arrowScale"),
 	("why does it close quest windows", "behavior.closeSkipped"),
-	// Polestar has no one switch for every sound: each of its sound switches is an answer.
+	// HopHopQuest has no one switch for every sound: each of its sound switches is an answer.
 	("can I turn off sounds", "nav.arrivalSound|behavior.whileHereSound|nav.alertSound|rares.sound|ui.classCardSound"),
 	("how do I stop auto accepting quests?", "behavior.autoAccept"),
 	("how do I make the arrow bigger?", "nav.arrowScale"),
@@ -1560,7 +1560,7 @@ const QUESTIONS: &[(&str, &str)] = &[
 	("where can I set trainer reminders", "behavior.trainReminder"),
 	("show me the quest levels", "qol.questLevels"),
 	("I don't want it to turn in quests", "behavior.autoTurnin"),
-	// Every Polestar window's text size, before the toasts' and trackers' own of the same label.
+	// Every HopHopQuest window's text size, before the toasts' and trackers' own of the same label.
 	("text size", "ui.textSize"),
 	("where is the text size?", "ui.textSize"),
 ];
@@ -1792,7 +1792,7 @@ fn typing_in_the_search_box_opens_a_dropdown_under_it_with_the_best_settings_in_
 		),
 	);
 	assert_eq!(out["shown"], true, "the list opens as they type");
-	assert_eq!(out["parent"], true, "under Polestar's own window, never a game frame");
+	assert_eq!(out["parent"], true, "under HopHopQuest's own window, never a game frame");
 	assert_eq!(out["strata"], "DIALOG", "over the page");
 	assert_eq!(out["anchor"], json!(["TOPRIGHT", true, "BOTTOMRIGHT"]), "right under the box");
 	assert_eq!(out["wide"], true);
@@ -2950,7 +2950,7 @@ fn a_preview_hotspot_opens_its_setting_s_row_and_the_one_time_hint_goes_on_the_f
 // Every page and tab, Guiding and Setup as the Look pages, at defaults, keeps the window's layout rules: no shown
 // section with fewer than two rows (but those the journey order keeps to one, ONE_ROW), no half with two switches or two swatches inline, no tab whose every row is off,
 // no slider value (at its default, least and most) wider than its box. Integrations is a section
-// per addon Polestar works with, shown while that addon is installed: one row is that addon's. Custom pages
+// per addon HopHopQuest works with, shown while that addon is installed: one row is that addon's. Custom pages
 // (Profiles, Community guides, Guiding Stars, Recorder, About) lay out their own parts.
 #[test]
 fn every_page_keeps_the_layout_rules_at_defaults() {
@@ -3112,7 +3112,7 @@ fn color_picker_opened_from_cog_raises_strata_and_restores_on_hide() {
 		controls["fakecog.pinColor"]:Click("LeftButton")
 		local secondStrata = ColorPickerFrame:GetFrameStrata()
 
-		-- Clicking the catcher closes the popup and Polestar's open picker, restoring strata
+		-- Clicking the catcher closes the popup and HopHopQuest's open picker, restoring strata
 		more.Catcher:Click()
 		local moreClosed = not more:IsShown()
 		local pickerClosed = not ColorPickerFrame:IsShown()
@@ -3140,13 +3140,13 @@ fn color_picker_opened_from_cog_raises_strata_and_restores_on_hide() {
 	assert_eq!(out["pickerLevel"], 15, "picker level is raised above popup and catcher");
 	assert_eq!(out["secondStrata"], "FULLSCREEN_DIALOG", "second swatch keeps raised strata");
 	assert_eq!(out["moreClosed"], true, "clicking catcher closes popup");
-	assert_eq!(out["pickerClosed"], true, "closing popup closes Polestar's open picker");
+	assert_eq!(out["pickerClosed"], true, "closing popup closes HopHopQuest's open picker");
 	assert_eq!(out["restoredStrata"], out["defaultStrata"], "strata restored on close");
 	assert_eq!(out["restoredLevel"], out["defaultLevel"], "frame level restored on close");
 	assert_eq!(out["externalLeft"], true, "closing popup does not close another addon's picker");
 }
 
-// #3643: Setup > General > Language: Follow the game (the default), English, then every language Polestar ships, each
+// #3643: Setup > General > Language: Follow the game (the default), English, then every language HopHopQuest ships, each
 // named in the language shown now. A pick is kept account-wide (PolestarLanguage, Core/Locale.lua) and asks for a
 // /reload: Reload UI reloads, Later keeps the choice for the next one. Picking the language in use asks nothing;
 // right-click (Reset) follows the game again.

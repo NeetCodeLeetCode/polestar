@@ -1,15 +1,15 @@
-//! Hiding Polestar (the minimap button's click, the addon compartment, the POLESTAR_HIDE binding, /polestar
-//! hide): one state per character (PolestarCharDB.hidden) under which nothing of Polestar shows and its sounds
+//! Hiding HopHopQuest (the minimap button's click, the addon compartment, the POLESTAR_HIDE binding, /polestar
+//! hide): one state per character (PolestarCharDB.hidden) under which nothing of HopHopQuest shows and its sounds
 //! are silent while the engine runs on; "Keep the arrow when hidden" (PolestarCharDB.hideKeepsArrow) leaves the
-//! arrow, its travel button and its arrival chime. docs/ARCHITECTURE.md, "Hiding Polestar".
+//! arrow, its travel button and its arrival chime. docs/ARCHITECTURE.md, "Hiding HopHopQuest".
 //!
 //! The runtime tests load the whole addon on the stub world with two pieces of the client the stub leaves out
 //! by default: the OnShow / OnHide cascade when a parent shows or hides (stub.cascadeVisibility), and combat
 //! lockdown on protected frames (a secure frame, a frame holding one, or a frame one is anchored to), which
 //! raises on any change to them in combat. Every frame addon code makes is recorded with its file and line, so
 //! "nothing draws" is checked over every frame, not a list kept by hand. The static tests are the registry:
-//! every frame Polestar makes on the game's UI, every sound it plays and every entry it adds to the game's
-//! menus is listed here with how it goes when Polestar hides; a new one fails until it does.
+//! every frame HopHopQuest makes on the game's UI, every sound it plays and every entry it adds to the game's
+//! menus is listed here with how it goes when HopHopQuest hides; a new one fails until it does.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -83,7 +83,7 @@ function fight(on)
 		stub.fire("PLAYER_REGEN_ENABLED")
 	end
 end
--- The tickers that ran while Polestar was hidden, by the addon line that made them.
+-- The tickers that ran while HopHopQuest was hidden, by the addon line that made them.
 tickedHidden = {}
 local newTicker = C_Timer.NewTicker
 function C_Timer.NewTicker(seconds, fn, n)
@@ -219,23 +219,23 @@ fn hiding_polestar_hides_every_surface_and_showing_it_brings_each_back_as_it_was
 		})"#,
 	)
 	.remove(0);
-	assert!(out["shown"].as_u64().unwrap() > 10, "the scene draws a good part of Polestar: {out}");
+	assert!(out["shown"].as_u64().unwrap() > 10, "the scene draws a good part of HopHopQuest: {out}");
 	for site in strings(&out["hidden"]) {
-		assert!(is_match(&site, r"^Polestar/(Maps/MinimapButton|UI/Launcher)\.lua:"), "{site} still draws while Polestar is hidden: {out}");
+		assert!(is_match(&site, r"^Polestar/(Maps/MinimapButton|UI/Launcher)\.lua:"), "{site} still draws while HopHopQuest is hidden: {out}");
 	}
 	assert!(strings(&out["hidden"]).iter().any(|s| s.starts_with("Polestar/Maps/MinimapButton.lua")), "the minimap button stays: {out}");
 	assert!(strings(&out["hidden"]).iter().any(|s| s.starts_with("Polestar/UI/Launcher.lua")), "the floating button stays: {out}");
-	assert!(strings(&out["ticking"]).is_empty() && out["ticking"].as_object().is_none_or(|o| o.is_empty()), "no frame of Polestar's runs an OnUpdate while it is hidden: {out}");
+	assert!(strings(&out["ticking"]).is_empty() && out["ticking"].as_object().is_none_or(|o| o.is_empty()), "no frame of HopHopQuest's runs an OnUpdate while it is hidden: {out}");
 	// What may tick while hidden: the engine's arrival poll, Nav's once-a-second tick (the travel planner and the
 	// walking engine) and the transports' sampler; nothing that draws.
 	for site in strings(&out["ticked"]) {
-		assert!(["Polestar/Core/Engine.lua", "Polestar/Nav/Nav.lua", "Polestar/Nav/Transit.lua"].contains(&site.as_str()), "{site} ticks while Polestar is hidden");
+		assert!(["Polestar/Core/Engine.lua", "Polestar/Nav/Nav.lua", "Polestar/Nav/Transit.lua"].contains(&site.as_str()), "{site} ticks while HopHopQuest is hidden");
 	}
 	assert!(strings(&out["changed"]).is_empty() && out["changed"].as_object().is_none_or(|o| o.is_empty()), "every frame is back as it was: {out}");
 	assert_eq!(out["options"], true, "the window the player opened is open again");
 	assert_eq!(out["welcome"], false, "the one they closed stays closed");
 	assert_eq!((out["guide"].clone(), out["arrow"].clone(), out["target"].clone()), (json!(true), json!(true), json!(true)));
-	assert_eq!(out["toasts"], json!([false, false]), "the alerts up as Polestar hid are not kept for after");
+	assert_eq!(out["toasts"], json!([false, false]), "the alerts up as HopHopQuest hid are not kept for after");
 }
 
 #[test]
@@ -252,7 +252,7 @@ fn a_hidden_polestar_stays_hidden_after_a_reload_and_its_buttons_look_off() {
 		P.ToggleHidden()
 		emit(look())"#,
 	);
-	assert_eq!(out[0], json!([true, false, false, false, true, true, true]), "hidden from the start: no flash of Polestar, the button greyed");
+	assert_eq!(out[0], json!([true, false, false, false, true, true, true]), "hidden from the start: no flash of HopHopQuest, the button greyed");
 	assert_eq!(out[1], json!([false, true, true, true, false, false, false]));
 	assert_eq!(out[2], json!([true, false, false, false, true, true, true]), "and saved again for the next reload");
 }
@@ -287,7 +287,7 @@ fn in_a_fight_hiding_takes_the_rest_at_once_and_the_secure_buttons_when_it_ends_
 }
 
 // The target list (the default beside the target button): its rows are secure, so like the button they go and come
-// back once a fight ends; the Polestar mark beside them goes and comes with them.
+// back once a fight ends; the HopHopQuest mark beside them goes and comes with them.
 #[test]
 fn the_target_list_s_rows_and_mark_hide_with_polestar_the_rows_out_of_combat_with_nothing_blocked() {
 	let out = run(
@@ -349,22 +349,22 @@ fn the_minimap_button_the_compartment_the_key_and_polestar_hide_each_toggle_it()
 	)
 	.remove(0);
 	assert_eq!(out["seen"], json!([true, false, true, false, true, false, true, false]));
-	assert!(is_match(out["told"].as_str().unwrap(), r"Polestar is hidden: /polestar hide or the minimap button shows it again\."), "{out}");
-	assert_eq!(out["hiddenTip"], "Polestar is hidden: click to show");
-	assert_eq!(out["shownTip"], "Click: hide Polestar");
-	assert_eq!(out["label"], "Hide/show Polestar");
-	// The key binding, in Polestar's own category of the Key Bindings, right after the window's toggle.
+	assert!(is_match(out["told"].as_str().unwrap(), r"HopHopQuest is hidden: /polestar hide or the minimap button shows it again\."), "{out}");
+	assert_eq!(out["hiddenTip"], "HopHopQuest is hidden: click to show");
+	assert_eq!(out["shownTip"], "Click: hide HopHopQuest");
+	assert_eq!(out["label"], "Hide/show HopHopQuest");
+	// The key binding, in HopHopQuest's own category of the Key Bindings, right after the window's toggle.
 	let xml = std::fs::read_to_string(addons_dir().join("Polestar/Bindings.xml")).unwrap();
 	assert!(
 		is_match(
 			&xml,
-			r#"(?s)<Binding name="POLESTAR_TOGGLE"[^>]*>\s*Polestar\.Bindings\.Toggle\(\)\s*</Binding>\s*<Binding name="POLESTAR_HIDE" category="Polestar"[^>]*>\s*Polestar\.Bindings\.Hide\(\)\s*</Binding>"#
+			r#"(?s)<Binding name="POLESTAR_TOGGLE"[^>]*>\s*Polestar\.Bindings\.Toggle\(\)\s*</Binding>\s*<Binding name="POLESTAR_HIDE" category="HopHopQuest"[^>]*>\s*Polestar\.Bindings\.Hide\(\)\s*</Binding>"#
 		),
 		"{xml}"
 	);
 }
 
-// While hidden, the guide window's toggle (its key, /polestar, the menu's Guide window) brings Polestar back
+// While hidden, the guide window's toggle (its key, /polestar, the menu's Guide window) brings HopHopQuest back
 // with the window on; a command that shows something brings it back first; one that only prints does not.
 #[test]
 fn asking_for_the_guide_window_or_a_polestar_window_brings_polestar_back() {
@@ -394,7 +394,7 @@ fn while_hidden_polestar_plays_no_sound_shows_no_tooltip_line_and_keeps_no_alert
 		r#"
 		P.Set("behavior.whileHereSound", true)
 		P.Set("rares.sound", true)
-		P.Hooks.ItemLines("test", function(tooltip) P.Hooks.AddLine(tooltip, "Polestar line") end)
+		P.Hooks.ItemLines("test", function(tooltip) P.Hooks.AddLine(tooltip, "HopHopQuest line") end)
 		local function sounds()
 			local before = #stub.sounds
 			P.Rares.PlaySound()
@@ -404,7 +404,7 @@ fn while_hidden_polestar_plays_no_sound_shows_no_tooltip_line_and_keeps_no_alert
 			P.PlaySoundFile("Sound\\Test.ogg", "Master")
 			return #stub.sounds - before
 		end
-		-- The lines Polestar's modules add to an item's tooltip (the stub's tooltip counts no lines itself).
+		-- The lines HopHopQuest's modules add to an item's tooltip (the stub's tooltip counts no lines itself).
 		local function lines()
 			GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
 			P.Hooks.OnItemTooltip(GameTooltip, { id = 25 })
@@ -425,9 +425,9 @@ fn while_hidden_polestar_plays_no_sound_shows_no_tooltip_line_and_keeps_no_alert
 		emit(seen)"#,
 	)
 	.remove(0);
-	assert_eq!(out["shown"], json!([5, 1]), "five sounds and a tooltip line with Polestar shown");
+	assert_eq!(out["shown"], json!([5, 1]), "five sounds and a tooltip line with HopHopQuest shown");
 	assert_eq!(out["hidden"], json!([0, 0]), "none while hidden");
-	assert_eq!(out["after"], json!([false, false, false]), "no alert waits to pop up when Polestar is back");
+	assert_eq!(out["after"], json!([false, false, false]), "no alert waits to pop up when HopHopQuest is back");
 }
 
 // The arrow's own surfaces: the arrow, its travel button (the route's Hearthstone) and its arrival chime, on
@@ -483,7 +483,7 @@ fn keep_the_arrow_when_hidden_keeps_the_arrow_its_travel_button_and_chime_and_ta
 		Polestar.PlaySound(8959, "Master")
 		emit({ quiet, kept, #stub.sounds })"#,
 	);
-	assert_eq!(out[0], json!([true, true, true]), "the travel button and the arrow, Polestar shown");
+	assert_eq!(out[0], json!([true, true, true]), "the travel button and the arrow, HopHopQuest shown");
 	assert_eq!(out[1], json!([false, false, false]), "hidden: both go");
 	assert_eq!(out[2], json!([[true, true, true], true]), "Keep the arrow when hidden, while hidden: both back at once, saved for the character");
 	assert_eq!(out[3], json!([false, false, false]), "turned off while hidden: gone again at once");
@@ -492,8 +492,8 @@ fn keep_the_arrow_when_hidden_keeps_the_arrow_its_travel_button_and_chime_and_ta
 }
 
 // The right-click menu of the minimap and floating buttons: the guide window first, the arrow (nav.arrow, the
-// one arrow setting), hiding Polestar, then right under it whether hiding keeps the arrow, and Pause
-// (pause.rs); then the windows, which bring a hidden Polestar back.
+// one arrow setting), hiding HopHopQuest, then right under it whether hiding keeps the arrow, and Pause
+// (pause.rs); then the windows, which bring a hidden HopHopQuest back.
 #[test]
 fn the_menu_toggles_the_window_the_arrow_hiding_and_whether_hiding_keeps_the_arrow() {
 	let out = run(
@@ -519,7 +519,7 @@ fn the_menu_toggles_the_window_the_arrow_hiding_and_whether_hiding_keeps_the_arr
 		local seen = { items() }
 		click("Keep the arrow when hidden")
 		seen[#seen + 1] = { P.HideKeepsArrow(), P.CharState().hideKeepsArrow == true }
-		click("Hide Polestar")
+		click("Hide HopHopQuest")
 		seen[#seen + 1] = items()
 		click("Hide arrow")
 		seen[#seen + 1] = { P.Get("nav.arrow") == true, PolestarNavArrow:IsShown() }
@@ -530,20 +530,20 @@ fn the_menu_toggles_the_window_the_arrow_hiding_and_whether_hiding_keeps_the_arr
 		emit(seen)"#,
 	)
 	.remove(0);
-	assert_eq!(out[0], json!(["[x] Guide window", "Hide arrow", "Hide Polestar", "Keep the arrow when hidden", "Pause", "Guides", "Lookup", "Settings", "Report a problem"]));
+	assert_eq!(out[0], json!(["[x] Guide window", "Hide arrow", "Hide HopHopQuest", "Keep the arrow when hidden", "Pause", "Guides", "Lookup", "Settings", "Report a problem"]));
 	assert_eq!(out[1], json!([true, true]), "checked, and saved for the character");
-	assert_eq!(out[2], json!(["Guide window", "Hide arrow", "Show Polestar", "[x] Keep the arrow when hidden", "Pause", "Guides", "Lookup", "Settings", "Report a problem"]));
+	assert_eq!(out[2], json!(["Guide window", "Hide arrow", "Show HopHopQuest", "[x] Keep the arrow when hidden", "Pause", "Guides", "Lookup", "Settings", "Report a problem"]));
 	assert_eq!(out[3], json!([false, false]), "the arrow off (nav.arrow) while hidden and kept");
-	assert_eq!(out[4], json!([true, true, true]), "and on again: the kept arrow shows, Polestar still hidden");
-	assert_eq!(out[5], json!([false, true]), "a window from the menu brings Polestar back");
+	assert_eq!(out[4], json!([true, true, true]), "and on again: the kept arrow shows, HopHopQuest still hidden");
+	assert_eq!(out[5], json!([false, true]), "a window from the menu brings HopHopQuest back");
 }
 
 // ------------------------------------------------------------------------------------------------------------
-// The registry: what Polestar puts on the game's UI, and how each goes when Polestar hides.
+// The registry: what HopHopQuest puts on the game's UI, and how each goes when HopHopQuest hides.
 // ------------------------------------------------------------------------------------------------------------
 
 // (file, parent, lines, a word the file must hold: its hidden gate, how it goes)
-// Every frame made on UIParent outside Polestar's layer (Polestar.UIParent), on the minimap, or under one of the
+// Every frame made on UIParent outside HopHopQuest's layer (Polestar.UIParent), on the minimap, or under one of the
 // game's frames. Frames made on Polestar.UIParent hide with the layer, and frames under a map view's frame
 // (view.frame, Nav/MapCanvas.lua) with that view: they need no listing.
 const SURFACES: &[(&str, &str, usize, &str, &str)] = &[
@@ -555,10 +555,10 @@ const SURFACES: &[(&str, &str, usize, &str, &str)] = &[
 		"UIParent",
 		5,
 		"GuideShown",
-		"the quest item, Hearthstone, target, rare and bag buttons, their holder, the step key, the target list's rows (secure) and its Polestar mark: with ns.GuideShown, changed out of combat; the step key draws nothing",
+		"the quest item, Hearthstone, target, rare and bag buttons, their holder, the step key, the target list's rows (secure) and its HopHopQuest mark: with ns.GuideShown, changed out of combat; the step key draws nothing",
 	),
 	("Polestar/Rares/Toast.lua", "UIParent", 1, "POLESTAR_HIDDEN", "the rare card's secure Target button: let go of with the card"),
-	("Polestar/Quests/KillMark.lua", "UIParent", 1, "POLESTAR_HIDDEN", "the skull beside the cursor on a quest kill target: hidden while Polestar is"),
+	("Polestar/Quests/KillMark.lua", "UIParent", 1, "POLESTAR_HIDDEN", "the skull beside the cursor on a quest kill target: hidden while HopHopQuest is"),
 	("Polestar/UI/NameTargets.lua", "UIParent", 1, "POLESTAR_HIDDEN", "the guide's clickable names (secure): hidden with the window, out of combat (in a fight their driver hides them)"),
 	(
 		"Polestar/UI/RowItems.lua",
@@ -574,10 +574,10 @@ const SURFACES: &[(&str, &str, usize, &str, &str)] = &[
 		"POLESTAR_HIDDEN",
 		"the profession window's Open <Profession> button's holder (secure): hidden with its row, out of combat (in a fight its driver hides it)",
 	),
-	("Polestar/Theme/Widgets.lua", "UIParent", 2, "POLESTAR_HIDDEN", "the menu and its click-catcher: the ways back open it; one open as Polestar hides closes"),
+	("Polestar/Theme/Widgets.lua", "UIParent", 2, "POLESTAR_HIDDEN", "the menu and its click-catcher: the ways back open it; one open as HopHopQuest hides closes"),
 	("Polestar/UI/GuideFrameKindCraft.lua", "UIParent", 1, "secure:Hide()", "the profession card's Open button (secure): over the card out of combat, hidden with it"),
 	("Polestar/UI/Launcher.lua", "UIParent", 1, "PaintHidden", "the floating button: a way back, dimmed"),
-	("Polestar/UI/GameMenu.lua", "UIParent", 3, "SetHidden", "the game menu's Polestar button: a way back, in the game's own menu"),
+	("Polestar/UI/GameMenu.lua", "UIParent", 3, "SetHidden", "the game menu's HopHopQuest button: a way back, in the game's own menu"),
 	(
 		"Polestar/UI/Gamepad.lua",
 		"UIParent",
@@ -595,8 +595,8 @@ const SURFACES: &[(&str, &str, usize, &str, &str)] = &[
 	("Polestar/Maps/MobMarkers.lua", "legend", 1, "GuideShown", "the legend's rows: with the legend"),
 	("Polestar/Maps/MobMarkers.lua", "r", 1, "GuideShown", "a legend row's chevron: with its row"),
 	("Polestar/Maps/RouteLines.lua", "mm", 1, "Hidden", "its driver, under the line's frame"),
-	("Polestar/Nav/MapCanvas.lua", "canvas", 1, "POLESTAR_HIDDEN", "a map's view frame, every map drawing's parent: hidden while Polestar is"),
-	("Polestar/Nav/MapCanvas.lua", "c", 1, "drop", "the frame on OpenMap's own view: hidden with the world map's view (so while Polestar is)"),
+	("Polestar/Nav/MapCanvas.lua", "canvas", 1, "POLESTAR_HIDDEN", "a map's view frame, every map drawing's parent: hidden while HopHopQuest is"),
+	("Polestar/Nav/MapCanvas.lua", "c", 1, "drop", "the frame on OpenMap's own view: hidden with the world map's view (so while HopHopQuest is)"),
 	("Polestar/Maps/WorldMap.lua", "owner", 1, "Hidden", "the world map's info bar: off while hidden"),
 	("Polestar/QoL/XPMark.lua", "bar", 1, "Hidden", "the guide level on the XP bar: off while hidden"),
 	("Polestar/QoL/QuestXP.lua", "bar", 1, "Hidden", "the completed quest XP overlay: off while hidden"),
@@ -608,7 +608,7 @@ const SURFACES: &[(&str, &str, usize, &str, &str)] = &[
 	("Polestar/Talents/Overlay.lua", "m", 2, "Hidden", "their ring and badge, under the mark"),
 ];
 
-// Marks Polestar puts on the game's frames without a frame of their own (textures on the game's buttons,
+// Marks HopHopQuest puts on the game's frames without a frame of their own (textures on the game's buttons,
 // menu entries, nameplate icons, text it changes): each file asks Polestar.Hidden().
 const MARKS: &[(&str, &str)] = &[
 	("Polestar/Core/Hooks.lua", "every tooltip line of every module, and modified item clicks"),
@@ -644,7 +644,7 @@ fn lua_files(dir: &Path) -> Vec<PathBuf> {
 	out
 }
 
-// Polestar's own files (addon/Polestar), relative to addon/, with their code (comments dropped), line by line.
+// HopHopQuest's own files (addon/Polestar), relative to addon/, with their code (comments dropped), line by line.
 fn polestar_code() -> Vec<(String, Vec<String>)> {
 	let addons = addons_dir();
 	let comment = regex::Regex::new(r"(^|\s)--.*$").unwrap();
@@ -661,7 +661,7 @@ fn polestar_code() -> Vec<(String, Vec<String>)> {
 #[test]
 fn every_frame_polestar_makes_on_the_game_s_ui_hides_with_polestar_and_is_listed() {
 	// CreateFrame(kind, name, UIParent ...) and Polestar.CreateFrameUnder(kind, name, <parent> ...): a parent
-	// that is the game's, or under it, not Polestar's layer or a map view's frame.
+	// that is the game's, or under it, not HopHopQuest's layer or a map view's frame.
 	let on_ui = regex::Regex::new(r#"\bCreateFrame\(\s*(?:"[^"]*"|\w+)\s*,\s*(?:"[^"]*"(?:\s*\.\.\s*\w+)?|[\w.]+|nil)\s*,\s*UIParent\b"#).unwrap();
 	let under = regex::Regex::new(r#"\bCreateFrameUnder\(\s*(?:"[^"]*"|\w+)\s*,\s*(?:"[^"]*"|\w+|nil)\s*,\s*([\w.]+)"#).unwrap();
 	let mut found: BTreeMap<(String, String), usize> = BTreeMap::new();
@@ -691,7 +691,7 @@ fn every_frame_polestar_makes_on_the_game_s_ui_hides_with_polestar_and_is_listed
 	}
 	for (file, what) in MARKS {
 		let src = std::fs::read_to_string(addons.join(file)).unwrap();
-		assert!(is_match(&src, r"ns\.Hidden\(\)|ns\.ArrowHidden\(\)"), "{file} ({what}) does not ask whether Polestar is hidden");
+		assert!(is_match(&src, r"ns\.Hidden\(\)|ns\.ArrowHidden\(\)"), "{file} ({what}) does not ask whether HopHopQuest is hidden");
 	}
 }
 
@@ -710,7 +710,7 @@ fn every_sound_polestar_plays_goes_through_polestar_play_sound() {
 			}
 		}
 	}
-	assert_eq!(direct, Vec::<String>::new(), "a sound played around Polestar.PlaySound: it would play while Polestar is hidden");
+	assert_eq!(direct, Vec::<String>::new(), "a sound played around Polestar.PlaySound: it would play while HopHopQuest is hidden");
 }
 
 #[test]

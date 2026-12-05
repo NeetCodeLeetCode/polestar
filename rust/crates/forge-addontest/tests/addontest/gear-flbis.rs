@@ -1,8 +1,8 @@
 //! Forever Leveling BiS's public API (addon/Polestar/Gear/FLB.lua, Gear.lua, Bags.lua, Rewards.lua): with none
-//! installed, Polestar's own advice; with version 1 (or no version), its bag arrows (its "no" included), the rest
-//! Polestar's; with version 2, its gains (in its score points, as its tooltip shows them), scores, weights and the
+//! installed, HopHopQuest's own advice; with version 1 (or no version), its bag arrows (its "no" included), the rest
+//! HopHopQuest's; with version 2, its gains (in its score points, as its tooltip shows them), scores, weights and the
 //! spec it scores for, said under the advice ("Scored by Forever Leveling BiS (Fury)"), an answer still loading
-//! waited for rather than Polestar's own shown for a moment; only while Stat weights is Automatic and gear.useFlbis
+//! waited for rather than HopHopQuest's own shown for a moment; only while Stat weights is Automatic and gear.useFlbis
 //! is on; every call guarded, and values it may add later (specs, weapon setups, stats, sources) left aside. The API
 //! here is a stub in the shapes of its reference (github.com/thunder426/ForeverLevelingBiS-API), its numbers
 //! invented for the test.
@@ -96,7 +96,7 @@ end
 function tip(link)
 	local out = {}
 	for _, l in ipairs(g.showTooltip(GameTooltip, link)) do
-		if l:find("^Polestar") or l:find("^Scored") then out[#out + 1] = l end
+		if l:find("^HopHopQuest") or l:find("^Scored") then out[#out + 1] = l end
 	end
 	return out
 end
@@ -132,7 +132,7 @@ fn without_forever_leveling_bis_gear_advice_is_polestar_s_own() {
 	assert_eq!(o["installed"], false);
 	assert_eq!(o["version"], false);
 	assert_eq!(o["uses"], false);
-	assert_eq!(o["arrows"], json!([1, 4]), "Polestar's own: the better helm and the cloak for the empty slot");
+	assert_eq!(o["arrows"], json!([1, 4]), "HopHopQuest's own: the better helm and the cloak for the empty slot");
 	assert_eq!(o["tip"][1], "Scored for Arms until you spend talent points");
 	assert_eq!(o["spec"], json!(["arms", "Arms", "default"]));
 	assert_eq!(o["flbis"], false);
@@ -153,7 +153,7 @@ fn version_1_its_bag_arrows_decide_its_no_included_and_the_rest_stays_polestar_s
 		for _, f in ipairs(listeners) do f() end
 		stub.advance(0.3)
 		emit({ arrows = arrows(), listeners = #listeners })
-		-- Off in Settings, or a spec chosen in Stat weights: Polestar's own again.
+		-- Off in Settings, or a spec chosen in Stat weights: HopHopQuest's own again.
 		Polestar.Set("gear.useFlbis", false)
 		local off = arrows()
 		Polestar.Set("gear.useFlbis", true)
@@ -161,7 +161,7 @@ fn version_1_its_bag_arrows_decide_its_no_included_and_the_rest_stays_polestar_s
 		local chosen = arrows()
 		Polestar.Set("gear.spec.WARRIOR", "auto")
 		emit({ off = off, chosen = chosen, back = arrows() })
-		-- An IsUpgrade that errors: Polestar's own, and no error.
+		-- An IsUpgrade that errors: HopHopQuest's own, and no error.
 		ForeverLevelingBiS_API.IsUpgrade = function() error("changed") end
 		emit({ arrows = arrows() })
 		-- No version field is version 1: version 2's functions are not asked, whatever the table holds.
@@ -178,7 +178,7 @@ fn version_1_its_bag_arrows_decide_its_no_included_and_the_rest_stays_polestar_s
 	assert_eq!(out[0]["uses"], true);
 	assert_eq!(out[0]["scores"], false, "version 1 has no scores");
 	assert_eq!(out[0]["arrows"], json!([2, 4]), "its arrows: the cap and the cloak, not the helm it says no to");
-	assert_eq!(out[0]["same"], true, "the tooltip's numbers stay Polestar's");
+	assert_eq!(out[0]["same"], true, "the tooltip's numbers stay HopHopQuest's");
 	assert_eq!(out[0]["scored"], "Scored for Arms until you spend talent points");
 	assert_eq!(out[1], json!({ "arrows": [1, 2, 4], "listeners": 1 }), "one listener, and the arrows follow its change");
 	assert_eq!(out[2], json!({ "off": [1, 4], "chosen": [1, 4], "back": [1, 2, 4] }));
@@ -222,7 +222,7 @@ fn version_2_its_gains_scores_weights_and_spec_decide_while_stat_weights_is_auto
 		info = { source = "My leveling set", profile = true, fromLevel = 1, toLevel = 60 }
 		G.Invalidate("flbis")
 		emit({ info = G.GetWeightsInfo() })
-		-- A weapon setup or a spec it adds later: left aside, the spec then Polestar's own pick, its weights its default.
+		-- A weapon setup or a spec it adds later: left aside, the spec then HopHopQuest's own pick, its weights its default.
 		spec = { "fury", "quadwield", "WARRIOR" }
 		G.Invalidate("flbis")
 		local setup = { (G.GetSpec()), wasAsked("GetWeights WARRIOR fury 30 nil") }
@@ -234,11 +234,11 @@ fn version_2_its_gains_scores_weights_and_spec_decide_while_stat_weights_is_auto
 	assert_eq!(o["spec"], json!(["fury", "Fury", "flbis"]), "the spec it scores for");
 	assert_eq!(o["scored"], "Scored by Forever Leveling BiS (Fury)");
 	assert_eq!(o["short"], "Scored by Forever Leveling BiS");
-	assert_eq!(o["tip"], json!(["Polestar | +6.1 (+8%) upgrade · Head", "Scored by Forever Leveling BiS (Fury)"]), "its gain in its points, and its share of the 80 it replaces");
-	assert_eq!(o["cap"], "Polestar | -12.5 (-16%) downgrade · Head");
-	assert_eq!(o["plate"], "Polestar | +15.0 (+19%) upgrade at level 40 · Head", "no gain now: its score against the worn helm's");
-	assert_eq!(o["cloak"], "Polestar | +3.0 upgrade (empty slot)", "its gain, and no share of an empty slot");
-	assert_eq!(o["same"], "Polestar | same as equipped · Head", "+0.04 reads as 0.0 at one decimal");
+	assert_eq!(o["tip"], json!(["HopHopQuest | +6.1 (+8%) upgrade · Head", "Scored by Forever Leveling BiS (Fury)"]), "its gain in its points, and its share of the 80 it replaces");
+	assert_eq!(o["cap"], "HopHopQuest | -12.5 (-16%) downgrade · Head");
+	assert_eq!(o["plate"], "HopHopQuest | +15.0 (+19%) upgrade at level 40 · Head", "no gain now: its score against the worn helm's");
+	assert_eq!(o["cloak"], "HopHopQuest | +3.0 upgrade (empty slot)", "its gain, and no share of an empty slot");
+	assert_eq!(o["same"], "HopHopQuest | same as equipped · Head", "+0.04 reads as 0.0 at one decimal");
 	assert_eq!(o["small"], false);
 	assert_eq!(o["up"][0], true);
 	assert!((o["up"][1].as_f64().unwrap() - 6.1).abs() < 1e-9, "{o}");
@@ -264,7 +264,7 @@ fn version_2_its_gains_scores_weights_and_spec_decide_while_stat_weights_is_auto
 	assert_eq!(w["crit"], 3, "a Warrior's crit per 1% is melee crit");
 	assert_eq!(w["spellCrit"], false);
 	assert_eq!(w["hit"], 4);
-	assert_eq!(w["expertise"], 5, "its expertise per rating point, Polestar's per 1% (10 points)");
+	assert_eq!(w["expertise"], 5, "its expertise per rating point, HopHopQuest's per 1% (10 points)");
 	assert_eq!(w["dps"], 12);
 	assert_eq!(w["ohDps"], 4);
 	assert_eq!(w["sp"], 0.6);
@@ -272,12 +272,12 @@ fn version_2_its_gains_scores_weights_and_spec_decide_while_stat_weights_is_auto
 	assert_eq!(w["blockValue"], 0.2, "its block is block value");
 	assert_eq!(w["block"], 1.5, "its block chance per 1%");
 	assert_eq!(w["defense"], 0.3);
-	assert_eq!(w["speed"], false, "speed weights are not Polestar's to weigh");
+	assert_eq!(w["speed"], false, "speed weights are not HopHopQuest's to weigh");
 	assert_eq!(w["brandnew"], false, "a stat it adds later is left aside");
 	assert_eq!(out[1], json!({ "spec": ["arms", "Arms", "flbis"], "scored": "Scored by Forever Leveling BiS (Arms)", "asked": true }));
 	assert_eq!(out[2], json!({ "info": { "source": "flbis", "note": "My leveling set", "profile": true, "from": 1, "upTo": 60 } }));
 	assert_eq!(out[3]["setup"], json!(["fury", true]), "an unknown weapon setup: its default");
-	assert_eq!(out[3]["spec"], json!(["arms", "Arms", "default"]), "an unknown spec: Polestar's own pick");
+	assert_eq!(out[3]["spec"], json!(["arms", "Arms", "default"]), "an unknown spec: HopHopQuest's own pick");
 	assert_eq!(out[3]["scored"], "Scored by Forever Leveling BiS (Arms)");
 	assert_eq!(out[3]["asked"], true, "its weights for its own main spec");
 }
@@ -314,15 +314,15 @@ fn version_2_an_answer_still_loading_waits_for_its_data_without_polestar_s_own_m
 	"#);
 	let o = &out[0];
 	let waiting = json!({ "lines": 0, "first": false, "up": false, "arrows": "", "pick": false, "pending": true });
-	assert_eq!(o["item"], waiting, "the helm loading: nothing yet, not Polestar's own");
+	assert_eq!(o["item"], waiting, "the helm loading: nothing yet, not HopHopQuest's own");
 	assert_eq!(o["worn"], waiting, "the worn helm loading: the same");
 	assert_eq!(o["loaded"]["lines"], 2);
-	assert_eq!(o["loaded"]["first"], "Polestar | +6.1 (+8%) upgrade · Head");
+	assert_eq!(o["loaded"]["first"], "HopHopQuest | +6.1 (+8%) upgrade · Head");
 	assert_eq!(o["loaded"]["arrows"], "1");
 	assert_eq!(o["loaded"]["pick"], 2);
 	assert_eq!(o["loaded"]["pending"], false);
 	assert_eq!(o["again"], waiting);
-	assert_eq!(o["changed"]["first"], "Polestar | +7.0 (+9%) upgrade · Head");
+	assert_eq!(o["changed"]["first"], "HopHopQuest | +7.0 (+9%) upgrade · Head");
 }
 
 #[test]
@@ -343,7 +343,7 @@ fn version_2_its_gain_s_share_is_of_the_worn_piece_it_measures_against_and_none_
 		local zero = helm()
 		score[9001] = 80
 		local some = helm()
-		-- Two rings worn: Polestar's weights call the first the weaker (Strength 2 against 8), its scores the
+		-- Two rings worn: HopHopQuest's weights call the first the weaker (Strength 2 against 8), its scores the
 		-- second (20 against 30). Its gain of 6 for the new ring is over the second: that ring's slot, and the share
 		-- of its 20.
 		g.equip(11, "item:9020"); g.equip(12, "item:9021")
@@ -364,13 +364,13 @@ fn version_2_its_gain_s_share_is_of_the_worn_piece_it_measures_against_and_none_
 		emit({ none = none, zero = zero, some = some, rings = rings, main = hand(6), off = hand(10) })
 	"#);
 	let o = &out[0];
-	assert_eq!(o["none"], json!({ "tip": "Polestar | +6.1 upgrade · Head", "pct": false }), "no score for the worn helm: no share");
-	assert_eq!(o["zero"], json!({ "tip": "Polestar | +6.1 upgrade · Head", "pct": false }), "a worn score of 0: no share");
-	assert_eq!(o["some"]["tip"], "Polestar | +6.1 (+8%) upgrade · Head");
-	assert_eq!(o["rings"]["slot"], 12, "the ring its gain measures against, not Polestar's weaker one");
+	assert_eq!(o["none"], json!({ "tip": "HopHopQuest | +6.1 upgrade · Head", "pct": false }), "no score for the worn helm: no share");
+	assert_eq!(o["zero"], json!({ "tip": "HopHopQuest | +6.1 upgrade · Head", "pct": false }), "a worn score of 0: no share");
+	assert_eq!(o["some"]["tip"], "HopHopQuest | +6.1 (+8%) upgrade · Head");
+	assert_eq!(o["rings"]["slot"], 12, "the ring its gain measures against, not HopHopQuest's weaker one");
 	assert_eq!(o["rings"]["old"], 20);
 	assert_eq!(o["rings"]["pct"], 30);
-	assert!(o["rings"]["tip"].as_str().unwrap().starts_with("Polestar | +6.0 (+30%) upgrade"), "{o}");
+	assert!(o["rings"]["tip"].as_str().unwrap().starts_with("HopHopQuest | +6.0 (+30%) upgrade"), "{o}");
 	assert_eq!(o["main"], json!({ "slot": 16, "old": 50, "pct": 12 }), "56 in the main hand against its 50");
 	assert_eq!(o["off"], json!({ "slot": 17, "old": 20, "pct": 50 }), "30 in the off hand against its 20");
 }
@@ -418,12 +418,12 @@ fn version_2_a_spec_or_custom_weights_chosen_in_polestar_or_the_setting_off_keep
 	let o = &out[0];
 	assert_eq!(o["chosen"]["spec"], "protection");
 	assert_eq!(o["chosen"]["tip"][1], "Scored for Protection (tank), as chosen in Settings");
-	assert_ne!(o["chosen"]["score"], 86.1, "Polestar's own score for the chosen spec");
+	assert_ne!(o["chosen"]["score"], 86.1, "HopHopQuest's own score for the chosen spec");
 	assert_eq!(o["custom"]["tip"][1], "Scored with your custom weights: Mine");
 	assert_ne!(o["custom"]["score"], 86.1);
-	assert_eq!(o["off"]["tip"], o["own"][0], "off in Settings: Polestar's own");
+	assert_eq!(o["off"]["tip"], o["own"][0], "off in Settings: HopHopQuest's own");
 	assert_eq!(o["off"]["score"], o["own"][1]);
-	assert_eq!(o["again"]["tip"], json!(["Polestar | +6.1 (+8%) upgrade · Head", "Scored by Forever Leveling BiS (Fury)"]));
+	assert_eq!(o["again"]["tip"], json!(["HopHopQuest | +6.1 (+8%) upgrade · Head", "Scored by Forever Leveling BiS (Fury)"]));
 	assert_eq!(o["again"]["score"], 86.1);
 }
 
@@ -458,5 +458,5 @@ fn version_2_answers_that_error_or_make_no_sense_leave_polestar_s_own_and_raise_
 	assert_eq!(out[0]["score"], true);
 	assert_eq!(out[0]["str"], true);
 	assert_eq!(out[0]["arrows"], json!([1, 4]));
-	assert_eq!(out[1], json!({ "tip": "Polestar | +6.1 upgrade · Head", "spec": "arms" }));
+	assert_eq!(out[1], json!({ "tip": "HopHopQuest | +6.1 upgrade · Head", "spec": "arms" }));
 }

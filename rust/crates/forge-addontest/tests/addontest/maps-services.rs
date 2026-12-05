@@ -220,7 +220,7 @@ fn tracking_menus_offer_persistent_categories_and_minimap_opt_in() {
     emit({title=sub.text,count=#sub.kids,before=before,after=repair.selected(),minimap=Polestar.Get("maps.serviceMinimap"),
       hooks=#stub.menus.MENU_WORLD_MAP_TRACKING,frames=#P.GetMinimapFrames("maps.services")})
   "#);
-	assert_eq!(out["title"], "Polestar: NPC services");
+	assert_eq!(out["title"], "HopHopQuest: NPC services");
 	assert_eq!(out["count"], 14);
 	assert_eq!(out["before"], true);
 	assert_eq!(out["after"], false);

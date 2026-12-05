@@ -1,5 +1,5 @@
 //! The first-login card of a character that has played (UI.RerouteCard in addon/Polestar/UI/NextStopCard.lua, its
-//! pick Core/Reroute.lua): a level 34 with three of a guide's quests in its log logs in with no guide open, Polestar opens
+//! pick Core/Reroute.lua): a level 34 with three of a guide's quests in its log logs in with no guide open, HopHopQuest opens
 //! that guide, and a card says what it read and where the character goes on, with Go on here and Choose another
 //! guide. Once for each character, never over the install window. The whole addon on the stub world.
 
@@ -75,7 +75,7 @@ fn a_first_login_that_picked_the_guide_of_the_log_quests_says_what_it_read_and_w
 			"kind": "reroute",
 			"facts": "Level 34, Hillsbrad Foothills, 4 quests in your log",
 			"title": "Go on in Hillsbrad Foothills",
-			"lines": "3 of your quests are in this guide, so Polestar opened it for you.",
+			"lines": "3 of your quests are in this guide, so HopHopQuest opened it for you.",
 			"route": "You have done about 80% of it. Starting from your first zone would send you back for quests you left.",
 			"act": "Go on here",
 			"more": "Choose another guide",
@@ -97,7 +97,7 @@ fn past_its_first_zones_with_few_log_quests_it_opens_the_guide_for_the_level_and
 			"kind": "reroute",
 			"facts": "Level 34, Hillsbrad Foothills, 3 quests in your log",
 			"title": "Go on in Stranglethorn Vale",
-			"lines": "You are past your first zones, and this guide fits level 34, so Polestar opened it for you.",
+			"lines": "You are past your first zones, and this guide fits level 34, so HopHopQuest opened it for you.",
 			"route": "You have done about 33% of it. Starting from your first zone would send you back for quests you left.",
 			"act": "Go on here",
 			"more": "Choose another guide",

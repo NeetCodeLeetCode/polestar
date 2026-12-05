@@ -184,7 +184,7 @@ function Baganator.API.RegisterCornerWidget(label, id, show, make, position)
 end
 "#;
 
-// No Polestar widget in the stack count's corner (bottom-right in Baganator and BagSmith, #4207). The step glow
+// No HopHopQuest widget in the stack count's corner (bottom-right in Baganator and BagSmith, #4207). The step glow
 // shares bottom-left with the keep lock: a glowing step item never gets the lock. The leftover's full-slot border
 // shares top-left with the upgrade arrow: quest-class items never get the arrow.
 #[test]
@@ -247,7 +247,7 @@ function baganatorSlot(details)
 end
 function stepWidget()
  for id, p in pairs(plugins) do
-  if p.label == "Polestar: step item" then return id end
+  if p.label == "HopHopQuest: step item" then return id end
  end
 end
 "#;
@@ -294,7 +294,7 @@ savedApplied = { polestar_upgrade = true, polestar_quest_needed = true, polestar
 }
 
 // The highlight is the full-slot ring of the game's bags, centred on the slot, in the theme's accent; switched off
-// (qol.bagGlow), Baganator is asked to redraw and no Polestar widget shows, the count still does.
+// (qol.bagGlow), Baganator is asked to redraw and no HopHopQuest widget shows, the count still does.
 #[test]
 fn baganator_step_glow_rings_the_slot_and_goes_with_its_setting() {
 	let out = run(

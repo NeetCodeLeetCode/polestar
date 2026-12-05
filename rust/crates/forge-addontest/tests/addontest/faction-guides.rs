@@ -18,9 +18,9 @@ w.class, w.className, w.level = "WARRIOR", "Warrior", 22
 "#;
 
 // The two Warrior armor chains, one per faction, as the shipped headers have them (faction, class, Class folder),
-// in Polestar's own pack (its Class category; the suggestion source Lookup reads).
+// in HopHopQuest's own pack (its Class category; the suggestion source Lookup reads).
 const GUIDES: &str = r#"
-assert(Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "Polestar Guides", author = "Polestar", version = "0.1.0", license = "GPL-3.0" }))
+assert(Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = "Polestar", version = "0.1.0", license = "GPL-3.0" }))
 local function armor(id, title, faction, map, x, y, quest, item)
 	assert(Polestar.RegisterGuide({ id = id, pack = "guides", title = title, faction = faction, classes = { "WARRIOR" }, category = "Class", folder = "Warrior",
 		minLevel = 20, maxLevel = 32, zone = map, zoneName = title, keywords = { "Warrior", "class armor" }, collects = { item }, steps = {
@@ -141,7 +141,7 @@ fn an_other_faction_guide_opened_anyway_says_whose_it_is_and_is_not_routed() {
 	);
 	assert_eq!(
 		out["horde"],
-		json!({ "side": "Horde", "wp": false, "banner": "This guide is for Horde characters. Polestar won't guide you through it.",
+		json!({ "side": "Horde", "wp": false, "banner": "This guide is for Horde characters. HopHopQuest won't guide you through it.",
 			"card": { "shown": true, "note": false } })
 	);
 	assert_eq!(out["alliance"], json!({ "side": false, "wp": true, "banner": false, "card": { "shown": true, "note": true } }));

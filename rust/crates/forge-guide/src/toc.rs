@@ -16,7 +16,7 @@ use crate::locales::LOCALE_CODES;
 static TEXT: &[(&str, [&str; 9], [&str; 9])] = &[
 	(
 		"Polestar",
-		["Polestar", "Polestar", "Polestar", "Polestar", "Polestar", "Polestar", "Polestar", "Polestar", "Polestar"],
+		["HopHopQuest", "HopHopQuest", "HopHopQuest", "HopHopQuest", "HopHopQuest", "HopHopQuest", "HopHopQuest", "HopHopQuest", "HopHopQuest"],
 		[
 			"Leveling-Guides für World of Warcraft: Forever.",
 			"Guías para subir de nivel en World of Warcraft: Forever.",

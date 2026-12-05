@@ -107,7 +107,7 @@ test('turned on, it loads its folder, starts a session and keeps each arrow, gui
 	assert.ok(out.kinds.includes('step'), out.events.join('\n'));
 	assert.ok(out.events.some((l) => l.includes('a trip: Next stop to The Barrens')), out.events.join('\n'));
 	assert.equal(out.snapshots, 1, 'the first report ten seconds after the start');
-	assert.equal(out.first, 'Polestar routing report');
+	assert.equal(out.first, 'HopHopQuest routing report');
 });
 
 test('the saved file holds no character name, realm, party member, pet or alt', () => {

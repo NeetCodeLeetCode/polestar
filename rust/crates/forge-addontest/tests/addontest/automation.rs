@@ -314,7 +314,7 @@ fn never_picks_among_several_rewards_takes_the_only_reward_when_there_is_one() {
 			"calls": ["CompleteQuest 783 nil"],
 			"onQuest": true,
 			"frame": "complete",
-			"said": "|cff4fd1c5Polestar|r: Choose a reward to finish the turn-in.",
+			"said": "|cff4fd1c5HopHopQuest|r: Choose a reward to finish the turn-in.",
 		})
 	);
 

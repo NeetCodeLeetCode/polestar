@@ -257,7 +257,7 @@ fn slash_commands_list_switch_and_close_tabs_guide_state_for_the_picker() {
 			emit({ listed = listed, switched = switched, after = ids(), states = states })
 		"#,
 	);
-	assert_eq!(out["listed"], json!(["|cff4fd1c5Polestar|r: Open guides:", "|cff4fd1c5>|r 1. Northshire  |cff8a8f98step 1 of 2|r", "  2. Warrior skills  |cff8a8f98step 1 of 2|r",]));
+	assert_eq!(out["listed"], json!(["|cff4fd1c5HopHopQuest|r: Open guides:", "|cff4fd1c5>|r 1. Northshire  |cff8a8f98step 1 of 2|r", "  2. Warrior skills  |cff8a8f98step 1 of 2|r",]));
 	assert_eq!(out["switched"], "test/warrior");
 	assert_eq!(out["after"], json!({ "tabs": ["test/lvl"], "active": 1 }));
 	assert_eq!(out["states"], json!(["started", "started", "new"]));

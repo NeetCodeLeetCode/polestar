@@ -127,10 +127,10 @@ end
 local function render(def, entry, en, live)
 	-- A text that spells a name otherwise than its token's English: an
 	-- English client reads the author's words.
-	if english and entry.written and valid(entry.written[en]) then return entry.written[en] end
+	if english and entry.written and valid(entry.written[en]) then return ns.Brand.Text(entry.written[en]) end
 	local t = texts[def.pack]
 	local g = t and t.guides[def.id]
-	return fill(g and g[en] or en, entry.names, live)
+	return ns.Brand.Text(fill(g and g[en] or en, entry.names, live))
 end
 
 function GuideTexts.PackText(packId, s)

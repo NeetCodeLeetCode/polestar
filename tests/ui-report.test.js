@@ -75,7 +75,7 @@ test('the bug in the navigator reports the step on screen: the player\'s words, 
 	const who = lineWith(out.text, 'Human Warrior');
 	assert.ok(who.includes('level 4') && who.includes('Alliance'), who);
 	const versions = lineWith(out.text, 'client ');
-	assert.ok(versions.startsWith('Polestar ') && versions.includes('client 1.60.1 (70338)') && versions.endsWith('enUS'), versions);
+	assert.ok(versions.startsWith('HopHopQuest ') && versions.includes('client 1.60.1 (70338)') && versions.endsWith('enUS'), versions);
 	assert.ok(lines.includes('Errors: none'), out.text);
 	assert.equal(lines[lines.indexOf('Errors: none') + 1], 'Settings: all defaults', 'nothing changed: one line says so');
 	assert.equal(out.hidden, true, 'the report is not shown until it is asked for');

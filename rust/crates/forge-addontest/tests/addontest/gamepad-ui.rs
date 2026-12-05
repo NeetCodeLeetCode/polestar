@@ -2,11 +2,11 @@
 //! focuses the game's windows, popups, menus and chat box from Blizzard's code and makes protected calls in the
 //! same execution. Addon code running in that flow gets them blocked, and the "AddOn blocked" popup's own gamepad
 //! handling blocks the next one until the client freezes (Blizzard forum threads 2367777 and 2370253). With it
-//! on, Polestar keeps to its own windows: Core/Init.lua's ns.GamepadUI() is read once as the addon loads, and
+//! on, HopHopQuest keeps to its own windows: Core/Init.lua's ns.GamepadUI() is read once as the addon loads, and
 //! every reach into the game's UI asks it first.
 //!
 //! Two checks:
-//!   * loaded with each style, Polestar registers its slash commands, its tracking menu entries and its
+//!   * loaded with each style, HopHopQuest registers its slash commands, its tracking menu entries and its
 //!     Escape-closable windows only with the keyboard and mouse, opens the world map only then, and shows the
 //!     minimap button by default with either (with the gamepad, its way in);
 //!   * every line of addon code that reaches into the game's UI (REACHES) is in a file listed in ALLOWED with
@@ -27,7 +27,7 @@ Polestar.UI.ShowOptions()
 stub.advance(0.5)
 local special = {}
 for _, name in ipairs(UISpecialFrames) do
-	if type(name) == "string" and name:find("^Polestar") then special[#special + 1] = name end
+	if type(name) == "string" and name:find("^HopHopQuest") then special[#special + 1] = name end
 end
 emit({
 	gamepad = Polestar.GamepadUI(),
@@ -100,8 +100,8 @@ fn with_the_gamepad_interface_polestar_keeps_to_its_own_windows_and_its_minimap_
 		json!({ "slash": false, "rl": false, "way": false, "recorderSlash": false, "menus": 0, "special": 0, "openMap": false }),
 		"no slash command, menu entry, UISpecialFrames entry or world map opened from addon code"
 	);
-	assert_eq!(r["recorderCommand"], "function", "the Recorder's page in Polestar's options still runs its commands");
-	assert_eq!(r["commandBox"], "function", "the command box runs Polestar's commands in place of the slash commands");
+	assert_eq!(r["recorderCommand"], "function", "the Recorder's page in HopHopQuest's options still runs its commands");
+	assert_eq!(r["commandBox"], "function", "the command box runs HopHopQuest's commands in place of the slash commands");
 	assert_eq!(r["minimapButton"], true, "the minimap button, on by default");
 }
 
@@ -138,8 +138,8 @@ const REACHES: &[&str] = &[
 
 // file -> lines that reach, why it is safe with the gamepad interface
 const ALLOWED: &[(&str, usize, &str)] = &[
-	("Polestar/Core/Init.lua", 10, "ns.CloseOnEscape (and taking Polestar's windows out of the list while Polestar is hidden) and the /polestar (/polestar, /pole, /ps) and /rl registrations, none with the gamepad interface"),
-	("Polestar/Core/Profiles.lua", 1, "a profile's key (P.ApplyKeys): override bindings on Polestar's own hidden button, never in a fight; a gamepad button is left out while the game's gamepad interface holds the buttons"),
+	("Polestar/Core/Init.lua", 12, "ns.CloseOnEscape (and taking HopHopQuest's windows out of the list while HopHopQuest is hidden) and the /polestar (/polestar, /pole, /ps, /hophopquest, /hhq) and /rl registrations, none with the gamepad interface"),
+	("Polestar/Core/Profiles.lua", 1, "a profile's key (P.ApplyKeys): override bindings on HopHopQuest's own hidden button, never in a fight; a gamepad button is left out while the game's gamepad interface holds the buttons"),
 	("Polestar/Core/Compat.lua", 6, "Compat.OpenWorldMap and Compat.OpenQuestLog (both through C_Map.OpenWorldMap) open nothing with the gamepad interface; Compat.AskAbandonQuest shows the game's abandon dialog only without it"),
 	("Polestar/Dungeons/Dungeons.lua", 1, "through Compat.OpenWorldMap"),
 	("Polestar/Nav/Journey.lua", 8, "the map's canvas click handler and /way, neither with the gamepad interface, and the same handler on the maps MapCanvas.Add hands over; wayTaken only reads"),
@@ -157,7 +157,7 @@ const ALLOWED: &[(&str, usize, &str)] = &[
 	("Polestar/QoL/Toggles.lua", 3, "the error-message setting, which does nothing with the gamepad interface"),
 	("Polestar/Maps/Arcade.lua", 2, "the standalone Freedoom Arcade's command, run to open it while its window is hidden and named after a landing; never with the gamepad interface (the game plays with the keyboard: no copy of it is offered then)"),
 	("Polestar/UI/AdviceLink.lua", 1, "through Compat.OpenWorldMap"),
-	("Polestar/UI/GameMenu.lua", 1, "the game menu's Polestar button closes the menu (HideUIPanel); never with the gamepad interface, which gets no button"),
+	("Polestar/UI/GameMenu.lua", 1, "the game menu's HopHopQuest button closes the menu (HideUIPanel); never with the gamepad interface, which gets no button"),
 	("Polestar/UI/OptionsLoader.lua", 2, "closing the game's Settings panel, never with the gamepad interface or in combat"),
 	("Polestar/UI/Gamepad.lua", 3, "a window's override bindings, only with the keyboard and mouse interface; the gamepad interface's focused window only read (a field, never a call)"),
 	("Polestar/QoL/Buttons.lua", 5, "the step key's interact stage binds its keys over, never with the gamepad interface; Buttons.PingLine and Buttons.MarkCommand only read the client's /ping and target marker words (SLASH_PING1, SLASH_TARGET_MARKER1-4, strings) for a macro the player's own click runs"),
@@ -188,7 +188,7 @@ fn every_reach_into_the_game_s_ui_is_guarded_for_the_gamepad_interface_and_liste
 	let reaches = regex::Regex::new(&format!(r"\b({})\b", REACHES.join("|"))).unwrap();
 	let comment = regex::Regex::new(r"(^|\s)--.*$").unwrap();
 	// Polestar_Arcade is Freedoom Arcade, a program of its own with its own commands: with the gamepad interface on
-	// Polestar loads it for Tetris alone (Maps/Arcade.lua) and it registers none of them (src/main.lua; tests/gamepad-arcade.test.js).
+	// HopHopQuest loads it for Tetris alone (Maps/Arcade.lua) and it registers none of them (src/main.lua; tests/gamepad-arcade.test.js).
 	let skip = regex::Regex::new(r"^Polestar_(Names_|Guides|Arcade$)").unwrap();
 	let addons = addons_dir();
 	let mut found: BTreeMap<String, usize> = BTreeMap::new();

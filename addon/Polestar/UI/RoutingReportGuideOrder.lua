@@ -12,7 +12,7 @@ RR.AddSection("guide order", function(add)
 	local G = ns.GuideOrder
 	if not G then return end
 	local moved = G.Moved()
-	add(("Polestar Plus guide: %s%s"):format(ns.Fork.On("guideOrder") and "on" or "off",
+	add(ns.Brand.Text("Polestar Plus guide: %s%s"):format(ns.Fork.On("guideOrder") and "on" or "off",
 		#moved > 0 and (", applied to " .. #moved .. " guide(s) when the guides were read in") or ", applied to no guide when the guides were read in"))
 	-- The saving is the tool's walking model, not a measure of play, and it belongs to the guide in use only.
 	local E = ns.Engine

@@ -1,5 +1,5 @@
 //! Another race's starting zone on the character's side (Guides.OtherStart): a Night Elf may load the Human
-//! start. Polestar does not guide them there: while they are outside its zone and none of it is played, the guide
+//! start. HopHopQuest does not guide them there: while they are outside its zone and none of it is played, the guide
 //! window shows a notice instead of the steps and the arrow points nowhere; arriving lifts it. In the guide,
 //! steps for the guide's race only and quests the character can never take (the quest database), with the travel
 //! and item goals that only serve them, do not block, and the hand-off goes on to the shared route. The whole
@@ -85,7 +85,7 @@ fn outside_the_zone_a_night_elf_gets_the_notice_and_no_arrow_arriving_lifts_it()
 		json!({
 			"step": 1,
 			"notice": "Another race's starting zone",
-			"text": "This is the Human starting zone. Polestar won't guide you there: make your own way to Elwynn Forest, and the guide picks up when you arrive.\nYour class trainer may be elsewhere (check your capital).",
+			"text": "This is the Human starting zone. HopHopQuest won't guide you there: make your own way to Elwynn Forest, and the guide picks up when you arrive.\nYour class trainer may be elsewhere (check your capital).",
 			"card": false,
 			"wp": false,
 		})

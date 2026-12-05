@@ -598,7 +598,7 @@ fn enter_takes_a_safe_dialog_and_a_wide_reset_asks_for_a_word_first() {
 }
 
 // A profile can have a key: on the Profiles page its Set a key takes the next key pressed (one the game binds is
-// refused, the capture going on), set as an override binding of Polestar's own; pressing it switches to the
+// refused, the capture going on), set as an override binding of HopHopQuest's own; pressing it switches to the
 // profile (never in a fight); the key follows a rename, and a right-click (or deleting the profile) takes it away.
 #[test]
 fn a_profile_key_switches_to_its_profile_and_follows_it() {
@@ -647,8 +647,8 @@ fn a_profile_key_switches_to_its_profile_and_follows_it() {
 	assert_eq!(out["waiting"], json!(["Press a key...", true]));
 	assert_eq!(out["refused"], json!([false, "W is taken (MOVEFORWARD): press another key, or Escape.", true]), "a key the game binds is refused, the capture goes on");
 	assert_eq!(out["set"], json!(["CTRL-F5", "PolestarProfileKey:p1", "Key: Ctrl + F5", false]));
-	assert_eq!(out["switched"], json!(["Raid", "|cff4fd1c5Polestar|r: Profile: Raid"]), "the key switches to it");
-	assert_eq!(out["fight"], json!(["Default", "|cff4fd1c5Polestar|r: Profiles switch out of combat."]));
+	assert_eq!(out["switched"], json!(["Raid", "|cff4fd1c5HopHopQuest|r: Profile: Raid"]), "the key switches to it");
+	assert_eq!(out["fight"], json!(["Default", "|cff4fd1c5HopHopQuest|r: Profiles switch out of combat."]));
 	assert_eq!(out["renamed"], json!(["CTRL-F5", false]), "the key follows a rename");
 	assert_eq!(out["follows"], "Dungeons");
 	assert_eq!(out["cleared"], json!([false, true]), "right-click takes it away");

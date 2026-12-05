@@ -618,7 +618,7 @@ fn openmap_its_menu_has_a_switch_for_the_dots_nav_openmapdots_and_polestar_s_tra
 	let out = &out[0];
 	assert!(num(&out["on"]) > 0.0);
 	assert_eq!(out["get"], true);
-	assert_eq!(out["label"], "Polestar trail dots");
+	assert_eq!(out["label"], "HopHopQuest trail dots");
 	assert_eq!(out["section"], "Polestar");
 	assert_eq!(out["off"], 0);
 	assert_eq!(out["setting"], false);

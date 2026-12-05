@@ -1,7 +1,7 @@
 //! Settings profiles (addon/Polestar/Core/Profiles.lua) and their page (UI/Profiles.lua): settings saved before
 //! profiles become the profile Default with nothing lost; switch, copy, rename and delete; a character's own
 //! choice across a reload; migrations run once over every profile; profile strings round-trip exactly, refuse
-//! anything malformed and drop what this Polestar has no setting for; every setting has a category, a string
+//! anything malformed and drop what this HopHopQuest has no setting for; every setting has a category, a string
 //! holds the categories ticked and an import takes the ones picked, each alone (a string from before
 //! categories too), and its Undo takes it back.
 
@@ -436,15 +436,15 @@ fn a_malformed_or_hostile_string_is_refused_and_changes_nothing() {
 		emit({ why = why, kept = PolestarDB.settings.ui.scale == before, list = P.List() })"#);
 	let why = &out["why"];
 	assert_eq!(why["empty"], "Paste a profile string.");
-	assert_eq!(why["words"], "This is not a Polestar profile string.");
+	assert_eq!(why["words"], "This is not a HopHopQuest profile string.");
 	assert_eq!(why["guide"], "This is a guide import string: paste it under Settings, Community guides, Import a guide.");
-	assert_eq!(why["newer"], "This profile string needs a newer Polestar.");
-	assert_eq!(why["newerFormat"], "This profile string needs a newer Polestar.");
+	assert_eq!(why["newer"], "This profile string needs a newer HopHopQuest.");
+	assert_eq!(why["newerFormat"], "This profile string needs a newer HopHopQuest.");
 	for k in ["checksum", "cut", "notJson", "noSettings", "deep", "code"] {
 		assert_eq!(why[k], "This profile string is damaged or incomplete. Copy the whole string again.", "{k}");
 	}
 	for k in ["long", "many"] {
-		assert_eq!(why[k], "This profile string holds too much to be a Polestar profile.", "{k}");
+		assert_eq!(why[k], "This profile string holds too much to be a HopHopQuest profile.", "{k}");
 	}
 	assert_eq!(out["kept"], true);
 	assert_eq!(out["list"], json!(["Default"]));
@@ -510,7 +510,7 @@ fn every_setting_has_a_category_and_every_control_takes_its_page_s() {
 				end
 			end
 		end
-		-- Polestar's own defaults (GetDefault reads a layout's over them).
+		-- HopHopQuest's own defaults (GetDefault reads a layout's over them).
 		walk(nil, upvalue(Polestar.GetBaseDefault, "defaults"), 0)
 		local missing, fromNoPage, counts, ids = {}, {}, {}, {}
 		for _, c in ipairs(P.CATEGORIES) do ids[#ids + 1] = c.id end
@@ -982,7 +982,7 @@ fn the_share_tab_makes_a_string_of_the_parts_ticked_and_imports_the_parts_picked
 	assert_eq!(out["imported"], json!(["Imported as Shared, now in use.", "Shared", 1.2, [300, 500]]));
 	assert_eq!(out["undoneNew"], json!(["Undone: Shared is gone and Default is in use again.", "Default", false]));
 	assert_eq!(out["none"][1], "Nothing to apply: every part of the string is unticked.");
-	assert_eq!(out["refused"], json!(["This is not a Polestar profile string.", true, false, 0]));
+	assert_eq!(out["refused"], json!(["This is not a HopHopQuest profile string.", true, false, 0]));
 	assert_eq!(out["cleared"], json!([false, ""]));
 }
 

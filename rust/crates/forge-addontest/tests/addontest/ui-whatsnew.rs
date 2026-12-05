@@ -64,7 +64,7 @@ fn after_an_update_it_shows_once_a_few_seconds_after_login_and_got_it_closes_it_
 	);
 	assert_eq!(
 		out,
-		json!({ "atLogin": false, "after": true, "title": "What's new in Polestar 0.4.4", "flag": "0.4.4", "closed": true,
+		json!({ "atLogin": false, "after": true, "title": "What's new in HopHopQuest 0.4.4", "flag": "0.4.4", "closed": true,
 			"latest": "0.4.4", "welcome": false }),
 		"opening it marks the account, so a reload or logout with it up does not repeat it"
 	);
@@ -102,11 +102,11 @@ fn the_newest_notes_are_0_4_4_and_an_account_that_saw_0_4_3_gets_them_at_login_n
 	assert_eq!(out["latest"], "0.4.4");
 	assert_eq!(out["atLogin"], json!({ "shown": false, "flag": "0.4.3" }), "not before its few seconds");
 	assert_eq!(out["shown"], true, "an account that read 0.4.3's notes (0.4.3.1) gets 0.4.4's at login");
-	assert_eq!(out["title"], "What's new in Polestar 0.4.4", "not 0.4.3's title and notes again");
+	assert_eq!(out["title"], "What's new in HopHopQuest 0.4.4", "not 0.4.3's title and notes again");
 	assert_eq!(out["flag"], "0.4.4", "and is marked as having seen them");
 }
 
-// Fitz on 0.4.4-rc2.4: "there is no Polestar whatsnew for 0.4.4". The release sets every TOC's `## Version`
+// Fitz on 0.4.4-rc2.4: "there is no HopHopQuest whatsnew for 0.4.4". The release sets every TOC's `## Version`
 // (`forge release version`, a candidate's `x.y.z-rcN` too); the newest notes must be that release's x.y.z or
 // newer, or players updating to it get no What's new. A hotfix (x.y.z.N) shows its x.y.z's notes.
 #[test]
@@ -280,7 +280,7 @@ fn it_says_what_changed_in_nine_notes_in_order_and_keeps_the_window_within_one_s
 		],
 		"0.4.4's nine notes, in order"
 	);
-	assert_eq!(out["notes"][2]["text"], "Take any quests and Polestar orders them and leads you. Type /polestar free; turn it off to go back to your guide.");
+	assert_eq!(out["notes"][2]["text"], "Take any quests and HopHopQuest orders them and leads you. Type /polestar free; turn it off to go back to your guide.");
 	assert_eq!(out["notes"][8]["text"], "Steps, floors, cave mouths and flights fixed. Found something off? Type /polestar report.");
 	assert_eq!(out["escape"], true, "Escape closes it");
 	let h = out["height"].as_f64().unwrap();

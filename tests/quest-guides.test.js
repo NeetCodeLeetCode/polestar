@@ -64,7 +64,7 @@ emit({ added = added, lines = GameTooltip.lines, none = QG.AddLines(GameTooltip,
 	assert.equal(out.added, true);
 	assert.equal(out.none, false);
 	const text = out.lines.join('\n');
-	assert.match(text, /Polestar guides/);
+	assert.match(text, /HopHopQuest guides/);
 	assert.match(text, /Early Zone \(10.12\) \| picks up/);
 	assert.match(text, /Later Zone \(30.32\) \| works, hands in/);
 	assert.doesNotMatch(text, /Orc Zone/);

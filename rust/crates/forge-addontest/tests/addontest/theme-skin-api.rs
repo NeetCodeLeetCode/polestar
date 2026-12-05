@@ -1,10 +1,10 @@
 //! The Skin API (Theme/SkinApi.lua, Theme/Theme.lua; docs/skins): another addon adds a colour scheme and a skin
-//! with no change to Polestar. The repository's example (addon/Polestar_Skin_Example, "Moonlit") registers,
-//! shows in the pickers with its addon's name and repaints Polestar in its tokens, font and painters, and its
+//! with no change to HopHopQuest. The repository's example (addon/Polestar_Skin_Example, "Moonlit") registers,
+//! shows in the pickers with its addon's name and repaints HopHopQuest in its tokens, font and painters, and its
 //! hooks run on every surface a skin can reach (the guide window, the arrow, the pins, the cards, the toasts,
 //! the buttons) and their pieces go with it; specs that would break the UI or the text's legibility are refused
 //! with the reason (or, for grounds too light, corrected and said so); a skin whose painter or hook raises is
-//! noted once and Polestar's own look stands in for the session, the saved choice kept; a saved skin whose addon
+//! noted once and HopHopQuest's own look stands in for the session, the saved choice kept; a saved skin whose addon
 //! is gone (or loads late) waits for it, and one whose addon loads on demand is loaded; a spec written for an
 //! older Skin API keeps working. The example is never in a release, and the install check leaves skin addons alone.
 
@@ -30,7 +30,7 @@ fn run_full(script: &str, example: bool, saved: &str) -> Value {
 		addons,
 		saved: if saved.is_empty() { vec![] } else { vec![("Polestar".into(), saved.into())] },
 		login: true,
-		// The test's own frames stand for Polestar's windows; the drop shadow (a child frame Polestar would make
+		// The test's own frames stand for HopHopQuest's windows; the drop shadow (a child frame HopHopQuest would make
 		// under them) is off so the fake client's rule against frames under a game frame does not trip.
 		script: format!(
 			"local T = Polestar.Theme\nPolestar.Set(\"ui.shadow\", false)\nlocal function hexOf(c) return string.format(\"%02x%02x%02x\", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end\n{script}"
@@ -80,7 +80,7 @@ fn the_example_addon_registers_moonlit_and_applying_it_repaints_polestar_in_its_
 		Polestar.Set("ui.accent", { 0.2, 0.6, 1 })
 		out.ownAccent = hexOf(T.Palette().accent)
 		Polestar.Set("ui.accent", nil)
-		-- The Moonlit scheme alone, under Polestar's own skin.
+		-- The Moonlit scheme alone, under HopHopQuest's own skin.
 		Polestar.Set("ui.skin", "polestar")
 		out.moonAfter = moon:IsShown()
 		out.house = hexOf(T.Palette().bg)
@@ -110,7 +110,7 @@ fn the_example_addon_registers_moonlit_and_applying_it_repaints_polestar_in_its_
 	assert_eq!(out["bg"], "12142a", "the scheme's own grounds, as given (legible as they are)");
 	assert_eq!(out["sky"], "2b3060");
 	assert_eq!(out["text"], "f2f3fa");
-	assert_eq!(out["accent"], "afc0ff", "the scheme's accent stands in for Polestar gold");
+	assert_eq!(out["accent"], "afc0ff", "the scheme's accent stands in for HopHopQuest gold");
 	assert_eq!(out["legible"], true);
 	assert!(out["body"].as_str().unwrap().ends_with("FiraSans-Medium.ttf"), "{}", out["body"]);
 	assert!(out["fs"].as_str().unwrap().ends_with("FiraSans-Medium.ttf"), "live strings repainted: {}", out["fs"]);
@@ -168,7 +168,7 @@ fn invalid_specs_are_refused_with_the_reason_and_grounds_too_light_are_darkened_
 		out.gameToken = try(S, "a10", scheme({ bgBottom = "#101010" }))
 		out.edgeToken = try(S, "a11", scheme({ windowEdge = "#101010" }))
 		out.glowScheme = try(S, "a12", scheme({ glow = "#ffffff" }))
-		-- White text reads on these grounds; Polestar's own dungeon violet does not.
+		-- White text reads on these grounds; HopHopQuest's own dungeon violet does not.
 		local mid = { bg = "#383838", panel = "#383838", panelAlt = "#383838", sidebar = "#383838", footer = "#383838", sky = "#202020",
 			textDim = "#cccccc", textMuted = "#a8a8a8" }
 		out.subjects = try(S, "a13", scheme(mid, { strict = true }))
@@ -325,11 +325,11 @@ fn a_saved_skin_whose_addon_is_missing_draws_polestar_keeps_the_choice_and_appli
 		false,
 		r##"PolestarDB = { schema = 1, settings = { ui = { skin = "late", scheme = "lateScheme" } } }"##,
 	);
-	assert_eq!(out["before"], json!(["polestar", "late", "dusk", "lateScheme"]), "drawn as Polestar, the choice kept");
+	assert_eq!(out["before"], json!(["polestar", "late", "dusk", "lateScheme"]), "drawn as HopHopQuest, the choice kept");
 	assert_eq!(out["choices"], 6);
 	assert_eq!(out["reg"], json!([true]));
 	assert_eq!(out["scheme"], "lateScheme");
-	assert_eq!(out["after"], json!(["late", "hearth", false]), "applied as it registers; a skin on Hearth draws Polestar's own controls, not the game's");
+	assert_eq!(out["after"], json!(["late", "hearth", false]), "applied as it registers; a skin on Hearth draws HopHopQuest's own controls, not the game's");
 	assert_eq!(out["ground"], "late/hearth", "the window repainted then (the skin and the look it is drawn from)");
 }
 
@@ -432,7 +432,7 @@ fn api_version_and_capabilities_say_what_this_polestar_offers() {
 	assert_eq!(out["surfaces"]["paint"], json!(["button", "checkbox", "close", "dropdown", "editbox", "guide", "inset", "panel", "scrollbar", "sidebar", "tab", "tile", "toast", "window"]));
 }
 
-// A skin's preset: the settings it recommends, checked against Polestar's own (the key exists, the value has its
+// A skin's preset: the settings it recommends, checked against HopHopQuest's own (the key exists, the value has its
 // default's type, a look setting only), never applied by itself; applying it goes through Polestar.Set, repaints
 // once, and Undo puts every setting back, also the colour source it turned off.
 #[test]
@@ -566,7 +566,7 @@ fn a_light_scheme_is_lifted_not_darkened_so_brightness_or_a_dark_ground_never_se
 	assert_eq!(out["duskExp"], true, "dusk keeps the experimental orchid");
 }
 
-// The example skin never ships (Polestar's own skin addons may: they are not the example), and the install check
+// The example skin never ships (HopHopQuest's own skin addons may: they are not the example), and the install check
 // leaves another addon's skin alone: its version is its own.
 #[test]
 fn the_example_is_never_in_a_release_and_the_install_check_leaves_skin_addons_alone() {
@@ -616,7 +616,7 @@ fn a_skin_s_variants_are_checked_picked_per_skin_and_may_change_the_look_it_is_d
 			tokens = { text = "#303030", textDim = "#303030", textMuted = "#303030" } } } }))
 		out.empty = try("v10", spec({ variants = {} }))
 		out.ok = try("duo", spec({ shadow = { size = 20, drop = 4 }, defaultVariant = "flat", variants = {
-			{ id = "flat", name = "Flat", desc = "Polestar's own frames", tokens = { accent = "#ff00ff" } },
+			{ id = "flat", name = "Flat", desc = "HopHopQuest's own frames", tokens = { accent = "#ff00ff" } },
 			{ id = "forever", name = "WoW Forever, dimmed", base = "forever", artTint = { tint = { 0.8, 0.8, 0.9 }, brightness = -0.4, desaturate = 0.8 },
 				media = { dart = "Interface\\AddOns\\Test\\dart" } },
 		} }))
@@ -655,7 +655,7 @@ fn a_skin_s_variants_are_checked_picked_per_skin_and_may_change_the_look_it_is_d
 	refused("dark", "variants[1]: ");
 	refused("empty", "variants must be a list");
 	assert_eq!(out["ok"], json!({ "ok": true, "msg": false }));
-	assert_eq!(out["list"], json!([{ "id": "flat", "name": "Flat", "desc": "Polestar's own frames" }, { "id": "forever", "name": "WoW Forever, dimmed" }]));
+	assert_eq!(out["list"], json!([{ "id": "flat", "name": "Flat", "desc": "HopHopQuest's own frames" }, { "id": "forever", "name": "WoW Forever, dimmed" }]));
 	assert_eq!(out["flat"], json!(["flat", "polestar", false, "ff00ff", false]), "the default variant: the house style in its accent");
 	assert_eq!(out["forever"], json!(["forever", "forever", true, "Interface\\AddOns\\Test\\dart", 1]), "the pick repaints once, drawn from the game's art with the variant's own dart");
 	assert_eq!(out["otherSkin"], 1, "another skin's pick repaints nothing");
@@ -665,7 +665,7 @@ fn a_skin_s_variants_are_checked_picked_per_skin_and_may_change_the_look_it_is_d
 }
 
 // Skin API 2: a skin's resolver (spec.resolve) is asked with the player's context (faction, class and its colour,
-// the zone, the continent and its name); on a new zone it is asked again, and Polestar repaints only when its
+// the zone, the continent and its name); on a new zone it is asked again, and HopHopQuest repaints only when its
 // answer changed (a skin keyed to the continent repaints on a new continent, not at every zone border). With no
 // such skin in use, a new zone asks nothing.
 #[test]
@@ -716,7 +716,7 @@ fn a_resolver_is_asked_with_the_player_s_context_and_a_new_zone_repaints_only_wh
 	assert_eq!(out["plain"], json!([0, 0]), "no resolver in use: nothing asked, nothing repainted");
 }
 
-// A skin written for Skin API 1 (the API's preview in Polestar 0.3.7's development: the Moonlit example as it was
+// A skin written for Skin API 1 (the API's preview in HopHopQuest 0.3.7's development: the Moonlit example as it was
 // then, `api = 1`) registers on Skin API 2 and paints as it did: its scheme, font, painter, arrow and icons; its
 // arrow hook, written for two arguments, takes the call that now hands over the arrow's parts too.
 #[test]
@@ -769,7 +769,7 @@ fn a_skin_written_for_skin_api_1_registers_and_paints_as_it_did() {
 // quest card, the arrow): every hook a skin can have (Theme.SkinSurfaces) runs on its live surface and puts the
 // skin's piece there; the cards are the heads-up card and the class quest card, the toasts the rare alert and the
 // transport banner, the buttons every action button and the floating one, the pins a step pin and a map mark. With
-// Polestar's own look again, every piece goes.
+// HopHopQuest's own look again, every piece goes.
 const WORLD: &str = r#"
 local w = stub.world
 w.addMap(1413, { name = "The Barrens", c = 1, left = 2000, right = -4000, top = 1000, bottom = -5000 })
@@ -938,7 +938,7 @@ Polestar.Compat.GetSkillRank = function(line) if line == 197 or line == "Tailori
 w.items[2592] = 9
 E.SetGuide("test/craft"); stub.advance(1)
 GF.Render(); GF.Layout()
--- Polestar's own look again: every piece goes.
+-- HopHopQuest's own look again: every piece goes.
 Polestar.Set("ui.skin", "polestar")
 stub.advance(0.5)
 local after = {}
@@ -978,7 +978,7 @@ emit({ ran = table.concat(ran, ","), hooks = table.concat(T.SkinSurfaces().hooks
 	assert!(out["bars"].as_u64().unwrap() >= 1, "the current goal's row has its bar");
 	assert_eq!(out["shadowed"], true, "the step pin's number has its shadow");
 	for (k, v) in out["after"].as_object().unwrap() {
-		assert_eq!(v, &json!(false), "{k}: gone with Polestar's own look");
+		assert_eq!(v, &json!(false), "{k}: gone with HopHopQuest's own look");
 	}
 }
 
@@ -1065,7 +1065,7 @@ emit(out)"##
 	assert_eq!(out["again"], json!([true]), "registered already");
 }
 
-// A skin the player chose (saved) that its addon registers with a spec Polestar refuses: one chat line, naming the
+// A skin the player chose (saved) that its addon registers with a spec HopHopQuest refuses: one chat line, naming the
 // skin, its addon and the reason, so it reaches the skin's author; nothing for a refused skin the player did not
 // choose, and nothing twice.
 #[test]
@@ -1088,7 +1088,7 @@ fn a_chosen_skin_that_is_refused_says_so_once_naming_its_addon() {
 	assert_eq!((out["brass"].clone(), out["other"].clone()), (json!(1), json!(0)), "once, and only for the chosen skin");
 	let line = out["line"].as_str().unwrap();
 	assert!(line.contains("brass") && line.contains("unknown token \"bgg\""), "{line}");
-	assert_eq!(out["id"], "polestar", "Polestar's own look stands in");
+	assert_eq!(out["id"], "polestar", "HopHopQuest's own look stands in");
 }
 
 // The game looks draw their art through Theme.TintArt: a skin's artTint (tint, brightness, desaturation) lies over
@@ -1270,11 +1270,11 @@ fn a_part_a_skin_places_itself_leaves_the_guide_window_s_height_and_comes_back_w
 	assert!((lost - (tip + 2.0)).abs() <= 1.0, "the tip claimed: the window is {lost} shorter, the tip is {tip} high with its 2 of gap");
 	assert_eq!(out["noTip"]["parent"], true);
 	assert_eq!(out["back"], json!({ "h": out["house"].clone(), "after": true, "tip": true }), "claimed no more: back under its own frame, the window its height again");
-	assert_eq!(out["off"], out["house"], "Polestar's own look: the house layout");
+	assert_eq!(out["off"], out["house"], "HopHopQuest's own look: the house layout");
 }
 
 // Skin API 2's guideTakes: each goal of the step about to be listed is offered to the skin; one it takes (its answer
-// true) leaves the window's rows for a card of the skin's own, the other goals stay. Taken no more (Polestar's own
+// true) leaves the window's rows for a card of the skin's own, the other goals stay. Taken no more (HopHopQuest's own
 // look), the goal is a row again.
 #[test]
 fn a_goal_a_skin_takes_leaves_the_guide_window_s_rows_and_comes_back_without_the_skin() {
@@ -1316,7 +1316,7 @@ fn a_goal_a_skin_takes_leaves_the_guide_window_s_rows_and_comes_back_without_the
 	assert_eq!(out["back"], out["house"], "without the skin, the goal is a row again");
 }
 
-// Skin API 2's guidePerson: the step's header, laid out, is handed to the skin with its text's room and Polestar's
+// Skin API 2's guidePerson: the step's header, laid out, is handed to the skin with its text's room and HopHopQuest's
 // height; a number back is its height (the window grows by the difference). Without the skin, the house height.
 #[test]
 fn a_skin_sets_the_step_header_s_height_for_the_step_being_drawn() {
@@ -1347,7 +1347,7 @@ fn a_skin_sets_the_step_header_s_height_for_the_step_being_drawn() {
 	assert_eq!(out["ok"], true, "registered: {}", out["why"]);
 	assert_eq!(out["cap"], true);
 	assert_eq!((out["mine"].clone(), out["width"].clone()), (json!(true), json!(true)), "handed the header and its room: {out}");
-	assert_eq!(out["h"], out["house"]["person"], "with Polestar's height: {out}");
+	assert_eq!(out["h"], out["house"]["person"], "with HopHopQuest's height: {out}");
 	assert_eq!(n(&out["skinned"]["person"]) - n(&out["house"]["person"]), 20.0, "the header takes the skin's height: {out}");
 	assert_eq!(n(&out["skinned"]["window"]) - n(&out["house"]["window"]), 20.0, "the window grows by as much: {out}");
 	assert_eq!(out["back"], out["house"], "without the skin, the house height");
@@ -1405,7 +1405,7 @@ fn a_skin_sets_the_step_s_card_and_up_next_in_from_the_window_s_left_edge() {
 }
 
 // Skin API 2's guideUpRow: each Up next row, once painted, is handed to the skin with the step it shows and that
-// step's number, at every render; the skin's touch on it goes with the skin, since Polestar paints the row again.
+// step's number, at every render; the skin's touch on it goes with the skin, since HopHopQuest paints the row again.
 #[test]
 fn a_skin_hears_each_up_next_row_with_its_step_and_its_touch_goes_with_it() {
 	let out = run_ui(
@@ -1444,10 +1444,10 @@ fn a_skin_hears_each_up_next_row_with_its_step_and_its_touch_goes_with_it() {
 	assert!(seen.len() >= house.len(), "every row is handed over: {out}");
 	assert!(seen.iter().all(|s| s["mine"] == json!(true) && s["step"].is_string()), "each with its step and number: {out}");
 	assert_eq!(out["skinned"][0], json!(format!("#{}", seen[0]["i"])), "the skin's touch is on the row: {out}");
-	assert_eq!(out["back"], out["house"], "without the skin, Polestar's rows");
+	assert_eq!(out["back"], out["house"], "without the skin, HopHopQuest's rows");
 }
 
-// Skin API 2's guideShows: the window asks the skin whether a part shows its way, with Polestar's own choice as the
+// Skin API 2's guideShows: the window asks the skin whether a part shows its way, with HopHopQuest's own choice as the
 // default. A skin answering against the default keeps the tip in compact mode, keeps the step's finished goals in
 // place as rows (no "N done" line), drops Up next's heading with its rows shown though Up next is folded, and keeps
 // the goals area whole past the window's cap (the window grows instead). A skin answering the default changes
@@ -1568,11 +1568,11 @@ fn run_cards(script: &str) -> Value {
 }
 
 // Each skin's card is a miniature of its guide window, drawn by that skin's own painters, fonts and palette while
-// Polestar's own look is in use: the band and the house's progress line on Polestar's own look, Halo's veil and Fira
+// HopHopQuest's own look is in use: the band and the house's progress line on HopHopQuest's own look, Halo's veil and Fira
 // Sans, Hearth's slim line in its own art, the game's status bar on the game's looks, a skin from another addon in its
 // font; the accent button in the skin's button paint (the accent fill outside the game's looks and Hearth, which draw
 // their own primary); every string with its face and text (the client refuses a string's text before its font, and
-// the cards stopped after their frame); each scheme's card is Polestar's own look in that scheme. The live look is
+// the cards stopped after their frame); each scheme's card is HopHopQuest's own look in that scheme. The live look is
 // left as it was.
 #[test]
 fn the_picker_s_cards_draw_each_skin_s_miniature_with_its_own_painters_whatever_skin_is_in_use() {
@@ -1604,7 +1604,7 @@ fn the_picker_s_cards_draw_each_skin_s_miniature_with_its_own_painters_whatever_
 		emit(out)"##,
 	);
 	let row = |k: &str| json!([out[k]["look"], out[k]["face"], out[k]["band"], out[k]["bar"], out[k]["button"], out[k]["text"]]);
-	assert_eq!(row("polestar"), json!(["polestar", "FRIZQT__.TTF", true, false, "polestar", true]), "Polestar's own: the band, the progress line");
+	assert_eq!(row("polestar"), json!(["polestar", "FRIZQT__.TTF", true, false, "polestar", true]), "HopHopQuest's own: the band, the progress line");
 	assert_eq!(row("halo"), json!(["halo", "FiraSans-SemiBold.ttf", false, false, "halo", true]), "Halo: Fira Sans, no band");
 	assert_eq!(row("hearth"), json!(["hearth", "FRIZQT__.TTF", false, false, "hearth", true]), "Hearth: its own window paint and slim line");
 	for id in ["forever", "blizzard", "classic"] {
@@ -1616,7 +1616,7 @@ fn the_picker_s_cards_draw_each_skin_s_miniature_with_its_own_painters_whatever_
 	assert_eq!((out["polestar"]["ground"].clone(), out["moonlit"]["ground"].clone()), (json!("181d2d"), json!("12142a")), "each on its own ground");
 	for (id, ground) in [("dusk", "181d2d"), ("night", "0a0d16"), ("graphite", "212325"), ("moonlit", "12142a")] {
 		let k = format!("scheme {id}");
-		assert_eq!((out[&k]["look"].clone(), out[&k]["ground"].clone()), (json!("polestar"), json!(ground)), "{k}: Polestar's own look in it");
+		assert_eq!((out[&k]["look"].clone(), out[&k]["ground"].clone()), (json!("polestar"), json!(ground)), "{k}: HopHopQuest's own look in it");
 	}
 	assert_eq!(out["live"], json!(["polestar", "polestar", "FRIZQT__.TTF", true]), "the live skin, guide window, font and arrow untouched");
 }
@@ -1670,7 +1670,7 @@ fn a_variant_s_card_draws_the_variant_and_the_skin_s_card_follows_the_variant_in
 		emit(out)"##,
 	);
 	assert_eq!(out["ok"], true, "registered: {}", out["why"]);
-	assert_eq!(out["flat"], json!(["duo/polestar", false, "ff00ff"]), "the flat variant: Polestar's own look in its accent");
+	assert_eq!(out["flat"], json!(["duo/polestar", false, "ff00ff"]), "the flat variant: HopHopQuest's own look in its accent");
 	assert_eq!(out["forever"], json!(["duo/forever", true, "ffd100"]), "the other: WoW Forever's paint and status bar");
 	assert_eq!(out["skin"], out["flat"], "the skin's card: the variant in use");
 	assert_eq!(out["live"], json!(["flat", "polestar", "duo/polestar"]), "the cards leave the live variant alone");
@@ -1681,7 +1681,7 @@ fn a_variant_s_card_draws_the_variant_and_the_skin_s_card_follows_the_variant_in
 
 // A skin from another addon paints its card with its own painters (the window, the tick boxes) while another skin
 // is in use. A painter that raises there leaves that card in the base look's paint and the skin on (it is judged
-// where it is in use: picked, it raises and Polestar's own look stands in).
+// where it is in use: picked, it raises and HopHopQuest's own look stands in).
 #[test]
 fn a_skin_s_own_painters_paint_its_card_and_one_that_raises_there_leaves_the_skin_on() {
 	let out = run_cards(
@@ -1711,7 +1711,7 @@ fn a_skin_s_own_painters_paint_its_card_and_one_that_raises_there_leaves_the_ski
 // The picker's variant cards tell the variants apart at card size: a skin's own second accent and glow sit as dots
 // beside the accent in the miniature's foot (Moonlit's two variants differ there and nowhere else on the card), also
 // under the player's own accent, which the cards on screen take at once. A card whose palette only derives them
-// (Polestar's own skins, a scheme) shows the accent alone.
+// (HopHopQuest's own skins, a scheme) shows the accent alone.
 #[test]
 fn a_variant_s_card_shows_its_own_second_accent_and_glow_beside_the_accent() {
 	let out = run_cards(
@@ -1759,7 +1759,7 @@ fn run_all_cards(script: &str) -> Value {
 }
 
 // Every installed look has its card, each a miniature drawn by that look's own painters (a skin addon's
-// "<id>/<base>"), under its group's heading: Polestar's own looks, the game's looks, then the skins from addons;
+// "<id>/<base>"), under its group's heading: HopHopQuest's own looks, the game's looks, then the skins from addons;
 // the cards share the row, as many a line as fit at the picture's least width (2, 3, then 4), never past the row or
 // over one another.
 #[test]
@@ -1813,7 +1813,7 @@ fn the_skin_picker_shows_every_installed_look_in_its_group_on_a_grid_that_fits_t
 		assert!(look == id || look.starts_with(&format!("{id}/")), "{id}: drawn by its own painters: {look}");
 		assert_eq!(c["name"], "Marshal Dughan", "{id}: its miniature drawn whole");
 	}
-	assert_eq!(out["heads"], json!(["Polestar looks", "Game looks", "More looks"]));
+	assert_eq!(out["heads"], json!(["HopHopQuest looks", "Game looks", "More looks"]));
 	let g = |k: &str| json!([out[k]["cols"], out[k]["fits"], out[k]["overlap"], out[k]["least"]]);
 	assert_eq!(g("narrow"), json!([2, true, false, true]), "a narrow row: two a line");
 	assert_eq!(g("mid"), json!([3, true, false, true]), "three a line");
@@ -1939,7 +1939,7 @@ fn a_layout_registers_with_structure_hooks_only_and_a_skin_s_fields_are_refused(
 	assert_eq!(out["none"], false);
 }
 
-// Who answers a hook: the layout in use, else the skin in use, else Polestar's own. The skin's look (its tokens)
+// Who answers a hook: the layout in use, else the skin in use, else HopHopQuest's own. The skin's look (its tokens)
 // stays whatever the layout; a hook the layout does not set is still the skin's; with no layout chosen every hook
 // is the skin's, as before. The layout's onApply and onLeave run as it comes and goes. A layout's hook that fails
 // turns the layout off for the session, the skin's hook answering again, the player's choice kept.
@@ -2008,9 +2008,9 @@ fn the_layout_s_hook_answers_before_the_skin_s_and_the_skin_s_tokens_still_apply
 	assert_eq!(out["layout"][3], "ff8800", "and its tokens with it");
 	assert_eq!(out["layout"][4], true, "a hook the layout does not set is still the skin's");
 	assert_eq!(out["layout"][5], "ledger", "saved in ui.layout");
-	assert_eq!(n(&out["layoutAlone"]) - house, 40.0, "a layout under Polestar's own look: {out}");
+	assert_eq!(n(&out["layoutAlone"]) - house, 40.0, "a layout under HopHopQuest's own look: {out}");
 	assert_eq!(out["back"], json!([true]));
-	assert_eq!(out["skinAgain"], json!([out["skin"].clone(), json!(false), json!(false)]), "Polestar's own layout again: unset, the skin's hook answers");
+	assert_eq!(out["skinAgain"], json!([out["skin"].clone(), json!(false), json!(false)]), "HopHopQuest's own layout again: unset, the skin's hook answers");
 	assert_eq!(out["events"], "apply ledger,leave ledger");
 	assert_eq!(out["missing"], json!([false, "no installed addon declares it (## X-Polestar-Layout)"]));
 	assert_eq!(n(&out["broken"]) - house, 60.0, "{out}");
@@ -2325,9 +2325,9 @@ emit(out)"##
 }
 
 // A layout's defaults for the guide window's settings (spec.defaults): a setting reads the player's saved value,
-// else the layout's default, else Polestar's. Switching layout changes only the settings the player never set (each
+// else the layout's default, else HopHopQuest's. Switching layout changes only the settings the player never set (each
 // announced, so the window follows); a player's own value survives the switch; a reset goes back to the layout's
-// default. Only guideWindow.* settings Polestar has, with values of their default's type, are taken.
+// default. Only guideWindow.* settings HopHopQuest has, with values of their default's type, are taken.
 #[test]
 fn a_layout_s_settings_defaults_sit_between_the_player_s_values_and_polestar_s() {
 	let out = run_ui(
@@ -2386,19 +2386,19 @@ fn a_layout_s_settings_defaults_sit_between_the_player_s_values_and_polestar_s()
 	let bad: Vec<String> = out["bad"].as_array().unwrap().iter().map(|b| b["msg"].as_str().unwrap_or("").to_string()).collect();
 	assert_eq!(bad[0], "defaults key \"ui.layout\" is not a setting a layout can default (group.name, not ui.layout or ui.skin)");
 	assert_eq!(bad[1], "defaults key \"guideWindow.nope\" is not a setting a layout can default (group.name, not ui.layout or ui.skin)");
-	assert_eq!(bad[2], "defaults[\"guideWindow.tabs\"] must be a boolean, like Polestar's default");
+	assert_eq!(bad[2], "defaults[\"guideWindow.tabs\"] must be a boolean, like HopHopQuest's default");
 	assert_eq!(bad[3], "defaults[\"guideWindow.targetBarColor\"] must be false or a colour");
 	assert_eq!(bad[4], "defaults[\"guideWindow.bgOpacity\"] must be false, true or a number");
 	assert_eq!(bad[5], "defaults must be a table of setting = value");
 	assert_eq!(out["good"], json!({ "ok": true, "msg": false }));
-	assert_eq!(out["house"], json!({ "tabs": true, "bar": true, "pad": 0, "opacity": false, "strip": true }), "Polestar's defaults");
+	assert_eq!(out["house"], json!({ "tabs": true, "bar": true, "pad": 0, "opacity": false, "strip": true }), "HopHopQuest's defaults");
 	assert_eq!(out["bare"], json!({ "tabs": false, "bar": false, "pad": 4, "opacity": 0.5, "strip": false }), "the layout's defaults, the strip hidden: {out}");
 	assert_eq!(
 		out["heard"], "guideWindow.bgOpacity,guideWindow.hideTaxi,guideWindow.padding,guideWindow.tabs,guideWindow.targetBar,guideWindow.targetBarColor",
 		"each setting that changed is announced"
 	);
 	assert_eq!((out["resetTo"].clone(), out["base"].clone()), (json!(false), json!(true)), "reset goes to the layout's default");
-	assert_eq!(out["saved"], json!([true, 2]), "the player's values are kept, Polestar's default included");
+	assert_eq!(out["saved"], json!([true, 2]), "the player's values are kept, HopHopQuest's default included");
 	assert_eq!(out["switched"], json!({ "tabs": true, "bar": true, "pad": 2, "opacity": false, "strip": true }), "the player's values survive the switch: {out}");
 	assert_eq!(out["none"], json!({ "tabs": true, "bar": true, "pad": 2, "opacity": false, "strip": true }));
 	assert_eq!(out["reset"], json!({ "tabs": false, "bar": false, "pad": 4, "opacity": 0.5, "strip": false }), "reset: the layout's defaults again: {out}");

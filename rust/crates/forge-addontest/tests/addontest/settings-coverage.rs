@@ -4,7 +4,7 @@
 //! control is reachable when its page and tab are listed, its section shows (in one of its page's modes when it is
 //! a mode's own: a choice of a control on the same page), and opening its page puts its widget on screen: its row,
 //! its section's header switch, its inline extra, or its row in its cog's popup. The test client has every addon
-//! Polestar works with installed, a skin with variants and a layout, a guide with group quests, guides with steps for
+//! HopHopQuest works with installed, a skin with variants and a layout, a guide with group quests, guides with steps for
 //! every dungeon in the route, and Shortest Path Forever, so no control waits on something missing. A few live in the
 //! window's own chrome (the Menu scale in its header): those are checked there. A later release's control whose
 //! setting this build does not register yet (its row placed ahead of it on purpose), or whose row this build holds
@@ -187,7 +187,7 @@ fn version(s: &str) -> Vec<u64> {
 	s.split('.').map(|p| p.trim().parse().unwrap_or(0)).collect()
 }
 
-// This build's release, from Polestar's TOC.
+// This build's release, from HopHopQuest's TOC.
 fn build_version() -> Vec<u64> {
 	let toc = std::fs::read_to_string(addons_dir().join("Polestar/Polestar.toc")).expect("Polestar.toc");
 	let line = toc.lines().find(|l| l.starts_with("## Version:")).expect("## Version in Polestar.toc");
@@ -321,7 +321,7 @@ fn every_control_registered_now_is_reachable_on_its_page() {
 	eprintln!("a later release's controls, pending until this build is that release:\n{}", pending.join("\n"));
 }
 
-// A setting's label never shares its English text with a talent tree's name: Polestar translates those names as the
+// A setting's label never shares its English text with a talent tree's name: HopHopQuest translates those names as the
 // game names the trees (the Rogue's Subtlety, the Priest's Shadow), so a row labelled with one read as that spec on a
 // translated client (the sparkle trail's Subtlety slider read Sutileza, Subterfúgio, Скрытность; the text shadow and
 // the window shadow's strength read the Shadow spec). Such a row takes a key of its own. The trees: every class's
@@ -496,7 +496,7 @@ fn a_setting_retired_without_a_search_entry_or_a_release_note_fails_the_check() 
 
 // ---- The manifest holds every release's window ----
 
-/// This build's release from Polestar's TOC, a candidate's suffix dropped ("0.4.5-rc.1" -> "0.4.5").
+/// This build's release from HopHopQuest's TOC, a candidate's suffix dropped ("0.4.5-rc.1" -> "0.4.5").
 fn build_release() -> String {
 	let toc = std::fs::read_to_string(addons_dir().join("Polestar/Polestar.toc")).expect("Polestar.toc");
 	let line = toc.lines().find(|l| l.starts_with("## Version:")).expect("## Version in Polestar.toc");

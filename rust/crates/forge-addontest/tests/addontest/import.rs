@@ -409,12 +409,12 @@ fn a_damaged_truncated_oversized_foreign_or_code_carrying_string_is_refused_with
 	for name in ["tampered", "truncated", "checksum"] {
 		assert!(is_match(text(&r[name]), r"damaged or incomplete"), "{name}");
 	}
-	assert!(is_match(text(&r["oversized"]), r"too long: Polestar reads up to 50000 characters"));
-	assert!(is_match(text(&r["notOurs"]), r"not a Polestar import string"));
-	assert!(is_match(text(&r["newer"]), r"needs a newer Polestar"));
-	assert!(is_match(text(&r["newerFormat"]), r"needs a newer Polestar"));
+	assert!(is_match(text(&r["oversized"]), r"too long: HopHopQuest reads up to 50000 characters"));
+	assert!(is_match(text(&r["notOurs"]), r"not a HopHopQuest import string"));
+	assert!(is_match(text(&r["newer"]), r"needs a newer HopHopQuest"));
+	assert!(is_match(text(&r["newerFormat"]), r"needs a newer HopHopQuest"));
 	assert!(is_match(text(&r["luaChunk"]), r"damaged or incomplete"));
-	assert!(is_match(text(&r["unknownField"]), r"field Polestar does not read \(guide\.onLoad\)"));
+	assert!(is_match(text(&r["unknownField"]), r"field HopHopQuest does not read \(guide\.onLoad\)"));
 	assert!(is_match(text(&r["noGuide"]), r"holds no guide"));
 	assert!(is_match(text(&r["nullValue"]), r"damaged or incomplete"));
 	assert!(is_match(text(&r["deep"]), r"damaged or incomplete"));
@@ -559,7 +559,7 @@ fn at_login_the_stored_guides_register_through_the_same_checks_one_that_fails_st
 	want.sort_by_key(key);
 	assert_eq!(got, want);
 	let broken = list.iter().find(|e| e["id"] == "yendi/broken").unwrap();
-	assert!(is_match(text(&broken["problem"]), r"field Polestar does not read \(guide\.steps\[1\]\.goals\[1\]\.sneaky\)"));
+	assert!(is_match(text(&broken["problem"]), r"field HopHopQuest does not read \(guide\.steps\[1\]\.goals\[1\]\.sneaky\)"));
 }
 
 #[test]
@@ -587,7 +587,7 @@ fn no_community_addon_can_take_the_imported_pack_s_id() {
 	"#)
 	.remove(0);
 	assert_eq!(out["ok"], false);
-	assert!(is_match(text(&out["err"]), r"reserved for Polestar"));
+	assert!(is_match(text(&out["err"]), r"reserved for HopHopQuest"));
 	assert_eq!(out["holder"], true);
 }
 
@@ -613,11 +613,11 @@ fn a_text_over_the_cap_is_refused_at_once_naming_it_before_any_of_it_is_filled_i
 	.replace("@KEY@", &js(&encode(&key)))
 	.replace("@NS@", &js(&encode(&ns))))
 	.remove(0);
-	assert!(is_match(text(&out["long"]["reason"]), r"holds a text longer than Polestar reads \(guide\.title\): 4096 characters at most"));
+	assert!(is_match(text(&out["long"]["reason"]), r"holds a text longer than HopHopQuest reads \(guide\.title\): 4096 characters at most"));
 	let seconds = out["long"]["seconds"].as_f64().unwrap();
 	forge_addontest::assert_timing!(seconds < 0.2, "refused in {seconds} s");
-	assert!(is_match(text(&out["key"]["reason"]), r"text longer than Polestar reads \(guide\.written\)"));
-	assert!(is_match(text(&out["ns"]["reason"]), r"text longer than Polestar reads \(guide\.steps\[1\]\.goals\[1\]\.qlvl\)"));
+	assert!(is_match(text(&out["key"]["reason"]), r"text longer than HopHopQuest reads \(guide\.written\)"));
+	assert!(is_match(text(&out["ns"]["reason"]), r"text longer than HopHopQuest reads \(guide\.steps\[1\]\.goals\[1\]\.qlvl\)"));
 	assert_eq!(out["imports"], true);
 }
 
@@ -626,12 +626,12 @@ fn a_payload_over_the_cap_is_refused_with_its_own_message() {
 	let big = envelope(&format!(r#"{{"format":3,"license":"MIT","guide":{{"id":"yendi/x","title":"{}"}}}}"#, " ".repeat(LIMITS.payload)));
 	assert!(big.len() < LIMITS.length, "the string itself is short");
 	let out = run(&"local info, why = I.Preview(@BIG@) emit({ why = why })".replace("@BIG@", &js(&big))).remove(0);
-	assert_eq!(out["why"], "This import string holds too much: Polestar reads up to 256 KB of guide data.");
+	assert_eq!(out["why"], "This import string holds too much: HopHopQuest reads up to 256 KB of guide data.");
 }
 
 #[test]
 fn a_string_adds_era_frames_only_for_the_maps_its_guide_uses_and_never_over_a_frame_someone_registered() {
-	// A goal on a map Polestar has no frame for (9998), and a frame for a map no goal uses (9999).
+	// A goal on a map HopHopQuest has no frame for (9998), and a frame for a map no goal uses (9999).
 	let mut p = payload();
 	let (si, gi) =
 		p["guide"]["steps"].as_array().unwrap().iter().enumerate().find_map(|(si, st)| st["goals"].as_array().unwrap().iter().position(|g| g.get("map").is_some()).map(|gi| (si, gi))).unwrap();

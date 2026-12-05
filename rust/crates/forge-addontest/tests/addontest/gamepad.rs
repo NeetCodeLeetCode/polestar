@@ -1,4 +1,4 @@
-//! Playing Polestar with a gamepad (addon/Polestar/UI/Gamepad.lua and UI/GamepadGuide.lua; adapted from Ding! by
+//! Playing HopHopQuest with a gamepad (addon/Polestar/UI/Gamepad.lua and UI/GamepadGuide.lua; adapted from Ding! by
 //! Yendi): the guide window's focus mode, the navigation of every window, the combat lockout, the player's chords
 //! and the binding rows. The client is tests/lua/stub_gamepad.lua: a button goes to the frames reading the gamepad
 //! first, then the override bindings, then the game's own binding, as the client delivers it. Against the real
@@ -318,7 +318,7 @@ fn turning_navigate_polestar_s_windows_off_with_the_gamepad_gives_every_button_b
 		stub.press("PAD1")
 		emit({ line = line, navigate = Polestar.Get("gamepad.navigate"), overrides = stub.overrideCount(), shown = PolestarOptions:IsShown(), down = stub.press("PADDDOWN") })
 	"#);
-	assert_eq!(out[0], json!({ "line": "Navigate Polestar's windows", "navigate": false, "overrides": 0, "shown": true, "down": "game" }));
+	assert_eq!(out[0], json!({ "line": "Navigate HopHopQuest's windows", "navigate": false, "overrides": 0, "shown": true, "down": "game" }));
 }
 
 #[test]
@@ -683,7 +683,7 @@ fn with_the_gamepad_interface_no_override_binding_is_set_the_window_s_frame_alon
 		"",
 		true,
 	);
-	assert_eq!(out[0], json!({ "owner": true, "overrides": 0, "first": "Button names", "down": "frame", "line": "Navigate Polestar's windows", "b": "frame", "shown": false }));
+	assert_eq!(out[0], json!({ "owner": true, "overrides": 0, "first": "Button names", "down": "frame", "line": "Navigate HopHopQuest's windows", "b": "frame", "shown": false }));
 	assert_eq!(out[1], json!({ "focusing": true, "line": "Collect Tough Wolf Meat", "a": "frame", "clicks": 0, "overrides": 0, "saves": 0 }));
 }
 
@@ -701,9 +701,9 @@ fn with_the_gamepad_interface_no_chord_is_bound_unasked_and_a_chord_on_lb_or_rb_
 	assert_eq!(out[0], json!({ "chord": false, "rb": "gamepad", "lb": "gamepad", "face": "gamepad", "lt": false }));
 }
 
-// Bruatel (#4240): with the gamepad interface and Polestar hidden, What's new opened by itself after an update,
-// shown but out of sight under Polestar's hidden layer, and took the gamepad: A, B, X, Y, the D-pad and the
-// shoulders did nothing in the game until Polestar was shown. A window holds the gamepad only while it is on
+// Bruatel (#4240): with the gamepad interface and HopHopQuest hidden, What's new opened by itself after an update,
+// shown but out of sight under HopHopQuest's hidden layer, and took the gamepad: A, B, X, Y, the D-pad and the
+// shoulders did nothing in the game until HopHopQuest was shown. A window holds the gamepad only while it is on
 // screen: hidden, the buttons stay the game's; shown, What's new takes them on Got it; hidden again, they go back.
 #[test]
 fn with_polestar_hidden_a_window_that_opens_out_of_sight_takes_no_button_and_takes_the_gamepad_once_polestar_shows() {
@@ -736,7 +736,7 @@ fn with_polestar_hidden_a_window_that_opens_out_of_sight_takes_no_button_and_tak
 		json!({ "hidden": true, "shown": true, "visible": false, "owner": false, "input": false, "a": "game", "up": "game", "y": "game" }),
 		"out of sight, What's new leaves every button to the game"
 	);
-	assert_eq!(out[1], json!({ "visible": true, "owner": true, "gotIt": true }), "Polestar shown: What's new holds the gamepad on Got it");
+	assert_eq!(out[1], json!({ "visible": true, "owner": true, "gotIt": true }), "HopHopQuest shown: What's new holds the gamepad on Got it");
 	assert_eq!(out[2], json!({ "owner": false, "a": "game", "still": true }), "hidden again: the buttons go back to the game");
 	assert_eq!(out[3], json!({ "owner": true, "a": "frame", "closed": true, "after": false, "next": "game" }), "A on Got it closes it and gives the gamepad back");
 }

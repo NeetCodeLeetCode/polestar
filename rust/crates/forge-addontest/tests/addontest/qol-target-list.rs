@@ -95,7 +95,7 @@ fn target_list_a_row_per_name_with_its_id_and_drop_and_its_own_macro() {
 	let m = out[1][0].as_str().unwrap();
 	assert!(m.starts_with(VERMIN), "the button tries the list from its first name: {m}");
 	assert_eq!(out[1][1], "", "no name beside the button: the rows show them");
-	assert_eq!(out[1][2], false, "the small Polestar mark takes the button's place; its binding still targets");
+	assert_eq!(out[1][2], false, "the small HopHopQuest mark takes the button's place; its binding still targets");
 	assert_eq!(out[1][3], true);
 }
 
@@ -430,7 +430,7 @@ fn target_list_uses_flat_fallback_only_where_the_character_model_overlaps() {
 			r.Face:SetSize(20, 20)
 		end
 		emit(faces())
-		-- The addon may load the Character UI after Polestar. Its model is
+		-- The addon may load the Character UI after HopHopQuest. Its model is
 		-- parented to the paper doll, so closing the pane also hides the model.
 		stub.cascadeVisibility = true
 		local pane = CreateFrame("Frame", "PaperDollFrame", UIParent)
@@ -843,7 +843,7 @@ fn target_list_a_left_click_on_the_polestar_mark_folds_it_to_one_row_that_shows_
 	);
 	assert_eq!(out[0], json!([1, "Kobold Vermin", 3, [6, "red"], -88]), "one row trying all three names; the rare button back in its slot");
 	assert_eq!(out[1], json!(["Kobold Worker", "Candle", [257, "green"]]));
-	assert_eq!(out[2], "Folded: targets the first of 3 names that is close. Left-click the Polestar mark to show them all.");
+	assert_eq!(out[2], "Folded: targets the first of 3 names that is close. Left-click the HopHopQuest mark to show them all.");
 	assert_eq!(out[3], 1, "no change in combat");
 	assert_eq!(out[4], json!([3, false]), "opened once the fight ended");
 	assert_eq!(out[5], json!([1, 3]));
@@ -976,7 +976,7 @@ fn target_list_folded_it_goes_back_to_the_list_s_first_name_once_none_is_close_a
 		MODELS,
 	);
 	assert_eq!(out[0], json!(["Kolkar Stormer", "Kolkar Stormer"]));
-	assert_eq!(out[1], "Folded: targets the first of 8 names that is close. Left-click the Polestar mark to show them all.");
+	assert_eq!(out[1], "Folded: targets the first of 8 names that is close. Left-click the HopHopQuest mark to show them all.");
 	assert_eq!(out[2], json!(["Sunscale Lashtail", "Sunscale Lashtail"]));
 	assert_eq!(out[3], json!(["Kolkar Stormer", "Kolkar Stormer"]), "in the fight neither the macro nor (with none close) its first name changes");
 	assert_eq!(out[4], json!(["Sunscale Lashtail", "Sunscale Lashtail"]));
@@ -1495,7 +1495,7 @@ fn target_list_without_unit_is_dead_or_unit_is_player_no_row_is_close_and_nothin
 	assert_eq!(out[0], json!([3, "red"]));
 }
 
-// Review of #1704: a left-click on the Polestar mark in a fight changes the setting at once and the rows only when
+// Review of #1704: a left-click on the HopHopQuest mark in a fight changes the setting at once and the rows only when
 // it ends, so its tooltip says so.
 #[test]
 fn target_list_the_polestar_mark_s_tooltip_says_a_fold_clicked_in_a_fight_follows_after_it() {
@@ -1593,7 +1593,7 @@ fn target_list_a_name_two_goals_share_takes_the_id_of_the_arrow_s_goal_and_follo
 }
 
 // 0.4.0's buttons page (#1704 review): in a row (buttons.layout) the rows hang under the target button, reaching away
-// from the quest item button, the Polestar mark in the target button's slot on their side; the rare button moves
+// from the quest item button, the HopHopQuest mark in the target button's slot on their side; the rare button moves
 // along the row past them, and the set's clamp covers the rows and the moved rare button.
 #[test]
 fn target_list_in_a_row_the_rows_hang_under_the_target_button_and_the_rare_button_and_the_clamp_clear_them() {

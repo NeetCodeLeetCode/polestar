@@ -1288,7 +1288,7 @@ end
 if atlas then atlas:GetScript("OnClick")(atlas, "LeftButton") end
 emit({ names = names, layout = Polestar.Theme.LayoutId() or false })`,
 	}).emitted;
-	assert.deepEqual(out.names, ['Polestar', 'Atlas (Beta)'], JSON.stringify(out));
+	assert.deepEqual(out.names, ['HopHopQuest', 'Atlas (Beta)'], JSON.stringify(out));
 	assert.equal(out.layout, 'atlas');
 });
 

@@ -1,5 +1,5 @@
 //! The flight map notice (#1795, #2189; addon/Polestar/UI/GuideFrameBanner.lua's `taxiMap`): on a continent where no
-//! flight map has opened yet for the character, Polestar can't tell the flight paths it has from those it lacks, so
+//! flight map has opened yet for the character, HopHopQuest can't tell the flight paths it has from those it lacks, so
 //! once the route flies from, through or to a flight master the character may have there, the guide window's banner
 //! asks for any flight master's map there, once. It goes when a flight map opens there; closed, it stays closed on that
 //! continent for good. Runs the real Core, Theme and UI against stub_ui.lua, as riding.rs does; Nav is faked: the
@@ -39,7 +39,7 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", UI_FILES)], script: PRELUDE.to_string() + script, ..Default::default() }).remove(0)
 }
 
-const ASK: &str = "Open any flight master's map once on this continent so Polestar knows your flight paths.";
+const ASK: &str = "Open any flight master's map once on this continent so HopHopQuest knows your flight paths.";
 
 #[test]
 fn a_route_through_a_flight_master_the_character_may_have_asks_for_a_flight_map_once_on_that_continent() {

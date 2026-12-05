@@ -1,4 +1,4 @@
-//! Memory after real use, not only at login (0.4.0: Polestar showed 93 MB in the game after twenty minutes of
+//! Memory after real use, not only at login (0.4.0: HopHopQuest showed 93 MB in the game after twenty minutes of
 //! clicking round, against about 13 MB at login; garbage, not a leak). A scripted session over the whole addon
 //! on the stubbed world, a 30-step guide and the Dungeons fixture's Codex (tests/fixtures/codex/dungeons.json),
 //! the same round three times: the settings (every page and tab, the transparency slider dragged through 30
@@ -206,7 +206,7 @@ fn the_dungeons_hub_the_step_changes_and_the_guide_menu_make_garbage_within_budg
 	}
 }
 
-/// /polestar memory: each loaded Polestar addon's memory as the client counts it, before and after a full
+/// /polestar memory: each loaded HopHopQuest addon's memory as the client counts it, before and after a full
 /// collect, and the whole: what was garbage.
 #[test]
 fn polestar_memory_prints_each_addon_before_and_after_a_full_collect_and_the_garbage() {
@@ -226,5 +226,5 @@ fn polestar_memory_prints_each_addon_before_and_after_a_full_collect_and_the_gar
 	.remove(0);
 	let lines: Vec<&str> = out.as_array().unwrap().iter().filter_map(Value::as_str).collect();
 	assert!(lines.iter().any(|l| l.contains("Polestar  30.00 MB -> 12.00 MB")), "{lines:?}");
-	assert!(lines.iter().any(|l| l.contains("All of Polestar: 30.00 MB -> 12.00 MB (18.00 MB was garbage)")), "{lines:?}");
+	assert!(lines.iter().any(|l| l.contains("All of HopHopQuest: 30.00 MB -> 12.00 MB (18.00 MB was garbage)")), "{lines:?}");
 }
