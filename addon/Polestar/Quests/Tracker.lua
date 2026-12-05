@@ -427,8 +427,8 @@ local function rebuildIndex()
 		for i = 1, #e.objs do
 			local o = e.objs[i]
 			if o.kind == KIND_KILL then
-				-- Every creature that counts for the line, its own target first (QuestDB.LineNpcs, #1614).
-				local ids = Q.LineNpcs(e.q, i)
+				-- Every creature that counts for the line, its own target first (QuestDB.LineCreatures, #1614).
+				local ids = Q.LineCreatures(e.q, i)
 				for k = 1, #ids do push(index.npc, ids[k], o) end
 			elseif o.kind == KIND_TALK then
 				push(index.talk, o.id, o)
@@ -437,13 +437,11 @@ local function rebuildIndex()
 				if o.name then push(index.objectName, o.name, o) end
 			elseif o.kind == KIND_ITEM then
 				push(index.item, o.id, o)
-				local more = Q.ItemExtraNpcs(e.q, i) or NONE
-				for k = 1, #more do push(index.npc, more[k], o) end
+				local droppers = Q.LineCreatures(e.q, i)
+				for k = 1, #droppers do push(index.npc, droppers[k], o) end
 				local r = Q.ItemRecord(o.id)
 				if r then
-					local nd = r[2] or 0
-					for k = 1, nd do push(index.npc, r[1 + 2 * k], o) end
-					local j = 3 + 2 * nd
+					local j = 3 + 2 * (r[2] or 0)
 					for k = 1, (r[j] or 0) do
 						local obj = r[j + 2 * k - 1]
 						push(index.object, obj, o)
@@ -716,18 +714,16 @@ local function objectivePins(e, byKey)
 		local o = e.objs[i]
 		if not o.done then
 			if o.kind == KIND_KILL then
-				local ids = Q.LineNpcs(e.q, i)
+				local ids = Q.LineCreatures(e.q, i)
 				for k = 1, #ids do spawnPins(LAYER_OBJECTIVES, "objective", "skull", ids[k], o, byKey) end
 			elseif o.kind == KIND_OBJECT then
 				spawnPins(LAYER_OBJECTIVES, "objective", "gear", -o.id, o, byKey)
 			elseif o.kind == KIND_ITEM then
-				local more = Q.ItemExtraNpcs(e.q, i) or NONE
-				for k = 1, #more do spawnPins(LAYER_OBJECTIVES, "objective", "loot", more[k], o, byKey) end
+				local droppers = Q.LineCreatures(e.q, i)
+				for k = 1, #droppers do spawnPins(LAYER_OBJECTIVES, "objective", "loot", droppers[k], o, byKey) end
 				local ir = Q.ItemRecord(o.id)
 				if ir then
-					local nd = ir[2] or 0
-					for k = 1, nd do spawnPins(LAYER_OBJECTIVES, "objective", "loot", ir[1 + 2 * k], o, byKey) end
-					local j = 3 + 2 * nd
+					local j = 3 + 2 * (ir[2] or 0)
 					local no = ir[j] or 0
 					for k = 1, no do spawnPins(LAYER_OBJECTIVES, "objective", "gear", -ir[j + 2 * k - 1], o, byKey) end
 					for k = j + 2 * no + 1, #ir do spawnPins(LAYER_OBJECTIVES, "objective", "vendor", ir[k], o, byKey) end

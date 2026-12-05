@@ -169,3 +169,41 @@ emit({ Q.ItemExtraNpcs(1366, 1), Q.ObjectivesForNpc(7777) ~= nil, Q.ObjectivesFo
 	let out = run(&db, script);
 	assert_eq!(out[0], json!([[40, 299, 7777], true, false]), "the Codex's drop source counts; a dungeon one and a world line do not");
 }
+
+// One list per objective line (QuestDB.LineCreatures): the nameplate index, the work line of Engine's here-planner and the line's
+// own list name the same creatures, for a kill line and an item line alike, with the Codex loaded or not.
+#[test]
+fn every_reader_of_an_objective_lines_creatures_names_the_same_ones() {
+	let data = data_with(|files| {
+		files.get_mut("quests.json").unwrap()["1366"] = json!({
+			"id": 1366, "title": "Centaur Bounty", "level": 5, "minLevel": 1, "races": null, "classes": null,
+			"start": { "npc": [197], "object": [], "item": [] }, "end": { "npc": [197], "object": [] },
+			"pre": [], "excl": [], "next": null,
+			"objectives": [{ "type": "item", "id": 750, "count": 15, "text": "Tough Wolf Meat" }],
+			"objectiveText": "", "zone": 1429, "xp": null, "skill": null, "event": null, "source": ["fixture"]
+		});
+	});
+	let db = build_db(data.path());
+	let script = r#"
+Polestar.Codex.IsLoaded = function() return true end
+Polestar.Codex.Item = function(id) if id == 750 then return { sources = { { type = "drop", npc = 7777 } } } end end
+stub.world.titles[1366] = "Centaur Bounty"
+stub.world.accept(1366, { { text = "Tough Wolf Meat: 0/15", type = "item", required = 15 } })
+stub.advance(0.6)
+local Q = Polestar.QuestDB
+local line = Q.LineCreatures(1366, 1)
+local indexed = {}
+for _, id in ipairs(line) do indexed[#indexed + 1] = Q.ObjectivesForNpc(id) ~= nil end
+local item = Q.ItemCreatures(750, 1366, 1)
+local bare = Q.ItemCreatures(750)
+emit({ line = line, same = table.concat(line, ",") == table.concat(item, ","), indexed = indexed, bareIsPrefix = #bare <= #line, kill = #Q.LineCreatures(5561, 1) })
+"#;
+	let out = run(&db, script);
+	let line = out[0]["line"].as_array().unwrap();
+	for extra in [40, 299, 7777] {
+		assert!(line.contains(&json!(extra)), "the line lists {extra}: {line:?}");
+	}
+	assert_eq!(out[0]["same"], true, "the item line's list is the item's list for that line");
+	assert!(out[0]["indexed"].as_array().unwrap().iter().all(|v| v == &json!(true)), "the nameplate index marks every creature of the list: {}", out[0]["indexed"]);
+	assert_eq!(out[0]["bareIsPrefix"], true);
+}

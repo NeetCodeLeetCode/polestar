@@ -17201,14 +17201,10 @@ function Own.hereNpcsOf(goal)
 	end
 	if t == "collect" then
 		if goal.fromKind == "npc" then add(goal.fromId) end
+		-- The pack's droppers of the item and the creatures the loaded guide and Codex name for the line (QuestDB.ItemCreatures, #1614).
 		local QD = ns.QuestDB
-		local r = goal.item and QD and QD.IsLoaded and QD.IsLoaded() and QD.ItemRecord and QD.ItemRecord(goal.item)
-		if type(r) == "table" then
-			for k = 1, (r[2] or 0) do add(r[1 + 2 * k]) end
-		end
-		-- The creatures the loaded guide names for the line (#1614).
-		local more = goal.quest and goal.oi and QD and QD.ItemExtraNpcs and QD.ItemExtraNpcs(goal.quest, goal.oi)
-		for k = 1, more and #more or 0 do add(more[k]) end
+		local droppers = goal.item and QD and QD.IsLoaded and QD.IsLoaded() and QD.ItemCreatures and QD.ItemCreatures(goal.item, goal.quest, goal.oi)
+		for k = 1, droppers and #droppers or 0 do add(droppers[k]) end
 	end
 	return #ids > 0 and ids or false
 end
