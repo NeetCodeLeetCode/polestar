@@ -185,7 +185,7 @@ fn the_guides_own_accept_within_the_next_five_steps_is_taken_whatever_its_quest_
 		json!([
 			"auto-accept left 33 (detail 240): needs level 8 (step 3)",
 			"auto-accept left 106 (detail 240): quest level 6 too high (step 10)",
-			"auto-accept left 999 (detail 240): no accept here after step 1"
+			"auto-accept left 999 (detail 240): no accept here after step 1 (no guide of the route takes it here)"
 		]),
 		"{out}"
 	);
@@ -207,7 +207,11 @@ fn the_debug_log_says_why_auto_accept_left_each_offered_quest() {
 	let on = run("", &ahead(600), script);
 	assert_eq!(
 		on["lines"],
-		json!(["auto-accept left 88 (gossip 240): needs level 9 (step 7)", "auto-accept left 18 (gossip 240): optional (step 6)", "auto-accept left 999 (gossip 240): no accept here after step 1"]),
+		json!([
+			"auto-accept left 88 (gossip 240): needs level 9 (step 7)",
+			"auto-accept left 18 (gossip 240): optional (step 6)",
+			"auto-accept left 999 (gossip 240): no accept here after step 1 (no guide of the route takes it here)"
+		]),
 		"{on}"
 	);
 	assert_eq!(on["calls"], 0, "nothing taken: {on}");

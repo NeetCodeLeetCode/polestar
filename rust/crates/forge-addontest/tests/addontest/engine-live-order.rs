@@ -242,6 +242,51 @@ fn with_the_arrow_that_takes_objectives_on_too_the_walk_is_no_longer() {
 	assert_eq!(out, vec![json!(["2:1 1:1", 790])]);
 }
 
+// The routing report of 2026-12-05 (Desolace): the reorder showed a later step (guide step 43 over 39), then a zone event
+// placed the guide again from the quest log (Own.placeIfMoved) and dropped the view: the window went back to the live
+// step while the reorder still believed it showed the later one, so it never took it again. The arrow went 39, 43, 39.
+// A placement in play keeps the step the reorder shows; a placement the player asks for (Sync) hands it back.
+#[test]
+fn a_zone_event_placing_the_guide_again_keeps_the_step_the_reorder_shows() {
+	let out = run(
+		&way_back(),
+		ON,
+		r#"
+		emit(shown())
+		-- A quest event since the guide was placed, then a new zone: the guide is placed again.
+		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+		stub.fire("ZONE_CHANGED_NEW_AREA"); flush()
+		emit(shown())
+		stub.advance(20)
+		emit(shown())"#,
+	);
+	assert_eq!(out, vec![json!(2), json!(2), json!(2)]);
+}
+
+#[test]
+fn sync_with_my_quests_leaves_the_reorders_record_and_the_view_in_step() {
+	// Sync is the player's word: the view goes and the reorder's record of it goes too. The reorder may take the step again in
+	// its next poll, and then both say so; they never disagree (the view back at the live step, the record still on step 2).
+	let out = run(
+		&way_back(),
+		ON,
+		r#"
+		emit(shown())
+		E.SyncPlacement()
+		local st = E.RoutingState().reorder
+		emit({ shown(), st.shown == nil and 0 or st.shown })
+		flush(); flush()
+		local st2 = E.RoutingState().reorder
+		emit({ shown(), st2.shown == nil and 0 or st2.shown })"#,
+	);
+	assert_eq!(out[0], json!(2));
+	// Right after Sync, before any poll: the live step on screen and nothing recorded as shown.
+	assert_eq!(out[1], json!([1, 0]), "{out:?}");
+	// Later: the same step on screen and in the record (step 2 again, or step 1 with none).
+	let after = out[2].as_array().unwrap();
+	assert!(after[1] == json!(0) || after[0] == after[1], "{out:?}");
+}
+
 fn planner(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],

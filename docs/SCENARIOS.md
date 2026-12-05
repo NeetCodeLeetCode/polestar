@@ -23,6 +23,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 |---|---|
 | `no-release-at-target` | The arrow does not hand a held line back while the player is on its ground and its work is open. A camp the arrow left as cleared (`Engine.SpotLeft`) is no ground. |
 | `reorder-keeps-the-step-at-work` | The step reorder does not hand its shown step back for a walk away while the player stands at one of the step's open goals. |
+| `reorder-view-holds` | The step the step reorder says it shows is the step on screen. A placement in play (a zone event) keeps the reorder's step, and the player's own Sync hands it back with the reorder's record. |
 | `no-flip-flop` | The arrow does not go to A, B, A within 30 seconds unless work ended or the player left the arrow. |
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |

@@ -17202,8 +17202,18 @@ function Own.aheadWants(q)
 			end
 		end
 	end
-	if layoutOf(guide).accepts[q] then return false, ("no accept here after step %d"):format(computed) end
+	if layoutOf(guide).accepts[q] then return false, Own.noAcceptHere(q) end
 	return Own.laterWants(q, npc)
+end
+
+-- The refusal for a quest nothing takes here, with why that is so: the report's "no accept here after step N" read as
+-- if a window had closed, when the guide may never take the quest at all (the report of 2026-12-05: Bloodbelly Fish
+-- 5386, never in the guide, and Gelkis Alliance 1368, left out on purpose). One place for the words, so the guide's own
+-- accepts (above) and a later guide's (Own.laterWants) say it the same way.
+function Own.noAcceptHere(q)
+	local list = layoutOf(guide).accepts[q]
+	local note = list and "the guide's accept of it is at another giver or before this step" or "no guide of the route takes it here"
+	return ("no accept here after step %d (%s)"):format(computed, note)
 end
 
 Own.NEXT_MAX = 8 -- guides after the loaded one whose accepts are taken ahead, at most (short guides, a loop of `next`)
@@ -17289,7 +17299,7 @@ function Own.laterWants(q, npc)
 			end
 		end
 	end
-	return false, ("no accept here after step %d"):format(computed)
+	return false, Own.noAcceptHere(q)
 end
 
 -- The world point of the first (last: `last`) open goal with a place of
@@ -23323,13 +23333,32 @@ function Own.takeBackPlacement(id)
 	return true
 end
 
+-- The view of another step, set back before a placement works the guide out again (every path that places it:
+-- Own.placeAgain, Engine.UndoPlacement and the reset of a placement). The view and the step the reorder shows
+-- (Own.orderOf().pin) are one fact: clearing the view alone left the reorder believing it still showed its step, so it
+-- never took it again and the arrow went back to the live step and stayed (the routing report of 2026-12-05,
+-- Desolace: guide step 39, 43, 39 after a zone event). With `keepHeld` (a placement in play, Own.placeIfMoved) the step the
+-- reorder shows stays on screen: nothing the placement works out says it was wrong, and the evaluation drops it if it
+-- is done or no longer shown. Without it (the player's own Sync, Undo or Reset) the view and the reorder's step go together.
+function Own.resetView(keepHeld)
+	local st = guide and Own.orderStates[guide]
+	local held = keepHeld and st and st.pin
+	if held then
+		Own.view(held)
+	else
+		pin, pinDone = nil, nil
+		if st and st.pin then st.pin, st.plan, st.min, st.lead = nil, nil, nil, nil end
+	end
+end
+
 -- Works the loaded guide out again from the quest log, as when it was just
 -- opened (placement runs again in the evaluation). With keepAim the arrow's
 -- pick stays (a row, a click, the line Take nearby objectives holds): the
 -- evaluation drops it if it no longer leads anywhere.
 function Own.placeAgain(keepTraining, keepAim)
 	refreshPlayer()
-	pin, pinDone, aim, passedUpTo, placing = nil, nil, keepAim and aim or nil, 0, GetTime() + PLACE_SECONDS
+	aim, passedUpTo, placing = keepAim and aim or nil, 0, GetTime() + PLACE_SECONDS
+	Own.resetView(keepAim)
 	Own.keepTraining[guide.id] = keepTraining and placing or nil
 	evaluate()
 end
@@ -23342,7 +23371,8 @@ function Engine.UndoPlacement()
 	local id = guide.id
 	ns.CharState().placementUndo[id] = { undone = true }
 	refreshPlayer()
-	pin, pinDone, aim, passedUpTo, placing = nil, nil, nil, 0, nil
+	aim, passedUpTo, placing = nil, 0, nil
+	Own.resetView()
 	evaluate()
 	ns.Fire("PLACEMENT_UNDONE", id)
 	return true
@@ -24189,7 +24219,8 @@ function Engine.ResetProgress(everything)
 	state.guideEnds[id] = nil
 	state.guideDone[id] = nil
 	Own.endOpen[id], Own.lastOpen[id], Own.leftTold[id] = nil, nil, nil
-	pin, pinDone, aim, passedUpTo, placing = nil, nil, nil, 0, GetTime() + PLACE_SECONDS
+	aim, passedUpTo, placing = nil, 0, GetTime() + PLACE_SECONDS
+	Own.resetView()
 	Own.freshPlacing[id] = everything and placing or nil
 	for _, p in pairs(Own.sectionPlans) do
 		p.memo = {}
