@@ -21033,13 +21033,6 @@ function Own.tripWorth(q, yards, c)
 	return 100 * xp / player.xpMax / ((secs + Own.AIM_FLOOR) / 60) / rate, secs
 end
 
--- The route's own XP a minute where the player is (Own.routeRate). -> rate or nil, known hand-ins
-function Engine.RouteRate()
-	local c = Compat().GetPlayerWorldPosition()
-	if not c then return nil, 0 end
-	return Own.routeRate(c)
-end
-
 -- Whether the step reorder can move goal (Own.orderPoints): a kind it knows, with no escort, time limit, group or choice.
 function Own.orderMoves(goal)
 	return Own.ORDER_KINDS[goal.t] and not (goal.escort or goal.limit or goal.group or goal.either) and true or false
