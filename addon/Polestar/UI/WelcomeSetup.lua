@@ -6,6 +6,8 @@
 --   Free mode  Autopilot off (its settings come back), quests accepted and handed in for you, and Free mode
 --              (your own quest log as the route) starts when Install closes. Guides you open later start from your
 --              quest log, as they do in every mode (the placement switches).
+--   Skip setup (a button under the cards): the Autopilot mode with the Best settings button's function, the other
+--              pages skipped, and the guide for the character opened (UI.WelcomeSetup.UseBest).
 --   Custom     no change: a second page with the main choices as switches, Autopilot first, and links to every
 --              setting and to My features.
 --
@@ -83,6 +85,13 @@ local function helpersBack(db)
 	db.setupHelpers = false
 end
 
+-- The Autopilot pick: the mode's own turn on, `enable`, then the quiet helpers.
+local function pickAutopilot(db, enable)
+	db.setupChoice = "autopilot"
+	enable()
+	helpersOn(db)
+end
+
 -- Writes a choice (no relayout).
 local function apply(value)
 	local fx = FX()
@@ -90,9 +99,9 @@ local function apply(value)
 	if not fx then return end
 	freeDue = false
 	if value == "autopilot" then
-		db.setupChoice = "autopilot"
-		if fx.On() then fx.Reapply() else ns.Set("behavior.fastestXp", true) end
-		helpersOn(db)
+		pickAutopilot(db, function()
+			if fx.On() then fx.Reapply() else ns.Set("behavior.fastestXp", true) end
+		end)
 	elseif value == "free" then
 		db.setupChoice = "free"
 		helpersBack(db)
@@ -108,6 +117,19 @@ end
 function WS.Choose(value)
 	apply(value)
 	K.Render() -- the Custom page comes or goes
+end
+
+-- "Skip setup, use the best settings": the Autopilot pick through the Best settings button's own function
+-- (FX.Best, My features), so the lever table stays in one place. Then Install ends: a full Install opens the guide
+-- for the character (the Start guide button of its last page), the page shown alone just closes. The layout stays as
+-- it is (Standard on a new account) and the questions the skipped pages ask keep their defaults.
+function WS.UseBest()
+	local fx = FX()
+	if not (fx and fx.Best) then return false end
+	freeDue = false
+	pickAutopilot(ns.DB(), fx.Best)
+	if K.Full() and not K.Only() then K.Start() else K.Close() end
+	return true
 end
 
 ns.On("WELCOME_CLOSED", function()
@@ -154,6 +176,9 @@ table.insert(K.Pages, 2, {
 			get = WS.Choice,
 			set = function(v) if v then WS.Choose(v) end end,
 			choices = function() return CHOICES end })
+		p.Best = W.Button(p, L["Skip setup and use the best settings"], WS.UseBest)
+		p.Best.psTip = L["Skip setup and use the best settings"]
+		p.Best.psTipLines = { L["Turns Autopilot on with the best mix of settings, skips the other pages and opens your guide. Every choice stays in Settings."] }
 		p.Settings = W.Link(p, L["Open settings"], function() ns.Fire("SHOW_OPTIONS") end, { role = "note" })
 		p.Settings.psTip = nil
 		p.Features = W.Link(p, L["Open My features"], function() ns.Fire("SHOW_OPTIONS", "myfeatures") end, { role = "note" })
@@ -165,6 +190,8 @@ table.insert(K.Pages, 2, {
 		local heroH = K.layoutCompactHero(P.Hero)
 		local p = P.Body
 		local y = K.layGroup(group, 0, true) + 12
+		K.place(p.Best, 0, y)
+		y = y + p.Best:GetHeight() + 14
 		K.place(p.Settings, 0, y)
 		K.place(p.Features, p.Settings:GetWidth() + 20, y)
 		y = y + 20 + 14

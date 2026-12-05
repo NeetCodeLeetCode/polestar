@@ -10,6 +10,10 @@
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
+fn truthy(v: &Value) -> bool {
+	!matches!(v, Value::Null | Value::Bool(false))
+}
+
 // Quests/QuestDB.lua registers the quiet helpers' settings (qol.questDropChance; qol.nameplateIcons is on by default now).
 const FILES: [&str; 4] = ["Core/Core.xml", "Theme/Theme.xml", "Quests/QuestDB.lua", "UI/UI.xml"];
 
@@ -300,4 +304,99 @@ fn an_account_that_picked_a_mode_before_the_helpers_keeps_its_settings() {
 		assert_eq!(out["on"], true, "{choice}: {out}");
 		assert_eq!(out["mark"], "kept", "{choice}: {out}");
 	}
+}
+
+// The button under the cards, "Skip setup and use the best settings": the Autopilot pick through the Best settings
+// button's own function (FX.Best), the other pages skipped, and the guide for the character opened.
+const BEST: &str = r#"function best() return PolestarWelcome.pages.setup.Body.Best end
+function opened()
+	for _, c in ipairs(uistub.calls) do if c[1] == "OpenTab" or c[1] == "SetGuide" then return c[2] end end
+end"#;
+
+#[test]
+fn the_skip_button_sets_the_best_mix_closes_install_and_opens_the_guide() {
+	let out = run_with(
+		&format!(
+			r#"{BEST}
+		Polestar.Set("behavior.groupQuests", "skip")
+		stub.advance(3)
+		PolestarWelcome.Next:Click()
+		local label = best().Label:GetText()
+		local shownBefore = best():IsShown()
+		best():Click()
+		local mix = {{}}
+		for _, lv in ipairs(FX.LEVERS) do mix[lv.key] = Polestar.Get(lv.key) end
+		emit({{ label = label, button = shownBefore, closed = not shown(), on = FX.On(), state = FX.State(),
+			choice = PolestarDB.setupChoice, drops = Polestar.Get("qol.questDropChance"),
+			reorder = mix["behavior.stepReorder"], live = mix["fork.liveOrder"], slow = mix["behavior.skipSlow"],
+			opened = opened(), suggest = uistub.suggest, group = Polestar.Get("behavior.groupQuests") }})"#
+		),
+		None,
+		"",
+	);
+	assert_eq!(out["label"], "Skip setup and use the best settings");
+	assert_eq!(out["button"], true);
+	assert_eq!(out["closed"], true, "{out}");
+	assert_eq!(out["state"], "on", "{out}");
+	assert_eq!(out["choice"], "autopilot");
+	assert_eq!(out["drops"], true, "the quiet helpers come with the Autopilot pick");
+	assert_eq!(out["reorder"], true);
+	assert_eq!(out["live"], false);
+	assert_eq!(out["slow"], true);
+	assert!(truthy(&out["suggest"]) && out["opened"] == out["suggest"], "the guide for the character opens: {out}");
+	assert_eq!(out["group"], "skip", "an opinion answer is left alone");
+}
+
+#[test]
+fn the_skip_button_after_free_mode_ends_free_mode_and_does_not_start_it() {
+	let out = run_with(
+		&format!(
+			r#"{BEST}
+		local starts = 0
+		Polestar.Free = {{ IsOn = function() return false end, Start = function() starts = starts + 1 end }}
+		stub.advance(3)
+		PolestarWelcome.Next:Click()
+		card("Free mode"):Click()
+		best():Click()
+		stub.advance(3)
+		emit({{ on = FX.On(), starts = starts, choice = PolestarDB.setupChoice }})"#
+		),
+		None,
+		"",
+	);
+	assert_eq!(out, json!({ "on": true, "starts": 0, "choice": "autopilot" }));
+}
+
+#[test]
+fn the_skip_button_writes_the_mix_again_over_a_change_by_hand() {
+	let out = run_with(
+		&format!(
+			r#"{BEST}
+		stub.advance(3)
+		PolestarWelcome.Next:Click()
+		card("Custom"):Click()
+		Polestar.Set("behavior.skipSlow", false)
+		local custom = FX.State()
+		best():Click()
+		emit({{ custom = custom, state = FX.State(), slow = Polestar.Get("behavior.skipSlow") }})"#
+		),
+		None,
+		"",
+	);
+	assert_eq!(out, json!({ "custom": "customized", "state": "on", "slow": true }));
+}
+
+#[test]
+fn the_skip_button_on_the_page_shown_alone_closes_it_without_opening_a_guide() {
+	let out = seen_account(
+		&format!(
+			r#"{BEST}
+		stub.advance(60)
+		local up = key()
+		best():Click()
+		emit({{ up = up, closed = not shown(), on = FX.On(), state = FX.State(), opened = opened() }})"#
+		),
+		"",
+	);
+	assert_eq!(out, json!({ "up": "setup", "closed": true, "on": true, "state": "on" }), "nothing opened: {out}");
 }

@@ -3413,6 +3413,12 @@ WEL.Kit = {
 	WIDTH = WIDTH, INNER = INNER, CW = CW, EDGE = EDGE, BOTTOM = BOTTOM,
 	FOOT_H = FOOT_H, FOOT_PAD = FOOT_PAD, SIDE_X = SIDE_X, SIDE_Y = SIDE_Y, CHERO_TEXT_W = CHERO_TEXT_W,
 	-- For the fork's setup pages (UI/WelcomeSetup.lua): the page list, the choice pages' blocks and what this showing is.
+	-- Start: end Install the way its last page does (Start guide when no guide is open, else just close). Close: end it.
+	Start = function()
+		local _, open = startingGuide()
+		if open then close() else startSuggested() end
+	end,
+	Close = close,
 	Pages = PAGES, compactHero = compactHero, layoutCompactHero = layoutCompactHero, optionGroup = optionGroup,
 	solid = solid, outline = outline, paintOutline = paintOutline, inCombat = inCombat,
 	layGroup = layGroup, toggleRow = toggleRow, layRows = layRows, keepLine = keepLine,
