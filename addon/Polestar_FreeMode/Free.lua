@@ -424,11 +424,7 @@ end
 local function takeable(q, p, grey)
 	if type(q) ~= "table" or not q.level then return false end
 	if q.level <= grey or q.level > p.level + HINT_ABOVE then return false end
-	if Lookup.OfferBlock then return Lookup.OfferBlock(q, p) == nil end -- the one offer rule
-	if (Lookup.PlannerBlock or Lookup.QuestBlock)(q, p) then return false end
-	local K = ns.Compat
-	if K.IsOnQuest(q.id) then return false end
-	return Lookup.PrereqsDone(q)
+	return Lookup.OfferBlock(q, p) == nil -- the one offer rule
 end
 
 -- Starts the scan for the character's level; on its end, plans again.

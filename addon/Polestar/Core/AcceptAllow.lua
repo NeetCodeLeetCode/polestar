@@ -42,13 +42,12 @@ function AA.Names()
 	return out
 end
 
--- Why Polestar may not offer quest q now (Lookup.OfferBlock), or nil. A quest with no Codex record is not offered:
+-- Why Polestar may not offer quest q now (Lookup.OfferBlockOf, strict), or nil. A quest with no Codex record is not offered:
 -- the data is uncertain, so the guide's own rows stay the only word.
 function AA.OfferWhy(q)
-	local C, Lk = ns.Codex, ns.Lookup
-	local rec = C and C.Quest and C.Quest(q)
-	if not (rec and Lk and Lk.OfferBlock) then return "no Codex record" end
-	return Lk.OfferBlock(rec, Lk.PlayerInfo())
+	local Lk = ns.Lookup
+	if not (Lk and Lk.OfferBlockOf) then return "no Codex record" end
+	return Lk.OfferBlockOf(q, true)
 end
 
 -- Quests auto-accept took for a feed Polestar made the offer for (opts.offer), by quest, for the character: the route
