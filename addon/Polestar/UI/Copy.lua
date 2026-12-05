@@ -69,53 +69,47 @@ local function build()
 	if ns.Gamepad and ns.Gamepad.Register then ns.Gamepad.Register(F, {}) end
 end
 
--- The box is made for the number of lines it holds.
-local function box(lines)
-	local cur = rawget(F, "Box")
-	if cur and cur.psLines == lines then
-		cur:Show()
-		return cur
-	end
-	if cur then cur:Hide() end
-	F.boxes = F.boxes or {}
-	local b = F.boxes[lines]
+-- One line (a link): a box of one line, which scrolls sideways. F.Box is
+-- the box showing, this one or a scrolled one.
+local function single()
+	local b = rawget(F, "Single")
 	if not b then
-		b = W.CopyBox(F, { lines = lines })
-		b.psLines = lines
-		b:SetWidth(WIDTH - PAD * 2)
+		b = W.CopyBox(F, { lines = 1 })
 		-- Escape in the box closes the window (the text is copied by then).
 		b:SetScript("OnEscapePressed", function() F:Hide() end)
-		F.boxes[lines] = b
+		F.Single = b
 	end
-	F.Box = b
-	b:Show()
 	return b
 end
 
--- The scrolling box for a long text: a well, its scroll view and the copy box in it (the report window's
--- pattern, UI/Report.lua), built once; `width` is the window's.
-local function scrollBox(width)
-	if not rawget(F, "ScrollWell") then
-		local well = CreateFrame("Frame", nil, F)
-		local sf = W.Scroll(well)
-		sf:SetAllPoints(well)
-		local b = W.ScrollChild(sf, W.CopyBox(sf, { lines = 2, well = well }))
-		Theme.Font(b, "small")
-		b:SetScript("OnEscapePressed", function() F:Hide() end)
-		well:EnableMouse(true)
-		well:SetScript("OnMouseUp", function() W.SelectCopy(b) end)
-		-- The text in the box's font at its inner width: what its height is measured on. Hidden, never alpha 0.
-		local m = W.Text(F, "small", "text")
-		m:SetJustifyH("LEFT")
-		m:SetWordWrap(true)
-		m:SetNonSpaceWrap(true)
-		m:Hide()
-		F.ScrollWell, F.ScrollView, F.ScrollBox, F.Measure = well, sf, b, m
-	end
-	F.ScrollWell:SetWidth(width - PAD * 2)
-	F.ScrollBox:SetWidth(width - PAD * 2)
-	F.Measure:SetWidth(width - PAD * 2 - 20)
-	return F.ScrollBox
+-- More lines (a perf report, the login times, the routing report): a box as tall as its text wraps to, measured in its
+-- font at its inner width, in a well that shows at most VIEW_MAX of it (or opts.view lines, in the report's small font)
+-- and scrolls the rest, as the report window's box (UI/Report.lua). It was a box of one row per line break, which a long
+-- line's wrapped rows ran out of, past the window's edge. One per font, built once.
+local VIEW_MAX = 300
+local function scrolled(small)
+	F.scrolls = F.scrolls or {}
+	local key = small and "small" or "plain"
+	local s = F.scrolls[key]
+	if s then return s end
+	local well = CreateFrame("Frame", nil, F)
+	local sf = W.Scroll(well)
+	sf:SetAllPoints(well)
+	local b = W.ScrollChild(sf, W.CopyBox(sf, { lines = 2, well = well }))
+	if small then Theme.Font(b, "small") end
+	b:SetScript("OnEscapePressed", function() F:Hide() end)
+	well:EnableMouse(true)
+	well:SetScript("OnMouseUp", function() W.SelectCopy(b) end)
+	-- The text in the box's font at its inner width: what its height is measured on. Hidden, never alpha 0
+	-- (UI/Report.lua's measure, #1753).
+	local m = W.Text(F, small and "small" or "label", "text")
+	m:SetJustifyH("LEFT")
+	m:SetWordWrap(true)
+	m:SetNonSpaceWrap(true)
+	m:Hide()
+	s = { well = well, scroll = sf, box = b, measure = m }
+	F.scrolls[key] = s
+	return s
 end
 
 function UI.ShowCopy(title, text, opts)
@@ -141,35 +135,38 @@ function UI.ShowCopy(title, text, opts)
 		F.Title:SetPoint("LEFT", F.Head, "LEFT", PAD, 0)
 	end
 	F.Hint:SetText(opts.hint or L["Selected for you: copy it with Ctrl+C (Cmd+C on a Mac), then press Escape."])
-	local scrolls = opts.view and lines > opts.view
-	local cur = rawget(F, "Box")
-	if cur then cur:Hide() end
-	if rawget(F, "ScrollWell") then F.ScrollWell:Hide() end
-	local b, height
-	if scrolls then
-		b = scrollBox(width)
-		F.ScrollWell:ClearAllPoints()
-		F.ScrollWell:SetPoint("TOPLEFT", F.Hint, "BOTTOMLEFT", 0, -10)
-		F.ScrollWell:Show()
-		b:Show()
-		W.SetCopyText(b, text)
-		-- As tall as the wrapped text (never under a line per line of it), the well a view of at most opts.view lines.
-		F.Measure:SetText(text)
-		local content = math.floor(math.max(F.Measure:GetStringHeight(), lines * VIEW_LINE) + 16 + 0.5)
-		b:SetHeight(content)
-		height = math.min(content, opts.view * VIEW_LINE + 16)
-		F.ScrollWell:SetHeight(height)
-		W.SetScrollContent(F.ScrollView, content, height)
-		W.ScrollTo(F.ScrollView, 0)
+	local inner = width - PAD * 2
+	if rawget(F, "Single") then F.Single:Hide() end
+	for _, s in pairs(F.scrolls or {}) do s.well:Hide() end
+	local b, shown, scroll
+	if lines == 1 then
+		b = single()
+		b:SetWidth(inner)
+		shown = b
 	else
-		b = box(lines)
-		b:ClearAllPoints()
-		b:SetPoint("TOPLEFT", F.Hint, "BOTTOMLEFT", 0, -10)
-		b:SetWidth(width - PAD * 2)
-		W.SetCopyText(b, text)
-		height = b:GetHeight()
+		local small = opts.view ~= nil
+		scroll = scrolled(small)
+		b = scroll.box
+		scroll.well:SetWidth(inner)
+		b:SetWidth(inner)
+		scroll.measure:SetWidth(inner - 20)
+		scroll.measure:SetText(text)
+		local unit = small and VIEW_LINE or 16
+		local content = math.floor(math.max(scroll.measure:GetStringHeight(), lines * unit) + 16 + 0.5)
+		local view = math.min(content, small and opts.view * VIEW_LINE + 16 or VIEW_MAX)
+		b:SetHeight(content)
+		scroll.well:SetHeight(view)
+		W.SetScrollContent(scroll.scroll, content, view)
+		shown = scroll.well
 	end
-	F:SetHeight(HEAD_H + 12 + F.Hint:GetStringHeight() + 10 + height + PAD)
+	shown:ClearAllPoints()
+	shown:SetPoint("TOPLEFT", F.Hint, "BOTTOMLEFT", 0, -10)
+	shown:Show()
+	b:Show()
+	F.Box = b
+	W.SetCopyText(b, text)
+	if scroll then W.ScrollTo(scroll.scroll, 0) end
+	F:SetHeight(HEAD_H + 12 + F.Hint:GetStringHeight() + 10 + shown:GetHeight() + PAD)
 	F:Show()
 	F:Raise()
 	W.SelectCopy(b)
