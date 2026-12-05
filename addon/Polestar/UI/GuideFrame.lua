@@ -817,7 +817,11 @@ GF.Part(function(GF)
 	local function skipGoal(row)
 		local E, goal = Engine(), row.psGoal
 		if not (E and goal and view) then return end
-		if goal.unavailable == "skipped" and E.SkipQuest then return E.SkipQuest(goal.quest, false) end
+		if goal.unavailable == "skipped" and E.SkipQuest then
+			-- Not `return E.SkipQuest(...)`: a tail call drops this handler's frame (tests/click-frames.test.js).
+			local did = E.SkipQuest(goal.quest, false)
+			return did
+		end
 		if E.SkipGoal and goal.optional then E.SkipGoal(view.index, goal.index) end
 	end
 

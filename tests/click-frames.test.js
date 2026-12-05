@@ -9,8 +9,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ROOT } = require('../tools/lib/paths');
 
-const MOVERS = 'CloseTab|SelectTab|SetGuide|OpenTab|MoveTab|Goto|Skip|Unskip|Recalibrate|SyncPlacement|UndoPlacement|RedoPlacement|ReopenClosedTab|ChooseRoute';
+const MOVERS = 'CloseTab|SelectTab|SetGuide|OpenTab|MoveTab|Goto|Skip|Unskip|Recalibrate|SyncPlacement|UndoPlacement|RedoPlacement|ReopenClosedTab|ChooseRoute|Prev|Next|ToggleGoal|SkipQuest|SkipGoal|SkipUpTo|StartNext|ChooseDungeon|SkipDungeon|ResetProgress';
 const TAIL = new RegExp(`\\breturn\\s+(?:ns\\.)?(?:E|Engine)\\.(?:${MOVERS})\\(`);
+
+// `return E.Skip() and true or nil` is no tail call: the handler's frame stays while the mover runs. A tail call is a return
+// whose value is the call itself, so the line (without a trailing comment) ends at the call's closing parenthesis.
+function isTailCall(line) {
+	return /\)\s*;?\s*(end\s*)?(--.*)?$/.test(line);
+}
 
 function luaFiles(dir) {
 	return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? luaFiles(path.join(dir, e.name)) : e.name.endsWith('.lua') ? [path.join(dir, e.name)] : []));
@@ -20,7 +26,7 @@ test('no UI handler tail-calls an Engine mover, so the report reads its click', 
 	const found = [];
 	for (const file of luaFiles(path.join(ROOT, 'addon', 'Polestar', 'UI'))) {
 		fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-			if (TAIL.test(line) && !/^\s*--/.test(line)) found.push(`${path.relative(ROOT, file)}:${i + 1}`);
+			if (TAIL.test(line) && isTailCall(line) && !/^\s*--/.test(line)) found.push(`${path.relative(ROOT, file)}:${i + 1}`);
 		});
 	}
 	assert.deepEqual(found, []);

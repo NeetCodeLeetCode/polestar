@@ -42,6 +42,23 @@ test('who caused a change: a click on a window, a command, or the addon on its o
 	assert.deepEqual(out.none, ['auto', false]);
 });
 
+// A slash command's outermost Polestar frame is the dispatcher (Core/Init.lua), which the stack rule reads as the addon's
+// own: the command says it is the player's hand itself (GuideLog.As), and the mark ends with the command, even an error.
+test('a typed slash command reads as the player\'s own change, and only while it runs', () => {
+	const [out] = core(`${STACKS}
+		local RUN = "Interface/AddOns/Polestar/Core/Init.lua:1665: in function \`RunCommand'"
+		debugstack = function() return stack(FIRE, SEL, RUN) end
+		Polestar.RegisterCommand("zzmove", function() Polestar.Fire("STEP_CHANGED", 7) end, "", true)
+		Polestar.RegisterCommand("zzfail", function() error("boom") end, "", true)
+		Polestar.RunCommand("zzmove")
+		pcall(Polestar.RunCommand, "zzfail")
+		Polestar.Fire("STEP_CHANGED", 8)
+		local s = GL.StepEntries()
+		emit({ who = { s[1] and s[1].who, s[2] and s[2].who }, now = GL.Who().who })`);
+	assert.deepEqual(out.who, ['command', 'auto'], 'the command is the player\'s, the next change is not');
+	assert.equal(out.now, 'auto');
+});
+
 test('a guide change and a step change are logged with who, where and why; a repeat folds', () => {
 	const [out] = core(`${STACKS}
 		debugstack = function() return stack(FIRE, SEL, TAB) end
