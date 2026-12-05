@@ -80,25 +80,34 @@ test('a dungeon\'s own quest is shut to the planners of field work, one that onl
 	assert.equal(r.none, false);
 });
 
-test('every scanner that counts Codex quests as field work asks Lookup.FieldBlock, none keeps a raw OfferBlock call', () => {
+test('every reader of the offer rule is on one list, and every scanner that counts Codex quests as field work asks Lookup.FieldBlock', () => {
 	const read = (f) => fs.readFileSync(path.join(ROOT, 'addon', f), 'utf8');
 	for (const f of ['Polestar/Core/NextStopPlaces.lua', 'Polestar_FreeMode/Free.lua']) {
 		const src = read(f);
 		assert.match(src, /Lookup\.FieldBlock\(q, p\)/, `${f} asks the field work rule`);
 		assert.doesNotMatch(src, /Lookup\.OfferBlock\(/, `${f} keeps no second copy of the rule`);
 	}
-	// A new file that scans the whole Codex for quests to send the player to must join the list above.
-	const scanners = [];
-	const walk = (dir) => {
+	const lua = (dir, out = []) => {
 		for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
 			const p = path.join(dir, e.name);
-			if (e.isDirectory()) walk(p);
-			else if (/\.lua$/.test(e.name) && !/Guides?\d*\.lua$/.test(e.name)) {
-				const src = fs.readFileSync(p, 'utf8');
-				if (/Each\("quest"/.test(src) && /OfferBlock|FieldBlock/.test(src)) scanners.push(path.relative(path.join(ROOT, 'addon'), p).split(path.sep).join('/'));
-			}
+			if (e.isDirectory()) lua(p, out);
+			else if (/\.lua$/.test(e.name) && !/Guides?\d*\.lua$/.test(e.name)) out.push(p);
 		}
+		return out;
 	};
-	walk(path.join(ROOT, 'addon'));
-	assert.deepEqual(scanners.sort(), ['Polestar/Core/NextStopPlaces.lua', 'Polestar_FreeMode/Free.lua']);
+	const rel = (p) => path.relative(path.join(ROOT, 'addon'), p).split(path.sep).join('/');
+	const files = lua(path.join(ROOT, 'addon'));
+	const using = (re) => files.filter((f) => re.test(fs.readFileSync(f, 'utf8').replace(/^\s*--.*$/gm, ''))).map(rel).sort();
+	// Who may ask OfferBlock, which leaves a dungeon's own quest open, and why. A new reader that counts quests as work in the
+	// world asks Lookup.FieldBlock instead; one that offers a quest on purpose may join this list with its reason.
+	assert.deepEqual(using(/\bOfferBlock(?:Of)?\(/).filter((f) => f !== 'Polestar/Lookup/Sources.lua'), [
+		'Polestar/Core/AcceptAllow.lua', // the accept allow list: what the arrow was sent for, by id
+		'Polestar/Core/Engine.lua', // Own.offerCheck: the dungeon pick-up and later-guide pick-up rows offer these quests on purpose
+		'Polestar/Dungeons/Nearby.lua', // While you're here's dungeon pick-ups
+	]);
+	// Who may ask FieldBlock: the planners that count a Codex quest as work of a hub or zone.
+	assert.deepEqual(using(/\bFieldBlock\(/).filter((f) => f !== 'Polestar/Lookup/Sources.lua'), ['Polestar/Core/NextStopPlaces.lua', 'Polestar_FreeMode/Free.lua']);
+	// A scan of the whole Codex for quests to send the player to must be on the FieldBlock list.
+	const scanners = files.filter((f) => /Each\("quest"/.test(fs.readFileSync(f, 'utf8')) && /OfferBlock|FieldBlock/.test(fs.readFileSync(f, 'utf8'))).map(rel).sort();
+	assert.deepEqual(scanners, ['Polestar/Core/NextStopPlaces.lua', 'Polestar_FreeMode/Free.lua']);
 });
