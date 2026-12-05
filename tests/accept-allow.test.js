@@ -41,8 +41,9 @@ ${o.late ? `stub.advance(${o.late})` : ''}
 ${o.end ? 'N.EndTrip()' : ''}
 ${o.skipped ? `Polestar.CharState().skippedQuests = { [${QUEST}] = true }` : ''}
 ${o.full ? 'for i = 1, 40 do w.onQuest(9000 + i, {}) end' : ''}
+${o.extra || ''}
 local E = Polestar.Engine
-emit({ wants = E.WantsQuest("accept", ${o.ask || QUEST}), why = E.AcceptRefusal(${o.ask || QUEST}) or false })`;
+emit({ offered = Polestar.AcceptAllow.Offered(${QUEST}) or false, wants = E.WantsQuest("accept", ${o.ask || QUEST}), why = E.AcceptRefusal(${o.ask || QUEST}) or false })`;
 
 const run = (o) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: script(o) }).emitted[0];
 
@@ -96,4 +97,22 @@ test('a trip that came to another giver does not hide the guide\'s own reason fo
 	const r = run({ gives: true, npc: 9999, ask: 7 });
 	assert.equal(r.wants, false);
 	assert.doesNotMatch(r.why || '', /another giver/);
+});
+
+// The quest Next stop came to a giver for is Polestar's own pick whoever accepts it: with auto-accept off, Shift held or the
+// automation paused the player takes it by hand, and the rule that leaves quests no guide plans alone (Core/OffGuide.lua)
+// must not then read it as the player's own.
+test('a trip\'s quest the player takes by hand is kept as Polestar\'s offer', () => {
+	const r = run({ gives: true, extra: `stub.fire("QUEST_ACCEPTED", 1, ${QUEST})` });
+	assert.equal(r.offered, 'trip', JSON.stringify(r));
+});
+
+test('a quest no trip came for, taken by hand, is not kept as an offer', () => {
+	const r = run({ extra: `stub.fire("QUEST_ACCEPTED", 1, ${QUEST})` });
+	assert.equal(r.offered, false, JSON.stringify(r));
+});
+
+test('a trip\'s quest taken by hand at another giver is not kept as an offer', () => {
+	const r = run({ gives: true, npc: GIVER + 1, extra: `stub.fire("QUEST_ACCEPTED", 1, ${QUEST})` });
+	assert.equal(r.offered, false, JSON.stringify(r));
 });
