@@ -421,7 +421,7 @@ fn tokyo_night_loads_paints_everything_keeps_the_colour_meanings_and_wears_the_a
 		"",
 		r#"
 local P = T.Palette()
-out.pal = { bg = hexOf(P.bg), text = hexOf(P.text), accent = hexOf(P.accent), detour = hexOf(P.detour), faction = hexOf(P.faction),
+out.pal = { bg = hexOf(P.bg), panel = hexOf(P.panel), panelAlt = hexOf(P.panelAlt), border = hexOf(P.border), text = hexOf(P.text), accent = hexOf(P.accent), detour = hexOf(P.detour), faction = hexOf(P.faction),
 	success = hexOf(P.success), arrive = hexOf(P.arrive), danger = hexOf(P.danger) }
 out.arrow = hexOf(P.arrow)
 -- The same colours under the Atlas layout, painted without a raise.
@@ -436,6 +436,9 @@ T.SetLayout()
 	loads_and_paints(&out, "Tokyo Night", &[]);
 	let p = &out["pal"];
 	assert_eq!(p["bg"], "1a1b26", "the palette's night ground");
+	assert_eq!(p["panel"], "16161e", "panels sit on the palette's bg_dark, as in the editors");
+	assert_eq!(p["panelAlt"], "292e42", "controls sit on the palette's bg_highlight");
+	assert_eq!(p["border"], "3b4261", "hairlines are the palette's fg_gutter");
 	assert_eq!(p["text"], "c0caf5", "the palette's text");
 	assert_eq!(p["accent"], "7aa2f7", "the accent, the main route's blue");
 	assert_eq!(p["detour"], "ff74b1", "the route's modified colour and the On the way line stay pink");
