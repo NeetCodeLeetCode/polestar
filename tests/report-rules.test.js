@@ -183,3 +183,16 @@ test("the Nogg report of 2026-12-04 parses, and a pick-up row whose own facts sa
 	assert.equal(faults.length, 1, JSON.stringify(faults));
 	assert.match(faults[0].msg, /quest 2842 is offered as a dungeon pick-up while the offer rule shuts it \(pre\)/);
 });
+
+test('the reorder showing step 43 and a placement putting step 39 back breaks reorder-view-holds', () => {
+	// The user report of 2026-12-05 (build 00b0031f5, Desolace, level 33): guide step 39 to 43 by the reorder, back to 39 by
+	// placeAgain 297 s later with no click, then on to 43 by the guide itself.
+	const faults = lintReport(read('reorder-view-dropped-by-placement.txt')).filter((f) => f.rule === 'reorder-view-holds');
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.match(faults[0].msg, /showed guide step 43 and 297 s later the step went back to 39/);
+});
+
+test('the reorder handing its step back itself, or a click, is not a view dropped', () => {
+	const text = read('reorder-view-dropped-by-placement.txt').replace('guide step 43 to guide step 39 · the addon on its own via Core/Engine.lua:13106 < Core/Engine.lua:13303 < Core/Engine.lua:23334 placeAgain', 'guide step 43 to guide step 39 · the addon on its own via Core/Engine.lua:13106 < Core/Engine.lua:21354 plannersTick · because the reorder planner: went back to the live step');
+	assert.deepEqual(lintReport(text).filter((f) => f.rule === 'reorder-view-holds'), []);
+});

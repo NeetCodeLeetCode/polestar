@@ -49,6 +49,18 @@ SCN.rule("reorder-keeps-the-step-at-work",
 		end
 	end)
 
+-- The step the reorder says it shows is the step on screen. A placement in play dropped the view and left the reorder
+-- believing it still showed its step, so it never took it again (the report of 2026-12-05, Desolace: guide step 39, 43,
+-- 39). Two frames in a row, so the poll that follows a done step (it hands the view back) does not count.
+SCN.rule("reorder-view-holds",
+	"the step the reorder says it shows is the step on screen",
+	function(f, h)
+		local p = prev(h)
+		if not (p and f.reorder and f.reorder.shown and p.reorder and p.reorder.shown == f.reorder.shown) then return end
+		if f.reorder.shown == f.live or f.step == f.reorder.shown or p.step == f.reorder.shown then return end
+		return ("the reorder says it shows step %d, and step %d is on screen (the live step is %d)"):format(f.reorder.shown, f.step, f.live or 0)
+	end)
+
 SCN.rule("no-flip-flop",
 	"the arrow does not go to A, then B, then back to A within a short time unless work ended in between",
 	function(f, h, S)

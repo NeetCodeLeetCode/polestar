@@ -1,0 +1,56 @@
+Polestar routing report
+Arrow source: the guide's own next goal
+Arrow target: Accept “Sceptre of Light” · Desolace (map 1443 @38.83,27.10 live) · 844 yd straight, 116 s (1:56) by the travel planner
+Arrow state: travel · 891 yd to the next point of its route
+Guide goal: step 29 (guide step 43) goal 1 (accept, quest 5741) · Accept “Sceptre of Light” · Desolace (map 1443 @38.83,27.10 live) · 844 yd straight, 116 s (1:56) by the travel planner
+The arrow is on the guide's goal
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: none
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: none
+Arrow chain 4, an On the way line the arrow took: none
+Arrow chain 5, the guide's own goal: step 29 (guide step 43) goal 1 (accept, quest 5741) · THE ARROW FOLLOWS THIS
+Guide window banner: none
+Arrow changes, oldest first (the last 16 kept):
+  17:43:52 (20:50 ago) · the guide's own next goal · Kill Dermot for Bloodstone Wedge · Alterac Mountains (map 1416 @19.30,91.50 live) · step 2 (guide step 3) goal 2 · because the guide moved to step 3 after the guide changed: from no guide to lookup/pickup/city-of-dalaran, the addon on its own, from Core/Engine.lua:25289 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < N...
+  17:44:53 (19:42 ago) · the guide's own next goal · Accept “Kodo Roundup” · Stonetalon Mountains (map 1442 @45.16,59.89 live) · step 25 (guide step 39) goal 1 · because the guide moved to step 39 after the guide changed: from lookup/pickup/city-of-dalaran to forever/horde/30-40/02-thousand-needles, the addon on its own, from Core/Engine.lua:13388 < Core/Engine.lua:13488 · set by the ...
+  17:45:12 (19:24 ago) · the guide's own next goal · Accept “Kodo Roundup” · Desolace (map 1443 @60.90,61.90 live) · step 25 (guide step 39) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  17:50:58 (13:37 ago) · the guide's own next goal · Accept “Sceptre of Light” · Desolace (map 1443 @38.83,27.10 live) · step 29 (guide step 43) goal 1 · because the guide moved to step 43 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  17:55:55 (8:41 ago) · the guide's own next goal · Accept “Kodo Roundup” · Desolace (map 1443 @60.90,61.90 live) · step 25 (guide step 39) goal 1 · because the guide moved to step 39 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  18:00:16 (4:19 ago) · the guide's own next goal · Accept “Kodo Roundup” · Desolace (map 1443 @60.76,61.84 live) · step 25 (guide step 39) goal 1 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  18:00:22 (4:14 ago) · the guide's own next goal · Accept “Khan Dez'hepah” · Desolace (map 1443 @56.17,59.49 live) · step 26 (guide step 40) goal 1 · because the guide moved to step 40 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  18:01:31 (3:04 ago) · the guide's own next goal · Turn in “Family Tree” · Desolace (map 1443 @55.34,55.71 live) · step 26 (guide step 40) goal 2 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+  18:03:15 (80 s ago) · the guide's own next goal · Accept “Sceptre of Light” · Desolace (map 1443 @38.83,27.10 live) · step 29 (guide step 43) goal 1 · because the guide moved to step 43 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235
+Who moved things: guide changes: 2 by the addon on its own · step changes: 6 by the addon on its own
+Guide changes, oldest first (the last 16 kept):
+  17:43:49 (20:50 ago) · from no guide to lookup/pickup/city-of-dalaran · the addon on its own via Core/Engine.lua:25289
+  17:44:53 (19:42 ago) · from lookup/pickup/city-of-dalaran to forever/horde/30-40/02-thousand-needles · the addon on its own via Core/Engine.lua:13388 < Core/Engine.lua:13488
+Step changes, oldest first (the last 16 kept):
+  17:43:49 (20:50 ago) · lookup/pickup/city-of-dalaran: no step to guide step 3 · the addon on its own via Core/Engine.lua:13106 < Core/Engine.lua:13303 < Core/Engine.lua:25290
+  17:44:53 (19:42 ago) · forever/horde/30-40/02-thousand-needles: no step to guide step 39 · the addon on its own via Core/Engine.lua:13390 < Core/Engine.lua:13488
+  17:50:58 (13:37 ago) · forever/horde/30-40/02-thousand-needles: guide step 39 to guide step 43 · the addon on its own via Core/Engine.lua:13106 < Core/Engine.lua:13303 < Core/Engine.lua:21354 plannersTick · because the reorder planner: showing the step that walks least
+  17:55:55 (8:41 ago) · forever/horde/30-40/02-thousand-needles: guide step 43 to guide step 39 · the addon on its own via Core/Engine.lua:13106 < Core/Engine.lua:13303 < Core/Engine.lua:23334 placeAgain
+  18:00:22 (4:14 ago) · forever/horde/30-40/02-thousand-needles: guide step 39 to guide step 40 · the addon on its own via Core/Engine.lua:13106 < Core/Engine.lua:13303 < Core/Engine.lua:13367
+  18:03:15 (80 s ago) · forever/horde/30-40/02-thousand-needles: guide step 40 to guide step 43 · the addon on its own via Core/Engine.lua:13106 < Core/Engine.lua:13303 < Core/Engine.lua:13367
+Live order switch: off (My features, Routing and arrow) · the older Step reorder is on
+Course: log on, claims on (one planner at a time holds the arrow)
+Course decisions: the last 20, newest first (the log keeps 32)
+  17:57:32 reorder kept: the best order saves too little (48 polls in a row)
+      numbers: age 0, best 1020.5, own 1023, release 5, saved 2.5, steps 8, switch 30, take 20, xpOrder no
+  17:57:08 reorder kept: showing the step that walks least (166 polls in a row)
+      numbers: age 0, best 1020.8, own 1038.8, release 5, saved 18.1, steps 8, switch 30, take 20, xpOrder no
+  17:55:44 reorder kept: combat (22 polls in a row)
+      numbers: age 11, best 1077.1, own 1152.9, release 5, saved 75.8, steps 8, switch 30, take 20, xpOrder no
+  17:55:21 reorder kept: showing the step that walks least (13 polls in a row)
+      numbers: age 0, best 1087.8, own 1156.1, release 5, saved 68.3, steps 8, switch 30, take 20, xpOrder no
+  17:50:58 reorder view done 43: showing the step that walks least
+      numbers: age 0, best 1209.7, own 1230, release 5, saved 20.3, steps 8, switch 30, take 20, xpOrder no
+      wrote: step 43, 1932 yd away
+  17:50:58 reorder kept: the best order saves too little (697 polls in a row)
+      numbers: age 0, best 1210.3, own 1230.1, release 5, saved 19.8, steps 8, switch 30, take 20, xpOrder no
+Step reorder: on · live step 29 (guide step 43) · on screen the live step · the guide's own order walks least
+Reorder needs: a saving of 20 s to show a step, 30 s more to switch, under 5 s to go back
+Polestar 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
+Errors: none
+Log:
+> 18:01:53 auto-accept left 1368 (detail 5412): no accept here after step 40 · quest 1368: not tak...
+> 18:03:16 auto-accept left 5386 (detail 11259): no accept here after step 43 · quest 5386: not ta...
