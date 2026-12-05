@@ -36,6 +36,19 @@ fn random_evenings_break_no_rule() {
 	hunt.finish();
 }
 
+// Seeds 54 and 75 of the random evenings: a click on Skip while the player is on a flight. The flight hides the arrow's
+// frame, so its body keeps the pink of the line it led to until the landing. That is nothing on screen: the rule
+// arrow-colour-follows-owner judged the hidden body and broke on both seeds.
+#[test]
+fn a_skip_on_a_flight_leaves_the_hidden_arrows_colour_to_the_landing() {
+	let mut hunt = Hunt::default();
+	for seed in [54, 75] {
+		let p = played(&off_the_way_guide(), TAKE_DETOURS, &format!("events = SCN.fuzz({seed}, {{ count = 8, seconds = 200 }}), seed = {seed}"), 240);
+		hunt.seed(&format!("seed {seed}"), &p.broke);
+	}
+	hunt.finish();
+}
+
 // The player's own acts and a new zone: Next and Prev look at a step, a zone places the guide again. The look stays (rule
 // picked-step-holds), no planner turns the arrow back and forth, and the other rules hold, on the step reorder's evening.
 #[test]

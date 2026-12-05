@@ -354,7 +354,9 @@ local function sample(S)
 		local pr, pg, pb = Polestar.Theme.Color("detour")
 		f.arrowPink = math.abs(r - pr) < 0.02 and math.abs(g - pg) < 0.02 and math.abs(b - pb) < 0.02
 		-- The body is drawn only while the arrow travels: inside the arrival radius the dial shows the arrival ring and the body keeps its last colour.
-		f.arrowShown = (A.sheet:IsShown() or A.body:IsShown()) and true or false
+		-- A flight hides the arrow's frame (Nav.IsHiddenState) and its body keeps the colour it had; it is drawn again
+		-- on landing. The frame's own flag counts too: a body whose frame is hidden shows nothing to judge.
+		f.arrowShown = (A.frame:IsShown() and (A.sheet:IsShown() or A.body:IsShown())) and true or false
 	end
 	-- The colours of the map's areas and the dotted line (Core/Course/Colour.lua, Course.Look), read off the pins and the route
 	-- line themselves, not off the rule: the colour class of the arrow (a line), the kind of colour the areas of On the way
