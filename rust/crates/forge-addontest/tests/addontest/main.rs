@@ -191,6 +191,8 @@ mod engine_level_hold;
 mod engine_level_pick;
 #[path = "engine-level-wait.rs"]
 mod engine_level_wait;
+#[path = "engine-library-pickup.rs"]
+mod engine_library_pickup;
 #[path = "engine-live-ablation.rs"]
 mod engine_live_ablation;
 #[path = "engine-live-detour.rs"]
