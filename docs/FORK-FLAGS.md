@@ -37,6 +37,7 @@ and the page row to `settings-controls.json`.
 | Id | Feature | Hook |
 |---|---|---|
 | fastestXp, nextStop, routeAdvice, stepReorder, stepReorderXp, whileHereAim, skipSlow, rareDrops, liminalScroll, hideButtonsWithGuide | Settings that already existed | none |
+| handPicked | Include quests picked up by hand (off by default, Settings and Quick settings): Autopilot leaves their work alone unless a guide of the route plans them. Ticking it on asks first (`ns.ConfirmOn`, `W.FlipSetting`) | `OffGuide.Included` (Core/OffGuide.lua), read by `OffGuide.Ignores` |
 | routePicks | Vendor, inn and trainer picks that favor the route | `Own.routeFirst` call in `Engine.lua` |
 | objectivesFirst | Arrow leads to an open objective before the hand-in | `findWaypoint` |
 | followUps | Take the follow-up of the quest just handed in | `enabled` in `Core/FollowUps.lua` |

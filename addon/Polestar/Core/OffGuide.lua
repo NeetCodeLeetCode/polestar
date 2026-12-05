@@ -15,7 +15,7 @@
 -- or skipped (the route did plan it), one a step of the loaded guide names, one the player pinned, a dungeon's quest, and one Polestar offered and
 -- auto-accept took (a Next stop trip's pick-up, a follow-up: AcceptAllow.Offered).
 --
--- Off with Autopilot off (the lines are hints the player may take), in Free mode and in any guide that is not a
+-- Off when the player ticks "Include quests I picked up by hand" (behavior.handPicked), with Autopilot off (the lines are hints the player may take), in Free mode and in any guide that is not a
 -- level-range guide: the open guide there is the player's own pick.
 
 local ADDON, ns = ...
@@ -24,6 +24,19 @@ local OG = {}
 ns.OffGuide = OG
 
 OG.WHY = "no guide of the route takes it"
+
+-- The player's own choice, in Autopilot's rows and Quick settings: off (the default) leaves such quests alone; on brings
+-- their work back into the lines as before. The one input the rule reads besides the plan.
+ns.RegisterDefaults("behavior", { handPicked = false })
+function OG.Included() return ns.Get("behavior.handPicked") == true end
+
+-- Ticking it on asks first (W.FlipSetting reads ns.ConfirmOn): a two-line reason, then OK or Cancel. Cancel leaves it off.
+ns.ConfirmOn = ns.ConfirmOn or {}
+ns.ConfirmOn["behavior.handPicked"] = {
+	title = ns.L["Are you sure?"],
+	text = ns.L["This usually makes your leveling slower. Autopilot will detour for quests that no guide of your route plans."],
+	action = ns.L["Include them"],
+}
 
 -- Whether the rule applies at all now: Autopilot on in a level-range guide.
 function OG.On()
@@ -42,7 +55,7 @@ local function ownPick(q)
 end
 
 function OG.Ignores(q)
-	if not (q and OG.On()) then return false end
+	if not (q and OG.On()) or OG.Included() then return false end
 	local P = ns.RoutePlan
 	local r = P and P.GetTurnIn(q)
 	if not (r and r.status == "unplanned") then return false end
@@ -54,7 +67,7 @@ end
 
 function OG.List()
 	local out = {}
-	if not OG.On() then return out end
+	if not OG.On() or OG.Included() then return out end
 	for _, q in ipairs(ns.Compat.GetLogQuests() or {}) do
 		if OG.Ignores(q) then out[#out + 1] = q end
 	end

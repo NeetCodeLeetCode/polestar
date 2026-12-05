@@ -11,6 +11,7 @@
 	"behavior.fastestXp",
 	"behavior.groupQuests",
 	"behavior.guideEnd",
+	"behavior.handPicked",
 	"behavior.lostQuests",
 	"behavior.nextStop",
 	"behavior.offerClassQuests",

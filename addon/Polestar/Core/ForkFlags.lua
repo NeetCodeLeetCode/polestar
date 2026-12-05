@@ -140,6 +140,7 @@ Fork.Add({ id = "routeAdvice", group = "routing", order = 19, key = "behavior.ro
 Fork.Add({ id = "stepReorder", group = "routing", order = 12, key = "behavior.stepReorder" })
 Fork.Add({ id = "stepReorderXp", group = "routing", order = 13, key = "behavior.stepReorderXp" })
 Fork.Add({ id = "whileHereAim", group = "routing", order = 15, key = "behavior.whileHereAim" })
+Fork.Add({ id = "handPicked", group = "routing", order = 16, key = "behavior.handPicked" })
 Fork.Add({ id = "skipSlow", group = "routing", order = 20, key = "behavior.skipSlow" })
 Fork.Add({ id = "rareDrops", group = "routing", order = 21, key = "behavior.rareDrops", kind = "dropdown", off = "optional" })
 Fork.Add({ id = "liminalScroll", group = "fixes", order = 32, key = "nav.liminalScroll" })
