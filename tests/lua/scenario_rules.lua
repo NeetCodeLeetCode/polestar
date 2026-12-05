@@ -476,6 +476,17 @@ SCN.rule("no-closed-giver",
 		end
 	end)
 
+-- The friend's report of 2026-12-05: Next stop sent a level 13 Hunter into Undercity to Varimathras for The Power to Destroy..., a
+-- Ragefire Chasm quest worth 25.9% of a level counted as 240 s of field work. One rule, Lookup.FieldBlock.
+SCN.rule("no-dungeon-quest-as-field-work",
+	"the Next stop card or trip never counts a quest only a dungeon run finishes as work of a hub or zone of the world: the dungeon places count it, for a group",
+	function(f)
+		local n = f.newLook
+		if n and n.runOnly and #n.runOnly > 0 then
+			return ("the place named counts a dungeon's own quests as field work: %s"):format(table.concat(n.runOnly, ", "))
+		end
+	end)
+
 SCN.rule("no-offer-before-prerequisite",
 	"no row offers a quest to take that the character cannot take now: one whose prerequisite is not handed in (it may be in the log), of the other side, race or class, or a holiday's",
 	function(f)

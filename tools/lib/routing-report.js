@@ -160,13 +160,19 @@ function parseWeighed(lines) {
 	const built = /(\d+) places built, (\d+) ranked/.exec(head);
 	const places = [];
 	for (const l of blockAfter(lines, i)) {
-		const m = /^\s*(\d+)\. (.+?) \((zone|hub|dungeon|the guide for your level [^)]*)(?:, in ([^)]+))?\) · trip (\d+) s \+ work (\d+) s = ([\d.]+) min · (\d+) quests? · ([\d.]+)% of a level · ([\d.]+)% a minute · (chosen|lost|stay): (.*)$/.exec(l);
+		const m = /^\s*(\d+)\. (.+?) \((zone|hub|dungeon|the guide for your level [^)]*)(?:, in ([^)]+))?\) · trip (\d+) s \+ work (\d+) s = ([\d.]+) min · (\d+) quests?(?: · quests [^·]+)? · ([\d.]+)% of a level · ([\d.]+)% a minute · (chosen|lost|stay): (.*)$/.exec(l);
 		if (m) {
 			// The guide for the level (Places.LevelGuide) is a row of type "guide".
-			places.push({ rank: Number(m[1]), name: m[2], type: m[3].startsWith('the guide') ? 'guide' : m[3], zone: m[4] || null, tripSeconds: Number(m[5]), workSeconds: Number(m[6]), minutes: Number(m[7]), quests: Number(m[8]), levelPct: Number(m[9]), rate: Number(m[10]), outcome: m[11], note: m[12] });
+			places.push({ rank: Number(m[1]), name: m[2], type: m[3].startsWith('the guide') ? 'guide' : m[3], zone: m[4] || null, tripSeconds: Number(m[5]), workSeconds: Number(m[6]), minutes: Number(m[7]), quests: Number(m[8]), levelPct: Number(m[9]), rate: Number(m[10]), outcome: m[11], note: m[12], questIds: questIdsOf(l) });
 		}
 	}
 	return { ago: agoM ? agoSeconds(agoM[1]) : null, level: level ? Number(level[1]) : null, built: built ? Number(built[1]) : null, ranked: built ? Number(built[2]) : null, places };
+}
+
+// The quest ids a Next stop row names ("· quests 5725, 5726 and 3 more"; a build before the ids has none): [] when absent.
+function questIdsOf(line) {
+	const m = / · quests ([\d, ]+?)(?: and \d+ more)? · /.exec(line);
+	return m ? m[1].split(',').map((x) => Number(x.trim())).filter(Boolean) : [];
 }
 
 function parseDecisions(lines) {

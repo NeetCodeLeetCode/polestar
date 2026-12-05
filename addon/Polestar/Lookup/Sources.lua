@@ -554,6 +554,25 @@ function Lookup.OfferBlock(q, p)
 	return nil
 end
 
+-- The dungeon whose own quest `id` is, or nil: a quest only a run inside the dungeon finishes (The Power to Destroy..., from
+-- Varimathras, for Ragefire Chasm). One that only leads to a dungeon (a prerequisite, a breadcrumb) is done in the field,
+-- so it is no dungeon's own. Reads the dungeon mark (Dungeons.QuestMark), the one answer to "a dungeon's quest".
+function Lookup.DungeonOwn(id)
+	local D = ns.Dungeons
+	local mark = D and D.QuestMark and D.QuestMark(id)
+	return mark and not mark.quest and not mark.breadcrumb and mark.key or nil
+end
+
+-- Whether a planner may count quest q as work done by walking and fighting in the world, at a flat time and a trip to its
+-- giver (Next stop's places, Free mode's zone hint): OfferBlock's reasons, and a dungeon's own quest ("dungeon"). Its XP
+-- is real, but a group and a run pay it, and the dungeon places of Next stop count it that way. -> why | nil
+function Lookup.FieldBlock(q, p)
+	local why = Lookup.OfferBlock(q, p)
+	if why then return why end
+	if Lookup.DungeonOwn(q.id) then return "dungeon" end
+	return nil
+end
+
 -- OfferBlock for quest `id` by its Codex record. With no record nothing is known against the quest: nil, and the guide's own
 -- data stands (a guide's own row). `strict`: a quest Polestar offers on its own needs the data to agree, so no record
 -- blocks it ("no Codex record": the accept allow list). The one reader for both, so they differ only in this argument.
