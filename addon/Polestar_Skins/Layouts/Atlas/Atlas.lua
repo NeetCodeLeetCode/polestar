@@ -312,20 +312,17 @@ local function buttons(nav)
 	return nav.psButtons or { nav.Lookup, nav.Report, nav.Nearby, nav.AllSteps }
 end
 
+-- Previous step stays at every width (the way back from a wrong step); Next,
+-- a look ahead Skip also covers, goes first when the row is short of room.
 local function stepsMode(nav, own, mode)
 	local count = nav.Steps.Count
 	-- The count's own anchor (Polestar's ‹ button in it): "_", never hidden
 	-- when the layout leaves (hideAll), or the ‹ went with it (#4184).
 	if not own._countPts then own._countPts = { count:GetPoint(1) } end
-	local arrows = mode == 0
-	nav.Prev:SetShown(arrows)
-	nav.Next:SetShown(arrows)
+	nav.Prev:SetShown(true)
+	nav.Next:SetShown(mode == 0)
 	count:ClearAllPoints()
-	if arrows then
-		count:SetPoint(unpack(own._countPts))
-	else
-		count:SetPoint("LEFT", nav.Steps, "LEFT", 0, 0)
-	end
+	count:SetPoint(unpack(own._countPts))
 	local full = own.countFull
 	if full then count:SetText(mode >= 2 and (full:match("(%d+/%d+)$") or full:match("^%s*(%S+)") or full) or full) end
 end
@@ -393,7 +390,7 @@ end)
 -- Right to left from the menu: Report and Nearby where the player shows
 -- them, Skip (its glyph alone), then the step count.
 local SKIP_W = 7 + 11 + 7
--- The room the row has, shrinking in this order: the step count loses its arrows, then it shows the number alone
+-- The room the row has, shrinking in this order: the step count loses its Next arrow (Previous stays), then it shows the number alone
 -- (a profession guide's "75-150 · 3/12", Polestar's short form of "Tailoring 75-150 · 3 of 12", to its "3/12"),
 -- while that keeps the title whole (up to 200 wide: "Mining + Blacksmithing 1-300", never "Mining + Blac…"); past
 -- that the title is cut short ("...") down to TITLE_MIN with the count as roomy as it can be, and only then does the
@@ -427,7 +424,7 @@ local function fitRow(nav, own, prev)
 	count:SetText(keep)
 	local mode = 3
 	if full then
-		local need = { fullW + 48, fullW, shortW }
+		local need = { fullW + 48, fullW + 24, shortW + 24 }
 		local whole = math.max(TITLE_MIN, math.min(200, math.ceil(title:GetUnboundedStringWidth()) + 1))
 		for m = 0, 2 do
 			if room - need[m + 1] >= whole then mode = m break end
@@ -444,7 +441,7 @@ local function fitRow(nav, own, prev)
 	stepsMode(nav, own, shown)
 	local cw = shown == 2 and shortW or fullW
 	count:SetWidth(cw)
-	local sw = shown == 0 and cw + 48 or cw
+	local sw = shown == 0 and cw + 48 or cw + 24
 	steps:SetWidth(sw)
 	if mode >= 3 then
 		if title:IsShown() then own.titleHid = true end
