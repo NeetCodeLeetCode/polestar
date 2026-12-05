@@ -1,7 +1,7 @@
 'use strict';
 // The Course is the one door for the fork's planned moves of the arrow and of the step on screen (docs/COURSE.md,
 // addon/Polestar/Core/Course/Course.lua). This test lists every place of the addon that writes the Engine's `aim` or
-// `pin`, calls Own.view, or sets the arrow's target with Nav.SetTarget, Nav.Hold or Nav.HoldNothing, by file and
+// `pin` or a copy of it (`st.pin`, `pins[..]`), calls Own.view, or sets the arrow's target with Nav.SetTarget, Nav.Hold or Nav.HoldNothing, by file and
 // function, and compares the list with tests/fixtures/course/writers.json. A write in a new place, or one more write
 // in a place, fails the test. If your change plans a move (a module that picks where the arrow or the step goes),
 // call Own.move or Course.Move instead of writing. If the write is the player's own word, or the maintainer's code,
@@ -39,6 +39,9 @@ const ASSIGN = (name) => new RegExp(`(^|[\\s;(])${name}(\\s*,\\s*[\\w.\\[\\]]+)*
 const WRITES = [
 	{ kind: 'aim', only: 'Engine.lua', re: ASSIGN('aim') },
 	{ kind: 'pin', only: 'Engine.lua', re: ASSIGN('pin') },
+	// The copies of the step on screen that are not the Engine's `pin` upvalue: the reorder's record and a tab's saved copy
+	// (`st.pin = `, `t.pin = `, `pins[guide] = `). The Desolace flip-flop (2026-12-05) was two of them drifting apart.
+	{ kind: 'pinCopy', only: 'Engine.lua', re: /(?:\b(?:st|t)\.pin|\bs\.pins\[[^\]]*\]|\bpins\[guide\.id\])(?:\s*,\s*[\w.\[\]]+)*\s*=(?!=)/ },
 	{ kind: 'view', re: /\bOwn\.view\(/ },
 	{ kind: 'override', re: /\bNav\.(SetTarget|Hold|HoldNothing)\(/ },
 ];
@@ -60,7 +63,7 @@ function scan() {
 				const line = code(raw);
 				for (const w of WRITES) {
 					if (w.only && !rel.endsWith(w.only)) continue;
-					if (/^\s*local\s/.test(line) && w.kind !== 'view' && w.kind !== 'override') continue;
+					if (/^\s*local\s/.test(line) && w.kind !== 'view' && w.kind !== 'override' && w.kind !== 'pinCopy') continue;
 					if (w.re.test(line)) {
 						const key = `${rel}::${fn}::${w.kind}`;
 						found[key] = (found[key] || 0) + 1;
