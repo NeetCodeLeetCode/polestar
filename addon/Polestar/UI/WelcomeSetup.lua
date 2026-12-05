@@ -6,8 +6,10 @@
 --   Free mode  Autopilot off (its settings come back), quests accepted and handed in for you, and Free mode
 --              (your own quest log as the route) starts when Install closes. Guides you open later start from your
 --              quest log, as they do in every mode (the placement switches).
---   Skip setup (a button under the cards): the Autopilot mode with the Best settings button's function, the other
---              pages skipped, and the guide for the character opened (UI.WelcomeSetup.UseBest).
+--   Skip install (the footer's left button, in the first Install of a new account): reads "Skip install and use best
+--              settings" and does the Autopilot mode with the Best settings button's function, the other pages skipped,
+--              and the guide for the character opened (UI.WelcomeSetup.UseBest). Install opened again later, and the
+--              page shown alone, keep the plain Skip install: it keeps every setting as it is.
 --   Custom     no change: a second page with the main choices as switches, Autopilot first, and links to every
 --              setting and to My features.
 --
@@ -119,7 +121,7 @@ function WS.Choose(value)
 	K.Render() -- the Custom page comes or goes
 end
 
--- "Skip setup, use the best settings": the Autopilot pick through the Best settings button's own function
+-- "Skip install and use best settings": the Autopilot pick through the Best settings button's own function
 -- (FX.Best, My features), so the lever table stays in one place. Then Install ends: a full Install opens the guide
 -- for the character (the Start guide button of its last page), the page shown alone just closes. The layout stays as
 -- it is (Standard on a new account) and the questions the skipped pages ask keep their defaults.
@@ -131,6 +133,19 @@ function WS.UseBest()
 	if K.Full() and not K.Only() then K.Start() else K.Close() end
 	return true
 end
+
+-- The footer's Skip install does this in the first Install of a new account (this session is the account's first):
+-- nothing was set before, so the best settings take no choice away. Install opened again keeps its plain Skip.
+function WS.SkipDue()
+	return on() and K.Full() and not K.Only() and ns.IsNewAccount ~= nil and ns.IsNewAccount() and FX() ~= nil
+end
+
+K.SkipBest = {
+	due = WS.SkipDue,
+	run = WS.UseBest,
+	text = L["Skip install and use best settings"],
+	tip = L["Turns Autopilot on with the best mix of settings, skips the other pages and opens your guide. Every choice stays in Settings, and Install opens again from there, or with /polestar install."],
+}
 
 ns.On("WELCOME_CLOSED", function()
 	if not freeDue then return end
@@ -176,9 +191,6 @@ table.insert(K.Pages, 2, {
 			get = WS.Choice,
 			set = function(v) if v then WS.Choose(v) end end,
 			choices = function() return CHOICES end })
-		p.Best = W.Button(p, L["Skip setup and use the best settings"], WS.UseBest)
-		p.Best.psTip = L["Skip setup and use the best settings"]
-		p.Best.psTipLines = { L["Turns Autopilot on with the best mix of settings, skips the other pages and opens your guide. Every choice stays in Settings."] }
 		p.Settings = W.Link(p, L["Open settings"], function() ns.Fire("SHOW_OPTIONS") end, { role = "note" })
 		p.Settings.psTip = nil
 		p.Features = W.Link(p, L["Open My features"], function() ns.Fire("SHOW_OPTIONS", "myfeatures") end, { role = "note" })
@@ -190,8 +202,6 @@ table.insert(K.Pages, 2, {
 		local heroH = K.layoutCompactHero(P.Hero)
 		local p = P.Body
 		local y = K.layGroup(group, 0, true) + 12
-		K.place(p.Best, 0, y)
-		y = y + p.Best:GetHeight() + 14
 		K.place(p.Settings, 0, y)
 		K.place(p.Features, p.Settings:GetWidth() + 20, y)
 		y = y + 20 + 14

@@ -306,27 +306,27 @@ fn an_account_that_picked_a_mode_before_the_helpers_keeps_its_settings() {
 	}
 }
 
-// The button under the cards, "Skip setup and use the best settings": the Autopilot pick through the Best settings
-// button's own function (FX.Best), the other pages skipped, and the guide for the character opened.
-const BEST: &str = r#"function best() return PolestarWelcome.pages.setup.Body.Best end
+// The footer's left button in the first Install of a new account, "Skip install and use best settings": the Autopilot pick
+// through the Best settings button's own function (FX.Best), the other pages skipped, and the guide for the character
+// opened. Install opened again, and the page shown alone, keep the plain "Skip install" that changes nothing.
+const BEST: &str = r#"function skip() return PolestarWelcome.Skip end
 function opened()
 	for _, c in ipairs(uistub.calls) do if c[1] == "OpenTab" or c[1] == "SetGuide" then return c[2] end end
 end"#;
 
 #[test]
-fn the_skip_button_sets_the_best_mix_closes_install_and_opens_the_guide() {
+fn the_first_installs_skip_sets_the_best_mix_closes_install_and_opens_the_guide() {
 	let out = run_with(
 		&format!(
 			r#"{BEST}
 		Polestar.Set("behavior.groupQuests", "skip")
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
-		local label = best().Label:GetText()
-		local shownBefore = best():IsShown()
-		best():Click()
+		local label = skip().Label:GetText()
+		local tip = skip().psTipLines[1]
+		skip():Click()
 		local mix = {{}}
 		for _, lv in ipairs(FX.LEVERS) do mix[lv.key] = Polestar.Get(lv.key) end
-		emit({{ label = label, button = shownBefore, closed = not shown(), on = FX.On(), state = FX.State(),
+		emit({{ label = label, tip = tip, closed = not shown(), on = FX.On(), state = FX.State(),
 			choice = PolestarDB.setupChoice, drops = Polestar.Get("qol.questDropChance"),
 			reorder = mix["behavior.stepReorder"], live = mix["fork.liveOrder"], slow = mix["behavior.skipSlow"],
 			opened = opened(), suggest = uistub.suggest, group = Polestar.Get("behavior.groupQuests") }})"#
@@ -334,8 +334,8 @@ fn the_skip_button_sets_the_best_mix_closes_install_and_opens_the_guide() {
 		None,
 		"",
 	);
-	assert_eq!(out["label"], "Skip setup and use the best settings");
-	assert_eq!(out["button"], true);
+	assert_eq!(out["label"], "Skip install and use best settings");
+	assert!(out["tip"].as_str().unwrap().starts_with("Turns Autopilot on"), "{out}");
 	assert_eq!(out["closed"], true, "{out}");
 	assert_eq!(out["state"], "on", "{out}");
 	assert_eq!(out["choice"], "autopilot");
@@ -348,7 +348,31 @@ fn the_skip_button_sets_the_best_mix_closes_install_and_opens_the_guide() {
 }
 
 #[test]
-fn the_skip_button_after_free_mode_ends_free_mode_and_does_not_start_it() {
+fn the_label_follows_the_first_install_on_every_page_and_skip_works_from_the_setup_page() {
+	let out = run_with(
+		&format!(
+			r#"{BEST}
+		stub.advance(3)
+		local labels = {{ skip().Label:GetText() }}
+		PolestarWelcome.Next:Click()
+		labels[2] = skip().Label:GetText()
+		PolestarWelcome.Next:Click()
+		labels[3] = skip().Label:GetText()
+		PolestarWelcome.Back:Click()
+		skip():Click()
+		emit({{ labels = labels, closed = not shown(), state = FX.State() }})"#
+		),
+		None,
+		"",
+	);
+	let want = "Skip install and use best settings";
+	assert_eq!(out["labels"], json!([want, want, want]));
+	assert_eq!(out["closed"], true);
+	assert_eq!(out["state"], "on");
+}
+
+#[test]
+fn skip_after_free_mode_ends_free_mode_and_does_not_start_it() {
 	let out = run_with(
 		&format!(
 			r#"{BEST}
@@ -357,7 +381,7 @@ fn the_skip_button_after_free_mode_ends_free_mode_and_does_not_start_it() {
 		stub.advance(3)
 		PolestarWelcome.Next:Click()
 		card("Free mode"):Click()
-		best():Click()
+		skip():Click()
 		stub.advance(3)
 		emit({{ on = FX.On(), starts = starts, choice = PolestarDB.setupChoice }})"#
 		),
@@ -368,7 +392,7 @@ fn the_skip_button_after_free_mode_ends_free_mode_and_does_not_start_it() {
 }
 
 #[test]
-fn the_skip_button_writes_the_mix_again_over_a_change_by_hand() {
+fn skip_writes_the_mix_again_over_a_change_by_hand() {
 	let out = run_with(
 		&format!(
 			r#"{BEST}
@@ -377,7 +401,7 @@ fn the_skip_button_writes_the_mix_again_over_a_change_by_hand() {
 		card("Custom"):Click()
 		Polestar.Set("behavior.skipSlow", false)
 		local custom = FX.State()
-		best():Click()
+		skip():Click()
 		emit({{ custom = custom, state = FX.State(), slow = Polestar.Get("behavior.skipSlow") }})"#
 		),
 		None,
@@ -387,16 +411,57 @@ fn the_skip_button_writes_the_mix_again_over_a_change_by_hand() {
 }
 
 #[test]
-fn the_skip_button_on_the_page_shown_alone_closes_it_without_opening_a_guide() {
-	let out = seen_account(
+fn install_opened_again_and_the_page_shown_alone_keep_the_plain_skip_that_changes_nothing() {
+	let again = seen_account(
+		&format!(
+			r#"{BEST}
+		Polestar.UI.Welcome.Show()
+		local label = skip().Label:GetText()
+		skip():Click()
+		emit({{ label = label, closed = not shown(), on = FX.On(), opened = opened() }})"#
+		),
+		"",
+	);
+	assert_eq!(again, json!({ "label": "Skip install", "closed": true, "on": false }), "{again}");
+	let alone = seen_account(
 		&format!(
 			r#"{BEST}
 		stub.advance(60)
 		local up = key()
-		best():Click()
-		emit({{ up = up, closed = not shown(), on = FX.On(), state = FX.State(), opened = opened() }})"#
+		local label = skip().Label:GetText()
+		skip():Click()
+		emit({{ up = up, label = label, closed = not shown(), on = FX.On(), opened = opened() }})"#
 		),
 		"",
 	);
-	assert_eq!(out, json!({ "up": "setup", "closed": true, "on": true, "state": "on" }), "nothing opened: {out}");
+	assert_eq!(alone, json!({ "up": "setup", "label": "Skip install", "closed": true, "on": false }), "{alone}");
+}
+
+// A new account starts on the Aurora look; an account Polestar knew keeps what it has; without the skin installed nothing is written.
+// It runs at init, before a test script can name the skin addon, so the script marks it undone and runs it again.
+const AURORA_INSTALLED: &str = r#"Polestar.Theme.InstalledSkins = function() return { { addon = "Polestar_Skins", ids = { "aurora" } } } end
+PolestarDB.skinStarted = nil
+Polestar.UI.NewAccountSkin.Start()
+emit({ skin = Polestar.Get("ui.skin"), done = PolestarDB.skinStarted })"#;
+
+#[test]
+fn a_new_account_starts_on_aurora_and_an_account_polestar_knew_keeps_its_look() {
+	let new = run_with(AURORA_INSTALLED, None, "");
+	assert_eq!(new, json!({ "skin": "aurora", "done": true }));
+	let known = seen_account(AURORA_INSTALLED, "");
+	assert_eq!(known, json!({ "skin": "polestar", "done": true }), "the house style stays");
+	let picked = run_with(
+		AURORA_INSTALLED,
+		Some("PolestarDB = { schema = 1, settings = { ui = { skin = \"halo\" } }, welcomeSeen = 1 }\nPolestarCharDB = { schema = 1, welcomeSeen = 1 }"),
+		"",
+	);
+	assert_eq!(picked, json!({ "skin": "halo", "done": true }), "a pick is never replaced");
+	let missing = run_with(
+		r#"PolestarDB.skinStarted = nil
+		Polestar.UI.NewAccountSkin.Start()
+		emit({ skin = Polestar.Get("ui.skin"), done = PolestarDB.skinStarted })"#,
+		None,
+		"",
+	);
+	assert_eq!(missing, json!({ "skin": "polestar", "done": true }), "no Aurora installed, nothing written");
 }

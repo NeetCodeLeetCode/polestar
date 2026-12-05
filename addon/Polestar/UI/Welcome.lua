@@ -3057,7 +3057,11 @@ local function build()
 	rule:SetPoint("TOPLEFT", foot, "TOPLEFT", 0, 0)
 	rule:SetPoint("TOPRIGHT", foot, "TOPRIGHT", 0, 0)
 	F.Foot = foot
-	F.Skip = W.Button(foot, L["Skip install"], close, { ghost = true })
+	F.Skip = W.Button(foot, L["Skip install"], function()
+		local sb = WEL.Kit.SkipBest -- the fork's: the first Install of a new account also sets the best settings
+		if sb and sb.due() and sb.run() then return end
+		close()
+	end, { ghost = true })
 	F.Skip:SetPoint("LEFT", foot, "LEFT", FOOT_PAD, 0)
 	F.Skip.psTip = L["Skip install"]
 	F.Skip.psTipLines = { L["Keeps every setting as it is. Install opens again from Settings, or with /polestar install."], keyName("ESCAPE") }
@@ -3290,6 +3294,11 @@ function render(from)
 	F.PlaceScrim()
 
 	local last = at == #list
+	local sb = WEL.Kit.SkipBest
+	local best = sb ~= nil and sb.due()
+	W.SetButtonText(F.Skip, best and sb.text or L["Skip install"])
+	F.Skip.psTipLines = best and { sb.tip }
+		or { L["Keeps every setting as it is. Install opens again from Settings, or with /polestar install."], keyName("ESCAPE") }
 	paintDots(at, #list, animate)
 	F.Step:SetText((L["Install  \194\183  Step %d of %d"]):format(at, #list))
 	F.Skip:SetShown(not last)
