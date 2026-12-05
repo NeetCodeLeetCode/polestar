@@ -822,6 +822,11 @@ local MAPS = {
 local Compat = setmetatable({}, { __index = function() return function() return nil end end })
 -- No secret values here: a value reads as itself, as the real Compat passes a readable one through.
 function Compat.IsSecret() return false end
+-- The client's memory count (Compat.AddonMemory): none in the UI tests, so About shows no memory line.
+Compat.AddonMemory = {
+	Available = function() return false end, Update = function() return false end,
+	Secure = function() return false end, Get = function() return nil end, Read = function() return 0 end,
+}
 function Compat.Readable(v) return v end
 function Compat.GetItemCount() return 0 end
 function Compat.IsQuestCompleted() return false end
