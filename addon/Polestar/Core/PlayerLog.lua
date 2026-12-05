@@ -8,6 +8,7 @@
 --   step      Back, Next or a step pick                    from, to, live (guide step indexes), how
 --   skip      skipped the step on screen                   step
 --   tick      ticked or cleared a goal                     step, goal
+--   act       any other hand change of the plan            verb (GuideLog.MOVERS lists them)
 --   accept    took a quest by hand                         quest, wanted, listed { guide, step }, why
 --   abandon   a quest left the log with no hand-in         quest, listed
 --   guide     opened a guide                               to, expected (the guide the route goes on with)
@@ -96,6 +97,7 @@ local VERDICTS = {
 	step = stepVerdict,
 	skip = function(f) return "choice", ("you skipped guide step %s by hand. The route leaves it out until you unskip it."):format(tostring(f.step)) end,
 	tick = function(f) return "choice", ("you ticked or cleared goal %s of guide step %s by hand. The route takes your word over the quest log."):format(tostring(f.goal), tostring(f.step)) end,
+	act = function(f) return "choice", ("you %s by hand. The route takes it as your word."):format(f.verb or "changed the plan") end,
 	accept = acceptVerdict,
 	abandon = abandonVerdict,
 	guide = guideVerdict,
@@ -205,17 +207,26 @@ end
 
 -- Wraps target[name] so the action is noted after it ran: `facts(E, from, result, ...)` -> facts or nil (nil notes nothing).
 -- `from` is the step on screen before. Each call keeps the target's own results. Wrapped where the Engine is loaded.
+-- One hand action is one entry: a mover that another mover calls (Recalibrate skipping ahead) notes nothing of its own.
+local depth = 0
+-- The call has run (ok, results...): close its level, pass an error on, note the action at the outermost level, keep the results.
+local function finish(E, from, kind, facts, args, n, ok, a, ...)
+	depth = depth - 1
+	if not ok then error(a, 0) end
+	if depth == 0 and PL.On() then
+		local f = facts(E, from, a, unpack(args, 1, n))
+		if f then PL.Note(kind, f) end
+	end
+	return a, ...
+end
+
 function PL.Wrap(E, name, kind, facts)
 	local fn = E and E[name]
 	if type(fn) ~= "function" then return end
 	E[name] = function(...)
 		local from = E.GetStepIndex and E.GetStepIndex()
-		local a, b, c = fn(...)
-		if PL.On() then
-			local f = facts(E, from, a, ...)
-			if f then PL.Note(kind, f) end
-		end
-		return a, b, c
+		depth = depth + 1
+		return finish(E, from, kind, facts, { ... }, select("#", ...), pcall(fn, ...))
 	end
 end
 
@@ -227,12 +238,18 @@ local function moved(how)
 	end
 end
 
+-- What each kind of mover says about the action (GuideLog.MOVERS names the movers and their kind).
+local FACTS = {
+	step = function(m) return moved(m.how) end,
+	skip = function() return function(_, _, skipped) return skipped and { step = skipped } or nil end end,
+	tick = function() return function(_, _, changed, step, goal) return changed and { step = step, goal = goal } or nil end end,
+	act = function(m) return function() return { verb = m.verb } end end,
+}
+
 local E = ns.Engine
-PL.Wrap(E, "Prev", "step", moved("back"))
-PL.Wrap(E, "Next", "step", moved("next"))
-PL.Wrap(E, "Goto", "step", moved("goto"))
-PL.Wrap(E, "Skip", "skip", function(_, _, skipped) return skipped and { step = skipped } or nil end)
-PL.Wrap(E, "ToggleGoal", "tick", function(_, _, changed, step, goal) return changed and { step = step, goal = goal } or nil end)
+for _, m in ipairs(ns.GuideLog.MOVERS) do
+	PL.Wrap(E, m.name, m.kind, FACTS[m.kind](m))
+end
 
 local function lastNumber(...)
 	local id

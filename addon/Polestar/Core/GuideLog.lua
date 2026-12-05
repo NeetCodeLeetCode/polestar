@@ -115,6 +115,34 @@ function GL.Who()
 	return r
 end
 
+-- The Engine's hand actions that change what the guide plans or shows, in one list. Everything that has to know "what can a
+-- player do by hand to the route" reads it: the player log wraps each one (Core/PlayerLog.lua), and the tests check the list
+-- against the Engine (tests/mover-registry.test.js) and the UI for tail calls (tests/click-frames.test.js).
+--   kind "step": the step on screen moved (how: back | next | goto); "skip" and "tick": a step skipped, a goal ticked;
+--   kind "act": any other change of the plan, said by `verb` ("you <verb> by hand").
+-- A new Engine function of this job is added here, or named in the test's exempt list with its reason.
+GL.MOVERS = {
+	{ name = "Prev", kind = "step", how = "back" },
+	{ name = "Next", kind = "step", how = "next" },
+	{ name = "Goto", kind = "step", how = "goto" },
+	{ name = "Skip", kind = "skip" },
+	{ name = "ToggleGoal", kind = "tick" },
+	{ name = "SkipQuest", kind = "act", verb = "skipped a quest" },
+	{ name = "SkipGoal", kind = "act", verb = "skipped a goal" },
+	{ name = "SkipUpTo", kind = "act", verb = "skipped ahead to a step" },
+	{ name = "SkipHeldLine", kind = "act", verb = "skipped the line the arrow held" },
+	{ name = "Unskip", kind = "act", verb = "unskipped a step" },
+	{ name = "Recalibrate", kind = "act", verb = "recalibrated the guide to your quest log" },
+	{ name = "SyncPlacement", kind = "act", verb = "placed the guide again" },
+	{ name = "UndoPlacement", kind = "act", verb = "undid the placement" },
+	{ name = "RedoPlacement", kind = "act", verb = "redid the placement" },
+	{ name = "ResetProgress", kind = "act", verb = "reset the guide's progress" },
+	{ name = "ChooseRoute", kind = "act", verb = "chose a route" },
+	{ name = "ChooseDungeon", kind = "act", verb = "answered a dungeon offer" },
+	{ name = "SkipDungeon", kind = "act", verb = "skipped a dungeon" },
+	{ name = "StartNext", kind = "act", verb = "started the next guide" },
+}
+
 local WORDS = { click = "you (a click)", command = "you (a command or a key)", auto = "the addon on its own" }
 function GL.WhoText(who) return WORDS[who] or WORDS.auto end
 
