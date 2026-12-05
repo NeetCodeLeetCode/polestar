@@ -7,7 +7,6 @@
 --       A guide's own rows (opts.offer unset) are the guide's word: the guide wins.
 --   AcceptAllow.Gate(fn)   one check every feed shares: fn(quest) -> why the quest may not be taken now, or nil.
 --   AcceptAllow.Wants(quest) -> true, name | false, why   whether some feed claims the quest (and the rule allows it)
---   AcceptAllow.Names() -> { name, ... }    the feeds, in the order they are asked (the routing report)
 --
 --   AcceptAllow.Took(quest, name)   auto-accept took the quest for feed `name`; kept when Polestar made the offer.
 --   AcceptAllow.TookByHand(quest, npc) -> name | nil   the player took the quest by hand, and an offer feed claimed it: kept the same way.
@@ -35,12 +34,6 @@ function AA.Feed(name, claims, opts)
 end
 
 function AA.Gate(fn) gate = fn end
-
-function AA.Names()
-	local out = {}
-	for i, f in ipairs(feeds) do out[i] = f.name end
-	return out
-end
 
 -- Why Polestar may not offer quest q now (Lookup.OfferBlockOf, strict), or nil. A quest with no Codex record is not offered:
 -- the data is uncertain, so the guide's own rows stay the only word.
