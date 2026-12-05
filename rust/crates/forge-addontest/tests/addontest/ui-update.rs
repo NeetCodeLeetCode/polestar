@@ -692,22 +692,12 @@ fn a_thousand_mouseovers_at_the_limit_cost_one_comparison_each_and_allocate_noth
 		UnitName = function(...) work = work + 1 return unitName(...) end
 		local onEvent = frame.scripts.OnEvent
 		for i = 1, 20 do onEvent(frame, "UPDATE_MOUSEOVER_UNIT") end
-		collectgarbage("collect"); collectgarbage("collect")
-		collectgarbage("stop")
-		local base = collectgarbage("count")
-		for i = 1, 1000 do onEvent(frame, "UPDATE_MOUSEOVER_UNIT") end
-		local gap = collectgarbage("count") - base
-		collectgarbage("restart")
+		local gap = stub.leftBy(function() onEvent(frame, "UPDATE_MOUSEOVER_UNIT") end, 1000)
 		local inGap = work
 		-- At the session's limit: the events are gone, so a mouseover reaches nothing of Polestar's.
 		U.PROBE_SESSION = 1
 		U.Listen()
-		collectgarbage("collect"); collectgarbage("collect")
-		collectgarbage("stop")
-		base = collectgarbage("count")
-		for i = 1, 1000 do onEvent(frame, "UPDATE_MOUSEOVER_UNIT") end
-		local limit = collectgarbage("count") - base
-		collectgarbage("restart")
+		local limit = stub.leftBy(function() onEvent(frame, "UPDATE_MOUSEOVER_UNIT") end, 1000)
 		emit({ first = first, gap = gap, limit = limit, inGap = inGap, atLimit = work - inGap, probing = U.Probing() })"#
 		),
 	});

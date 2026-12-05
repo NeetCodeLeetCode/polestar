@@ -14,7 +14,8 @@
 //!
 //! Addon time is CPU time (os.clock) of the switch's own call and every handler, OnUpdate script and timer of the
 //! frame after it; allocations are what the Lua state allocated with the collector stopped. The milliseconds are
-//! scaled as settings-perf.rs scales its budgets (the reference handler's timing against REF_BASELINE). Measured
+//! scaled as settings-perf.rs scales its budgets (the reference handler's timing against REF_BASELINE), each round by
+//! its own reference, after a warm-up of four switches that is not counted. Measured
 //! on next 07a8b86baf (2026-11-29, a busy machine: reference 16-18 ms, so scaled by 2.3-2.6): a switch 46 ms and
 //! 953 KiB before (18 ms at the baseline), 21 ms and 688 KiB after (9 ms at the baseline).
 
@@ -22,7 +23,7 @@ use forge_addontest::run::{addons_dir, dir_files, lua_string};
 use forge_addontest::{assert_timing, emitted, Addon, RunAddon};
 use serde_json::Value;
 
-const ROUNDS: u32 = 3;
+const ROUNDS: u32 = 4;
 const SWITCH_MS: f64 = 12.0;
 const SWITCH_KIB: f64 = 800.0;
 const REF_BASELINE: f64 = 6.95;
@@ -103,14 +104,19 @@ refFrame:SetScript("OnEvent", function(_, _, i)
 	local dx, dy = i % 100 - 50, i % 37 - 18
 	return string.format("%s (%s) %.1f yd", rows[1].name, rows[1].done and "done" or "open", math.sqrt(dx * dx + dy * dy))
 end)
-out.reference = math.huge
 P.start()
 local function median(list) table.sort(list); return list[math.ceil(#list / 2)] end
+-- The first switches of a run build what the client builds once (lazy tables, the first draw of each window): they
+-- are warm-up, not the cost of a switch the player makes. Each round is timed against its own reference.
+for k = 1, 4 do
+	E.SelectTab(k % 2 == 1 and 2 or 1)
+	stub.advance(1)
+end
 for r = 1, {ROUNDS} do
 	gc("collect")
 	local t = P.total()
 	for i = 1, 5000 do stub.fire("POLESTAR_TEST_REFERENCE", i) end
-	out.reference = math.min(out.reference, (P.total() - t) / 10)
+	local reference = (P.total() - t) / 10
 	local ms, kib = {{}}, {{}}
 	for k = 1, 6 do
 		local to = k % 2 == 1 and 2 or 1
@@ -123,19 +129,19 @@ for r = 1, {ROUNDS} do
 		assert(E.GetGuide().id == (to == 2 and "forever/professions/tailoring" or "forever/horde/07-ashenvale"))
 		stub.advance(1)
 	end
-	out.rounds[r] = {{ ms = median(ms), kib = median(kib) }}
+	out.rounds[r] = {{ ms = median(ms), kib = median(kib), reference = reference }}
 end
 emit(out)
 "#
 	));
-	let scale = (num(&out["reference"]) / REF_BASELINE).max(1.0);
 	let slack = num(&out["resolution"]);
 	let rounds = out["rounds"].as_array().unwrap();
-	let ms = rounds.iter().map(|r| num(&r["ms"])).fold(f64::INFINITY, f64::min);
+	// A round counts against the machine as it was in that round: its reference ran just before its switches.
+	let scale = |r: &Value| (num(&r["reference"]) / REF_BASELINE).max(1.0);
 	let kib = rounds.iter().map(|r| num(&r["kib"])).fold(f64::INFINITY, f64::min);
-	let report = format!("measured {out}; reference scale {scale:.3}");
+	let report = format!("measured {out}");
 	if CPU_CLOCK {
-		assert_timing!(ms < SWITCH_MS * scale + slack, "a tab switch over {SWITCH_MS} ms: {report}");
+		assert_timing!(rounds.iter().any(|r| num(&r["ms"]) < SWITCH_MS * scale(r) + slack), "a tab switch over {SWITCH_MS} ms (scaled by each round's reference): {report}");
 	}
 	assert!(kib < SWITCH_KIB, "a tab switch allocated over {SWITCH_KIB} KiB: {report}");
 	println!("{report}");

@@ -682,6 +682,24 @@ function stub.advance(seconds, step)
 	until remaining <= 1e-9
 end
 
+-- -> KiB of Lua memory that n calls of poll(i) leave behind: the check that a poll allocates nothing per call. A collect
+-- halves a stack and a call-info array that are under-used (Lua 5.1), and the first calls after it grow them back, once,
+-- by however deep the call goes. Those calls run first, over the same sequence of i (both parities), with the
+-- collector stopped, so the one-time growth is not counted and only what every further call leaves is.
+function stub.leftBy(poll, n)
+	collectgarbage("collect"); collectgarbage("collect")
+	collectgarbage("stop")
+	local ok, kib = pcall(function()
+		for i = 1, 8 do poll(i) end
+		local base = collectgarbage("count")
+		for i = 1, n do poll(i) end
+		return collectgarbage("count") - base
+	end)
+	collectgarbage("restart")
+	if not ok then error(kib, 0) end
+	return kib
+end
+
 C_Timer = {}
 function C_Timer.After(seconds, fn)
 	table.insert(stub.timers, { at = stub.now + (seconds or 0), fn = function() fn() end })

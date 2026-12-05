@@ -131,13 +131,7 @@ fn the_gathering_spot_poll_allocates_nothing_per_tick() {
 		local function ticks(n)
 			local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
 			for _ = 1, 20 do E.WhileHereTick(c, px, py) end
-			collectgarbage("collect"); collectgarbage("collect")
-			collectgarbage("stop")
-			local base = collectgarbage("count")
-			for i = 1, n do E.WhileHereTick(c, px + (i % 2) * 0.4, py) end
-			local kib = collectgarbage("count") - base
-			collectgarbage("restart")
-			return kib
+			return stub.leftBy(function(i) E.WhileHereTick(c, px + (i % 2) * 0.4, py) end, n)
 		end
 		w.learnSkill(182, "Herbalism", 1, 75); flush()
 		Polestar.Set("behavior.whileHereGather", true); flush()
