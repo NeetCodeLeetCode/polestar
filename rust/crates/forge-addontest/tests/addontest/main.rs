@@ -225,6 +225,8 @@ mod engine_objectives_first;
 mod engine_on_the_way_walk;
 #[path = "engine-packs.rs"]
 mod engine_packs;
+#[path = "engine-library-pickup.rs"]
+mod engine_library_pickup;
 #[path = "engine-passed-work.rs"]
 mod engine_passed_work;
 #[path = "engine-pin.rs"]

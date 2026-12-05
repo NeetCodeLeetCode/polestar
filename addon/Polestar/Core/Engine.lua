@@ -7164,6 +7164,10 @@ local function place()
 			for g, goal in ipairs(goals) do
 				local t = goal.t
 				local soft = (t ~= "task" and isManual(goal)) or latchable(goal) or isBagCount(goal)
+				-- A pickup a later hand-in asks for (a library book, #5055) is the item that hand-in takes:
+				-- passing it leaves the librarian nothing to take. It holds until the item is in the bags or
+				-- that quest is handed in (goalDone), unlike a flight or a vendor stop.
+				if soft and t == "collect" and Own.handInsOf(s, g, goal) then soft = false end
 				-- Re-placed in play (Own.placeIfMoved): quest work done further on is no sign the class was trained.
 				if keepTraining and t == "train" and goal.class then soft = false end
 				-- What an update added holds nothing (Own.passAdded passes it).
