@@ -124,7 +124,8 @@ local function planOf(g)
 	return p
 end
 
-function Plan.Invalidate() plans, others, uses = {}, nil, {} end
+local home -- Plan.Home's pick: { active = guide id, level, guide | false }, until Plan.Invalidate
+function Plan.Invalidate() plans, others, uses, home = {}, nil, {}, nil end
 
 local function copy(entry, status)
 	local out = {}
@@ -135,18 +136,21 @@ end
 
 -- One route's answer for questId, its guide's live step `step` (nil: that
 -- chapter is complete).
-local function turnIn(plan, questId, step)
+local function turnIn(plan, questId, step, holds)
 	step = step or math.huge
 	local past, skipped
 	local flags = ns.CharState().skipped or {}
 	for _, entry in ipairs(plan.index[questId] or {}) do
-		local s = flags[entry.guide] or {}
-		local isSkipped = s[entry.step] or s[entry.step .. ":" .. entry.goal]
-		local behind = entry.chapter < plan.chapter or (entry.chapter == plan.chapter and entry.step < step)
-		if isSkipped then skipped = entry
-		elseif behind then past = entry
-		else
-			return copy(entry, entry.chapter > plan.chapter and "later" or (entry.step == step and "now" or "future"))
+		-- holds(entry) false: the route does not do that step for this character now (Plan.Holds): no entry.
+		if not holds or holds(entry) then
+			local s = flags[entry.guide] or {}
+			local isSkipped = s[entry.step] or s[entry.step .. ":" .. entry.goal]
+			local behind = entry.chapter < plan.chapter or (entry.chapter == plan.chapter and entry.step < step)
+			if isSkipped then skipped = entry
+			elseif behind then past = entry
+			else
+				return copy(entry, entry.chapter > plan.chapter and "later" or (entry.step == step and "now" or "future"))
+			end
 		end
 	end
 	local entry = past or skipped
@@ -218,17 +222,17 @@ local OPEN = { choice = true, unloaded = true }
 -- hands in what the leveling guide or the dungeon's hand-in guide does
 -- (#1830). Else a route still to settle can't say ("choice", "unloaded");
 -- else a passed or skipped hand-in, the leveling routes' word first.
-function Plan.GetTurnIn(questId)
+function Plan.GetTurnIn(questId, holds)
 	local E = ns.Engine
 	local active = E and E.GetGuide and E.GetGuide()
 	if not active then return { status = "noGuide" } end
 	local step
 	if E.GetLiveStep then step = E.GetLiveStep() else step = E.GetStepIndex() end
-	local r = turnIn(planOf(active), questId, step)
+	local r = turnIn(planOf(active), questId, step, holds)
 	if AHEAD[r.status] then return r end
 	local o, seen = elsewhere(active), {}
 	for i, route in ipairs(o.routes) do
-		local x = turnIn(route.plan, questId, route.live)
+		local x = turnIn(route.plan, questId, route.live, holds)
 		if AHEAD[x.status] then
 			local out = copy(x, "other")
 			out.via = x.status
@@ -254,6 +258,58 @@ function Plan.GetTurnIn(questId)
 		if x.status ~= "unplanned" then return x end
 	end
 	return r
+end
+
+-- Whether the route does the step of a plan entry for the character as they stand now: the step's quest conditions
+-- (`when onquest`, `complete`, `turnedin`, a skipped dungeon: Engine.WhenMayHold) can hold. The planner reads guides no
+-- tab shows, so it takes the same test. Not baked into the cached routes: the character changes, the routes do not.
+function Plan.Holds(entry)
+	local E, G = ns.Engine, ns.Guides
+	local g = G and G.Get(entry.guide)
+	local step = g and g.steps and g.steps[entry.step]
+	return step == nil or not (E and E.WhenMayHold) or E.WhenMayHold(step)
+end
+
+-- The route the player goes back to while a guide that is no level-range guide is open (a lookup, class, profession or
+-- dungeon guide) and no other tab holds a leveling one: the guide for their level and the guides after it
+-- (Engine.SuggestFor). nil while a level-range guide is open, with no such guide, or with no guide at all.
+function Plan.Home()
+	local E, G = ns.Engine, ns.Guides
+	local active = E and E.GetGuide and E.GetGuide()
+	if not active or leveling(active) or not (E.SuggestFor and G and G.Get) then return nil end
+	for _, route in ipairs(elsewhere(active).routes) do
+		if route.leveling then return nil end
+	end
+	local level = (ns.Compat.GetPlayerInfo() or {}).level
+	if not (home and home.active == active.id and home.level == level) then
+		local id = E.SuggestFor(active)
+		local g = id and id ~= active.id and G.Get(id)
+		home = { active = active.id, level = level, guide = g and leveling(g) and g or false }
+	end
+	return home.guide or nil
+end
+
+-- The one answer to "does the route plan this quest": true (a guide of the route hands it in, takes it or works it,
+-- as the character stands now), false (none does), nil (it cannot say: no guide, a choice still to make, a guide not
+-- loaded). The route is the open guide, the other open tabs and, where the open guide is no level-range guide, the
+-- guide for the character's level (Plan.Home). A step that does not hold now (Plan.Holds) plans nothing. Off-guide
+-- work (Core/OffGuide.lua) and any future reader ask this and nothing else.
+function Plan.Planned(q)
+	local E = ns.Engine
+	local r = Plan.GetTurnIn(q, Plan.Holds)
+	if r.status == "noGuide" then return nil end
+	if r.status ~= "unplanned" then
+		if r.status == "choice" or r.status == "unloaded" then return nil end
+		return true
+	end
+	if E.GuideNames(q) then return true end
+	local g = Plan.Home()
+	if g then
+		local x = turnIn(planOf(g), q, 0, Plan.Holds)
+		if x.status == "choice" or x.status == "unloaded" then return nil end
+		if x.status ~= "unplanned" or E.GuideNames(q, g) then return true end
+	end
+	return false
 end
 
 local function keptFor(r)
