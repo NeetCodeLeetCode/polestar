@@ -252,6 +252,9 @@ pub(crate) fn events(seed: u64, secs: u32, kinds: &[&str]) -> String {
 			"afk" => format!("kind = \"afk\", secs = {}", rng.between(30.0, 300.0) as u32),
 			"abandon" => format!("kind = \"abandon\", n = {n}"),
 			"level" => "kind = \"level\", n = 1".to_string(),
+			"zone" => "kind = \"zone\"".to_string(),
+			"next" => "kind = \"next\"".to_string(),
+			"prev" => "kind = \"prev\"".to_string(),
 			"recalibrate" => format!("kind = \"recalibrate\", n = {}, gap = 0.1", 1 + n % 25),
 			"toggle" => {
 				let keys = ["behavior.fastestXp", "behavior.whileHereAim", "behavior.stepReorder", "behavior.skipGrey", "behavior.skipSlow", "behavior.whileHere"];
@@ -316,6 +319,25 @@ fn a_short_calm_run_keeps_the_rules_and_the_mode_loses_no_xp() {
 	assert_rules("Fastest XP", &p.f);
 	assert!(num(&p.f, "xp") >= 0.9 * num(&p.d, "xp"), "Fastest XP {} xp against {} xp", num(&p.f, "xp"), num(&p.d, "xp"));
 	assert_eq!(p.d["classSteps"]["skipped"], p.f["classSteps"]["skipped"]);
+}
+
+/// A new zone every two minutes and the player's Next and Prev between them, in the first half hour of a new character: in
+/// both arms the arrow turns back at most once, nothing sticks and no rule breaks (the player's look is theirs: the arrow
+/// player starts the count of reversals over after it). The sweep of `campaign` with SCENARIO_FAMILY=clicks plays the same
+/// events over whole runs.
+#[test]
+fn a_short_run_with_zone_changes_and_step_looks_keeps_the_rules() {
+	let c = CHARS.iter().find(|c| c.0 == "orc-warrior-1").unwrap();
+	let mut s = Scene::new(c.1, c.2, c.3, c.4, c.5);
+	s.seconds = 1800;
+	let kinds = ["zone", "next", "zone", "prev", "zone", "zone", "next", "next", "zone", "prev", "zone", "prev"];
+	s.events = format!("{{ {} }}", kinds.iter().enumerate().map(|(i, k)| format!("{{ at = {}, kind = \"{k}\" }}", 150 + 120 * i)).collect::<Vec<_>>().join(", "));
+	let d = play(&s);
+	let f = play(&s.clone().with(FASTEST));
+	assert_rules("defaults", &d);
+	assert_rules("Fastest XP", &f);
+	assert!(num(&d, "stepLooks") >= 5.0 && num(&f, "stepLooks") >= 5.0, "the looks were played: {} and {}", d["stepLooks"], f["stepLooks"]);
+	assert!(num(&f, "xp") >= 0.9 * num(&d, "xp"), "Fastest XP {} xp against {} xp", num(&f, "xp"), num(&d, "xp"));
 }
 
 /// One run printed whole, with the stuck state: SCENARIO_ONLY=<name> SCENARIO_FAST=1 for Fastest XP.
@@ -439,6 +461,8 @@ fn family_kinds(family: &str) -> Vec<&'static str> {
 		"life" => vec!["die", "wander", "afk", "abandon"],
 		"levels" => vec!["level", "die"],
 		"toggle" => vec!["toggle", "recalibrate"],
+		// The player's own clicks and zone changes: a new zone places the guide again, Next and Prev look at a step.
+		"clicks" => vec!["zone", "next", "prev", "zone"],
 		"chaos" => vec!["die", "wander", "afk", "abandon", "level", "toggle", "recalibrate"],
 		other => panic!("unknown family {other}"),
 	}

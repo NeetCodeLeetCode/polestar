@@ -65,6 +65,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 | `one-place-per-line` | The Route now strip and the On the way list never both name the line the arrow holds. |
 | `arrow-colour-follows-owner` | The arrow's drawn body is pink at every distance while it leads to a line it took, and not pink on a corpse run, a point set by hand or a trip. |
 | `work-on-the-way-is-not-off` | An objective line whose nearest camp adds under 20 yd to the walk the arrow leads is never off the route in the On the way list, even when the guide's own next stop is that line and the step reorder owns it. |
+| `picked-step-holds` | A step the player looked at with Next or Prev stays on screen while the live step is the same and the player does nothing else (no skip, click, Back, setting, quest event or walk off, and the step is not done). A new zone, which places the guide again, must not undo the look. |
 | `on-the-way-areas-are-pink` | The map areas of On the way lines are pink whether or not the arrow is on them. The area of the guide's goal is not pink. The dotted line is pink only while the arrow is on an On the way line. |
 
 `HARDCORE` in `scenario.rs` makes the character Hardcore (`C_GameRules.IsHardcoreActive`), the way the addon reads it. A pending rule (the `pending` option of `SCN.rule`) runs only in a test that names it, so the default set stays green.
@@ -80,7 +81,7 @@ Every scenario and every random evening checks the new rule at once.
 ## Add a scenario
 
 1. Pick a scene. `Scene::way` is Elwynn with a guide of your own (`on_the_way_guide`, `off_the_way_guide`, `camp_guide`). `Scene::cards` is the world of the Next stop card tests: guides `test/far`, `test/fields` and others, open one with `E.SetGuide` in `setup`. `Scene::free` is the same character with an open log for Free mode: `take(7001, 7002)` and `F.Start()` in `setup`, then play with `byQuest = true` so the player does the work of the quest the arrow names. Set `free.pick` to `near`, `xp` or `balanced` first. `Scene::advice` holds quests in the log for the Route advice card: turn on `behavior.routeAdvice`, open `test/near` with `E.SetGuide`, and change the detour of a quest in `DETOUR`.
-2. List the events as Lua. Each has `at` seconds and a `kind`: `fight`, `die`, `revive`, `fly`, `wander`, `stand`, `progress`, `finish`, `abandon`, `skip`, `click`, `set`, `back` or `call`. An event with `when = "near-held"` waits until the arrow holds a line and the player is within 15 yards of it.
+2. List the events as Lua. Each has `at` seconds and a `kind`: `fight`, `die`, `revive`, `fly`, `wander`, `stand`, `progress`, `finish`, `abandon`, `skip`, `click`, `next`, `prev`, `zone`, `set`, `back` or `call`. `next` and `prev` press the guide window's step arrows; `zone` enters a new zone, which places the guide again. An event with `when = "near-held"` waits until the arrow holds a line and the player is within 15 yards of it.
 3. Call `played(guide, setup, "events = ...", seconds)`, or `played_in(&scene, setup, ...)` for another scene. Assert that `broke` is empty and that `stats` shows the play was not empty (a line was held, the strip showed).
 
 ## Random evenings
@@ -104,6 +105,8 @@ The evenings play the shipped guides with the arrow player on the same data, thr
 A guide can lead past the Codex slice, as the Durotar guide does into Tirisfal Glades. The arrow player pays such a quest by the guide's level for it. The Codex then answers for that quest with the same level and reward, from the open guide or any listed guide. Next stop then sees the work that the player is paid for, in Silverpine Forest too.
 
 `SCENARIO_SEEDS` and `SCENARIO_SCALE` work as in random evenings. `SCENARIO_ONLY=rogue` plays only the starts whose name holds the text.
+
+The test `evenings_with_new_zones_and_step_looks_keep_the_arrow_steady` plays the same starts with a new zone every few minutes and the player's own Next and Prev (`CLICK_KINDS`). The arrow may turn back at most once, and no rule may break. The sim's `zone`, `next` and `prev` events are the ones of the scenario kit: a new zone places the open guide again, and the arrow player starts its count of reversals over after a look, because the look is the player's own change. `SCENARIO_FAMILY=clicks` plays them in `engine_scenarios::campaign` over whole runs.
 
 ## Reports
 

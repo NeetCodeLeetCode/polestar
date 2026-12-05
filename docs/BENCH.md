@@ -98,6 +98,16 @@ The tool reads the report with the reader of `score-report.js` (`tools/lib/routi
 - The start is one character, so the replay plays one seed.
 - The replay file is the same file `engine-bench.rs` reads from `BENCH_REPLAY`.
 
+## Every saved report
+
+`replay-fixtures.js` plays each saved routing report that holds a start (`tests/fixtures/routing-reports/` and `tests/fixtures/replay/`) as `replay-report.js` does, in the modes D and F, and prints one table.
+
+```
+node tools/replay-fixtures.js [--bin PATH --cwd DIR] [--arms D,F] [--dir DIR] [--md table.md]
+```
+
+The tool fails (exit code 1) when a play is stuck, breaks a scenario rule or reverses the arrow more than once. The times are in the table and never fail the tool: one start moves a few percent by chance, and a report in a short side guide (the Cozy Sleeping Bag chain) ends without the level. A report with no start is listed as not replayed. `bench.yml` runs the tool after the set. A new saved report from a build with the "Finished quests" line joins the check by being put in the folder.
+
 ## What if
 
 `whatif` plays the set with settings changed and compares it with the baseline. Each `--set key=value` becomes `Polestar.Set` after the mode's own settings. Use `--lua` for anything else, such as a change to a constant. Use `--arms F` or `--only` to play less. The compare then covers only what was played.

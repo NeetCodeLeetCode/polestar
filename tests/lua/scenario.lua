@@ -437,20 +437,23 @@ function EVENTS.fly(S, e)
 end
 -- { kind = "wander", x = 47.6, y = 40, secs = 20 }: walks to (x, y) whatever the arrow says, then goes on.
 function EVENTS.wander(S, e)
+	S.picked = nil -- the player walked off: the reorder may hand a shown step back
 	S.wander = { x = e.x, y = e.y, untilT = S.now + (e.secs or 20) }
 end
 -- { kind = "stand", secs = 10 }: does nothing.
 function EVENTS.stand(S, e) S.standUntil = S.now + (e.secs or 10) end
 -- { kind = "progress", quest = 7, n = 9 }: the first objective of the quest is at n.
-function EVENTS.progress(S, e) w.progress(e.quest, e.obj or 1, e.n) end
+function EVENTS.progress(S, e) S.picked = nil; w.progress(e.quest, e.obj or 1, e.n) end
 -- { kind = "finish", quest = 7 }: the quest's work is done (a rule that sees the line go will not blame it).
 function EVENTS.finish(S, e)
+	S.picked = nil
 	w.finish(e.quest)
 	S.closed[e.quest] = S.now
 	stub.fire("QUEST_LOG_UPDATE")
 end
 -- { kind = "abandon", quest = 7 }
 function EVENTS.abandon(S, e)
+	S.picked = nil
 	w.log[e.quest] = nil
 	S.closed[e.quest] = S.now
 	stub.fire("QUEST_LOG_UPDATE")
@@ -459,6 +462,7 @@ end
 -- (the line goes for good); with it off it is the toast's (the line is muted near here, not for good), so only the
 -- first is a promise the rule `skipped-line-stays-gone` can hold.
 function EVENTS.skip(S)
+	S.picked = nil
 	local held = E.HeldLine and E.HeldLine()
 	local q = held and questOf(held.goal)
 	local forever = Polestar.Hands ~= nil and Polestar.Hands.On() == true
@@ -472,6 +476,7 @@ end
 -- { kind = "click" }: the player clicks the goal the guide's arrow leads to while the arrow holds a line it took (a click on
 -- the goal row of the step on screen). The rule `click-holds` reads S.clicked: the line stays off until the live step changes.
 function EVENTS.click(S)
+	S.picked = nil
 	local held = E.HeldLine and E.HeldLine()
 	local q = held and questOf(held.goal)
 	local gw = E.GuideWaypoint and E.GuideWaypoint()
@@ -485,12 +490,43 @@ end
 -- { kind = "back" }: the player presses Back to the guide (the banner's, the arrow's menu, the journey's: Nav.BackToGuide).
 -- The rule `back-holds` reads S.back: no trip by itself and no Next stop card until a new level or map.
 function EVENTS.back(S)
+	S.picked = nil
 	if not Polestar.Nav.BackToGuide() then return end -- nothing to go back from: no Back was pressed
 	S.back = { t = S.now, level = UnitLevel("player"), map = w.map }
 	S.settingAt = S.now
 end
+-- True when every goal that counts of step i is done, not applicable or skipped (the step needs nothing more).
+function SCN.stepClosed(i)
+	local v = E.GetStepView(i)
+	if not v then return true end
+	for _, g in ipairs(v.goals) do
+		if g.status ~= "done" and g.status ~= "na" and g.status ~= "skipped" and not g.optional and g.t ~= "note" then return false end
+	end
+	return true
+end
+-- { kind = "next" } / { kind = "prev" }: the player presses the guide window's step arrows (Engine.Next, Engine.Prev), a look
+-- at another step than the live one. The rule `picked-step-holds` reads S.picked: that step stays on screen while the live
+-- step is the same and the player does nothing else.
+local function look(S, press)
+	press()
+	S.settingAt = S.now
+	local shown, live = E.GetStepIndex(), E.GetLiveStep()
+	-- A look pressed while the player walks off on their own is not held to the rule: the reorder hands a shown step back then.
+	local walking = S.wander or S.fight or S.flight or S.dead or (S.standUntil and S.now < S.standUntil)
+	S.picked = not walking and shown and live and shown ~= live and { t = S.now, step = shown, live = live, closed = SCN.stepClosed(shown) } or nil
+end
+function EVENTS.next(S) look(S, E.Next) end
+function EVENTS.prev(S) look(S, E.Prev) end
+-- { kind = "zone" }: the player enters a new zone. The addon places the open guide again when the quest log changed since
+-- (Own.placeIfMoved): the player's own look at a step must survive it. A quest event comes first, as in play.
+function EVENTS.zone(S)
+	stub.fire("QUEST_LOG_UPDATE")
+	stub.fire("ZONE_CHANGED_NEW_AREA")
+	S.settingAt = S.now
+end
 -- { kind = "set", key = "behavior.fastestXp", value = true }
 function EVENTS.set(S, e)
+	S.picked = nil
 	S.settingAt = S.now
 	Polestar.Set(e.key, e.value)
 	stub.advance(0.05)
@@ -498,7 +534,7 @@ end
 -- { kind = "call", fn = function(S) ... end }: anything else. `acts = true` says the player did it on purpose (a pin, a
 -- quest left out, a quest taken): the route looks again and the arrow may turn, as after a setting.
 function EVENTS.call(S, e)
-	if e.acts then S.settingAt = S.now end
+	if e.acts then S.settingAt, S.picked = S.now, nil end
 	e.fn(S)
 end
 
@@ -710,6 +746,9 @@ function SCN.FUZZ.wander(r, at, o) local x, y = spot(r, o) return { { at = at, k
 function SCN.FUZZ.stand(r, at) return { { at = at, kind = "stand", secs = r(3, 15) } } end
 function SCN.FUZZ.autopilot(r, at) return { { at = at, kind = "set", key = "behavior.fastestXp", value = r(0, 1) == 1 } } end
 function SCN.FUZZ.skip(r, at) return { { at = at, kind = "skip" } } end
+function SCN.FUZZ.next(r, at) return { { at = at, kind = "next" } } end
+function SCN.FUZZ.prev(r, at) return { { at = at, kind = "prev" } } end
+function SCN.FUZZ.zone(r, at) return { { at = at, kind = "zone" } } end
 
 local FUZZ_KINDS = { "fight", "fight", "die", "fly", "wander", "wander", "stand", "autopilot", "skip" }
 function SCN.fuzz(seed, o)
