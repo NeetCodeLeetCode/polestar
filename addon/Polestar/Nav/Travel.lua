@@ -3183,18 +3183,27 @@ end
 -- estimate that can't be keyed (a flight master's map open, an end not placed) is the plain one.
 -- -> seconds | nil
 Travel.coarse = { CELL = 50, SECONDS = 60, cache = {}, order = {} }
-function Nav.EstimateTravelCoarse(to)
+
+-- The key the coarse cache keeps an estimate to `to` under, from where the player stands now, or nil when it can't be
+-- keyed (the plain estimate answers then).
+local function coarseCell(to)
 	local key, fc, fwx, fwy, _, _, _, _, _, fz = Travel.EstimateKey(nil, to)
-	if not key then return Nav.EstimateTravel(nil, to) end
+	if not key then return nil end
 	local K = Travel.coarse
 	local known, seen = 0, 0
 	for _ in pairs(knownNodes()) do known = known + 1 end
 	for _ in pairs(seenSet()) do seen = seen + 1 end
 	local C = ns.Compat
 	local wait = hearthWait()
-	local cell = format("%d:%d:%d:%s%s|%d:%d:%s:%d:%s", fc, floor(fwx / K.CELL), floor(fwy / K.CELL), fz and floor(fz / 10) or "?",
+	return format("%d:%d:%d:%s%s|%d:%d:%s:%d:%s", fc, floor(fwx / K.CELL), floor(fwy / K.CELL), fz and floor(fz / 10) or "?",
 		key:match(">.*$") or key, known, seen, tostring(C and C.GetBindLocation and C.GetBindLocation()), #(teleportList() or {}),
 		wait == nil and "-" or wait > 0 and "w" or "r")
+end
+
+function Nav.EstimateTravelCoarse(to)
+	local cell = coarseCell(to)
+	if not cell then return Nav.EstimateTravel(nil, to) end
+	local K = Travel.coarse
 	local now = GetTime()
 	local hit = K.cache[cell]
 	if hit and now - hit.at < K.SECONDS then return hit.seconds end
@@ -3205,6 +3214,15 @@ function Nav.EstimateTravelCoarse(to)
 	end
 	K.cache[cell] = { at = now, seconds = seconds }
 	return seconds
+end
+
+-- Whether Nav.EstimateTravelCoarse(to) answers from its cache now (no plan). Nav.EstimateKnown's twin for a caller that
+-- spreads its coarse estimates over frames (Core/PlanSpread.lua).
+function Nav.EstimateKnownCoarse(to)
+	local cell = coarseCell(to)
+	if not cell then return Nav.EstimateKnown(nil, to) end
+	local hit = Travel.coarse.cache[cell]
+	return hit ~= nil and GetTime() - hit.at < Travel.coarse.SECONDS
 end
 
 -- Whether the planner, starting at `from` with teleport t castable, would cast it on the way to `to`: its own rule

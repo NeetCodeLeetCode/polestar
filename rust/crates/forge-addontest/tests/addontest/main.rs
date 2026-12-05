@@ -431,10 +431,10 @@ mod nav_arrow_look;
 mod nav_crossings;
 #[path = "nav-e2e.rs"]
 mod nav_e2e;
-#[path = "nav-goal-areas-minimap.rs"]
-mod nav_goal_areas_minimap;
 #[path = "nav-escort.rs"]
 mod nav_escort;
+#[path = "nav-goal-areas-minimap.rs"]
+mod nav_goal_areas_minimap;
 #[path = "nav-handoff.rs"]
 mod nav_handoff;
 #[path = "nav-hearth.rs"]
@@ -525,6 +525,8 @@ mod perf_pick_memo;
 mod perf_probe;
 #[path = "perf-router.rs"]
 mod perf_router;
+#[path = "perf-stutter.rs"]
+mod perf_stutter;
 #[path = "perf-zone-repick.rs"]
 mod perf_zone_repick;
 mod placeholders;

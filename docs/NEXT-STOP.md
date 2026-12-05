@@ -28,6 +28,10 @@ The numbers (1.5, 3 players, 2 levels) are first guesses. The speed test and the
 
 `UI/NextStopCard.lua` shows the top place on the guide window's card, with Go and Turn these off.
 `Core/NextStopPlaces.lua` builds the places from the Codex, a slice a frame, once for each level.
+The look ranks the places every 20 seconds, and each place's trip is a route plan. The plans are made through
+`Core/PlanSpread.lua`: one plan a frame, the first pass only finding which are due, and a trip is kept for the player's
+50 yards of ground for a minute (`ns.TravelCost`'s `coarse`), so a look from the same spot plans nothing. The card
+shows a few frames later than a look that made every plan at once, never at another place.
 
 - A level-range guide must be open, and "Suggest the next stop" (`behavior.nextStop`, on by default) must be on. Autopilot may be on or off.
 - The guide's own arrow must be 5 minutes away or more. Nearer, the guide has work here.

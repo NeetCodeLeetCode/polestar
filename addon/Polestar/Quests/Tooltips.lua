@@ -297,9 +297,10 @@ Q.NeedsKill = needsKill -- shared with Quests/KillMark.lua
 
 -- A dead mob keeps its plate and its mouse-over for a while: the one rule that says a unit is a corpse, for the
 -- plate icons and the cursor skull. An unreadable answer counts as alive.
+local function isDead(unit) return UnitIsDead(unit) == true end
 function Q.IsCorpse(unit)
 	if not (UnitIsDead and unit) then return false end
-	local ok, dead = pcall(function() return UnitIsDead(unit) == true end) -- a secret answer raises: alive
+	local ok, dead = pcall(isDead, unit) -- a secret answer raises: alive
 	return ok and dead == true
 end
 
@@ -363,27 +364,47 @@ end
 -- (other than our own icon frames) whose text matches an "N/M" objective count.
 -- Returns true if one is found. Used to suppress our count when another addon
 -- (e.g. EllesmereUINameplates classText) is already showing it.
-local function hasExternalCount(frame, d)
-	if not frame or d == 0 then return false end
-	local ok, found = pcall(function()
-		local regions = { frame:GetRegions() }
-		for _, r in ipairs(regions) do
-			if not isIcon[r] and type(r.IsObjectType) == "function"
-					and r:IsObjectType("FontString") and r:IsShown() then
-				local t = r:GetText()
-				if type(t) == "string" and t:match("^%s*%d+/%d+") then return true end
-			end
-		end
-		return false
-	end)
-	if ok and found then return true end
-	local ok2, kids = pcall(function() return { frame:GetChildren() } end)
-	if ok2 then
-		for _, child in ipairs(kids) do
-			if not isIcon[child] and hasExternalCount(child, d - 1) then return true end
+-- A plate of a busy plate addon holds hundreds of frames (the auras alone), and this runs for each mob that has a
+-- count, twice: the walk makes no table and no closure (the game's lists are read as varargs), and a region is asked
+-- for its text only when it is a shown FontString (the StutterAlert report of 2026-12-04: 3.5 MB of garbage for five
+-- plates, a hitch of 377 ms on NAME_PLATE_UNIT_ADDED).
+local function textOf(r)
+	local t = r:GetText()
+	if ns.Compat.IsSecret(t) then return nil end -- a secret text raises on the match: not a count
+	return type(t) == "string" and t:match("^%s*%d+/%d+") ~= nil
+end
+
+local function regionsHaveCount(...)
+	for i = 1, select("#", ...) do
+		local r = select(i, ...)
+		-- Only a FontString has GetText: a texture is passed over without a call into the game.
+		if not isIcon[r] and type(r) == "table" and type(r.GetText) == "function" and r:IsShown() then
+			local ok, found = pcall(textOf, r)
+			if ok and found then return true end
 		end
 	end
 	return false
+end
+
+local hasExternalCount
+local function childrenHaveCount(d, ...)
+	for i = 1, select("#", ...) do
+		local child = select(i, ...)
+		if not isIcon[child] and hasExternalCount(child, d - 1) then return true end
+	end
+	return false
+end
+
+-- (named functions for pcall: a closure for each frame is the garbage this walk is rid of)
+local function scanRegions(frame) return regionsHaveCount(frame:GetRegions()) end
+local function scanChildren(frame, d) return childrenHaveCount(d, frame:GetChildren()) end
+
+function hasExternalCount(frame, d)
+	if not frame or d == 0 then return false end
+	local ok, found = pcall(scanRegions, frame)
+	if ok and found then return true end
+	local ok2, inKids = pcall(scanChildren, frame, d)
+	return ok2 and inKids == true
 end
 
 -- Shown and readable: forbidden frames (protected plates) are skipped.
@@ -424,15 +445,17 @@ local BAR_DEPTH, TEXT_DEPTH = 3, 5
 
 -- Whether `bar` is filled as far as `unit`'s health: a cast bar beside the health bar fills by its own clock.
 -- False when either number is not readable (a secret value in a fight, no unit).
+local function healthMatch(bar, unit)
+	local hp, max = UnitHealth(unit), UnitHealthMax(unit)
+	local lo, hi = bar:GetMinMaxValues()
+	local v = bar:GetValue()
+	if not (hp and max and max > 0 and lo and hi and v and hi > lo) then return false end
+	return math.abs(hp / max - (v - lo) / (hi - lo)) < 0.05
+end
+
 local function tracksHealth(bar, unit)
 	if not unit then return false end
-	local ok, same = pcall(function()
-		local hp, max = UnitHealth(unit), UnitHealthMax(unit)
-		local lo, hi = bar:GetMinMaxValues()
-		local v = bar:GetValue()
-		if not (hp and max and max > 0 and lo and hi and v and hi > lo) then return false end
-		return math.abs(hp / max - (v - lo) / (hi - lo)) < 0.05
-	end)
+	local ok, same = pcall(healthMatch, bar, unit)
 	return ok and same == true
 end
 
@@ -445,14 +468,12 @@ local function betterBar(a, b, unit)
 	return a:GetWidth() * a:GetHeight() >= b:GetWidth() * b:GetHeight() and a or b
 end
 
--- The best shown StatusBar at or up to BAR_DEPTH levels under `f`.
-local function statusBarIn(f, depth, unit)
-	if f:IsObjectType("StatusBar") then return f end
-	if depth == 0 then return nil end
-	local best
-	local kids = { f:GetChildren() }
-	for i = 1, #kids do
-		local k = kids[i]
+-- The best shown StatusBar at or up to BAR_DEPTH levels under `f`. The children are read as varargs, as hasExternalCount
+-- reads them: no table for each frame.
+local statusBarIn
+local function bestBarOf(best, depth, unit, ...)
+	for i = 1, select("#", ...) do
+		local k = select(i, ...)
 		if not isIcon[k] and shown(k) then
 			best = betterBar(best, statusBarIn(k, depth - 1, unit), unit)
 		end
@@ -460,19 +481,27 @@ local function statusBarIn(f, depth, unit)
 	return best
 end
 
+function statusBarIn(f, depth, unit)
+	if f:IsObjectType("StatusBar") then return f end
+	if depth == 0 then return nil end
+	return bestBarOf(nil, depth, unit, f:GetChildren())
+end
+
 -- Any other nameplate addon: the shown child of the base plate (not
 -- Blizzard's UnitFrame) holding the best status bar.
-local function genericPlate(plate, unit)
-	local host, bar
-	local kids = { plate:GetChildren() }
-	for i = 1, #kids do
-		local k = kids[i]
-		if k ~= plate.UnitFrame and not isIcon[k] and shown(k) then
+local function hostOf(host, bar, uf, unit, ...)
+	for i = 1, select("#", ...) do
+		local k = select(i, ...)
+		if k ~= uf and not isIcon[k] and shown(k) then
 			local b = statusBarIn(k, BAR_DEPTH, unit)
 			if b and betterBar(bar, b, unit) == b and b ~= bar then host, bar = k, b end
 		end
 	end
 	return host, bar
+end
+
+local function genericPlate(plate, unit)
+	return hostOf(nil, nil, plate.UnitFrame, unit, plate:GetChildren())
 end
 
 -- Blizzard's UnitFrame while it is on the plate and not faded out.
@@ -546,6 +575,7 @@ local function place(f, plate, unit)
 	placeCount(f, side)
 	f._hasBar = bar ~= nil
 	f._countChecked = nil
+	f._externalAt = nil
 	local style = Q.PlateStyle -- the loud look (Quests/PlateLoud.lua): size, glow and pulse over what is placed
 	if ok or owner == plate then
 		if style then pcall(style.Place, f, ok and bar or nil) end
@@ -559,6 +589,7 @@ local function place(f, plate, unit)
 	end)
 	f._hasBar = false
 	f._countChecked = nil
+	f._externalAt = nil
 	if style then pcall(style.Place, f, nil) end -- over the base size the fallback just set
 	return ok, false
 end
@@ -605,6 +636,17 @@ local function release(unit)
 	pool[#pool + 1] = f
 end
 
+-- Whether another addon shows an "N/M" count on the plate (hasExternalCount), the walk kept per icon for a while. A
+-- placement (place) starts it over.
+local EXTERNAL_KEEP = 5
+local function externalCount(f, plate)
+	local now = GetTime()
+	if f._externalAt and now - f._externalAt < EXTERNAL_KEEP then return f._external end
+	f._external = hasExternalCount(plate, TEXT_DEPTH)
+	f._externalAt = now
+	return f._external
+end
+
 -- While Polestar is hidden the plates are still tracked but carry no icon:
 -- POLESTAR_HIDDEN puts the icons back on the plates shown then.
 local function updatePlate(unit)
@@ -643,7 +685,16 @@ local function updatePlate(unit)
 	-- Also skip when icon is in the no-bar fallback (sits near the name).
 	local plate = f._hasBar and plateFor(unit) or nil
 	local text = plate and countText(npc) -- (the walk costs frames: only for a mob that has a count to show)
-	if text and hasExternalCount(plate, TEXT_DEPTH) then text = nil end
+	-- The walk for another addon's count is made once the plate has settled (the look on the next frame, below) and
+	-- kept for EXTERNAL_KEEP seconds: every progress update of a quest looks at every plate again, and the walk is the
+	-- costliest read of a plate. The count shows with that look, a frame after the icon.
+	if text then
+		if not f._countChecked and C_Timer and C_Timer.After then
+			text = nil
+		elseif externalCount(f, plate) then
+			text = nil
+		end
+	end
 	if text then
 		local tc = Q.Color("text")
 		f.count:SetTextColor(tc.r, tc.g, tc.b, tc.a or 1)

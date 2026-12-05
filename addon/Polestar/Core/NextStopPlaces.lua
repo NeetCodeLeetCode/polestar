@@ -356,9 +356,12 @@ local function hubsOf(z)
 	return hubs
 end
 
+-- Coarse: a trip from the same 50 yards of ground within a minute is the plan already made (Nav.EstimateTravelCoarse),
+-- so a look that ranks the same places from where the last one stood plans nothing (the Next stop look ran every 20
+-- seconds, 12 plans each, in the StutterAlert report of 2026-12-04).
 local function trip(from, to)
 	if ns.TravelCost then
-		local s = ns.TravelCost(nil, to)
+		local s = ns.TravelCost(nil, to, true)
 		if s then return s end
 	end
 	return direct(from, to)
