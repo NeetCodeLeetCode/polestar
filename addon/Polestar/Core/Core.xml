@@ -23,6 +23,7 @@
 	<Script file="GuideOrder.lua"/>
 	<Script file="FieldRoute.lua"/>
 	<Script file="StopPlanner.lua"/>
+	<Script file="PlanSpread.lua"/>
 	<Script file="NextStop.lua"/>
 	<Script file="NextStopPlaces.lua"/>
 	<Script file="NextStopLog.lua"/>

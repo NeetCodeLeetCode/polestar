@@ -525,6 +525,8 @@ mod perf_pick_memo;
 mod perf_probe;
 #[path = "perf-router.rs"]
 mod perf_router;
+#[path = "perf-stutter.rs"]
+mod perf_stutter;
 #[path = "perf-zone-repick.rs"]
 mod perf_zone_repick;
 mod placeholders;

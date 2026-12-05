@@ -2068,6 +2068,7 @@ local function where(unit)
 end
 emit(Polestar.GetDefault("qol.nameplateIconSide"))
 sq.addPlate("nameplate1", 6, false, blizzard)
+stub.advance(0.1) -- the count shows with the plate's look a frame or two after the icon
 local seen = { left = where("nameplate1") }
 Polestar.Set("qol.nameplateIconSide", "right")
 seen.right = where("nameplate1")

@@ -117,12 +117,13 @@ end
 
 local function CT() return UI.ClassToast end
 
--- The guide's own arrow and the seconds to it, or nil.
-local function guideStop()
+-- The guide's own arrow and the seconds to it, or nil. coarse: the plan kept for the player's 50 yards of ground for a
+-- minute (the look, which asks every 20 seconds, plans it once; the card's words are exact).
+local function guideStop(coarse)
 	local E = ns.Engine
 	local wp = E and E.GetWaypoint and E.GetWaypoint()
 	if not (wp and wp.map and wp.x and wp.y) then return nil end
-	return wp, ns.TravelCost and ns.TravelCost(nil, { map = wp.map, x = wp.x, y = wp.y, f = wp.f })
+	return wp, ns.TravelCost and ns.TravelCost(nil, { map = wp.map, x = wp.x, y = wp.y, f = wp.f }, coarse)
 end
 
 local function turnOff()
@@ -586,31 +587,10 @@ function NSC.Auto(top, stay, level, zone, ctx)
 	return true
 end
 
-function NSC.Look()
-	if not NSC.Enabled() then note("off") return hideOurs() end
+-- What a look does with the places: rank them, and show, hand over or say why not.
+local function rank(places, here, gwp, secs, ctx, levelGuide)
 	local T = CT()
-	if not (T and T.ShowCard) then return note("waiting: no card to show") end
-	-- The cards' one rule (Busy.CardWaits): hidden or paused, combat, a flight, the player cannot act, or another card.
-	local wait = ns.Busy.CardWaits(NSC.KIND)
-	if wait then return note("waiting: " .. wait .. ", it looks again later") end
-	-- The guide's own arrow is near, or the guide leads on in this zone: its work is here.
-	local gwp, secs = guideStop()
-	local ctx = { guideSecs = secs }
 	local Places, NS = ns.NextStop.Places, ns.NextStop
-	-- Past the open guide's levels, the guide for the level is weighed against it, however near its arrow is; and an
-	-- outgrown guide's near arrow is no reason to stay quiet, since the card is how an outgrown guide hands over
-	-- (NSC.SwitchTo). The real-data evenings of 2026-12-02: 185 of 187 looks of a level 16 on Durotar stopped here.
-	local levelGuide = Places.LevelGuide()
-	local open = ns.Engine.GetGuide and ns.Engine.GetGuide()
-	local outgrown = open and ns.Engine.Outgrown(open, ns.Compat.GetPlayerInfo())
-	if not (levelGuide or outgrown) then
-		if secs ~= nil and secs < NSC.NEAR_SECS then note("no card: the guide has work here", ctx) return hideOurs() end
-		if NSC.GuideLeads() then note("no card: the guide fits your level and its next goal is in this zone", ctx) return hideOurs() end
-	end
-	-- The player pressed Back to the guide: that holds for every place until a new level or zone (Course.Back).
-	if ns.Course and ns.Course.BackHolds() then note("no card: you went back to the guide, it waits for a new level or zone", ctx) return hideOurs() end
-	if not Places.Ready() then note("scanning the Codex for places", ctx) return Places.Scan(NSC.Look) end
-	local places, here = Places.Build(nil, gwp and secs and { map = gwp.map, x = gwp.x, y = gwp.y, f = gwp.f, secs = secs } or nil)
 	if not places then return note("no places built", ctx) end
 	local p = ns.Lookup.PlayerInfo()
 	-- The plan the player is on (the open guide from its live step, the log's quests here) is what a place must beat:
@@ -662,6 +642,41 @@ function NSC.Look()
 	else
 		note("the card was refused", ctx)
 	end
+end
+
+function NSC.Look()
+	if not NSC.Enabled() then note("off") return hideOurs() end
+	local T = CT()
+	if not (T and T.ShowCard) then return note("waiting: no card to show") end
+	-- The cards' one rule (Busy.CardWaits): hidden or paused, combat, a flight, the player cannot act, or another card.
+	local wait = ns.Busy.CardWaits(NSC.KIND)
+	if wait then return note("waiting: " .. wait .. ", it looks again later") end
+	-- The guide's own arrow is near, or the guide leads on in this zone: its work is here.
+	local gwp, secs = guideStop(true)
+	local ctx = { guideSecs = secs }
+	local Places, NS = ns.NextStop.Places, ns.NextStop
+	-- Past the open guide's levels, the guide for the level is weighed against it, however near its arrow is; and an
+	-- outgrown guide's near arrow is no reason to stay quiet, since the card is how an outgrown guide hands over
+	-- (NSC.SwitchTo). The real-data evenings of 2026-12-02: 185 of 187 looks of a level 16 on Durotar stopped here.
+	local levelGuide = Places.LevelGuide()
+	local open = ns.Engine.GetGuide and ns.Engine.GetGuide()
+	local outgrown = open and ns.Engine.Outgrown(open, ns.Compat.GetPlayerInfo())
+	if not (levelGuide or outgrown) then
+		if secs ~= nil and secs < NSC.NEAR_SECS then note("no card: the guide has work here", ctx) return hideOurs() end
+		if NSC.GuideLeads() then note("no card: the guide fits your level and its next goal is in this zone", ctx) return hideOurs() end
+	end
+	-- The player pressed Back to the guide: that holds for every place until a new level or zone (Course.Back).
+	if ns.Course and ns.Course.BackHolds() then note("no card: you went back to the guide, it waits for a new level or zone", ctx) return hideOurs() end
+	if not Places.Ready() then note("scanning the Codex for places", ctx) return Places.Scan(NSC.Look) end
+	-- The places' trips are planned a few a frame (Core/PlanSpread.lua): twelve in one frame was a hitch of 100 ms or more.
+	local guide = gwp and secs and { map = gwp.map, x = gwp.x, y = gwp.y, f = gwp.f, secs = secs } or nil
+	ns.PlanSpread.Run("nextstop", function() return Places.Build(nil, guide) end, function(places, here)
+		-- The frames the plans took may have started a fight, a flight or another card: the gates again.
+		if not NSC.Enabled() then note("off") return hideOurs() end
+		local wait = ns.Busy.CardWaits(NSC.KIND)
+		if wait then return note("waiting: " .. wait .. ", it looks again later") end
+		rank(places, here, gwp, secs, ctx, levelGuide)
+	end)
 end
 
 -- Seconds the hand-in of finished quest q is worth on a trip whose place pays `rate` (percent of a level for each
