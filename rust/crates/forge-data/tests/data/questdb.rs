@@ -163,7 +163,7 @@ fn the_fixture_database_keeps_quest_related_entities_only_in_the_documented_layo
 	assert!(!db.items.contains_key(&2000), "item no quest references is dropped");
 	assert!(db.npcs.contains_key(&40) && db.objects.contains_key(&77), "drop sources of objective items are kept");
 	assert_eq!(db.map_frames.keys().copied().collect::<Vec<_>>(), [1411, 1426, 1429], "only maps with points get frames");
-	assert_eq!(db.quests[&7], vals(json!(["Kobold Camp Cleanup", 2, 1, null, null, 1, 197, 197, null, 783, null, [1, 6, 10], 1429, null, null, null, null, null, null, null, null])));
+	assert_eq!(db.quests[&7], vals(json!(["Kobold Camp Cleanup", 2, 1, null, null, 1, 197, 197, null, 783, null, [1, 6, 10], 1429, null, null, null, null, null, null, null, null, null])));
 	assert_eq!(db.quests[&16][6], Val::Num(-31.0), "object givers are negative refs");
 	assert_eq!(db.quests[&18][11], val(&json!([3, 55, null, 4, 1, null])));
 	assert_eq!(db.quests[&18][13], val(&json!([1429, 0, 40.5, 70.3])));
@@ -191,7 +191,7 @@ fn a_timed_quest_carries_its_time_limit_in_seconds_and_an_untimed_one_none() {
 	let out = build(&dir, &root(), &Options::default()).unwrap();
 	assert!(out.warnings.is_empty(), "{:?}", out.warnings);
 	let rec = &out.db.quests[&7];
-	assert_eq!(rec.len(), 21, "limit is the 20th field, doneBy the 21st");
+	assert_eq!(rec.len(), 22, "limit is the 20th field, doneBy the 21st, credit the 22nd");
 	assert_eq!(rec[19], Val::Num(2700.0), "limit");
 	assert!(payload(rec).ends_with(";;;;;;;2700"), "{}", payload(rec));
 	assert_eq!(out.db.quests[&5][19], Val::Nil, "a 0 limit is no limit");
@@ -199,9 +199,53 @@ fn a_timed_quest_carries_its_time_limit_in_seconds_and_an_untimed_one_none() {
 	assert_eq!(out.db.quests[&9][19], Val::Nil);
 }
 
+// Kodo Roundup (#1614): one objective line that three creatures count for. The database keeps the line's own target
+// where it was and lists the other creatures beside it, with their places on the map, so every reader that asks
+// "which creatures does this line count" (nameplates, the skull, the map, the arrow) gets all of them.
+#[test]
+fn an_objective_that_credits_several_creatures_lists_the_others_beside_its_target() {
+	let dir = data_with("credit", |raw| {
+		let q = raw.get_mut("quests.json").unwrap();
+		q["7"]["objectives"][0]["credit"] = json!([6, 40, 299, 40, 0]);
+	});
+	let out = build(&dir, &root(), &Options::default()).unwrap();
+	assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+	let rec = &out.db.quests[&7];
+	assert_eq!(rec[11], Val::List(vec![Val::Num(1.0), Val::Num(6.0), Val::Num(10.0)]), "the line itself is unchanged");
+	assert_eq!(rec[21], Val::List(vec![Val::Num(1.0), Val::Num(40.0), Val::Num(1.0), Val::Num(299.0)]), "line, creature pairs: its own target and repeats left out");
+	assert!(out.db.npcs.contains_key(&299) && out.db.npcs.contains_key(&40), "the other creatures' places come with it");
+	// A quest with no credit list has no field, and no trailing separator.
+	assert_eq!(out.db.quests[&5][21], Val::Nil);
+	assert!(!payload(&out.db.quests[&5]).ends_with(';'));
+}
+
+// #1614, Centaur Bounty: the Centaur Ear drops at the same chance from every centaur of four tribes. The first eight by id are
+// not all of them: every creature within half of the best chance is a source too (up to the item's total cap), so the
+// tribe the quest names is not the one left out.
+#[test]
+fn droppers_that_tie_for_the_best_chance_all_count_past_the_cap() {
+	let dir = data_with("tied-droppers", |raw| {
+		let npcs = raw.get_mut("npcs.json").unwrap().as_object_mut().unwrap();
+		let mut drops = serde_json::Map::new();
+		for id in 7000..7012 {
+			npcs.insert(id.to_string(), json!({ "id": id, "name": format!("Centaur {id}"), "level": 30, "spawns": {} }));
+			drops.insert(id.to_string(), json!(20));
+		}
+		npcs.insert("7100".into(), json!({ "id": 7100, "name": "Rare Hunter", "level": 30, "spawns": {} }));
+		drops.insert("7100".into(), json!(2));
+		raw.get_mut("items.json").unwrap()["750"]["drops"]["npc"] = Value::Object(drops);
+	});
+	let out = build(&dir, &root(), &Options::default()).unwrap();
+	let rec = &out.db.items[&750];
+	assert_eq!(rec[1], Val::Num(12.0), "all twelve tied droppers, not the first eight; the 2 percent one stays out");
+	assert!(out.db.npcs.contains_key(&7011) && !out.db.npcs.contains_key(&7100));
+	let capped = build(&dir, &root(), &Options { max_share_droppers: 8, ..Options::default() }).unwrap();
+	assert_eq!(capped.db.items[&750][1], Val::Num(8.0), "the total cap still holds");
+}
+
 #[test]
 fn caps_limit_drop_sources() {
-	let out = build_fix(&Options { max_droppers: 1, max_object_sources: 0, max_vendors: 0, ..Options::default() });
+	let out = build_fix(&Options { max_droppers: 1, max_share_droppers: 1, max_object_sources: 0, max_vendors: 0, ..Options::default() });
 	assert_eq!(out.db.items[&772], vals(json!(["Large Candle", 1, 6, 40, 0])));
 	assert!(!out.db.npcs.contains_key(&40), "a dropper past the cap is not pulled in");
 }

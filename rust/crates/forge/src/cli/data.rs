@@ -858,6 +858,7 @@ fn questdb(args: Vec<String>) -> Result<(), Fail> {
 	}
 	if let Some(v) = get("--droppers") {
 		o.max_droppers = positive(v, "--droppers")? as usize;
+		o.max_share_droppers = o.max_share_droppers.max(o.max_droppers);
 	}
 	let data = get("--data").map(abs).unwrap_or_else(|| root.join("data/forever"));
 	let out = get("--out").map(abs).unwrap_or_else(|| root.join("addon").join(forge_data::questdb::ADDON));
@@ -883,6 +884,10 @@ fn questdb(args: Vec<String>) -> Result<(), Fail> {
 	}
 	println!("questdb: {} quests, {} NPCs, {} objects, {} items, {} map frames", s.quests, s.npcs, s.objects, s.items, s.maps);
 	println!("questdb: {} spawn points -> {} clusters", s.spawn_points, s.clusters);
+	println!(
+		"questdb: {} quests have {} kill lines that several creatures count for; {} items have more than {} drop sources that tie for the best chance",
+		s.credit_quests, s.credit_lines, s.tied_items, o.max_droppers
+	);
 	println!("questdb: Lua {} ({} bytes), estimated in-game memory ~{}", mb(s.lua_bytes), s.lua_bytes, mb(s.memory_bytes));
 	for w in r.warnings.iter().take(20) {
 		println!("warning: {w}");

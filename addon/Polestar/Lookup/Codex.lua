@@ -447,6 +447,11 @@ local function decodeQuest(group, id, s)
 			-- Its objective must be done before something wears off (Mother's
 			-- Milk: Mother Smolderweb's poison): the hand-in guide leads it first.
 			rec.timed = true
+		elseif lead == "b" then
+			-- Every creature that counts for the kill objective before it, its own target among them (QuestieDB's
+			-- killCredit; Kodo Roundup's Aged, Dying and Ancient Kodos, #1614): b<npc>,<npc>...
+			local o = rec.objectives[#rec.objectives]
+			if o then o.credit = numbers(sub(f, 2)) end
 		elseif f == "t" then
 			-- The kill objective before it is a beast to tame (Taming the Beast).
 			local o = rec.objectives[#rec.objectives]
@@ -716,6 +721,20 @@ function Codex.Quest(id)
 	id = tonumber(id)
 	if not (id and ready()) then return nil end
 	return get("quest", id)
+end
+
+-- The creatures that count for a kill objective of a Codex quest record: its own target first, then every other creature
+-- the data credits to the line (`credit`, QuestieDB's killCredit: Kodo Roundup's Aged, Dying and Ancient Kodos, #1614). The
+-- one list every reader of a kill line's mobs asks (the spawn markers, the quest guide), so none keeps the first alone.
+-- -> a new list of ids; empty for an objective that is no kill.
+function Codex.KillNpcs(o)
+	local out = {}
+	if not (type(o) == "table" and o.type == "kill" and o.id) then return out end
+	out[1] = o.id
+	for _, id in ipairs(type(o.credit) == "table" and o.credit or {}) do
+		if id ~= o.id then out[#out + 1] = id end
+	end
+	return out
 end
 
 -- Read only the prerequisite fields, not the names, objectives or reward text.

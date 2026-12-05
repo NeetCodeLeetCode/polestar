@@ -789,7 +789,22 @@ local function questStep(q, from, isTarget, opts)
 					goal.t = "kill"
 					goal.tame = o.tame
 				end
-				goals[#goals + 1] = spawnSpots(at(goal, s), npc and npc.spawns)
+				-- Every creature that counts for the line (Codex.KillNpcs, #1614): the target button names them, and the
+				-- places are all of theirs.
+				local spawns = npc and npc.spawns
+				local kin = C.KillNpcs(o)
+				if #kin > 1 and not summon then
+					local from = {}
+					spawns = {}
+					for _, id in ipairs(kin) do
+						local on = C.Npc(id)
+						from[#from + 1] = { npc = id, npcName = (on and on.name) or npcName(id) }
+						for _, sp in ipairs(on and on.spawns or {}) do spawns[#spawns + 1] = sp end
+					end
+					goal.fromNpcs = from
+					s = Lookup.Nearest(spawns, here, direct) or s
+				end
+				goals[#goals + 1] = spawnSpots(at(goal, s), spawns)
 			end
 		elseif o.type == "item" and o.id then
 			local name = (C.Name("item", o.id)) or o.text or itemName(o.id)
