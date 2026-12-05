@@ -116,6 +116,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		b:RegisterForClicks("LeftButtonUp", "RightButtonUp", "MiddleButtonUp")
 		if kind == "tab" then
 			b:SetScript("OnClick", GF.TabClick)
+			GF.DragZone(b)
 			-- A resting tab's glyph lights a step on hover; a guide's own art comes up to its full colours.
 			b:SetScript("OnEnter", function(self)
 				if not self.psActive then

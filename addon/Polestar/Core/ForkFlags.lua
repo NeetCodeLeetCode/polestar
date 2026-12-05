@@ -251,6 +251,9 @@ Fork.Add({ id = "plateRange", group = "window", order = 51, label = L["Enemy nam
 Fork.Add({ id = "noteHover", group = "window", order = 52, label = L["Full step note on hover"],
 	help = L["When a step's note is cut short in the guide window, hovering it shows the whole note, and clicking keeps it open. A short note shows no tooltip. Off: only the click opens it."],
 	search = "note, tip, step note, hover, tooltip, truncated, cut, ellipsis, read more, guide window" })
+Fork.Add({ id = "dragAnywhere", group = "window", order = 53, label = L["Move the window from anywhere"],
+	help = L["Press and drag on a tab, on the blank of the window, or on a card of the Atlas layout to move the whole window, as the title area already does. A click on a tab still switches to it. A locked window says it is locked when you try. Off: only the tab strip's blank, the navigator and the foot move it."],
+	search = "move, drag, window, tab, card, atlas, lock, locked, reposition, grab, handle" })
 Fork.Add({ id = "dungeonOffer", group = "window", order = 46, label = L["Dungeon offer answers"],
 	help = L["The dungeon card keeps your answer for each dungeon: Pick up the quests, Not this one, or Ask me later, which asks once more. Install asks whether to offer dungeons at all, and Autopilot never starts a dungeon trip by itself. Off: the card as it was."],
 	search = "dungeon, offer, heads-up, card, quests, pick up, later, group, install, setup" })

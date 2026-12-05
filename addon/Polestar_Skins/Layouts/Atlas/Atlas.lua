@@ -858,6 +858,15 @@ local function dress(card, window)
 	end
 end
 
+-- A card hung off the live window moves it (fork.dragAnywhere, Polestar's GF.DragZone): a frame of its
+-- own, so a press on it never reached the window. A copy (the settings' preview) stays still; an older
+-- Polestar without the rule leaves the card as it was.
+local function movesWindow(card, window)
+	local GF = frame()
+	if GF and GF.DragZone and GF.live and window == GF.frame then GF.DragZone(card) end
+	return card
+end
+
 local function stackFrame(window)
 	local own = store(window)
 	if not own.stack then
@@ -985,6 +994,7 @@ local function backing(stack, i)
 		b.psGuide, b.psNoShadow = true, true
 		Theme.Skin(b, "window")
 		b:SetFrameLevel(stack:GetFrameLevel())
+		movesWindow(b, stack:GetParent())
 		b.Close = closeButton(b)
 		b.Close:SetPoint("TOPRIGHT", b, "TOPRIGHT", -4, -4)
 		b.Close:SetScript("OnClick", function(self) if self.psClose then self.psClose() end end)
@@ -2291,6 +2301,7 @@ local function layoutBottom(parts, journey, foot)
 		-- reads as the window going on, not a panel under it.
 		b.psGuide = true
 		Theme.Skin(b, "window")
+		movesWindow(b, window)
 		own.bottom = b
 	end
 	local b = own.bottom

@@ -315,3 +315,32 @@ emit(out)`);
 	assert.equal(out[2], label, 'a word too long to cut names no goal');
 	assert.equal(out[4], `${label}  \u00b7  ${arrow} SERENA BLOODFEATHER`, 'the heading follows the arrow');
 });
+
+test('a press and drag on an Atlas card moves the whole window (fork.dragAnywhere), and the switch off leaves the card alone', () => {
+	const out = run(`
+local card = stack.cards[1]
+local F = parts.window
+local function drag(part, dx, dy)
+	F.x, F.y = 300, 400
+	F:ClearAllPoints()
+	F:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", F.x, F.y + F:GetHeight())
+	local left0 = F:GetLeft()
+	stub.cursor = { 900, 500 }
+	stub.RunScript(part, "OnMouseDown", "LeftButton")
+	stub.cursor = { 900 + dx, 500 + dy }
+	stub.advance(0.05)
+	local _, _, _, left = F:GetPoint(1)
+	stub.RunScript(part, "OnMouseUp", "LeftButton")
+	return left - left0
+end
+local took = card:IsMouseEnabled()
+local on = drag(card, 40, -25)
+Polestar.Set("fork.dragAnywhere", false)
+local off = { mouse = card:IsMouseEnabled(), moved = drag(card, 40, -25) }
+Polestar.Set("fork.dragAnywhere", true)
+emit({ took = took, on = on, off = off, back = card:IsMouseEnabled() })`);
+	assert.equal(out.took, true, 'the card takes the press, so it never falls through to the world');
+	assert.equal(out.on, 40, 'the window follows the pointer');
+	assert.deepEqual(out.off, { mouse: false, moved: 0 }, 'switch off: the card is as it was');
+	assert.equal(out.back, true);
+});
