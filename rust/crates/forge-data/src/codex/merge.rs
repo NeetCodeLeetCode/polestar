@@ -437,6 +437,11 @@ fn objective_of(o: &V, escort: bool, tame: bool, use_item: Option<f64>, summon_i
 	out.set("id", nn(o.get("id")));
 	out.set("count", nn(o.get("count")));
 	out.set("text", nn(o.get("text")));
+	// Every creature that counts for a kill line (QuestieDB's killCredit: Kodo Roundup's Aged, Dying and Ancient
+	// Kodos, #1614), kept so a reader that marks the line's mobs marks all of them, not the first alone.
+	if o.get("type").as_str() == Some("kill") && o.get("credit").items().len() > 1 {
+		out.set("credit", o.get("credit"));
+	}
 	if tame && o.get("type").as_str() == Some("kill") {
 		out.set("tame", true);
 	} else if matches!(o.get("type").as_str(), Some("kill" | "event")) {

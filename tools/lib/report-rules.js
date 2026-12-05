@@ -18,6 +18,9 @@ const FLIP_SECS = 30;
 // Seconds after an objective was taken in which a walk away from it is suspect: the player was still near it.
 const QUICK_SECS = 20;
 
+// Seconds after the reorder showed a step in which another mover putting the earlier step back counts as dropping it.
+const REORDER_HOLD_SECS = 900;
+
 // Seconds a released step may rest while it still saves more than the reorder's own take bar before a report calls it suspect.
 const LONG_REST_SECS = 120;
 
@@ -286,6 +289,32 @@ const RULES = {
 		return out;
 	},
 
+	// The step reorder put a later step on screen and another mover put the earlier one back soon after, with no click: a
+	// placement in play (Own.placeIfMoved: a zone event) dropped the reorder's view while the reorder still believed it
+	// showed it (the report of 2026-12-05, Desolace: guide step 39 to 43 by the reorder, back to 39 by placeAgain 5 min
+	// later, then 43 again). Scenario rule reorder-view-holds. Only a step change that names the placement in its via counts: older
+	// builds log the reorder's own hand-backs as step changes with no reason, which look the same.
+	'reorder-view-holds': (r) => {
+		const steps = (r.changes && r.changes.step) || [];
+		const out = [];
+		const stepsOf = (c) => {
+			const m = /: guide step (\d+) to guide step (\d+)\b/.exec(c.text);
+			return m ? [Number(m[1]), Number(m[2])] : null;
+		};
+		for (let i = 0; i + 1 < steps.length; i++) {
+			const took = steps[i];
+			const [from, to] = stepsOf(took) || [];
+			if (!(from && to > from && /because the reorder planner/.test(took.text))) continue;
+			const back = steps[i + 1];
+			const [was, now] = stepsOf(back) || [];
+			if (back.who !== 'addon' || was !== to || !(now < to) || !/\bplaceAgain\b|\bplaceIfMoved\b/.test(back.text)) continue;
+			if (back.at - took.at <= REORDER_HOLD_SECS) {
+				out.push({ at: back.time, msg: `the step reorder showed guide step ${to} and ${back.at - took.at} s later the step went back to ${now} with no click (placed again by the addon)` });
+			}
+		}
+		return out;
+	},
+
 	// A planner asked the Course again and again while another held the arrow: the user's report of 2026-12-02 in Thunder
 	// Bluff, the arrow that takes lines refused twice a second while the step reorder held the step.
 	'no-refusal-storm': (r) => {
@@ -342,4 +371,4 @@ function lintReport(text) {
 	return out;
 }
 
-module.exports = { lintReport, RULES, FLIP_SECS, QUICK_SECS, LONG_REST_SECS, REFUSAL_SECS, LINE_SECS };
+module.exports = { lintReport, RULES, REORDER_HOLD_SECS, FLIP_SECS, QUICK_SECS, LONG_REST_SECS, REFUSAL_SECS, LINE_SECS };

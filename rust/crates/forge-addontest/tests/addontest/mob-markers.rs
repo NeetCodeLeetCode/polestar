@@ -304,3 +304,34 @@ fn markers_made_in_combat_set_the_right_button_passthrough_only_once_combat_ends
 	assert_eq!(out[0], json!([true, true, 0]), "markers drawn in combat, waiting, no restricted call: {out:?}");
 	assert_eq!(out[1], json!([true, 0]), "every marker lets the right button through after combat: {out:?}");
 }
+
+// #1614: a kill line that several creatures count for (Kodo Roundup's Aged, Dying and Ancient Kodos) marks every one of
+// them, not the first alone. The Codex record lists them beside the line's own target (`credit`), and the markers ask
+// Codex.KillNpcs, the one list. Wolves (2 spawns) and Bears (3) both count for the line: 5 spawns, not 2.
+fn credit_pack(credit: bool) -> CodexPack {
+	let mut codex = fixture("spawn-markers.json");
+	let mut line = json!({ "type": "kill", "id": 1, "count": 8, "text": "Wolf" });
+	if credit {
+		line["credit"] = json!([1, 2]);
+	}
+	codex["quests"]["100"]["objectives"] = json!([line]);
+	write_codex_pack(&codex, &CodexOpts::default())
+}
+
+fn credited(credit: bool) -> Vec<Value> {
+	let p = credit_pack(credit);
+	emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: format!("{}\n{WORLD}", p.stub_lua),
+		addons: vec![Addon::files("Polestar", &FILES)],
+		saved: vec![],
+		login: true,
+		script: "local w = stub.world\nw.accept(100, { { text = \"Wolf slain\", required = 8 } })\nPolestar.Codex.Load()\nlocal M = Polestar.MobMarkers\nstub.worldMapID = 1429\nWorldMapFrame:GetCanvas():SetSize(1000, 700)\nWorldMapFrame:Show()\nstub.advance(0.5)\nlocal s = M.State()\nemit({ s.quests, s.spawns, s.drawn, Polestar.Codex.KillNpcs(Polestar.Codex.Quest(100).objectives[1]) })".to_string(),
+	})
+}
+
+#[test]
+fn every_creature_a_kill_line_counts_gets_its_spawns_marked_1614() {
+	assert_eq!(credited(true), vec![json!([1, 5, 5, [1, 2]])], "the wolves' two spawns and the bears' three");
+	assert_eq!(credited(false), vec![json!([1, 2, 2, [1]])], "a line with no credit list is its target alone");
+}

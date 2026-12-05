@@ -39,6 +39,7 @@ local LAYER_AVAILABLE = "quests.available"
 Q.LAYERS = { objectives = LAYER_OBJECTIVES, turnin = LAYER_TURNIN, available = LAYER_AVAILABLE }
 
 local KIND_KILL, KIND_ITEM, KIND_OBJECT, KIND_EVENT, KIND_TALK = 1, 2, 3, 4, 5
+local NONE = {}
 
 -- Marker look: map mark and colour per kind, in the skin's medallion so it
 -- reads over any map art; size on the world map, mini on the minimap; rank
@@ -426,7 +427,9 @@ local function rebuildIndex()
 		for i = 1, #e.objs do
 			local o = e.objs[i]
 			if o.kind == KIND_KILL then
-				push(index.npc, o.id, o)
+				-- Every creature that counts for the line, its own target first (QuestDB.LineNpcs, #1614).
+				local ids = Q.LineNpcs(e.q, i)
+				for k = 1, #ids do push(index.npc, ids[k], o) end
 			elseif o.kind == KIND_TALK then
 				push(index.talk, o.id, o)
 			elseif o.kind == KIND_OBJECT then
@@ -434,6 +437,8 @@ local function rebuildIndex()
 				if o.name then push(index.objectName, o.name, o) end
 			elseif o.kind == KIND_ITEM then
 				push(index.item, o.id, o)
+				local more = Q.ItemExtraNpcs(e.q, i) or NONE
+				for k = 1, #more do push(index.npc, more[k], o) end
 				local r = Q.ItemRecord(o.id)
 				if r then
 					local nd = r[2] or 0
@@ -711,10 +716,13 @@ local function objectivePins(e, byKey)
 		local o = e.objs[i]
 		if not o.done then
 			if o.kind == KIND_KILL then
-				spawnPins(LAYER_OBJECTIVES, "objective", "skull", o.id, o, byKey)
+				local ids = Q.LineNpcs(e.q, i)
+				for k = 1, #ids do spawnPins(LAYER_OBJECTIVES, "objective", "skull", ids[k], o, byKey) end
 			elseif o.kind == KIND_OBJECT then
 				spawnPins(LAYER_OBJECTIVES, "objective", "gear", -o.id, o, byKey)
 			elseif o.kind == KIND_ITEM then
+				local more = Q.ItemExtraNpcs(e.q, i) or NONE
+				for k = 1, #more do spawnPins(LAYER_OBJECTIVES, "objective", "loot", more[k], o, byKey) end
 				local ir = Q.ItemRecord(o.id)
 				if ir then
 					local nd = ir[2] or 0
@@ -1521,6 +1529,15 @@ end)
 
 ns.On("STEP_CHANGED", onGuide)
 ns.On("GUIDE_CHANGED", onGuide)
+-- A new guide names other creatures for the log's lines (Engine.GuideLineNpcs): index and mark them again.
+ns.On("GUIDE_CHANGED", function()
+	if not running then return end
+	rebuildIndex()
+	markersDirty = true
+	publish(LAYER_OBJECTIVES)
+	dirtyLog = true
+	schedule()
+end)
 ns.On("QUESTDB_STARTED", onGuide)
 
 -- The names pack arrived late (refused in combat, Core/Names.lua): the

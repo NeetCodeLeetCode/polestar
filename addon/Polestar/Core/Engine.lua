@@ -7164,6 +7164,10 @@ local function place()
 			for g, goal in ipairs(goals) do
 				local t = goal.t
 				local soft = (t ~= "task" and isManual(goal)) or latchable(goal) or isBagCount(goal)
+				-- A pickup a later hand-in asks for (a library book, #5055) is the item that hand-in takes:
+				-- passing it leaves the librarian nothing to take. It holds until the item is in the bags or
+				-- that quest is handed in (goalDone), unlike a flight or a vendor stop.
+				if soft and t == "collect" and Own.handInsOf(s, g, goal) then soft = false end
 				-- Re-placed in play (Own.placeIfMoved): quest work done further on is no sign the class was trained.
 				if keepTraining and t == "train" and goal.class then soft = false end
 				-- What an update added holds nothing (Own.passAdded passes it).
@@ -11588,7 +11592,7 @@ local function latch(kind, npc)
 				local ok = goal.t == kind and goalApplies(goal)
 				if ok then
 					if kind == "talk" then
-						ok = goal.npc == npc and Own.talkCounts(goal)
+						ok = Own.goalNpcIs(goal, npc) and Own.talkCounts(goal)
 					elseif kind == "sethome" then
 						-- `sethome nearest` on any bind; a located one at its inn's
 						-- innkeeper (Engine.IsSethomeInnkeeper).
@@ -16825,6 +16829,118 @@ function Own.hereShown()
 	return shown
 end
 
+-- The creatures the loaded guide's goals name for a quest's line (fork): a goal's own `npc` (a kill) and its `fromNpcs` (the
+-- creatures a use works on, the sources a collect drops from: Kodo Roundup's three kodos, Centaur Bounty's Magram
+-- centaurs), for the line the goal counts (`quest`, `oi`), or for a `use` goal with no quest, the line of the next goal of its
+-- step that has one. The quest database reads it (QuestDB.LineNpcs) beside its own list, so a pack that kept one target or
+-- eight droppers still marks every creature the guide works. Kept per loaded guide.
+-- -> { ids } | nil (shared, do not change it)
+Own.lineIndex, Own.lineIndexOf = {}, false
+function Own.lineNpcIndex()
+	if Own.lineIndexOf == (guide or false) then return Own.lineIndex end
+	local idx = {}
+	Own.lineIndex, Own.lineIndexOf = idx, guide or false
+	for _, step in ipairs(guide and guide.steps or NONE) do
+		local goals = step.goals
+		for j = 1, #goals do
+			local goal = goals[j]
+			local t = goal.t
+			local list = (t == "kill" or t == "collect" or t == "use") and type(goal.fromNpcs) == "table" and goal.fromNpcs or nil
+			local own = t == "kill" and type(goal.npc) == "number" and goal.npc or nil
+			if list or own then
+				local q, oi = goal.quest, goal.oi
+				if not (q and oi) and t == "use" then
+					q, oi = nil, nil
+					for k = j + 1, #goals do
+						local later = goals[k]
+						if later.quest and later.oi then
+							q, oi = later.quest, later.oi
+							break
+						end
+					end
+				end
+				if q and oi then
+					local byQ = idx[q]
+					if not byQ then
+						byQ = {}
+						idx[q] = byQ
+					end
+					local ids = byQ[oi]
+					if not ids then
+						ids = {}
+						byQ[oi] = ids
+					end
+					local function add(id)
+						if type(id) ~= "number" then return end
+						for k = 1, #ids do
+							if ids[k] == id then return end
+						end
+						ids[#ids + 1] = id
+					end
+					add(own)
+					for _, e in ipairs(list or NONE) do add(type(e) == "table" and e.npc or e) end
+				end
+			end
+		end
+	end
+	return idx
+end
+
+function Engine.GuideLineNpcs(q, line)
+	local byQ = Own.lineNpcIndex()[q]
+	return byQ and byQ[line] or nil
+end
+
+-- The one rule for "which creatures count for this goal" (the creature a kill, a tame, an item used on a creature or the
+-- talk that counts a tamed one names, and every other creature its objective credits): Kodo Roundup counts an Aged, a Dying
+-- or an Ancient Kodo, so a goal that kept the first would mark, route and report on one of three (#1614). A kill goal's
+-- `npc` (one id or a list), the creatures its data lists for it (`fromNpcs`: a kill or a use), and the creatures the quest
+-- database credits to the goal's objective line (QuestDB.ObjectiveNpcs). A talk goal has them only when its line is a
+-- creature's kill line. Every reader asks this; none reads `goal.npc` for the work's creatures. -> a list of ids, the
+-- goal's own first (shared, do not change it); empty for any other verb. Kept per goal once the database is loaded.
+Own.goalNpcCache = setmetatable({}, { __mode = "k" })
+function Own.goalNpcs(goal)
+	local t = goal.t
+	if t ~= "kill" and t ~= "use" and t ~= "talk" then return NONE end
+	local Q = ns.QuestDB
+	local loaded = Q and Q.IsLoaded and Q.IsLoaded() and true or false
+	local hit = Own.goalNpcCache[goal]
+	if hit and (hit.loaded or not loaded) then return hit.ids end
+	local ids, seen = {}, {}
+	local function add(id)
+		if type(id) == "number" and not seen[id] then
+			seen[id] = true
+			ids[#ids + 1] = id
+		end
+	end
+	if t == "kill" then
+		if type(goal.npc) == "table" then
+			for _, id in ipairs(goal.npc) do add(id) end
+		else
+			add(goal.npc)
+		end
+	end
+	if t ~= "talk" and type(goal.fromNpcs) == "table" then
+		for _, e in ipairs(goal.fromNpcs) do add(type(e) == "table" and e.npc or e) end
+	end
+	local line = loaded and goal.quest and goal.oi and Q.ObjectiveNpcs and Q.ObjectiveNpcs(goal.quest, goal.oi)
+	for i = 1, line and #line or 0 do add(line[i]) end
+	if t == "talk" and #ids > 0 then add(goal.npc) end
+	if #ids == 0 then ids = NONE end
+	Own.goalNpcCache[goal] = { ids = ids, loaded = loaded }
+	return ids
+end
+
+-- Whether npc is one of the creatures that count for goal (Own.goalNpcs), or the goal's own npc.
+function Own.goalNpcIs(goal, npc)
+	if goal.npc == npc then return true end
+	local ids = Own.goalNpcs(goal)
+	for i = 1, #ids do
+		if ids[i] == npc then return true end
+	end
+	return false
+end
+
 -- The creatures a kill or collect goal needs (its npc, the drop source it
 -- names, and with the quest database loaded every creature that drops its
 -- item), or false.
@@ -16835,8 +16951,8 @@ function Own.hereNpcsOf(goal)
 	local function add(id)
 		if type(id) == "number" then ids[#ids + 1] = id end
 	end
-	if type(goal.npc) == "table" then
-		for _, id in ipairs(goal.npc) do add(id) end
+	if t == "kill" then
+		for _, id in ipairs(Own.goalNpcs(goal)) do add(id) end
 	else
 		add(goal.npc)
 	end
@@ -16847,6 +16963,9 @@ function Own.hereNpcsOf(goal)
 		if type(r) == "table" then
 			for k = 1, (r[2] or 0) do add(r[1 + 2 * k]) end
 		end
+		-- The creatures the loaded guide names for the line (#1614).
+		local more = goal.quest and goal.oi and QD and QD.ItemExtraNpcs and QD.ItemExtraNpcs(goal.quest, goal.oi)
+		for k = 1, more and #more or 0 do add(more[k]) end
 	end
 	return #ids > 0 and ids or false
 end
@@ -17202,8 +17321,18 @@ function Own.aheadWants(q)
 			end
 		end
 	end
-	if layoutOf(guide).accepts[q] then return false, ("no accept here after step %d"):format(computed) end
+	if layoutOf(guide).accepts[q] then return false, Own.noAcceptHere(q) end
 	return Own.laterWants(q, npc)
+end
+
+-- The refusal for a quest nothing takes here, with why that is so: the report's "no accept here after step N" read as
+-- if a window had closed, when the guide may never take the quest at all (the report of 2026-12-05: Bloodbelly Fish
+-- 5386, never in the guide, and Gelkis Alliance 1368, left out on purpose). One place for the words, so the guide's own
+-- accepts (above) and a later guide's (Own.laterWants) say it the same way.
+function Own.noAcceptHere(q)
+	local list = layoutOf(guide).accepts[q]
+	local note = list and "the guide's accept of it is at another giver or before this step" or "no guide of the route takes it here"
+	return ("no accept here after step %d (%s)"):format(computed, note)
 end
 
 Own.NEXT_MAX = 8 -- guides after the loaded one whose accepts are taken ahead, at most (short guides, a loop of `next`)
@@ -17289,7 +17418,7 @@ function Own.laterWants(q, npc)
 			end
 		end
 	end
-	return false, ("no accept here after step %d"):format(computed)
+	return false, Own.noAcceptHere(q)
 end
 
 -- The world point of the first (last: `last`) open goal with a place of
@@ -17488,7 +17617,11 @@ end
 
 -- A kill and a drop are both work on the creatures that give credit.
 function Own.huntSources(goal)
-	if goal.t == "kill" then return goal.npc end
+	if goal.t == "kill" then
+		local ids = Own.goalNpcs(goal)
+		if #ids > 1 then return ids end -- every creature that counts, not the first alone (#1614)
+		return goal.npc
+	end
 	if goal.t ~= "collect" or goal.fromKind == "object" then return nil end
 	local list = goal.fromNpcs
 	if list and #list > 1 then return list end
@@ -22315,10 +22448,8 @@ end
 -- routing report. Other verbs give none. -> a list of ids (a new table)
 function Own.goalCreatures(Q, goal)
 	local ids = {}
-	if goal.t == "kill" then
-		for _, id in ipairs(type(goal.npc) == "table" and goal.npc or { goal.npc }) do
-			if type(id) == "number" then ids[#ids + 1] = id end
-		end
+	if goal.t == "kill" or goal.t == "use" or goal.t == "talk" then
+		for _, id in ipairs(Own.goalNpcs(goal)) do ids[#ids + 1] = id end
 	elseif goal.t == "collect" then
 		if goal.fromKind == "npc" and type(goal.fromId) == "number" then ids[1] = goal.fromId end
 		local item = goal.item and Q.GetItem(goal.item)
@@ -22326,6 +22457,8 @@ function Own.goalCreatures(Q, goal)
 			local from, kind = Own.itemSources(Q, item)
 			for _, id in ipairs(kind == "npc" and from or NONE) do ids[#ids + 1] = id end
 		end
+		-- The creatures the loaded guide names for the line (the droppers the database keeps are the best few, #1614).
+		for _, id in ipairs(goal.quest and goal.oi and Q.ItemExtraNpcs(goal.quest, goal.oi) or NONE) do ids[#ids + 1] = id end
 	end
 	return ids
 end
@@ -22381,6 +22514,17 @@ function Own.objectiveGoal(q, line, o)
 	if ob and ob.kind == "kill" then
 		at = Q.GetNpc(ob.id)
 		goal.npc, goal.target = ob.id, at and at.name
+		-- Every creature that counts for the line is a place to work it (#1614).
+		if ob.credit then
+			spawns = {}
+			for _, id in ipairs(ob.credit) do
+				local view = id == ob.id and at or Q.GetNpc(id)
+				for _, sp in ipairs(view and view.spawns or NONE) do
+					if #spawns >= Own.DROP_SPOTS then break end
+					spawns[#spawns + 1] = sp
+				end
+			end
+		end
 	elseif ob and ob.kind == "talk" then
 		-- A story to hear or an item to show (The True Masters' Ragged John, #2543): Talk to.
 		at = Q.GetNpc(ob.id)
@@ -22389,6 +22533,15 @@ function Own.objectiveGoal(q, line, o)
 		local item = Q.GetItem(ob.id)
 		goal.t, goal.item, goal.itemName = "collect", ob.id, item and item.name
 		spawns = item and Own.itemSpawns(Q, item)
+		-- And at the creatures the loaded guide names for the line (#1614).
+		for _, id in ipairs(Q.ItemExtraNpcs(q, line) or NONE) do
+			local view = Q.GetNpc(id)
+			for _, sp in ipairs(view and view.spawns or NONE) do
+				spawns = spawns or {}
+				if #spawns >= Own.DROP_SPOTS then break end
+				spawns[#spawns + 1] = sp
+			end
+		end
 	elseif ob and ob.kind == "object" then
 		at = Q.GetObject(ob.id)
 		goal.t, goal.object, goal.objName = "interact", ob.id, at and at.name
@@ -23348,13 +23501,32 @@ function Own.takeBackPlacement(id)
 	return true
 end
 
+-- The view of another step, set back before a placement works the guide out again (every path that places it:
+-- Own.placeAgain, Engine.UndoPlacement and the reset of a placement). The view and the step the reorder shows
+-- (Own.orderOf().pin) are one fact: clearing the view alone left the reorder believing it still showed its step, so it
+-- never took it again and the arrow went back to the live step and stayed (the routing report of 2026-12-05,
+-- Desolace: guide step 39, 43, 39 after a zone event). With `keepHeld` (a placement in play, Own.placeIfMoved) the step the
+-- reorder shows stays on screen: nothing the placement works out says it was wrong, and the evaluation drops it if it
+-- is done or no longer shown. Without it (the player's own Sync, Undo or Reset) the view and the reorder's step go together.
+function Own.resetView(keepHeld)
+	local st = guide and Own.orderStates[guide]
+	local held = keepHeld and st and st.pin
+	if held then
+		Own.view(held)
+	else
+		pin, pinDone = nil, nil
+		if st and st.pin then st.pin, st.plan, st.min, st.lead = nil, nil, nil, nil end
+	end
+end
+
 -- Works the loaded guide out again from the quest log, as when it was just
 -- opened (placement runs again in the evaluation). With keepAim the arrow's
 -- pick stays (a row, a click, the line Take nearby objectives holds): the
 -- evaluation drops it if it no longer leads anywhere.
 function Own.placeAgain(keepTraining, keepAim)
 	refreshPlayer()
-	pin, pinDone, aim, passedUpTo, placing = nil, nil, keepAim and aim or nil, 0, GetTime() + PLACE_SECONDS
+	aim, passedUpTo, placing = keepAim and aim or nil, 0, GetTime() + PLACE_SECONDS
+	Own.resetView(keepAim)
 	Own.keepTraining[guide.id] = keepTraining and placing or nil
 	evaluate()
 end
@@ -23367,7 +23539,8 @@ function Engine.UndoPlacement()
 	local id = guide.id
 	ns.CharState().placementUndo[id] = { undone = true }
 	refreshPlayer()
-	pin, pinDone, aim, passedUpTo, placing = nil, nil, nil, 0, nil
+	aim, passedUpTo, placing = nil, 0, nil
+	Own.resetView()
 	evaluate()
 	ns.Fire("PLACEMENT_UNDONE", id)
 	return true
@@ -24214,7 +24387,8 @@ function Engine.ResetProgress(everything)
 	state.guideEnds[id] = nil
 	state.guideDone[id] = nil
 	Own.endOpen[id], Own.lastOpen[id], Own.leftTold[id] = nil, nil, nil
-	pin, pinDone, aim, passedUpTo, placing = nil, nil, nil, 0, GetTime() + PLACE_SECONDS
+	aim, passedUpTo, placing = nil, 0, GetTime() + PLACE_SECONDS
+	Own.resetView()
 	Own.freshPlacing[id] = everything and placing or nil
 	for _, p in pairs(Own.sectionPlans) do
 		p.memo = {}

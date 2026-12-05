@@ -147,13 +147,15 @@ local QUEST_START, QUEST_FINISH, QUEST_START_ITEM, QUEST_PRE, QUEST_EXCL, QUEST_
 local QUEST_ZONE, QUEST_EVENTS, QUEST_SKILL, QUEST_HOLIDAY, QUEST_PRE_ALL, QUEST_RACE_HIGH = 13, 14, 15, 16, 17, 18
 -- QUEST_DONE_BY: quests whose being in the log or handed in proves this one done, for a quest the game never
 -- flags completed (Seeking the Kor Gem once An Underrated Talent is taken, #2465); one id or a list.
-local QUEST_ITEMS, QUEST_LIMIT, QUEST_DONE_BY = 19, 20, 21
+-- QUEST_CREDIT: flat pairs line, npc: the creatures besides an objective's own target that count for that line
+-- (Kodo Roundup's Dying and Ancient Kodos, #1614). Read through Q.ObjectiveNpcs only.
+local QUEST_ITEMS, QUEST_LIMIT, QUEST_DONE_BY, QUEST_CREDIT = 19, 20, 21, 22
 Q.F = {
 	TITLE = QUEST_TITLE, LEVEL = QUEST_LEVEL, MIN = QUEST_MIN, RACES = QUEST_RACES, CLASSES = QUEST_CLASSES,
 	FACTION = QUEST_FACTION, START = QUEST_START, FINISH = QUEST_FINISH, START_ITEM = QUEST_START_ITEM,
 	PRE = QUEST_PRE, EXCL = QUEST_EXCL, OBJ = QUEST_OBJ, ZONE = QUEST_ZONE, EVENTS = QUEST_EVENTS,
 	SKILL = QUEST_SKILL, HOLIDAY = QUEST_HOLIDAY, PRE_ALL = QUEST_PRE_ALL, RACE_HIGH = QUEST_RACE_HIGH,
-	ITEMS = QUEST_ITEMS, LIMIT = QUEST_LIMIT, DONE_BY = QUEST_DONE_BY,
+	ITEMS = QUEST_ITEMS, LIMIT = QUEST_LIMIT, DONE_BY = QUEST_DONE_BY, CREDIT = QUEST_CREDIT,
 }
 -- Objective kinds by their packed number; 5: a talk to an NPC (a story to hear, an item to show).
 Q.KIND = { "kill", "item", "object", "event", "talk" }
@@ -210,6 +212,58 @@ end
 function Q.UsesOnly(questID, itemID)
 	return Q.HandsOver(questID, itemID) and not Q.Asks(questID, itemID)
 end
+
+-- The one rule for "which creatures does this objective line count": the line's own target first, then every other
+-- creature that counts for it (a kill line that several creatures count for: Kodo Roundup's Aged, Dying and Ancient
+-- Kodos, a tamed or used-on creature the same). Nameplates, the skull, the map, the arrow and the report all read it, so
+-- none keeps only the first (#1614). Two sources, so it works on a pack built before the credit field: the pack's own
+-- (`credit`) and the loaded guide's (Engine.GuideLineNpcs: the creatures its goals for this line name, the same list the
+-- target button shows). `line` is the 1-based place in the quest's objectives.
+local function guideNpcs(questID, line)
+	local E = ns.Engine
+	return questID and line and E and E.GuideLineNpcs and E.GuideLineNpcs(questID, line) or nil
+end
+
+local function addNew(out, ids)
+	for i = 1, ids and #ids or 0 do
+		local id = ids[i]
+		local seen = false
+		for k = 1, #out do
+			if out[k] == id then seen = true break end
+		end
+		if not seen then out[#out + 1] = id end
+	end
+end
+
+-- Adds to `out` (a new table when none is given) and returns it; nothing for a line that is no kill.
+local function lineNpcs(questID, r, line, out)
+	out = out or {}
+	local obj = r and r[QUEST_OBJ]
+	if not (obj and line and obj[(line - 1) * 3 + 1] == 1) then return out end
+	out[#out + 1] = obj[(line - 1) * 3 + 2]
+	local credit = r[QUEST_CREDIT]
+	if type(credit) == "table" then
+		for i = 1, #credit, 2 do
+			if credit[i] == line then addNew(out, { credit[i + 1] }) end
+		end
+	end
+	addNew(out, guideNpcs(questID, line))
+	return out
+end
+
+-- Every creature of kill line `line` of quest questID (lineNpcs): { own target, others... }. A new table.
+function Q.LineNpcs(questID, line) return lineNpcs(questID, questID and data.quests[questID], line) end
+
+-- The creature ids of objective line `oi` of quest questID (see lineNpcs), or nil when the database has no such kill line
+-- (or is not loaded).
+function Q.ObjectiveNpcs(questID, oi)
+	local ids = Q.LineNpcs(questID, oi)
+	return #ids > 0 and ids or nil
+end
+
+-- The creatures beyond an item line's droppers that the loaded guide names for it (Centaur Bounty's Magram centaurs: the
+-- pack keeps the best eight droppers of the Centaur Ear and the guide's goal names the tribe the route works), or nil.
+function Q.ItemExtraNpcs(questID, line) return guideNpcs(questID, line) end
 
 -- A ref is an NPC id (> 0) or an object id (< 0), as in start/finish lists.
 local function entityRecord(ref)
@@ -323,6 +377,10 @@ function Q.GetQuest(id)
 		for i = 1, #obj, 3 do
 			local kind, oid, count = obj[i], obj[i + 1], obj[i + 2]
 			local o = { kind = Q.KIND[kind], id = oid, count = count }
+			if kind == 1 then
+				local ids = lineNpcs(id, r, (i + 2) / 3)
+				if #ids > 1 then o.credit = ids end -- every creature that counts, the target first
+			end
 			if kind == 4 then
 				o.id = nil
 				if ev and oid and oid > 0 then
@@ -425,9 +483,16 @@ function Q.GetObjectiveMobs(questID, oi)
 	local i = (oi - 1) * 3 + 1
 	local kind, id = obj[i], obj[i + 1]
 	if kind == 1 then
-		local nrec = data.npcs[id]
-		if not nrec then return nil end
-		return { named("Npc", id, nrec[1]) }, { { id = id } }
+		local out, meta = {}, {}
+		for _, npc in ipairs(lineNpcs(questID, r, oi)) do
+			local nrec = data.npcs[npc]
+			if nrec then
+				out[#out + 1] = named("Npc", npc, nrec[1])
+				meta[#out] = { id = npc }
+			end
+		end
+		if #out == 0 then return nil end
+		return out, meta
 	elseif kind == 2 then
 		local d = Q.GetItemDroppers(id)
 		if not d then return nil end

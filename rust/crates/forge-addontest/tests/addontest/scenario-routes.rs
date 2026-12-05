@@ -444,6 +444,17 @@ fn working_another_goal_of_the_step_the_reorder_shows_keeps_the_step() {
 	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
 }
 
+// The report of 2026-12-05 (Desolace): the reorder showed a later step, a zone event placed the guide again and the window
+// went back to the live step while the reorder still said it showed the later one (rule reorder-view-holds). A quest
+// event first, so the guide counts as played on since it was placed (Own.placementStale).
+#[test]
+fn a_zone_event_while_the_reorder_shows_a_step_keeps_the_step() {
+	let events = r#"{ { at = 1, when = "reorder-shown", kind = "call", fn = function() stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6); stub.fire("ZONE_CHANGED_NEW_AREA") end } }"#;
+	let p = played(&reorder_guide(), REORDER_ON, &format!("events = {events}"), 200);
+	assert!(p.stats["reorder"].as_u64().unwrap_or(0) > 0, "the reorder never showed a step: {}", p.stats);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+}
+
 // The evening of the Thunder Bluff report (2026-12-02): the reorder shows the vermin, and a line of a later step lies on
 // the way there. The arrow takes the line and the step stays shown (the line rides on it). Before, the Course refused the
 // line at every poll while the reorder held the step (no-refusal-storm), and a line taken in the poll the reorder moved

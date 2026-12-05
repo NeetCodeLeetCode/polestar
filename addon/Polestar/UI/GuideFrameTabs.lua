@@ -61,7 +61,12 @@ ns.UI.GuideFrame.Part(function(GF)
 		local E = Engine()
 		if not E or GF.DragClicked(self, button) then return end
 		if button == "RightButton" then return tabMenu(self) end
-		if button == "MiddleButton" and E.CloseTab then return E.CloseTab(self.psIndex) end
+		-- Not a tail call: a tail call drops this frame from the stack, and the routing report (Core/GuideLog.lua) reads the click
+		-- from the UI frame, so a tab the player closed read as closed "by the addon on its own".
+		if button == "MiddleButton" and E.CloseTab then
+			E.CloseTab(self.psIndex)
+			return
+		end
 		if E.SelectTab and not self.psActive then E.SelectTab(self.psIndex) end
 	end
 

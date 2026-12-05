@@ -23,6 +23,7 @@ The tests run with the other addon tests: `cd rust && cargo test -p forge-addont
 |---|---|
 | `no-release-at-target` | The arrow does not hand a held line back while the player is on its ground and its work is open. A camp the arrow left as cleared (`Engine.SpotLeft`) is no ground. |
 | `reorder-keeps-the-step-at-work` | The step reorder does not hand its shown step back for a walk away while the player stands at one of the step's open goals. |
+| `reorder-view-holds` | The step the step reorder says it shows is the step on screen. A placement in play (a zone event) keeps the reorder's step, and the player's own Sync hands it back with the reorder's record. |
 | `no-flip-flop` | The arrow does not go to A, B, A within 30 seconds unless work ended or the player left the arrow. |
 | `no-new-line-while-blocked` | The arrow takes no line while the player is dead, in an instance, on a timed quest or hearthing. |
 | `skipped-line-stays-gone` | A line skipped for good is never held again. |
@@ -104,6 +105,19 @@ The evenings play the shipped guides with the arrow player on the same data, thr
 A guide can lead past the Codex slice, as the Durotar guide does into Tirisfal Glades. The arrow player pays such a quest by the guide's level for it. The Codex then answers for that quest with the same level and reward, from the open guide or any listed guide. Next stop then sees the work that the player is paid for, in Silverpine Forest too.
 
 `SCENARIO_SEEDS` and `SCENARIO_SCALE` work as in random evenings. `SCENARIO_ONLY=rogue` plays only the starts whose name holds the text.
+
+## Creature lists
+
+A quest line is worked at every creature that counts for it. A kill line may count several (Kodo Roundup: an Aged, a Dying or an Ancient Kodo). An item line may drop from many (Centaur Bounty: every centaur at 20 percent). One list answers for every reader. In the quest database it is `QuestDB.ObjectiveNpcs` and the item's drop sources. A pack built before the credit field has one target per line and the eight best droppers, so the loaded guide adds the creatures its goals name (`Engine.GuideLineNpcs`). In the engine it is `Own.goalNpcs`. In the Codex it is `Codex.KillNpcs`.
+
+| Test | The promise |
+|---|---|
+| `quests::every_creature_a_kill_line_counts_is_marked_on_nameplates_the_skull_and_the_map_1614` | Each creature of a kill line has a nameplate icon, a skull and a map spot. |
+| `quests::every_creature_that_drops_a_quest_item_at_the_best_chance_gets_the_loot_mark_1614` | Past the eight best droppers, every creature within half of the best chance keeps the loot mark. |
+| `engine_credit_creatures::*` | The routing report's shared-work line, the work line beside the creatures, the quest marks and the loot marks name and use every creature of the line, also with a pack that has no credit list. |
+| `mob_markers::every_creature_a_kill_line_counts_gets_its_spawns_marked_1614` | The map's spawn markers cover every creature of the line. |
+
+`forge data questdb` prints how many quests and lines have a creature list, and how many items have more drop sources than the cap.
 
 ## Reports
 

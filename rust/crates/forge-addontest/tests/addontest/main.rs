@@ -111,6 +111,8 @@ mod engine_catchup;
 mod engine_chain_value;
 #[path = "engine-course.rs"]
 mod engine_course;
+#[path = "engine-credit-creatures.rs"]
+mod engine_credit_creatures;
 #[path = "engine-current-log.rs"]
 mod engine_current_log;
 #[path = "engine-die.rs"]
@@ -191,6 +193,8 @@ mod engine_level_hold;
 mod engine_level_pick;
 #[path = "engine-level-wait.rs"]
 mod engine_level_wait;
+#[path = "engine-library-pickup.rs"]
+mod engine_library_pickup;
 #[path = "engine-live-ablation.rs"]
 mod engine_live_ablation;
 #[path = "engine-live-detour.rs"]

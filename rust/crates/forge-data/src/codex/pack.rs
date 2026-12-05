@@ -420,6 +420,12 @@ fn encode_quest(rec: &V) -> Result<String, String> {
 		if o.get("tame").truthy() {
 			parts.push("t".into());
 		}
+		// The other creatures that count for the kill line (merge.rs `objective_of`, #1614): b<npc>,<npc>... An older
+		// reader skips it (no objective kind is b).
+		let credit = o.get("credit");
+		if credit.items().len() > 1 {
+			parts.push(format!("b{}", list(&credit)?));
+		}
 		// The item the kill or event objective before it is really a use of (merge.rs `use_item_on`, #2468;
 		// `event_use`, #4270): a<item>. An older reader skips it (no objective kind is a).
 		let use_item = o.get("useItem");
@@ -1090,6 +1096,20 @@ mod tests {
 		)
 		.unwrap();
 		assert!(encode_quest(&rec).unwrap().ends_with(";vpix-weekly"), "{}", encode_quest(&rec).unwrap());
+	}
+
+	#[test]
+	fn a_kill_objective_carries_every_creature_that_counts_for_it_1614() {
+		let line = |credit: &str| {
+			let rec = forge_guide::js::parse_json(&format!(
+				r#"{{ "id": 5561, "level": 34, "minLevel": 30, "faction": null, "races": null, "classes": null, "zone": 1443, "start": {{ "npc": [11596], "object": [], "item": [] }}, "end": {{ "npc": [11596], "object": [] }}, "pre": [], "rewards": [], "choices": [], "preAny": [], "objectives": [{{ "type": "kill", "id": 4700, "count": 5, "text": "Aged Kodo"{credit} }}] }}"#
+			))
+			.unwrap();
+			encode_quest(&rec).unwrap()
+		};
+		assert!(line(r#", "credit": [4700, 4701, 4702]"#).ends_with(";k4700,5,Aged Kodo;b4700,4701,4702"), "{}", line(r#", "credit": [4700, 4701, 4702]"#));
+		assert!(line("").ends_with(";k4700,5,Aged Kodo"), "no credit list: no field");
+		assert!(line(r#", "credit": [4700]"#).ends_with(";k4700,5,Aged Kodo"), "one creature is no list");
 	}
 
 	#[test]
