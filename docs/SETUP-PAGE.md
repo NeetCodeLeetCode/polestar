@@ -12,6 +12,26 @@ It has three choices. The switch `fork.setupPage` (My features) turns the page o
 The choice in use comes from the settings. If Autopilot is off, it is Power user.
 If Autopilot is on and reads "customized", or you picked Customize, it is Customize. Else it is Recommended.
 
+## Skip install and use best settings
+
+The footer's left button reads "Skip install and use best settings" in the first Install of a new account, on every page.
+Install opened again, and the page shown alone for an old account, keep the plain "Skip install", which changes nothing.
+The switch `fork.setupPage` turns it off with the page.
+
+- It picks Autopilot through `FX.Best` (the Best settings button of My features), so the lever table stays in `FX.LEVERS`.
+  The quiet helpers come with the pick, as for the Autopilot card.
+- It skips the other pages and ends Install, then opens the guide for the character, as the last page does with Start guide.
+- It leaves the layout and the answers the skipped pages ask (group quests, dungeons and so on) at their defaults.
+  Each stays in Settings. A dungeon offer still asks when it comes up.
+- After a pick of Free mode, it turns Free mode off and Free mode does not start.
+- Escape closes Install and changes nothing.
+- The code is `WS.UseBest` and `WS.SkipDue` in `UI/WelcomeSetup.lua`. `UI/Welcome.lua` reads them through `WEL.Kit.SkipBest`.
+
+## The starting look
+
+A new account starts on the Aurora skin (`UI/NewAccountSkin.lua`). It writes `ui.skin` once, when the account is new.
+An account Polestar knew before keeps its look. A pick in Settings or Install replaces it. Without the skin installed the house style draws.
+
 ## The quiet helpers
 
 A pick of the Autopilot mode also turns on a helper that shows more where the player looks already. It is not a popup. The nameplate skulls (`qol.nameplateIcons`) are on by default, and Autopilot adds their loud look and enemy plate range through its levers (`FX.LEVERS`).

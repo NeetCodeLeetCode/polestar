@@ -6,6 +6,10 @@
 --   Free mode  Autopilot off (its settings come back), quests accepted and handed in for you, and Free mode
 --              (your own quest log as the route) starts when Install closes. Guides you open later start from your
 --              quest log, as they do in every mode (the placement switches).
+--   Skip install (the footer's left button, in the first Install of a new account): reads "Skip install and use best
+--              settings" and does the Autopilot mode with the Best settings button's function, the other pages skipped,
+--              and the guide for the character opened (UI.WelcomeSetup.UseBest). Install opened again later, and the
+--              page shown alone, keep the plain Skip install: it keeps every setting as it is.
 --   Custom     no change: a second page with the main choices as switches, Autopilot first, and links to every
 --              setting and to My features.
 --
@@ -83,6 +87,13 @@ local function helpersBack(db)
 	db.setupHelpers = false
 end
 
+-- The Autopilot pick: the mode's own turn on, `enable`, then the quiet helpers.
+local function pickAutopilot(db, enable)
+	db.setupChoice = "autopilot"
+	enable()
+	helpersOn(db)
+end
+
 -- Writes a choice (no relayout).
 local function apply(value)
 	local fx = FX()
@@ -90,9 +101,9 @@ local function apply(value)
 	if not fx then return end
 	freeDue = false
 	if value == "autopilot" then
-		db.setupChoice = "autopilot"
-		if fx.On() then fx.Reapply() else ns.Set("behavior.fastestXp", true) end
-		helpersOn(db)
+		pickAutopilot(db, function()
+			if fx.On() then fx.Reapply() else ns.Set("behavior.fastestXp", true) end
+		end)
 	elseif value == "free" then
 		db.setupChoice = "free"
 		helpersBack(db)
@@ -109,6 +120,32 @@ function WS.Choose(value)
 	apply(value)
 	K.Render() -- the Custom page comes or goes
 end
+
+-- "Skip install and use best settings": the Autopilot pick through the Best settings button's own function
+-- (FX.Best, My features), so the lever table stays in one place. Then Install ends: a full Install opens the guide
+-- for the character (the Start guide button of its last page), the page shown alone just closes. The layout stays as
+-- it is (Standard on a new account) and the questions the skipped pages ask keep their defaults.
+function WS.UseBest()
+	local fx = FX()
+	if not (fx and fx.Best) then return false end
+	freeDue = false
+	pickAutopilot(ns.DB(), fx.Best)
+	if K.Full() and not K.Only() then K.Start() else K.Close() end
+	return true
+end
+
+-- The footer's Skip install does this in the first Install of a new account (this session is the account's first):
+-- nothing was set before, so the best settings take no choice away. Install opened again keeps its plain Skip.
+function WS.SkipDue()
+	return on() and K.Full() and not K.Only() and ns.IsNewAccount ~= nil and ns.IsNewAccount() and FX() ~= nil
+end
+
+K.SkipBest = {
+	due = WS.SkipDue,
+	run = WS.UseBest,
+	text = L["Skip install and use best settings"],
+	tip = L["Turns Autopilot on with the best mix of settings, skips the other pages and opens your guide. Every choice stays in Settings, and Install opens again from there, or with /polestar install."],
+}
 
 ns.On("WELCOME_CLOSED", function()
 	if not freeDue then return end

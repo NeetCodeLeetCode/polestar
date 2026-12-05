@@ -264,8 +264,11 @@ fn run_with_atlas(script: &str) -> Value {
 		.filter(|(k, _)| k.starts_with("X-Polestar-"))
 		.map(|(k, v)| format!("[{}] = {}", lua_string(k.trim()), lua_string(v.trim())))
 		.collect();
+	// An account on the house look: a new account starts on Aurora when the skin is installed (UI/NewAccountSkin.lua),
+	// which would load the pack at login, and these tests are of Atlas loading when it is picked.
 	let before = format!(
 		r#"
+PolestarDB = {{ schema = 1, settings = {{}}, skinStarted = true }}
 stub.addons = {{
 	{{ name = "Polestar" }},
 	{{ name = "Polestar_Skins", title = "Polestar Skins", notes = "Polestar's skins and the Atlas layout.", demand = true }},

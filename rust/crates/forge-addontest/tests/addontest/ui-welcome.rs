@@ -28,11 +28,13 @@ uistub.install()
 Polestar.DB().welcomeSeen = savedSeen
 Polestar.CharState().welcomeSeen = savedChar"#;
 
-// The fork's two setup pages (ui-welcome-setup.rs) are out of the list here: these tests are of the pages Install has without them.
+// The fork's two setup pages and its Skip install with the best settings (ui-welcome-setup.rs) are out here: these tests
+// are of the pages Install has without them.
 const TAIL: &str = r#"local pages = Polestar.UI.Welcome.Kit.Pages
 for i = #pages, 1, -1 do
 	if pages[i].key == "setup" or pages[i].key == "setup-rows" then table.remove(pages, i) end
 end
+Polestar.UI.Welcome.Kit.SkipBest = nil
 stub.login()
 local Wel = Polestar.UI.Welcome
 function shown() return PolestarWelcome ~= nil and PolestarWelcome:IsShown() end
