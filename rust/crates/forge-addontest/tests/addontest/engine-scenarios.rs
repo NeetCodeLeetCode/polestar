@@ -253,8 +253,9 @@ pub(crate) fn events(seed: u64, secs: u32, kinds: &[&str]) -> String {
 			"abandon" => format!("kind = \"abandon\", n = {n}"),
 			"level" => "kind = \"level\", n = 1".to_string(),
 			"zone" => "kind = \"zone\"".to_string(),
-			"next" => "kind = \"next\"".to_string(),
-			"prev" => "kind = \"prev\"".to_string(),
+			// A look at another step is followed 45 s later by the player's way back to the live step.
+			"next" => format!("kind = \"next\" }}, {{ at = {}, kind = \"live\"", at as u32 + 45),
+			"prev" => format!("kind = \"prev\" }}, {{ at = {}, kind = \"live\"", at as u32 + 45),
 			"recalibrate" => format!("kind = \"recalibrate\", n = {}, gap = 0.1", 1 + n % 25),
 			"toggle" => {
 				let keys = ["behavior.fastestXp", "behavior.whileHereAim", "behavior.stepReorder", "behavior.skipGrey", "behavior.skipSlow", "behavior.whileHere"];

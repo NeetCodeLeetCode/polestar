@@ -699,6 +699,14 @@ function ARROW.run(o)
 	-- and the change is the player's, so the reversal count starts over (before/last are reset in the loop below).
 	function EVENTS.next(ev) E.Next(); tick(0.6, "event.other"); m.stepLooks = (m.stepLooks or 0) + 1; looked = true end
 	function EVENTS.prev(ev) E.Prev(); tick(0.6, "event.other"); m.stepLooks = (m.stepLooks or 0) + 1; looked = true end
+	-- The player goes back to the live step after a look (the step on screen is the live one again), as a player who looked at a
+	-- later step and did not want it. Without it a look at a step the sim cannot do (no quest for it yet) holds the sim for good.
+	function EVENTS.live(ev)
+		local live = E.GetLiveStep()
+		if live then E.Goto(live) end
+		tick(0.6, "event.other")
+		looked = true
+	end
 	function EVENTS.recalibrate(ev) for _ = 1, ev.n or 1 do E.Recalibrate(); tick(ev.gap or 0.3, "event.other") end end
 	function EVENTS.level(ev)
 		-- The XP an event gave, not the route (m.eventXp): a score of the route leaves it out (realworld.rs).
