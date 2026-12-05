@@ -198,6 +198,18 @@ test('the same line for a quest a guide names, or with Autopilot off, breaks no 
 	assert.deepEqual(lintReport(text.replace('Autopilot: on', 'Autopilot: off')).filter((f) => f.rule === 'autopilot-ignores-unplanned-picks'), []);
 });
 
+test('an On the way row for a hand-picked quest with no "Autopilot ignores" line breaks autopilot-says-what-it-ignores', () => {
+	// The user's report of 2026-12-05 (build f74a40a67, the Gnomeregan hand-in guide open): quest 535 from Tarren Mill.
+	const text = read('gnomeregan-hand-picked-lookup-guide.txt');
+	const faults = lintReport(text).filter((f) => f.rule === 'autopilot-says-what-it-ignores');
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.match(faults[0].msg, /quest 535, taken by hand and off the guide/);
+	// A build that applies the rule prints its line; the choice to include such quests also keeps the rule quiet.
+	const said = text.replace('Autopilot: on\n', 'Autopilot: on\nAutopilot ignores: none\n');
+	assert.deepEqual(lintReport(said).filter((f) => f.rule === 'autopilot-says-what-it-ignores'), []);
+	assert.deepEqual(lintReport(text.replace('behavior.stepReorder=on', 'behavior.stepReorder=on behavior.handPicked=on')).filter((f) => f.rule === 'autopilot-says-what-it-ignores'), []);
+});
+
 test('the reorder showing step 43 and a placement putting step 39 back breaks reorder-view-holds', () => {
 	// The user report of 2026-12-05 (build 00b0031f5, Desolace, level 33): guide step 39 to 43 by the reorder, back to 39 by
 	// placeAgain 297 s later with no click, then on to 43 by the guide itself.

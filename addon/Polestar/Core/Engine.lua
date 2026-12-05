@@ -2623,6 +2623,8 @@ function Own.dungeonStepMayHold(step)
 	return true
 end
 
+function Engine.WhenMayHold(step) return Own.whenMayHold(step) end
+
 function Own.whenMayHold(step)
 	local C = Compat()
 	for _, p in ipairs(step.when or NONE) do
@@ -18227,9 +18229,10 @@ end
 
 -- Whether the loaded guide has a step that accepts, works or hands in quest q, anywhere in it (the plan says the guide
 -- hands it in or not; this says the guide names it at all, a kill step with no hand-in too).
-function Engine.GuideNames(q)
-	if not (guide and q) then return false end
-	local l = layoutOf(guide)
+function Engine.GuideNames(q, g)
+	g = g or guide
+	if not (g and q) then return false end
+	local l = layoutOf(g)
 	return (l.accepts[q] or l.turnins[q] or l.works[q]) ~= nil
 end
 

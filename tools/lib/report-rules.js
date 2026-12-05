@@ -155,6 +155,27 @@ const RULES = {
 		return out;
 	},
 
+	// With Autopilot on, every report says what the hand-picked-quest rule did ("Autopilot ignores: ids", or "not applied" and
+	// why). A build that leaves the line out while a quest taken by hand off the guide has an On the way row did not apply
+	// the rule: the user's report of 2026-12-05 (the Gnomeregan hand-in guide open, quest 535 from Tarren Mill; the rule
+	// then judged only a level-range guide open). Skipped when the player chose to include such quests.
+	'autopilot-says-what-it-ignores': (r) => {
+		const lines = (r.lines || []).map((l) => l.trim());
+		if (!lines.some((l) => /^Autopilot: on\b/.test(l))) return [];
+		if (lines.some((l) => /^Autopilot ignores:/.test(l) || /behavior\.handPicked=on/.test(l))) return [];
+		const picked = new Set();
+		for (const l of lines) {
+			const m = /· accept · off the guide · quest (\d+) entered the log/.exec(l);
+			if (m) picked.add(Number(m[1]));
+		}
+		const out = [];
+		for (const l of lines) {
+			const m = /^quest (\d+) \(work\) · .*on the way/.exec(l);
+			if (m && picked.has(Number(m[1]))) out.push({ at: null, msg: `an On the way row for quest ${m[1]}, taken by hand and off the guide, with Autopilot on and no "Autopilot ignores" line: the rule did not run` });
+		}
+		return out;
+	},
+
 	// Auto-accept left a quest at the giver a Next stop trip had just led the arrow to: "no accept here". A trip to a
 	// giver comes for that giver's quests, so auto-accept takes them (the report of 2026-12-04: Next stop led to Nogg
 	// for Rig Wars and the window was left five times). The shared accept allow list, Core/AcceptAllow.lua.

@@ -2486,7 +2486,10 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   (`AcceptAllow.Offered`).
   A quest the player took by hand that no guide of the route plans is left alone with Autopilot on:
   `Core/OffGuide.lua` (`OffGuide.Ignores`) is the one rule the On the way list, the arrow, Next stop's places and the
-  routing report ask. Scenario rule `off-guide-pick-ignored`.
+  routing report ask. `RoutePlan.Planned(q)` is the one answer to "does the route plan this quest" (true, false, or nil
+  when it cannot say); the route is the open guide, the other open tabs and, with a lookup, class, profession or dungeon
+  guide open, the guide for the character's level and its later guides (`RoutePlan.Home`). A step whose `when` cannot
+  hold now (`RoutePlan.Holds`, `Engine.WhenMayHold`) plans nothing. Scenario rule `off-guide-pick-ignored`.
   Pick-ups (Fitz on 0.3.6, walking past Thork with The Disruption Ends open
   since Disrupt the Attacks went in earlier): with
   `behavior.whileHereTurnins`, whatever the auto-accept setting, such an

@@ -1,0 +1,65 @@
+Polestar routing report
+Player actions vs plan: 1 in the last 24 · 1 off the guide
+  Each line below is the player's own action. None is an addon fault; the addon's own moves are under Who moved things.
+Last player actions, oldest first (the last 1 shown):
+  00:15:06 (73 s ago) · accept · off the guide · quest 535 entered the log and Polestar's auto-accept did not take it (you took it by hand, or an item or the game started it). Off the guide: no open guide takes this quest, so this is not an addon fault. Auto-accept would have said: no NPC. · you (a click)
+Quest timeline: 3 lines · 1 accepted (1 by hand) · 1 progress · 1 ready · 0 hand-ins · 0 left the log
+Quest timeline, oldest first (all kept):
+  00:15:06 (73 s ago) · accepted · quest 535 accepted by hand, or started by an item or the game · off the guide
+  00:16:00 (18 s ago) · progress · quest 533 · item 1/1 · 1/1 Syndicate Missive
+  00:16:00 (18 s ago) · ready · quest 533 · every objective done, ready to hand in
+Arrow source: the guide's own next goal
+Arrow target: Turn in “Chief Engineer Scooty” · Stranglethorn Vale (map 1434 @27.50,77.40 live) · 14694 yd straight, 456 s (7:36) by the travel planner
+Arrow state: instruction
+Guide goal: step 1 goal 1 (turnin, quest 2842) · Turn in “Chief Engineer Scooty” · Stranglethorn Vale (map 1434 @27.50,77.40 live) · 14694 yd straight, 456 s (7:36) by the travel planner
+The arrow is on the guide's goal
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: none
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: none
+Arrow chain 4, an On the way line the arrow took: none
+Arrow chain 5, the guide's own goal: step 1 goal 1 (turnin, quest 2842) · THE ARROW FOLLOWS THIS
+Guide window banner: none
+Arrow changes, oldest first (the last 40 kept):
+  00:14:10 (2:14 ago) · the guide's own next goal · Turn in “Chief Engineer Scooty” · Stranglethorn Vale (map 1434 @27.50,77.40 live) · step 1 goal 1 · because the guide moved to step 1 after the guide changed: from no guide to lookup/handin/gnomeregan, the addon on its own, from Core/Engine.lua:25517 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235 · announced 2 times, last 2:14 ago
+Who moved things: guide changes: 1 by the addon on its own · step changes: 1 by the addon on its own
+Guide changes, oldest first (the last 40 kept):
+  00:14:08 (2:14 ago) · from no guide to lookup/handin/gnomeregan · the addon on its own via Core/Engine.lua:25517
+Step changes, oldest first (the last 40 kept):
+  00:14:08 (2:14 ago) · lookup/handin/gnomeregan: no step to guide step 1 · the addon on its own via Core/Engine.lua:13110 < Core/Engine.lua:13307 < Core/Engine.lua:25518
+Next stop: on · Autopilot on · level-range guide no · places shown: 17
+Next stop answers kept: guide:forever/horde/30-40/02-thousand-needles go, levels 30 to 34 · hub:1413:4 go, levels 29 to 29
+Course standing: lookup/handin/gnomeregan is in at level 34 (guide levels ? to ?), leads here: elsewhere
+Step reorder: on · live step 1 · on screen the live step · this guide keeps its own order (not a leveling guide)
+Take nearby objectives: on · up to 15 s of extra walking
+On the way list: 1 now, 0 later, 0 off the route
+Arrow follows: the guide's own next goal
+Autopilot: on
+Route advice: off · card is quiet: Autopilot decides (Hands off with Autopilot)
+On the way: 2 While you're here candidates, 0 from steps the route passed · passed quests on the way on · flight step shown on
+Colours: On the way cues on · arrow on guide, class normal · On the way work is pink, the main route teal
+  map areas, On the way (18 s ago): quest 535 pink · On the way work is always pink
+  map marks, On the way (18 s ago): quest 535 pink · On the way work is always pink
+On the way rows: 1 · Take nearby objectives on · up to 15 s of extra walking
+  quest 535 (work) · 50 yd · on the way now, +24 s · the row says "If passing" · the arrow is not on it: it did not weigh this line in its last poll (a kind it does not take, or a line it rests)
+Advice: on · nothing in the log yet
+Shared work: the arrow's goal is Turn in Chief Engineer Scooty
+  quest 535 objective 1 · Southshore Stout, 1 left · shares no creature with the goal · shown, on the way now, +24 s
+  quest 96988 objective 1 · Cracked Sentry Core, 6 left · shares no creature with the goal · no line: the quest database places it nowhere on a map
+  quest 97265 objective 1 · Hatefury Trickster, 2 left · shares no creature with the goal · no line: its places are on another map (1443)
+Build stamp: f74a40a67
+Routing settings: behavior.whileHere=on behavior.whileHereRadius=180 behavior.whileHereAim=on behavior.stepReorder=on
+Polestar 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
+Tauren Druid · level 34 (21%) · Horde
+Guide: Gnomeregan: hand in the quests (lookup/handin/gnomeregan) · pack Lookup
+Step 1 of 3 (guide step 1): Scooty
+[>] Turn in “Chief Engineer Scooty” · quest 2842 · npc 7853 · map 1434 @27.50,77.40 live
+[ ] Accept “Gnomer-gooooone!” · quest 2843 · npc 7853 · map 1434 @27.50,77.40 live
+Arrow: Turn in “Chief Engineer Scooty” · 14694 yd
+Where: Alterac Mountains, Sofera's Naze · map 1416 @58.22,71.05 live · height zero
+While here: Collect Southshore Stout, 1 more · quest 535 · sell or repair · 50 yd · radius 180 yd · hand-ins 20 s · 2 candidates
+Errors: none
+Quest log 28/40: 535 0/1, 96988 0/1, 96986 0/1, 92434 0/1, 5763 done, 97265 0/5, 95697 0/1, 95663 done, 2842 done, 2841 0/2, 509 0/1, 547 0/1, 676 0/2, 556 0/1, 533 done, 7926 done, 1221 0/4, 1109 0/1, 1102 0/1, 1049 0/1, 575 0/1, 201 0/1, 189 0/1, 605 0/1, 213 0/1, 629 0/1, 5762 done, 1106 done
+Settings: profile Default (account) · 32 changed
+behavior.fastestXp=on behavior.guideEnd=ask->continue behavior.rareDrops=optional->hide
+Log: the last 7 debug lines, oldest first, each with its clock time
+> 00:15:03 auto-accept left 535 (detail 2333): no accept here after step 1 (no guide of the route takes it here) · quest 535: not taken · level 34 from 29, you are 34 · prerequisites: none · the rule: open

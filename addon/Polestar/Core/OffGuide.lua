@@ -1,5 +1,5 @@
--- Quests the player took by hand that no guide of the route plans (fork). With Autopilot on in a leveling guide, the route
--- is the guide's (and the guides after it); a quest in the log that none of them works or hands in is the player's own
+-- Quests the player took by hand that no guide of the route plans (fork). With Autopilot on, the route is the open
+-- guide's (and the guides after it); a quest in the log that none of them works or hands in is the player's own
 -- business, so the arrow, Take nearby objectives, the On the way list and its areas leave its work alone, unless the
 -- live step's own kills do all of that work anyway (Own.hereCovered: a Shadowstalker scalp while the goal kills
 -- Shadowstalkers). Only a quest
@@ -8,15 +8,16 @@
 --   OffGuide.Ignores(q) -> true, why | false   Autopilot ignores the work of quest q
 --   OffGuide.List() -> { q, ... }              the quests in the log it ignores now (the routing report)
 --
--- Planned means a guide of the route hands the quest in (RoutePlan.GetTurnIn: this guide ahead, a later guide, another
--- open tab or a dungeon, and the guide's own work of it is already a step). "unplanned" is the plan's word that no
--- guide of the route uses the quest; a choice still to make, a guide not loaded or no guide says nothing, so those quests
--- stay as they are (the data is uncertain: the guide's own lines go on). Never ignored: a quest the plan lists as passed
--- or skipped (the route did plan it), one a step of the loaded guide names, one the player pinned, a dungeon's quest, and one Polestar offered and
--- auto-accept took (a Next stop trip's pick-up, a follow-up: AcceptAllow.Offered).
+-- Whether the route plans a quest is RoutePlan.Planned's word, nothing else: true (a guide of the route hands it in, takes
+-- or works it, as the character stands now: a step whose `when` cannot hold plans nothing), false (none does) or nil (it
+-- cannot say: a choice still to make, a guide not loaded, no guide; those quests stay as they are). The route is the open
+-- guide, the other open tabs and, with a lookup, class, profession or dungeon guide open, the guide for the character's
+-- level and the guides after it (RoutePlan.Home). Never ignored: a quest the plan lists as passed or skipped (the route did
+-- plan it), one the player pinned, a dungeon's quest, and one Polestar offered and auto-accept took (a Next stop trip's
+-- pick-up, a follow-up: AcceptAllow.Offered).
 --
--- Off when the player ticks "Include quests I picked up by hand" (behavior.handPicked), with Autopilot off (the lines are hints the player may take), in Free mode and in any guide that is not a
--- level-range guide: the open guide there is the player's own pick.
+-- Off when the player ticks "Include quests I picked up by hand" (behavior.handPicked), with Autopilot off (the lines are
+-- hints the player may take), in Free mode, and with no route to judge against.
 
 local ADDON, ns = ...
 
@@ -38,10 +39,12 @@ ns.ConfirmOn["behavior.handPicked"] = {
 	action = ns.L["Include them"],
 }
 
--- Whether the rule applies at all now: Autopilot on in a level-range guide.
+-- Whether the rule applies at all now: Autopilot on and a route to judge against: a level-range guide open, or another kind
+-- of guide (lookup, class, profession, dungeon) with the guide for the character's level to go back to (RoutePlan.Home).
 function OG.On()
-	local H, E = ns.Hands, ns.Engine
-	return H ~= nil and H.On() and E ~= nil and E.IsLeveling ~= nil and E.IsLeveling() == true
+	local H, E, P = ns.Hands, ns.Engine, ns.RoutePlan
+	if not (H and H.On() and E and E.GetGuide and E.GetGuide() and P) then return false end
+	return (E.IsLeveling and E.IsLeveling() == true) or P.Home() ~= nil
 end
 
 local function ownPick(q)
@@ -56,11 +59,7 @@ end
 
 function OG.Ignores(q)
 	if not (q and OG.On()) or OG.Included() then return false end
-	local P = ns.RoutePlan
-	local r = P and P.GetTurnIn(q)
-	if not (r and r.status == "unplanned") then return false end
-	-- The guide's own steps name it (a work step with no hand-in): the guide plans it.
-	if ns.Engine.GuideNames(q) then return false end
+	if ns.RoutePlan.Planned(q) ~= false then return false end
 	if ownPick(q) then return false end
 	return true, OG.WHY
 end
