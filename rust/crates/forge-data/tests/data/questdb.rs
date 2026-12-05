@@ -228,10 +228,11 @@ fn droppers_that_tie_for_the_best_chance_all_count_past_the_cap() {
 		let npcs = raw.get_mut("npcs.json").unwrap().as_object_mut().unwrap();
 		let mut drops = serde_json::Map::new();
 		for id in 7000..7012 {
-			npcs.insert(id.to_string(), json!({ "id": id, "name": format!("Centaur {id}"), "level": 30, "spawns": {} }));
+			// Placed in the world: only a creature the data places counts past the cap (#4842, DROP_SHARE).
+			npcs.insert(id.to_string(), json!({ "id": id, "name": format!("Centaur {id}"), "level": 30, "spawns": { "1429": { "f": "e", "pts": [[45, 30]] } } }));
 			drops.insert(id.to_string(), json!(20));
 		}
-		npcs.insert("7100".into(), json!({ "id": 7100, "name": "Rare Hunter", "level": 30, "spawns": {} }));
+		npcs.insert("7100".into(), json!({ "id": 7100, "name": "Rare Hunter", "level": 30, "spawns": { "1429": { "f": "e", "pts": [[46, 31]] } } }));
 		drops.insert("7100".into(), json!(2));
 		raw.get_mut("items.json").unwrap()["750"]["drops"]["npc"] = Value::Object(drops);
 	});
@@ -307,7 +308,7 @@ fn a_dropper_no_spawn_or_instance_places_comes_after_the_ones_in_the_world_4842(
 		drops.insert("4704".into(), json!(100));
 		drops.insert("3636".into(), json!(30));
 	});
-	let two = build(&dir, &root(), &Options { max_droppers: 2, ..Options::default() }).unwrap();
+	let two = build(&dir, &root(), &Options { max_droppers: 2, max_share_droppers: 2, ..Options::default() }).unwrap();
 	assert_eq!(two.db.items[&772][1..6], vals(json!([2, 6, 40, 3636, 30])), "the spawned dropper, then the dungeon's");
 	assert!(!two.db.npcs.contains_key(&10236) && !two.db.npcs.contains_key(&4704), "no unplaced dropper pulled in");
 	let all = build(&dir, &root(), &Options::default()).unwrap();
