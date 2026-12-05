@@ -40,7 +40,7 @@ With `--log`, the tool adds one JSON line for each report. If the log already ho
 
 ## Limits
 
-- A pasted report covers a few minutes. The arrow log keeps the last 16 changes. Compare builds over many reports, not one. A session from the session log covers the whole session.
+- A pasted report covers a few minutes. The arrow log keeps the last 40 changes. Compare builds over many reports, not one. A session from the session log covers the whole session.
 - An entry with no arrow ends the target before it. If the log holds none, the last target runs until the moment of the report.
 - A flip can be right. A new quest in reach can change the best target.
 

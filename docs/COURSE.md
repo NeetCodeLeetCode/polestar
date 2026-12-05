@@ -149,7 +149,7 @@ routing report forgets the decisions and keeps the head.
 
 ## Who caused a change
 
-`Core/GuideLog.lua` keeps the last 16 guide changes and the last 16 step changes. Each entry says who caused it:
+`Core/GuideLog.lua` keeps the last 40 guide changes and the last 40 step changes. Each entry says who caused it:
 
 - `click`: the outermost Polestar code on the call stack is a window, widget or map (UI, Theme, Maps, Lookup, QoL).
 - `command`: the outermost code is `Core/Commands.lua`, a slash command or a key binding.
@@ -170,6 +170,17 @@ or `off` (no open guide takes it). `PlayerLog.Verdict(kind, facts)` is a pure fu
 opens with a "Player actions vs plan" block (`UI/RoutingReportPlayer.lua`): counts by class, how far the view stands from the
 live step, a run of Back or Next presses, and the last 12 actions. The session log writes each action as a `player` event.
 Auto-accept calls `PlayerLog.Auto(q)` before its own accept, so a quest it took is not a player action.
+
+## The quest timeline
+
+`Core/QuestTimeline.lua` keeps the last 120 quest lines, each with a clock time: an accept (by auto-accept, or by hand with the
+guide's verdict), a hand-in (by auto turn-in or by hand, with the XP), a quest that left the log with no hand-in, a quest that
+became ready, and each objective that moved (a kill, a looted quest item, a counted objective). Objective lines come from a diff of the
+quest log half a second after a burst of log updates. The report prints a summary and the last 40 lines. The session log writes
+every line as a `quest` event.
+
+The copy report cuts no line. `UI.Report.Details({ full = true })` turns the cut off and takes the last 100 debug lines, each
+with its clock time. The bug report for Discord keeps its limits.
 
 ## What the polls cost
 

@@ -29,7 +29,7 @@ if not Nav then return end
 local AL = {}
 Nav.ArrowLog = AL
 
-AL.MAX = 16 -- entries kept
+AL.MAX = 40 -- entries kept
 AL.REASON_SECS = 2 -- a reason older than this belongs to an earlier change
 
 local log, count = {}, 0

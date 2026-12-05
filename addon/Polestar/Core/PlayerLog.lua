@@ -186,7 +186,8 @@ function PL.Auto(q)
 	if q then auto[q] = now() end
 end
 
-local function byPolestar(q)
+-- Whether Polestar's own auto-accept or hand-in of quest q happened a moment ago.
+function PL.ByPolestar(q)
 	local at = auto[q]
 	return at ~= nil and now() - at <= PL.AUTO_SECS
 end
@@ -242,19 +243,25 @@ local function lastNumber(...)
 	return id
 end
 
-ns.RegisterEvent("QUEST_ACCEPTED", function(...)
-	local q = lastNumber(...)
-	if not (q and PL.On()) or byPolestar(q) then return end
+-- What the guide says about quest q taken now: the facts PlayerLog.Verdict("accept", ...) reads.
+function PL.AcceptFacts(q)
 	local E = ns.Engine
 	local wanted = E.WantsQuest and E.WantsQuest("accept", q) or false
-	PL.Note("accept", { quest = q, wanted = wanted, listed = not wanted and listedFor(q) or nil,
-		why = not wanted and E.AcceptRefusal and E.AcceptRefusal(q) or nil }, { who = "click" })
+	return { quest = q, wanted = wanted, listed = not wanted and listedFor(q) or nil,
+		why = not wanted and E.AcceptRefusal and E.AcceptRefusal(q) or nil }
+end
+
+PL.LastNumber = lastNumber -- an event's quest id (QUEST_ACCEPTED sends the id last), for the quest timeline
+
+ns.RegisterEvent("QUEST_ACCEPTED", function(...)
+	local q = lastNumber(...)
+	if not (q and PL.On()) or PL.ByPolestar(q) then return end
+	PL.Note("accept", PL.AcceptFacts(q), { who = "click" })
 end)
 
--- QUEST_TURNED_IN sends (id, xp, money): the id is the first number.
+-- QUEST_TURNED_IN sends (event, id, xp, money).
 ns.RegisterEvent("QUEST_TURNED_IN", function(...)
-	local q = select(1, ...)
-	if type(q) ~= "number" then q = select(2, ...) end
+	local _, q = ...
 	if type(q) == "number" then turned[q] = now() end
 end)
 
