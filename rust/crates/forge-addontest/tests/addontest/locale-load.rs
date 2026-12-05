@@ -41,7 +41,7 @@ fn run(locale: &str, folder: bool) -> Vec<serde_json::Value> {
 		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
 		script: r#"
 local L, N, T = Polestar.L, Polestar.Names, Polestar.GuideTexts
-emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], N.Cached("quest", 7) or false, T.PackText("guides", "HopHopQuest Guides"), stub.packLoads.Polestar_deDE or 0, table.concat(__opened, " ") })"#
+emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], N.Cached("quest", 7) or false, T.PackText("guides", "Polestar Guides"), stub.packLoads.Polestar_deDE or 0, table.concat(__opened, " ") })"#
 			.into(),
 		..Default::default()
 	})
@@ -79,10 +79,10 @@ fn a_german_client_has_its_strings_before_the_first_file_reads_one_and_opens_no_
 fn an_english_client_opens_no_language_folder_and_a_missing_one_leaves_the_interface_in_english() {
 	for locale in ["enUS", "enGB"] {
 		let out = run(locale, true);
-		assert_eq!(out[0], json!(["Next step", "Previous step", false, "HopHopQuest Guides", 0, ""]), "{locale}");
+		assert_eq!(out[0], json!(["Next step", "Previous step", false, "Polestar Guides", 0, ""]), "{locale}");
 	}
 	let out = run("deDE", false);
-	assert_eq!(out[0], json!(["Next step", "Previous step", false, "HopHopQuest Guides", 0, ""]), "a German client without Polestar_deDE");
+	assert_eq!(out[0], json!(["Next step", "Previous step", false, "Polestar Guides", 0, ""]), "a German client without Polestar_deDE");
 }
 
 #[test]
@@ -184,7 +184,7 @@ fn chosen(locale: &str, language: &str) -> serde_json::Value {
 local L, N, T = Polestar.L, Polestar.Names, Polestar.GuideTexts
 local said = 0
 for _, m in ipairs(stub.messages) do if m:find("language files", 1, true) then said = said + 1 end end
-emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], next(L) == nil, T.PackText("guides", "HopHopQuest Guides"), N.Cached("quest", 7) or false, N.Language(), stub.packLoads.Polestar_deDE or 0, said })"#
+emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], next(L) == nil, T.PackText("guides", "Polestar Guides"), N.Cached("quest", 7) or false, N.Language(), stub.packLoads.Polestar_deDE or 0, said })"#
 			.into(),
 	})
 	.remove(0)
@@ -194,7 +194,7 @@ emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], next(L) == nil, T.PackTex
 fn english_chosen_on_a_german_client_empties_l_and_the_guide_texts_and_says_nothing() {
 	assert_eq!(
 		chosen("deDE", "enUS"),
-		json!(["Nächster Schritt", "Previous step", true, "HopHopQuest Guides", false, "enUS", 1, 0]),
+		json!(["Nächster Schritt", "Previous step", true, "Polestar Guides", false, "enUS", 1, 0]),
 		"the folder loaded while the files did (the key binding's name, read then, stays German until the setting is \
 		 read at ADDON_LOADED); from there on L is empty, the guide texts and names English, and no chat line"
 	);

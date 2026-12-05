@@ -2386,7 +2386,7 @@ fn a_layout_s_settings_defaults_sit_between_the_player_s_values_and_polestar_s()
 	let bad: Vec<String> = out["bad"].as_array().unwrap().iter().map(|b| b["msg"].as_str().unwrap_or("").to_string()).collect();
 	assert_eq!(bad[0], "defaults key \"ui.layout\" is not a setting a layout can default (group.name, not ui.layout or ui.skin)");
 	assert_eq!(bad[1], "defaults key \"guideWindow.nope\" is not a setting a layout can default (group.name, not ui.layout or ui.skin)");
-	assert_eq!(bad[2], "defaults[\"guideWindow.tabs\"] must be a boolean, like HopHopQuest's default");
+	assert_eq!(bad[2], "defaults[\"guideWindow.tabs\"] must be a boolean, like Polestar's default");
 	assert_eq!(bad[3], "defaults[\"guideWindow.targetBarColor\"] must be false or a colour");
 	assert_eq!(bad[4], "defaults[\"guideWindow.bgOpacity\"] must be false, true or a number");
 	assert_eq!(bad[5], "defaults must be a table of setting = value");

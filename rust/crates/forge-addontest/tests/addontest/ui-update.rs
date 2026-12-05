@@ -363,8 +363,8 @@ fn the_guild_hello_says_the_version_once_a_newer_member_answers_once_and_a_newer
 		emit({ latest = U.Latest() or false, helloAt = PolestarDB.update.helloAt ~= nil })"#,
 		true,
 	);
-	assert_eq!(out[0], json!(["HopHopQuest 1H|0.3.7"]), "once, HELLO_DELAY seconds after login");
-	assert_eq!(out[1], json!(["HopHopQuest 1Y|0.3.7"]));
+	assert_eq!(out[0], json!(["Polestar 1H|0.3.7"]), "once, HELLO_DELAY seconds after login");
+	assert_eq!(out[1], json!(["Polestar 1Y|0.3.7"]));
 	// An empty Lua table is emitted as {}.
 	assert_eq!(out[2], json!({}), "at most one answer per REPLY_GAP");
 	assert_eq!(out[3], json!({}), "Dee already answered with 0.3.7");

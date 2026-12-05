@@ -462,7 +462,7 @@ fn the_pause_the_guide_key_binding_pauses_and_resumes() {
 	.remove(0);
 	assert_eq!(out, json!({ "seen": ["armed", false], "label": "Pause the guide", "pad": ["Pause the guide", "Pause"] }));
 	let xml = std::fs::read_to_string(addons_dir().join("Polestar/Bindings.xml")).unwrap();
-	assert!(is_match(&xml, r#"(?s)<Binding name="POLESTAR_PAUSE" category="Polestar">\s*Polestar\.Bindings\.Pause\(\)\s*</Binding>"#), "{xml}");
+	assert!(is_match(&xml, r#"(?s)<Binding name="POLESTAR_PAUSE" category="HopHopQuest">\s*Polestar\.Bindings\.Pause\(\)\s*</Binding>"#), "{xml}");
 }
 
 // Options, Guide, While you play: the Pause switch pauses and resumes, and repaints when HopHopQuest resumes by itself (or by

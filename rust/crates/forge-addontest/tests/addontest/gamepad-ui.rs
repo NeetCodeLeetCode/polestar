@@ -27,7 +27,7 @@ Polestar.UI.ShowOptions()
 stub.advance(0.5)
 local special = {}
 for _, name in ipairs(UISpecialFrames) do
-	if type(name) == "string" and name:find("^HopHopQuest") then special[#special + 1] = name end
+	if type(name) == "string" and name:find("^Polestar") then special[#special + 1] = name end
 end
 emit({
 	gamepad = Polestar.GamepadUI(),

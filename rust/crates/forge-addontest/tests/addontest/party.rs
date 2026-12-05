@@ -195,7 +195,7 @@ emit(p.sent[#p.sent].chatType .. " " .. p.sent[#p.sent].prefix)"#,
 	// Solo before, so we knew nobody's progress: the snapshot asks for theirs.
 	assert_eq!(out[0], json!(["1R|33:0/8"]));
 	assert_eq!(out[1], json!(["1R|33:0/8", "1|33:3/8"]));
-	assert_eq!(out[2], "PARTY HopHopQuest");
+	assert_eq!(out[2], "PARTY Polestar");
 }
 
 #[test]
@@ -1805,7 +1805,7 @@ emit(Polestar.UI.PartyPanel.Frame():IsShown())"#
 	assert!(is_match(&debug, r"prefix Polestar registered"), "{debug}");
 	assert!(is_match(&debug, r"sent \d+, last 1H\| result 0; received 1, from party members 1, last sender Ana Smith-TestRealm"), "{debug}");
 	assert!(is_match(&debug, r"you Testchar Brightwood"), "{debug}");
-	assert!(is_match(&debug, r"party1 Ana Smith: in roster true, spoke HopHopQuest true"), "{debug}");
+	assert!(is_match(&debug, r"party1 Ana Smith: in roster true, spoke Polestar true"), "{debug}");
 	assert_eq!(out[2], true, "heard: the panel opened by itself");
 }
 

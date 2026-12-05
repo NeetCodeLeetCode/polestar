@@ -106,7 +106,7 @@ fn the_extra_pack_builds_inside_polestar_and_hands_its_guides_over_on_demand() {
 	let p = pack();
 	assert!(!p.dir.join("Polestar_Experimental.toc").exists(), "no TOC: HopHopQuest's lists its files");
 	let f = |k: &str| field(&p.dir, k);
-	assert_eq!(f("title"), "HopHopQuest Experimental", "HopHopQuest's own title, no \"HopHopQuest Community: \"");
+	assert_eq!(f("title"), "HopHopQuest Experimental", "HopHopQuest's own title, no \"Polestar Community: \"");
 	assert_eq!(f("author"), "Polestar");
 	assert_eq!(f("version"), "1.0.0", "pack.json's version");
 	assert_eq!(f("id"), ID);
@@ -310,8 +310,8 @@ fn no_other_addon_can_take_the_experimental_pack_s_id() {
 			r#"{}
 table.insert(stub.addons, {{ name = "Impostor", loaded = true }})
 table.insert(stub.addons, {{ name = "LazyImpostor", reason = "DEMAND_LOADED" }})
-stub.addonMeta.Impostor = {{ ["X-Polestar-Pack"] = "polestar-experimental", ["X-Polestar-Format"] = "1", Title = "HopHopQuest Community: Impostor" }}
-stub.addonMeta.LazyImpostor = {{ ["X-Polestar-Pack"] = "polestar-experimental", ["X-Polestar-Format"] = "1", Title = "HopHopQuest Community: Lazy" }}"#,
+stub.addonMeta.Impostor = {{ ["X-Polestar-Pack"] = "polestar-experimental", ["X-Polestar-Format"] = "1", Title = "Polestar Community: Impostor" }}
+stub.addonMeta.LazyImpostor = {{ ["X-Polestar-Pack"] = "polestar-experimental", ["X-Polestar-Format"] = "1", Title = "Polestar Community: Lazy" }}"#,
 			addons(Some(&p.dir))
 		),
 		addons: vec![polestar(&["Core/Core.xml"], Some(&p.dir))],
@@ -386,7 +386,7 @@ fn a_community_pack_that_loads_on_demand_is_switched_on_the_same_way_and_one_tha
 		before: r#"
 ADDON_MISSING = "Missing"
 stub.addons = { { name = "Polestar", loaded = true }, { name = "LodAddon", reason = "DEMAND_LOADED" }, { name = "GoneAddon", reason = "DEMAND_LOADED" } }
-stub.addonMeta.LodAddon = { ["X-Polestar-Pack"] = "lod", ["X-Polestar-Format"] = "1", Title = "HopHopQuest Community: Lod Routes", Author = "Lod", Version = "1.0" }
+stub.addonMeta.LodAddon = { ["X-Polestar-Pack"] = "lod", ["X-Polestar-Format"] = "1", Title = "Polestar Community: Lod Routes", Author = "Lod", Version = "1.0" }
 stub.addonMeta.GoneAddon = { ["X-Polestar-Pack"] = "gone", ["X-Polestar-Format"] = "1", Title = "Gone" }
 loads = {}
 local load = C_AddOns.LoadAddOn
@@ -477,7 +477,7 @@ emit(out)"#
 	assert_eq!(out["leveling"], listed, "under Leveling, in the Alliance's 1-30 band (the fixture's 10-20 guides)");
 	assert_eq!((out["packEntry"].clone(), out["countPack"].clone()), (json!(""), json!(0)), "no entry of its own");
 	assert_eq!(out["countLeveling"], json!(ids.len()), "counted in Leveling");
-	assert_eq!(out["credits"], "By HopHopQuest  ·  Experimental");
+	assert_eq!(out["credits"], "By Polestar  ·  Experimental");
 	assert_eq!(out["packOf"], false, "no pack line in the details");
 	assert_eq!(out["off"], "", "switched off: out of the menu");
 	assert_eq!(out["on"], listed, "and back");

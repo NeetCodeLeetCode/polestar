@@ -199,7 +199,7 @@ fn details_the_credits_line_for_every_guide_with_the_pack_s_source_the_guide_s_o
 		emit({ joe = credits("joe/barrens"), ann = credits("joe/tailoring"), ours = credits("forever/westfall") })"#);
 	assert_eq!(out["joe"], json!({ "credits": "By Joe  ·  Joe's Routes 1.2.0  ·  CC-BY-4.0", "source": "“Written from my own play”" }));
 	assert_eq!(out["ann"], json!({ "credits": "By Ann  ·  Joe's Routes 1.2.0  ·  CC-BY-4.0", "source": "“Written from my own play”" }));
-	assert_eq!(out["ours"], json!({ "credits": "By HopHopQuest", "source": false }));
+	assert_eq!(out["ours"], json!({ "credits": "By Polestar", "source": false }));
 }
 
 #[test]
