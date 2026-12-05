@@ -55,15 +55,17 @@ test('with the setting off, closing the guide window keeps the buttons', () => {
 	assert.deepEqual(off, { target: true, bag: true });
 });
 
-test('inside a dungeon the guide pauses and the buttons stay only with the setting off', () => {
-	const [byDefault, kept, left] = run(`
-		Polestar.SetPaused(true); q.enterInstance(100); emit(shown())
+test('inside a dungeon the guide window waits and the buttons stay only with the setting off; a pause takes them either way', () => {
+	const [byDefault, kept, left, paused] = run(`
+		Polestar.SetGuideAwayInside(true); emit(shown())
 		Polestar.Set("qol.hideButtonsWithGuide", false); emit(shown())
-		Polestar.SetPaused(false); q.leaveInstance(); emit(shown())
+		Polestar.SetGuideAwayInside(false); emit(shown())
+		Polestar.SetGuideAwayInside(true); Polestar.SetPaused(true, "hand"); emit(shown())
 	`);
 	assert.deepEqual(byDefault, { target: false, bag: false });
 	assert.deepEqual(kept, { target: true, bag: true });
 	assert.deepEqual(left, { target: true, bag: true });
+	assert.deepEqual(paused, { target: false, bag: false }, 'the pause is the maintainer\'s: it takes the buttons');
 });
 
 test('hiding Polestar takes the buttons even with the setting off, and they come back', () => {
