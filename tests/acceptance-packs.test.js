@@ -233,7 +233,7 @@ test('the bad addons\' refusals show on the page and our guides are untouched', 
 	assert.match(out.stray.list, /Guide forever\/alliance\/02-westfall was refused: its id must start with acceptance-stray\//);
 	assert.equal(out.stray.switch, true, 'the rest of the pack is on');
 	assert.equal(out.stray_walk, true);
-	assert.equal(out.future.status, 'needs Polestar 0.9.0 or newer');
+	assert.equal(out.future.status, 'needs HopHopQuest 0.9.0 or newer');
 	assert.equal(out.future.switch, false);
 	assert.equal(out.future_guide, false);
 	assert.deepEqual(out.westfall, { title: 'Westfall', pack: 'guides' });
