@@ -19,6 +19,7 @@ ${script}`,
 
 test('an accept says who took the quest; a hand accept carries the guide\'s verdict', () => {
 	const [out] = core(`
+		Polestar.RoutePlan.Planned = function() return false end -- a route that plans none of them: the verdict is "off the guide"
 		PL.Auto(7001)
 		stub.fire("QUEST_ACCEPTED", 1, 7001)
 		stub.fire("QUEST_ACCEPTED", 2, 5386)
