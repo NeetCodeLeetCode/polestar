@@ -10,7 +10,8 @@
 --   AcceptAllow.Names() -> { name, ... }    the feeds, in the order they are asked (the routing report)
 --
 --   AcceptAllow.Took(quest, name)   auto-accept took the quest for feed `name`; kept when Polestar made the offer.
---   AcceptAllow.Offered(quest) -> name | nil   the feed whose offer Polestar made and auto-accept took (a trip, a follow-up).
+--   AcceptAllow.TookByHand(quest, npc) -> name | nil   the player took the quest by hand, and an offer feed claimed it: kept the same way.
+--   AcceptAllow.Offered(quest) -> name | nil   the feed whose offer Polestar made and was taken, by auto-accept or by hand (a trip, a follow-up).
 --
 -- Feeds: the guides (Core/Engine.lua: accepts ahead, a later guide's, the While-you're-here pick-up lines, a quest
 -- kept from an earlier guide), a trip to a giver (Nav.StartTrip's `gives`: Next stop's pick-up stops, "Show me").
@@ -72,6 +73,28 @@ function AA.Took(q, name)
 	end
 	list[q] = name
 end
+
+-- The player took quest q by hand: when a feed whose offer Polestar made claims it (a trip came to this giver for it), the
+-- offer was taken all the same, so it is kept like one auto-accept took. Auto-accept off, Shift held or a paused automation
+-- must not turn Polestar's own pick into "a quest no guide plans". -> the feed's name | nil
+function AA.TookByHand(q, npc)
+	if not q then return nil end
+	for _, f in ipairs(feeds) do
+		if f.offer and f.claims(q, npc) then
+			AA.Took(q, f.name)
+			return f.name
+		end
+	end
+	return nil
+end
+
+-- QUEST_ACCEPTED sends the quest id last. Auto-accept records its own accept through AA.Took already.
+ns.RegisterEvent("QUEST_ACCEPTED", function(...)
+	local n = select("#", ...)
+	local q = n > 0 and select(n, ...) or nil
+	if type(q) ~= "number" or (ns.PlayerLog and ns.PlayerLog.ByPolestar(q)) or AA.Offered(q) then return end
+	AA.TookByHand(q, ns.Compat.GetNpcID("npc"))
+end)
 
 function AA.Offered(q)
 	local st = ns.CharState()
