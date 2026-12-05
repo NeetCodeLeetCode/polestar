@@ -225,6 +225,8 @@ mod engine_notyet;
 mod engine_npc_arrival;
 #[path = "engine-objectives-first.rs"]
 mod engine_objectives_first;
+#[path = "engine-off-guide.rs"]
+mod engine_off_guide;
 #[path = "engine-on-the-way-walk.rs"]
 mod engine_on_the_way_walk;
 #[path = "engine-packs.rs"]
@@ -267,8 +269,6 @@ mod engine_sections;
 mod engine_sell_repair;
 #[path = "engine-shared-drops.rs"]
 mod engine_shared_drops;
-#[path = "engine-off-guide.rs"]
-mod engine_off_guide;
 #[path = "engine-skip-ahead.rs"]
 mod engine_skip_ahead;
 #[path = "engine-skip-undo.rs"]
