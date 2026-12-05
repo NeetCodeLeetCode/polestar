@@ -127,7 +127,9 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- metric guideTabInset) keeps the close button and the text inside it.
 		local room = b:GetWidth() - TAB_TEXT_X - Theme.Metric("guideTabClosePad", TAB_CLOSE_PAD) - Theme.Metric("guideTabInset", 0)
 		local rangeW = b.psRange and (floor(b.Range:GetStringWidth() + 1) + TAB_RANGE_GAP) or 0
-		local fits = rangeW + min(b.psTitleW, TAB_TITLE_MIN) <= room
+		-- The tab in view reads its whole title: its range shows only beside all of it. The tabs not in
+		-- view keep a few letters and the range (the tooltip has the full title).
+		local fits = rangeW + (b.psActive and b.psTitleW or min(b.psTitleW, TAB_TITLE_MIN)) <= room
 		local titleW = max(0, min(b.psTitleW, room - (fits and rangeW or 0)))
 		b.Label:SetShown(titleW >= 1)
 		if titleW >= 1 then b.Label:SetWidth(titleW) end
@@ -226,6 +228,17 @@ ns.UI.GuideFrame.Part(function(GF)
 
 	-- The underline style's strip (guideWindow.tabStyle "underline"); the
 	-- other styles draw in UI/TabStyles (GF.RenderTabStyle).
+	-- The width a tab needs to read its whole title, with no range (the range gives way on the tab in view).
+	local TAB_ACTIVE_MAX_W = 230 -- the widest the tab in view grows to read a long title (the others stop at TAB_MAX_W)
+	local TAB_OTHER_MIN = 72 -- the least a tab not in view keeps: its glyph, a few letters, its close
+	local function tabNeed(b, t)
+		GF.TabFacts(b, t)
+		b.Label:SetText(b.psTitle)
+		b.Label:SetWidth(0)
+		return TAB_TEXT_X + floor(b.Label:GetStringWidth() + 1)
+			+ Theme.Metric("guideTabClosePad", TAB_CLOSE_PAD) + Theme.Metric("guideTabInset", 0)
+	end
+
 	function GF.RenderTabs()
 		if not F then return end
 		local tabs, active = tabsOf(Engine())
@@ -241,10 +254,14 @@ ns.UI.GuideFrame.Part(function(GF)
 		local share = n > 0 and floor(avail / n) or 0
 		local activeW, otherW = share, share
 		if n >= 2 and active then
+			-- Room for its whole title, so far as the other tabs keep a few letters (TAB_OTHER_MIN).
+			local need = tabNeed(tabButton(active), tabs[active])
+			local cap = avail - (n - 1) * TAB_OTHER_MIN
 			activeW = min(TAB_MAX_W, max(share, floor(avail * (n == 2 and 0.55 or 0.42))))
+			activeW = max(activeW, min(need, cap, TAB_ACTIVE_MAX_W))
 			otherW = floor((avail - activeW) / (n - 1))
 		end
-		activeW, otherW = min(TAB_MAX_W, activeW), min(TAB_MAX_W, otherW)
+		activeW, otherW = min(n >= 2 and TAB_ACTIVE_MAX_W or TAB_MAX_W, activeW), min(TAB_MAX_W, otherW)
 		local x = 1
 		for i = 1, n do
 			local t = tabs[i]
