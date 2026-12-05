@@ -9,7 +9,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ROOT } = require('../tools/lib/paths');
 
-const MOVERS = 'CloseTab|SelectTab|SetGuide|OpenTab|MoveTab|Goto|Skip|Unskip|Recalibrate|SyncPlacement|UndoPlacement|RedoPlacement|ReopenClosedTab|ChooseRoute|Prev|Next|ToggleGoal|SkipQuest|SkipGoal|SkipUpTo|StartNext|ChooseDungeon|SkipDungeon|ResetProgress';
+const { moverNames } = require('./helpers/movers');
+
+// The hand actions of the plan (GuideLog.MOVERS) and the tab and guide movers the guide log reads as guide changes.
+const TAB_MOVERS = ['CloseTab', 'SelectTab', 'SetGuide', 'OpenTab', 'MoveTab', 'ReopenClosedTab'];
+const MOVERS = [...new Set([...moverNames(), ...TAB_MOVERS])].join('|');
 const TAIL = new RegExp(`\\breturn\\s+(?:ns\\.)?(?:E|Engine)\\.(?:${MOVERS})\\(`);
 
 // `return E.Skip() and true or nil` is no tail call: the handler's frame stays while the mover runs. A tail call is a return
