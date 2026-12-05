@@ -1741,6 +1741,21 @@ do
 	-- opts.gear = { tip, onClick }: a gear before the switch that opens the
 	-- setting's own options (the route lines' style).
 	local GEAR, GEAR_GAP = 22, 6
+
+	-- Flips a switch's setting. A setting that asks first (ns.ConfirmOn[path] = { title, text, action }, set by
+	-- the feature that owns it) opens the shared dialog when the click would turn it on: OK turns it on,
+	-- Cancel leaves it off. Turning it off never asks. One path for Settings, Quick settings and My features.
+	function W.FlipSetting(path)
+		local ask = ns.ConfirmOn and ns.ConfirmOn[path]
+		if ask and not ns.Get(path) and W.Modal then
+			W.Modal({ title = ask.title or L["Are you sure?"], text = ask.text, danger = true,
+				action = ask.action or L["OK"], cancel = L["Cancel"],
+				onAccept = function() ns.Set(path, true) end })
+			return
+		end
+		ns.Set(path, not ns.Get(path))
+	end
+
 	function W.Toggle(parent, label, path, desc, depends, opts)
 		local row = settingRow(parent, label, desc)
 		row.psRow = true
@@ -1765,7 +1780,7 @@ do
 			elseif button == "RightButton" then
 				W.ResetSetting(self.psPath)
 			else
-				ns.Set(self.psPath, not ns.Get(self.psPath))
+				W.FlipSetting(self.psPath)
 			end
 		end)
 		switchEvents(row, rowEnter, hideTip)

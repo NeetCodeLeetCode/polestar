@@ -321,7 +321,9 @@ ns.OnInit(function()
 	if not (QS and QS.ROWS) then return end
 	table.insert(QS.ROWS, 1, { kind = "toggle", key = "behavior.fastestXp", label = L["Autopilot"],
 		help = FX.HELP })
-	table.insert(QS.ROWS, 2, { kind = "button", id = "recalibrate", label = L["Recalibrate the arrow"], onClick = function()
+	table.insert(QS.ROWS, 2, { kind = "toggle", key = "behavior.handPicked", label = L["Hand-picked quests (slower)"],
+		help = L["Slower: Autopilot detours for quests no guide plans, which usually costs time. Needs Autopilot on. Off: Autopilot leaves the work of a quest you took by hand alone when no guide of your route plans it. On: that work joins the route as it did before, when it is close enough to pay."] })
+	table.insert(QS.ROWS, 3, { kind = "button", id = "recalibrate", label = L["Recalibrate the arrow"], onClick = function()
 		local E = ns.Engine
 		local line = E and E.Recalibrate and E.Recalibrate()
 		if line then ns.Print(line) end

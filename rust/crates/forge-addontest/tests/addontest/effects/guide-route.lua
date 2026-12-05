@@ -126,6 +126,14 @@ return {
 			Polestar.Set("behavior.fastestXp", true); flush()
 		end, probe = function() return Polestar.UI.NextStopCard.Enabled() end,
 			cleanup = function() Polestar.Set("behavior.fastestXp", false) end },
+		-- Include quests I picked up by hand: A Threat Within, taken by hand, which test/slow does not plan. Autopilot
+		-- ignores its work (OffGuide.Ignores) unless the setting is on. Ignoring is off with Autopilot off.
+		["behavior.handPicked"] = { once = true, reload = false, prepare = function()
+			w.onQuest(783, {})
+			open("test/slow")
+			Polestar.Set("behavior.fastestXp", true); flush()
+		end, probe = function() return Polestar.OffGuide.Ignores(783) and true or false end,
+			cleanup = function() Polestar.Set("behavior.fastestXp", false); w.abandon(783); flush() end },
 		-- Route advice: the card is due only while the setting is on, in a level-range guide.
 		["behavior.routeAdvice"] = { prepare = function() open("test/slow") end, probe = function() return Polestar.UI.RouteAdviceCard.Enabled() end },
 		-- Skip slow quests turned off by hand while Fastest XP is on: the button writes its value again.
