@@ -682,18 +682,27 @@ function stub.advance(seconds, step)
 	until remaining <= 1e-9
 end
 
--- -> KiB of Lua memory that n calls of poll(i) leave behind: the check that a poll allocates nothing per call. A collect
--- halves a stack and a call-info array that are under-used (Lua 5.1), and the first calls after it grow them back, once,
--- by however deep the call goes. Those calls run first, over the same sequence of i (both parities), with the
--- collector stopped, so the one-time growth is not counted and only what every further call leaves is.
+-- -> KiB of Lua memory that n calls of poll(i) leave behind: the check that a poll allocates nothing per call.
+-- Two costs are not the poll's own and must not count:
+--   - Lua 5.1 halves an under-used stack and call-info array in a collect, and the first calls after it grow them back,
+--     once, by however deep the call goes. Eight calls run first, over the same sequence of i (both parities), with the
+--     collector stopped.
+--   - A table or cache the poll fills once (a table that doubles at its 33rd entry, a path's first read) lands in one
+--     stretch of calls, wherever the addon's own order of work puts it. The calls run in four stretches of n / 4 and the
+--     answer is the quietest stretch, scaled to n: a poll that allocates each call allocates in every stretch, and a
+--     one-time cost is in at most one or two of them.
 function stub.leftBy(poll, n)
 	collectgarbage("collect"); collectgarbage("collect")
 	collectgarbage("stop")
 	local ok, kib = pcall(function()
 		for i = 1, 8 do poll(i) end
-		local base = collectgarbage("count")
-		for i = 1, n do poll(i) end
-		return collectgarbage("count") - base
+		local least, part = math.huge, math.floor(n / 4)
+		for _ = 1, 4 do
+			local base = collectgarbage("count")
+			for i = 1, part do poll(i) end
+			least = math.min(least, collectgarbage("count") - base)
+		end
+		return least * n / (4 * part)
 	end)
 	collectgarbage("restart")
 	if not ok then error(kib, 0) end
