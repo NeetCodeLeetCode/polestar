@@ -450,11 +450,7 @@ fn a_new_account_starts_on_aurora_and_an_account_polestar_knew_keeps_its_look() 
 	assert_eq!(new, json!({ "skin": "aurora", "done": true }));
 	let known = seen_account(AURORA_INSTALLED, "");
 	assert_eq!(known, json!({ "skin": "polestar", "done": true }), "the house style stays");
-	let picked = run_with(
-		AURORA_INSTALLED,
-		Some("PolestarDB = { schema = 1, settings = { ui = { skin = \"halo\" } }, welcomeSeen = 1 }\nPolestarCharDB = { schema = 1, welcomeSeen = 1 }"),
-		"",
-	);
+	let picked = run_with(AURORA_INSTALLED, Some("PolestarDB = { schema = 1, settings = { ui = { skin = \"halo\" } }, welcomeSeen = 1 }\nPolestarCharDB = { schema = 1, welcomeSeen = 1 }"), "");
 	assert_eq!(picked, json!({ "skin": "halo", "done": true }), "a pick is never replaced");
 	let missing = run_with(
 		r#"PolestarDB.skinStarted = nil
