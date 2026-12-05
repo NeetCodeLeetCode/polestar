@@ -105,14 +105,7 @@ end
 function Data.Info(name)
 	local s = state[name]
 	local info = { loaded = (s and s.loaded) or alreadyLoaded(name), reason = s and s.reason or nil }
-	if info.loaded and UpdateAddOnMemoryUsage and GetAddOnMemoryUsage then
-		local ok = pcall(UpdateAddOnMemoryUsage)
-		if ok then
-			local got, kb = pcall(GetAddOnMemoryUsage, name)
-			kb = got and readable(kb) or nil
-			if type(kb) == "number" then info.memoryKB = kb end
-		end
-	end
+	if info.loaded and ns.Compat.AddonMemory.Update() then info.memoryKB = ns.Compat.AddonMemory.Get(name) end
 	return info
 end
 

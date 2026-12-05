@@ -13,23 +13,29 @@ const ADDONS: &str = r#"
 stub.addons = {
 	{ name = "Polestar", loaded = true }, { name = "Polestar_Nav", loaded = true }, { name = "Polestar_Options", demand = true },
 	{ name = "Questie", loaded = true }, { name = "Polestar_Diagnostics", loaded = true },
+	{ name = "Blizzard_PlayerChoice", loaded = true },
 }
-for _, n in ipairs({ "Polestar", "Polestar_Nav", "Questie", "Polestar_Diagnostics" }) do stub.addonsLoaded[n] = true end
+for _, n in ipairs({ "Polestar", "Polestar_Nav", "Questie", "Polestar_Diagnostics", "Blizzard_PlayerChoice" }) do stub.addonsLoaded[n] = true end
 stub.addonMemory = { Polestar = 18000, Polestar_Nav = 9000, Questie = 40000, Polestar_Diagnostics = 60 }
 "#;
 
-/// Polestar Diagnostics logged in on the stub (`before` run ahead of it), `script` played, then logout: the saved
-/// variables file's text.
-fn session(before: &str, script: &str, saved: Option<&str>) -> String {
-	let out = emitted(&RunAddon {
+/// Polestar Diagnostics logged in on the stub (`before` run ahead of it), `script` played, then logout: what the run
+/// emitted: the saved variables file's text, then the count of secure addons' memory the stub's client refused.
+/// Diagnostics reads memory through Polestar's one door (Core/Compat.lua, Compat.AddonMemory), so Init and Compat are loaded too, alone.
+fn run_session(before: &str, script: &str, saved: Option<&str>) -> Vec<Value> {
+	emitted(&RunAddon {
 		stubs: vec!["stub_diagnostics.lua"],
 		before: format!("{ADDONS}\n{before}"),
-		addons: vec![Addon::name(DIAG)],
+		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Core/Compat.lua"]), Addon::name(DIAG)],
 		saved: saved.map(|s| (DIAG.to_string(), s.to_string())).into_iter().collect(),
 		login: true,
-		script: format!("{script}\nstub.fire(\"PLAYER_LOGOUT\")\nemit(\"PolestarDiagnosticsDB = \" .. stub.serialize(PolestarDiagnosticsDB))"),
-	});
-	out[0].as_str().unwrap().to_string()
+		script: format!("{script}\nstub.fire(\"PLAYER_LOGOUT\")\nemit(\"PolestarDiagnosticsDB = \" .. stub.serialize(PolestarDiagnosticsDB))\nemit(stub.secureMemoryCalls)"),
+	})
+}
+
+/// The saved variables file's text of a session.
+fn session(before: &str, script: &str, saved: Option<&str>) -> String {
+	run_session(before, script, saved)[0].as_str().unwrap().to_string()
 }
 
 /// A play session: quiet frames between five hitches, each of another cause.
@@ -127,6 +133,47 @@ fn a_session_records_frames_each_hitch_with_its_shares_and_events_and_the_addons
 	assert_eq!(addons["Polestar_Nav"]["over"]["50"], 1.0, "{}", addons["Polestar_Nav"]);
 	assert_eq!(addons["Polestar"]["over"]["100"], 1.0, "{}", addons["Polestar"]);
 	assert!(addons["Polestar_Options"].is_object(), "an addon loaded on demand is listed");
+}
+
+/// The client refuses a secure (Blizzard) addon's memory with an error that BugGrabber reports as this addon's taint
+/// (the 2026-12-05 report: 11 errors on Blizzard_PlayerChoice). The session leaves it out and asks the client nothing about it.
+#[test]
+fn memory_is_never_asked_of_a_secure_addon() {
+	let out = run_session("", "stub.play(130)", None);
+	let all = db(out[0].as_str().unwrap());
+	assert_eq!(out[1], 0, "no GetAddOnMemoryUsage call on a Blizzard addon");
+	let addons = &all[0]["addons"];
+	assert_eq!(addons["Questie"]["kb"], 40000.0, "the others are counted: {addons}");
+	if let Some(a) = addons.get("Blizzard_PlayerChoice") {
+		assert!(a.get("kb").is_none(), "a secure addon has no count: {a}");
+	}
+	// The door itself: secure names are left out, a refused call is caught, a missing count is nil.
+	let door = emitted(&RunAddon {
+		stubs: vec!["stub_diagnostics.lua"],
+		before: ADDONS.to_string(),
+		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Core/Compat.lua"])],
+		login: false,
+		script: r#"local M = Polestar.Compat.AddonMemory
+M.Update()
+local into = {}
+local total = M.Read({ "Polestar_Nav", "Blizzard_PlayerChoice", "Questie" }, into)
+emit({ secure = M.Secure("Blizzard_PlayerChoice"), plain = M.Secure("Polestar_Nav"), nilName = M.Secure(nil),
+	nav = M.Get("Polestar_Nav"), blizzard = M.Get("Blizzard_PlayerChoice") == nil, upper = M.Get("BLIZZARD_Foo") == nil,
+	into = into, total = total, calls = stub.secureMemoryCalls })
+-- A secure addon the name test does not know: the client's refusal is caught, not raised.
+local real = GetAddOnMemoryUsage
+GetAddOnMemoryUsage = function() error("Cannot get memory usage for secure AddOns") end
+emit(M.Get("SomeOtherAddon") == nil)
+GetAddOnMemoryUsage = real"#
+			.to_string(),
+		..Default::default()
+	});
+	assert_eq!(
+		door[0],
+		serde_json::json!({ "secure": true, "plain": false, "nilName": true, "nav": 9000, "blizzard": true, "upper": true,
+			"into": [9000, 0, 40000], "total": 49000, "calls": 0 })
+	);
+	assert_eq!(door[1], true, "a refused call returns nil");
 }
 
 #[test]

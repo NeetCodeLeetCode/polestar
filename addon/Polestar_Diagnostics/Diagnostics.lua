@@ -157,14 +157,20 @@ end
 -- Every addon's memory: walks the heap, so a minute in, then every ten minutes while out of a fight, and at
 -- logout; what it cost is a mark.
 local function readMemory()
-	if not (UpdateAddOnMemoryUsage and GetAddOnMemoryUsage) then return end
+	-- Polestar's one door to the count (Core/Compat.lua, Compat.AddonMemory): it leaves out Blizzard's secure addons, which the
+	-- client refuses (an error here is reported as this addon's taint). Without Polestar loaded there is no count.
+	local memory = Polestar and Polestar.Compat and Polestar.Compat.AddonMemory
+	if not memory then return end
 	local t0 = profileStop()
-	UpdateAddOnMemoryUsage()
+	if not memory.Update() then return end
 	for name, a in pairs(session.addons) do
-		local kb = floor(GetAddOnMemoryUsage(name) or 0)
-		a.kb0 = a.kb0 or kb
-		a.kb = kb
-		if not a.kbMax or kb > a.kbMax then a.kbMax = kb end
+		local kb = memory.Get(name)
+		if kb then
+			kb = floor(kb)
+			a.kb0 = a.kb0 or kb
+			a.kb = kb
+			if not a.kbMax or kb > a.kbMax then a.kbMax = kb end
+		end
 	end
 	mark("memory", round(profileStop() - t0, 0.1))
 end
