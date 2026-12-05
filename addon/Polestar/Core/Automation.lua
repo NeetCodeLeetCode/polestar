@@ -134,7 +134,8 @@ local FOLLOW = 2
 local acted -- { npc, at }: the NPC of Polestar's last accept or turn-in, and when
 
 -- Called just before Polestar's own accept or turn-in, while the NPC is open.
-local function noteActed()
+local function noteActed(q)
+	if ns.PlayerLog then ns.PlayerLog.Auto(q) end -- the player log tells Polestar's own accept from a hand accept
 	local npc = ns.Compat.GetNpcID("npc")
 	acted = npc and { npc = npc, at = GetTime() } or nil
 end
@@ -236,7 +237,7 @@ local function onDetail()
 		return false
 	end
 	if groupEscort(q) then return false end
-	noteActed()
+	noteActed(q)
 	-- Taken for a guide later on the route: say why as it is taken (the
 	-- loaded guide's own accepts stay silent).
 	local later, named
@@ -276,7 +277,7 @@ local function onComplete()
 	end
 	local money = GetQuestMoneyToGet and GetQuestMoneyToGet() or 0
 	if money and money > 0 then return end -- costs gold: leave the confirmation to the player
-	noteActed()
+	noteActed(q)
 	if GetQuestReward then GetQuestReward(choices == 1 and 1 or 0) end
 end
 

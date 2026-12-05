@@ -24936,6 +24936,24 @@ function Engine.LaterAcceptGuide(questID)
 	return nil
 end
 
+-- The first open tab's guide that lists an accept of quest q (any step, done or not): { guide = id, step = n }, or nil
+-- when no open guide takes it. A look only; the player log tells a quest taken off the guide from one taken early.
+function Engine.GuidesListing(q)
+	if not q then return nil end
+	local was = loaded
+	local found
+	for i = 1, #tabs do
+		use(tabs[i])
+		local list = guide and layoutOf(guide).accepts[q]
+		if list and list[1] then
+			found = { guide = guide.id, step = list[1].s }
+			break
+		end
+	end
+	use(was or tabs[activeIndex])
+	return found
+end
+
 -- Whether the loaded guide takes quest q as an escort (a goal of it with
 -- the compiled `escort`: its accept or the escort's own line, Zimmix's Great
 -- Escape). Automation leaves such an accept to a player in a group (#2708).
