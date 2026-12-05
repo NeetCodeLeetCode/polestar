@@ -154,10 +154,6 @@ for _, c in ipairs({
 		help = L["When the guide window is hidden, hide the quest item, target, Hearthstone, rare and bag buttons too. Turn it off to keep them while the window is closed, or while the guide waits out a dungeon."],
 		search = "hide with guide, keep buttons, guide window closed, dungeon, instance, bag button, clean up, target button, action buttons" },
 	C.stepInteract(),
-	-- Mirrors the arrow's "Hide the arrow with the guide" (nav.hideArrowWithGuide), on by default.
-	{ kind = "toggle", key = "qol.hideButtonsWithGuide", label = L["Hide the buttons with the guide"], new = "0.4.5",
-		help = L["When the guide window is hidden, hide the quest item, Hearthstone, target, rare and bag buttons too. Off, they stay on screen and keep following the guide's steps. Hiding Polestar hides them either way."],
-		search = "hide with guide, guide hidden, window closed, keep buttons, action buttons, target button, quest item, rare button, show, hide" },
 	-- How they look (size, layout, text, opacity...) is the Buttons page's (QoL/ButtonsOptions.lua).
 	{ kind = "button", icon = "palette", button = L["Open"], label = L["Button look"], new = "0.3.8",
 		help = L["Size, spacing, layout, backing, text, opacity and glow of these buttons, with a live preview, on the Buttons page."],
