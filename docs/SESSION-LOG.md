@@ -1,6 +1,6 @@
 # Session log
 
-The session log keeps a whole play session for the offline tools. A pasted routing report holds a few minutes: the arrow log keeps the last 16 changes. The session log keeps every change of a session of many hours, and a full routing report at the moments that matter.
+The session log keeps a whole play session for the offline tools. A pasted routing report holds a few minutes: the arrow log keeps the last 40 changes. The session log keeps every change of a session of many hours, and a full routing report at the moments that matter.
 
 ## What it keeps
 
@@ -33,10 +33,10 @@ Polestar's own saved file holds the names of the account's characters. The sessi
 
 | Limit | Value |
 |---|---|
-| Timeline lines in a session | 6000. The oldest go first. |
-| Snapshots in a session | 60. The oldest go first. The first snapshot stays. |
+| Timeline lines in a session | 12000. The oldest go first. |
+| Snapshots in a session | 100. The oldest go first. The first snapshot stays. |
 | Sessions in the file | 6. The oldest go first. |
-| The whole file | 6 MB. The oldest sessions go first, then the oldest snapshots and lines. |
+| The whole file | 10 MB. The oldest sessions go first, then the oldest snapshots and lines. |
 
 A `/reload` within 5 minutes by the same race and class, at the same level or higher, continues the same session.
 

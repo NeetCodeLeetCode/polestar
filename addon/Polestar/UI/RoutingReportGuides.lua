@@ -3,9 +3,9 @@
 -- (UI/RoutingReportArrow.lua) says the same for each arrow change. Read only; ids and file names, never a name.
 --
 --   Who moved things: guide changes: 3 by you (a click), 2 by the addon on its own · step changes: 1 by you (a click), 7 by the addon on its own
---   Guide changes, oldest first (the last 16 kept):
+--   Guide changes, oldest first (the last 40 kept):
 --     23:12:05 (9:53 ago) · lookup/pickup/ruins-of-lordaeron to forever/horde/..., you (a click) · via UI/GuideFrameTabs.lua:46 < Core/Engine.lua:11940 SelectTab
---   Step changes, oldest first (the last 16 kept):
+--   Step changes, oldest first (the last 40 kept):
 --     23:14:44 (7:00 ago) · forever/horde/...: step 7 to step 134 · the addon on its own · via Core/Engine.lua:11621
 
 local ADDON, ns = ...

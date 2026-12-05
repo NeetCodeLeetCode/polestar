@@ -76,6 +76,7 @@
 	<Script file="RoutingReportArrow.lua"/>
 	<Script file="RoutingReportGuides.lua"/>
 	<Script file="RoutingReportPlayer.lua"/>
+	<Script file="RoutingReportQuests.lua"/>
 	<Script file="RoutingReportLive.lua"/>
 	<Script file="RoutingReportNextStop.lua"/>
 	<Script file="RoutingReportCourse.lua"/>
