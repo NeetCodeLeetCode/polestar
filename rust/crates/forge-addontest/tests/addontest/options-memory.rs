@@ -38,7 +38,9 @@ const LOGIN_BASE: f64 = 11003.0;
 // local path (15,436 to 15,468): 15,424 on the runner. That figure plus 3 %.
 // The fork's Install layout page (UI/WelcomeLayout.lua, one file of about 280 lines) adds 20 KiB at one local path
 // (17,871 to 17,891): 17,906 on the runner. The budget moves by that and a margin of 34 KiB.
-const LOGIN: f64 = 17940.0;
+// The step note hover (GF.NoteTip, its switch and strings) and the font-safe tick and infinity rows added about 6 KiB;
+// the runner read 17,944. The budget moves by 30 KiB, a margin of the same size as the layout page's.
+const LOGIN: f64 = 17970.0;
 // The row "Order the next steps by XP" took the figures to 2,732 loaded, 4,637 opened and 5,876 peak (next: 2,475, 4,351,
 // 5,619): the page's tables passed a power of two. The fork's "Fastest XP" switch, one more key of the behavior section
 // (Core/FastestXP.lua), lands in the same tables: 2,732, 4,609 and 5,883 without that row. Each budget is the larger
