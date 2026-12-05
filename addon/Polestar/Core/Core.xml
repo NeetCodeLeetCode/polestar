@@ -66,6 +66,7 @@
 	<Script file="FollowUps.lua"/>
 	<Script file="Automation.lua"/>
 	<Script file="Commands.lua"/>
+	<Script file="PlayerLog.lua"/>
 	<Script file="Pause.lua"/>
 	<Script file="Update.lua"/>
 	<Script file="Perf.lua"/>

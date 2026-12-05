@@ -308,6 +308,8 @@ P.On("ROUTING_LOGGED", function(kind, e)
 		SL.Ask("the guide changed")
 	elseif kind == "step" then
 		SL.Event("step", RR.StepChangeText(e))
+	elseif kind == "player" then
+		SL.Event("player", RR.PlayerActionText(e))
 	elseif kind == "nextstop" then
 		SL.Event("nextstop", ("card shown · %s · %s"):format(placeName(e), tostring(e.why or "")))
 		SL.Ask("the Next stop card showed")

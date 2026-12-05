@@ -2873,3 +2873,94 @@ emit(r)
 	);
 	assert_eq!(out[0], json!({ "offByDefault": 0, "first": 1, "same": 1, "tooSoon": 1, "later": 2, "fight": 2, "noSkull": 3, "skullShown": false, "off": 3 }), "{}", out[0]);
 }
+
+// #1614, Kodo Roundup: one objective line that three creatures count for (an Aged, a Dying or an Ancient Kodo). The
+// database lists them beside the line's own target, and every reader that asks which creatures a line counts gets all
+// of them: the mob index (so the tooltip, the skull and the nameplate icon), the map's spots, the mobs the line names.
+// Before the fix the line kept its first creature, so a Dying or an Ancient Kodo had no mark, no skull and no map spot.
+#[test]
+fn every_creature_a_kill_line_counts_is_marked_on_nameplates_the_skull_and_the_map_1614() {
+	let data = data_with(|raw| {
+		let quests = raw.get_mut("quests.json").unwrap();
+		let mut q = quests["7"].clone();
+		q["id"] = json!(5561);
+		q["title"] = json!("Kodo Roundup");
+		q["pre"] = json!([]);
+		q["objectives"] = json!([{ "type": "kill", "id": 6, "count": 5, "text": "Kobold Vermin", "credit": [6, 40, 299] }]);
+		quests["5561"] = q;
+	});
+	let db = build_db(data.path());
+	let out = run(
+		&db,
+		r#"
+Polestar.Set("qol.nameplateIcons", true)
+emit(Q.ObjectiveNpcs(5561, 1))
+emit(Q.ObjectiveNpcs(7, 1))
+local q = Q.GetQuest(5561)
+emit({ q.objectives[1].id, q.objectives[1].credit })
+local names = Q.GetObjectiveMobs(5561, 1)
+emit(names)
+w.accept(5561, { { text = "Kobold Vermin slain: 0/5", type = "monster", required = 5 } })
+stub.advance(0.3)
+emit({ Q.ObjectivesForNpc(6) ~= nil, Q.ObjectivesForNpc(40) ~= nil, Q.ObjectivesForNpc(299) ~= nil })
+emit({ Q.NeedsKill(6), Q.NeedsKill(40), Q.NeedsKill(299), Q.NeedsKill(196) })
+sq.addPlate("nameplate1", 6)
+sq.addPlate("nameplate2", 40)
+sq.addPlate("nameplate3", 299)
+sq.addPlate("nameplate4", 196)
+emit(Q.NameplateIcons())
+local shown = ""
+for _, p in ipairs(layer("quests.objectives")) do if p.header then shown = shown .. "|" .. p.header end end
+local function on(name) return shown:find(name, 1, true) ~= nil end
+emit({ on("Kobold Vermin"), on("Kobold Miner"), on("Young Wolf"), on("Eagan Peltskinner") })
+"#,
+		"w.titles[5561] = \"Kodo Roundup\"",
+	);
+	assert_eq!(out[0], json!([6, 40, 299]), "the line's own target first, then the others");
+	assert_eq!(out[1], json!([6]), "a line with no credit list is its target alone");
+	assert_eq!(out[2], json!([6, [6, 40, 299]]), "GetQuest lists every creature of the line");
+	assert_eq!(out[3], json!(["Kobold Vermin", "Kobold Miner", "Young Wolf"]), "the target button's names");
+	assert_eq!(out[4], json!([true, true, true]), "all three creatures are in the mob index");
+	assert_eq!(out[5], json!([true, true, true, false]), "the skull shows on each of them, never on an unrelated creature");
+	assert_eq!(out[6], json!(["nameplate1", "nameplate2", "nameplate3"]), "a nameplate icon on each of the three");
+	assert_eq!(out[7], json!([true, true, true, false]), "map spots for each of the three (a region names the creatures together)");
+}
+
+// #1614, Centaur Bounty: the Centaur Ear drops at one chance from many centaurs of four tribes. The database keeps every creature
+// within half of the best chance (not the first eight by id), so each one's nameplate gets the quest's loot bag.
+#[test]
+fn every_creature_that_drops_a_quest_item_at_the_best_chance_gets_the_loot_mark_1614() {
+	let data = data_with(|raw| {
+		let npcs = raw.get_mut("npcs.json").unwrap().as_object_mut().unwrap();
+		let mut drops = serde_json::Map::new();
+		for id in 7000..7012 {
+			npcs.insert(id.to_string(), json!({ "id": id, "name": format!("Centaur {id}"), "level": 30, "spawns": { "1429": { "f": "e", "pts": [[40.0, 40.0], [40.5, 40.5]] } } }));
+			drops.insert(id.to_string(), json!(20));
+		}
+		raw.get_mut("items.json").unwrap()["750"]["drops"]["npc"] = Value::Object(drops);
+		let quests = raw.get_mut("quests.json").unwrap();
+		let mut q = quests["7"].clone();
+		q["id"] = json!(1366);
+		q["title"] = json!("Centaur Bounty");
+		q["pre"] = json!([]);
+		q["objectives"] = json!([{ "type": "item", "id": 750, "count": 15, "text": "Centaur Ear" }]);
+		quests["1366"] = q;
+	});
+	let db = build_db(data.path());
+	let out = run(
+		&db,
+		r#"
+Polestar.Set("qol.nameplateIcons", true)
+w.accept(1366, { { text = "Centaur Ear: 0/15", type = "item", required = 15 } })
+stub.advance(0.3)
+emit({ Q.MarkKind(7000), Q.MarkKind(7007), Q.MarkKind(7011) })
+sq.addPlate("nameplate1", 7000)
+sq.addPlate("nameplate2", 7011)
+sq.addPlate("nameplate3", 196)
+emit(Q.NameplateIcons())
+"#,
+		"w.titles[1366] = \"Centaur Bounty\"",
+	);
+	assert_eq!(out[0], json!(["loot", "loot", "loot"]), "the twelfth creature of twelve is a loot source too");
+	assert_eq!(out[1], json!(["nameplate1", "nameplate2"]), "a mark on each centaur, none on an unrelated NPC");
+}

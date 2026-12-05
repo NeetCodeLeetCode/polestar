@@ -12,7 +12,7 @@
 //!
 //!   quests[id]  = { title, level, minLevel, races, classes, faction, start, finish,
 //!                   startItem, pre, excl, objectives, zone, events, skill, holiday,
-//!                   preAll, raceHigh, items, limit, doneBy }
+//!                   preAll, raceHigh, items, limit, doneBy, credit }
 //!     races     the race mask's low 32 bits (the Era races), for bit.band
 //!     raceHigh  the mask's Skyborne bits as a number: +1 High Order (Alliance,
 //!               mask bit 2^32), +2 Windshaper (Horde, 2^33). 3 for a pfQuest-only
@@ -38,6 +38,10 @@
 //!     objectives  flat triples kind, id, count: kind 1 kill (npc), 2 item, 3 object,
 //!                 4 event (id = 1-based group in `events`, count nil), 5 talk (npc)
 //!     events    flat quads map, frame, x, y (frame 0 Era, 1 live)
+//!     credit    the creatures an objective credits besides its own target, flat pairs line, npc: line
+//!               is the 1-based place in `objectives`, npc another creature whose kill, tame or use counts
+//!               for that line (QuestieDB's killCredit: Kodo Roundup's Aged, Dying and Ancient Kodos, #1614).
+//!               nil when no line has any. Every reader asks QuestDB.lua's ObjectiveNpcs, never this field
 //!     skill     required profession skill line; holiday: event id (never "available")
 //!   npcs[id]    = { name, map, frame, n, x1, y1, r1, ..., map, frame, n, ... }
 //!   objects[id] = same as npcs
@@ -73,6 +77,10 @@ pub struct Options {
 	pub cluster_radius: f64,
 	/// NPC drop sources per item (best chance first)
 	pub max_droppers: usize,
+	/// NPC drop sources per item in all: past `max_droppers`, a creature whose chance is at least DROP_SHARE of the best
+	/// one's still counts (Centaur Ears drop at 20 percent from 37 centaurs of four tribes: the first eight by id left
+	/// the Magram out, #1614). Equal to `max_droppers` for no extras.
+	pub max_share_droppers: usize,
 	/// object sources per item
 	pub max_object_sources: usize,
 	/// vendors per item
@@ -81,7 +89,7 @@ pub struct Options {
 
 impl Default for Options {
 	fn default() -> Self {
-		Options { cluster_radius: 70.0, max_droppers: 8, max_object_sources: 6, max_vendors: 4 }
+		Options { cluster_radius: 70.0, max_droppers: 8, max_share_droppers: 60, max_object_sources: 6, max_vendors: 4 }
 	}
 }
 
@@ -117,6 +125,11 @@ pub struct Stats {
 	pub clusters: usize,
 	pub lua_bytes: usize,
 	pub memory_bytes: usize,
+	/// quests with an objective line that other creatures count for (the `credit` field), and those lines
+	pub credit_quests: usize,
+	pub credit_lines: usize,
+	/// items with more NPC drop sources than `max_droppers`: the extras tie for the best chance
+	pub tied_items: usize,
 }
 
 pub struct Output {
@@ -244,7 +257,12 @@ fn test_creature(npcs: &V, id: f64) -> bool {
 }
 
 /// Sorted top-N sources from { "<id>": chance } (ties by id), the ones `keep` takes.
-fn top_sources(drops: &V, cap: usize, keep: impl Fn(f64) -> bool) -> Vec<(f64, f64)> {
+/// The share of the best drop chance that keeps a source past the cap (the planner's Own.DROP_SHARE, Engine.lua).
+const DROP_SHARE: f64 = 0.5;
+
+/// The best sources first: `cap` of them, and past that every one whose chance is DROP_SHARE of the best or more, up to
+/// `max_total`.
+fn top_sources(drops: &V, cap: usize, max_total: usize, keep: impl Fn(f64) -> bool) -> Vec<(f64, f64)> {
 	let mut out: Vec<(f64, f64)> = if drops.is_object() {
 		drops.entries().into_iter().map(|(k, c)| (forge_guide::js::str_to_num(&k), round_chance(c.num()))).filter(|(id, _)| id.is_finite() && keep(*id)).collect()
 	} else {
@@ -257,7 +275,9 @@ fn top_sources(drops: &V, cap: usize, keep: impl Fn(f64) -> bool) -> Vec<(f64, f
 		}
 		a.0.partial_cmp(&b.0).unwrap()
 	});
-	out.truncate(cap);
+	let top = out.first().map_or(0.0, |s| s.1);
+	let shared = out.iter().take_while(|s| s.1 >= top * DROP_SHARE).count();
+	out.truncate(cap.max(shared.min(max_total)));
 	out
 }
 
@@ -344,6 +364,7 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 
 		let mut objectives = Vec::new();
 		let mut events = Vec::new();
+		let mut credit: Vec<f64> = Vec::new();
 		let objs = q.get("objectives");
 		for ob in if objs.is_arr() { objs.items() } else { Vec::new() } {
 			let kind = match ob.get("type").as_str() {
@@ -371,6 +392,17 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 			}
 			let Some(oid) = finite(&ob.get("id")) else { continue };
 			objectives.extend([Val::Num(kind as f64), Val::Num(oid), num_or_nil(&ob.get("count"))]);
+			// The other creatures that count for a kill line, with the line's place: one list per line, read
+			// through QuestDB.ObjectiveNpcs.
+			if kind == 1 {
+				let line = (objectives.len() / 3) as f64;
+				for extra in list(&ob.get("credit")) {
+					if extra != oid && extra > 0.0 && !credit.chunks(2).any(|p| p[0] == line && p[1] == extra) {
+						credit.extend([line, extra]);
+						want_npc.insert(extra as i64);
+					}
+				}
+			}
 			match kind {
 				1 | 5 => want_npc.insert(oid as i64),
 				2 => want_item.insert(oid as i64),
@@ -437,6 +469,7 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 					_ => Val::Nil,
 				},
 				one_or_list(&list(&q.get("doneBy")).into_iter().filter(|p| has_quest(*p)).collect::<Vec<f64>>()),
+				if credit.is_empty() { Val::Nil } else { Val::List(credit.iter().map(|n| Val::Num(*n)).collect()) },
 			],
 		);
 	}
@@ -449,8 +482,8 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 			warnings.push(format!("item {id} referenced by a quest is missing from items.json"));
 			continue;
 		}
-		let droppers = top_sources(&field(&it, "drops", "npc"), o.max_droppers, |n| !test_creature(&npcs, n));
-		let obj_sources = top_sources(&field(&it, "drops", "object"), o.max_object_sources, |_| true);
+		let droppers = top_sources(&field(&it, "drops", "npc"), o.max_droppers, o.max_share_droppers, |n| !test_creature(&npcs, n));
+		let obj_sources = top_sources(&field(&it, "drops", "object"), o.max_object_sources, o.max_object_sources, |_| true);
 		let mut vendors = list(&it.get("vendors"));
 		vendors.sort_by(|a, b| a.partial_cmp(b).unwrap());
 		vendors.truncate(o.max_vendors);
@@ -565,6 +598,25 @@ pub fn build(data_dir: &Path, root: &Path, o: &Options) -> Result<Output, String
 		clusters: cluster_count,
 		lua_bytes,
 		memory_bytes: estimate_memory(&db),
+		credit_quests: db.quests.values().filter(|r| matches!(r.get(21), Some(Val::List(_)))).count(),
+		credit_lines: db
+			.quests
+			.values()
+			.map(|r| match r.get(21) {
+				Some(Val::List(l)) => l
+					.chunks(2)
+					.map(|p| p[0].clone())
+					.fold(Vec::<Val>::new(), |mut seen, n| {
+						if !seen.contains(&n) {
+							seen.push(n);
+						}
+						seen
+					})
+					.len(),
+				_ => 0,
+			})
+			.sum(),
+		tied_items: db.items.values().filter(|r| matches!(r.get(1), Some(Val::Num(n)) if *n as usize > o.max_droppers)).count(),
 	};
 	Ok(Output { db, files, stats, warnings })
 }
@@ -695,7 +747,7 @@ fn emit_files(db: &Db, meta: &V, root: &Path) -> Vec<(String, String)> {
 	frame.push("\t} })".into());
 	frame.push("end".into());
 	files.push(("MapFrames.lua".into(), frame.join("\n") + "\n"));
-	files.push(("Quests.lua".into(), data_file("quests", &db.quests, "title, level, minLevel, races, classes, faction, start, finish, startItem, pre (one of), excl, objectives, zone, events, skill, holiday, preAll (every one), raceHigh, items (handed over), limit (seconds), doneBy")));
+	files.push(("Quests.lua".into(), data_file("quests", &db.quests, "title, level, minLevel, races, classes, faction, start, finish, startItem, pre (one of), excl, objectives, zone, events, skill, holiday, preAll (every one), raceHigh, items (handed over), limit (seconds), doneBy, credit (flat pairs: objective line, another creature that counts for it)")));
 	files.push(("Npcs.lua".into(), data_file("npcs", &db.npcs, "name, then per map: uiMapID, frame (0 Era, 1 live), cluster count, x, y, radius (yd) per cluster")));
 	files.push(("Objects.lua".into(), data_file("objects", &db.objects, "name, then per map: uiMapID, frame (0 Era, 1 live), cluster count, x, y, radius (yd) per cluster")));
 	files.push(("Items.lua".into(), data_file("items", &db.items, "name, NPC source count, (npc, chance)..., object source count, (object, chance)..., vendors...")));

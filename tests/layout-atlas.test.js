@@ -1740,9 +1740,10 @@ emit({ rows = rows, twos = twos })`,
 });
 
 // The header row under Atlas as the window narrows: the title is cut short
-// down to 80 px, then the step count loses its arrows, then it shows the
-// number alone, and only then does the title go.
-test('under Atlas a narrow window keeps the title: arrows go, then the total, then the title', () => {
+// down to 80 px, then the step count loses its Next arrow, then it shows the
+// number alone, and only then does the title go. The Previous step button
+// stays at every width: it is the only way back from a wrong step.
+test('under Atlas a narrow window keeps the title: Next goes, then the total, then the title; Previous stays', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
 		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
@@ -1763,10 +1764,10 @@ local function read(w)
 	for _, b in ipairs({ nav.Menu, nav.Report, nav.Nearby, nav.AllSteps, nav.Skip }) do
 		if b:IsShown() then right = right + b:GetWidth() end
 	end
-	return { w = w, right = right, title = nav.Title:IsShown() and true or false, tw = nav.Title:GetWidth(), sw = nav.Steps:GetWidth(), count = nav.Steps.Count:GetText(), arrows = nav.Prev:IsShown() and nav.Next:IsShown() and true or false }
+	return { w = w, right = right, title = nav.Title:IsShown() and true or false, tw = nav.Title:GetWidth(), sw = nav.Steps:GetWidth(), count = nav.Steps.Count:GetText(), arrows = nav.Prev:IsShown() and nav.Next:IsShown() and true or false, prev = nav.Prev:IsShown() and true or false }
 end
 local out = {}
-for _, w in ipairs({ 900, 590, 340, 300, 270, 200 }) do out[tostring(w)] = read(w) end
+for _, w in ipairs({ 900, 590, 340, 320, 300, 270, 200 }) do out[tostring(w)] = read(w) end
 out.back = read(900)
 emit(out)`,
 	}).emitted;
@@ -1782,17 +1783,46 @@ emit(out)`,
 		assert.ok(fits(r), `${w}: the title does not meet the step count`);
 	}
 	assert.equal(out['590'].arrows, true, 'room enough for the arrows at 590');
-	assert.equal(out['300'].arrows, false, 'no arrows when the title would go under 80');
-	assert.equal(out['300'].count, '108 / 121');
+	assert.equal(out['320'].arrows, false, 'no Next arrow when the title would go under 80');
+	assert.equal(out['320'].count, '108 / 121');
+	assert.equal(out['320'].title, true);
+	assert.ok(fits(out['320']) && out['320'].tw >= 80);
+	assert.equal(out['300'].arrows, false);
+	assert.equal(out['300'].count, '108', 'then the number alone');
 	assert.equal(out['300'].title, true);
 	assert.ok(fits(out['300']) && out['300'].tw >= 80);
-	assert.equal(out['270'].arrows, false);
-	assert.equal(out['270'].count, '108', 'then the number alone');
-	assert.equal(out['270'].title, true);
-	assert.ok(fits(out['270']) && out['270'].tw >= 80);
-	assert.equal(out['200'].title, false, 'only then the title goes');
+	assert.equal(out['270'].title, false, 'only then the title goes, Previous still shows');
+	assert.equal(out['270'].count, '108');
+	assert.equal(out['200'].title, false);
 	assert.equal(out['200'].count, '108');
+	for (const w of ['900', '590', '340', '300', '270', '200']) {
+		const r = out[w];
+		assert.equal(r.prev, true, `${w}: the Previous step button shows`);
+		assert.ok(r.sw >= 24 + 8, `${w}: the step box has room for it (${r.sw})`);
+	}
 	assert.deepEqual(out.back, out['900'], 'widening again gives everything back');
+});
+
+// The same in Polestar's own header: Previous step shows at narrow widths too.
+test("in Polestar's own header the Previous step button shows at every width", () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		addons: ['Polestar', own(SKIN_ATLAS, LAYOUT_ATLAS)],
+		script: `${GUIDE}
+local T, GF = Polestar.Theme, Polestar.UI.GuideFrame
+Polestar.Set("ui.shown", true)
+local nav = T.GuideParts().nav
+local out = {}
+for _, w in ipairs({ 900, 340, 270, 200 }) do
+	GF.frame:SetWidth(w)
+	nav:SetWidth(w)
+	GF.Render()
+	GF.Layout()
+	out[tostring(w)] = nav.Prev:IsShown() and true or false
+end
+emit(out)`,
+	}).emitted;
+	for (const w of ['900', '340', '270', '200']) assert.equal(out[w], true, `${w}: Previous step shows`);
 });
 
 // Atlas moves a goal's count to a column at the row's right edge; an optional

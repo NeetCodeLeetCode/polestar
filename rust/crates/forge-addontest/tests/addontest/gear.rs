@@ -230,6 +230,35 @@ fn one_school_s_spell_damage_counts_at_its_school_weight() {
 	assert!((holy - 12.54).abs() < 1e-9, "the +20 Holy Spell Damage counts: {holy}");
 }
 
+// The Forever client words a school's spell damage without "SPELL": an "of Holy Wrath" item lists
+// ITEM_MOD_HOLY_DAMAGE_DONE_SHORT (checked in game; #5334). Both wordings, and the short one the
+// compare tooltip uses, count at the school's weight.
+#[test]
+fn one_school_s_spell_damage_counts_in_every_wording_the_client_uses() {
+	let out = run(
+		r#"
+		local schools = { "ARCANE", "FIRE", "FROST", "HOLY", "NATURE", "SHADOW" }
+		local tails = { "_SPELL_DAMAGE_DONE_SHORT", "_DAMAGE_DONE_SHORT", "_DAMAGE_SHORT" }
+		local n = 7830
+		for _, tail in ipairs(tails) do
+			for _, s in ipairs(schools) do
+				n = n + 1
+				local link = "item:" .. n
+				g.defineItem(link, { equipLoc = "INVTYPE_CLOAK", classID = 4, subclassID = 1,
+					stats = { RESISTANCE0_NAME = 20, ["ITEM_MOD_" .. s .. tail] = 10 } })
+				emit(G.GetItemInfo(link).stats)
+			end
+		end
+	"#,
+		Opts::default(),
+	);
+	let schools = ["spArcane", "spFire", "spFrost", "spHoly", "spNature", "spShadow"];
+	assert_eq!(out.len(), 18);
+	for (i, stats) in out.iter().enumerate() {
+		assert_eq!(*stats, json!({ "armor": 20, schools[i % 6]: 10 }), "wording {} school {}", i / 6, i % 6);
+	}
+}
+
 #[test]
 fn the_class_weight_table_nine_classes_three_specs_each_known_stat_keys_sane_priorities() {
 	let out = run(r#"emit({ classes = G.CLASSES, weights = G.WEIGHTS, keys = G.STAT_KEYS, prof = G.PROFICIENCY })"#, Opts::default());

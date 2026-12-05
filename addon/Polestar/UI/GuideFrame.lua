@@ -3959,7 +3959,7 @@ GF.Part(function(GF)
 
 	local function draggable(frame)
 		if not GF.live then return frame end
-		ns.DragWindow(frame, F, { locked = function() return ns.Get("ui.locked") end, onStop = function() GF.DragStop() end })
+		GF.DragZone(frame, true)
 		return hoverable(frame)
 	end
 
@@ -3998,6 +3998,8 @@ GF.Part(function(GF)
 		Theme.Skin(F, "window")
 		F:SetScript("OnEnter", function() GF.HoverIn() end)
 		GF.frame = F
+		-- The blank of the body moves the window too (fork.dragAnywhere; GF.DragZone).
+		GF.DragZone(F)
 
 		-- The night-sky band behind the tab strip and navigator (standard style).
 		band = Theme.Band(F, "BACKGROUND", -5)
