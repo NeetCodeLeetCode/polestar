@@ -469,9 +469,9 @@ end
 
 /// An evening on the real slice: the arrow player plays the shipped guide from the start with the whole addon and the
 /// golden Codex, through deaths, walks away and abandoned quests, for each mode.
-fn evening(c: &(&'static str, &'static str, &'static str, &'static str, u32, &'static str), seed: u64, mode: &str) -> Value {
+fn evening(c: &(&'static str, &'static str, &'static str, &'static str, u32, &'static str), seed: u64, mode: &str, kinds: &[&str]) -> Value {
 	let secs = forge_addontest::scenario::scale(3600);
-	let mut s = engine_scenarios::seeded(c, seed, secs, &["die", "wander", "afk", "abandon", "level", "level"]);
+	let mut s = engine_scenarios::seeded(c, seed, secs, kinds);
 	s.codex = Some(PACK.with(|p| p.stub_lua.clone()));
 	s.lua = format!("{PICKS}\n{SLICE_EDGE}\n{}\n{FLOW}", forge_addontest::scenario::SCENARIO.as_str());
 	match mode {
@@ -528,6 +528,13 @@ const EVENING_CHARS: &[(&str, &str, &str, &str, u32, &str)] = &[
 	("human-rogue-15-elwynn", "Alliance", "Human", "ROGUE", 15, "forever/alliance/human/01-elwynn-forest"),
 ];
 
+/// What happens in an evening: deaths, walks away, time away from the keyboard, abandoned quests, level jumps.
+const EVENING_KINDS: &[&str] = &["die", "wander", "afk", "abandon", "level", "level"];
+
+/// The player's own acts: a new zone (the guide is placed again), a look at the next or the previous step, and a death
+/// and a walk away between them, as in the user's Desolace report of 2026-12-05.
+const CLICK_KINDS: &[&str] = &["zone", "zone", "next", "prev", "die", "wander"];
+
 /// Autopilot, Hardcore or not, earns at least this share of the plain guide's XP a minute from the route (the XP of a
 /// level jump left out) in the same evening. Below 1:
 /// one choice sends a run down another path, so an evening can lose a little (docs/BENCH.md, "Read the table").
@@ -545,7 +552,7 @@ fn evenings_on_real_data_pick_only_what_the_character_can_take_and_never_stick()
 			}
 			let mut plain = 0.0;
 			for mode in ["guide", "autopilot", "hardcore"] {
-				let m = evening(c, seed as u64, mode);
+				let m = evening(c, seed as u64, mode, EVENING_KINDS);
 				let rate = m["routeXpPerMin"].as_f64().unwrap_or(0.0);
 				let mut faults = evening_faults(c.0, c.1, mode, &m, &o);
 				if mode == "guide" {
@@ -562,6 +569,39 @@ fn evenings_on_real_data_pick_only_what_the_character_can_take_and_never_stick()
 					m["extra"]["picks"].as_array().map_or(0, Vec::len),
 					m["extra"]["why"]
 				);
+				hunt.seed(&format!("{} {mode} seed {seed}", c.0), &faults);
+			}
+		}
+	}
+	hunt.finish();
+}
+
+/// Evenings with a new zone every few minutes and the player's Next and Prev: on the real guides and data, the arrow does
+/// not turn back and forth (at most one reversal), no rule breaks, the player never sticks, and Autopilot earns what
+/// it earns in a calm evening (the same bar as `evenings_on_real_data_...`). One seed in CI (3 minutes); SCENARIO_SEEDS plays more.
+#[test]
+fn evenings_with_new_zones_and_step_looks_keep_the_arrow_steady() {
+	let mut hunt = forge_addontest::scenario::Hunt::default();
+	let o = Oracle::new();
+	for seed in forge_addontest::scenario::seeds(1) {
+		for c in EVENING_CHARS {
+			if std::env::var("SCENARIO_ONLY").is_ok_and(|only| !c.0.contains(only.trim())) {
+				continue;
+			}
+			let mut plain = 0.0;
+			for mode in ["guide", "autopilot"] {
+				let m = evening(c, seed as u64, mode, CLICK_KINDS);
+				let rate = m["routeXpPerMin"].as_f64().unwrap_or(0.0);
+				let mut faults = evening_faults(c.0, c.1, mode, &m, &o);
+				if m["reversals"].as_f64().unwrap_or(0.0) > 1.0 {
+					faults.push(format!("{} {mode}: {} arrow reversals {:?}", c.0, m["reversals"], m["reversalLog"]));
+				}
+				if mode == "guide" {
+					plain = rate;
+				} else if rate < plain * SCORE {
+					faults.push(format!("{} {mode}: {rate:.0} XP a minute, under {SCORE} times the plain guide's {plain:.0}", c.0));
+				}
+				eprintln!("{} {mode} seed {seed}: {rate:.0} XP a minute, {} reversals, {} step looks", c.0, m["reversals"], m["stepLooks"]);
 				hunt.seed(&format!("{} {mode} seed {seed}", c.0), &faults);
 			}
 		}

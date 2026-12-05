@@ -151,6 +151,8 @@ function ARROW.run(o)
 	-- SIM_PASS_NEAR=<yards> measures the passes at another distance.
 	local PASS_NEAR, PASS_CELL = tonumber(os and os.getenv and os.getenv("SIM_PASS_NEAR") or "") or 50, 100
 	local PASS_SPAN = math.ceil(PASS_NEAR / PASS_CELL)
+	-- SIM_SLOW_FACTOR=<n>: what a slow quest costs, in times its work (3 by default, an assumption: docs/SIM-TIME.md).
+	local SLOW_TIMES = tonumber(os and os.getenv and os.getenv("SIM_SLOW_FACTOR") or "") or SLOW_FACTOR or 3
 	local cells = {}
 	local atNpc = {} -- npc -> { { step, goal index, goal }, ... }: the open guide's accepts and hand-ins at that NPC
 	local function cellKey(c, a, b) return c .. ":" .. math.floor(a / PASS_CELL) .. ":" .. math.floor(b / PASS_CELL) end
@@ -521,7 +523,7 @@ function ARROW.run(o)
 			-- A quest of the slow list pays its price here too: slow respawns and rare drops cost a multiple of the time.
 			local List = Polestar.SlowQuestList
 			local why = q and List and List.Slow(q)
-			if why == "slow-respawn" or why == "low-drop" then spend(secs * ((SLOW_FACTOR or 3) - 1), "work", "work.slow") end
+			if why == "slow-respawn" or why == "low-drop" then spend(secs * (SLOW_TIMES - 1), "work", "work.slow") end
 			m.kills = m.kills + kills
 			gain(mobXp(tonumber(goal.lvl) or mobLv, kills))
 			if goal.item and t == "collect" then w.addItem(goal.item, n) end
@@ -616,6 +618,7 @@ function ARROW.run(o)
 	table.sort(events, function(x, y) return x.at < y.at end)
 	local nextEvent = 1
 	local EVENTS = {}
+	local looked = false -- the player looked at another step (next, prev): the arrow's change is theirs, not a reversal
 	function EVENTS.die(ev)
 		-- Killed: a ghost at the graveyard `yards` away, runs back to the corpse, lives again. The arrow is the corpse's.
 		local cx, ca, cb = here()
@@ -686,6 +689,24 @@ function ARROW.run(o)
 		end
 	end
 	function EVENTS.set(ev) Polestar.Set(ev.key, ev.value); tick(1, "event.other") end
+	-- The player enters a new zone (a border, a flight's landing, a loading screen): the addon places the open guide again
+	-- when the quest log changed since (Own.placeIfMoved). A real evening has dozens; the flip-flop of 2026-12-05 came from one.
+	function EVENTS.zone(ev)
+		stub.fire("ZONE_CHANGED_NEW_AREA")
+		tick(ev.gap or 0.6, "event.other")
+	end
+	-- The player's own look at the next or the previous step (the guide window's arrows). The arrow may change because of it
+	-- and the change is the player's, so the reversal count starts over (before/last are reset in the loop below).
+	function EVENTS.next(ev) E.Next(); tick(0.6, "event.other"); m.stepLooks = (m.stepLooks or 0) + 1; looked = true end
+	function EVENTS.prev(ev) E.Prev(); tick(0.6, "event.other"); m.stepLooks = (m.stepLooks or 0) + 1; looked = true end
+	-- The player goes back to the live step after a look (the step on screen is the live one again), as a player who looked at a
+	-- later step and did not want it. Without it a look at a step the sim cannot do (no quest for it yet) holds the sim for good.
+	function EVENTS.live(ev)
+		local live = E.GetLiveStep()
+		if live then E.Goto(live) end
+		tick(0.6, "event.other")
+		looked = true
+	end
 	function EVENTS.recalibrate(ev) for _ = 1, ev.n or 1 do E.Recalibrate(); tick(ev.gap or 0.3, "event.other") end end
 	function EVENTS.level(ev)
 		-- The XP an event gave, not the route (m.eventXp): a score of the route leaves it out (realworld.rs).
@@ -846,6 +867,7 @@ function ARROW.run(o)
 			m.events[#m.events + 1] = ev.kind .. "@" .. math.floor(now)
 			EVENTS[ev.kind](ev)
 		end
+		if looked then before, last, looked = nil, nil, false end
 		local g = E.GetGuide()
 		if not g then m.left = "no guide"; break end
 		-- oneGuide: play the opening guide to its end and stop where the next guide loads (a guide against its own change).

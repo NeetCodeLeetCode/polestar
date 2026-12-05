@@ -23013,6 +23013,16 @@ end
 function Own.view(s)
 	if not s or (computed and s == computed) then
 		pin, pinDone = nil, nil
+		-- The reorder's record of the step it shows goes with the view: a Prev, Next or Goto that lands on the live step, or a
+		-- skip, cleared the view and left the reorder believing it still showed its step, so it never took it again (the same
+		-- fault as Own.resetView's, from the player's own look: the scenario rule reorder-view-holds). The step rests until the
+		-- live step changes, as after a walk away: the player went back on purpose. The reorder's own hand-backs clear
+		-- its record first, so they find nothing here.
+		local st = guide and Own.orderStates[guide]
+		if st and st.pin then
+			st.why = "you went back to the live step"
+			Own.orderRelease(true)
+		end
 	else
 		pin, pinDone = s, stepDone(s)
 	end
@@ -23480,12 +23490,13 @@ end
 -- Own.placeAgain, Engine.UndoPlacement and the reset of a placement). The view and the step the reorder shows
 -- (Own.orderOf().pin) are one fact: clearing the view alone left the reorder believing it still showed its step, so it
 -- never took it again and the arrow went back to the live step and stayed (the routing report of 2026-12-05,
--- Desolace: guide step 39, 43, 39 after a zone event). With `keepHeld` (a placement in play, Own.placeIfMoved) the step the
--- reorder shows stays on screen: nothing the placement works out says it was wrong, and the evaluation drops it if it
--- is done or no longer shown. Without it (the player's own Sync, Undo or Reset) the view and the reorder's step go together.
+-- Desolace: guide step 39, 43, 39 after a zone event). With `keepHeld` (a placement in play, Own.placeIfMoved) the step on
+-- screen stays, the reorder's or the player's own look: nothing the placement works out says it was wrong, and the
+-- evaluation drops it if it is done or no longer shown. Without it (the player's own Sync, Undo or Reset) the view and the reorder's step go together.
 function Own.resetView(keepHeld)
 	local st = guide and Own.orderStates[guide]
-	local held = keepHeld and st and st.pin
+	-- The step on screen stays whoever chose it: the reorder's (its record) or the player's own look (Next, Prev, Goto).
+	local held = keepHeld and ((st and st.pin) or pin)
 	if held then
 		Own.view(held)
 	else
