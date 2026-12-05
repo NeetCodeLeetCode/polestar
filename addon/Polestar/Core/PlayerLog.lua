@@ -73,10 +73,24 @@ end
 
 local function listedText(l) return l and ("%s lists it at guide step %s"):format(tostring(l.guide), tostring(l.step)) or nil end
 
+-- The route's answer to "does it plan quest q" (RoutePlan.Planned: the one reader), as the verdicts read it: true, "unknown" when
+-- the route cannot say (no guide, a choice to make, a guide not loaded) or false. "Off the guide" is claimed only for false.
+local function plannedWord(f)
+	if f.planned == true then return "planned" end
+	if f.planned == "unknown" then return "unknown" end
+	return "off"
+end
+
+local PLANNED_TEXT = "the route plans it (a guide of the route takes it, works it or hands it in), so taking it now is your choice and the route keeps it"
+local UNKNOWN_TEXT = "the route cannot say whether it plans it (no guide is open, a choice is still to make or a guide is not loaded), so it is no fault of the addon"
+
 local function acceptVerdict(f)
 	local head = ("quest %s entered the log and Polestar's auto-accept did not take it (you took it by hand, or an item or the game started it)"):format(tostring(f.quest))
 	if f.wanted then return "plan", head .. ". The guide takes this quest now." end
 	if f.listed then return "choice", ("%s. It is not due yet: %s. Taking it early is your choice, and the route keeps it."):format(head, listedText(f.listed)) end
+	local word = plannedWord(f)
+	if word == "planned" then return "choice", ("%s. Not due yet: %s."):format(head, PLANNED_TEXT) end
+	if word == "unknown" then return "view", ("%s. %s."):format(head, UNKNOWN_TEXT) end
 	return "off", ("%s. Off the guide: no open guide takes this quest, so this is not an addon fault%s."):format(
 		head, f.why and (". Auto-accept would have said: " .. f.why) or "")
 end
@@ -84,6 +98,9 @@ end
 local function abandonVerdict(f)
 	local head = ("quest %s left the log with no hand-in (you abandoned it, or a timed quest failed)"):format(tostring(f.quest))
 	if f.listed then return "choice", ("%s. %s, so the guide may offer it again."):format(head, listedText(f.listed)) end
+	local word = plannedWord(f)
+	if word == "planned" then return "choice", ("%s. %s."):format(head, (PLANNED_TEXT:gsub("^the route plans it", "The route still plans it"))) end
+	if word == "unknown" then return "view", ("%s. %s."):format(head, UNKNOWN_TEXT) end
 	return "off", head .. ". No open guide lists it."
 end
 
@@ -205,6 +222,14 @@ local function listedFor(q)
 	return E and E.GuidesListing and E.GuidesListing(q) or nil
 end
 
+-- RoutePlan.Planned(q) as a fact: true, false, or "unknown" when the route cannot say.
+local function plannedFor(q)
+	local P = ns.RoutePlan
+	local p = P and P.Planned and P.Planned(q)
+	if p == nil then return "unknown" end
+	return p
+end
+
 -- Wraps target[name] so the action is noted after it ran: `facts(E, from, result, ...)` -> facts or nil (nil notes nothing).
 -- `from` is the step on screen before. Each call keeps the target's own results. Wrapped where the Engine is loaded.
 -- One hand action is one entry: a mover that another mover calls (Recalibrate skipping ahead) notes nothing of its own.
@@ -264,7 +289,7 @@ end
 function PL.AcceptFacts(q)
 	local E = ns.Engine
 	local wanted = E.WantsQuest and E.WantsQuest("accept", q) or false
-	return { quest = q, wanted = wanted, listed = not wanted and listedFor(q) or nil,
+	return { quest = q, wanted = wanted, listed = not wanted and listedFor(q) or nil, planned = not wanted and plannedFor(q) or nil,
 		why = not wanted and E.AcceptRefusal and E.AcceptRefusal(q) or nil }
 end
 
@@ -287,7 +312,7 @@ ns.RegisterEvent("QUEST_REMOVED", function(...)
 	if not (q and PL.On()) then return end
 	local t = turned[q]
 	if t and now() - t <= PL.AUTO_SECS then return end
-	PL.Note("abandon", { quest = q, listed = listedFor(q) }, { who = "click" })
+	PL.Note("abandon", { quest = q, listed = listedFor(q), planned = plannedFor(q) }, { who = "click" })
 end)
 
 -- A guide the player opened: the route's own next guide is what the guide before it hands off to.
