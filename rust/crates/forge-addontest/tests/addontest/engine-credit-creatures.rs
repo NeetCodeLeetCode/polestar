@@ -3,9 +3,9 @@
 //! Polestar marked only the Aged Kodo, and its routing report's shared-work line named the Aged Kodo alone. Real Core
 //! manifest, stub world, a quest database built from the fixture plus one quest whose line credits three creatures.
 
-use forge_addontest::questdb::{build_db, data_with, QuestDb};
-use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
-use serde_json::{json, Value};
+use forge_addontest::questdb::{QuestDb, build_db, data_with};
+use forge_addontest::{Addon, RunAddon, TEST_PACK, TEST_SOURCE, emitted};
+use serde_json::{Value, json};
 
 const WORLD: &str = r#"
 local w = stub.world
@@ -25,6 +25,8 @@ Polestar.RegisterGuide({
 			{ t = "use", item = 13892, itemName = "Kodo Kombobulator", map = 1429, x = 45, y = 30, fromNpcs = { { npc = 6, npcName = "Kobold Vermin" }, { npc = 40, npcName = "Kobold Miner" }, { npc = 299, npcName = "Young Wolf" } } },
 			{ t = "talk", quest = 5561, oi = 1, npc = 6, npcName = "Kobold Vermin", map = 1429, x = 60, y = 60 },
 		} },
+		{ title = "Ears", goals = { { t = "collect", item = 750, itemName = "Tough Wolf Meat", quest = 1366, oi = 1, count = 15, map = 1429, x = 45, y = 30,
+			fromNpcs = { { npc = 40, npcName = "Kobold Miner" }, { npc = 299, npcName = "Young Wolf" } } } } },
 		{ title = "End", goals = { { t = "level", level = 6 } } },
 	},
 })
@@ -88,11 +90,54 @@ fn a_line_for_a_credited_objective_shows_at_any_of_its_creatures() {
 	assert_eq!(out[0], json!("-4:556101"), "the line beside the wolves");
 }
 
-// Without the credit list the line has only its target's camp: the player stands too far from it for a line (the report
-// of 2026-12-05 was this case: only the first creature of three counted).
+// A pack built before the credit field (the shipped one) lists the line's first creature only. The loaded guide names the
+// others (the use goal's `fromNpcs`), and the database reads them from it, so the line still stands at every creature.
 #[test]
-fn without_the_credit_list_only_the_first_creatures_camp_counts() {
+fn a_pack_without_the_credit_list_reads_the_creatures_from_the_guide() {
 	let db = roundup(false);
-	let out = run(&db, &format!("{SETUP}\nlocal out = {{}}\nfor _, v in ipairs(E.GetWhileHereList()) do out[#out + 1] = v.step .. \":\" .. v.index end\nemit(table.concat(out, \" \"))"));
-	assert_eq!(out[0], json!(""));
+	let out = run(
+		&db,
+		&format!(
+			"{SETUP}\nlocal out = {{}}\nfor _, v in ipairs(E.GetWhileHereList()) do out[#out + 1] = v.step .. \":\" .. v.index end\nemit(table.concat(out, \" \"))\nemit(Polestar.QuestDB.ObjectiveNpcs(5561, 1))"
+		),
+	);
+	assert_eq!(out[0], json!("-4:556101"), "the line beside the wolves");
+	assert_eq!(out[1], json!([6, 40, 299]), "the pack's target first, then the guide's creatures");
+}
+
+// Nameplates, the skull and the quest tracker read the same list: the Young Wolf and the Kobold Miner count though the pack
+// names only the Kobold Vermin.
+#[test]
+fn the_quest_marks_read_the_guides_creatures_when_the_pack_has_one_target() {
+	let db = roundup(false);
+	let out = run(
+		&db,
+		&format!("{SETUP}\nlocal Q = Polestar.QuestDB\nemit({{ Q.ObjectivesForNpc(6) ~= nil, Q.ObjectivesForNpc(40) ~= nil, Q.ObjectivesForNpc(299) ~= nil, Q.ObjectivesForNpc(196) ~= nil }})"),
+	);
+	assert_eq!(out[0], json!([true, true, true, false]));
+}
+
+// Centaur Bounty: the pack keeps the eight best droppers of the Centaur Ear (here the Kobold Vermin alone), and the guide's
+// collect goal names the tribe the route works. That tribe gets the loot mark too.
+#[test]
+fn an_item_line_marks_the_creatures_the_guide_names_beside_the_packs_droppers() {
+	let data = data_with(|files| {
+		files.get_mut("quests.json").unwrap()["1366"] = json!({
+			"id": 1366, "title": "Centaur Bounty", "level": 5, "minLevel": 1, "races": null, "classes": null,
+			"start": { "npc": [197], "object": [], "item": [] }, "end": { "npc": [197], "object": [] },
+			"pre": [], "excl": [], "next": null,
+			"objectives": [{ "type": "item", "id": 750, "count": 15, "text": "Tough Wolf Meat" }],
+			"objectiveText": "", "zone": 1429, "xp": null, "skill": null, "event": null, "source": ["fixture"]
+		});
+	});
+	let db = build_db(data.path());
+	let script = r#"
+stub.world.titles[1366] = "Centaur Bounty"
+stub.world.accept(1366, { { text = "Tough Wolf Meat: 0/15", type = "item", required = 15 } })
+stub.advance(0.6)
+local Q = Polestar.QuestDB
+emit({ Q.ItemExtraNpcs(1366, 1), Q.ObjectivesForNpc(40) ~= nil, Q.ObjectivesForNpc(299) ~= nil, Q.ObjectivesForNpc(196) ~= nil })
+"#;
+	let out = run(&db, script);
+	assert_eq!(out[0], json!([[40, 299], true, true, false]));
 }

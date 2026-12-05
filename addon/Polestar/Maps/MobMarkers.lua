@@ -203,6 +203,13 @@ end
 -- its object. { { oi, label, drop = item name or nil, npcs = { { kind, id }, ... } }, ... }
 -- A source in two objectives stays in the first, so it gets one marker. Objectives the quest log shows
 -- finished are left out; so are drops inside a dungeon.
+-- The creatures the loaded guide names for a quest's objective (Engine.GuideLineNpcs: Centaur Bounty's Magram centaurs, the
+-- Codex keeps ten droppers and a world line, #1614), added to a group's own.
+local function guideNpcs(qid, oi)
+	local E = ns.Engine
+	return E and E.GuideLineNpcs and E.GuideLineNpcs(qid, oi) or {}
+end
+
 local function questGroups(qid)
 	local C = ns.Codex
 	local q = C.Quest(qid)
@@ -221,7 +228,11 @@ local function questGroups(qid)
 	for oi, o in ipairs(q and q.objectives or {}) do
 		if o.type == "kill" and o.id then
 			local name = C.Name("npc", o.id) or o.text or ""
-			if not objectiveDone(objs, oi, name) then group(oi, name, nil, C.KillNpcs(o)) end
+			if not objectiveDone(objs, oi, name) then
+				local npcs = C.KillNpcs(o)
+				for _, id in ipairs(guideNpcs(qid, oi)) do npcs[#npcs + 1] = id end
+				group(oi, name, nil, npcs)
+			end
 		elseif o.type == "object" and o.id then
 			local name = C.Name("object", o.id) or o.text or ""
 			if not objectiveDone(objs, oi, name) then group(oi, name, nil, nil, { o.id }) end
@@ -234,6 +245,7 @@ local function questGroups(qid)
 					if s.type == "drop" and s.npc and not s.instance then npcs[#npcs + 1] = s.npc
 					elseif s.type == "object" and s.object then objects[#objects + 1] = s.object end
 				end
+				for _, id in ipairs(guideNpcs(qid, oi)) do npcs[#npcs + 1] = id end
 				group(oi, name, name, npcs, objects)
 			end
 		end

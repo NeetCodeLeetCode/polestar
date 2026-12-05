@@ -16825,6 +16825,68 @@ function Own.hereShown()
 	return shown
 end
 
+-- The creatures the loaded guide's goals name for a quest's line (fork): a goal's own `npc` (a kill) and its `fromNpcs` (the
+-- creatures a use works on, the sources a collect drops from: Kodo Roundup's three kodos, Centaur Bounty's Magram
+-- centaurs), for the line the goal counts (`quest`, `oi`), or for a `use` goal with no quest, the line of the next goal of its
+-- step that has one. The quest database reads it (QuestDB.LineNpcs) beside its own list, so a pack that kept one target or
+-- eight droppers still marks every creature the guide works. Kept per loaded guide.
+-- -> { ids } | nil (shared, do not change it)
+Own.lineIndex, Own.lineIndexOf = {}, false
+function Own.lineNpcIndex()
+	if Own.lineIndexOf == (guide or false) then return Own.lineIndex end
+	local idx = {}
+	Own.lineIndex, Own.lineIndexOf = idx, guide or false
+	for _, step in ipairs(guide and guide.steps or NONE) do
+		local goals = step.goals
+		for j = 1, #goals do
+			local goal = goals[j]
+			local t = goal.t
+			local list = (t == "kill" or t == "collect" or t == "use") and type(goal.fromNpcs) == "table" and goal.fromNpcs or nil
+			local own = t == "kill" and type(goal.npc) == "number" and goal.npc or nil
+			if list or own then
+				local q, oi = goal.quest, goal.oi
+				if not (q and oi) and t == "use" then
+					q, oi = nil, nil
+					for k = j + 1, #goals do
+						local later = goals[k]
+						if later.quest and later.oi then
+							q, oi = later.quest, later.oi
+							break
+						end
+					end
+				end
+				if q and oi then
+					local byQ = idx[q]
+					if not byQ then
+						byQ = {}
+						idx[q] = byQ
+					end
+					local ids = byQ[oi]
+					if not ids then
+						ids = {}
+						byQ[oi] = ids
+					end
+					local function add(id)
+						if type(id) ~= "number" then return end
+						for k = 1, #ids do
+							if ids[k] == id then return end
+						end
+						ids[#ids + 1] = id
+					end
+					add(own)
+					for _, e in ipairs(list or NONE) do add(type(e) == "table" and e.npc or e) end
+				end
+			end
+		end
+	end
+	return idx
+end
+
+function Engine.GuideLineNpcs(q, line)
+	local byQ = Own.lineNpcIndex()[q]
+	return byQ and byQ[line] or nil
+end
+
 -- The one rule for "which creatures count for this goal" (the creature a kill, a tame, an item used on a creature or the
 -- talk that counts a tamed one names, and every other creature its objective credits): Kodo Roundup counts an Aged, a Dying
 -- or an Ancient Kodo, so a goal that kept the first would mark, route and report on one of three (#1614). A kill goal's
@@ -16897,6 +16959,9 @@ function Own.hereNpcsOf(goal)
 		if type(r) == "table" then
 			for k = 1, (r[2] or 0) do add(r[1 + 2 * k]) end
 		end
+		-- The creatures the loaded guide names for the line (#1614).
+		local more = goal.quest and goal.oi and QD and QD.ItemExtraNpcs and QD.ItemExtraNpcs(goal.quest, goal.oi)
+		for k = 1, more and #more or 0 do add(more[k]) end
 	end
 	return #ids > 0 and ids or false
 end
@@ -22353,6 +22418,8 @@ function Own.goalCreatures(Q, goal)
 			local from, kind = Own.itemSources(Q, item)
 			for _, id in ipairs(kind == "npc" and from or NONE) do ids[#ids + 1] = id end
 		end
+		-- The creatures the loaded guide names for the line (the droppers the database keeps are the best few, #1614).
+		for _, id in ipairs(goal.quest and goal.oi and Q.ItemExtraNpcs(goal.quest, goal.oi) or NONE) do ids[#ids + 1] = id end
 	end
 	return ids
 end
@@ -22427,6 +22494,15 @@ function Own.objectiveGoal(q, line, o)
 		local item = Q.GetItem(ob.id)
 		goal.t, goal.item, goal.itemName = "collect", ob.id, item and item.name
 		spawns = item and Own.itemSpawns(Q, item)
+		-- And at the creatures the loaded guide names for the line (#1614).
+		for _, id in ipairs(Q.ItemExtraNpcs(q, line) or NONE) do
+			local view = Q.GetNpc(id)
+			for _, sp in ipairs(view and view.spawns or NONE) do
+				spawns = spawns or {}
+				if #spawns >= Own.DROP_SPOTS then break end
+				spawns[#spawns + 1] = sp
+			end
+		end
 	elseif ob and ob.kind == "object" then
 		at = Q.GetObject(ob.id)
 		goal.t, goal.object, goal.objName = "interact", ob.id, at and at.name

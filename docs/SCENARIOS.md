@@ -106,13 +106,13 @@ A guide can lead past the Codex slice, as the Durotar guide does into Tirisfal G
 
 ## Creature lists
 
-A quest line is worked at every creature that counts for it. A kill line may count several (Kodo Roundup: an Aged, a Dying or an Ancient Kodo). An item line may drop from many (Centaur Bounty: every centaur at 20 percent). One list answers for every reader. In the quest database it is `QuestDB.ObjectiveNpcs` and the item's drop sources. In the engine it is `Own.goalNpcs`. In the Codex it is `Codex.KillNpcs`.
+A quest line is worked at every creature that counts for it. A kill line may count several (Kodo Roundup: an Aged, a Dying or an Ancient Kodo). An item line may drop from many (Centaur Bounty: every centaur at 20 percent). One list answers for every reader. In the quest database it is `QuestDB.ObjectiveNpcs` and the item's drop sources. A pack built before the credit field has one target per line and the eight best droppers, so the loaded guide adds the creatures its goals name (`Engine.GuideLineNpcs`). In the engine it is `Own.goalNpcs`. In the Codex it is `Codex.KillNpcs`.
 
 | Test | The promise |
 |---|---|
 | `quests::every_creature_a_kill_line_counts_is_marked_on_nameplates_the_skull_and_the_map_1614` | Each creature of a kill line has a nameplate icon, a skull and a map spot. |
 | `quests::every_creature_that_drops_a_quest_item_at_the_best_chance_gets_the_loot_mark_1614` | Past the eight best droppers, every creature within half of the best chance keeps the loot mark. |
-| `engine_credit_creatures::*` | The routing report's shared-work line, and the work line beside the creatures, name and use every creature of the line. |
+| `engine_credit_creatures::*` | The routing report's shared-work line, the work line beside the creatures, the quest marks and the loot marks name and use every creature of the line, also with a pack that has no credit list. |
 | `mob_markers::every_creature_a_kill_line_counts_gets_its_spawns_marked_1614` | The map's spawn markers cover every creature of the line. |
 
 `forge data questdb` prints how many quests and lines have a creature list, and how many items have more drop sources than the cap.

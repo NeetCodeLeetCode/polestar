@@ -214,11 +214,29 @@ function Q.UsesOnly(questID, itemID)
 end
 
 -- The one rule for "which creatures does this objective line count": the line's own target first, then every other
--- creature the quest database credits to it (a kill line that several creatures count for: Kodo Roundup's Aged,
--- Dying and Ancient Kodos, a tamed or used-on creature the same). Nameplates, the skull, the map, the arrow and the
--- report all read it, so none keeps only the first (#1614). `r` is the quest record, `line` the 1-based place in its
--- objectives. Adds to `out` (a new table when none is given) and returns it; nothing for a line that is no kill.
-local function lineNpcs(r, line, out)
+-- creature that counts for it (a kill line that several creatures count for: Kodo Roundup's Aged, Dying and Ancient
+-- Kodos, a tamed or used-on creature the same). Nameplates, the skull, the map, the arrow and the report all read it, so
+-- none keeps only the first (#1614). Two sources, so it works on a pack built before the credit field: the pack's own
+-- (`credit`) and the loaded guide's (Engine.GuideLineNpcs: the creatures its goals for this line name, the same list the
+-- target button shows). `line` is the 1-based place in the quest's objectives.
+local function guideNpcs(questID, line)
+	local E = ns.Engine
+	return questID and line and E and E.GuideLineNpcs and E.GuideLineNpcs(questID, line) or nil
+end
+
+local function addNew(out, ids)
+	for i = 1, ids and #ids or 0 do
+		local id = ids[i]
+		local seen = false
+		for k = 1, #out do
+			if out[k] == id then seen = true break end
+		end
+		if not seen then out[#out + 1] = id end
+	end
+end
+
+-- Adds to `out` (a new table when none is given) and returns it; nothing for a line that is no kill.
+local function lineNpcs(questID, r, line, out)
 	out = out or {}
 	local obj = r and r[QUEST_OBJ]
 	if not (obj and line and obj[(line - 1) * 3 + 1] == 1) then return out end
@@ -226,20 +244,26 @@ local function lineNpcs(r, line, out)
 	local credit = r[QUEST_CREDIT]
 	if type(credit) == "table" then
 		for i = 1, #credit, 2 do
-			if credit[i] == line then out[#out + 1] = credit[i + 1] end
+			if credit[i] == line then addNew(out, { credit[i + 1] }) end
 		end
 	end
+	addNew(out, guideNpcs(questID, line))
 	return out
 end
-Q.LineNpcs = lineNpcs
 
--- The creature ids of objective line `oi` of quest questID (see lineNpcs): { own target, others... }, or nil when
--- the database has no such kill line (or is not loaded).
+-- Every creature of kill line `line` of quest questID (lineNpcs): { own target, others... }. A new table.
+function Q.LineNpcs(questID, line) return lineNpcs(questID, questID and data.quests[questID], line) end
+
+-- The creature ids of objective line `oi` of quest questID (see lineNpcs), or nil when the database has no such kill line
+-- (or is not loaded).
 function Q.ObjectiveNpcs(questID, oi)
-	local r = questID and data.quests[questID]
-	local ids = r and lineNpcs(r, oi)
-	return ids and #ids > 0 and ids or nil
+	local ids = Q.LineNpcs(questID, oi)
+	return #ids > 0 and ids or nil
 end
+
+-- The creatures beyond an item line's droppers that the loaded guide names for it (Centaur Bounty's Magram centaurs: the
+-- pack keeps the best eight droppers of the Centaur Ear and the guide's goal names the tribe the route works), or nil.
+function Q.ItemExtraNpcs(questID, line) return guideNpcs(questID, line) end
 
 -- A ref is an NPC id (> 0) or an object id (< 0), as in start/finish lists.
 local function entityRecord(ref)
@@ -354,7 +378,7 @@ function Q.GetQuest(id)
 			local kind, oid, count = obj[i], obj[i + 1], obj[i + 2]
 			local o = { kind = Q.KIND[kind], id = oid, count = count }
 			if kind == 1 then
-				local ids = lineNpcs(r, (i + 2) / 3)
+				local ids = lineNpcs(id, r, (i + 2) / 3)
 				if #ids > 1 then o.credit = ids end -- every creature that counts, the target first
 			end
 			if kind == 4 then
@@ -460,7 +484,7 @@ function Q.GetObjectiveMobs(questID, oi)
 	local kind, id = obj[i], obj[i + 1]
 	if kind == 1 then
 		local out, meta = {}, {}
-		for _, npc in ipairs(lineNpcs(r, oi)) do
+		for _, npc in ipairs(lineNpcs(questID, r, oi)) do
 			local nrec = data.npcs[npc]
 			if nrec then
 				out[#out + 1] = named("Npc", npc, nrec[1])
