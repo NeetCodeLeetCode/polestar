@@ -43,12 +43,12 @@ RR.SETTINGS = {
 ---------------------------------------------------------------------------
 
 -- A part of the report written by its own file: RR.AddSection(name, fn, place) with `fn(add)` that calls
--- add(line) for each line, `place` "before" (above the step reorder lines: the arrow and Next stop) or
--- "after" (below the objective lines, above the settings). A section that fails is reported by name and the
+-- add(line) for each line, `place` "top" (right under the title: what the player did), "before" (above the step
+-- reorder lines: the arrow and Next stop) or "after" (below the objective lines, above the settings). A section that fails is reported by name and the
 -- rest still print. Sections run in the order they were added.
 RR.sections = {}
 function RR.AddSection(name, fn, place)
-	RR.sections[#RR.sections + 1] = { name = name, fn = fn, place = place == "before" and "before" or "after" }
+	RR.sections[#RR.sections + 1] = { name = name, fn = fn, place = (place == "top" or place == "before") and place or "after" }
 end
 
 local function runSections(place, add)
@@ -330,6 +330,7 @@ function RR.Lines()
 	add(L["Polestar routing report"])
 	local E = ns.Engine
 	local st = E and E.RoutingState and E.RoutingState()
+	runSections("top", add)
 	runSections("before", add)
 	if st then
 		reorderLines(st.reorder, add)

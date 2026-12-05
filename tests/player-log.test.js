@@ -1,0 +1,153 @@
+'use strict';
+// The player log (addon/Polestar/Core/PlayerLog.lua) and its report block (UI/RoutingReportPlayer.lua): what the player
+// did by hand, set against the guide's plan, with a plain verdict. Real Core on the world stub; the report on the UI stub.
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { runAddon } = require('./helpers/lua');
+
+function core(script) {
+	return runAddon({
+		stubs: ['stub_world.lua'],
+		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		script: `stub.login()
+local PL = Polestar.PlayerLog
+${script}`,
+	}).emitted;
+}
+
+const CLICK = `{ who = "click", via = "UI/GuideFrame.lua:4078" }`;
+
+test('a step move is a look, and says where the plan stays', () => {
+	const [out] = core(`
+		local function v(f) local c, t = PL.Verdict("step", f) return { c, t } end
+		emit({
+			back = v({ from = 7, to = 5, live = 7, how = "back" }),
+			ahead = v({ from = 7, to = 9, live = 7, how = "next" }),
+			live = v({ from = 5, to = 7, live = 7, how = "next" }),
+			bare = v({ from = 1, to = 2, how = "goto" }),
+		})`);
+	assert.equal(out.back[0], 'view');
+	assert.match(out.back[1], /pressed Back: guide step 7 to guide step 5, 2 steps behind the live step 7/);
+	assert.match(out.back[1], /plan stays at step 7/);
+	assert.equal(out.ahead[0], 'view');
+	assert.match(out.ahead[1], /1 step ahead|2 steps ahead of the live step 7.*nothing between is skipped/);
+	assert.equal(out.live[0], 'plan');
+	assert.equal(out.bare[0], 'view');
+});
+
+test('a quest in the log without auto-accept: on the plan, early, or off the guide', () => {
+	const [out] = core(`
+		local function v(kind, f) local c, t = PL.Verdict(kind, f) return { c, t } end
+		emit({
+			wanted = v("accept", { quest = 100, wanted = true }),
+			early = v("accept", { quest = 101, listed = { guide = "g/a", step = 40 } }),
+			off = v("accept", { quest = 5386, why = "no guide takes it" }),
+			gone = v("abandon", { quest = 5386 }),
+			goneListed = v("abandon", { quest = 101, listed = { guide = "g/a", step = 40 } }),
+		})`);
+	assert.equal(out.wanted[0], 'plan');
+	assert.equal(out.early[0], 'choice');
+	assert.match(out.early[1], /g\/a lists it at guide step 40/);
+	assert.equal(out.off[0], 'off');
+	assert.match(out.off[1], /quest 5386 entered the log/);
+	assert.match(out.off[1], /Off the guide: no open guide takes this quest, so this is not an addon fault/);
+	assert.match(out.off[1], /Auto-accept would have said: no guide takes it/);
+	assert.equal(out.gone[0], 'off');
+	assert.equal(out.goneListed[0], 'choice');
+});
+
+test('a guide the player opened is judged against the route\'s own next guide', () => {
+	const [out] = core(`
+		local _, same = PL.Verdict("guide", { to = "g/b", expected = "g/b" })
+		local c, other = PL.Verdict("guide", { to = "g/c", expected = "g/b" })
+		emit({ same = same, c = c, other = other })`);
+	assert.match(out.same, /guide the route goes on with/);
+	assert.equal(out.c, 'choice');
+	assert.match(out.other, /route's own next guide is g\/b/);
+});
+
+test('the addon\'s own moves are never an entry; the player\'s are, newest last, capped', () => {
+	const [out] = core(`
+		PL.Note("skip", { step = 3 }, { who = "auto" })
+		for i = 1, PL.MAX + 5 do PL.Note("skip", { step = i }, ${CLICK}) end
+		local list = PL.Entries()
+		emit({ n = #list, first = list[1].text, last = list[#list].text, via = list[1].via })`);
+	assert.equal(out.n, 24);
+	assert.match(out.first, /guide step 6 by hand/);
+	assert.match(out.last, /guide step 29 by hand/);
+	assert.equal(out.via, 'UI/GuideFrame.lua:4078');
+});
+
+test('a wrapped Engine call keeps its results and notes a move only when the view changed', () => {
+	const [out] = core(`
+		local view, live = 7, 7
+		local E = { GetStepIndex = function() return view end, GetLiveStep = function() return live end,
+			Back = function() view = view - 1 return "done", 2 end, Stay = function() return "same" end }
+		local facts = function(e, from) local to = e.GetStepIndex() if to == from then return nil end return { from = from, to = to, live = e.GetLiveStep(), how = "back" } end
+		PL.Wrap(E, "Back", "step", facts)
+		PL.Wrap(E, "Stay", "step", facts)
+		debugstack = function() return "Interface/AddOns/Polestar/UI/GuideFrame.lua:4078: in function <x>" end
+		local a, b = E.Back()
+		local s = E.Stay()
+		local list = PL.Entries()
+		emit({ a = a, b = b, s = s, n = #list, text = list[1] and list[1].text, who = list[1] and list[1].who })`);
+	assert.equal(out.a, 'done');
+	assert.equal(out.b, 2);
+	assert.equal(out.s, 'same');
+	assert.equal(out.n, 1);
+	assert.equal(out.who, 'click');
+	assert.match(out.text, /pressed Back: guide step 7 to guide step 6, 1 step behind the live step 7/);
+});
+
+test('a quest Polestar accepted itself is not a player action; one it did not is, once', () => {
+	const [out] = core(`
+		PL.Auto(7001)
+		stub.fire("QUEST_ACCEPTED", 1, 7001)
+		stub.fire("QUEST_ACCEPTED", 2, 5386)
+		stub.fire("QUEST_TURNED_IN", 8000, 100)
+		stub.fire("QUEST_REMOVED", 8000)
+		stub.fire("QUEST_REMOVED", 9000)
+		local list = PL.Entries()
+		local kinds = {}
+		for i, e in ipairs(list) do kinds[i] = e.kind .. ":" .. e.class end
+		emit({ kinds = kinds, t = list[1] and list[1].text })`);
+	assert.deepEqual(out.kinds, ['accept:off', 'abandon:off']);
+	assert.match(out.t, /quest 5386/);
+});
+
+test('the summary counts by class and calls out a run of step moves', () => {
+	const [out] = core(`
+		for i = 1, 4 do PL.Note("step", { from = 7 - i, to = 6 - i, live = 7, how = "back" }, ${CLICK}) end
+		PL.Note("accept", { quest = 5386 }, ${CLICK})
+		local s = PL.Summary()
+		emit({ n = s.n, view = s.byClass.view, off = s.byClass.off, run = s.run })`);
+	assert.equal(out.n, 5);
+	assert.equal(out.view, 4);
+	assert.equal(out.off, 1);
+	assert.equal(out.run, 4);
+});
+
+test('the report opens with the player block, headed by the plain verdicts', () => {
+	const [out] = runAddon({
+		stubs: ['stub_ui.lua'],
+		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		script: `uistub.install()
+stub.login()
+local PL = Polestar.PlayerLog
+local RR = Polestar.UI.RoutingReport
+local before = RR.Lines()
+for i = 1, 3 do PL.Note("step", { from = 8 - i, to = 7 - i, live = 8, how = "back" }, ${CLICK}) end
+PL.Note("accept", { quest = 5386, why = "no guide takes it" }, { who = "click" })
+local lines = RR.Lines()
+PL.Clear()
+emit({ before = before[2], head = lines[2], block = lines, cleared = RR.Lines()[2] })`,
+	}).emitted;
+	assert.match(out.before, /^Player actions vs plan: none since the game loaded/);
+	assert.match(out.head, /^Player actions vs plan: 4 in the last 24 · 3 look only · 1 off the guide/);
+	const text = out.block.join('\n');
+	assert.match(text, /Churn: 3 Back or Next presses/);
+	assert.match(text, /accept · off the guide · quest 5386 entered the log/);
+	assert.match(text, /step · look only · you pressed Back/);
+	assert.match(out.cleared, /^Player actions vs plan: none/);
+});

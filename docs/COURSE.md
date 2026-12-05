@@ -159,6 +159,18 @@ The entry also keeps the first three Polestar lines of the stack (`via`) and the
 `GuideLog.Because(text)`. The stack is read once per change, not per frame. The arrow log (`Nav/ArrowLog.lua`) says the
 same for each arrow change. All of it follows the switch `fork.routingReport`.
 
+## What the player did
+
+`Core/PlayerLog.lua` keeps the last 24 actions the player made by hand, each with a plain verdict against the guide's plan.
+Back, Next and step picks, a skip, a tick, a quest that entered the log without auto-accept, a quest that left it with no
+hand-in, and a guide opened by hand each make one entry. A step or guide change the addon made on its own is never an entry.
+
+Each verdict has one class: `plan` (matches the plan), `view` (a look only), `choice` (the player changed the plan on purpose)
+or `off` (no open guide takes it). `PlayerLog.Verdict(kind, facts)` is a pure function, so one rule words every kind. The report
+opens with a "Player actions vs plan" block (`UI/RoutingReportPlayer.lua`): counts by class, how far the view stands from the
+live step, a run of Back or Next presses, and the last 12 actions. The session log writes each action as a `player` event.
+Auto-accept calls `PlayerLog.Auto(q)` before its own accept, so a quest it took is not a player action.
+
 ## What the polls cost
 
 `Course.Stats` keeps one row per job: runs, total and longest milliseconds, and runs over 4 ms. A timing is two clock
