@@ -68,6 +68,20 @@ local function firstOf(g, player)
 	return first
 end
 
+-- The quests an accept goal waits for: every one of `pre` (a compiled guide's one-of list), of `preAll` (its all-of list)
+-- and of `preAny` (a lookup guide's one-of list). One reader for every feature that asks what opens an accept; a
+-- breadcrumb (`crumbs`) never blocks, so it is not listed.
+function Plan.NeedsOf(goal)
+	local out = {}
+	for _, key in ipairs({ "pre", "preAll", "preAny" }) do
+		local list = type(goal) == "table" and goal[key]
+		if type(list) == "table" then
+			for _, q in ipairs(list) do out[#out + 1] = q end
+		end
+	end
+	return out
+end
+
 local function build(active)
 	local G, player = ns.Guides, ns.Compat.GetPlayerInfo() or {}
 	local route, seen = {}, {}
@@ -84,8 +98,7 @@ local function build(active)
 	-- carried: quest -> the later guide that hands it in, from the compiled
 	-- `carriedTo` on the route's quest work: known even where the plan
 	-- cannot reach that guide (not loaded, a choice to make, another race's).
-	-- opens: quest -> the accepts of the route that need it first (their
-	-- `pre` or `preAny`), as { chapter, step }.
+	-- opens: quest -> the accepts of the route that need it first (Plan.NeedsOf), as { chapter, step }.
 	local index, carried, opens = {}, {}, {}
 	for chapter, g in ipairs(route) do
 		for si, step in ipairs(g.steps or {}) do
@@ -100,12 +113,10 @@ local function build(active)
 						carried[goal.quest] = goal.carriedTo
 					end
 					if goal.t == "accept" and G.Matches(goal.only, player) then
-						for _, list in ipairs({ goal.pre or {}, goal.preAny or {} }) do
-							for _, q in ipairs(list) do
-								local entries = opens[q] or {}
-								opens[q] = entries
-								entries[#entries + 1] = { chapter = chapter, step = si }
-							end
+						for _, q in ipairs(Plan.NeedsOf(goal)) do
+							local entries = opens[q] or {}
+							opens[q] = entries
+							entries[#entries + 1] = { chapter = chapter, step = si }
 						end
 					end
 				end
@@ -435,7 +446,7 @@ function Plan.TakenIn(q)
 end
 
 -- Whether an accept on the active tab's route, at its live step or after it,
--- needs quest q first (the accept's `pre` or `preAny`).
+-- needs quest q first (Plan.NeedsOf).
 function Plan.OpensAhead(q)
 	local E = ns.Engine
 	local active = E and E.GetGuide and E.GetGuide()

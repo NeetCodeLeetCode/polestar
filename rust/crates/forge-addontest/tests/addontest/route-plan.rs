@@ -783,3 +783,24 @@ fn with_a_dungeon_pick_up_guide_active_a_quest_no_open_route_hands_in_is_listed_
 	let out = run(&format!("{PICKUP}{}", "emit(listed())"), false);
 	assert_eq!(out, json!([["One", "missed"], ["Stray", "unplanned"]]));
 }
+
+// One reader of what an accept waits for (RoutePlan.NeedsOf): a compiled accept lists its one-of prerequisites in `pre` and
+// its all-of ones in `preAll` (a lookup guide's one-of list is `preAny`), and a prerequisite either one names is not to be abandoned while the accept is still ahead.
+// A breadcrumb (`crumbs`) never blocks the accept, so it opens nothing.
+#[test]
+fn a_quest_an_accept_ahead_waits_for_in_pre_or_preall_is_not_left_out_and_a_breadcrumb_is() {
+	let out = run(
+		r#"
+    guideA.steps[4] = { goals = {{ t="accept", quest=20, pre={10}, preAll={11,12}, preAny={14}, crumbs={13} }} }
+    emit({ needs = R.NeedsOf(guideA.steps[4].goals[1]), none = #R.NeedsOf({ t="accept", quest=1 }),
+        pre = R.OpensAhead(10), all = R.OpensAhead(12), crumb = R.OpensAhead(13), other = R.OpensAhead(99) })
+  "#,
+		false,
+	);
+	assert_eq!(out["needs"], json!([10, 11, 12, 14]));
+	assert_eq!(out["none"], 0);
+	assert_eq!(out["pre"], true);
+	assert_eq!(out["all"], true, "preAll was not read");
+	assert_eq!(out["crumb"], false);
+	assert_eq!(out["other"], false);
+}

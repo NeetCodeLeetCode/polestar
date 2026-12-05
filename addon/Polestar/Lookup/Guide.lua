@@ -1008,20 +1008,6 @@ Lookup.QuestChain = questChain
 local NOT_FOR = { faction = true, race = true, class = true }
 local CHAIN_MAX = 60
 
--- Whether every prerequisite is done: all of `pre`, one of `preAny`.
-local function prereqsDone(q)
-	local K = ns.Compat
-	for _, id in ipairs(q.pre or {}) do
-		if not K.IsQuestCompleted(id) then return false end
-	end
-	local any = q.preAny or {}
-	if #any == 0 then return true end
-	for _, id in ipairs(any) do
-		if K.IsQuestCompleted(id) then return true end
-	end
-	return false
-end
-
 -- A quest's chain for this character (#2554): the main line through it, back
 -- through its prerequisites (all of `pre`; of `preAny`, the one done, else the
 -- one questChain would pick) and forward through its follow-ups while there is
@@ -1136,7 +1122,7 @@ function Lookup.ChainProgress(questId, player)
 			local why, text = Lookup.QuestBlock(q, player)
 			if why then
 				e.state, e.why = "later", text
-			elseif not prereqsDone(q) then
+			elseif not Lookup.PrereqsDone(q) then
 				e.state, e.why = "later", L["After an earlier quest"]
 			else
 				e.state = "open"

@@ -401,19 +401,6 @@ local function greyLevel(level)
 	return Q and Q.GreyLevel and Q.GreyLevel(level) or 0
 end
 
-local function prereqsDone(q)
-	local K = ns.Compat
-	for _, id in ipairs(q.pre or {}) do
-		if not K.IsQuestCompleted(id) then return false end
-	end
-	local any = q.preAny or {}
-	if #any == 0 then return true end
-	for _, id in ipairs(any) do
-		if K.IsQuestCompleted(id) then return true end
-	end
-	return false
-end
-
 -- Quest q's giver for the character, at its spawn on the quest's zone (else
 -- its first), or nil.
 local function giverOf(q, p)
@@ -441,7 +428,7 @@ local function takeable(q, p, grey)
 	if (Lookup.PlannerBlock or Lookup.QuestBlock)(q, p) then return false end
 	local K = ns.Compat
 	if K.IsOnQuest(q.id) then return false end
-	return prereqsDone(q)
+	return Lookup.PrereqsDone(q)
 end
 
 -- Starts the scan for the character's level; on its end, plans again.
