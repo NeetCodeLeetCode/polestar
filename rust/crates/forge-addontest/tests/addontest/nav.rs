@@ -440,18 +440,11 @@ fn the_turn_eases_in_and_out_never_passes_the_new_bearing_keeps_up_with_a_turnin
 		end
 		r.old = swing(60, math.rad(20), old)
 		r.lag, r.oldLag = lag(new), lag(old)
-		r.allocated = (function()
-			collectgarbage("collect"); collectgarbage("stop")
-			local before = collectgarbage("count")
-			local cur, vel = 0, 0
-			for i = 1, 5000 do
-				cur, vel = A.TurnStep(cur, vel, (i % 40 < 20) and 1 or -1, 1 / 60, S)
-				N.ArrowBlend(cur)
-			end
-			local grew = collectgarbage("count") - before
-			collectgarbage("restart")
-			return grew
-		end)()
+		local cur, vel = 0, 0
+		r.allocated = stub.leftBy(function(i)
+			cur, vel = A.TurnStep(cur, vel, (i % 40 < 20) and 1 or -1, 1 / 60, S)
+			N.ArrowBlend(cur)
+		end, 5000)
 		emit(r)"#);
 	for deg in [20.0f64, 90.0] {
 		let runs = out[format!("d{deg}")].as_array().unwrap();

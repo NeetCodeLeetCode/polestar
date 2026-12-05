@@ -275,14 +275,7 @@ fn with_more_candidates_than_the_poll_measures_the_nearest_are_measured() {
 		at(47.6, 60.0)                                  -- nothing in reach
 		local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
 		for i = 1, 20 do E.WhileHereTick(c, px + (i % 2) * 40, py) end
-		collectgarbage("collect"); collectgarbage("collect")
-		collectgarbage("stop")
-		-- One poll regrows the stack the collect halved (Lua 5.1), as in the_position_poll_allocates_nothing_per_tick.
-		E.WhileHereTick(c, px, py)
-		local base = collectgarbage("count")
-		for i = 1, 2000 do E.WhileHereTick(c, px + (i % 2) * 40, py) end   -- 40 yd each poll: picked again every time
-		local kib = collectgarbage("count") - base
-		collectgarbage("restart")
+		local kib = stub.leftBy(function(i) E.WhileHereTick(c, px + (i % 2) * 40, py) end, 2000)   -- 40 yd each poll: picked again every time
 		emit({ kib = kib, line = here() })
 	"#,
 	);
@@ -1681,14 +1674,7 @@ fn at_400_yards_many_candidates_in_reach_cost_nothing_per_poll() {
 		for _, c in ipairs(all) do if c.measured then n = n + 1 end end
 		local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
 		for i = 1, 20 do E.WhileHereTick(c, px + (i % 2) * 40, py) end
-		collectgarbage("collect"); collectgarbage("collect")
-		collectgarbage("stop")
-		-- One poll regrows the stack the collect halved (Lua 5.1), as in the_position_poll_allocates_nothing_per_tick.
-		E.WhileHereTick(c, px, py)
-		local base = collectgarbage("count")
-		for i = 1, 2000 do E.WhileHereTick(c, px + (i % 2) * 40, py) end
-		local kib = collectgarbage("count") - base
-		collectgarbage("restart")
+		local kib = stub.leftBy(function(i) E.WhileHereTick(c, px + (i % 2) * 40, py) end, 2000)
 		emit({ all = #all, measured = n, shown = #E.GetWhileHereList(), kib = kib })
 	"#,
 	);
@@ -1799,16 +1785,7 @@ fn the_position_poll_allocates_nothing_per_tick() {
 		local function ticks(n)
 			local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
 			for _ = 1, 20 do E.WhileHereTick(c, px, py) end
-			collectgarbage("collect"); collectgarbage("collect")
-			collectgarbage("stop")
-			-- Lua 5.1's collector halves an under-used stack, and the next deep call grows it back once. One poll after
-			-- the collect takes that one-time cost, so the count below is what each poll leaves.
-			E.WhileHereTick(c, px, py)
-			local base = collectgarbage("count")
-			for i = 1, n do E.WhileHereTick(c, px + (i % 2) * 0.4, py) end
-			local kib = collectgarbage("count") - base
-			collectgarbage("restart")
-			return kib
+			return stub.leftBy(function(i) E.WhileHereTick(c, px + (i % 2) * 0.4, py) end, n)
 		end
 		at(47.6, 37.6)
 		local shown = ticks(2000)
