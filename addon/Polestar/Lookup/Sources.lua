@@ -519,6 +519,10 @@ Lookup.QuestBlock = questBlock
 function Lookup.PlannerBlock(q, p)
 	local why = questBlock(q, p)
 	if why then return why end
+	-- A quest the player skipped by hand is never planned, offered or taken (Engine.SkipQuest): the accept gate refuses it at the
+	-- giver (AcceptAllow.Gate), so a planner that counted its work or sent the player to it made a trip for nothing.
+	local E = ns.Engine
+	if E and E.IsQuestSkipped and E.IsQuestSkipped(q.id) then return "skipped" end
 	if q.unseen and not ns.Compat.IsOnQuest(q.id) then return "unseen" end
 	return nil
 end
@@ -550,11 +554,12 @@ function Lookup.OfferBlock(q, p)
 	return nil
 end
 
--- OfferBlock for quest `id` by its Codex record. nil too when the Codex has no record: nothing is known against it, and
--- the guide's own data stands.
-function Lookup.OfferBlockOf(id)
+-- OfferBlock for quest `id` by its Codex record. With no record nothing is known against the quest: nil, and the guide's own
+-- data stands (a guide's own row). `strict`: a quest Polestar offers on its own needs the data to agree, so no record
+-- blocks it ("no Codex record": the accept allow list). The one reader for both, so they differ only in this argument.
+function Lookup.OfferBlockOf(id, strict)
 	local rec = ns.Codex and ns.Codex.Quest and ns.Codex.Quest(id)
-	if not rec then return nil end
+	if not rec then return strict and "no Codex record" or nil end
 	return Lookup.OfferBlock(rec, Lookup.PlayerInfo())
 end
 
