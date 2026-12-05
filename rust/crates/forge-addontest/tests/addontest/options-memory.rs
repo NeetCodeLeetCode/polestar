@@ -43,8 +43,11 @@ const LOGIN_BASE: f64 = 11003.0;
 // The player log (Core/PlayerLog.lua, UI/RoutingReportPlayer.lua, the verdict wording and the Engine.GuidesListing
 // helper) adds about 5 KiB; the runner read 17,975. The budget moves by 40 KiB, a margin of the same size as before.
 // The off-guide rule (Core/OffGuide.lua, UI/RoutingReportOffGuide.lua, the accept allow list's offered table and the
-// work-line check) adds about 6 KiB; the runner read 18,011. The budget moves by 40 KiB, a margin of the same size.
-const LOGIN: f64 = 18050.0;
+// work-line check) adds about 6 KiB; the runner read 18,011. The quest timeline (Core/QuestTimeline.lua,
+// UI/RoutingReportQuests.lua and the report's no-cut mode) adds about 45 KiB. The upstream sync of 2026-12-05 (the
+// maintainer's 0.4.5 work, 393 commits) adds about 90 KiB more: 18,186 at one local path, so about 18,205 on the runner.
+// The budget moves to 18,260, a margin of the same size as before.
+const LOGIN: f64 = 18260.0;
 // The row "Order the next steps by XP" took the figures to 2,732 loaded, 4,637 opened and 5,876 peak (next: 2,475, 4,351,
 // 5,619): the page's tables passed a power of two. The fork's "Fastest XP" switch, one more key of the behavior section
 // (Core/FastestXP.lua), lands in the same tables: 2,732, 4,609 and 5,883 without that row. Each budget is the larger

@@ -141,3 +141,31 @@ emit({ Q.ItemExtraNpcs(1366, 1), Q.ObjectivesForNpc(40) ~= nil, Q.ObjectivesForN
 	let out = run(&db, script);
 	assert_eq!(out[0], json!([[40, 299], true, true, false]));
 }
+
+// Claim Rackmore's Treasure: the pack keeps the Golden Key's best eight droppers and the Codex lists ten, so the Slitherblade Sea
+// Witch is a source only there. A Codex that is loaded adds its droppers to the line's creatures. (Centaur Bounty: the pack keeps the eight best droppers of the Centaur Ear (here the Kobold Vermin alone), and the guide's
+// collect goal names the tribe the route works. That tribe gets the loot mark too.
+#[test]
+fn an_item_line_marks_the_codexs_droppers_past_the_packs_eight_too() {
+	let data = data_with(|files| {
+		files.get_mut("quests.json").unwrap()["1366"] = json!({
+			"id": 1366, "title": "Centaur Bounty", "level": 5, "minLevel": 1, "races": null, "classes": null,
+			"start": { "npc": [197], "object": [], "item": [] }, "end": { "npc": [197], "object": [] },
+			"pre": [], "excl": [], "next": null,
+			"objectives": [{ "type": "item", "id": 750, "count": 15, "text": "Tough Wolf Meat" }],
+			"objectiveText": "", "zone": 1429, "xp": null, "skill": null, "event": null, "source": ["fixture"]
+		});
+	});
+	let db = build_db(data.path());
+	let script = r#"
+Polestar.Codex.IsLoaded = function() return true end
+Polestar.Codex.Item = function(id) if id == 750 then return { sources = { { type = "drop", npc = 7777 }, { type = "drop", npc = 7778, instance = true }, { type = "world" } } } end end
+stub.world.titles[1366] = "Centaur Bounty"
+stub.world.accept(1366, { { text = "Tough Wolf Meat: 0/15", type = "item", required = 15 } })
+stub.advance(0.6)
+local Q = Polestar.QuestDB
+emit({ Q.ItemExtraNpcs(1366, 1), Q.ObjectivesForNpc(7777) ~= nil, Q.ObjectivesForNpc(7778) ~= nil })
+"#;
+	let out = run(&db, script);
+	assert_eq!(out[0], json!([[40, 299, 7777], true, false]), "the Codex's drop source counts; a dungeon one and a world line do not");
+}

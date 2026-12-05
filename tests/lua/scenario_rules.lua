@@ -57,6 +57,8 @@ SCN.rule("reorder-view-holds",
 	function(f, h)
 		local p = prev(h)
 		if not (p and f.reorder and f.reorder.shown and p.reorder and p.reorder.shown == f.reorder.shown) then return end
+		-- A look the player pressed (Next, Prev) or another act of theirs: the reorder reads it in its next poll, within seconds.
+		if f.free then return end
 		if f.reorder.shown == f.live or f.step == f.reorder.shown or p.step == f.reorder.shown then return end
 		return ("the reorder says it shows step %d, and step %d is on screen (the live step is %d)"):format(f.reorder.shown, f.step, f.live or 0)
 	end)
@@ -88,6 +90,29 @@ SCN.rule("no-flip-flop",
 			if h[i].free then return end
 		end
 		return ("the arrow went %s, %s, %s in %d s with no work done"):format(runs[3].key, runs[2].key, runs[1].key, math.floor(f.t - leftA))
+	end)
+
+-- Seconds the player's own look at a step is promised to stay (the look is the player's word until something else changes).
+SCN.PICK_SECS = 120
+SCN.rule("picked-step-holds",
+	"a step the player looked at (Next or Prev) stays on screen while the live step is the same and the player does nothing else",
+	function(f, h, S)
+		local k = S.picked
+		if not k or f.t - k.t > SCN.PICK_SECS then return end
+		if f.live ~= k.live then S.picked = nil return end -- the guide moved on: the look ends
+		-- The step looked at got done: the view follows forward to the next open step (Engine evaluate), as designed.
+		if not k.closed and SCN.stepClosed(k.step) then S.picked = nil return end
+		if f.step ~= k.step then
+			S.picked = nil
+			-- Who moved the view, from the Course's own log: the newest moves of the reorder and the placement.
+			local why = {}
+			for _, e in ipairs(Polestar.Course and Polestar.Course.Log and Polestar.Course.Log() or {}) do
+				if e.who ~= "player" and (e.what == "view" or e.what == "aim") and e.result == "done" then why[#why + 1] = ("%s %s: %s"):format(tostring(e.who), tostring(e.what), tostring(e.why)) end
+			end
+			why[#why + 1] = "reorder says: " .. tostring(f.reorder and f.reorder.why) .. (f.reorder and f.reorder.released and (" · released: " .. tostring(f.reorder.released)) or "")
+			return ("the player looked at step %d (the live step is %d) and %d s later step %s was on screen with nothing else done%s"):format(k.step, k.live, math.floor(f.t - k.t), tostring(f.step),
+				#why > 0 and (" (last moves: " .. table.concat(why, " | ", math.max(1, #why - 2), #why) .. ")") or "")
+		end
 	end)
 
 -- Seconds after the arrow took a line in which letting it go again, with nothing changed, counts as dropping it at once.
@@ -317,6 +342,8 @@ SCN.rule("arrow-line-is-a-row",
 -- nothing. A change of owner shows on the arrow's next sample: two frames of grace.
 local function pinkWants(f)
 	if f.arrowPink == nil or not f.cues or f.ownArrowColour or not f.arrowShown then return nil end
+	-- The arrow leads nowhere (the step on screen has no place: a level wait the player looked at): there is no colour to follow.
+	if not f.arrow then return nil end
 	if f.navHold or f.navPoint then return false end
 	if f.held and not (f.dead or f.taxi or f.blocked) then return true end
 	if not f.held then return false end

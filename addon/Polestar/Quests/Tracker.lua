@@ -1529,15 +1529,18 @@ end)
 
 ns.On("STEP_CHANGED", onGuide)
 ns.On("GUIDE_CHANGED", onGuide)
--- A new guide names other creatures for the log's lines (Engine.GuideLineNpcs): index and mark them again.
-ns.On("GUIDE_CHANGED", function()
+-- A new guide names other creatures for the log's lines (Engine.GuideLineNpcs), and the Codex lists more droppers once it is
+-- loaded (QuestDB.ItemExtraNpcs): index and mark them again.
+local function onCreaturesChanged()
 	if not running then return end
 	rebuildIndex()
 	markersDirty = true
 	publish(LAYER_OBJECTIVES)
 	dirtyLog = true
 	schedule()
-end)
+end
+ns.On("GUIDE_CHANGED", onCreaturesChanged)
+ns.On("CODEX_LOADED", onCreaturesChanged)
 ns.On("QUESTDB_STARTED", onGuide)
 
 -- The names pack arrived late (refused in combat, Core/Names.lua): the

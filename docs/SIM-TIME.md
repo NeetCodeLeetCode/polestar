@@ -20,6 +20,7 @@ If you edit the Lua while runs are going, start the runs from a copy of `addon/`
 
 `SCENARIO_MOUNT=0` plays without the mount at level 40.
 `SIM_BIND_BACK=1` turns on the bind-back experiment (below).
+`SIM_SLOW_FACTOR=<n>` sets what a quest of the slow list costs, in times its work (3 by default, an assumption). The skip setting's gain depends on it, so a claim about the skips names the factor it was measured at.
 `--by name` adds one table for each character, and `--md out.md` writes the tables to a file.
 
 ## The buckets

@@ -252,6 +252,10 @@ pub(crate) fn events(seed: u64, secs: u32, kinds: &[&str]) -> String {
 			"afk" => format!("kind = \"afk\", secs = {}", rng.between(30.0, 300.0) as u32),
 			"abandon" => format!("kind = \"abandon\", n = {n}"),
 			"level" => "kind = \"level\", n = 1".to_string(),
+			"zone" => "kind = \"zone\"".to_string(),
+			// A look at another step is followed 45 s later by the player's way back to the live step.
+			"next" => format!("kind = \"next\" }}, {{ at = {}, kind = \"live\"", at as u32 + 45),
+			"prev" => format!("kind = \"prev\" }}, {{ at = {}, kind = \"live\"", at as u32 + 45),
 			"recalibrate" => format!("kind = \"recalibrate\", n = {}, gap = 0.1", 1 + n % 25),
 			"toggle" => {
 				let keys = ["behavior.fastestXp", "behavior.whileHereAim", "behavior.stepReorder", "behavior.skipGrey", "behavior.skipSlow", "behavior.whileHere"];
@@ -316,6 +320,40 @@ fn a_short_calm_run_keeps_the_rules_and_the_mode_loses_no_xp() {
 	assert_rules("Fastest XP", &p.f);
 	assert!(num(&p.f, "xp") >= 0.9 * num(&p.d, "xp"), "Fastest XP {} xp against {} xp", num(&p.f, "xp"), num(&p.d, "xp"));
 	assert_eq!(p.d["classSteps"]["skipped"], p.f["classSteps"]["skipped"]);
+}
+
+/// A new zone every two minutes and the player's Next and Prev between them, in the first half hour of a new character: in
+/// both arms the arrow turns back at most once, nothing sticks and no rule breaks (the player's look is theirs: the arrow
+/// player starts the count of reversals over after it). The sweep of `campaign` with SCENARIO_FAMILY=clicks plays the same
+/// events over whole runs.
+#[test]
+fn a_short_run_with_zone_changes_and_step_looks_keeps_the_rules() {
+	let c = CHARS.iter().find(|c| c.0 == "orc-warrior-1").unwrap();
+	let mut s = Scene::new(c.1, c.2, c.3, c.4, c.5);
+	s.seconds = 1800;
+	let kinds = ["zone", "next", "zone", "prev", "zone", "zone", "next", "next", "zone", "prev", "zone", "prev"];
+	s.events = format!("{{ {} }}", kinds.iter().enumerate().map(|(i, k)| format!("{{ at = {}, kind = \"{k}\" }}", 150 + 120 * i)).collect::<Vec<_>>().join(", "));
+	let d = play(&s);
+	let f = play(&s.clone().with(FASTEST));
+	assert_rules("defaults", &d);
+	assert_rules("Fastest XP", &f);
+	assert!(num(&d, "stepLooks") >= 5.0 && num(&f, "stepLooks") >= 5.0, "the looks were played: {} and {}", d["stepLooks"], f["stepLooks"]);
+	assert!(num(&f, "xp") >= 0.9 * num(&d, "xp"), "Fastest XP {} xp against {} xp", num(&f, "xp"), num(&d, "xp"));
+}
+
+/// A step the player looks at (Next) can hold an accept whose prerequisite is handed in on a step still ahead. The giver does
+/// not offer it, so the simulated player takes nothing there and the run records no break. The Night elf rogue on seed 2
+/// of the `clicks` family (zone, Next and Prev) looked at the Thundris Windweaver step of 02-darkshore at 13,788 s with
+/// The Cliffspring River (4762) still in the log, and the sim took The Blackwood Corrupted (4763) anyway.
+#[test]
+fn a_look_at_an_accept_that_is_not_offered_yet_takes_nothing() {
+	let c = CHARS.iter().find(|c| c.0 == "nightelf-rogue-1").unwrap();
+	let mut s = seeded(c, 2, 300_000, &family_kinds("clicks")).with(FASTEST);
+	s.seconds = 14_000;
+	s.stop_level = 30;
+	let f = play(&s);
+	assert!(f["breaks"].as_array().is_none_or(|b| b.is_empty()), "a look made the sim take an accept the giver does not offer: {}", f["breaks"]);
+	assert!(num(&f, "notOffered") >= 1.0, "the look at the accept was played: {}", f["notOffered"]);
 }
 
 /// One run printed whole, with the stuck state: SCENARIO_ONLY=<name> SCENARIO_FAST=1 for Fastest XP.
@@ -439,6 +477,8 @@ fn family_kinds(family: &str) -> Vec<&'static str> {
 		"life" => vec!["die", "wander", "afk", "abandon"],
 		"levels" => vec!["level", "die"],
 		"toggle" => vec!["toggle", "recalibrate"],
+		// The player's own clicks and zone changes: a new zone places the guide again, Next and Prev look at a step.
+		"clicks" => vec!["zone", "next", "prev", "zone"],
 		"chaos" => vec!["die", "wander", "afk", "abandon", "level", "toggle", "recalibrate"],
 		other => panic!("unknown family {other}"),
 	}
