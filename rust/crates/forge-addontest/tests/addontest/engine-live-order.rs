@@ -302,6 +302,24 @@ fn a_prev_onto_the_live_step_hands_the_reorders_step_back_with_its_record() {
 	assert_eq!(out, vec![json!(2), json!([1, 0]), json!([1, 0])], "{out:?}");
 }
 
+// The live step reaching the step the reorder showed is the evaluation's own clear of the view (the step on screen is then the
+// live one). The record goes with it, as for every other way the view clears (rule reorder-view-holds).
+#[test]
+fn the_live_step_reaching_the_shown_step_clears_the_reorders_record() {
+	let out = run(
+		&way_back(),
+		ON,
+		r#"
+		emit({ shown(), E.RoutingState().reorder.shown or 0 })
+		w.finish(33); stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.1)
+		emit({ shown(), E.RoutingState().reorder.shown or 0 })"#,
+	);
+	assert_eq!(out[0], json!([2, 2]), "{out:?}");
+	let after = out[1].as_array().unwrap();
+	assert!(after[1] == json!(0) || after[1] == after[0], "{out:?}");
+	assert_eq!(after[1], json!(0), "the live step is the one on screen, so nothing is recorded as shown: {out:?}");
+}
+
 #[test]
 fn sync_with_my_quests_leaves_the_reorders_record_and_the_view_in_step() {
 	// Sync is the player's word: the view goes and the reorder's record of it goes too. The reorder may take the step again in

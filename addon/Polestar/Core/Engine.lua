@@ -13200,9 +13200,17 @@ local function evaluateLoaded(active)
 	if pin and guide.steps[pin] and Own.numbersOf(guide).hidden[pin] then
 		local s = pin
 		repeat s = nextApplicable(s) until not s or Own.lookable(s)
+		local own = Own.orderStates[guide]
+		if own and own.pin == pin then Own.orderForget(own) end -- the step it showed is hidden: its record goes with the view
 		pin = s
 	end
-	if pin and ((computed and pin == computed) or not Own.lookable(pin)) then pin = nil end
+	if pin and ((computed and pin == computed) or not Own.lookable(pin)) then
+		-- The live step reached the step on screen, or it can no longer be looked at: the view goes, and so does the
+		-- reorder's record of showing it (it kept saying it showed a step nothing showed).
+		local own = Own.orderStates[guide]
+		if own and own.pin == pin then Own.orderForget(own) end
+		pin = nil
+	end
 	if pin then
 		local done = stepDone(pin)
 		if done and not pinDone then
@@ -20865,7 +20873,8 @@ function Engine.Recalibrate()
 	-- With the reorder on, the steps are chosen again too: the step on screen goes back to the live one.
 	if Own.reorderOn() then
 		local st = Own.orderOf()
-		st.pin, st.plan, st.min, st.key, st.rest = nil, nil, nil, nil, nil
+		Own.orderForget(st)
+		st.key, st.rest = nil, nil
 		ns.Course.Unrest(Own.orderRestId())
 		st.lead = nil
 		if pin then Own.view(nil) end
@@ -21228,12 +21237,19 @@ function Own.liveFill(Order, c)
 	return win.n
 end
 
+-- The reorder's record of the step it shows (`pin`, its plan, the walk measured to it and the goal it leads to), cleared
+-- in one place: the record and the view of the step (the upvalue `pin`) are one fact, so every clear of one goes
+-- through here or Own.view (rule reorder-view-holds; the source check tests/step-owner.test.js counts the sites).
+function Own.orderForget(st)
+	st.pin, st.plan, st.min, st.lead = nil, nil, nil, nil
+end
+
 -- Back to the live step: the step this module showed goes, the plan with it.
 function Own.orderRelease(cool, keepRest)
 	local st = Own.orderOf()
 	local was = st.pin
 	-- keepRest: the step it showed was done; the steps still to do keep the order it was going by (Order.keep).
-	st.pin, st.plan, st.min, st.lead = nil, nil, nil, nil
+	Own.orderForget(st)
 	if not keepRest then st.rest = nil end
 	if cool then
 		-- Handed back for a walk away: nothing is taken for REST_SECS, and the step walked away from stays out until the
@@ -21391,14 +21407,14 @@ function Own.orderPoll(c, px, py)
 	-- back to the live step, and the window says so even when nothing is taken in its place.
 	local moved = false
 	if st.pin and pin ~= st.pin and stepDone(st.pin) and (pin == nil or pin > st.pin) then
-		st.pin, st.plan, st.min = nil, nil, nil
+		Own.orderForget(st)
 		if pin then
 			Own.move("reorder", "view", nil, "the step shown was done", function() Own.view(nil) end, nil, Own.orderDetail(st))
 			moved = true
 		end
 	end
 	if pin and pin ~= st.pin then
-		st.pin, st.plan = nil, nil
+		Own.orderForget(st)
 		st.why = "a step you picked (Next, Prev or Goto) is on screen"
 		return moved
 	end
@@ -23842,7 +23858,7 @@ function Own.resetView(keepHeld)
 		Own.view(held)
 	else
 		pin, pinDone = nil, nil
-		if st and st.pin then st.pin, st.plan, st.min, st.lead = nil, nil, nil, nil end
+		if st and st.pin then Own.orderForget(st) end
 	end
 end
 
