@@ -263,6 +263,45 @@ fn a_zone_event_placing_the_guide_again_keeps_the_step_the_reorder_shows() {
 	assert_eq!(out, vec![json!(2), json!(2), json!(2)]);
 }
 
+// The player's own look at a later step (Next) is theirs: a zone event placing the guide again keeps it, with the reorder off or
+// on. Before, only the step the reorder shows was kept and the look went back to the live step (scenario rule
+// picked-step-holds, the random evenings with next, prev and zone events).
+#[test]
+fn a_zone_event_placing_the_guide_again_keeps_the_step_the_player_looked_at() {
+	let out = run(
+		&way_back(),
+		"",
+		r#"
+		emit(shown())
+		E.Next(); flush()
+		emit(shown())
+		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+		stub.fire("ZONE_CHANGED_NEW_AREA"); flush()
+		emit(shown())
+		stub.advance(20)
+		emit(shown())"#,
+	);
+	assert_eq!(out, vec![json!(1), json!(2), json!(2), json!(2)]);
+}
+
+// A Prev that lands on the live step is the player's word too: the reorder gives its step back with its record, and does not
+// take it again until the live step changes. Before, the view went and the record stayed, so the reorder believed it still
+// showed step 2 and never took it again (rule reorder-view-holds, from the same fuzz).
+#[test]
+fn a_prev_onto_the_live_step_hands_the_reorders_step_back_with_its_record() {
+	let out = run(
+		&way_back(),
+		ON,
+		r#"
+		emit(shown())
+		E.Prev(); flush()
+		emit({ shown(), E.RoutingState().reorder.shown == nil and 0 or E.RoutingState().reorder.shown })
+		stub.advance(20)
+		emit({ shown(), E.RoutingState().reorder.shown == nil and 0 or E.RoutingState().reorder.shown })"#,
+	);
+	assert_eq!(out, vec![json!(2), json!([1, 0]), json!([1, 0])], "{out:?}");
+}
+
 #[test]
 fn sync_with_my_quests_leaves_the_reorders_record_and_the_view_in_step() {
 	// Sync is the player's word: the view goes and the reorder's record of it goes too. The reorder may take the step again in
