@@ -76,6 +76,9 @@ test('a scripted session: hub, a guide, a goal, a scheme change, the world map, 
 
 		// A skin from the download (Polestar_Skin_*): installed in the playground as in the client, it loads when
 		// picked and the window re-renders in it.
+		// A new account starts on Aurora (UI/NewAccountSkin.lua), so the house look goes back on first.
+		f = await act(play.url, { type: 'set', path: 'ui.skin', value: null });
+		assert.equal(f.errors.length, 0, JSON.stringify(f.errors));
 		const svgScheme = f.svg;
 		f = await act(play.url, { type: 'set', path: 'ui.skin', value: 'aurora' });
 		assert.equal(f.state.look['ui.skin'], 'aurora');
