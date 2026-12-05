@@ -178,3 +178,83 @@ fn once_the_goal_is_done_the_shared_line_costs_its_work_again_and_the_arrow_does
 	assert_eq!(r["after"], json!([false, false, false, false, false, false]), "the line is let go once nothing is shared: {r}");
 	assert!(!r["rows"][0].as_str().unwrap().contains("free"), "{r}");
 }
+
+// The report of 2026-12-05 (Stranglethorn, a level 34 druid killing Lashtail Raptors, level 35 to 36): quest 568 was the
+// 27th of 32 quests in the log, so the 12-row limit cut it from "Shared work", and the guide's later step for it
+// was held back by the level rule without a word. The rows now read shown lines first, then the nearest place, and a
+// line the level rule holds back says so. Raptors of level 8 stand in for them at level 5 here.
+fn raptors() -> QuestDb {
+	let data = data_with(|files| {
+		files.get_mut("npcs.json").unwrap()["9801"] =
+			json!({ "id": 9801, "name": "Lashtail Raptor", "level": 8, "levelMax": 8, "faction": null, "spawns": { "1429": { "f": "e", "pts": [[47.7, 35.5], [47.9, 35.6]] } } });
+		files.get_mut("quests.json").unwrap()["9620"] = json!({
+			"id": 9620, "title": "Raptor Defense", "level": 8, "minLevel": 1, "races": null, "classes": null,
+			"start": { "npc": [197], "object": [], "item": [] }, "end": { "npc": [197], "object": [] },
+			"pre": [], "excl": [], "next": null,
+			"objectives": [{ "type": "kill", "id": 9801, "count": 15, "text": "Lashtail Raptor" }],
+			"objectiveText": "", "zone": 1429, "xp": null, "skill": null, "event": null, "source": ["fixture"]
+		});
+	});
+	build_db(data.path())
+}
+
+#[test]
+fn the_report_keeps_the_quest_the_level_rule_holds_back_and_says_why_then_shows_it_once_a_raptor_is_dead() {
+	let db = raptors();
+	let guide = GUIDE.replace(
+		r#"{ title = "End""#,
+		r#"{ title = "Raptors", goals = { { t = "kill", target = "Lashtail Raptor", npc = 9801, count = 15, quest = 9620, oi = 1, lvl = 8, map = 1429, x = 47.7, y = 35.5 } } },
+		{ title = "End""#,
+	);
+	let script = r#"
+		Polestar.Set("behavior.whileHereRadius", 60)
+		stub.world.accept(7, { 10 })
+		for q = 1001, 1013 do stub.world.accept(q, { 1 }) end
+		stub.world.accept(9620, { { text = "Lashtail Raptor slain: 0/15", type = "monster", required = 15, fulfilled = 0 } }, "Raptor Defense")
+		stub.advance(0.6)
+		local function row()
+			for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do
+				if l:find("^  quest 9620 objective") then return l end
+			end
+			return "no row"
+		end
+		emit({ row(), lines() })
+		stub.world.progress(9620, 1, 1); stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
+		emit({ row(), lines() })
+	"#;
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua", "stub_quests.lua"],
+		before: format!("stub.quests.dbFiles = {}\n{WORLD}", db.lua_files()),
+		addons: vec![Addon::name("Polestar")],
+		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/shared" }"#.into())],
+		script: [TEST_PACK, TEST_SOURCE, &guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
+		..Default::default()
+	});
+	let before = out[0][0].as_str().unwrap();
+	assert!(before.contains("no line: its mobs are level 8") && before.contains("none of them is dead yet"), "the row says why: {before}");
+	assert!(!out[0][1].as_str().unwrap().contains("-4:962001"), "no line before a kill: {:?}", out[0]);
+	let after = out[1][0].as_str().unwrap();
+	assert!(after.contains("shown"), "after a kill the line is shown: {after}");
+	assert!(out[1][1].as_str().unwrap().contains("2:1"), "the later step's line is a row: {:?}", out[1]);
+}
+
+// A reason the arrow log keeps is for the one entry written next. The report of 2026-12-05 read "a nearer spot of the same
+// goal" on the line the arrow took in the same second as a spot change: the second entry reused the first's reason.
+#[test]
+fn an_arrow_log_reason_is_spent_by_the_entry_that_takes_it() {
+	let out = run(
+		&tusks(),
+		r#"
+		local AL = Polestar.Nav.ArrowLog
+		AL.Clear()
+		AL.Because("the first reason")
+		AL.OnTarget({ map = 1429, x = 10, y = 10, label = "one", kind = "kill" })
+		stub.advance(0.1)
+		AL.OnTarget({ map = 1429, x = 20, y = 20, label = "two", kind = "kill" })
+		stub.advance(0.1)
+		local why = {}
+		for _, e in ipairs(AL.Entries()) do why[#why + 1] = e.why or false end
+		emit(why)"#,
+	);
+	assert_eq!(out, vec![json!(["the first reason", false])]);
+}

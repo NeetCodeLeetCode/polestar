@@ -1,0 +1,38 @@
+HopHopQuest routing report
+Quest timeline: 3 lines · 0 accepted (0 by hand) · 3 progress · 0 ready · 0 hand-ins · 0 left the log
+Quest timeline, oldest first (all kept):
+  14:44:09 (2:04 ago) · progress · quest 568 · kill 1/15 · 1/15 Lashtail Raptor slain
+  14:44:29 (104 s ago) · progress · quest 568 · kill 2/15 · 2/15 Lashtail Raptor slain
+  14:46:06 (7 s ago) · progress · quest 568 · kill 3/15 · 3/15 Lashtail Raptor slain
+Arrow source: the guide's own next goal
+Arrow target: Accept “Welcome to the Jungle” · Stranglethorn Vale (map 1434 @35.58,10.50 live) · 662 yd straight, 91 s (1:31) by the travel planner
+Arrow state: travel · 702 yd to the next point of its route
+Guide goal: step 6 (guide step 11) goal 1 (accept, quest 583) · Accept “Welcome to the Jungle” · Stranglethorn Vale (map 1434 @35.58,10.50 live) · 662 yd straight, 91 s (1:31) by the travel planner
+The arrow is on the guide's goal
+Arrow chain 4, an On the way line the arrow took: none
+Arrow chain 5, the guide's own goal: step 6 (guide step 11) goal 1 (accept, quest 583) · THE ARROW FOLLOWS THIS
+Arrow changes, oldest first (the last 40 kept):
+  14:34:59 (11:20 ago) · the guide's own next goal · Accept “Welcome to the Jungle” · Stranglethorn Vale (map 1434 @35.58,10.50 live) · step 6 (guide step 11) goal 1 · because the guide moved to step 11 after the guide changed: from no guide to forever/horde/30-40/03-stranglethorn-vale, the addon on its own, from Core/Engine.lua:25865 · set by the addon on its own via Nav/ArrowLog.lua:145 OnTarget < Nav/ArrowLog.lua:192 < Nav/Nav.lua:235 · announced 2 times, last 11:20 ago
+Guide changes, oldest first (the last 40 kept):
+  14:34:57 (11:20 ago) · from no guide to forever/horde/30-40/03-stranglethorn-vale · the addon on its own via Core/Engine.lua:25865
+Step changes, oldest first (the last 40 kept):
+  14:34:57 (11:20 ago) · forever/horde/30-40/03-stranglethorn-vale: no step to guide step 11 · the addon on its own via Core/Engine.lua:13287 < Core/Engine.lua:13590 < Core/Engine.lua:25866
+Next stop: on · Autopilot on · level-range guide yes · places shown: 18
+Autopilot: on
+Take nearby objectives: on · up to 15 s of extra walking · no objective lines to weigh (0 s ago)
+Autopilot ignores: 535, 7926 · no guide of the route takes them (quests you took by hand)
+Shared work: the arrow's goal is Accept Welcome to the Jungle
+  quest 535 objective 1 · Southshore Stout, 1 left · shares no creature with the goal · no line: Autopilot ignores it (no guide of the route takes it) unless the goal's own kills do all its work
+  quest 96988 objective 1 · Cracked Sentry Core, 6 left · shares no creature with the goal · no line: the quest database places it nowhere on a map
+  quest 96986 objective 1 · Atrexis the Grave Knight, 1 left · shares no creature with the goal · no line: the quest database places it nowhere on a map
+  quest 92434 objective 1 · ?, 1 left · shares no creature with the goal · no line: its places are on another map (1421)
+  quest 97265 objective 1 · Hatefury Trickster, 2 left · shares no creature with the goal · no line: its places are on another map (1443)
+  quest 97265 objective 2 · Hatefury Hellcaller, 2 left · shares no creature with the goal · no line: its places are on another map (1443)
+  quest 97265 objective 3 · Hatefury Shadowstalker, 2 left · shares no creature with the goal · no line: its places are on another map (1443)
+  quest 97265 objective 4 · Hatefury Felsworn, 2 left · shares no creature with the goal · no line: its places are on another map (1443)
+  quest 97265 objective 5 · Hatefury Rogue, 2 left · shares no creature with the goal · no line: its places are on another map (1443)
+  quest 2841 objective 1 · Rig Blueprints, 1 left · shares no creature with the goal · no line: the quest database places it nowhere on a map
+  quest 2841 objective 2 · Thermaplugg's Safe Combination, 1 left · shares no creature with the goal · no line: the quest database places it nowhere on a map
+  quest 509 objective 1 · Mudsnout Blossoms, 6 left · shares no creature with the goal · no line: its places are on another map (1424)
+While here: none · radius 180 yd · hand-ins 20 s · 11 candidates · nearest quest 581, step 7 (guide 12), 464 yd: out of radius
+Quest log 32/40: 535 0/1, 96988 0/1, 96986 0/1, 92434 0/1, 5763 done, 97265 0/5, 95664 done, 2842 done, 2841 0/2, 509 0/1, 547 0/1, 676 0/2, 552 0/1, 556 0/1, 503 0/2, 7926 done, 1221 0/4, 1109 0/1, 1102 0/1, 1049 0/1, 575 0/1, 201 0/1, 581 0/1, 189 0/1, 605 0/1, 213 0/1, 568 0/1, 596 0/1, 629 0/1, 638 done, 5762 done, 1106 done

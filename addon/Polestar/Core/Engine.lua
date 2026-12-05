@@ -4948,13 +4948,20 @@ function Spots.repick(goal, c, px, py, moveOn)
 	local stale = best == nil
 	best = best or old
 	local new = cur
-	if best and (moveOn or not cur or not fresh(cur) or not curD or (not stale and bestKey < curD - Spots.SWITCH) or (cap and (cur.lvl or lvl or 0) > cap)) then new = best end
+	-- The current spot is no longer fresh (visited, or the ground worked lately: a fight of any kind there counts for
+	-- every goal whose places lie on it): the report says that, not a nearer spot.
+	local curWorn = cur ~= nil and not moveOn and not fresh(cur)
+	if best and (moveOn or not cur or curWorn or not curD or (not stale and bestKey < curD - Spots.SWITCH) or (cap and (cur.lvl or lvl or 0) > cap)) then new = best end
 	new = new or spots[1]
 	if new == cur then return false, stale end
 	Spots.chosen[goal] = new
 	-- The routing report says why the arrow moved to another spot of the same goal.
 	local AL = cur and ns.Nav and ns.Nav.ArrowLog
-	if AL then AL.Because(moveOn and "the spot was searched: on to the goal's next spot" or "a nearer spot of the same goal, from where you stand") end
+	if AL then
+		AL.Because(moveOn and "the spot was searched: on to the goal's next spot"
+			or curWorn and "the spot was visited or fought on lately: on to the goal's next spot"
+			or "a nearer spot of the same goal, from where you stand")
+	end
 	return true, stale
 end
 
@@ -16752,7 +16759,8 @@ end
 --     #2330) holds it back until that collect is done (Own.hereAfterOwn);
 --   * with mobs at most HERE_MOBS_ABOVE levels over the player (a spot's `lvl`,
 --     else the goal's), measured to such places only (Fitz: never send a solo
---     player at mobs 2 or more levels above them; 1 is fine);
+--     player at mobs 2 or more levels above them; 1 is fine), unless the player
+--     began the work (an objective with a kill or an item counted: Own.hereReach);
 --   * any size: whatever is left (15 quilboars as much as 2), the player is there
 --     already.
 -- One objective is one line, however many steps hold it (Own.hereGroups:
@@ -17263,6 +17271,16 @@ ns.RegisterEvent("PLAYER_TARGET_CHANGED", function() Own.hereTarget, Own.herePic
 ns.RegisterEvent("UPDATE_MOUSEOVER_UNIT", function()
 	Own.hereMouse, Own.hereMouseAt, Own.herePickC = Own.hereUnitNpc("mouseover"), GetTime(), nil
 end)
+
+-- The highest level a line's mobs may be, the one answer of the level rule: HERE_MOBS_ABOVE over the player (Own.hereTop), or
+-- any level for work the player began (an objective with kills or items counted). The rule keeps a solo player from being
+-- sent to a camp 2 over; it does not take back kills already made there (a level 34 druid killed Lashtail Raptors, level 35
+-- to 36, and the list never named the quest). Both readers ask it: Own.hereFits (the candidate) and Own.hereDistance (its
+-- nearest camp). Allocation-free.
+function Own.hereReach(started)
+	if started then return math.huge end
+	return Own.hereTop or math.huge -- no build yet: nothing is held back
+end
 
 -- Whether any of a goal's places has mobs at most `top` levels (one with no
 -- level counts).
@@ -18089,12 +18107,13 @@ function Own.hereFits(s, g, goal, live, shown, nearTo)
 	if t == "use" and goal.item and C.GetItemCount(goal.item) < 1 then return nil end
 	if t == "interact" and not Own.hereCarries(q) then return nil end
 	if Own.hereAfterOwn(s, g, q) then return nil end
-	if not Own.hereLevelOk(goal, Own.hereTop) then return nil end
+	local started = (cur or 0) > 0
+	if not Own.hereLevelOk(goal, Own.hereReach(started)) then return nil end
 	local wait = Own.waitForHuntPartner(s, goal, live, nearTo)
 	if wait == true then return nil end
 	local left = (max or goal.count or 1) - (cur or 0)
 	if left < 1 then return nil end
-	return "work", left, false, wait
+	return "work", left, false, wait, started
 end
 
 -- Finished quests the route does not hand in ahead (plan 0.3.7 "stranded
@@ -18217,19 +18236,24 @@ Own.offGoals, Own.offMap = {}, nil -- quest * 100 + line -> goal | false; the ma
 -- Whether a step of the loaded guide from the live step on works quest q for
 -- the character (a kill, collect, interact or use of it).
 function Own.workedAhead(q, live)
+	return Own.workGoalAhead(q, live) ~= nil
+end
+
+-- The first goal of a step from the live step on that works quest q (line `line` of it, when given) for the character, or nil.
+function Own.workGoalAhead(q, live, line)
 	-- The guide's index of the quests it works anywhere (Own.hereGoalsOn): most held quests are none of them.
 	local idx = Own.hereIndex[guide]
-	if idx and idx.worked and not idx.worked[q] then return false end
+	if idx and idx.worked and not idx.worked[q] then return nil end
 	local steps = guide.steps
 	for s = live, #steps do
 		local step = steps[s]
 		if stepApplies(step) and not isSkipped(s) then
 			for _, goal in ipairs(step.goals) do
-				if goal.quest == q and Own.HERE_VERBS[goal.t] and goalApplies(goal) then return true end
+				if goal.quest == q and Own.HERE_VERBS[goal.t] and goalApplies(goal) and (not line or goal.oi == nil or goal.oi == line) then return goal end
 			end
 		end
 	end
-	return false
+	return nil
 end
 
 -- Whether Autopilot leaves quest q's work alone: no guide of the route plans a quest the player took by hand (Core/OffGuide.lua,
@@ -18287,7 +18311,7 @@ function Own.hereOffRoute(list, n, live)
 							list[n] = { s = Own.OFF_STEP, g = g, goal = goal, kind = "work", left = left, places = #goal.spots,
 								npcs = Own.hereNpcsOf(goal), wait = false, seen = false, spot = false, d = false, pick = 0,
 								budget = Own.hereSeconds, xp = false, soon = false, visit = false, detour = 0, town = false, city = false, near = false,
-								key = q .. ":o" .. line, ownFree = own or nil,
+								key = q .. ":o" .. line, ownFree = own or nil, started = (o.numFulfilled or 0) > 0,
 								sub = later and L["Handed in later on the route"] or L["Not handed in on the route ahead"],
 								tip = L["A quest in your log with an objective nearby that the route doesn't do here."],
 								opened = false, on = false, since = 0, yards = 0, serial = 0, view = false }
@@ -18331,10 +18355,10 @@ function Engine.SharedWork()
 		local e = Own.hereAll[i]
 		if e.goal.quest and e.goal.oi and e.kind == "work" then lines[e.goal.quest .. ":" .. e.goal.oi] = e end
 	end
+	local rows = out.rows
 	for _, q in ipairs(C.GetLogQuests() or NONE) do
-		if #out.rows >= Own.SHARED_ROWS then break end
 		for line, o in ipairs(C.GetQuestObjectives(q) or NONE) do
-			if not o.finished and #out.rows < Own.SHARED_ROWS then
+			if not o.finished then
 				local goal = Own.objectiveGoal(q, line, o)
 				local row = { quest = q, line = line, left = o.numRequired - o.numFulfilled, text = goal.itemName or goal.target or goal.objName or goal.text,
 					shares = {} }
@@ -18352,6 +18376,7 @@ function Engine.SharedWork()
 					if d and (not near or d < near) then near = d end
 				end
 				local e = lines[q .. ":" .. line]
+				local ahead = Own.workGoalAhead(q, computed or 1, line)
 				if e and e.on then
 					local way = e.way == "now" and "on the way now" or e.way == "later" and "on the way later" or e.way == "off" and "off the route" or "not weighed yet"
 					row.why = "shown, " .. way .. (e.waySecs and (", +%d s"):format(math.floor(e.waySecs + 0.5)) or "")
@@ -18372,6 +18397,12 @@ function Engine.SharedWork()
 					row.why = ("no line: its places are on another map (%s)"):format(tostring(goal.map))
 				elseif not near then
 					row.why = "no line: its places are on another continent"
+				elseif ahead and not Own.hereLevelOk(ahead, Own.hereReach((o.numFulfilled or 0) > 0)) then
+					-- The one level rule (Own.hereReach): mobs 2 or more over the player get no line until a kill is made. The
+					-- level is the guide's own goal's (the quest database's goal carries none).
+					local top = ahead.lvl or 0
+					for k = 1, ahead.spots and #ahead.spots or 0 do top = math.max(top, ahead.spots[k].lvl or 0) end
+					row.why = ("no line: its mobs are level %d, over your level %d plus %d, and none of them is dead yet"):format(top, player.level or 1, Own.HERE_MOBS_ABOVE)
 				elseif near > radius then
 					row.why = ("no line: its nearest place is %d yd away, over the radius of %d yd"):format(math.floor(near + 0.5), radius)
 				elseif Own.fighting() then
@@ -18382,10 +18413,21 @@ function Engine.SharedWork()
 					row.why = ("a line is possible: its nearest place is %d yd away, not shown now"):format(math.floor(near + 0.5))
 				end
 				if near and not (e and e.on) then row.near = math.floor(near + 0.5) end
-				out.rows[#out.rows + 1] = row
+				row.shown = e ~= nil and e.on or false
+				rows[#rows + 1] = row
 			end
 		end
 	end
+	-- The rows that matter first, not the log's order: a shown line, then the nearest place. A quest late in a full log
+	-- (quest 568 was the 27th of 32) must not be cut by the row limit.
+	for i, row in ipairs(rows) do row.order = i end
+	table.sort(rows, function(a, b)
+		if a.shown ~= b.shown then return a.shown end
+		local an, bn = a.near or math.huge, b.near or math.huge
+		if an ~= bn then return an < bn end
+		return a.order < b.order
+	end)
+	for i = #rows, Own.SHARED_ROWS + 1, -1 do rows[i] = nil end
 	return out
 end
 
@@ -18823,8 +18865,8 @@ function Own.hereCollect(list, live, pc)
 				end
 				if (on and not C.IsQuestFailed(q)) or take then
 					if s ~= at then at, ok = s, stepApplies(steps[s]) and not isSkipped(s) end
-					local kind, left, soon, wait = nil, nil, false, false
-					if ok or back or leftWork or fresh or passed then kind, left, soon, wait = Own.hereFits(s, g, goal, live, shown, nearTo) end
+					local kind, left, soon, wait, started = nil, nil, false, false, false
+					if ok or back or leftWork or fresh or passed then kind, left, soon, wait, started = Own.hereFits(s, g, goal, live, shown, nearTo) end
 					if kind then
 						n = n + 1
 						-- places: where the target spawns on the map (Own.hereTick
@@ -18842,7 +18884,7 @@ function Own.hereCollect(list, live, pc)
 						list[n] = { s = s, g = g, goal = goal, kind = kind, left = left, places = spots and #spots or 1,
 							npcs = kind == "work" and Own.hereNpcsOf(goal), wait = wait, seen = false, spot = false, d = false, pick = 0,
 							budget = budget, xp = xp or false, soon = soon or false, visit = visit, detour = 0, town = false, city = false, near = back or passed or s <= nearTo,
-							passed = passed or nil,
+							passed = passed or nil, started = started or false,
 							-- opened: a pick-up a profession learned since opened behind the player (Own.noteOpened).
 							opened = fresh,
 							-- A shown line's: on, since (its time), yards (shown), serial (`appeared`), view.
@@ -19019,7 +19061,7 @@ function Own.hereDistance(e, c, px, py)
 		elseif spots then
 			-- A spot left after a dwell (a camp cleared) measures only when every spot is left, so a line is never
 			-- weighed, nor taken again, at the camp the player just cleared.
-			local top, lvl, now, fresh = Own.hereTop, goal.lvl, GetTime(), false
+			local top, lvl, now, fresh = Own.hereReach(e.started), goal.lvl, GetTime(), false
 			for i = 1, #spots do
 				local s = spots[i]
 				local l = s.lvl or lvl
@@ -20798,6 +20840,16 @@ end
 function Own.lineRests(e)
 	local C, own = ns.Course, Own.handsRestId(e)
 	return C.Rested(Own.lineId(e.goal)) or (own ~= nil and C.Rested(own))
+end
+
+-- Whether the arrow rests the line behind row view v (the one answer Own.lineRests gives; the routing report asks it to say
+-- "rests" where a row reads "not weighed"). Read only.
+function Engine.RowRests(v)
+	for i = 1, Own.hereAllN do
+		local e = Own.hereAll[i]
+		if e.view == v then return Own.lineRests(e) and true or false end
+	end
+	return false
 end
 
 -- A line the arrow let go rests Course.REST_SECS before it may take it again; walked away from, the Course's rule
