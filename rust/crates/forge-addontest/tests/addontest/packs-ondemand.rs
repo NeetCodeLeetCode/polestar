@@ -1,5 +1,5 @@
 //! Packs whose addon the client loads only on demand (Core/Guides.lua, Own.loadDemand; UI/Packs.lua), and
-//! Polestar's own extra pack, the experimental guides, inside Polestar since 0.4.3 (Polestar/Experimental, #3507):
+//! HopHopQuest's own extra pack, the experimental guides, inside HopHopQuest since 0.4.3 (Polestar/Experimental, #3507):
 //! shown unless the player switched its guides off (Options, Guide: Show experimental guides,
 //! behavior.experimentalGuides; Guides.OWN_EXTRA), so its guides come in at every login (Polestar.DeferGuides;
 //! never in a fight: once it ends) and are listed with ours; switched off, its guides hide and stay out, and that
@@ -10,7 +10,7 @@
 //!
 //! The behaviour is tested on a fixture pack built as `forge guide compile experimental` builds the real one
 //! (forge-guide's build_pack_files with the extra pack's id and folder: no TOC, its guides handed to
-//! Polestar.DeferGuides), loaded with Polestar's files as its TOC lists the real one's. The checkout's own build,
+//! Polestar.DeferGuides), loaded with HopHopQuest's files as its TOC lists the real one's. The checkout's own build,
 //! addon/Polestar/Experimental from experimental/, is checked against its sources when the checkout has them.
 
 use forge_addontest::dsl::{self, TestPack};
@@ -20,12 +20,12 @@ use serde_json::{json, Value};
 use std::path::Path;
 
 const ID: &str = "polestar-experimental";
-/// The experimental pack's files, in the order Polestar's TOC lists them.
+/// The experimental pack's files, in the order HopHopQuest's TOC lists them.
 const FILES: [&str; 3] = ["Pack.lua", "MapFrames.lua", "Guides.lua"];
 
 /// The fixture pack's pack.json, as experimental/pack.json gives it (the build names the folder).
-const MANIFEST: &str = r#"{ "id": "polestar-experimental", "title": "Polestar Experimental", "author": "Polestar", "version": "1.0.0",
-	"license": "GPL-3.0-only", "notes": "Part of Polestar: experimental guides for Forever's new zones (alpha). Off until you switch it on under Options, Community guides.",
+const MANIFEST: &str = r#"{ "id": "polestar-experimental", "title": "HopHopQuest Experimental", "author": "Polestar", "version": "1.0.0",
+	"license": "GPL-3.0-only", "notes": "Part of HopHopQuest: experimental guides for Forever's new zones (alpha). Off until you switch it on under Options, Community guides.",
 	"folder": "Polestar_Experimental" }"#;
 
 /// Two leveling guides the fixture data knows, the first handing over to the second.
@@ -46,7 +46,7 @@ fn pack() -> TestPack {
 	dsl::write_test_pack(&c.guides, &data, &manifest)
 }
 
-/// A field of a built pack's registration (its Pack.lua: `key = "value"`), as Polestar's pack list reads it.
+/// A field of a built pack's registration (its Pack.lua: `key = "value"`), as HopHopQuest's pack list reads it.
 fn field(dir: &Path, key: &str) -> String {
 	let text = std::fs::read_to_string(dir.join("Pack.lua")).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
 	let re = regex::Regex::new(&format!(r#"\b{key} = "([^"]*)""#)).unwrap();
@@ -60,13 +60,13 @@ fn guide_ids(dir: &Path) -> Vec<String> {
 	re.captures_iter(&text).map(|c| c[1].to_string()).collect()
 }
 
-/// The AddOns list: Polestar (its version the pack's, as in one release zip).
+/// The AddOns list: HopHopQuest (its version the pack's, as in one release zip).
 fn addons(pack: Option<&Path>) -> String {
 	let version = lua_string(&pack.map_or_else(|| "1.0.0".to_string(), |d| field(d, "version")));
 	format!("stub.addonMeta.Polestar = {{ Version = {version} }}\nstub.addons = {{ {{ name = \"Polestar\", loaded = true }} }}\n")
 }
 
-/// Polestar's files `files` (paths in addon/Polestar), then the experimental pack's built in `pack`, as Polestar's
+/// HopHopQuest's files `files` (paths in addon/Polestar), then the experimental pack's built in `pack`, as HopHopQuest's
 /// TOC lists the real one's after its own.
 fn polestar(files: &[&str], pack: Option<&Path>) -> Addon {
 	let mut list: Vec<String> = files.iter().map(|f| f.to_string()).collect();
@@ -104,9 +104,9 @@ fn core(dir: &Path, saved: &[(&str, String)], login: bool, script: &str) -> Valu
 #[test]
 fn the_extra_pack_builds_inside_polestar_and_hands_its_guides_over_on_demand() {
 	let p = pack();
-	assert!(!p.dir.join("Polestar_Experimental.toc").exists(), "no TOC: Polestar's lists its files");
+	assert!(!p.dir.join("Polestar_Experimental.toc").exists(), "no TOC: HopHopQuest's lists its files");
 	let f = |k: &str| field(&p.dir, k);
-	assert_eq!(f("title"), "Polestar Experimental", "Polestar's own title, no \"Polestar Community: \"");
+	assert_eq!(f("title"), "HopHopQuest Experimental", "HopHopQuest's own title, no \"Polestar Community: \"");
 	assert_eq!(f("author"), "Polestar");
 	assert_eq!(f("version"), "1.0.0", "pack.json's version");
 	assert_eq!(f("id"), ID);
@@ -117,7 +117,7 @@ fn the_extra_pack_builds_inside_polestar_and_hands_its_guides_over_on_demand() {
 
 // The checkout's own experimental pack, when it has one (experimental/ with its pack.json): its build in
 // addon/Polestar/Experimental (`forge guide compile experimental`, or `forge release pack`) is there, listed by
-// Polestar's TOC, is Polestar's, carries experimental/pack.json's version and registers exactly the guides
+// HopHopQuest's TOC, is HopHopQuest's, carries experimental/pack.json's version and registers exactly the guides
 // experimental/'s .guide files give. Without experimental/pack.json no build may be left behind.
 #[test]
 fn the_checkout_s_experimental_build_matches_experimental() {
@@ -128,7 +128,7 @@ fn the_checkout_s_experimental_build_matches_experimental() {
 		assert!(!build.exists() && listed.is_empty(), "addon/Polestar/Experimental is left without experimental/pack.json");
 		return;
 	}
-	assert_eq!(listed, FILES.map(|f| format!("Experimental\\{f}")), "Polestar's TOC lists the experimental pack's files");
+	assert_eq!(listed, FILES.map(|f| format!("Experimental\\{f}")), "HopHopQuest's TOC lists the experimental pack's files");
 	assert!(build.join("Pack.lua").exists(), "experimental/ is not built: run `forge guide compile experimental`");
 	let manifest: Value = serde_json::from_str(&std::fs::read_to_string(src.join("pack.json")).unwrap()).unwrap();
 	let f = |k: &str| field(&build, k);
@@ -182,7 +182,7 @@ emit(out)"#,
 	let n = guide_ids(&p.dir).len();
 	assert_eq!(
 		out["listed"],
-		json!({ "status": "on", "addon": "Polestar", "title": "Polestar Experimental", "author": "Polestar", "tocOnly": false, "shown": true,
+		json!({ "status": "on", "addon": "Polestar", "title": "HopHopQuest Experimental", "author": "Polestar", "tocOnly": false, "shown": true,
 			"guides": n, "count": n, "loads": 1, "rows": 0, "setting": true }),
 		"no saved choice: shown, its guides in at login; not on the Community guides page"
 	);
@@ -242,7 +242,7 @@ emit({ during = during, after = { loads = loads(), status = G.Pack(ID).status,
 	assert_eq!(out["after"], json!({ "loads": 1, "status": "on", "guides": guide_ids(&p.dir).len(), "fired": ["polestar-experimental"] }));
 }
 
-// The experimental guides are never suggested: not with Polestar's own guides as the source (which have
+// The experimental guides are never suggested: not with HopHopQuest's own guides as the source (which have
 // nothing for the character), not when the setting names the experimental pack, not at level 1 (FirstGuide);
 // Suggest guides from never offers the pack, and a route choice of one of its guides is never offered. A
 // community pack in the same place is (the control).
@@ -260,7 +260,7 @@ local function guide(def)
 	def.steps = { { goals = { { t = "level", level = 60 } } } }
 	assert(Polestar.RegisterGuide(def))
 end
-assert(Polestar.RegisterPack(meta("Polestar_Guides", "guides", "Polestar Guides")))
+assert(Polestar.RegisterPack(meta("Polestar_Guides", "guides", "HopHopQuest Guides")))
 guide({ id = "forever/low", pack = "guides", minLevel = 1, maxLevel = 5 })
 assert(Polestar.RegisterPack(meta("JoeAddon", "joe", "Joe's Routes")))
 stub.login()
@@ -347,8 +347,8 @@ emit(out)"#
 	})
 	.remove(0);
 	assert_eq!(out["ok"], false);
-	assert_eq!(out["err"], "Pack id polestar-experimental is reserved for Polestar.");
-	assert_eq!(out["impostor"], json!({ "status": "refused", "problems": "Pack id polestar-experimental is reserved for Polestar. 1 guide dropped." }));
+	assert_eq!(out["err"], "Pack id polestar-experimental is reserved for HopHopQuest.");
+	assert_eq!(out["impostor"], json!({ "status": "refused", "problems": "Pack id polestar-experimental is reserved for HopHopQuest. 1 guide dropped." }));
 	assert_eq!(out["lazy"]["status"], "not-loaded", "never loaded for the reserved id");
 	assert_eq!(out["listed"], false, "ours is not on the Community guides page");
 	assert_eq!((out["ours"].clone(), out["loads"].clone()), (json!({ "status": "on", "problems": 0 }), json!(1)), "ours comes in at login, as it is on by default");
@@ -425,7 +425,7 @@ emit(out)"#
 }
 
 // Not a community pack: the Community guides page has no row for it; the guide menu lists its guides with ours,
-// under Leveling in their faction's band (no "Community guides" entry), counted there, each "By Polestar ·
+// under Leveling in their faction's band (no "Community guides" entry), counted there, each "By HopHopQuest ·
 // Experimental"; Options' Show experimental guides takes them out and brings them back.
 #[test]
 fn the_community_guides_page_leaves_it_out_and_the_guide_menu_lists_its_guides_under_leveling() {
@@ -483,7 +483,7 @@ emit(out)"#
 	assert_eq!(out["on"], listed, "and back");
 }
 
-/// The heap a login adds (KiB, Lua 5.1, after two full collects) with the whole of Polestar loaded: with the
+/// The heap a login adds (KiB, Lua 5.1, after two full collects) with the whole of HopHopQuest loaded: with the
 /// experimental pack built in `pack` inside it (in place of the checkout's), shown as it ships or switched off
 /// (`saved`), or without one; the whole heap after the login (the stubs' tables included); and whether its guides
 /// came in.
@@ -509,7 +509,7 @@ emit({{ login = after - base, heap = after, loads = loads() }})"#
 	(out["login"].as_f64().unwrap(), out["heap"].as_f64().unwrap(), out["loads"].as_i64().unwrap())
 }
 
-/// What having the pack in Polestar and switched off may add to a login: its registration and the entries naming
+/// What having the pack in HopHopQuest and switched off may add to a login: its registration and the entries naming
 /// it, whatever its guides. Measured 2026-11-11 (Lua 5.1) with the shipped Riverglades build, then in its own
 /// folder: +1.11 KiB installed and off.
 const INSTALLED_OFF_BUDGET_KIB: f64 = 2.0;
@@ -534,7 +534,7 @@ fn switched_off_it_costs_a_login_only_its_registration_and_on_its_guides_within_
 			on - absent
 		);
 		assert_eq!((a, o, n), (0, 0, 1), "{what}: switched off, its guides never come in; on, at login once");
-		assert!(off - absent < INSTALLED_OFF_BUDGET_KIB, "{what}: in Polestar and switched off adds {:.2} KiB to a login (budget {INSTALLED_OFF_BUDGET_KIB})", off - absent);
+		assert!(off - absent < INSTALLED_OFF_BUDGET_KIB, "{what}: in HopHopQuest and switched off adds {:.2} KiB to a login (budget {INSTALLED_OFF_BUDGET_KIB})", off - absent);
 		assert!(on > off, "{what}: on, its guides are in");
 		on - absent
 	};

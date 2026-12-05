@@ -125,7 +125,7 @@ local function registerSettingsCategory()
 		UI.ShowOptions()
 	end, { primary = true })
 	open:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -16)
-	local ok, category = pcall(Settings.RegisterCanvasLayoutCategory, canvas, "Polestar")
+	local ok, category = pcall(Settings.RegisterCanvasLayoutCategory, canvas, ns.Brand.NAME)
 	if ok and category then
 		pcall(Settings.RegisterAddOnCategory, category)
 		UI.settingsCategory = category

@@ -46,7 +46,7 @@ function C_ChatInfo.SendAddonMessage(prefix, text, ...)
 	if (text:sub(1, 3) == "2U|" and not p.units) or (text:sub(1, 3) == "1H|" and not p.hellos) then return p.result end
 	return rawSend(prefix, text, ...)
 end
--- A member who joins runs Polestar and says hello, unless p.quiet[name]. With
+-- A member who joins runs HopHopQuest and says hello, unless p.quiet[name]. With
 -- a surname (Forever) the sender reads "Ana Smith-TestRealm".
 p.quiet = {}
 local rawJoin = p.join
@@ -616,7 +616,7 @@ emit({ Polestar.Get("party.chatEcho"), Polestar.Get("party.chatHideOthers"), Pol
 			"Questing/Group/party.waitForGroup",
 			"Questing/Group/party.lootNeeds",
 			"Questing/Group/party.panel",
-			// What Polestar says in party chat has its own section; your own lines and the Polestar-only quiet under
+			// What HopHopQuest says in party chat has its own section; your own lines and the Polestar-only quiet under
 			// the objectives' switch, the loot's after them.
 			"Questing/Party chat/party.chat",
 			"Questing/Party chat/party.chatEcho",
@@ -996,7 +996,7 @@ p.quiet.Ana, p.quiet.Ben, p.quiet.Cy, p.quiet.Dee = true, true, true, true
 stub.messages = {}
 Polestar.version = "0.3.7"
 p.join("Ana"); p.join("Ben"); p.join("Cy"); p.join("Dee")
--- Ana: an older Polestar, from her hello, then the same again by "1P|" and "2U|".
+-- Ana: an older HopHopQuest, from her hello, then the same again by "1P|" and "2U|".
 p.receive("Ana-TestRealm", "1H|0.3.6")
 p.receive("Ana-TestRealm", "1P|8|0.3.6|test|3|test/g")
 p.receive("Ana-TestRealm", "2U|12|5|1|1")
@@ -1012,10 +1012,14 @@ stub.messages = {}
 p.receive("Ana-TestRealm", "1H|0.3.6")
 emit(#stub.messages)"#
 	)));
-	let said: Vec<&str> = out[0].as_array().unwrap().iter().filter_map(|m| m.as_str()).map(|m| m.trim_start_matches("|cff4fd1c5Polestar|r: ")).filter(|m| !m.contains("Party sync is on")).collect();
+	let said: Vec<&str> = out[0].as_array().unwrap().iter().filter_map(|m| m.as_str()).map(|m| m.trim_start_matches("|cff4fd1c5HopHopQuest|r: ")).filter(|m| !m.contains("Party sync is on")).collect();
 	assert_eq!(
 		said,
-		vec!["Ana is on Polestar 0.3.6: your guides can differ.", "Ben is on Polestar 999.0: your guides can differ. A newer version is out.", "Ben has a newer Test guide pack (4; yours is 3).",],
+		vec![
+			"Ana is on HopHopQuest 0.3.6: your guides can differ.",
+			"Ben is on HopHopQuest 999.0: your guides can differ. A newer version is out.",
+			"Ben has a newer Test guide pack (4; yours is 3).",
+		],
 		"once per member and version; nothing for the same version or a dev build"
 	);
 	assert_eq!(out[1], 0);
@@ -1107,9 +1111,9 @@ emit(told())"#
 	);
 	let fresh = saved_run(None, &script);
 	assert_eq!(fresh[0], json!(["1H|0.1.0-test"]), "never touched: on, and only the hello before anyone answers");
-	assert_eq!(fresh[3], json!(["1S|33:0/8"]), "Ana runs Polestar: she gets our snapshot");
+	assert_eq!(fresh[3], json!(["1S|33:0/8"]), "Ana runs HopHopQuest: she gets our snapshot");
 	assert_eq!(json!([fresh[1], fresh[2], fresh[4], fresh[6]]), json!([0, 0, 1, 1]), "said once, when the first member's progress shows (her answer alone shows nothing)");
-	assert_eq!(fresh[5], "|cff4fd1c5Polestar|r: Party sync is on: you and your party see each other's quest progress. Turn it off in Settings.");
+	assert_eq!(fresh[5], "|cff4fd1c5HopHopQuest|r: Party sync is on: you and your party see each other's quest progress. Turn it off in Settings.");
 	let no_share = saved_run(Some("PolestarDB = { schema = 1, settings = { party = { share = false } } }"), &script);
 	assert_eq!(no_share[0], json!(["1H|0.1.0-test"]), "showing alone still says hello");
 	assert!(no_share[3] == json!([]) || no_share[3] == json!({}), "sharing turned off stays off: {}", no_share[3]);
@@ -1118,7 +1122,7 @@ emit(told())"#
 	assert!(off[0] == json!([]) || off[0] == json!({}), "both off: nothing sent, {}", off[0]);
 }
 
-// The handshake: a party whose members don't run Polestar gets one hello and sees nothing of group play;
+// The handshake: a party whose members don't run HopHopQuest gets one hello and sees nothing of group play;
 // a member who answers starts the sync and the features; one who leaves takes their hold along at once.
 #[test]
 fn party_with_members_without_polestar_only_the_hello_goes_out_and_nothing_shows_until_one_answers() {
@@ -1160,7 +1164,7 @@ emit({ waiting = P.Waiting(goal) or false, holds = P.HoldsQuest(33), roster = #P
 	assert_eq!(
 		quiet,
 		&json!({ "sent": ["1H|0.1.0-test"], "line": false, "step": false, "roster": 0, "share": false, "missing": 0, "waiting": false, "holds": false, "panel": false }),
-		"a member without Polestar: one hello, nothing shown"
+		"a member without HopHopQuest: one hello, nothing shown"
 	);
 	let answered = &out[1];
 	assert_eq!(answered["sent"], json!(["1S|33:7/8", "1P|5|0.1.0-test|test|3|test/g"]), "she answered: our snapshot and place");
@@ -1182,12 +1186,12 @@ emit(P.DecodeUnit("2U|3|0||"))"#);
 	assert_eq!(out[0], "2U|12|45|8|1");
 	assert_eq!(out[1], json!({ "level": 12, "xp": 45, "class": 8, "race": 1 }), "0.3.6 and older send no version");
 	assert_eq!(out[2], json!({ "level": 12, "xp": 45, "class": 8, "race": 1, "version": "0.3.7" }), "the version, then a later version's fields ignored");
-	assert_eq!(out[3], json!([true, true]), "the version-1 decoders (what older Polestar runs) drop it");
+	assert_eq!(out[3], json!([true, true]), "the version-1 decoders (what older HopHopQuest runs) drop it");
 	assert_eq!(out[4], json!([true, true, true, true]));
 	assert_eq!(out[5], json!({ "level": 3, "xp": 0 }), "class and race may be unknown");
 }
 
-// 0.3.7 adds the sender's Polestar version to "2U|" and the "2D|" message. A 0.3.6 client (tag v0.3.6) runs the
+// 0.3.7 adds the sender's HopHopQuest version to "2U|" and the "2D|" message. A 0.3.6 client (tag v0.3.6) runs the
 // decoders below: its DecodeUnit whole, the others by their patterns, which decide what each takes. It must still read
 // the unit, and drop "2D|" as it drops every message it does not know (its handler then returns before anything else).
 const DECODERS_036: &str = r#"
@@ -1285,7 +1289,7 @@ w.setXP(200, 1000); stub.advance(3)
 emit(texts())"#,
 	));
 	assert_eq!(out[0], 0, "solo: nothing");
-	assert_eq!(out[1], json!(["1R|", "2U|12|10|1|1|0.1.0-test"]), "with your Polestar version");
+	assert_eq!(out[1], json!(["1R|", "2U|12|10|1|1|0.1.0-test"]), "with your HopHopQuest version");
 	assert_eq!(out[2], 0, "still 10%");
 	assert_eq!(out[3], json!(["2U|12|20|1|1|0.1.0-test"]));
 }
@@ -1480,7 +1484,7 @@ emit(PP.Frame():IsShown())"#
 	);
 	assert_eq!(ana["needs"], json!([{ "what": "Kobold Vermin", "cur": 3, "max": 8 }]));
 	assert_eq!(out[1][0], json!(["Ana", "Level 12  \u{b7}  45% XP", "Kobold Camp  \u{b7}  Dead", "Still needs: Kobold Vermin 3/8"]));
-	assert_eq!(out[1][1], 1, "Ben runs no Polestar: no row");
+	assert_eq!(out[1][1], 1, "Ben runs no HopHopQuest: no row");
 	assert_eq!(out[1][2], true, "the name in its class colour");
 	assert_eq!(out[2], true, "open by itself once Ana is heard");
 	assert_eq!(out[3], json!([false, false]), "/polestar party closes it, and that is kept");
@@ -1565,7 +1569,7 @@ emit(why)"#
 	);
 	assert_eq!(
 		out[1],
-		json!(["|cff4fd1c5Polestar|r: The party panel is hidden inside instances: Settings > Trackers > Party panel.", "|cff4fd1c5Polestar|r: The party panel comes back after combat."])
+		json!(["|cff4fd1c5HopHopQuest|r: The party panel is hidden inside instances: Settings > Trackers > Party panel.", "|cff4fd1c5HopHopQuest|r: The party panel comes back after combat."])
 	);
 }
 
@@ -1719,7 +1723,7 @@ emit({ P.DecodeHello("1Q|") == nil, P.DecodeHello("1H|1|2") == nil, P.DecodeHell
 	assert_eq!(out[0], json!(["1H|0.1.0-test", "1Y|0.1.0-test"]));
 	assert_eq!(out[1], json!(["H", "0.1.0-test"]));
 	assert_eq!(out[2], json!(["Y", "0.1.0-test"]));
-	assert_eq!(out[3], json!([true, true, true, true]), "the decoders of Polestar before the handshake drop both");
+	assert_eq!(out[3], json!([true, true, true, true]), "the decoders of HopHopQuest before the handshake drop both");
 	assert_eq!(out[4], json!([true, true, true]));
 }
 
@@ -1800,7 +1804,7 @@ emit(Polestar.UI.PartyPanel.Frame():IsShown())"#
 	let said = out[0].as_array().unwrap();
 	assert_eq!(said.len(), 2, "{said:?}");
 	assert!(is_match(text(&said[0]), r"shows in a party \(not a raid\)"), "{said:?}");
-	assert!(is_match(text(&said[1]), r"No one else in your party has been heard running Polestar yet"), "{said:?}");
+	assert!(is_match(text(&said[1]), r"No one else in your party has been heard running HopHopQuest yet"), "{said:?}");
 	let debug = out[1].as_array().unwrap().iter().map(|v| text(v).to_string()).collect::<Vec<_>>().join("\n");
 	assert!(is_match(&debug, r"prefix Polestar registered"), "{debug}");
 	assert!(is_match(&debug, r"sent \d+, last 1H\| result 0; received 1, from party members 1, last sender Ana Smith-TestRealm"), "{debug}");

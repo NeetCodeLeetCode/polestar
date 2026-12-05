@@ -91,7 +91,7 @@
   {
    "id": "action:POLESTAR_OPTIONS",
    "kind": "binding",
-   "label": "Open Polestar settings",
+   "label": "Open HopHopQuest settings",
    "at": [
     "Gamepad > Key bindings > Windows"
    ]
@@ -342,7 +342,7 @@
   {
    "id": "gamepad.navigate",
    "kind": "toggle",
-   "label": "Navigate Polestar's windows",
+   "label": "Navigate HopHopQuest's windows",
    "at": [
     "Gamepad > Navigation > Your gamepad"
    ]
@@ -1135,7 +1135,7 @@
   {
    "id": "party.chatHideOthers",
    "kind": "toggle",
-   "label": "Hide other players' Polestar lines",
+   "label": "Hide other players' HopHopQuest lines",
    "at": [
     "Questing > Quests > Group"
    ]
@@ -1151,7 +1151,7 @@
   {
    "id": "party.chatOnlyNeeded",
    "kind": "toggle",
-   "label": "Only when someone in the party doesn't have Polestar",
+   "label": "Only when someone in the party doesn't have HopHopQuest",
    "at": [
     "Questing > Quests > Group"
    ]
@@ -1785,7 +1785,7 @@
   {
    "id": "rares.founder",
    "kind": "toggle",
-   "label": "Say when Polestar's founder is nearby",
+   "label": "Say when HopHopQuest's founder is nearby",
    "at": [
     "Discovery > Rares > When a rare shows up"
    ]
@@ -2307,7 +2307,7 @@
   {
    "id": "action:POLESTAR_HIDE",
    "kind": "binding",
-   "label": "Hide/show Polestar",
+   "label": "Hide/show HopHopQuest",
    "at": [
     "Gamepad > Key bindings > The guide"
    ]
@@ -2405,7 +2405,7 @@
   {
    "id": "update.card",
    "kind": "toggle",
-   "label": "Tell me when a newer Polestar is out",
+   "label": "Tell me when a newer HopHopQuest is out",
    "at": [
     "Guide > Window > What it shows"
    ]
@@ -2413,7 +2413,7 @@
   {
    "id": "update.probe",
    "kind": "toggle",
-   "label": "Ask other players' Polestar which version it is",
+   "label": "Ask other players' HopHopQuest which version it is",
    "at": [
     "Questing > Quests > Group"
    ]
@@ -2628,7 +2628,7 @@
   {
    "id": "fork.guideOrder",
    "kind": "toggle",
-   "label": "Polestar Plus guide",
+   "label": "HopHopQuest Plus guide",
    "at": [
     "My features > Small fixes, on by default"
    ]
@@ -3707,9 +3707,9 @@
    ]
   },
   {
-   "id": "label:Set Polestar up again",
+   "id": "label:Set HopHopQuest up again",
    "kind": "button",
-   "label": "Set Polestar up again",
+   "label": "Set HopHopQuest up again",
    "at": [
     "Profiles > Profiles > Install & updates"
    ]

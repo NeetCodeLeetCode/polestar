@@ -59,7 +59,7 @@ return {
 			return B:IsShown() and B.psKind == "update" and B.Text:GetText() or false
 		end },
 		-- Install (UI/Welcome.lua), on Setup > Profiles' Install & updates card: the button opens Install on its first page.
-		["Profiles:Set Polestar up again"] = { press = true, prepare = function() if PolestarWelcome then PolestarWelcome:Hide() end end,
+		["Profiles:Set HopHopQuest up again"] = { press = true, prepare = function() if PolestarWelcome then PolestarWelcome:Hide() end end,
 			cleanup = function() if PolestarWelcome then PolestarWelcome:Hide() end end, probe = function()
 			return PolestarWelcome ~= nil and PolestarWelcome:IsShown() and (Polestar.UI.Welcome.Page()) or false
 		end },

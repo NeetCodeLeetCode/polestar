@@ -39,7 +39,7 @@ fn the_translations_keep_polestars_name_fill_every_locale_and_the_language_folde
 		let t = toc_text(addon).unwrap();
 		assert_eq!(t.len(), LOCALE_CODES.len());
 		for (l, title, notes) in t {
-			assert!(title.contains("Polestar") && !notes.is_empty(), "{addon} {l}");
+			assert!((title.contains("Polestar") || (addon == "Polestar" && title == "HopHopQuest")) && !notes.is_empty(), "{addon} {l}");
 			assert!(!fill.is_match(&format!("{title}{notes}")), "{addon} {l} filled");
 		}
 	}

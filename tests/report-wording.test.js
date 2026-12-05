@@ -35,14 +35,14 @@ test('the help of "Say on screen why the arrow leaves the guide" matches the arr
 	assert.ok(/arrow color of your own/.test(out.help), 'a color the player picked keeps the body: ' + out.help);
 });
 
-test('the guide switch is named as the My features page names it, Polestar Plus guide', () => {
+test('the guide switch is named as the My features page names it, HopHopQuest Plus guide', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		local label
 		for _, s in ipairs(Polestar.Fork.List()) do if s.id == "guideOrder" then label = s.label end end
 		emit({ label = label, text = report() })`);
-	assert.equal(out.label, 'Polestar Plus guide');
-	assert.ok(lineWith(out.text, 'Polestar Plus guide: '), out.text);
+	assert.equal(out.label, 'HopHopQuest Plus guide');
+	assert.ok(lineWith(out.text, 'HopHopQuest Plus guide: '), out.text);
 	assert.ok(!out.text.includes('Improved guide order'), out.text);
 });
 

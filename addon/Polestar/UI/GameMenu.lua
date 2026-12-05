@@ -79,7 +79,7 @@ local function build(menu, template)
 	button = CreateFrame("Button", "PolestarGameMenuButton", UIParent, template)
 	button:SetParent(menu)
 	button:SetSize(144, 21)
-	button:SetText("Polestar")
+	button:SetText(ns.Brand.NAME)
 	-- Left: the guide menu; right: the settings window.
 	button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	button:SetScript("OnClick", function(_, which)

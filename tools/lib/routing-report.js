@@ -32,7 +32,7 @@ function agoSeconds(text) {
 // Cuts the report out of a pasted message: from the title line to the end of the Log block. Words around it are dropped.
 function reportLines(text) {
 	const all = String(text).replace(/\r/g, '').split('\n');
-	let first = all.findIndex((l) => /^\s*Polestar routing report\s*$/.test(l));
+	let first = all.findIndex((l) => /^\s*(?:Polestar|HopHopQuest) routing report\s*$/.test(l));
 	if (first < 0) first = 0;
 	const out = [];
 	let inLog = false;
@@ -298,7 +298,7 @@ function parseReport(text) {
 	const standing = get('Course standing: ');
 	const guideCheck = get('Next stop guide check: ');
 	const look = get('Next stop latest look: ');
-	const version = /^Polestar (\S+(?: \w+)?) · client (\S+(?: \(\d+\))?) · (\S+)$/.exec(lines.find((l) => /^Polestar \S+.* · client /.test(l)) || '');
+	const version = /^(?:Polestar|HopHopQuest) (\S+(?: \w+)?) · client (\S+(?: \(\d+\))?) · (\S+)$/.exec(lines.find((l) => /^(?:Polestar|HopHopQuest) \S+.* · client /.test(l)) || '');
 	const guideLine = /^(.*) \(([\w/.-]+)\)(?: · pack (.*))?$/.exec(get('Guide: ') || '');
 	const where = /^(.*?) · map (\d+) @([\d.]+),([\d.]+)/.exec(get('Where: ') || '');
 

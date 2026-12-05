@@ -50,7 +50,7 @@ emit({ label = buttons[2].text, native = buttons[1].text, shown = PolestarPicker
 	preview = P.details.Pitch:GetText(), active = Polestar.Engine.GetGuide().id,
 	before = before, step = Polestar.Engine.GetStepIndex() })
 "#);
-	assert_eq!(r["label"], "Polestar: Show in Guides");
+	assert_eq!(r["label"], "HopHopQuest: Show in Guides");
 	assert_eq!(r["native"], "Native action");
 	assert_eq!(r["shown"], true);
 	assert_eq!(r["section"], "Guides");
@@ -172,7 +172,7 @@ emit({ label = buttons[2].text, query = P.Query(), preview = P.details.Pitch:Get
 "#,
 		&fake_locale("itIT", &[("Show in Guides", "Mostra nelle guide"), ("Step %d of %d: %s", "Passaggio %d di %d: %s")]),
 	);
-	assert_eq!(r["label"], "Polestar: Mostra nelle guide");
+	assert_eq!(r["label"], "HopHopQuest: Mostra nelle guide");
 	assert_eq!(r["query"], "Titolo della missione");
 	assert!(is_match(text(&r["preview"]), r"Passaggio 2 di"));
 }
@@ -187,7 +187,7 @@ stub.world.race, stub.world.raceName, stub.world.raceID = "Scourge", "Undead", 5
 stub.world.faction = "Horde"
 stub.world.titles[364] = "The Mindless Ones"
 "#,
-		// The pack and the Horde part (Polestar loads it on demand in game).
+		// The pack and the Horde part (HopHopQuest loads it on demand in game).
 		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Lookup/Lookup.xml", "UI/UI.xml"]), Addon::name("Polestar_Guides"), Addon::name("Polestar_Guides_Horde")],
 		saved: vec![(
 			"Polestar".into(),
@@ -226,7 +226,7 @@ emit({ label = buttons[2].text })
 "#,
 		&format!("function GetLocale() return \"{locale}\" end\n{}\n", forge_addontest::shipped_strings(locale)),
 	);
-	assert_eq!(r["label"], format!("Polestar: {label}").as_str());
+	assert_eq!(r["label"], format!("HopHopQuest: {label}").as_str());
 }
 
 #[test]

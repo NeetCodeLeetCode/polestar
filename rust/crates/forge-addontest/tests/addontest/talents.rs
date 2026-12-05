@@ -402,7 +402,7 @@ emit({ flag = m and m:IsShown() and m.Flag:IsShown() or false })"#,
 }
 
 // The gamepad interface hooks CreateFrame and, for a parent inside the open talent frame, rebuilds its buttons
-// in the caller's code: from Polestar's, the talent frame's next gamepad action is blocked. wow_stub.lua's
+// in the caller's code: from HopHopQuest's, the talent frame's next gamepad action is blocked. wow_stub.lua's
 // CreateFrame lists those calls in stub.underGameFrames.
 #[test]
 fn overlay_a_mark_and_its_ring_and_badge_are_made_with_no_parent_then_set_under_the_talent_button_so_the_gamepad_interface_never_rebuilds_the_talent_frame_s_buttons_in_polestar_s_code() {
@@ -460,10 +460,10 @@ emit(#GameTooltip.lines)"#,
 	}
 	assert_eq!(outs[0]["muted"], 0, "no badge muted as \"past the cap\"");
 	assert_eq!(outs[1].as_array().unwrap().len(), 1);
-	assert!(is_match(outs[1][0].as_str().unwrap(), r"^Polestar: pick #22, rank \d/\d \(Retribution plan\)  next$"));
+	assert!(is_match(outs[1][0].as_str().unwrap(), r"^HopHopQuest: pick #22, rank \d/\d \(Retribution plan\)  next$"));
 	let line = outs[2]["lines"][0].as_str().unwrap();
 	assert!(!is_match(line, r"(?i)level|cap"), "no level or cap wording");
-	assert!(is_match(line, &format!(r"^Polestar: pick #{}, rank \d/\d \(Retribution plan\)$", outs[2]["order"])));
+	assert!(is_match(line, &format!(r"^HopHopQuest: pick #{}, rank \d/\d \(Retribution plan\)$", outs[2]["order"])));
 	assert_eq!(outs[3], 0);
 }
 

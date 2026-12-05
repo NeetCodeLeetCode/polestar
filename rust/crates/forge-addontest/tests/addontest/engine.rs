@@ -2264,7 +2264,7 @@ fn slash_commands_drive_the_engine_and_report_status() {
 		..Default::default()
 	});
 	// The Warrior's Mage training step is not his (#942): "of 5", as the player counts the steps.
-	assert_eq!(out["status"], json!(["|cff4fd1c5Polestar|r: Northshire Valley: step 3 of 5 (2/5 done)", "  [ ] Go to Kobold camp", "  [ ] Kill Kobold Vermin (4/10)"]));
+	assert_eq!(out["status"], json!(["|cff4fd1c5HopHopQuest|r: Northshire Valley: step 3 of 5 (2/5 done)", "  [ ] Go to Kobold camp", "  [ ] Kill Kobold Vermin (4/10)"]));
 	assert_eq!(out["afterSkip"], 4);
 	assert_eq!(out["afterPrev"], 3);
 	assert_eq!(out["exact"], "test/02-elwynn");
@@ -2273,10 +2273,10 @@ fn slash_commands_drive_the_engine_and_report_status() {
 	assert_eq!(
 		out["msgs"],
 		json!([
-			"|cff4fd1c5Polestar|r: Unknown guide 'nope'.",
-			"|cff4fd1c5Polestar|r: Guide: Elwynn Forest",
-			"|cff4fd1c5Polestar|r: Guide: Northshire Valley",
-			"|cff4fd1c5Polestar|r: Guide: Elwynn Forest",
+			"|cff4fd1c5HopHopQuest|r: Unknown guide 'nope'.",
+			"|cff4fd1c5HopHopQuest|r: Guide: Elwynn Forest",
+			"|cff4fd1c5HopHopQuest|r: Guide: Northshire Valley",
+			"|cff4fd1c5HopHopQuest|r: Guide: Elwynn Forest",
 		])
 	);
 	assert_eq!(out["binding"], "Next step");
@@ -3170,7 +3170,7 @@ fn readers_of_one_moment_share_a_step_view_and_any_change_gives_a_fresh_one() {
 }
 
 // The Quality of Life refreshes of one frame (QoL.Coalesce: the bag glow, the buttons...) share the step view the
-// first builds (#2555: a kill built one per refresh), and it reads as a fresh view; another timer of Polestar's
+// first builds (#2555: a kill built one per refresh), and it reads as a fresh view; another timer of HopHopQuest's
 // between two of them starts a new moment, so the second builds its own. Each refresh still runs once per frame,
 // in the order asked.
 #[test]

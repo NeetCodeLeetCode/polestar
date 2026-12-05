@@ -1,6 +1,6 @@
 //! Another addon keeping the guide window or the arrow out of sight. Some UI addons follow the guide's steps in
-//! their own quest tracker and route and, to keep one arrow on screen, turn Polestar's window and arrow down to
-//! nothing (alpha 0, a scale far below a pixel) instead of hiding them, laying that again whenever Polestar sets
+//! their own quest tracker and route and, to keep one arrow on screen, turn HopHopQuest's window and arrow down to
+//! nothing (alpha 0, a scale far below a pixel) instead of hiding them, laying that again whenever HopHopQuest sets
 //! their scale or alpha. Both still read as shown: a player saw only the target button, and /polestar took that
 //! too, as it turned the unseen window off. Now the account is told once (a notice and a chat line), and the
 //! window's toggle, /polestar show and the arrow's commands keep what is out of sight on and say why it is not
@@ -12,9 +12,9 @@
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
-const VEIL: &str = r#"-- A stand-in for a UI addon that follows Polestar's guide in its own quest tracker and route (our own code,
--- written from what such an addon does to Polestar's frames): a frame is not hidden but veiled, alpha 0 and a
--- scale far below a pixel, laid again whenever Polestar sets its scale or alpha; unveil gives back what Polestar
+const VEIL: &str = r#"-- A stand-in for a UI addon that follows HopHopQuest's guide in its own quest tracker and route (our own code,
+-- written from what such an addon does to HopHopQuest's frames): a frame is not hidden but veiled, alpha 0 and a
+-- scale far below a pixel, laid again whenever HopHopQuest sets its scale or alpha; unveil gives back what HopHopQuest
 -- last asked for. said(n): the chat lines after the first n, without the prefix, one string.
 local veiled, laying = {}, false
 local function lay(f)
@@ -41,13 +41,13 @@ local function unveil(f)
 end
 local function said(n)
 	local out = {}
-	for i = n + 1, #stub.messages do out[#out + 1] = (stub.messages[i]:gsub("^|c%x+Polestar|r: ", "")) end
+	for i = n + 1, #stub.messages do out[#out + 1] = (stub.messages[i]:gsub("^|c%x+HopHopQuest|r: ", "")) end
 	return table.concat(out, "\n")
 end
 local function seen(f) return f:IsShown() and f:GetScale() >= 0.2 and f:GetAlpha() >= 0.05 end
 "#;
 
-const BOTH: &str = "Another addon is keeping the guide window and the arrow out of sight. Some UI addons show the guide's steps in their own quest tracker and route instead: turn that off in that addon to get Polestar's back.";
+const BOTH: &str = "Another addon is keeping the guide window and the arrow out of sight. Some UI addons show the guide's steps in their own quest tracker and route instead: turn that off in that addon to get HopHopQuest's back.";
 const WINDOW: &str = "Another addon is keeping the guide window out of sight. Some UI addons show the guide's steps in their own quest tracker instead: turn that off in that addon to get it back.";
 const ARROW: &str = "Another addon is keeping the arrow out of sight. Some UI addons lead the way with their own arrow or route instead: turn that off in that addon to get it back.";
 
@@ -88,7 +88,7 @@ stub.world.accept(783, {}, "A Threat Within")
 stub.advance(0.5)
 local function look()
 	return { window = PolestarGuideFrame:IsShown(), windowSeen = seen(PolestarGuideFrame), arrowSeen = seen(PolestarNavArrow),
-		-- The target button, or beside its list the Polestar mark in its slot.
+		-- The target button, or beside its list the HopHopQuest mark in its slot.
 		targetButton = seen(PolestarTargetButton) or seen(PolestarTargetAnchor), on = Polestar.Get("ui.shown") }
 end
 local before = look()
@@ -154,7 +154,7 @@ emit({ told = told, toggled = toggled, shown = shown, off = off, back = { on = P
 }
 
 // The window scale changed while the window is out of sight (a player who cannot see it may well try): it scales
-// about its pinned corner from the scale Polestar set, as it always does, not from the other addon's, which put
+// about its pinned corner from the scale HopHopQuest set, as it always does, not from the other addon's, which put
 // it in the corner of the screen once it was seen again. The place is kept exact, not rounded to a whole unit
 // (#1785: a rounded re-pin moved the window by part of a pixel and its text shifted on the grid).
 #[test]
@@ -217,14 +217,14 @@ stub.advance(0.1)
 emit({ told = told, toggled = toggled, shown = shown, hidden = hidden, again = { said = said(n), notice = notice() } })
 "#,
 	);
-	assert_eq!(out["told"], json!({ "said": ARROW, "notice": "Polestar is out of sight" }));
+	assert_eq!(out["told"], json!({ "said": ARROW, "notice": "HopHopQuest is out of sight" }));
 	assert_eq!(out["toggled"], json!({ "on": true, "arrow": true, "said": ARROW }));
 	assert_eq!(out["shown"], ARROW);
 	assert_eq!(out["hidden"], json!({ "on": false, "arrow": false }), "arrow hide still hides it");
 	assert_eq!(out["again"], json!({ "said": "", "notice": false }), "told once on the account");
 }
 
-// Polestar's own lowest settings: the window at scale 0.6, opacity 0.3, faded in a fight to nothing
+// HopHopQuest's own lowest settings: the window at scale 0.6, opacity 0.3, faded in a fight to nothing
 // (guideWindow.combatAlpha 0) and at rest to 0.03 (idleAlpha 0.1 x opacity 0.3); the arrow at scale 0.5 and
 // opacity 0.1, nothing in a fight (nav.arrowCombatAlpha 0). None of it reads as out of sight: the toggles turn
 // them off as always and nothing is said.
@@ -273,7 +273,7 @@ emit({ low = low, on = Polestar.Get("nav.arrow"), said = said(n) })
 }
 
 // Unlock mode over a window another addon keeps out of sight: the window's box stands where the window would at
-// the scale Polestar set, not shrunk to a speck in the corner, and a drag saves a place on the screen (one worked
+// the scale HopHopQuest set, not shrunk to a speck in the corner, and a drag saves a place on the screen (one worked
 // out at the other addon's scale lands thousands of times too far away).
 #[test]
 fn unlock_mode_over_a_window_another_addon_keeps_out_of_sight_boxes_and_drags_it_at_polestar_s_scale() {

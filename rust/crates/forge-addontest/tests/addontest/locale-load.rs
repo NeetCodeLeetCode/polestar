@@ -159,13 +159,13 @@ emit(table.concat(out, "\n"))"#
 
 #[test]
 fn a_language_folder_missing_from_disk_is_named_in_one_english_chat_line_at_login_one_turned_off_is_not() {
-	let line = "Polestar: the German language files (Polestar_deDE) are missing, so Polestar shows in English.";
+	let line = "HopHopQuest: the German language files (Polestar_deDE) are missing, so HopHopQuest shows in English.";
 	assert_eq!(login_lines("deDE", false, None, None), json!(line), "not installed");
 	assert_eq!(login_lines("deDE", true, Some("DISABLED"), None), json!(""), "turned off in the AddOns list: on purpose (#3643)");
 	assert_eq!(login_lines("deDE", true, None, None), json!(""), "loaded: nothing to say");
 	assert_eq!(login_lines("enUS", false, None, None), json!(""), "an English client has no language folder");
-	assert_eq!(login_lines("itIT", false, None, None), json!(""), "Polestar ships no Italian, so there is none to miss");
-	assert_eq!(login_lines("zhTW", false, None, None), json!("Polestar: the Traditional Chinese language files (Polestar_zhTW) are missing, so Polestar shows in English."));
+	assert_eq!(login_lines("itIT", false, None, None), json!(""), "HopHopQuest ships no Italian, so there is none to miss");
+	assert_eq!(login_lines("zhTW", false, None, None), json!("HopHopQuest: the Traditional Chinese language files (Polestar_zhTW) are missing, so HopHopQuest shows in English."));
 	assert_eq!(login_lines("deDE", false, None, Some("game")), json!(line), "Follow the game, saved as such");
 	assert_eq!(login_lines("deDE", false, None, Some("enUS")), json!(""), "English chosen: no folder is wanted");
 }
@@ -247,15 +247,15 @@ emit({ seen = seen, shown = L["Previous step"], set = Lang.Set("ruRU"), bad = La
 	assert_eq!((&out[0]["set"], &out[0]["bad"], &out[0]["get"]), (&json!(true), &json!(false), &json!("ruRU")));
 }
 
-// tools/dev/!PolestarLocaleTest: on an English client, Polestar's own files (and the language folder's) read the
-// test's locale, so Core/Locale.lua loads Polestar_deDE while Polestar loads, as on a German client; anything else
+// tools/dev/!PolestarLocaleTest: on an English client, HopHopQuest's own files (and the language folder's) read the
+// test's locale, so Core/Locale.lua loads Polestar_deDE while HopHopQuest loads, as on a German client; anything else
 // still reads the client's language. debugstack is the client's: the caller's chunk, by its file path.
 #[test]
 fn the_locale_test_addon_loads_the_german_folder_through_core_locale_on_an_english_client() {
 	let helper = root().join("tools/dev/!PolestarLocaleTest/PolestarLocaleTest.lua");
 	let toc = std::fs::read_to_string(root().join("tools/dev/!PolestarLocaleTest/!PolestarLocaleTest.toc")).unwrap();
 	let interface = |s: &str| s.lines().find(|l| l.starts_with("## Interface:")).map(str::to_owned);
-	assert_eq!(interface(&toc), interface(&std::fs::read_to_string(root().join("addon/Polestar/Polestar.toc")).unwrap()), "the client loads it only on Polestar's interface version");
+	assert_eq!(interface(&toc), interface(&std::fs::read_to_string(root().join("addon/Polestar/Polestar.toc")).unwrap()), "the client loads it only on HopHopQuest's interface version");
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_packs.lua"],
 		before: format!(
@@ -281,7 +281,7 @@ emit({ BINDING_NAME_POLESTAR_NEXT, L["Previous step"], N.PackName() or false, N.
 	assert_eq!(
 		out[0],
 		json!(["Nächster Schritt", "Vorheriger Schritt", "Polestar_deDE", "Säuberung im Koboldlager", 1, "enUS", false]),
-		"the folder loaded once, early (the key binding's name is German), and code outside Polestar still reads enUS"
+		"the folder loaded once, early (the key binding's name is German), and code outside HopHopQuest still reads enUS"
 	);
 }
 

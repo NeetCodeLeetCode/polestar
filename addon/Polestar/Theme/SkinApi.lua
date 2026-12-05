@@ -168,7 +168,7 @@ function Theme.SkinInfo(id)
 	local s = SKINS[id]
 	if not s then return nil end
 	return { id = id, name = s.builtin and s.label() or s.name, addon = s.addon, author = s.author, version = s.version,
-		desc = s.desc, base = s.base, scheme = s.scheme, builtin = s.builtin or false, failed = FAILED[id],
+		desc = ns.Brand.Text(s.desc), base = s.base, scheme = s.scheme, builtin = s.builtin or false, failed = FAILED[id],
 		api = s.builtin and Theme.API_VERSION or s.api }
 end
 
@@ -181,7 +181,7 @@ function Theme.SkinVariants(id)
 	local out = {}
 	for i, vid in ipairs(s.variants) do
 		local v = s.variantBy[vid]
-		out[i] = { id = vid, name = v.name, desc = v.desc }
+		out[i] = { id = vid, name = v.name, desc = ns.Brand.Text(v.desc) }
 	end
 	return out
 end
@@ -197,7 +197,7 @@ function Theme.SchemeInfo(id)
 	local i = SCHEME_INFO[id]
 	if not i then return nil end
 	return { id = id, name = i.builtin and i.label() or i.name, addon = i.addon, author = i.author, version = i.version,
-		desc = i.desc, builtin = i.builtin or false, api = i.builtin and Theme.API_VERSION or i.api }
+		desc = ns.Brand.Text(i.desc), builtin = i.builtin or false, api = i.builtin and Theme.API_VERSION or i.api }
 end
 
 -- The scheme the skin in use brings (its spec.scheme), or nil: while it is
@@ -680,9 +680,9 @@ function Theme.LayoutInfo(id)
 	if preset then
 		local set = {}
 		for k, v in pairs(preset.set) do set[k] = v end
-		preset = { label = preset.label, help = preset.help, set = set }
+		preset = { label = ns.Brand.Text(preset.label), help = ns.Brand.Text(preset.help), set = set }
 	end
-	return { id = id, name = l.name, addon = l.addon, author = l.author, version = l.version, desc = l.desc, api = l.api,
+	return { id = id, name = l.name, addon = l.addon, author = l.author, version = l.version, desc = ns.Brand.Text(l.desc), api = l.api,
 		hooks = hooks, defaults = defaults, preset = preset, failed = LAYOUT_FAILED[id] }
 end
 

@@ -379,7 +379,7 @@ fn env(name: &str) -> Env {
 			"stub.advance(1)\n",
 		),
 		// The UI stub, its own login, then the settings window's addon (ui-look-theme.rs); the game menu (Esc)
-		// exists before Polestar loads, as in the client (ui-game-menu.rs).
+		// exists before HopHopQuest loads, as in the client (ui-game-menu.rs).
 		"ui" => Env {
 			stubs: vec!["stub_ui.lua"],
 			before: "GameMenuFrame = CreateFrame(\"Frame\", \"GameMenuFrame\", UIParent)\nGameMenuFrame:SetSize(195, 248)\nGameMenuFrame:Hide()\n",

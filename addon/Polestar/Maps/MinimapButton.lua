@@ -92,7 +92,7 @@ function Maps.ButtonTip(owner, drag)
 	if ns.Paused() then lines[#lines + 1] = { L["Polestar is paused: right-click to resume"], T.Accent() } end
 	lines[#lines + 1] = L["Right-click: menu"]
 	lines[#lines + 1] = drag
-	ns.Widgets.Tooltip(owner, "ANCHOR_LEFT", "Polestar", lines)
+	ns.Widgets.Tooltip(owner, "ANCHOR_LEFT", ns.Brand.NAME, lines)
 end
 
 local function showTip(self)

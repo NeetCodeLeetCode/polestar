@@ -365,11 +365,19 @@ end
 local TOKENS = { "{rt1}", "{звезда}" }
 PartyChat.ICON = "|TInterface\\AddOns\\" .. ADDON .. "\\Media\\UI\\logo:0|t"
 
+-- The names a marker line starts with: this build's (Brand.NAME) and the original's, so a party mixing both
+-- builds hides, echoes and stars each other's lines alike.
+local MARKER_NAMES = { ns.Brand.NAME, "Polestar" }
+
 -- A line's marker token length, nil when it is no Polestar line.
 function PartyChat.MarkerToken(msg)
 	if type(msg) ~= "string" or ns.Compat.IsSecret(msg) then return nil end
 	for _, t in ipairs(TOKENS) do
-		if msg:sub(1, #t) == t and msg:find("^ Polestar ?: ", #t + 1) then return #t end
+		if msg:sub(1, #t) == t then
+			for _, name in ipairs(MARKER_NAMES) do
+				if msg:find("^ " .. name .. " ?: ", #t + 1) then return #t end
+			end
+		end
 	end
 	return nil
 end

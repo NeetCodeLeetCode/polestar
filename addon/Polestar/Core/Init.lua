@@ -54,11 +54,63 @@ ns.IssueURL = "https://github.com/fitzforge/polestar/issues/new"
 
 local pcall, type, pairs, select, tostring = pcall, type, pairs, select, tostring
 
+-- The addon's name in what the player reads: the one place it is set. Code, saved
+-- variables, folder names, slash commands and pack authors keep "Polestar" (an
+-- upgrade keeps every setting); what a player reads says Brand.NAME. Every
+-- visible text passes Brand.Text: L does it for each key and translation, the chat
+-- prefix and the TOC do it by hand. tests/brand-name.test.js holds the rule.
+local Brand = { NAME = "HopHopQuest" }
+ns.Brand = Brand
+local OLD = "Polestar"
+-- Names that stay: products of the original project, not the addon's own name.
+-- and the addon's own folders, which keep their names on disk.
+local OTHER_PRODUCT = { " Client", "-Client", " Forge", " Discord", "-Discord", " on Discord", "'s Discord", " folder" }
+local cache = {}
+
+local function replace(s)
+	return (s:gsub("()" .. OLD .. "()", function(first, after)
+		local before = first > 1 and s:sub(first - 1, first - 1) or ""
+		-- inside a longer word, a path, a dotted or dashed id: code, not the name
+		if before:match("[%w_/\\%.%-]") and not s:sub(math.max(1, first - 10), first - 1):match("|c%x%x%x%x%x%x%x%x$") then return nil end
+		if s:sub(after, after):match("[%w_]") then return nil end
+		for _, word in ipairs(OTHER_PRODUCT) do
+			if s:sub(after, after + #word - 1) == word then return nil end
+		end
+		return Brand.NAME
+	end))
+end
+
+-- text with the addon's name as the player reads it; any other value as it is.
+function Brand.Text(text)
+	if type(text) ~= "string" or not text:find(OLD, 1, true) then return text end
+	local done = cache[text]
+	if done == nil then
+		done = replace(text)
+		cache[text] = done
+	end
+	return done
+end
+
+-- The name where a text is tight (a key binding's name in the client's list).
+Brand.SHORT = "HHQ"
+function Brand.Short(text)
+	return (Brand.Text(text):gsub(Brand.NAME, Brand.SHORT))
+end
+
+-- L's metatable: a key is the English text and renders as itself, in the
+-- player's name for the addon; a translation (L[key] = text) is stored the same
+-- way when its key names the addon.
+function Brand.__index(_, key) return Brand.Text(key) end
+function Brand.__newindex(t, key, text)
+	if Brand.Text(key) ~= key then text = Brand.Text(text) end
+	rawset(t, key, text)
+end
+
 -- Translations: a key is the English text, and a missing key renders as
 -- itself. The client's language folder fills L when Core/Locale.lua loads
 -- it, so nothing in this file (nor any before Locale.lua) reads L at load:
 -- the commands with their help lines register in Commands.lua.
-local L = setmetatable({}, { __index = function(_, key) return key end })
+local L = setmetatable({}, Brand)
 ns.L = L
 
 -- A word with more than one meaning ("Chest": a dungeon boss that is a loot
@@ -1596,7 +1648,7 @@ ns.RegisterEvent("PLAYER_LOGIN", onLogin)
 -- Chat output
 ---------------------------------------------------------------------------
 
-local PREFIX = "|cff4fd1c5Polestar|r: "
+local PREFIX = "|cff4fd1c5" .. Brand.NAME .. "|r: "
 
 function ns.Print(...)
 	local n = select("#", ...)
@@ -1696,6 +1748,8 @@ if not gamepadUI then
 	SLASH_POLESTAR1 = "/polestar"
 	SLASH_POLESTAR2 = "/pole"
 	SLASH_POLESTAR3 = "/ps"
+	SLASH_POLESTAR4 = "/hophopquest"
+	SLASH_POLESTAR5 = "/hhq"
 	SlashCmdList.POLESTAR = ns.RunCommand
 end
 if not gamepadUI and not SLASH_POLESTAR_RL1 then

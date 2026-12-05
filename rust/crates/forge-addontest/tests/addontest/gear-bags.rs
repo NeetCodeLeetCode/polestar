@@ -198,7 +198,7 @@ fn baganator_a_top_left_corner_widget_shows_the_arrow_on_upgrades_and_is_refresh
 	)
 	.try_into()
 	.unwrap();
-	assert_eq!(reg, json!({ "count": 1, "label": "Polestar", "id": "polestar_upgrade", "corner": "top_left", "priority": 1 }));
+	assert_eq!(reg, json!({ "count": 1, "label": "HopHopQuest", "id": "polestar_upgrade", "corner": "top_left", "priority": 1 }));
 	assert_eq!(look, json!({ "texture": "qol-upgrade", "size": [20, 20], "layer": "OVERLAY" }));
 	assert_eq!(verdicts, json!([true, false, false, true, false, false]));
 	assert_eq!(refreshes, json!([[4]]), "one item-widget refresh for the new verdicts");
@@ -276,7 +276,7 @@ fn the_client_s_bags_an_item_the_class_cannot_use_gets_no_empty_slot_arrow_a_wan
 
 // EllesmereUI Bags' item overlay API (EllesmereUIBags/EUI_Bags_Slots.lua): RegisterItemOverlayIcon(name, fn(button,
 // data)) runs on every painted slot; the arrow goes on the button's _textOverlay; RefreshInventory rebuilds its
-// whole window, which Polestar leaves to it.
+// whole window, which HopHopQuest leaves to it.
 const ELLESMERE: &str = r#"
 EUI_Bags = { itemOverlayIcons = {}, refreshes = 0, shown = true }
 function EUI_Bags.RegisterItemOverlayIcon(name, fn) EUI_Bags.itemOverlayIcons[name] = fn end

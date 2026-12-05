@@ -471,7 +471,7 @@ for _, n in ipairs({ "Polestar_Looks", "Polestar_Skin_Vellum", "Polestar_Guides_
 		script: r#"
 local missing, stale, _, _, folded = Polestar.Data.CheckInstall()
 local said = {}
-for _, m in ipairs(stub.messages) do if m:find("Polestar no longer uses these folders", 1, true) or m:find("mixed", 1, true) then said[#said + 1] = m end end
+for _, m in ipairs(stub.messages) do if m:find("HopHopQuest no longer uses these folders", 1, true) or m:find("mixed", 1, true) then said[#said + 1] = m end end
 emit({ missing = table.concat(missing, ","), stale = table.concat(stale, ","), folded = folded, said = said, vellum = Polestar.Data.Folded("Polestar_Skin_Vellum"), example = Polestar.Data.Folded("Polestar_Skin_Example"), joes = Polestar.Data.Folded("Polestar_Skin_Joes") })"#
 			.into(),
 		..Default::default()
@@ -481,7 +481,7 @@ emit({ missing = table.concat(missing, ","), stale = table.concat(stale, ","), f
 	assert_eq!(out["stale"], "");
 	assert_eq!(out["folded"], json!(["Polestar_Experimental", "Polestar_Guides_Orc", "Polestar_Looks", "Polestar_Skin_Vellum"]));
 	assert_eq!(out["said"].as_array().unwrap().len(), 1);
-	assert!(out["said"][0].as_str().unwrap().contains("(Polestar_Experimental, Polestar_Guides_Orc, Polestar_Looks, Polestar_Skin_Vellum): since 0.4.3 they are inside Polestar"));
+	assert!(out["said"][0].as_str().unwrap().contains("(Polestar_Experimental, Polestar_Guides_Orc, Polestar_Looks, Polestar_Skin_Vellum): since 0.4.3 they are inside HopHopQuest"));
 	assert_eq!((out["vellum"].as_bool(), out["example"].as_bool(), out["joes"].as_bool()), (Some(true), Some(false), Some(false)), "the example and another author's skin are not ours to delete");
 }
 

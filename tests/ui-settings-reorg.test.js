@@ -479,7 +479,7 @@ test('the renamed labels read in plain words', () => {
 		'qol.boostedRest': 'Boosted Rest timer',
 		'toasts.headsup.seconds': 'Stays for',
 		'toasts.whilehere.seconds': 'Suggestion stays for',
-		'update.probe': "Check my party's Polestar version",
+		'update.probe': "Check my party's HopHopQuest version",
 		'ui.compact': 'Compact window',
 		'toasts.headsup.compact': 'Compact card',
 		'guideWindow.leftOut': 'Skipped quests line',

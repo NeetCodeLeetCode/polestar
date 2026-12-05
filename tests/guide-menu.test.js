@@ -94,7 +94,7 @@ test('rows the header shows as buttons stay out of the menu, and come back when 
 test('paused, the bar lights Pause and its caption says Polestar is paused, in the warning colour', () => {
 	const [{ bar }] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}\nPolestar.TogglePaused()\nemit(menu())`);
 	assert.deepEqual(bar.entries.find((e) => e.text === 'Pause'), { text: 'Pause', checked: true });
-	assert.equal(bar.caption, 'Polestar is paused');
+	assert.equal(bar.caption, 'HopHopQuest is paused');
 	assert.equal(bar.color, 'warning');
 });
 

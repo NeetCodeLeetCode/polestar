@@ -2,7 +2,7 @@
 //! game there (Freedoom Arcade, Sky Jewels; arcade.game picks the one offered, "none" none), Freedoom Arcade opened
 //! through FreedoomArcadeAPI or else the standalone addon's slash command (never toggled closed), the game put away
 //! 10 seconds before landing, on the landing itself and in a fight on the way, one game open at a time, and
-//! Polestar_Arcade, the games' folder in Polestar's download: loaded on demand, never beside the standalone addon, its
+//! Polestar_Arcade, the games' folder in HopHopQuest's download: loaded on demand, never beside the standalone addon, its
 //! commands left to whoever has them. With "none" nothing of it is made or loaded, and flights leave nothing behind.
 //! Runs Core, Theme, Nav and Maps against stub_world.lua + stub_maps.lua (the small travel world: West Hold to Mid
 //! Camp, flown here in a set time).
@@ -152,7 +152,7 @@ fn with_the_api_landing_saves_pauses_and_closes_and_the_landing_says_how_to_cont
 	assert_eq!(out["after"], false);
 	assert_eq!(out["calls"], json!(["Open", "Close:true"]));
 	assert_eq!(out["notices"], json!([["Landing in 10 seconds", "Freedoom Arcade is saved and paused.", 10]]));
-	assert_eq!(out["chat"], json!(["Polestar: Landed. Freedoom Arcade is saved and paused: type /doom to continue."]));
+	assert_eq!(out["chat"], json!(["HopHopQuest: Landed. Freedoom Arcade is saved and paused: type /doom to continue."]));
 }
 
 // Under a minute to go: no card and no row, the whole flight.
@@ -212,7 +212,7 @@ fn with_no_copy_of_the_game_nothing_is_offered() {
 		local seen = card()
 		Polestar.RunCommand("arcade")
 		emit({ available = A.Available(), seen = seen, chat = chat() })"#);
-	assert_eq!(out, json!({ "available": false, "seen": false, "chat": ["Polestar: Freedoom Arcade can't open: its folder Polestar_Arcade is missing or turned off."] }));
+	assert_eq!(out, json!({ "available": false, "seen": false, "chat": ["HopHopQuest: Freedoom Arcade can't open: its folder Polestar_Arcade is missing or turned off."] }));
 }
 
 // In a fight or an instance the card waits.
@@ -228,7 +228,7 @@ fn no_card_in_a_fight() {
 
 // Polestar_Arcade, the copy in the download: not loaded at login (nothing of it in memory); the first Play loads
 // it, its own saved variables and window name, minimap button hidden, the commands its own while nobody has
-// them, the window in Polestar's look; on landing it is saved, paused and closed through its API.
+// them, the window in HopHopQuest's look; on landing it is saved, paused and closed through its API.
 #[test]
 fn polestar_arcade_loads_on_the_first_play_only_and_is_put_away_before_landing() {
 	let out = run(r#"
@@ -261,10 +261,10 @@ fn polestar_arcade_loads_on_the_first_play_only_and_is_put_away_before_landing()
 	);
 	assert_eq!(out["landing"], json!({ "open": false, "paused": true }));
 	assert_eq!(out["notices"], json!([["Landing in 10 seconds", "Freedoom Arcade is saved and paused.", 10]]));
-	assert_eq!(out["chat"], json!(["Polestar: Landed. Freedoom Arcade is saved and paused: type /doom to continue."]));
+	assert_eq!(out["chat"], json!(["HopHopQuest: Landed. Freedoom Arcade is saved and paused: type /doom to continue."]));
 }
 
-// The standalone addon installed and enabled: Polestar opens that one and never loads its own copy.
+// The standalone addon installed and enabled: HopHopQuest opens that one and never loads its own copy.
 #[test]
 fn with_the_standalone_addon_installed_polestar_arcade_is_never_loaded() {
 	let out = run(r#"
@@ -310,7 +310,7 @@ fn with_the_setting_off_a_flight_makes_and_loads_nothing() {
 	assert_eq!(on["loaded"], false, "the card alone loads nothing of the game");
 }
 
-// The setting off, the game opened on a flight anyway (the command, or Play with "Don't ask again"): Polestar still
+// The setting off, the game opened on a flight anyway (the command, or Play with "Don't ask again"): HopHopQuest still
 // puts it away before landing, since it opened it.
 #[test]
 fn the_game_opened_on_a_flight_with_the_setting_off_is_still_put_away() {
@@ -330,7 +330,7 @@ fn the_game_opened_on_a_flight_with_the_setting_off_is_still_put_away() {
 	assert_eq!(
 		out,
 		json!({ "before": false, "open": true, "landing": false, "trip": false, "calls": ["Open", "Close:true"],
-			"chat": ["Polestar: Landed. Freedoom Arcade is saved and paused: type /doom to continue."] })
+			"chat": ["HopHopQuest: Landed. Freedoom Arcade is saved and paused: type /doom to continue."] })
 	);
 }
 
@@ -348,7 +348,7 @@ fn the_landing_puts_away_a_game_still_open() {
 	assert_eq!(
 		out,
 		json!({ "open": true, "after": false, "card": false, "trip": false, "calls": ["Open", "Close:true"],
-			"chat": ["Polestar: Landed. Freedoom Arcade is saved and paused: type /doom to continue."] })
+			"chat": ["HopHopQuest: Landed. Freedoom Arcade is saved and paused: type /doom to continue."] })
 	);
 }
 
@@ -375,13 +375,13 @@ fn a_fight_on_the_way_puts_the_game_away() {
 	assert_eq!(
 		out,
 		json!({ "fight": { "open": false, "card": false }, "during": false, "after": "row", "calls": ["Open", "Close:true"],
-			"chat": ["Polestar: Freedoom Arcade is saved and paused for the fight: type /doom to continue."] })
+			"chat": ["HopHopQuest: Freedoom Arcade is saved and paused for the fight: type /doom to continue."] })
 	);
 }
 
 // Donkeyman's report (#2899): once a fight had paused the game, every later fight ended with "combat over. Type
 // /doom to get back to Doom." until the game was resumed. Only the fight that paused it says so, once; a game
-// Polestar put away on landing never does.
+// HopHopQuest put away on landing never does.
 #[test]
 fn only_the_fight_that_paused_the_game_ends_with_the_reminder_2899() {
 	let out = run(r#"
@@ -443,7 +443,7 @@ fn a_loading_screen_ends_the_flight_and_puts_the_game_away_a_zone_border_does_no
 	assert_eq!(
 		out,
 		json!({ "border": true, "after": false, "flight": false, "trip": false, "calls": ["Open", "Close:true"],
-			"chat": ["Polestar: Landed. Freedoom Arcade is saved and paused: type /doom to continue."] })
+			"chat": ["HopHopQuest: Landed. Freedoom Arcade is saved and paused: type /doom to continue."] })
 	);
 }
 
@@ -476,7 +476,7 @@ fn flights_leave_nothing_behind() {
 	assert_eq!(out["card"], false);
 }
 
-// No taint: neither Polestar's flight code nor the game it ships calls a protected function, a secure template or a
+// No taint: neither HopHopQuest's flight code nor the game it ships calls a protected function, a secure template or a
 // binding function (the game takes the keys with its own window's keyboard, which is the player's while it shows,
 // and is put away by hiding it); and Polestar_Arcade played through a flight with a fight leaves the game's frames and
 // tables alone.
@@ -858,7 +858,7 @@ fn the_card_offers_each_game_and_the_one_played_becomes_the_choice() {
 	assert_eq!(out["played"], json!({ "card": false, "open": "skyjewels", "choice": "skyjewels", "loaded": true }));
 	assert_eq!(out["landing"], false, "Sky Jewels was not put away before the landing");
 	assert_eq!(out["notices"], json!([["Landing in 10 seconds", "Sky Jewels is saved and paused.", 10]]));
-	assert_eq!(out["landed"], json!(["Polestar: Landed. Sky Jewels is saved and paused: type /polestar jewels to continue."]));
+	assert_eq!(out["landed"], json!(["HopHopQuest: Landed. Sky Jewels is saved and paused: type /polestar jewels to continue."]));
 	assert_eq!(out["again"], json!(["skyjewels", "freedoom", "tetris"]));
 	assert_eq!(out["row"], "Play Sky Jewels");
 	assert_eq!(out["open"], "skyjewels");
@@ -914,7 +914,7 @@ fn with_the_standalone_addon_only_freedoom_arcade_is_offered() {
 	assert_eq!(
 		out,
 		json!({ "offered": ["freedoom"], "choice": "freedoom", "ours": false,
-			"said": ["Polestar: Sky Jewels can't open: its folder Polestar_Arcade is missing or turned off."] })
+			"said": ["HopHopQuest: Sky Jewels can't open: its folder Polestar_Arcade is missing or turned off."] })
 	);
 }
 
@@ -961,7 +961,7 @@ fn tetris_played_from_the_card_becomes_the_choice_and_is_put_away_before_landing
 	assert_eq!(out["played"], json!({ "open": "tetris", "choice": "tetris" }));
 	assert_eq!(out["landing"], json!({ "open": false, "paused": true, "respawn": true }));
 	assert_eq!(out["notices"], json!([["Landing in 10 seconds", "Tetris is saved and paused.", 10]]));
-	assert_eq!(out["landed"], json!(["Polestar: Landed. Tetris is saved and paused: type /polestar tetris to continue."]));
+	assert_eq!(out["landed"], json!(["HopHopQuest: Landed. Tetris is saved and paused: type /polestar tetris to continue."]));
 	assert_eq!(out["again"], json!(["tetris", "freedoom", "skyjewels"]));
 }
 
@@ -979,7 +979,7 @@ fn a_fight_on_the_way_puts_tetris_away_with_one_line() {
 		local run = PolestarTetris.Run()
 		emit({{ open = A.IsOpen(), paused = run.paused, respawn = run.needsRespawn, said = said("Tetris") }})"#
 	));
-	assert_eq!(out, json!({ "open": false, "paused": true, "respawn": true, "said": ["Polestar: Tetris is saved and paused for the fight: type /polestar tetris to continue."] }));
+	assert_eq!(out, json!({ "open": false, "paused": true, "respawn": true, "said": ["HopHopQuest: Tetris is saved and paused for the fight: type /polestar tetris to continue."] }));
 }
 
 // One game at a time with Tetris too: Freedoom Arcade opened over it puts it away (its run paused), and the other way

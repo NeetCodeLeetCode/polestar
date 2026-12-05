@@ -99,7 +99,7 @@ fn talking_to_a_giver_whose_quest_the_next_guide_takes_auto_accept_takes_it_and_
 	// (timed: never taken for a later guide) nor 106 (Redridge starts at 15).
 	assert_eq!(
 		out,
-		json!({ "calls": "7 9", "live": 1, "guide": "test/elwynn", "said": ["|cff4fd1c5Polestar|r: Took “The Killing Fields” now for Westfall, later on your route: this saves a trip back."] })
+		json!({ "calls": "7 9", "live": 1, "guide": "test/elwynn", "said": ["|cff4fd1c5HopHopQuest|r: Took “The Killing Fields” now for Westfall, later on your route: this saves a trip back."] })
 	);
 }
 
@@ -120,7 +120,7 @@ fn walking_past_that_giver_shows_the_next_guides_quest_as_a_pick_up_line_naming_
 }
 
 // The one offer rule (Lookup.OfferBlock): where the Codex says a quest is shut (here a prerequisite, quest 77, not handed
-// in), a pick-up of Polestar's own is not offered, and a guide's own accept stays the guide's word. Both are told to the
+// in), a pick-up of HopHopQuest's own is not offered, and a guide's own accept stays the guide's word. Both are told to the
 // routing report (Engine.OfferDisagreements). The user's report of 2026-12-04 offered Hearts of Zeal this way.
 #[test]
 fn a_quest_the_codex_shuts_is_no_later_guide_pick_up_and_a_guides_own_accept_stays_and_is_reported() {

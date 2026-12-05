@@ -737,7 +737,7 @@ local function title(f, host, point, rel, x, y)
 	fs:SetDrawLayer("OVERLAY", 7)
 	fs:ClearAllPoints()
 	fs:SetPoint(point, rel, point, x, y)
-	fs:SetText(f.psTitle or "Polestar")
+	fs:SetText(f.psTitle or ns.Brand.NAME)
 	fs:SetTextColor(Theme.Color("title"))
 	fs:Show()
 	return fs

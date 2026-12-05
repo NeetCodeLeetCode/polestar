@@ -209,7 +209,7 @@ fn a_hub_reads_one_person_at_a_time_name_in_npc_colour_the_others_on_a_line_each
 	assert!(is_match(text(&first["lines"][0]["text"]), r"^Then: \|c[0-9a-f]{8}Eagan Peltskinner\|r"), "the person in the NPC colour");
 	assert_eq!(first["after"], false, "the lines name the persons to come: no second \"Then:\", no \"Person 1 of 3\"");
 	assert_eq!(first["mark"], true, "the arrow points at this person");
-	assert_eq!(first["markW"], 2, "the 2px selection bar used across Polestar");
+	assert_eq!(first["markW"], 2, "the 2px selection bar used across HopHopQuest");
 	assert_eq!(rgb(&first["iconColor"]), rgb(&first["dim"]), "the person glyph steps back; the name carries the colour");
 	assert_eq!(second["person"], "Eagan Peltskinner");
 	assert_eq!(second["goals"], json!(["Wolves Across the Border"]));
@@ -2543,7 +2543,7 @@ fn the_behind_pace_line_carries_a_hover_note_that_says_what_to_do() {
 	assert_eq!(out["after"], false, "back on pace: the note goes with the warning");
 }
 
-// #3438 (Foomix, 0.4.2): "Level 38 quest: you're 35.7" under a normal Stranglethorn step read as a warning. Polestar
+// #3438 (Foomix, 0.4.2): "Level 38 quest: you're 35.7" under a normal Stranglethorn step read as a warning. HopHopQuest
 // doesn't tell players what level a quest is: a step with work on a quest five levels over the character shows no
 // level line under its header.
 #[test]
@@ -2724,7 +2724,7 @@ fn in_dungeons_and_battlegrounds_the_first_hide_on_the_account_shows_once_how_to
 	let out = run(&[
 		ENTER,
 		r#"
-		local function last() return (stub.messages[#stub.messages] or ""):gsub("^.-Polestar|r: ", "") end
+		local function last() return (stub.messages[#stub.messages] or ""):gsub("^.-HopHopQuest|r: ", "") end
 		Polestar.Set("ui.instance", "show")
 		enter("party")
 		enter(nil)
@@ -2748,7 +2748,7 @@ fn in_dungeons_and_battlegrounds_the_first_hide_on_the_account_shows_once_how_to
 	]
 	.concat())
 	.remove(0);
-	assert_eq!(out["notices"][0], json!(["Polestar is hidden here", "Type /polestar to show it.", 12]));
+	assert_eq!(out["notices"][0], json!(["HopHopQuest is hidden here", "Type /polestar to show it.", 12]));
 	assert_eq!(out["notices"].as_array().unwrap().len(), 1, "one notice: {}", out["notices"]);
 	assert_eq!(out["takenDown"], true, "opening the window there takes the notice down");
 	assert_eq!(out, json!({ "keptVisible": 0, "windowOff": 0, "first": 1, "text": line, "after": 1, "notices": out["notices"], "takenDown": true, "saved": true }));
@@ -2774,7 +2774,7 @@ fn in_dungeons_and_battlegrounds_an_account_told_by_the_old_chat_line_sees_the_n
 }
 
 // The how-to names what this player has: the minimap button's menu when the button is on (its click hides or
-// shows all of Polestar), the toggle's key when bound, else /polestar; with the gamepad interface (no slash
+// shows all of HopHopQuest), the toggle's key when bound, else /polestar; with the gamepad interface (no slash
 // commands) never /polestar.
 #[test]
 fn in_dungeons_and_battlegrounds_the_hint_names_the_minimap_button_the_key_binding_or_polestar() {
@@ -3846,8 +3846,8 @@ fn pointing_at_the_goals_scroll_bar_and_away_wakes_it_without_an_error_1030() {
 // The floating button (UI/Launcher.lua)
 // ---------------------------------------------------------------------------
 
-// Off by default (no frame); on, beside the window's default corner: click hides or shows all of Polestar (as
-// the minimap button does), right-click opens Polestar's menu, a drag moves it anywhere and saves where
+// Off by default (no frame); on, beside the window's default corner: click hides or shows all of HopHopQuest (as
+// the minimap button does), right-click opens HopHopQuest's menu, a drag moves it anywhere and saves where
 // (ui.launcherPos); with Lock arrow and buttons only a Shift-drag does.
 #[test]
 fn floating_button_off_by_default_on_it_hides_and_shows_polestar_opens_the_menu_and_a_drag_moves_it() {
@@ -3885,8 +3885,8 @@ fn floating_button_off_by_default_on_it_hides_and_shows_polestar_opens_the_menu_
 	assert_eq!(out["before"], false, "no frame while off");
 	assert_eq!(out["start"], json!(["CENTER", true, "TOPRIGHT", -440, -256]), "beside the window's default corner");
 	assert_eq!(out["shown"], true);
-	assert_eq!(out["fired"], json!([true]), "a click hides Polestar; the button stays, the way back");
-	assert_eq!(out["menu"], true, "right-click opens Polestar's menu at the button");
+	assert_eq!(out["fired"], json!([true]), "a click hides HopHopQuest; the button stays, the way back");
+	assert_eq!(out["menu"], true, "right-click opens HopHopQuest's menu at the button");
 	assert_eq!(out["moving"], true);
 	// The 32 x 32 button's centre, from the screen's bottom-left corner.
 	assert_eq!(out["saved"], json!([116, 216]));

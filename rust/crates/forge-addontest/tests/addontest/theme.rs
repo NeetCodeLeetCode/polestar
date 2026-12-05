@@ -208,7 +208,7 @@ fn house_style_game_font_by_default_open_sans_and_inter_on_request_polestar_gold
 	assert_eq!(out["before"], json!(["Fonts\\FRIZQT__.TTF", 15, ""]), "the game font for the title by default");
 	assert_eq!(out["openSans"], json!([OPEN_SANS_BOLD, 15, ""]), "ui.font = opensans gives Open Sans Bold for the title");
 	assert_eq!(out["inter"], json!(["Interface\\AddOns\\Polestar\\Media\\Fonts\\Inter-SemiBold.ttf", 15, ""]), "ui.font = inter re-fonts live");
-	assert_eq!(round(&out["default"]), vec![0.9, 0.73, 0.4], "Polestar gold");
+	assert_eq!(round(&out["default"]), vec![0.9, 0.73, 0.4], "HopHopQuest gold");
 	assert_eq!(out["tex"], json!([1, 0.5, 0]));
 	assert!(out["fired"].as_f64().unwrap() >= 1.0);
 	assert_eq!(out["eui"], false);
@@ -376,7 +376,7 @@ fn ellesmereui_an_optional_scheme_and_follow_toggles_never_a_lock() {
 	);
 	assert_eq!(out["registered"], "Polestar");
 	assert_eq!(out["eui"], true);
-	assert_eq!(out["skinned"], 0, "no EllesmereUI primitive replaces Polestar art");
+	assert_eq!(out["skinned"], 0, "no EllesmereUI primitive replaces HopHopQuest art");
 	assert_eq!(out["shellArt"], false);
 	assert_eq!(out["houseBg"], true);
 	assert_eq!(out["band"], true);
@@ -676,7 +676,7 @@ fn anim_onupdate_exists_only_while_a_tween_runs_retargeting_reuses_the_record() 
 
 // Every texture the UI sets must exist on disk, or the client draws a green box. The skin picker's cards
 // (Theme/SkinPicker.lua) draw each of the game's looks in the client's own art (Theme/GameSkins.lua) whatever skin
-// is in use: there, and only there, the client's files stand beside Polestar's own.
+// is in use: there, and only there, the client's files stand beside HopHopQuest's own.
 #[test]
 fn every_texture_the_ui_shows_and_every_goal_verb_icon_exists_as_a_valid_tga() {
 	let verbs = [
@@ -890,7 +890,7 @@ fn skins_polestar_by_default_halo_and_hearth_bring_their_tokens_fonts_sizes_and_
 	assert_eq!(round(&b["selected"]), vec![1.0, 0.58, 0.251, 0.12], "an ember wash marks the selected row");
 	assert_eq!(round(&b["windowEdge"]), vec![0.478, 0.29, 0.133, 1.0], "a copper hairline, #7A4A22");
 	assert_eq!(round(&b["npc"]), vec![0.58, 0.79, 1.0, 1.0], "the shared subject colours stay");
-	assert_eq!(b["game"], false, "Hearth draws Polestar's own controls");
+	assert_eq!(b["game"], false, "Hearth draws HopHopQuest's own controls");
 	assert_eq!(b["row"], 32);
 	assert_eq!(b["menuRow"], 24);
 	assert_eq!(b["foot"], 20, "the house's slim footer, not the game's 14-high status bar");
@@ -902,7 +902,7 @@ fn skins_polestar_by_default_halo_and_hearth_bring_their_tokens_fonts_sizes_and_
 #[test]
 fn skins_a_window_repaints_from_the_house_style_to_halo_veil_no_fill_to_hearth_board_ember_light_and_back_live() {
 	let out = run(r#"
-		-- A window of Polestar's own (frames a test makes stand for the game's).
+		-- A window of HopHopQuest's own (frames a test makes stand for the game's).
 		Polestar.UI.ShowOptions()
 		local f = PolestarOptions
 		local function state()
@@ -950,7 +950,7 @@ fn skins_a_window_repaints_from_the_house_style_to_halo_veil_no_fill_to_hearth_b
 	assert_eq!(out["back"], house, "back to the house style, as it was");
 }
 
-// #353: Polestar's faces have no Chinese or Hangul; text with them takes the client's font for that script,
+// #353: HopHopQuest's faces have no Chinese or Hangul; text with them takes the client's font for that script,
 // unless the client's locale already draws it.
 #[test]
 fn fonts_a_chinese_or_korean_name_takes_the_client_s_font_for_its_script_and_back_when_the_text_changes_353() {
@@ -1069,7 +1069,7 @@ fn skins_wow_forever_draws_the_client_s_atlas_blizzard_the_retail_sheet_classic_
 		end }"#,
 	);
 	assert_eq!(out["foreverCorner"], "atlas:UI-Frame-Metal-CornerTopLeft", "Forever: the client's own art for the atlas");
-	assert_eq!(out["title"], "Polestar", "the title on the metal bar");
+	assert_eq!(out["title"], "HopHopQuest", "the title on the metal bar");
 	assert_eq!(out["game"], true);
 	assert_eq!(out["close"], json!({ "frame": true, "shell": false }), "the close button sits on the frame corner");
 	assert_eq!(out["drag"], true, "the title bar drags the window");
@@ -1248,7 +1248,7 @@ fn skins_classic_draws_the_dialog_box_the_chat_frame_and_the_tooltip_from_the_va
 	assert_eq!(out["dialog"]["coords"], 8, "the top edge lies on its side in the strip: the corner form of SetTexCoord");
 	assert_eq!(out["dialog"]["tile"], "Interface\\DialogFrame\\UI-DialogBox-Background");
 	assert_eq!(out["dialog"]["plate"], "Interface\\DialogFrame\\UI-DialogBox-Header");
-	assert_eq!(out["dialog"]["title"], "Polestar");
+	assert_eq!(out["dialog"]["title"], "HopHopQuest");
 	assert_eq!(json!({ "close": out["dialog"]["close"].clone(), "shell": out["dialog"]["shellClose"].clone() }), json!({ "close": true, "shell": false }));
 	assert_eq!(out["sidebar"]["edge"], "Interface\\Tooltips\\UI-Tooltip-Border", "the sidebar is the options list's box");
 	assert_eq!(out["sidebar"]["tile"], "Interface\\Tooltips\\UI-Tooltip-Background");
@@ -1587,7 +1587,7 @@ fn text_size_scales_every_role_at_once_apart_from_the_window_scale_within_80_to_
 	assert_eq!(out["scale"], 1, "the window scale is left alone");
 }
 
-// The game looks (WoW Forever, Blizzard, Classic) and Hearth's painters are part of Polestar (Theme/Looks, their
+// The game looks (WoW Forever, Blizzard, Classic) and Hearth's painters are part of HopHopQuest (Theme/Looks, their
 // own load-on-demand folder before 0.4.3, #3507): every look's kit, painter and art table is there at login and no
 // folder is asked for; on the house look no kit is in use, a game look uses its own, and back on the house look none.
 #[test]
@@ -1640,7 +1640,7 @@ fn the_guide_window_s_text_takes_its_own_size_and_the_rest_of_polestar_s_text_th
 	assert_eq!(out["default"], 1);
 	assert!((out["guideGrown"].as_f64().unwrap() - 1.2).abs() < 0.05, "the guide window's text grows with its own size: {}", out["guideGrown"]);
 	assert!((out["nestedGrown"].as_f64().unwrap() - 1.2).abs() < 0.05, "deeper in the window too: {}", out["nestedGrown"]);
-	assert_eq!(out["otherKept"], 1, "the rest of Polestar's text is left alone");
+	assert_eq!(out["otherKept"], 1, "the rest of HopHopQuest's text is left alone");
 	assert!((out["guideKept"].as_f64().unwrap() - 1.2).abs() < 0.05, "the general size leaves the guide window alone: {}", out["guideKept"]);
 	assert!((out["otherShrunk"].as_f64().unwrap() - 0.8).abs() < 0.05, "the general size still sizes the rest: {}", out["otherShrunk"]);
 	assert!((out["guideCapped"].as_f64().unwrap() - 1.4).abs() < 0.05, "at most 140%: {}", out["guideCapped"]);

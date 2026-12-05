@@ -7,7 +7,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-const PREFIX = '|cff4fd1c5Polestar|r: ';
+const PREFIX = '|cff4fd1c5HopHopQuest|r: ';
 
 const GUIDE = `
 Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })

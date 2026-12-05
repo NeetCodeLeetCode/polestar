@@ -1475,12 +1475,12 @@ stub.advance(120)
 U.unit("target", { guid = "Player-1-0000F175", name = "Fitz Polestar", player = true, faction = "Alliance" })
 emit({ nearby = #R.Nearby(), action = { R.FounderSighting("target", "target", "Player-1-0000F175") } })"#,
 	);
-	assert_eq!(out[0], json!({ "n": 0, "nearby": 0 }), "Fitz Poletsar, Fitz and Polestar Fitz are not him");
+	assert_eq!(out[0], json!({ "n": 0, "nearby": 0 }), "Fitz Poletsar, Fitz and HopHopQuest Fitz are not him");
 	assert_eq!(
 		out[1],
 		json!({
 			"n": 1, "kind": "founder", "name": "Fitz Polestar", "enemy": false, "zone": "Elwynn Forest", "sounds": 1,
-			"shown": true, "title": "The Polestar founder is nearby!", "facts": "Fitz Polestar  \u{b7}  Elwynn Forest",
+			"shown": true, "title": "The HopHopQuest founder is nearby!", "facts": "Fitz Polestar  \u{b7}  Elwynn Forest",
 			"row": "Go say hi", "waypoint": false, "open": false, "nearby": "Fitz Polestar"
 		})
 	);
@@ -1880,7 +1880,7 @@ emit({ #q.ran, card(), button(), PolestarCharDB.founderWaved or false })"#,
 	assert_eq!(out[1], json!([2, true, "Thuros Lightfingers", false]), "a rare's card and button stay after their clicks");
 }
 
-// The alert card drags as Polestar's windows do (Polestar.DragWindow): from the first pixel, by exactly the
+// The alert card drags as HopHopQuest's windows do (Polestar.DragWindow): from the first pixel, by exactly the
 // pointer's travel at its scale; the drop is saved as { point, x, y } on the card's own point (the top), in whole
 // units.
 #[test]

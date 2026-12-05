@@ -1083,7 +1083,7 @@ fn the_skins_darts_the_skin_s_arrow_by_default_accent_far_and_arrival_green_with
 	assert_eq!(out["looks"], json!(["hearth", "hearth", "hearth"]), "the game's looks draw Hearth's design");
 }
 
-// Skin API 2: a skin's own dart and its edge (media.dart, media.dartEdge) stand in for Polestar's in the skin
+// Skin API 2: a skin's own dart and its edge (media.dart, media.dartEdge) stand in for HopHopQuest's in the skin
 // arrow styles, tinted like the house dart (never the baked gold, even on a game look's base); the next skin's dart
 // is its own again (WoW Forever's quest arrow, with no edge).
 #[test]
@@ -1111,12 +1111,12 @@ fn a_skin_s_own_dart_and_edge_stand_in_for_polestar_s_tinted_never_the_baked_gol
 // The game's looks draw their own waypoint arrow and map pins, through the parts a skin addon gives (Skin API 2's
 // media, read by Theme.SkinMedia; Theme/Looks/Parts.lua): Classic the world map's arrow (the vanilla silver arrow,
 // the client's sharpest) and the minimap's dark disc, WoW Forever its quest arrow and the campaign quest's shield,
-// Blizzard Polestar's own dart in the damage meter's light grey (its accent), edged in its black, and the quest
+// Blizzard HopHopQuest's own dart in the damage meter's light grey (its accent), edged in its black, and the quest
 // marker. The client's darts show in their own colours with no edge while far; every dart is tinted up close and in
-// the player's own arrow colour. Every look's dart points straight up, as Polestar's does, so each turns by the
+// the player's own arrow colour. Every look's dart points straight up, as HopHopQuest's does, so each turns by the
 // heading alone, with no offset of its own (up, a quarter right, right). The client's art sits in a margin of its
-// own, so each of its parts is drawn larger than its square to show at Polestar's size. Polestar's own look, Hearth
-// and a skin addon keep theirs: a skin on a game look's base draws its own parts, or Polestar's where it brings none.
+// own, so each of its parts is drawn larger than its square to show at HopHopQuest's size. HopHopQuest's own look, Hearth
+// and a skin addon keep theirs: a skin on a game look's base draws its own parts, or HopHopQuest's where it brings none.
 #[test]
 fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_polestar_hearth_and_skin_addons_keep_theirs() {
 	let out = themed_compass(
@@ -1151,7 +1151,7 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 		out.own = look()
 		Polestar.Set("nav.arrowColor", nil)
 		-- The turn: a sandbox dial (the arrow's own paint, on the arrow's own frame) at three headings, each look's
-		-- dart against Polestar's (the files first: the stub's SetTexture leaves an atlas set before it standing).
+		-- dart against HopHopQuest's (the files first: the stub's SetTexture leaves an atlas set before it standing).
 		local d, lk = A.BuildDial(PolestarNavArrow), A.ReadLook({})
 		out.turn = {}
 		for _, k in ipairs({ "polestar", "blizzard", "classic", "forever" }) do
@@ -1178,7 +1178,7 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 	);
 	let pick = |k: &str, keys: &[&str]| -> Value { keys.iter().map(|f| ((*f).to_string(), out[k][*f].clone())).collect::<serde_json::Map<_, _>>().into() };
 	const WHITE: &str = "1.00,1.00,1.00";
-	assert_eq!(pick("polestar", &["style", "medal", "medalScale"]), json!({ "style": "3d", "medal": "medallion-polestar", "medalScale": "1.00" }), "Polestar's own look");
+	assert_eq!(pick("polestar", &["style", "medal", "medalScale"]), json!({ "style": "3d", "medal": "medallion-polestar", "medalScale": "1.00" }), "HopHopQuest's own look");
 	assert_eq!(
 		pick("hearth", &["style", "dart", "tint", "edge", "edgeTint", "medal", "size", "medalScale"]),
 		json!({ "style": "hearth", "dart": "dart", "tint": "1.00,0.58,0.25", "edge": true, "edgeTint": "0.17,0.10,0.00", "medal": "medallion-hearth", "size": "54.0x54.0", "medalScale": "1.00" }),
@@ -1197,7 +1197,7 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 	assert_eq!(
 		pick("blizzard", &["style", "dart", "tint", "edge", "edgeTint", "medalAtlas", "size", "medalScale"]),
 		json!({ "style": "hearth", "dart": "dart", "tint": "0.85,0.85,0.85", "edge": true, "edgeTint": "0.08,0.08,0.08", "medalAtlas": "UI-QuestPoi-QuestNumber", "size": "54.0x54.0", "medalScale": "1.55" }),
-		"Blizzard: Polestar's dart in the meter's light grey, edged in its black, at its own size, and the quest marker, drawn larger"
+		"Blizzard: HopHopQuest's dart in the meter's light grey, edged in its black, at its own size, and the quest marker, drawn larger"
 	);
 	assert_eq!(
 		out["turn"],
@@ -1207,7 +1207,7 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 			"classic": "UI-WorldMapArrow 0.0000 0.0000 0.0000",
 			"forever": "Minimap-QuestArrow 0.0000 0.0000 0.0000"
 		}),
-		"each look's dart turns by the heading alone, as Polestar's: no offset of its own"
+		"each look's dart turns by the heading alone, as HopHopQuest's: no offset of its own"
 	);
 	assert_eq!(out["near"]["dartAtlas"], "Minimap-QuestArrow");
 	assert_ne!(out["near"]["tint"], WHITE, "up close the client's dart takes the arrival colour");
@@ -1222,15 +1222,15 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 	assert_eq!(
 		pick("plainAfter", &["dart", "tint", "edge", "edgeTint", "medal", "size", "medalScale"]),
 		json!({ "dart": "dart-gold", "tint": WHITE, "edge": true, "edgeTint": "0.17,0.10,0.00", "medal": "medallion-hearth", "size": "54.0x54.0", "medalScale": "1.00" }),
-		"one bringing none on Blizzard's base: Polestar's gold dart, its edge and medallion at their own size, as before"
+		"one bringing none on Blizzard's base: HopHopQuest's gold dart, its edge and medallion at their own size, as before"
 	);
 	assert_eq!(pick("polestarAfter", &["style", "medal", "medalScale"]), json!({ "style": "3d", "medal": "medallion-polestar", "medalScale": "1.00" }));
 }
 
 // Skin API 2's arrow and pin tokens and masks: a skin's glow token lights the flat arrow's glow and the arrival
-// halo (the player's own ring colour still wins there); its pinRing and pinFill colour the Polestar pin's rim and
+// halo (the player's own ring colour still wins there); its pinRing and pinFill colour the HopHopQuest pin's rim and
 // fill where neither the pin nor the player gives one (nav.medalColor still wins), and its pinFill / pinRim masks
-// stand in for the pin's disc and rim art; Polestar's own look takes them all back.
+// stand in for the pin's disc and rim art; HopHopQuest's own look takes them all back.
 #[test]
 fn a_skin_s_glow_and_pin_tokens_and_masks_reach_the_arrow_and_the_pins_under_the_player_s_own_colours() {
 	let out = themed_compass(
@@ -1276,7 +1276,7 @@ fn a_skin_s_glow_and_pin_tokens_and_masks_reach_the_arrow_and_the_pins_under_the
 	assert_eq!((lamp["fillTex"].as_str(), lamp["backTex"].as_str(), lamp["rimTex"].as_str()), (Some("square-fill"), Some("square-fill"), Some("square-rim")));
 	assert_eq!(lamp["ownRim"], "ffffff", "the player's medallion colour wins");
 	let back = &out["back"];
-	assert_eq!(back["fill"], out["accent"], "Polestar's pin in the accent again");
+	assert_eq!(back["fill"], out["accent"], "HopHopQuest's pin in the accent again");
 	assert_eq!((back["rim"].as_str(), back["fillTex"].as_str(), back["rimTex"].as_str()), (Some("ffffff"), Some("pin-fill"), Some("pin")));
 	assert_eq!(back["glowSkin"], false);
 }
@@ -2125,7 +2125,7 @@ fn tomtom_mirrors_the_target_one_waypoint_replaced_on_change_removed_when_cleare
 			"remove#5",
 		]
 	);
-	// Polestar draws its own pins, so TomTom's are off.
+	// HopHopQuest draws its own pins, so TomTom's are off.
 	assert_eq!(out["calls"][0]["minimap"], false);
 	assert_eq!(out["calls"][0]["world"], false);
 	assert_eq!(out["arrowWithTomTom"], false, "TomTom arrow replaces ours");
@@ -2134,8 +2134,8 @@ fn tomtom_mirrors_the_target_one_waypoint_replaced_on_change_removed_when_cleare
 
 // Another addon's TomTom-compatible global with TomTom itself not installed: some waypoint addons answer TomTom's
 // calls with their own arrow and make a waypoint their arrow's when it has none, whatever `crazy` says. No mirror
-// and no TomTom arrow there, so no second arrow on Polestar's target; only TomTom itself gets them (Shortest Path
-// Forever's stand-in and Polestar's own never did, #306).
+// and no TomTom arrow there, so no second arrow on HopHopQuest's target; only TomTom itself gets them (Shortest Path
+// Forever's stand-in and HopHopQuest's own never did, #306).
 #[test]
 fn a_tomtom_compatible_global_without_tomtom_installed_gets_no_mirror_and_never_takes_the_arrow() {
 	let out = run(r#"
@@ -2148,7 +2148,7 @@ fn a_tomtom_compatible_global_without_tomtom_installed_gets_no_mirror_and_never_
 }
 
 // #1325: TomTom's arrow hides itself for a waypoint on another continent (it measures no distance there), so
-// with "Use TomTom's arrow" a goal across the sea showed no arrow at all. Polestar's own arrow guides until the
+// with "Use TomTom's arrow" a goal across the sea showed no arrow at all. HopHopQuest's own arrow guides until the
 // player reaches the goal's continent and can hand over a checked bearing.
 #[test]
 fn with_tomtom_s_arrow_polestar_s_guides_to_another_continent_and_gives_way_on_arriving_1325() {
@@ -2172,18 +2172,18 @@ fn with_tomtom_s_arrow_polestar_s_guides_to_another_continent_and_gives_way_on_a
 		out.off = N.TomTomArrowGuides()
 		emit(out)"#,
 	);
-	assert_eq!(out["away"], true, "Polestar's arrow guides to another continent");
+	assert_eq!(out["away"], true, "HopHopQuest's arrow guides to another continent");
 	assert_eq!(out["guides"], false);
 	assert_eq!(out["calls"], 0, "no active handoff without a walking bearing");
 	assert_eq!(out["arrived"], false, "on the goal's continent TomTom's arrow takes over");
 	assert_eq!(out["guidesThere"], true);
-	assert_eq!(out["back"], true, "leaving the continent brings Polestar's arrow back");
+	assert_eq!(out["back"], true, "leaving the continent brings HopHopQuest's arrow back");
 	assert_eq!(out["near"], false, "a goal on the player's continent is TomTom's");
 	assert_eq!(out["off"], false);
 }
 
 // Waypoint UI's public API (WaypointUIAPI.Navigation) and the game's quest tracking, recording
-// what Polestar asks of them. `log` = quests in the quest log.
+// what HopHopQuest asks of them. `log` = quests in the quest log.
 const WAYPOINT_UI: &str = r#"
 	local calls, current, log, tracked = {}, nil, {}, 0
 	WaypointUIAPI = { Navigation = {
@@ -2213,7 +2213,7 @@ fn with_waypoint_ui_a_target_is_a_pin_named_after_it_and_only_ours_is_cleared() 
 		target(100, 0, "Talk to Executor Arren")
 		target(0, 100, "Walk to Brill")
 		N.ClearTarget()
-		-- The player picks their own waypoint in Waypoint UI: Polestar leaves it alone.
+		-- The player picks their own waypoint in Waypoint UI: HopHopQuest leaves it alone.
 		target(-100, 0, "Third")
 		current = {{ name = "Mine", flags = "TomTom_Waypoint" }}
 		N.ClearTarget()
@@ -2279,7 +2279,7 @@ fn with_waypoint_ui_an_objective_over_an_area_is_a_named_pin_at_polestar_s_spot_
 		r#"{WAYPOINT_UI}
 		Polestar.Set("nav.blizzardWaypoint", true)
 		log[756] = true
-		-- Collecting among spawns: the game points nowhere inside the area, Polestar's target is a spot.
+		-- Collecting among spawns: the game points nowhere inside the area, HopHopQuest's target is a spot.
 		nav.setWaypoint(wp(100, 0, "Collect for Thunderhorn Totem", {{ kind = "collect", quest = 756, area = 60 }}))
 		-- The turn-in is one NPC: the quest is tracked.
 		nav.setWaypoint(wp(0, 100, "Turn in Thunderhorn Totem", {{ kind = "turnin", quest = 756, area = 0 }}))
@@ -2381,7 +2381,7 @@ fn without_waypoint_ui_the_game_waypoint_is_set_as_before() {
 }
 
 // Main, 2026-11-21, Fitz: "go back to our original danger pathing": an external waypoint arrow guides across Stonard
-// for either faction (0.4.2 kept the walk through the enemy town on Polestar's own arrow, saying "unsafe").
+// for either faction (0.4.2 kept the walk through the enemy town on HopHopQuest's own arrow, saying "unsafe").
 #[test]
 fn external_waypoints_guide_across_an_enemy_town_too() {
 	let out = run(&format!(
@@ -2857,11 +2857,11 @@ fn polestar_way_without_a_position_here_says_so_not_how_to_type_it() {
 	assert_eq!(
 		out["noPosition"],
 		json!({
-			"msgs": ["|cff4fd1c5Polestar|r: No position here: the game gives none in instances and on some maps."],
+			"msgs": ["|cff4fd1c5HopHopQuest|r: No position here: the game gives none in instances and on some maps."],
 			"target": "nil"
 		})
 	);
-	assert_eq!(out["malformed"], json!({ "msgs": ["|cff4fd1c5Polestar|r: Usage: /polestar way <x> <y> [label]"], "target": "nil" }));
+	assert_eq!(out["malformed"], json!({ "msgs": ["|cff4fd1c5HopHopQuest|r: Usage: /polestar way <x> <y> [label]"], "target": "nil" }));
 	assert_eq!(out["valid"], json!({ "msgs": "none", "target": "Mine" }));
 }
 

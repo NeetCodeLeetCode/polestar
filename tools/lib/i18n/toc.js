@@ -23,7 +23,7 @@ const { GENERATED_MARKER } = require('../pack/format');
 
 const TEXT = {
 	Polestar: {
-		title: { deDE: 'Polestar', esES: 'Polestar', esMX: 'Polestar', frFR: 'Polestar', koKR: 'Polestar', ptBR: 'Polestar', ruRU: 'Polestar', zhCN: 'Polestar', zhTW: 'Polestar' },
+		title: { deDE: 'HopHopQuest', esES: 'HopHopQuest', esMX: 'HopHopQuest', frFR: 'HopHopQuest', koKR: 'HopHopQuest', ptBR: 'HopHopQuest', ruRU: 'HopHopQuest', zhCN: 'HopHopQuest', zhTW: 'HopHopQuest' },
 		notes: {
 			deDE: 'Leveling-Guides für World of Warcraft: Forever.',
 			esES: 'Guías para subir de nivel en World of Warcraft: Forever.',

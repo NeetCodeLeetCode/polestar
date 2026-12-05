@@ -172,7 +172,7 @@ fn finding_1_a_names_value_over_128_bytes_is_refused_by_the_writer() {
 			None,
 		);
 		assert_eq!(out["refused"], true, "addon must refuse a names value over 128 bytes");
-		assert!(is_match(text(&out["why"]), r"longer than Polestar reads"));
+		assert!(is_match(text(&out["why"]), r"longer than HopHopQuest reads"));
 		// #2523: the message names the cap that applies, not the 4096 of other texts.
 		assert!(is_match(text(&out["why"]), r"\(guide\.names\.npc:1\): 128 characters at most"), "{}", out["why"]);
 	}
@@ -387,7 +387,7 @@ fn finding_4_guide_ids_with_uppercase_spaces_or_slashes_beyond_the_slug_are_refu
 #[test]
 fn finding_5_import_list_returns_a_title_for_a_failed_entry_without_calling_prepare() {
 	// A stored entry whose steps is a string rather than a table – it was hand-edited or saved by a newer
-	// Polestar version then downgraded. build() refuses it at login, so it never registers; List() must show
+	// HopHopQuest version then downgraded. build() refuses it at login, so it never registers; List() must show
 	// a title without calling Prepare (which walks steps and errors).
 	let good = payload();
 	let mut bad = payload()["guide"].clone();

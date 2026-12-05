@@ -787,7 +787,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		if Mt.AuctionatorLoaded and Mt.AuctionatorLoaded() and Mt.ToAuctionator then
 			local e = E()
 			local g = e and e.GetGuide and e.GetGuide()
-			Mt.ToAuctionator(g and g.title or "Polestar", list)
+			Mt.ToAuctionator(g and g.title or ns.Brand.NAME, list)
 		end
 		if UI.AuctionBuys and UI.AuctionBuys.CheckGuide then UI.AuctionBuys.CheckGuide(guideId()) end
 		return false

@@ -89,7 +89,7 @@ fn a_mixed_install_names_every_folder_from_another_version_once_loaded_or_not_wi
 	assert_eq!(stale.len(), 4, "{stale:?}");
 	let said = said(&out);
 	assert_eq!(said.len(), 1, "one line: {said:?}");
-	assert!(is_match(&said[0], r"Polestar\|r: Your install is mixed or incomplete \(Polestar 0\.1\.0-test, "), "{}", said[0]);
+	assert!(is_match(&said[0], r"HopHopQuest\|r: Your install is mixed or incomplete \(Polestar 0\.1\.0-test, "), "{}", said[0]);
 	assert!(is_match(&said[0], r"Polestar_Guides_Horde 0\.3\.4") && is_match(&said[0], r"Polestar_Nav_EK 0\.3\.4") && is_match(&said[0], r"Polestar_zhCN 0\.3\.3"), "{}", said[0]);
 	assert!(is_match(&said[0], r"Polestar_Arcade 0\.3\.4"), "{}", said[0]);
 	assert!(is_match(&said[0], r#"delete every Polestar folder in Interface/AddOns.*Polestar Client.*CurseForge app.*not "Source code""#), "{}", said[0]);

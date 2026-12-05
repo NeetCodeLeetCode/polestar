@@ -22,7 +22,7 @@ end
 local function tip(link)
 	local out = {}
 	for _, l in ipairs(g.showTooltip(GameTooltip, link)) do
-		if l:find("^Polestar") or l:find("pick") or l:find("^Scored ") then out[#out + 1] = l end
+		if l:find("^HopHopQuest") or l:find("pick") or l:find("^Scored ") then out[#out + 1] = l end
 	end
 	return out[1] and table.concat(out, " / ") or false
 end

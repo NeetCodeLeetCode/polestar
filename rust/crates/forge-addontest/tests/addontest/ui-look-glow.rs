@@ -1,5 +1,5 @@
 //! The house look's own touches (the 0.3.8 glow-up: Theme/House.lua's tokens, answered by Theme.House; docs/DESIGN.md,
-//! "The House Look's Own Touches"): each shows in Polestar's built-in house skin and nowhere else. A skin registered
+//! "The House Look's Own Touches"): each shows in HopHopQuest's built-in house skin and nowhere else. A skin registered
 //! on the house look (Lanterns), Halo and a picker card of another skin keep their own way, number for number. Each
 //! touch is laid out at the window's narrowest and widest (260 and 560) and at window scales 0.64 to 1.5 with
 //! nothing cut, nothing overlapping and everything inside its card. Against the real Core + Theme + UI manifests, the
@@ -422,7 +422,7 @@ fn the_level_up_old_ranks_and_update_cards_carry_their_facts_in_the_house_look_o
 	let house = &looks[0];
 	assert!(house["levelUp"]["head"].as_str().unwrap().starts_with("Level 18 · "), "{house}");
 	assert_eq!(house["oldRanks"], json!({ "head": "Action bars", "titleFirst": true }));
-	assert_eq!(house["update"], json!({ "head": "Polestar update", "titleFirst": true }));
+	assert_eq!(house["update"], json!({ "head": "HopHopQuest update", "titleFirst": true }));
 	assert_eq!(house["levelUp"]["titleFirst"], true);
 	for l in &looks[1..3] {
 		let skin = &l["skin"];
@@ -784,7 +784,7 @@ fn the_guide_end_the_dialog_and_the_party_panel_take_the_house_looks_sizes_only(
 		end
 		local bad = {}
 		local function dialog(scale)
-			local m = W.Modal({ title = "Reset every setting?", text = "Every setting goes back to Polestar's own.", action = "Reset" })
+			local m = W.Modal({ title = "Reset every setting?", text = "Every setting goes back to HopHopQuest's own.", action = "Reset" })
 			local box = m.Box
 			box:SetScale(scale)
 			box.Title.psName, box.Text.psName, box.Action.psName, box.Cancel.psName = "title", "text", "action", "cancel"
@@ -822,7 +822,7 @@ fn the_guide_end_the_dialog_and_the_party_panel_take_the_house_looks_sizes_only(
 	assert_eq!(out["bad"], "", "nothing cut, overlapping or outside its window");
 }
 
-// Polestar's tooltip source lines in a tooltip it shares with other addons: in the house look the source's name takes
+// HopHopQuest's tooltip source lines in a tooltip it shares with other addons: in the house look the source's name takes
 // the accent and its type and place textDim; the Alt-click and /pole mount hints stay in textMuted. Every other look
 // keeps textDim over textMuted. The Codex and Lookup's ranked sources are stood in for: only the colours are under
 // test here (lookup.rs has the lines' words).

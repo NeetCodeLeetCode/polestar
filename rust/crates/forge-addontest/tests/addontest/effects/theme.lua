@@ -43,7 +43,7 @@ return {
 	probes = {
 		["ui.skin"] = { value = "halo", probe = function() return { T.SkinId(), ground(GF), font(body) } end },
 		["Theme:Variant"] = { with = { ["ui.skin"] = "duo" }, value = "deep", probe = function() return { T.Accent() } end },
-		["Theme:Apply Polestar's layout"] = { press = true, with = { ["ui.skin"] = "duo" }, probe = function() return font(body)[3] end,
+		["Theme:Apply HopHopQuest's layout"] = { press = true, with = { ["ui.skin"] = "duo" }, probe = function() return font(body)[3] end,
 			cleanup = function() Polestar.Set("ui.fontOutline", nil) end },
 		["Theme:Undo layout"] = { press = true, with = { ["ui.skin"] = "duo" }, prepare = function() T.ApplySkinPreset("duo") end,
 			probe = function() return font(body)[3] end, cleanup = function() Polestar.Set("ui.fontOutline", nil) end },
