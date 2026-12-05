@@ -108,6 +108,12 @@ local function scrolled(small)
 	m:SetNonSpaceWrap(true)
 	m:Hide()
 	s = { well = well, scroll = sf, box = b, measure = m }
+	-- The report's box (opts.view) keeps its own names (tests and the report window read them); the plain one is F.Long.
+	if small then
+		F.ScrollWell, F.ScrollView, F.ScrollBox, F.ScrollMeasure = well, sf, b, m
+	else
+		F.Well, F.Scroll, F.Long, F.Measure = well, sf, b, m
+	end
 	F.scrolls[key] = s
 	return s
 end
@@ -137,6 +143,7 @@ function UI.ShowCopy(title, text, opts)
 	F.Hint:SetText(opts.hint or L["Selected for you: copy it with Ctrl+C (Cmd+C on a Mac), then press Escape."])
 	local inner = width - PAD * 2
 	if rawget(F, "Single") then F.Single:Hide() end
+	if rawget(F, "Box") then F.Box:Hide() end
 	for _, s in pairs(F.scrolls or {}) do s.well:Hide() end
 	local b, shown, scroll
 	if lines == 1 then
@@ -163,7 +170,8 @@ function UI.ShowCopy(title, text, opts)
 	shown:SetPoint("TOPLEFT", F.Hint, "BOTTOMLEFT", 0, -10)
 	shown:Show()
 	b:Show()
-	F.Box = b
+	-- F.Box is the plain box showing (a link, or a text of some lines); the report's scrolled box is F.ScrollBox.
+	if not (scroll and opts.view ~= nil) then F.Box = b end
 	W.SetCopyText(b, text)
 	if scroll then W.ScrollTo(scroll.scroll, 0) end
 	F:SetHeight(HEAD_H + 12 + F.Hint:GetStringHeight() + 10 + shown:GetHeight() + PAD)
