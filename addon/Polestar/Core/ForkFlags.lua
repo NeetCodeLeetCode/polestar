@@ -248,6 +248,9 @@ Fork.Add({ id = "plateLoud", group = "window", order = 50, label = L["Loud quest
 Fork.Add({ id = "plateRange", group = "window", order = 51, label = L["Enemy nameplates at full range for the quest markers"],
 	help = L["Turns enemy nameplates on and raises their range to the most the game gives, so the quest marker shows on mobs farther away. A marker rides on a nameplate, and the game draws a nameplate only for a mob in that range. While it is on, a loading screen turns enemy plates on again. It puts your own two values back when you turn this off, and it waits for the end of a fight. /polestar plates says what the game holds, and /polestar plates probe asks for more and says what it kept. Needs Nameplate icons."],
 	search = "nameplate, plate, range, distance, enemy plates, v key, quest skull, far, longer, max distance" })
+Fork.Add({ id = "noteHover", group = "window", order = 52, label = L["Full step note on hover"],
+	help = L["When a step's note is cut short in the guide window, hovering it shows the whole note, and clicking keeps it open. A short note shows no tooltip. Off: only the click opens it."],
+	search = "note, tip, step note, hover, tooltip, truncated, cut, ellipsis, read more, guide window" })
 Fork.Add({ id = "dungeonOffer", group = "window", order = 46, label = L["Dungeon offer answers"],
 	help = L["The dungeon card keeps your answer for each dungeon: Pick up the quests, Not this one, or Ask me later, which asks once more. Install asks whether to offer dungeons at all, and Autopilot never starts a dungeon trip by itself. Off: the card as it was."],
 	search = "dungeon, offer, heads-up, card, quests, pick up, later, group, install, setup" })

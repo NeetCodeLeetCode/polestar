@@ -85,6 +85,7 @@
 	"fork.liveOrder",
 	"fork.menuGroups",
 	"fork.minimapGoalAreas",
+	"fork.noteHover",
 	"fork.objectivesFirst",
 	"fork.onTheWayList",
 	"fork.onTheWayToast",

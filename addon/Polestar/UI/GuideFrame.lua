@@ -4311,6 +4311,7 @@ GF.Part(function(GF)
 		end)
 		tip:SetScript("OnEnter", function()
 			GF.HoverIn()
+			if GF.NoteTip then GF.NoteTip(tip) end
 		end)
 		tip:SetScript("OnLeave", function() W.HideTooltip(tip) end)
 		card.Tip = tip
