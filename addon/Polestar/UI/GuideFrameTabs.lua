@@ -59,7 +59,7 @@ ns.UI.GuideFrame.Part(function(GF)
 	-- the button carries psIndex, psActive, psTitle, psMeta and psExperimental.
 	local function tabClick(self, button)
 		local E = Engine()
-		if not E then return end
+		if not E or GF.DragClicked(self, button) then return end
 		if button == "RightButton" then return tabMenu(self) end
 		if button == "MiddleButton" and E.CloseTab then return E.CloseTab(self.psIndex) end
 		if E.SelectTab and not self.psActive then E.SelectTab(self.psIndex) end
@@ -183,6 +183,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		-- Its parts for a skin's hooks.guideTab (Skin API 2), made once.
 		b.psParts = { selected = b.Selected, bar = b.Bar, label = b.Label, range = b.Range, icon = b.Icon, close = b.Close }
 		b:SetScript("OnClick", tabClick)
+		GF.DragZone(b)
 		b:SetScript("OnEnter", function(self)
 			self.Close:SetAlpha(1)
 			tabTip(self, "ANCHOR_TOP")

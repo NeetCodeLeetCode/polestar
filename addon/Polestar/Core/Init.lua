@@ -1176,7 +1176,8 @@ end
 -- Every Polestar window and the HUD's frames (the arrow, the floating
 -- button, the timers, the rare alert; the action buttons through
 -- ns.StartDrag) move this way. opts: locked() (true: the press does
--- nothing; the guide window's lock, ns.DragLocked), onStart(frame) (at the
+-- nothing; the guide window's lock, ns.DragLocked), onLocked(handle) (the
+-- press that the lock turned away: say why), onStart(frame) (at the
 -- first pixel it moves), onStop(frame) (after a move that changed it: save
 -- the spot, re-record an Anim anchor). A handle with a click of its own
 -- skips it after a move (ns.DragMoved).
@@ -1277,7 +1278,10 @@ function ns.DragWindow(handle, frame, opts)
 	handle:SetScript("OnMouseDown", function(self, button)
 		if button ~= "LeftButton" or dragging then return end
 		self.psDragMoved = nil
-		if opts.locked and opts.locked() then return end
+		if opts.locked and opts.locked() then
+			if opts.onLocked then opts.onLocked(self) end
+			return
+		end
 		ns.StartDrag(self, frame, opts)
 	end)
 	handle:SetScript("OnMouseUp", function(_, button)

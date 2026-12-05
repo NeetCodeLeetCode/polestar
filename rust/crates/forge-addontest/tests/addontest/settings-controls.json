@@ -2785,6 +2785,14 @@
    ]
   },
   {
+   "id": "fork.dragAnywhere",
+   "kind": "toggle",
+   "label": "Move the window from anywhere",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "fork.bestSettings",
    "kind": "toggle",
    "label": "Best settings button",

@@ -173,6 +173,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		["ui.barShown"] = function() GF.ApplyStyle() end,
 		["ui.backing"] = function() GF.ApplyStyle() end,
 		["ui.locked"] = function() GF.ApplyLock() end,
+		["fork.dragAnywhere"] = function() GF.ApplyDragZones() end,
 		["ui.compact"] = function() GF.ApplyCompact() end,
 		["ui.width"] = function() GF.ApplyWidth() end,
 		-- With Grow upward the room above the bottom edge sets the window's height.
@@ -264,6 +265,49 @@ ns.UI.GuideFrame.Part(function(GF)
 		savePosition()
 		-- The class quest card on the window flips below it when there is no room above.
 		if UI.ClassToast and UI.ClassToast.Place then UI.ClassToast.Place(false) end
+	end
+
+	-- The places a press moves the window. The tab strip, the navigator and the foot always do (the
+	-- core's `draggable`); with fork.dragAnywhere the tabs, the blank body and a layout's cards do too
+	-- (an Atlas card is a frame of its own off the window's edge, so a press on it fell through to the
+	-- world). One rule: GF.DragZone(part), the lock and the switch read in one place. A Button keeps
+	-- its click; a move cancels it (GF.DragClicked).
+	local zones = {}
+	local function moveOnPress() return ns.Fork == nil or ns.Fork.On("dragAnywhere") end
+
+	-- A press the lock turned away says so: where the lock is, and that it can come off.
+	local function lockedHint(part)
+		if not moveOnPress() then return end
+		W.Tooltip(part, "ANCHOR_CURSOR", L["The window is locked"], { L["Turn off Lock window in the ... menu to move it."] })
+		ns.After(2.5, function() W.HideTooltip(part) end)
+	end
+
+	function GF.DragZone(part, always)
+		if not GF.live then return part end
+		if not part.psDragZone then
+			part.psDragZone = always and "always" or "extra"
+			part.psDragHadMouse = part.IsMouseEnabled and part:IsMouseEnabled() or false
+			ns.DragWindow(part, GF.frame, {
+				locked = function() return ns.Get("ui.locked") or (not always and not moveOnPress()) end,
+				onLocked = lockedHint,
+				onStop = function() GF.DragStop() end,
+			})
+			if not always then zones[#zones + 1] = part end
+		end
+		if not always then GF.ApplyDragZones() end
+		return part
+	end
+
+	-- A part that took no pointer before (a card's backing) takes it only while the switch is on;
+	-- one that did (a tab) keeps it and only stops moving the window.
+	function GF.ApplyDragZones()
+		local on = moveOnPress()
+		for _, part in ipairs(zones) do part:EnableMouse(on or part.psDragHadMouse) end
+	end
+
+	-- Whether the press on `part` moved the window, so its click does not also run.
+	function GF.DragClicked(part, button)
+		return button == "LeftButton" and ns.DragMoved(part)
 	end
 
 	local function resizeUpdate(self)
