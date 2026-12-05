@@ -42,7 +42,9 @@ const LOGIN_BASE: f64 = 11003.0;
 // the runner read 17,944. The budget moves by 30 KiB, a margin of the same size as the layout page's.
 // The player log (Core/PlayerLog.lua, UI/RoutingReportPlayer.lua, the verdict wording and the Engine.GuidesListing
 // helper) adds about 5 KiB; the runner read 17,975. The budget moves by 40 KiB, a margin of the same size as before.
-const LOGIN: f64 = 18010.0;
+// The quest timeline (Core/QuestTimeline.lua, UI/RoutingReportQuests.lua and the report's no-cut mode) adds about 45 KiB;
+// the runner read 18,020. The budget moves by 40 KiB, a margin of the same size as before.
+const LOGIN: f64 = 18060.0;
 // The row "Order the next steps by XP" took the figures to 2,732 loaded, 4,637 opened and 5,876 peak (next: 2,475, 4,351,
 // 5,619): the page's tables passed a power of two. The fork's "Fastest XP" switch, one more key of the behavior section
 // (Core/FastestXP.lua), lands in the same tables: 2,732, 4,609 and 5,883 without that row. Each budget is the larger
