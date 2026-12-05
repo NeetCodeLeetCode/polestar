@@ -224,6 +224,8 @@ Why it needs the PC: the agent needs facts from the running game that no data fi
 | 5237 | See Task 3. | See Task 3. |
 | 5241 | In Hillsbrad, check for human skulls (quest 546) on the map for the kill quests 529 and 567. | A screenshot, and a routing report. |
 | 5341 | Turn auto turn-in off. Hand in a quest in the Barrens. Check if it still turns in. | The switch state, and a routing report. |
+| 5291 | Play the Tirisfal Glades undead guide as a level 8 mage. Learn the class spells at the Brill trainer. Check if the step "kill these as you meet them" shows as skipped and the guide jumps to the Doom Weed hand-in. | The routing report before and after training, the quests in your log, and whether Skip grey quests is on. |
+| 5272 | Open the quest giver picker or the mob picker in Westfall. Check for the "blocked from an action" error. | The full error text from BugSack or the chat frame, and the list of other addons. Do not refactor the popup code: that is the frozen taint work, so stop and ask. |
 
 Prompt (fill in the report row):
 
@@ -236,6 +238,7 @@ Steps:
 3. Replay the routing report with tools/replay-fixtures.js style when the report has a Finished quests line.
 4. Fix it through one shared rule. Sweep the same pattern elsewhere.
 5. For 5241 also check the guide order with forge data and the quest 529 and 567 kill lines.
+6. For 5291 find which rule marks the step skipped: the grey quest skip, the pass of soft goals in the Engine placement, or a saved skip. Check that a step is never skipped while its quest hand-in stays on the route with the quest still open.
 Done when: the test passes, the report replays clean and the PR text names the root cause.
 ```
 
@@ -311,9 +314,45 @@ Groups from the triage of the maintainer's open issues:
 
 - Already-known buys (fishing and professions): 5183, 5144, 5149. The maintainer fixed the same pattern in pull requests 5005 and 4908. Wait for the next upstream sync, then re-check.
 - Missing or wrong NPC: 5267, 3414, 4685, 5059, 4318, 5030, 4996, 4950.
+- NPC offered to the wrong side: 5284. The Repair list in Nearby services offers Argent Quartermaster Hasana to Alliance players in Tirisfal Glades. The Alliance cannot use her, and a high level guard stands next to her. The filter code (`friendly` in `addon/Polestar/Nav/Nearby.lua`) works. Check the faction of the NPC in the Codex data and in `forever-db/corrections/npcs.json`. Then find every other NPC with the same pattern.
 - Route and pathing: 4851, 4564, 4524, 4429, 4261, 4170, 4844, 3560, 5154.
 - Text: 4712, 5212, 5306, 5218. Upstream pull request 5023 covers 5218, so check after the sync.
 
 Use the Task 2 prompt for each group. Replace the guide name with the group name.
 
 Done when each issue in the group has a verdict and each confirmed one has a record fix and a test.
+
+## Task 8: Visual reports
+
+Branch names: one per report, such as `fix-lanterns-corners`.
+
+Why it needs the PC: only the game shows the picture. The cloud cannot judge how a window or an arrow looks on a real screen.
+
+Reports (maintainer repo issue numbers):
+
+- 5224: the top left and top right corners of the guide window overflow in the Lanterns look.
+- 5223: the 3D guide arrow is not sharp at 1440p.
+- 3064: the arrow in the WoW Forever look has a low resolution. The 3D versions look slightly low resolution too.
+- 3007: the guide window ignores its maximum height with Grow upward. Fork PR 236 changed the height code, so check on the current `next` first.
+
+Take a screenshot of each report in the game before you start. Use the same look, scale and resolution as in the report.
+
+Prompt:
+
+```text
+Task: fix the visual maintainer issue <number> (read only: gh api repos/fitzforge/polestar/issues/<number>).
+My screenshot of the problem is in <path>. My look, UI scale and screen size: <fill in>.
+Steps:
+1. Check on the current next if the problem is still there. If it is gone, say so and stop.
+2. Find the code that draws it. For a window corner read addon/Polestar/Theme and addon/Polestar/UI/GuideFrameLayout.lua. For an arrow read the arrow textures and the code that sizes them.
+3. Name the root cause. Find every other look or place with the same pattern.
+4. Fix it through one shared rule. Tell me where to take a before and after screenshot in the game.
+5. Add a test when the cause is logic, such as a size or an anchor.
+Done when: the screenshots show the fix in every look that had the problem.
+```
+
+Done when:
+
+- Each report has a verdict and a before and after screenshot.
+- The fork CI run is green.
+
