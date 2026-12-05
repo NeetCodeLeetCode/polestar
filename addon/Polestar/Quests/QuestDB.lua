@@ -262,8 +262,22 @@ function Q.ObjectiveNpcs(questID, oi)
 end
 
 -- The creatures beyond an item line's droppers that the loaded guide names for it (Centaur Bounty's Magram centaurs: the
--- pack keeps the best eight droppers of the Centaur Ear and the guide's goal names the tribe the route works), or nil.
-function Q.ItemExtraNpcs(questID, line) return guideNpcs(questID, line) end
+-- pack keeps the best eight droppers of the Centaur Ear and the guide's goal names the tribe the route works), and the
+-- droppers the Codex lists when it is loaded (it keeps ten: Claim Rackmore's Treasure's Slitherblade Sea Witch is the ninth
+-- of the Golden Key's, past the pack's eight), or nil. Pins and marks dedupe against the pack's own droppers.
+function Q.ItemExtraNpcs(questID, line)
+	local r = questID and data.quests[questID]
+	local obj = r and r[QUEST_OBJ]
+	if not (obj and line and obj[(line - 1) * 3 + 1] == 2) then return nil end
+	local out = {}
+	addNew(out, guideNpcs(questID, line))
+	local C = ns.Codex
+	local item = C and C.IsLoaded and C.IsLoaded() and C.Item and C.Item(obj[(line - 1) * 3 + 2])
+	for _, src in ipairs(item and item.sources or {}) do
+		if src.type == "drop" and src.npc and not src.instance then addNew(out, { src.npc }) end
+	end
+	return #out > 0 and out or nil
+end
 
 -- A ref is an NPC id (> 0) or an object id (< 0), as in start/finish lists.
 local function entityRecord(ref)

@@ -47,6 +47,7 @@ mod cozy_bag_offer;
 mod data_addons;
 #[path = "death-arrow.rs"]
 mod death_arrow;
+mod diagnostics;
 #[path = "docs-packs.rs"]
 mod docs_packs;
 #[path = "dsl-areas.rs"]
@@ -420,6 +421,8 @@ mod names_memory;
 #[path = "names-shown.rs"]
 mod names_shown;
 mod nav;
+#[path = "nav-arrival-trainer.rs"]
+mod nav_arrival_trainer;
 #[path = "nav-arrow-eta.rs"]
 mod nav_arrow_eta;
 #[path = "nav-arrow-look.rs"]
@@ -428,10 +431,14 @@ mod nav_arrow_look;
 mod nav_crossings;
 #[path = "nav-e2e.rs"]
 mod nav_e2e;
+#[path = "nav-escort.rs"]
+mod nav_escort;
 #[path = "nav-goal-areas-minimap.rs"]
 mod nav_goal_areas_minimap;
 #[path = "nav-handoff.rs"]
 mod nav_handoff;
+#[path = "nav-hearth.rs"]
+mod nav_hearth;
 #[path = "nav-journey.rs"]
 mod nav_journey;
 #[path = "nav-liminal-scroll.rs"]
@@ -504,6 +511,10 @@ mod party_sync;
 mod pause;
 #[path = "perf-autopilot.rs"]
 mod perf_autopilot;
+#[path = "perf-bag-eval.rs"]
+mod perf_bag_eval;
+#[path = "perf-batch-share.rs"]
+mod perf_batch_share;
 #[path = "perf-guide-switch.rs"]
 mod perf_guide_switch;
 #[path = "perf-measure-ceiling.rs"]
@@ -562,6 +573,8 @@ mod recorder_progress;
 #[path = "recorder-route.rs"]
 mod recorder_route;
 mod release;
+#[path = "restricted-api.rs"]
+mod restricted_api;
 mod riding;
 #[path = "route-advice.rs"]
 mod route_advice;

@@ -294,8 +294,9 @@ fn the_while_here_build_reads_the_quest_log_once() {
 		emit({{ reads = reads, step = E.GetStepIndex(), lines = #list }})"#
 		),
 	);
-	// Base: 7 reads of the log over the update.
-	assert_eq!(out, json!({ "reads": 3, "step": 1, "lines": 3 }));
+	// Base: 7 reads of the log over the update. The quest timeline (Core/QuestTimeline.lua) reads the log once more after
+	// the burst of updates settles, for its diff of the objectives: 3 for the build and 1 for the timeline.
+	assert_eq!(out, json!({ "reads": 4, "step": 1, "lines": 3 }));
 }
 
 // Background tabs and While-here candidate scans wait during combat (Compat.InCombat),

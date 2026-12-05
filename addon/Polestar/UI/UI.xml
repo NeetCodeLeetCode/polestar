@@ -8,6 +8,7 @@
 	<Script file="ZoneArt.lua"/>
 	<Script file="ZoneArtOverlays.lua"/>
 	<Script file="NameTargets.lua"/>
+	<Script file="RowItems.lua"/>
 	<Script file="GuideFrame.lua"/>
 	<Script file="GuideFrameTabs.lua"/>
 	<Script file="GuideFrameTabStyles.lua"/>
@@ -76,6 +77,7 @@
 	<Script file="RoutingReportArrow.lua"/>
 	<Script file="RoutingReportGuides.lua"/>
 	<Script file="RoutingReportPlayer.lua"/>
+	<Script file="RoutingReportQuests.lua"/>
 	<Script file="RoutingReportLive.lua"/>
 	<Script file="RoutingReportNextStop.lua"/>
 	<Script file="RoutingReportCourse.lua"/>
