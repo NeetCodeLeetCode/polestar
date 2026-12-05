@@ -1177,8 +1177,7 @@ fn a_holiday_quest_is_never_a_reason_to_go() {
 // 13 Hunter was sent to Varimathras in Undercity for The Power to Destroy..., a Ragefire Chasm quest.
 #[test]
 fn a_dungeons_own_quest_is_no_reason_to_go() {
-	let out = run(
-		r#"
+	let out = run(r#"
 		local P = Polestar.NextStop.Places
 		E.SetGuide("test/far"); stub.advance(1)
 		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
@@ -1195,8 +1194,7 @@ fn a_dungeons_own_quest_is_no_reason_to_go() {
 		Polestar.Dungeons.QuestMark = function(id) return marks[id] end
 		P.Reset(); stub.advance(2); look()
 		r.after = merrow()
-		emit(r)"#,
-	);
+		emit(r)"#);
 	let before = out["before"]["quests"].as_i64().unwrap();
 	assert_eq!(out["after"]["quests"].as_i64().unwrap(), before - 1, "only the dungeon's own quest leaves the place: {out}");
 	assert_eq!(out["after"]["stops"].as_i64().unwrap(), out["before"]["stops"].as_i64().unwrap() - 1, "{out}");
