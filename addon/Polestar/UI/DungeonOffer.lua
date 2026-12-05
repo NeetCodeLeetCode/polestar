@@ -70,7 +70,11 @@ function DO.Save(key, answer)
 	local map = mapOf(key)
 	if not map or (answer ~= true and answer ~= false) then return end
 	local E = ns.Engine
-	if ns.dungeonRoute and E and E.ChooseDungeon then return E.ChooseDungeon(map, answer) end
+	if ns.dungeonRoute and E and E.ChooseDungeon then
+		-- Not `return E.ChooseDungeon(...)`: a tail call drops this handler's frame and the report reads the click as the addon's own.
+		local chosen = E.ChooseDungeon(map, answer)
+		return chosen
+	end
 	if answer == true and E and E.EnemyCityDungeon and E.EnemyCityDungeon(map) then return end
 	local st = ns.CharState()
 	st.dungeons = st.dungeons or {}

@@ -90,9 +90,29 @@ function GL.Classify(frames)
 	return { who = who, via = k > 0 and concat(out, " < ") or nil }
 end
 
+-- The hand input that is running now, said by its entry point (GL.As) and read before the stack: the stack tells a click
+-- from the addon only by the file of its outermost frame, and a slash command's outermost frame is the dispatcher
+-- (Core/Init.lua), a file that only passes a change on.
+local origin
+
+-- Run fn(...) as a hand input of kind ("click" | "command"): every change it makes reads as the player's own. Errors pass on.
+function GL.As(kind, fn, ...)
+	local prev = origin
+	origin = kind
+	local ok, err = pcall(fn, ...)
+	origin = prev
+	if not ok then error(err, 0) end
+end
+
 function GL.Who()
-	if type(debugstack) ~= "function" then return { who = "auto" } end
-	return GL.Classify(GL.Frames(debugstack(1, 30, 0)))
+	local r
+	if type(debugstack) ~= "function" then
+		r = { who = "auto" }
+	else
+		r = GL.Classify(GL.Frames(debugstack(1, 30, 0)))
+	end
+	if origin then r.who = origin end
+	return r
 end
 
 local WORDS = { click = "you (a click)", command = "you (a command or a key)", auto = "the addon on its own" }

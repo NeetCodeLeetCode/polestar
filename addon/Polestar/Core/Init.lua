@@ -1676,7 +1676,8 @@ function ns.RunCommand(msg)
 		return
 	end
 	if hidden and not c.quiet then ns.SetHidden(false) end
-	call(c.fn, rest)
+	-- A typed command is the player's hand (GuideLog.As): its outermost frame here is this dispatcher, which the log reads as the addon.
+	if ns.GuideLog then ns.GuideLog.As("command", call, c.fn, rest) else call(c.fn, rest) end
 end
 
 -- The command words in the order /polestar help lists them.
