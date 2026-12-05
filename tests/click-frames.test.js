@@ -10,7 +10,8 @@ const path = require('node:path');
 const { ROOT } = require('../tools/lib/paths');
 
 const MOVERS = 'CloseTab|SelectTab|SetGuide|OpenTab|MoveTab|Goto|Skip|Unskip|Recalibrate|SyncPlacement|UndoPlacement|RedoPlacement|ReopenClosedTab|ChooseRoute';
-const TAIL = new RegExp(`\\breturn\\s+(?:ns\\.)?(?:E|Engine)\\.(?:${MOVERS})\\(`);
+// Only a line that ends with the call is a tail call: `return E.Skip() and true or nil` is an expression, which keeps the frame.
+const TAIL = new RegExp(`\\breturn\\s+(?:ns\\.)?(?:E|Engine)\\.(?:${MOVERS})\\(.*\\)\\s*(?:--.*)?$`);
 
 function luaFiles(dir) {
 	return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? luaFiles(path.join(dir, e.name)) : e.name.endsWith('.lua') ? [path.join(dir, e.name)] : []));
