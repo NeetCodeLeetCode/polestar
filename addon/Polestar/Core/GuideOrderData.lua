@@ -33,7 +33,7 @@ ns.GuideOrderData = {
 	["forever/alliance/30-40/03-ashenvale"] = { n = 28, runs = {
 		{ from = 15, seconds = 38, races = { "Dwarf", "Gnome", "Human", "NightElf", "Skyborne" },
 			order = { 15, 17, 16, 18, 20, 21, 19, 22, 23 },
-			sig = 1803527315 },
+			sig = 1239811074 },
 	} },
 	["forever/alliance/30-40/04-stranglethorn-vale"] = { n = 31, runs = {
 		{ from = 3, seconds = 52, races = { "Dwarf", "Gnome", "Human", "NightElf", "Skyborne" },
@@ -191,10 +191,10 @@ ns.GuideOrderData = {
 	["forever/horde/40-50/04-tanaris"] = { n = 48, runs = {
 		{ from = 13, seconds = 181, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
 			order = { 15, 16, 17, 18, 19, 20, 21, 22, 24, 23, 25, 28, 29, 13, 14, 26, 27 },
-			sig = 790582493 },
+			sig = 943582166 },
 		{ from = 43, seconds = 41, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
 			order = { 44, 46, 45, 47, 48, 43 },
-			sig = 483867566 },
+			sig = 1922084243 },
 	} },
 	["forever/horde/50-60/01-un-goro-crater"] = { n = 79, runs = {
 		{ from = 18, seconds = 69, races = { "Orc", "Scourge", "Skyborne", "Tauren", "Troll" },
