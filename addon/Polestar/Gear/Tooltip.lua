@@ -62,7 +62,7 @@ local PREFIX = L["Polestar"]
 local REASON = {
 	class = L["not for your class"], armor = L["armor you cannot wear"],
 	weapon = L["weapon you cannot use"], dualwield = L["needs Dual Wield"],
-	skill = L["weapon skill not trained"],
+	skill = L["weapon skill not trained"], profession = L["profession not learned"],
 }
 
 function Gear.TooltipLine(link)
@@ -71,7 +71,8 @@ function Gear.TooltipLine(link)
 	if not r.usable then
 		if not r.reason then return nil end
 		local cr, cg, cb = color("textMuted", 0.5, 0.54, 0.63)
-		return PREFIX, REASON[r.reason], cr, cg, cb, false
+		local why = r.reason == "profession" and r.need and string.format(L["needs %s"], r.need) or REASON[r.reason]
+		return PREFIX, why, cr, cg, cb, false
 	end
 	if not r.delta then return nil end
 	local right, cr, cg, cb
