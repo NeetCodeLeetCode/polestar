@@ -106,6 +106,11 @@ pub(crate) struct Char {
 
 /// Plays `script` with the whole addon, the shipped guides and the golden Codex for `c`.
 pub(crate) fn run(c: &Char, script: &str) -> Vec<Value> {
+	run_with(c, &["stub_world.lua"], script)
+}
+
+/// `run` with other stubs after the world's (the instruction clock of tests/lua/profile.lua: "profile.lua").
+pub(crate) fn run_with(c: &Char, stubs: &[&'static str], script: &str) -> Vec<Value> {
 	let codex = codex();
 	let dir = forge_addontest::run::addons_dir();
 	let guides = if c.faction == "Horde" { "Polestar_Guides_Horde" } else { "Polestar_Guides_Alliance" };
@@ -122,7 +127,7 @@ pub(crate) fn run(c: &Char, script: &str) -> Vec<Value> {
 		y = c.at.2,
 	);
 	emitted(&RunAddon {
-		stubs: vec!["stub_world.lua"],
+		stubs: stubs.to_vec(),
 		before,
 		addons: vec![Addon::name("Polestar"), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(guides, dir.join(guides))],
 		login: true,

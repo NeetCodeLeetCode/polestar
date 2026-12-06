@@ -16862,6 +16862,7 @@ Own.HERE_SOON_AWAY = { level = true, fly = true, hearth = true, wait = true, die
 Own.HERE_XP = 2 -- a hand-in's seconds times this when the guide's hand-in comes at a level that cuts its XP
 Own.HERE_SLACK = 10 -- seconds: a shown hand-in goes once its detour is past HERE_CLEAR times its seconds and this
 Own.HERE_RECHECK = 15 -- seconds before a hand-in the walk check turned away is checked again (or HERE_REPICK yards moved)
+Own.HERE_PLANS = 1 -- candidates whose walk check plans a route in one poll: the rest wait for the next poll (Own.hereRouteDue)
 Own.HERE_FLOOR = 8 -- yards of height between the player and an NPC that make another floor (Nav's FLOOR_GAP)
 Own.HERE_WINDING = 1.25 -- a walk over a straight line (Nav's WALK_DETOUR: straight lines are not walkable)
 Own.HERE_CLEAR = 100 / 60 -- it goes past this times the radius it came at
@@ -19259,6 +19260,27 @@ end
 
 Own.hereBack = {} -- the hand-in check's waypoint (reused)
 
+-- Route plans the walk checks made or are about to make in this poll (Own.hereEstimate), against HERE_PLANS. The checks
+-- of a hub's hand-ins, taken together, planned nine routes in one poll (about 30 ms, every 15 s as the turned-away ones came
+-- up for their second look at the same time, the STV report of 2026-12-05: 348 slow polls, the longest 70 ms). One shared
+-- gate now spreads them: a poll ends its candidate checks once one has planned (Own.hereRouteDue), and the rest follow
+-- on the polls after it, half a second apart.
+Own.hereRoutesMade = 0
+function Own.hereRouteDue()
+	return Own.hereRoutesMade < Own.HERE_PLANS
+end
+
+-- The walk checks' one question to the router: the seconds from `from` (nil: the player) to `to`, or nil (no Nav, busy,
+-- no route). The one place that asks it, so every check counts the plan it makes (an answer the router keeps for a few
+-- seconds plans nothing, Nav.EstimateKnown).
+function Own.hereEstimate(from, to)
+	local nav = ns.Nav
+	if not (nav and nav.EstimateTravel) then return nil end
+	if not (nav.EstimateKnown and nav.EstimateKnown(from, to, true)) then Own.hereRoutesMade = Own.hereRoutesMade + 1 end
+	local ok, seconds = pcall(nav.EstimateTravel, from, to, true, true)
+	return ok and type(seconds) == "number" and seconds or nil
+end
+
 -- Whether hand-in goal `goal`, d yards off on another floor, is a short walk
 -- up or down: the walking router's way to it at its height (`z`) no longer
 -- than the town's walk check allows (HERE_WALK times the straight line, and
@@ -19268,13 +19290,12 @@ Own.hereBack = {} -- the hand-in check's waypoint (reused)
 -- whose mouth is round the hill) is longer, and no answer from the router
 -- (no Nav, busy, no route) keeps the floor's word.
 function Own.hereStairs(goal, d)
-	local nav = ns.Nav
-	if not (d and nav and nav.EstimateTravel) then return false end
+	if not d then return false end
 	local to = Own.hereTo
 	to.map, to.f, to.x, to.y, to.z = goal.map, goal.f, goal.x, goal.y, goal.z
-	local ok, there = pcall(nav.EstimateTravel, nil, to, true, true)
+	local there = Own.hereEstimate(nil, to)
 	to.z = nil
-	return ok and type(there) == "number" and there * Own.HERE_SPEED <= d * Own.HERE_WALK + 20 or false
+	return there ~= nil and there * Own.HERE_SPEED <= d * Own.HERE_WALK + 20
 end
 
 -- A hand-in, once as it would appear (Own.hereMayShow): never on another
@@ -19299,8 +19320,8 @@ function Own.hereTurninOk(e, d)
 	if not (nav and nav.EstimateTravel) then return true end
 	local to = Own.hereTo
 	to.map, to.f, to.x, to.y = goal.map, goal.f, goal.x, goal.y
-	local ok, there = pcall(nav.EstimateTravel, nil, to, true, true)
-	if not (ok and type(there) == "number") then return true end
+	local there = Own.hereEstimate(nil, to)
+	if not there then return true end
 	if e.town then
 		if there * Own.HERE_SPEED > d * Own.HERE_WALK + 20 then return Own.hereTurnAway(e, "walk") end
 		return true
@@ -19311,9 +19332,8 @@ function Own.hereTurninOk(e, d)
 	if wp and Own.hereRoute() == c then
 		local back = Own.hereBack
 		back.map, back.f, back.x, back.y = wp.map, wp.f, wp.x, wp.y
-		local ok1, on = pcall(nav.EstimateTravel, to, back, true, true)
-		local ok2, direct = pcall(nav.EstimateTravel, nil, back, true, true)
-		if not (ok1 and ok2 and type(on) == "number" and type(direct) == "number") then return true end
+		local on, direct = Own.hereEstimate(to, back), Own.hereEstimate(nil, back)
+		if not (on and direct) then return true end
 		extra = there + on - direct
 	end
 	if extra <= e.budget then return true end
@@ -19333,13 +19353,11 @@ function Own.hereMayShow(e, d)
 		return true
 	end
 	if e.seen then return true end
-	local nav = ns.Nav
-	if not (nav and nav.EstimateTravel) then return true end
 	local goal, s, to = e.goal, e.spot, Own.hereTo
 	to.map, to.f = goal.map, goal.f
 	to.x, to.y = s and s.x or goal.x, s and s.y or goal.y
-	local ok, seconds = pcall(nav.EstimateTravel, nil, to, true, true)
-	if not (ok and type(seconds) == "number") then return true end
+	local seconds = Own.hereEstimate(nil, to)
+	if not seconds then return true end
 	return seconds * Own.HERE_SPEED <= d * Own.HERE_WALK + 20
 end
 
@@ -19477,6 +19495,7 @@ end
 -- next frame (Own.hereLater) runs first when the poll comes before it, so
 -- the poll never measures the candidates or the radius from before.
 function Own.hereTick(c, px, py)
+	Own.hereRoutesMade = 0
 	if Own.hereQueued then
 		-- The rebuild of the lines has a row of its own in the report's "Planner cost", inside the poll's: a slow poll that
 		-- is a rebuild (every later step of the guide read again, after a quest log or step change) shows there.
@@ -19606,7 +19625,7 @@ function Own.hereTick(c, px, py)
 			end
 		end
 	end
-	while open > 0 and Own.hereOnN < cap do
+	while open > 0 and Own.hereOnN < cap and Own.hereRouteDue() do
 		local best = nil
 		for j = 1, Own.hereN do
 			local e = list[j]
@@ -22002,7 +22021,7 @@ end
 -- floor nor too far out of the way (Own.hereMayShow; else checked again
 -- later, as a hand-in is: Own.hereWalkWait). Allocation-free.
 function Own.hereFlyTick(c, px, py, timedOnly)
-	if Own.hereFlyN == 0 or timedOnly or Own.hereOnN >= Own.hereCap() then return end
+	if Own.hereFlyN == 0 or timedOnly or Own.hereOnN >= Own.hereCap() or not Own.hereRouteDue() then return end
 	local on = Own.hereOn
 	for j = 1, Own.hereOnN do
 		if on[j].kind == "flight" then return end
@@ -22165,7 +22184,7 @@ end
 -- HERE_SHOW lines show and none is a gathering spot's, the nearest spot in reach of a kind the character gathers
 -- shows, once the walk there is no long way round. Allocation-free once the continent's spots are decoded.
 function Own.hereGatherTick(c, px, py, timedOnly)
-	if Own.hereGatherN == 0 or timedOnly or Own.hereOnN >= Own.hereCap() then return end
+	if Own.hereGatherN == 0 or timedOnly or Own.hereOnN >= Own.hereCap() or not Own.hereRouteDue() then return end
 	local on = Own.hereOn
 	for j = 1, Own.hereOnN do
 		if on[j].kind == "gather" then return end
@@ -22463,7 +22482,7 @@ end
 -- the walk there is no long way round (Own.hereMayShow; else checked again later, as a hand-in is). One at a time.
 -- Allocation-free.
 function Own.hereVendorTick(c, px, py, timedOnly)
-	if Own.hereVendorN == 0 or timedOnly or Own.hereVendorAt or Own.hereOnN >= Own.hereCap() then return end
+	if Own.hereVendorN == 0 or timedOnly or Own.hereVendorAt or Own.hereOnN >= Own.hereCap() or not Own.hereRouteDue() then return end
 	local on, covered = Own.hereOn, false
 	for j = 1, Own.hereOnN do
 		if on[j].kind == "repair" and on[j].both then covered = true end

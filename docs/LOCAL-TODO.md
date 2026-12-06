@@ -177,7 +177,7 @@ Branch name: `fix-handin-lag`
 
 Why it needs the PC: only the game can show which handler stalls. The built-in perf probe runs in the game and writes a report to copy.
 
-Reports: 5255, 5237, 5265 and 5326. One more item belongs here: the While-here poll spike of about 245 ms.
+Reports: 5255, 5237, 5265 and 5326. One more item belongs here: the While-here poll spike of about 245 ms. One cause is fixed: a hub of hand-ins planned up to nine routes in one poll, and now one candidate plans per poll (`Own.hereRouteDue`, test `perf-here-poll.rs`). Check the report again after the fix; a spike that remains is not that.
 
 Do this task after the next upstream sync. The maintainer fixed some of these in newer builds. Check the build first.
 
