@@ -54,3 +54,27 @@ test('the gather ends with the first use of its item: a later use for another qu
 	);
 	assert.notEqual(statuses(handedIn, 2)[0], 'done', 'a use two steps on is not the item\'s next use');
 });
+
+// Own.usedQuestDone (the item a quest becomes, QuestDB.UsesOnly) reads the next step the same way. The quest
+// database is stubbed: it says quest 654 uses item 9439 without asking for it.
+const STUB = `Polestar.QuestDB = {
+		IsLoaded = function() return true end,
+		UsesOnly = function(q, i) return q == 654 and i == 9439 end,
+		Asks = function() return false end,
+		HandsOver = function(q, i) return q == 654 and i == 9439 end,
+	}`;
+const QUEST = ['step Take', '  accept 654 "Field Sampling"', 'step Gather', '  collect 9439 "Sample"', 'step Work', '  turnin 654 "Field Sampling"', 'step Then', '  task "Go on"'];
+
+test('a collect of an item the next step\'s quest is made from is done once that quest is handed in', () => {
+	const [taken, handedIn] = playGuide(
+		QUEST,
+		`${STUB}
+		w.accept(654, { { type = "item", text = "Sample", need = 1 } }, "Field Sampling")
+		snap()
+		w.turnIn(654)
+		snap()`,
+	);
+	assert.notEqual(statuses(taken, 2)[0], 'done', 'a character on the quest still gathers it');
+	assert.equal(statuses(handedIn, 2)[0], 'done');
+	assert.equal(handedIn.live, 4);
+});

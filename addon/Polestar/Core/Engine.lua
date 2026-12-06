@@ -6145,16 +6145,23 @@ function Own.usedQuestDone(s, g, goal)
 	local Q = ns.QuestDB
 	if not (goal.item and Q and Q.IsLoaded()) then return false end
 	local C = Compat()
-	local goals = guide.steps[s].goals
-	for j = g + 1, #goals do
-		local later = goals[j]
-		local q = later.quest
-		if q and later.t ~= "accept" and goalApplies(later) and Q.UsesOnly(q, goal.item) then
-			if questDone(q) or C.IsQuestReadyForTurnIn(q) then return true end
-			if (later.t == "complete" or later.t == "turnin") and goalDone(s, j, later) then return true end
+	-- The goals of step t from index `from` on, in its own step first, then the next step of the route
+	-- (the same reach as Own.usedLaterDone: the quest the item becomes may be worked in the next step, #5430).
+	local function spent(t, from)
+		local goals = guide.steps[t].goals
+		for j = from, #goals do
+			local later = goals[j]
+			local q = later.quest
+			if q and later.t ~= "accept" and goalApplies(later) and Q.UsesOnly(q, goal.item) then
+				if questDone(q) or C.IsQuestReadyForTurnIn(q) then return true end
+				if (later.t == "complete" or later.t == "turnin") and goalDone(t, j, later) then return true end
+			end
 		end
+		return false
 	end
-	return false
+	if spent(s, g + 1) then return true end
+	local nextStep = nextApplicable(s)
+	return nextStep ~= nil and spent(nextStep, 1)
 end
 
 -- The quests of the `turnin` goals at or after goal g of step s that ask for
