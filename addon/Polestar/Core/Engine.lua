@@ -9870,24 +9870,24 @@ end
 Own.partsCache = setmetatable({}, { __mode = "k" })
 
 -- A goal's verb and its first id field, "turnin:783" (the guide's shape and its steps' goals).
-local function partOf(goal)
+function Own.partOf(goal)
 	return goal.t .. ":" .. tostring(goal.quest or goal.npc or goal.item or goal.spell or goal.object
 		or goal.faction or goal.achievement or goal.level or goal.location or goal.map or "")
 end
 
--- A goal as its step's key names it: partOf, but a `train` goal also names what it teaches, the
+-- A goal as its step's key names it: Own.partOf, but a `train` goal also names what it teaches, the
 -- profession's skill line and rank ("train:186:4") or the zone of a class trainer ("train:1453"):
 -- else every train-only step is "train:" and an update pairs unrelated training steps (#4875).
-local function keyPartOf(goal)
+function Own.keyPartOf(goal)
 	if goal.t == "train" then
 		local line = goal.skillLine or goal.skill
 		if line then return "train:" .. tostring(line) .. (goal.rank ~= nil and (":" .. tostring(goal.rank)) or "") end
-		if goal.class and goal.zone and not partOf(goal):find(":.") then return "train:" .. tostring(goal.zone) end
+		if goal.class and goal.zone and not Own.partOf(goal):find(":.") then return "train:" .. tostring(goal.zone) end
 	end
-	return partOf(goal)
+	return Own.partOf(goal)
 end
 
-local function partsBy(g, one)
+function Own.partsBy(g, one)
 	local parts = {}
 	for s, step in ipairs(g.steps) do
 		local ids = {}
@@ -9902,17 +9902,17 @@ end
 function Own.stepParts(g)
 	local parts = Own.partsCache[g]
 	if parts then return parts end
-	parts = partsBy(g, partOf)
+	parts = Own.partsBy(g, Own.partOf)
 	Own.partsCache[g] = parts
 	return parts
 end
 
--- Each step's text for its key: stepParts, with the training goals named (keyPartOf).
+-- Each step's text for its key: stepParts, with the training goals named (Own.keyPartOf).
 Own.keyPartsCache = setmetatable({}, { __mode = "k" })
 function Own.keyParts(g)
 	local parts = Own.keyPartsCache[g]
 	if parts then return parts end
-	parts = partsBy(g, keyPartOf)
+	parts = Own.partsBy(g, Own.keyPartOf)
 	Own.keyPartsCache[g] = parts
 	return parts
 end
