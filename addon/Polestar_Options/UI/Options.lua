@@ -821,8 +821,7 @@ local LANGUAGE = { kind = "dropdown", label = L["Language"], new = "0.4.3",
 	end }
 
 -- The About hero: the sidebar's lockup at full size. The emblem (64, its ink
--- on the 32 edge, in its glow), then the wordmark (Media/UI/wordmark.tga,
--- 1:1, its ink 3px into the box and on rows 4-27), the tagline under it, and
+-- on the 32 edge, in its glow), then the wordmark (W.Wordmark, 256x32), the tagline under it, and
 -- the version with the release stage's chip.
 local function buildAbout(view)
 	local hero = CreateFrame("Frame", nil, view)
@@ -835,8 +834,7 @@ local function buildAbout(view)
 	glow:SetPoint("CENTER", emblem, "CENTER", 0, 0)
 	W.Painter(glow, function(t) local r, g, b = Theme.Accent(); t:SetVertexColor(r, g, b, 0.12) end)
 	local TEXT_X = 66 -- 20px after the emblem's ink
-	local word = W.Tex(hero, "ARTWORK", "wordmark", "text")
-	word:SetSize(256, 32)
+	local word = W.Wordmark(hero, "hero", 256, 32)
 	word:SetPoint("TOPLEFT", hero, "TOPLEFT", TEXT_X - 3, -10)
 	local tag = W.Text(hero, "note", "textDim")
 	tag:SetText(L["A community project"] .. "  \194\183  " .. L["Leveling guides for World of Warcraft: Forever."])
@@ -915,7 +913,6 @@ local function buildAbout(view)
 		function() ns.Fire("SHOW_WHATSNEW") end)
 	view.WhatsNew = whatsNew
 	local credH, credText = block(L["Credits"], L["Inter typeface by The Inter Project Authors, SIL Open Font License 1.1."] .. "\n"
-		.. L["Wordmark set in Cinzel by The Cinzel Project Authors, SIL Open Font License 1.1."] .. "\n"
 		.. L["Quest and map data includes pfQuest by shagu (MIT License)."] .. "\n"
 		.. L["Freedoom Arcade by petllama (GPL-2.0 or later) plays three levels of Freedoom by the Freedoom project (BSD License), from the Polestar_Arcade folder."] .. "\n"
 		.. L["Discord and its logo are trademarks of Discord Inc.; the logo marks the link to the Polestar Discord."] .. "\n"
