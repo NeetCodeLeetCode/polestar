@@ -704,119 +704,6 @@ function bandStars() {
 	return c;
 }
 
-// ---------------------------------------------------------------------------
-// The wordmark: "POLESTAR" engraved in Cinzel (The Cinzel Project Authors,
-// SIL Open Font License 1.1; tools/media/fonts/). Only these rendered images
-// ship in the addon, not the font. Outlines come straight from the font's
-// glyf table (its Regular master), filled with the non-zero rule at 4x4
-// supersampling and grown by `bold` px on every side, so the hairlines and
-// serifs hold at sidebar size instead of dissolving into the ground.
-//
-// Two cuts, each drawn 1:1 for where it shows, the ink starting at x 1 and
-// centred on the canvas's middle line, so the UI places them by their box:
-// - wordmark:       caps 22px (About, the game's Settings canvas), 256x32
-// - wordmark-small: caps 15px (the shell sidebar), 256x32
-// ---------------------------------------------------------------------------
-
-function flatten(contours, scale, ox, oy) {
-	const edges = [];
-	for (const contour of contours) {
-		const pts = contour.map((p) => ({ x: ox + p.x * scale, y: oy - p.y * scale, on: p.on }));
-		if (pts.length < 2) continue;
-		// Expand implied on-curve points between consecutive off-curve ones.
-		const seq = [];
-		for (let i = 0; i < pts.length; i++) {
-			const p = pts[i], q = pts[(i + 1) % pts.length];
-			seq.push(p);
-			if (!p.on && !q.on) seq.push({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, on: true });
-		}
-		const s = seq.findIndex((p) => p.on);
-		if (s < 0) continue;
-		const ring = seq.slice(s).concat(seq.slice(0, s));
-		ring.push(ring[0]);
-		const poly = [ring[0]];
-		for (let i = 1; i < ring.length; i++) {
-			const p = ring[i];
-			if (p.on) poly.push(p);
-			else {
-				const a = poly[poly.length - 1], b = ring[i + 1];
-				for (let k = 1; k <= 8; k++) {
-					const t = k / 8, u = 1 - t;
-					poly.push({ x: u * u * a.x + 2 * u * t * p.x + t * t * b.x, y: u * u * a.y + 2 * u * t * p.y + t * t * b.y });
-				}
-				i++;
-			}
-		}
-		for (let i = 1; i < poly.length; i++) edges.push([poly[i - 1].x, poly[i - 1].y, poly[i].x, poly[i].y]);
-	}
-	return edges;
-}
-
-function winding(edges, x, y) {
-	let w = 0;
-	for (const [x0, y0, x1, y1] of edges) {
-		if (y0 <= y) {
-			if (y1 > y && (x1 - x0) * (y - y0) - (x - x0) * (y1 - y0) > 0) w++;
-		} else if (y1 <= y && (x1 - x0) * (y - y0) - (x - x0) * (y1 - y0) < 0) w--;
-	}
-	return w;
-}
-
-// Is (x, y) within r of any edge?
-function nearEdge(edges, x, y, r) {
-	const r2 = r * r;
-	for (const [x0, y0, x1, y1] of edges) {
-		const dx = x1 - x0, dy = y1 - y0;
-		const len = dx * dx + dy * dy;
-		const t = len ? Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / len)) : 0;
-		const ex = x0 + t * dx - x, ey = y0 + t * dy - y;
-		if (ex * ex + ey * ey <= r2) return true;
-	}
-	return false;
-}
-
-function engrave({ capH, bold, tracking, W = 256, H = 32 }) {
-	const { Font } = require('../preview/font');
-	const font = new Font(path.join(__dirname, 'fonts', 'Cinzel-Variable.ttf'));
-	const text = 'POLESTAR';
-	const scale = capH / 700; // Cinzel caps are 700 units tall
-	const track = tracking * capH;
-	let x = 1 + bold;
-	const base = (H + capH) / 2;
-	const edges = [];
-	for (const ch of text) {
-		const gid = font.glyphId(ch.codePointAt(0));
-		edges.push(...flatten(font.contours(gid), scale, x, base));
-		x += font.advance(gid) * scale + track;
-	}
-	const c = new Canvas(W, H);
-	const S = 4;
-	const reach = bold + 1;
-	for (let py = 0; py < H; py++) {
-		const row = edges.filter(([, y0, , y1]) => Math.max(y0, y1) >= py - reach && Math.min(y0, y1) <= py + 1 + reach);
-		if (!row.length) continue;
-		for (let pxl = 0; pxl < W; pxl++) {
-			let hit = 0;
-			for (let sy = 0; sy < S; sy++) {
-				for (let sx = 0; sx < S; sx++) {
-					const qx = pxl + (sx + 0.5) / S, qy = py + (sy + 0.5) / S;
-					if (winding(row, qx, qy) !== 0 || (bold > 0 && nearEdge(row, qx, qy, bold))) hit++;
-				}
-			}
-			if (!hit) continue;
-			const i = (py * W + pxl) * 4;
-			c.px[i] = 1;
-			c.px[i + 1] = 1;
-			c.px[i + 2] = 1;
-			c.px[i + 3] = hit / (S * S);
-		}
-	}
-	return c;
-}
-
-const wordmark = () => engrave({ capH: 22, bold: 0.8, tracking: 0.15 });
-const wordmarkSmall = () => engrave({ capH: 15, bold: 0.6, tracking: 0.16 });
-
 // The catch-up's hourglass, in place of the arrow while the guide window goes
 // over the steps (Nav/Arrow.lua, Arrow.SetBusy): two white masks on a 64-unit
 // grid drawn at 128 px, the glass tinted in text and its sand in the accent.
@@ -892,8 +779,6 @@ function generate(addonRoot) {
 	written.push(watermark().write(path.join(dir, 'watermark.tga')));
 	written.push(band().write(path.join(dir, 'band.tga')));
 	written.push(bandStars().write(path.join(dir, 'band-stars.tga')));
-	written.push(wordmark().write(path.join(dir, 'wordmark.tga')));
-	written.push(wordmarkSmall().write(path.join(dir, 'wordmark-small.tga')));
 	return written;
 }
 
