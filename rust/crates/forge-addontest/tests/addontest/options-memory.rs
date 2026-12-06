@@ -47,9 +47,9 @@ const LOGIN_BASE: f64 = 11003.0;
 // UI/RoutingReportQuests.lua and the report's no-cut mode) adds about 45 KiB. The upstream sync of 2026-12-05 (the
 // maintainer's 0.4.5 work, 393 commits) adds about 90 KiB more: 18,186 at one local path, so about 18,205 on the runner.
 // The budget moves to 18,260, a margin of the same size as before.
-// The lock hint on a drag (the refused press in Core/Init.lua's drag driver) and the step number's tooltip line add about
-// 4 KiB at one local path (18,248 to 18,252); the runner read 18,267. The budget moves by 60 KiB, a margin of the same size.
-const LOGIN: f64 = 18320.0;
+// The HopHopQuest name, the Tokyo Night palette, the new-account skin choice and the Skip setup button add about 15 KiB
+// (18,248 at one local path); the runner read 18,263. The budget moves to 18,300, a margin of the same size as before.
+const LOGIN: f64 = 18300.0;
 // The row "Order the next steps by XP" took the figures to 2,732 loaded, 4,637 opened and 5,876 peak (next: 2,475, 4,351,
 // 5,619): the page's tables passed a power of two. The fork's "Fastest XP" switch, one more key of the behavior section
 // (Core/FastestXP.lua), lands in the same tables: 2,732, 4,609 and 5,883 without that row. Each budget is the larger
