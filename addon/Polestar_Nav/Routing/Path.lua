@@ -3538,6 +3538,19 @@ end
 -- joins. #4208 (a goal at Mourning's Rest in Mount Hyjal): both ends of the Ashenvale-Felwood road crossing, which no
 -- walk joins to the goal, spent 753,000 of the batch's expansions before the cap, and the places after them
 -- (Moonglade's flight master among them) kept their straight-line estimates.
+-- A place a full search proved no walk joins to the batch's source (the search ran dry: no ceiling or share stopped
+-- it, no policy refused it) stays so for the session (#5124): a later batch for the same goal prices it false at
+-- once and never searches or estimates it, as #4208's two ends of the Ashenvale-Felwood road, each about 460,000
+-- expansions, once per batch. Kept by the walk's ends and options; a place with floors or a reach of its own is
+-- not remembered. Path.ClearCaches forgets them (the walking data changed), as does a count past Path.manyDeadMax.
+Path.manyDead, Path.manyDeadCount, Path.manyDeadMax = {}, 0, 512
+local function deadKey(job, target)
+	local from = job.from
+	return table.concat({ job.map, job.reverse and "r" or "f", from.x, from.y, from.z or "", from.reach or "", target.x, target.y, target.z or "",
+		job.report or job.profile or "", job.style or "", job.walkLevel or "", job.waterWalking and "w" or "" }, ":")
+end
+function Path.ForgetDeadEnds() Path.manyDead, Path.manyDeadCount = {}, 0 end
+
 Path.manyCap = 1000000
 Path.manyCeiling = true
 Path.manyShare = 2
@@ -3614,6 +3627,9 @@ function Safe.many(job)
 			job.costs[i], job.yards[i] = job.costs[same], job.yards[same]
 			if floors and floors[same] then floors[i] = floors[same] end
 			job.revision = job.revision + 1
+		elseif open(i) and Path.manyDead[deadKey(job, target)] then
+			job.costs[i], job.yards[i] = false, false
+			job.revision = job.revision + 1
 		elseif open(i) and beyond(target) then
 			job.pruned = true
 		elseif open(i) then
@@ -3642,7 +3658,14 @@ function Safe.many(job)
 			else
 				if child.walkChecked then job.walkChecked = true end
 				job.costs[i], job.yards[i] = cost or false, cost and child.yards or false
-				if not cost then job.blockedReason = child.blockedReason or job.blockedReason end
+				if not cost then
+					job.blockedReason = child.blockedReason or job.blockedReason
+					if not (child.blockedReason or target.floors or target.reach) then
+						if Path.manyDeadCount >= Path.manyDeadMax then Path.ForgetDeadEnds() end
+						Path.manyDead[deadKey(job, target)] = true
+						Path.manyDeadCount = Path.manyDeadCount + 1
+					end
+				end
 				if target.bound and cost then bound, boundYards = cost, child.yards or cost end
 				job.revision = job.revision + 1
 			end

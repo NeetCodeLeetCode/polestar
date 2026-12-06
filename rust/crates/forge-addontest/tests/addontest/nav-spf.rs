@@ -3491,6 +3491,37 @@ fn a_strict_batch_past_its_expansion_cap_leaves_the_rest_of_its_places_unpriced_
 	assert_eq!(out["capped"], json!([["nil", "priced", "nil"], "nil"]), "past it: the nearest (the second) priced, the rest unpriced, no refusal");
 }
 
+// #5124: a place a full search proved no walk joins to the source is remembered for the session: a later batch for the
+// same goal prices it false at once, where it would leave it unpriced (its straight-line estimate) for the player's
+// bound. Path.ClearCaches (the walking data changed) forgets it; a place only left unpriced (pruned, stopped by a share,
+// a ceiling or the cap) is never remembered.
+#[test]
+fn a_place_no_walk_joins_is_remembered_so_a_later_batch_prices_it_false_until_the_caches_clear() {
+	let out = run_priced(
+		r#"
+		local o = { profile = Polestar.Compat.GetPlayerFaction(), walkLevel = N.danger.Level() or 1 }
+		local far, near = { x = 100, y = 100 }, { x = -800, y = 60 }
+		local function many(pts)
+			local costs, reason = solver.FindManySync(0, { x = -890, y = 10, z = 5.9, reach = 10 }, pts, o, true)
+			local c = {}
+			for i = 1, #pts do c[i] = type(costs[i]) == "number" and "priced" or tostring(costs[i]) end
+			return c
+		end
+		local function bounded() return many({ far, near, { x = -760, y = -40, bound = true } }) end
+		solver.ClearCaches()
+		local before = bounded()
+		local searched = many({ far, near })
+		local after = bounded()
+		solver.ClearCaches()
+		local cleared = bounded()
+		emit({ before = before, searched = searched, after = after, cleared = cleared })"#,
+	);
+	assert_eq!(out["before"], json!(["nil", "priced", "priced"]), "nothing known: the bound leaves the far place unpriced: {out}");
+	assert_eq!(out["searched"], json!(["false", "priced"]), "searched whole: no walk joins it: {out}");
+	assert_eq!(out["after"], json!(["false", "priced", "priced"]), "remembered: false, not an estimate: {out}");
+	assert_eq!(out["cleared"], json!(["nil", "priced", "priced"]), "forgotten with the caches: {out}");
+}
+
 // Fitz's 0.4.3-rc probe (the Charred Vale's kill-as-you-meet step completed, the arrow up to Sun Rock's turn-ins): the
 // planner's measure into the turn-in searched each of its 16 places on its own, the flight masters and inns of
 // Desolace and the Barrens 3,500-7,200 yd of walk away while the player's own walk was 1,476: 571,000 expansions, 19 s
