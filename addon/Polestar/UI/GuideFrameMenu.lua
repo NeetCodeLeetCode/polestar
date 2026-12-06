@@ -160,6 +160,11 @@ ns.UI.GuideFrame.Part(function(GF)
 				add({ text = L["Quest log is clean"], icon = "cross", disabled = true })
 			end
 		end
+		-- The leftover quest items in the bags (UI/QuestItemRoom.lua), while there are any.
+		local leftovers = UI.QuestItemCount and UI.QuestItemCount() or 0
+		if leftovers > 0 then
+			add({ text = L["Clean up quest items (%d)"]:format(leftovers), icon = "cross", onClick = function() UI.ShowQuestItemRoom() end })
+		end
 		-- The quest items to buy at the auction house (UI/AuctionBuys.lua), while there are any; a profession guide's
 		-- materials to buy in the same window, while one with materials runs (#4274).
 		local ah = UI.AuctionBuys and UI.AuctionBuys.MenuItem()

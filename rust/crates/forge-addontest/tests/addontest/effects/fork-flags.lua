@@ -83,6 +83,7 @@ return {
 		["fork.cozyBag"] = { probe = on("cozyBag") },
 		["fork.dungeonOffer"] = { probe = on("dungeonOffer") },
 		["fork.bankWarn"] = { probe = on("bankWarn") },
+		["fork.questItemCleanup"] = { probe = on("questItemCleanup") },
 		["fork.killMark"] = { probe = on("killMark") },
 		["fork.killPing"] = { probe = on("killPing") },
 		["fork.plateLoud"] = { probe = on("plateLoud") },
