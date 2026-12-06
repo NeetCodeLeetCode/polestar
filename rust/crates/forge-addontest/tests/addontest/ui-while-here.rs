@@ -639,18 +639,18 @@ fn a_line_that_comes_back_chimes_and_pings_whichever_row_it_takes() {
 			for _, v in ipairs(E.GetWhileHereList()) do out[#out + 1] = v.step .. ":" .. v.index end
 			return table.concat(out, " ")
 		end
-		w.moveTo(1429, 49.3, 35.1); stub.advance(0.6)       -- the vermin 51 yd, the candles 66
+		w.moveTo(1429, 49.3, 35.1); stub.advance(1.2)       -- the vermin 51 yd, the candles 66 (a poll apart: one walk check a poll)
 		emit({ rows = rows(), chimes = chimes() })
 		stub.advance(2)
 		w.moveTo(1429, 44.0, 35.1); stub.advance(0.6)       -- the candles past 200 yd, the vermin in reach
 		emit({ rows = rows(), chimes = chimes() })
 		stub.advance(31)
-		w.moveTo(1429, 49.3, 35.1); stub.advance(0.6)       -- back: the candles come again
+		w.moveTo(1429, 49.3, 35.1); stub.advance(1.2)       -- back: the candles come again
 		emit({ rows = rows(), chimes = chimes(), pinging = pinging() })
 	"#
 		),
 	);
-	assert_eq!(out[0], json!({ "rows": "2:1 3:1", "chimes": 1 }), "two lines at once, one chime (30 s apart at most)");
+	assert_eq!(out[0], json!({ "rows": "2:1 3:1", "chimes": 1 }), "two lines within a second, one chime (30 s apart at most)");
 	assert_eq!(out[1], json!({ "rows": "2:1", "chimes": 1 }));
 	assert_eq!(out[2], json!({ "rows": "2:1 3:1", "chimes": 2, "pinging": true }), "the candles back in the second row: a chime and a ping");
 }

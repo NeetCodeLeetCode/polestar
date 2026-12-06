@@ -121,7 +121,8 @@ stub.advance(0.6)
 
 #[test]
 fn with_autopilot_off_every_quest_in_the_log_has_its_line() {
-	let out = run(&db(), &format!("{SETUP}\nemit({{ quests = quests(), ignores = ignores() }})"));
+	// Each poll checks the walk to one new line (Own.hereRouteDue), so the three lines show within two seconds.
+	let out = run(&db(), &format!("{SETUP}\nstub.advance(1.5)\nemit({{ quests = quests(), ignores = ignores() }})"));
 	// The list keeps its first three lines with Autopilot off (HERE_SHOW): the unplanned quests 9600 and 9630 are among them.
 	assert_eq!(out[0]["quests"], json!([9600, 9620, 9630]), "{}", out[0]);
 	assert_eq!(out[0]["ignores"], json!(false), "the report line is there with Autopilot on only: {}", out[0]);
