@@ -521,6 +521,8 @@ mod perf_guide_switch;
 mod perf_measure_ceiling;
 #[path = "perf-pick-memo.rs"]
 mod perf_pick_memo;
+#[path = "perf-here-poll.rs"]
+mod perf_here_poll;
 #[path = "perf-probe.rs"]
 mod perf_probe;
 #[path = "perf-router.rs"]
