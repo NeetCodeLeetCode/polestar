@@ -686,6 +686,7 @@ function Path.ClearCaches()
 	end
 	Grid.Reset()
 	Spare(nil)
+	Path.ForgetDeadEnds()
 end
 
 ---@param job SPFPathJob
