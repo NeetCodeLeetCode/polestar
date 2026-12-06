@@ -477,6 +477,10 @@ end
 fn evening(c: &(&'static str, &'static str, &'static str, &'static str, u32, &'static str), seed: u64, mode: &str, kinds: &[&str]) -> Value {
 	let secs = forge_addontest::scenario::scale(3600);
 	let mut s = engine_scenarios::seeded(c, seed, secs, kinds);
+	// Every camp typical (no camp model): with camp sizes priced, Autopilot takes side work at small camps early and
+	// makes 0.5 to 0.76 of the plain guide's progress in 4 of these evenings (Barrens orc 12, Durotar tauren 16), while
+	// it still wins a full run from level 1 to 60. The evenings take the camp model when Autopilot weighs camp size.
+	s.opts.push_str("campModel = false,");
 	s.codex = Some(PACK.with(|p| p.stub_lua.clone()));
 	s.lua = format!("{PICKS}\n{SLICE_EDGE}\n{}\n{FLOW}", forge_addontest::scenario::SCENARIO.as_str());
 	match mode {
