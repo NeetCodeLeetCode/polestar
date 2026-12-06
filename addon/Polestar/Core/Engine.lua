@@ -9691,6 +9691,8 @@ function Own.campRelease(goal, c, px, py)
 	local now = GetTime()
 	Spots.left[place], Spots.seen[place] = now, now
 	Spots.stay[goal] = nil
+	-- A primary camp of the Plus guide's camp pick left empty: play data on whether the dense camp is a crowded one.
+	if ns.CampOrder then ns.CampOrder.NoteDry(goal, place, Own.releaseSeconds(goal)) end
 	return true
 end
 

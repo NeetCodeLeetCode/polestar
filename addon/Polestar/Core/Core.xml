@@ -21,6 +21,8 @@
 	<Script file="OwnGuide.lua"/>
 	<Script file="GuideOrderData.lua"/>
 	<Script file="GuideOrder.lua"/>
+	<Script file="CampOrderData.lua"/>
+	<Script file="CampOrder.lua"/>
 	<Script file="FieldRoute.lua"/>
 	<Script file="StopPlanner.lua"/>
 	<Script file="PlanSpread.lua"/>

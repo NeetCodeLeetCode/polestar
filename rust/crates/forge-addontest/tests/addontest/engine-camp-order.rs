@@ -1,0 +1,88 @@
+//! The camp kind of our own guide (Core/CampOrder.lua, data from tools/camp-order.js): a picked goal keeps only its
+//! primary camps, the rest become alternatives; with either switch off, or the guard failed, the goal keeps every camp;
+//! no other goal changes; a primary camp left empty by the camp release is noted for the routing report.
+
+use forge_addontest::{emitted, Addon, RunAddon};
+use serde_json::{json, Value};
+
+const GUIDE: &str = "forever/horde/30-40/03-stranglethorn-vale";
+
+fn run(fork: &str, check: &str) -> Value {
+	let dir = forge_addontest::run::addons_dir();
+	let part = "Polestar_Guides_Horde";
+	let saved = format!("PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; PolestarCharDB = nil");
+	emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: r#"local w = stub.world; w.race, w.faction, w.level = "Tauren", "Horde", 35"#.into(),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(part, dir.join(part))],
+		saved: vec![("Polestar".into(), saved)],
+		script: format!(
+			r#"
+stub.login(); stub.advance(0.25)
+local id = "{GUIDE}"
+local def = Polestar.Guides.Get(id)
+local steps = Polestar.Guides.Steps(def)
+-- The goal (type, quest, objective) in the guide's steps, and its spots as "x,y" lists: primary and alternative.
+local function find(t, q)
+	for _, s in ipairs(steps) do for _, g in ipairs(s.goals or {{}}) do if g.t == t and g.quest == q then return g end end end
+end
+local function camps(g)
+	local own, alt = {{}}, {{}}
+	for _, s in ipairs(g.spots or {{}}) do local p = tostring(s.x) .. "," .. tostring(s.y); if s.alt then alt[#alt + 1] = p else own[#own + 1] = p end end
+	table.sort(own)
+	return {{ own = own, alt = #alt }}
+end
+{check}"#
+		),
+		..Default::default()
+	})
+	.remove(0)
+}
+
+#[test]
+fn a_picked_goal_keeps_only_its_primary_camps_and_no_other_goal_changes() {
+	let check = r#"
+local ears, shards = find("collect", 189), find("collect", 605)
+emit({ ears = camps(ears).own, shardAlt = camps(shards).alt, applied = #Polestar.CampOrder.Applied() })"#;
+	let on = run("", check);
+	assert_eq!(on["ears"], json!(["24.6,12.7", "24.9,10.4"]), "{on}");
+	assert_eq!(on["applied"], 1, "{on}");
+	let off = run("campOrder = false", check);
+	assert!(off["ears"].as_array().unwrap().len() > 2, "{off}");
+	assert_eq!(off["applied"], 0, "{off}");
+	// The shard goal shares the step and is not picked: its camps are the same either way.
+	assert_eq!(on["shardAlt"], off["shardAlt"], "{on} {off}");
+	let plus_off = run("guideOrder = false", check);
+	assert_eq!(plus_off["applied"], 0, "{plus_off}");
+}
+
+#[test]
+fn a_guard_that_no_longer_matches_keeps_every_camp() {
+	let out = run(
+		"campOrder = false",
+		r#"
+Polestar.Set("fork.campOrder", true)
+for _, e in ipairs(Polestar.CampOrderData[id]) do e.sig = 1 end
+local n = Polestar.CampOrder.Apply(def, steps)
+emit({ n = n, ears = #camps(find("collect", 189)).own })"#,
+	);
+	assert_eq!(out["n"], 0, "{out}");
+	assert!(out["ears"].as_i64().unwrap() > 2, "{out}");
+}
+
+#[test]
+fn a_primary_camp_left_empty_is_noted_for_the_report_and_others_are_not() {
+	let out = run(
+		"",
+		r#"
+local ears = find("collect", 189)
+local own, other
+for _, s in ipairs(ears.spots) do if s.alt then other = other or s else own = own or s end end
+local a = Polestar.CampOrder.NoteDry(ears, own, 150)
+local b = Polestar.CampOrder.NoteDry(ears, other, 150)
+local c = Polestar.CampOrder.NoteDry(find("collect", 605), own, 150)
+local d = Polestar.CampOrder.Dry()[1]
+emit({ a = a, b = b, c = c, key = d.key, seconds = d.seconds })"#,
+	);
+	assert_eq!(out, json!({ "a": true, "b": false, "c": false, "key": "collect:189:1", "seconds": 150 }));
+}

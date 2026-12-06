@@ -198,6 +198,9 @@ Fork.Add({ id = "deathskipCap", group = "fixes", order = 30, label = L["Deathski
 Fork.Add({ id = "guideOrder", group = "fixes", order = 27, label = L["Polestar Plus guide"],
 	help = L["The leveling guides with the fork's own changes, each proven faster in the simulator. Today: runs of steps in a shorter order that keeps every quest rule. Takes effect when the guide is read in again (a reload). Off: the guides as written."],
 	search = "polestar plus, own guide, guide order, step order, reorder, back and forth, walking, route" })
+Fork.Add({ id = "campOrder", group = "fixes", order = 27, needs = "guideOrder", label = L["Pick the guide's best camps"],
+	help = L["Some kill and loot goals of the Polestar Plus guide keep only the camps that finish the step soonest in the simulator, from the mob spawns there. The arrow goes to the other camps only when you move it by hand. Takes effect when the guide is read in again (a reload). Off: every camp of the goal, nearest first."],
+	search = "camp, spot, spawn, mobs, dense, best camp, kill, drop, arrow, polestar plus, guide" })
 Fork.Add({ id = "liveOrder", group = "routing", order = 14, default = false, label = L["Live order"],
 	help = L["The arrow puts the next goals of the guide in the order that pays XP soonest, built from your level, your quests and where you stand: a quest's pick-up, work and hand-in stay in order and the log stays under its room. It takes no longer in all than the guide's order. Off: the guide's order, with the step reorder if that is on."],
 	search = "live order, reorder, quest order, all over the place, back and forth, walking, route, goal, xp" })

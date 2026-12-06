@@ -1,0 +1,9 @@
+{
+  "guide": "forever/horde/30-40/03-stranglethorn-vale",
+  "proof": "Camp sim with respawns (calibrated on a report: 102 s a Tumbled Crystal), step cases, picks on seeds 1-6, confirmed on 51-56, tested on 101-112 at respawn 180/300/420 in calm, jungle, busy and a world where others crowd the densest camp. With the 2 minute camp release on in both arms.",
+  "goals": [
+    { "step": 14, "t": "kill", "quest": 186, "oi": 1, "name": "Stranglethorn Tiger", "primary": [[45, 15], [46.4, 12.8]], "stepSeconds": [1839, 1784] },
+    { "step": 19, "t": "collect", "quest": 189, "oi": 1, "name": "Bloodscalp Ear", "primary": [[24.6, 12.7], [24.9, 10.4]], "stepSeconds": [2262, 1649] },
+    { "step": 32, "t": "collect", "quest": 577, "oi": 1, "name": "Snapjaw Crocolisk Skin", "primary": [[39.9, 28.4], [40.3, 23.7], [41.1, 20.6], [40.2, 17]], "stepSeconds": [1998, 1941] }
+  ]
+}

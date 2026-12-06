@@ -34,6 +34,7 @@ return {
 		["fork.capitalHandins"] = { probe = on("capitalHandins") },
 		["fork.followUps"] = { probe = on("followUps") },
 		["fork.guideOrder"] = { probe = on("guideOrder") },
+		["fork.campOrder"] = { probe = function() return Polestar.CampOrder.On() end },
 		["fork.travelShown"] = { probe = on("travelShown") },
 		["fork.passedWork"] = { probe = on("passedWork") },
 		["fork.sharedWork"] = { probe = on("sharedWork") },

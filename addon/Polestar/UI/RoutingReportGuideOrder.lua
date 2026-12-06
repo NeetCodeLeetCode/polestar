@@ -32,4 +32,16 @@ RR.AddSection("guide order", function(add)
 		for _, m in ipairs(moved) do if m.id == current then here = true end end
 		if not here then add("Guide order, this guide: it has runs, none moved (the race was not checked for them or the guide changed)") end
 	end
+	-- The camp kind (Core/CampOrder.lua): goals whose primary camps changed, and primary camps left empty.
+	local C = ns.CampOrder
+	if C then
+		local camps = C.Applied()
+		add(("Camp picks: %s, applied to %d guide(s) when the guides were read in"):format(C.On() and "on" or "off", #camps))
+		for _, a in ipairs(camps) do
+			if a.id == current then add(("Camp picks, this guide: %d goal(s), about %d s saved in the camp sim"):format(a.goals, a.seconds)) end
+		end
+		for _, d in ipairs(C.Dry()) do
+			add(("Camp pick left empty: goal %s at %s, no progress for %d s (%s)"):format(d.key, d.spot, d.seconds, d.guide or "?"))
+		end
+	end
 end, "after")

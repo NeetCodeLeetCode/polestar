@@ -2642,6 +2642,14 @@
    ]
   },
   {
+   "id": "fork.campOrder",
+   "kind": "toggle",
+   "label": "Pick the guide's best camps",
+   "at": [
+    "My features > Small fixes, on by default"
+   ]
+  },
+  {
    "id": "fork.placementHistory",
    "kind": "toggle",
    "label": "Start guides where your finished quests leave off",

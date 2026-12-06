@@ -100,6 +100,8 @@ mod engine_alt_start;
 mod engine_arrival_height;
 #[path = "engine-bench.rs"]
 mod engine_bench;
+#[path = "engine-camp-order.rs"]
+mod engine_camp_order;
 #[path = "engine-carried.rs"]
 mod engine_carried;
 #[path = "engine-carried-work.rs"]
