@@ -151,7 +151,8 @@ end
 local function places(g, out)
 	if located(g) then out[#out + 1] = g end
 	for _, s in ipairs(g.spots or {}) do
-		if not s.alt and s.x and s.y then out[#out + 1] = { map = g.map, x = s.x, y = s.y, f = g.f } end
+		-- The camps a pick may take (Engine.SpotTakes, the one camp rule): not the alternatives.
+		if s.x and s.y and Engine().SpotTakes(g, s) then out[#out + 1] = { map = g.map, x = s.x, y = s.y, f = g.f } end
 	end
 	return out
 end
