@@ -20317,7 +20317,7 @@ end
 -- Set by Own.hereAutoAim around the lines it fills (Own.hereFill) when the setting is off and only Autopilot on Hardcore
 -- takes: the objectives (work) are the player's own then, so they are not in the path the arrow weighs to take.
 Own.aimSafe = false
-Own.autoTookWork = nil -- the work seconds of the held line when it was taken (Own.hereWork): its price never rises above them while it holds (Own.hereFill)
+Own.autoTookExtra = nil -- the camp walk a unit of the held line when it was taken (Own.hereWork): it never rises above it while it holds (Own.hereFill)
 Own.autoTookSecs, Own.autoTookLimit = nil, nil -- the seconds of the path that took the held line, and the seconds limit then (Own.hereAutoTake): while the limit stays, the line's allowance never falls under them; the player lowering the limit still hands the line back
 Own.autoE = {} -- the lines of the path being scored, by the index Plan.x, y and value use
 Own.autoKind = nil -- the kind of the line the arrow holds (Own.AIM_KINDS)
@@ -20481,11 +20481,9 @@ function Own.hereFill(Plan, c, px, py, mine, now)
 				-- A line the route passed at the last weigh keeps its place on the way a little past the limit, as a held line
 				-- keeps the arrow (Own.wayKeep): at the limit's edge its row no longer comes and goes at every few polls.
 				Plan.keep[n] = Own.wayKeep(e)
-				-- Work the route would not do otherwise costs its time (Own.hereWork). A held line's price never rises above
-				-- the one that took it: inside its camp the point it measures from moves with the player, and a camp read
-				-- smaller there let the line go while the player fought on its ground (evening rule no-release-at-target).
-				Plan.work[n] = Own.hereWork(e, now, c, gx, gy)
-				if isMine and Own.autoTookWork then Plan.work[n] = math.min(Plan.work[n], Own.autoTookWork) end
+				-- Work the route would not do otherwise costs its time (Own.hereWork); a held line's camp walk a unit stays
+				-- at most what it was when the line was taken.
+				Plan.work[n] = Own.hereWork(e, now, c, gx, gy, isMine and Own.autoTookExtra or nil)
 				if isMine then held = n end
 			end
 		end
@@ -20800,7 +20798,7 @@ function Own.hereAutoTake(e, c, m, secs, limit)
 	if not Own.move("aim", "aim", e.goal, "took a line", function() return Own.hereAimAt(e) end, function() return Own.autoGoal ~= nil end, Own.autoDetail(e)) then return false end
 	local Plan = ns.StopPlanner
 	Own.autoGoal, Own.autoStep, Own.autoC, Own.autoM, Own.autoMinD, Own.autoKind = e.goal, current, c, m, nil, e.kind
-	Own.autoTookSecs, Own.autoTookLimit, Own.autoTookWork = secs, limit, e.workSecs
+	Own.autoTookSecs, Own.autoTookLimit, Own.autoTookExtra = secs, limit, e.workExtra
 	for k = 1, m do Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] = Plan.gx[k], Plan.gy[k], Own.autoGG[k] end
 	Own.autoHead = head
 	Own.onTheWayTook(e)
@@ -21127,10 +21125,13 @@ end
 -- of the camp at world point x, y on continent c (Spots.campSize, Course/CampModel.lua): a small camp costs more a
 -- kill. No place (c nil) or no spots there: the plain price. The one price of work for every planner here (the arrow
 -- that takes lines, the step reorder, Still to do's trip verdict); tests/one-work-price.test.js keeps it so.
-function Own.workSecs(goal, kills, ends, c, x, y)
+-- `cap`: the most seconds the camp may add a unit (a held line's, Own.hereWork). -> seconds, and the seconds a unit the
+-- camp added.
+function Own.workSecs(goal, kills, ends, c, x, y, cap)
 	local CM = ns.Course.CampModel
 	local extra = CM and kills > 0 and CM.extraYards(Spots.campSize(goal, c, x, y)) * Own.HERE_WINDING / Own.HERE_SPEED or 0
-	return ns.Course.Score.Work(kills, ends, extra)
+	if cap and extra > cap then extra = cap end
+	return ns.Course.Score.Work(kills, ends, extra), extra
 end
 
 -- The seconds of work a line adds to the way the guide leads (Own.workSecs at the line's camp point gx, gy on
@@ -21139,8 +21140,11 @@ end
 -- objective's units alone, not the whole quest's. A goal with no objective index counts the quest's open units.
 -- Work the route does anyway (a later step's goal, Own.hereOnRoute) costs only what its camp here costs more than
 -- the guide's own camp (the goal's place): taken early at a small camp, the same kills take longer than the guide's
--- camp would give them later (the Barrens evenings: 12 Raptor Heads at a camp of 2 spawns).
-function Own.hereWork(e, now, c, gx, gy)
+-- camp would give them later (the Barrens evenings: 12 Raptor Heads at a camp of 2 spawns). `cap`: the held line's camp
+-- walk a unit when it was taken (Own.autoTookExtra). Inside its camp the point a held line measures from moves with
+-- the player, and a camp read smaller there let the line go while the player fought on its ground (evening rule
+-- no-release-at-target); its units and what the live step's kills cover still count as they are now.
+function Own.hereWork(e, now, c, gx, gy, cap)
 	if e.kind ~= "work" then return 0 end
 	if e.workAt and now - e.workAt < Own.AIM_KEEP then return e.workSecs end
 	local Score, goal = ns.Course.Score, e.goal
@@ -21150,13 +21154,13 @@ function Own.hereWork(e, now, c, gx, gy)
 	local units = own and Score.Remaining({ own }) or objs and Score.Remaining(objs) or e.left or 1
 	-- Units the live step's own kills give this line too cost no work (Own.hereCovered).
 	local covered = Own.hereCovered(e, units)
-	local secs = Own.workSecs(goal, units - covered, 0, c, gx, gy)
+	local secs, extra = Own.workSecs(goal, units - covered, 0, c, gx, gy, cap)
 	if Own.hereOnRoute(e) then
 		local oc, ox, oy
 		if goal.map and goal.x and goal.y then oc, ox, oy = Compat().MapToWorld(goal.map, goal.x, goal.y, goal.f) end
 		secs = math.max(0, secs - Own.workSecs(goal, units - covered, 0, oc == c and c or nil, ox, oy))
 	end
-	e.workAt, e.workSecs, e.covered = now, secs, covered
+	e.workAt, e.workSecs, e.covered, e.workExtra = now, secs, covered, extra
 	return secs
 end
 
@@ -21165,7 +21169,7 @@ end
 function Own.hereAutoRelease(cool, why, walked)
 	local goal = Own.autoGoal
 	if cool and goal then Own.hereAutoRest(goal, walked) end
-	Own.autoGoal, Own.autoMinD, Own.autoTookSecs, Own.autoTookWork = nil, nil, nil, nil
+	Own.autoGoal, Own.autoMinD, Own.autoTookSecs, Own.autoTookExtra = nil, nil, nil, nil
 	Own.move("aim", "aim", nil, why, function() aim = nil end, nil, Own.autoDetail())
 	if ns.OnTheWay then ns.OnTheWay.Let(why) end
 	return Own.autoNote(why or "went back to the guide", true)
@@ -21174,7 +21178,7 @@ end
 -- Forget what the arrow that takes objectives holds or kept: the held line, its rest, the values
 -- and the guide's next stops it kept (Engine.Recalibrate).
 function Own.autoReset()
-	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM, Own.autoHead, Own.autoTookSecs, Own.autoTookWork = nil, nil, nil, 0, nil, nil, nil
+	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM, Own.autoHead, Own.autoTookSecs, Own.autoTookExtra = nil, nil, nil, 0, nil, nil, nil
 	if ns.OnTheWay then ns.OnTheWay.Reset() end
 	for i = 1, Own.hereAllN do Own.hereAll[i].aimAt, Own.hereAll[i].workAt = nil, nil end
 	for i = 1, Own.hereOnN do Own.hereOn[i].aimAt, Own.hereOn[i].workAt = nil, nil end
