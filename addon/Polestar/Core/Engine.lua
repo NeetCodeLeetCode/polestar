@@ -4872,6 +4872,21 @@ function Spots.edge(goal, s, c, px, py)
 	return d > 0 and d or 0
 end
 
+-- The spawns of the camp at world point x, y on continent c (Course/CampModel.lua, CampModel.size): the `n` of every
+-- spot of the goal whose edge is within the model's cluster yards. Every place the target spawns counts (Spots.takes
+-- with `ground`): an alternative camp's mobs are real. 0: the goal has no spots there (a camp of unknown size).
+function Spots.campSize(goal, c, x, y)
+	local CM = ns.Course.CampModel
+	local spots = goal and goal.map and goal.spots
+	if not (CM and spots and c and x) then return 0 end
+	local n = 0
+	for _, s in ipairs(spots) do
+		local d = Spots.takes(goal, s, nil, true) and Spots.dist(goal, s, c, x, y)
+		if d and d - (s.r or 0) <= CM.cluster then n = n + (tonumber(s.n) or 1) end
+	end
+	return n
+end
+
 -- The highest spot level the automatic picks take for the goal (the
 -- player's level + ABOVE) while it has a spot (not an alternative) at or
 -- below it and one above it; nil: every spot. A spot's level is its own
@@ -20302,6 +20317,7 @@ end
 -- Set by Own.hereAutoAim around the lines it fills (Own.hereFill) when the setting is off and only Autopilot on Hardcore
 -- takes: the objectives (work) are the player's own then, so they are not in the path the arrow weighs to take.
 Own.aimSafe = false
+Own.autoTookExtra = nil -- the camp walk a unit of the held line when it was taken (Own.hereWork): it never rises above it while it holds (Own.hereFill)
 Own.autoTookSecs, Own.autoTookLimit = nil, nil -- the seconds of the path that took the held line, and the seconds limit then (Own.hereAutoTake): while the limit stays, the line's allowance never falls under them; the player lowering the limit still hands the line back
 Own.autoE = {} -- the lines of the path being scored, by the index Plan.x, y and value use
 Own.autoKind = nil -- the kind of the line the arrow holds (Own.AIM_KINDS)
@@ -20465,8 +20481,9 @@ function Own.hereFill(Plan, c, px, py, mine, now)
 				-- A line the route passed at the last weigh keeps its place on the way a little past the limit, as a held line
 				-- keeps the arrow (Own.wayKeep): at the limit's edge its row no longer comes and goes at every few polls.
 				Plan.keep[n] = Own.wayKeep(e)
-				-- Work the route would not do otherwise costs its time (Own.hereWork).
-				Plan.work[n] = Own.hereWork(e, now)
+				-- Work the route would not do otherwise costs its time (Own.hereWork); a held line's camp walk a unit stays
+				-- at most what it was when the line was taken.
+				Plan.work[n] = Own.hereWork(e, now, c, gx, gy, isMine and Own.autoTookExtra or nil)
 				if isMine then held = n end
 			end
 		end
@@ -20781,7 +20798,7 @@ function Own.hereAutoTake(e, c, m, secs, limit)
 	if not Own.move("aim", "aim", e.goal, "took a line", function() return Own.hereAimAt(e) end, function() return Own.autoGoal ~= nil end, Own.autoDetail(e)) then return false end
 	local Plan = ns.StopPlanner
 	Own.autoGoal, Own.autoStep, Own.autoC, Own.autoM, Own.autoMinD, Own.autoKind = e.goal, current, c, m, nil, e.kind
-	Own.autoTookSecs, Own.autoTookLimit = secs, limit
+	Own.autoTookSecs, Own.autoTookLimit, Own.autoTookExtra = secs, limit, e.workExtra
 	for k = 1, m do Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] = Plan.gx[k], Plan.gy[k], Own.autoGG[k] end
 	Own.autoHead = head
 	Own.onTheWayTook(e)
@@ -21104,22 +21121,47 @@ function Own.hereOnRoute(e)
 	return e.s ~= nil and e.s > (current or 0)
 end
 
--- The seconds of work a line adds to the way the guide leads (Course.Score): its open units at the codex's minutes
--- a unit, none when the route does that work anyway. Kept like the line's value (Own.AIM_KEEP). A line is one
--- objective (the goal's `oi`): its value is its share of the quest's XP (Own.hereValue splits the XP over the
--- objectives left), so its work is that objective's units alone, not the whole quest's. A goal with no objective index
--- counts the quest's open units.
-function Own.hereWork(e, now)
-	if e.kind ~= "work" or Own.hereOnRoute(e) then return 0 end
+-- The seconds of a goal's work (Course.Score's Score.Work): `kills` units and `ends` talks, each unit with the walk
+-- of the camp at world point x, y on continent c (Spots.campSize, Course/CampModel.lua): a small camp costs more a
+-- kill. No place (c nil) or no spots there: the plain price. The one price of work for every planner here (the arrow
+-- that takes lines, the step reorder, Still to do's trip verdict); tests/one-work-price.test.js keeps it so.
+-- `cap`: the most seconds the camp may add a unit (a held line's, Own.hereWork). -> seconds, and the seconds a unit the
+-- camp added.
+function Own.workSecs(goal, kills, ends, c, x, y, cap)
+	local CM = ns.Course.CampModel
+	local extra = CM and kills > 0 and CM.extraYards(Spots.campSize(goal, c, x, y)) * Own.HERE_WINDING / Own.HERE_SPEED or 0
+	if cap and extra > cap then extra = cap end
+	return ns.Course.Score.Work(kills, ends, extra), extra
+end
+
+-- The seconds of work a line adds to the way the guide leads (Own.workSecs at the line's camp point gx, gy on
+-- continent c): its open units. Kept like the line's value (Own.AIM_KEEP). A line is one objective (the goal's `oi`):
+-- its value is its share of the quest's XP (Own.hereValue splits the XP over the objectives left), so its work is that
+-- objective's units alone, not the whole quest's. A goal with no objective index counts the quest's open units.
+-- Work the route does anyway (a later step's goal, Own.hereOnRoute) costs only what its camp here costs more than
+-- the guide's own camp (the goal's place): taken early at a small camp, the same kills take longer than the guide's
+-- camp would give them later (the Barrens evenings: 12 Raptor Heads at a camp of 2 spawns). `cap`: the held line's camp
+-- walk a unit when it was taken (Own.autoTookExtra). Inside its camp the point a held line measures from moves with
+-- the player, and a camp read smaller there let the line go while the player fought on its ground (evening rule
+-- no-release-at-target); its units and what the live step's kills cover still count as they are now.
+function Own.hereWork(e, now, c, gx, gy, cap)
+	if e.kind ~= "work" then return 0 end
 	if e.workAt and now - e.workAt < Own.AIM_KEEP then return e.workSecs end
-	local Score, q, oi = ns.Course.Score, e.goal.quest, e.goal.oi
+	local Score, goal = ns.Course.Score, e.goal
+	local q, oi = goal.quest, goal.oi
 	local objs = q and Compat().GetQuestObjectives(q)
 	local own = objs and oi and objs[oi]
 	local units = own and Score.Remaining({ own }) or objs and Score.Remaining(objs) or e.left or 1
 	-- Units the live step's own kills give this line too cost no work (Own.hereCovered).
 	local covered = Own.hereCovered(e, units)
-	e.workAt, e.workSecs, e.covered = now, Score.Work(units - covered, 0), covered
-	return e.workSecs
+	local secs, extra = Own.workSecs(goal, units - covered, 0, c, gx, gy, cap)
+	if Own.hereOnRoute(e) then
+		local oc, ox, oy
+		if goal.map and goal.x and goal.y then oc, ox, oy = Compat().MapToWorld(goal.map, goal.x, goal.y, goal.f) end
+		secs = math.max(0, secs - Own.workSecs(goal, units - covered, 0, oc == c and c or nil, ox, oy))
+	end
+	e.workAt, e.workSecs, e.covered, e.workExtra = now, secs, covered, extra
+	return secs
 end
 
 -- The arrow goes back to the guide: the held line is let go; with `cool` it rests (Own.hereAutoRest) before the
@@ -21127,7 +21169,7 @@ end
 function Own.hereAutoRelease(cool, why, walked)
 	local goal = Own.autoGoal
 	if cool and goal then Own.hereAutoRest(goal, walked) end
-	Own.autoGoal, Own.autoMinD, Own.autoTookSecs = nil, nil, nil
+	Own.autoGoal, Own.autoMinD, Own.autoTookSecs, Own.autoTookExtra = nil, nil, nil, nil
 	Own.move("aim", "aim", nil, why, function() aim = nil end, nil, Own.autoDetail())
 	if ns.OnTheWay then ns.OnTheWay.Let(why) end
 	return Own.autoNote(why or "went back to the guide", true)
@@ -21136,7 +21178,7 @@ end
 -- Forget what the arrow that takes objectives holds or kept: the held line, its rest, the values
 -- and the guide's next stops it kept (Engine.Recalibrate).
 function Own.autoReset()
-	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM, Own.autoHead, Own.autoTookSecs = nil, nil, nil, 0, nil, nil
+	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM, Own.autoHead, Own.autoTookSecs, Own.autoTookExtra = nil, nil, nil, 0, nil, nil, nil
 	if ns.OnTheWay then ns.OnTheWay.Reset() end
 	for i = 1, Own.hereAllN do Own.hereAll[i].aimAt, Own.hereAll[i].workAt = nil, nil end
 	for i = 1, Own.hereOnN do Own.hereOn[i].aimAt, Own.hereOn[i].workAt = nil, nil end
@@ -21232,7 +21274,7 @@ function Own.orderPoints(s, c, quests, loose)
 	if not loose and (step.when ~= nil or step.skipto ~= nil or not Own.lookable(s) or Own.groupPending(step) or Own.dungeonPending(step)) then return nil end
 	local C, ex, ey, ox, oy, ready = Compat(), nil, nil, nil, nil, true
 	local Score = ns.Course.Score
-	local accepted, xp, kills, ends, known = {}, 0, 0, 0, 0
+	local accepted, xp, work, known = {}, 0, 0, 0
 	for q in pairs(quests) do quests[q] = nil end
 	for g, goal in ipairs(step.goals) do
 		-- Loose (Own.routeRate, which only measures): a goal the reorder cannot move is left out, and a trip ends the window.
@@ -21243,7 +21285,6 @@ function Own.orderPoints(s, c, quests, loose)
 			local q = goal.quest
 			local kind = goal.t
 			local k, n = Score.Units(kind, goal.count)
-			kills, ends = kills + k, ends + n
 			if kind == "turnin" and q then
 				local real = Own.questXp(q)
 				if real then known = known + 1 end
@@ -21258,17 +21299,20 @@ function Own.orderPoints(s, c, quests, loose)
 					ready = false
 				end
 			end
+			local wx, wy
 			if goal.map and goal.x and goal.y then
-				local pc, wx, wy = C.MapToWorld(goal.map, goal.x, goal.y, goal.f)
+				local pc
+				pc, wx, wy = C.MapToWorld(goal.map, goal.x, goal.y, goal.f)
 				if pc ~= c then return nil end
 				if not ex then ex, ey = wx, wy end
 				ox, oy = wx, wy
 			end
+			work = work + Own.workSecs(goal, k, n, wx and c, wx, wy)
 		end
 	end
 	-- Loose, a step with no place of its own (a note, a level wait) is passed over: false, the window goes on.
 	if not ex then return not loose and nil end
-	return ex, ey, ox, oy, ready, xp, Score.Work(kills, ends), known
+	return ex, ey, ox, oy, ready, xp, work, known
 end
 
 -- The route's own XP a minute (fork.worthIt): the XP the guide's next steps hand in (at most ROUTE_RATE_STEPS, from the
@@ -21315,7 +21359,7 @@ function Own.tripWorth(q, yards, c)
 	local xp = Own.questXp(q)
 	if not (rate and rate > 0 and xp) then return nil end
 	local Score = ns.Course.Score
-	local secs = 2 * yards * Own.HERE_WINDING / Own.HERE_SPEED + Score.Work(Score.Remaining(Compat().GetQuestObjectives(q)), 1)
+	local secs = 2 * yards * Own.HERE_WINDING / Own.HERE_SPEED + Own.workSecs(nil, Score.Remaining(Compat().GetQuestObjectives(q)), 1)
 	return 100 * xp / player.xpMax / ((secs + Own.AIM_FLOOR) / 60) / rate, secs
 end
 
@@ -21463,7 +21507,7 @@ function Own.liveFill(Order, c)
 						local kills, ends = Score.Units(kind, goal.count)
 						w.s, w.g, w.goal, w.kind = s, g, goal, kind
 						w.ex, w.ey, w.ox, w.oy = wx, wy, wx, wy
-						w.work, w.ready, w.delta = Score.Work(kills, ends), true, 0
+						w.work, w.ready, w.delta = Own.workSecs(goal, kills, ends, c, wx, wy), true, 0
 						w.xp = (kind == "turnin" and q) and (Own.questXp(q) or Own.AIM_NEUTRAL / 100 * xpMax) or 0
 						if q then
 							w.quests[q] = true

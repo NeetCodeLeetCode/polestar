@@ -160,8 +160,9 @@ fn work_the_live_steps_kills_also_do_costs_nothing_while_that_goal_is_open() {
 	let off = &run_with(false)[0];
 	assert!(!off["rows"][0].as_str().unwrap().contains("free"), "{off}");
 	assert_eq!(off["held"], json!(false), "with the switch off the line costs its whole work and is not worth it: {off}");
-	// The seconds the path adds count the line's work: two units at 15 s each when nothing is shared.
-	assert_eq!(off["secs"].as_i64().unwrap() - on["secs"].as_i64().unwrap(), 30, "{on} {off}");
+	// The seconds the path adds count the line's work when nothing is shared: two units at 15 s each, and the walk of
+	// the tusks' small camp on top (Own.workSecs, Core/Course/CampModel.lua).
+	assert!(off["secs"].as_i64().unwrap() - on["secs"].as_i64().unwrap() >= 30, "{on} {off}");
 }
 
 #[test]

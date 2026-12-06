@@ -10,13 +10,13 @@ use crate::playtest::SIMULATE;
 /// ([`crate::run::root`]), not baked in when they are built.
 /// Flights, boats and the Hearthstone come from tests/lua/sim_travel.lua, which reads the shipped travel data
 /// (addon/Polestar/Nav/TravelData.lua) as data. The price of kills at a camp of a given size comes from
-/// tests/lua/camp_model.lua, the model the camp sim (tools/camp-sim) reads too.
+/// addon/Polestar/Core/Course/CampModel.lua (`CAMP_MODEL`), the model the addon and the camp sim (tools/camp-sim) read too.
 pub static ARROW_PLAYER: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
 	format!(
-		"SIM_ACT_ONLY = true\n(function()\n{}\nend)()\nSIM_ACT_ONLY = nil\n{}\n{}\n{}",
+		"SIM_ACT_ONLY = true\n(function()\n{}\nend)()\nSIM_ACT_ONLY = nil\n{}\nCAMP_MODEL = (function(...)\n{}\nend)()\n{}",
 		SIMULATE.as_str(),
 		SIM_TRAVEL.as_str(),
-		read("tests/lua/camp_model.lua"),
+		read("addon/Polestar/Core/Course/CampModel.lua"),
 		read("tests/lua/arrow_player.lua")
 	)
 });

@@ -2,9 +2,10 @@
 -- Plain numbers in, plain numbers out; the callers (the step reorder, the objective arrow, later the Course's own
 -- head) read the game and pass what they read.
 --
---   Score.Work(kills, ends) -> seconds
+--   Score.Work(kills, ends, extra) -> seconds
 --       The time model of data/codex/slow-quests.json (Core/SlowQuestList.lua): `kills` units of work (a kill, an item,
---       a use, a click) at KILL_MINUTES each, and the talk at the ends of a quest at half of BASE_MINUTES each.
+--       a use, a click) at KILL_MINUTES each, and the talk at the ends of a quest at half of BASE_MINUTES each. `extra`:
+--       seconds more for each unit, the walk of a small camp (Course/CampModel.lua, through Own.workSecs), else 0.
 --   Score.Units(kind, count) -> kills, ends
 --       What one goal counts as: a hand-in or a pick-up is one end; a kill or a collect is `count` units (1 when the
 --       goal has no count); a use, an interaction or a completion is one unit.
@@ -29,10 +30,10 @@ local tonumber, max, type, pcall = tonumber, math.max, type, pcall
 local Score = {}
 Course.Score = Score
 
-function Score.Work(kills, ends)
+function Score.Work(kills, ends, extra)
 	local List = ns.SlowQuestList
 	local kill, base = List and List.KILL_MINUTES or 0.25, List and List.BASE_MINUTES or 1
-	return (kills * kill + ends * base / 2) * 60
+	return (kills * kill + ends * base / 2) * 60 + kills * (extra or 0)
 end
 
 function Score.Units(kind, count)
