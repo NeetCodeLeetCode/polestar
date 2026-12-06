@@ -1,0 +1,8 @@
+{
+  "guide": "forever/alliance/30-40/01-hillsbrad-foothills",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":30,"t":"kill","quest":98291,"oi":1,"name":"Dragonmaw Reclaimer","primary":[[61.6,46.4],[56,48.3],[70.4,44.6],[52.5,40.7],[55.1,40.4],[56.4,43.7],[58.6,46],[59.7,43],[59,49.2],[60.5,39.4],[62.6,42.9],[62,50.1],[63.8,40.2],[64.2,47.6],[65.1,44.3],[63.9,52.6],[66.2,41.9],[66,49.9],[67.2,46.9],[68.3,44.4],[67.1,53],[68.9,50.5],[70.2,47.3],[71.9,41.1],[71.9,49],[73.8,46.3],[74.1,48.3],[75.3,42.6],[76.6,46.3],[77.4,43.7]],"stepSeconds":[1014,896]},
+    {"step":30,"t":"kill","quest":98291,"oi":2,"name":"Dragonmaw Soulbinder","primary":[[58.6,45.9],[59.6,43.5]],"stepSeconds":[1014,896]}
+  ]
+}

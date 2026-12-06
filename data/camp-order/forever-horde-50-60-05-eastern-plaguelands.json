@@ -1,0 +1,12 @@
+{
+  "guide": "forever/horde/50-60/05-eastern-plaguelands",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":38,"t":"kill","quest":5542,"oi":1,"name":"Plaguehound Runt","primary":"all","stepSeconds":[5210,4558]},
+    {"step":38,"t":"kill","quest":5542,"oi":2,"name":"Plaguehound","primary":"all","stepSeconds":[5210,4558]},
+    {"step":38,"t":"kill","quest":5543,"oi":1,"name":"Plaguebat","primary":[[40.8,73.3],[56.4,72.7],[60.3,68.2],[35.6,57.9],[32.1,72.1],[26.4,54.1],[23,55.4],[21.3,75.2]],"stepSeconds":[5210,4558]},
+    {"step":38,"t":"collect","quest":5544,"oi":1,"name":"Slab of Carrion Worm Meat","primary":[[49.4,40.4],[30.6,31.9],[4.91,38.4],[15.5,56.4],[20.9,79.8],[46.5,46.8],[52.1,46.1],[44.6,35.1],[54.9,36.4],[62.1,42.5],[39.8,32.5],[61.1,36.1],[47.4,29.7],[54.4,26.2],[18.9,67.9],[60.3,27.7],[64.8,31.8],[27.4,34.8],[58.2,21.7],[12.9,65.2]],"stepSeconds":[5210,4558]},
+    {"step":58,"t":"kill","quest":6004,"oi":2,"name":"Scarlet Hunter","primary":[[51.9,44.3],[40.8,52.4],[38.6,56]],"stepSeconds":[536,502]},
+    {"step":93,"t":"collect","quest":977,"oi":1,"name":"Pristine Yeti Horn","primary":[[70.7,37.6],[70.4,38.9],[71.4,39.1],[71.3,40.6],[70,41.5],[68.7,41.2]],"stepSeconds":[1168,1127]}
+  ]
+}

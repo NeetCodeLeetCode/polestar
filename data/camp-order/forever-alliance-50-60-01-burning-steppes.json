@@ -1,0 +1,8 @@
+{
+  "guide": "forever/alliance/50-60/01-burning-steppes",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":69,"t":"collect","quest":8255,"oi":1,"name":"Healthy Courser Gland","primary":[[52,31],[49.5,26.4],[56.8,22.3],[48.5,20.6],[55.9,17.7],[58.5,18.4],[61.9,19.5],[65.2,23.4],[67.4,26.9],[73.1,32.3],[68.4,15.2],[73.1,22.2],[78.1,26.3],[39.2,70.5],[50.7,76],[46.8,75.4],[57.9,77.7],[81,27.2],[54.1,79.7],[50.7,80.6],[81.2,18.6],[59.3,81.4],[54,83.5],[48,83.3]],"stepSeconds":[3353,2992]},
+    {"step":76,"t":"collect","quest":8256,"oi":1,"name":"Ichor of Undeath","primary":[[17.3,66.4],[17,68.3],[17.7,69.8],[16.4,72.2],[14.2,72.7]],"stepSeconds":[3370,1375]}
+  ]
+}

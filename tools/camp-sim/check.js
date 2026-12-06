@@ -6,7 +6,7 @@
 //
 // Each picked step runs today's camps and the picks in 4 worlds (calm; jungle: a fight with a stranger every 90 s;
 // busy: jungle plus other players; crowd: others kill near one camp of the pick once a minute, each camp in turn),
-// at respawn 180, 300 and 420 s. Both arms keep the 2 minute camp release (Own.campRelease) on.
+// at respawn 180, 300 and 420 s. Both arms run the shipped camp rules (tools/camp-sim/optimize.js RULES).
 // Stranglethorn step 14 also runs the tiger camps 4 ways: today (east), the old east pick, all open and west only.
 'use strict';
 const fs = require('node:fs');
@@ -14,9 +14,9 @@ const path = require('node:path');
 const { execSync } = require('node:child_process');
 const { run } = require('./sim');
 const { buildCases } = require('./cases');
+const { RULES } = require('./optimize');
 
 const ROOT = path.join(__dirname, '..', '..');
-const RELEASE = { sight: 150, mode: 'local', min: 120, yards: 0, noalt: 1, guard: 0, hop: 400, anyProg: 1 };
 const RESPAWNS = [180, 300, 420];
 
 function arg(name, dflt) {
@@ -36,7 +36,7 @@ function mean(c, worlds, seeds, altOf) {
 	const goals = c.goals.map((g) => ({ ...g, p_by: new Map(g.p_by), spots: g.spots.map((s) => ({ ...s, alt: altOf(g, s) })) }));
 	let t = 0, n = 0;
 	for (const w of worlds) for (const r of RESPAWNS) for (const s of seeds) {
-		t += run({ ...c, ...w, respawn: r, goals }, 'dry', s * 1000 + 7, RELEASE).t;
+		t += run({ ...c, ...w, respawn: r, goals }, 'dry', s * 1000 + 7, RULES).t;
 		n++;
 	}
 	return Math.round(t / n);
@@ -51,7 +51,9 @@ function main() {
 	for (const f of fs.readdirSync(path.join(ROOT, 'data', 'camp-order')).filter((x) => x.endsWith('.json')).sort()) {
 		const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'camp-order', f), 'utf8'));
 		for (const step of [...new Set(data.goals.map((p) => p.step))]) {
-			const c = cases.find((x) => x.kind === 'step' && x.guide === data.guide && x.step === step);
+			// The step's case where it has two goals or more, else its one goal's (tools/camp-sim/optimize.js units).
+			const c = cases.find((x) => x.kind === 'step' && x.guide === data.guide && x.step === step)
+				|| cases.find((x) => x.kind === 'goal' && x.guide === data.guide && x.step === step);
 			if (!c) throw new Error(`${f}: no step case for step ${step}`);
 			const picks = data.goals.filter((p) => p.step === step);
 			const pickOf = (g) => picks.find((p) => p.t === g.t && p.quest === g.quest && p.oi === g.oi);

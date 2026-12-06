@@ -1,0 +1,8 @@
+{
+  "guide": "forever/alliance/dwarf/01-dun-morogh",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":2,"t":"collect","quest":179,"oi":1,"name":"Tough Wolf Meat","primary":[[28.7,73.4],[26.7,70.7],[30.5,73.7],[29.9,75],[27.5,75.3],[28.4,77.5],[25.3,78.6]],"stepSeconds":[428,408]},
+    {"step":53,"t":"kill","quest":287,"oi":1,"name":"Frostmane Headhunter","primary":[[23.8,51],[23.9,53.3]],"stepSeconds":[245,223]}
+  ]
+}

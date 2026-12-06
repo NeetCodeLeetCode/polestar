@@ -1,0 +1,10 @@
+{
+  "guide": "forever/alliance/04-redridge-mountains",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":20,"t":"collect","quest":101,"oi":2,"name":"Vial of Spider Venom","primary":[[12.8,69.5],[18.1,43.7],[17.9,40.9],[21.5,46.3],[21,39.1],[26.6,51.5],[23.4,36.7],[12.5,28.8],[28.2,47],[32.3,40.4],[34.2,45.9],[32,34.6],[35,32.4],[32.9,25.6],[37.2,21.3],[56.3,20.8],[54.7,14.7],[60.9,22.6],[77.8,58.4],[75.5,22.7],[74.9,19.2],[78,24.3]],"stepSeconds":[1798,1575]},
+    {"step":20,"t":"kill","quest":226,"oi":1,"name":"Starving Dire Wolf","primary":[[23.3,27.2],[29.3,26.7],[33.4,24.5],[36.9,20.6],[40.56,19.29]],"stepSeconds":[1798,1575]},
+    {"step":20,"t":"kill","quest":226,"oi":2,"name":"Rabid Dire Wolf","primary":[[15.2,27.6],[20.5,27.4]],"stepSeconds":[1798,1575]},
+    {"step":20,"t":"kill","quest":245,"oi":1,"name":"Pygmy Venom Web Spider","primary":"all","stepSeconds":[1798,1575]}
+  ]
+}

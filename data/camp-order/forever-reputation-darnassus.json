@@ -1,0 +1,14 @@
+{
+  "guide": "forever/reputation/darnassus",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":3,"t":"kill","quest":456,"oi":2,"name":"Young Thistle Boar","primary":[[59,44.7],[57.1,45]],"stepSeconds":[1389,1220]},
+    {"step":3,"t":"collect","quest":459,"oi":1,"name":"Fel Moss","primary":[[55.9,45.9],[54.6,44.1],[55.8,41.6],[56.2,38.5],[54.4,39.1]],"stepSeconds":[1389,1220]},
+    {"step":5,"t":"collect","quest":3521,"oi":1,"name":"Hyacinth Mushroom","primary":[[56.1,38.4],[54.3,39.1]],"stepSeconds":[1528,943]},
+    {"step":17,"t":"collect","quest":955,"oi":1,"name":"Grell Earring","primary":[[46,39.3],[45.2,36.5]],"stepSeconds":[4110,3687]},
+    {"step":17,"t":"kill","quest":2138,"oi":1,"name":"Rabid Thistle Bear","primary":[[39.1,60.8],[43,64.7]],"stepSeconds":[4110,3687]},
+    {"step":19,"t":"collect","quest":956,"oi":1,"name":"Ancient Moonstone Seal","primary":[[46.6,39.2],[45.5,36.5]],"stepSeconds":[2858,1497]},
+    {"step":19,"t":"collect","quest":986,"oi":1,"name":"Fine Moonstalker Pelt","primary":[[61.17,9.38],[40.6,82.5],[43.7,81.8],[39.5,90.9],[37.4,92.7],[36.2,90.1]],"stepSeconds":[2858,1497]},
+    {"step":23,"t":"kill","quest":4182,"oi":1,"name":"Black Broodling","primary":[[89.67,42.83],[92.04,38.7],[88.96,35.99],[91.11,31.67],[87,31.4]],"stepSeconds":[1637,1571]}
+  ]
+}

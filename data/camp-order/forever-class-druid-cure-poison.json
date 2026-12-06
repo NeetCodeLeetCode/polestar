@@ -1,0 +1,8 @@
+{
+  "guide": "forever/class/druid/cure-poison",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":10,"t":"kill","quest":6124,"oi":1,"name":"Sickly Deer","primary":[[39,79.8],[45.4,32.3],[49.4,28.6],[49.9,34.3],[45.2,25.7],[40.8,70.8],[43.5,83.4]],"stepSeconds":[2397,1626]},
+    {"step":18,"t":"collect","quest":6128,"oi":2,"name":"Kodo Horn","primary":[[54.4,45.5],[44.8,42]],"stepSeconds":[1015,812]}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "guide": "forever/horde/40-50/05-the-hinterlands",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":14,"t":"kill","quest":7828,"oi":1,"name":"Silvermane Stalker","primary":[[62.8,51.3],[56.4,46.2],[52.5,55.2]],"stepSeconds":[2531,2144]},
+    {"step":14,"t":"kill","quest":7844,"oi":1,"name":"Vilebranch Scalper","primary":[[71.1,47.8],[45.7,63.6]],"stepSeconds":[2531,2144]},
+    {"step":17,"t":"kill","quest":7828,"oi":2,"name":"Silvermane Howler","primary":[[43.3,62.3],[47.6,60]],"stepSeconds":[3397,2416]},
+    {"step":17,"t":"kill","quest":7844,"oi":2,"name":"Vilebranch Soothsayer","primary":[[49.2,63.7],[47.5,65.5]],"stepSeconds":[3397,2416]},
+    {"step":20,"t":"kill","quest":7841,"oi":2,"name":"Highvale Outrunner","primary":[[33.1,51],[33.7,48.1]],"stepSeconds":[2392,2264]},
+    {"step":20,"t":"kill","quest":7841,"oi":4,"name":"Highvale Marksman","primary":[[29.1,47.9],[31.6,47.5]],"stepSeconds":[2392,2264]}
+  ]
+}

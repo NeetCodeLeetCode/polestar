@@ -1,0 +1,9 @@
+{
+  "guide": "forever/reputation/centaur-clans",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":31,"t":"kill","quest":92846,"oi":1,"name":"Outcast Necromancer","primary":[[33.5,18.4],[33.4,24.3],[30.8,27.3],[34.4,28.7],[26.1,25.9],[23.2,24.5]],"stepSeconds":[763,711]},
+    {"step":39,"t":"kill","quest":93072,"oi":1,"name":"Outcast Scout","primary":[[41.1,52.9],[35.8,52],[34.4,58.4],[32.2,65.5],[38.6,67.9],[37,75.9],[35.6,86.5],[41.1,86.2],[36.9,62.1],[39.6,49.9],[40.1,78.4],[37.3,82]],"stepSeconds":[2448,1254]},
+    {"step":39,"t":"kill","quest":93072,"oi":3,"name":"Outcast Necromancer","primary":[[33.4,24.3],[26.1,25.9],[23.2,24.5],[33.5,18.4],[33.3,12.3]],"stepSeconds":[2448,1254]}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "guide": "forever/horde/tauren/01-mulgore",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":37,"t":"collect","quest":756,"oi":1,"name":"Stalker Claws","primary":[[37.1,41.43],[35.5,37.5]],"stepSeconds":[3929,2504]},
+    {"step":37,"t":"collect","quest":756,"oi":2,"name":"Cougar Claws","primary":[[39.5,51.7],[49.3,48],[45.3,44],[41.6,44.7],[46.7,42.8],[37.6,53.8],[51.9,47.2],[37,49],[51.3,44.3],[47.1,40.2],[50.4,41.9],[53.6,48.7],[54,56.1],[54.7,54],[53.5,45.4],[36,40.8],[56.5,57.9],[56.4,61.8],[56.9,67.2]],"stepSeconds":[3929,2504]},
+    {"step":37,"t":"collect","quest":766,"oi":2,"name":"Flatland Cougar Femur","primary":[[35.3,34.9],[37,49]],"stepSeconds":[3929,2504]},
+    {"step":44,"t":"kill","quest":99080,"oi":1,"name":"Galak Centaur","primary":[[63.4,61.2],[62.47,64.61]],"stepSeconds":[887,710]}
+  ]
+}

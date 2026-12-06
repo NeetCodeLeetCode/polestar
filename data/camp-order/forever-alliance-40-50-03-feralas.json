@@ -1,0 +1,10 @@
+{
+  "guide": "forever/alliance/40-50/03-feralas",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":12,"t":"kill","quest":2982,"oi":2,"name":"Gordunni Shaman","primary":[[58.7,68.7],[60.1,66.3]],"stepSeconds":[1685,1406]},
+    {"step":12,"t":"kill","quest":2982,"oi":3,"name":"Gordunni Brute","primary":[[60.2,57.4],[60.4,54.5]],"stepSeconds":[1685,1406]},
+    {"step":20,"t":"kill","quest":2970,"oi":1,"name":"Grimtotem Naturalist","primary":[[66.8,38.8],[69.36,39.26]],"stepSeconds":[1095,1032]},
+    {"step":20,"t":"kill","quest":2970,"oi":3,"name":"Grimtotem Shaman","primary":[[66.5,46.7],[68.5,46.7]],"stepSeconds":[1095,1032]}
+  ]
+}

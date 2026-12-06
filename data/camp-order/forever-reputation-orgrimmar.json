@@ -1,0 +1,18 @@
+{
+  "guide": "forever/reputation/orgrimmar",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":3,"t":"kill","quest":5441,"oi":1,"name":"Lazy Peon","primary":[[41.82,72.93],[43.85,57.74]],"stepSeconds":[636,554]},
+    {"step":10,"t":"collect","quest":817,"oi":1,"name":"Durotar Tiger Fur","primary":[[60.89,90.49],[63.3,96.2]],"stepSeconds":[1316,1108]},
+    {"step":10,"t":"kill","quest":826,"oi":1,"name":"Hexed Troll","primary":[[66.6,84],[67.3,87]],"stepSeconds":[1316,1108]},
+    {"step":10,"t":"kill","quest":826,"oi":2,"name":"Voodoo Troll","primary":[[68.1,83],[67,87.1]],"stepSeconds":[1316,1108]},
+    {"step":11,"t":"collect","quest":818,"oi":1,"name":"Intact Makrura Eye","primary":[[62.2,92.5],[59.55,86.49],[60.3,73.1],[61.5,52.6],[61.8,49.2],[62.3,45.6],[61.6,41.4],[64.7,50.4],[66.2,77.5],[52.7,84.9],[60.9,96.3],[59.2,91.5],[61,84.7],[61.4,78.9],[63.4,73.8],[65.8,72.7],[64.1,55.3],[60.7,22],[59.7,16]],"stepSeconds":[1958,1318]},
+    {"step":11,"t":"collect","quest":818,"oi":2,"name":"Crawler Mucus","primary":"all","stepSeconds":[1958,1318]},
+    {"step":34,"t":"collect","quest":844,"oi":1,"name":"Plainstrider Beak","primary":[[53.4,30.5],[53.6,28.7],[52.8,26.6],[53,23.7],[52.9,22.1],[54.2,23],[55.8,22.7],[51.48,32.63],[50.3,30.8],[49.2,29.7],[48.9,31.5],[47.94,26.71],[48.9,23.5],[51.2,17.3],[50.9,15.4],[52.3,15.4],[53.1,32.1],[53.2,33.2],[54.6,32.1],[49.1,32.8],[51.6,22.4],[47.5,29.8],[52.2,20.5],[46.3,28],[49.5,21.1],[51.3,18.9],[49.5,19.3],[48.4,20],[49.7,17.8],[63.7,29.4],[48.4,15.5],[49.2,13.9]],"stepSeconds":[5138,4073]},
+    {"step":34,"t":"collect","quest":869,"oi":1,"name":"Raptor Head","primary":[[54.77,23.55],[55.55,21.13],[52.69,16.97],[59.8,14.4],[48.1,25.6],[41.2,23.1],[48.79,23.6]],"stepSeconds":[5138,4073]},
+    {"step":34,"t":"kill","quest":871,"oi":1,"name":"Razormane Water Seeker","primary":[[55.4,26.9],[54.2,25.5]],"stepSeconds":[5138,4073]},
+    {"step":41,"t":"collect","quest":821,"oi":1,"name":"Savannah Lion Tusk","primary":[[60.5,33.4],[62.8,33.5],[59.5,32],[63,29.1],[59.1,40.9],[54.4,31.1],[55,29],[54.6,29.9],[53.5,27.4],[50.7,31.5],[51.8,26],[51.3,26.7],[50,31.8],[50.3,27.2],[51.2,24],[50.3,23.3],[55.6,16.3],[55.6,14.7],[54.6,14.9],[53.7,13.7],[50,15.7],[43.9,32.8],[43.8,37.8],[43.6,35.4],[60.4,7.9],[63.3,7.3],[42.5,34.9],[42.5,32.9],[45.5,16.6],[44.4,15.8],[40.9,26.7],[43.9,16.7],[44.5,14.1],[43.1,15]],"stepSeconds":[4381,1778]},
+    {"step":41,"t":"collect","quest":821,"oi":2,"name":"Plainstrider Kidney","primary":[[53.3,22.7],[52.4,21.2]],"stepSeconds":[4381,1778]},
+    {"step":48,"t":"kill","quest":4521,"oi":2,"name":"Ragged Owlbeast","primary":[[47.87,35.58],[45.15,38.22],[38.8,36.7]],"stepSeconds":[1732,1447]}
+  ]
+}

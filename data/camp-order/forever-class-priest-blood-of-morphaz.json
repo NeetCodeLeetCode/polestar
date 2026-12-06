@@ -1,0 +1,8 @@
+{
+  "guide": "forever/class/priest/blood-of-morphaz",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":5,"t":"collect","quest":8255,"oi":1,"name":"Healthy Courser Gland","primary":[[52.4,25.2],[53,14.7],[62.5,16.1],[70.7,29.2],[83,24.1],[57.1,85.8],[45.4,80.8],[52,31],[49.5,26.4],[56.8,22.3],[48.5,20.6],[55.9,17.7],[58.5,18.4],[61.9,19.5],[67.4,26.9],[73.1,32.3],[50.7,76],[46.8,75.4],[57.9,77.7],[50.7,80.6],[59.3,81.4],[48,83.3]],"stepSeconds":[3368,2693]},
+    {"step":7,"t":"collect","quest":8256,"oi":1,"name":"Ichor of Undeath","primary":[[17,68.3],[16.4,72.2]],"stepSeconds":[2685,1415]}
+  ]
+}

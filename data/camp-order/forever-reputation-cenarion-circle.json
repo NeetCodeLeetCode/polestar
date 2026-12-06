@@ -1,0 +1,14 @@
+{
+  "guide": "forever/reputation/cenarion-circle",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":4,"t":"collect","quest":8318,"oi":1,"name":"Encrypted Twilight Text","primary":"all","stepSeconds":[1609,1552]},
+    {"step":4,"t":"kill","quest":8320,"oi":1,"name":"Twilight Geolord","primary":[[40.4,45.7],[37.8,43.7]],"stepSeconds":[1609,1552]},
+    {"step":9,"t":"collect","quest":8277,"oi":1,"name":"Stonelash Scorpid Stinger","primary":[[65.7,37.6],[69.6,39.7]],"stepSeconds":[2026,1667]},
+    {"step":9,"t":"collect","quest":8277,"oi":2,"name":"Sand Skitterer Fang","primary":"all","stepSeconds":[2026,1667]},
+    {"step":9,"t":"kill","quest":8280,"oi":1,"name":"Dredge Striker","primary":[[53.9,32.1],[52.6,18.4],[61.2,27.3],[55.9,17.7],[59.9,15.5],[63.8,39.2],[64.9,44.4],[38.4,28.5],[70.6,31.5],[68.7,40.8],[34.3,31.1]],"stepSeconds":[2026,1667]},
+    {"step":11,"t":"collect","quest":8278,"oi":1,"name":"Stonelash Flayer Stinger","primary":[[34.9,69.8],[31.8,74.1]],"stepSeconds":[2634,2507]},
+    {"step":11,"t":"collect","quest":8278,"oi":3,"name":"Rock Stalker Fang","primary":[[50.4,69.8],[45.3,74],[41.7,68.7],[42.6,76.3],[45.3,79.2],[39.5,68],[41.5,79.7],[44.3,83.8],[36.3,73.8],[41.1,84.6],[34.5,68.5],[42.2,87.2],[37.2,83.2],[33.3,74.2],[66.3,75.6],[29.5,77],[30.8,82.1],[26.9,76.4],[24.9,81.4],[23.1,78.2]],"stepSeconds":[2634,2507]},
+    {"step":11,"t":"kill","quest":8281,"oi":1,"name":"Dredge Crusher","primary":"all","stepSeconds":[2634,2507]}
+  ]
+}

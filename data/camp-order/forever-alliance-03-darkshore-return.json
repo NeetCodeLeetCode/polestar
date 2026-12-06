@@ -1,0 +1,7 @@
+{
+  "guide": "forever/alliance/03-darkshore-return",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":6,"t":"collect","quest":986,"oi":1,"name":"Fine Moonstalker Pelt","primary":[[40.6,82.5],[43.7,81.8],[39.5,90.9],[37.4,92.7],[36.2,90.1],[61.17,9.38]],"stepSeconds":[852,737]}
+  ]
+}

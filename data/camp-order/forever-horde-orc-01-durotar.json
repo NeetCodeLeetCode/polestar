@@ -1,0 +1,13 @@
+{
+  "guide": "forever/horde/orc/01-durotar",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":5,"t":"collect","quest":789,"oi":1,"name":"Scorpid Worker Tail","primary":[[39.8,62.2],[40.9,63.7],[41.2,61.4],[42.8,58.7],[41.09,71.1],[40.5,67.5],[41.4,66.1]],"stepSeconds":[1304,1208]},
+    {"step":5,"t":"kill","quest":792,"oi":1,"name":"Vile Familiar","primary":[[44.7,57.1],[45.5,55.8]],"stepSeconds":[1304,1208]},
+    {"step":5,"t":"collect","quest":1485,"oi":1,"name":"Vile Familiar Head","primary":[[44.7,57.1],[45.5,55.8]],"stepSeconds":[1304,1208]},
+    {"step":43,"t":"collect","quest":818,"oi":1,"name":"Intact Makrura Eye","primary":[[64.1,55.3],[60.7,22],[59.7,16],[65.8,72.7],[63.4,73.8],[61.4,78.9],[69.7,76.6],[70.5,82.3],[59.2,91.5],[62.2,92.5]],"stepSeconds":[1328,1181]},
+    {"step":43,"t":"collect","quest":818,"oi":2,"name":"Crawler Mucus","primary":[[64.2,97.6],[58.1,14.5],[57.1,11],[64.5,89.5],[62.1,90.5],[67,90.8],[65.6,92.4],[63.3,93.7]],"stepSeconds":[1328,1181]},
+    {"step":65,"t":"kill","quest":837,"oi":3,"name":"Razormane Dustrunner","primary":[[42.7,41.2],[44.2,39.7]],"stepSeconds":[702,652]},
+    {"step":65,"t":"kill","quest":837,"oi":4,"name":"Razormane Battleguard","primary":[[42.7,40.5],[44.2,41.2],[44.5,38.4],[42.1,37.7]],"stepSeconds":[702,652]}
+  ]
+}

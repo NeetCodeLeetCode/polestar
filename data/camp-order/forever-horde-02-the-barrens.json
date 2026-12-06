@@ -1,0 +1,16 @@
+{
+  "guide": "forever/horde/02-the-barrens",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":21,"t":"collect","quest":869,"oi":1,"name":"Raptor Head","primary":[[54.77,23.55],[48.1,25.6]],"stepSeconds":[5015,2817]},
+    {"step":22,"t":"collect","quest":844,"oi":1,"name":"Plainstrider Beak","primary":[[53,23.7],[52.2,20.5]],"stepSeconds":[2683,1041]},
+    {"step":29,"t":"collect","quest":845,"oi":1,"name":"Zhevra Hooves","primary":[[56.3,34.4],[53.3,36.1],[54.5,38],[52.3,35.4],[52.3,37.4],[50.5,36.1],[57,21.7],[55.7,21.6],[49.3,36.3],[49.2,37.8],[58.1,20.5],[64.5,34.6],[60.7,22],[64.7,33.8],[47.8,37.4],[47.1,28.6],[52.8,18.9],[46.9,25.6],[45.8,30.4],[46.3,27.2],[52.5,17.1],[44.3,33.2],[43.6,28.4],[42.8,26.1]],"stepSeconds":[1439,1139]},
+    {"step":37,"t":"collect","quest":855,"oi":1,"name":"Centaur Bracers","primary":[[44.6,24.1],[44.5,22.6],[45.6,23.3],[43.1,23.6],[42.2,24.7],[45.7,38.1],[47.7,39.4],[48.3,40.6],[47.1,40.8],[46.44,40.8],[53.4,40.6],[53.2,42],[52.8,44.7],[55.7,43.9],[56.7,43.2],[56.4,41.9],[56.97,41.13],[47.1,38.7],[48.1,38.5],[54.7,41],[53.9,42.9],[55.3,41.3],[54.7,42.9]],"stepSeconds":[1020,895]},
+    {"step":74,"t":"collect","quest":6128,"oi":2,"name":"Kodo Horn","primary":[[54.4,45.5],[44.8,42]],"stepSeconds":[1015,812]},
+    {"step":138,"t":"collect","quest":907,"oi":1,"name":"Thunder Lizard Blood","primary":[[48.43,60.31],[49.14,61.33]],"stepSeconds":[682,521]},
+    {"step":155,"t":"kill","quest":6461,"oi":1,"name":"Deepmoss Creeper","primary":[[59.2,75],[54.6,75.8]],"stepSeconds":[1718,1130]},
+    {"step":155,"t":"kill","quest":6461,"oi":2,"name":"Deepmoss Venomspitter","primary":[[61.3,66.4],[61.6,63.6],[62.6,60.9],[61.5,58.5],[64.9,60.9],[52.1,57.5],[52,54.2],[51.8,47.3],[52.3,42.4],[48.6,44.7],[60.2,60.6],[53.2,55.4],[53.4,44.9],[48.8,47.9]],"stepSeconds":[1718,1130]},
+    {"step":157,"t":"kill","quest":1062,"oi":1,"name":"Venture Co. Logger","primary":[[66.6,45.8],[70.2,50.3],[71.2,55.9],[73.1,54]],"stepSeconds":[1108,939]},
+    {"step":157,"t":"collect","quest":1093,"oi":1,"name":"Super Reaper 6000 Blueprints","primary":[[74.3,54.5],[73.3,56.7]],"stepSeconds":[1108,939]}
+  ]
+}

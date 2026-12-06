@@ -1,0 +1,10 @@
+{
+  "guide": "forever/alliance/40-50/01-stranglethorn-vale",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":2,"t":"collect","quest":1204,"oi":1,"name":"Forked Mudrock Tongue","primary":[[61.9,30.7],[61.9,28],[62.2,24.9],[61.6,21.5],[60.3,18.2],[59.9,15.4],[63,16.4],[61.16,9.11],[62.8,5.4],[57.48,8.59],[54.4,12.55],[63.8,30.1],[63.8,19.9],[60.6,10.9],[64.5,8.1],[58.7,7]],"stepSeconds":[2151,1523]},
+    {"step":11,"t":"collect","quest":1177,"oi":1,"name":"Mirefin Head","primary":[[58.6,15.7],[57.6,15.6],[56.8,17],[57.13,21.23],[58.19,10.65],[59.8,7.7],[63,7.5]],"stepSeconds":[1941,1193]},
+    {"step":42,"t":"collect","quest":205,"oi":1,"name":"Skullsplitter Fetish","primary":[[43.6,37.2],[43.8,39.7],[48.7,37.5],[43,33.1],[46.8,30.4]],"stepSeconds":[1067,1011]},
+    {"step":55,"t":"collect","quest":209,"oi":1,"name":"Skullsplitter Tusk","primary":[[23.41,8.97]],"stepSeconds":[5410,4632]}
+  ]
+}

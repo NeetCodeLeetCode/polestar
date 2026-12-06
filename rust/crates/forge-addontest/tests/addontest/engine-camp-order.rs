@@ -42,30 +42,38 @@ end
 #[test]
 fn a_picked_goal_keeps_only_its_primary_camps_and_no_other_goal_changes() {
 	let check = r#"
-local ears, shards = find("collect", 189), find("collect", 605)
-emit({ ears = camps(ears).own, shardAlt = camps(shards).alt, applied = #Polestar.CampOrder.Applied() })"#;
+local ears, lashtail = find("collect", 189), find("kill", 195)
+local mine = false
+for _, a in ipairs(Polestar.CampOrder.Applied()) do if a.id == id then mine = true end end
+emit({ ears = camps(ears).own, otherAlt = camps(lashtail).alt, otherOwn = #camps(lashtail).own, applied = #Polestar.CampOrder.Applied(), mine = mine })"#;
 	let on = run("", check);
 	assert_eq!(on["ears"], json!(["24.6,12.7", "24.9,10.4"]), "{on}");
-	assert_eq!(on["applied"], 1, "{on}");
+	assert_eq!(on["mine"], true, "{on}");
 	let off = run("campOrder = false", check);
 	assert!(off["ears"].as_array().unwrap().len() > 2, "{off}");
 	assert_eq!(off["applied"], 0, "{off}");
-	// The shard goal shares the step and is not picked: its camps are the same either way.
-	assert_eq!(on["shardAlt"], off["shardAlt"], "{on} {off}");
+	// Lashtail Raptors are not picked: their camps are the same either way.
+	assert_eq!((&on["otherAlt"], &on["otherOwn"]), (&off["otherAlt"], &off["otherOwn"]), "{on} {off}");
 	let plus_off = run("guideOrder = false", check);
 	assert_eq!(plus_off["applied"], 0, "{plus_off}");
 }
 
 #[test]
-fn an_all_open_pick_makes_the_guides_alternative_camps_primary() {
+fn a_pick_can_make_the_guides_alternative_camps_primary() {
+	// The west tiger camps are alternatives in the guide (data/guide-fixes.json); the pick keeps some of them.
 	let check = r#"
 local tigers = camps(find("kill", 186))
-emit({ own = #tigers.own, alt = tigers.alt })"#;
+local west = false
+for _, p in ipairs(tigers.own) do if p == "30.9,14.7" then west = true end end
+local want = 0
+for _, e in ipairs(Polestar.CampOrderData[id]) do if e.key == "kill:186:1" then want = #e.primary end end
+emit({ own = #tigers.own, alt = tigers.alt, want = want, west = west })"#;
 	let on = run("", check);
-	assert_eq!(on, json!({ "own": 19, "alt": 0 }), "{on}");
+	assert_eq!(on["own"], on["want"], "{on}");
+	assert_eq!(on["west"], true, "{on}");
+	assert_eq!(on["own"].as_i64().unwrap() + on["alt"].as_i64().unwrap(), 19, "{on}");
 	let off = run("campOrder = false", check);
-	assert!(off["alt"].as_i64().unwrap() > 0, "{off}");
-	assert_eq!(off["own"].as_i64().unwrap() + off["alt"].as_i64().unwrap(), 19, "{off}");
+	assert_eq!(off["west"], false, "{off}");
 }
 
 #[test]

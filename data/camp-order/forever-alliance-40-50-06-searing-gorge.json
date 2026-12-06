@@ -1,0 +1,9 @@
+{
+  "guide": "forever/alliance/40-50/06-searing-gorge",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
+  "goals": [
+    {"step":19,"t":"collect","quest":3442,"oi":1,"name":"Heart of Flame","primary":[[52.6,47.8],[47.7,49.6]],"stepSeconds":[1708,1664]},
+    {"step":19,"t":"collect","quest":3442,"oi":2,"name":"Golem Oil","primary":[[40.8,55.9],[45.9,55.7],[50.7,38.4],[56.4,54.5],[35.6,76]],"stepSeconds":[1708,1664]},
+    {"step":28,"t":"kill","quest":7727,"oi":1,"name":"Incendosaur","primary":[[45.4,23.2],[49.5,25.3],[50.8,31.9]],"stepSeconds":[1099,1028]}
+  ]
+}

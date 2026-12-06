@@ -7,8 +7,8 @@
 //
 //   node tools/camp-order.js [--lua addon/Polestar/Core/CampOrderData.lua] [--check]
 //
-// The picks come from the camp sim with respawns (docs/BENCH.md has no camp sim yet; the pilot's tools and numbers sit
-// with each data file's "proof"). --check fails when the Lua file is out of date.
+// The picks come from the camp sim with respawns: tools/camp-sim/optimize.js picks them for every guide, and
+// tools/camp-sim/write-picks.js writes the data files. --check fails when the Lua file is out of date.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');

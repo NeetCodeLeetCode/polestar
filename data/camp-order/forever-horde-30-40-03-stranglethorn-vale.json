@@ -1,8 +1,11 @@
 {
   "guide": "forever/horde/30-40/03-stranglethorn-vale",
-  "proof": "Camp sim with respawns (calibrated on a report: 102 s a Tumbled Crystal), step cases, picks on seeds 1-6, confirmed on 51-56, tested on 101-112 at respawn 180/300/420 in calm, jungle, busy and a world where others crowd the densest camp. With the 2 minute camp release on in both arms. Each goal tries today's camps, a dense subset, every spot open and the alternatives only; the best mix of a step wins. stepSeconds: the whole step, today and with the picks. Step 32 (tiger fangs, snapjaws) was dropped: on fresh seeds 201-260 every mix is within 0.7 percent of today.",
+  "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
   "goals": [
-    { "step": 14, "t": "kill", "quest": 186, "oi": 1, "name": "Stranglethorn Tiger", "primary": "all", "stepSeconds": [1839, 1605] },
-    { "step": 19, "t": "collect", "quest": 189, "oi": 1, "name": "Bloodscalp Ear", "primary": [[24.6, 12.7], [24.9, 10.4]], "stepSeconds": [2262, 1649] }
+    {"step":14,"t":"kill","quest":186,"oi":1,"name":"Stranglethorn Tiger","primary":[[45,15],[44,13.4],[46.4,12.8],[47.7,12.4],[45.8,10],[35.2,14.6],[30.9,14.7],[30.8,9.6],[30.3,12.9],[30.2,10.9],[29.7,8.4],[28.6,9.9]],"stepSeconds":[1863,1609]},
+    {"step":14,"t":"collect","quest":213,"oi":1,"name":"Tumbled Crystal","primary":[[46.3,21.4],[46.5,19.2],[44.8,22.8],[44,20.7],[43.6,23],[44.2,17.9],[42.7,18.9],[42.5,22.7]],"stepSeconds":[1863,1609]},
+    {"step":19,"t":"collect","quest":189,"oi":1,"name":"Bloodscalp Ear","primary":[[24.6,12.7],[24.9,10.4]],"stepSeconds":[2263,1809]},
+    {"step":19,"t":"kill","quest":194,"oi":1,"name":"Stranglethorn Raptor","primary":[[26.6,16.8],[24.2,15.8]],"stepSeconds":[2263,1809]},
+    {"step":19,"t":"collect","quest":605,"oi":1,"name":"Singing Crystal Shard","primary":[[24.2,17.5],[48.7,9.3]],"stepSeconds":[2263,1809]}
   ]
 }
