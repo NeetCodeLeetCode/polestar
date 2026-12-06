@@ -183,6 +183,9 @@ Fork.Add({ id = "betterWay", group = "routing", order = 18, label = L["Say what 
 Fork.Add({ id = "landSpeed", group = "routing", order = 22, label = L["Count your speed on land in walk times"],
 	help = L["The arrow's travel planner times its walks at the speed you keep on land: cat form, travel form, an aspect or a mount. Walks it measured count that speed in full. Straight lines, which can cross water, count at most 40% faster than a plain run. Off: every walk counts a plain run."],
 	search = "speed, run speed, travel form, cat form, feline swiftness, ghost wolf, cheetah, mount, walk, fly, travel planner" })
+Fork.Add({ id = "campRelease", group = "routing", order = 23, label = L["Leave a camp that gives no progress"],
+	help = L["When a camp you fought at gives no progress for 2 minutes (longer for rare drops), the arrow moves to a fresh camp of the same goal within 400 yards. Off: the arrow waits at a camp fought at in the last 5 minutes."],
+	search = "camp, empty, dry, respawn, other players, contested, spot, kill, drop, wait, arrow" })
 Fork.Add({ id = "holdOnFlights", group = "fixes", order = 28, label = L["Hold route suggestions during a flight"],
 	help = L["While you ride a flight master's taxi, the Next stop card, Route advice and the toast for work on the way wait. A look from where you land decides if they still apply. Off: they can show in flight."],
 	search = "flight, taxi, gryphon, wind rider, fly, land, suggestion, card, toast, next stop, route advice, hold" })

@@ -4012,6 +4012,10 @@ local Spots = {
 	SETTLE = 5, -- seconds after a fight or progress the automatic picks hold
 	HOLD = 30, -- seconds a spot the arrow moved to is kept against the automatic picks (Spots.holds)
 	HOLD_MOVE = 120, -- yards the player may walk from where the arrow moved before the hold lets go
+	RELEASE = 400, -- yards: a held camp with no progress lets go only to a fresh spot this near (Own.campRelease)
+	RELEASE_MIN = 120, -- seconds with no progress before a held camp lets go, at least (Own.releaseSeconds)
+	RELEASE_UNITS = 3, -- units of the goal's work (a kill over its best drop chance) before it lets go
+	releasePer = setmetatable({}, { __mode = "k" }), -- goal -> { level, seconds } (Own.releaseSeconds)
 	moved = setmetatable({}, { __mode = "k" }), -- goal -> { time, continent, x, y }: the arrow's last move to another of its spots
 	lastWork = -1e9, -- GetTime() of the last work noted (none yet: long ago)
 	world = setmetatable({}, { __mode = "k" }), -- spot -> { c, wx, wy } | false
@@ -4963,6 +4967,9 @@ function Spots.repick(goal, c, px, py, moveOn)
 	-- against it, unless it is over the cap: comparing that missing key raised
 	-- "attempt to compare nil with number" on every poll (#1753).
 	local stale = best == nil
+	-- A camp let go for want of progress (Own.campRelease) moves only to a fresh spot within Spots.RELEASE yards: the
+	-- camp sim lost time where the next fresh spot lay farther (a lone spot past a camp of four, Winterspring).
+	if moveOn == "dry" and (stale or bestKey > Spots.RELEASE) then return false, stale end
 	best = best or old
 	local new = cur
 	-- The current spot is no longer fresh (visited, or the ground worked lately: a fight of any kind there counts for
@@ -4979,7 +4986,8 @@ function Spots.repick(goal, c, px, py, moveOn)
 	-- The routing report says why the arrow moved to another spot of the same goal.
 	local AL = cur and ns.Nav and ns.Nav.ArrowLog
 	if AL then
-		AL.Because(moveOn and "the spot was searched: on to the goal's next spot"
+		AL.Because(moveOn == "dry" and "no progress at this camp for a while: on to a camp nearby"
+			or moveOn and "the spot was searched: on to the goal's next spot"
 			or curWorn and "the spot was visited or fought on lately: on to the goal's next spot"
 			or "a nearer spot of the same goal, from where you stand")
 	end
@@ -9624,6 +9632,67 @@ function Own.workedNear(goal, place, now, inside)
 	return latest
 end
 
+-- The work done on step s's goals, one number (Own.workSign summed): any progress on the step changes it.
+function Own.stepSign(s)
+	local step = guide and guide.steps[s]
+	local sum = 0
+	for g, goal in ipairs(step and step.goals or NONE) do
+		sum = sum + Own.workSign(s, g, goal)
+	end
+	return sum
+end
+
+-- Seconds a field goal may go with no progress at a held camp before the camp lets go: Spots.RELEASE_UNITS units
+-- of its work, each a kill (Lookup.KillSeconds at the goal's level) over the best drop chance of its item (QuestDB's
+-- droppers), at least Spots.RELEASE_MIN. Bloody Bone Necklaces (17 percent) wait about 12 minutes, a kill 2 minutes.
+function Own.releaseSeconds(goal)
+	local level = player and player.level or 1
+	local d = Spots.releasePer[goal]
+	if d and d.level == level then return d.seconds end
+	local Lk = ns.Lookup
+	local per = Lk and Lk.KillSeconds and Lk.KillSeconds(tonumber(goal.lvl), level) or 40
+	local chance = 100
+	if goal.t == "collect" and goal.item then
+		local Q = ns.QuestDB
+		local item = Q and Q.GetItem and Q.GetItem(goal.item)
+		local best
+		for _, src in ipairs(item and item.droppers or NONE) do
+			if src.chance and src.chance > 0 and (not best or src.chance > best) then best = src.chance end
+		end
+		if best then chance = math.min(100, best) end
+	end
+	local seconds = math.max(Spots.RELEASE_MIN, Spots.RELEASE_UNITS * per * 100 / chance)
+	Spots.releasePer[goal] = { level = level, seconds = seconds }
+	return seconds
+end
+
+-- Whether the camp the dwell counts at (st, Own.dwelt) is held by worked ground with no progress on goal for
+-- Own.releaseSeconds (switch fork.campRelease), on it or on any goal of the step. The hold on worked ground waits for a cleared camp to respawn; a camp
+-- other players keep empty never pays that wait (the routing report of 2026-12-06: ten minutes at the east tiger camp
+-- with no tiger, one Singing Crystal Shard in fourteen minutes in the north). Fights with other mobs do not stop the
+-- clock: they hold the camp, they bring no progress.
+function Own.campDry(st, goal, place, now)
+	if place == goal or not goal.spots or Spots.exact(goal) then return false end
+	if not (ns.Fork and ns.Fork.On("campRelease")) then return false end
+	if now - (st.dry or now) < Own.releaseSeconds(goal) then return false end
+	return Own.workedNear(goal, place, now) ~= nil
+end
+
+-- Lets go of the arrow's held camp of goal for a fresh spot within Spots.RELEASE yards (Spots.repick, "dry"); the
+-- camp counts as left (Spots.isLeft): a fight or progress inside it brings it back. -> true when the arrow moved.
+-- The camp sim with respawns (1,895 kill and loot goals in 125 guides, a player who sees 150 yd, calibrated on the
+-- report's 102 s a Tumbled Crystal): 10 percent less time at camps (6.7 to 15 percent over sight 100 to 200 yd and
+-- respawn 3 to 7 minutes), 10 s saved for each second lost; 4.5 percent of goals take over 5 percent longer.
+function Own.campRelease(goal, c, px, py)
+	local place = Spots.chosen[goal]
+	if not place then return false end
+	if not Spots.repick(goal, c, px, py, "dry") then return false end
+	local now = GetTime()
+	Spots.left[place], Spots.seen[place] = now, now
+	Spots.stay[goal] = nil
+	return true
+end
+
 -- Whether the player is channelling a spell (Fishing, a channelled cast).
 function Own.channelling()
 	return UnitChannelInfo ~= nil and UnitChannelInfo("player") ~= nil
@@ -9657,17 +9726,28 @@ function Own.dwelt(s, g, goal, c, px, py, idle)
 	end
 	local now, sign = GetTime(), Own.workSign(s, g, goal)
 	if not st then
-		Spots.stay[goal] = { place = place, since = now, sign = sign, x = px, y = py }
+		Spots.stay[goal] = { place = place, since = now, sign = sign, x = px, y = py, dry = now, stepSign = Own.stepSign(s) }
 		return false
 	end
 	if st.place ~= place then
-		st.place, st.since, st.sign, st.x, st.y = place, now, sign, px, py
+		st.place, st.since, st.sign, st.x, st.y, st.dry, st.stepSign = place, now, sign, px, py, now, Own.stepSign(s)
 		return false
+	end
+	-- Progress on any goal of the step restarts the release clock (Own.campDry): a camp where the player works the
+	-- step's other goal (raptors among the panthers) is not dry. The camp sim: 43 slower steps of 1,116, not 72.
+	if not idle then
+		local ss = Own.stepSign(s)
+		if ss ~= st.stepSign then st.dry, st.stepSign = now, ss end
 	end
 	if Own.fighting() or Own.channelling() or st.sign ~= sign then
 		Spots.noteWork(c, px, py, now)
 		st.since, st.sign = now, sign
 		return false
+	end
+	-- A held camp with no progress for a while: the caller may let it go (Own.campRelease). Asked again after as long.
+	if not idle and Own.campDry(st, goal, place, now) then
+		st.dry = now
+		return false, true
 	end
 	-- Near it, not in it yet: the count starts on arrival. Walking on (more
 	-- than Spots.STILL yards from where the count started): it starts again,
@@ -11660,9 +11740,14 @@ local function checkArrival()
 			Own.orderRelease(true)
 		end
 		if r then hit = true end
-	elseif wg and (Own.isField(wg) or Own.isSearch(wg)) and Own.dwelt(current, waypoint.goalIndex, wg, c, px, py) then
-		if wg.spots then Spots.repick(wg, c, px, py, "dwell") end
-		hit = true
+	elseif wg and (Own.isField(wg) or Own.isSearch(wg)) then
+		local dwelt, dry = Own.dwelt(current, waypoint.goalIndex, wg, c, px, py)
+		if dwelt then
+			if wg.spots then Spots.repick(wg, c, px, py, "dwell") end
+			hit = true
+		elseif dry and Own.campRelease(wg, c, px, py) then
+			hit = true
+		end
 	end
 	local sg = Spots.waypointGoal()
 	if sg and Spots.repick(sg, c, px, py) then hit = true end

@@ -44,6 +44,7 @@ return {
 		-- The panel's name: "On the way" with the switch on, "While you're here" with it off (UI/OnTheWayList.lua).
 		["fork.onTheWayList"] = { probe = function() return Polestar.UI.WayLabel() end },
 		["fork.betterWay"] = { probe = on("betterWay") },
+		["fork.campRelease"] = { probe = on("campRelease") },
 		["fork.landSpeed"] = { probe = on("landSpeed") },
 		["fork.liveOrder"] = { probe = on("liveOrder") },
 		["fork.deathskipCap"] = { with = { ["behavior.deathskips"] = true }, probe = function()
