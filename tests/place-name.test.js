@@ -29,6 +29,21 @@ emit({ n1, xy1, UI.PlaceLocation(cave), n2, xy2, UI.PlaceLocation(zone), (UI.Pla
 	assert.deepEqual(out, ['Maraudon, outside the instance', false, 'Maraudon, outside the instance', 'Desolace', true, 'Desolace  29.0, 62.0', 'Kalimdor']);
 });
 
+// Work inside a dungeon (`within`, set where a quest step places an NPC or object at the dungeon's way in) is named
+// by the dungeon, never by the zone the door stands in (Onyxia's attunement: Warlord's Command's work in Lower
+// Blackrock Spire read "Searing Gorge"), and its Location line leaves out the door's coordinates.
+test('a place within a dungeon is named by the dungeon, not the zone its door stands in', () => {
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], login: true, script: `
+stub.world.addMap(1427, { name = "Searing Gorge", c = 0, left = 1000, right = -1000, top = 1000, bottom = -1000 })
+local UI = Polestar.UI
+local door = { map = 1427, x = 41.5, y = 38.5, within = "Lower Blackrock Spire" }
+local plain = { map = 1427, x = 41.5, y = 38.5 }
+local n1, xy1 = UI.PlaceName(door)
+local n2, xy2 = UI.PlaceName(plain)
+emit({ n1, xy1, UI.PlaceLocation(door), n2, xy2, UI.PlaceLocation(plain) })` }).emitted;
+	assert.deepEqual(out, ['Lower Blackrock Spire', false, 'Lower Blackrock Spire', 'Searing Gorge', true, 'Searing Gorge  41.5, 38.5']);
+});
+
 // The real pages (needs the built Codex; skipped without it), with the client's own map tree and bounds (its
 // WorldMapArea for the continents and the entrances' zones, as the game answers C_Map): Techbot outside Gnomeregan,
 // Maraudon's outer caves and the Deadmines' outer mine are named by their dungeon, never by the continent.

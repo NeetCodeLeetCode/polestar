@@ -206,12 +206,14 @@ local function endPoint(e)
 end
 
 -- The entrance of the instance instance key `key` names, as a point
--- { map, x, y, f, name = instance name } | nil.
+-- { map, x, y, f, name = instance name, key = the instance's key } | nil.
+-- `key` marks the point as an instance's way in: Lookup's quest step reads
+-- it to say which goals are inside the dungeon and to put its way in before them.
 local function entranceOf(key)
 	local inst = key and Dungeons.Get(key)
 	local e = inst and inst.entrance
 	if not located(e) then return nil end
-	return { map = e.map, x = e.x, y = e.y, f = e.f, name = inst.name }
+	return { map = e.map, x = e.x, y = e.y, f = e.f, name = inst.name, key = key }
 end
 
 -- Dungeons.InsideEntrance(kind, id) -> point | nil: where an NPC or object
@@ -390,7 +392,7 @@ function Dungeons.AttuneGuide(key, id)
 	for _, si in ipairs(order) do
 		local stop = stops[si]
 		extras((stop.index or 1) - 1)
-		local step = Lk.QuestStep(stop.rec, stop.inP or from, { inside = inside, needed = true })
+		local step = Lk.QuestStep(stop.rec, stop.inP or from, { inside = inside, needed = true, enter = true })
 		local s = stop.index and st.steps[stop.index].step
 		if s and s.accept then
 			-- The chain ends at this accept: the quest hands over the item and takes it back if it is
