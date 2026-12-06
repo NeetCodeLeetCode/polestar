@@ -338,11 +338,14 @@ Theme.Shifted = shifted
 -- the dungeon violet (second opinion, 2026-12-03). A route colour with no hue (grey, white) is never near. It makes the
 -- `detour` token, which Course.Look, the arrow, the maps and the window all read.
 --   Theme.HueGap(c, from) -> degrees | nil         the signed OKLab hue gap, nil when either colour has no hue
+--   Theme.Chroma(c) -> number                      the OKLab chroma (vividness)
 --   Theme.DetourFor(c, route, ground) -> { r, g, b, a }   the On the way colour for pink `c` against the route colour, popping on the ground
 Theme.DETOUR_CHOOSE = 60 -- the pink is kept at least this many degrees of hue from the route colour
-Theme.DETOUR_ALT_HUE = -150 -- OKLab degrees: cyan
-Theme.DETOUR_MIN_CHROMA = 0.10 -- the colour is never duller than this (OKLab chroma; the house pink is 0.11)
+Theme.DETOUR_ALT_HUE = -135 -- OKLab degrees: sky blue, 69 degrees from the success green (cyan at -150 was 54)
+Theme.DETOUR_MIN_CHROMA = 0.16 -- the colour is never duller than this (OKLab chroma; the old pastel pink was 0.13)
 Theme.DETOUR_CONTRAST = 4.5 -- and at least this contrast on the window's ground
+Theme.DETOUR_REACH = 0.15 -- the lightness moves at most this far (OKLab) to be vivid and legible
+Theme.DETOUR_FLOOR_CHROMA = 0.09 -- where the gamut allows no more, the chroma steps down to this and no lower
 Theme.HUE_MIN_CHROMA = 0.04 -- a route colour with less chroma has no hue to be near
 
 function Theme.HueGap(c, from)
@@ -352,26 +355,77 @@ function Theme.HueGap(c, from)
 	return ((math.atan2(b, a) - math.atan2(fb, fa)) * 180 / math.pi + 180) % 360 - 180
 end
 
+-- (A block of its own: the main chunk keeps its spare local slots.)
+do
+-- The colour `L, chroma, hue` as sRGB when it sits inside the gamut (every channel within a hair of 0..1), else nil.
+local function inGamut(L, chroma, hue)
+	local l = (L + 0.3963377774 * chroma * math.cos(hue) + 0.2158037573 * chroma * math.sin(hue)) ^ 3
+	local m = (L - 0.1055613458 * chroma * math.cos(hue) - 0.0638541728 * chroma * math.sin(hue)) ^ 3
+	local s = (L - 0.0894841775 * chroma * math.cos(hue) - 1.291485548 * chroma * math.sin(hue)) ^ 3
+	local lin = { 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+		-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+		-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s }
+	for i = 1, 3 do if lin[i] < -0.002 or lin[i] > 1.002 then return false end end
+	return true
+end
+
+-- The lightness nearest `L` (within Theme.DETOUR_REACH) at which the colour has `chroma` inside the gamut and is
+-- Theme.DETOUR_CONTRAST:1 on `ground` (no ground: nearest in the gamut). nil when no lightness does.
+local function popLightness(L, chroma, hue, ground)
+	for i = 0, math.floor(Theme.DETOUR_REACH / 0.01) do
+		for _, sign in ipairs({ -1, 1 }) do
+			local try = L + sign * i * 0.01
+			if try > 0.05 and try < 0.98 and inGamut(try, chroma, hue) then
+				if not ground then return try end
+				local r, g, bb = fromLab(try, chroma * math.cos(hue), chroma * math.sin(hue))
+				if Theme.Contrast({ r, g, bb }, ground) >= Theme.DETOUR_CONTRAST then return try end
+			end
+		end
+	end
+end
+
+-- The OKLab chroma of `c` (how vivid it is; 0 is grey).
+function Theme.Chroma(c)
+	local _, a, b = toLab(c[1], c[2], c[3])
+	return math.sqrt(a * a + b * b)
+end
+
 function Theme.DetourFor(c, route, ground)
 	local L, a, b = toLab(c[1], c[2], c[3])
 	local chroma = math.sqrt(a * a + b * b)
 	local hue, moved = math.atan2(b, a), false
 	local gap = Theme.HueGap(c, route)
 	if gap and math.abs(gap) < Theme.DETOUR_CHOOSE then hue, moved = Theme.DETOUR_ALT_HUE * math.pi / 180, true end
-	-- It pops: a skin's muted pink (Umbra's) is lifted to a chroma floor, and the colour is moved in lightness until it is
-	-- Theme.DETOUR_CONTRAST:1 on the ground (a light or mid-grey ground included: whichever of lighter or darker can reach it).
-	if chroma < Theme.DETOUR_MIN_CHROMA then chroma, moved = Theme.DETOUR_MIN_CHROMA, true end
-	local r, g, bb = fromLab(L, chroma * math.cos(hue), chroma * math.sin(hue))
-	if ground then
+	-- It pops: a pastel or muted colour is lifted to a chroma floor, and the lightness moves the least it must for the
+	-- colour to be both inside the gamut at that chroma and Theme.DETOUR_CONTRAST:1 on the ground (a light or mid-grey
+	-- ground included: whichever of lighter or darker is nearer). A saturated colour in a lighter shade is a pastel. Where
+	-- the gamut has no room at that chroma near this lightness (a dark teal on paper), the chroma steps down, never below
+	-- Theme.DETOUR_FLOOR_CHROMA.
+	local want = math.max(chroma, Theme.DETOUR_MIN_CHROMA)
+	local out, outChroma
+	for k = 0, 20 do
+		local try = want - k * 0.01
+		if try < Theme.DETOUR_FLOOR_CHROMA then break end
+		local pop = popLightness(L, try, hue, ground)
+		if pop then out, outChroma = pop, try break end
+	end
+	if out then
+		if outChroma ~= chroma or math.abs(out - L) > 1e-6 then moved = true end
+		L, chroma = out, outChroma
+	elseif ground then
+		-- Nothing is both vivid and legible here: the lightness moves until legible, the gamut clipping the colour.
+		chroma = math.max(chroma, Theme.DETOUR_FLOOR_CHROMA)
 		local step = Theme.Luminance(ground[1], ground[2], ground[3]) < 0.18 and 0.03 or -0.03
 		for _ = 1, 30 do
+			local r, g, bb = fromLab(L, chroma * math.cos(hue), chroma * math.sin(hue))
 			if Theme.Contrast({ r, g, bb }, ground) >= Theme.DETOUR_CONTRAST then break end
 			L, moved = L + step, true
-			r, g, bb = fromLab(L, chroma * math.cos(hue), chroma * math.sin(hue))
 		end
 	end
 	if not moved then return c end
+	local r, g, bb = fromLab(L, chroma * math.cos(hue), chroma * math.sin(hue))
 	return { r, g, bb, c[4] or 1 }
+end
 end
 
 -- A text colour taken all the way to the light end (white on a dark look,

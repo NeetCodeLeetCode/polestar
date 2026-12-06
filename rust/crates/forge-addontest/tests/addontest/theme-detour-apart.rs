@@ -9,14 +9,24 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const MIN_DEGREES: f64 = 55.0;
+// The colour pops: vivid (OKLab chroma) on a dark ground, never dull anywhere (a dark teal on Vellum's paper is held by
+// the gamut), apart from the other colours the window uses to say something.
+const MIN_CHROMA_DARK: f64 = 0.13; // the sky-blue alternate is held by the gamut at 0.14; the pink reaches 0.16
+const MIN_CHROMA_ANY: f64 = 0.075;
+const MIN_FROM_SUCCESS: f64 = 60.0;
+const MIN_FROM_WARNING: f64 = 50.0;
+const MIN_FROM_DUNGEON: f64 = 40.0;
 
 const HELPERS: &str = r#"
 local T = Polestar.Theme
 -- One case: what the pink and the route colour are, and the hue gap between them.
 local function case(label)
 	local pink, route = { T.Color("detour") }, { T.Color("arrow") }
+	local function gapTo(token) local g = T.HueGap(pink, { T.Color(token) }) return g and math.abs(g) or false end
 	return { at = label, gap = T.HueGap(pink, route) or false, pink = pink, faction = { T.Color("faction") },
-		contrast = T.Contrast(pink, { T.Color("bg") }) }
+		contrast = T.Contrast(pink, { T.Color("bg") }), panelContrast = T.Contrast(pink, { T.Color("panel") }),
+		chroma = T.Chroma(pink), dark = T.Luminance(T.Color("bg")) < 0.18,
+		success = gapTo("success"), warning = gapTo("warning"), dungeon = gapTo("dungeon") }
 end
 "#;
 
@@ -35,6 +45,17 @@ fn assert_apart(cases: &[Value]) {
 	assert!(!cases.is_empty());
 	for c in cases {
 		assert!(c["contrast"].as_f64().unwrap() >= 4.5, "{}: the colour needs 4.5:1 on the ground: {c}", c["at"]);
+		assert!(c["panelContrast"].as_f64().unwrap() >= 4.5, "{}: and 4.5:1 on the panel: {c}", c["at"]);
+		let chroma = c["chroma"].as_f64().unwrap();
+		assert!(chroma >= MIN_CHROMA_ANY, "{}: the colour is dull ({chroma:.3}): {c}", c["at"]);
+		if c["dark"] == json!(true) {
+			assert!(chroma >= MIN_CHROMA_DARK, "{}: on a dark ground the colour needs chroma {MIN_CHROMA_DARK}, has {chroma:.3}: {c}", c["at"]);
+		}
+		for (key, min) in [("success", MIN_FROM_SUCCESS), ("warning", MIN_FROM_WARNING), ("dungeon", MIN_FROM_DUNGEON)] {
+			if let Some(gap) = c[key].as_f64() {
+				assert!(gap >= min, "{}: the colour is only {gap:.0} degrees from the {key} colour: {c}", c["at"]);
+			}
+		}
 		if let Some(gap) = c["gap"].as_f64() {
 			assert!(gap.abs() >= MIN_DEGREES, "{}: the pink is only {gap:.0} degrees from the route colour: {c}", c["at"]);
 		}
@@ -94,8 +115,8 @@ emit(cases)"#);
 	assert_ne!(by("class accent PALADIN")["pink"], by("class accent PALADIN")["faction"], "the Paladin's pink accent moved the pink: {cases:?}");
 	let paladin = by("class accent PALADIN")["pink"].as_array().unwrap();
 	assert!(paladin[2].as_f64().unwrap() > paladin[0].as_f64().unwrap(), "cyan against the pink Paladin accent: {paladin:?}");
-	assert_eq!(by("class accent HUNTER")["pink"], by("class accent HUNTER")["faction"], "a green accent leaves the house pink alone");
-	assert_eq!(by("default")["pink"], by("default")["faction"], "and so does the gold default");
+	assert_eq!(by("class accent HUNTER")["pink"], by("default")["pink"], "a green accent leaves the On the way pink alone");
+	assert!(by("default")["chroma"].as_f64().unwrap() >= 0.15, "the default pink is vivid, not the pastel house pink");
 }
 
 // The rule itself: far apart is left alone, near turns to cyan (a hue well away from the pink), a colour with no hue is
@@ -104,7 +125,8 @@ emit(cases)"#);
 fn the_rule_turns_a_near_pink_to_cyan_and_leaves_the_rest() {
 	let out = run(r#"
 local pink = { 0.97, 0.6, 0.79, 1 }
-local same = function(a, b) return math.abs(a[1] - b[1]) + math.abs(a[2] - b[2]) + math.abs(a[3] - b[3]) < 1e-6 end
+-- Left alone means the same hue (a lifted chroma is not a move away).
+local same = function(a, b) return math.abs(T.HueGap(a, b)) < 3 end
 local gold, grey, rose = { 0.9, 0.73, 0.4 }, { 0.5, 0.5, 0.5 }, { 1, 0.48, 0.66 }
 local moved = T.DetourFor(pink, rose)
 emit({ gold = same(T.DetourFor(pink, gold), pink), grey = same(T.DetourFor(pink, grey), pink),
