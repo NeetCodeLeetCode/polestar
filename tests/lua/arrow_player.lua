@@ -403,22 +403,23 @@ function ARROW.run(o)
 		-- An observer of every tick (realworld.rs samples the scenario kit's frames): the clock and what the second was.
 		if ARROW.onTick then ARROW.onTick(now, b) end
 	end
-	-- The kill XP of the work being done (act): it comes as the work ends, not as it starts, so a run cut while the
-	-- player still works (o.seconds) does not count it.
+	-- The kill XP of the work being done (act): it comes kill by kill as the work's seconds pass, not all as it starts,
+	-- so a run cut while the player still works (o.seconds) counts only the kills done by then (the rest is m.xpCut).
 	local owed
 	local function spend(secs, kind, bucket)
 		m[kind or "work"] = m[kind or "work"] + secs
+		local x, paid = owed or 0, 0
+		owed = nil
 		local left = secs
 		while left > 0 do
 			local s = math.min(left, 5)
 			tick(s, bucket or kind)
 			left = left - s
+			local due = secs > 0 and math.floor(x * (secs - left) / secs) - paid or 0
+			if due > 0 and now <= limit then gain(due) paid = paid + due end
 		end
-		if owed then
-			local x = owed
-			owed = nil
-			if now <= limit then gain(x) else m.xpCut = (m.xpCut or 0) + x end
-		end
+		if now <= limit and x > paid then gain(x - paid) paid = x end
+		if x > paid then m.xpCut = (m.xpCut or 0) + x - paid end
 	end
 
 	-- The Hearthstone, the travel spells and the flight paths the character has, as the travel planner reads them: the
@@ -1072,10 +1073,11 @@ function ARROW.run(o)
 				end
 			end
 		end
-		-- Progress: XP, a hand-in, a step, or 300 yards walked. Nothing of these for a long time is stuck (a long walk is
-		-- not; an arrow that sends the player back and forth is the reversals count).
+		-- Progress: XP, a kill, a hand-in, a step, or 300 yards walked. Nothing of these for a long time is stuck (a long
+		-- walk is not; an arrow that sends the player back and forth is the reversals count). Kills count on their own:
+		-- the kill XP of a long work comes as it ends (spend), after the run's end when the run is cut during it.
 		-- Walking back and forth between two goals (reversals) is no progress, however far it walks.
-		local real = m.xp .. ":" .. m.handins .. ":" .. tostring(E.GetStepIndex()) .. ":" .. tostring(E.GetGuide() and E.GetGuide().id)
+		local real = m.xp .. ":" .. m.kills .. ":" .. m.handins .. ":" .. tostring(E.GetStepIndex()) .. ":" .. tostring(E.GetGuide() and E.GetGuide().id)
 		if real ~= realKey then realKey, revAt = real, m.reversals end
 		-- A ride the planner led (a flight, a boat, the Hearthstone with the wait for its cooldown) is progress too: the clock
 		-- of a long one runs in one go.
