@@ -66,3 +66,13 @@ Polestar.UI.RoutingReport.Clear()`);
 	assert.ok(!report.after.some((l) => l.startsWith('Last line taken: ')), 'Clear routing report forgets it');
 	assert.ok(report.after.some((l) => l.startsWith('On the way: ')), 'the live lines stay');
 });
+
+test('a row the arrow rests says it rests, not that it was not weighed (the Stranglethorn report of 2026-12-05, quest 605)', () => {
+	const rows = `E.GetWhileHereList = function() return { { quest = 605, step = 12, index = 1, here = "work", yards = 280 } } end
+LINES = Polestar.UI.RoutingReport.Lines()`;
+	const rested = report(`${rows.replace('LINES', 'E.RowRests = function() return true end\nLINES')}`);
+	const row = rested.find((l) => l.startsWith('  quest 605 (work)'));
+	assert.ok(row && row.includes('it rests, and comes back on a later leg'), rested.join('\n'));
+	const plain = report(`${rows.replace('LINES', 'E.RowRests = function() return false end\nLINES')}`);
+	assert.ok(plain.find((l) => l.startsWith('  quest 605 (work)')).includes('did not weigh this line in its last poll (a kind it does not take)'), plain.join('\n'));
+});

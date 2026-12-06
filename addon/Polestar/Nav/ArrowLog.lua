@@ -90,7 +90,13 @@ local function key(d)
 end
 
 local function reasonNow(t, source)
-	if because.text and because.at and t - because.at <= AL.REASON_SECS then return because.text end
+	-- A reason is for the one entry written next: it is spent when an entry takes it (the report of 2026-12-05 read "a nearer
+	-- spot of the same goal" on the line the arrow took in the same second).
+	if because.text and because.at and t - because.at <= AL.REASON_SECS then
+		local text = because.text
+		because.at, because.text = nil, nil
+		return text
+	end
 	if source == "objective" then
 		local E = engine()
 		local st = E and E.RoutingState and E.RoutingState()

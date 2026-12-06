@@ -111,7 +111,10 @@ local function arrowWords(v, a)
 			return "the arrow is not on it: " .. why
 		end
 	end
-	return "the arrow is not on it: it did not weigh this line in its last poll (a kind it does not take, or a line it rests)"
+	-- A line the Course rests (you walked past it, or let it go) is not weighed until its rest ends.
+	local E = ns.Engine
+	if E and E.RowRests and E.RowRests(v) then return "the arrow is not on it: it rests, and comes back on a later leg that passes near it" end
+	return "the arrow is not on it: it did not weigh this line in its last poll (a kind it does not take)"
 end
 
 local function rowsSection(add)

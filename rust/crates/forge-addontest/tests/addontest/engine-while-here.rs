@@ -163,7 +163,8 @@ fn a_carried_quests_camp_two_levels_up_is_not_offered_one_level_up_is_whatever_t
 	let spots = "spots = { { x = 52.0, y = 35.1, r = 15, n = 3 }, { x = 53.0, y = 36.0, r = 10, n = 2 } }";
 	let row = |edits: &[(&str, &str)]| {
 		let guide = edits.iter().fold(GUIDE.replace("ESCORT", ""), |g, (from, to)| g.replace(from, to));
-		let out = run_guide(&guide, "test/here", "emit(cands())");
+		// No candle in the bags yet: work the player has not begun (a started objective has no level limit, below).
+		let out = run_guide(&guide, "test/here", r#"w.progress(60, 1, 0); stub.fire("QUEST_LOG_UPDATE"); flush(); emit(cands())"#);
 		out[0].as_str().unwrap().split(' ').map(str::to_owned).collect::<Vec<_>>()
 	};
 	let has = |rows: &[String], step: &str| rows.iter().any(|r| r.starts_with(step));
@@ -174,11 +175,47 @@ fn a_carried_quests_camp_two_levels_up_is_not_offered_one_level_up_is_whatever_t
 	// A spot's own level counts for that spot: both spawn areas 2 over, none; one of them 1 over, the line.
 	let candles = |a: &str, b: &str| row(&[(spots, &format!("spots = {{ {{ x = 52.0, y = 35.1, r = 15, n = 3, lvl = {a} }}, {{ x = 53.0, y = 36.0, r = 10, n = 2, lvl = {b} }} }}"))]);
 	assert!(!has(&candles("7", "7"), "3:"), "both candle spots 2 over: no line: {:?}", candles("7", "7"));
-	assert!(has(&candles("7", "6"), "3:1:work:2"), "one candle spot 1 over: the line: {:?}", candles("7", "6"));
+	assert!(has(&candles("7", "6"), "3:1:work:3"), "one candle spot 1 over: the line: {:?}", candles("7", "6"));
+	// One candle already in the bags (the world's 1 of 3): the player began it, so both camps 2 over are a line.
+	let begun = run_guide(
+		&GUIDE.replace("ESCORT", "").replace(spots, "spots = { { x = 52.0, y = 35.1, r = 15, n = 3, lvl = 7 }, { x = 53.0, y = 36.0, r = 10, n = 2, lvl = 7 } }"),
+		"test/here",
+		"emit(cands())",
+	);
+	assert!(begun[0].as_str().unwrap().contains("3:1:work:2"), "a begun objective is no level's business: {begun:?}");
 	// The pick-up of a quest 2 over stays a line (the quest's level alone makes no camp dangerous); 3 over does not.
 	let accept = |qlvl: &str| row(&[("qlvl = 9, map = 1429, x = 47.5, y = 35.5", &format!("qlvl = {qlvl}, map = 1429, x = 47.5, y = 35.5"))]);
 	assert!(has(&accept("7"), "5:1:take"), "a pick-up 2 over: the line: {:?}", accept("7"));
 	assert!(!has(&accept("8"), "5:"), "a pick-up 3 over: no line: {:?}", accept("8"));
+}
+
+// The level rule sends the player to a camp; it does not take work back that the player began. Ogres of level 7 stand
+// 2 over a level 5 player: no line before a kill, a line once one is dead, in the candidates and in the shown rows
+// (the nearest camp is measured by the same rule: Own.hereReach). A Lashtail Raptor (35 to 36) at level 34 played so
+// in Stranglethorn: the player killed raptors and the list never named the quest.
+#[test]
+fn a_camp_two_levels_up_is_no_line_until_the_player_kills_there_then_the_started_work_shows() {
+	let ogres = GUIDE.replace("ESCORT", "").replace("oi = 1, lvl = 9,", "oi = 1, lvl = 7, count = 5,");
+	let out = run_guide(
+		&ogres,
+		"test/here",
+		r#"
+		w.onQuest(51, { { text = "Ogre slain: 0/5", type = "monster", required = 5, fulfilled = 0 } }, "Ogres")
+		stub.fire("QUEST_LOG_UPDATE"); flush()
+		at(47.5, 35.3)
+		emit({ cands(), lines() })
+		w.progress(51, 1, 2); stub.fire("QUEST_LOG_UPDATE"); flush(); at(47.5, 35.3)
+		emit({ cands(), lines() })
+		w.level = 6; stub.fire("PLAYER_LEVEL_UP", 6); flush(); at(47.5, 35.2)
+		emit({ cands(), lines() })
+	"#,
+	);
+	let text = |v: &Value, i: usize| v[i].as_str().unwrap().to_owned();
+	assert!(!text(&out[0], 0).contains("7:1:work"), "no kill yet, ogres 2 over: no line: {:?}", out[0]);
+	assert!(!text(&out[0], 1).contains("7:"), "no kill yet: not shown: {:?}", out[0]);
+	assert!(text(&out[1], 0).contains("7:1:work:3"), "two ogres dead: the started work is a candidate: {:?}", out[1]);
+	assert!(text(&out[1], 1).starts_with("7:1:") || text(&out[1], 1).contains(" 7:1:"), "two ogres dead: shown: {:?}", out[1]);
+	assert!(text(&out[2], 0).contains("7:1:work:3"), "level 6, 1 over: the line as ever: {:?}", out[2]);
 }
 
 // A guide that leaves Elwynn and comes back: 1 (live) the wolves far off at 60,60 · 2 candles as you go (an along

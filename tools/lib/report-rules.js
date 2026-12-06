@@ -199,6 +199,31 @@ const RULES = {
 		return out;
 	},
 
+	// A quest the player is killing for (a progress line in the quest timeline) and still holds open is named by the report:
+	// a Shared work row or an On the way row. The user's report of 2026-12-05 (Stranglethorn, Lashtail Raptors for quest
+	// 568, three kills made) listed neither: the row limit cut it and the level rule held its line back. Reports of a build
+	// before the Shared work part are skipped. docs/SCENARIOS.md.
+	'started-work-is-named': (r) => {
+		const lines = (r.lines || []).map((l) => l.trim());
+		if (!lines.some((l) => /^Shared work:/.test(l))) return [];
+		const log = lines.find((l) => /^Quest log \d+\/\d+:/.test(l)) || '';
+		const open = new Set([...log.matchAll(/(?:^|[ :,])(\d+) \d+\/\d+/g)].map((m) => Number(m[1])));
+		const named = new Set();
+		for (const l of lines) {
+			const m = /^quest (\d+) (?:objective \d+|\(work\))/.exec(l);
+			if (m) named.add(Number(m[1]));
+		}
+		const out = [];
+		const seen = new Set();
+		for (const l of lines) {
+			const m = /^(\d\d:\d\d:\d\d) .*· progress · quest (\d+) ·/.exec(l);
+			if (!m || seen.has(m[2]) || !open.has(Number(m[2])) || named.has(Number(m[2]))) continue;
+			seen.add(m[2]);
+			out.push({ at: m[1], msg: `quest ${m[2]} shows kill or item progress and is still open, and no Shared work or On the way row names it` });
+		}
+		return out;
+	},
+
 	// Auto-accept left a quest at the giver a Next stop trip had just led the arrow to: "no accept here". A trip to a
 	// giver comes for that giver's quests, so auto-accept takes them (the report of 2026-12-04: Next stop led to Nogg
 	// for Rig Wars and the window was left five times). The shared accept allow list, Core/AcceptAllow.lua.

@@ -317,9 +317,12 @@ fn an_escort_on_the_live_step_holds_every_line() {
 }
 
 #[test]
-fn mobs_above_the_players_level_are_not_taken() {
-	let out = run(&guide("", &format!("{ON_THE_WAY}, lvl = 9"), ""), ON, r#"at(47.6, 62); at(47.6, 62); stub.advance(2); emit(wp())"#);
-	assert_eq!(out, vec![json!("1:1")]);
+fn mobs_above_the_players_level_are_not_taken_until_the_player_has_killed_there() {
+	// The world's 8 of 10 vermin are kills already made: no level limit then (Own.hereReach). With none made, the limit holds.
+	let fresh = run(&guide("", &format!("{ON_THE_WAY}, lvl = 9"), ""), ON, r#"w.progress(7, 1, 0); stub.fire("QUEST_LOG_UPDATE"); flush(); at(47.6, 62); at(47.6, 62); stub.advance(2); emit(wp())"#);
+	assert_eq!(fresh, vec![json!("1:1")]);
+	let begun = run(&guide("", &format!("{ON_THE_WAY}, lvl = 9"), ""), ON, r#"at(47.6, 62); at(47.6, 62); stub.advance(2); emit(wp())"#);
+	assert_eq!(begun, vec![json!("5:1")]);
 }
 
 // A hand-in or a pick-up line on the way takes the arrow: it joins the objective lines in one path search, worth the

@@ -255,3 +255,26 @@ fn the_arrow_never_changes_under_a_fight_or_in_the_five_seconds_after_it() {
 	);
 	assert_eq!(out, json!({ "start": 40, "fighting": 40, "settling": 40, "settled": 60 }));
 }
+
+// The report of 2026-12-05 (Stranglethorn: the arrow went 36.84 / 40.60 / 36.84 / 40.60 between two camps of one goal
+// while the player fought other mobs near them): each move read "a nearer spot of the same goal", though the spot
+// left was worked ground (a fight of any kind counts for every goal whose places lie on it). The report names the true reason.
+#[test]
+fn the_report_says_a_spot_was_left_for_worked_ground_not_for_a_nearer_one() {
+	let out = run(
+		"w.onQuest(7, { 10 }); w.moveTo(1429, 40, 50)",
+		r#"
+		E.SetGuide("test/camps"); stub.advance(0.25)
+		local why = {}
+		Polestar.Nav = Polestar.Nav or {}
+		Polestar.Nav.ArrowLog = { Because = function(text) why[#why + 1] = text end }
+		stub.inCombat = true; wait(5); stub.inCombat = false
+		at(75); wait(6)                              -- A is worked ground behind: on, though A is no farther than SWITCH from nothing
+		stub.advance(1)
+		emit({ arrow(), why })
+	"#,
+	);
+	let why: Vec<String> = out[1].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_owned()).collect();
+	assert!(why.iter().any(|w| w.contains("visited or fought on lately")), "{out:?}");
+	assert!(!why.iter().any(|w| w.contains("a nearer spot")), "{out:?}");
+}

@@ -248,3 +248,15 @@ test('the same rows with a field quest, or with no ids, break no-dungeon-quest-a
 	assert.deepEqual(lintReport(text.replace(/ · quests 5725/g, ' · quests 99052')).filter((f) => f.rule === 'no-dungeon-quest-as-field-work'), []);
 	assert.deepEqual(lintReport(text.replace(/ · quests 5725/g, '')).filter((f) => f.rule === 'no-dungeon-quest-as-field-work'), []);
 });
+
+test('quest 568 killed for and held open, named by no Shared work or On the way row, breaks started-work-is-named', () => {
+	// The Stranglethorn report of 2026-12-05: Lashtail Raptors 3/15 for quest 568, the 27th of 32 log quests.
+	const faults = lintReport(read('stv-started-raptors-no-row.txt')).filter((f) => f.rule === 'started-work-is-named');
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.equal(faults[0].at, '14:44:09');
+	assert.match(faults[0].msg, /quest 568 shows kill or item progress/);
+	// A row for it, or a report of a build with no Shared work part, is no fault.
+	const row = read('stv-started-raptors-no-row.txt').replace('  quest 509 objective 1', '  quest 568 objective 1 · Lashtail Raptor, 12 left · shown, on the way now\n  quest 509 objective 1');
+	assert.deepEqual(lintReport(row).filter((f) => f.rule === 'started-work-is-named'), []);
+	assert.deepEqual(lintReport(read('stv-started-raptors-no-row.txt').replace(/^Shared work:.*$/m, 'Shared: none')).filter((f) => f.rule === 'started-work-is-named'), []);
+});
