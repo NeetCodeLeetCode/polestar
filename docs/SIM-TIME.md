@@ -105,6 +105,7 @@ within 250 yards of it. The travel planner then uses the Hearthstone for the tri
 ## Limits
 
 - Quest XP is the simulator's own formula, the same in every run. A difference between two arms comes from the route.
+- The kill XP of quest work comes when the work ends. If the run's time ends during the work, the run does not count that XP (`xpCut`).
 - A `fly` step teaches the player the flight path. The planner then picks the ride on the next leg, as it does in the game.
 - The spell book is by class and level only: no talent, no quest the spell needs.
 - The player kills nothing on the way, and dies only in a scenario with deaths.

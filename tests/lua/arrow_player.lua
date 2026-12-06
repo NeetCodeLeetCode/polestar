@@ -403,6 +403,9 @@ function ARROW.run(o)
 		-- An observer of every tick (realworld.rs samples the scenario kit's frames): the clock and what the second was.
 		if ARROW.onTick then ARROW.onTick(now, b) end
 	end
+	-- The kill XP of the work being done (act): it comes as the work ends, not as it starts, so a run cut while the
+	-- player still works (o.seconds) does not count it.
+	local owed
 	local function spend(secs, kind, bucket)
 		m[kind or "work"] = m[kind or "work"] + secs
 		local left = secs
@@ -410,6 +413,11 @@ function ARROW.run(o)
 			local s = math.min(left, 5)
 			tick(s, bucket or kind)
 			left = left - s
+		end
+		if owed then
+			local x = owed
+			owed = nil
+			if now <= limit then gain(x) else m.xpCut = (m.xpCut or 0) + x end
 		end
 	end
 
@@ -573,7 +581,7 @@ function ARROW.run(o)
 			local why = q and List and List.Slow(q)
 			if why == "slow-respawn" or why == "low-drop" then spend(secs * (SLOW_TIMES - 1), "work", "work.slow") end
 			m.kills = m.kills + kills
-			gain(mobXp(tonumber(goal.lvl) or mobLv, kills))
+			owed = (owed or 0) + mobXp(tonumber(goal.lvl) or mobLv, kills)
 			if goal.item and t == "collect" then w.addItem(goal.item, n) end
 			if q then
 				if goal.oi and w.log[q].objectives[goal.oi] then w.progress(q, goal.oi, w.log[q].objectives[goal.oi].numRequired) else w.finish(q) end

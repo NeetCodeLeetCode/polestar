@@ -322,6 +322,18 @@ fn a_short_calm_run_keeps_the_rules_and_the_mode_loses_no_xp() {
 	assert_eq!(p.d["classSteps"]["skipped"], p.f["classSteps"]["skipped"]);
 }
 
+/// The kill XP of quest work comes when the work ends: a run whose time ends during the work does not count it
+/// (`xpCut`). The guide-order run of the orc warrior ends at 900 s in a block of Vile Familiar kills; the simulator
+/// counted that block's XP when the work started, so the short calm run above compared one arm's XP from after its end.
+#[test]
+fn a_run_that_ends_during_quest_work_does_not_count_that_works_kill_xp() {
+	let c = CHARS.iter().find(|c| c.0 == "orc-warrior-1").unwrap();
+	let mut s = Scene::new(c.1, c.2, c.3, c.4, c.5);
+	s.seconds = 900;
+	let d = play(&s);
+	assert!(num(&d, "xpCut") > 0.0, "the run ends during work and its kill XP is not counted: {} xp, cut {}", d["xp"], d["xpCut"]);
+}
+
 /// A new zone every two minutes and the player's Next and Prev between them, in the first half hour of a new character: in
 /// both arms the arrow turns back at most once, nothing sticks and no rule breaks (the player's look is theirs: the arrow
 /// player starts the count of reversals over after it). The sweep of `campaign` with SCENARIO_FAMILY=clicks plays the same
