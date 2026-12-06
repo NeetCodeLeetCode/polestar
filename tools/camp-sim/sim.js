@@ -55,7 +55,21 @@ function run(cfg, policy, seed, prm = {}) {
   const cands = (g) => g.spots.filter((s) => spotOpen(g, s) && !(cfg.cap && s.lvl && s.lvl > cfg.cap));
   const cN = new Map();
   function clusterN(g, s) { if (!cN.has(s)) cN.set(s, g.spots.filter((q) => !q.alt && dist(q.p, s.p) <= s.r + (prm.cluster || 150)).reduce((a, q) => a + q.n, 0)); return cN.get(s); }
+  // prm.worn: the game's worn rule (Spots.repick fresh): ground worked lately counts as visited unless the player is
+  // within reach + SWITCH yards of the spot's edge. prm.wornNear: a worn current spot gives way at once only to a spot
+  // within prm.wornNear yards; a farther one needs the plain nearer rule. prm.hold: Spots.holds (seconds; 120 yd).
+  const fresh = (g, s) => !isLeft(g, s) && !(prm.worn && workedNear(s, null) && edge(s, pos) > P.reach + P.sw);
+  let held = null, longJumps = 0, backs = 0, lastLong = null;
   function pick(g, cur, moveOn) {
+    const r = pick0(g, cur, moveOn);
+    if (!cur || r === cur || moveOn) return r;
+    if (prm.hold && held && held.g === g && t - held.t < prm.hold && dist(pos, held.p) <= 120) return cur;
+    if (prm.hold) held = { g, t, p: pos };
+    if (edge(r, pos) > 400) { longJumps++; lastLong = { g, t, from: cur }; }
+    else if (lastLong && lastLong.g === g && r === lastLong.from && t - lastLong.t <= 60) backs++;
+    return r;
+  }
+  function pick0(g, cur, moveOn) {
     const cs = cands(g);
     if (!cs.length) return null;
     if (cur && !moveOn && cs.includes(cur) && !isLeft(g, cur) && edge(cur, pos) <= P.reach + P.leave) return cur;
@@ -66,11 +80,13 @@ function run(cfg, policy, seed, prm = {}) {
     const key = (s) => yieldOn ? edge(s, pos) * P.path / P.speed + g.left / pmax * Math.max(KILLS, (prm.rgR || 300) / Math.max(1, prm.cluster ? clusterN(g, s) : s.n)) * (prm.rgW ?? 1) : edge(s, pos);
     for (const s of cs) {
       if (moveOn && s === cur) continue;
-      if (!isLeft(g, s)) { const k = key(s); if (k < bk) { bk = k; best = s; } }
+      if (fresh(g, s)) { const k = key(s); if (k < bk) { bk = k; best = s; } }
       else { const v = Math.max(leftAt.get(s) ?? -1e9, dryLeft.get(g)?.at ?? -1e9); if (v < ot) { ot = v; old = s; } }
     }
     if (!best) return old || cs[0];
-    if (cur && !moveOn && cs.includes(cur) && !isLeft(g, cur) && !(bk < key(cur) - (yieldOn ? P.sw * P.path / P.speed : P.sw))) return cur;
+    const nearer = !cur || bk < key(cur) - (yieldOn ? P.sw * P.path / P.speed : P.sw);
+    if (cur && !moveOn && cs.includes(cur) && fresh(g, cur) && !nearer) return cur;
+    if (cur && !moveOn && cs.includes(cur) && prm.wornNear && !nearer && edge(best, pos) > prm.wornNear) return cur;
     return best;
   }
   function placeDist(g) { const cs = cands(g).filter((s) => !isLeft(g, s)); return cs.length ? Math.min(...cs.map((s) => edge(s, pos))) : null; }
@@ -133,6 +149,6 @@ function run(cfg, policy, seed, prm = {}) {
     others(t - t0);
   }
   if (!open().length) walk(exit);
-  return { t, walked, moves, done: open().length === 0 };
+  return { t, walked, moves, longJumps, backs, done: open().length === 0 };
 }
 module.exports = { run };
