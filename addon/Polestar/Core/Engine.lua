@@ -16601,9 +16601,11 @@ function Own.stepView(i)
 	for a, av in ipairs(goals) do
 		local ag = step.goals[a]
 		if ag.t == "accept" and ag.item and not ag.npc and not ag.object and av.status ~= "na" then
+			local collected
 			for c = a - 1, 1, -1 do
 				local cg = step.goals[c]
 				if cg.t == "collect" and cg.item == ag.item and not cg.quest then
+					collected = true
 					local cv = goals[c]
 					if cv.status ~= "na" and groupOf[c] == groupOf[a] then
 						local starter = { item = ns.Names.Item(ag.item) or ag.itemName or cg.itemName, source = cv.source, note = cv.note }
@@ -16619,6 +16621,12 @@ function Own.stepView(i)
 					end
 					break
 				end
+			end
+			-- With no collect of the item in the step (a step shown only with the item in
+			-- the bags, a chance drop the guide does not collect, an item the quest before
+			-- hands over, #4967) the accept says it too, while the bags hold the item.
+			if not collected and av.status ~= "done" and av.status ~= "skipped" and not Own.startLacking(ag) then
+				av.starter = { item = ns.Names.Item(ag.item) or ag.itemName, held = true }
 			end
 		end
 	end

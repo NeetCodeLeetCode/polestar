@@ -1317,6 +1317,42 @@ fn a_quest_started_by_a_dropped_item_is_one_line_the_collect_stands_for_it_then_
 	assert_eq!(out["taken"]["cFolded"], true);
 }
 
+// An item-started accept with no collect of the item in its step (a step shown only with the item in the bags,
+// a chance drop the guide does not collect, an item the quest before hands over, #4967) says "in your bags,
+// right-click it" too, but only while the bags hold the item and the quest is open.
+#[test]
+fn an_item_started_accept_with_no_collect_says_it_is_in_the_bags_only_while_the_item_is_held() {
+	let guides = r#"
+		Polestar.RegisterGuide({ id = "test/beacon", pack = "test", title = "Beacon", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
+			{ title = "Beacon", goals = {
+				{ t = "accept", quest = 3513, title = "The Runed Scroll", item = 10621, itemName = "Runed Scroll", note = "Keep it" },
+				{ t = "level", level = 20 },
+			} },
+		} })
+	"#;
+	let out = run1(Run {
+		guides,
+		before: r#"stub.world.faction = "Horde"; stub.world.race = "Undead"; stub.world.class = "WARLOCK"; stub.world.level = 18"#,
+		script: r#"
+			E.SetGuide("test/beacon"); flush()
+			local function held()
+				local s = E.GetStepView(1).goals[1].starter
+				return s and s.held and s.item or false
+			end
+			local r = { fresh = held() }
+			stub.world.addItem(10621, 1); flush()
+			r.bags = held()
+			stub.world.accept(3513, {}); flush()
+			r.taken = held()
+			emit(r)
+		"#,
+		..Default::default()
+	});
+	assert_eq!(out["fresh"], json!(false), "no item in the bags: the plain accept");
+	assert_eq!(out["bags"], json!("Runed Scroll"), "the item in the bags: right-click it");
+	assert_eq!(out["taken"], json!(false), "taken: nothing left to right-click");
+}
+
 // Accepting an item-started quest uses up the item. A player who took the quest before the guide reached its
 // step (Ursangous met early, #309) never had the item in the bags during that step, so nothing latched the
 // collect.
