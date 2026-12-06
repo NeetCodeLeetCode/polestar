@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Picks each guide step's camps in the camp sim, for every guide: which spots of each kill or loot goal stay its
 // primary camps (the rest become alternatives, Core/CampOrder.lua). Per goal it tries today's camps, every spot open,
-// the alternatives alone, the dense camps (spawns within 150 yd at least half the goal's best) and the two densest.
+// the alternatives alone, the dense camps (spawns within MODEL.cluster yd, 150, at least half the goal's best) and the two densest.
 // A step's mix is chosen on train seeds 1-4 (respawn 300), confirmed on seeds 51-54 (respawn 180 and 420), and tested
 // on fresh seeds 201-216 at respawn 180, 300 and 420. Worlds: calm, jungle, busy, a crowd at today's densest camp and
 // a crowd at the pick's densest camp. A pick ships only when the test gains at least 2 percent in total and no world
@@ -13,13 +13,15 @@ const fs = require('node:fs');
 const { run } = require('./sim');
 const { buildCases } = require('./cases');
 
-const RULES = { sight: 150, mode: 'local', min: 120, yards: 0, noalt: 1, guard: 0, hop: 400, anyProg: 1, worn: 1, wornNear: 400, hold: 30 };
+const { MODEL, RESPAWNS } = require('./model');
+
+const RULES = { sight: MODEL.cluster, mode: 'local', min: 120, yards: 0, noalt: 1, guard: 0, hop: 400, anyProg: 1, worn: 1, wornNear: 400, hold: 30 };
 const TRAIN = [1, 2, 3, 4], VALID = [51, 52, 53, 54], TEST = Array.from({ length: 16 }, (_, i) => 201 + i);
 const GAIN = 0.97, SHIP = 0.98, WORST = 1.02, MAX_MIXES = 48;
 
 const arg = (name, dflt) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : dflt; };
 const yd = (c, a, b) => Math.hypot(((a.x - b.x) / 100) * c.W, ((a.y - b.y) / 100) * c.H);
-const n150 = (c, g, s) => { const npcs = new Set([...g.p_by.keys()]); return c.world.filter((m) => npcs.has(m.npc) && yd(c, m, s) <= s.r + 150).length; };
+const n150 = (c, g, s) => { const npcs = new Set([...g.p_by.keys()]); return c.world.filter((m) => npcs.has(m.npc) && yd(c, m, s) <= s.r + MODEL.cluster).length; };
 const key = (set) => [...set].sort((a, b) => a - b).join(',');
 
 // The sets of spot indexes a goal may keep as its camps: null is today's.
@@ -85,7 +87,7 @@ function optimize(c) {
 	const zero = c.goals.map(() => 0);
 	let mixes = mixesOf(opts);
 	const trainW = worldsFor(c, opts, null);
-	const train = (m) => play(c, goalsOf(c, opts, m), trainW, TRAIN, [300]).mean;
+	const train = (m) => play(c, goalsOf(c, opts, m), trainW, TRAIN, [MODEL.respawn]).mean;
 	const t0 = train(zero);
 	if (mixes.length > MAX_MIXES) {
 		// Coordinate search: each goal's best option with the others at today, then their union.
@@ -98,12 +100,12 @@ function optimize(c) {
 	for (const [m, t] of ranked.slice(0, 3)) {
 		if (!(t < t0 * GAIN)) break;
 		const vw = worldsFor(c, opts, m);
-		if (play(c, goalsOf(c, opts, m), vw, VALID, [180, 420]).mean < play(c, goalsOf(c, opts, zero), vw, VALID, [180, 420]).mean * GAIN) { pick = m; break; }
+		if (play(c, goalsOf(c, opts, m), vw, VALID, [RESPAWNS[0], RESPAWNS[2]]).mean < play(c, goalsOf(c, opts, zero), vw, VALID, [RESPAWNS[0], RESPAWNS[2]]).mean * GAIN) { pick = m; break; }
 	}
 	const row = { guide: c.guide, step: c.step, kind: c.kind, goals: c.goals.map((g) => g.name) };
 	if (!pick) return { ...row, verdict: 'none', train: Math.round(t0) };
 	const tw = worldsFor(c, opts, pick);
-	const a = play(c, goalsOf(c, opts, zero), tw, TEST, [180, 300, 420]), b = play(c, goalsOf(c, opts, pick), tw, TEST, [180, 300, 420]);
+	const a = play(c, goalsOf(c, opts, zero), tw, TEST, RESPAWNS), b = play(c, goalsOf(c, opts, pick), tw, TEST, RESPAWNS);
 	const worst = Math.max(...Object.keys(a.per).map((w) => b.per[w] / a.per[w]));
 	const ship = b.mean < a.mean * SHIP && worst <= WORST;
 	return {

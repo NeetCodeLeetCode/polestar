@@ -67,9 +67,22 @@ The costs are the priors of Forge's time model ([forge/model.md](forge/model.md)
 | One kill | 11 seconds at level 1 to 30 seconds at level 60, more for a higher mob |
 | Talk, object | 6 seconds, 8 seconds |
 | Trainer, vendor | 60 seconds, 25 seconds |
+| A kill in a small camp | the kill time plus the extra walk of the camp model (below) |
 | Grinding at a gate | the kill time divided by 0.7 |
 | Walking | the straight line times 1.3, at 7 yards a second, 60% faster when mounted at level 40 |
 | Flight, boat, zeppelin, Hearthstone, class teleport | the travel planner's own seconds (below) |
+
+### Camp size
+
+The camp sim (`tools/camp-sim`) and this simulator read one camp model, `tests/lua/camp_model.lua`.
+It holds the respawn time, the share of mobs other players took, and the camp size in yards.
+The camp of a kill goal is the sum of `n` of the goal's spots within 150 yards of the player.
+Alternative spots count too, because their mobs are real.
+Kills of the same mobs there in the last respawn time make the camp smaller.
+In a camp of 12 spawns or more, a kill costs the kill time above.
+In a smaller camp, each kill adds a walk of 660 yards divided by the square root of the spawns, less the walk of a 12-spawn camp.
+`node tools/camp-sim/model-check.js` fits the 660 yards to the camp sim and prints both prices by camp size.
+`SIM_CAMP_MODEL=0` turns the camp model off: every camp then costs the kill time above.
 
 The simulator travels with the addon's travel planner (`addon/Polestar/Nav/`), the planner of the game.
 At each new leg the player asks it for the route to the arrow's place and rides what it leads.

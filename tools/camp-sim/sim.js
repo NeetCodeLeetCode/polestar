@@ -2,6 +2,7 @@
 // One camp run of the camp sim. The arrow mirrors Core/Engine.lua: Spots.repick (nearest fresh camp by edge, hold
 // while in it), the 7 s dwell that a fight within r+40 yd in the last 300 s blocks (Own.dwelt), FORGET 300 s, the
 // two-goal tour, and with policy "dry" the camp release (Own.campRelease; options in tools/camp-sim/check.js).
+const { MODEL } = require('./model');
 function rng(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const hyp = Math.hypot;
 function run(cfg, policy, seed, prm = {}) {
@@ -9,7 +10,7 @@ function run(cfg, policy, seed, prm = {}) {
   const W = cfg.W, H = cfg.H;
   const yd = (x, y) => [x / 100 * W, y / 100 * H];
   const P = { speed: 9.1, path: 1.3, fight: 20, meet: 25, see: 60, dwell: 7, forget: 300, reach: 8, leave: 4, sw: 40,
-    respawn: cfg.respawn, contention: cfg.contention ?? 0.3, others: cfg.others ?? 1 / 1800, aggro: cfg.aggro ?? 0 };
+    respawn: cfg.respawn ?? MODEL.respawn, contention: cfg.contention ?? MODEL.contention, others: cfg.others ?? 1 / 1800, aggro: cfg.aggro ?? 0 };
   const SIGHT = prm.sight ?? 0, DMIN = prm.min ?? 120, DUNITS = prm.units ?? 3, DY = prm.yards ?? 250, KILLS = prm.killSeconds ?? 40;
   const mobs = cfg.world.map((m) => ({ ...m, p: yd(m.x, m.y), deadUntil: rnd() < P.contention ? rnd() * P.respawn : 0 }));
   if (cfg.crowd) for (const m of mobs) { const c = yd(cfg.crowd.x, cfg.crowd.y); if (hyp(m.p[0] - c[0], m.p[1] - c[1]) <= cfg.crowd.r) { m.oth = cfg.crowd.rate; m.deadUntil = rnd() * P.respawn; } }
@@ -54,7 +55,7 @@ function run(cfg, policy, seed, prm = {}) {
   }
   const cands = (g) => g.spots.filter((s) => spotOpen(g, s) && !(cfg.cap && s.lvl && s.lvl > cfg.cap));
   const cN = new Map();
-  function clusterN(g, s) { if (!cN.has(s)) cN.set(s, g.spots.filter((q) => !q.alt && dist(q.p, s.p) <= s.r + (prm.cluster || 150)).reduce((a, q) => a + q.n, 0)); return cN.get(s); }
+  function clusterN(g, s) { if (!cN.has(s)) cN.set(s, g.spots.filter((q) => !q.alt && dist(q.p, s.p) <= s.r + (prm.cluster || MODEL.cluster)).reduce((a, q) => a + q.n, 0)); return cN.get(s); }
   // prm.worn: the game's worn rule (Spots.repick fresh): ground worked lately counts as visited unless the player is
   // within reach + SWITCH yards of the spot's edge. prm.wornNear: a worn current spot gives way at once only to a spot
   // within prm.wornNear yards; a farther one needs the plain nearer rule. prm.hold: Spots.holds (seconds; 120 yd).
@@ -77,7 +78,7 @@ function run(cfg, policy, seed, prm = {}) {
     const yieldOn = prm.rank && policy === 'dry';
     const pmax = Math.max(...g.p_by.values());
     // rank 'yield': seconds to walk there plus the goal's remaining units at that camp's pace (one mob per R/n s)
-    const key = (s) => yieldOn ? edge(s, pos) * P.path / P.speed + g.left / pmax * Math.max(KILLS, (prm.rgR || 300) / Math.max(1, prm.cluster ? clusterN(g, s) : s.n)) * (prm.rgW ?? 1) : edge(s, pos);
+    const key = (s) => yieldOn ? edge(s, pos) * P.path / P.speed + g.left / pmax * Math.max(KILLS, (prm.rgR || MODEL.respawn) / Math.max(1, prm.cluster ? clusterN(g, s) : s.n)) * (prm.rgW ?? 1) : edge(s, pos);
     for (const s of cs) {
       if (moveOn && s === cur) continue;
       if (fresh(g, s)) { const k = key(s); if (k < bk) { bk = k; best = s; } }

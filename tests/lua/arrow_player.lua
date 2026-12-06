@@ -125,6 +125,7 @@ function ARROW.run(o)
 	-- Experiments switched from the environment: SIM_BIND_BACK=1 (bindBack below).
 	if o.bindBack == nil and os and os.getenv then o.bindBack = os.getenv("SIM_BIND_BACK") == "1" end
 	if o.npcVisit == nil and os and os.getenv then o.npcVisit = os.getenv("SIM_NPC_VISIT") ~= "0" end
+	if o.campModel == nil and os and os.getenv then o.campModel = os.getenv("SIM_CAMP_MODEL") ~= "0" end
 	for id, fr in pairs(SIM_TRAVEL.zones()) do
 		if not w.maps[id] then w.addMap(id, fr) end
 	end
@@ -484,6 +485,35 @@ function ARROW.run(o)
 	end
 
 
+	-- The camp the player works in (tests/lua/camp_model.lua): the spawns of the goal's spots near the player, less the
+	-- same mobs killed there in the last respawn time. A small camp costs more walk a kill. -> the seconds of `kills`
+	-- kills of `each` seconds in a typical camp; m.campWait sums the seconds that small camps add. A goal with no spots
+	-- costs `each` a kill. Option campModel = false (SIM_CAMP_MODEL=0): every camp is typical, as before.
+	local campKills = {}
+	local function mobsOf(goal)
+		local f = goal.fromNpcs and goal.fromNpcs[1]
+		return goal.t == "kill" and goal.npc or f and (f.npc or f) or goal.item or goal.quest
+	end
+	local function campPrice(goal, kills, each)
+		local spots = o.campModel ~= false and kills > 0 and goal.map and goal.spots
+		local c, x, y = here()
+		if not (spots and c) then return kills * each end
+		local list = {}
+		for _, s in ipairs(spots) do
+			local sc, a, b = C.MapToWorld(goal.map, s.x, s.y)
+			if sc == c then list[#list + 1] = { wx = a, wy = b, r = s.r, n = s.n } end
+		end
+		local n, recent, mobs = CAMP_MODEL.size(list, x, y), 0, mobsOf(goal)
+		for _, k in ipairs(campKills) do
+			if k.mobs == mobs and k.c == c and now - k.t < CAMP_MODEL.respawn and hypot(k.x - x, k.y - y) <= CAMP_MODEL.cluster then recent = recent + k.k end
+		end
+		local secs = CAMP_MODEL.seconds(kills, n, recent, each, DETOUR / speed0())
+		if secs > kills * each then trace(("camp of %d spawns (%d killed lately): %d kills cost %.0f s more"):format(n, recent, kills, secs - kills * each)) end
+		campKills[#campKills + 1] = { t = now, c = c, x = x, y = y, k = kills, mobs = mobs }
+		m.campWait = (m.campWait or 0) + secs - kills * each
+		return secs
+	end
+
 	-- What a goal does where it is. -> seconds of work, and the bucket they go to. Accepting, handing in and the field work are played here (they
 	-- carry the clock, the XP and the checks); the rest is the simulated player's own act (tests/lua/simulate.lua).
 	-- `view` is the goal as the step's view gives it (the NPC the engine picked), `i` its step.
@@ -533,7 +563,7 @@ function ARROW.run(o)
 			local mobLv = qlvl[q] or w.level
 			local fromMobs = t == "kill" or (t == "collect" and goal.fromKind ~= "object")
 			local kills = t == "collect" and fromMobs and math.ceil(n / COST.drop) or t == "kill" and n or 0
-			secs = fromMobs and kills * (1 + COST.extraKill) * killSecs(w.level, tonumber(goal.lvl) or mobLv) or n * (t == "talk" and COST.talk or COST.interact)
+			secs = fromMobs and campPrice(goal, kills, (1 + COST.extraKill) * killSecs(w.level, tonumber(goal.lvl) or mobLv)) or n * (t == "talk" and COST.talk or COST.interact)
 			bucket = "work"
 			-- A quest of the slow list pays its price here too: slow respawns and rare drops cost a multiple of the time.
 			local List = Polestar.SlowQuestList

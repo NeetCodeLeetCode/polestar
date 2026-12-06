@@ -17,7 +17,7 @@ const { buildCases } = require('./cases');
 const { RULES } = require('./optimize');
 
 const ROOT = path.join(__dirname, '..', '..');
-const RESPAWNS = [180, 300, 420];
+const { RESPAWNS } = require('./model');
 
 function arg(name, dflt) {
 	const i = process.argv.indexOf(name);

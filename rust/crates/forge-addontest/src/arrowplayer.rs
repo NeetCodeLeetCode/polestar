@@ -9,9 +9,10 @@ use crate::playtest::SIMULATE;
 /// the XP. Run it in `script` after the guide is set. Read from the checkout the tests run in
 /// ([`crate::run::root`]), not baked in when they are built.
 /// Flights, boats and the Hearthstone come from tests/lua/sim_travel.lua, which reads the shipped travel data
-/// (addon/Polestar/Nav/TravelData.lua) as data.
+/// (addon/Polestar/Nav/TravelData.lua) as data. The price of kills at a camp of a given size comes from
+/// tests/lua/camp_model.lua, the model the camp sim (tools/camp-sim) reads too.
 pub static ARROW_PLAYER: std::sync::LazyLock<String> =
-	std::sync::LazyLock::new(|| format!("SIM_ACT_ONLY = true\n(function()\n{}\nend)()\nSIM_ACT_ONLY = nil\n{}\n{}", SIMULATE.as_str(), SIM_TRAVEL.as_str(), read("tests/lua/arrow_player.lua")));
+	std::sync::LazyLock::new(|| format!("SIM_ACT_ONLY = true\n(function()\n{}\nend)()\nSIM_ACT_ONLY = nil\n{}\n{}\n{}", SIMULATE.as_str(), SIM_TRAVEL.as_str(), read("tests/lua/camp_model.lua"), read("tests/lua/arrow_player.lua")));
 
 /// Lua defining `SIM_TRAVEL` (tests/lua/sim_travel.lua: flights, boats, inns) and `TRAVEL_DATA_FILE`, the shipped
 /// travel data it loads. Part of [`ARROW_PLAYER`]; alone, it needs no open guide (a returning character's state is
