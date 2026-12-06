@@ -517,12 +517,12 @@ mod perf_bag_eval;
 mod perf_batch_share;
 #[path = "perf-guide-switch.rs"]
 mod perf_guide_switch;
+#[path = "perf-here-poll.rs"]
+mod perf_here_poll;
 #[path = "perf-measure-ceiling.rs"]
 mod perf_measure_ceiling;
 #[path = "perf-pick-memo.rs"]
 mod perf_pick_memo;
-#[path = "perf-here-poll.rs"]
-mod perf_here_poll;
 #[path = "perf-probe.rs"]
 mod perf_probe;
 #[path = "perf-router.rs"]
