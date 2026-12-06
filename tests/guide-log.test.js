@@ -236,6 +236,17 @@ test('the Live order section says the switch is off, and what the last solve cho
 	assert.equal(head, 'Live order switch: on · why: showing the step that walks least · 3 goals in the window · the arrow leads to accept q356 (step 1)');
 });
 
+test('the Planner cost row says when its longest run came, so a hitch at login reads apart from one in play', () => {
+	const lines = report(`local S = Polestar.Course.Stats
+		local clock = 0
+		debugprofilestop = function() return clock end
+		local t0 = S.Begin() clock = clock + 48 S.End("While-here poll", t0)
+		stub.advance(300)
+		t0 = S.Begin() clock = clock + 2 S.End("While-here poll", t0)`);
+	const row = lines.find((l) => l.startsWith('  While-here poll:'));
+	assert.match(row, /^  While-here poll: 2 runs, 25\.00 ms each, longest 48\.00 ms \(\d+:\d\d ago\), 1 slow$/, row);
+});
+
 test('the report has a Planner cost section that Clear routing report empties', () => {
 	const lines = report(`local S = Polestar.Course.Stats
 		local t0 = S.Begin() S.End("reorder poll", t0)
@@ -243,7 +254,7 @@ test('the report has a Planner cost section that Clear routing report empties', 
 	const i = lines.indexOf('Planner cost (ms; a slow run is over 4 ms):');
 	assert.ok(i > 0, lines.join('\n'));
 	assert.match(lines[i + 1], /^  live answer kept from the last solve: 2 times$/);
-	assert.match(lines[i + 2], /^  reorder poll: 1 run, \d+\.\d\d ms each, longest \d+\.\d\d ms, 0 slow$/);
+	assert.match(lines[i + 2], /^  reorder poll: 1 run, \d+\.\d\d ms each, longest \d+\.\d\d ms( \(just now\))?, 0 slow$/);
 	const after = report(`local S = Polestar.Course.Stats
 		local t0 = S.Begin() S.End("reorder poll", t0)
 		RR.Clear()
