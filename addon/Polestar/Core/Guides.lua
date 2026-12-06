@@ -482,6 +482,8 @@ Own.PACKED = { __index = function(goal, k)
 	local spots = lists[s] or Own.unpackSpots(s)
 	if spots then
 		lists[s] = spots
+		-- A goal with camps of its own (Core/CampOrder.lua) gets its own copy of the list.
+		spots = Guides.OwnSpots and Guides.OwnSpots(goal, spots) or spots
 		rawset(goal, "spots", spots)
 	end
 	return spots

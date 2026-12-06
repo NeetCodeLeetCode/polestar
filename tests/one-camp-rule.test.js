@@ -20,10 +20,12 @@ function luaFiles(dir, out = []) {
 	return out;
 }
 
-// Files that read a spot's `alt` for another reason: the guide loader parses and checks it, the map draws an
-// alternative dimmer. Other `.alt` fields (a dungeon tally, a tooltip count, a button spec) are no spot's.
+// Files that read a spot's `alt` for another reason: the guide loader parses and checks it, the camp pick sets it on
+// the goal's own copy of its spots, the map draws an alternative dimmer. Other `.alt` fields (a dungeon tally, a
+// tooltip count, a button spec) are no spot's.
 const OTHER = new Set([
 	'Polestar/Core/Guides.lua',
+	'Polestar/Core/CampOrder.lua',
 	'Polestar/Nav/Layers.lua',
 	'Polestar/Dungeons/XP.lua',
 	'Polestar/UI/LevelTip.lua',

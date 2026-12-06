@@ -6,10 +6,12 @@
 -- A pick applies only when all of these hold:
 --   * the switches "Polestar Plus guide" and "Pick the guide's best camps" are on when the steps are read in;
 --   * the goal's packed spots hash to the pick's guard (a regenerated guide keeps its own camps);
---   * every primary spot is still among the goal's spots.
--- The goal gets its own packed string (spot lists are shared by string), so no other goal changes. A primary camp the
--- 2 minute camp release leaves (Own.campRelease, Core/Engine.lua) is noted (CampOrder.NoteDry) for the routing report:
--- play data then says whether the data's dense camp is a crowded one.
+--   * every primary index is a spot of the goal.
+-- Apply only notes the pick. The goal's packed string stays as it is: when the goal's spots are first read
+-- (Guides.OwnSpots, called by the packed reader of Core/Guides.lua), the goal gets its own copy of the shared list with
+-- the alternative flags of the pick, so no other goal changes and no string is built. A primary camp the 2 minute camp
+-- release leaves (Own.campRelease, Core/Engine.lua) is noted (CampOrder.NoteDry) for the routing report: play data
+-- then says whether the data's dense camp is a crowded one.
 
 local ADDON, ns = ...
 
@@ -17,7 +19,7 @@ local CampOrder = { id = "camps" }
 ns.CampOrder = CampOrder
 
 local applied = {} -- guide id -> { goals, seconds }
-local mine = setmetatable({}, { __mode = "k" }) -- goal -> { ["x,y"] = true } its primary camps
+local mine = setmetatable({}, { __mode = "k" }) -- goal -> { [spot index] = true } its primary camps
 local dry = {} -- the last DRY_KEEP primary camps left for want of progress: { time, guide, key, spot, seconds }
 local DRY_KEEP = 8
 
@@ -34,22 +36,55 @@ local function keyOf(goal)
 	return tostring(goal.t) .. ":" .. tostring(goal.quest) .. ":" .. tostring(goal.oi or 1)
 end
 
--- The packed spots with the alternative field set from `primary` ("x,y" -> true); nil when a primary is missing.
-local function repack(packed, primary)
-	local out, found, want = {}, 0, 0
-	for _ in pairs(primary) do want = want + 1 end
-	for rec in packed:gmatch("[^;]+") do
-		local f = {}
-		for v in (rec .. ","):gmatch("([^,]*),") do f[#f + 1] = v end
-		local own = primary[num(f[1]) .. "," .. num(f[2])]
-		if own then found = found + 1 end
-		for i = #f + 1, 6 do f[i] = "" end
-		f[6] = own and "" or "1"
-		while #f > 0 and f[#f] == "" do f[#f] = nil end
-		out[#out + 1] = table.concat(f, ",")
+-- The spots in a packed string: its records, split by ";".
+local function count(packed)
+	local n, at = 1, 0
+	while true do
+		at = packed:find(";", at + 1, true)
+		if not at then return n end
+		n = n + 1
 	end
-	if found ~= want then return nil end
-	return table.concat(out, ";")
+end
+
+-- The records of a guide's data string, read by byte so no string is made (the guide pack loads with the collector
+-- stopped, and every new string counts): calls fn(t, nums) per record, nums = { quest, objective, sig, seconds,
+-- spot index, ... }. tools/camp-order.js writes the format.
+local TYPE = { [107] = "kill", [99] = "collect" } -- k, c
+local function eachRecord(text, fn)
+	local i, len = 1, #text
+	while i <= len do
+		local t = TYPE[text:byte(i)]
+		local nums, v, has = {}, 0, false
+		i = i + 1
+		while i <= len do
+			local b = text:byte(i)
+			i = i + 1
+			if b >= 48 and b <= 57 then
+				v, has = v * 10 + b - 48, true
+			else
+				if has then nums[#nums + 1] = v end
+				v, has = 0, false
+				if b == 59 then break end -- ";"
+			end
+		end
+		if has then nums[#nums + 1] = v end
+		if t and #nums >= 5 then fn(t, nums) end
+	end
+end
+
+local function primaryOf(nums)
+	local out = {}
+	for k = 5, #nums do out[#out + 1] = nums[k] end
+	return out
+end
+
+-- The picks of guide `id`: { { key, sig, seconds, primary = { index, ... } } }, for the tests and the report.
+function CampOrder.Entries(id)
+	local out = {}
+	eachRecord(ns.CampOrderData and ns.CampOrderData[id] or "", function(t, nums)
+		out[#out + 1] = { key = t .. ":" .. nums[1] .. ":" .. nums[2], sig = nums[3], seconds = nums[4], primary = primaryOf(nums) }
+	end)
+	return out
 end
 
 function CampOrder.On()
@@ -59,24 +94,38 @@ end
 -- Applies the picks of guide `def` to `steps` (in place). Returns how many goals changed.
 function CampOrder.Apply(def, steps)
 	applied[def.id] = nil
-	local data = ns.CampOrderData and ns.CampOrderData[def.id]
-	if not data or not CampOrder.On() then return 0 end
-	local byKey = {}
-	for _, e in ipairs(data) do byKey[e.key] = e end
+	local text = ns.CampOrderData and ns.CampOrderData[def.id]
+	if not text then return 0 end
+	local byQuest = {} -- quest -> { nums, ... } with the type in nums.t
+	if CampOrder.On() then
+		eachRecord(text, function(t, nums)
+			nums.t = t
+			local list = byQuest[nums[1]] or {}
+			list[#list + 1] = nums
+			byQuest[nums[1]] = list
+		end)
+	end
 	local n, seconds = 0, 0
 	for _, step in ipairs(steps) do
 		for _, goal in ipairs(step.goals or {}) do
+			if mine[goal] then
+				mine[goal] = nil -- a pick of an earlier read, with the switch on then
+				if rawget(goal, "spots") ~= nil then rawset(goal, "spots", nil) end
+			end
 			local packed = rawget(goal, "spotsPacked")
-			local e = packed and byKey[keyOf(goal)]
-			if e and sig(packed) == e.sig then
-				local primary = {}
-				for _, p in ipairs(e.primary) do primary[p] = true end
-				local new = repack(packed, primary)
-				if new then
-					rawset(goal, "spotsPacked", new)
-					rawset(goal, "spots", nil)
-					mine[goal] = primary
-					n, seconds = n + 1, seconds + (e.seconds or 0)
+			local list = packed and goal.quest and byQuest[goal.quest]
+			for _, e in ipairs(list or {}) do
+				if e.t == goal.t and e[2] == (goal.oi or 1) and sig(packed) == e[3] then
+					local keep, have, ok = {}, count(packed), true
+					for k = 5, #e do
+						if e[k] < 1 or e[k] > have then ok = false end
+						keep[e[k]] = true
+					end
+					if ok then
+						mine[goal] = keep
+						if rawget(goal, "spots") ~= nil then rawset(goal, "spots", nil) end -- read again through Guides.OwnSpots
+						n, seconds = n + 1, seconds + e[4]
+					end
 				end
 			end
 		end
@@ -85,10 +134,29 @@ function CampOrder.Apply(def, steps)
 	return n
 end
 
+-- The spots of a picked goal: a copy of the shared list `spots` with the pick's alternative flags. nil when the goal
+-- has no pick (it keeps the shared list).
+function CampOrder.Spots(goal, spots)
+	local keep = mine[goal]
+	if not keep then return nil end
+	local out = {}
+	for i, s in ipairs(spots) do
+		local c = setmetatable({}, getmetatable(s))
+		for k, v in pairs(s) do c[k] = v end
+		c.alt = not keep[i] or nil
+		out[i] = c
+	end
+	return out
+end
+ns.Guides.OwnSpots = CampOrder.Spots
+
 -- Notes a primary camp of `goal` the camp release left after `seconds` with no progress (one line a camp and goal).
 function CampOrder.NoteDry(goal, spot, seconds)
-	local own = mine[goal]
-	if not (own and spot and spot.x and own[num(spot.x) .. "," .. num(spot.y)]) then return false end
+	local own = false
+	for _, s in ipairs(mine[goal] and goal.spots or {}) do
+		if s == spot and not s.alt then own = true end
+	end
+	if not own then return false end
 	local E = ns.Engine
 	local g = E and E.GetGuide and E.GetGuide()
 	table.insert(dry, 1, { time = GetTime and GetTime() or 0, guide = g and g.id, key = keyOf(goal), spot = num(spot.x) .. "," .. num(spot.y), seconds = seconds })

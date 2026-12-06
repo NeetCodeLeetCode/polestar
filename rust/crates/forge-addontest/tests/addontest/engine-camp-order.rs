@@ -66,7 +66,7 @@ local tigers = camps(find("kill", 186))
 local west = false
 for _, p in ipairs(tigers.own) do if p == "30.9,14.7" then west = true end end
 local want = 0
-for _, e in ipairs(Polestar.CampOrderData[id]) do if e.key == "kill:186:1" then want = #e.primary end end
+for _, e in ipairs(Polestar.CampOrder.Entries(id)) do if e.key == "kill:186:1" then want = #e.primary end end
 emit({ own = #tigers.own, alt = tigers.alt, want = want, west = west })"#;
 	let on = run("", check);
 	assert_eq!(on["own"], on["want"], "{on}");
@@ -82,7 +82,7 @@ fn a_guard_that_no_longer_matches_keeps_every_camp() {
 		"campOrder = false",
 		r#"
 Polestar.Set("fork.campOrder", true)
-for _, e in ipairs(Polestar.CampOrderData[id]) do e.sig = 1 end
+Polestar.CampOrderData[id] = Polestar.CampOrderData[id]:gsub("([^;,]+),%d+,(%d+),", "%1,1,%2,")
 local n = Polestar.CampOrder.Apply(def, steps)
 emit({ n = n, ears = #camps(find("collect", 189)).own })"#,
 	);
