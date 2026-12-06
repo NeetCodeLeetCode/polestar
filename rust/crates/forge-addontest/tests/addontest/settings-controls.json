@@ -2586,6 +2586,14 @@
    ]
   },
   {
+   "id": "fork.campRelease",
+   "kind": "toggle",
+   "label": "Leave a camp that gives no progress",
+   "at": [
+    "My features > Routing and arrow"
+   ]
+  },
+  {
    "id": "fork.landSpeed",
    "kind": "toggle",
    "label": "Count your speed on land in walk times",
