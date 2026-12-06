@@ -736,9 +736,12 @@ do
 		return fmt("%d ms", floor(v + 0.5))
 	end
 
+	-- The numbers are the whole Lua heap, not one addon's: a fall means a garbage collection ran during the load.
 	local function mb(kb, sign)
 		if type(kb) ~= "number" then return "?" end
-		return fmt(sign and "%+.1f MB" or "%.1f MB", kb / 1024)
+		local text = fmt(sign and "%+.1f MB" or "%.1f MB", kb / 1024)
+		if sign and kb < 0 then text = text .. " (a collection ran)" end
+		return text
 	end
 
 	local function since(t)
