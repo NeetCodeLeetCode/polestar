@@ -2,6 +2,7 @@
 // Writes Core/CampOrderData.lua from the camp picks in data/camp-order/*.json (the camp kind of our own guide,
 // Core/CampOrder.lua). A pick names a goal of a guide by step, type, quest and objective, and the spots that stay its
 // primary camps; every other spot of the goal becomes an alternative (the arrow takes it only on a manual move).
+// "primary": "all" opens every spot of the goal, also the ones the guide or data/guide-fixes.json marks alternative.
 // The guard is a hash of the goal's packed spots as the compiled guide holds them: a regenerated guide drops the pick.
 //
 //   node tools/camp-order.js [--lua addon/Polestar/Core/CampOrderData.lua] [--check]
@@ -32,13 +33,20 @@ function build(guides) {
 		const pick = JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
 		const g = guides.get(pick.guide);
 		if (!g) throw new Error(`${f}: no guide ${pick.guide}`);
+		const counted = new Set();
 		for (const p of pick.goals) {
 			const step = g.steps[p.step - 1];
 			const goal = step && (step.goals || []).find((x) => x.t === p.t && x.quest === p.quest && (x.oi || 1) === p.oi);
 			if (!goal || !goal.spotsPacked) throw new Error(`${f}: step ${p.step} has no ${p.t} ${p.quest}:${p.oi} with packed spots`);
-			const have = new Set(goal.spotsPacked.split(';').map((r) => r.split(',').slice(0, 2).map(num).join(',')));
-			for (const [x, y] of p.primary) if (!have.has(`${num(x)},${num(y)}`)) throw new Error(`${f}: ${p.name} has no spot ${x},${y}`);
-			(out[pick.guide] = out[pick.guide] || []).push({ key: `${p.t}:${p.quest}:${p.oi}`, sig: sig(goal.spotsPacked), primary: p.primary.map(([x, y]) => `${num(x)},${num(y)}`), seconds: p.stepSeconds[0] - p.stepSeconds[1] });
+			const spots = goal.spotsPacked.split(';').map((r) => r.split(',').slice(0, 2).map(num).join(','));
+			const have = new Set(spots);
+			if (have.size !== spots.length) throw new Error(`${f}: ${p.name} has two spots at one place`);
+			const primary = p.primary === 'all' ? spots : p.primary.map(([x, y]) => `${num(x)},${num(y)}`);
+			for (const xy of primary) if (!have.has(xy)) throw new Error(`${f}: ${p.name} has no spot ${xy}`);
+			// The sim prices a whole step: its saving counts once, on the step's first pick.
+			const seconds = counted.has(p.step) ? 0 : p.stepSeconds[0] - p.stepSeconds[1];
+			counted.add(p.step);
+			(out[pick.guide] = out[pick.guide] || []).push({ key: `${p.t}:${p.quest}:${p.oi}`, sig: sig(goal.spotsPacked), primary, seconds });
 		}
 	}
 	return out;

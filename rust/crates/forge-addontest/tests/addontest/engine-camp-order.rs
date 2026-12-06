@@ -57,6 +57,18 @@ emit({ ears = camps(ears).own, shardAlt = camps(shards).alt, applied = #Polestar
 }
 
 #[test]
+fn an_all_open_pick_makes_the_guides_alternative_camps_primary() {
+	let check = r#"
+local tigers = camps(find("kill", 186))
+emit({ own = #tigers.own, alt = tigers.alt })"#;
+	let on = run("", check);
+	assert_eq!(on, json!({ "own": 19, "alt": 0 }), "{on}");
+	let off = run("campOrder = false", check);
+	assert!(off["alt"].as_i64().unwrap() > 0, "{off}");
+	assert_eq!(off["own"].as_i64().unwrap() + off["alt"].as_i64().unwrap(), 19, "{off}");
+}
+
+#[test]
 fn a_guard_that_no_longer_matches_keeps_every_camp() {
 	let out = run(
 		"campOrder = false",
