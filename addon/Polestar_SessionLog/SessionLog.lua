@@ -32,7 +32,7 @@
 --   SessionLog.On() -> bool      both switches are on and the saved table is there
 --   SessionLog.Event(kind, text) one timeline line
 --   SessionLog.Ask(why)          a snapshot soon (see above)
---   SessionLog.Snapshot(why)     a snapshot now (not in combat) -> the snapshot or nil
+--   SessionLog.Snapshot(why, spread)  a snapshot now (not in combat), spread: one stage of the report a frame -> the snapshot or nil
 --   SessionLog.Mark(note)        /polestar mark: a mark line and a snapshot
 --   SessionLog.Current() -> session | nil
 --   SessionLog.Bytes() -> n      what the whole file holds, counted by its strings
@@ -155,22 +155,8 @@ end
 
 local function stats() return P.Course and P.Course.Stats end
 
-function SL.Snapshot(why)
-	if not (SL.On() and session) then return nil end
-	if InCombatLockdown and InCombatLockdown() then
-		waiting = waiting or why
-		return nil
-	end
-	local S = stats()
-	local timed = S and S.Begin and S.Begin()
-	local t0 = debugprofilestop and debugprofilestop() or 0
-	local ok, text = pcall(RR.Text)
-	local ms = (debugprofilestop and debugprofilestop() or 0) - t0
-	if timed then S.End("session log snapshot", timed) end
-	if not ok then
-		SL.Event("snapshot", "failed: " .. tostring(text))
-		return nil
-	end
+-- Keeps the text of a snapshot taken in `ms` milliseconds: the lines are scrubbed already. -> the snapshot
+local function keep(why, text, ms)
 	lastSnap = now()
 	why = scrub(tostring(why or "no reason"))
 	local snap = { at = wall(), clock = clock(), why = why, ms = floor(ms * 10 + 0.5) / 10, text = text }
@@ -181,12 +167,69 @@ function SL.Snapshot(why)
 	return snap
 end
 
+local function clockMs() return debugprofilestop and debugprofilestop() or 0 end
+
+-- Times fn for the Planner cost rows. -> ms
+local function timeOf(fn, ...)
+	local S = stats()
+	local timed = S and S.Begin and S.Begin()
+	local t0 = clockMs()
+	local r1, r2 = fn(...)
+	local ms = clockMs() - t0
+	if timed then S.End("session log snapshot", timed) end
+	return ms, r1, r2
+end
+
+local building = false
+
+-- A snapshot now, or with `spread` one stage of the report a frame (the timed and event-driven ones: the whole report
+-- cost 24 ms in one frame, the report of 2026-12-06; a mark and the logout take it at once, as they must) and then
+-- nil is returned. Not in combat. -> the snapshot (not spread) or nil
+function SL.Snapshot(why, spread)
+	if not (SL.On() and session) then return nil end
+	if InCombatLockdown and InCombatLockdown() then
+		waiting = waiting or why
+		return nil
+	end
+	if spread then
+		if building then return nil end
+		building = true
+		local total = 0
+		local function around(fn)
+			local ms = timeOf(fn)
+			total = total + ms
+		end
+		local function finish(lines, err)
+			building = false
+			if not (SL.On() and session) then return end
+			if not lines then
+				SL.Event("snapshot", "failed: " .. tostring(err))
+				return
+			end
+			if InCombatLockdown and InCombatLockdown() then
+				waiting = waiting or why
+				return
+			end
+			local ms, text = timeOf(function() return RR.Scrub(table.concat(lines, "\n")) end)
+			keep(why, text, total + ms)
+		end
+		RR.LinesSpread(function(lines, err) P.After(0, function() finish(lines, err) end) end, around)
+		return nil
+	end
+	local ms, ok, text = timeOf(pcall, RR.Text)
+	if not ok then
+		SL.Event("snapshot", "failed: " .. tostring(text))
+		return nil
+	end
+	return keep(why, text, ms)
+end
+
 -- A snapshot soon: now when the last one is older than the gap, else one at the gap's end for all asks in it.
 function SL.Ask(why)
 	if not (SL.On() and session) then return end
 	local since = lastSnap and now() - lastSnap or math.huge
 	if since >= SL.SNAPSHOT_GAP and not (InCombatLockdown and InCombatLockdown()) then
-		SL.Snapshot(why)
+		SL.Snapshot(why, true)
 		return
 	end
 	if waiting then return end
@@ -195,7 +238,7 @@ function SL.Ask(why)
 		P.After(SL.SNAPSHOT_GAP - since, function()
 			local w = waiting
 			waiting = nil
-			if w then SL.Snapshot(w) end
+			if w then SL.Snapshot(w, true) end
 		end)
 	end
 end
@@ -244,7 +287,7 @@ local function tick()
 		return
 	end
 	local since = lastSnap and now() - lastSnap or math.huge
-	if since >= SL.SNAPSHOT_GAP then SL.Snapshot("every " .. floor(SL.SNAPSHOT_EVERY / 60) .. " minutes") end
+	if since >= SL.SNAPSHOT_GAP then SL.Snapshot("every " .. floor(SL.SNAPSHOT_EVERY / 60) .. " minutes", true) end
 	P.After(SL.SNAPSHOT_EVERY, tick)
 end
 

@@ -282,6 +282,8 @@ mod engine_skipto;
 mod engine_slow_quests;
 #[path = "engine-smart.rs"]
 mod engine_smart;
+#[path = "engine-spot-hop.rs"]
+mod engine_spot_hop;
 #[path = "engine-stutter.rs"]
 mod engine_stutter;
 #[path = "engine-tab-restore.rs"]

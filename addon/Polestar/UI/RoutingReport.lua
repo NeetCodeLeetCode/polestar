@@ -323,50 +323,93 @@ local function aimLines(a, from, add)
 	end
 end
 
+-- The report is built in stages, each one a function that adds its lines: RR.Lines runs them all at once, and
+-- RR.LinesSpread runs one a frame (the session log's snapshot cost 24 ms in one frame in the report of 2026-12-06).
+local function reportStages()
+	local E = ns.Engine
+	local st
+	return {
+		function(add)
+			add(L["Polestar routing report"])
+			st = E and E.RoutingState and E.RoutingState()
+			runSections("top", add)
+			runSections("before", add)
+		end,
+		function(add)
+			if st then
+				reorderLines(st.reorder, add)
+				aimLines(st.aim, st.arrowFrom, add)
+				if st.recalibrated then
+					add(("Recalibrate: pressed %d time%s this session · last %d s ago"):format(st.recalibrated.count, st.recalibrated.count == 1 and "" or "s", st.recalibrated.ago))
+				end
+			end
+			runSections("after", add)
+		end,
+		function(add)
+			local settings = {}
+			for _, path in ipairs(RR.SETTINGS) do
+				local v = settingValue(path)
+				if v then settings[#settings + 1] = path .. "=" .. v end
+			end
+			-- A line of at most LINE_MAX characters each, the first headed.
+			local line = "Routing settings:"
+			for _, text in ipairs(settings) do
+				if #line + 1 + #text > RR.LINE_MAX then
+					add(line)
+					line = "  " .. text
+				else
+					line = line .. " " .. text
+				end
+			end
+			add(line)
+		end,
+		function(add)
+			local d = UI.Report.Details({ full = true })
+			-- The packed settings line is for the Discord bot; the list above it reads as it is.
+			for i, line in ipairs(d.lines) do
+				if d.kinds[i] ~= "settingcode" then add(line) end
+			end
+			if #(d.tail or {}) > 0 then
+				add(L["Log:"] .. (" the last %d debug lines, oldest first, each with its clock time"):format(#d.tail))
+				for _, line in ipairs(d.tail) do add("> " .. line) end
+			end
+		end,
+	}
+end
+
+local function lineAdder(lines)
+	return function(line) lines[#lines + 1] = tostring(line) end
+end
+
 -- Every line of the report, in order: what was weighed, then the bug report's details. No line is cut: the copy window
 -- wraps a long one for the eye, and the text keeps it whole (the tools that read a report read one fact per line).
 function RR.Lines()
 	local lines = {}
-	local function add(line) lines[#lines + 1] = tostring(line) end
-	add(L["Polestar routing report"])
-	local E = ns.Engine
-	local st = E and E.RoutingState and E.RoutingState()
-	runSections("top", add)
-	runSections("before", add)
-	if st then
-		reorderLines(st.reorder, add)
-		aimLines(st.aim, st.arrowFrom, add)
-		if st.recalibrated then
-			add(("Recalibrate: pressed %d time%s this session · last %d s ago"):format(st.recalibrated.count, st.recalibrated.count == 1 and "" or "s", st.recalibrated.ago))
-		end
-	end
-	runSections("after", add)
-	local settings = {}
-	for _, path in ipairs(RR.SETTINGS) do
-		local v = settingValue(path)
-		if v then settings[#settings + 1] = path .. "=" .. v end
-	end
-	-- A line of at most LINE_MAX characters each, the first headed.
-	local line = "Routing settings:"
-	for _, text in ipairs(settings) do
-		if #line + 1 + #text > RR.LINE_MAX then
-			add(line)
-			line = "  " .. text
-		else
-			line = line .. " " .. text
-		end
-	end
-	add(line)
-	local d = UI.Report.Details({ full = true })
-	-- The packed settings line is for the Discord bot; the list above it reads as it is.
-	for i, line in ipairs(d.lines) do
-		if d.kinds[i] ~= "settingcode" then add(line) end
-	end
-	if #(d.tail or {}) > 0 then
-		lines[#lines + 1] = L["Log:"] .. (" the last %d debug lines, oldest first, each with its clock time"):format(#d.tail)
-		for _, line in ipairs(d.tail) do add("> " .. line) end
-	end
+	local add = lineAdder(lines)
+	for _, stage in ipairs(reportStages()) do stage(add) end
 	return lines
+end
+
+-- The same lines, one stage a frame: done(lines) runs after the last, or done(false, error) when a stage failed (the
+-- report never breaks the frame it runs in). `around(fn)` runs each stage when given (the caller times it). The stages
+-- read the game as it is when they run, a few frames apart.
+function RR.LinesSpread(done, around)
+	local lines, stages, i = {}, reportStages(), 0
+	local add = lineAdder(lines)
+	local function nextStage()
+		i = i + 1
+		local stage = stages[i]
+		if not stage then return done(lines) end
+		local ok, err
+		if around then
+			ok, err = pcall(around, function() stage(add) end)
+		else
+			ok, err = pcall(stage, add)
+		end
+		if not ok then return done(false, err) end
+		ns.After(0, nextStage)
+	end
+	nextStage()
 end
 
 -- The report as text, with the names kept out.
