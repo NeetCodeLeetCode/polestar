@@ -125,3 +125,16 @@ test('no new hard-coded visible "Polestar" outside L["..."]: every file stays wi
 	const over = Object.keys(found).filter((f) => found[f] > (baseline[f] || 0)).map((f) => `${f}: ${found[f]} literals, baseline ${baseline[f] || 0}`);
 	assert.deepEqual(over, [], 'a player-visible text takes the name through L["..."] or Polestar.Brand.Text / Polestar.Brand.NAME (Core/Init.lua); an identifier, author or diagnostic line goes in the baseline');
 });
+
+test('the name as a title is text from one component (W.Wordmark), never a texture of the old name', () => {
+	const hits = [];
+	const walk = (dir) => {
+		for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+			const f = path.join(dir, e.name);
+			if (e.isDirectory()) walk(f);
+			else if (f.endsWith('.lua') && /"wordmark(-small)?"/.test(fs.readFileSync(f, 'utf8'))) hits.push(path.relative(ROOT, f));
+		}
+	};
+	walk(ADDON);
+	assert.deepEqual(hits, [], 'draw the name with W.Wordmark; the old art says Polestar');
+});

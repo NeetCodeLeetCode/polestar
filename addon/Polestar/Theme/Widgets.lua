@@ -326,6 +326,18 @@ function W.Tex(parent, layer, media, color, sub)
 	return t
 end
 
+-- The name's lockup text: Brand.NAME in the house face, one component for
+-- every place that shows the name as a title (the shell sidebar, the About
+-- page, the Settings entry, the welcome hero). role: "hero" (the shell page
+-- title size) or "display" (smaller). The box is the one the old art had, so
+-- the callers place it as they placed that.
+function W.Wordmark(parent, role, w, h, layer)
+	local fs = W.Text(parent, role or "hero", "text", layer or "ARTWORK")
+	fs:SetSize(w, h)
+	fs:SetText(ns.Brand.NAME)
+	return fs
+end
+
 -- A one-pixel rule in the divider wash.
 function W.Divider(parent, vertical, alpha)
 	local t = parent:CreateTexture(nil, "BORDER")
@@ -4933,7 +4945,7 @@ function W.Shell(name, opts)
 	-- it; without one it stands left of the wordmark, its ink on the 24 edge.
 	-- Placed by their ink, not their texture boxes: the small wordmark's
 	-- glyphs start 2px into its box and fill rows 7-24 of its 32
-	-- (Media/UI/wordmark-small.tga, drawn 1:1); the emblem's ink starts 6px
+	-- (the name drawn by W.Wordmark in the same box); the emblem's ink starts 6px
 	-- into its 44px box and is 32px wide (emblem.tga).
 	local WORD_INK, WORD_TOP, EMBLEM, EMBLEM_INK, EMBLEM_INK_W = 2, 22, 44, 6, 32
 	local railFrame = rawget(f, "Rail")
@@ -4957,8 +4969,7 @@ function W.Shell(name, opts)
 	f.Emblem.Glow:SetSize(EMBLEM * 2, EMBLEM * 2)
 	f.Emblem.Glow:SetPoint("CENTER", f.Emblem, "CENTER", 0, 0)
 	W.Painter(f.Emblem.Glow, function(t) local r, g, b = Theme.Accent(); t:SetVertexColor(r, g, b, 0.22) end)
-	f.Wordmark = W.Tex(side, "ARTWORK", "wordmark-small", "text")
-	f.Wordmark:SetSize(256, 32)
+	f.Wordmark = W.Wordmark(side, "hero", 256, 32)
 	f.Wordmark:SetPoint("TOPLEFT", side, "TOPLEFT", textX - WORD_INK, -WORD_TOP)
 	f.Tagline = W.Text(side, "small", "textDim")
 	f.Tagline:SetPoint("TOPLEFT", side, "TOPLEFT", textX, -(WORD_TOP + 30))
