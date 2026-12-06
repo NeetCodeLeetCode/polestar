@@ -1,0 +1,22 @@
+Polestar 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
+Gnome Warrior · level 53 (46%) · Alliance
+Guide: Sunken Temple: hand in the quests (lookup/handin/sunken-temple) · pack Lookup
+Step 5 of 8 (guide step 5): Muigin
+[>] Turn in “Haze of Evil” · quest 4143 · npc 9119 · map 1449 @42.90,9.60 live
+Arrow: Accept “The Final Tablets” · 3 yd
+Where: Tanaris, Steamwheedle Port · map 1446 @66.84,23.98 live · height zero
+Routes: fastest
+Travel: Accept “The Final Tablets” 0:00
+Walked where the map says blocked: map 1435 @42.98,59.63 live (8 steps) · map 1453 @68.60,51.73 ...
+Flight paths: 18 known here · flight map opened here · Astranaar, Ashenvale, Auberdine, Darkshore, Cenarion Hold, Silithus, Everlook, Winterspring, Feathermoon, Feralas, Gadgetzan, Tanaris, Marshal's Refuge, Un'Goro Crater, Moonglade, Nijel's Point, Desolace, Ratchet, The Barrens, Rut'theran Village, Teldrassil, Stonetalon Peak, Stonetalon Mountains, Summit of Eternity, Mount Hyjal, Tainted F...
+While here: Take “The Final Tablets” from Prospector Ironboot: saves a trip back · quest 4788 · flight path · 5 yd · radius 230 yd · hand-ins 20 s · 1 candidates
+Errors: none
+Quest log 7/40: 97173 0/1, 4324 done, 4128 done, 5065 0/2, 3441 0/1, 1446 done, 4143 done
+Settings: profile custom (account) · 114 changed
+behavior.groupQuests=ask->do behavior.whileHereDungeons=on behavior.whileHereRadius=180->230
+qol.autoBind=on qol.restock=off qol.stepInteract=on nav.answerTomTom=on nav.detourCaption=on
+nav.distanceUnit=yards->metres nav.hideArrowWithGuide=on nav.mapPlan=off nav.nearbyMenu=off
+nav.routeStyle=balanced->fastest nav.upcomingPins=on party.chat=off party.chatLoot=off
+qol.guideDim=on qol.guideNameTarget=on gear.enabled=off qol.rewardHighlight=off qol.wearOffer=off
++27 more #2cc5f414
+(trimmed to fit Discord)

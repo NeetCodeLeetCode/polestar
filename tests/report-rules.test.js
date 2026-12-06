@@ -155,6 +155,18 @@ test('Hearts of Zeal offered while Going, Going, Guano! sits in the log breaks n
 	assert.match(faults[0].msg, /quest 1113 is offered to take while its prerequisite 1109 is in the log, not handed in/);
 });
 
+test('a While here row offering a quest whose prerequisite sits in the log breaks no-offer-before-prerequisite (upstream 5409, 5403)', () => {
+	// Two reports of 2026-12-05 (build 71309, level 53): Kharan Mighthammer (4341) offered with Dark Iron Legacy's chain
+	// quest 3701 in the log, and The Final Tablets (4788) with Haze of Evil's chain quest 5065 in the log. Neither giver
+	// offers the quest before the hand-in; the fork's one offer rule (Lookup.OfferBlock) shuts both.
+	const kharan = lintReport(read('while-here-kharan-prerequisite-in-log.txt')).filter((f) => f.rule === 'no-offer-before-prerequisite');
+	assert.equal(kharan.length, 1, JSON.stringify(kharan));
+	assert.match(kharan[0].msg, /quest 4341 is offered to take while its prerequisite 3701 is in the log, not handed in/);
+	const tablets = lintReport(read('while-here-final-tablets-prerequisite-in-log.txt')).filter((f) => f.rule === 'no-offer-before-prerequisite');
+	assert.equal(tablets.length, 1, JSON.stringify(tablets));
+	assert.match(tablets[0].msg, /quest 4788 is offered to take while its prerequisite 5065 is in the log, not handed in/);
+});
+
 test('the same offer with its prerequisite handed in breaks no rule', () => {
 	const text = read('hearts-of-zeal-prerequisite-in-log.txt').replace('1109 0/1, ', '').replace('  2, 23-25,', '  2, 1109, 23-25,');
 	assert.deepEqual(lintReport(text).filter((f) => f.rule === 'no-offer-before-prerequisite'), []);

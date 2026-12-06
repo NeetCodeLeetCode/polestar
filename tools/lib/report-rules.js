@@ -101,11 +101,18 @@ const isDungeonQuest = (id) => {
 	return dungeonQuests.has(id);
 };
 
-// The quests a report shows as a dungeon pick-up offer: the arrow's accept at guide step -5 (Own.DUNGEON_STEP), whose quest
-// comes from the Codex. A guide's own accept is the guide's word.
+// The quests a report shows as an offer to take: the arrow's accept at guide step -5 (Own.DUNGEON_STEP), whose quest comes
+// from the Codex, and the "While here: Take ... · quest N" row (a pick-up offered beside the step). A guide's own accept
+// is the guide's word, but a quest whose prerequisite is in the log is not given by anyone, so no row may offer it.
 const offersOf = (r) => {
+	const out = [];
 	const m = /\(guide step -5\).*\(accept, quest (\d+)\)/.exec((r.arrow && r.arrow.target) || '');
-	return m ? [Number(m[1])] : [];
+	if (m) out.push(Number(m[1]));
+	for (const l of r.lines || []) {
+		const w = /^While here: Take .* · quest (\d+)\b/.exec(l);
+		if (w && !out.includes(Number(w[1]))) out.push(Number(w[1]));
+	}
+	return out;
 };
 
 // Where quests start, from the repository's public quest data (forever-db/data/quest_start.jsonl, npc.jsonl): npc id ->
