@@ -6101,12 +6101,29 @@ end
 -- Powering the Pylons' pylons, the Pile of Pylon Parts' repair using them up,
 -- #4270) goes with the first use of that item after it.
 function Own.usedLaterDone(s, g, goal)
-	local goals = guide.steps[s].goals
 	local item = goal.spentBy or goal.item
+	local goals = guide.steps[s].goals
 	for j = g + 1, #goals do
 		local later = goals[j]
 		if later.t == "use" and later.item == item and goalApplies(later) then
 			return goalDone(s, j, later) and true or false
+		end
+	end
+	-- None in its own step: the next step of the route may be where the item is spent for its quest (Mulgore:
+	-- the Tender Strider Meat at the well, given to the village's runner for Kyle's Gone Missing, #5430). That
+	-- use, done because its quest is handed in, ends the gather. Only that step's first use of the item counts.
+	local nextStep
+	for t = s + 1, #guide.steps do
+		if stepApplies(guide.steps[t]) then
+			nextStep = t
+			break
+		end
+	end
+	if nextStep then
+		for j, later in ipairs(guide.steps[nextStep].goals) do
+			if later.t == "use" and later.item == item and later.quest and goalApplies(later) then
+				return goalDone(nextStep, j, later) and true or false
+			end
 		end
 	end
 	return false
