@@ -20317,6 +20317,7 @@ end
 -- Set by Own.hereAutoAim around the lines it fills (Own.hereFill) when the setting is off and only Autopilot on Hardcore
 -- takes: the objectives (work) are the player's own then, so they are not in the path the arrow weighs to take.
 Own.aimSafe = false
+Own.autoTookWork = nil -- the work seconds of the held line when it was taken (Own.hereWork): its price never rises above them while it holds (Own.hereFill)
 Own.autoTookSecs, Own.autoTookLimit = nil, nil -- the seconds of the path that took the held line, and the seconds limit then (Own.hereAutoTake): while the limit stays, the line's allowance never falls under them; the player lowering the limit still hands the line back
 Own.autoE = {} -- the lines of the path being scored, by the index Plan.x, y and value use
 Own.autoKind = nil -- the kind of the line the arrow holds (Own.AIM_KINDS)
@@ -20480,8 +20481,11 @@ function Own.hereFill(Plan, c, px, py, mine, now)
 				-- A line the route passed at the last weigh keeps its place on the way a little past the limit, as a held line
 				-- keeps the arrow (Own.wayKeep): at the limit's edge its row no longer comes and goes at every few polls.
 				Plan.keep[n] = Own.wayKeep(e)
-				-- Work the route would not do otherwise costs its time (Own.hereWork).
+				-- Work the route would not do otherwise costs its time (Own.hereWork). A held line's price never rises above
+				-- the one that took it: inside its camp the point it measures from moves with the player, and a camp read
+				-- smaller there let the line go while the player fought on its ground (evening rule no-release-at-target).
 				Plan.work[n] = Own.hereWork(e, now, c, gx, gy)
+				if isMine and Own.autoTookWork then Plan.work[n] = math.min(Plan.work[n], Own.autoTookWork) end
 				if isMine then held = n end
 			end
 		end
@@ -20796,7 +20800,7 @@ function Own.hereAutoTake(e, c, m, secs, limit)
 	if not Own.move("aim", "aim", e.goal, "took a line", function() return Own.hereAimAt(e) end, function() return Own.autoGoal ~= nil end, Own.autoDetail(e)) then return false end
 	local Plan = ns.StopPlanner
 	Own.autoGoal, Own.autoStep, Own.autoC, Own.autoM, Own.autoMinD, Own.autoKind = e.goal, current, c, m, nil, e.kind
-	Own.autoTookSecs, Own.autoTookLimit = secs, limit
+	Own.autoTookSecs, Own.autoTookLimit, Own.autoTookWork = secs, limit, e.workSecs
 	for k = 1, m do Own.autoGX[k], Own.autoGY[k], Own.autoHG[k] = Plan.gx[k], Plan.gy[k], Own.autoGG[k] end
 	Own.autoHead = head
 	Own.onTheWayTook(e)
@@ -21161,7 +21165,7 @@ end
 function Own.hereAutoRelease(cool, why, walked)
 	local goal = Own.autoGoal
 	if cool and goal then Own.hereAutoRest(goal, walked) end
-	Own.autoGoal, Own.autoMinD, Own.autoTookSecs = nil, nil, nil
+	Own.autoGoal, Own.autoMinD, Own.autoTookSecs, Own.autoTookWork = nil, nil, nil, nil
 	Own.move("aim", "aim", nil, why, function() aim = nil end, nil, Own.autoDetail())
 	if ns.OnTheWay then ns.OnTheWay.Let(why) end
 	return Own.autoNote(why or "went back to the guide", true)
@@ -21170,7 +21174,7 @@ end
 -- Forget what the arrow that takes objectives holds or kept: the held line, its rest, the values
 -- and the guide's next stops it kept (Engine.Recalibrate).
 function Own.autoReset()
-	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM, Own.autoHead, Own.autoTookSecs = nil, nil, nil, 0, nil, nil
+	Own.autoGoal, Own.autoMinD, Own.autoChainKey, Own.autoM, Own.autoHead, Own.autoTookSecs, Own.autoTookWork = nil, nil, nil, 0, nil, nil, nil
 	if ns.OnTheWay then ns.OnTheWay.Reset() end
 	for i = 1, Own.hereAllN do Own.hereAll[i].aimAt, Own.hereAll[i].workAt = nil, nil end
 	for i = 1, Own.hereOnN do Own.hereOn[i].aimAt, Own.hereOn[i].workAt = nil, nil end

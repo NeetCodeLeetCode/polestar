@@ -765,10 +765,13 @@ function ARROW.run(o)
 		looked = true
 	end
 	function EVENTS.recalibrate(ev) for _ = 1, ev.n or 1 do E.Recalibrate(); tick(ev.gap or 0.3, "event.other") end end
+	-- A level from elsewhere (a dungeon, a friend's run): one level's XP, the same in every arm. The rest of the level
+	-- the player is in would give an arm that is further into its level less, and the route's score (m.eventXp left out)
+	-- would read that arm's own XP as the event's (a Durotar evening of 2026-12-06: equal arms read 193 and 248).
 	function EVENTS.level(ev)
 		-- The XP an event gave, not the route (m.eventXp): a score of the route leaves it out (realworld.rs).
 		local x0 = m.xp
-		for _ = 1, ev.n or 1 do gain(w.xpMax - w.xp) end
+		for _ = 1, ev.n or 1 do gain(w.xpMax) end
 		m.eventXp = (m.eventXp or 0) + (m.xp - x0)
 	end
 	function EVENTS.xp(ev) gain(ev.n or 1000) end

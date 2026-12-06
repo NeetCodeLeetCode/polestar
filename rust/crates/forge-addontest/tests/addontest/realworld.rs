@@ -475,12 +475,20 @@ end
 /// An evening on the real slice: the arrow player plays the shipped guide from the start with the whole addon and the
 /// golden Codex, through deaths, walks away and abandoned quests, for each mode.
 fn evening(c: &(&'static str, &'static str, &'static str, &'static str, u32, &'static str), seed: u64, mode: &str, kinds: &[&str]) -> Value {
+	evening_camps(c, seed, mode, kinds, false)
+}
+
+/// An evening as `evening`, with `camps`: the sim prices kills by camp size (the camp model, docs/SIM-TIME.md).
+fn evening_camps(c: &(&'static str, &'static str, &'static str, &'static str, u32, &'static str), seed: u64, mode: &str, kinds: &[&str], camps: bool) -> Value {
 	let secs = forge_addontest::scenario::scale(3600);
 	let mut s = engine_scenarios::seeded(c, seed, secs, kinds);
-	// Every camp typical (no camp model): with camp sizes priced, Autopilot takes side work at small camps early and
-	// makes 0.5 to 0.76 of the plain guide's progress in 4 of these evenings (Barrens orc 12, Durotar tauren 16), while
-	// it still wins a full run from level 1 to 60. The evenings take the camp model when Autopilot weighs camp size.
-	s.opts.push_str("campModel = false,");
+	// Without `camps` every camp is typical. With the camp model, Autopilot prices work by camp size (Own.workSecs) and
+	// passes the Barrens evenings (a_barrens_evening_with_camp_sizes_...), but Durotar tauren 16 seed 3 reads 0.78:
+	// the same choices, a kill block 55 s longer, and a seeded abandon then takes another quest before the evening's
+	// last level event ends the run. The full runs from level 1 to 60 are the measure of the camp model.
+	if !camps {
+		s.opts.push_str("campModel = false,");
+	}
 	s.codex = Some(PACK.with(|p| p.stub_lua.clone()));
 	s.lua = format!("{PICKS}\n{SLICE_EDGE}\n{}\n{FLOW}", forge_addontest::scenario::SCENARIO.as_str());
 	match mode {
@@ -584,6 +592,22 @@ fn evenings_on_real_data_pick_only_what_the_character_can_take_and_never_stick()
 		}
 	}
 	hunt.finish();
+}
+
+/// A Barrens evening with kills priced by camp size: Autopilot makes at least SCORE of the plain guide's progress. The
+/// arrow priced side work at 15 s a kill in any camp and counted guide work it took early as free, so it took 12 Raptor
+/// Heads (Raptor Thieves, 869) at a camp of 2 spawns near the Crossroads and made half the guide's progress. One work
+/// price for every planner (Own.workSecs, tests/one-work-price.test.js) asks the camp model.
+#[test]
+fn a_barrens_evening_with_camp_sizes_keeps_autopilot_near_the_guide() {
+	let o = Oracle::new();
+	let c = EVENING_CHARS.iter().find(|c| c.0 == "orc-shaman-12").unwrap();
+	let plain = evening_camps(c, 1, "guide", EVENING_KINDS, true);
+	let auto = evening_camps(c, 1, "autopilot", EVENING_KINDS, true);
+	let (p, a) = (plain["progressXpPerMin"].as_f64().unwrap_or(0.0), auto["progressXpPerMin"].as_f64().unwrap_or(0.0));
+	let faults = evening_faults(c.0, c.1, "autopilot", &auto, &o);
+	assert!(faults.is_empty(), "{}", faults.join("\n"));
+	assert!(a >= SCORE * p, "Autopilot {a:.0} XP a minute of progress against the plain guide's {p:.0}");
 }
 
 /// Evenings with a new zone every few minutes and the player's Next and Prev: on the real guides and data, the arrow does
