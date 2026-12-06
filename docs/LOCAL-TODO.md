@@ -376,7 +376,7 @@ Task: fix the hand-in order of maintainer issue 5429 (read only: gh api repos/fi
 Steps:
 1. Replay the report's quest log (quests 2874, 2876, 3022, 351 done, the player in Gadgetzan, Teleport: Moonglade known) and print the order and cost of each leg.
 2. Confirm the cause above. If it is wrong, name the true cause with numbers.
-3. Let legs after the first price class teleports that have no cooldown (Transit.Teleports: no `length`). Keep the Hearthstone and any teleport with a cooldown on the first leg only, so one tour never spends it twice. Put the rule in Nav.EstimateTravel, not in Route.lua.
+3. Let legs after the first price class teleports that have no cooldown (an entry of Transit.Teleports whose `length` is nil or 0). `Nav.EstimateTravel` already has a `later` flag that Dungeons/Handin.lua uses for this: start from it. Keep the Hearthstone and any teleport with a cooldown on the first leg only, so one tour never spends it twice. Put the rule in Nav.EstimateTravel, not in Route.lua.
 4. Show the total tour time before and after for the report and for 20 other starts (other classes, other cities). Show that no tour gets longer.
 5. Add a test that fails before the change.
 Done when: the report's order puts the Gadgetzan hand-ins first, and the numbers show no loss on the other starts.
