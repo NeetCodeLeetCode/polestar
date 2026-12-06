@@ -27,7 +27,7 @@ test('only Own.workSecs calls Score.Work', () => {
 		if (rel.startsWith('Polestar_Guides') || rel === 'Polestar/Core/Course/Score.lua') continue;
 		fs.readFileSync(file, 'utf8').split('\n').forEach((text, i) => {
 			if (!/Score\.Work\s*\(/.test(text) || /^\s*--/.test(text)) return;
-			if (/^\treturn ns\.Course\.Score\.Work\(kills, ends, extra\)$/.test(text)) return; // the price itself
+			if (/^\treturn ns\.Course\.Score\.Work\(kills, ends, extra\), extra$/.test(text)) return; // the price itself
 			calls.push(`${rel}:${i + 1}: ${text.trim()}`);
 		});
 	}
