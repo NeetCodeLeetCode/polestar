@@ -154,6 +154,7 @@ test('snapshots: one at the start, one each ten minutes, events ask with a gap, 
 		local inCombat = #SL.Current().snapshots
 		stub.inCombat = false
 		stub.fire("PLAYER_REGEN_ENABLED")
+		stub.advance(1)             -- the report is built a stage a frame
 		local afterCombat = #SL.Current().snapshots
 		stub.fire("PLAYER_LOGOUT")
 		local s = SL.Current()
@@ -171,6 +172,31 @@ test('snapshots: one at the start, one each ten minutes, events ask with a gap, 
 	assert.ok(out.whys.includes('you marked this moment: odd arrow'));
 	assert.ok(out.whys.includes('every 10 minutes'));
 	assert.equal(out.ended, true);
+});
+
+test('a timed or event snapshot builds the report a stage a frame, never in the frame that asked; a mark takes it at once', () => {
+	// The whole report cost 24 ms in one frame (the routing report of 2026-12-06): the stages run on later frames.
+	const [out] = run(`
+		uistub.setGuide(uistub.elwynn, 3)
+		turnOn()
+		local SL = Polestar.SessionLog
+		stub.advance(11)
+		stub.advance(SL.SNAPSHOT_GAP)
+		local before = #SL.Current().snapshots
+		SL.Ask("an event")
+		local sameFrame = #SL.Current().snapshots
+		SL.Ask("a second event while one builds")
+		stub.advance(1)
+		local later = #SL.Current().snapshots
+		local last = SL.Current().snapshots[later]
+		stub.advance(SL.SNAPSHOT_GAP)
+		SL.Mark("now")
+		emit({ before = before, sameFrame = sameFrame, later = later, why = last.why, text = #last.text > 100, marked = #SL.Current().snapshots })`);
+	assert.equal(out.sameFrame, out.before, 'nothing in the frame that asked');
+	assert.equal(out.later, out.before + 1, 'one snapshot a few frames later, never two for one build');
+	assert.equal(out.why, 'an event');
+	assert.ok(out.text);
+	assert.equal(out.marked, out.later + 1, 'a mark is taken at once');
 });
 
 test('the caps hold: lines, snapshots and the whole file stay under their limits, the first snapshot stays', () => {

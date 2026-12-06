@@ -4011,6 +4011,9 @@ local Spots = {
 	WORK_KEEP = 16,
 	WORK_SAME = 20, -- yards: a fight this close to the last one updates it
 	SETTLE = 5, -- seconds after a fight or progress the automatic picks hold
+	HOLD = 30, -- seconds a spot the arrow moved to is kept against the automatic picks (Spots.holds)
+	HOLD_MOVE = 120, -- yards the player may walk from where the arrow moved before the hold lets go
+	moved = setmetatable({}, { __mode = "k" }), -- goal -> { time, continent, x, y }: the arrow's last move to another of its spots
 	lastWork = -1e9, -- GetTime() of the last work noted (none yet: long ago)
 	world = setmetatable({}, { __mode = "k" }), -- spot -> { c, wx, wy } | false
 	points = setmetatable({}, { __mode = "k" }), -- spot list -> whether its spots are exact points (Spots.exact)
@@ -4795,6 +4798,21 @@ function Spots.busy(now)
 	return (now or GetTime()) - Spots.lastWork <= Spots.SETTLE
 end
 
+-- The hold on a spot the arrow moved to (the routing report of 2026-12-06: tiger spots 60 to 130 yd apart, each with a
+-- radius of 40 to 59 yd, the arrow went 46.40 / 45.00 / 46.40 within 14 s; the shards flipped 30.70 / 36.10 / 34.20
+-- eighteen times in six minutes at the edges of three overlapping areas). A hunter between overlapping spots stands at
+-- the fringe of "worked ground, near enough" of two at once, so each step of a few yards made one spot fresh and the
+-- other not. For Spots.HOLD seconds after a move the automatic picks (worked ground, a nearer spot, the next spot of a
+-- search) leave the new spot only once the player has walked Spots.HOLD_MOVE yards from where the arrow moved: a real
+-- change of ground moves the arrow at once, a few steps never do; so does a new level (the spots it opens). A move on
+-- after a dwell or by hand (`moveOn`) starts no hold and ends none, an exact point (checked by reaching it) and a
+-- spot over the level cap never wait. -> true when the pick is held.
+function Spots.holds(goal, c, px, py, now)
+	local m = Spots.moved[goal]
+	if not (m and now - m[1] < Spots.HOLD and c == m[2] and m[5] == (player and player.level)) then return false end
+	return (px - m[3]) ^ 2 + (py - m[4]) ^ 2 <= Spots.HOLD_MOVE ^ 2
+end
+
 -- Where the player worked (a fight, progress on the waypoint's goal): kept by
 -- position, not by place, so the ground counts for every goal whose places lie
 -- there (two goals' spots on the same camp; the arrow's replay of recorded sessions). The nearest
@@ -4951,10 +4969,14 @@ function Spots.repick(goal, c, px, py, moveOn)
 	-- The current spot is no longer fresh (visited, or the ground worked lately: a fight of any kind there counts for
 	-- every goal whose places lie on it): the report says that, not a nearer spot.
 	local curWorn = cur ~= nil and not moveOn and not fresh(cur)
-	if best and (moveOn or not cur or curWorn or not curD or (not stale and bestKey < curD - Spots.SWITCH) or (cap and (cur.lvl or lvl or 0) > cap)) then new = best end
+	local capped = cap and (cur and (cur.lvl or lvl or 0) > cap)
+	if best and (moveOn or not cur or curWorn or not curD or (not stale and bestKey < curD - Spots.SWITCH) or capped) then new = best end
 	new = new or spots[1]
 	if new == cur then return false, stale end
+	if cur and c and not moveOn and not exact and not capped and Spots.holds(goal, c, px, py, now) then return false, stale end
 	Spots.chosen[goal] = new
+	-- A move on after a dwell or by hand starts no hold: work at the spot left brings the arrow back at once (Spots.isLeft).
+	Spots.moved[goal] = c and not moveOn and { now, c, px, py, player and player.level } or nil
 	-- The routing report says why the arrow moved to another spot of the same goal.
 	local AL = cur and ns.Nav and ns.Nav.ArrowLog
 	if AL then
