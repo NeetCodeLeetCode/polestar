@@ -154,6 +154,15 @@ local function stepApplies(step)
 	return Guides.Matches(step.only, player) and (step.when == nil or Own.whenHolds(step))
 end
 
+-- The first step after `from` that is for this character (stepApplies), or nil.
+local function nextApplicable(from)
+	local steps = guide.steps
+	for s = from + 1, #steps do
+		if stepApplies(steps[s]) then return s end
+	end
+	return nil
+end
+
 -- A quest is done when it is handed in (this session or flagged), or when a
 -- later quest of its chain is in the log or done (Own.chainPast): the game
 -- gave that one only to a character past this one, so its accept, its work
@@ -6112,13 +6121,7 @@ function Own.usedLaterDone(s, g, goal)
 	-- None in its own step: the next step of the route may be where the item is spent for its quest (Mulgore:
 	-- the Tender Strider Meat at the well, given to the village's runner for Kyle's Gone Missing, #5430). That
 	-- use, done because its quest is handed in, ends the gather. Only that step's first use of the item counts.
-	local nextStep
-	for t = s + 1, #guide.steps do
-		if stepApplies(guide.steps[t]) then
-			nextStep = t
-			break
-		end
-	end
+	local nextStep = nextApplicable(s)
 	if nextStep then
 		for j, later in ipairs(guide.steps[nextStep].goals) do
 			if later.t == "use" and later.item == item and later.quest and goalApplies(later) then
@@ -7699,14 +7702,6 @@ local function nextOpen(from, limit)
 	local steps = guide.steps
 	for s = from + 1, (limit or #steps + 1) - 1 do
 		if stepApplies(steps[s]) and not isSkipped(s) and not stepDone(s) then return s end
-	end
-	return nil
-end
-
-local function nextApplicable(from)
-	local steps = guide.steps
-	for s = from + 1, #steps do
-		if stepApplies(steps[s]) then return s end
 	end
 	return nil
 end
