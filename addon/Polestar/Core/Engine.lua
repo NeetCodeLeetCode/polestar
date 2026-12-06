@@ -2559,7 +2559,7 @@ function Own.goneIn(g, j, goal)
 	local all = ns.CharState().gone
 	local mine = type(all) == "table" and all[g.id]
 	if not mine then return false end
-	local e = mine[Own.stepKeys(g)[j]]
+	local e = Own.keyedIn(mine, g, j)
 	if e == true then return true end
 	return type(e) == "table" and e[Own.goalId(goal)] == true
 end
@@ -2832,10 +2832,9 @@ function Own.feederPlan(g)
 	local zones, pointAt, ptOf, at = {}, {}, {}, nil
 	local goneAll = ns.CharState().gone
 	local goneMine = type(goneAll) == "table" and goneAll[g.id] or nil
-	local keysG = Own.stepKeys(g)
 	for s, step in ipairs(g.steps) do
 		-- A step an update passed is no place the guide goes (Own.passAdded).
-		if Guides.Matches(step.only, player) and not (goneMine and goneMine[keysG[s]] == true) and Own.dungeonStepMayHold(step) then
+		if Guides.Matches(step.only, player) and not (goneMine and Own.keyedIn(goneMine, g, s) == true) and Own.dungeonStepMayHold(step) then
 			ptOf[s] = Own.feedPoint(step.goals)
 			at = ptOf[s] or at
 			for _, goal in ipairs(step.goals) do
@@ -9870,20 +9869,51 @@ end
 -- changed or dropped lose theirs.
 Own.partsCache = setmetatable({}, { __mode = "k" })
 
--- Each step's verbs and ids ("turnin:783,accept:7"), per guide.
+-- A goal's verb and its first id field, "turnin:783" (the guide's shape and its steps' goals).
+local function partOf(goal)
+	return goal.t .. ":" .. tostring(goal.quest or goal.npc or goal.item or goal.spell or goal.object
+		or goal.faction or goal.achievement or goal.level or goal.location or goal.map or "")
+end
+
+-- A goal as its step's key names it: partOf, but a `train` goal also names what it teaches, the
+-- profession's skill line and rank ("train:186:4") or the zone of a class trainer ("train:1453"):
+-- else every train-only step is "train:" and an update pairs unrelated training steps (#4875).
+local function keyPartOf(goal)
+	if goal.t == "train" then
+		local line = goal.skillLine or goal.skill
+		if line then return "train:" .. tostring(line) .. (goal.rank ~= nil and (":" .. tostring(goal.rank)) or "") end
+		if goal.class and goal.zone and not partOf(goal):find(":.") then return "train:" .. tostring(goal.zone) end
+	end
+	return partOf(goal)
+end
+
+local function partsBy(g, one)
+	local parts = {}
+	for s, step in ipairs(g.steps) do
+		local ids = {}
+		for i, goal in ipairs(step.goals) do ids[i] = one(goal) end
+		parts[s] = table.concat(ids, ",")
+	end
+	return parts
+end
+
+-- Each step's verbs and ids ("turnin:783,accept:7"), per guide: what the guide's shape is made
+-- of, and what the goals of a step the save had are read back as (Own.legacyMaps).
 function Own.stepParts(g)
 	local parts = Own.partsCache[g]
 	if parts then return parts end
-	parts = {}
-	for s, step in ipairs(g.steps) do
-		local ids = {}
-		for i, goal in ipairs(step.goals) do
-			ids[i] = goal.t .. ":" .. tostring(goal.quest or goal.npc or goal.item or goal.spell or goal.object
-				or goal.faction or goal.achievement or goal.level or goal.location or goal.map or "")
-		end
-		parts[s] = table.concat(ids, ",")
-	end
+	parts = partsBy(g, partOf)
 	Own.partsCache[g] = parts
+	return parts
+end
+
+-- Each step's text for its key: stepParts, with the training goals named (keyPartOf).
+Own.keyPartsCache = setmetatable({}, { __mode = "k" })
+function Own.keyParts(g)
+	local parts = Own.keyPartsCache[g]
+	if parts then return parts end
+	parts = partsBy(g, keyPartOf)
+	Own.keyPartsCache[g] = parts
 	return parts
 end
 
@@ -9909,22 +9939,62 @@ function Own.stepKeys(g)
 	local keys = Own.keysCache[g]
 	if keys then return keys end
 	keys = {}
-	for s, part in ipairs(Own.stepParts(g)) do keys[s] = Own.hash(part) end
+	for s, part in ipairs(Own.keyParts(g)) do keys[s] = Own.hash(part) end
 	Own.keysCache[g] = keys
 	return keys
 end
 
+-- The keys the same steps had before training goals were named (a save from an earlier release
+-- holds these): the hash of each step's stepParts. Only a step with a training goal has another
+-- one; the key lookups below take either (Own.keyedIn, Own.matchSteps' `alt`, Own.eachStepKey).
+Own.legacyKeysCache = setmetatable({}, { __mode = "k" })
+function Own.legacyKeys(g)
+	local keys = Own.legacyKeysCache[g]
+	if keys then return keys end
+	keys = {}
+	for s, part in ipairs(Own.stepParts(g)) do keys[s] = Own.hash(part) end
+	Own.legacyKeysCache[g] = keys
+	return keys
+end
+
+-- Whether key list a is list b, key for key.
+function Own.keysAre(a, b)
+	if #a ~= #b then return false end
+	for i = 1, #a do
+		if a[i] ~= b[i] then return false end
+	end
+	return true
+end
+
+-- fn(j, key) for every key step j of guide g answers to: its own, then its earlier release's.
+function Own.eachStepKey(g, fn)
+	local keys, legacy = Own.stepKeys(g), Own.legacyKeys(g)
+	for j, key in ipairs(keys) do fn(j, key) end
+	for j, key in ipairs(legacy) do
+		if key ~= keys[j] then fn(j, key) end
+	end
+end
+
+-- Step j of guide g in set `set` (step key -> entry): by its own key, else by its earlier release's.
+function Own.keyedIn(set, g, j)
+	local e = set[Own.stepKeys(g)[j]]
+	if e ~= nil then return e end
+	return set[Own.legacyKeys(g)[j]]
+end
+
 -- Old step index -> new index for the steps a pack update kept, in order:
 -- the longest common subsequence of the two key lists.
-function Own.matchSteps(old, new)
+function Own.matchSteps(old, new, alt)
 	local n, m = #old, #new
+	-- `alt`: the new steps' earlier release's keys (Own.legacyKeys), for a save that holds those.
+	local function same(i, j) return old[i] == new[j] or (alt ~= nil and old[i] == alt[j]) end
 	local len = {}
 	for i = n + 1, 1, -1 do
 		local row, below = {}, len[i + 1]
 		for j = m + 1, 1, -1 do
 			if i > n or j > m then
 				row[j] = 0
-			elseif old[i] == new[j] then
+			elseif same(i, j) then
 				row[j] = below[j + 1] + 1
 			else
 				row[j] = math.max(below[j], row[j + 1])
@@ -9934,7 +10004,7 @@ function Own.matchSteps(old, new)
 	end
 	local map, i, j = {}, 1, 1
 	while i <= n and j <= m do
-		if old[i] == new[j] then
+		if same(i, j) then
 			map[i] = j
 			i, j = i + 1, j + 1
 		elseif len[i + 1][j] >= len[i][j + 1] then
@@ -10241,17 +10311,17 @@ function Own.legacyMaps(id, map, old, g, oldParts)
 	local baseAt, baseParts = {}, nil
 	if g.base and g.fromBase then
 		baseParts = Own.stepParts(g.base)
-		for b, key in ipairs(Own.stepKeys(g.base)) do
+		Own.eachStepKey(g.base, function(b, key)
 			if not baseAt[key] then baseAt[key] = b end
-		end
+		end)
 	end
 	-- A step the update moved whole (the same goals elsewhere, past the kept
 	-- order): that step, among those not kept.
 	local keptNew, hereAt = {}, {}
 	for _, j in pairs(map) do keptNew[j] = true end
-	for j, key in ipairs(Own.stepKeys(g)) do
+	Own.eachStepKey(g, function(j, key)
 		if not keptNew[j] and not hereAt[key] then hereAt[key] = j end
-	end
+	end)
 	local function oldGoals(k)
 		local h = hereAt[old[k]]
 		if h then return goalsOf(h) end
@@ -10397,7 +10467,7 @@ local function checkShape(g)
 	if stored ~= nil and stored ~= h then
 		local old = s.stepKeys[g.id]
 		-- Saved before step keys existed: nothing to match them by, all dropped.
-		local map = type(old) == "table" and Own.matchSteps(old, Own.stepKeys(g)) or {}
+		local map = type(old) == "table" and Own.matchSteps(old, Own.stepKeys(g), Own.legacyKeys(g)) or {}
 		-- An update that changed the guide (Own.updated): its new steps behind
 		-- the player pass for them (Own.passAdded). Once: the save is stamped
 		-- with this version below. Any error in that mapping puts the save
@@ -10432,7 +10502,10 @@ local function checkShape(g)
 	s.shapes[g.id] = h
 	s.shapeVersions[g.id] = Own.packVersion(g)
 	s.ownShapes[g.id] = shapeOf(g.base or g)
-	if stored ~= h or type(s.stepKeys[g.id]) ~= "table" then
+	-- A save of an earlier release holds the keys steps had before training goals were named
+	-- (Own.legacyKeys): the guide's shape is the same, so they are written again as its keys now.
+	local saved = s.stepKeys[g.id]
+	if stored ~= h or type(saved) ~= "table" or (Own.keysAre(saved, Own.legacyKeys(g)) and not Own.keysAre(saved, Own.stepKeys(g))) then
 		local copy = {}
 		for i, k in ipairs(Own.stepKeys(g)) do copy[i] = k end
 		s.stepKeys[g.id] = copy
@@ -10472,9 +10545,9 @@ function Own.noteAdded(g, map, old)
 	-- before it. A goal now before that place moved back: added here too.
 	local parts = Own.stepParts(g)
 	local hereAt = {}
-	for j, key in ipairs(Own.stepKeys(g)) do
+	Own.eachStepKey(g, function(j, key)
 		if not kept[j] and not hereAt[key] then hereAt[key] = j end
-	end
+	end)
 	local had, upTo, prev, changed, unknown, keptHas, inChanged = {}, {}, 0, {}, {}, {}, {}
 	for k = 1, #old do
 		local list, at, last
@@ -10629,7 +10702,7 @@ function Own.carryGone(g, before, old, changed, parts)
 	local gone = before and before.gone
 	if type(gone) ~= "table" then return end
 	local keys, kept = Own.stepKeys(g), {}
-	for j, key in ipairs(keys) do kept[key] = true end
+	Own.eachStepKey(g, function(_, key) kept[key] = true end)
 	for k, c in pairs(changed) do
 		local e = gone[old[k]]
 		if e ~= nil and not kept[old[k]] then
@@ -10681,7 +10754,7 @@ end
 -- true }): its entry by its own key or its guide-as-registered step's, or nil.
 function Own.stepIn(set, j)
 	if not set then return nil end
-	local e = set[Own.stepKeys(guide)[j]]
+	local e = Own.keyedIn(set, guide, j)
 	if e then return e end
 	local bk = Own.baseKey(guide, j)
 	return bk and set[bk] or nil
@@ -10692,7 +10765,7 @@ end
 function Own.feederAdded(added, j)
 	if not guide.steps[j].feeder then return false end
 	local had = type(added) == "table" and type(added.savedKeys) == "table" and added.savedKeys
-	return not (had and had[Own.stepKeys(guide)[j]])
+	return not (had and Own.keyedIn(had, guide, j))
 end
 
 -- Whether goal `goal` of step j of the loaded guide is something an update
@@ -11048,7 +11121,7 @@ function Own.reworked(g)
 	if not stored or stored == shapeOf(g) or type(old) ~= "table" or #old == 0 then return false end
 	if not Own.updated(g) then return false end
 	local kept = 0
-	local map = Own.matchSteps(old, Own.stepKeys(g))
+	local map = Own.matchSteps(old, Own.stepKeys(g), Own.legacyKeys(g))
 	for _ in pairs(map) do kept = kept + 1 end
 	local ok, _, now = pcall(Own.plannedSteps, g, map, old)
 	for k, key in ipairs(old) do
@@ -11063,14 +11136,14 @@ end
 -- index, ... } } for Own.logPlaced's anchor (anchorStep), noted by
 -- checkShape for a tab an update reworked.
 function Own.oldOrder(g, map, old)
-	local keys, keptNew, free = Own.stepKeys(g), {}, {}
+	local keptNew, free = {}, {}
 	for _, j in pairs(map) do keptNew[j] = true end
-	for j, key in ipairs(keys) do
+	Own.eachStepKey(g, function(j, key)
 		if not keptNew[j] then
 			free[key] = free[key] or {}
 			table.insert(free[key], j)
 		end
-	end
+	end)
 	local at = {}
 	for k, key in ipairs(old) do
 		local j = map[k] or (free[key] and table.remove(free[key], 1))

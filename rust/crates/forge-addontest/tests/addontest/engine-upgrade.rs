@@ -799,3 +799,95 @@ emit({{ live = E.GetLiveStep() or false, status = status, done = (PolestarCharDB
 	assert_eq!(out["status"][8], "upcoming", "the rest of the guide stays: {out}");
 	assert_eq!(out["done"], false, "{out}");
 }
+
+// #4875: every train-only step had the key "train:", so an update paired unrelated training steps. A training goal's
+// key now names its skill line and rank ("train:186:2"), a class trainer's its zone. The guide's shape is still made of
+// the verbs and first ids, so a save of an earlier release keeps its shape and loads without remapping.
+fn mining_save(shape: &str, parts: &str, extra: &str) -> String {
+	format!(
+		r#"local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
+local PARTS = {{ {parts} }}
+local keys = {{}}
+for i, p in ipairs(PARTS) do keys[i] = h(p) end
+local shape = {shape}
+PolestarCharDB = {{ schema = 1, tabs = {{ "test/mining" }}, activeTab = 1, shapes = {{ ["test/mining"] = shape }}, stepKeys = {{ ["test/mining"] = keys }}, {extra} }}"#
+	)
+}
+
+fn mining_run(saved: String) -> Value {
+	emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: format!("{WORLD}\nw.level = 60; w.learnSkill(186, \"Mining\", 203, 300)"),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		saved: vec![("Polestar".to_string(), saved)],
+		login: false,
+		script: format!(
+			r#"{TEST_PACK}
+{TEST_SOURCE}
+{PROFESSION}
+E = Polestar.Engine
+Polestar.LegacyStepsLoad = function() return {{}} end
+local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
+stub.login(); stub.advance(0.25)
+stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
+local db = PolestarCharDB
+emit({{ keys = db.stepKeys["test/mining"], want = {{ h("train:186:1"), h("train:186:2"), h("train:186:3"), h("train:186:4") }},
+	shape = db.shapes["test/mining"], skipped = db.skipped and db.skipped["test/mining"] or false, added = db.added and db.added["test/mining"] or false }})"#
+		),
+	})
+	.remove(0)
+}
+
+const MINING_OLD_PARTS: &str = r#""train:", "skill:65", "train:", "skill:125", "train:", "skill:200", "train:", "skill:230", "skill:300""#;
+
+#[test]
+fn a_save_with_the_earlier_train_keys_of_an_unchanged_guide_loads_without_remapping_and_gets_the_named_keys() {
+	let saved = mining_save(r#""9-" .. h(table.concat(PARTS, "|"))"#, MINING_OLD_PARTS, r#"skipped = { ["test/mining"] = { [3] = true } }"#);
+	let out = mining_run(saved);
+	let (keys, want) = (&out["keys"], &out["want"]);
+	assert_eq!(keys[0], want[0], "Learn Mining is keyed by its skill line and rank: {out}");
+	assert_eq!(keys[2], want[1], "so is Train Journeyman: {out}");
+	assert_eq!(keys[4], want[2], "{out}");
+	assert_eq!(keys[6], want[3], "{out}");
+	assert_ne!(keys[0], keys[2], "no two training steps share a key: {out}");
+	assert_eq!(out["skipped"]["3"], true, "the skip stays where it was: {out}");
+	assert_eq!(out["added"], false, "nothing was mapped: the shape did not change: {out}");
+}
+
+#[test]
+fn a_save_with_the_named_train_keys_pairs_each_training_step_with_its_own_after_an_update() {
+	// The save's guide was Learn Mining, a walk and Train Artisan (the player skipped it); the update rebuilt it
+	// whole. Artisan is the guide's seventh step now and the only one that has its key.
+	let saved = mining_save(r#""3-1""#, r#""train:186:1", "skill:65", "train:186:4""#, r#"skipped = { ["test/mining"] = { [3] = true } }"#);
+	let out = mining_run(saved);
+	assert_eq!(out["skipped"]["7"], true, "the skip is Train Artisan's: {out}");
+	assert!(out["skipped"].get("3").is_none() || out["skipped"]["3"].is_null(), "not Train Journeyman's: {out}");
+}
+
+#[test]
+fn class_trainer_steps_are_keyed_by_their_zone_and_a_trainer_with_an_npc_keeps_its_npc_key() {
+	let out = emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before: format!("{WORLD}\nw.level = 12"),
+		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		saved: vec![],
+		login: false,
+		script: format!(
+			r#"{TEST_PACK}
+{TEST_SOURCE}
+Polestar.RegisterGuide({{ id = "test/classes", pack = "test", title = "Classes", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {{
+	{{ title = "Stormwind", goals = {{ {{ t = "train", class = true, zone = 1453 }} }} }},
+	{{ title = "Ironforge", goals = {{ {{ t = "train", class = true, zone = 1455 }} }} }},
+	{{ title = "Woo Ping", goals = {{ {{ t = "train", npc = 11867, map = 1453, x = 63, y = 68 }} }} }},
+}} }})
+E = Polestar.Engine
+local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
+stub.login(); stub.advance(0.25)
+E.SetGuide("test/classes"); stub.advance(1)
+local keys = PolestarCharDB.stepKeys["test/classes"]
+emit({{ keys = keys, want = {{ h("train:1453"), h("train:1455"), h("train:11867") }} }})"#
+		),
+	})
+	.remove(0);
+	assert_eq!(out["keys"], out["want"], "{out}");
+}
