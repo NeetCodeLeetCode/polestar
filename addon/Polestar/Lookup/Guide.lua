@@ -36,6 +36,10 @@
 --       (Berard's Bookshelf in Pyrewood Village, #1778). A kill the
 --       Codex marks with `useItem` (an item used on that NPC) is a use of
 --       that item, at the NPC's spawns; a tame stays a tame (#2468)
+--       opts.enter: work inside an instance reads as that dungeon's (`within`, its
+--       name) and the first of it is led to by a way in, "Enter <dungeon>", a
+--       `group` goal for a party dungeon (the attunement and quest guides; a
+--       dungeon pick-up guide has its own way in)
 --       opts.needed: the guide is there to get the quest done (Dungeons'
 --       attunement guides), so an accept or turn-in at an NPC only the dead
 --       see stays to do (Lookup.GhostOnly)
@@ -615,6 +619,8 @@ local function endGoal(t, q, e, needed)
 	else
 		g.object, g.objName = e.object, e.name
 	end
+	-- Placed at an instance's entrance (an NPC or object inside it): it reads as that dungeon (`within`).
+	if e.spawn and e.spawn.key then g.within = e.spawn.name end
 	return Lookup.GhostOnly(at(g, e.spawn), needed)
 end
 
@@ -695,6 +701,17 @@ local function questStep(q, from, isTarget, opts)
 		end
 		list[#list + 1] = name
 	end
+	-- A goal inside an instance (`inside` placed its NPC or object: p is that
+	-- instance's entrance, `key` its instance): it reads as the dungeon, not
+	-- the zone the door stands in (`within`, UI.PlaceName); the first of the
+	-- quest's work in one is where its way in goes (opts.enter, below).
+	local entry, entryGoal
+	local function inDungeon(goal, p, work)
+		if not (goal and p and p.key) then return goal end
+		goal.within = p.name
+		if work and not entry then entry, entryGoal = p, goal end
+		return goal
+	end
 	local giver = Lookup.QuestEnd(q.start, from, nil, direct)
 	if not giver then
 		giver = insideEnd(q.start, inside)
@@ -757,6 +774,7 @@ local function questStep(q, from, isTarget, opts)
 		if o.type == "kill" and o.id then
 			local npc = C.Npc(o.id)
 			local credit = placeholderTarget(npc, o)
+			local ip = inside and inside("npc", o.id)
 			local target = credit and objectiveWords(o, q) or (npc and npc.name) or o.text or npcName(o.id)
 			-- No placed NPC (a kill credit, Riverglades' "[DNT] Kill Credit"): the
 			-- objective's own place, where players' recordings show it ticking.
@@ -784,13 +802,13 @@ local function questStep(q, from, isTarget, opts)
 					use.npc, use.target, use.fromNpcs = from[1].npc, from[1].npcName, from
 					useAt, useSpawns = Lookup.Nearest(spawns, here) or s, spawns
 				end
-				goals[#goals + 1] = spawnSpots(at(use, useAt), useSpawns)
+				goals[#goals + 1] = inDungeon(spawnSpots(at(use, useAt), useSpawns), ip, true)
 				summons[#summons + 1] = format(L["%s: use %s to call it up."], target, use.itemName)
 			end
 			local friendly = summon and npc and type(npc.faction) == "string" and npc.faction ~= ""
 				and Lookup.SideOK(npc.faction, Lookup.PlayerInfo())
 			if friendly then
-				goals[#goals + 1] = at({ t = "talk", npc = o.id, npcName = target, quest = q.id, oi = oi, title = q.title }, s)
+				goals[#goals + 1] = inDungeon(at({ t = "talk", npc = o.id, npcName = target, quest = q.id, oi = oi, title = q.title }, s), ip, true)
 				talks[#talks + 1] = target
 			else
 				-- `useItem`: the item this kill is really a use of (Codex, from a
@@ -821,7 +839,7 @@ local function questStep(q, from, isTarget, opts)
 					goal.fromNpcs = from
 					s = Lookup.Nearest(spawns, here, direct) or s
 				end
-				goals[#goals + 1] = spawnSpots(at(goal, s), spawns)
+				goals[#goals + 1] = inDungeon(spawnSpots(at(goal, s), spawns), ip, true)
 			end
 		elseif o.type == "item" and o.id then
 			local name = (C.Name("item", o.id)) or o.text or itemName(o.id)
@@ -844,8 +862,8 @@ local function questStep(q, from, isTarget, opts)
 				if o.map and o.x and o.y then s = o end
 				made[#made + 1] = madeLine(o.id, name)
 			end
-			goals[#goals + 1] = spawnSpots(at(itemFrom({ t = "collect", item = o.id, itemName = name,
-				quest = not handIn and q.id or nil, oi = not handIn and oi or nil, count = count, title = q.title, group = eliteGroup(dropper) or eliteMark(o) }, o.id), s), spawns)
+			goals[#goals + 1] = inDungeon(spawnSpots(at(itemFrom({ t = "collect", item = o.id, itemName = name,
+				quest = not handIn and q.id or nil, oi = not handIn and oi or nil, count = count, title = q.title, group = eliteGroup(dropper) or eliteMark(o) }, o.id), s), spawns), source and s, true)
 		elseif o.type == "talk" and o.id then
 			-- Speak to an NPC (Hidden Enemies: Neeru Fireblade): the engine counts it by the
 			-- quest's objective line, so it holds the step until done.
@@ -857,7 +875,8 @@ local function questStep(q, from, isTarget, opts)
 				s = inside("npc", o.id)
 				mark(s, who)
 			end
-			goals[#goals + 1] = at({ t = "talk", npc = not credit and o.id or nil, npcName = who, logLine = credit or nil, quest = q.id, oi = oi, title = q.title }, s)
+			goals[#goals + 1] = inDungeon(at({ t = "talk", npc = not credit and o.id or nil, npcName = who, logLine = credit or nil, quest = q.id, oi = oi, title = q.title }, s),
+				inside and inside("npc", o.id), true)
 			if not credit then talks[#talks + 1] = who end
 		elseif o.type == "object" and o.id then
 			local obj = C.Object(o.id)
@@ -867,8 +886,9 @@ local function questStep(q, from, isTarget, opts)
 				s = inside("object", o.id)
 				mark(s, objName)
 			end
-			goals[#goals + 1] = spawnSpots(at({ t = "interact", object = o.id, objName = objName,
-				quest = q.id, oi = oi, count = count, title = q.title, group = eliteMark(o) }, s), obj and obj.spawns)
+			goals[#goals + 1] = inDungeon(spawnSpots(at({ t = "interact", object = o.id, objName = objName,
+				quest = q.id, oi = oi, count = count, title = q.title, group = eliteMark(o) }, s), obj and obj.spawns),
+				inside and inside("object", o.id), true)
 		elseif placedEvents >= 2 and o.map and o.x and o.y then
 			-- `useItem`: the item the event is done with (Codex, from our public
 			-- mechanics), and `reagent`, what that use spends, gathered first
@@ -904,6 +924,19 @@ local function questStep(q, from, isTarget, opts)
 		turnin.pre, turnin.preAll = accept.pre, accept.preAll
 	end
 	goals[#goals + 1] = turnin
+	-- The way into the dungeon the quest's work is in, before the first of it ("Enter Lower Blackrock Spire", a
+	-- group for a party dungeon: its way in's finder line and group mark), where the guide has no way in of its own.
+	if entry and opts and opts.enter then
+		local d = ns.Dungeons and ns.Dungeons.Get and ns.Dungeons.Get(entry.key)
+		local way = inDungeon(at({ t = "goto", text = entry.name, entrance = true, instance = entry.key, quest = q.id,
+			group = d and (d.players or 0) > 1 and { kind = "group" } or nil }, entry), entry)
+		for i, g in ipairs(goals) do
+			if g == entryGoal then
+				table.insert(goals, i, way)
+				break
+			end
+		end
+	end
 	local step = { title = q.title, goals = goals }
 	-- How the quest is done beyond its objectives (the Codex's `how`, our
 	-- public words: Powering the Pylons' mana from the rifts, #2714), first.
@@ -982,7 +1015,7 @@ local function questSteps(questId, player, from, visiting)
 	visiting[questId] = true
 	local chain = questChain(questId, player)
 	local D = ns.Dungeons
-	local opts = D and D.InsideEntrance and { inside = D.InsideEntrance, entrances = true } or nil
+	local opts = D and D.InsideEntrance and { inside = D.InsideEntrance, entrances = true, enter = true } or nil
 	local steps = {}
 	for i, q in ipairs(chain) do
 		for _, o in ipairs(q.objectives or {}) do

@@ -6239,6 +6239,13 @@ function Own.backIn(goal)
 	return R.BackIn(goal.run) and "back" or nil
 end
 
+-- Whether the player stands inside dungeon `key` (nil: no dungeon named).
+function Own.insideDungeon(key)
+	local D = key and ns.Dungeons
+	if not (D and D.ForMap and D.IsEnabled and D.IsEnabled()) then return false end
+	return D.ForMap(Compat().GetInstanceMapID()) == key
+end
+
 -- The player's own tick on goal g of step s (not a result the Engine latched).
 function Own.ticked(s, g)
 	local m = ns.CharState().manual[guide.id]
@@ -6319,6 +6326,8 @@ function Own.goalDoneLive(s, g, goal)
 		return countState(goal)
 	elseif t == "goto" then
 		if arrived[goal] then return true end
+		-- A quest guide's way into a dungeon (`instance`): done once inside it, however the player got in.
+		if goal.entrance and Own.insideDungeon(goal.instance) then return true end
 		-- Done once any later goal of the step is. A later goto counts by its
 		-- own arrival or check-off only: whatever would make it done through
 		-- its own later goals is scanned here already (recursing would make a
@@ -7790,7 +7799,7 @@ local function stepGroups(s)
 			end
 			if not grp.map and goalApplies(goal) then
 				local map, x, y, f, _, z = posOf(goal)
-				if map and x and y then grp.map, grp.x, grp.y, grp.f, grp.z = map, x, y, f, z end
+				if map and x and y then grp.map, grp.x, grp.y, grp.f, grp.z, grp.within = map, x, y, f, z, goal.within end
 			end
 		end
 		grp.pending, grp.done = pending, pending == 0
@@ -8505,6 +8514,8 @@ local function goalView(s, g, goal, stepStatus, group)
 		-- `entrance`) or a leveling guide's dungeon run (`when dungeon`);
 		-- the window says where to find a group (UI.FinderLine).
 		entrance = (goal.entrance == true or Own.dungeonStep(guide.steps[s] or NONE)) or nil,
+		-- The dungeon a goal inside an instance is in (compiled by Lookup's quest step): UI.PlaceName names it, not the door's zone.
+		within = goal.within,
 		-- A timed quest's accept: the seconds it allows (compiled `limit`,
 		-- quests.json; Quests/Timed.lua says so before it is taken).
 		limit = goal.t == "accept" and goal.limit or nil,

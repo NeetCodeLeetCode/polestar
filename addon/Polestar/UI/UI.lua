@@ -96,11 +96,14 @@ end
 -- caves, Techbot outside Gnomeregan, the Deadmines' outer mine), never reads "Kalimdor" or "Eastern Kingdoms":
 -- near the way in of the open dungeon guide's dungeon it is "Maraudon, outside the instance"; elsewhere, the zone
 -- the client finds at that spot. Its continent coordinates are not the ones the game shows a player there, so
--- the Location line leaves them out. -> name, coordinates (true: show the place's x, y with it)
+-- the Location line leaves them out. A place `within` a dungeon is that dungeon's name. -> name, coordinates (true: show the place's x, y with it)
 local OUTSIDE_YARDS = 800 -- how far from a dungeon's way in its outer caves and mines reach
 function UI.PlaceName(place)
 	local map = type(place) == "table" and place.map
 	if not map then return nil end
+	-- Work inside a dungeon (`within`, the dungeon's name, set where its NPC or object is placed at the way in): the
+	-- dungeon, never the zone its door stands in, and no coordinates (they are the door's).
+	if type(place.within) == "string" and place.within ~= "" then return place.within, false end
 	local C = ns.Compat
 	if not (C.IsWideMap and C.IsWideMap(map)) then return UI.MapName(map), true end
 	local E, KD, D = ns.Engine, ns.KindDungeon, ns.Dungeons

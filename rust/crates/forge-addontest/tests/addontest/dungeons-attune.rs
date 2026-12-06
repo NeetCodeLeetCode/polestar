@@ -805,7 +805,11 @@ for i, s in ipairs(def.steps) do
 end
 local notes = {}
 for i, s in ipairs(def.steps) do notes[i] = s.note or false end
-emit({ steps = describe(def), at = at, notes = notes })
+-- The first step's goals as the dungeon way in and the work inside it read: the instance each names.
+local within = {}
+for j, goal in ipairs(def.steps[1].goals) do within[j] = goal.within or false end
+local way = def.steps[1].goals[2]
+emit({ steps = describe(def), at = at, notes = notes, within = within, way = { entrance = way.entrance or false, instance = way.instance or false, text = way.text or false, party = way.group and way.group.kind or false } })
 local E = Polestar.Engine
 D.Attune("wailing-caverns", "heart")
 stub.advance(0.6)
@@ -820,6 +824,11 @@ stub.world.setLevel(25)
 stub.advance(0.6)
 look()
 stub.world.accept(90030, { { required = 1 }, { required = 1 } })
+-- Taken: the arrow leads to the dungeon's way in, and its view says what the window shows of it.
+stub.advance(0.6)
+local took = E.GetStepView(1)
+local wp = E.GetWaypoint()
+emit({ arrowAtWayIn = wp ~= nil and wp.map == 1413 and wp.x == 46 and wp.y == 36.4, way = { took.goals[2].entrance or false, took.goals[2].within or false, took.goals[2].party and took.goals[2].party.kind or false }, kill = took.goals[3].within or false, group = took.groups and took.groups[2] and took.groups[2].within or false })
 stub.world.finish(90030)
 stub.world.turnIn(90030)
 stub.advance(0.6)
@@ -833,18 +842,25 @@ emit(walk)"#,
 		"Horde",
 		"Tauren",
 	);
-	let (built, walk) = (&out[0], &out[1]);
+	let (built, took, walk) = (&out[0], &out[1], &out[2]);
+	assert_eq!(took["arrowAtWayIn"], json!(true), "the quest taken: the arrow leads to the dungeon's way in");
+	assert_eq!(took["way"], json!([true, "Wailing Caverns", "group"]), "the way in names the dungeon and says a group is advised");
+	assert_eq!(took["kill"], json!("Wailing Caverns"), "the work inside reads as the dungeon");
 	assert_eq!(
 		built["steps"],
 		json!([
-			{ "title": "Into the Caverns", "goals": "accept:90030 kill:90030 collect:90030 turnin:90030" },
+			{ "title": "Into the Caverns", "goals": "accept:90030 goto:90030 kill:90030 collect:90030 turnin:90030" },
 			{ "title": "Heart of the Serpent", "goals": "accept:90032 turnin:90032" },
 			{ "title": "Wailing Caverns", "goals": "note goto" },
 		]),
 		"both quests whole, not \"First do the quest\" notes the engine passes as done"
 	);
 	let entrance = "1413 46 36.4";
-	assert_eq!(built["at"][0], json!(["1413 52.2 31.9", entrance, entrance, entrance]), "Tonga in the Barrens; Kresh, the scale pile and the Keeper at the entrance");
+	assert_eq!(built["at"][0], json!(["1413 52.2 31.9", entrance, entrance, entrance, entrance]), "Tonga in the Barrens; the way in, Kresh, the scale pile and the Keeper at the entrance");
+	// Work inside an instance is one rule for every quest guide: a way in before it, naming the dungeon (a group
+	// for a party dungeon), and each goal inside reads as that dungeon, not the zone its door stands in.
+	assert_eq!(built["within"], json!([false, "Wailing Caverns", "Wailing Caverns", "Wailing Caverns", "Wailing Caverns"]));
+	assert_eq!(built["way"], json!({ "entrance": true, "instance": "wailing-caverns", "text": "Wailing Caverns", "party": "group" }));
 	assert_eq!(built["at"][1], json!([entrance, "1413 52.2 31.9"]));
 	assert_eq!(built["notes"], json!(["Deviate Keeper, Kresh, Shimmering Scale: inside Wailing Caverns.", "Deviate Keeper: inside Wailing Caverns.", false]));
 	let steps: Vec<Value> = walk.as_array().unwrap().iter().map(|w| json!({ "step": w["step"], "accept": w["accept"] })).collect();
@@ -945,7 +961,7 @@ emit({ why = why or false, goals = goals, note = def and def.steps[1].note or fa
 		"Tauren",
 	);
 	assert_eq!(out[0]["why"], json!(false));
-	assert_eq!(out[0]["goals"], json!(["accept 1413 52.2 31.9", "collect 1413 46 36.4", "turnin 1413 52.2 31.9"]), "the head at the caverns' entrance");
+	assert_eq!(out[0]["goals"], json!(["accept 1413 52.2 31.9", "goto 1413 46 36.4", "collect 1413 46 36.4", "turnin 1413 52.2 31.9"]), "the way in, then the head at the caverns' entrance");
 	assert_eq!(out[0]["note"], json!("Head of Kresh: inside Wailing Caverns."), "the step says what is inside where");
 }
 
@@ -1007,7 +1023,11 @@ emit({ why = why or false, goals = goals, note = def and def.steps[1].note or fa
 		"Tauren",
 	);
 	assert_eq!(out[0]["why"], json!(false));
-	assert_eq!(out[0]["goals"], json!(["accept 1413 52.2 31.9", "collect 1413 46 36.4", "turnin 1413 52.2 31.9"]), "the egg at the caverns' entrance, not the giver");
+	assert_eq!(
+		out[0]["goals"],
+		json!(["accept 1413 52.2 31.9", "goto 1413 46 36.4", "collect 1413 46 36.4", "turnin 1413 52.2 31.9"]),
+		"the way in, then the egg at the caverns' entrance, not the giver"
+	);
 	assert_eq!(out[0]["note"], json!("Essence of Kresh: inside Wailing Caverns."), "the step says what is inside where");
 }
 
