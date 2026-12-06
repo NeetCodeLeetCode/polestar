@@ -309,7 +309,8 @@ function ADV.install(events, seconds, o)
 			if e.busy and ADV.byItself(e) then return ("promise 5: [%s] while %s"):format(line(e), e.busy) end
 		end)
 	end)
-	-- Promise 2: the arrow's owner does not go A, B, A within 30 s with no player act and no work ended between.
+	-- Promise 2: the arrow's owner does not go A, B, A within 30 s with no player act (a walk, a fight, a flight, a death, a
+	-- stand) and no work ended between.
 	SCN.rule("adv-p2-no-owner-flip", "the arrow's owner does not go A, B, A in 30 s without a player act or work ending", function(f, h, S)
 		local runs, last = {}, nil
 		for i = #h, 1, -1 do
@@ -329,6 +330,9 @@ function ADV.install(events, seconds, o)
 		for i = #h, 1, -1 do
 			local x = h[i]
 			if x.t < leftA - 0.5 then before = x break end
+			-- A player who walked off, fought, flew, died or stood still in between made the arrow's changes (the rule
+			-- no-flip-flop's exemption): a flight lands the player far from a trip's giver, and the trip ends.
+			if x.free then return end
 			for _, e in ipairs(x.adv or {}) do if e.kind == "act" then return end end
 		end
 		-- A quest taken or handed in between is work that ended.
@@ -378,7 +382,9 @@ function ADV.fuzz(seed, o)
 	function SCN.FUZZ.goal(r, at)
 		local secs, own = r(2, 25), r(0, 2) == 0
 		return {
-			{ at = at, kind = "call", name = own and "the guide's goal: the trip's own quest" or "the guide's goal at the giver", fn = function()
+			{ at = at, kind = "call", name = own and "the guide's goal: the trip's own quest" or "the guide's goal at the giver", fn = function(S)
+				-- A goal the guide moves on from for another one (an event inside the first one's seconds) is work that ended.
+				if ADV.fake then ADV.done(S) end
 				local t = Nav.Trip()
 				local name = t and ADV.GIVERS[t.name] and t.name or ADV.leg or "Marshal Hale"
 				ADV.to(name, 0, 0.5)
