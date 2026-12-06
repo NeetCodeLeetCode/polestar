@@ -497,7 +497,7 @@ function ARROW.run(o)
 	end
 
 
-	-- The camp the player works in (tests/lua/camp_model.lua): the spawns of the goal's spots near the player, less the
+	-- The camp the player works in (addon/Polestar/Core/Course/CampModel.lua): the spawns of the goal's spots near the player, less the
 	-- same mobs killed there in the last respawn time. A small camp costs more walk a kill. -> the seconds of `kills`
 	-- kills of `each` seconds in a typical camp; m.campWait sums the seconds that small camps add. A goal with no spots
 	-- costs `each` a kill. Option campModel = false (SIM_CAMP_MODEL=0): every camp is typical, as before.

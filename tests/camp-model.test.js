@@ -1,5 +1,5 @@
 'use strict';
-// The camp model (tests/lua/camp_model.lua): the level sim prices kills by camp size with it, and the camp sim reads
+// The camp model (addon/Polestar/Core/Course/CampModel.lua): the addon and the level sim price kills by camp size with it, and the camp sim reads
 // its numbers (tools/camp-sim/model.js). A small camp costs more walk a kill; a typical or larger camp costs the level
 // sim's own kill price; the player's recent kills there make the camp smaller. Needs luajit or lua5.1; skips without.
 const test = require('node:test');
@@ -8,12 +8,12 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { MODEL, read } = require('../tools/camp-sim/model');
 
-const FILE = path.join(__dirname, 'lua', 'camp_model.lua');
+const FILE = path.join(__dirname, '..', 'addon', 'Polestar', 'Core', 'Course', 'CampModel.lua');
 const lua = ['luajit', 'lua5.1'].find((b) => spawnSync(b, ['-e', 'io.write(_VERSION)'], { encoding: 'utf8' }).status === 0);
 
 function price(calls) {
 	const body = calls.map((c) => `print(CAMP_MODEL.${c})`).join('\n');
-	const r = spawnSync(lua, ['-e', `dofile(${JSON.stringify(FILE)})\n${body}`], { encoding: 'utf8' });
+	const r = spawnSync(lua, ['-e', `CAMP_MODEL = dofile(${JSON.stringify(FILE)})\n${body}`], { encoding: 'utf8' });
 	assert.equal(r.status, 0, r.stderr);
 	return r.stdout.trim().split('\n').map(Number);
 }

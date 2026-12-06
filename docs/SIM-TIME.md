@@ -74,7 +74,7 @@ The costs are the priors of Forge's time model ([forge/model.md](forge/model.md)
 
 ### Camp size
 
-The camp sim (`tools/camp-sim`) and this simulator read one camp model, `tests/lua/camp_model.lua`.
+The camp sim (`tools/camp-sim`) and this simulator read one camp model, `addon/Polestar/Core/Course/CampModel.lua`.
 It holds the respawn time, the share of mobs other players took, and the camp size in yards.
 The camp of a kill goal is the sum of `n` of the goal's spots within 150 yards of the player.
 Alternative spots count too, because their mobs are real.

@@ -36,6 +36,7 @@
 	<Script file="Course/Aside.lua"/>
 	<Script file="Course/Stats.lua"/>
 	<Script file="GuideLog.lua"/>
+	<Script file="Course/CampModel.lua"/>
 	<Script file="Course/Score.lua"/>
 	<Script file="Course/Solve.lua"/>
 	<Script file="Course/Standing.lua"/>
