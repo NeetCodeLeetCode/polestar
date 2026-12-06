@@ -44,6 +44,25 @@ emit({ watching = watching[#watching], lines = LT.Lines(), copied = copied, quic
 	assert.match(out.slow, /\nLogin: Polestar's files [^\n]*\n {2}slowest login: /, '/polestar report carries a slow one');
 });
 
+// The memory figures are the whole Lua heap: a load that a garbage collection fell inside reads as a fall. The report
+// says so, so a negative figure is not read as an addon that freed memory (the Dustwallow report of 2026-12-06 read
+// "Polestar_Nav 35 ms -95.1 MB").
+test('login times: a load that a collection fell inside says so beside its negative memory figure', () => {
+	const [out] = runAddon({
+		stubs: ['stub_world.lua'],
+		before: 'debugprofilestop = function() return os.clock() * 1000 end',
+		addons: ['Polestar'],
+		script: `
+stub.login()
+Polestar.NoteLoad("Polestar_Fell", 35, -97383)
+Polestar.NoteLoad("Polestar_Grew", 35, 2048)
+emit({ lines = Polestar.LoginTimes.Lines() })`,
+	}).emitted;
+	const text = out.lines.join('\n');
+	assert.match(text, /Polestar_Fell 35 ms -95\.1 MB \(a collection ran\)/);
+	assert.match(text, /Polestar_Grew 35 ms \+2\.0 MB(,|\n|$)/, 'a load that grew the heap says nothing more');
+});
+
 // The copy window (UI/Copy.lua) with lines that wrap: its box is as tall as
 // the wrapped text and scrolls in a well of at most 300 px, so the window
 // never runs past its edge; one line keeps its one-line box.

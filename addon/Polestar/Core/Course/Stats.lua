@@ -1,12 +1,12 @@
 -- What the routing polls cost, kept cheap enough to leave on (fork; follows the switch fork.routingReport). One row per
 -- named job: how many times it ran, the milliseconds it took in all, the longest run, the last, and how many runs took
--- more than SLOW. A row of plain counts (a poll that was skipped, an answer taken from the last solve) has no time.
+-- more than SLOW, and when the longest happened (`maxAt`, GetTime). A row of plain counts (a poll that was skipped, an answer taken from the last solve) has no time.
 -- The routing report's "Planner cost" section reads the rows (UI/RoutingReportCost.lua).
 --
 --   Stats.Begin() -> t0 | nil         start a timing; nil when the switch is off (End then does nothing)
 --   Stats.End(name, t0)               stop it: one run of `name`
 --   Stats.Count(name, k)              k more events (default 1) of `name`, no time
---   Stats.Rows() -> { { name, n, total, max, last, slow, timed }, ... }   sorted by name; a copy, for the report
+--   Stats.Rows() -> { { name, n, total, max, maxAt, last, slow, timed }, ... }   sorted by name; a copy, for the report
 --   Stats.Clear()                     the numbers go back to zero (Clear routing report)
 --   Stats.Now() -> ms                 the clock the rows use (debugprofilestop; 0 where the client has none)
 --
@@ -58,7 +58,7 @@ function Stats.End(name, t0)
 	local d = clock() - t0
 	local r = rows[name] or row(name)
 	r.n, r.total, r.last, r.timed = r.n + 1, r.total + d, d, true
-	if d > r.max then r.max = d end
+	if d > r.max then r.max, r.maxAt = d, GetTime and GetTime() or nil end
 	if d > Stats.SLOW then r.slow = r.slow + 1 end
 end
 
@@ -73,13 +73,13 @@ function Stats.Rows()
 	local out = {}
 	for i, name in ipairs(names) do
 		local r = rows[name]
-		out[i] = { name = name, n = r.n, total = r.total, max = r.max, last = r.last, slow = r.slow, timed = r.timed }
+		out[i] = { name = name, n = r.n, total = r.total, max = r.max, maxAt = r.maxAt, last = r.last, slow = r.slow, timed = r.timed }
 	end
 	return out
 end
 
 function Stats.Clear()
 	for _, r in pairs(rows) do
-		r.n, r.total, r.max, r.last, r.slow = 0, 0, 0, 0, 0
+		r.n, r.total, r.max, r.maxAt, r.last, r.slow = 0, 0, 0, nil, 0, 0
 	end
 end
