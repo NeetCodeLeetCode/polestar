@@ -270,6 +270,9 @@ Fork.Add({ id = "cozyBag", group = "window", order = 46, label = L["Cozy Sleepin
 Fork.Add({ id = "minimapGoalAreas", group = "window", order = 52, label = L["Shade the step's other goals on the minimap"],
 	help = L["The map areas of the step's other goals, the faint ones, also show on the minimap, so you see the area you stand in. Marks of exact places stay on the world map. Off: the minimap shows only the arrow's goal and the On the way work."],
 	search = "minimap, areas, shading, other goals, step, kill as you meet them, pink, faint" })
+Fork.Add({ id = "questItemCleanup", group = "window", order = 48, label = L["Clean up quest items"],
+	help = L["A list of the quest items in your bags that every quest of theirs is finished with, the ones the red border marks. The guide window's menu shows Clean up quest items (N) while there are any, and /polestar questitems opens it. Each row has its own Delete button, and deleting asks twice: press it, then press it again within a few seconds. Nothing is deleted on its own. Off: no list."],
+	search = "quest items, bags, delete, leftover, clean up, cleanup, red border, junk, space, safe to delete" })
 Fork.Add({ id = "bankWarn", group = "window", order = 47, label = L["Warn about quest items left in the bank"],
 	help = L["When the current step or one of the next three needs an item that is in your bank and not in your bags, its row says so, and one notice names it. Autopilot shows the row only. Off: neither shows."],
 	search = "bank, quest item, bags, warn, left, forgot, take out, deposit, notice, step" })

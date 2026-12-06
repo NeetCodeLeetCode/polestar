@@ -2802,6 +2802,14 @@
    ]
   },
   {
+   "id": "fork.questItemCleanup",
+   "kind": "toggle",
+   "label": "Clean up quest items",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "fork.noteHover",
    "kind": "toggle",
    "label": "Full step note on hover",

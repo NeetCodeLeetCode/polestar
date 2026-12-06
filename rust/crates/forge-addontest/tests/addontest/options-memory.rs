@@ -51,7 +51,9 @@ const LOGIN_BASE: f64 = 11003.0;
 // (18,248 at one local path); the runner read 18,263. The budget moved to 18,300, a margin of the same size as before.
 // The started-work level rule and the report's true reasons (Own.hereReach, Engine.RowRests, the ranked Shared work rows)
 // add a few KiB beside the work merged since the sync; the runner read 18,267. The budget moves to 18,330.
-const LOGIN: f64 = 18330.0;
+// The quest item cleanup list (Quests/QuestLeftovers.lua, UI/QuestItemRoom.lua, its switch and strings) adds about
+// 25 KiB (18,330 at one local path, the budget's edge). The budget moves to 18,390, a margin of the same size as before.
+const LOGIN: f64 = 18390.0;
 // The row "Order the next steps by XP" took the figures to 2,732 loaded, 4,637 opened and 5,876 peak (next: 2,475, 4,351,
 // 5,619): the page's tables passed a power of two. The fork's "Fastest XP" switch, one more key of the behavior section
 // (Core/FastestXP.lua), lands in the same tables: 2,732, 4,609 and 5,883 without that row. Each budget is the larger

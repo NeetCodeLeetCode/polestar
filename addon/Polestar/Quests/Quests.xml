@@ -9,6 +9,7 @@
 	<Script file="PlateRange.lua"/>
 	<Script file="KillMark.lua"/>
 	<Script file="BagMarks.lua"/>
+	<Script file="QuestLeftovers.lua"/>
 	<Script file="DeleteWarning.lua"/>
 	<Script file="SellWarning.lua"/>
 	<Script file="QuestLevels.lua"/>
