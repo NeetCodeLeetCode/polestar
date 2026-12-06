@@ -358,3 +358,31 @@ Done when:
 - Each report has a verdict and a before and after screenshot.
 - The fork CI run is green.
 
+
+## Task 9: Hand-in guide order with class teleports
+
+Branch name: `fix-handin-order-teleports`.
+
+Why it needs the PC: the replay needs the built travel data (`travel.json`). The cloud cannot build it. The change is a routing change, so it needs measured proof.
+
+Report: maintainer issue 5429. A Night Elf Druid in Gadgetzan opens "Hand in your finished quests". Step 1 is a hand-in in Teldrassil, 16,500 yards away. Steps 3 and 4 are hand-ins back in Gadgetzan, about 900 yards away. The player has to teleport out and come back.
+
+Likely cause: `Route.Refine` in `addon/Polestar_FreeMode/Route.lua` prices each stop to stop leg with `Nav.EstimateTravelCooperative`. That call does not pass the `later` flag of `Nav.EstimateTravel`. So only the first leg, from the player, may use Teleport: Moonglade. Every later leg is priced by flight. Starting in Teldrassil then looks cheaper than finishing the local hand-ins first. The comment in the file says only legs from the player may spend a Hearthstone or teleport. That is right for the Hearthstone, which has a long cooldown. It is wrong for a class teleport with no cooldown.
+
+Prompt:
+
+```text
+Task: fix the hand-in order of maintainer issue 5429 (read only: gh api repos/fitzforge/polestar/issues/5429).
+Steps:
+1. Replay the report's quest log (quests 2874, 2876, 3022, 351 done, the player in Gadgetzan, Teleport: Moonglade known) and print the order and cost of each leg.
+2. Confirm the cause above. If it is wrong, name the true cause with numbers.
+3. Let legs after the first price class teleports that have no cooldown (Transit.Teleports: no `length`). Keep the Hearthstone and any teleport with a cooldown on the first leg only, so one tour never spends it twice. Put the rule in Nav.EstimateTravel, not in Route.lua.
+4. Show the total tour time before and after for the report and for 20 other starts (other classes, other cities). Show that no tour gets longer.
+5. Add a test that fails before the change.
+Done when: the report's order puts the Gadgetzan hand-ins first, and the numbers show no loss on the other starts.
+```
+
+Done when:
+
+- The order, the cause and the before and after times are written in the pull request.
+- The fork CI run is green.
