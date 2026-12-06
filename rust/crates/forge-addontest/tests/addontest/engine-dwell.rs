@@ -13,7 +13,8 @@ w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top 
 w.race, w.faction, w.class, w.className, w.level = "Human", "Alliance", "WARRIOR", "Warrior", 10
 "#;
 
-// test/camps: three kobold camps along y = 50 (radius 30), A at 40, B at 60, C at 15. test/crates: an object
+// test/camps: three kobold camps along y = 50 (radius 30), A at 40, B at 60 (600 yd on), C at 15. test/near: murloc
+// camps A at 40, B at 50 (300 yd on: within Spots.RELEASE of A) and C at 85. test/crates: an object
 // searched spot by spot (`spread`), crates at 30, 50 and 75. test/fields: two field goals at points, wolves at 40
 // and boars at 70. test/overlap: three field goals, wolves at 40 and boars at 41 (the same ground), workers at 80.
 const GUIDE: &str = r#"
@@ -21,6 +22,13 @@ Polestar.RegisterGuide({ id = "test/camps", pack = "test", title = "camps", fact
 	{ title = "Kobolds", goals = {
 		{ t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 40, y = 50,
 			spots = { { x = 40, y = 50, r = 30, n = 5 }, { x = 60, y = 50, r = 30, n = 4 }, { x = 15, y = 50, r = 30, n = 3 } } },
+	} },
+	{ goals = { { t = "level", level = 60 } } },
+} })
+Polestar.RegisterGuide({ id = "test/near", pack = "test", title = "near", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
+	{ title = "Murlocs", goals = {
+		{ t = "kill", target = "Murloc", npc = 46, count = 10, quest = 11, oi = 1, map = 1429, x = 40, y = 50,
+			spots = { { x = 40, y = 50, r = 30, n = 4 }, { x = 50, y = 50, r = 30, n = 4 }, { x = 85, y = 50, r = 30, n = 4 } } },
 	} },
 	{ goals = { { t = "level", level = 60 } } },
 } })
@@ -95,7 +103,8 @@ fn a_camp_with_no_progress_for_the_dwell_hands_the_arrow_to_the_nearest_camp_not
 
 // A camp being cleared keeps the arrow (the arrow's replay of recorded sessions: with the dwell alone, the drink or the walk to the
 // next pull moved it off camps still worked): a kill there, or a fight up to 40 yd past its edge, holds it for
-// FORGET (300 s); after that the dwell moves on as before.
+// FORGET (300 s); after that the dwell moves on as before. The camp release (Own.campRelease) never acts here: the
+// next fresh camp, B, lies 570 yd from the player, past Spots.RELEASE.
 #[test]
 fn a_camp_worked_in_the_last_five_minutes_is_never_left_drinks_and_pulls_from_the_edge_included() {
 	let out = run(
@@ -277,4 +286,32 @@ fn the_report_says_a_spot_was_left_for_worked_ground_not_for_a_nearer_one() {
 	let why: Vec<String> = out[1].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_owned()).collect();
 	assert!(why.iter().any(|w| w.contains("visited or fought on lately")), "{out:?}");
 	assert!(!why.iter().any(|w| w.contains("a nearer spot")), "{out:?}");
+}
+
+// The camp release (Own.campRelease, switch fork.campRelease; the routing report of 2026-12-06: ten minutes at the
+// east tiger camp with no tiger, one Singing Crystal Shard in fourteen minutes): a camp held by worked ground with no
+// progress for Own.releaseSeconds (3 kills of 40 s: 120 s) lets go to the nearest fresh camp within Spots.RELEASE
+// yards. A fight with no progress holds the camp but does not stop the clock. Off, the hold waits out FORGET as before.
+fn release(on: bool) -> Value {
+	run(
+		"w.onQuest(11, { 10 }); w.moveTo(1429, 40, 50)",
+		&format!(
+			r#"
+		Polestar.Set("fork.campRelease", {on})
+		E.SetGuide("test/near"); stub.advance(0.25)
+		local r = {{}}
+		wait(3); w.progress(11, 1, 1)               -- a kill at A
+		wait(60); stub.inCombat = true; wait(5); stub.inCombat = false  -- a fight at A that brings no progress
+		wait(40); r.held = arrow()                  -- 105 s with no progress: A holds
+		wait(20); r.after = arrow()                 -- 125 s: on to B, 270 yd from the player
+		emit(r)
+	"#
+		),
+	)
+}
+
+#[test]
+fn a_held_camp_with_no_progress_for_two_minutes_lets_go_to_a_fresh_camp_within_400_yards() {
+	assert_eq!(release(true), json!({ "held": 40, "after": 50 }));
+	assert_eq!(release(false), json!({ "held": 40, "after": 40 }));
 }
