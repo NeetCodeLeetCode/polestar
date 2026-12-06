@@ -131,7 +131,7 @@ function ARROW.run(o)
 	end
 	local now, yards = 0, 0
 	local m = {
-		xp = 0, kills = 0, level0 = w.level, quests = {}, questLevels = {}, levelAt = {}, handins = 0, stuck = nil, breaks = {}, reversals = 0, arrows = 0,
+		xp = 0, kills = 0, level0 = w.level, guideSecs = {}, quests = {}, questLevels = {}, levelAt = {}, handins = 0, stuck = nil, breaks = {}, reversals = 0, arrows = 0,
 		cpuMax = 0, cpu = 0, ticks = 0, jumps = 0, work = 0, idle = 0, events = {}, trace = {}, left = nil,
 		-- Where the time went: every second of the clock is in exactly one bucket (BUCKETS below), so they add up to
 		-- `seconds`. `back` is an overlay, not a bucket: the walking seconds of legs that go back to a place the player
@@ -391,6 +391,9 @@ function ARROW.run(o)
 	local function tick(secs, bucket)
 		local b = bucket or "engine"
 		m.buckets[b] = (m.buckets[b] or 0) + secs
+		-- The seconds of each guide: the guide open while the second passes (a guide's pick is judged by its own).
+		local g = E.GetGuide()
+		if g then m.guideSecs[g.id] = (m.guideSecs[g.id] or 0) + secs end
 		local t0 = os.clock()
 		stub.advance(secs)
 		local used = os.clock() - t0
