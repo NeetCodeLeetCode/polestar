@@ -142,8 +142,8 @@ function Riding.EffectiveCost(tier, factionID)
 	return effectiveCost(tier, factionID)
 end
 
--- Skyborne always train at the Honored price (Wowhead Forever's riding guide:
--- "at present, Skyborne always receives the honored discount").
+-- Skyborne always train at the Honored price (a Forever riding guide: "at
+-- present, Skyborne always receives the honored discount"; players' reports).
 local ALWAYS_HONORED = { [2778] = true, [2779] = true }
 
 -- The one rule for the Honored discount: the notice and the banner read it.

@@ -714,7 +714,7 @@ fn a_class_without_the_grant_quest_done_still_pays_and_is_told_the_quest_is_free
 
 #[test]
 fn skyborne_pay_the_honored_price_without_the_standing() {
-	// Wowhead Forever: "at present, Skyborne always receives the honored discount".
+	// A Forever riding guide: "at present, Skyborne always receives the honored discount".
 	let out = run_qol("emit(R.EffectiveCost(1, 2778)); emit(R.EffectiveCost(1, 2779)); emit(R.EffectiveCost(2, 2778)); emit(R.EffectiveCost(1, 76))");
 	assert_eq!(out[0], 900000);
 	assert_eq!(out[1], 900000);

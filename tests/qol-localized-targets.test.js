@@ -153,7 +153,9 @@ function assertRoutes(rows, localized) {
 		assert.equal(row.name, localized ? `本地训练师${id}` : english, english);
 		assert.equal(row.npc, id, english);
 		assert.deepEqual([row.map, row.x, row.y], [map, x, y], 'retain the existing destination');
-		assert.equal(row.cost, cls === 'WARRIOR' ? 1000000 : 0, 'retain costs and class routes');
+		// Skyborne always pay the Honored price (the Riding.lua Honored rule): 90 g, not 100 g.
+		const price = TRAINERS[i][0] === 'Skyborne' ? 900000 : 1000000;
+		assert.equal(row.cost, cls === 'WARRIOR' ? price : 0, 'retain costs and class routes');
 		assert.equal(row.classKind, cls === 'WARRIOR' ? undefined : cls);
 	}
 }
