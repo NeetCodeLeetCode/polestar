@@ -82,7 +82,7 @@ local FALLBACK = {
 	-- follow accent and success unless the player picked their own.
 	arrow = { 0.902, 0.729, 0.4 },
 	arrowNear = { 0.42, 0.85, 0.6 },
-	detour = { 0.97, 0.6, 0.79 }, -- the arrow's colour while it leads to an On the way line (Core/Course/Colour.lua)
+	detour = { 0.996, 0.53, 0.78 }, -- the arrow's colour while it leads to an On the way line (Core/Course/Colour.lua)
 	arrowText = { 0.902, 0.729, 0.4 },
 	arrowNearText = { 0.42, 0.85, 0.6 },
 	text = { 0.969, 0.973, 0.992 },
