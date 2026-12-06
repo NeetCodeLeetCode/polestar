@@ -18,11 +18,16 @@
 --   Class routes are tier 1 only.  At tier 2 every character goes to the
 --   riding trainer.
 --
--- Quest 4490 (Warlock chain) and 4486 (Paladin chain) both show "skill: null"
--- in data/forever – whether they also grant the riding skill is not confirmed
--- from the data; the notice therefore says "your class mount comes from this
--- quest; riding trainer otherwise" and the arrow is set regardless of gold
--- so the player can investigate for themselves.
+-- Class quests that teach riding (CLASS_GRANTS, one rule for every reader).
+-- Blizzard's Forever hotfixes: Summon Felsteed (4490) teaches Apprentice Riding
+-- (9 Nov 2026; done earlier, summon the Felsteed once); Dreadsteed of Xoroth
+-- (7631), Judgment and Redemption (7647) and Justice and Retribution (97185)
+-- teach Journeyman Riding (25 Nov 2026; done earlier, the class NPC teaches
+-- it free by gossip).  A Forsaken paladin's A Paladin's Steed (94971) teaches
+-- Apprentice Riding (players' recordings).  The Alliance paladin's Tome of
+-- Nobility (4486) is not confirmed, so it has no entry.
+-- With a granting quest done the banner never sends the player to pay the
+-- trainer: tier 1 stays silent, tier 2 points at the class NPC.
 --
 -- Riding detection:
 --   IsSpellKnown(33388/33391) tried first; skill line 762 (Compat.SKILL_LINES'
@@ -47,6 +52,7 @@
 --   Riding.Check(level)              called on PLAYER_LEVEL_UP / PLAYER_ENTERING_WORLD
 --   Riding.HasRiding(tier)           pure predicate, for tests
 --   Riding.EffectiveCost(tier, fID)  cost after Honored discount (copper)
+--   Riding.ClassGrant(class, faction, race, tier)  the class quest that teaches that riding, and if it is done
 --   Riding.TrainerFor(race, faction)  destination for learning the racial riding skill
 --   Riding.OnResolve(tier)           called by GuideFrame on banner dismiss
 
@@ -107,6 +113,8 @@ local STRAHAD = { map = 1413, x = 62.6,  y = 35.5,  npc = 6251, npcName = "Strah
 local GRAYSON = { map = 1453, x = 48.43, y = 50.22, npc = 928, npcName = "Lord Grayson Shadowbreaker"  }
 local GAREN   = { map = 1458, x = 47.12, y = 15.49, npc = 260093, npcName = "Garen Largo" }
 local DANITHA = { map = 1420, x = 22.0,  y = 44.66, npc = 246378, npcName = "Danitha Morr" }
+local ZEVROST = { map = 1454, x = 48.35, y = 45.64, npc = 3326, npcName = "Zevrost" }
+local URSULA  = { map = 1453, x = 39.88, y = 84.19, npc = 5495, npcName = "Ursula Deline" }
 
 function Riding.TrainerFor(race, faction)
 	if race == "Skyborne" then return TRAINERS_SKYBORNE[faction] end
@@ -120,14 +128,11 @@ end
 local BASE_COST = { [1] = 1000000, [2] = 10000000 }
 local HONORED   = 5
 
+local isHonored  -- below, the one Honored rule
+
 local function effectiveCost(tier, factionID)
 	local base = BASE_COST[tier]
-	if factionID then
-		local standing = ns.Compat.GetFactionStanding(factionID)
-		if standing and standing >= HONORED then
-			return floor(base * 0.9 + 0.5)
-		end
-	end
+	if isHonored(factionID) then return floor(base * 0.9 + 0.5) end
 	return base
 end
 
@@ -137,8 +142,14 @@ function Riding.EffectiveCost(tier, factionID)
 	return effectiveCost(tier, factionID)
 end
 
-local function isHonored(factionID)
+-- Skyborne always train at the Honored price (Wowhead Forever's riding guide:
+-- "at present, Skyborne always receives the honored discount").
+local ALWAYS_HONORED = { [2778] = true, [2779] = true }
+
+-- The one rule for the Honored discount: the notice and the banner read it.
+function isHonored(factionID)
 	if not factionID then return false end
+	if ALWAYS_HONORED[factionID] then return true end
 	local standing = ns.Compat.GetFactionStanding(factionID)
 	return standing ~= nil and standing >= HONORED
 end
@@ -178,6 +189,38 @@ local function classRoute(class, faction, tier, race)
 		end
 	end
 	return nil
+end
+
+-- Which class a riding grant belongs to.  nil when the character has none.
+local function grantKey(class, faction, race)
+	if class == "WARLOCK" then return "WARLOCK" end
+	if class == "PALADIN" and faction == "Alliance" then return "PALADIN" end
+	if class == "PALADIN" and race == "Scourge" then return "PALADIN_FORSAKEN" end
+end
+
+-- The class quests that teach riding, per class and tier.  teacher: who
+-- teaches the tier free by gossip once the quest is done, per faction.
+local CLASS_GRANTS = {
+	WARLOCK = {
+		[1] = { quest = 4490, name = "Summon Felsteed" },
+		[2] = { quest = 7631, name = "Dreadsteed of Xoroth", teacher = { Horde = ZEVROST, Alliance = URSULA } },
+	},
+	PALADIN = {
+		[2] = { quest = 7647, name = "Judgment and Redemption", teacher = { Alliance = GRAYSON } },
+	},
+	PALADIN_FORSAKEN = {
+		[1] = { quest = 94971, name = "A Paladin's Steed" },
+		[2] = { quest = 97185, name = "Justice and Retribution", teacher = { Horde = DANITHA } },
+	},
+}
+
+-- The class quest that teaches `tier`'s riding for this character, or nil.
+-- Returns (grant, done).
+function Riding.ClassGrant(class, faction, race, tier)
+	local key = grantKey(class, faction, race)
+	local grant = key and CLASS_GRANTS[key][tier]
+	if not grant then return nil end
+	return grant, ns.Compat.IsQuestCompleted(grant.quest) == true
 end
 
 ---------------------------------------------------------------------------
@@ -285,6 +328,17 @@ function Riding.Check(level)
 	local faction = info and info.faction or ""
 
 	local classNpc, classFaction, classKind, classGuide = classRoute(class, faction, tier, race)
+	local grant, granted = Riding.ClassGrant(class, faction, race, tier)
+	local freeVia
+	if granted then
+		-- The class quest teaches this riding on its own: never send the player
+		-- to pay.  Tier 1 teaches on the next summon; tier 2 has a class NPC.
+		local teacher = grant.teacher and grant.teacher[faction]
+		if not teacher then return end
+		classNpc, classKind = teacher, "RIDING_FREE"
+	elseif grant then
+		freeVia = grant.name
+	end
 	local trainer   = classNpc or Riding.TrainerFor(race, faction)
 	local factionID = classNpc and classFaction or (trainer and trainer.faction)
 
@@ -309,6 +363,8 @@ function Riding.Check(level)
 			trainer   = trainerNotice,
 			classKind = classKind,
 			factionID = factionID,
+			honored   = isHonored(factionID),
+			freeVia   = freeVia,
 			guide     = classGuide,
 			cost      = classKind and 0 or effectiveCost(tier, factionID),
 		}

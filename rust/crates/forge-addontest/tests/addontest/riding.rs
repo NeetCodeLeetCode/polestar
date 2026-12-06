@@ -161,6 +161,51 @@ fn banner_shows_10_off_at_honored_when_faction_standing_is_unknown() {
 // ---- Dismiss and Take me there -----------------------------------------------
 
 #[test]
+fn free_class_riding_banner_names_the_class_npc_and_shows_no_price() {
+	let out = run_ui(
+		r#"
+		uistub.openTabs(TABS, 1)
+		Polestar.Fire("RIDING_DUE", { tier = 2, cost = 0, classKind = "RIDING_FREE",
+			trainer = { map = 1454, x = 48.35, y = 45.64, npcName = "Zevrost" } })
+		emit(B.Text:GetText())
+	"#,
+	);
+	let out = text(&out[0]);
+	assert!(out.contains("Journeyman Riding is free"), "title");
+	assert!(out.contains("Zevrost"), "names the class NPC");
+	assert!(!out.contains("1,000"), "no price");
+}
+
+#[test]
+fn skyborne_banner_shows_the_honored_price_when_the_notice_says_honored() {
+	let out = run_ui(
+		r#"
+		uistub.openTabs(TABS, 1)
+		function GetMoney() return 15000000 end
+		Polestar.Fire("RIDING_DUE", { tier = 1, cost = 900000, factionID = 2778, honored = true,
+			trainer = { map = 2521, x = 53.5, y = 80.5, npcName = "Genn Fairweather" } })
+		emit(B.Text:GetText())
+	"#,
+	);
+	let out = text(&out[0]);
+	assert!(out.contains("Honored: 90"), "the 90 g price: {out}");
+}
+
+#[test]
+fn riding_banner_says_the_class_quest_is_free_when_the_notice_names_it() {
+	let out = run_ui(
+		r#"
+		uistub.openTabs(TABS, 1)
+		function GetMoney() return 15000000 end
+		Polestar.Fire("RIDING_DUE", { tier = 2, cost = 10000000, freeVia = "Dreadsteed of Xoroth",
+			trainer = { map = 1454, x = 69.4, y = 13.1, npcName = "Kildar" }, factionID = 76 })
+		emit(B.Text:GetText())
+	"#,
+	);
+	assert!(text(&out[0]).contains("Dreadsteed of Xoroth"));
+}
+
+#[test]
 fn clicking_dismiss_hides_the_banner() {
 	let out = run_ui(
 		r#"
@@ -555,6 +600,7 @@ fn a_forsaken_paladin_is_sent_to_the_warhorse_chain_2898() {
 		C.IsOnQuest = function(id) return log[id] == true end
 		{setup}
 		levelUp(40); local n = ridings[1]
+		if not n then emit("silent") return end
 		emit({{ kind = n.classKind or false, npc = n.trainer and n.trainer.npcName, cost = n.cost }})
 	"#
 		))
@@ -563,7 +609,8 @@ fn a_forsaken_paladin_is_sent_to_the_warhorse_chain_2898() {
 	assert_eq!(case("", "Scourge"), json!({ "kind": "PALADIN_FORSAKEN", "npc": "Garen Largo", "cost": 0 }));
 	assert_eq!(case("log[97022] = true", "Scourge"), json!({ "kind": "PALADIN_FORSAKEN", "npc": "Danitha Morr", "cost": 0 }));
 	assert_eq!(case("_quests[97022] = true", "Scourge"), json!({ "kind": "PALADIN_FORSAKEN", "npc": "Danitha Morr", "cost": 0 }));
-	assert_eq!(case("_quests[94971] = true", "Scourge"), json!({ "kind": false, "npc": "Velma Warnam", "cost": 1000000 }), "the chain done: riding");
+	// The chain done: A Paladin's Steed taught Apprentice Riding, so no notice sends the player to pay.
+	assert_eq!(case("_quests[94971] = true", "Scourge"), json!("silent"), "the chain done: riding comes with it");
 	assert_eq!(case("", "Tauren"), json!({ "kind": false, "npc": "Kar Stormsinger", "cost": 1000000 }), "no chain for another race");
 }
 
@@ -600,17 +647,79 @@ fn warlock_at_tier_2_fires_with_no_classkind_riding_trainer() {
 }
 
 #[test]
-fn warlock_with_quest_4490_done_falls_back_to_race_trainer() {
+fn warlock_with_quest_4490_done_is_not_sent_to_pay_the_trainer() {
+	// Blizzard's 9 Nov 2026 Forever hotfix: Summon Felsteed teaches Apprentice Riding, so a
+	// Warlock who has the quest done is never told to pay the 100 g trainer.
 	let out = run_qol(
 		r#"
 		_quests[4490] = true
 		C.GetPlayerInfo = function() return { name="T", level=q.level, race="Human", class="WARLOCK", faction="Alliance" } end
-		levelUp(40); emit(ridings[1])
+		levelUp(40); emit(#ridings)
+	"#,
+	);
+	assert_eq!(out[0], 0, "no trainer notice once Summon Felsteed is done");
+}
+
+#[test]
+fn horde_warlock_with_the_dreadsteed_quest_done_is_sent_to_zevrost_free() {
+	// 25 Nov 2026 Forever hotfix: Dreadsteed of Xoroth teaches Journeyman Riding; done earlier,
+	// the class NPC teaches it free. The banner must not send the player to pay 1,000 g.
+	let out = run_qol(
+		r#"
+		_quests[7631] = true
+		C.GetPlayerInfo = function() return { name="T", level=q.level, race="Orc", class="WARLOCK", faction="Horde" } end
+		setRiding(1); q.level=59; levelUp(60); emit(ridings[1])
 	"#,
 	);
 	let n = &out[0];
-	assert!(!truthy(&n["classKind"]), "no classKind after chain done");
-	assert_eq!(n["trainer"]["npcName"], "Randal Hunter");
+	assert_eq!(n["classKind"], "RIDING_FREE");
+	assert_eq!(n["trainer"]["npcName"], "Zevrost");
+	assert_eq!(n["cost"], 0);
+}
+
+#[test]
+fn forsaken_paladin_with_justice_and_retribution_done_is_sent_to_danitha_free() {
+	let out = run_qol(
+		r#"
+		_quests[97185] = true; _quests[94971] = true
+		C.GetPlayerInfo = function() return { name="T", level=q.level, race="Scourge", class="PALADIN", faction="Horde" } end
+		setRiding(1); q.level=59; levelUp(60); emit(ridings[1])
+	"#,
+	);
+	let n = &out[0];
+	assert_eq!(n["classKind"], "RIDING_FREE");
+	assert_eq!(n["trainer"]["npcName"], "Danitha Morr");
+}
+
+#[test]
+fn a_class_without_the_grant_quest_done_still_pays_and_is_told_the_quest_is_free() {
+	let out = run_qol(
+		r#"
+		C.GetPlayerInfo = function() return { name="T", level=q.level, race="Orc", class="WARLOCK", faction="Horde" } end
+		setRiding(1); q.level=59; levelUp(60); emit(ridings[1])
+	"#,
+	);
+	let n = &out[0];
+	assert!(!truthy(&n["classKind"]), "the trainer route stays");
+	assert_eq!(n["freeVia"], "Dreadsteed of Xoroth");
+	assert_eq!(n["trainer"]["npcName"], "Kildar");
+	let other = run_qol(
+		r#"
+		C.GetPlayerInfo = function() return { name="T", level=q.level, race="Orc", class="WARRIOR", faction="Horde" } end
+		setRiding(1); q.level=59; levelUp(60); emit(ridings[1])
+	"#,
+	);
+	assert!(!truthy(&other[0]["freeVia"]), "a warrior has no class mount quest");
+}
+
+#[test]
+fn skyborne_pay_the_honored_price_without_the_standing() {
+	// Wowhead Forever: "at present, Skyborne always receives the honored discount".
+	let out = run_qol("emit(R.EffectiveCost(1, 2778)); emit(R.EffectiveCost(1, 2779)); emit(R.EffectiveCost(2, 2778)); emit(R.EffectiveCost(1, 76))");
+	assert_eq!(out[0], 900000);
+	assert_eq!(out[1], 900000);
+	assert_eq!(out[2], 9000000);
+	assert_eq!(out[3], 1000000, "an Orc below Honored pays full");
 }
 
 // ---- EffectiveCost includes Honored discount ---------------------------------

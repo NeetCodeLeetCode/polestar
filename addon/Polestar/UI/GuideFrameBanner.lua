@@ -867,6 +867,10 @@ ns.UI.GuideFrame.Part(function(GF)
 			elseif n.classKind == "PALADIN_FORSAKEN" then
 				title = L["Level 40: class mount (Paladin)"]
 				body  = L["Report to Danitha (Garen Largo, the Undercity), then A Paladin's Steed (Danitha Morr, Bandarion Keep): it teaches you to summon your Warhorse."]
+			elseif n.classKind == "RIDING_FREE" then
+				-- The class mount quest taught the riding already: its NPC gives it free.
+				title = L["Level 60: Journeyman Riding is free"]
+				body  = string.format(L["%s teaches it free: your class mount quest counts."], n.trainer and n.trainer.npcName or "")
 			else
 				title = n.tier == 1 and L["Level 40: you can learn to ride"] or L["Level 60: Journeyman Riding"]
 				local tierName = n.tier == 1 and L["Apprentice Riding"] or L["Journeyman Riding"]
@@ -875,14 +879,21 @@ ns.UI.GuideFrame.Part(function(GF)
 				local bodyParts = { tierName .. DOT .. gold(n.tier == 1 and 100 or 1000) }
 				-- Discount: always mention; "Honored: Xg" when standing is confirmed.
 				local C = ns.Compat
-				local standing = n.factionID and C and C.GetFactionStanding and C.GetFactionStanding(n.factionID)
-				if standing and standing >= 5 then
+				-- n.honored is the notice's rule (Skyborne always); a standing read now adds the rest.
+				local honored = n.honored
+				if not honored then
+					local standing = n.factionID and C and C.GetFactionStanding and C.GetFactionStanding(n.factionID)
+					honored = standing and standing >= 5
+				end
+				if honored then
 					-- Discounted gold: tier 1 = 90 g, tier 2 = 900 g.
 					local discountedGold = n.tier == 1 and 90 or 900
 					bodyParts[#bodyParts + 1] = string.format(L["Honored: %s"], gold(discountedGold))
 				else
 					bodyParts[#bodyParts + 1] = L["10% off at Honored"]
 				end
+				-- A class mount quest that teaches this riding for free.
+				if n.freeVia then bodyParts[#bodyParts + 1] = string.format(L["Free with the class mount quest: %s"], n.freeVia) end
 				-- Balance: in gold, as the prices are.
 				bodyParts[#bodyParts + 1] = string.format(L["You have %s."], gold(floor(copper / 10000)))
 				body = table.concat(bodyParts, DOT)
