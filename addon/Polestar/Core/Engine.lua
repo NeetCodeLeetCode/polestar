@@ -4013,7 +4013,7 @@ local Spots = {
 	SETTLE = 5, -- seconds after a fight or progress the automatic picks hold
 	HOLD = 30, -- seconds a spot the arrow moved to is kept against the automatic picks (Spots.holds)
 	HOLD_MOVE = 120, -- yards the player may walk from where the arrow moved before the hold lets go
-	RELEASE = 400, -- yards: a held camp with no progress lets go only to a fresh spot this near (Own.campRelease)
+	RELEASE = 400, -- yards: the farthest hop to a fresh spot that a camp left on its own makes (Spots.hopsTo)
 	RELEASE_MIN = 120, -- seconds with no progress before a held camp lets go, at least (Own.releaseSeconds)
 	RELEASE_UNITS = 3, -- units of the goal's work (a kill over its best drop chance) before it lets go
 	releasePer = setmetatable({}, { __mode = "k" }), -- goal -> { level, seconds } (Own.releaseSeconds)
@@ -4891,6 +4891,16 @@ function Spots.cap(goal)
 	return nil
 end
 
+-- A camp left on its own (no progress for a while, Own.campRelease; or the ground worked lately while the player stands
+-- a little outside it, the worn spot of Spots.repick) hops only to a fresh spot within Spots.RELEASE yards. Farther
+-- spots wait for the player to walk toward them, or for the dwell. The camp sim lost time where the next fresh spot
+-- lay farther (a lone spot past a camp of four, Winterspring). The routing report of 2026-12-06 showed the arrow go
+-- from the coast basilisks to a shard spot 730 yd north and back 3 s later, eight times in nine minutes, while the
+-- player looted shards at the coast. stale: no spot was fresh; key: the yards to the best fresh spot's edge.
+function Spots.hopsTo(stale, key)
+	return not stale and key ~= nil and key <= Spots.RELEASE
+end
+
 -- Re-pick a goal's spot from the player's world position (c nil: unknown).
 -- moveOn: leave the current spot: true by hand (CycleSpot marked it visited
 -- first; alternatives and spots above the player count), "dwell" after a
@@ -4968,16 +4978,18 @@ function Spots.repick(goal, c, px, py, moveOn)
 	-- against it, unless it is over the cap: comparing that missing key raised
 	-- "attempt to compare nil with number" on every poll (#1753).
 	local stale = best == nil
-	-- A camp let go for want of progress (Own.campRelease) moves only to a fresh spot within Spots.RELEASE yards: the
-	-- camp sim lost time where the next fresh spot lay farther (a lone spot past a camp of four, Winterspring).
-	if moveOn == "dry" and (stale or bestKey > Spots.RELEASE) then return false, stale end
+	if moveOn == "dry" and not Spots.hopsTo(stale, bestKey) then return false, stale end
 	best = best or old
 	local new = cur
 	-- The current spot is no longer fresh (visited, or the ground worked lately: a fight of any kind there counts for
 	-- every goal whose places lie on it): the report says that, not a nearer spot.
 	local curWorn = cur ~= nil and not moveOn and not fresh(cur)
 	local capped = cap and (cur and (cur.lvl or lvl or 0) > cap)
-	if best and (moveOn or not cur or curWorn or not curD or (not stale and bestKey < curD - Spots.SWITCH) or capped) then new = best end
+	local nearer = not stale and curD and bestKey < curD - Spots.SWITCH
+	-- A worn camp gives way to a fresh spot within Spots.RELEASE (Spots.hopsTo), or a farther one once that is the
+	-- nearer; with none fresh, to the one visited longest ago. Searched spots and points move on at once.
+	local worn = curWorn and (spread or stale or nearer or Spots.hopsTo(stale, bestKey))
+	if best and (moveOn or not cur or worn or not curD or nearer or capped) then new = best end
 	new = new or spots[1]
 	if new == cur then return false, stale end
 	if cur and c and not moveOn and not exact and not capped and Spots.holds(goal, c, px, py, now) then return false, stale end
