@@ -154,6 +154,15 @@ local function stepApplies(step)
 	return Guides.Matches(step.only, player) and (step.when == nil or Own.whenHolds(step))
 end
 
+-- The first step after `from` that is for this character (stepApplies), or nil.
+local function nextApplicable(from)
+	local steps = guide.steps
+	for s = from + 1, #steps do
+		if stepApplies(steps[s]) then return s end
+	end
+	return nil
+end
+
 -- A quest is done when it is handed in (this session or flagged), or when a
 -- later quest of its chain is in the log or done (Own.chainPast): the game
 -- gave that one only to a character past this one, so its accept, its work
@@ -6101,12 +6110,23 @@ end
 -- Powering the Pylons' pylons, the Pile of Pylon Parts' repair using them up,
 -- #4270) goes with the first use of that item after it.
 function Own.usedLaterDone(s, g, goal)
-	local goals = guide.steps[s].goals
 	local item = goal.spentBy or goal.item
+	local goals = guide.steps[s].goals
 	for j = g + 1, #goals do
 		local later = goals[j]
 		if later.t == "use" and later.item == item and goalApplies(later) then
 			return goalDone(s, j, later) and true or false
+		end
+	end
+	-- None in its own step: the next step of the route may be where the item is spent for its quest (Mulgore:
+	-- the Tender Strider Meat at the well, given to the village's runner for Kyle's Gone Missing, #5430). That
+	-- use, done because its quest is handed in, ends the gather. Only that step's first use of the item counts.
+	local nextStep = nextApplicable(s)
+	if nextStep then
+		for j, later in ipairs(guide.steps[nextStep].goals) do
+			if later.t == "use" and later.item == item and later.quest and goalApplies(later) then
+				return goalDone(nextStep, j, later) and true or false
+			end
 		end
 	end
 	return false
@@ -6125,16 +6145,23 @@ function Own.usedQuestDone(s, g, goal)
 	local Q = ns.QuestDB
 	if not (goal.item and Q and Q.IsLoaded()) then return false end
 	local C = Compat()
-	local goals = guide.steps[s].goals
-	for j = g + 1, #goals do
-		local later = goals[j]
-		local q = later.quest
-		if q and later.t ~= "accept" and goalApplies(later) and Q.UsesOnly(q, goal.item) then
-			if questDone(q) or C.IsQuestReadyForTurnIn(q) then return true end
-			if (later.t == "complete" or later.t == "turnin") and goalDone(s, j, later) then return true end
+	-- The goals of step t from index `from` on, in its own step first, then the next step of the route
+	-- (the same reach as Own.usedLaterDone: the quest the item becomes may be worked in the next step, #5430).
+	local function spent(t, from)
+		local goals = guide.steps[t].goals
+		for j = from, #goals do
+			local later = goals[j]
+			local q = later.quest
+			if q and later.t ~= "accept" and goalApplies(later) and Q.UsesOnly(q, goal.item) then
+				if questDone(q) or C.IsQuestReadyForTurnIn(q) then return true end
+				if (later.t == "complete" or later.t == "turnin") and goalDone(t, j, later) then return true end
+			end
 		end
+		return false
 	end
-	return false
+	if spent(s, g + 1) then return true end
+	local nextStep = nextApplicable(s)
+	return nextStep ~= nil and spent(nextStep, 1)
 end
 
 -- The quests of the `turnin` goals at or after goal g of step s that ask for
@@ -7682,14 +7709,6 @@ local function nextOpen(from, limit)
 	local steps = guide.steps
 	for s = from + 1, (limit or #steps + 1) - 1 do
 		if stepApplies(steps[s]) and not isSkipped(s) and not stepDone(s) then return s end
-	end
-	return nil
-end
-
-local function nextApplicable(from)
-	local steps = guide.steps
-	for s = from + 1, #steps do
-		if stepApplies(steps[s]) then return s end
 	end
 	return nil
 end
