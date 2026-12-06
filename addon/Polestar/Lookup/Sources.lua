@@ -543,6 +543,22 @@ function Lookup.PrereqsDone(q)
 	return false
 end
 
+-- Whether Codex quest q needs quest `id` handed in first, directly or through the quests before it (`pre`, `preAny`):
+-- what a group answer for `id` also decides for q (Dungeons/Pickup.lua's elite gates). Read with PrereqsDone's lists.
+function Lookup.NeedsQuest(q, id, seen)
+	seen = seen or {}
+	if type(q) ~= "table" or seen[q.id or q] then return false end
+	seen[q.id or q] = true
+	for _, list in ipairs({ q.pre or {}, q.preAny or {} }) do
+		for _, x in ipairs(list) do
+			if x == id then return true end
+			local rec = ns.Codex and ns.Codex.Quest(x)
+			if rec and Lookup.NeedsQuest(rec, id, seen) then return true end
+		end
+	end
+	return false
+end
+
 -- Whether a planner may offer quest q as a pick-up now: PlannerBlock's reasons, a quest already in the log
 -- ("log") and one whose prerequisites are not all handed in ("pre"). The one rule of every feature that offers a
 -- quest to take (Next stop's places, While you're here's dungeon pick-ups). -> why | nil
