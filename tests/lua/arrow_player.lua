@@ -918,6 +918,22 @@ function ARROW.run(o)
 		end
 		return s
 	end
+	-- The quest XP the log holds: each quest's hand-in XP times the share of its objectives done. A run's progress
+	-- (m.progressXpPerMin) is the XP it earned plus what it added to the log: work done for a hand-in after the end
+	-- counts as work done, so two arms that hand in at different times compare fairly.
+	local function banked()
+		local x = 0
+		for q, e in pairs(w.log) do
+			local done, n = 0, 0
+			for _, ob in ipairs(e.objectives or {}) do
+				n = n + 1
+				done = done + math.min(1, (ob.numFulfilled or 0) / math.max(1, ob.numRequired or 1))
+			end
+			if n > 0 and done > 0 then x = x + math.floor(reward(qlvl[q] or w.level) * LV.Share(w.level, qlvl[q] or w.level) * done / n) end
+		end
+		return x
+	end
+	local bank0 = banked()
 	while now < limit do
 		if o.snapAt and not m.snap and w.level >= o.snapAt then m.snap = snap() end
 		if o.level and w.level >= o.level then m.reachedLevel = true; break end
@@ -1154,6 +1170,8 @@ function ARROW.run(o)
 	m.seconds, m.yards, m.level = math.floor(now), math.floor(yards), w.level
 	m.xpPerMin = m.xp / math.max(1, now / 60)
 	m.routeXpPerMin = (m.xp - (m.eventXp or 0)) / math.max(1, now / 60)
+	m.bankedXp = banked() - bank0
+	m.progressXpPerMin = (m.xp - (m.eventXp or 0) + m.bankedXp) / math.max(1, now / 60)
 	m.guide = E.GetGuide() and E.GetGuide().id
 	m.step = E.GetStepIndex()
 	if o.snapAt then m.final = snap() end

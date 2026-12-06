@@ -540,8 +540,9 @@ const EVENING_KINDS: &[&str] = &["die", "wander", "afk", "abandon", "level", "le
 /// and a walk away between them, as in the user's Desolace report of 2026-12-05.
 const CLICK_KINDS: &[&str] = &["zone", "zone", "next", "prev", "die", "wander"];
 
-/// Autopilot, Hardcore or not, earns at least this share of the plain guide's XP a minute from the route (the XP of a
-/// level jump left out) in the same evening. Below 1:
+/// Autopilot, Hardcore or not, makes at least this share of the plain guide's progress a minute in the same evening:
+/// the XP from the route (the XP of a level jump left out) plus the quest XP it added to the log (`progressXpPerMin`,
+/// work done for a hand-in after the evening ends counts). Below 1:
 /// one choice sends a run down another path, so an evening can lose a little (docs/BENCH.md, "Read the table").
 const SCORE: f64 = 0.85;
 
@@ -558,12 +559,12 @@ fn evenings_on_real_data_pick_only_what_the_character_can_take_and_never_stick()
 			let mut plain = 0.0;
 			for mode in ["guide", "autopilot", "hardcore"] {
 				let m = evening(c, seed as u64, mode, EVENING_KINDS);
-				let rate = m["routeXpPerMin"].as_f64().unwrap_or(0.0);
+				let rate = m["progressXpPerMin"].as_f64().unwrap_or(0.0);
 				let mut faults = evening_faults(c.0, c.1, mode, &m, &o);
 				if mode == "guide" {
 					plain = rate;
 				} else if rate < plain * SCORE {
-					faults.push(format!("{} {mode}: {rate:.0} XP a minute, under {SCORE} times the plain guide's {plain:.0}", c.0));
+					faults.push(format!("{} {mode}: {rate:.0} XP a minute of progress, under {SCORE} times the plain guide's {plain:.0}", c.0));
 				}
 				eprintln!(
 					"{} {mode} seed {seed}: level {} -> {}, {rate:.0} XP a minute, {} yd, {} picks, looks {}",
@@ -596,7 +597,7 @@ fn evenings_with_new_zones_and_step_looks_keep_the_arrow_steady() {
 			let mut plain = 0.0;
 			for mode in ["guide", "autopilot"] {
 				let m = evening(c, seed as u64, mode, CLICK_KINDS);
-				let rate = m["routeXpPerMin"].as_f64().unwrap_or(0.0);
+				let rate = m["progressXpPerMin"].as_f64().unwrap_or(0.0);
 				let mut faults = evening_faults(c.0, c.1, mode, &m, &o);
 				if m["reversals"].as_f64().unwrap_or(0.0) > 1.0 {
 					faults.push(format!("{} {mode}: {} arrow reversals {:?}", c.0, m["reversals"], m["reversalLog"]));
@@ -604,7 +605,7 @@ fn evenings_with_new_zones_and_step_looks_keep_the_arrow_steady() {
 				if mode == "guide" {
 					plain = rate;
 				} else if rate < plain * SCORE {
-					faults.push(format!("{} {mode}: {rate:.0} XP a minute, under {SCORE} times the plain guide's {plain:.0}", c.0));
+					faults.push(format!("{} {mode}: {rate:.0} XP a minute of progress, under {SCORE} times the plain guide's {plain:.0}", c.0));
 				}
 				eprintln!("{} {mode} seed {seed}: {rate:.0} XP a minute, {} reversals, {} step looks", c.0, m["reversals"], m["stepLooks"]);
 				hunt.seed(&format!("{} {mode} seed {seed}", c.0), &faults);
