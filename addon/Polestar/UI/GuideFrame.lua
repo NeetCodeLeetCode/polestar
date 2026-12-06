@@ -4231,6 +4231,8 @@ GF.Part(function(GF)
 			end
 			if nav.psMeta and nav.psMeta ~= "" then lines[#lines + 1] = nav.psMeta end
 			if nav.psExperimental then lines[#lines + 1] = { L["Experimental"], Theme.Color("experimental") } end
+			-- What the number does: its click and its wheel are the step browser and the scrub.
+			if UI.StepList then lines[#lines + 1] = { L["Click to browse the steps. Scroll to move through them."], Theme.Accent() } end
 			W.Tooltip(self, tooltipAnchor(), nav.Title:GetText() or "", lines)
 			GF.HoverIn()
 		end)
@@ -4453,6 +4455,8 @@ GF.Part(function(GF)
 		xp:SetScript("OnLeave", function(self) W.HideTooltip(self) end)
 		xp:Hide()
 		GF.xp = xp
+		-- Its tooltip takes the pointer; a press and drag on it still moves the window (GF.DragZone).
+		GF.DragZone(xp)
 
 		-- The party's place on this guide and the group's wait (Quests/Party.lua,
 		-- Party.StepLine); a click shows or hides the party panel. While the

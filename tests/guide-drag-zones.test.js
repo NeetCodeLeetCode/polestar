@@ -94,21 +94,48 @@ test('a right click after a drag still opens the tab menu', () => {
 	assert.equal(out.opened, true);
 });
 
-test('a locked window stays put and says why on a press, from the bars and the blank alike', () => {
+test('a locked window stays put and says why when a drag is tried, from the bars and the blank alike', () => {
 	const [out] = run(`
 		Polestar.Set("ui.locked", true)
 		local nav, tab = GF.parts.nav, GF.tabs[1]
 		local moved = { (drag(F, 40, -25)), (drag(nav, 40, -25)), (drag(tab, 40, -25)) }
+		-- The press alone says nothing; the pointer moving with the button held does.
+		GameTooltip:Hide(); GameTooltip:ClearLines()
 		stub.cursor = { 900, 500 }
 		stub.RunScript(F, "OnMouseDown", "LeftButton")
+		stub.advance(0.05)
+		local pressOnly = #GameTooltip.lines
+		stub.cursor = { 920, 505 }
+		stub.advance(0.05)
 		local tip = GameTooltip.lines[1] or ""
 		local owner = GameTooltip.owner == F
+		stub.RunScript(F, "OnMouseUp", "LeftButton")
 		stub.advance(3)
-		emit({ moved = moved, tip = tip, owner = owner, gone = not GameTooltip:IsShown() })`);
+		emit({ moved = moved, pressOnly = pressOnly, tip = tip, owner = owner, gone = not GameTooltip:IsShown() })`);
 	assert.ok(out.moved.every((m) => m === 0), 'no part moves a locked window');
+	assert.equal(out.pressOnly, 0, 'a press that does not move says nothing');
 	assert.match(out.tip, /locked/i, 'the tooltip says it is locked');
 	assert.equal(out.owner, true);
 	assert.equal(out.gone, true, 'it goes after a moment');
+});
+
+test('a plain click on a tab of a locked window switches to it and shows no lock tooltip', () => {
+	const [out] = run(`
+		Polestar.Set("ui.locked", true)
+		local tab = GF.tabs[2]
+		GameTooltip:Hide(); GameTooltip:ClearLines()
+		stub.cursor = { 700, 400 }
+		stub.RunScript(tab, "OnMouseDown", "LeftButton")
+		-- Hand jitter of a pixel or two is still a click.
+		stub.cursor = { 701, 401 }
+		stub.advance(0.05)
+		stub.RunScript(tab, "OnMouseUp", "LeftButton")
+		uistub.calls = {}
+		stub.RunScript(tab, "OnClick", "LeftButton")
+		stub.advance(0.05)
+		emit({ lines = #GameTooltip.lines, switched = #uistub.calls > 0 })`);
+	assert.equal(out.lines, 0, 'no lock tooltip on a click');
+	assert.equal(out.switched, true, 'the click still switches');
 });
 
 test('with the switch off a locked window says nothing', () => {
@@ -117,6 +144,30 @@ test('with the switch off a locked window says nothing', () => {
 		Polestar.Set("fork.dragAnywhere", false)
 		stub.cursor = { 900, 500 }
 		stub.RunScript(GF.parts.nav, "OnMouseDown", "LeftButton")
+		stub.cursor = { 930, 520 }
+		stub.advance(0.05)
 		emit({ lines = #GameTooltip.lines })`);
 	assert.equal(out.lines, 0);
+});
+
+test('the XP pace row moves the window when dragged, and the switch off leaves it', () => {
+	const [out] = run(`
+		local on = { drag(GF.xp, 30, -10) }
+		Polestar.Set("fork.dragAnywhere", false)
+		local off = { drag(GF.xp, 30, -10) }
+		emit({ on = on, off = off, mouse = GF.xp:IsMouseEnabled() })`);
+	assert.deepEqual(out.on, [30, -10]);
+	assert.deepEqual(out.off, [0, 0]);
+	assert.equal(out.mouse, true, 'its tooltip keeps the pointer');
+});
+
+test('the step number tells what its click and its wheel do', () => {
+	const [out] = run(`
+		local hit = GF.parts.nav.Steps.Hit
+		GameTooltip:Hide(); GameTooltip:ClearLines()
+		stub.RunScript(hit, "OnEnter")
+		emit({ lines = GameTooltip.lines })`);
+	const text = JSON.stringify(out.lines);
+	assert.match(text, /Click to browse the steps/);
+	assert.match(text, /Scroll/);
 });

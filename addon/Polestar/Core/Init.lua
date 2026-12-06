@@ -1259,13 +1259,39 @@ end
 -- button, the timers, the rare alert; the action buttons through
 -- ns.StartDrag) move this way. opts: locked() (true: the press does
 -- nothing; the guide window's lock, ns.DragLocked), onLocked(handle) (the
--- press that the lock turned away: say why), onStart(frame) (at the
+-- press that the lock turned away, once it moves: say why), onStart(frame) (at the
 -- first pixel it moves), onStop(frame) (after a move that changed it: save
 -- the spot, re-record an Anim anchor). A handle with a click of its own
--- skips it after a move (ns.DragMoved).
+-- skips it after a move (ns.DragMoved). A press the lock turned away calls
+-- onLocked only once the pointer has travelled REFUSED_PX with the button
+-- held, so a plain click on a part with a click of its own (a tab) never
+-- shows the hint, and an attempt to drag does.
 local dragging -- the move under way: { frame, handle, opts, x0, y0 (the pointer, physical px), left, top, moved }
+local refused -- the press the lock turned away, until it moves or ends: { handle, opts, x0, y0 }
+local REFUSED_PX = 4
 local dragDriver = CreateFrame("Frame")
 dragDriver:Hide()
+
+-- The driver runs only while a move or a refused press is open.
+local function settleDriver()
+	if not dragging and not refused then dragDriver:Hide() end
+end
+
+local function refusedEnd(handle)
+	if refused and (not handle or refused.handle == handle) then
+		refused = nil
+		settleDriver()
+	end
+end
+
+-- The refused press once it moves: the hint, once.
+local function refusedTo(r)
+	local cx, cy = GetCursorPosition()
+	local dx, dy = cx - r.x0, cy - r.y0
+	if dx * dx + dy * dy < REFUSED_PX * REFUSED_PX then return end
+	refused = nil
+	r.opts.onLocked(r.handle)
+end
 
 local function dragTo(d)
 	local f = d.frame
@@ -1295,11 +1321,18 @@ local function dragEnd()
 	local d = dragging
 	if not d then return end
 	dragging = nil
-	dragDriver:Hide()
+	settleDriver()
 	if d.moved and d.opts.onStop then d.opts.onStop(d.frame) end
 end
 
 dragDriver:SetScript("OnUpdate", function()
+	local r = refused
+	if r then
+		refusedTo(r)
+		-- A release the handle did not hear.
+		if refused and IsMouseButtonDown and not IsMouseButtonDown("LeftButton") then refused = nil end
+		settleDriver()
+	end
 	local d = dragging
 	if not d then return end
 	dragTo(d)
@@ -1361,16 +1394,23 @@ function ns.DragWindow(handle, frame, opts)
 		if button ~= "LeftButton" or dragging then return end
 		self.psDragMoved = nil
 		if opts.locked and opts.locked() then
-			if opts.onLocked then opts.onLocked(self) end
+			if opts.onLocked then
+				local x0, y0 = GetCursorPosition()
+				refused = { handle = self, opts = opts, x0 = x0, y0 = y0 }
+				dragDriver:Show()
+			end
 			return
 		end
 		ns.StartDrag(self, frame, opts)
 	end)
 	handle:SetScript("OnMouseUp", function(_, button)
-		if button ~= "LeftButton" or not dragging or dragging.handle ~= handle then return end
+		if button ~= "LeftButton" then return end
+		refusedEnd(handle)
+		if not dragging or dragging.handle ~= handle then return end
 		ns.StopDrag()
 	end)
 	handle:HookScript("OnHide", function()
+		refusedEnd(handle)
 		if dragging and dragging.handle == handle then dragEnd() end
 	end)
 end
