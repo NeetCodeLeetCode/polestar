@@ -5,7 +5,8 @@
 --       nil: not equippable, not usable by this class, or stats unknown.
 --   Gear.CompareToEquipped(link) -> result | nil
 --       result = { score, old, new, delta, pct (nil for an empty slot), slot,
---                  usable, reason ("class"|"armor"|"weapon"|"skill"|"dualwield"|nil),
+--                  usable, reason ("class"|"armor"|"weapon"|"skill"|"profession"|"dualwield"|nil),
+--                  need (the profession and rank when reason is "profession": "Herbalism 100"),
 --                  minLevel (level it can be worn), equipped (this very item
 --                  is worn), empty (the slot is empty), flbis (Forever
 --                  Leveling BiS's numbers: delta its gain in its score
@@ -199,16 +200,26 @@ local function classNames()
 	end
 	return classByName
 end
-function Client.ItemClasses(link)
+-- The lines of an item's tooltip as text, or nil when the client has no C_TooltipInfo or the item's tooltip is not
+-- loaded yet. The one reader of an item's own tooltip text (ItemClasses, ItemSkill).
+local function tooltipTexts(link)
 	local T = C_TooltipInfo
 	local get = T and (type(link) == "number" and T.GetItemByID or T.GetHyperlink)
 	if not get then return nil end
 	local ok, data = pcall(get, link)
 	local lines = ok and type(data) == "table" and data.lines
 	if type(lines) ~= "table" then return nil end
+	local out = {}
 	for _, l in ipairs(lines) do
 		local text = type(l) == "table" and readable(l.leftText)
-		local list = type(text) == "string" and text:match(CLASS_LINE)
+		if type(text) == "string" then out[#out + 1] = text end
+	end
+	return out
+end
+
+function Client.ItemClasses(link)
+	for _, text in ipairs(tooltipTexts(link) or {}) do
+		local list = text:match(CLASS_LINE)
 		if list then
 			local mask, names = 0, classNames()
 			for name in list:gmatch("[^,]+") do
@@ -217,6 +228,18 @@ function Client.ItemClasses(link)
 			end
 			return mask > 0 and mask or nil
 		end
+	end
+	return nil
+end
+
+-- The profession an item's tooltip asks for: its "Requires Herbalism (100)" line (ITEM_MIN_SKILL), the profession's
+-- name in the client's language and the rank. nil when the tooltip has no such line or is not loaded yet. The
+-- Phytoblade, a reward of Blisters on the Land, needs Herbalism 100 (upstream #5404).
+local SKILL_LINE = "^" .. (type(ITEM_MIN_SKILL) == "string" and ITEM_MIN_SKILL or "Requires %s (%d)"):gsub("[%%%^%$%(%)%.%[%]%*%+%-%?]", "%%%0"):gsub("%%%%s", "(.+)"):gsub("%%%%d", "(%%d+)") .. "$"
+function Client.ItemSkill(link)
+	for _, text in ipairs(tooltipTexts(link) or {}) do
+		local name, rank = text:match(SKILL_LINE)
+		if name then return name, tonumber(rank) end
 	end
 	return nil
 end
@@ -691,6 +714,8 @@ local function itemInfo(link)
 	-- No class list from Polestar.ItemDB (an item it has no entry for, #3785):
 	-- the item's own "Classes:" line.
 	if info and (info.allow or 0) == 0 then info.allow = Client.ItemClasses(link) or 0 end
+	-- A profession the item asks for ("Requires Herbalism (100)"): no table has it, only the item's own tooltip.
+	if info then info.skill, info.skillRank = Client.ItemSkill(link) end
 	infoCache[link] = info or false
 	infoCount = infoCount + 1
 	return info
@@ -1281,6 +1306,12 @@ local function usability(info)
 		if WEAPON_SKILL[sub] and not knowsWeaponSkill(WEAPON_SKILL[sub]) then return false, "skill", minLevel end
 		if info.inv == 22 and not canDualWield() then return false, "dualwield", minLevel end
 	end
+	-- The profession the item asks for, not learned or not to the rank. Unknown (no skill API, a name the client does not
+	-- list) blocks nothing.
+	if info.skill and ns.Compat.Supports and ns.Compat.Supports("skill") then
+		local have = ns.Compat.GetSkillRank(info.skill)
+		if not have or have < (info.skillRank or 0) then return false, "profession", minLevel end
+	end
 	return true, nil, minLevel
 end
 Gear.Usability = usability
@@ -1505,6 +1536,8 @@ local function compare(link)
 	if not w then return nil end
 	local usable, reason, minLevel = usability(info)
 	local r = { usable = usable, reason = reason, minLevel = minLevel, equipped = false }
+	-- The profession it asks for, as the tooltip names it ("Herbalism 100").
+	if reason == "profession" then r.need = info.skillRank and info.skillRank > 0 and (info.skill .. " " .. info.skillRank) or info.skill end
 	if not usable then return r end
 	refreshEquipped(w)
 	local inv = info.inv

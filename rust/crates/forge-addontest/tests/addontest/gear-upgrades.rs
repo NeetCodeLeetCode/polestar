@@ -156,6 +156,34 @@ fn an_item_polestar_has_no_entry_for_reads_its_classes_line_paladin_only_is_not_
 	assert_eq!(paladin[0], paladin[1], "and it scores as the same belt with no Classes line");
 }
 
+// Upstream #5404: the Phytoblade, a reward of Blisters on the Land, is shown as an upgrade to a character with no
+// Herbalism. No table has the profession an item asks for; its own tooltip says it ("Requires Herbalism (100)",
+// ITEM_MIN_SKILL). 9910 asks Herbalism 100, 9911 has no such line. A character short of the rank or without the
+// profession gets "needs Herbalism 100", not an upgrade; at the rank it scores as the same item without the line.
+const SKILL_LINE_ITEMS: &str = r#"
+	ITEM_MIN_SKILL = "Requires %s (%d)"
+	local stats = { ITEM_MOD_STRENGTH_SHORT = 30, ITEM_MOD_STAMINA_SHORT = 30 }
+	g.defineItem("item:9910", { equipLoc = "INVTYPE_WAIST", classID = 4, subclassID = 1, minLevel = 1, stats = stats })
+	g.defineItem("item:9911", { equipLoc = "INVTYPE_WAIST", classID = 4, subclassID = 1, minLevel = 1, stats = stats })
+	TIPS = { ["item:9910"] = { "Phytoblade", "Waist", "Requires Level 5", "Requires Herbalism (100)" }, ["item:9911"] = { "Plain Belt", "Waist", "Requires Level 5" } }
+	C_TooltipInfo = { GetHyperlink = function(link)
+		local lines = {}
+		for i, t in ipairs(TIPS[link] or {}) do lines[i] = { leftText = t } end
+		return { lines = lines }
+	end }
+"#;
+
+#[test]
+fn an_item_asking_a_profession_the_character_lacks_is_no_upgrade_and_says_which_5404() {
+	let none = run(&format!("{SKILL_LINE_ITEMS}\nemit({{ line(\"item:9910\"), line(\"item:9911\") }})")).remove(0);
+	assert_eq!(none[0], "HopHopQuest | needs Herbalism 100", "no Herbalism");
+	assert_ne!(none[1], "HopHopQuest | needs Herbalism 100", "no profession line: any character");
+	let short = run(&format!("{SKILL_LINE_ITEMS}\nstub.world.learnSkill(182, \"Herbalism\", 60, 150)\nemit(line(\"item:9910\"))")).remove(0);
+	assert_eq!(short, "HopHopQuest | needs Herbalism 100", "Herbalism 60 of 100");
+	let enough = run(&format!("{SKILL_LINE_ITEMS}\nstub.world.learnSkill(182, \"Herbalism\", 100, 150)\nemit({{ line(\"item:9910\"), line(\"item:9911\") }})")).remove(0);
+	assert_eq!(enough[0], enough[1], "Herbalism 100: it scores as the same belt with no profession line");
+}
+
 #[test]
 fn upgrade_line_why_an_item_is_unusable_is_in_the_client_language() {
 	let es = fake_locale("itIT", &[("armor you cannot wear", "armadura que no puedes llevar"), ("not for your class", "no es para tu clase")]);
