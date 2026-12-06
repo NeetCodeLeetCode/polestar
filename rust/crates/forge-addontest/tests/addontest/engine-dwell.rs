@@ -16,7 +16,7 @@ w.race, w.faction, w.class, w.className, w.level = "Human", "Alliance", "WARRIOR
 // test/camps: three kobold camps along y = 50 (radius 30), A at 40, B at 60 (600 yd on), C at 15. test/near: murloc
 // camps A at 40, B at 50 (300 yd on: within Spots.RELEASE of A) and C at 85. test/crates: an object
 // searched spot by spot (`spread`), crates at 30, 50 and 75. test/fields: two field goals at points, wolves at 40
-// and boars at 70. test/overlap: three field goals, wolves at 40 and boars at 41 (the same ground), workers at 80.
+// and boars at 70. test/far: murloc camps A at 40, B at 46 (180 yd on) and C at 70 (720 yd past B). test/overlap: three field goals, wolves at 40 and boars at 41 (the same ground), workers at 80.
 const GUIDE: &str = r#"
 Polestar.RegisterGuide({ id = "test/camps", pack = "test", title = "camps", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
 	{ title = "Kobolds", goals = {
@@ -29,6 +29,13 @@ Polestar.RegisterGuide({ id = "test/near", pack = "test", title = "near", factio
 	{ title = "Murlocs", goals = {
 		{ t = "kill", target = "Murloc", npc = 46, count = 10, quest = 11, oi = 1, map = 1429, x = 40, y = 50,
 			spots = { { x = 40, y = 50, r = 30, n = 4 }, { x = 50, y = 50, r = 30, n = 4 }, { x = 85, y = 50, r = 30, n = 4 } } },
+	} },
+	{ goals = { { t = "level", level = 60 } } },
+} })
+Polestar.RegisterGuide({ id = "test/far", pack = "test", title = "far", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
+	{ title = "Murlocs", goals = {
+		{ t = "kill", target = "Murloc", npc = 46, count = 10, quest = 12, oi = 1, map = 1429, x = 40, y = 50,
+			spots = { { x = 40, y = 50, r = 30, n = 6 }, { x = 46, y = 50, r = 30, n = 2 }, { x = 70, y = 50, r = 30, n = 1 } } },
 	} },
 	{ goals = { { t = "level", level = 60 } } },
 } })
@@ -314,4 +321,29 @@ fn release(on: bool) -> Value {
 fn a_held_camp_with_no_progress_for_two_minutes_lets_go_to_a_fresh_camp_within_400_yards() {
 	assert_eq!(release(true), json!({ "held": 40, "after": 50 }));
 	assert_eq!(release(false), json!({ "held": 40, "after": 40 }));
+}
+
+// The routing report of 2026-12-06: the player looted shards at two coast camps, chasing mobs a little past their
+// edges; both camps were worked lately, so neither counted as fresh there, and the arrow went to the nearest fresh
+// spot, 730 yd north, then back 3 s later when the player stepped in again: eight times in nine minutes. A worn
+// camp now gives way on its own only to a fresh spot within Spots.RELEASE (400 yd); a farther one takes over once
+// the player walks toward it and it is the nearer (Spots.hopsTo). Before the fix: "edge" 70, "back" 70 (the hold).
+#[test]
+fn a_worked_camp_the_player_stands_just_outside_never_sends_the_arrow_past_400_yards() {
+	let out = run(
+		"w.onQuest(12, { 10 }); w.moveTo(1429, 40, 50)",
+		r#"
+		E.SetGuide("test/far"); stub.advance(0.25)
+		local r = {}
+		local function fight() stub.inCombat = true; wait(2); stub.inCombat = false; wait(6) end
+		fight(); r.a = arrow()
+		at(46); wait(1); fight(); r.b = arrow()      -- on to B, fought there too
+		wait(30)
+		at(49); wait(1); r.edge = arrow()            -- 60 yd past B's edge: A and B both worked
+		at(47.5); wait(3); r.back = arrow()
+		at(60); wait(1); r.walked = arrow()          -- toward C: C is now the nearer
+		emit(r)
+	"#,
+	);
+	assert_eq!(out, json!({ "a": 40, "b": 46, "edge": 46, "back": 46, "walked": 70 }));
 }

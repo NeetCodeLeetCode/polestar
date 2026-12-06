@@ -4013,7 +4013,7 @@ local Spots = {
 	SETTLE = 5, -- seconds after a fight or progress the automatic picks hold
 	HOLD = 30, -- seconds a spot the arrow moved to is kept against the automatic picks (Spots.holds)
 	HOLD_MOVE = 120, -- yards the player may walk from where the arrow moved before the hold lets go
-	RELEASE = 400, -- yards: a held camp with no progress lets go only to a fresh spot this near (Own.campRelease)
+	RELEASE = 400, -- yards: the farthest hop to a fresh spot that a camp left on its own makes (Spots.hopsTo)
 	RELEASE_MIN = 120, -- seconds with no progress before a held camp lets go, at least (Own.releaseSeconds)
 	RELEASE_UNITS = 3, -- units of the goal's work (a kill over its best drop chance) before it lets go
 	releasePer = setmetatable({}, { __mode = "k" }), -- goal -> { level, seconds } (Own.releaseSeconds)
@@ -4880,15 +4880,43 @@ end
 function Spots.cap(goal)
 	local top = player and player.level and player.level + Spots.ABOVE
 	if not top then return nil end
-	local lvl, low, high = goal.lvl, false, false
+	local low, high = false, false
 	for _, s in ipairs(goal.spots) do
-		if not s.alt then
-			local l = s.lvl or lvl
-			if l and l > top then high = true else low = true end
+		if Spots.takes(goal, s) then
+			if Spots.takes(goal, s, top) then low = true else high = true end
 			if low and high then return top end
 		end
 	end
 	return nil
+end
+
+-- The one rule for which spawn spots of a goal count, with `top` none whose mobs are over that level (its `lvl`, else
+-- the goal's). Two questions ask it. Where to send the player (`ground` nil): no alternative, that is another place the
+-- target spawns or a camp a camp pick of our own guide leaves out (Core/CampOrder.lua); the arrow (Spots.repick,
+-- Spots.cap), the step tour (Own.fieldPoint, Own.fieldDistance) and Free mode's places (Engine.SpotTakes) ask this.
+-- Where the work can be done (`ground` true: a pick by hand, work in passing): every place the target spawns; On the way
+-- lines (Own.hereLevelOk, Own.hereDistance), the step reorder's and the walk-away measure (Own.hereGoalEdge) and the
+-- target button (Engine.SpotIndexOf) ask this. An alternative camp right on the path is free kills in passing, so a
+-- line measured only to the camps the arrow sends to read "off the route" there (the evening scenarios). A reader that
+-- tests `alt` itself drifts from both (tests/one-camp-rule.test.js).
+function Spots.takes(goal, s, top, ground)
+	if s.alt and not ground then return false end
+	if top then
+		local l = s.lvl or goal.lvl
+		if l and l > top then return false end
+	end
+	return true
+end
+Engine.SpotTakes = function(goal, s) return Spots.takes(goal, s) end
+
+-- A camp left on its own (no progress for a while, Own.campRelease; or the ground worked lately while the player stands
+-- a little outside it, the worn spot of Spots.repick) hops only to a fresh spot within Spots.RELEASE yards. Farther
+-- spots wait for the player to walk toward them, or for the dwell. The camp sim lost time where the next fresh spot
+-- lay farther (a lone spot past a camp of four, Winterspring). The routing report of 2026-12-06 showed the arrow go
+-- from the coast basilisks to a shard spot 730 yd north and back 3 s later, eight times in nine minutes, while the
+-- player looted shards at the coast. stale: no spot was fresh; key: the yards to the best fresh spot's edge.
+function Spots.hopsTo(stale, key)
+	return not stale and key ~= nil and key <= Spots.RELEASE
 end
 
 -- Re-pick a goal's spot from the player's world position (c nil: unknown).
@@ -4907,7 +4935,6 @@ function Spots.repick(goal, c, px, py, moveOn)
 	local cur = Spots.chosen[goal]
 	local manual = moveOn == true
 	local cap = not manual and Spots.cap(goal)
-	local lvl = goal.lvl
 	if cur and not c and not moveOn then return false end
 	if cur and not moveOn and Spots.busy(now) then return false end
 	local curD = cur and c and Spots.edge(goal, cur, c, px, py)
@@ -4951,7 +4978,7 @@ function Spots.repick(goal, c, px, py, moveOn)
 	end
 	local best, bestKey, old, oldT
 	for i, s in ipairs(spots) do
-		if not (moveOn and s == cur) and (manual or not s.alt) and not (cap and (s.lvl or lvl or 0) > cap) then
+		if not (moveOn and s == cur) and Spots.takes(goal, s, cap, manual) then -- by hand: any place
 			if fresh(s) then
 				local d = c and Spots.edge(goal, s, c, px, py)
 				local key = d or (1e9 + (i - at - 1) % #spots)
@@ -4968,16 +4995,18 @@ function Spots.repick(goal, c, px, py, moveOn)
 	-- against it, unless it is over the cap: comparing that missing key raised
 	-- "attempt to compare nil with number" on every poll (#1753).
 	local stale = best == nil
-	-- A camp let go for want of progress (Own.campRelease) moves only to a fresh spot within Spots.RELEASE yards: the
-	-- camp sim lost time where the next fresh spot lay farther (a lone spot past a camp of four, Winterspring).
-	if moveOn == "dry" and (stale or bestKey > Spots.RELEASE) then return false, stale end
+	if moveOn == "dry" and not Spots.hopsTo(stale, bestKey) then return false, stale end
 	best = best or old
 	local new = cur
 	-- The current spot is no longer fresh (visited, or the ground worked lately: a fight of any kind there counts for
 	-- every goal whose places lie on it): the report says that, not a nearer spot.
 	local curWorn = cur ~= nil and not moveOn and not fresh(cur)
-	local capped = cap and (cur and (cur.lvl or lvl or 0) > cap)
-	if best and (moveOn or not cur or curWorn or not curD or (not stale and bestKey < curD - Spots.SWITCH) or capped) then new = best end
+	local capped = cap and cur and not Spots.takes(goal, cur, cap, true)
+	local nearer = not stale and curD and bestKey < curD - Spots.SWITCH
+	-- A worn camp gives way to a fresh spot within Spots.RELEASE (Spots.hopsTo), or a farther one once that is the
+	-- nearer; with none fresh, to the one visited longest ago. Searched spots and points move on at once.
+	local worn = curWorn and (spread or stale or nearer or Spots.hopsTo(stale, bestKey))
+	if best and (moveOn or not cur or worn or not curD or nearer or capped) then new = best end
 	new = new or spots[1]
 	if new == cur then return false, stale end
 	if cur and c and not moveOn and not exact and not capped and Spots.holds(goal, c, px, py, now) then return false, stale end
@@ -9365,17 +9394,15 @@ end
 -- nil, so another field goal of the step takes over.
 function Own.fieldDistance(goal, c, px, py, top, centre)
 	local best, low
-	local lvl = goal.lvl
 	local now, places = GetTime(), false
 	for _, s in ipairs(goal.spots or NONE) do
-		if not s.alt then
+		if Spots.takes(goal, s) then
 			places = true
 			if not Spots.isLeft(goal, s, now) then
 				local d = (centre and Spots.dist or Spots.edge)(goal, s, c, px, py)
 				if d then
 					if not best or d < best then best = d end
-					local l = s.lvl or lvl
-					if top and not (l and l > top) and (not low or d < low) then low = d end
+					if top and Spots.takes(goal, s, top) and (not low or d < low) then low = d end
 				end
 			end
 		end
@@ -9384,7 +9411,7 @@ function Own.fieldDistance(goal, c, px, py, top, centre)
 	local gc, gx, gy = goalWorld(goal)
 	if gc ~= c then return nil end
 	local d = ((gx - px) ^ 2 + (gy - py) ^ 2) ^ 0.5
-	return d, top and not (lvl and lvl > top) and d or nil
+	return d, top and not (goal.lvl and goal.lvl > top) and d or nil
 end
 
 -- The goal's place in a tour, and its world yards: one of its eligible camps
@@ -9409,7 +9436,7 @@ function Own.fieldPoint(goal, c, px, py, top, led)
 	local chosen = Spots.chosen[goal]
 	if not (led or Spots.pinned[goal] == chosen) then chosen = nil end
 	for _, spot in ipairs(goal.spots) do
-		if not spot.alt and not Spots.isLeft(goal, spot, now) and not (top and (spot.lvl or goal.lvl or 0) > top) then
+		if Spots.takes(goal, spot, top) and not Spots.isLeft(goal, spot, now) then
 			local d = Spots.edge(goal, spot, c, px, py)
 			if d and (not bestD or d < bestD) then best, bestD = spot, d end
 			if spot == chosen and d then best, bestD = spot, -1 end
@@ -17395,14 +17422,13 @@ end
 -- Whether any of a goal's places has mobs at most `top` levels (one with no
 -- level counts).
 function Own.hereLevelOk(goal, top)
-	local lvl = goal.lvl
 	if goal.spots then
 		for _, s in ipairs(goal.spots) do
-			local l = s.lvl or lvl
-			if not (l and l > top) then return true end
+			if Spots.takes(goal, s, top, true) then return true end
 		end
 		return false
 	end
+	local lvl = goal.lvl
 	return not (lvl and lvl > top)
 end
 
@@ -19171,11 +19197,10 @@ function Own.hereDistance(e, c, px, py)
 		elseif spots then
 			-- A spot left after a dwell (a camp cleared) measures only when every spot is left, so a line is never
 			-- weighed, nor taken again, at the camp the player just cleared.
-			local top, lvl, now, fresh = Own.hereReach(e.started), goal.lvl, GetTime(), false
+			local top, now, fresh = Own.hereReach(e.started), GetTime(), false
 			for i = 1, #spots do
 				local s = spots[i]
-				local l = s.lvl or lvl
-				if not (l and top and l > top) then
+				if Spots.takes(goal, s, top, true) then
 					local d = Spots.dist(goal, s, c, px, py)
 					local open = not Spots.isLeft(goal, s, now)
 					if d and ((open and not fresh) or (open == fresh and (not best or d < best))) then best, e.spot, fresh = d, s, open end
@@ -20114,7 +20139,7 @@ function Own.hereGoalEdge(goal, c, px, py)
 	local spots = goal.spots
 	if spots then
 		for i = 1, #spots do
-			local d = Spots.edge(goal, spots[i], c, px, py)
+			local d = Spots.takes(goal, spots[i], nil, true) and Spots.edge(goal, spots[i], c, px, py)
 			if d and (not best or d < best) then best = d end
 		end
 		return best
@@ -24789,7 +24814,7 @@ function Engine.SpotIndexOf(goal)
 		if not c then return nil end
 		local best
 		for _, t in ipairs(spots) do
-			local d = Spots.edge(goal, t, c, px, py)
+			local d = Spots.takes(goal, t, nil, true) and Spots.edge(goal, t, c, px, py)
 			if d and (not best or d < best) then s, best = t, d end
 		end
 	end
