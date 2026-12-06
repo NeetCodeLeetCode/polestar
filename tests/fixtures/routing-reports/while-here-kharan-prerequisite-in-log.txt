@@ -1,0 +1,22 @@
+Polestar 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
+Gnome Warrior · level 53 (62%) · Alliance
+Guide: Blackrock Depths: Shadowforge Key (lookup/attune/blackrock-depths:shadowforge-key) · pack...
+Step 1 of 3 (guide step 1): Dark Iron Legacy
+[>] Accept “Dark Iron Legacy” · quest 3801 · npc 8888 · map 1428 @28.90,28.90 live
+[ ] Turn in “Dark Iron Legacy” · quest 3801 · npc 8888 · map 1428 @28.90,28.90 live
+Arrow: Accept “Kharan Mighthammer” · 2 yd
+Where: Ironforge, The High Seat · map 1455 @39.39,56.32 live · height zero
+Routes: fastest
+Travel: Accept “Kharan Mighthammer” 0:07
+Walked where the map says blocked: map 1425 @36.45,68.02 live (6 steps) · map 1425 @33.59,74.54 ...
+Flight paths: 17 known here · flight map opened here · Aerie Peak, The Hinterlands, Booty Bay, Stranglethorn, Chillwind Camp, Western Plaguelands, Darkshire, Duskwood, Farholde Keep, Riverglades, Ironforge, Dun Morogh, Lakeshire, Redridge, Light's Hope Chapel, Eastern Plaguelands, Menethil Harbor, Wetlands, Morgan's Vigil, Burning Steppes, Nethergarde Keep, Blasted Lands, Refuge Pointe, Arath...
+While here: Take “Kharan Mighthammer” from King Magni Bronzebeard: saves a trip back · quest 4341 · flight path · 0 yd · radius 230 yd · hand-ins 20 s · 1 candidates
+Errors: none
+Quest log 6/40: 97173 0/1, 4324 done, 4126 0/1, 5065 0/2, 3701 0/1, 3441 0/1
+Settings: profile custom (account) · 113 changed
+behavior.groupQuests=ask->do behavior.whileHereDungeons=on behavior.whileHereRadius=180->230
+qol.autoBind=on qol.restock=off qol.stepInteract=on nav.answerTomTom=on nav.detourCaption=on
+nav.distanceUnit=yards->metres nav.hideArrowWithGuide=on nav.mapPlan=off nav.nearbyMenu=off
+nav.routeStyle=balanced->fastest nav.upcomingPins=on party.chat=off party.chatLoot=off
++32 more #8bf3ec81
+(trimmed to fit Discord)
