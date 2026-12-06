@@ -82,7 +82,7 @@ fn a_guard_that_no_longer_matches_keeps_every_camp() {
 		"campOrder = false",
 		r#"
 Polestar.Set("fork.campOrder", true)
-Polestar.CampOrderData[id] = Polestar.CampOrderData[id]:gsub("([^;,]+),%d+,(%d+),", "%1,1,%2,")
+Polestar.CampOrderData[id] = Polestar.CampOrderData[id]:gsub("([kc]%d+,%d+,)%d+", "%11")
 local n = Polestar.CampOrder.Apply(def, steps)
 emit({ n = n, ears = #camps(find("collect", 189)).own })"#,
 	);
