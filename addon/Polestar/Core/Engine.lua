@@ -4890,15 +4890,17 @@ function Spots.cap(goal)
 	return nil
 end
 
--- The one rule for which spawn spots of a goal a pick may take: no alternative (another place the target spawns, or a
--- camp a camp pick of our own guide leaves out, Core/CampOrder.lua) unless by hand (`manual`), and with `top` no spot
--- whose mobs are over that level (its `lvl`, else the goal's). Every planner that picks a camp or prices the walk to
--- one asks it: the arrow (Spots.repick, Spots.cap), the step tour (Own.fieldPoint, Own.fieldDistance), On the way lines
--- (Own.hereDistance), the step reorder's measure (Own.hereGoalEdge), the target button (Engine.SpotIndexOf) and Free
--- mode's places (Engine.SpotTakes). A reader that tests `alt` itself drifts from the camp picks
--- (tests/one-camp-rule.test.js).
-function Spots.takes(goal, s, top, manual)
-	if s.alt and not manual then return false end
+-- The one rule for which spawn spots of a goal count, with `top` none whose mobs are over that level (its `lvl`, else
+-- the goal's). Two questions ask it. Where to send the player (`ground` nil): no alternative, that is another place the
+-- target spawns or a camp a camp pick of our own guide leaves out (Core/CampOrder.lua); the arrow (Spots.repick,
+-- Spots.cap), the step tour (Own.fieldPoint, Own.fieldDistance) and Free mode's places (Engine.SpotTakes) ask this.
+-- Where the work can be done (`ground` true: a pick by hand, work in passing): every place the target spawns; On the way
+-- lines (Own.hereLevelOk, Own.hereDistance), the step reorder's and the walk-away measure (Own.hereGoalEdge) and the
+-- target button (Engine.SpotIndexOf) ask this. An alternative camp right on the path is free kills in passing, so a
+-- line measured only to the camps the arrow sends to read "off the route" there (the evening scenarios). A reader that
+-- tests `alt` itself drifts from both (tests/one-camp-rule.test.js).
+function Spots.takes(goal, s, top, ground)
+	if s.alt and not ground then return false end
 	if top then
 		local l = s.lvl or goal.lvl
 		if l and l > top then return false end
@@ -4976,7 +4978,7 @@ function Spots.repick(goal, c, px, py, moveOn)
 	end
 	local best, bestKey, old, oldT
 	for i, s in ipairs(spots) do
-		if not (moveOn and s == cur) and Spots.takes(goal, s, cap, manual) then
+		if not (moveOn and s == cur) and Spots.takes(goal, s, cap, manual) then -- by hand: any place
 			if fresh(s) then
 				local d = c and Spots.edge(goal, s, c, px, py)
 				local key = d or (1e9 + (i - at - 1) % #spots)
@@ -17420,7 +17422,7 @@ end
 function Own.hereLevelOk(goal, top)
 	if goal.spots then
 		for _, s in ipairs(goal.spots) do
-			if Spots.takes(goal, s, top) then return true end
+			if Spots.takes(goal, s, top, true) then return true end
 		end
 		return false
 	end
@@ -19196,7 +19198,7 @@ function Own.hereDistance(e, c, px, py)
 			local top, now, fresh = Own.hereReach(e.started), GetTime(), false
 			for i = 1, #spots do
 				local s = spots[i]
-				if Spots.takes(goal, s, top) then
+				if Spots.takes(goal, s, top, true) then
 					local d = Spots.dist(goal, s, c, px, py)
 					local open = not Spots.isLeft(goal, s, now)
 					if d and ((open and not fresh) or (open == fresh and (not best or d < best))) then best, e.spot, fresh = d, s, open end
@@ -20135,7 +20137,7 @@ function Own.hereGoalEdge(goal, c, px, py)
 	local spots = goal.spots
 	if spots then
 		for i = 1, #spots do
-			local d = Spots.takes(goal, spots[i]) and Spots.edge(goal, spots[i], c, px, py)
+			local d = Spots.takes(goal, spots[i], nil, true) and Spots.edge(goal, spots[i], c, px, py)
 			if d and (not best or d < best) then best = d end
 		end
 		return best
@@ -24810,7 +24812,7 @@ function Engine.SpotIndexOf(goal)
 		if not c then return nil end
 		local best
 		for _, t in ipairs(spots) do
-			local d = Spots.takes(goal, t) and Spots.edge(goal, t, c, px, py)
+			local d = Spots.takes(goal, t, nil, true) and Spots.edge(goal, t, c, px, py)
 			if d and (not best or d < best) then s, best = t, d end
 		end
 	end

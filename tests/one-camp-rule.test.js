@@ -1,7 +1,7 @@
-// One rule says which spawn spots of a goal a pick may take: Spots.takes (Core/Engine.lua). It leaves out the
-// alternatives: the other places a target spawns, and the camps a camp pick of our own guide leaves out
-// (Core/CampOrder.lua). A planner that tests `alt` itself drifts from the camp picks: On the way lines measured to
-// alternatives the arrow never takes on its own, and the step reorder priced walks to them. One rule, Spots.hopsTo,
+// One rule says which spawn spots of a goal count: Spots.takes (Core/Engine.lua), for two questions. Where to send the
+// player leaves out the alternatives: the other places a target spawns, and the camps a camp pick of our own guide leaves
+// out (Core/CampOrder.lua). Where the work can be done counts every place it spawns: an alternative camp on the path is
+// free kills in passing. A planner that tests `alt` itself drifts from the camp picks. One rule, Spots.hopsTo,
 // says how far a camp left on its own may hop: the camp release and the worn camp both ask it.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -37,23 +37,33 @@ test('only Spots.takes reads whether a spot is an alternative', () => {
 		if (rel.startsWith('Polestar_Guides') || OTHER.has(rel)) continue;
 		fs.readFileSync(file, 'utf8').split('\n').forEach((text, i) => {
 			if (!/\.alt\b/.test(text) || /^\s*--/.test(text)) return;
-			if (/^\tif s\.alt and not manual then return false end$/.test(text)) return; // the rule itself
+			if (/^\tif s\.alt and not ground then return false end$/.test(text)) return; // the rule itself
 			reads.push(`${rel}:${i + 1}: ${text.trim()}`);
 		});
 	}
 	assert.deepEqual(reads, [], `readers of a spot's alt besides Spots.takes:\n${reads.join('\n')}`);
 });
 
-test('every planner that picks or prices a camp asks Spots.takes', () => {
+test('every planner that picks or measures a camp asks Spots.takes, with the question it asks', () => {
 	const src = fs.readFileSync(ENGINE, 'utf8');
 	const body = (name) => {
 		const at = src.indexOf(`function ${name}(`);
 		assert.ok(at >= 0, `${name} exists`);
-		const end = src.indexOf('\nend\n', at);
-		return src.slice(at, end);
+		return src.slice(at, src.indexOf('\nend\n', at));
 	};
-	for (const name of ['Spots.cap', 'Spots.repick', 'Own.fieldDistance', 'Own.fieldPoint', 'Own.hereLevelOk', 'Own.hereDistance', 'Own.hereGoalEdge', 'Engine.SpotIndexOf']) {
-		assert.match(body(name), /Spots\.takes\(/, `${name} asks Spots.takes`);
+	const calls = (name) => body(name).match(/Spots\.takes\([^)]*\)/g) || [];
+	// Where to send the player: no alternatives (no fourth argument, or the hand pick's own flag in Spots.repick).
+	for (const name of ['Spots.cap', 'Own.fieldDistance', 'Own.fieldPoint']) {
+		const c = calls(name);
+		assert.ok(c.length > 0, `${name} asks Spots.takes`);
+		for (const x of c) assert.doesNotMatch(x, /, true\)$/, `${name} sends the player only to the camps a pick takes: ${x}`);
+	}
+	assert.match(body('Spots.repick'), /Spots\.takes\(goal, s, cap, manual\)/, 'the arrow takes an alternative only by hand');
+	// Where the work can be done: every place the target spawns.
+	for (const name of ['Own.hereLevelOk', 'Own.hereDistance', 'Own.hereGoalEdge', 'Engine.SpotIndexOf']) {
+		const c = calls(name);
+		assert.ok(c.length > 0, `${name} asks Spots.takes`);
+		for (const x of c) assert.match(x, /, true\)$/, `${name} measures the work's ground, alternatives too: ${x}`);
 	}
 	const free = fs.readFileSync(path.join(ADDON, 'Polestar_FreeMode', 'Free.lua'), 'utf8');
 	assert.match(free, /SpotTakes\(g, s\)/, "Free mode's places ask the rule");
