@@ -69,6 +69,9 @@
 --       before its accept (the last of its `pre`): the game holds a quest back
 --       while its breadcrumb is in the log (Gnogaine while The Day After is,
 --       #2046).
+--       A step with work at an elite out in the world (a goal's `group` elite mark), and every step of a quest that
+--       is that quest or needs it, carries `when group <quest>` (gateElites, #5090): the player's answer, or the
+--       group quest setting's, asks, takes or drops them; one giver step with different questions splits.
 --       carried: the page's quests already in the log. fetch: those of them
 --       (not ready to hand in) whose items come from objects at their giver
 --       (atGiver) and are not in the bags: the guide goes to that giver for
@@ -2871,6 +2874,70 @@ function Dungeons.KeySteps(key)
 	return steps
 end
 
+-- Work at an elite out in the world is a group quest (#5090): the player gets the usual "do it with a group?"
+-- answer, or the setting's (behavior.groupQuests: ask, do, skip), as a compiled guide's `when group <quest>` step.
+-- Every step of a quest that is the elite's, or needs it first, asks the same question, so "skip" drops the
+-- accept the giver would not offer too. A step whose goals sit behind different questions splits, one step each.
+-- The goal's elite mark is the one the step builder gives (Lookup/Guide.lua's eliteGroup).
+local function gateElites(steps)
+	local gates = {}
+	for _, step in ipairs(steps) do
+		for _, g in ipairs(step.goals) do
+			local mark = g.group
+			if g.quest and type(mark) == "table" and mark.kind == "elite" then gates[g.quest] = true end
+		end
+	end
+	if not next(gates) then return steps end
+	local C, Lk = ns.Codex, LK()
+	local asked = {}
+	for q in pairs(gates) do asked[#asked + 1] = q end
+	table.sort(asked)
+	-- The questions a quest sits behind, as one text (nil: it is no goal of a quest).
+	local function behind(quest)
+		local list = {}
+		for _, q in ipairs(asked) do
+			if quest == q or Lk.NeedsQuest(C.Quest(quest), q) then list[#list + 1] = q end
+		end
+		return table.concat(list, ",")
+	end
+	local out = {}
+	for _, step in ipairs(steps) do
+		local keys = {}
+		for i, g in ipairs(step.goals) do keys[i] = g.quest and behind(g.quest) or false end
+		-- A goal of no quest goes with the goal before it (the first one, with the goal after it).
+		for i = 2, #keys do
+			if keys[i] == false then keys[i] = keys[i - 1] end
+		end
+		for i = #keys - 1, 1, -1 do
+			if keys[i] == false then keys[i] = keys[i + 1] end
+		end
+		local parts = {}
+		for i, g in ipairs(step.goals) do
+			local last = parts[#parts]
+			if not (last and last.key == (keys[i] or "")) then
+				last = { key = keys[i] or "", goals = {} }
+				parts[#parts + 1] = last
+			end
+			last.goals[#last.goals + 1] = g
+		end
+		for n, part in ipairs(parts) do
+			local one = step
+			if #parts > 1 then
+				one = {}
+				for k, v in pairs(step) do one[k] = v end
+				one.goals = part.goals
+				if n > 1 then one.note = nil end
+			end
+			if part.key ~= "" then
+				one.when = {}
+				for q in part.key:gmatch("%d+") do one.when[#one.when + 1] = { k = "group", q = tonumber(q) } end
+			end
+			out[#out + 1] = one
+		end
+	end
+	return out
+end
+
 function Dungeons.PickupGuide(key)
 	local plan, err = Dungeons.PickupPlan(key)
 	if not plan then return nil, err end
@@ -2892,6 +2959,7 @@ function Dungeons.PickupGuide(key)
 	if #plan.take == 0 and #plan.fetch == 0 and work == 0 and #plan.skipped == 0 and #keys == 0 then return nil, "nothing" end
 	local d = plan.dungeon
 	local steps, pre = route(key, plan, outside)
+	steps = gateElites(steps)
 	if #steps == 0 and #plan.skipped == 0 and #keys == 0 then return nil, "nothing" end
 	local last = { title = d.name, goals = {} }
 	-- The quests already in the log: one line in the step's note, not a row

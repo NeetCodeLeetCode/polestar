@@ -4391,3 +4391,99 @@ emit(r)"#
 	assert_eq!(out["again"], back, "{out}");
 	assert_eq!(out["questsDone"], complete, "{out}");
 }
+
+/// The synthetic elite chain of #5090 on the fixture's page: B (90602) needs A (90601, not on the page), whose kill
+/// objective is an elite (90621) out in the world; C (90603) is Giver J's too and needs nothing.
+fn elite_chain() -> (Value, Value) {
+	let (codex, inputs) = fixture_parts();
+	let mut c = codex.clone();
+	let mut i = inputs.clone();
+	let npc = |id: i32, name: &str, elite: bool, x: i32, y: i32| {
+		json!({
+			"id": id, "name": name, "level": 55, "levelMax": null, "faction": null, "rare": false, "elite": elite, "boss": false,
+			"instance": null, "roles": [], "spawns": [{ "map": 1421, "x": x, "y": y, "f": "e" }],
+		})
+	};
+	c["npcs"]["90610"] = npc(90610, "Giver J", false, 40, 40);
+	c["npcs"]["90621"] = npc(90621, "Prince Elite", true, 46, 46);
+	let quest = |id: i32, title: &str, pre: &[i32], objectives: Value| {
+		json!({
+			"id": id, "title": title, "level": 25, "minLevel": 18, "faction": null, "races": null, "classes": null,
+			"start": { "npc": [90610], "object": [] }, "end": { "npc": [90610], "object": [] },
+			"objectives": objectives, "pre": pre, "zone": 1421, "rewards": [], "choices": [], "preAny": [],
+		})
+	};
+	c["quests"]["90601"] = quest(90601, "Counter Offensive", &[], json!([{ "type": "kill", "id": 90621, "count": 1, "text": "Prince Elite" }]));
+	c["quests"]["90602"] = quest(90602, "Reclamation", &[90601], json!([]));
+	c["quests"]["90603"] = quest(90603, "Plain Errand", &[], json!([]));
+	for id in ["90602", "90603"] {
+		i["forever"]["quests"][id] = json!({ "area": 209 });
+	}
+	(c, i)
+}
+
+#[test]
+fn work_at_an_elite_in_the_world_and_every_quest_that_needs_it_is_a_group_question_5090() {
+	// Blackmaw Hold's Blackmaw Reclamation (92065) needs Blackmaw Counter-Offensive (86814), which means killing a
+	// level 55 elite in Azshara: the pick-up guide sent every player. Here B (90602) needs A (90601), whose kill
+	// objective is an elite (90621) out in the world; C (90603), Giver J's too, needs nothing. A (not on the page) is B's open prerequisite. A's work, A's accept and B's
+	// accept ask `when group A`; C's accept does not, so the step at J that holds A's and C's accepts splits in two.
+	let (c, i) = elite_chain();
+	let script = k(r#"
+local def = D.PickupGuide("{KEY}")
+local steps = {}
+for _, s in ipairs(def and def.steps or {}) do
+	local verbs, asks = {}, {}
+	for _, g in ipairs(s.goals) do
+		if g.quest and g.quest >= 90600 then verbs[#verbs + 1] = g.t .. ":" .. g.quest end
+	end
+	for _, p in ipairs(s.when or {}) do asks[#asks + 1] = p.k .. ":" .. p.q end
+	if #verbs > 0 then steps[#steps + 1] = { table.concat(verbs, " "), table.concat(asks, " ") } end
+end
+local plan = D.PickupPlan("{KEY}")
+local take, wait = {}, {}
+for _, t in ipairs(plan.take) do take[#take + 1] = t.quest.id end
+for _, w in ipairs(plan.waiting) do wait[#wait + 1] = w.quest.id .. "@" .. w.level end
+emit({ steps = steps, take = take, wait = wait })"#);
+	let own = pack_of(&c, &i);
+	let out = run(&own, &script, Opts { done: vec![1098], ..Default::default() }).remove(0);
+	assert_eq!(
+		out["steps"],
+		json!([["accept:90601", "group:90601"], ["accept:90603", ""], ["kill:90601 turnin:90601 accept:90602", "group:90601"]]),
+		"A's accept, its work at the elite and B's accept (B needs A) ask; C's accept, at the same giver as A's, does not and is a step of its own"
+	);
+	drop(own);
+}
+
+#[test]
+fn the_elite_questions_follow_the_group_quest_setting_ask_stops_there_skip_drops_the_chain_do_goes_on_5090() {
+	let (c, i) = elite_chain();
+	let script = k(r#"
+D.PickUp("{KEY}")
+local E = Polestar.Engine
+stub.advance(0.6)
+local function where()
+	local status = {}
+	for n = 1, E.GetStepCount() do status[n] = E.GetStepView(n).status end
+	return { asks = E.GroupQuestion() or false, status = status }
+end
+local r = { ask = where() }
+E.AnswerGroup(90601, "skip"); stub.advance(0.6)
+r.skip = where()
+E.AnswerGroup(90601, "do"); stub.advance(0.6)
+r["do"] = where()
+E.AnswerGroup(90601, nil); Polestar.Set("behavior.groupQuests", "skip"); stub.advance(0.6)
+r.setting = where()
+emit(r)"#);
+	let out = run(&pack_of(&c, &i), &script, Opts { whole: true, done: vec![1098, 1010, 1740], level: 30, ..Default::default() }).remove(0);
+	assert_eq!(out["ask"]["asks"], 90601, "unanswered, the route asks at A's accept: {out}");
+	for key in ["skip", "setting"] {
+		assert_eq!(out[key]["asks"], false, "{key}: no question left: {out}");
+		let status = &out[key]["status"];
+		assert_eq!((status[0].clone(), status[3].clone()), (json!("na"), json!("na")), "{key}: A's accept and A's work with B's accept are dropped: {out}");
+		assert_ne!(status[1], json!("na"), "{key}: C's accept stays: {out}");
+	}
+	assert_eq!(out["do"]["asks"], false, "{out}");
+	assert_ne!(out["do"]["status"][0], json!("na"), "do: the chain stays: {out}");
+	assert_ne!(out["do"]["status"][3], json!("na"), "{out}");
+}
