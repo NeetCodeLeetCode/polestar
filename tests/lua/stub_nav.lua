@@ -51,7 +51,13 @@ nav.Compat = Compat
 
 -- Another addon installed and enabled: the AddOns list as wow_stub.lua keeps it
 -- (stub.addonsLoaded; nav.withTomTom loads TomTom).
-function Compat.AddOnPresent(name) return C_AddOns.IsAddOnLoaded(name) and true or false end
+-- As Core/Compat.lua answers it: loaded, or enabled and loadable, or enabled and loading on demand.
+Compat.ON_DEMAND = { DEMAND_LOADED = true, DEP_DEMAND_LOADED = true }
+function Compat.AddOnPresent(name)
+	if C_AddOns.IsAddOnLoaded(name) then return true end
+	local _, _, _, loadable, reason = C_AddOns.GetAddOnInfo(name)
+	return (loadable or Compat.ON_DEMAND[reason]) and true or false
+end
 
 function Compat.MapToWorld(map, x, y, frame)
 	local b
