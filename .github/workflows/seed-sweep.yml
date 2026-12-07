@@ -1,0 +1,138 @@
+name: Seed sweep
+
+# The random-evening tests of rust/crates/forge-addontest (docs/SCENARIOS.md) on seeds CI does not play. Each test
+# plays its seeds through the real engine and fails when a scenario rule breaks; SCENARIO_KEEP_GOING plays on after a
+# fault, so one run lists every faulty seed. Nothing is posted anywhere: the log of each job is its artifact.
+#
+#   gh workflow run seed-sweep.yml --ref <branch>
+#   gh workflow run seed-sweep.yml --ref <branch> -f ranges='["1-100"]'
+on:
+  # A push to the branch `seed-sweep` plays the default ranges, for a branch GitHub does not list for dispatch yet.
+  push:
+    branches: [seed-sweep]
+  workflow_dispatch:
+    inputs:
+      ranges:
+        description: Seed ranges as a JSON list (each job plays one range of one test)
+        type: string
+        default: '["261-399","441-570","571-700"]'
+      scale:
+        description: SCENARIO_SCALE, the factor that lengthens each evening
+        type: string
+        default: "2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seed-sweep-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Cache key
+        id: key
+        run: |
+          rust=$(git rev-parse HEAD:rust)
+          stub=$(git rev-parse HEAD:tests/lua/simulate.lua)
+          echo "key=addontest-bin-${{ runner.os }}-$rust-$stub" >> "$GITHUB_OUTPUT"
+
+      - name: Test binaries (cache)
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: rust/target/addontest-bin
+          key: ${{ steps.key.outputs.key }}
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          workspaces: rust
+          key: addontest
+
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: rust
+        run: |
+          cargo test --profile quick --locked -p forge-addontest --no-run --message-format=json \
+            | jq -r 'select(.reason == "compiler-artifact" and .executable != null) | "\(.target.name)\t\(.executable)"' > "$RUNNER_TEMP/bins.tsv"
+          mkdir -p target/addontest-bin
+          while IFS=$'\t' read -r name exe; do cp "$exe" "target/addontest-bin/$name"; done < "$RUNNER_TEMP/bins.tsv"
+          test -x target/addontest-bin/addontest
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: addontest-bin
+          path: rust/target/addontest-bin
+          retention-days: 1
+          if-no-files-found: error
+
+  sweep:
+    name: ${{ matrix.test }} ${{ matrix.range }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ${{ fromJSON(inputs.ranges || '["261-399","441-570","571-700"]') }}
+        test:
+          - dungeons_pickup::random_evenings_with_a_pick_up_guide_keep_the_tabs_the_step_and_the_cards_in_order
+          - scenario_cards::random_evenings_in_the_card_world_break_no_rule
+          - scenario_routes::random_evenings_break_no_rule
+          - scenario_routes::random_evenings_with_step_looks_and_new_zones_break_no_rule
+          - scenario_adversarial::random_evenings_with_back_keep_the_five_promises
+          - scenario_free::random_evenings_in_free_mode_break_no_rule
+          - scenario_advice::random_evenings_with_route_advice_break_no_rule
+          - scenario_hardcore::a_hardcore_evening_with_every_kind_of_event_breaks_no_rule
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: addontest-bin
+          path: rust/target/addontest-bin
+
+      - name: Play the seeds
+        working-directory: rust/crates/forge-addontest
+        env:
+          SCENARIO_SEEDS: ${{ matrix.range }}
+          SCENARIO_SCALE: ${{ inputs.scale || '2' }}
+          SCENARIO_KEEP_GOING: "1"
+          TEST: ${{ matrix.test }}
+        run: |
+          bin=../../target/addontest-bin
+          chmod +x "$bin"/*
+          rc=0
+          "$bin/addontest" --exact "$TEST" --nocapture 2>&1 | tee "$RUNNER_TEMP/sweep.log" || rc=$?
+          exit "$rc"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: sweep-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/sweep.log
+          retention-days: 7
