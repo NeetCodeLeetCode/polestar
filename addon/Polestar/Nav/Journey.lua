@@ -683,14 +683,7 @@ setmetatable(shim, {
 -- in the AddOns list (it loads after us) means the shim stays out.
 local function tomtomInstalled()
 	if TomTom ~= nil and TomTom ~= shim then return true end
-	local A = C_AddOns
-	if not A then return false end
-	if A.IsAddOnLoaded and A.IsAddOnLoaded("TomTom") then return true end
-	if A.GetAddOnInfo then
-		local name, _, _, loadable, reason = A.GetAddOnInfo("TomTom")
-		if name and (loadable or reason == "DEMAND_LOADED") then return true end
-	end
-	return false
+	return ns.Compat.AddOnPresent("TomTom")
 end
 
 -- The global is taken at login, once every addon has loaded: an addon that
@@ -910,7 +903,7 @@ end
 
 -- Whether TomTom or another addon spells a command /way (globals SLASH_<NAME><n>).
 local function wayTaken()
-	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("TomTom") then return true end
+	if ns.Compat.AddOnPresent("TomTom") then return true end
 	for key, value in pairs(_G) do
 		if type(value) == "string" and type(key) == "string" and key:find("^SLASH_") and lower(value) == "/way"
 			and key ~= "SLASH_POLESTARWAY1" then

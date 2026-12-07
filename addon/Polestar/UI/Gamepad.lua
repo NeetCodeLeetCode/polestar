@@ -544,8 +544,7 @@ local function isOurs(action) return action:find("^CLICK PolestarPad") ~= nil en
 -- Easy Controller's own chord (its settings' shortcut, RB + Down by
 -- default), read from its saved settings, or nil.
 function G.EasyControllerChord()
-	local loaded = C_AddOns and C_AddOns.IsAddOnLoaded
-	if not (loaded and loaded("EasyController")) then return nil end
+	if not ns.Compat.AddOnPresent("EasyController") then return nil end
 	local db = rawget(_G, "ControllerKeyboardDB")
 	local settings = type(db) == "table" and db.settings
 	if type(settings) ~= "table" then return nil end

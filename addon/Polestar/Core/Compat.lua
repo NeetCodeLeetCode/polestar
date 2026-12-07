@@ -418,15 +418,26 @@ function Compat.GetCurrentTaxiNode()
 	return nil
 end
 
--- Another addon installed and enabled: loaded, or loadable when it loads
--- after Polestar. C_AddOns.IsAddOnLoaded / DoesAddOnExist / GetAddOnInfo
--- (AddOnsDocumentation.lua).
+-- The client gives an addon that loads on demand (## LoadOnDemand: 1), not loaded
+-- yet, as not loadable with reason "DEMAND_LOADED" ("DEP_DEMAND_LOADED" when one
+-- it depends on loads on demand): LoadAddOn loads it, as Blizzard_AddOnList
+-- reads it too. The one list of those reasons; Compat.AddOnPresent and
+-- Theme.InstalledSkins read it.
+Compat.ON_DEMAND = { DEMAND_LOADED = true, DEP_DEMAND_LOADED = true }
+
+-- Another addon installed and enabled: loaded, loadable when it loads after
+-- Polestar, or loadable on demand (Compat.ON_DEMAND). C_AddOns.IsAddOnLoaded /
+-- DoesAddOnExist / GetAddOnInfo (AddOnsDocumentation.lua). The one answer to
+-- "is that addon there": a feature that asks about another addon (TomTom, Pawn,
+-- Spoken Quests, Freedoom Arcade) calls this, never IsAddOnLoaded or GetAddOnInfo
+-- itself (tests/addon-present.test.js blocks a copy).
 function Compat.AddOnPresent(name)
 	local A = C_AddOns
 	if not A then return false end
 	if A.IsAddOnLoaded and A.IsAddOnLoaded(name) then return true end
-	if not (A.DoesAddOnExist and A.GetAddOnInfo) or not A.DoesAddOnExist(name) then return false end
-	return select(4, A.GetAddOnInfo(name)) and true or false
+	if not A.GetAddOnInfo or (A.DoesAddOnExist and not A.DoesAddOnExist(name)) then return false end
+	local ok, _, _, _, loadable, reason = pcall(A.GetAddOnInfo, name)
+	return ok and (loadable or Compat.ON_DEMAND[reason]) and true or false
 end
 
 -- The trait configs that can hold the player's talents, most trusted first:

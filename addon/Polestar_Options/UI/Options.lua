@@ -679,7 +679,7 @@ do
 -- The Recorder's state from its SavedVariables (schema 2, docs/RECORDING.md):
 -- the chunks waiting for the uploader, their size, the last one it confirmed.
 local function recorderState()
-	local loaded = C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Polestar_Recorder")
+	local loaded = ns.Compat.AddOnPresent("Polestar_Recorder")
 	local db = PolestarRecorderDB
 	if not loaded then return { installed = false } end
 	local out = { installed = true, enabled = false, chunks = 0, bytes = 0, acked = 0 }

@@ -1610,7 +1610,7 @@ function Guides.ScanInstalled()
 		-- Polestar_Experimental left installed from before 0.4.3 is no pack (Data.Folded).
 		local id = type(name) == "string" and not ns.Data.Folded(name) and meta(name, "X-Polestar-Pack") or nil
 		if id then
-			if reason == "DEMAND_LOADED" or Own.isDemand(name) then Own.markDemand(id, name) end
+			if ns.Compat.ON_DEMAND[reason] or Own.isDemand(name) then Own.markDemand(id, name) end
 			local r = registeredBy(name)
 			if r then
 				if installed[name] then
