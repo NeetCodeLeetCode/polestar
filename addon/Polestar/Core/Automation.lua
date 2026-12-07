@@ -55,7 +55,12 @@ local SPOKEN_DELAY = 0.2
 -- without Spoken: the setting is on by default, and shows only with Spoken
 -- installed. Rewards.lua's reward pick waits for it too.
 function Automation.Delay()
-	if not ns.Get("behavior.spokenDelay") or not ns.Compat.AddOnPresent("Spoken_Quests") then return nil end
+	if not ns.Compat.AddOnPresent("Spoken_Quests") then return nil end
+	if not ns.Get("behavior.spokenDelay") then
+		ns.AddonLog.Note("Spoken_Quests", "quest delay", "installed, and the wait is turned off: it can miss a quest page this addon already took")
+		return nil
+	end
+	ns.AddonLog.Note("Spoken_Quests", "quest delay", ("installed: each automatic quest action waits %.1f s so it can record the page"):format(SPOKEN_DELAY))
 	return SPOKEN_DELAY
 end
 

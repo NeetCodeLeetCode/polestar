@@ -68,6 +68,7 @@
 	"buttons.targetSize",
 	"dungeons.enabled",
 	"dungeons.headsUp",
+	"fork.addonLog",
 	"fork.automationClash",
 	"fork.bankWarn",
 	"fork.bestSettings",

@@ -6,6 +6,7 @@ The session log keeps a whole play session for the offline tools. A pasted routi
 
 - A timeline line for each arrow change, guide change and step change. Each line is the change line of the routing report without its time.
 - A timeline line for each Next stop card, level, accepted quest, handed-in quest, death, zone, flight and mark.
+- A timeline line, kind `addon`, each time the way the addon works beside another addon changes, and each failed call into one (`docs/ADDON-LOG.md`). A new session first writes the lines noted at the login.
 - A full routing report, called a snapshot, at these times:
   - ten seconds after the session starts, then every 10 minutes;
   - on a guide change, a Next stop card, a level and a death;

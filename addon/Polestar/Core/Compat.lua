@@ -431,13 +431,25 @@ Compat.ON_DEMAND = { DEMAND_LOADED = true, DEP_DEMAND_LOADED = true }
 -- "is that addon there": a feature that asks about another addon (TomTom, Pawn,
 -- Spoken Quests, Freedoom Arcade) calls this, never IsAddOnLoaded or GetAddOnInfo
 -- itself (tests/addon-present.test.js blocks a copy).
+local presentSeen = {}
+local function present(name, answer)
+	if presentSeen[name] ~= answer then
+		local AL = ns.AddonLog
+		if AL.Entries then -- Core/AddonLog.lua loads after this file: an answer given before it waits for the next ask
+			presentSeen[name] = answer
+			AL.Present(name, answer)
+		end
+	end
+	return answer
+end
+
 function Compat.AddOnPresent(name)
 	local A = C_AddOns
 	if not A then return false end
-	if A.IsAddOnLoaded and A.IsAddOnLoaded(name) then return true end
-	if not A.GetAddOnInfo or (A.DoesAddOnExist and not A.DoesAddOnExist(name)) then return false end
+	if A.IsAddOnLoaded and A.IsAddOnLoaded(name) then return present(name, true) end
+	if not A.GetAddOnInfo or (A.DoesAddOnExist and not A.DoesAddOnExist(name)) then return present(name, false) end
 	local ok, _, _, _, loadable, reason = pcall(A.GetAddOnInfo, name)
-	return ok and (loadable or Compat.ON_DEMAND[reason]) and true or false
+	return present(name, ok and (loadable or Compat.ON_DEMAND[reason]) and true or false)
 end
 
 -- The trait configs that can hold the player's talents, most trusted first:

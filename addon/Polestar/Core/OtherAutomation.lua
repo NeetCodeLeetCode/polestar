@@ -34,8 +34,11 @@ local KNOWN = {
 		end,
 		open = function()
 			local fn = slash("Leatrix_Plus")
-			if not fn then return false end
-			return pcall(fn, "") and true or false
+			if not fn then
+				ns.AddonLog.Note("Leatrix_Plus", "window", "its slash command is missing: the window cannot open from here", true)
+				return false
+			end
+			return ns.AddonLog.Call("Leatrix_Plus", "window", fn, "") and true or false
 		end,
 	},
 }
@@ -45,7 +48,12 @@ function OA.List()
 	-- With the gamepad interface the game's focus owns the windows: no button opens another addon's (ns.GamepadUI).
 	local keys = not ns.GamepadUI()
 	for _, k in ipairs(KNOWN) do
-		if ns.Compat.AddOnPresent(k.addon) and k.isOn() then out[#out + 1] = { id = k.id, name = k.name, open = keys and k.open or nil } end
+		if ns.Compat.AddOnPresent(k.addon) then
+			local on = k.isOn()
+			-- A clash is the addon doing what Automation.lua does: only the two together make one (Clashes).
+			ns.AddonLog.Note(k.addon, "quest automation", on and "its quest automation is on: it accepts and turns in quests beside this addon's own" or "its quest automation is off")
+			if on then out[#out + 1] = { id = k.id, name = k.name, open = keys and k.open or nil } end
+		end
 	end
 	return out
 end

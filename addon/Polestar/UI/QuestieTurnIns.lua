@@ -97,11 +97,16 @@ function Integration.Connect()
 	if pool then return true end
 	if ns.Get("routePlan.questie") ~= true then return false end
 	if not (QuestieLoader and QuestieLoader.ImportModule and hooksecurefunc) then return false end
-	local ok, p = pcall(QuestieLoader.ImportModule, QuestieLoader, "TrackerLinePool")
-	local tok, t = pcall(QuestieLoader.ImportModule, QuestieLoader, "QuestieTracker")
+	local Call = ns.AddonLog.Call
+	local ok, p = Call("Questie", "tracker captions", QuestieLoader.ImportModule, QuestieLoader, "TrackerLinePool")
+	local tok, t = Call("Questie", "tracker captions", QuestieLoader.ImportModule, QuestieLoader, "QuestieTracker")
 	if not ok or type(p) ~= "table" or type(p.AddQuestLine) ~= "function" or type(p.UpdateQuestTitleLines) ~= "function"
-		or not tok or type(t) ~= "table" or type(t.Update) ~= "function" then return false end
+		or not tok or type(t) ~= "table" or type(t.Update) ~= "function" then
+		ns.AddonLog.Note("Questie", "tracker captions", "the caption option is on, but its tracker modules are not as this addon expects (a Questie version it does not know): no captions", true)
+		return false
+	end
 	pool, tracker = p, t
+	ns.AddonLog.Note("Questie", "tracker captions", "hooked its tracker rows to add the hand-in captions")
 	hooksecurefunc(pool, "AddQuestLine", function(_, line) attach(line) end)
 	-- Older pooled lines can retain the original AddQuestLine callback from
 	-- before our hook. The factory is also hooked so these rows are covered.
@@ -141,7 +146,7 @@ local function rebuild(retry)
 	-- quest-log events have already rendered through the SetText hook or do
 	-- not affect captions; they must not cause a second complete rebuild.
 	if not stale() then return end
-	tracker:Update()
+	ns.AddonLog.Call("Questie", "tracker captions", tracker.Update, tracker)
 	if retry or queued or not stale() then return end
 	queued = true
 	ns.After(RETRY, function() rebuild(true) end)

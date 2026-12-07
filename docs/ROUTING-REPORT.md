@@ -36,6 +36,7 @@ The report, its menu row and `/polestar routing` share the fork switch `routingR
 | Every notice that left the guide's way (the last 30): what it suggested, its reason code and numbers, whether the advisor's words were on it, and how it ended | `Core/Advice.lua` | advice (`Advice.ClearLast`) |
 | What each surface of the route drew (areas, marks, dotted line, the On the way block and stripe): its color and why | `Course.Paint` in `Core/Course/Colour.lua` | colours (`Course.ClearPainted`) |
 | Each open objective of the quest log: whether it shares a creature with the arrow's goal, and why its line shows, was taken or is not shown. Shown lines come first, then the nearest places, up to 12 rows. A line held back for mob level says that level | `Engine.SharedWork`, `UI/RoutingReportShared.lua` | nothing (a state read when the report opens) |
+| How the addon meets other addons: which ones it found, the latest state of each bridge (TomTom, Shortest Path Forever, Questie and more) and every failed call into one, with problems first (`docs/ADDON-LOG.md`) | `Core/AddonLog.lua`, `UI/RoutingReportAddons.lua` | other addons (`AddonLog.Clear`) |
 | The run speed now, the speed kept on land and the speeds the travel planner counts for its walks | `Nav/LandSpeed.lua` | nothing (a state, not a history) |
 
 ## The session log

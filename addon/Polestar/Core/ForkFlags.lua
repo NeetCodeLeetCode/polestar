@@ -258,6 +258,9 @@ Fork.Add({ id = "plateRange", group = "window", order = 51, label = L["Enemy nam
 Fork.Add({ id = "noteHover", group = "window", order = 52, label = L["Full step note on hover"],
 	help = L["When a step's note is cut short in the guide window, hovering it shows the whole note, and clicking keeps it open. A short note shows no tooltip. Off: only the click opens it."],
 	search = "note, tip, step note, hover, tooltip, truncated, cut, ellipsis, read more, guide window" })
+Fork.Add({ id = "addonLog", group = "window", order = 54, label = L["Note how Polestar meets your other addons"],
+	help = L["The routing report and the session log say which other addons Polestar found, how it works beside each (TomTom, Shortest Path Forever, Questie, Leatrix Plus and more), and every call or hook that failed with one. It keeps only addon folder names and Polestar's own words. Off: nothing is noted."],
+	search = "addon, other addons, clash, conflict, tomtom, questie, shortest path forever, leatrix, log, report, session log, error, taint, blocked" })
 Fork.Add({ id = "dragAnywhere", group = "window", order = 53, label = L["Move the window from anywhere"],
 	help = L["Press and drag on a tab, on the blank of the window, or on a card of the Atlas layout to move the whole window, as the title area already does. A click on a tab still switches to it. A locked window says it is locked when you try. Off: only the tab strip's blank, the navigator and the foot move it."],
 	search = "move, drag, window, tab, card, atlas, lock, locked, reposition, grab, handle" })

@@ -2746,6 +2746,14 @@
    ]
   },
   {
+   "id": "fork.addonLog",
+   "kind": "toggle",
+   "label": "Note how Polestar meets your other addons",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "fork.automationClash",
    "kind": "toggle",
    "label": "Tell me when another addon takes quests too",

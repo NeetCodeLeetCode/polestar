@@ -63,6 +63,11 @@ end
 
 local pending = false
 
+-- One line of the addon log (Core/AddonLog.lua): a CVar this file lends is the one place it meets nameplate addons.
+function Range.NoteHeld(cvar, text)
+	ns.AddonLog.Note("nameplate CVars", cvar, text)
+end
+
 function Range.Apply()
 	if inFight() then
 		pending = true
@@ -83,12 +88,15 @@ function Range.Apply()
 					saved[name] = rec
 				elseif cur ~= rec.left then
 					rec.from = cur -- changed since: the value that comes back is the player's latest
+					Range.NoteHeld(name, ("changed from %s to %s since this addon left it: you or a nameplate addon (Plater, ElvUI and others) set it"):format(tostring(rec.left), cur))
 				end
 				rec.kept = nil
 				if to then
 					setCVar(name, to)
 					rec.left = getCVar(name) -- what the game kept, its cap included
 					if name == "nameplateMaxDistance" then rec.kept = rec.left end
+					Range.NoteHeld(name, ("asked for %s, the game holds %s%s"):format(to, tostring(rec.left),
+						tonumber(rec.left) and tonumber(to) and tonumber(rec.left) < tonumber(to) and " (the client's own cap, or another addon, keeps it lower)" or ""))
 				else
 					rec.left = cur
 				end

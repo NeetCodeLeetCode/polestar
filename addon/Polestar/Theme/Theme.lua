@@ -3671,19 +3671,23 @@ if ns.OnLogin then ns.OnLogin(function() if get("ui.classAccent") then Theme.Ref
 local function onSkin(primitives)
 	S = primitives
 	if S.OnLooksChanged then
-		pcall(S.OnLooksChanged, function() Theme.Refresh() end)
+		ns.AddonLog.Call(provider, "skin", S.OnLooksChanged, function() Theme.Refresh() end)
 	end
 	Theme.Refresh()
 end
 
 if EllesmereUI and EllesmereUI.RegisterSkin then
 	provider = "EllesmereUI"
-	pcall(EllesmereUI.RegisterSkin, ADDON, onSkin)
+	if ns.AddonLog.Call("EllesmereUI", "skin", EllesmereUI.RegisterSkin, ADDON, onSkin) then
+		ns.AddonLog.Note("EllesmereUI", "skin", "registered as a skin: its colours and font apply when its option for other addons is on")
+	end
 -- ErgoBars (a whole UI for Forever) offers the same contract as ErgoBarsLooks: RegisterSkin(addon, fn),
 -- fn(S) with S.GetAccentColor, S.GetPanelColor, S.GetFont and S.OnLooksChanged. EllesmereUI wins when both are on.
 elseif ErgoBarsLooks and ErgoBarsLooks.RegisterSkin then
 	provider = "ErgoBars"
-	pcall(ErgoBarsLooks.RegisterSkin, ADDON, onSkin)
+	if ns.AddonLog.Call("ErgoBars", "skin", ErgoBarsLooks.RegisterSkin, ADDON, onSkin) then
+		ns.AddonLog.Note("ErgoBars", "skin", "registered as a skin: its colours and font apply when its option for other addons is on")
+	end
 end
 
 -- Keep the shadow and border crisp when the pixel grid moves.

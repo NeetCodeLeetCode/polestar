@@ -146,10 +146,13 @@ local function cornerAPI(name)
 end
 
 local function registerSpec(API, name, spec)
-	API.RegisterCornerWidget(spec.label, spec.id, function(_, details)
+	local ok = ns.AddonLog.Call(name, "corner widgets", API.RegisterCornerWidget, spec.label, spec.id, function(_, details)
 		return spec.show(details)
 	end, spec.make, { corner = spec.corner, priority = 1 }, nil, name == "BagSmith" and { listRows = true } or nil)
-	registered[name][spec.id] = true
+	if ok then
+		registered[name][spec.id] = true
+		ns.AddonLog.Note(name, "corner widgets", "this addon's corner widgets are registered with its API")
+	end
 end
 
 local function registerWith(name)
@@ -182,10 +185,10 @@ end
 local function refreshWidgets(name, owner)
 	local API = cornerAPI(name)
 	if not (API and API.RequestItemButtonsRefresh and activeWidgets(API, name, owner)) then return end
-	if name == "BagSmith" then API.RequestItemButtonsRefresh(); return end
+	if name == "BagSmith" then ns.AddonLog.Call(name, "corner widgets", API.RequestItemButtonsRefresh); return end
 	local B = _G[name]
 	local reasons = B.Constants and B.Constants.RefreshReason
-	API.RequestItemButtonsRefresh(reasons and reasons.ItemWidgets and { reasons.ItemWidgets } or nil)
+	ns.AddonLog.Call(name, "corner widgets", API.RequestItemButtonsRefresh, reasons and reasons.ItemWidgets and { reasons.ItemWidgets } or nil)
 end
 
 function Slots.Redraw(owner)

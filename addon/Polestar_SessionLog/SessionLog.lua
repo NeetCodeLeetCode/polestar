@@ -12,7 +12,7 @@
 --   session = { started, ended?, build, version, who, level, bytes, events = { line, ... },
 --               snapshots = { { at, clock, why, ms, text }, ... }, dropped = { events, snapshots } }
 --   line = "<time()>\t<HH:MM:SS>\t<kind>\t<text>"   kind: arrow, guide, step, nextstop, level, quest, died, zone,
---          flight, mark, snapshot, session
+--          flight, mark, snapshot, session, player, quest, addon
 --   An arrow, guide or step line's text is the change line of the routing report without its time
 --   (RR.ArrowChangeText, RR.GuideChangeText, RR.StepChangeText), so tools/lib/session-log.js reads it with the
 --   routing report's own reader.
@@ -312,6 +312,9 @@ function SL.Start()
 			events = {}, snapshots = {}, dropped = { events = 0, snapshots = 0 } }
 		db.sessions[#db.sessions + 1] = session
 		SL.Event("session", ("started · build %s · Polestar %s · %s · level %d"):format(build, version, race, level))
+		-- What Core/AddonLog.lua noted at the login, before this session began: one line each.
+		local AL = P.AddonLog
+		for _, st in ipairs(AL and AL.States() or {}) do SL.Event("addon", RR.AddonEntryText(st) .. " (noted before the log began)") end
 	end
 	trim()
 	-- The first report once the guide has placed itself after the login.
@@ -356,6 +359,9 @@ P.On("ROUTING_LOGGED", function(kind, e)
 		SL.Event("quest", RR.QuestEntryText(e))
 	elseif kind == "player" then
 		SL.Event("player", RR.PlayerActionText(e))
+	elseif kind == "addon" then
+		-- How Polestar meets another addon, and a call or hook that failed with one (Core/AddonLog.lua).
+		SL.Event("addon", RR.AddonEntryText(e))
 	elseif kind == "nextstop" then
 		SL.Event("nextstop", ("card shown · %s · %s"):format(placeName(e), tostring(e.why or "")))
 		SL.Ask("the Next stop card showed")

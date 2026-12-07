@@ -696,11 +696,15 @@ function Journey.RefreshTomTom()
 			shimActive = true
 			TomTom = shim
 		end
+		ns.AddonLog.Note("TomTom", "stand-in", "not installed: this addon answers the TomTom calls other addons make")
 	elseif shimActive then
 		shimActive = false
 		if current then API.Cancel(OWNER) end
 		forget()
 		if TomTom == shim then TomTom = nil end
+	end
+	if not shimActive and ns.IsLoggedIn() and ns.Get("nav.answerTomTom") and tomtomInstalled() then
+		ns.AddonLog.Note("TomTom", "stand-in", "installed, or another addon owns the TomTom global: the stand-in stays out")
 	end
 end
 
@@ -762,6 +766,7 @@ function Journey.RefreshTomTomFollow()
 	if not hooked and type(T) == "table" and T ~= shim and type(T.SetCrazyArrow) == "function"
 		and type(T.RemoveWaypoint) == "function" then
 		hooked = T
+		ns.AddonLog.Note("TomTom", "follow", "hooked SetCrazyArrow and RemoveWaypoint to follow its arrow")
 		hooksecurefunc(T, "SetCrazyArrow", function(_, uid) follow(uid) end)
 		hooksecurefunc(T, "RemoveWaypoint", function(_, uid) unfollow(uid) end)
 		if type(T.ClearWaypoint) == "function" then
@@ -903,11 +908,11 @@ end
 
 -- Whether TomTom or another addon spells a command /way (globals SLASH_<NAME><n>).
 local function wayTaken()
-	if ns.Compat.AddOnPresent("TomTom") then return true end
+	if ns.Compat.AddOnPresent("TomTom") then return "TomTom" end
 	for key, value in pairs(_G) do
 		if type(value) == "string" and type(key) == "string" and key:find("^SLASH_") and lower(value) == "/way"
 			and key ~= "SLASH_POLESTARWAY1" then
-			return true
+			return key
 		end
 	end
 	return false
@@ -916,9 +921,15 @@ end
 -- Every addon has loaded by login, so whoever owns /way is there to be seen.
 -- No slash command with the gamepad interface (Core/Init.lua).
 local function claimWay()
-	if SLASH_POLESTARWAY1 or ns.GamepadUI() or not ns.Get("nav.answerTomTom") or Nav.HandedOff() or wayTaken() then return end
+	if SLASH_POLESTARWAY1 or ns.GamepadUI() or not ns.Get("nav.answerTomTom") or Nav.HandedOff() then return end
+	local owner = wayTaken()
+	if owner then
+		ns.AddonLog.Note("/way", "command", "left to " .. owner .. ", which owns it")
+		return
+	end
 	SLASH_POLESTARWAY1 = "/way"
 	SlashCmdList.POLESTARWAY = Journey.Way
+	ns.AddonLog.Note("/way", "command", "no other addon has it: this addon answers it")
 end
 
 ---------------------------------------------------------------------------

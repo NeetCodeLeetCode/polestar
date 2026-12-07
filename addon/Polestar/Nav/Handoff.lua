@@ -83,6 +83,11 @@ local function api()
 	return A
 end
 
+-- A call into its API that cannot stop this addon: a failure is one problem line of the addon log (Core/AddonLog.lua).
+local function spf(fn, ...)
+	return ns.AddonLog.Call("ShortestPathForever", "its API", fn, ...)
+end
+
 -- Shortest Path Forever is installed and answers the API.
 function Handoff.Available()
 	return api() ~= nil
@@ -115,6 +120,27 @@ function Nav.HandedOff()
 	return yielding
 end
 
+-- Where the hand-off stands, as one line of the addon log (Core/AddonLog.lua): written when it changes, never more often.
+-- Said only when the addon is installed, so a player without it sees nothing here.
+local function noteState()
+	local C = ns.Compat
+	if not (C and C.AddOnPresent("ShortestPathForever")) then return end
+	local text, problem
+	if engaged() then
+		text = refused and "it refused the stop: this addon guides it itself"
+			or unguided and "it holds the stop but guides nothing (no way there): this addon guides it"
+			or "it guides the target: this addon draws no arrow"
+	elseif ns.Get("nav.spfHandoff") and api() == nil then
+		text, problem = "the hand-off is on, but its API is missing or not version 1 or 2: this addon guides itself", true
+	elseif yielding then
+		text = "a journey of its own runs: this addon steps aside until it ends"
+	else
+		text = "the hand-off is off: this addon guides"
+	end
+	ns.AddonLog.Note("ShortestPathForever", "hand-off", text, problem)
+end
+Handoff.NoteState = noteState
+
 function Handoff.Yielding()
 	return yielding and not engaged()
 end
@@ -130,6 +156,7 @@ end
 local function setYielding(on)
 	if yielding == on then return end
 	yielding = on
+	noteState()
 	Nav.Reapply()
 	local J = Nav.journey
 	if J and J.RefreshTomTom then J.RefreshTomTom() end
@@ -159,11 +186,11 @@ local function look()
 	lookOwed = false
 	local on = false
 	if type(A.Active) == "function" then
-		local ok, active = pcall(A.Active)
+		local ok, active = spf(A.Active)
 		if ok and active then
 			local mine = false
 			if type(A.CurrentStop) == "function" then
-				local ok2, stop = pcall(A.CurrentStop, OWNER)
+				local ok2, stop = spf(A.CurrentStop, OWNER)
 				mine = ok2 and stop ~= nil
 			end
 			on = not mine
@@ -189,8 +216,8 @@ local function cancelLeftover()
 	end
 	leftoverDone, leftoverOwed = true, false
 	if type(A.CurrentStop) ~= "function" then return end
-	local ok, stop = pcall(A.CurrentStop, OWNER)
-	if ok and stop ~= nil then pcall(A.Cancel, OWNER) end
+	local ok, stop = spf(A.CurrentStop, OWNER)
+	if ok and stop ~= nil then spf(A.Cancel, OWNER) end
 end
 
 local function dead()
@@ -353,16 +380,17 @@ end
 
 local function send(A, s)
 	local ok, took
+	local Call = ns.AddonLog.Call
 	if type(A.NavigateRoute) == "function" then
-		ok, took = pcall(A.NavigateRoute, OWNER, { s })
+		ok, took = Call("ShortestPathForever", "hand-off", A.NavigateRoute, OWNER, { s })
 	else
-		ok, took = pcall(A.Navigate, OWNER, s.map, s.x, s.y, s.title, s.kind)
+		ok, took = Call("ShortestPathForever", "hand-off", A.Navigate, OWNER, s.map, s.x, s.y, s.title, s.kind)
 	end
 	return ok and took == true
 end
 
 local function cancel(A)
-	if live and A then pcall(A.Cancel, OWNER) end
+	if live and A then ns.AddonLog.Call("ShortestPathForever", "hand-off", A.Cancel, OWNER) end
 	live = false
 end
 
@@ -370,12 +398,14 @@ end
 local function setRefused(on)
 	if refused == on and not unguided then return end
 	refused, unguided = on, false
+	noteState()
 	Nav.Reapply()
 end
 
 local function setUnguided(on)
 	if unguided == on then return end
 	unguided = on
+	noteState()
 	Nav.Reapply()
 end
 
@@ -436,10 +466,10 @@ Handoff.Sync = sync
 -- Does any journey run in it, whoever's? One it guides (Active), or one Journey (version 1 minor 3, version 2)
 -- still reads: guidance off, or a first search still working ("loading"). A read that fails counts as one.
 local function running(A)
-	local ok, active = pcall(A.Active)
+	local ok, active = spf(A.Active)
 	if not ok or active then return true end
 	if type(A.Journey) ~= "function" then return false end
-	local ok2, j, why = pcall(A.Journey)
+	local ok2, j, why = spf(A.Journey)
 	return not ok2 or j ~= nil or why == "loading"
 end
 
@@ -489,10 +519,10 @@ function Handoff.ClickTaken()
 	local A = api()
 	if not A then return false end
 	if inCombat() then return true end
-	local ok, active = pcall(A.Active)
+	local ok, active = spf(A.Active)
 	if not (ok and active) then return false end
 	if type(A.CurrentStop) == "function" then
-		local ok2, stop = pcall(A.CurrentStop, OWNER)
+		local ok2, stop = spf(A.CurrentStop, OWNER)
 		if ok2 and stop ~= nil then return false end
 	end
 	return true
@@ -505,12 +535,12 @@ end
 function Handoff.ClickUnguided()
 	local A = api()
 	if not (A and type(A.Journey) == "function") or inCombat() then return false end
-	local ok, active = pcall(A.Active)
+	local ok, active = spf(A.Active)
 	if not ok or active then return false end
-	local ok2, j, why = pcall(A.Journey)
+	local ok2, j, why = spf(A.Journey)
 	if not ok2 or why == "loading" or type(j) ~= "table" or j.guided ~= false then return false end
 	if type(A.CurrentStop) == "function" then
-		local ok3, stop = pcall(A.CurrentStop, OWNER)
+		local ok3, stop = spf(A.CurrentStop, OWNER)
 		if ok3 and stop ~= nil then return false end
 	end
 	return true
@@ -525,7 +555,7 @@ local function subscribe()
 		return
 	end
 	subscribeOwed = false
-	subscribed = pcall(A.Subscribe, heard) and true or false
+	subscribed = spf(A.Subscribe, heard) and true or false
 end
 
 ---------------------------------------------------------------------------
@@ -547,6 +577,7 @@ end
 
 function Handoff:OnSettings()
 	local now = engaged()
+	noteState()
 	if wasEngaged == nil then wasEngaged = now end
 	if now == wasEngaged then return end
 	wasEngaged = now
@@ -568,6 +599,7 @@ ns.On("POLESTAR_HIDDEN", function() Handoff:OnSettings() end)
 ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
 	worldUp = true
 	wasEngaged = engaged()
+	noteState()
 	subscribe()
 	sync(true)
 	if not wasEngaged then

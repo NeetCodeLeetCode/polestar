@@ -446,6 +446,10 @@ function ns.NoteBlocked(addon, fn)
 end
 function ns.Blocked() return blocked end
 
+-- The addon log (Core/AddonLog.lua) fills this table when it loads. A bridge may load without it (a partial load in a test): Note
+-- writes nothing and Call is pcall, so the bridge works the same and never asks whether the log is there.
+ns.AddonLog = { Note = function() end, Present = function() end, Call = function(_, _, fn, ...) return pcall(fn, ...) end }
+
 -- An error passed on to the game's handler (BugGrabber, the error frame): the
 -- same message at most once every REPEAT_SECONDS, so a loop that keeps
 -- failing (an OnUpdate, a ticker) does not flood it. Every one is still noted.

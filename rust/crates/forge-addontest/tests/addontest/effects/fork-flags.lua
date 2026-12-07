@@ -82,6 +82,7 @@ return {
 		["fork.questPath"] = { probe = on("questPath") },
 		["fork.cozyBag"] = { probe = on("cozyBag") },
 		["fork.automationClash"] = { probe = on("automationClash") },
+		["fork.addonLog"] = { probe = on("addonLog") },
 		["fork.dungeonOffer"] = { probe = on("dungeonOffer") },
 		["fork.bankWarn"] = { probe = on("bankWarn") },
 		["fork.questItemCleanup"] = { probe = on("questItemCleanup") },

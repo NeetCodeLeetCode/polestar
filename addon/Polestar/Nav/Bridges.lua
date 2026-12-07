@@ -70,10 +70,14 @@ end
 -- Polestar's target, and its pins over Polestar's.
 local function tomtom()
 	local T = TomTom
-	if T == Nav.tomtomShim then return nil end
+	if T == Nav.tomtomShim then
+		ns.AddonLog.Note("TomTom", "bridge", "not installed: the stand-in of this addon answers TomTom's calls, so no waypoint is mirrored")
+		return nil
+	end
 	local C = ns.Compat
 	if not (C and C.AddOnPresent and C.AddOnPresent("TomTom")) then return nil end
 	if type(T) == "table" and type(T.AddWaypoint) == "function" and type(T.RemoveWaypoint) == "function" then return T end
+	ns.AddonLog.Note("TomTom", "bridge", "installed, but its AddWaypoint or RemoveWaypoint is missing: no waypoint is mirrored", true)
 end
 
 function Nav.UsingTomTomArrow()
@@ -98,17 +102,21 @@ local function syncTomTom(T, target, wantsArrow, guide, stop, map, x, y)
 	local J = Nav.journey
 	local followed = T and target and J and J.IsTomTomTarget(target)
 	if tomtomUid then
-		tomtomOwner:RemoveWaypoint(tomtomUid)
+		ns.AddonLog.Call("TomTom", "waypoint", tomtomOwner.RemoveWaypoint, tomtomOwner, tomtomUid)
 		tomtomUid, tomtomOwner = nil, nil
 	end
 	-- A waypoint followed from another arrow belongs to its owner. Leave it alone;
 	-- it can replace ours only when the goal itself is the verified bearing.
-	if followed then return guide and not stop end
+	if followed then
+		ns.AddonLog.Note("TomTom", "waypoint", "its arrow follows a waypoint another addon or you set: this addon leaves it alone")
+		return guide and not stop
+	end
 	-- With auto-selection enabled, even a passive replacement could become
 	-- the closest arrow after our old waypoint is removed. In arrow mode
 	-- publish nothing until there is a checked bearing.
 	if not (T and target and map and (not wantsArrow or guide)) then return false end
-	tomtomUid = T:AddWaypoint(map, x / 100, y / 100, {
+	local added
+	added, tomtomUid = ns.AddonLog.Call("TomTom", "waypoint", T.AddWaypoint, T, map, x / 100, y / 100, {
 		title = label,
 		from = "Polestar",
 		persistent = false,
@@ -121,7 +129,12 @@ local function syncTomTom(T, target, wantsArrow, guide, stop, map, x, y)
 		arrivaldistance = r,
 	})
 	-- AddWaypoint can return someone else's existing waypoint with the same key.
-	if type(tomtomUid) == "table" and tomtomUid.from and tomtomUid.from ~= "Polestar" then tomtomUid = nil end
+	if type(tomtomUid) == "table" and tomtomUid.from and tomtomUid.from ~= "Polestar" then
+		ns.AddonLog.Note("TomTom", "waypoint", ("AddWaypoint gave back a waypoint from %s with the same key: ours is not set"):format(tostring(tomtomUid.from)), true)
+		tomtomUid = nil
+	elseif tomtomUid then
+		ns.AddonLog.Note("TomTom", "waypoint", guide and "mirrors the target, and its arrow guides" or "mirrors the target")
+	end
 	tomtomOwner = tomtomUid and T
 	return guide and tomtomUid ~= nil
 end
@@ -231,6 +244,7 @@ local function syncWaypointUI(W, label, map, x, y, q)
 		if not (questSet == q and ST.GetSuperTrackedQuestID and ST.GetSuperTrackedQuestID() == q) then
 			ST.SetSuperTrackedQuestID(q)
 		end
+		ns.AddonLog.Note("WaypointUI", "pin", "shows the target as the tracked quest, so its own quest marker leads")
 		questSet = q
 		return "quest"
 	end
@@ -244,7 +258,10 @@ local function syncWaypointUI(W, label, map, x, y, q)
 		and W.IsUserNavigationFlagged(FLAG) then
 		return "pin"
 	end
-	W.NewUserNavigation({ name = label, mapID = map, x = x, y = y, flags = FLAG, suppressAudio = true })
+	if not ns.AddonLog.Call("WaypointUI", "pin", W.NewUserNavigation, { name = label, mapID = map, x = x, y = y, flags = FLAG, suppressAudio = true }) then
+		return false
+	end
+	ns.AddonLog.Note("WaypointUI", "pin", "shows the target as a pin named after it")
 	wuiSet, wuiLast = true, { label = label, map = map, x = x, y = y }
 	return "pin"
 end
