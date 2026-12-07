@@ -63,6 +63,18 @@ fn random_evenings_with_step_looks_and_new_zones_break_no_rule() {
 	hunt.finish();
 }
 
+// The arrow holds a work line, then the guide's next stops come to include that same line (the reorder shows its step). A
+// stop the guide owns never starts a path, so it has no score; that was read as a detour over the seconds limit and the
+// arrow let go 53 yd from the camp while the player fought in it. The line stays while its leg fits. This is seed 514 of
+// the long set (SCENARIO_SCALE 2): the fault broke at 145 s of its evening.
+#[test]
+fn a_held_line_the_guide_owns_too_stays_while_its_leg_fits() {
+	let (count, secs) = (20, 480);
+	let kinds = r#"{ "next", "prev", "zone", "zone", "stand", "fight", "skip" }"#;
+	let p = played(&reorder_line_guide(), REORDER_AND_LINES, &format!("events = SCN.fuzz(514, {{ count = {count}, seconds = {secs}, kinds = {kinds} }}), seed = 514"), 200);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+}
+
 // The On the way toast is up (Autopilot off), then the player turns Autopilot on: the toast goes at once, not when its
 // ten seconds end. The walk is the first minute of the random evening of seed 362 of the long set.
 #[test]

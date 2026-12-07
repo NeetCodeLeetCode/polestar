@@ -20785,7 +20785,14 @@ function Own.hereAutoAim(c, px, py)
 		end
 		local keep = Plan.score[held]
 		-- No score: no path of the line fits the seconds limit any more (the line's own seconds, with the slack).
-		if not keep then return Own.hereAutoRelease(false, "went back to the guide: the held line's detour is over the seconds limit") end
+		if not keep then
+			-- The guide's own stops now include the held line (its step came up in the guide's next stops, or the reorder
+			-- shows it): a stop the guide owns never starts a path, so it has no score, and that is no sign of a detour over the
+			-- limit. The guide leads to the same place, so the line stays while its leg fits (Plan.leg); done, gone, walked
+			-- away from or skipped still hand it back.
+			if Plan.Owned(held) and Plan.leg[held] then return Own.autoNote("holding the line it took: the guide's own stop too") end
+			return Own.hereAutoRelease(false, "went back to the guide: the held line's detour is over the seconds limit")
+		end
 		if keep < Own.AIM_RELEASE and Plan.secs[held] > ns.Bar.FREE_SECS then
 			return Own.hereAutoRelease(false, "went back to the guide: the held line no longer scores enough")
 		end
