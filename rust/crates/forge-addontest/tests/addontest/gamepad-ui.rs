@@ -140,6 +140,7 @@ const REACHES: &[&str] = &[
 const ALLOWED: &[(&str, usize, &str)] = &[
 	("Polestar/Core/Init.lua", 12, "ns.CloseOnEscape (and taking HopHopQuest's windows out of the list while HopHopQuest is hidden) and the /polestar (/polestar, /pole, /ps, /hophopquest, /hhq) and /rl registrations, none with the gamepad interface"),
 	("Polestar/Core/Profiles.lua", 1, "a profile's key (P.ApplyKeys): override bindings on HopHopQuest's own hidden button, never in a fight; a gamepad button is left out while the game's gamepad interface holds the buttons"),
+	("Polestar/Core/OtherAutomation.lua", 1, "another addon's slash command, run to open its window from the clash card; the button is left out with the gamepad interface (OtherAutomation.List)"),
 	("Polestar/Core/Compat.lua", 6, "Compat.OpenWorldMap and Compat.OpenQuestLog (both through C_Map.OpenWorldMap) open nothing with the gamepad interface; Compat.AskAbandonQuest shows the game's abandon dialog only without it"),
 	("Polestar/Dungeons/Dungeons.lua", 1, "through Compat.OpenWorldMap"),
 	("Polestar/Nav/Journey.lua", 8, "the map's canvas click handler and /way, neither with the gamepad interface, and the same handler on the maps MapCanvas.Add hands over; wayTaken only reads"),

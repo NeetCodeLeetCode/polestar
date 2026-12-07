@@ -8,7 +8,7 @@
 --   OtherAutomation.Open(entry) -> bool   opens that addon's window, where it has one
 --
 -- One row of KNOWN per addon: `isOn` reads the addon's saved option (the addon's local state is out of reach, so a
--- player's change since login shows after the next /reload), `open` opens its window. Polestar never changes
+-- player's change since login shows after the next /reload), `open` opens its window (never with the gamepad interface). Polestar never changes
 -- another addon's settings.
 
 local ADDON, ns = ...
@@ -42,8 +42,10 @@ local KNOWN = {
 
 function OA.List()
 	local out = {}
+	-- With the gamepad interface the game's focus owns the windows: no button opens another addon's (ns.GamepadUI).
+	local keys = not ns.GamepadUI()
 	for _, k in ipairs(KNOWN) do
-		if ns.Compat.AddOnPresent(k.addon) and k.isOn() then out[#out + 1] = { id = k.id, name = k.name, open = k.open } end
+		if ns.Compat.AddOnPresent(k.addon) and k.isOn() then out[#out + 1] = { id = k.id, name = k.name, open = keys and k.open or nil } end
 	end
 	return out
 end
