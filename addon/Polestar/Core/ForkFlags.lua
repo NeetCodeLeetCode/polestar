@@ -267,6 +267,9 @@ Fork.Add({ id = "dungeonOffer", group = "window", order = 46, label = L["Dungeon
 Fork.Add({ id = "cozyBag", group = "window", order = 46, label = L["Cozy Sleeping Bag card"],
 	help = L["At level 27 a Horde character gets one card that recommends the Cozy Sleeping Bag quest chain: 3% more XP from kills and quest hand-ins for the rest of your leveling. Ask me later asks again at levels 30, 33 and 36, and Never ask me again stops it. Off: no card."],
 	search = "cozy sleeping bag, sleeping bag, bag, xp, experience, buff, quest chain, offer, card, later, never ask" })
+Fork.Add({ id = "automationClash", group = "window", order = 46, label = L["Tell me when another addon takes quests too"],
+	help = L["When Leatrix Plus has Automate quests on while Polestar's auto-accept or auto-turn-in is on, one card says so, once for that addon. It takes every quest an NPC offers, and Polestar takes only your guide's. The card offers to open Leatrix Plus, to turn off Polestar's, or to keep both. Polestar never changes another addon's settings. Off: no card."],
+	search = "leatrix, automate quests, auto accept, auto turn in, questie, two addons, clash, conflict, quest helper, card" })
 Fork.Add({ id = "minimapGoalAreas", group = "window", order = 52, label = L["Shade the step's other goals on the minimap"],
 	help = L["The map areas of the step's other goals, the faint ones, also show on the minimap, so you see the area you stand in. Marks of exact places stay on the world map. Off: the minimap shows only the arrow's goal and the On the way work."],
 	search = "minimap, areas, shading, other goals, step, kill as you meet them, pink, faint" })

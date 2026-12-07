@@ -2746,6 +2746,14 @@
    ]
   },
   {
+   "id": "fork.automationClash",
+   "kind": "toggle",
+   "label": "Tell me when another addon takes quests too",
+   "at": [
+    "My features > Guide window and tools"
+   ]
+  },
+  {
    "id": "fork.dungeonOffer",
    "kind": "toggle",
    "label": "Dungeon offer answers",

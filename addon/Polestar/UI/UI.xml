@@ -65,6 +65,7 @@
 	<Script file="WelcomeLayout.lua"/>
 	<Script file="DungeonOffer.lua"/>
 	<Script file="CozyBagOffer.lua"/>
+	<Script file="AutomationClash.lua"/>
 	<Script file="WhatsNew.lua"/>
 	<Script file="LayoutCard.lua"/>
 	<Script file="Copy.lua"/>
