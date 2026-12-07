@@ -10,6 +10,8 @@ mod auction_search;
 mod automation;
 #[path = "automation-accept-off.rs"]
 mod automation_accept_off;
+#[path = "automation-clash.rs"]
+mod automation_clash;
 #[path = "automation-close-skipped.rs"]
 mod automation_close_skipped;
 #[path = "automation-follow-ups.rs"]
