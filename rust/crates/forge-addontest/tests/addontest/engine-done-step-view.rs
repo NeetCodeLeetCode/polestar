@@ -22,7 +22,11 @@ w.setXP(1000, 3000)
 w.complete({ 6541 })
 w.moveTo(1413, 51.8, 30.5)"#
 			.to_string(),
-		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		script: format!(
 			r#"

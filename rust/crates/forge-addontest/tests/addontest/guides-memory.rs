@@ -150,7 +150,11 @@ fn the_other_faction_s_part_stays_out_unless_a_saved_tab_needs_it() {
 	let run = |saved: &str, script: &str| {
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua", "stub_packs.lua"],
-			before: format!("{}\n{}\nlocal w = stub.world\nw.faction, w.race, w.raceName = \"Horde\", \"Orc\", \"Orc\"", pack_files("HopHopQuest_Guides_Alliance"), pack_files("HopHopQuest_Guides_Horde")),
+			before: format!(
+				"{}\n{}\nlocal w = stub.world\nw.faction, w.race, w.raceName = \"Horde\", \"Orc\", \"Orc\"",
+				pack_files("HopHopQuest_Guides_Alliance"),
+				pack_files("HopHopQuest_Guides_Horde")
+			),
 			addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Guides")],
 			saved: vec![("HopHopQuest".into(), format!("HopHopQuestCharDB = {saved}"))],
 			login: true,

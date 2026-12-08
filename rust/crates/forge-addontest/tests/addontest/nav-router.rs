@@ -625,8 +625,9 @@ fn the_fifth_argument_a_boolean_is_waterwalking_a_table_is_opts() {
 
 /// A router of an older commit (its Routing files and API.lua from git), or None outside a checkout.
 fn router_at(rev: &str, rels: &[&str]) -> Option<(TempDir, Addon)> {
-	let show =
-		|rel: &str| std::process::Command::new("git").arg("-C").arg(root()).arg("show").arg(format!("{rev}:addon/HopHopQuest_Nav/{rel}")).output().ok().filter(|o| o.status.success()).map(|o| o.stdout);
+	let show = |rel: &str| {
+		std::process::Command::new("git").arg("-C").arg(root()).arg("show").arg(format!("{rev}:addon/HopHopQuest_Nav/{rel}")).output().ok().filter(|o| o.status.success()).map(|o| o.stdout)
+	};
 	show("API.lua")?;
 	let tmp = TempDir::new("hophopquest-router-base-");
 	let dir = tmp.path().join("HopHopQuest_Nav");

@@ -465,7 +465,8 @@ fn the_checkout_s_experimental_pack_compiles_into_addon_hophopquest_experimental
 	std::fs::copy(repo().join("guides/pack.json"), root.join("guides/pack.json")).unwrap();
 	let exp = root.join("experimental");
 	std::fs::create_dir_all(exp.join("guides")).unwrap();
-	let manifest = "{\n\t\"id\": \"hophopquest-experimental\",\n\t\"title\": \"HopHopQuest Experimental\",\n\t\"author\": \"HopHopQuest\",\n\t\"version\": \"1.0.0\",\n\t\"license\": \"GPL-3.0-only\"\n}\n";
+	let manifest =
+		"{\n\t\"id\": \"hophopquest-experimental\",\n\t\"title\": \"HopHopQuest Experimental\",\n\t\"author\": \"HopHopQuest\",\n\t\"version\": \"1.0.0\",\n\t\"license\": \"GPL-3.0-only\"\n}\n";
 	std::fs::write(exp.join("pack.json"), manifest).unwrap();
 	std::fs::write(exp.join("guides/elwynn.guide"), guide("hophopquest-experimental/elwynn", &["", "step Kobold camp", "  goto 47.6,35.1 \"Kobold camp\""])).unwrap();
 	let (d, c, r, e) = (data(), context(), s(&root), s(&exp));

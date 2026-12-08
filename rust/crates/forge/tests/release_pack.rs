@@ -208,12 +208,25 @@ fn the_release_zip_includes_the_built_data_addons_and_leaves_out_ones_not_built(
 		t
 	};
 	let zip = dist.join(format!("HopHopQuest-{VERSION}.zip"));
-	assert_eq!(tops(&zip), ["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Guides_Alliance", "HopHopQuest_QuestDB", "HopHopQuest_Codex"]);
+	assert_eq!(
+		tops(&zip),
+		["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Guides_Alliance", "HopHopQuest_QuestDB", "HopHopQuest_Codex"]
+	);
 	fake_addons(&root.join("addon"), &["HopHopQuest_ItemDB"]);
 	assert_eq!(pack_ours(&root, &dist).status, 0);
 	assert_eq!(
 		tops(&zip),
-		["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Guides_Alliance", "HopHopQuest_QuestDB", "HopHopQuest_ItemDB", "HopHopQuest_Codex"]
+		[
+			"HopHopQuest",
+			"HopHopQuest_Guides",
+			"HopHopQuest_Nav",
+			"HopHopQuest_FreeMode",
+			"HopHopQuest_Options",
+			"HopHopQuest_Guides_Alliance",
+			"HopHopQuest_QuestDB",
+			"HopHopQuest_ItemDB",
+			"HopHopQuest_Codex"
+		]
 	);
 	// The language folders last; the folders they replaced are named, never shipped, and so are the ones 0.4.3
 	// folded into others (#3507).
@@ -222,7 +235,18 @@ fn the_release_zip_includes_the_built_data_addons_and_leaves_out_ones_not_built(
 	assert_eq!(r.status, 0, "{}", r.out());
 	assert_eq!(
 		tops(&zip),
-		["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Guides_Alliance", "HopHopQuest_QuestDB", "HopHopQuest_ItemDB", "HopHopQuest_Codex", "HopHopQuest_frFR"]
+		[
+			"HopHopQuest",
+			"HopHopQuest_Guides",
+			"HopHopQuest_Nav",
+			"HopHopQuest_FreeMode",
+			"HopHopQuest_Options",
+			"HopHopQuest_Guides_Alliance",
+			"HopHopQuest_QuestDB",
+			"HopHopQuest_ItemDB",
+			"HopHopQuest_Codex",
+			"HopHopQuest_frFR"
+		]
 	);
 	for old in ["HopHopQuest_Guides_deDE", "HopHopQuest_Names_deDE"] {
 		assert!(r.stdout.contains(&format!("note: {old} is left from before 0.3.0")), "{}", r.out());
@@ -429,7 +453,16 @@ fn pack_builds_the_experimental_pack_from_experimental_into_hophopquest_and_ship
 	assert_eq!(tops(&zip), ["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Guides_Alliance", "HopHopQuest_Codex"]);
 	let files = read_zip(&std::fs::read(&zip).unwrap(), u64::MAX).unwrap();
 	let mine: Vec<&str> = files.iter().map(|e| e.name.as_str()).filter(|n| n.starts_with("HopHopQuest/Experimental/")).collect();
-	assert_eq!(mine, ["HopHopQuest/Experimental/", "HopHopQuest/Experimental/Guides.lua", "HopHopQuest/Experimental/LICENSE-DATA.txt", "HopHopQuest/Experimental/MapFrames.lua", "HopHopQuest/Experimental/Pack.lua"]);
+	assert_eq!(
+		mine,
+		[
+			"HopHopQuest/Experimental/",
+			"HopHopQuest/Experimental/Guides.lua",
+			"HopHopQuest/Experimental/LICENSE-DATA.txt",
+			"HopHopQuest/Experimental/MapFrames.lua",
+			"HopHopQuest/Experimental/Pack.lua"
+		]
+	);
 	let get = |n: &str| String::from_utf8(files.iter().find(|e| e.name == n).unwrap().data.clone()).unwrap();
 	let pack = get("HopHopQuest/Experimental/Pack.lua");
 	for field in ["id = \"hophopquest-experimental\"", "title = \"HopHopQuest Experimental\"", "author = \"HopHopQuest\"", &format!("version = \"{VERSION}\""), "notes = \"Experimental guides.\""] {

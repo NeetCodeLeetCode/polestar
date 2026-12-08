@@ -6131,7 +6131,11 @@ fn rest_a_real_change_fires_changed_and_the_minute_redraw_does_not() {
 fn the_empty_cleansing_bowl_stays_on_the_button_until_filled_2101() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Quests/QuestDB.lua", "QoL/QoL.xml"]), Addon::name("HopHopQuest_Guides"), Addon::name("HopHopQuest_Guides_Alliance")],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Quests/QuestDB.lua", "QoL/QoL.xml"]),
+			Addon::name("HopHopQuest_Guides"),
+			Addon::name("HopHopQuest_Guides_Alliance"),
+		],
 		before: r#"
 local w = stub.world
 w.level = 18

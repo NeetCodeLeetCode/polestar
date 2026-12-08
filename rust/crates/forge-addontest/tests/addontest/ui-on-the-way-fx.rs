@@ -45,7 +45,8 @@ fn run(script: &str) -> Vec<Value> {
 		before: WORLD.into(),
 		addons: vec![Addon::name("HopHopQuest")],
 		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/here" }"#.into())],
-		script: [TEST_PACK, TEST_SOURCE, GUIDE, r#"HopHopQuest.Set("behavior.whileHereRadius", 60)"#, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, HELPERS, script].join("\n"),
+		script: [TEST_PACK, TEST_SOURCE, GUIDE, r#"HopHopQuest.Set("behavior.whileHereRadius", 60)"#, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, HELPERS, script]
+			.join("\n"),
 		..Default::default()
 	})
 }

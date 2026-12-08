@@ -132,7 +132,11 @@ fn shipped(file: &str, line: u32, name: &str, rank: u32, max: u32) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("local w = stub.world\nw.race, w.faction, w.class, w.className, w.level = \"Orc\", \"Horde\", \"WARRIOR\", \"Warrior\", 60\n{learn}"),
-		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		script: format!(
 			r#"
 E = HopHopQuest.Engine

@@ -82,8 +82,14 @@ end
 "#;
 
 fn run_with(script: &str, before: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], before: format!("{ADDONS}{before}"), addons: vec![Addon::files("HopHopQuest", &FILES)], script: format!("{PACKS}\n{script}"), ..Default::default() })
-		.remove(0)
+	emitted(&RunAddon {
+		stubs: vec!["stub_ui.lua"],
+		before: format!("{ADDONS}{before}"),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		script: format!("{PACKS}\n{script}"),
+		..Default::default()
+	})
+	.remove(0)
 }
 
 fn run(script: &str) -> Value {

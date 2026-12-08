@@ -230,7 +230,11 @@ fn barrens_fresh(level: u32) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("local w = stub.world\nw.race, w.faction, w.class, w.className, w.level = \"Orc\", \"Horde\", \"WARRIOR\", \"WARRIOR\", {level}"),
-		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		script: r#"
 local E, G = HopHopQuest.Engine, HopHopQuest.Guides
 for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end

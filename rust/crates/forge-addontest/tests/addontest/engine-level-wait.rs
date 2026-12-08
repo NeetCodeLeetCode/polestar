@@ -19,7 +19,11 @@ w.race, w.faction, w.class, w.className, w.level = "{race}", "Horde", "{class}",
 w.setXP({xp}, {xp_max})
 w.complete({{ {done} }})"#
 		),
-		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		script: format!(
 			r#"
 E = HopHopQuest.Engine
@@ -115,7 +119,11 @@ w.setXP(53000, 75700)
 w.complete({{ {TINCHO_DONE}, {needles} }})
 for _, q in ipairs({{ {TINCHO_LOG} }}) do w.onQuest(q, {{ 0 }}) end"#
 		),
-		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		saved,
 		script: format!(
 			r#"
@@ -176,7 +184,11 @@ w.race, w.faction, w.class, w.className, w.level = "Orc", "Horde", "ROGUE", "Rog
 w.setXP(20000, 50000)
 w.onQuest(2458, { 0 })"#
 			.to_string(),
-		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
+		addons: vec![
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde")),
+		],
 		script: r#"
 E = HopHopQuest.Engine
 for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end

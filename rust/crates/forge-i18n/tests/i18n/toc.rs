@@ -35,7 +35,18 @@ fn every_addon_toc_names_the_addon_in_every_client_language_as_toc_rs_has_it() {
 #[test]
 fn the_translations_keep_hophopquests_name_fill_every_locale_and_the_language_folders_name_their_language() {
 	let fill = regex::Regex::new(r"%[0-9]").unwrap();
-	for addon in ["HopHopQuest", "HopHopQuest_Codex", "HopHopQuest_Guides", "HopHopQuest_ItemDB", "HopHopQuest_Nav", "HopHopQuest_Options", "HopHopQuest_QuestDB", "HopHopQuest_Recorder", "HopHopQuest_deDE", "HopHopQuest_zhTW"] {
+	for addon in [
+		"HopHopQuest",
+		"HopHopQuest_Codex",
+		"HopHopQuest_Guides",
+		"HopHopQuest_ItemDB",
+		"HopHopQuest_Nav",
+		"HopHopQuest_Options",
+		"HopHopQuest_QuestDB",
+		"HopHopQuest_Recorder",
+		"HopHopQuest_deDE",
+		"HopHopQuest_zhTW",
+	] {
 		let t = toc_text(addon).unwrap();
 		assert_eq!(t.len(), LOCALE_CODES.len());
 		for (l, title, notes) in t {

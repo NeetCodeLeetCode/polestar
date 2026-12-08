@@ -60,7 +60,9 @@ fn run_with(script: &str, before: &str, install: &str) -> Vec<Value> {
 		stubs: vec!["stub_ui.lua"],
 		before: before.into(),
 		addons: vec![Addon::files("HopHopQuest", &FILES)],
-		script: format!("uistub.install({install})\nstub.login()\nlocal GF, UI, W = HopHopQuest.UI.GuideFrame, HopHopQuest.UI, HopHopQuest.Widgets\nlocal F = HopHopQuestGuideFrame\n{HELPERS}\n{script}"),
+		script: format!(
+			"uistub.install({install})\nstub.login()\nlocal GF, UI, W = HopHopQuest.UI.GuideFrame, HopHopQuest.UI, HopHopQuest.Widgets\nlocal F = HopHopQuestGuideFrame\n{HELPERS}\n{script}"
+		),
 		..Default::default()
 	})
 }

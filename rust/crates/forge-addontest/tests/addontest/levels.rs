@@ -12,7 +12,12 @@ use std::path::{Path, PathBuf};
 const FILES: &[&str] = &["Core/Core.xml"];
 
 fn lua(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::files("HopHopQuest", FILES)], script: format!("stub.login()\nlocal Lv = HopHopQuest.Levels\n{script}"), ..Default::default() })
+	emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		addons: vec![Addon::files("HopHopQuest", FILES)],
+		script: format!("stub.login()\nlocal Lv = HopHopQuest.Levels\n{script}"),
+		..Default::default()
+	})
 }
 
 // quests: { id, level, xp (null: none known), classes } in turn-in order; done: the ids done.

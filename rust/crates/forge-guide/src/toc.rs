@@ -303,12 +303,27 @@ static PER_LANGUAGE: &[(&str, [(&str, &str); 9])] = &[(
 			"HopHopQuest - %2",
 			"Guide-Texte und Spielnamen für HopHopQuest (Quests, NPCs, Objekte, Gegenstände, Instanzen und mehr). Sprache: %2. Wird bei Bedarf geladen, nur in einem Client dieser Sprache.",
 		),
-		("HopHopQuest - %2", "Textos de las guías y nombres del juego para HopHopQuest (misiones, PNJ, objetos, instancias y más). Idioma: %2. Se carga bajo demanda solo en un cliente en ese idioma."),
-		("HopHopQuest - %2", "Textos de las guías y nombres del juego para HopHopQuest (misiones, PNJ, objetos, instancias y más). Idioma: %2. Se carga bajo demanda solo en un cliente en ese idioma."),
-		("HopHopQuest - %2", "Textes des guides et noms du jeu pour HopHopQuest (quêtes, PNJ, objets, instances et plus). Langue : %2. Chargé à la demande, uniquement sur un client dans cette langue."),
+		(
+			"HopHopQuest - %2",
+			"Textos de las guías y nombres del juego para HopHopQuest (misiones, PNJ, objetos, instancias y más). Idioma: %2. Se carga bajo demanda solo en un cliente en ese idioma.",
+		),
+		(
+			"HopHopQuest - %2",
+			"Textos de las guías y nombres del juego para HopHopQuest (misiones, PNJ, objetos, instancias y más). Idioma: %2. Se carga bajo demanda solo en un cliente en ese idioma.",
+		),
+		(
+			"HopHopQuest - %2",
+			"Textes des guides et noms du jeu pour HopHopQuest (quêtes, PNJ, objets, instances et plus). Langue : %2. Chargé à la demande, uniquement sur un client dans cette langue.",
+		),
 		("HopHopQuest - %2", "HopHopQuest 가이드 텍스트와 게임 이름(퀘스트, NPC, 물체, 아이템, 인스턴스 등). 언어: %2. 해당 언어 클라이언트에서만 필요할 때 불러옵니다."),
-		("HopHopQuest - %2", "Textos dos guias e nomes do jogo para o HopHopQuest (missões, PNJs, objetos, itens, instâncias e mais). Idioma: %2. Carregado sob demanda, só em um cliente nesse idioma."),
-		("HopHopQuest - %2", "Тексты гайдов и названия из игры для HopHopQuest (задания, NPC, объекты, предметы, подземелья и другое). Язык: %2. Загружается по требованию, только в клиенте на этом языке."),
+		(
+			"HopHopQuest - %2",
+			"Textos dos guias e nomes do jogo para o HopHopQuest (missões, PNJs, objetos, itens, instâncias e mais). Idioma: %2. Carregado sob demanda, só em um cliente nesse idioma.",
+		),
+		(
+			"HopHopQuest - %2",
+			"Тексты гайдов и названия из игры для HopHopQuest (задания, NPC, объекты, предметы, подземелья и другое). Язык: %2. Загружается по требованию, только в клиенте на этом языке.",
+		),
 		("HopHopQuest - %2", "HopHopQuest 的指南文本和游戏名称（任务、NPC、物体、物品、副本等）。语言：%2。仅在该语言的客户端中按需加载。"),
 		("HopHopQuest - %2", "HopHopQuest 的指南文字與遊戲名稱（任務、NPC、物件、物品、副本等）。語言：%2。僅在該語言的用戶端中按需載入。"),
 	],

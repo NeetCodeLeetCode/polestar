@@ -850,10 +850,10 @@ mod tests {
 			discord("Lone", "2026-10-02T00:00:00Z", &["bug", "triage"]), // never confirmed: not listed
 			github("dependabot[bot]", "2026-10-01T00:00:00Z", ok),
 			github("app/hophopquest-bot", "2026-10-01T00:00:00Z", ok),
-			github("fitzforge", "2026-10-01T00:00:00Z", ok),          // the maintainer's own issue
+			github("fitzforge", "2026-10-01T00:00:00Z", ok),             // the maintainer's own issue
 			discord("Fitz \\| HopHopQuest", "2026-10-01T00:00:00Z", ok), // the maintainer on Discord
-			discord("Private", "2026-10-01T00:00:00Z", ok),           // asked to be left out
-			discord("᲼", "2026-10-01T00:00:00Z", ok),                 // a blank-looking name
+			discord("Private", "2026-10-01T00:00:00Z", ok),              // asked to be left out
+			discord("᲼", "2026-10-01T00:00:00Z", ok),                    // a blank-looking name
 			discord("Once", "2026-10-03T00:00:00Z", ok),
 		];
 		let s = src(&["FitzForge", "fitz | hophopquest", "private"], &[("Aka", "Most"), ("Once", "Once Upon")]);

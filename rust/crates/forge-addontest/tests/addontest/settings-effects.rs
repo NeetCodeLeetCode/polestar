@@ -410,7 +410,15 @@ fn env(name: &str) -> Env {
 			before: "",
 			addons: vec![Addon::files(
 				"HopHopQuest",
-				&["Core/Init.lua", "Core/Compat.lua", "Core/Hooks.lua", "Theme/Theme.xml", "QoL/QoL.xml", &page("HopHopQuest_Options/QoL/Options.lua"), &page("HopHopQuest_Options/QoL/ButtonsOptions.lua")],
+				&[
+					"Core/Init.lua",
+					"Core/Compat.lua",
+					"Core/Hooks.lua",
+					"Theme/Theme.xml",
+					"QoL/QoL.xml",
+					&page("HopHopQuest_Options/QoL/Options.lua"),
+					&page("HopHopQuest_Options/QoL/ButtonsOptions.lua"),
+				],
 			)],
 			login: true,
 			prelude: "stub.advance(1)\n".into(),

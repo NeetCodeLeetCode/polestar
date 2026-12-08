@@ -333,8 +333,9 @@ fn every_class_at_58_and_60_sees_each_dungeon_pick_up_quest_once_and_only_its_ow
 				packs_lua(),
 				maps_lua()
 			);
-			let out = emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_quests.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: false, script: COPIES.into(), ..Default::default() })
-				.remove(0);
+			let out =
+				emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_quests.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: false, script: COPIES.into(), ..Default::default() })
+					.remove(0);
 			assert!(out["pickups"].as_i64().unwrap_or(0) > 0, "{race} {cls} {level}: no pick-up guide built at all");
 			for b in out["bad"].as_array().into_iter().flatten() {
 				bad.push(format!("{race} {cls} {level}: {}", b.as_str().unwrap_or("")));

@@ -141,7 +141,10 @@ mod tests {
 		// The explorer toggle used: its flag follows the share flag, alone or not.
 		let off = Flags { share: Some(true), explore: Some(false) };
 		write(&dir, "k3j9x0q2m7ab", 3, off).unwrap();
-		assert_eq!(std::fs::read_to_string(dir.join(FILE_NAME)).unwrap(), "HopHopQuestRecorderAck = {\n\t[\"k3j9x0q2m7ab\"] = 3,\n}\nHopHopQuestRecorderShare = true\nHopHopQuestRecorderExplore = false\n");
+		assert_eq!(
+			std::fs::read_to_string(dir.join(FILE_NAME)).unwrap(),
+			"HopHopQuestRecorderAck = {\n\t[\"k3j9x0q2m7ab\"] = 3,\n}\nHopHopQuestRecorderShare = true\nHopHopQuestRecorderExplore = false\n"
+		);
 		assert_eq!(read_flags(&dir), off);
 		write_flags(&dir, Flags { share: None, explore: Some(true) }).unwrap();
 		assert_eq!(read_flags(&dir), Flags { share: None, explore: Some(true) });

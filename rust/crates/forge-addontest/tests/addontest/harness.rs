@@ -33,8 +33,9 @@ fn an_addon_loads_by_its_toc_with_its_name_and_namespace_and_is_marked_as_addon_
 	let out = run_addon(&RunAddon {
 		stubs: vec!["stub_recorder.lua"],
 		addons: vec![Addon::name("HopHopQuest_Recorder")],
-		script: r#"local n = 0; for src, name in pairs(stub.addonSources) do if name == "HopHopQuest_Recorder" and src:find("/addon/HopHopQuest_Recorder/", 1, true) then n = n + 1 end end; emit(n > 0)"#
-			.into(),
+		script:
+			r#"local n = 0; for src, name in pairs(stub.addonSources) do if name == "HopHopQuest_Recorder" and src:find("/addon/HopHopQuest_Recorder/", 1, true) then n = n + 1 end end; emit(n > 0)"#
+				.into(),
 		..Default::default()
 	})
 	.unwrap();

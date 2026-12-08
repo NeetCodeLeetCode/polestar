@@ -1783,7 +1783,9 @@ fn founder_a_wave_from_the_rare_button_leaves_it_on_the_first_rare() {
 	// click's release must not move the cycle on, so the button shows the first rare, Narg. The game runs a frame
 	// between the press and the release, so when the press waved (the key, ActionButtonUseKeyDown on) the rebuilt
 	// list is in place when the release comes; a mouse click over the button acts on the release.
-	for (cvar, click) in [("1", "q.mouseClick(HopHopQuestRareButton)"), ("1", "q.keyClick(HopHopQuestRareButton)"), ("0", "q.mouseClick(HopHopQuestRareButton)"), ("0", "q.keyClick(HopHopQuestRareButton)")] {
+	for (cvar, click) in
+		[("1", "q.mouseClick(HopHopQuestRareButton)"), ("1", "q.keyClick(HopHopQuestRareButton)"), ("0", "q.mouseClick(HopHopQuestRareButton)"), ("0", "q.keyClick(HopHopQuestRareButton)")]
+	{
 		let out = founder_wave_run(
 			&format!(
 				r#"
@@ -1827,7 +1829,8 @@ emit({ q.ran, button(), #R.Nearby(), HopHopQuestCharDB.founderWaved or false })"
 #[test]
 fn founder_after_a_wave_no_wave_again_until_his_next_alert_across_a_reload() {
 	// Saved state: the account's alert and this character's wave after it.
-	let saved = |alert: i64, wave: i64| Some(format!("HopHopQuestDB = {{ schema = 1, rares = {{ founderAt = time() - {alert} }} }}\nHopHopQuestCharDB = {{ schema = 1, founderWaved = time() - {wave} }}"));
+	let saved =
+		|alert: i64, wave: i64| Some(format!("HopHopQuestDB = {{ schema = 1, rares = {{ founderAt = time() - {alert} }} }}\nHopHopQuestCharDB = {{ schema = 1, founderWaved = time() - {wave} }}"));
 	let scene = r#"
 seen("nameplate1")
 emit({ founders(), card(), button() })"#;

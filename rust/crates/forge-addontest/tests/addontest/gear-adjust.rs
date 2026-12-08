@@ -17,7 +17,8 @@ w.race, w.raceName, w.raceID, w.faction = "Troll", "Troll", 8, "Horde""#
 			.into(),
 		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "UI/UI.xml"])],
 		login: true,
-		script: ["G = HopHopQuest.Gear\nA = G.Adjust\nHopHopQuest.ItemDB.Register({ schema = 1, build = \"test\" }, ", FIXTURE, ")\nHopHopQuest.Set(\"gear.spec.WARRIOR\", \"arms\")\n", script].concat(),
+		script: ["G = HopHopQuest.Gear\nA = G.Adjust\nHopHopQuest.ItemDB.Register({ schema = 1, build = \"test\" }, ", FIXTURE, ")\nHopHopQuest.Set(\"gear.spec.WARRIOR\", \"arms\")\n", script]
+			.concat(),
 		..Default::default()
 	})
 }

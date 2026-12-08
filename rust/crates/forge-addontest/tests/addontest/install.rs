@@ -138,7 +138,10 @@ emit({ missing = table.concat(missing, ","), stale = table.concat(stale, ","), r
 	let said = said(&out);
 	assert_eq!(said.len(), 1, "one line: {said:?}");
 	assert!(
-		is_match(&said[0], r"no longer uses its 3 walking map folders named HopHopQuest_Nav_R .*HopHopQuest_Nav_EK and HopHopQuest_Nav_Kalimdor.*delete the HopHopQuest_Nav_R folders from Interface/AddOns"),
+		is_match(
+			&said[0],
+			r"no longer uses its 3 walking map folders named HopHopQuest_Nav_R .*HopHopQuest_Nav_EK and HopHopQuest_Nav_Kalimdor.*delete the HopHopQuest_Nav_R folders from Interface/AddOns"
+		),
 		"{}",
 		said[0]
 	);

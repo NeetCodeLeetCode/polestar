@@ -134,8 +134,10 @@ fn on_a_sensible_guide_it_is_not_slower_than_the_defaults() {
 fn sweep(key: &str, values: &[f64], written: f64) {
 	for (label, seeds, zones) in [("zones 1 to 3", SEEDS_TUNED, ZONES_TUNED), ("zones 4 to 6", SEEDS_HELD, ZONES_HELD)] {
 		for style in [Guide::Random, Guide::Sensible] {
-			let arms: Vec<Arm> =
-				values.iter().map(|v| Arm { name: "value", flip: format!("HopHopQuest.Set(\"behavior.fastestXp\", true); stub.advance(0.6)\nHopHopQuest.Set(\"{key}\", {v}); stub.advance(0.6)") }).collect();
+			let arms: Vec<Arm> = values
+				.iter()
+				.map(|v| Arm { name: "value", flip: format!("HopHopQuest.Set(\"behavior.fastestXp\", true); stub.advance(0.6)\nHopHopQuest.Set(\"{key}\", {v}); stub.advance(0.6)") })
+				.collect();
 			let table = run(&arms, seeds.clone(), zones.clone(), style);
 			let totals: Vec<f64> = table.iter().map(|rows| total(rows)).collect();
 			let best = totals.iter().cloned().fold(f64::MAX, f64::min);

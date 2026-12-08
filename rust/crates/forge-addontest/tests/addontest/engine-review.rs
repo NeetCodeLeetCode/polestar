@@ -116,8 +116,7 @@ fn check_offs_and_skips_are_discarded_when_the_guide_changes_shape_kept_otherwis
 		manual = { ["test/ns"] = { ["2:1"] = true } }, skipped = { ["test/ns"] = { [3] = true } } }"#
 			.replace("$SHAPE", shape)
 	};
-	let script =
-		r#"emit({ shape = HopHopQuestCharDB.shapes["test/ns"], manual = HopHopQuestCharDB.manual["test/ns"] or false, skipped = HopHopQuestCharDB.skipped["test/ns"] or false, at = E.GetStepIndex() })"#;
+	let script = r#"emit({ shape = HopHopQuestCharDB.shapes["test/ns"], manual = HopHopQuestCharDB.manual["test/ns"] or false, skipped = HopHopQuestCharDB.skipped["test/ns"] or false, at = E.GetStepIndex() })"#;
 	let before = "stub.world.onQuest(783, {})";
 	let first = run(before, GUIDE, Some(&saved("nil")), script);
 	assert_eq!(first["manual"], json!({ "2:1": true })); // no fingerprint yet: kept

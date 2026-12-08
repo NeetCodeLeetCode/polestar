@@ -1493,7 +1493,12 @@ mod native {
 		if let (Some(e), Some(f)) = (own_extra(&manifest.get("folder").to_js_string()), files.as_ref()) {
 			if let Some((name, _)) = f.iter().find(|(n, _)| n.starts_with("../")) {
 				let at = shown(&pack_dir.join("pack.json"));
-				project.diag.error(&at, 0.0, format!("{}: HopHopQuest's own extra packs are compiled into HopHopQuest itself (addon/{}) and have no folder beside it for {name}", e.source, e.dir), None);
+				project.diag.error(
+					&at,
+					0.0,
+					format!("{}: HopHopQuest's own extra packs are compiled into HopHopQuest itself (addon/{}) and have no folder beside it for {name}", e.source, e.dir),
+					None,
+				);
 			}
 		}
 		Ok(Built { project, files })

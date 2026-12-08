@@ -128,7 +128,8 @@ fn a_new_character_sees_install_once_shortly_after_login_opening_it_marks_the_ch
 
 #[test]
 fn a_character_with_saved_data_and_no_flag_never_gets_it_unasked_even_on_an_account_that_never_saw_it() {
-	let out = run_with("stub.advance(10)\nemit({ shown = shown(), char = HopHopQuestCharDB.welcomeSeen, account = HopHopQuestDB.welcomeSeen or false })", Some(format!("{ACCOUNT_NEW}\n{CHAR_KNOWN}")), "");
+	let out =
+		run_with("stub.advance(10)\nemit({ shown = shown(), char = HopHopQuestCharDB.welcomeSeen, account = HopHopQuestDB.welcomeSeen or false })", Some(format!("{ACCOUNT_NEW}\n{CHAR_KNOWN}")), "");
 	assert_eq!(out, json!({ "shown": false, "char": 1, "account": false }));
 }
 
@@ -195,8 +196,11 @@ fn a_due_install_that_never_opened_shows_at_the_next_login() {
 
 #[test]
 fn an_account_that_saw_the_old_beta_notice_still_gets_install_on_a_new_character_and_the_old_flag_goes() {
-	let out =
-		run_with("stub.advance(3)\nemit({ shown = shown(), old = HopHopQuestDB.betaNoticeSeen or false })", Some("HopHopQuestDB = { schema = 1, settings = {}, betaNoticeSeen = true }".to_string()), "");
+	let out = run_with(
+		"stub.advance(3)\nemit({ shown = shown(), old = HopHopQuestDB.betaNoticeSeen or false })",
+		Some("HopHopQuestDB = { schema = 1, settings = {}, betaNoticeSeen = true }".to_string()),
+		"",
+	);
 	assert_eq!(out, json!({ "shown": true, "old": false }));
 }
 

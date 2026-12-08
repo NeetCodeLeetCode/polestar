@@ -582,7 +582,8 @@ fn a_vendor_in_a_zone_far_above_the_character_comes_after_every_other_choice_sti
 // Ratchet, and the nearest Shaman trainer by line was Shikrik in the Valley of Trials, a starter village.
 // A `train class` goal of HopHopQuest's own guides carries its step's zone: that map's trainers come first wherever the
 // player stands, unless one stands within 100 yards of them (the Skyborne camp's trainers below Thunder Bluff).
-const OUR_PACK: &str = r#"assert(HopHopQuest.RegisterPack({ addon = "HopHopQuest_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = "HopHopQuest", version = "1", license = "GPL-3.0" }))"#;
+const OUR_PACK: &str =
+	r#"assert(HopHopQuest.RegisterPack({ addon = "HopHopQuest_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = "HopHopQuest", version = "1", license = "GPL-3.0" }))"#;
 const ZONE_FIRST: &str = r#"
 	${OUR_PACK}
 	HopHopQuest.RegisterGuide({ id = "forever/tc", pack = "guides", title = "Train", minLevel = 1, maxLevel = 60, steps = {

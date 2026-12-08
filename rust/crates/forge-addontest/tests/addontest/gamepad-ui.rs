@@ -52,10 +52,8 @@ fn load(gamepad: bool, cvar: Option<&str>) -> Value {
 		Some(c) => {
 			let s = serde_json::to_string(c).unwrap();
 			String::from("C_CVar = C_CVar or {}\ndo\n\tlocal get = C_CVar.GetCVar\n\tC_CVar.GetCVar = function(name) if name == \"InputDeviceInterfaceStyle\" then return ")
-				+ &s
-				+ " end return get and get(name) end\n\tlocal global = GetCVar\n\tGetCVar = function(name) if name == \"InputDeviceInterfaceStyle\" then return "
-				+ &s
-				+ " end return global and global(name) end\nend"
+				+ &s + " end return get and get(name) end\n\tlocal global = GetCVar\n\tGetCVar = function(name) if name == \"InputDeviceInterfaceStyle\" then return "
+				+ &s + " end return global and global(name) end\nend"
 		}
 		None => String::new(),
 	};
@@ -64,8 +62,15 @@ fn load(gamepad: bool, cvar: Option<&str>) -> Value {
 		+ " end }\n"
 		+ &cvar_lua
 		+ "\n__menus = {}\nMenu = { ModifyMenu = function(tag) __menus[#__menus + 1] = tag end }\nC_Map.OpenWorldMap = function() end\n";
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Recorder")], login: true, script: SCRIPT.into(), ..Default::default() })
-		.remove(0)
+	emitted(&RunAddon {
+		stubs: vec!["stub_world.lua"],
+		before,
+		addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Recorder")],
+		login: true,
+		script: SCRIPT.into(),
+		..Default::default()
+	})
+	.remove(0)
 }
 
 #[test]

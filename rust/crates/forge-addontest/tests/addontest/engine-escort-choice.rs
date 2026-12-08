@@ -47,7 +47,10 @@ fn run(script: &str) -> Value {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
 		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
-		saved: vec![("HopHopQuest".to_string(), r#"HopHopQuestDB = { schema = 1, settings = { behavior = { autoAccept = false } } }; HopHopQuestCharDB = { schema = 1, guide = "test/escort" }"#.to_string())],
+		saved: vec![(
+			"HopHopQuest".to_string(),
+			r#"HopHopQuestDB = { schema = 1, settings = { behavior = { autoAccept = false } } }; HopHopQuestCharDB = { schema = 1, guide = "test/escort" }"#.to_string(),
+		)],
 		script: [TEST_PACK, TEST_SOURCE, GUIDES, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})

@@ -150,7 +150,9 @@ mod tests {
 		}
 		assert!(!text.contains("     HopHopQuest_Recorder\r\n"));
 		assert!(text.contains("HopHopQuest_Nav\r\n   the arrow's walking routes\r\n   (Shortest Path Forever's pathing, by Cillian Berragan"));
-		assert!(text.contains("HopHopQuest_Options the settings window\r\n   (loaded when you open it); HopHopQuest_Skins HopHopQuest's skins and\r\n   guide window layouts (loaded when you use one)"));
+		assert!(
+			text.contains("HopHopQuest_Options the settings window\r\n   (loaded when you open it); HopHopQuest_Skins HopHopQuest's skins and\r\n   guide window layouts (loaded when you use one)")
+		);
 		assert!(text.contains("HopHopQuest_FreeMode Free mode and the\r\n   finished-quest guide (loaded when one opens)"));
 		// Updating over an older version: the folders 0.4.3 folded go (#3507).
 		assert!(text.contains("first: every HopHopQuest and HopHopQuest_ folder but HopHopQuest_Recorder.\r\n   Since 0.4.3 HopHopQuest has fewer folders"));

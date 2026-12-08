@@ -232,7 +232,8 @@ impl Scene {
 		);
 		Scene {
 			before,
-			body: [TEST_PACK, CARD_GUIDES, "stub.advance(0.5)", r#"HopHopQuest.Set("fork.betterWay", false)"#, ADVICE_HELPERS, "QUEST = {}", "SCN_CONFIG = { map = 9001, sx = 20, sy = 20 }"].join("\n"),
+			body: [TEST_PACK, CARD_GUIDES, "stub.advance(0.5)", r#"HopHopQuest.Set("fork.betterWay", false)"#, ADVICE_HELPERS, "QUEST = {}", "SCN_CONFIG = { map = 9001, sx = 20, sy = 20 }"]
+				.join("\n"),
 			after: ADVICE_FUZZ,
 			saved: String::new(),
 			login: true,

@@ -720,8 +720,10 @@ fn a_pause_outside_lasts_as_long_as_the_setting_says_and_never_ends_by_itself_wi
 		"1 hour: armed a second short of it, resumed after it with its own line; until I resume it: still armed a month on, \
 		 through a loading screen; then 8 hours, a month after arming: resumed at once"
 	);
-	let saved =
-		format!("HopHopQuestDB = {{ schema = 1, settings = {{ pause = {{ lasts = \"4h\" }} }} }} HopHopQuestCharDB = {{ schema = 1, pause = {{ state = \"armed\", at = {} }} }}", 1791000000 - 3 * 3600);
+	let saved = format!(
+		"HopHopQuestDB = {{ schema = 1, settings = {{ pause = {{ lasts = \"4h\" }} }} }} HopHopQuestCharDB = {{ schema = 1, pause = {{ state = \"armed\", at = {} }} }}",
+		1791000000 - 3 * 3600
+	);
 	let login = run_qol("", &saved, &[QOL_PRE, TIMER_PRE, r#"emit({ mode(), expired(4) }); jump(3601); emit({ mode(), expired(4) })"#].concat());
 	assert_eq!(login, vec![json!(["armed", 0]), json!([false, 1])], "4 hours: a login 3 hours after arming stays paused, and the timer ends it an hour on");
 }

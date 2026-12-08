@@ -38,7 +38,10 @@ fn legacy_steps(olds: &[&Path], out: &Path) -> (i32, String) {
 fn an_earlier_release_s_steps_are_keyed_as_its_shipped_guides_have_them() {
 	let dir = tmp("shipped");
 	let addon = dir.join("v0.0.1/addon");
-	write(&addon.join("HopHopQuest_Guides/Pack.lua"), "local ADDON = ...\n\nHopHopQuest.RegisterPack({ addon = ADDON, id = \"guides\", format = 11, title = \"HopHopQuest Guides\", version = \"0.0.1\" })\n");
+	write(
+		&addon.join("HopHopQuest_Guides/Pack.lua"),
+		"local ADDON = ...\n\nHopHopQuest.RegisterPack({ addon = ADDON, id = \"guides\", format = 11, title = \"HopHopQuest Guides\", version = \"0.0.1\" })\n",
+	);
 	// Not a leveling guide: left out.
 	write(
 		&addon.join("HopHopQuest_Guides/Guides.lua"),

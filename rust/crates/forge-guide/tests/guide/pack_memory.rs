@@ -124,7 +124,10 @@ fn our_pack_with_baked_legs_is_format_8_its_legs_in_the_faction_part_one_file_pe
 	assert_match(&files["../HopHopQuest_Guides_Alliance/Guides.lua"], r#"id = "forever/alliance/elwynn""#);
 	// The faction's guide's legs ride in its faction part (#3507): a Legs_<race>.lua per Alliance race, after the
 	// guides, each returning at once for a player of another race; no race part.
-	assert_match(&files["../HopHopQuest_Guides_Alliance/HopHopQuest_Guides_Alliance.toc"], r"\n\nGuides\.lua\nLegs_Dwarf\.lua\nLegs_Gnome\.lua\nLegs_Human\.lua\nLegs_NightElf\.lua\nLegs_Skyborne\.lua\n$");
+	assert_match(
+		&files["../HopHopQuest_Guides_Alliance/HopHopQuest_Guides_Alliance.toc"],
+		r"\n\nGuides\.lua\nLegs_Dwarf\.lua\nLegs_Gnome\.lua\nLegs_Human\.lua\nLegs_NightElf\.lua\nLegs_Skyborne\.lua\n$",
+	);
 	assert!(files.keys().all(|k| !k.starts_with("../HopHopQuest_Guides_Human/")), "no race part: {:?}", files.keys().collect::<Vec<_>>());
 	assert_match(
 		&files["../HopHopQuest_Guides_Alliance/Legs_Human.lua"],

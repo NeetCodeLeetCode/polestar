@@ -182,7 +182,13 @@ pub fn weight_bands(wowsims: Option<&Wowsims>, authored: &V) -> (Bands, V) {
 						w2.set(&k, base.get(&k));
 					}
 					authored_only += 1;
-					BandRec { up_to: band.up_to, weights: w2, source: "hophopquest".into(), label: "HopHopQuest leveling".into(), note: "Authored from Classic stat formulas; no sim for this band.".into() }
+					BandRec {
+						up_to: band.up_to,
+						weights: w2,
+						source: "hophopquest".into(),
+						label: "HopHopQuest leveling".into(),
+						note: "Authored from Classic stat formulas; no sim for this band.".into(),
+					}
 				};
 				match list.last_mut() {
 					Some(prev) if prev.source == rec.source && stringify(&V::Obj(prev.weights.clone()), None) == stringify(&V::Obj(rec.weights.clone()), None) => prev.up_to = rec.up_to,

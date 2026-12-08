@@ -1202,8 +1202,9 @@ fn held_back_no_dungeons_in_my_route_row_and_no_discovery_rows_whatever_is_saved
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Dungeons/Dungeons.xml", "UI/UI.xml"])],
-		script: format!("uistub.install()\nuistub.guideDungeons = {{ [389] = true, [36] = true }}\nstub.login()\nHopHopQuest.UI.LoadOptions()\n{HELPERS}\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options")
-			+ r#"
+		script: format!(
+			"uistub.install()\nuistub.guideDungeons = {{ [389] = true, [36] = true }}\nstub.login()\nHopHopQuest.UI.LoadOptions()\n{HELPERS}\nlocal UI, O = HopHopQuest.UI, HopHopQuest.UI.Options"
+		) + r#"
 		HopHopQuest.Set("behavior.dungeons", "run")
 		HopHopQuest.CharState().dungeons[36] = true
 		UI.ShowOptions("guide")

@@ -164,8 +164,10 @@ fn a_guide_feed_is_no_offer_of_hophopquest_so_its_quest_is_not_kept_by_that() {
 // work of every quest in the log has its line as before, through the same one rule; the report says why nothing is ignored.
 #[test]
 fn including_quests_picked_up_by_hand_brings_every_line_back_with_autopilot_on() {
-	let out =
-		run(&db(), &format!("{SETUP}\nHopHopQuest.Set(\"behavior.fastestXp\", true)\nHopHopQuest.Set(\"behavior.handPicked\", true)\nstub.advance(3)\nemit({{ quests = quests(), ignores = ignores() }})"));
+	let out = run(
+		&db(),
+		&format!("{SETUP}\nHopHopQuest.Set(\"behavior.fastestXp\", true)\nHopHopQuest.Set(\"behavior.handPicked\", true)\nstub.advance(3)\nemit({{ quests = quests(), ignores = ignores() }})"),
+	);
 	let r = &out[0];
 	assert_eq!(r["quests"], json!([9600, 9620, 9630, 9640]), "{r}");
 	assert_eq!(r["ignores"], json!("Autopilot ignores: none · you chose to include quests you picked up by hand (behavior.handPicked)"), "{r}");

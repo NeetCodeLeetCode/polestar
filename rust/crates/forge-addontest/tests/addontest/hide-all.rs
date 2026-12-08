@@ -683,7 +683,10 @@ fn every_frame_hophopquest_makes_on_the_game_s_ui_hides_with_hophopquest_and_is_
 		}
 	}
 	let listed: BTreeMap<(String, String), usize> = SURFACES.iter().map(|(f, p, n, _, _)| ((f.to_string(), p.to_string()), *n)).collect();
-	assert_eq!(found, listed, "a frame on the game's UI was added or removed: put it on HopHopQuest.UIParent (or under a map view's frame), or make it go with HopHopQuest.Hidden() and list it in SURFACES");
+	assert_eq!(
+		found, listed,
+		"a frame on the game's UI was added or removed: put it on HopHopQuest.UIParent (or under a map view's frame), or make it go with HopHopQuest.Hidden() and list it in SURFACES"
+	);
 	let addons = addons_dir();
 	for (file, _, _, gate, how) in SURFACES {
 		let src = std::fs::read_to_string(addons.join(file)).unwrap();

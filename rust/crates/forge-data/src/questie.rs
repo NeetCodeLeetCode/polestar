@@ -330,7 +330,8 @@ fn load_metas(dir: &Path) -> Result<Vec<Schema>, String> {
 		}
 	}
 	let list: Vec<String> = files.iter().map(|f| format!("{:?}", f.to_string_lossy())).collect();
-	let expr = format!("local out = {{}}\nfor i, p in ipairs({{ {} }}) do\n  local ok, m = __hophopquest_loaddata(p)\n  if not ok then error(m, 0) end\n  out[i] = m\nend\nreturn out", list.join(", "));
+	let expr =
+		format!("local out = {{}}\nfor i, p in ipairs({{ {} }}) do\n  local ok, m = __hophopquest_loaddata(p)\n  if not ok then error(m, 0) end\n  out[i] = m\nend\nreturn out", list.join(", "));
 	let raw = lua_to_value(&[], "", &expr)?;
 	let mut out = Vec::new();
 	for (i, (entity, file)) in ENTITIES.iter().enumerate() {

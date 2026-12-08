@@ -255,7 +255,8 @@ fn a_nil_hophopquestrecorderdb_cold_start_bug_neither_errors_nor_loses_the_open_
 	);
 	assert_eq!(out, json!({ "type": "table", "schema": 2, "marks": ["mark|1429|5000|5000|before", "mark|1429|5000|5000|after"], "seq": 1, "sameInstall": true, "installLength": 12, "charId": 10 }));
 
-	let garbage = run_with(r#"cmd("on"); cmd("mark x"); logout(); emit({ marks = recs("mark"), bad = malformed() })"#, "", true, Some(r#"HopHopQuestRecorderDB = "corrupt"; HopHopQuestRecorderCharDB = 5"#));
+	let garbage =
+		run_with(r#"cmd("on"); cmd("mark x"); logout(); emit({ marks = recs("mark"), bad = malformed() })"#, "", true, Some(r#"HopHopQuestRecorderDB = "corrupt"; HopHopQuestRecorderCharDB = 5"#));
 	assert_eq!(garbage, json!({ "marks": ["mark|1429|5000|5000|x"], "bad": {} }));
 }
 

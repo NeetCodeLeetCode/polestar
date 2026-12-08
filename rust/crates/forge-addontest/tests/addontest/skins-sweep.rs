@@ -316,8 +316,9 @@ fn the_free_mode_page_and_its_step_line_follow_every_skin_live_through_skin_part
 		pack.stub_lua,
 		free_maps()
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: true, script: format!("local w = stub.world\n{FREE}"), ..Default::default() })
-		.remove(0);
+	let out =
+		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: true, script: format!("local w = stub.world\n{FREE}"), ..Default::default() })
+			.remove(0);
 	assert_eq!(out["built"], json!({ "cur": true, "out": true, "group": true }), "the route, a left-out row and an NPC line were drawn");
 	let skins = out["skins"].as_object().unwrap();
 	assert_eq!(skins.len(), 6);
@@ -378,8 +379,9 @@ fn the_free_mode_hero_follows_every_skin_live_in_each_composition_through_the_sk
 		pack.stub_lua,
 		free_maps()
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: true, script: format!("local w = stub.world\n{HERO}"), ..Default::default() })
-		.remove(0);
+	let out =
+		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: true, script: format!("local w = stub.world\n{HERO}"), ..Default::default() })
+			.remove(0);
 	let all = out.as_object().unwrap();
 	assert_eq!(all.len(), 18, "three compositions in six skins");
 	for (k, s) in all {
