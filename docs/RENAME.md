@@ -5,6 +5,7 @@ The project name changes from Polestar to HopHopQuest in every file, folder and 
 ## What the script is
 
 - The command is `node tools/polestar.js rename <plan|apply|check>`.
+- `node tools/rename/run.js <verb>` runs the same command alone. Use it for a chunk, because the full CLI cannot load between the content run and the moves run.
 - The rules are data in `tools/rename/map.json`. The code in `tools/lib/rename/` holds no names.
 - The script skips its own files, `legacy/` and this page, because they must keep the old name.
 
@@ -42,8 +43,8 @@ To protect one more name, add one entry to `protect` in the map. Add a test line
 ## Run order for one chunk
 
 1. Run `rename plan` with the chunk scopes and read the counts.
-2. Run `rename apply --phase content` and commit.
-3. Run `rename apply --phase moves` and commit.
+2. Run `node tools/rename/run.js apply --phase content` and commit.
+3. Run `node tools/rename/run.js apply --phase moves` and commit.
 4. Regenerate derived data, listed below.
 5. Run the checks for the chunk and open the pull request.
 
