@@ -1,5 +1,5 @@
 {
-  "note": "Rename map for the full rename to HopHopQuest. Edit this file to change what the rename script does; the code holds no names. The file is skipped by the script itself. Protected patterns also match the name as written inside a regular expression (a backslash before a slash or a dot).",
+  "note": "Rename map for the full rename to HopHopQuest. Edit this file to change what the rename script does; the code holds no names. The file is skipped by the script itself. Protected patterns also match the name as written inside a regular expression (a backslash before a slash or a dot). CHANGELOG.md is skipped: released entries tell the old name as it was.",
   "case": [
     {
       "from": "Polestar",
@@ -33,8 +33,8 @@
     },
     {
       "id": "upstream-site",
-      "pattern": "(?:[a-z0-9-]+\\\\?\\.)*polestar\\\\?\\.guide",
-      "note": "the maintainer web site and data host"
+      "pattern": "(?<![A-Za-z0-9_])(?:[a-z0-9-]+\\\\?\\.)*polestar\\\\?\\.guide(?![A-Za-z0-9_])",
+      "note": "the maintainer web site and data host; a name before it or a letter after it (a Lua field such as .guides) is code, not the site"
     },
     {
       "id": "upstream-discord",
@@ -48,7 +48,7 @@
     },
     {
       "id": "runner-labels",
-      "pattern": "polestar-(?:gates|data)(?![A-Za-z0-9_-])",
+      "pattern": "(?<![A-Za-z0-9_])polestar-(?:gates|data)(?![A-Za-z0-9_-])",
       "note": "self-hosted runner labels set on the maintainer machines"
     },
     {
@@ -58,8 +58,8 @@
     },
     {
       "id": "upstream-products",
-      "pattern": "Polestar(?: Client|-Client| Forge| Discord|-Discord| on Discord|'s Discord| folder)",
-      "note": "the maintainer's other products, as Brand.Text already keeps them"
+      "pattern": "Polestar(?: Client|-Client| Forge| Discord|-Discord| on Discord|'s Discord)",
+      "note": "the maintainer's other products and community; the folder is not one, because it has the new name now"
     }
   ],
   "scopes": [
@@ -101,7 +101,8 @@
     "tools/commands/rename.js",
     "tests/rename-*.test.js",
     "tests/fixtures/rename/**",
-    "docs/RENAME.md"
+    "docs/RENAME.md",
+    "CHANGELOG.md"
   ],
   "binaryExt": [
     "png",

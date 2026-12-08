@@ -65,15 +65,24 @@ test('protected names stay, and their neighbours change', () => {
 	assert.equal(out[1], 'https://data.polestar.guide/x and hophopquest');
 	assert.equal(out[2], 'join discord.gg/polestar');
 	assert.equal(out[3], 'runs-on: [self-hosted, polestar-gates]');
-	assert.equal(out[4], 'Polestar Client and Polestar Forge, Polestar-Client, the Polestar folder, on Polestar\'s Discord');
+	assert.equal(out[4], 'Polestar Client and Polestar Forge, Polestar-Client, the HopHopQuest folder, on Polestar\'s Discord');
 	assert.equal(out[5], 'Polestar-0.2.0.zip and Polestar.Client_0.1.5_amd64.deb');
-	assert.equal(out[6], 'HopHopQuest_Nav and the Polestar folder name HopHopQuestDB');
+	assert.equal(out[6], 'HopHopQuest_Nav and the HopHopQuest folder name HopHopQuestDB');
 	assert.equal(out[7], 'Tracked as polestar#6 and HopHopQuest #6');
 });
 
 test('protected names also stay when a regular expression writes them with backslashes', () => {
 	const text = String.raw`/https:\/\/raw\.githubusercontent\.com\/fitzforge\/polestar\/x/ and /discord\.gg\/polestar/ and /Polestar\.Client_0\.1\.5\.deb/ and /data\.polestar\.guide/ and Polestar`;
 	assert.equal(rules.transformText(loaded, text, 'a.test.js').text, text.replace(/Polestar$/, 'HopHopQuest'));
+});
+
+test('a Lua field named guide or guides after the name is code, not the web site', () => {
+	const text = '__polestar.guide, __polestar.step = __polestar.guides.g1 and data.polestar.guide and polestar.guide.';
+	assert.equal(rules.transformText(loaded, text, 'a.lua').text, '__hophopquest.guide, __hophopquest.step = __hophopquest.guides.g1 and data.polestar.guide and polestar.guide.');
+});
+
+test('the maintainer products stay, the word folder does not', () => {
+	assert.equal(rules.transformText(loaded, 'the Polestar folder and Polestar Client', 'a.md').text, 'the HopHopQuest folder and Polestar Client');
 });
 
 test('kinds: glued names, file names, code tables and prose', () => {
