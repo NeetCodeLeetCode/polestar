@@ -58,6 +58,7 @@ test('protected names stay, and their neighbours change', () => {
 		'Polestar Client and Polestar Forge, Polestar-Client, the Polestar folder, on Polestar\'s Discord',
 		'Polestar-0.2.0.zip and Polestar.Client_0.1.5_amd64.deb',
 		'Polestar_Nav and the Polestar folder name PolestarDB',
+		'Tracked as polestar#6 and Polestar #6',
 	].join('\n');
 	const out = rules.transformText(loaded, text, 'a.md').text.split('\n');
 	assert.equal(out[0], 'see https://github.com/fitzforge/polestar/issues and HopHopQuest');
@@ -67,6 +68,12 @@ test('protected names stay, and their neighbours change', () => {
 	assert.equal(out[4], 'Polestar Client and Polestar Forge, Polestar-Client, the Polestar folder, on Polestar\'s Discord');
 	assert.equal(out[5], 'Polestar-0.2.0.zip and Polestar.Client_0.1.5_amd64.deb');
 	assert.equal(out[6], 'HopHopQuest_Nav and the Polestar folder name HopHopQuestDB');
+	assert.equal(out[7], 'Tracked as polestar#6 and HopHopQuest #6');
+});
+
+test('protected names also stay when a regular expression writes them with backslashes', () => {
+	const text = String.raw`/https:\/\/raw\.githubusercontent\.com\/fitzforge\/polestar\/x/ and /discord\.gg\/polestar/ and /Polestar\.Client_0\.1\.5\.deb/ and /data\.polestar\.guide/ and Polestar`;
+	assert.equal(rules.transformText(loaded, text, 'a.test.js').text, text.replace(/Polestar$/, 'HopHopQuest'));
 });
 
 test('kinds: glued names, file names, code tables and prose', () => {
