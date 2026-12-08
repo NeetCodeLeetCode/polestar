@@ -1792,8 +1792,7 @@ if not gamepadUI then
 	SLASH_HOPHOPQUEST1 = "/hophopquest"
 	SLASH_HOPHOPQUEST2 = "/pole"
 	SLASH_HOPHOPQUEST3 = "/ps"
-	SLASH_HOPHOPQUEST4 = "/hophopquest"
-	SLASH_HOPHOPQUEST5 = "/hhq"
+	SLASH_HOPHOPQUEST4 = "/hhq"
 	SlashCmdList.HOPHOPQUEST = ns.RunCommand
 end
 if not gamepadUI and not SLASH_HOPHOPQUEST_RL1 then

@@ -441,7 +441,7 @@ test('a blocked call with none of our lines under it names the game\'s function 
 			'[C]: in function \\'xpcall\\'\\n' ..
 			'[string "@Interface/AddOns/HopHopQuest/Core/Init.lua"]:120: in function <Interface/AddOns/HopHopQuest/Core/Init.lua:110>\\n' ..
 			'[C]: in function \\'Show\\'\\n' ..
-			'[string "@Interface/AddOns/Blizzard_UIParent/Shared/UIParent.lua"]:2125: in function \\'ShowUIPanel\\'\\n' ..
+			'[string "@Interface/AddOns/Blizzard_UIParent/UIParent.lua"]:2125: in function \\'ShowUIPanel\\'\\n' ..
 			'[string "@Interface/AddOns/Blizzard_QuestLog/QuestLogFrame.lua"]:88: in function <...>\\n'
 		end
 		stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest", "UNKNOWN()")
@@ -451,7 +451,7 @@ test('a blocked call with none of our lines under it names the game\'s function 
 		UI.ShowReport()
 		emit({ text = HopHopQuestReport.Box:GetText(), at = date("%H:%M:%S") })`);
 	assert.deepEqual(out.text.split('\n').filter((l) => l.startsWith('  ')), [
-		`  1x blocked in HopHopQuest: UNKNOWN() via Show Blizzard_UIParent/Shared/UIParent.lua:2125 (${out.at})`,
+		`  1x blocked in HopHopQuest: UNKNOWN() via Show Blizzard_UIParent/UIParent.lua:2125 (${out.at})`,
 		`  1x blocked in HopHopQuest: UNKNOWN() (${out.at})`,
 	]);
 });

@@ -69,9 +69,9 @@ emit({ L["HopHopQuest rings"], rawget(L, "HopHopQuest rings"), L["A HopHopQuest 
 test('the chat prefix, the slash commands and the main TOC title use the name', () => {
 	const [out] = lua(`stub.messages = {}
 HopHopQuest.Print("hello")
-emit({ said = stub.messages, slash = { SLASH_HOPHOPQUEST1, SLASH_HOPHOPQUEST2, SLASH_HOPHOPQUEST3, SLASH_HOPHOPQUEST4, SLASH_HOPHOPQUEST5 }, same = SlashCmdList.HOPHOPQUEST == HopHopQuest.RunCommand })`);
+emit({ said = stub.messages, slash = { SLASH_HOPHOPQUEST1, SLASH_HOPHOPQUEST2, SLASH_HOPHOPQUEST3, SLASH_HOPHOPQUEST4 }, same = SlashCmdList.HOPHOPQUEST == HopHopQuest.RunCommand })`);
 	assert.deepEqual(out.said, [`|cff4fd1c5${NAME}|r: hello`]);
-	assert.deepEqual(out.slash, ['/hophopquest', '/pole', '/ps', '/hophopquest', '/hhq']);
+	assert.deepEqual(out.slash, ['/hophopquest', '/pole', '/ps', '/hhq']);
 	assert.equal(out.same, true);
 	const toc = fs.readFileSync(path.join(ADDON, 'HopHopQuest', 'HopHopQuest.toc'), 'utf8');
 	const titles = [...toc.matchAll(/^## Title(?:-\w+)?: (.*)$/gm)].map((m) => m[1]);

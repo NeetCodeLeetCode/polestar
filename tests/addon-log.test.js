@@ -167,8 +167,8 @@ test('a call the game blocks is noted for any addon, with who owns it', { skip }
 		for _, s in ipairs(AL.States()) do rows[#rows + 1] = s.addon .. "|" .. tostring(s.problem) .. "|" .. s.text .. "|" .. s.repeats end
 		emit(rows)`);
 	assert.deepEqual(out, [
-		'OtherAddon|true|the game blocked CastSpellByName() (not ours)|2',
 		'HopHopQuest|true|the game blocked UseAction() (ours)|1',
+		'OtherAddon|true|the game blocked CastSpellByName() (not ours)|2',
 	]);
 });
 

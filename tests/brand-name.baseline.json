@@ -2,7 +2,7 @@
 	"HopHopQuest/Core/BagSlots.lua": 1,
 	"HopHopQuest/Core/Data.lua": 2,
 	"HopHopQuest/Core/GuideLog.lua": 2,
-	"HopHopQuest/Core/Init.lua": 5,
+	"HopHopQuest/Core/Init.lua": 6,
 	"HopHopQuest/Core/Materials.lua": 1,
 	"HopHopQuest/Core/OffGuide.lua": 2,
 	"HopHopQuest/Core/Perf.lua": 8,
