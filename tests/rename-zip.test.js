@@ -27,6 +27,7 @@ function build() {
 	g(repo, 'init', '-q', '-b', 'next');
 	put(repo, 'addon/HopHopQuest/HopHopQuest.toc', '## Version: 1.2.3\n## X-Build: dev\nCore.lua\n');
 	put(repo, 'addon/HopHopQuest/Core.lua', 'x = 1\n');
+	put(repo, 'legacy/addons/Polestar/Polestar.toc', '## SavedVariables: PolestarDB\n');
 	g(repo, 'add', '-A');
 	g(repo, 'commit', '-q', '-m', 'one');
 	const release = path.join(tmp, 'release');
@@ -47,9 +48,10 @@ function build() {
 
 test('build-zip: once the addon carries the new name, the packs are renamed with the same script', { skip }, () => {
 	const { unpacked } = build();
-	assert.deepEqual(fs.readdirSync(unpacked).sort(), ['HopHopQuest', 'HopHopQuest_Codex', 'HopHopQuest_QuestDB']);
+	assert.deepEqual(fs.readdirSync(unpacked).sort(), ['HopHopQuest', 'HopHopQuest_Codex', 'HopHopQuest_QuestDB', 'Polestar']);
 	assert.equal(fs.readFileSync(path.join(unpacked, 'HopHopQuest_Codex/HopHopQuest_Codex.toc'), 'utf8'), '## Title: HopHopQuest_Codex\n## Version: 1.2.3\n## Dependencies: HopHopQuest\nData.lua\n');
 	assert.equal(fs.readFileSync(path.join(unpacked, 'HopHopQuest_QuestDB/Data.lua'), 'utf8'), 'HopHopQuest.QuestDB = {}\n');
 	assert.ok(fs.existsSync(path.join(unpacked, 'HopHopQuest_Codex/LICENSE-DATA.txt')));
+	assert.equal(fs.readFileSync(path.join(unpacked, 'Polestar/Polestar.toc'), 'utf8'), '## SavedVariables: PolestarDB\n', 'the stub keeps the old name');
 	assert.match(fs.readFileSync(path.join(unpacked, 'HopHopQuest/HopHopQuest.toc'), 'utf8'), /X-Build: [0-9a-f]{7,}/);
 });

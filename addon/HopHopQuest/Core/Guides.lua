@@ -1001,8 +1001,7 @@ function ns.RegisterPack(meta)
 	if type(addon) == "string" and Own.isDemand(addon) then Own.markDemand(id, addon) end
 	if type(meta.format) ~= "number" then return refuse(r, L["The pack is missing format."]) end
 	if not Guides.FORMATS[meta.format] then
-		local needs = type(addon) == "string" and C_AddOns and C_AddOns.GetAddOnMetadata
-			and C_AddOns.GetAddOnMetadata(addon, "X-HopHopQuest-Needs") or nil
+		local needs = type(addon) == "string" and ns.OldName.Meta(addon, "X-HopHopQuest-Needs") or nil
 		r.status = "too-new"
 		r.needs = type(needs) == "string" and needs ~= "" and escape(needs) or nil
 		r.reason = tooNewReason(r.needs)
@@ -1535,7 +1534,7 @@ ns.OnInit(function()
 end)
 
 local function meta(addon, field)
-	local v = C_AddOns.GetAddOnMetadata(addon, field)
+	local v = ns.OldName.Meta(addon, field)
 	return type(v) == "string" and v ~= "" and v or nil
 end
 

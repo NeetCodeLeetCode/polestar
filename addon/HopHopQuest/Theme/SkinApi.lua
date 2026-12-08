@@ -423,7 +423,7 @@ local function installed(key)
 	for i = 1, A.GetNumAddOns() do
 		local name, title, notes, loadable, reason = A.GetAddOnInfo(i)
 		-- A skin folder 0.4.3 folded into HopHopQuest_Skins, left installed, never comes.
-		local declared = type(name) == "string" and not ns.Data.Folded(name) and A.GetAddOnMetadata(name, key) or nil
+		local declared = type(name) == "string" and not ns.Data.Folded(name) and ns.OldName.Meta(name, key) or nil
 		if type(declared) == "string" then
 			local ids = {}
 			for id in declared:gmatch("[^,%s]+") do ids[#ids + 1] = id end
@@ -697,10 +697,10 @@ function Theme.LayoutPresets()
 	local out = {}
 	for _, rec in ipairs(Theme.InstalledLayouts()) do
 		local named = {}
-		local stage = C_AddOns.GetAddOnMetadata(rec.addon, "X-HopHopQuest-Layout-Stage")
+		local stage = ns.OldName.Meta(rec.addon, "X-HopHopQuest-Layout-Stage")
 		stage = type(stage) == "string" and stage:lower():match("^%s*(%a+)%s*$") or nil
 		if stage ~= "alpha" and stage ~= "beta" then stage = nil end
-		local declared = C_AddOns.GetAddOnMetadata(rec.addon, "X-HopHopQuest-Layout-Preset")
+		local declared = ns.OldName.Meta(rec.addon, "X-HopHopQuest-Layout-Preset")
 		if type(declared) == "string" then
 			for item in declared:gmatch("[^;]+") do
 				local id, label = item:match("^%s*([^=%s]+)%s*=%s*(.-)%s*$")

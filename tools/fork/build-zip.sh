@@ -36,6 +36,11 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/tree"
 git archive "$REF:addon" | tar -x -C "$WORK/tree"
 rm -rf "$WORK/tree/HopHopQuest_Skin_Example" "$WORK/tree/README.md"
+# The stub folders that keep the old saved variable names, so the addon can move a player's settings once
+# (legacy/addons, Core/OldName.lua). They sit beside the addon folders; the stubs carry the addon's version.
+if git cat-file -e "$REF:legacy/addons" 2>/dev/null; then
+	git archive "$REF:legacy/addons" | tar -x -C "$WORK/tree"
+fi
 VERSION="$(version_of "$WORK/tree/HopHopQuest/HopHopQuest.toc")"
 [ -n "$VERSION" ] || die "no '## Version:' line in HopHopQuest.toc at $REF"
 sed -i "s/^## X-Build: dev\$/## X-Build: $HASH/" "$WORK/tree/HopHopQuest/HopHopQuest.toc"

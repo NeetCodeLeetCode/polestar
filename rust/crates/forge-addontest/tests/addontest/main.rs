@@ -455,6 +455,8 @@ mod nav_load;
 mod nav_mapcanvas;
 #[path = "nav-maps.rs"]
 mod nav_maps;
+#[path = "old-name.rs"]
+mod old_name;
 #[path = "nav-memory.rs"]
 mod nav_memory;
 #[path = "nav-pack.rs"]

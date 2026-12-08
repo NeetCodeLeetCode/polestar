@@ -828,6 +828,12 @@ end
 
 ns.On("ADDON_LOADED", function(_, name)
 	if name ~= ADDON then return end
+	-- Recordings saved under the old addon name, moved once (HopHopQuest Core/OldName.lua).
+	local Old = HopHopQuest and HopHopQuest.OldName
+	if Old then
+		Old.Adopt("HopHopQuestRecorderDB", nil, true)
+		Old.Adopt("HopHopQuestRecorderCharDB", nil, true)
+	end
 	adopt()
 	pruneAcked()
 	countStored()

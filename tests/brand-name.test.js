@@ -17,7 +17,7 @@ const ADDON = path.join(ROOT, 'addon');
 const BASELINE = path.join(__dirname, 'brand-name.baseline.json');
 const NAME = 'HopHopQuest';
 
-const lua = (script) => runAddon({ stubs: ['stub_world.lua'], addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua'] }], script }).emitted;
+const lua = (script) => runAddon({ stubs: ['stub_world.lua'], addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/OldName.lua'] }], script }).emitted;
 
 test('Brand.Text names the addon, and leaves code, paths, folders, authors and the original project\'s products alone', () => {
 	const cases = [

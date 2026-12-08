@@ -1,0 +1,8 @@
+## Title: Polestar Arcade (old settings, now HopHopQuest)
+## Notes: Keeps the settings Polestar Arcade saved, so HopHopQuest can move them once. Safe to delete after the first login with HopHopQuest.
+## Interface: 16001
+## Author: HopHopQuest
+## X-License: GPL-3.0-only
+## Version: 0.4.4.2
+## LoadOnDemand: 1
+## SavedVariables: Polestar_ArcadeDB, Polestar_TetrisDB
