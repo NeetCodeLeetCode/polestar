@@ -1661,7 +1661,9 @@ local function onAddonLoaded(_, name)
 	local Old = ns.OldName
 	if Old then
 		for _, name in ipairs({ "HopHopQuestDB", "HopHopQuestLanguage", "HopHopQuestFlightsDB", "HopHopQuestCharDB" }) do
-			Old.Adopt(name, name == "HopHopQuestDB" and madeDB or nil)
+			-- A failed move leaves the new variable nil: the account then starts fresh, and setup opens.
+			local ok, err = pcall(Old.Adopt, name, name == "HopHopQuestDB" and madeDB or nil)
+			if not ok then ns.Log("old settings not moved (" .. name .. "): " .. tostring(err)) end
 		end
 	end
 	newAccount = type(HopHopQuestDB) ~= "table" or HopHopQuestDB == madeDB
