@@ -64,7 +64,7 @@
 	<div class="lockup" data-tauri-drag-region>
 		<Emblem size={36} glow target />
 		<div class="words">
-			<span class="wordmark" style:--w="url({wordmark})" role="img" aria-label="HopHopQuest"></span>
+			<span class="wordmark" style:--w="url({wordmark})" role="img" aria-label="Polestar"></span>
 			<span class="tagline small">Client</span>
 		</div>
 	</div>

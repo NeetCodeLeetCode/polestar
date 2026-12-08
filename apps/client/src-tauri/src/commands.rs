@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use hophopquest_recording::install;
+use polestar_recording::install;
 use serde::Serialize;
 use tauri::{AppHandle, State};
 use tauri_plugin_autostart::ManagerExt as _;
@@ -145,7 +145,7 @@ pub async fn set_packs_url(engine: Engine_<'_>, url: String) -> Result<String, S
 	Ok(url)
 }
 
-/// The page has opened the `hophopquest://` link numbered `seq`.
+/// The page has opened the `polestar://` link numbered `seq`.
 #[tauri::command]
 pub fn pack_link_done(engine: Engine_, seq: u64) {
 	engine.link_done(seq);
@@ -344,7 +344,7 @@ pub async fn install_update(app: AppHandle, engine: Engine_<'_>) -> Result<(), S
 }
 
 /// What the frame-rate overlay shows: how the window is drawn (render.rs), and whether
-/// `HOPHOPQUEST_FRAME_METER=1` asked for the overlay from the start.
+/// `POLESTAR_FRAME_METER=1` asked for the overlay from the start.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Diagnostics {
@@ -354,7 +354,7 @@ pub struct Diagnostics {
 
 #[tauri::command]
 pub fn diagnostics() -> Diagnostics {
-	Diagnostics { renderer: crate::render::describe(), frame_meter: std::env::var_os("HOPHOPQUEST_FRAME_METER").is_some_and(|v| v != "0") }
+	Diagnostics { renderer: crate::render::describe(), frame_meter: std::env::var_os("POLESTAR_FRAME_METER").is_some_and(|v| v != "0") }
 }
 
 /// The page has its first frame (the intro): show the window now. False when this launch
@@ -371,7 +371,7 @@ pub fn client_log(line: String) {
 	eprintln!("Polestar Client: {}", line.chars().take(300).collect::<String>());
 }
 
-/// The window showed its fault page. Ends the launch test (`HOPHOPQUEST_SMOKE`) as failed; does
+/// The window showed its fault page. Ends the launch test (`POLESTAR_SMOKE`) as failed; does
 /// nothing in any other start.
 #[tauri::command]
 pub fn smoke_fault(app: AppHandle, title: String, details: String) {

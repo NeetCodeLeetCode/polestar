@@ -76,7 +76,7 @@ const FIELDS: Record<string, string> = {
 	region: 'region',
 	ruleset: 'ruleset',
 	recorderVersion: 'Recorder',
-	hophopquestVersion: 'HopHopQuest',
+	polestarVersion: 'Polestar',
 	packs: 'guides',
 	map: 'map',
 	x: 'x',

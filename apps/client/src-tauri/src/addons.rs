@@ -1,4 +1,4 @@
-//! HopHopQuest's addons: what GitHub releases of fitzforge/polestar offer, what
+//! Polestar's addons: what GitHub releases of fitzforge/polestar offer, what
 //! is installed in the game's `Interface/AddOns`, and installing, repairing
 //! and removing them safely.
 //!
@@ -18,10 +18,10 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 pub const REPO: &str = "fitzforge/polestar";
-/// The largest zip this client will take (HopHopQuest with its walking maps is tens of MB).
+/// The largest zip this client will take (Polestar with its walking maps is tens of MB).
 const MAX_ZIP: u64 = 512 * 1024 * 1024;
-pub(crate) const STAGING: &str = ".hophopquest-client-staging";
-pub(crate) const BACKUP: &str = ".hophopquest-client-backup";
+pub(crate) const STAGING: &str = ".polestar-client-staging";
+pub(crate) const BACKUP: &str = ".polestar-client-backup";
 /// What a GitHub addon zip may unpack to, and how many entries it may hold.
 const MAX_UNPACKED: u64 = 1024 * 1024 * 1024;
 const MAX_ENTRIES: usize = 50_000;
@@ -55,10 +55,10 @@ pub(crate) fn safe_component(name: &str) -> bool {
 pub enum Folders {
 	/// One folder of this name.
 	One(&'static str),
-	/// `HopHopQuest` and the `HopHopQuest_*` folders whose .toc says `## Author: HopHopQuest` (and 0.4.2's walking-map
+	/// `Polestar` and the `Polestar_*` folders whose .toc says `## Author: Polestar` (and 0.4.2's walking-map
 	/// region folders, which had no author line), except the Recorder (its own product): the main addon, guides,
-	/// maps and languages. `HopHopQuest` itself must also be the real thing (`hophopquest_main`).
-	HopHopQuest,
+	/// maps and languages. `Polestar` itself must also be the real thing (`polestar_main`).
+	Polestar,
 }
 
 pub struct Product {
@@ -72,7 +72,7 @@ pub struct Product {
 	tag: fn(&str) -> bool,
 }
 
-fn hophopquest_tag(tag: &str) -> bool {
+fn polestar_tag(tag: &str) -> bool {
 	tag.strip_prefix('v').is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
 }
 
@@ -82,22 +82,22 @@ fn lib_tag(tag: &str) -> bool {
 
 pub const PRODUCTS: [Product; 3] = [
 	Product {
-		id: "hophopquest",
-		name: "HopHopQuest",
+		id: "polestar",
+		name: "Polestar",
 		blurb: "Leveling guides, the arrow, Lookup, Dungeons and Rares",
-		main: "HopHopQuest",
-		folders: Folders::HopHopQuest,
-		asset_prefix: "HopHopQuest-",
-		tag: hophopquest_tag,
+		main: "Polestar",
+		folders: Folders::Polestar,
+		asset_prefix: "Polestar-",
+		tag: polestar_tag,
 	},
 	Product {
 		id: "recorder",
-		name: "HopHopQuest Recorder",
+		name: "Polestar Recorder",
 		blurb: "Records your play for the recording program (off until you turn it on)",
-		main: "HopHopQuest_Recorder",
-		folders: Folders::One("HopHopQuest_Recorder"),
-		asset_prefix: "HopHopQuest_Recorder-",
-		tag: hophopquest_tag,
+		main: "Polestar_Recorder",
+		folders: Folders::One("Polestar_Recorder"),
+		asset_prefix: "Polestar_Recorder-",
+		tag: polestar_tag,
 	},
 	Product {
 		id: "libforeverdata",
@@ -237,75 +237,75 @@ pub(crate) fn toc_file(folder: &Path) -> Option<PathBuf> {
 	tocs.into_iter().next()
 }
 
-/// The folders HopHopQuest 0.4.3 folded into `HopHopQuest`, `HopHopQuest_Guides_Alliance`, `HopHopQuest_Guides_Horde` and
-/// `HopHopQuest_Skins` (docs/client/sweep-0.4.3.md; the same list as FOLDED_ADDONS in
-/// rust/crates/forge-release/src/addons.rs). HopHopQuest's by name, whatever their .toc says: the 0.4.3 previews'
+/// The folders Polestar 0.4.3 folded into `Polestar`, `Polestar_Guides_Alliance`, `Polestar_Guides_Horde` and
+/// `Polestar_Skins` (docs/client/sweep-0.4.3.md; the same list as FOLDED_ADDONS in
+/// rust/crates/forge-release/src/addons.rs). Polestar's by name, whatever their .toc says: the 0.4.3 previews'
 /// Atlas folders name the skin's author, and every one of them must go on an update.
 const FOLDED: [&str; 24] = [
-	"HopHopQuest_Looks",
-	"HopHopQuest_SkinAPI",
-	"HopHopQuest_TabStyles",
-	"HopHopQuest_Experimental",
-	"HopHopQuest_Layout_Atlas",
-	"HopHopQuest_Skin_Vellum",
-	"HopHopQuest_Skin_Lumen",
-	"HopHopQuest_Skin_Beacon",
-	"HopHopQuest_Skin_Aurora",
-	"HopHopQuest_Skin_Hairline",
-	"HopHopQuest_Skin_Umbra",
-	"HopHopQuest_Skin_Waymark",
-	"HopHopQuest_Skin_Lanterns",
-	"HopHopQuest_Skin_Sheen",
-	"HopHopQuest_Skin_Atlas",
-	"HopHopQuest_Guides_Human",
-	"HopHopQuest_Guides_Orc",
-	"HopHopQuest_Guides_Dwarf",
-	"HopHopQuest_Guides_NightElf",
-	"HopHopQuest_Guides_Scourge",
-	"HopHopQuest_Guides_Tauren",
-	"HopHopQuest_Guides_Gnome",
-	"HopHopQuest_Guides_Troll",
-	"HopHopQuest_Guides_Skyborne",
+	"Polestar_Looks",
+	"Polestar_SkinAPI",
+	"Polestar_TabStyles",
+	"Polestar_Experimental",
+	"Polestar_Layout_Atlas",
+	"Polestar_Skin_Vellum",
+	"Polestar_Skin_Lumen",
+	"Polestar_Skin_Beacon",
+	"Polestar_Skin_Aurora",
+	"Polestar_Skin_Hairline",
+	"Polestar_Skin_Umbra",
+	"Polestar_Skin_Waymark",
+	"Polestar_Skin_Lanterns",
+	"Polestar_Skin_Sheen",
+	"Polestar_Skin_Atlas",
+	"Polestar_Guides_Human",
+	"Polestar_Guides_Orc",
+	"Polestar_Guides_Dwarf",
+	"Polestar_Guides_NightElf",
+	"Polestar_Guides_Scourge",
+	"Polestar_Guides_Tauren",
+	"Polestar_Guides_Gnome",
+	"Polestar_Guides_Troll",
+	"Polestar_Guides_Skyborne",
 ];
 
-/// Is `name` one of HopHopQuest's own addon folders (a folded one, or by name and its .toc's author, or a
-/// walking-map region folder)? Other `HopHopQuest_Skin_*` and `HopHopQuest_Layout_*` folders are skins and layouts
-/// (the Skin API's names, docs/skins/publishing.md), the example included, never HopHopQuest's whatever their
-/// .toc says or how the name is cased (Windows and macOS find `HopHopQuest_skin_Joes` all the same).
-fn hophopquest_folder(addons: &Path, name: &str) -> bool {
+/// Is `name` one of Polestar's own addon folders (a folded one, or by name and its .toc's author, or a
+/// walking-map region folder)? Other `Polestar_Skin_*` and `Polestar_Layout_*` folders are skins and layouts
+/// (the Skin API's names, docs/skins/publishing.md), the example included, never Polestar's whatever their
+/// .toc says or how the name is cased (Windows and macOS find `Polestar_skin_Joes` all the same).
+fn polestar_folder(addons: &Path, name: &str) -> bool {
 	if FOLDED.contains(&name) {
 		return true;
 	}
-	if name == "HopHopQuest" {
-		return hophopquest_main(&addons.join(name));
+	if name == "Polestar" {
+		return polestar_main(&addons.join(name));
 	}
 	let lower = name.to_ascii_lowercase();
-	if lower.starts_with("hophopquest_skin_") || lower.starts_with("hophopquest_layout_") {
+	if lower.starts_with("polestar_skin_") || lower.starts_with("polestar_layout_") {
 		return false;
 	}
-	name.starts_with("HopHopQuest_") && name != "HopHopQuest_Recorder" && (hophopquest_author(&addons.join(name)) || nav_region_folder(addons, name))
+	name.starts_with("Polestar_") && name != "Polestar_Recorder" && (polestar_author(&addons.join(name)) || nav_region_folder(addons, name))
 }
 
-fn hophopquest_author(folder: &Path) -> bool {
-	toc_field(folder, "Author").is_some_and(|a| a == "HopHopQuest" || a.starts_with("HopHopQuest;"))
+fn polestar_author(folder: &Path) -> bool {
+	toc_field(folder, "Author").is_some_and(|a| a == "Polestar" || a.starts_with("Polestar;"))
 }
 
-/// Is `folder` HopHopQuest's main addon? Its .toc says `## Author: HopHopQuest` and it has `Core/Init.lua`, as every
-/// release since 0.1.0 and a git checkout's `addon/HopHopQuest` do. A folder that only has the name (another
-/// addon's stand-in that claims HopHopQuest's saved-data names, say) is not HopHopQuest, whatever its `## Version:`.
-fn hophopquest_main(folder: &Path) -> bool {
-	hophopquest_author(folder) && folder.join("Core").join("Init.lua").is_file()
+/// Is `folder` Polestar's main addon? Its .toc says `## Author: Polestar` and it has `Core/Init.lua`, as every
+/// release since 0.1.0 and a git checkout's `addon/Polestar` do. A folder that only has the name (another
+/// addon's stand-in that claims Polestar's saved-data names, say) is not Polestar, whatever its `## Version:`.
+fn polestar_main(folder: &Path) -> bool {
+	polestar_author(folder) && folder.join("Core").join("Init.lua").is_file()
 }
 
-/// HopHopQuest 0.4.2's walking-map region folders, `HopHopQuest_Nav_R<map>_<row>_<col>` with a .toc titled
-/// `HopHopQuest Nav [<map>:<row>,<col>]`, carried no author line. Both the name and the title must match,
+/// Polestar 0.4.2's walking-map region folders, `Polestar_Nav_R<map>_<row>_<col>` with a .toc titled
+/// `Polestar Nav [<map>:<row>,<col>]`, carried no author line. Both the name and the title must match,
 /// so a folder of the same name with another title is never taken for one.
 fn nav_region_folder(addons: &Path, name: &str) -> bool {
-	let Some(tile) = name.strip_prefix("HopHopQuest_Nav_R") else { return false };
+	let Some(tile) = name.strip_prefix("Polestar_Nav_R") else { return false };
 	let mut parts = tile.split('_');
 	parts.clone().count() == 3
 		&& parts.all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
-		&& toc_field(&addons.join(name), "Title").is_some_and(|t| t.starts_with("HopHopQuest Nav ["))
+		&& toc_field(&addons.join(name), "Title").is_some_and(|t| t.starts_with("Polestar Nav ["))
 }
 
 /// The product's folders now in `addons`.
@@ -318,20 +318,20 @@ pub fn installed_folders(addons: &Path, product: &Product) -> Vec<String> {
 				Vec::new()
 			}
 		}
-		Folders::HopHopQuest => {
+		Folders::Polestar => {
 			let Ok(entries) = fs::read_dir(addons) else { return Vec::new() };
-			let mut names: Vec<String> = entries.filter_map(|e| e.ok()).filter(|e| e.path().is_dir()).filter_map(|e| e.file_name().into_string().ok()).filter(|n| hophopquest_folder(addons, n)).collect();
+			let mut names: Vec<String> = entries.filter_map(|e| e.ok()).filter(|e| e.path().is_dir()).filter_map(|e| e.file_name().into_string().ok()).filter(|n| polestar_folder(addons, n)).collect();
 			names.sort();
 			names
 		}
 	}
 }
 
-/// Is there a folder of the product's main name in `addons` that is not the product? Only HopHopQuest can
-/// tell (`hophopquest_main`): a folder named HopHopQuest that isn't HopHopQuest. Its version is not HopHopQuest's, an
+/// Is there a folder of the product's main name in `addons` that is not the product? Only Polestar can
+/// tell (`polestar_main`): a folder named Polestar that isn't Polestar. Its version is not Polestar's, an
 /// install moves it into a kept backup instead of replacing it, and nothing else touches it.
 pub fn foreign(addons: &Path, product: &Product) -> bool {
-	product.folders == Folders::HopHopQuest && addons.join(product.main).is_dir() && !hophopquest_main(&addons.join(product.main))
+	product.folders == Folders::Polestar && addons.join(product.main).is_dir() && !polestar_main(&addons.join(product.main))
 }
 
 /// The version in the main folder's .toc; none when the product isn't there or the folder is [`foreign`].
@@ -365,7 +365,7 @@ impl Progress {
 /// Downloads an asset, telling `progress` the bytes so far and the total when known.
 async fn download(http: &reqwest::Client, asset: &Asset, progress: &(dyn Fn(u64, Option<u64>) + Sync)) -> Result<Vec<u8>, String> {
 	if asset.size > MAX_ZIP {
-		return Err(format!("{} is {} MB, far bigger than any HopHopQuest addon; not installing it.", asset.name, asset.size / 1_000_000));
+		return Err(format!("{} is {} MB, far bigger than any Polestar addon; not installing it.", asset.name, asset.size / 1_000_000));
 	}
 	let failed = |e: reqwest::Error| format!("Downloading {} failed: {}", asset.name, crate::net::cause(&e));
 	let mut response = http.get(&asset.url).send().await.map_err(failed)?;
@@ -377,7 +377,7 @@ async fn download(http: &reqwest::Client, asset: &Asset, progress: &(dyn Fn(u64,
 	while let Some(chunk) = response.chunk().await.map_err(failed)? {
 		bytes.extend_from_slice(&chunk);
 		if bytes.len() as u64 > MAX_ZIP {
-			return Err(format!("{} is far bigger than any HopHopQuest addon; not installing it.", asset.name));
+			return Err(format!("{} is far bigger than any Polestar addon; not installing it.", asset.name));
 		}
 		progress(bytes.len() as u64, total);
 	}
@@ -440,7 +440,7 @@ fn install_zip(bytes: &[u8], product: &Product, addons: &Path) -> Result<(Vec<St
 		} else {
 			None
 		};
-		// HopHopQuest's update also clears its folders the new release no longer has.
+		// Polestar's update also clears its folders the new release no longer has.
 		let obsolete: Vec<String> = installed_folders(addons, product).into_iter().filter(|f| !folders.contains(f)).collect();
 		if let Err(e) = swap(addons, &staging, &folders, &obsolete) {
 			return Err(match &set_aside {
@@ -547,7 +547,7 @@ fn check(staging: &Path, product: &Product, folders: &[String]) -> Result<(), St
 	for folder in folders {
 		let ours = match product.folders {
 			Folders::One(name) => folder == name,
-			Folders::HopHopQuest => folder == "HopHopQuest" || (folder.starts_with("HopHopQuest_") && folder != "HopHopQuest_Recorder"),
+			Folders::Polestar => folder == "Polestar" || (folder.starts_with("Polestar_") && folder != "Polestar_Recorder"),
 		};
 		if !ours {
 			return fail(format!("holds a folder that is not part of it ({folder})"));
@@ -559,7 +559,7 @@ fn check(staging: &Path, product: &Product, folders: &[String]) -> Result<(), St
 	Ok(())
 }
 
-/// A `.hophopquest-client-backup-<unix time>` path in AddOns that is not taken yet.
+/// A `.polestar-client-backup-<unix time>` path in AddOns that is not taken yet.
 fn backup_path(addons: &Path) -> PathBuf {
 	let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
 	let mut n = 0;
@@ -573,7 +573,7 @@ fn backup_path(addons: &Path) -> PathBuf {
 	}
 }
 
-/// Moves a backup out of the way under a unique `.hophopquest-client-backup-<unix time>`
+/// Moves a backup out of the way under a unique `.polestar-client-backup-<unix time>`
 /// name in AddOns (never deleted: it holds folders a failed restore left); returns it.
 fn keep_backup(addons: &Path, backup: &Path) -> io::Result<PathBuf> {
 	let kept = backup_path(addons);
@@ -582,7 +582,7 @@ fn keep_backup(addons: &Path, backup: &Path) -> io::Result<PathBuf> {
 }
 
 /// Moves `AddOns/<name>` into a new backup kept like a failed restore's,
-/// `.hophopquest-client-backup-<unix time>/<name>`; returns the backup.
+/// `.polestar-client-backup-<unix time>/<name>`; returns the backup.
 fn set_aside(addons: &Path, name: &str) -> io::Result<PathBuf> {
 	let kept = backup_path(addons);
 	fs::create_dir(&kept)?;
@@ -686,7 +686,7 @@ mod tests {
 	}
 
 	fn temp(name: &str) -> PathBuf {
-		let dir = std::env::temp_dir().join(format!("hophopquest-client-test-{name}-{}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("polestar-client-test-{name}-{}", std::process::id()));
 		let _ = fs::remove_dir_all(&dir);
 		fs::create_dir_all(&dir).unwrap();
 		dir
@@ -697,36 +697,36 @@ mod tests {
 		let staging = temp("link");
 		let mut out = io::Cursor::new(Vec::new());
 		let mut w = zip::ZipWriter::new(&mut out);
-		w.start_file("HopHopQuest/HopHopQuest.toc", zip::write::SimpleFileOptions::default()).unwrap();
-		w.write_all(b"## Author: HopHopQuest\n").unwrap();
-		w.add_symlink("HopHopQuest/escape", "../../../../.bashrc", zip::write::SimpleFileOptions::default()).unwrap();
+		w.start_file("Polestar/Polestar.toc", zip::write::SimpleFileOptions::default()).unwrap();
+		w.write_all(b"## Author: Polestar\n").unwrap();
+		w.add_symlink("Polestar/escape", "../../../../.bashrc", zip::write::SimpleFileOptions::default()).unwrap();
 		w.finish().unwrap();
 		let err = unpack(&out.into_inner(), &staging).unwrap_err();
 		assert!(err.contains("link"), "{err}");
-		assert!(!staging.join("HopHopQuest/escape").exists());
+		assert!(!staging.join("Polestar/escape").exists());
 		let _ = fs::remove_dir_all(&staging);
 	}
 
 	#[test]
-	fn hophopquest_update_replaces_its_folders_and_leaves_others() {
+	fn polestar_update_replaces_its_folders_and_leaves_others() {
 		let addons = temp("swap");
-		for (dir, author) in [("HopHopQuest", "HopHopQuest"), ("HopHopQuest_Guides_deDE", "HopHopQuest"), ("HopHopQuest_MyPack", "Someone"), ("HopHopQuest_Recorder", "HopHopQuest"), ("Questie", "Aero")] {
+		for (dir, author) in [("Polestar", "Polestar"), ("Polestar_Guides_deDE", "Polestar"), ("Polestar_MyPack", "Someone"), ("Polestar_Recorder", "Polestar"), ("Questie", "Aero")] {
 			fs::create_dir_all(addons.join(dir)).unwrap();
 			fs::write(addons.join(dir).join(format!("{dir}.toc")), format!("## Version: 0.1.0\n## Author: {author}\n")).unwrap();
 		}
 		let staging = fresh_dir(&addons, STAGING).unwrap();
-		let zip = zip_of(&[("HopHopQuest/HopHopQuest.toc", "## Version: 0.2.0\n## Author: HopHopQuest\n"), ("HopHopQuest/Core/Init.lua", ""), ("HopHopQuest_Nav/HopHopQuest_Nav.toc", "## Author: HopHopQuest\n"), ("README.txt", "hi")]);
+		let zip = zip_of(&[("Polestar/Polestar.toc", "## Version: 0.2.0\n## Author: Polestar\n"), ("Polestar/Core/Init.lua", ""), ("Polestar_Nav/Polestar_Nav.toc", "## Author: Polestar\n"), ("README.txt", "hi")]);
 		let folders = unpack(&zip, &staging).unwrap();
-		assert_eq!(folders, ["HopHopQuest", "HopHopQuest_Nav"]);
-		let product = product("hophopquest").unwrap();
+		assert_eq!(folders, ["Polestar", "Polestar_Nav"]);
+		let product = product("polestar").unwrap();
 		check(&staging, product, &folders).unwrap();
 		let obsolete: Vec<String> = installed_folders(&addons, product).into_iter().filter(|f| !folders.contains(f)).collect();
-		assert_eq!(obsolete, ["HopHopQuest_Guides_deDE"]);
+		assert_eq!(obsolete, ["Polestar_Guides_deDE"]);
 		swap(&addons, &staging, &folders, &obsolete).unwrap();
 		assert_eq!(installed_version(&addons, product).as_deref(), Some("0.2.0"));
-		assert!(addons.join("HopHopQuest_Nav").is_dir());
-		assert!(!addons.join("HopHopQuest_Guides_deDE").exists());
-		for keep in ["HopHopQuest_MyPack", "HopHopQuest_Recorder", "Questie"] {
+		assert!(addons.join("Polestar_Nav").is_dir());
+		assert!(!addons.join("Polestar_Guides_deDE").exists());
+		for keep in ["Polestar_MyPack", "Polestar_Recorder", "Questie"] {
 			assert!(addons.join(keep).is_dir(), "{keep} must stay");
 		}
 		assert!(!addons.join(BACKUP).exists());
@@ -740,32 +740,32 @@ mod tests {
 			fs::create_dir_all(addons.join(dir)).unwrap();
 			fs::write(addons.join(dir).join(format!("{dir}.toc")), body).unwrap();
 		};
-		toc("HopHopQuest", "## Version: 0.4.2\n## Author: HopHopQuest\n");
+		toc("Polestar", "## Version: 0.4.2\n## Author: Polestar\n");
 		// 0.4.2's region folders: no author line, titled after their tile.
-		for (dir, tile) in [("HopHopQuest_Nav_R0_6_6", "0:6,6"), ("HopHopQuest_Nav_R1_10_7", "1:10,7"), ("HopHopQuest_Nav_R2991_4_6", "2991:4,6"), ("HopHopQuest_Nav_R2991_5_7", "2991:5,7")] {
-			toc(dir, &format!("## Interface: 16001\n## Title: HopHopQuest Nav [{tile}]\n## Version: 0.4.2\n## LoadOnDemand: 1\n"));
+		for (dir, tile) in [("Polestar_Nav_R0_6_6", "0:6,6"), ("Polestar_Nav_R1_10_7", "1:10,7"), ("Polestar_Nav_R2991_4_6", "2991:4,6"), ("Polestar_Nav_R2991_5_7", "2991:5,7")] {
+			toc(dir, &format!("## Interface: 16001\n## Title: Polestar Nav [{tile}]\n## Version: 0.4.2\n## LoadOnDemand: 1\n"));
 		}
 		// A region-named folder that does carry the author line.
-		toc("HopHopQuest_Nav_R0_1_0", "## Title: Something\n## Author: HopHopQuest\n");
+		toc("Polestar_Nav_R0_1_0", "## Title: Something\n## Author: Polestar\n");
 		// A user's own folders: the name without the title, or the title without the name.
-		toc("HopHopQuest_Nav_R0_7_7", "## Title: My Nav Notes\n## Version: 1.0\n");
-		toc("HopHopQuest_Nav_R0_7", "## Title: HopHopQuest Nav [0:7]\n");
-		toc("HopHopQuest_Nav_R0_7_7_x", "## Title: HopHopQuest Nav [0:7,7]\n");
-		toc("HopHopQuest_Nav_Rx_7_7", "## Title: HopHopQuest Nav [x:7,7]\n");
+		toc("Polestar_Nav_R0_7_7", "## Title: My Nav Notes\n## Version: 1.0\n");
+		toc("Polestar_Nav_R0_7", "## Title: Polestar Nav [0:7]\n");
+		toc("Polestar_Nav_R0_7_7_x", "## Title: Polestar Nav [0:7,7]\n");
+		toc("Polestar_Nav_Rx_7_7", "## Title: Polestar Nav [x:7,7]\n");
 		let staging = fresh_dir(&addons, STAGING).unwrap();
 		// The new release still ships one of the region folders: replaced, not cleared.
-		let zip = zip_of(&[("HopHopQuest/HopHopQuest.toc", "## Version: 0.4.2.1\n## Author: HopHopQuest\n"), ("HopHopQuest_Nav_R2991_5_7/HopHopQuest_Nav_R2991_5_7.toc", "## Title: HopHopQuest Nav [2991:5,7]\n## Author: HopHopQuest\n")]);
+		let zip = zip_of(&[("Polestar/Polestar.toc", "## Version: 0.4.2.1\n## Author: Polestar\n"), ("Polestar_Nav_R2991_5_7/Polestar_Nav_R2991_5_7.toc", "## Title: Polestar Nav [2991:5,7]\n## Author: Polestar\n")]);
 		let folders = unpack(&zip, &staging).unwrap();
-		let product = product("hophopquest").unwrap();
+		let product = product("polestar").unwrap();
 		check(&staging, product, &folders).unwrap();
 		let obsolete: Vec<String> = installed_folders(&addons, product).into_iter().filter(|f| !folders.contains(f)).collect();
-		assert_eq!(obsolete, ["HopHopQuest_Nav_R0_1_0", "HopHopQuest_Nav_R0_6_6", "HopHopQuest_Nav_R1_10_7", "HopHopQuest_Nav_R2991_4_6"]);
+		assert_eq!(obsolete, ["Polestar_Nav_R0_1_0", "Polestar_Nav_R0_6_6", "Polestar_Nav_R1_10_7", "Polestar_Nav_R2991_4_6"]);
 		swap(&addons, &staging, &folders, &obsolete).unwrap();
 		for gone in &obsolete {
 			assert!(!addons.join(gone).exists(), "{gone} must be cleared");
 		}
-		assert_eq!(toc_field(&addons.join("HopHopQuest_Nav_R2991_5_7"), "Author").as_deref(), Some("HopHopQuest"));
-		for keep in ["HopHopQuest_Nav_R0_7_7", "HopHopQuest_Nav_R0_7", "HopHopQuest_Nav_R0_7_7_x", "HopHopQuest_Nav_Rx_7_7"] {
+		assert_eq!(toc_field(&addons.join("Polestar_Nav_R2991_5_7"), "Author").as_deref(), Some("Polestar"));
+		for keep in ["Polestar_Nav_R0_7_7", "Polestar_Nav_R0_7", "Polestar_Nav_R0_7_7_x", "Polestar_Nav_Rx_7_7"] {
 			assert!(addons.join(keep).is_dir(), "{keep} must stay");
 		}
 		let _ = fs::remove_dir_all(&addons);
@@ -779,23 +779,23 @@ mod tests {
 			fs::write(addons.join(dir).join(format!("{dir}.toc")), format!("## Version: 0.4.2.2\n## Author: {author}\n")).unwrap();
 		};
 		// A 0.4.2.2 install, plus a 0.4.3 preview's Atlas folders (their TOCs name the skin's author).
-		toc("HopHopQuest", "HopHopQuest");
-		toc("HopHopQuest_Guides_Alliance", "HopHopQuest");
+		toc("Polestar", "Polestar");
+		toc("Polestar_Guides_Alliance", "Polestar");
 		for name in FOLDED {
-			toc(name, if name.ends_with("_Atlas") { "TTik3r" } else { "HopHopQuest" });
+			toc(name, if name.ends_with("_Atlas") { "TTik3r" } else { "Polestar" });
 		}
 		// A folded folder whose .toc is gone still goes.
-		fs::remove_file(addons.join("HopHopQuest_Looks").join("HopHopQuest_Looks.toc")).unwrap();
+		fs::remove_file(addons.join("Polestar_Looks").join("Polestar_Looks.toc")).unwrap();
 		let staging = fresh_dir(&addons, STAGING).unwrap();
 		let zip = zip_of(&[
-			("HopHopQuest/HopHopQuest.toc", "## Version: 0.4.3\n## Author: HopHopQuest\n"),
-			("HopHopQuest/Core/Init.lua", ""),
-			("HopHopQuest_Guides_Alliance/HopHopQuest_Guides_Alliance.toc", "## Author: HopHopQuest\n"),
-			("HopHopQuest_Guides_Horde/HopHopQuest_Guides_Horde.toc", "## Author: HopHopQuest\n"),
-			("HopHopQuest_Skins/HopHopQuest_Skins.toc", "## Author: HopHopQuest\n"),
+			("Polestar/Polestar.toc", "## Version: 0.4.3\n## Author: Polestar\n"),
+			("Polestar/Core/Init.lua", ""),
+			("Polestar_Guides_Alliance/Polestar_Guides_Alliance.toc", "## Author: Polestar\n"),
+			("Polestar_Guides_Horde/Polestar_Guides_Horde.toc", "## Author: Polestar\n"),
+			("Polestar_Skins/Polestar_Skins.toc", "## Author: Polestar\n"),
 		]);
 		let folders = unpack(&zip, &staging).unwrap();
-		let product = product("hophopquest").unwrap();
+		let product = product("polestar").unwrap();
 		check(&staging, product, &folders).unwrap();
 		let obsolete: Vec<String> = installed_folders(&addons, product).into_iter().filter(|f| !folders.contains(f)).collect();
 		let mut folded: Vec<String> = FOLDED.iter().map(|s| s.to_string()).collect();
@@ -806,28 +806,28 @@ mod tests {
 			assert!(!addons.join(gone).exists(), "{gone} must be cleared");
 		}
 		assert_eq!(installed_version(&addons, product).as_deref(), Some("0.4.3"));
-		assert!(addons.join("HopHopQuest_Skins").is_dir());
+		assert!(addons.join("Polestar_Skins").is_dir());
 		let _ = fs::remove_dir_all(&addons);
 	}
 
 	#[test]
 	fn skins_and_layouts_by_others_stay_whatever_their_author_3818() {
 		let addons = temp("skins");
-		for dir in ["HopHopQuest", "HopHopQuest_Skin_Example", "HopHopQuest_Skin_Joes", "HopHopQuest_Layout_Joes", "HopHopQuest_skin_Ann"] {
+		for dir in ["Polestar", "Polestar_Skin_Example", "Polestar_Skin_Joes", "Polestar_Layout_Joes", "Polestar_skin_Ann"] {
 			fs::create_dir_all(addons.join(dir)).unwrap();
-			fs::write(addons.join(dir).join(format!("{dir}.toc")), "## Version: 0.4.2.2\n## Author: HopHopQuest\n").unwrap();
+			fs::write(addons.join(dir).join(format!("{dir}.toc")), "## Version: 0.4.2.2\n## Author: Polestar\n").unwrap();
 		}
-		fs::create_dir_all(addons.join("HopHopQuest/Core")).unwrap();
-		fs::write(addons.join("HopHopQuest/Core/Init.lua"), "").unwrap();
-		let product = product("hophopquest").unwrap();
-		// Not HopHopQuest's: neither an update nor an uninstall touches them.
-		assert_eq!(installed_folders(&addons, product), ["HopHopQuest"]);
+		fs::create_dir_all(addons.join("Polestar/Core")).unwrap();
+		fs::write(addons.join("Polestar/Core/Init.lua"), "").unwrap();
+		let product = product("polestar").unwrap();
+		// Not Polestar's: neither an update nor an uninstall touches them.
+		assert_eq!(installed_folders(&addons, product), ["Polestar"]);
 		let staging = fresh_dir(&addons, STAGING).unwrap();
-		let folders = unpack(&zip_of(&[("HopHopQuest/HopHopQuest.toc", "## Version: 0.4.3\n## Author: HopHopQuest\n")]), &staging).unwrap();
+		let folders = unpack(&zip_of(&[("Polestar/Polestar.toc", "## Version: 0.4.3\n## Author: Polestar\n")]), &staging).unwrap();
 		let obsolete: Vec<String> = installed_folders(&addons, product).into_iter().filter(|f| !folders.contains(f)).collect();
 		assert!(obsolete.is_empty(), "{obsolete:?}");
 		swap(&addons, &staging, &folders, &obsolete).unwrap();
-		for keep in ["HopHopQuest_Skin_Example", "HopHopQuest_Skin_Joes", "HopHopQuest_Layout_Joes", "HopHopQuest_skin_Ann"] {
+		for keep in ["Polestar_Skin_Example", "Polestar_Skin_Joes", "Polestar_Layout_Joes", "Polestar_skin_Ann"] {
 			assert!(addons.join(keep).is_dir(), "{keep} must stay");
 		}
 		let _ = fs::remove_dir_all(&addons);
@@ -847,7 +847,7 @@ mod tests {
 		let staging = fresh_dir(&dir, STAGING).unwrap();
 		assert!(unpack(&zip_of(&[("../evil/x.lua", "x")]), &staging).is_err());
 		let staging = fresh_dir(&dir, STAGING).unwrap();
-		let folders = unpack(&zip_of(&[("HopHopQuest_Recorder/HopHopQuest_Recorder.toc", "x"), ("Questie/Questie.toc", "x")]), &staging).unwrap();
+		let folders = unpack(&zip_of(&[("Polestar_Recorder/Polestar_Recorder.toc", "x"), ("Questie/Questie.toc", "x")]), &staging).unwrap();
 		assert!(check(&staging, product("recorder").unwrap(), &folders).is_err());
 		let _ = fs::remove_dir_all(&dir);
 	}
@@ -857,45 +857,45 @@ mod tests {
 		for name in ["COM1.lua", "nul.lua", "Lpt¹.txt", "CON", "conin$.lua", "CONOUT$.x.y", "a.lua:hidden.lua", "x.lua.", "x.lua ", "a\nb.lua", "AUX.tar.gz", "com².lua", "lpt³"] {
 			assert!(!safe_component(name), "{name:?} must be refused");
 		}
-		for name in ["HopHopQuest.lua", "COM10.lua", "CONSOLE.lua", "comet.lua", "LPT.lua", "Nullable.lua", "COM0.lua", "lpt0", "x.nul.lua"] {
+		for name in ["Polestar.lua", "COM10.lua", "CONSOLE.lua", "comet.lua", "LPT.lua", "Nullable.lua", "COM0.lua", "lpt0", "x.nul.lua"] {
 			assert!(safe_component(name), "{name:?} is fine");
 		}
 		let dir = temp("winnames");
 		let staging = fresh_dir(&dir, STAGING).unwrap();
-		assert!(unpack(&zip_of(&[("HopHopQuest/HopHopQuest.toc", "x"), ("HopHopQuest/COM1.lua", "x")]), &staging).is_err());
+		assert!(unpack(&zip_of(&[("Polestar/Polestar.toc", "x"), ("Polestar/COM1.lua", "x")]), &staging).is_err());
 		let _ = fs::remove_dir_all(&dir);
 	}
 
 	#[test]
 	fn a_backup_left_by_a_failed_restore_is_kept() {
 		let addons = temp("keep");
-		fs::create_dir_all(addons.join(BACKUP).join("HopHopQuest")).unwrap();
-		fs::write(addons.join(BACKUP).join("HopHopQuest").join("HopHopQuest.toc"), "x").unwrap();
+		fs::create_dir_all(addons.join(BACKUP).join("Polestar")).unwrap();
+		fs::write(addons.join(BACKUP).join("Polestar").join("Polestar.toc"), "x").unwrap();
 		let staging = fresh_dir(&addons, STAGING).unwrap();
 		swap(&addons, &staging, &[], &[]).unwrap();
 		let kept: Vec<_> = fs::read_dir(&addons).unwrap().filter_map(|e| e.ok()).map(|e| e.file_name().into_string().unwrap()).filter(|n| n.starts_with(&format!("{BACKUP}-"))).collect();
 		assert_eq!(kept.len(), 1, "the old backup moved aside: {kept:?}");
-		assert!(addons.join(&kept[0]).join("HopHopQuest").join("HopHopQuest.toc").is_file());
+		assert!(addons.join(&kept[0]).join("Polestar").join("Polestar.toc").is_file());
 		let _ = fs::remove_dir_all(&addons);
 	}
 
-	/// A folder named HopHopQuest that isn't HopHopQuest, as another addon left one in AddOns: its .toc names
-	/// HopHopQuest's saved data and a version ahead of HopHopQuest's, and it runs no code.
-	const FOREIGN_TOC: &str = "## Interface: 16001, 16002\n## Title: Another Addon (saved guide progress)\n## Notes: Keeps the guide progress saved by earlier versions loading. Runs no code.\n## Author: Another Addon\n## X-Publisher: Someone Else\n## Version: 0.9.9.4\n## X-License: GPL-3.0-only\n## SavedVariables: HopHopQuestDB\n## SavedVariablesPerCharacter: HopHopQuestCharDB\n## X-Another-StandIn: 1\n\nStandIn.lua\n";
+	/// A folder named Polestar that isn't Polestar, as another addon left one in AddOns: its .toc names
+	/// Polestar's saved data and a version ahead of Polestar's, and it runs no code.
+	const FOREIGN_TOC: &str = "## Interface: 16001, 16002\n## Title: Another Addon (saved guide progress)\n## Notes: Keeps the guide progress saved by earlier versions loading. Runs no code.\n## Author: Another Addon\n## X-Publisher: Someone Else\n## Version: 0.9.9.4\n## X-License: GPL-3.0-only\n## SavedVariables: PolestarDB\n## SavedVariablesPerCharacter: PolestarCharDB\n## X-Another-StandIn: 1\n\nStandIn.lua\n";
 
-	fn foreign_hophopquest(addons: &Path) {
-		let dir = addons.join("HopHopQuest");
+	fn foreign_polestar(addons: &Path) {
+		let dir = addons.join("Polestar");
 		fs::create_dir_all(&dir).unwrap();
-		fs::write(dir.join("HopHopQuest.toc"), FOREIGN_TOC).unwrap();
+		fs::write(dir.join("Polestar.toc"), FOREIGN_TOC).unwrap();
 		fs::write(dir.join("StandIn.lua"), "-- Runs no code: keeps the saved data loading.\n").unwrap();
 		fs::write(dir.join("README.md"), "# Another Addon (saved guide progress)\n").unwrap();
 	}
 
-	/// A HopHopQuest release's zip, cut down: the main folder's .toc as releases write it, the file every
+	/// A Polestar release's zip, cut down: the main folder's .toc as releases write it, the file every
 	/// release ships and one more folder.
-	fn hophopquest_zip(version: &str) -> Vec<u8> {
-		let toc = format!("## Interface: 16001\n## Title: HopHopQuest\n## Author: HopHopQuest\n## X-License: GPL-3.0-only\n## X-Website: https://github.com/fitzforge/polestar\n## Version: {version}\n## SavedVariables: HopHopQuestDB, HopHopQuestLanguage, HopHopQuestFlightsDB\n## SavedVariablesPerCharacter: HopHopQuestCharDB\n\nCore\\Core.xml\n");
-		zip_of(&[("HopHopQuest/HopHopQuest.toc", &toc), ("HopHopQuest/Core/Core.xml", "<Ui/>"), ("HopHopQuest/Core/Init.lua", "local _, HopHopQuest = ...\n"), ("HopHopQuest_Guides/HopHopQuest_Guides.toc", "## Author: HopHopQuest\n")])
+	fn polestar_zip(version: &str) -> Vec<u8> {
+		let toc = format!("## Interface: 16001\n## Title: Polestar\n## Author: Polestar\n## X-License: GPL-3.0-only\n## X-Website: https://github.com/fitzforge/polestar\n## Version: {version}\n## SavedVariables: PolestarDB, PolestarLanguage, PolestarFlightsDB\n## SavedVariablesPerCharacter: PolestarCharDB\n\nCore\\Core.xml\n");
+		zip_of(&[("Polestar/Polestar.toc", &toc), ("Polestar/Core/Core.xml", "<Ui/>"), ("Polestar/Core/Init.lua", "local _, Polestar = ...\n"), ("Polestar_Guides/Polestar_Guides.toc", "## Author: Polestar\n")])
 	}
 
 	fn kept_backups(addons: &Path) -> Vec<String> {
@@ -904,29 +904,29 @@ mod tests {
 
 	/// What the Addons page says, from what is on disk, with `latest` published.
 	fn status_of(addons: &Path, latest: &str) -> &'static str {
-		let product = product("hophopquest").unwrap();
+		let product = product("polestar").unwrap();
 		crate::manager::status(true, foreign(addons, product), true, Some(latest), installed_version(addons, product).as_deref())
 	}
 
 	#[test]
-	fn a_folder_named_hophopquest_that_isnt_hophopquest_is_not_taken_for_it() {
+	fn a_folder_named_polestar_that_isnt_polestar_is_not_taken_for_it() {
 		let addons = temp("foreign");
-		foreign_hophopquest(&addons);
-		let product = product("hophopquest").unwrap();
+		foreign_polestar(&addons);
+		let product = product("polestar").unwrap();
 		assert!(foreign(&addons, product));
-		// Its 0.9.9.4 is not HopHopQuest's version: not "up to date", Replace is offered.
+		// Its 0.9.9.4 is not Polestar's version: not "up to date", Replace is offered.
 		assert_eq!(installed_version(&addons, product), None);
 		assert_eq!(status_of(&addons, "0.4.4.2"), "foreign");
-		// Neither HopHopQuest's update nor its uninstall counts it among HopHopQuest's folders.
+		// Neither Polestar's update nor its uninstall counts it among Polestar's folders.
 		assert!(installed_folders(&addons, product).is_empty());
 		assert!(uninstall(product, &addons).unwrap().is_empty());
-		assert_eq!(fs::read_to_string(addons.join("HopHopQuest/HopHopQuest.toc")).unwrap(), FOREIGN_TOC);
-		// HopHopQuest's author line alone (a .toc copied over) is not enough, nor is the file without it.
-		fs::write(addons.join("HopHopQuest/HopHopQuest.toc"), "## Title: HopHopQuest\n## Author: HopHopQuest\n## Version: 0.9.9.4\n").unwrap();
+		assert_eq!(fs::read_to_string(addons.join("Polestar/Polestar.toc")).unwrap(), FOREIGN_TOC);
+		// Polestar's author line alone (a .toc copied over) is not enough, nor is the file without it.
+		fs::write(addons.join("Polestar/Polestar.toc"), "## Title: Polestar\n## Author: Polestar\n## Version: 0.9.9.4\n").unwrap();
 		assert!(foreign(&addons, product));
-		fs::create_dir_all(addons.join("HopHopQuest/Core")).unwrap();
-		fs::write(addons.join("HopHopQuest/Core/Init.lua"), "").unwrap();
-		fs::write(addons.join("HopHopQuest/HopHopQuest.toc"), FOREIGN_TOC).unwrap();
+		fs::create_dir_all(addons.join("Polestar/Core")).unwrap();
+		fs::write(addons.join("Polestar/Core/Init.lua"), "").unwrap();
+		fs::write(addons.join("Polestar/Polestar.toc"), FOREIGN_TOC).unwrap();
 		assert!(foreign(&addons, product));
 		// The other products have no such check.
 		assert!(!foreign(&addons, super::product("recorder").unwrap()));
@@ -934,23 +934,23 @@ mod tests {
 	}
 
 	#[test]
-	fn replacing_a_foreign_hophopquest_folder_installs_hophopquest_and_keeps_the_folder_in_a_backup() {
+	fn replacing_a_foreign_polestar_folder_installs_polestar_and_keeps_the_folder_in_a_backup() {
 		let root = temp("replace");
 		let addons = root.join("Interface/AddOns");
 		let saved = root.join("WTF/Account/ACCOUNT/SavedVariables");
 		fs::create_dir_all(&saved).unwrap();
-		fs::write(saved.join("HopHopQuest.lua"), "HopHopQuestDB = { old = true }\n").unwrap();
-		foreign_hophopquest(&addons);
+		fs::write(saved.join("Polestar.lua"), "PolestarDB = { old = true }\n").unwrap();
+		foreign_polestar(&addons);
 		fs::create_dir_all(addons.join("Questie")).unwrap();
 		fs::write(addons.join("Questie/Questie.toc"), "## Author: Aero\n").unwrap();
-		let product = product("hophopquest").unwrap();
+		let product = product("polestar").unwrap();
 		// A download that fails its checks changes nothing, the foreign folder included.
-		assert!(install_zip(&zip_of(&[("HopHopQuest_Guides/HopHopQuest_Guides.toc", "## Author: HopHopQuest\n")]), product, &addons).is_err());
-		assert_eq!(fs::read_to_string(addons.join("HopHopQuest/HopHopQuest.toc")).unwrap(), FOREIGN_TOC);
+		assert!(install_zip(&zip_of(&[("Polestar_Guides/Polestar_Guides.toc", "## Author: Polestar\n")]), product, &addons).is_err());
+		assert_eq!(fs::read_to_string(addons.join("Polestar/Polestar.toc")).unwrap(), FOREIGN_TOC);
 		assert!(kept_backups(&addons).is_empty());
 
-		let (folders, set_aside) = install_zip(&hophopquest_zip("0.4.4.2"), product, &addons).unwrap();
-		assert_eq!(folders, ["HopHopQuest", "HopHopQuest_Guides"]);
+		let (folders, set_aside) = install_zip(&polestar_zip("0.4.4.2"), product, &addons).unwrap();
+		assert_eq!(folders, ["Polestar", "Polestar_Guides"]);
 		assert!(!foreign(&addons, product));
 		assert_eq!(installed_version(&addons, product).as_deref(), Some("0.4.4.2"));
 		assert_eq!(status_of(&addons, "0.4.4.2"), "upToDate");
@@ -958,16 +958,16 @@ mod tests {
 		let kept = kept_backups(&addons);
 		assert_eq!(kept.len(), 1, "{kept:?}");
 		assert_eq!(set_aside.as_deref(), Some(addons.join(&kept[0]).as_path()));
-		let backed = addons.join(&kept[0]).join("HopHopQuest");
-		assert_eq!(fs::read_to_string(backed.join("HopHopQuest.toc")).unwrap(), FOREIGN_TOC);
+		let backed = addons.join(&kept[0]).join("Polestar");
+		assert_eq!(fs::read_to_string(backed.join("Polestar.toc")).unwrap(), FOREIGN_TOC);
 		assert!(backed.join("StandIn.lua").is_file() && backed.join("README.md").is_file());
 		// Other addons and the saved data are not touched.
 		assert!(addons.join("Questie/Questie.toc").is_file());
-		assert_eq!(fs::read_to_string(saved.join("HopHopQuest.lua")).unwrap(), "HopHopQuestDB = { old = true }\n");
+		assert_eq!(fs::read_to_string(saved.join("Polestar.lua")).unwrap(), "PolestarDB = { old = true }\n");
 		assert!(!addons.join(STAGING).exists() && !addons.join(BACKUP).exists());
 
-		// The next update replaces HopHopQuest as before, with no new backup.
-		let again = install_zip(&hophopquest_zip("0.4.5"), product, &addons).unwrap();
+		// The next update replaces Polestar as before, with no new backup.
+		let again = install_zip(&polestar_zip("0.4.5"), product, &addons).unwrap();
 		assert_eq!(again.1, None);
 		assert_eq!(installed_version(&addons, product).as_deref(), Some("0.4.5"));
 		assert_eq!(kept_backups(&addons), kept);
@@ -975,36 +975,36 @@ mod tests {
 	}
 
 	#[test]
-	fn hophopquest_old_and_new_and_a_git_checkout_are_hophopquest() {
-		let product = product("hophopquest").unwrap();
+	fn polestar_old_and_new_and_a_git_checkout_are_polestar() {
+		let product = product("polestar").unwrap();
 		// 0.1.0 as it was released: no X-Website line yet.
 		let old = temp("genuine-old");
-		fs::create_dir_all(old.join("HopHopQuest/Core")).unwrap();
-		fs::write(old.join("HopHopQuest/HopHopQuest.toc"), "## Interface: 11508\n## Title: HopHopQuest\n## Author: HopHopQuest\n## Version: 0.1.0\n").unwrap();
-		fs::write(old.join("HopHopQuest/Core/Init.lua"), "").unwrap();
+		fs::create_dir_all(old.join("Polestar/Core")).unwrap();
+		fs::write(old.join("Polestar/Polestar.toc"), "## Interface: 11508\n## Title: Polestar\n## Author: Polestar\n## Version: 0.1.0\n").unwrap();
+		fs::write(old.join("Polestar/Core/Init.lua"), "").unwrap();
 		assert!(!foreign(&old, product));
 		assert_eq!(installed_version(&old, product).as_deref(), Some("0.1.0"));
-		assert_eq!(installed_folders(&old, product), ["HopHopQuest"]);
+		assert_eq!(installed_folders(&old, product), ["Polestar"]);
 		assert_eq!(status_of(&old, "0.4.4.2"), "update");
 		let _ = fs::remove_dir_all(&old);
 
 		let new = temp("genuine-new");
-		assert_eq!(install_zip(&hophopquest_zip("0.4.4.2"), product, &new).unwrap().1, None);
+		assert_eq!(install_zip(&polestar_zip("0.4.4.2"), product, &new).unwrap().1, None);
 		assert_eq!(status_of(&new, "0.4.4.2"), "upToDate");
 		let _ = fs::remove_dir_all(&new);
 
 		// This repository's own addon folder, as a developer's AddOns links it.
 		let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../addon");
-		let version = toc_version(&checkout.join("HopHopQuest")).expect("the checkout's HopHopQuest.toc has a version");
+		let version = toc_version(&checkout.join("Polestar")).expect("the checkout's Polestar.toc has a version");
 		assert!(!foreign(&checkout, product));
 		assert_eq!(installed_version(&checkout, product), Some(version.clone()));
 		#[cfg(unix)]
 		{
 			let linked = temp("genuine-link");
-			std::os::unix::fs::symlink(checkout.join("HopHopQuest").canonicalize().unwrap(), linked.join("HopHopQuest")).unwrap();
+			std::os::unix::fs::symlink(checkout.join("Polestar").canonicalize().unwrap(), linked.join("Polestar")).unwrap();
 			assert!(!foreign(&linked, product));
 			assert_eq!(installed_version(&linked, product), Some(version));
-			assert_eq!(installed_folders(&linked, product), ["HopHopQuest"]);
+			assert_eq!(installed_folders(&linked, product), ["Polestar"]);
 			let _ = fs::remove_dir_all(&linked);
 		}
 	}
@@ -1014,7 +1014,7 @@ mod tests {
 		assert!(newer("0.3.10", "0.3.9"));
 		assert!(newer("1.0.0", "1.0.0-beta"));
 		assert!(!newer("0.3.0", "0.3.0"));
-		assert!(hophopquest_tag("v0.2.6") && !hophopquest_tag("vendor") && !hophopquest_tag("forge-v1"));
+		assert!(polestar_tag("v0.2.6") && !polestar_tag("vendor") && !polestar_tag("forge-v1"));
 	}
 
 	/// The real thing against GitHub: every product's newest release is
@@ -1025,7 +1025,7 @@ mod tests {
 	fn live_github_install_and_uninstall() {
 		let _ = rustls::crypto::ring::default_provider().install_default();
 		let addons = temp("live").join("AddOns");
-		let http = reqwest::Client::builder().user_agent("HopHopQuestClient-test").build().unwrap();
+		let http = reqwest::Client::builder().user_agent("PolestarClient-test").build().unwrap();
 		tauri::async_runtime::block_on(async {
 			let releases = releases(&http, false).await.unwrap();
 			for product in &PRODUCTS {

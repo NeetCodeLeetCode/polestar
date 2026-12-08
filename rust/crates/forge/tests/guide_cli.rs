@@ -70,13 +70,13 @@ fn compile_output_is_byte_identical_across_runs_and_skips_drafts() {
 		ta.keys().collect::<Vec<_>>(),
 		[
 			"HopHopQuest_Guides/Guides.lua",
+			"HopHopQuest_Guides/HopHopQuest_Guides.toc",
 			"HopHopQuest_Guides/LICENSE-DATA.txt",
 			"HopHopQuest_Guides/MapFrames.lua",
 			"HopHopQuest_Guides/Pack.lua",
-			"HopHopQuest_Guides/HopHopQuest_Guides.toc",
 			"HopHopQuest_Guides_Alliance/Guides.lua",
-			"HopHopQuest_Guides_Alliance/LICENSE-DATA.txt",
 			"HopHopQuest_Guides_Alliance/HopHopQuest_Guides_Alliance.toc",
+			"HopHopQuest_Guides_Alliance/LICENSE-DATA.txt",
 		]
 	);
 	// The Alliance guides are in the Alliance part (format 8).

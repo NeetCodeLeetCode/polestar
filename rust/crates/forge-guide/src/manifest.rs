@@ -66,7 +66,9 @@ fn has_control(s: &str) -> bool {
 
 /// OUR_FOLDER_RE: /^hophopquest($|_)/i
 fn is_our_folder(s: &str) -> bool {
-	s.len() >= 8 && s.as_bytes()[..8].eq_ignore_ascii_case(b"hophopquest") && (s.len() == 8 || s.as_bytes()[8] == b'_')
+	const NAME: &[u8] = b"hophopquest";
+	let n = NAME.len();
+	s.len() >= n && s.as_bytes()[..n].eq_ignore_ascii_case(NAME) && (s.len() == n || s.as_bytes()[n] == b'_')
 }
 
 /// 1-based line of `"key":` in the JSON text, else 1.

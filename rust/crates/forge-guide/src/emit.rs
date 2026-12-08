@@ -1353,7 +1353,7 @@ pub fn emit_license(meta: &V, legs: bool) -> String {
 	sources.sort_by(|a, b| locale_compare(&or_empty(&a.get("name")), &or_empty(&b.get("name"))));
 	let mut out: Vec<String> = [
 		"HopHopQuest guide data: third-party notices",
-		"========================================",
+		"===========================================",
 		"",
 		"The guides in this folder were written for HopHopQuest. Quest titles, names and",
 		"coordinates in them were filled in from the reference data sources below.",

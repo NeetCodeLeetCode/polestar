@@ -38,7 +38,7 @@
 			"quests": 9,
 			"notShipped": 0
 		},
-		"bytes": 2792
+		"bytes": 2798
 	},
 	"racials": {
 		"1": [
@@ -133,6 +133,6 @@
 		},
 		"rejected": 4
 	},
-	"specDataBytes": 20482,
+	"specDataBytes": 20716,
 	"gaps": []
 }

@@ -216,9 +216,9 @@
 		1453
 	],
 	"files": {
-		"quests.json": 115374,
-		"npcs.json": 119667,
-		"objects.json": 240559,
+		"quests.json": 115383,
+		"npcs.json": 119673,
+		"objects.json": 240562,
 		"items.json": 58592,
 		"zones.json": 4786,
 		"map-frames.json": 12533,
@@ -228,7 +228,7 @@
 		"spawnz.json": 502390,
 		"moves.json": 13516,
 		"training.json": 91048,
-		"mechanics.json": 2587,
+		"mechanics.json": 2593,
 		"trainers.json": 4186
 	},
 	"warnings": [

@@ -28,11 +28,25 @@ function exportTree(repo, { ref, dir }) {
 	return out;
 }
 
+// The author of the commits this tool makes when Git has no identity (a CI runner): a neutral one, never a person's.
+function identity(repo) {
+	const set = (key) => {
+		try {
+			return git(repo, ['config', '--get', key]) !== '';
+		} catch {
+			return false;
+		}
+	};
+	if (set('user.name') && set('user.email')) return {};
+	const who = { name: 'rename tool', email: 'noreply@example.invalid' };
+	return { GIT_AUTHOR_NAME: who.name, GIT_AUTHOR_EMAIL: who.email, GIT_COMMITTER_NAME: who.name, GIT_COMMITTER_EMAIL: who.email };
+}
+
 // Commit a folder as a tree, with no checkout and no change to the real index. Returns the commit id.
 function commitFolder(repo, folder, parent, message) {
 	const gitDir = path.resolve(repo, git(repo, ['rev-parse', '--git-dir']));
 	const index = path.join(tempDir('index'), 'index');
-	const env = { ...process.env, GIT_DIR: gitDir, GIT_WORK_TREE: folder, GIT_INDEX_FILE: index };
+	const env = { ...process.env, ...identity(repo), GIT_DIR: gitDir, GIT_WORK_TREE: folder, GIT_INDEX_FILE: index };
 	const run = (args) => execFileSync('git', ['-c', 'core.autocrlf=false', ...args], { cwd: folder, env, encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
 	run(['add', '-A', '-f', '.']);
 	const tree = run(['write-tree']);
@@ -72,7 +86,7 @@ function mirror(repo, { branch, ref, dir, init = false, label, map }) {
 function link(repo, { branch }) {
 	if (!branchTip(repo, branch)) throw new Error(`branch ${branch} does not exist`);
 	if (git(repo, ['status', '--porcelain'])) throw new Error('the work tree is not clean');
-	git(repo, ['merge', '-s', 'ours', '--no-ff', '--allow-unrelated-histories', '-m', `Link the renamed upstream mirror ${branch}`, branch]);
+	git(repo, ['merge', '-s', 'ours', '--no-ff', '--allow-unrelated-histories', '-m', `Link the renamed upstream mirror ${branch}`, branch], { env: { ...process.env, ...identity(repo) } });
 	return { head: git(repo, ['rev-parse', 'HEAD']) };
 }
 

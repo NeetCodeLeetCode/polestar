@@ -693,7 +693,7 @@ fn data_file(kind: &str, records: &BTreeMap<i64, Rec>, comment: &str) -> String 
 fn license_text(meta: &V) -> String {
 	let mut out: Vec<String> = [
 		"HopHopQuest quest database: third-party notices",
-		"============================================",
+		"===============================================",
 		"",
 		"The data in this folder was generated for HopHopQuest from the reference data",
 		"sources below (quest, NPC, object and item facts, spawn positions, map frames).",

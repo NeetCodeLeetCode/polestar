@@ -166,7 +166,7 @@ test('end to end: the new pack lints clean, playtests and packs from its own fol
 	assert.match(play.stdout, /ok {2}ann-routes\/example/);
 	const pack = cli.forge(['release', 'pack'], { cwd: dir });
 	assert.equal(pack.status, 0, pack.stdout + pack.stderr);
-	assert.ok(fs.existsSync(path.join(dir, 'dist', 'PolestarPack_AnnsRoutes-0.1.0.zip')));
+	assert.ok(fs.existsSync(path.join(dir, 'dist', 'HopHopQuestPack_AnnsRoutes-0.1.0.zip')));
 });
 
 test('the default author is git config user.name, read from where new runs', () => {

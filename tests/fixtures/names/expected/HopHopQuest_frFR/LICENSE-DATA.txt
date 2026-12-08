@@ -1,5 +1,5 @@
 HopHopQuest names (frFR): third-party notices
-==========================================
+=============================================
 
 The names in this folder (quests, NPCs, objects, items, instances, dungeon
 encounters, factions, flight points and some quest objectives) are the game's
@@ -12,7 +12,7 @@ DingDB, the game database of Ding! by Yendi (@moust4ki)
 URL: https://example.invalid/ding
 Version: v0.0.0, commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 File: Ding/DB/CREDITS.md (sha256 0ad201a201c7865eea15709ee0b4e122f05220e61ea4bdeebf0d7ebf276c76c2)
-File: Ding/DB/Locales/frFR.lua (sha256 662137b75fb87da1c6e4d7e41ac968f5ae12fccc529d5b7ac252f8609ada1180)
+File: Ding/DB/Locales/frFR.lua (sha256 6bf4132e5302b888d9f53a5bbc92b89d855e302a9b8ea5f76018137b9f5e3c10)
 License: GPL-3.0 (Copyright Yendi), used in HopHopQuest with his permission
 (THIRD_PARTY.md in the HopHopQuest repository).
 Names taken: 2 quests, 2 NPCs, 1 object, 2 items.

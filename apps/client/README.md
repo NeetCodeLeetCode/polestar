@@ -1,9 +1,9 @@
 # Polestar Client
 
-A small desktop app for Windows, macOS and Linux that keeps HopHopQuest's
+A small desktop app for Windows, macOS and Linux that keeps Polestar's
 addons for World of Warcraft: Forever installed and up to date, and takes
-part in HopHopQuest's crowd recording program: it uploads what the HopHopQuest
-Recorder writes so HopHopQuest's guides and data get better (on by default; one
+part in Polestar's crowd recording program: it uploads what the Polestar
+Recorder writes so Polestar's guides and data get better (on by default; one
 click stops it), and it shows exactly what it sends.
 
 [docs/RECORDING.md](../../docs/RECORDING.md) is the contract the recording
@@ -32,13 +32,13 @@ the upload API, and the public list of what is never collected.
   `everShared` without `consent` in `settings.json`), nor while any account's
   Recorder file says `/psrec off` (`optout`), nor while a file can't be read
   (its opt-out is unknown). With sharing off, the Recording section's "Help
-  improve HopHopQuest's guides" page (what is shared, what never is) offers
+  improve Polestar's guides" page (what is shared, what never is) offers
   "Start sharing" again.
 - **Explorer mode** (Settings). The Recorder's explorer mode (more about the
   game world in Forever's new zones and dungeons, docs/RECORDING.md) is on
   unless the player turns it off here. Until the switch is used the client
   writes no flag and the Recorder decides; from then on Ack.lua carries
-  `HopHopQuestRecorderExplore = true|false`, which the Recorder reads at login
+  `PolestarRecorderExplore = true|false`, which the Recorder reads at login
   or /reload. What we send's "Never sent" tab says what explorer mode adds.
 - **Connecting** (`net.rs`). Requests go out the normal way: the system's
   DNS, certificate checks and proxy. Only requests to the recording server
@@ -77,11 +77,11 @@ the upload API, and the public list of what is never collected.
   the new client in place of the old one while the old one keeps running in
   the tray. Starting the client then quits the old copy and starts the new
   one, instead of bringing the old window back (`src-tauri/src/relaunch.rs`).
-- **Addons** lists HopHopQuest, HopHopQuest Recorder and LibForeverData: the
+- **Addons** lists Polestar, Polestar Recorder and LibForeverData: the
   version installed, the newest release on
-  [GitHub](https://github.com/fitzforge/polestar/releases) (HopHopQuest and the
-  Recorder from the `v*` releases' `HopHopQuest-<v>.zip` and
-  `HopHopQuest_Recorder-<v>.zip`, LibForeverData from `lib-v*`), its changelog,
+  [GitHub](https://github.com/fitzforge/polestar/releases) (Polestar and the
+  Recorder from the `v*` releases' `Polestar-<v>.zip` and
+  `Polestar_Recorder-<v>.zip`, LibForeverData from `lib-v*`), its changelog,
   and Install, Update, Update all, Repair and Uninstall, each showing how far
   it has got (downloading with the share received, checking, installing). Every download is
   checked against the SHA-256 GitHub publishes for it and against the
@@ -91,36 +91,36 @@ the upload API, and the public list of what is never collected.
   unpacked, or with a name Windows treats as a device or stream, such as
   `COM1.lua` or `a.lua:x`, is refused whole). If a failed swap can't put
   every old folder back, that backup is kept as
-  `AddOns/.hophopquest-client-backup-<time>` and the message names it; it is
+  `AddOns/.polestar-client-backup-<time>` and the message names it; it is
   never wiped by a later install. A product only
-  touches its own folders: HopHopQuest's are `HopHopQuest` and the `HopHopQuest_*`
-  folders whose .toc says `## Author: HopHopQuest`, plus HopHopQuest 0.4.2's
-  walking-map folders `HopHopQuest_Nav_R<map>_<row>_<col>` whose .toc title
-  starts with `HopHopQuest Nav [` (they had no author line), plus the 24
-  folders HopHopQuest 0.4.3 folded into others, by name whatever their .toc
-  says (docs/client/sweep-0.4.3.md). Other `HopHopQuest_Skin_*` and
-  `HopHopQuest_Layout_*` folders are skins and layouts, the example included,
-  and never HopHopQuest's. An update also removes the ones its new release no
-  longer has; never another addon. A `HopHopQuest` folder is HopHopQuest only
-  when its .toc says `## Author: HopHopQuest` and it holds `Core/Init.lua`, as
-  every release and a git checkout's `addon/HopHopQuest` do. Any other folder
-  of that name (another addon's stand-in that claims HopHopQuest's saved data,
-  say) is not taken for HopHopQuest, whatever version its .toc gives: the page
-  says "A folder named HopHopQuest that isn't HopHopQuest was found" and offers
-  one action, **Replace with HopHopQuest**, which moves that folder whole into
-  its own `AddOns/.hophopquest-client-backup-<time>` (kept like the one above;
-  the message names it) and installs HopHopQuest. Until then the client writes
+  touches its own folders: Polestar's are `Polestar` and the `Polestar_*`
+  folders whose .toc says `## Author: Polestar`, plus Polestar 0.4.2's
+  walking-map folders `Polestar_Nav_R<map>_<row>_<col>` whose .toc title
+  starts with `Polestar Nav [` (they had no author line), plus the 24
+  folders Polestar 0.4.3 folded into others, by name whatever their .toc
+  says (docs/client/sweep-0.4.3.md). Other `Polestar_Skin_*` and
+  `Polestar_Layout_*` folders are skins and layouts, the example included,
+  and never Polestar's. An update also removes the ones its new release no
+  longer has; never another addon. A `Polestar` folder is Polestar only
+  when its .toc says `## Author: Polestar` and it holds `Core/Init.lua`, as
+  every release and a git checkout's `addon/Polestar` do. Any other folder
+  of that name (another addon's stand-in that claims Polestar's saved data,
+  say) is not taken for Polestar, whatever version its .toc gives: the page
+  says "A folder named Polestar that isn't Polestar was found" and offers
+  one action, **Replace with Polestar**, which moves that folder whole into
+  its own `AddOns/.polestar-client-backup-<time>` (kept like the one above;
+  the message names it) and installs Polestar. Until then the client writes
   nothing into it and an uninstall leaves it alone. Updates are
   looked for every 6 hours (off in Settings) and announced in the tray;
   they install by themselves only if you turn that on, and never while the
   game is running. The Stable channel offers releases, Beta pre-releases too.
-  After each check (and after installing or updating HopHopQuest, whose release
-  ships the file empty) the client writes the newest HopHopQuest releases into
-  `Interface/AddOns/HopHopQuest/ClientInfo.lua` (`src-tauri/src/clientinfo.rs`;
+  After each check (and after installing or updating Polestar, whose release
+  ships the file empty) the client writes the newest Polestar releases into
+  `Interface/AddOns/Polestar/ClientInfo.lua` (`src-tauri/src/clientinfo.rs`;
   releases only, whatever the channel; only when the text changes), so the
   addon's update card knows what is out and that the client can update it
   (docs/RECORDING.md "Client info"). A newest release whose notes carry
-  `<!-- hophopquest: probe off -->` adds `probe = false`, which stops the
+  `<!-- polestar: probe off -->` adds `probe = false`, which stops the
   addon's version probe.
 - **Community** installs Community Guides players publish on
   [polestar.guide](https://polestar.guide): installed guides first, then the
@@ -131,7 +131,7 @@ the upload API, and the public list of what is never collected.
   (`index.json.sig?for=<id>`) from a key pinned in `src-tauri/src/packs.rs`:
   the SHA-256 of the exact bytes, the signature, an index no older than the
   last one accepted (kept in `packs.json`) and not past its `expires`. Two
-  production keys are pinned: `hophopquest-1` (the live signer) and `hophopquest-2`
+  production keys are pinned: `polestar-1` (the live signer) and `polestar-2`
   (held offline for rotation); the signature's `keyId` picks one. The
   development site's key is trusted only by debug builds. A release build
   always takes Community Guides from polestar.guide and sends recordings to
@@ -150,21 +150,21 @@ the upload API, and the public list of what is never collected.
   not leave that origin or go from https to http. Server answers are read up
   to 64 KiB, and a `Retry-After` is held to at most 5 minutes (1 day for a
   503). A guide is installed only into a game whose Interface matches the
-  guide's `toc` and with HopHopQuest at least its `minHopHopQuest` (otherwise the
+  guide's `toc` and with Polestar at least its `minPolestar` (otherwise the
   page says why). Its zip must match the index's SHA-256 and size (at most
   20 MB, 100 MB unpacked) and hold only what the guide compiler makes: the
-  folders the index lists (`HopHopQuestPack_<id>` and
-  `HopHopQuestPack_<id>_<locale>`), each with its `.toc`, the `.lua` files that
+  folders the index lists (`PolestarPack_<id>` and
+  `PolestarPack_<id>_<locale>`), each with its `.toc`, the `.lua` files that
   TOC lists, `.tga` and `.blp` pictures and LICENSE/README texts. No `.xml`,
   no `.png`. A TOC may list only the generated files (`Pack.lua`,
   `MapFrames.lua`, `Guides.lua`; in a locale folder `Texts.lua`) and use
   only the generated `## Key:` lines (Interface, Title, Notes, Author,
-  Version, Category, Group, Dependencies, LoadOnDemand, X-HopHopQuest-*,
+  Version, Category, Group, Dependencies, LoadOnDemand, X-Polestar-*,
   X-License, X-Website, Title-/Notes-<locale>), so no SavedVariables,
   LoadWith, LoadManagers or AllowLoad. Each TOC says its guide's id
-  (`## X-HopHopQuest-Pack: <id>`, locale folders `## X-HopHopQuest-Texts: <id>`).
+  (`## X-Polestar-Pack: <id>`, locale folders `## X-Polestar-Texts: <id>`).
   A guide writes or removes only folders that don't exist yet or already
-  carry its id, swapped in like an addon with a backup; HopHopQuest's own
+  carry its id, swapped in like an addon with a backup; Polestar's own
   folders and every other addon are never touched. At install the client
   pins the guide's uid, publisher and folders (guides installed before this
   pin them on the first check). A different uid under the same id means the
@@ -189,7 +189,7 @@ the upload API, and the public list of what is never collected.
   default) the client tells the site `{pack, version}` after an install,
   nothing else.
 - **Links.** polestar.guide's install button opens
-  `hophopquest://install?pack=<id>` (other parameters are ignored). The client
+  `polestar://install?pack=<id>` (other parameters are ignored). The client
   comes up (a running one gets the link from the new start), opens Community
   on that guide once the intro has handed over, and asks: title, author,
   version, size and the folders it will create, with Install and Cancel. It
@@ -198,10 +198,10 @@ the upload API, and the public list of what is never collected.
   its sheet is open is ignored. The scheme is
   registered by the installers on Windows and macOS (and by the client on
   Windows), by the `.deb`'s desktop entry, and by the desktop entry an
-  AppImage writes for itself (`MimeType=x-scheme-handler/hophopquest`, made the
+  AppImage writes for itself (`MimeType=x-scheme-handler/polestar`, made the
   default in `mimeapps.list` unless another program already is).
 - **Recording.** Every 5 seconds the client looks at each account's
-  `WTF/Account/<account>/SavedVariables/HopHopQuest_Recorder.lua` (the game
+  `WTF/Account/<account>/SavedVariables/Polestar_Recorder.lua` (the game
   writes it when you log out or type `/reload`), waits until the file has
   been still for 3 seconds, reads it, replaces your characters' names in its
   text fields with `$N`, drops every line of a record kind it doesn't know
@@ -214,11 +214,11 @@ the upload API, and the public list of what is never collected.
   (about 4 million SHA-256 hashes at the default 22 bits, a few seconds;
   Status shows "Setting up"), and the server answers with a token it made.
   It then records in
-  `Interface/AddOns/HopHopQuest_Recorder/Ack.lua` the highest chunk the server
+  `Interface/AddOns/Polestar_Recorder/Ack.lua` the highest chunk the server
   accepted or already had among the ones that request sent, per Recorder
   install, so the addon can free the space. Once sharing has been on at least
   once (`everShared` in `settings.json`: by default or by Start sharing), the
-  same file carries `HopHopQuestRecorderShare = true|false` (sharing on and not
+  same file carries `PolestarRecorderShare = true|false` (sharing on and not
   paused), written whenever that changes and with every ack: at the next
   login (or `/reload`) the Recorder turns itself on and says so, unless the
   player typed `/psrec off` (docs/RECORDING.md "Ack file"). A Recorder
@@ -230,7 +230,7 @@ the upload API, and the public list of what is never collected.
   to update the Recorder only when a newer one is published; with the latest
   installed it asks you to log in (or `/reload`) with it, and while no
   published Recorder records the new format yet it says the new one comes
-  with the next HopHopQuest update. **Activity** lists every upload and every
+  with the next Polestar update. **Activity** lists every upload and every
   addon change; **What we send** shows the next upload as a summary, event
   by event, and as the raw JSON, and its **Already sent** tab shows the uploads
   the server accepted in the last 8 days the same way (read from `sent.jsonl`;
@@ -238,14 +238,14 @@ the upload API, and the public list of what is never collected.
   there, and Activity lists uploads older than that.
 - **Settings** has sharing and pause, the addon update options, start with
   your computer, the game folder, "Delete my data from the server", the
-  frame-rate overlay (Ctrl+Shift+F anywhere, or `HOPHOPQUEST_FRAME_METER=1`
+  frame-rate overlay (Ctrl+Shift+F anywhere, or `POLESTAR_FRAME_METER=1`
   from launch, with the last intro's numbers), counting guide installs and,
   in a debug build only, folded away under Advanced, the recording server
   and community site addresses.
 - Closing the window keeps it running in the tray (Open, Pause/Resume, Quit).
 - **The intro.** The window opens on a starlit intro (`index.html` holds
   its first frame, `src/lib/intro.svelte.ts` plays it) that ends with the
-  HopHopQuest star gliding into the app. It plays in full (about 5.5 s) on every
+  Polestar star gliding into the app. It plays in full (about 5.5 s) on every
   launch and every time the window comes back from the tray, while Settings >
   General > "Play the full intro every launch" is on (the default); off, the
   first launch of a version plays it in full and later launches a short one.
@@ -265,7 +265,7 @@ the upload API, and the public list of what is never collected.
   node, where it uses the shared-memory renderer (`src-tauri/src/render.rs`;
   your own `WEBKIT_DISABLE_DMABUF_RENDERER` wins). The log's first line and
   the frame-rate overlay say which. Run as an AppImage, the client adds its
-  own `hophopquest-client.desktop` and icon under `~/.local/share` so the
+  own `polestar-client.desktop` and icon under `~/.local/share` so the
   taskbar shows its icon on Wayland, and keeps that entry pointing at the
   AppImage.
 
@@ -305,13 +305,13 @@ In a plain browser `pnpm dev` answers the backend's commands from
 `home`, `running`, `registering`, `uploading`, `offline`, `paused`,
 `attention`, `empty`, `update` (a Client update waiting: the banner; its
 install fails after a moment, to show the retry), `notice` (the sharing
-notice), `foreign` (a folder named HopHopQuest that isn't HopHopQuest)); addon installs there run through their phases with
+notice), `foreign` (a folder named Polestar that isn't Polestar)); addon installs there run through their phases with
 made-up timing. The mock is imported only behind `import.meta.env.DEV`, so it is
 not in production builds.
 
 ### The launch test
 
-`HOPHOPQUEST_SMOKE=<seconds>` starts a built client as a launch test
+`POLESTAR_SMOKE=<seconds>` starts a built client as a launch test
 (`src-tauri/src/smoke.rs`): in a fresh data folder of its own (no consent,
 game folder or token, so nothing is uploaded or installed), without the
 update check, the single-instance hand-over or the desktop entry. It exits 1
@@ -321,7 +321,7 @@ first frame, else 1. `release/smoke.sh` runs it on a throwaway `HOME`, on a
 virtual display (`xvfb-run`) when there is no display:
 
 ```sh
-pnpm tauri build --no-bundle && release/smoke.sh src-tauri/target/release/hophopquest-client
+pnpm tauri build --no-bundle && release/smoke.sh src-tauri/target/release/polestar-client
 ```
 
 Use `pnpm tauri build`, not a plain `cargo build --release`: the latter has no
@@ -332,13 +332,13 @@ release's Linux AppImages before a draft is made.
 
 The backend (`src-tauri/`) is its own Cargo project with its own
 `Cargo.lock`, and uses the shared library
-[`rust/crates/hophopquest-recording`](../../rust/crates/hophopquest-recording) by
+[`rust/crates/polestar-recording`](../../rust/crates/polestar-recording) by
 path. The frontend is Svelte 5 with Vite and TypeScript; it follows
 [docs/DESIGN.md](../../docs/DESIGN.md) (the Dusk scheme, one gold accent,
 Inter, the starlit band). The glyphs, band and wordmark in
 `src/assets/ui/` are PNG copies of the addon's textures in
-`addon/HopHopQuest/Media/UI/` (drawn by `tools/media/ui.js`); the Inter fonts
-in `src/assets/fonts/` come from `addon/HopHopQuest/Media/Fonts/` (SIL OFL,
+`addon/Polestar/Media/UI/` (drawn by `tools/media/ui.js`); the Inter fonts
+in `src/assets/fonts/` come from `addon/Polestar/Media/Fonts/` (SIL OFL,
 `Inter-OFL.txt`). The motion system is in `src/lib/motion.ts` and
 DESIGN.md's Motion section.
 
@@ -359,7 +359,7 @@ Set `version` in `package.json`, `src-tauri/Cargo.toml` and
 `src-tauri/tauri.conf.json`, write the release notes in
 `release/notes/<version>.md` (what's new for players, the download table, first-launch
 tips; 0.1.0's is the model; 0.1.1's for a fix), then set the same `version`
-on `hophopquest-client` in `src-tauri/Cargo.lock`, and push a tag
+on `polestar-client` in `src-tauri/Cargo.lock`, and push a tag
 `client-v<version>`.
 [.github/workflows/client.yml](../../.github/workflows/client.yml) builds
 every platform, launches the Linux AppImages once (the launch test above;

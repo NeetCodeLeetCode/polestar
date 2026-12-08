@@ -34,7 +34,8 @@ A protected name keeps the old spelling because it points outside the fork. The 
 
 - The maintainer repository, web site, Discord invite and CurseForge page.
 - The runner labels set on the maintainer machines.
-- File names of releases the maintainer already published.
+- The maintainer's desktop client, `apps/client`: its signed fixtures, pinned key ids, pack folder prefix and crate name belong to the maintainer's pack site. The script skips the folder, and the name `polestar-client` stays in workflows and docs.
+- File names of releases the maintainer already published (`Polestar-<version>.zip`, `Polestar.Client_*`). The pack zips this fork builds are named `HopHopQuestPack_<id>-<version>.zip`.
 - The maintainer products Polestar Client and Polestar Forge, as the addon name rule already keeps them.
 - This fork's own repository slug, until its owner renames it.
 
@@ -54,10 +55,14 @@ Two commits keep Git rename detection reliable, because a moved file keeps most 
 
 The script cannot edit these by hand. After a run, rebuild each with its owner command.
 
-- Guide manifest hashes, with `forge guide rehash`.
-- Golden fixtures under `rust/tests/golden`, including the `.gz` files.
-- The binary fixture zip under `apps/client`.
+- Guide manifest hashes (`guides/GENERATED.json`, `forge/seed/SEED.json`) and the nav pack hashes (`PACK.json`, its loaders and `Nav.xml`). Recompute each with the rule of its checker.
+- Golden fixtures under `rust/tests/golden`, including the `.gz` files: run the owning test with `FORGE_GOLDEN_BLESS=1`, then read the diff. Only sizes, hashes and sort order may change.
+- Input hashes in `tests/fixtures/names/expected/*/LICENSE-DATA.txt`.
 - Generated Lua such as `GuideOrderData.lua`, when its inputs changed.
+- Rust format: the new name is longer, so run `cargo fmt` on the files the CI format check names.
+
+The longer name also breaks code that bakes in the old length (a slice of 8 bytes, an underline of `=` signs, a 64 character folder cut) and tests that expect the old sort order of file names.
+Search the diff for both after each run. `forge-guide/src/manifest.rs` `is_our_folder` was one.
 
 ## Check the result
 

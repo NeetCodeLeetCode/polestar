@@ -47,13 +47,18 @@
       "note": "the CurseForge page of the original addon"
     },
     {
+      "id": "client-binary",
+      "pattern": "(?<![A-Za-z0-9_])polestar-client(?![A-Za-z0-9_])",
+      "note": "the maintainer's desktop client keeps its crate and binary name (apps/client is not renamed)"
+    },
+    {
       "id": "runner-labels",
       "pattern": "(?<![A-Za-z0-9_])polestar-(?:gates|data)(?![A-Za-z0-9_-])",
       "note": "self-hosted runner labels set on the maintainer machines"
     },
     {
       "id": "historic-assets",
-      "pattern": "(?:Polestar|Polestar_Recorder|PolestarPack_[A-Za-z0-9]+)-\\d[A-Za-z0-9._-]*\\\\?\\.zip|Polestar\\\\?\\.Client_[A-Za-z0-9._-]+",
+      "pattern": "(?:Polestar|Polestar_Recorder)-\\d[A-Za-z0-9._-]*\\\\?\\.zip|Polestar\\\\?\\.Client_[A-Za-z0-9._-]+",
       "note": "names of release files the maintainer already published"
     },
     {
@@ -96,6 +101,7 @@
     "**/node_modules/**",
     "**/target/**",
     "legacy/**",
+    "apps/client/**",
     "tools/rename/**",
     "tools/lib/rename/**",
     "tools/commands/rename.js",
