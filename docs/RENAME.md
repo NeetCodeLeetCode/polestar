@@ -4,7 +4,7 @@ The project name changes from Polestar to HopHopQuest in every file, folder and 
 
 ## What the script is
 
-- The command is `node tools/polestar.js rename <plan|apply|check>`.
+- The command is `node tools/hophopquest.js rename <plan|apply|check>`.
 - `node tools/rename/run.js <verb>` runs the same command alone. Use it for a chunk, because the full CLI cannot load between the content run and the moves run.
 - The rules are data in `tools/rename/map.json`. The code in `tools/lib/rename/` holds no names.
 - The script skips its own files, `legacy/` and this page, because they must keep the old name.
@@ -80,7 +80,7 @@ Use a marker only for a name that belongs to another project, such as the names 
 When a chunk lands on `next`, a branch made before it still uses the old names. Port its changes as a patch.
 
 1. Run `git diff <base> <branch> > feature.patch`, where `<base>` is the commit the branch started from.
-2. Run `node tools/polestar.js rename patch feature.patch --out ported.patch`.
+2. Run `node tools/hophopquest.js rename patch feature.patch --out ported.patch`.
 3. On a new branch from `next`, run `git apply ported.patch`.
 
 The command renames paths and text in each file section. It leaves a section for a skipped file as it is.
@@ -93,13 +93,13 @@ The mirror holds each maintainer tree with the rename applied, so a merge carrie
 First time, once the rename is on `next`:
 
 1. Find the maintainer commit that `next` already contains. Call it `<last>`.
-2. Run `node tools/polestar.js rename mirror --branch upstream-renamed --ref <last> --init`.
-3. On `next`, with a clean work tree, run `node tools/polestar.js rename link --branch upstream-renamed`. This merge changes no file.
+2. Run `node tools/hophopquest.js rename mirror --branch upstream-renamed --ref <last> --init`.
+3. On `next`, with a clean work tree, run `node tools/hophopquest.js rename link --branch upstream-renamed`. This merge changes no file.
 
 Every later sync:
 
 1. Fetch the maintainer commit. Call it `<new>`.
-2. Run `node tools/polestar.js rename mirror --branch upstream-renamed --ref <new>`. Use `--tree <folder>` for an unpacked archive.
+2. Run `node tools/hophopquest.js rename mirror --branch upstream-renamed --ref <new>`. Use `--tree <folder>` for an unpacked archive.
 3. On `next`, run `git merge upstream-renamed`. Our changes win a collision, per the standing rule.
 
 The mirror commands never touch the checkout. They build the commit from a temporary folder and a temporary index.
@@ -130,6 +130,7 @@ Each stub is load-on-demand and holds a TOC only. The `Polestar` stub also holds
 
 Rules, each pinned by `tests/rename-old-name.test.js` and `tests/addontest/old-name.rs`:
 
+0. When nothing moves, or a move fails, the variable stays nil. The account then starts fresh and setup opens, as for a new player. No player has to back anything up.
 1. A new saved variable adopts the old one only when it is nil, or when it is the table a file made while loading. A new table, even an empty one, always wins.
 2. The adopted copy has every string key and value converted with the rename's case map. Names that point at the maintainer's project stay.
 3. Logs (Recorder, Diagnostics, SessionLog, Arcade) keep their text as it is.

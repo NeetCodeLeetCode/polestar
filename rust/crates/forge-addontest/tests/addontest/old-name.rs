@@ -50,6 +50,21 @@ fn a_new_table_wins_over_the_old_one_even_when_it_is_empty() {
 }
 
 #[test]
+fn with_nothing_to_move_the_account_and_the_character_start_fresh_so_setup_opens() {
+	let out = run("", "emit({ newAccount = HopHopQuest.IsNewAccount(), newCharacter = HopHopQuest.IsNewCharacter(), moved = #HopHopQuest.OldName.Adopted() })");
+	assert_eq!(out[0], json!({ "newAccount": true, "newCharacter": true, "moved": 0 }));
+}
+
+#[test]
+fn old_settings_that_cannot_be_read_do_not_stop_the_addon_and_the_account_starts_fresh() {
+	let out = run(
+		"local real = pairs\nPolestarDB = { settings = { a = 1 } }\nPolestarCharDB = { schema = 1 }\npairs = function(t) if t == PolestarDB then error(\"corrupt\") end return real(t) end",
+		"emit({ newAccount = HopHopQuest.IsNewAccount(), newCharacter = HopHopQuest.IsNewCharacter(), moved = HopHopQuest.OldName.Adopted(), a = HopHopQuest.DB().settings.a })",
+	);
+	assert_eq!(out[0], json!({ "newAccount": true, "newCharacter": false, "moved": ["HopHopQuestCharDB"] }));
+}
+
+#[test]
 fn the_old_global_name_reaches_the_addon_for_add_ons_written_against_it() {
 	let out = run("", "emit({ same = _G[\"Pole\" .. \"star\"] == HopHopQuest })");
 	assert_eq!(out[0], json!({ "same": true }));
