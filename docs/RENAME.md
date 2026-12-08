@@ -64,6 +64,44 @@ The script cannot edit these by hand. After a run, rebuild each with its owner c
 - `rename apply` run a second time must write 0 files and move 0 paths.
 - The search `git grep -il polestar` lists only protected names, `legacy/` and skipped files.
 
+## Keep markers
+
+A line that holds `rename:keep` keeps its names. Every line between `rename:keep-start` and `rename:keep-end` keeps its names too.
+Use a marker only for a name that belongs to another project, such as the names inside the maintainer's release zip.
+
 ## Open pull request branches
 
-When a chunk lands on `next`, a branch made before it still uses the old names. Run `rename apply --root <worktree>` on the branch, commit, then merge `next`.
+When a chunk lands on `next`, a branch made before it still uses the old names. Port its changes as a patch.
+
+1. Run `git diff <base> <branch> > feature.patch`, where `<base>` is the commit the branch started from.
+2. Run `node tools/polestar.js rename patch feature.patch --out ported.patch`.
+3. On a new branch from `next`, run `git apply ported.patch`.
+
+The command renames paths and text in each file section. It leaves a section for a skipped file as it is.
+
+## Merging the maintainer's later changes
+
+A plain merge of the maintainer's branch collides on every renamed path. Use a mirror branch instead.
+The mirror holds each maintainer tree with the rename applied, so a merge carries only the new maintainer changes.
+
+First time, once the rename is on `next`:
+
+1. Find the maintainer commit that `next` already contains. Call it `<last>`.
+2. Run `node tools/polestar.js rename mirror --branch upstream-renamed --ref <last> --init`.
+3. On `next`, with a clean work tree, run `node tools/polestar.js rename link --branch upstream-renamed`. This merge changes no file.
+
+Every later sync:
+
+1. Fetch the maintainer commit. Call it `<new>`.
+2. Run `node tools/polestar.js rename mirror --branch upstream-renamed --ref <new>`. Use `--tree <folder>` for an unpacked archive.
+3. On `next`, run `git merge upstream-renamed`. Our changes win a collision, per the standing rule.
+
+The mirror commands never touch the checkout. They build the commit from a temporary folder and a temporary index.
+If Git warns that rename detection was skipped, run the merge once with `git -c merge.renameLimit=5000 merge upstream-renamed`.
+The test `tests/rename-mirror.test.js` proves the sequence on a small repository.
+
+## The play zip
+
+`tools/fork/build-zip.sh` adds the maintainer's two data packs from the official release zip. Those packs keep the maintainer's names there.
+When the addon folders carry the new name, the script runs `rename apply` and `rename check` on the packs before it zips them.
+Set `HHQ_RELEASE_ZIP=<file>` to use a local copy of the release zip.

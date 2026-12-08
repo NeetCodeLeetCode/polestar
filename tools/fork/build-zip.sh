@@ -15,7 +15,14 @@ set -euo pipefail
 REF="${1:-HEAD}"
 OUT="${2:-/mnt/project-files/polestar-combined-build}"
 REPO_URL="${POLESTAR_RELEASE_REPO:-https://github.com/fitzforge/polestar}"
+# The maintainer's release zip holds its packs under the maintainer's names, so these stay on purpose (rename:keep-start)
 PACKS=(Polestar_Codex Polestar_QuestDB)
+RELEASE_NAME=Polestar
+# rename:keep-end
+# A local copy of the release zip, for a build with no network and for tests.
+RELEASE_ZIP="${HHQ_RELEASE_ZIP:-}"
+
+TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 die() { echo "build-zip: $*" >&2; exit 1; }
 version_of() { sed -n 's/^## Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$1" | head -n 1; }
@@ -34,10 +41,15 @@ VERSION="$(version_of "$WORK/tree/Polestar/Polestar.toc")"
 sed -i "s/^## X-Build: dev\$/## X-Build: $HASH/" "$WORK/tree/Polestar/Polestar.toc"
 
 # 2. The official release zip of that version.
-URL="$REPO_URL/releases/download/v$VERSION/Polestar-$VERSION.zip"
-echo "build-zip: addon version $VERSION at $HASH; fetching $URL"
-curl -fsSL --retry 3 -o "$WORK/release.zip" "$URL" \
-	|| die "no release zip for version $VERSION ($URL). The ref is probably newer than the last official release, so no matching data packs exist."
+URL="$REPO_URL/releases/download/v$VERSION/$RELEASE_NAME-$VERSION.zip"
+if [ -n "$RELEASE_ZIP" ]; then
+	echo "build-zip: addon version $VERSION at $HASH; using $RELEASE_ZIP"
+	cp "$RELEASE_ZIP" "$WORK/release.zip"
+else
+	echo "build-zip: addon version $VERSION at $HASH; fetching $URL"
+	curl -fsSL --retry 3 -o "$WORK/release.zip" "$URL" \
+		|| die "no release zip for version $VERSION ($URL). The ref is probably newer than the last official release, so no matching data packs exist."
+fi
 mkdir "$WORK/release"
 unzip -q "$WORK/release.zip" -d "$WORK/release"
 
@@ -48,7 +60,18 @@ for pack in "${PACKS[@]}"; do
 	[ "$PACK_VERSION" = "$VERSION" ] || die "$pack is version '$PACK_VERSION' but the addon is '$VERSION'"
 	[ -f "$WORK/release/$pack/LICENSE-DATA.txt" ] || die "$pack has no LICENSE-DATA.txt in the release zip"
 	rm -rf "$WORK/tree/$pack"
-	cp -r "$WORK/release/$pack" "$WORK/tree/$pack"
+	mkdir -p "$WORK/packs"
+	cp -r "$WORK/release/$pack" "$WORK/packs/$pack"
+done
+
+# The packs use the maintainer's names. When the addon folders carry the new name, rename the packs with the same script,
+# so the folder, the TOC and every name inside agree with the addon.
+if [ -d "$WORK/tree/HopHopQuest" ]; then
+	node "$TOOLS_DIR/polestar.js" rename apply --root "$WORK/packs" > /dev/null || die "the rename of the data packs failed"
+	node "$TOOLS_DIR/polestar.js" rename check --root "$WORK/packs" > /dev/null || die "a data pack still holds the maintainer's name"
+fi
+for dir in "$WORK/packs"/*/; do
+	cp -r "$dir" "$WORK/tree/$(basename "$dir")"
 done
 
 # 4. Zip it.

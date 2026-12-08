@@ -9,6 +9,35 @@ const { matcher } = require('./glob');
 
 const MAP_FILE = path.join(__dirname, '..', '..', 'rename', 'map.json');
 
+// A line that holds this marker keeps its names; so does every line between a start and an end marker.
+// For a few lines that must name the old thing on purpose, such as the name of a file in another project's release.
+const KEEP = 'rename:keep';
+const KEEP_START = 'rename:keep-start';
+const KEEP_END = 'rename:keep-end';
+
+// The [from, to) ranges of text the markers keep. Cheap when the text holds no marker.
+function keptRanges(text) {
+	if (!text.includes(KEEP)) return [];
+	const ranges = [];
+	let pos = 0;
+	let blockFrom = -1;
+	for (const line of text.split('\n')) {
+		const end = pos + line.length + 1;
+		if (blockFrom >= 0) {
+			if (line.includes(KEEP_END)) {
+				ranges.push([blockFrom, end]);
+				blockFrom = -1;
+			}
+		} else if (line.includes(KEEP_START)) blockFrom = pos;
+		else if (line.includes(KEEP)) ranges.push([pos, end]);
+		pos = end;
+	}
+	if (blockFrom >= 0) ranges.push([blockFrom, pos]);
+	return ranges;
+}
+
+const inRanges = (ranges, at) => ranges.some(([a, b]) => at >= a && at < b);
+
 // A "word" is the run of letters, digits, underscore and hyphen that holds the old name. The scope of an occurrence
 // comes from that word and what follows it, so the same rule runs in every file type.
 const WORD = /[A-Za-z0-9_-]/;
@@ -78,10 +107,15 @@ function transformText(rules, text, file, scopeIds) {
 	const byKind = {};
 	let skippedByScope = 0;
 	let changed = 0;
+	const kept = keptRanges(text);
 	rules.re.lastIndex = 0;
 	const out = text.replace(rules.re, (match, ...args) => {
 		const groups = args[args.length - 1];
 		const offset = args[args.length - 3];
+		if (kept.length && inRanges(kept, offset)) {
+			protectedHits.keep = (protectedHits.keep || 0) + 1;
+			return match;
+		}
 		for (let i = 0; i < rules.protect.length; i++) {
 			if (groups[`p${i}`] !== undefined) {
 				const id = rules.protect[i].id;
@@ -124,11 +158,12 @@ function leftovers(rules, text) {
 			if (m[0].length === 0) re.lastIndex++;
 		}
 	});
+	const kept = keptRanges(text);
 	rules.leftover.lastIndex = 0;
 	let m;
 	while ((m = rules.leftover.exec(text))) {
 		const at = m.index;
-		if (!covered.some(([a, b]) => at >= a && at < b)) found.push({ index: at, text: m[0] });
+		if (!covered.some(([a, b]) => at >= a && at < b) && !inRanges(kept, at)) found.push({ index: at, text: m[0] });
 	}
 	return found;
 }

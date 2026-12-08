@@ -99,7 +99,7 @@
     "tools/rename/**",
     "tools/lib/rename/**",
     "tools/commands/rename.js",
-    "tests/rename-tool.test.js",
+    "tests/rename-*.test.js",
     "tests/fixtures/rename/**",
     "docs/RENAME.md"
   ],
