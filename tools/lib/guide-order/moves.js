@@ -59,12 +59,22 @@ function viewOf(ref, guide, branch, cls) {
 			goals,
 		};
 	});
+	// An escort walks the NPC to the place where the quest is handed in: the step that hands it in follows the escort
+	// step at once. The place where the escort ends is not on the escort step, so the cost cannot see it.
+	const glue = list.map(() => -1);
+	list.forEach((s, p) => {
+		const quests = s.goals.filter((g) => g.escort && g.quest != null).map((g) => g.quest);
+		if (!quests.length) return;
+		const next = list[p + 1];
+		if (next && next.goals.some((g) => g.t === 'turnin' && quests.includes(g.quest))) glue[p] = p + 1;
+		else s.movable = false;
+	});
 	// need[p]: positions before p that share a key with p (they stay before it).
 	const need = list.map(() => []);
 	for (let b = 0; b < list.length; b++) for (let a = 0; a < b; a++) {
 		for (const k of list[b].keys) if (list[a].keys.has(k)) { need[b].push(a); break; }
 	}
-	return { list, need };
+	return { list, need, glue };
 }
 
 // The seconds of an order (positions into view.list). A step entered from a new neighbour must be entered from a
@@ -94,8 +104,9 @@ function cost(order, view) {
 function valid(order, view) {
 	const at = new Array(order.length);
 	order.forEach((p, i) => { at[p] = i; });
-	const { list, need } = view;
+	const { list, need, glue } = view;
 	if (order[0] !== 0) return false;
+	for (let p = 0; p < glue.length; p++) if (glue[p] >= 0 && at[glue[p]] !== at[p] + 1) return false;
 	for (let i = 0; i < order.length; i++) {
 		const p = order[i];
 		if (Math.abs(i - p) > WINDOW) return false;

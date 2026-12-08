@@ -50,6 +50,16 @@ test('the first step stays first', () => {
 	assert.ok(cost([0, 2, 1], view) < cost([0, 1, 2], view));
 });
 
+test('an escort step keeps its hand-in step right behind it', () => {
+	// The escort walks the NPC to the hand-in: no other step may stand between them, and neither moves alone.
+	const steps = [NEAR, [goal('accept', 2, 90, 90, { escort: true }), goal('complete', 2, 90, 90, { escort: true })], [goal('turnin', 2, 12, 12)], [goal('accept', 3, 91, 91)]];
+	const view = viewOf(ref, guideOf(steps), variants[0].branch, 'WARRIOR');
+	assert.equal(valid([0, 1, 2, 3], view), true);
+	assert.equal(valid([0, 1, 3, 2], view), false);
+	assert.equal(valid([0, 3, 1, 2], view), true);
+	assert.deepEqual(found(steps).filter((c) => c.order.join() === '3,2'), []);
+});
+
 test('a step does not move behind a flight it was before', () => {
 	const fly = [{ t: 'fly', location: 'Elsewhere' }];
 	assert.deepEqual(found([NEAR, [goal('accept', 2, 11, 11)], fly, [goal('accept', 3, 12, 12)], [goal('accept', 4, 90, 90)]]), []);
