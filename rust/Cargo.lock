@@ -595,8 +595,8 @@ dependencies = [
  "forge-sim",
  "forge-world",
  "forge-writer",
- "mlua",
  "hophopquest-recording",
+ "mlua",
  "rayon",
  "regex",
  "rusqlite",
@@ -920,6 +920,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
+name = "hophopquest-recording"
+version = "0.1.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "http"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1170,15 +1179,6 @@ name = "pkg-config"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
-
-[[package]]
-name = "hophopquest-recording"
-version = "0.1.1"
-dependencies = [
- "serde",
- "serde_json",
- "sha2",
-]
 
 [[package]]
 name = "ppv-lite86"
