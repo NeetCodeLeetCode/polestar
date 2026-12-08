@@ -66,4 +66,4 @@ jobs:
         run: pnpm tauri build --no-bundle --config '{"bundle":{"createUpdaterArtifacts":false}}'
 
       - name: Launch test
-        run: apps/client/release/smoke.sh apps/client/src-tauri/target/release/hophopquest-client 15
+        run: apps/client/release/smoke.sh apps/client/src-tauri/target/release/polestar-client 15

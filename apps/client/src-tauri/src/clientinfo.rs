@@ -1,7 +1,7 @@
-//! The client info file (docs/RECORDING.md "Client info"): `Interface/AddOns/HopHopQuest/ClientInfo.lua`,
+//! The client info file (docs/RECORDING.md "Client info"): `Interface/AddOns/Polestar/ClientInfo.lua`,
 //! written by Polestar Client from the release list it checks for addon updates, so the addon's update
-//! card (addon/HopHopQuest/Core/Update.lua) knows the newest release:
-//! `HopHopQuestClientInfo = { latest, released, checked, releases = { newest first }, probe = false? }`.
+//! card (addon/Polestar/Core/Update.lua) knows the newest release:
+//! `PolestarClientInfo = { latest, released, checked, releases = { newest first }, probe = false? }`.
 //! `probe = false` is the kill switch for the addon's version probe: written when the newest release's
 //! notes carry [`PROBE_OFF`] (an HTML comment, so the notes don't show it).
 //! Only releases count (no pre-releases, whatever the client's channel), and only versions that are
@@ -18,7 +18,7 @@ pub const FILE_NAME: &str = "ClientInfo.lua";
 /// The releases listed, newest first: enough to count how far behind any recent build is.
 const MAX_RELEASES: usize = 20;
 /// In the newest release's notes: the addon stops its version probe (whispers to other players).
-pub const PROBE_OFF: &str = "<!-- hophopquest: probe off -->";
+pub const PROBE_OFF: &str = "<!-- polestar: probe off -->";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Info {
@@ -63,7 +63,7 @@ fn unix_seconds(stamp: &str) -> Option<i64> {
 	Some(days * 86_400 + hh * 3600 + mm * 60 + ss)
 }
 
-/// What the file says, from HopHopQuest's releases (newest first, as the catalog keeps them) and the
+/// What the file says, from Polestar's releases (newest first, as the catalog keeps them) and the
 /// check's time (Unix seconds); None without a release.
 pub fn info<'a>(releases: impl IntoIterator<Item = &'a Release>, checked: i64) -> Option<Info> {
 	let stable: Vec<&Release> = releases.into_iter().filter(|r| !r.prerelease && plain_version(&r.version)).collect();
@@ -80,7 +80,7 @@ pub fn info<'a>(releases: impl IntoIterator<Item = &'a Release>, checked: i64) -
 /// The file's text.
 pub fn render(info: &Info) -> String {
 	let mut text = String::from("-- Written by Polestar Client (docs/RECORDING.md, \"Client info\"); rewritten after each check.\n");
-	text.push_str("HopHopQuestClientInfo = {\n");
+	text.push_str("PolestarClientInfo = {\n");
 	text.push_str(&format!("\tlatest = \"{}\",\n", info.latest));
 	if let Some(released) = info.released {
 		text.push_str(&format!("\treleased = {released},\n"));
@@ -95,7 +95,7 @@ pub fn render(info: &Info) -> String {
 	text
 }
 
-/// Writes the file into `addon_dir` (the HopHopQuest addon folder) when its text changes. Ok(true) when
+/// Writes the file into `addon_dir` (the Polestar addon folder) when its text changes. Ok(true) when
 /// written; Ok(false) when it already said that or there is no such folder.
 pub fn write(addon_dir: &Path, info: &Info) -> io::Result<bool> {
 	if !addon_dir.is_dir() {
@@ -127,12 +127,12 @@ mod tests {
 		Release {
 			version: version.to_owned(),
 			tag: format!("v{version}"),
-			title: format!("HopHopQuest {version}"),
+			title: format!("Polestar {version}"),
 			page_url: format!("https://github.com/fitzforge/polestar/releases/tag/v{version}"),
 			published_at: published.map(str::to_owned),
 			prerelease,
 			body: String::new(),
-			asset: Asset { name: format!("HopHopQuest-{version}.zip"), url: String::new(), size: 0, digest: None },
+			asset: Asset { name: format!("Polestar-{version}.zip"), url: String::new(), size: 0, digest: None },
 			sums: None,
 		}
 	}
@@ -162,7 +162,7 @@ mod tests {
 		);
 		assert_eq!(
 			render(&info),
-			"-- Written by Polestar Client (docs/RECORDING.md, \"Client info\"); rewritten after each check.\nHopHopQuestClientInfo = {\n\tlatest = \"0.3.7\",\n\treleased = 1794312000,\n\tchecked = 1794400000,\n\treleases = { \"0.3.7\", \"0.3.6\", \"0.3.5\" },\n}\n"
+			"-- Written by Polestar Client (docs/RECORDING.md, \"Client info\"); rewritten after each check.\nPolestarClientInfo = {\n\tlatest = \"0.3.7\",\n\treleased = 1794312000,\n\tchecked = 1794400000,\n\treleases = { \"0.3.7\", \"0.3.6\", \"0.3.5\" },\n}\n"
 		);
 		assert_eq!(super::info(&[release("0.4.0-rc1", true, None)], 1), None, "no release yet: no file");
 		let many: Vec<Release> = (0..30).rev().map(|n| release(&format!("0.3.{n}"), false, None)).collect();
@@ -184,14 +184,14 @@ mod tests {
 	}
 
 	#[test]
-	fn the_file_is_written_into_the_hophopquest_folder_only_when_it_changes() {
-		let root = std::env::temp_dir().join(format!("hophopquest-clientinfo-{}", std::process::id()));
-		let dir = root.join("HopHopQuest");
+	fn the_file_is_written_into_the_polestar_folder_only_when_it_changes() {
+		let root = std::env::temp_dir().join(format!("polestar-clientinfo-{}", std::process::id()));
+		let dir = root.join("Polestar");
 		let info = Info { latest: "0.3.7".into(), released: None, checked: 100, releases: vec!["0.3.7".into(), "0.3.6".into()], probe: true };
-		assert!(!write(&dir, &info).unwrap(), "no HopHopQuest folder: nothing written");
+		assert!(!write(&dir, &info).unwrap(), "no Polestar folder: nothing written");
 		std::fs::create_dir_all(&dir).unwrap();
 		// The release's empty file is replaced.
-		std::fs::write(dir.join(FILE_NAME), "HopHopQuestClientInfo = nil\n").unwrap();
+		std::fs::write(dir.join(FILE_NAME), "PolestarClientInfo = nil\n").unwrap();
 		assert!(write(&dir, &info).unwrap());
 		assert_eq!(std::fs::read_to_string(dir.join(FILE_NAME)).unwrap(), render(&info));
 		assert!(!dir.join("ClientInfo.lua.tmp").exists());

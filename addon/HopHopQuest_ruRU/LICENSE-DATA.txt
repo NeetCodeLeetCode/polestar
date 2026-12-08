@@ -1,5 +1,5 @@
 HopHopQuest names (ruRU): third-party notices
-==========================================
+=============================================
 
 The names in this folder (quests, NPCs, objects, items, instances, dungeon
 encounters, factions, flight points and some quest objectives) are the game's

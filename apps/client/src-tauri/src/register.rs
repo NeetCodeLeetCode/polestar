@@ -74,7 +74,7 @@ fn decimal(mut n: u64, buf: &mut [u8; 20]) -> &[u8] {
 #[cfg(test)]
 mod tests {
 	use super::*;
-	use hophopquest_recording::api;
+	use polestar_recording::api;
 
 	#[test]
 	fn solves_a_fixed_challenge_the_way_the_server_checks_it() {

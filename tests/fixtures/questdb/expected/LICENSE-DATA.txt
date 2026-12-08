@@ -1,5 +1,5 @@
 HopHopQuest quest database: third-party notices
-============================================
+===============================================
 
 The data in this folder was generated for HopHopQuest from the reference data
 sources below (quest, NPC, object and item facts, spawn positions, map frames).

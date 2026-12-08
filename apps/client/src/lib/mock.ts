@@ -6,7 +6,7 @@
 //   setup-saved (the saved folder broke; other installs found), setup-two,
 //   setup-scanning, optin, home, registering, uploading, offline, paused,
 //   attention, empty, running, community-off (no signing key pinned),
-//   community-link (a hophopquest://install link waiting), community-bad-link,
+//   community-link (a polestar://install link waiting), community-bad-link,
 //   custom (a custom community site and recording server),
 //   recorder-update (an old-format file; a newer Recorder is published),
 //   recorder-reload (an old-format file; the latest Recorder is installed but
@@ -58,7 +58,7 @@ const base: Snapshot = {
 	explore: true,
 	serverUrl: MOCK_SERVER,
 	defaultServerUrl: MOCK_SERVER,
-	dataDir: '/home/player/.local/share/gg.hophopquest.client',
+	dataDir: '/home/player/.local/share/gg.polestar.client',
 	game: {
 		found: true,
 		scanned: true,
@@ -89,21 +89,21 @@ const base: Snapshot = {
 		gameRunning: scene === 'running',
 		products: [
 			{
-				id: 'hophopquest',
-				name: 'HopHopQuest',
+				id: 'polestar',
+				name: 'Polestar',
 				blurb: 'Leveling guides, the arrow, Lookup, Dungeons and Rares',
 				installed: '0.2.6',
-				latest: { version: '0.2.7', tag: 'v0.2.7', title: 'HopHopQuest 0.2.7', pageUrl: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.7', publishedAt: new Date(now - 2 * 86_400_000).toISOString(), prerelease: false },
+				latest: { version: '0.2.7', tag: 'v0.2.7', title: 'Polestar 0.2.7', pageUrl: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.7', publishedAt: new Date(now - 2 * 86_400_000).toISOString(), prerelease: false },
 				status: 'update',
 				busy: null,
 				progress: null,
 			},
 			{
 				id: 'recorder',
-				name: 'HopHopQuest Recorder',
+				name: 'Polestar Recorder',
 				blurb: 'Records your play for the recording program (off until you turn it on)',
 				installed: '0.3.0',
-				latest: { version: '0.3.0', tag: 'v0.2.7', title: 'HopHopQuest 0.2.7', pageUrl: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.7', publishedAt: new Date(now - 2 * 86_400_000).toISOString(), prerelease: false },
+				latest: { version: '0.3.0', tag: 'v0.2.7', title: 'Polestar 0.2.7', pageUrl: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.7', publishedAt: new Date(now - 2 * 86_400_000).toISOString(), prerelease: false },
 				status: 'upToDate',
 				busy: null,
 				progress: null,
@@ -149,7 +149,7 @@ function mockPacks(): Pack[] {
 		status: 'install',
 		blocked: null,
 		size,
-		folders: [`HopHopQuestPack_${id}`],
+		folders: [`PolestarPack_${id}`],
 		homepage: null,
 		changelog: 'First release.',
 		official: false,
@@ -164,13 +164,13 @@ function mockPacks(): Pack[] {
 	});
 	return [
 		pack('lightforge', 'Lightforge Leveling', 'Brannis', '1.2.0', 9671, { installed: '1.1.0', status: 'update', reviewed: true, changelog: '## 1.2.0\n\n- Westfall: the Defias loop now ends at Sentinel Hill.\n- Fewer runs back to Goldshire.' }),
-		pack('wayfarer', "Wayfarer's Atlas", 'Odile', '1.0.0', 7330, { installed: '1.0.0', status: 'upToDate', homepage: 'https://example.org/wayfarer', folders: ['HopHopQuestPack_wayfarer', 'HopHopQuestPack_wayfarer_deDE'] }),
+		pack('wayfarer', "Wayfarer's Atlas", 'Odile', '1.0.0', 7330, { installed: '1.0.0', status: 'upToDate', homepage: 'https://example.org/wayfarer', folders: ['PolestarPack_wayfarer', 'PolestarPack_wayfarer_deDE'] }),
 		pack('stonetalon', 'Stonetalon Shortcuts', 'Rhea', '2.0.0', 8120, {
 			installed: '1.4.0',
 			status: 'update',
 			publisher: 'rhea-guides',
-			folders: ['HopHopQuestPack_stonetalon', 'HopHopQuestPack_stonetalon_maps'],
-			changes: { replaced: false, publisher: { from: 'Rhea', to: 'rhea-guides' }, added: ['HopHopQuestPack_stonetalon_maps'], removed: [] },
+			folders: ['PolestarPack_stonetalon', 'PolestarPack_stonetalon_maps'],
+			changes: { replaced: false, publisher: { from: 'Rhea', to: 'rhea-guides' }, added: ['PolestarPack_stonetalon_maps'], removed: [] },
 		}),
 		pack('barrens-run', 'Barrens Run', 'Quill', '3.0.0', 11_040, {
 			installed: '1.3.2',
@@ -192,7 +192,7 @@ function mockPacks(): Pack[] {
 		}),
 		pack('durotar-dash', 'Durotar Dash', 'Tester', '1.0.0', 10_311),
 		pack('emberway', 'Emberway Routes', 'Ashka', '1.0.0', 10_251, { official: true, reviewed: true }),
-		pack('hearthside', 'Hearthside Professions', 'Mira', '1.0.0', 12_169, { blocked: 'Needs HopHopQuest 0.2.8 or newer; you have 0.2.6. Update it on the Addons page.' }),
+		pack('hearthside', 'Hearthside Professions', 'Mira', '1.0.0', 12_169, { blocked: 'Needs Polestar 0.2.8 or newer; you have 0.2.6. Update it on the Addons page.' }),
 		pack('ironvault', 'Ironvault Dungeons', 'Kel', '1.0.0', 6958),
 	];
 }
@@ -209,7 +209,7 @@ function initial(): Snapshot {
 		case 'optin':
 			s.consent = false;
 			s.setupDone = scene === 'optin';
-			s.status = { ...s.status, kind: 'off', title: 'Sharing is off', detail: "Nothing is sent. Start sharing under Recording to help improve HopHopQuest's guides.", lastUpload: null };
+			s.status = { ...s.status, kind: 'off', title: 'Sharing is off', detail: "Nothing is sent. Start sharing under Recording to help improve Polestar's guides.", lastUpload: null };
 			s.week = null;
 			if (scene === 'optin') {
 				s.addons.products[1] = { ...s.addons.products[1], installed: null, status: 'install' };
@@ -238,7 +238,7 @@ function initial(): Snapshot {
 			s.pending = 12;
 			break;
 		case 'registering':
-			s.status = { ...s.status, kind: 'uploading', title: 'Setting up', detail: 'Setting up this PC with the HopHopQuest server. It takes a few seconds, once.', lastUpload: null };
+			s.status = { ...s.status, kind: 'uploading', title: 'Setting up', detail: 'Setting up this PC with the Polestar server. It takes a few seconds, once.', lastUpload: null };
 			s.week = null;
 			s.pending = 12;
 			break;
@@ -266,14 +266,14 @@ function initial(): Snapshot {
 			break;
 		case 'recorder-next':
 			s.game.addon = { installed: true, version: '0.2.6', latest: '0.2.6', updateAvailable: false };
-			s.status = { ...s.status, kind: 'attention', title: 'The Recorder is out of date', detail: 'It records in an older format the server no longer reads. The new Recorder comes with the next HopHopQuest update.', action: null };
+			s.status = { ...s.status, kind: 'attention', title: 'The Recorder is out of date', detail: 'It records in an older format the server no longer reads. The new Recorder comes with the next Polestar update.', action: null };
 			break;
 		case 'empty':
 			s.week = null;
 			s.status = { ...s.status, lastUpload: null };
 			break;
 		case 'foreign':
-			// A folder named HopHopQuest that isn't HopHopQuest: only Replace is offered.
+			// A folder named Polestar that isn't Polestar: only Replace is offered.
 			s.addons.products[0] = { ...s.addons.products[0], installed: null, status: 'foreign' };
 			break;
 		case 'custom':
@@ -301,8 +301,8 @@ const activity: ActivityEntry[] =
 				{ kind: 'upload', at: now - 4 * MIN, account: 'WOW1', chunks: 9, records: 1043, bytes: 61_420, accepted: [31, 32, 33, 34, 35, 36, 37, 38, 39], duplicate: [], rejected: [], message: null },
 				{ kind: 'upload', at: now - 3 * 60 * MIN, account: 'WOW1', chunks: 6, records: 702, bytes: 40_210, accepted: [25, 26, 27, 28, 29], duplicate: [], rejected: [{ seq: 30, reason: 'record 14 (loot): items is not a list of itemId:count' }], message: null },
 				{ kind: 'failed', at: now - 3 * 60 * MIN - 9 * MIN, account: 'WOW1', chunks: 6, records: 702, bytes: 40_210, accepted: [], duplicate: [], rejected: [], message: 'Can\'t reach the recording server. Check your internet connection.' },
-				{ kind: 'update', at: now - 20 * 60 * MIN, account: '', chunks: 0, records: 0, bytes: 0, accepted: [], duplicate: [], rejected: [], message: null, product: 'HopHopQuest Recorder', version: '0.3.0' },
-				{ kind: 'install', at: now - 22 * 60 * MIN, account: '', chunks: 0, records: 0, bytes: 0, accepted: [], duplicate: [], rejected: [], message: 'Downloading Polestar-0.2.7.zip failed: connection reset by peer', product: 'HopHopQuest', version: '0.2.7' },
+				{ kind: 'update', at: now - 20 * 60 * MIN, account: '', chunks: 0, records: 0, bytes: 0, accepted: [], duplicate: [], rejected: [], message: null, product: 'Polestar Recorder', version: '0.3.0' },
+				{ kind: 'install', at: now - 22 * 60 * MIN, account: '', chunks: 0, records: 0, bytes: 0, accepted: [], duplicate: [], rejected: [], message: 'Downloading Polestar-0.2.7.zip failed: connection reset by peer', product: 'Polestar', version: '0.2.7' },
 				{ kind: 'disabled', at: now - 2 * 60 * MIN, account: '', chunks: 0, records: 0, bytes: 0, accepted: [], duplicate: [], rejected: [], message: 'This version sends players into an unwinnable escort loop.', product: 'Moonrise Questing', version: '0.9.0' },
 				{ kind: 'restored', at: now - 2 * 60 * MIN + 30_000, account: '', chunks: 0, records: 0, bytes: 0, accepted: [], duplicate: [], rejected: [], message: 'Moonrise Questing 0.9.0 is still turned off by polestar.guide, so it stays off.', product: 'Moonrise Questing', version: '0.9.0' },
 				{ kind: 'removed', at: now - 26 * 60 * MIN + 60_000, account: '', chunks: 0, records: 0, bytes: 0, accepted: [], duplicate: [], rejected: [], message: 'Taken down: it copied another guide without permission.', product: 'Ashfall Dailies', version: '1.0.0' },
@@ -323,7 +323,7 @@ const sentUploads: SentUpload[] = activity
 function sampleUpload(): Preview {
 	const t0 = Math.floor(now / 1000) - 1800;
 	const kinds: [string, [string, string][]][] = [
-		['session', [['charId', 'a8k2m0q1z9'], ['race', 'Orc'], ['class', 'WARRIOR'], ['faction', 'Horde'], ['sex', '2'], ['level', '23'], ['locale', 'enUS'], ['build', '61582'], ['interface', '11507'], ['region', '3'], ['ruleset', ''], ['recorderVersion', '0.3.0'], ['hophopquestVersion', '0.2.6'], ['packs', 'guide:barrens-19-24']]],
+		['session', [['charId', 'a8k2m0q1z9'], ['race', 'Orc'], ['class', 'WARRIOR'], ['faction', 'Horde'], ['sex', '2'], ['level', '23'], ['locale', 'enUS'], ['build', '61582'], ['interface', '11507'], ['region', '3'], ['ruleset', ''], ['recorderVersion', '0.3.0'], ['polestarVersion', '0.2.6'], ['packs', 'guide:barrens-19-24']]],
 		['pos', [['map', '1413'], ['x', '5132'], ['y', '3388'], ['flags', '1'], ['speed', '140']]],
 		['unit', [['npcId', '3425'], ['level', '17'], ['cls', 'n'], ['react', 'h'], ['map', '1413'], ['x', '5208'], ['y', '3412'], ['src', 'p']]],
 		['kill', [['npcId', '3425'], ['level', '17'], ['cls', 'n'], ['map', '1413'], ['x', '5214'], ['y', '3420'], ['xp', '168'], ['rested', ''], ['tapped', '0'], ['q', '']]],
@@ -400,10 +400,10 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
 		}
 		emit();
 		if (a.action === 'uninstall') return `${p.name} removed.`;
-		const kept = a.action === 'replace' ? " The folder named HopHopQuest that wasn't HopHopQuest is kept in /home/player/Games/World of Warcraft/_forever_/Interface/AddOns/.hophopquest-client-backup-1764547200." : '';
+		const kept = a.action === 'replace' ? " The folder named Polestar that wasn't Polestar is kept in /home/player/Games/World of Warcraft/_forever_/Interface/AddOns/.polestar-client-backup-1764547200." : '';
 		return `${p.name} ${p.installed} installed. Restart the game (or /reload) to load it.${kept}`;
 	},
-	update_all: () => commands.addon_action({ id: 'hophopquest', action: 'update' }),
+	update_all: () => commands.addon_action({ id: 'polestar', action: 'update' }),
 	check_packs: async () => {
 		snapshot.community.checking = true;
 		emit();
@@ -472,7 +472,7 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
 	},
 	changelog: (a) => ({
 		name: snapshot.addons.products.find((x) => x.id === a.id)!.name,
-		title: 'HopHopQuest 0.2.7',
+		title: 'Polestar 0.2.7',
 		version: '0.2.7',
 		publishedAt: new Date(now - 2 * 86_400_000).toISOString(),
 		pageUrl: 'https://github.com/fitzforge/polestar/releases/tag/v0.2.7',

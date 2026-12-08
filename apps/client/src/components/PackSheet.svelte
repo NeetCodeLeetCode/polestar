@@ -1,5 +1,5 @@
 <script lang="ts">
-	// What a hophopquest://install link asks, before anything happens: the pack's
+	// What a polestar://install link asks, before anything happens: the pack's
 	// title, author, version and size and the folders it will create, with
 	// Install and Cancel. Never a silent install. A link that can't be used says
 	// why. The Community page opens it too (`page`), as the confirm for an update

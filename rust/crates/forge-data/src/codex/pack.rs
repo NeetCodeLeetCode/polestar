@@ -958,7 +958,7 @@ fn emit_toc(version: &str, files: &[String]) -> String {
 fn license_text(meta: &V) -> String {
 	let mut out: Vec<String> = [
 		"HopHopQuest Codex: third-party notices",
-		"===================================",
+		"======================================",
 		"",
 		"The data in this folder was generated for HopHopQuest by `codex build` from the",
 		"sources below: item, NPC, object, quest, zone and instance facts (ids, names,",

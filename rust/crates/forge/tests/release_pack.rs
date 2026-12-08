@@ -114,38 +114,37 @@ fn pack_zips_hophopquest_guides_nav_and_codex_and_the_recorder_separately_reprod
 			"HopHopQuest/",
 			"HopHopQuest/LICENSE",
 			"HopHopQuest/README.txt",
-			"HopHopQuest/Main.lua",
 			"HopHopQuest/HopHopQuest.toc",
+			"HopHopQuest/Main.lua",
 			"HopHopQuest_Guides/",
 			"HopHopQuest_Guides/Guides.lua",
+			"HopHopQuest_Guides/HopHopQuest_Guides.toc",
 			"HopHopQuest_Guides/LICENSE-DATA.txt",
 			"HopHopQuest_Guides/MapFrames.lua",
 			"HopHopQuest_Guides/Pack.lua",
-			"HopHopQuest_Guides/HopHopQuest_Guides.toc",
 			"HopHopQuest_Nav/",
-			"HopHopQuest_Nav/Main.lua",
 			"HopHopQuest_Nav/HopHopQuest_Nav.toc",
+			"HopHopQuest_Nav/Main.lua",
 			"HopHopQuest_FreeMode/",
-			"HopHopQuest_FreeMode/Main.lua",
 			"HopHopQuest_FreeMode/HopHopQuest_FreeMode.toc",
+			"HopHopQuest_FreeMode/Main.lua",
 			"HopHopQuest_Options/",
-			"HopHopQuest_Options/Main.lua",
 			"HopHopQuest_Options/HopHopQuest_Options.toc",
-			// The fixture guides are Alliance guides: our pack's Alliance part, built by the pack (format 8).
+			"HopHopQuest_Options/Main.lua",
 			"HopHopQuest_Guides_Alliance/",
 			"HopHopQuest_Guides_Alliance/Guides.lua",
-			"HopHopQuest_Guides_Alliance/LICENSE-DATA.txt",
 			"HopHopQuest_Guides_Alliance/HopHopQuest_Guides_Alliance.toc",
+			"HopHopQuest_Guides_Alliance/LICENSE-DATA.txt",
 			"HopHopQuest_Codex/",
+			"HopHopQuest_Codex/HopHopQuest_Codex.toc",
 			"HopHopQuest_Codex/LICENSE-DATA.txt",
 			"HopHopQuest_Codex/Main.lua",
 			"HopHopQuest_Codex/Meta.lua",
-			"HopHopQuest_Codex/HopHopQuest_Codex.toc",
 		]
 	);
 	assert_eq!(
 		names(&dists[0].join(format!("HopHopQuest_Recorder-{VERSION}.zip"))),
-		["HopHopQuest_Recorder/", "HopHopQuest_Recorder/LICENSE", "HopHopQuest_Recorder/Main.lua", "HopHopQuest_Recorder/HopHopQuest_Recorder.toc"]
+		["HopHopQuest_Recorder/", "HopHopQuest_Recorder/LICENSE", "HopHopQuest_Recorder/HopHopQuest_Recorder.toc", "HopHopQuest_Recorder/Main.lua"]
 	);
 	// Another implementation reads them too, when there is one.
 	if python_ok(&["--help"]).is_some() {
@@ -316,12 +315,12 @@ fn inside_a_pack_pack_writes_its_zip_with_exactly_its_five_files_reproducibly() 
 	let run = || forge(&dir.join("guides"), &["--root", &repo().to_string_lossy(), "--data", &d, "--context", &c, "--context-data", &d]);
 	let first = run();
 	assert_eq!(first.status, 0, "{}", first.out());
-	assert_eq!(list(&dir.join("dist")), ["PolestarPack_MiniPack-0.3.0.zip"]);
-	let zip = dir.join("dist/PolestarPack_MiniPack-0.3.0.zip");
+	assert_eq!(list(&dir.join("dist")), ["HopHopQuestPack_MiniPack-0.3.0.zip"]);
+	let zip = dir.join("dist/HopHopQuestPack_MiniPack-0.3.0.zip");
 	let bytes = std::fs::read(&zip).unwrap();
 	let entries = read_zip(&bytes, u64::MAX).unwrap();
 	let want: Vec<String> = std::iter::once("HopHopQuestPack_MiniPack/".to_string())
-		.chain(["Guides.lua", "LICENSE-DATA.txt", "MapFrames.lua", "Pack.lua", "HopHopQuestPack_MiniPack.toc"].iter().map(|f| format!("HopHopQuestPack_MiniPack/{f}")))
+		.chain(["Guides.lua", "HopHopQuestPack_MiniPack.toc", "LICENSE-DATA.txt", "MapFrames.lua", "Pack.lua"].iter().map(|f| format!("HopHopQuestPack_MiniPack/{f}")))
 		.collect();
 	assert_eq!(entries.iter().map(|e| e.name.clone()).collect::<Vec<_>>(), want);
 	assert!(String::from_utf8_lossy(&entries.iter().find(|e| e.name.ends_with(".toc")).unwrap().data).contains("## Version: 0.3.0"));
@@ -338,7 +337,7 @@ fn a_packs_license_ships_as_license_txt_byte_for_byte() {
 	let (d, c) = (fixture("tests/fixtures/dsl/data"), fixture("tests/fixtures/packs/context"));
 	let r = forge(&repo(), &["--pack", &dir.to_string_lossy(), "--data", &d, "--context", &c, "--context-data", &d]);
 	assert_eq!(r.status, 0, "{}", r.out());
-	let entries = read_zip(&std::fs::read(dir.join("dist/PolestarPack_MiniPack-0.3.0.zip")).unwrap(), u64::MAX).unwrap();
+	let entries = read_zip(&std::fs::read(dir.join("dist/HopHopQuestPack_MiniPack-0.3.0.zip")).unwrap(), u64::MAX).unwrap();
 	assert_eq!(entries.iter().find(|e| e.name == "HopHopQuestPack_MiniPack/LICENSE.txt").unwrap().data, text.as_bytes());
 }
 
@@ -478,10 +477,10 @@ fn pack_builds_the_experimental_pack_from_experimental_into_hophopquest_and_ship
 fn the_experimental_pack_json_is_checked_as_a_community_pack_s_its_errors_stop_the_release_and_it_never_ships_alone() {
 	// A HopHopQuest_ folder in its pack.json: the community rule holds for it too.
 	let folder = checkout("experimental-folder", &RELEASE);
-	with_experimental(&folder, ",\n\t\"folder\": \"HopHopQuest_Experimental\"");
+	with_experimental(&folder, ",\n\t\"folder\": \"HopHopQuest_Elsewhere\"");
 	let r = pack_ours(&folder, &folder.join("dist"));
 	assert_eq!(r.status, 1, "{}", r.out());
-	assert!(r.stderr.contains("folder \"HopHopQuest_Experimental\" looks like one of HopHopQuest's own addons"), "{}", r.out());
+	assert!(r.stderr.contains("folder \"HopHopQuest_Elsewhere\" looks like one of HopHopQuest's own addons"), "{}", r.out());
 	assert!(!folder.join("dist").exists());
 	// Not HopHopQuest's.
 	let author = checkout("experimental-author", &RELEASE);
@@ -531,7 +530,7 @@ fn pack_takes_the_pack_folder_as_its_one_argument_and_two_folders_exit_2() {
 	let (p, o, e) = (dir.to_string_lossy().into_owned(), other.to_string_lossy().into_owned(), elsewhere.to_string_lossy().into_owned());
 	let ok = with(&[&p]);
 	assert_eq!(ok.status, 0, "{}", ok.out());
-	assert_eq!(list(&dir.join("dist")), ["PolestarPack_Joe-1.2.0.zip"]);
+	assert_eq!(list(&dir.join("dist")), ["HopHopQuestPack_Joe-1.2.0.zip"]);
 	// Our own release folder and the working directory are left alone.
 	assert_eq!(std::fs::read_dir(repo().join("dist")).map(|r| r.count()).ok(), dist_before);
 	assert!(list(&elsewhere).is_empty());

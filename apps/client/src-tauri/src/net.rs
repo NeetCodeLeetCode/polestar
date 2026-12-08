@@ -6,7 +6,7 @@
 //! way cannot connect (DNS, the connection itself, or TLS): IPv4 only; Polestar Client's own list
 //! of certificate authorities added to the system's (only when the server's certificate came from
 //! an authority the system doesn't know: the system still checks it, revocation and distrust
-//! included); its own DNS lookup of the HopHopQuest hosts (DNS over HTTPS to Cloudflare and Google).
+//! included); its own DNS lookup of the Polestar hosts (DNS over HTTPS to Cloudflare and Google).
 //! The first rung that connects is used for the rest of the run, for the recording server only
 //! (the next start tries the normal way again). When the environment's proxy itself can't be
 //! reached, that one request goes without it; that is never kept. Certificates are always checked.
@@ -31,7 +31,7 @@ pub enum Rung {
 	/// The bundled Mozilla certificate authorities added to the system's, which still checks the
 	/// certificate (an old, odd or missing store).
 	BundledRoots,
-	/// DNS over HTTPS to Cloudflare and Google for the HopHopQuest hosts (a PC whose own DNS fails).
+	/// DNS over HTTPS to Cloudflare and Google for the Polestar hosts (a PC whose own DNS fails).
 	OwnDns,
 }
 
@@ -214,7 +214,7 @@ pub async fn proxy_unreachable(addr: String) -> bool {
 }
 
 fn base(family: Family) -> reqwest::ClientBuilder {
-	let b = reqwest::Client::builder().user_agent(concat!("HopHopQuestClient/", env!("CARGO_PKG_VERSION"))).connect_timeout(Duration::from_secs(15)).timeout(Duration::from_secs(90));
+	let b = reqwest::Client::builder().user_agent(concat!("PolestarClient/", env!("CARGO_PKG_VERSION"))).connect_timeout(Duration::from_secs(15)).timeout(Duration::from_secs(90));
 	match family {
 		// The recording server never redirects; a debug build may use a local http one.
 		Family::Server => b.redirect(Policy::none()).https_only(!cfg!(debug_assertions)),
@@ -273,7 +273,7 @@ pub const DOH_HOSTS: [&str; 2] = ["data.polestar.guide", "polestar.guide"];
 /// Largest DNS answer read, in bytes.
 const DOH_MAX: usize = 64 * 1024;
 
-/// A resolver asking DNS-over-HTTPS servers, in turn, for a HopHopQuest host's A and AAAA records.
+/// A resolver asking DNS-over-HTTPS servers, in turn, for a Polestar host's A and AAAA records.
 pub struct Doh {
 	servers: Vec<String>,
 	/// Its own client, or why it could not be built.
@@ -302,7 +302,7 @@ impl Doh {
 
 	pub async fn lookup(&self, host: &str) -> Result<Vec<SocketAddr>, String> {
 		if !DOH_HOSTS.contains(&host) {
-			return Err(format!("DNS over HTTPS is only for the HopHopQuest servers, not {host}"));
+			return Err(format!("DNS over HTTPS is only for the Polestar servers, not {host}"));
 		}
 		let mut why = String::from("no server answered");
 		for server in &self.servers {
@@ -488,17 +488,17 @@ mod tests {
 	}
 
 	fn client_to(addr: SocketAddr) -> Result<reqwest::Client, String> {
-		reqwest::Client::builder().resolve("hophopquest.test", addr).build().map_err(|e| e.to_string())
+		reqwest::Client::builder().resolve("polestar.test", addr).build().map_err(|e| e.to_string())
 	}
 
-	/// A ladder whose rungs reach `hophopquest.test` at `addr(rung)` (through the proxy), whose proxy
+	/// A ladder whose rungs reach `polestar.test` at `addr(rung)` (through the proxy), whose proxy
 	/// is never found dead.
 	fn ladder(addr: impl Fn(Rung) -> SocketAddr + Send + Sync + 'static) -> Net {
 		Net::with(Box::new(move |rung, _| client_to(addr(rung))), Box::new(|| None))
 	}
 
 	fn get(net: &Net) -> Result<reqwest::StatusCode, reqwest::Error> {
-		block(async { net.send(|c| c.get("http://hophopquest.test/v1/stats")).await.map(|r| r.status()) })
+		block(async { net.send(|c| c.get("http://polestar.test/v1/stats")).await.map(|r| r.status()) })
 	}
 
 	#[test]
@@ -614,7 +614,7 @@ mod tests {
 		for exempt in ["*", "localhost,.polestar.guide", "polestar.guide", "data.polestar.guide", "*.polestar.guide"] {
 			assert_eq!(proxy_for_server(env(Box::leak(Box::new([("HTTPS_PROXY", "http://proxy.lan:3128"), ("NO_PROXY", exempt)])))), None, "{exempt}");
 		}
-		assert_eq!(proxy_for_server(env(&[("HTTPS_PROXY", "http://proxy.lan:3128"), ("NO_PROXY", "example.com,nothophopquest.guide")])), Some("proxy.lan:3128".into()));
+		assert_eq!(proxy_for_server(env(&[("HTTPS_PROXY", "http://proxy.lan:3128"), ("NO_PROXY", "example.com,notpolestar.guide")])), Some("proxy.lan:3128".into()));
 		// Unreachable: nothing at its port, or a name that doesn't resolve.
 		let (live, _) = server("200 OK", "{}");
 		assert!(!block(proxy_unreachable(live.to_string())));
@@ -657,7 +657,7 @@ mod tests {
 	}
 
 	#[test]
-	fn own_dns_asks_each_server_in_turn_for_a_and_aaaa_of_the_hophopquest_hosts_only() {
+	fn own_dns_asks_each_server_in_turn_for_a_and_aaaa_of_the_polestar_hosts_only() {
 		provider();
 		let (answer, asked) = server(
 			"200 OK",
@@ -670,7 +670,7 @@ mod tests {
 		assert!(found.contains(&"127.0.0.1:0".parse().unwrap()) && found.contains(&"[::1]:0".parse().unwrap()), "{found:?}");
 		assert_eq!(asked.load(Ordering::SeqCst), 2);
 		// Another host is never asked about.
-		assert!(block(doh.lookup("api.github.com")).unwrap_err().contains("only for the HopHopQuest servers"));
+		assert!(block(doh.lookup("api.github.com")).unwrap_err().contains("only for the Polestar servers"));
 		assert_eq!(asked.load(Ordering::SeqCst), 2);
 		// Through a client: the URL's port, the resolver's address.
 		let (live, hits) = server("200 OK", "{}");
@@ -736,7 +736,7 @@ mod tests {
 		assert!(unreachable(&e, "polestar.guide").contains("If your browser opens"), "{}", unreachable(&e, "polestar.guide"));
 		drop(silent);
 		// A name that doesn't resolve (.invalid never does).
-		let e = block(async { reqwest::Client::new().get("http://hophopquest.invalid/").send().await.unwrap_err() });
+		let e = block(async { reqwest::Client::new().get("http://polestar.invalid/").send().await.unwrap_err() });
 		assert!(cause(&e).contains("dns error"), "{}", cause(&e));
 		// An error without causes is its own text.
 		assert_eq!(cause(&std::io::Error::other("far bigger than expected")), "far bigger than expected");

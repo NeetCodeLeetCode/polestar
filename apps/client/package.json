@@ -1,8 +1,8 @@
 {
-  "name": "hophopquest-client",
+  "name": "polestar-client",
   "version": "0.1.10",
   "private": true,
-  "description": "Polestar Client: sends the HopHopQuest Recorder's data from your PC to the HopHopQuest project",
+  "description": "Polestar Client: sends the Polestar Recorder's data from your PC to the Polestar project",
   "license": "GPL-3.0-only",
   "type": "module",
   "packageManager": "pnpm@12.4.1",

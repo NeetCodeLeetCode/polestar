@@ -1,5 +1,5 @@
 HopHopQuest Codex: third-party notices
-===================================
+======================================
 
 The data in this folder was generated for HopHopQuest by `codex build` from the
 sources below: item, NPC, object, quest, zone and instance facts (ids, names,
@@ -27,7 +27,7 @@ Version: 22b51464f1625f6ef6275771de1f5466c6f5d19e
 Licence: GPL-3.0; spawn heights (z) only, used as facts like the transport periods: a guide goal, spawn spot or smart-target candidate at an NPC or object (and Core/ClassTrainers.lua's class trainers) carries its spawn's height
 
 Curated instance entrances (data/codex/entrances.json): QuestieDB Forever dungeon table, warcraft.wiki.gg, the web quest database (Forever pages), HopHopQuest Recorder sessions
------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Version: 30 entrances
 Licence: Facts only (coordinates), each entry with its source
 
@@ -47,7 +47,7 @@ Version: 2 dungeons
 Licence: Facts only (levels), each row with its source
 
 Curated Dungeons journal quests (data/codex/journal-quests.json): the web quest database (Forever pages), HopHopQuest Recorder sessions
-------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------
 Version: 1 quests
 Licence: Facts only (quest ids and instances), each row with its source
 

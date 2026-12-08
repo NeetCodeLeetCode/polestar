@@ -6,12 +6,12 @@
 //! bytes received; an index older than the last one accepted (a rollback) or
 //! past its `expires` is refused. A pack's download must come from the site's
 //! own origin and match the index's SHA-256 and size, hold only the folders the
-//! index lists (`HopHopQuestPack_<id>` and `HopHopQuestPack_<id>_<locale>`) with the
+//! index lists (`PolestarPack_<id>` and `PolestarPack_<id>_<locale>`) with the
 //! files the guide compiler makes in them (each folder's TOC with the generated
 //! directives and file lines only, the `.lua` files it lists, `.tga`/`.blp`
 //! pictures, licence texts), and carry its id in each TOC. A pack only ever
 //! writes, moves or removes its own folders: ones that do not exist yet or
-//! already carry the same id. HopHopQuest's own folders and every other addon are
+//! already carry the same id. Polestar's own folders and every other addon are
 //! never touched. The swap itself is the Addons page's (addons.rs): staged,
 //! backed up, put back on failure.
 //!
@@ -43,9 +43,9 @@ const MAX_ENTRIES: usize = 10_000;
 const MAX_INDEX: usize = 8 * 1024 * 1024;
 const WEEK_MS: i64 = 7 * 24 * 3600 * 1000;
 /// The main folder's TOC names its pack; a locale folder's names the pack its texts belong to.
-const PACK_FIELD: &str = "X-HopHopQuest-Pack";
-const TEXTS_FIELD: &str = "X-HopHopQuest-Texts";
-const FOLDER_PREFIX: &str = "HopHopQuestPack_";
+const PACK_FIELD: &str = "X-Polestar-Pack";
+const TEXTS_FIELD: &str = "X-Polestar-Texts";
+const FOLDER_PREFIX: &str = "PolestarPack_";
 /// What a pack folder may hold besides LICENSE* and README* texts: its TOC, the Lua files that
 /// TOC lists, and pictures (guide-forge's images.rs: `.tga` and `.blp`). Nothing else the
 /// compiler makes, so no `.xml`.
@@ -63,11 +63,11 @@ const TOC_KEYS: [&str; 16] = [
 	"Group",
 	"Dependencies",
 	"LoadOnDemand",
-	"X-HopHopQuest-Pack",
-	"X-HopHopQuest-Format",
-	"X-HopHopQuest-Needs",
-	"X-HopHopQuest-Texts",
-	"X-HopHopQuest-Locale",
+	"X-Polestar-Pack",
+	"X-Polestar-Format",
+	"X-Polestar-Needs",
+	"X-Polestar-Texts",
+	"X-Polestar-Locale",
 	"X-License",
 	"X-Website",
 ];
@@ -87,22 +87,22 @@ pub struct PinnedKey {
 /// The signature's `keyId` picks which.
 pub const RELEASE_KEYS: &[PinnedKey] = &[
 	PinnedKey {
-		id: "hophopquest-1",
+		id: "polestar-1",
 		key: [
 			0xaf, 0x69, 0xa8, 0xb7, 0x68, 0xef, 0xea, 0x39, 0xd9, 0xa9, 0x66, 0x03, 0xb6, 0xfd, 0x98, 0x73, 0x13, 0x77, 0xc1, 0x23, 0xf6, 0x75, 0x4a, 0x1e, 0xcd, 0x7d, 0xc9, 0xfd, 0xb3, 0x69, 0xab, 0xe8,
 		],
 	},
 	PinnedKey {
-		id: "hophopquest-2",
+		id: "polestar-2",
 		key: [
 			0xf3, 0xf4, 0xc0, 0xf9, 0xd9, 0x3a, 0xbd, 0x25, 0xed, 0xeb, 0xa1, 0x6e, 0x83, 0xfc, 0x05, 0xe3, 0xa7, 0x0c, 0x99, 0x56, 0x29, 0xfa, 0x7f, 0xa2, 0x8e, 0xf0, 0xb2, 0xb8, 0x40, 0x9f, 0xbb, 0x88,
 		],
 	},
 ];
 
-/// The development site's key (hophopquest-site's `.env.local`), trusted only by debug builds.
+/// The development site's key (polestar-site's `.env.local`), trusted only by debug builds.
 pub const DEV_KEYS: &[PinnedKey] = &[PinnedKey {
-	id: "hophopquest-dev-1",
+	id: "polestar-dev-1",
 	key: [
 		0x78, 0x93, 0x23, 0x59, 0xa5, 0xda, 0x15, 0x57, 0xc4, 0xb5, 0xa7, 0x16, 0x0e, 0xb9, 0x26, 0xaa, 0xeb, 0xce, 0x67, 0x94, 0x39, 0xd6, 0x02, 0xab, 0xf2, 0xec, 0xc9, 0x05, 0x2f, 0x6b, 0x52, 0x17,
 	],
@@ -124,7 +124,7 @@ pub fn trusted_keys(dev: bool) -> Vec<&'static PinnedKey> {
 	RELEASE_KEYS.iter().chain(DEV_KEYS.iter().filter(|_| dev)).collect()
 }
 
-/// One spelling per site: `https://HopHopQuest.Guide:443/` -> `https://polestar.guide`. Scheme and
+/// One spelling per site: `https://Polestar.Guide:443/` -> `https://polestar.guide`. Scheme and
 /// host in lower case, the default port dropped, no trailing slash, query or fragment. What the
 /// settings keep and the saved index is keyed by.
 pub fn normalize_base(url: &str) -> Option<String> {
@@ -181,8 +181,8 @@ fn parse_folder(name: &str) -> Option<(&str, Option<&str>)> {
 	(valid_id(id) && locale.is_none_or(valid_locale)).then_some((id, locale))
 }
 
-/// The pack a folder in AddOns belongs to, by its TOC (`X-HopHopQuest-Pack` in the main folder,
-/// `X-HopHopQuest-Texts` in a locale folder); `None` when it carries no such id.
+/// The pack a folder in AddOns belongs to, by its TOC (`X-Polestar-Pack` in the main folder,
+/// `X-Polestar-Texts` in a locale folder); `None` when it carries no such id.
 fn folder_owner(folder: &Path, locale: bool) -> Option<String> {
 	toc_field(folder, if locale { TEXTS_FIELD } else { PACK_FIELD })
 }
@@ -209,7 +209,7 @@ pub struct Entry {
 	pub download: Download,
 	pub toc: u32,
 	#[serde(default)]
-	pub min_hophopquest: Option<String>,
+	pub min_polestar: Option<String>,
 	#[serde(default)]
 	pub homepage: Option<String>,
 	#[serde(default)]
@@ -592,8 +592,8 @@ fn check_entry(mut e: Entry, base: &str) -> Result<Entry, String> {
 	if e.download.size == 0 || e.download.size > MAX_ZIP {
 		return Err(format!("{}: size {} is outside 1 byte to 20 MB", e.id, e.download.size));
 	}
-	if e.min_hophopquest.as_deref().is_some_and(|v| v.is_empty() || v.len() > 32) {
-		e.min_hophopquest = None;
+	if e.min_polestar.as_deref().is_some_and(|v| v.is_empty() || v.len() > 32) {
+		e.min_polestar = None;
 	}
 	if e.homepage.as_deref().is_some_and(|h| !h.starts_with("https://") || tauri::Url::parse(h).is_err()) {
 		e.homepage = None;
@@ -683,8 +683,8 @@ fn interface_name(interface: u32) -> String {
 }
 
 /// Why this pack can't go into this game now, or `None` when it can: the game must be the
-/// version it was made for, and HopHopQuest at least the version it needs.
-pub fn blocked(entry: &Entry, interface: Option<u32>, hophopquest: Option<&str>) -> Option<String> {
+/// version it was made for, and Polestar at least the version it needs.
+pub fn blocked(entry: &Entry, interface: Option<u32>, polestar: Option<&str>) -> Option<String> {
 	match interface {
 		None => return Some("Polestar Client couldn't read your game's version, so it can't tell whether this guide fits it.".to_owned()),
 		Some(have) if have != entry.toc => {
@@ -692,10 +692,10 @@ pub fn blocked(entry: &Entry, interface: Option<u32>, hophopquest: Option<&str>)
 		}
 		_ => {}
 	}
-	let need = entry.min_hophopquest.as_deref()?;
-	match hophopquest {
-		None => Some(format!("Needs HopHopQuest {need} or newer. Install HopHopQuest on the Addons page first.")),
-		Some(have) if newer(need, have) => Some(format!("Needs HopHopQuest {need} or newer; you have {have}. Update it on the Addons page.")),
+	let need = entry.min_polestar.as_deref()?;
+	match polestar {
+		None => Some(format!("Needs Polestar {need} or newer. Install Polestar on the Addons page first.")),
+		Some(have) if newer(need, have) => Some(format!("Needs Polestar {need} or newer; you have {have}. Update it on the Addons page.")),
 		_ => None,
 	}
 }
@@ -713,7 +713,7 @@ pub struct Installed {
 	pub folders: Vec<String>,
 }
 
-/// The packs in `addons`: every `HopHopQuestPack_<id>` folder whose TOC says it is pack `<id>`,
+/// The packs in `addons`: every `PolestarPack_<id>` folder whose TOC says it is pack `<id>`,
 /// with the locale folders that say they belong to it.
 pub fn installed(addons: &Path) -> Vec<Installed> {
 	let Ok(entries) = fs::read_dir(addons) else { return Vec::new() };
@@ -726,7 +726,7 @@ pub fn installed(addons: &Path) -> Vec<Installed> {
 		if folder_owner(&dir, false).as_deref() != Some(id) {
 			continue;
 		}
-		let title = toc_field(&dir, "Title").map(|t| t.strip_prefix("HopHopQuest Community: ").map(str::to_owned).unwrap_or(t));
+		let title = toc_field(&dir, "Title").map(|t| t.strip_prefix("Polestar Community: ").map(str::to_owned).unwrap_or(t));
 		packs.push(Installed { id: id.to_owned(), version: toc_field(&dir, "Version"), title, author: toc_field(&dir, "Author"), folders: vec![name.clone()] });
 	}
 	for name in names.iter() {
@@ -1059,12 +1059,12 @@ fn copy_dir(from: &Path, to: &Path) -> io::Result<()> {
 // ---------------------------------------------------------------------------------------------
 // Links
 
-/// The pack a `hophopquest://install?pack=<id>` link asks for. Other parameters (a future
+/// The pack a `polestar://install?pack=<id>` link asks for. Other parameters (a future
 /// `version=`) are ignored.
 pub fn parse_link(link: &str) -> Result<String, String> {
 	let url = tauri::Url::parse(link.trim()).map_err(|_| "That link isn't one Polestar Client can open.".to_owned())?;
 	let action = url.host_str().map(str::to_owned).unwrap_or_else(|| url.path().trim_matches('/').to_owned());
-	if url.scheme() != "hophopquest" || !action.eq_ignore_ascii_case("install") || !matches!(url.path(), "" | "/") && url.host_str().is_some() {
+	if url.scheme() != "polestar" || !action.eq_ignore_ascii_case("install") || !matches!(url.path(), "" | "/") && url.host_str().is_some() {
 		return Err("That link isn't one Polestar Client can open. Links from polestar.guide install a Community Guide.".to_owned());
 	}
 	let pack = url.query_pairs().find(|(k, _)| k == "pack").map(|(_, v)| v.into_owned()).ok_or("That install link doesn't say which guide to install.")?;
@@ -1085,7 +1085,7 @@ mod tests {
 	const NOW: i64 = 1_793_119_304_877 + 1000;
 
 	fn temp(name: &str) -> std::path::PathBuf {
-		let dir = std::env::temp_dir().join(format!("hophopquest-packs-test-{name}-{}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("polestar-packs-test-{name}-{}", std::process::id()));
 		let _ = fs::remove_dir_all(&dir);
 		fs::create_dir_all(&dir).unwrap();
 		dir
@@ -1112,7 +1112,7 @@ mod tests {
 			channel: "stable".to_owned(),
 			download: Download { url: format!("https://polestar.guide/api/v1/packs/{id}/1.0.0/download"), sha256: hex(&Sha256::digest(zip)), size: zip.len() as u64 },
 			toc: 16001,
-			min_hophopquest: Some("0.2.5".to_owned()),
+			min_polestar: Some("0.2.5".to_owned()),
 			homepage: None,
 			changelog: String::new(),
 			official: false,
@@ -1125,7 +1125,7 @@ mod tests {
 
 	/// A main folder's TOC as the compiler writes it.
 	fn toc(id: &str, version: &str) -> String {
-		format!("## Interface: 16001\n## Title: HopHopQuest Community: Pack {id}\n## Author: Tester\n## Version: {version}\n## X-HopHopQuest-Pack: {id}\n# Generated by the compiler.\n\nPack.lua\nMapFrames.lua\nGuides.lua\n")
+		format!("## Interface: 16001\n## Title: Polestar Community: Pack {id}\n## Author: Tester\n## Version: {version}\n## X-Polestar-Pack: {id}\n# Generated by the compiler.\n\nPack.lua\nMapFrames.lua\nGuides.lua\n")
 	}
 
 	/// A signed index made with a fresh key, and that key pinned as `test-1`.
@@ -1151,11 +1151,11 @@ mod tests {
 
 	fn index_body(generated: &str, expires: &str) -> Vec<u8> {
 		let pack = serde_json::json!({
-			"id": "emberway", "addon": ["HopHopQuestPack_emberway"], "title": "Emberway Routes", "author": "Ashka", "version": "1.0.0",
+			"id": "emberway", "addon": ["PolestarPack_emberway"], "title": "Emberway Routes", "author": "Ashka", "version": "1.0.0",
 			"channel": "stable", "download": { "url": "https://polestar.guide/api/v1/packs/emberway/1.0.0/download", "sha256": "76eca11a179b9fd32c2798f6b9bd7eeab0c5c4c7f50f4732f0b99362cc55d618", "size": 10251 },
-			"toc": 16001, "minHopHopQuest": "0.2.5", "homepage": null, "changelog": "First release."
+			"toc": 16001, "minPolestar": "0.2.5", "homepage": null, "changelog": "First release."
 		});
-		let bad = serde_json::json!({ "id": "Bad_Id", "addon": ["HopHopQuestPack_Bad_Id"], "title": "x", "author": "x", "version": "1", "channel": "stable", "download": { "url": "https://x/y", "sha256": "00", "size": 1 }, "toc": 16001 });
+		let bad = serde_json::json!({ "id": "Bad_Id", "addon": ["PolestarPack_Bad_Id"], "title": "x", "author": "x", "version": "1", "channel": "stable", "download": { "url": "https://x/y", "sha256": "00", "size": 1 }, "toc": 16001 });
 		format!("{}\n", serde_json::to_string_pretty(&serde_json::json!({ "schema": 1, "generated": generated, "expires": expires, "packs": [pack, bad] })).unwrap()).into_bytes()
 	}
 
@@ -1177,9 +1177,9 @@ mod tests {
 		assert_eq!(index.revoked[1].action, RevokeAction::Remove);
 		// A release build's keys never include the dev key, whichever site it is pointed at.
 		let release = trusted_keys(false);
-		assert!(release.iter().all(|k| k.id != "hophopquest-dev-1") && !release.is_empty());
+		assert!(release.iter().all(|k| k.id != "polestar-dev-1") && !release.is_empty());
 		assert!(verify_index(body, sig, &release, base, NOW, None).unwrap_err().contains("doesn't know"));
-		assert_eq!(keys().iter().any(|k| k.id == "hophopquest-dev-1"), cfg!(debug_assertions));
+		assert_eq!(keys().iter().any(|k| k.id == "polestar-dev-1"), cfg!(debug_assertions));
 	}
 
 	#[test]
@@ -1191,7 +1191,7 @@ mod tests {
 		let e = index.get("emberway").unwrap();
 		verify_zip(e, zip).unwrap();
 		let addons = temp("real");
-		assert_eq!(install_zip(zip, e, &addons).unwrap(), ["HopHopQuestPack_emberway"]);
+		assert_eq!(install_zip(zip, e, &addons).unwrap(), ["PolestarPack_emberway"]);
 		assert_eq!(installed(&addons)[0].version.as_deref(), Some("1.0.0"));
 		let _ = fs::remove_dir_all(&addons);
 	}
@@ -1263,42 +1263,42 @@ mod tests {
 			entry("ember", zip)
 		}
 		// The good one.
-		unpack_one(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", main.as_bytes()), ("HopHopQuestPack_ember/Guides.lua", b"x"), ("HopHopQuestPack_ember/LICENSE-DATA.txt", b"cc"), ("HopHopQuestPack_ember/Art/map.blp", b"b")], None).unwrap();
+		unpack_one(&[("PolestarPack_ember/PolestarPack_ember.toc", main.as_bytes()), ("PolestarPack_ember/Guides.lua", b"x"), ("PolestarPack_ember/LICENSE-DATA.txt", b"cc"), ("PolestarPack_ember/Art/map.blp", b"b")], None).unwrap();
 		// A folder the index doesn't list.
-		let err = unpack_one(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", main.as_bytes()), ("Questie/Questie.toc", b"x")], None).unwrap_err();
+		let err = unpack_one(&[("PolestarPack_ember/PolestarPack_ember.toc", main.as_bytes()), ("Questie/Questie.toc", b"x")], None).unwrap_err();
 		assert!(err.contains("isn't this guide's (Questie)"), "{err}");
 		// A file of the wrong kind.
-		let err = unpack_one(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", main.as_bytes()), ("HopHopQuestPack_ember/run.exe", b"MZ")], None).unwrap_err();
+		let err = unpack_one(&[("PolestarPack_ember/PolestarPack_ember.toc", main.as_bytes()), ("PolestarPack_ember/run.exe", b"MZ")], None).unwrap_err();
 		assert!(err.contains("may not hold"), "{err}");
-		assert!(unpack_one(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", main.as_bytes()), ("HopHopQuestPack_ember/notes.txt", b"x")], None).is_err());
+		assert!(unpack_one(&[("PolestarPack_ember/PolestarPack_ember.toc", main.as_bytes()), ("PolestarPack_ember/notes.txt", b"x")], None).is_err());
 		// Zip slip.
-		let err = unpack_one(&[("HopHopQuestPack_ember/../../evil.lua", b"x")], None).unwrap_err();
+		let err = unpack_one(&[("PolestarPack_ember/../../evil.lua", b"x")], None).unwrap_err();
 		assert!(err.contains("unsafe path"), "{err}");
 		assert!(unpack_one(&[("/etc/evil.lua", b"x")], None).is_err());
 		// Names Windows would open as a device or an alternate data stream.
-		for bad in ["HopHopQuestPack_ember/COM1.lua", "HopHopQuestPack_ember/nul.lua", "HopHopQuestPack_ember/a.lua:x.lua", "HopHopQuestPack_ember/x.lua."] {
-			let err = unpack_one(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", main.as_bytes()), (bad, b"x")], None).unwrap_err();
+		for bad in ["PolestarPack_ember/COM1.lua", "PolestarPack_ember/nul.lua", "PolestarPack_ember/a.lua:x.lua", "PolestarPack_ember/x.lua."] {
+			let err = unpack_one(&[("PolestarPack_ember/PolestarPack_ember.toc", main.as_bytes()), (bad, b"x")], None).unwrap_err();
 			assert!(err.contains("unsafe path"), "{bad}: {err}");
 		}
 		// A file beside the folders.
-		assert!(unpack_one(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", main.as_bytes()), ("README.txt", b"x")], None).unwrap_err().contains("outside its folders"));
-		// No X-HopHopQuest-Pack, or another pack's.
-		let err = unpack_one(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", b"## Interface: 16001\n## Version: 1.0.0\n")], None).unwrap_err();
-		assert!(err.contains("X-HopHopQuest-Pack: ember"), "{err}");
-		assert!(unpack_one(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", toc("other", "1").as_bytes())], None).is_err());
+		assert!(unpack_one(&[("PolestarPack_ember/PolestarPack_ember.toc", main.as_bytes()), ("README.txt", b"x")], None).unwrap_err().contains("outside its folders"));
+		// No X-Polestar-Pack, or another pack's.
+		let err = unpack_one(&[("PolestarPack_ember/PolestarPack_ember.toc", b"## Interface: 16001\n## Version: 1.0.0\n")], None).unwrap_err();
+		assert!(err.contains("X-Polestar-Pack: ember"), "{err}");
+		assert!(unpack_one(&[("PolestarPack_ember/PolestarPack_ember.toc", toc("other", "1").as_bytes())], None).is_err());
 		// A locale folder must say whose texts it holds.
-		let zip = zip_of(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", main.as_bytes()), ("HopHopQuestPack_ember_deDE/HopHopQuestPack_ember_deDE.toc", b"## X-HopHopQuest-Pack: ember\n")]);
+		let zip = zip_of(&[("PolestarPack_ember/PolestarPack_ember.toc", main.as_bytes()), ("PolestarPack_ember_deDE/PolestarPack_ember_deDE.toc", b"## X-Polestar-Pack: ember\n")]);
 		let mut with_locale = entry("ember", &zip);
-		with_locale.addon.push("HopHopQuestPack_ember_deDE".to_owned());
+		with_locale.addon.push("PolestarPack_ember_deDE".to_owned());
 		let staging = fresh_dir(&dir, STAGING).unwrap();
 		let folders = unpack(&zip, &staging, &with_locale).unwrap();
-		assert!(check(&staging, &with_locale, &folders).unwrap_err().contains("X-HopHopQuest-Texts"));
+		assert!(check(&staging, &with_locale, &folders).unwrap_err().contains("X-Polestar-Texts"));
 		// The size cap, on what the zip unpacks to.
 		let big = vec![b'-'; (MAX_UNPACKED + 1) as usize];
-		let err = unpack_one(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", main.as_bytes()), ("HopHopQuestPack_ember/Big.lua", &big)], None).unwrap_err();
+		let err = unpack_one(&[("PolestarPack_ember/PolestarPack_ember.toc", main.as_bytes()), ("PolestarPack_ember/Big.lua", &big)], None).unwrap_err();
 		assert!(err.contains("100 MB"), "{err}");
 		// And on the download: the index never lists more than 20 MB, and the bytes must match it.
-		let zip = zip_of(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", main.as_bytes())]);
+		let zip = zip_of(&[("PolestarPack_ember/PolestarPack_ember.toc", main.as_bytes())]);
 		let e = entry("ember", &zip);
 		assert!(verify_zip(&e, &zip).is_ok());
 		let mut longer = zip.clone();
@@ -1316,38 +1316,38 @@ mod tests {
 	#[test]
 	fn installs_update_and_remove_only_its_own_folders() {
 		let addons = temp("own");
-		for (dir, body) in [("HopHopQuest", "## Author: HopHopQuest\n## Version: 0.2.6\n".to_owned()), ("Questie", "## Author: Aero\n".to_owned()), ("HopHopQuestPack_taken", toc("someone", "1.0.0")), ("HopHopQuestPack_ember_frFR", "## X-HopHopQuest-Texts: ember\n".to_owned())] {
+		for (dir, body) in [("Polestar", "## Author: Polestar\n## Version: 0.2.6\n".to_owned()), ("Questie", "## Author: Aero\n".to_owned()), ("PolestarPack_taken", toc("someone", "1.0.0")), ("PolestarPack_ember_frFR", "## X-Polestar-Texts: ember\n".to_owned())] {
 			fs::create_dir_all(addons.join(dir)).unwrap();
 			fs::write(addons.join(dir).join(format!("{dir}.toc")), body).unwrap();
 		}
 		// 1.0.0 with a French folder, then 1.1.0 without it.
-		let v1 = zip_of(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", toc("ember", "1.0.0").as_bytes()), ("HopHopQuestPack_ember_frFR/HopHopQuestPack_ember_frFR.toc", b"## X-HopHopQuest-Texts: ember\n")]);
+		let v1 = zip_of(&[("PolestarPack_ember/PolestarPack_ember.toc", toc("ember", "1.0.0").as_bytes()), ("PolestarPack_ember_frFR/PolestarPack_ember_frFR.toc", b"## X-Polestar-Texts: ember\n")]);
 		let mut e1 = entry("ember", &v1);
-		e1.addon.push("HopHopQuestPack_ember_frFR".to_owned());
+		e1.addon.push("PolestarPack_ember_frFR".to_owned());
 		install_zip(&v1, &e1, &addons).unwrap();
 		let have = installed(&addons);
 		assert_eq!(have.len(), 1);
 		assert_eq!(have[0].version.as_deref(), Some("1.0.0"));
-		assert_eq!(have[0].folders, ["HopHopQuestPack_ember", "HopHopQuestPack_ember_frFR"]);
+		assert_eq!(have[0].folders, ["PolestarPack_ember", "PolestarPack_ember_frFR"]);
 		assert_eq!(have[0].title.as_deref(), Some("Pack ember"));
-		let v2 = zip_of(&[("HopHopQuestPack_ember/HopHopQuestPack_ember.toc", toc("ember", "1.1.0").as_bytes())]);
+		let v2 = zip_of(&[("PolestarPack_ember/PolestarPack_ember.toc", toc("ember", "1.1.0").as_bytes())]);
 		install_zip(&v2, &entry("ember", &v2), &addons).unwrap();
 		assert_eq!(installed(&addons)[0].version.as_deref(), Some("1.1.0"));
-		assert!(!addons.join("HopHopQuestPack_ember_frFR").exists());
+		assert!(!addons.join("PolestarPack_ember_frFR").exists());
 		// A folder that carries another pack's id is never overwritten.
-		let taken = zip_of(&[("HopHopQuestPack_taken/HopHopQuestPack_taken.toc", toc("taken", "1.0.0").as_bytes())]);
+		let taken = zip_of(&[("PolestarPack_taken/PolestarPack_taken.toc", toc("taken", "1.0.0").as_bytes())]);
 		let err = install_zip(&taken, &entry("taken", &taken), &addons).unwrap_err();
 		assert!(err.contains("belongs to the guide someone"), "{err}");
-		assert_eq!(fs::read_to_string(addons.join("HopHopQuestPack_taken/HopHopQuestPack_taken.toc")).unwrap(), toc("someone", "1.0.0"));
+		assert_eq!(fs::read_to_string(addons.join("PolestarPack_taken/PolestarPack_taken.toc")).unwrap(), toc("someone", "1.0.0"));
 		// Nor one with no id at all.
-		fs::create_dir_all(addons.join("HopHopQuestPack_plain")).unwrap();
-		let plain = zip_of(&[("HopHopQuestPack_plain/HopHopQuestPack_plain.toc", toc("plain", "1").as_bytes())]);
+		fs::create_dir_all(addons.join("PolestarPack_plain")).unwrap();
+		let plain = zip_of(&[("PolestarPack_plain/PolestarPack_plain.toc", toc("plain", "1").as_bytes())]);
 		assert!(install_zip(&plain, &entry("plain", &plain), &addons).unwrap_err().contains("something else"));
 		// Removing takes only the pack's folders.
-		assert_eq!(uninstall("ember", &addons).unwrap(), ["HopHopQuestPack_ember"]);
+		assert_eq!(uninstall("ember", &addons).unwrap(), ["PolestarPack_ember"]);
 		let mut left: Vec<String> = fs::read_dir(&addons).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
 		left.sort();
-		assert_eq!(left, ["HopHopQuest", "HopHopQuestPack_plain", "HopHopQuestPack_taken", "Questie"]);
+		assert_eq!(left, ["Polestar", "PolestarPack_plain", "PolestarPack_taken", "Questie"]);
 		assert!(uninstall("someone", &addons).unwrap().is_empty(), "someone's pack is in a folder not named for it");
 		let _ = fs::remove_dir_all(&addons);
 	}
@@ -1361,13 +1361,13 @@ mod tests {
 		assert_eq!(blocked(&e, Some(16001), Some("0.2.6")), None);
 		assert!(blocked(&e, Some(11508), Some("0.2.6")).unwrap().contains("Made for game version 1.60.1; your game is 1.15.8"));
 		assert!(blocked(&e, Some(16001), Some("0.2.4")).unwrap().contains("you have 0.2.4"));
-		assert!(blocked(&e, Some(16001), None).unwrap().contains("Install HopHopQuest"));
+		assert!(blocked(&e, Some(16001), None).unwrap().contains("Install Polestar"));
 		assert!(blocked(&e, None, Some("0.2.6")).is_some());
 		assert!(valid_id("emberway") && valid_id("a1") && valid_id("durotar-dash"));
 		assert!(!valid_id("a") && !valid_id("-ab") && !valid_id("Ember") && !valid_id("a_b") && !valid_id(&"a".repeat(33)));
-		assert_eq!(parse_folder("HopHopQuestPack_ember_deDE"), Some(("ember", Some("deDE"))));
-		assert_eq!(parse_folder("HopHopQuestPack_ember_de"), None);
-		assert_eq!(parse_folder("HopHopQuest_Guides"), None);
+		assert_eq!(parse_folder("PolestarPack_ember_deDE"), Some(("ember", Some("deDE"))));
+		assert_eq!(parse_folder("PolestarPack_ember_de"), None);
+		assert_eq!(parse_folder("Polestar_Guides"), None);
 		assert_eq!(snapshot_id("\"6-1793119304877\""), Some("6"));
 		assert_eq!(snapshot_id("W/\"12-1\""), Some("12"));
 		assert_eq!(snapshot_id("\"abc\""), None);
@@ -1375,12 +1375,12 @@ mod tests {
 
 	#[test]
 	fn links_parse() {
-		assert_eq!(parse_link("hophopquest://install?pack=emberway").unwrap(), "emberway");
-		assert_eq!(parse_link("hophopquest://install/?pack=emberway&version=1.2.0&utm=x").unwrap(), "emberway");
-		assert_eq!(parse_link("hophopquest:install?pack=emberway").unwrap(), "emberway");
-		assert!(parse_link("hophopquest://install?pack=Ember_Way").unwrap_err().contains("isn't a guide name"));
-		assert!(parse_link("hophopquest://install").unwrap_err().contains("which guide"));
-		assert!(parse_link("hophopquest://uninstall?pack=emberway").is_err());
+		assert_eq!(parse_link("polestar://install?pack=emberway").unwrap(), "emberway");
+		assert_eq!(parse_link("polestar://install/?pack=emberway&version=1.2.0&utm=x").unwrap(), "emberway");
+		assert_eq!(parse_link("polestar:install?pack=emberway").unwrap(), "emberway");
+		assert!(parse_link("polestar://install?pack=Ember_Way").unwrap_err().contains("isn't a guide name"));
+		assert!(parse_link("polestar://install").unwrap_err().contains("which guide"));
+		assert!(parse_link("polestar://uninstall?pack=emberway").is_err());
 		assert!(parse_link("https://polestar.guide/packs/emberway").is_err());
 	}
 
@@ -1394,35 +1394,35 @@ mod tests {
 			let e = entry("ember", &zip);
 			unpack(&zip, &staging, &e).and_then(|folders| check(&staging, &e, &folders))
 		};
-		let toc_file = "HopHopQuestPack_ember/HopHopQuestPack_ember.toc";
-		let good: [(&str, &[u8]); 5] = [(toc_file, main.as_bytes()), ("HopHopQuestPack_ember/Pack.lua", b"x"), ("HopHopQuestPack_ember/MapFrames.lua", b"x"), ("HopHopQuestPack_ember/Guides.lua", b"x"), ("HopHopQuestPack_ember/media/map.tga", b"t")];
+		let toc_file = "PolestarPack_ember/PolestarPack_ember.toc";
+		let good: [(&str, &[u8]); 5] = [(toc_file, main.as_bytes()), ("PolestarPack_ember/Pack.lua", b"x"), ("PolestarPack_ember/MapFrames.lua", b"x"), ("PolestarPack_ember/Guides.lua", b"x"), ("PolestarPack_ember/media/map.tga", b"t")];
 		try_zip(&good).unwrap();
 		// XML (a <Script> runs code), and pictures the game doesn't draw from packs.
-		for name in ["HopHopQuestPack_ember/Frames.xml", "HopHopQuestPack_ember/art.png"] {
+		for name in ["PolestarPack_ember/Frames.xml", "PolestarPack_ember/art.png"] {
 			let err = try_zip(&[good[0], good[1], (name, b"<Ui/>")]).unwrap_err();
 			assert!(err.contains("may not hold"), "{name}: {err}");
 		}
 		// A Lua file its TOC doesn't list, or one in a subfolder.
-		let err = try_zip(&[good[0], good[1], ("HopHopQuestPack_ember/Evil.lua", b"x")]).unwrap_err();
+		let err = try_zip(&[good[0], good[1], ("PolestarPack_ember/Evil.lua", b"x")]).unwrap_err();
 		assert!(err.contains("which its TOC doesn't load"), "{err}");
-		assert!(try_zip(&[good[0], ("HopHopQuestPack_ember/sub/Guides.lua", b"x")]).unwrap_err().contains("may not hold"));
+		assert!(try_zip(&[good[0], ("PolestarPack_ember/sub/Guides.lua", b"x")]).unwrap_err().contains("may not hold"));
 		// A flavour TOC the game would read instead of the checked one.
-		assert!(try_zip(&[good[0], ("HopHopQuestPack_ember/HopHopQuestPack_ember_Vanilla.toc", main.as_bytes())]).unwrap_err().contains("may not hold"));
+		assert!(try_zip(&[good[0], ("PolestarPack_ember/PolestarPack_ember_Vanilla.toc", main.as_bytes())]).unwrap_err().contains("may not hold"));
 		// TOC directives the compiler never writes, and file lines that aren't its files.
-		for (line, says) in [("## SavedVariables: HopHopQuestEvil", "SavedVariables"), ("## SavedVariablesPerCharacter: X", "SavedVariablesPerCharacter"), ("## LoadWith: Blizzard_AuctionUI", "LoadWith"), ("## LoadManagers: Foo", "LoadManagers"), ("## AllowLoad: Glue", "AllowLoad"), ("## RequiredDeps: Foo", "RequiredDeps"), ("Evil.lua", "Evil.lua"), ("Frames.xml", "Frames.xml"), ("..\\HopHopQuest\\Core.lua", "Core.lua")] {
+		for (line, says) in [("## SavedVariables: PolestarEvil", "SavedVariables"), ("## SavedVariablesPerCharacter: X", "SavedVariablesPerCharacter"), ("## LoadWith: Blizzard_AuctionUI", "LoadWith"), ("## LoadManagers: Foo", "LoadManagers"), ("## AllowLoad: Glue", "AllowLoad"), ("## RequiredDeps: Foo", "RequiredDeps"), ("Evil.lua", "Evil.lua"), ("Frames.xml", "Frames.xml"), ("..\\Polestar\\Core.lua", "Core.lua")] {
 			let bad = format!("{main}{line}\n");
 			let err = try_zip(&[(toc_file, bad.as_bytes()), good[1]]).unwrap_err();
-			assert!(err.contains(says) && err.contains("HopHopQuestPack_ember.toc"), "{line}: {err}");
+			assert!(err.contains(says) && err.contains("PolestarPack_ember.toc"), "{line}: {err}");
 		}
 		// What the compiler does write: localized titles, comments, CRLF and a BOM.
 		let windows = format!("\u{feff}{}## Title-deDE: Pack\r\n## X-Website: https://x\r\n", main.replace('\n', "\r\n"));
 		try_zip(&[(toc_file, windows.as_bytes()), good[1]]).unwrap();
 		// A locale folder loads Texts.lua only.
-		let texts = "## Interface: 16001\n## Title: Pack (deDE)\n## LoadOnDemand: 1\n## Dependencies: HopHopQuest\n## X-HopHopQuest-Texts: ember\n## X-HopHopQuest-Locale: deDE\n## X-License: CC-BY-SA-4.0\n\nTexts.lua\n";
+		let texts = "## Interface: 16001\n## Title: Pack (deDE)\n## LoadOnDemand: 1\n## Dependencies: Polestar\n## X-Polestar-Texts: ember\n## X-Polestar-Locale: deDE\n## X-License: CC-BY-SA-4.0\n\nTexts.lua\n";
 		let unpack_locale = |locale_toc: &str| {
-			let zip = zip_of(&[(toc_file, main.as_bytes()), ("HopHopQuestPack_ember_deDE/HopHopQuestPack_ember_deDE.toc", locale_toc.as_bytes()), ("HopHopQuestPack_ember_deDE/Texts.lua", b"x")]);
+			let zip = zip_of(&[(toc_file, main.as_bytes()), ("PolestarPack_ember_deDE/PolestarPack_ember_deDE.toc", locale_toc.as_bytes()), ("PolestarPack_ember_deDE/Texts.lua", b"x")]);
 			let mut e = entry("ember", &zip);
-			e.addon.push("HopHopQuestPack_ember_deDE".to_owned());
+			e.addon.push("PolestarPack_ember_deDE".to_owned());
 			let staging = fresh_dir(&dir, STAGING).unwrap();
 			unpack(&zip, &staging, &e).and_then(|folders| check(&staging, &e, &folders))
 		};
@@ -1435,7 +1435,7 @@ mod tests {
 	fn downloads_come_from_the_site_only() {
 		let ok = entry("ember", b"z");
 		assert!(check_entry(ok.clone(), DEFAULT_BASE).is_ok());
-		assert!(check_entry(ok.clone(), "https://HopHopQuest.guide:443").is_ok());
+		assert!(check_entry(ok.clone(), "https://Polestar.guide:443").is_ok());
 		for url in ["https://cdn.example.com/ember.zip", "http://polestar.guide/api/v1/packs/ember/1.0.0/download", "https://polestar.guide:8443/x.zip", "https://evil.polestar.guide/x.zip"] {
 			let mut e = ok.clone();
 			e.download.url = url.to_owned();
@@ -1462,7 +1462,7 @@ mod tests {
 	#[test]
 	fn site_addresses_have_one_spelling() {
 		assert_eq!(normalize_base("https://polestar.guide/").as_deref(), Some("https://polestar.guide"));
-		assert_eq!(normalize_base(" HTTPS://HopHopQuest.GUIDE:443 ").as_deref(), Some("https://polestar.guide"));
+		assert_eq!(normalize_base(" HTTPS://Polestar.GUIDE:443 ").as_deref(), Some("https://polestar.guide"));
 		assert_eq!(normalize_base("http://localhost:3100/").as_deref(), Some("http://localhost:3100"));
 		assert_eq!(normalize_base("http://localhost:80").as_deref(), Some("http://localhost"));
 		assert_eq!(normalize_base("not an address"), None);
@@ -1486,11 +1486,11 @@ mod tests {
 		assert!(c.describe("Ember").contains("new publisher (Mallory instead of Tester)"));
 		// A new folder, or one gone.
 		let mut more = e.clone();
-		more.addon.push("HopHopQuestPack_ember_deDE".to_owned());
+		more.addon.push("PolestarPack_ember_deDE".to_owned());
 		assert!(auto_update_ok(Some(&pin), &more, published + day).is_err());
-		assert_eq!(changes(&pin, &more).added, ["HopHopQuestPack_ember_deDE"]);
+		assert_eq!(changes(&pin, &more).added, ["PolestarPack_ember_deDE"]);
 		let wide = Pin::of(&more, &more.addon);
-		assert_eq!(changes(&wide, &e).removed, ["HopHopQuestPack_ember_deDE"]);
+		assert_eq!(changes(&wide, &e).removed, ["PolestarPack_ember_deDE"]);
 		assert!(auto_update_ok(Some(&wide), &e, published + day).is_err());
 		// Another pack under the same id: replaced, never an update.
 		let mut replaced = e.clone();
@@ -1505,10 +1505,10 @@ mod tests {
 		}
 		assert!(auto_update_ok(None, &e, published + day).is_err());
 		// A pack installed before pins adopts the index's uid and publisher, its folders as on disk.
-		let have = Installed { id: "ember".to_owned(), version: Some("1.0.0".to_owned()), title: None, author: None, folders: vec!["HopHopQuestPack_ember".to_owned()] };
+		let have = Installed { id: "ember".to_owned(), version: Some("1.0.0".to_owned()), title: None, author: None, folders: vec!["PolestarPack_ember".to_owned()] };
 		let adopted = Pin::adopt(None, Some(&more), &have);
 		assert_eq!((adopted.uid.as_deref(), adopted.publisher.as_deref()), (Some("pk_ember"), Some("usr_1")));
-		assert_eq!(adopted.folders, ["HopHopQuestPack_ember"]);
+		assert_eq!(adopted.folders, ["PolestarPack_ember"]);
 		// And a pin never takes another uid from the index.
 		assert_eq!(Pin::adopt(Some(&pin), Some(&replaced), &have).uid.as_deref(), Some("pk_ember"));
 	}
@@ -1542,11 +1542,11 @@ mod tests {
 		let root = temp("revoke");
 		let addons = root.join("AddOns");
 		let kept = root.join("data").join("disabled").join("ember");
-		for (dir, body) in [("HopHopQuest", "## Author: HopHopQuest\n".to_owned()), ("Questie", "## Author: Aero\n".to_owned()), ("HopHopQuestPack_ember", toc("ember", "1.2.0")), ("HopHopQuestPack_ember_deDE", "## X-HopHopQuest-Texts: ember\n".to_owned()), ("HopHopQuestPack_ember_frFR", "## X-HopHopQuest-Texts: someone\n".to_owned()), ("HopHopQuestPack_other", toc("other", "1.0.0"))] {
+		for (dir, body) in [("Polestar", "## Author: Polestar\n".to_owned()), ("Questie", "## Author: Aero\n".to_owned()), ("PolestarPack_ember", toc("ember", "1.2.0")), ("PolestarPack_ember_deDE", "## X-Polestar-Texts: ember\n".to_owned()), ("PolestarPack_ember_frFR", "## X-Polestar-Texts: someone\n".to_owned()), ("PolestarPack_other", toc("other", "1.0.0"))] {
 			fs::create_dir_all(addons.join(dir)).unwrap();
 			fs::write(addons.join(dir).join(format!("{dir}.toc")), body).unwrap();
 		}
-		fs::write(addons.join("HopHopQuestPack_ember/Guides.lua"), "x").unwrap();
+		fs::write(addons.join("PolestarPack_ember/Guides.lua"), "x").unwrap();
 		let names = |dir: &Path| {
 			let mut v: Vec<String> = fs::read_dir(dir).map(|r| r.map(|e| e.unwrap().file_name().into_string().unwrap()).collect()).unwrap_or_default();
 			v.sort();
@@ -1554,24 +1554,24 @@ mod tests {
 		};
 		// Disable: its own folders leave AddOns for the data folder; a folder that names another
 		// pack (frFR) and every other addon stay.
-		assert_eq!(disable("ember", &addons, &kept).unwrap(), ["HopHopQuestPack_ember", "HopHopQuestPack_ember_deDE"]);
-		assert_eq!(names(&addons), ["HopHopQuest", "HopHopQuestPack_ember_frFR", "HopHopQuestPack_other", "Questie"]);
-		assert_eq!(names(&kept), ["HopHopQuestPack_ember", "HopHopQuestPack_ember_deDE"]);
-		assert_eq!(fs::read_to_string(kept.join("HopHopQuestPack_ember/Guides.lua")).unwrap(), "x");
+		assert_eq!(disable("ember", &addons, &kept).unwrap(), ["PolestarPack_ember", "PolestarPack_ember_deDE"]);
+		assert_eq!(names(&addons), ["Polestar", "PolestarPack_ember_frFR", "PolestarPack_other", "Questie"]);
+		assert_eq!(names(&kept), ["PolestarPack_ember", "PolestarPack_ember_deDE"]);
+		assert_eq!(fs::read_to_string(kept.join("PolestarPack_ember/Guides.lua")).unwrap(), "x");
 		// Restore puts them back, and refuses when AddOns has one of them again.
-		assert_eq!(restore("ember", &addons, &kept).unwrap(), ["HopHopQuestPack_ember", "HopHopQuestPack_ember_deDE"]);
+		assert_eq!(restore("ember", &addons, &kept).unwrap(), ["PolestarPack_ember", "PolestarPack_ember_deDE"]);
 		assert!(!kept.exists());
 		disable("ember", &addons, &kept).unwrap();
-		fs::create_dir_all(addons.join("HopHopQuestPack_ember")).unwrap();
+		fs::create_dir_all(addons.join("PolestarPack_ember")).unwrap();
 		assert!(restore("ember", &addons, &kept).unwrap_err().contains("already has"));
-		fs::remove_dir_all(addons.join("HopHopQuestPack_ember")).unwrap();
+		fs::remove_dir_all(addons.join("PolestarPack_ember")).unwrap();
 		restore("ember", &addons, &kept).unwrap();
 		// Remove: its own folders are deleted, nothing else.
-		assert_eq!(uninstall("ember", &addons).unwrap(), ["HopHopQuestPack_ember", "HopHopQuestPack_ember_deDE"]);
-		assert_eq!(names(&addons), ["HopHopQuest", "HopHopQuestPack_ember_frFR", "HopHopQuestPack_other", "Questie"]);
+		assert_eq!(uninstall("ember", &addons).unwrap(), ["PolestarPack_ember", "PolestarPack_ember_deDE"]);
+		assert_eq!(names(&addons), ["Polestar", "PolestarPack_ember_frFR", "PolestarPack_other", "Questie"]);
 		// Nothing of its own left: nothing moves.
 		assert!(disable("ember", &addons, &kept).unwrap().is_empty());
-		assert_eq!(names(&addons), ["HopHopQuest", "HopHopQuestPack_ember_frFR", "HopHopQuestPack_other", "Questie"]);
+		assert_eq!(names(&addons), ["Polestar", "PolestarPack_ember_frFR", "PolestarPack_other", "Questie"]);
 		let _ = fs::remove_dir_all(&root);
 	}
 }

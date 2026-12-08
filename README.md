@@ -65,7 +65,7 @@
   <a href="#a-look-inside">A look inside</a> ·
   <a href="#hophopquestguide">polestar.guide</a> ·
   <a href="#community-guides">Community guides</a> ·
-  <a href="#hophopquest-client">Polestar Client</a> ·
+  <a href="#polestar-client">Polestar Client</a> ·
   <a href="#features">Features</a> ·
   <a href="#help-and-feedback">Help</a> ·
   <a href="#how-the-routes-are-made">How the routes are made</a> ·
@@ -1766,7 +1766,7 @@ saved you a minute. Questions and ideas are welcome on the
 - **UI** changes stay in the visual system of [docs/DESIGN.md](docs/DESIGN.md);
   `node tools/hophopquest.js preview` renders them for review.
 - **Recordings** are the most useful contribution of all: install the
-  [Polestar Client](#hophopquest-client) (it shares by default) and play, or attach `record report`
+  [Polestar Client](#polestar-client) (it shares by default) and play, or attach `record report`
   for the steps that felt slow.
 - **With an AI agent?** It reads [AGENTS.md](AGENTS.md) in a clone. To have
   HopHopQuest's skills everywhere, install them:

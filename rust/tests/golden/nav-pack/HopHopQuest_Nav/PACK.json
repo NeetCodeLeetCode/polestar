@@ -45,8 +45,8 @@
 		}
 	},
 	"files": {
-		"Nav/Nav0.lua": "9984c2d0be85d1a30f29a098d4741beb2ec66ff078f36581135e6ba160468e69",
-		"Nav/Nav0_1.lua": "cc03e4f05cf5a34edba5b2d0135f7f252685174b98ed972688e7ea6ea825d348",
-		"Nav/Chokepoints.lua": "873b58650dba2b1a840d3ed98f4421f001dcb788bb264cb30af8238420156e6e"
+		"Nav/Nav0.lua": "e0d957d0d224615bd0fc8b7b1db36b9fbf44594a4f2e0030929ea60e52c3c54c",
+		"Nav/Nav0_1.lua": "a287e8c131a17fa26d34670b31018252e497ec2494fd45559288f517c2d07791",
+		"Nav/Chokepoints.lua": "2e502fb3329a296f15ecd238ba47e715d8bad8000055cd2ae6c3fcadafe13ceb"
 	}
 }

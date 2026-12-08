@@ -45,10 +45,10 @@ pub struct Settings {
 	pub consent_at: Option<i64>,
 	pub paused: bool,
 	/// Sharing has been on at least once (by default or by the player): from then on the client
-	/// tells the Recorder whether to record (Ack.lua's `HopHopQuestRecorderShare`), and sharing off
+	/// tells the Recorder whether to record (Ack.lua's `PolestarRecorderShare`), and sharing off
 	/// is the player's own choice, never turned back on by default.
 	pub ever_shared: bool,
-	/// The explorer toggle (Ack.lua's `HopHopQuestRecorderExplore`): `None` until the player used it,
+	/// The explorer toggle (Ack.lua's `PolestarRecorderExplore`): `None` until the player used it,
 	/// so the Recorder decides (explorer mode on in Forever's new zones unless `/psrec explore off`).
 	pub explore: Option<bool>,
 	/// The notice saying what sharing sends (with its Stop sharing) was read, or the player chose
@@ -62,7 +62,7 @@ pub struct Settings {
 	pub channel: Channel,
 	/// Look for addon updates every 6 hours (and say so in the tray).
 	pub auto_check: bool,
-	/// Install addon updates as soon as they are found (while the game is closed). HopHopQuest's
+	/// Install addon updates as soon as they are found (while the game is closed). Polestar's
 	/// own addons only: community packs have `auto_update_packs`.
 	pub auto_install: bool,
 	/// Install routine community pack updates by themselves (packs.rs `auto_update_ok`).
@@ -402,7 +402,7 @@ mod tests {
 	use super::*;
 
 	#[test]
-	fn release_builds_only_use_hophopquest_guide() {
+	fn release_builds_only_use_polestar_guide() {
 		let default = crate::packs::DEFAULT_BASE;
 		assert_eq!(community_base("http://localhost:3100", false), default);
 		assert_eq!(community_base("https://evil.example", false), default);
