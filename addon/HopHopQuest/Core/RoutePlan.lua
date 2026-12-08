@@ -300,27 +300,50 @@ function Plan.Home()
 	return home.guide or nil
 end
 
--- The one answer to "does the route plan this quest": true (a guide of the route hands it in, takes it or works it,
--- as the character stands now), false (none does), nil (it cannot say: no guide, a choice still to make, a guide not
--- loaded). The route is the open guide, the other open tabs and, where the open guide is no level-range guide, the
--- guide for the character's level (Plan.Home). A step that does not hold now (Plan.Holds) plans nothing. Off-guide
--- work (Core/OffGuide.lua) and any future reader ask this and nothing else.
-function Plan.Planned(q)
+-- Where the route stands on quest q, the one read both questions below share: "ahead" (a guide of the route hands it in or
+-- works it still to come, or another open tab does), "behind" (the route planned it and went past, or the player skipped
+-- it, and no guide does it ahead), "none" (no guide of the route plans it) or nil (it cannot say: no guide, a choice
+-- still to make, a guide not loaded). The route is the open guide, the other open tabs and, where the open guide is no
+-- level-range guide, the guide for the character's level (Plan.Home). A step that does not hold now (Plan.Holds) plans
+-- nothing.
+local function stand(q)
 	local E = ns.Engine
 	local r = Plan.GetTurnIn(q, Plan.Holds)
 	if r.status == "noGuide" then return nil end
 	if r.status ~= "unplanned" then
 		if r.status == "choice" or r.status == "unloaded" then return nil end
-		return true
+		if r.status == "missed" or r.status == "skipped" then return "behind" end
+		return "ahead"
 	end
-	if E.GuideNames(q) then return true end
+	if E.GuideNames(q) then return "ahead" end
 	local g = Plan.Home()
 	if g then
 		local x = turnIn(planOf(g), q, 0, Plan.Holds)
 		if x.status == "choice" or x.status == "unloaded" then return nil end
-		if x.status ~= "unplanned" or E.GuideNames(q, g) then return true end
+		if x.status == "missed" or x.status == "skipped" then return "behind" end
+		if x.status ~= "unplanned" or E.GuideNames(q, g) then return "ahead" end
 	end
-	return false
+	return "none"
+end
+
+-- The one answer to "does the route plan this quest": true (a guide of the route hands it in, takes it or works it,
+-- as the character stands now, or did and went past), false (none does), nil (it cannot say). Off-guide work
+-- (Core/OffGuide.lua) and any future reader ask this and nothing else.
+function Plan.Planned(q)
+	local s = stand(q)
+	if s == nil then return nil end
+	return s ~= "none"
+end
+
+-- The one answer to "did the route go past this quest": true when a guide of the route planned its hand-in (or its
+-- work) and went past it, or the player skipped it, and no guide does it ahead (a guide that ended and handed over to
+-- the next, the step of an optional hand-in the route did not take). false while the route still does it or never
+-- planned it; nil when it cannot say. A cue that sends the player somewhere for a quest's sake (the auction house for
+-- its item) asks this before it speaks: the route does not come back for the hand-in.
+function Plan.Passed(q)
+	local s = stand(q)
+	if s == nil then return nil end
+	return s == "behind"
 end
 
 local function keptFor(r)

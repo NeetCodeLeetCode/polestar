@@ -246,13 +246,13 @@ test('optional goals and optional-only quests stay out across collect, complete,
 				end
 			end
 			-- A quest-less required collect must not reintroduce an optional-only quest through lookahead.
-			E.GetGuide = function() return { steps = { { goals = {
+			E.GetGuide = function() return { id = "test/optional", steps = { { goals = {
 				{ t = "collect", item = 4306, count = 10 }, { t = "turnin", quest = 9021, optional = true },
 			} } } } end
 			AB.Changed()
 			assert(#AB.List("guide") == 0 and #AB.List("all") == 0)
 			-- A required goal for the same quest keeps it eligible; its optional collect stays out.
-			E.GetGuide = function() return { steps = { { goals = {
+			E.GetGuide = function() return { id = "test/optional", steps = { { goals = {
 				{ t = "accept", quest = 9021 }, { t = "collect", quest = 9021, item = 4306, count = 10, optional = true },
 			} } } } end
 			AB.Changed()
@@ -262,6 +262,60 @@ test('optional goals and optional-only quests stay out across collect, complete,
 		`,
 	});
 	assert.deepEqual(emitted, [true]);
+});
+
+// The report of 2026-12-08: the guide for Dustwallow ended (its optional Jarl hand-in went by) and handed over to the
+// Arathi guide; in Orgrimmar the town card still sent the player to the auction house for the Moonsteel Broadsword. A
+// quest the route left behind is no auction house buy; one it still hands in ahead, or a log quest it can say nothing
+// about, still is.
+test('a quest the route left behind is no auction house buy, whichever guide runs', () => {
+	const { emitted } = runAddon({
+		stubs: ['stub_world.lua', 'stub_quests.lua'], addons: ['HopHopQuest'], login: true,
+		script: `
+			local ns, w = HopHopQuest, stub.world
+			local AB, AU, E, Q = ns.AuctionBuys, ns.UI.AuctionBuys, ns.Engine, ns.QuestDB
+			Q.AddChunk("quests", 9031, 9034, "\\n9031\\t'Left behind, optional;30;1;;;;;;;;;{2,4306,10\\n9032\\t'Left behind, required;30;1;;;;;;;;;{2,4306,10\\n9033\\t'Handed in ahead;30;1;;;;;;;;;{2,4306,10\\n9034\\t'Nobody plans it;30;1;;;;;;;;;{2,4306,10\\n")
+			Q.AddChunk("items", 4306, 4306, "\\n4306\\t'Silk Cloth;1;5839;10;0\\n")
+			Q.SetMeta({})
+			w.itemInfo[4306] = { name = "Silk Cloth", classID = 7 }
+			for q = 9031, 9034 do w.onQuest(q, { { type = "item", required = 10, text = "Silk Cloth" } }) end
+			ns.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+			ns.RegisterGuide({
+				id = "test/dust", pack = "test", title = "Dust", category = "Leveling", minLevel = 1, maxLevel = 60, next = "test/arathi",
+				steps = {
+					{ title = "Jarl", goals = { { t = "accept", quest = 9031, title = "Jarl Needs a Blade", optional = true }, { t = "turnin", quest = 9031, title = "Jarl Needs a Blade", optional = true },
+						{ t = "turnin", quest = 9032, title = "Required" } } },
+					{ title = "Leave", goals = { { t = "turnin", quest = 9035, title = "Other" } } },
+				},
+			})
+			ns.RegisterGuide({
+				id = "test/arathi", pack = "test", title = "Arathi", category = "Leveling", minLevel = 1, maxLevel = 60,
+				steps = {
+					{ title = "Go", goals = { { t = "accept", quest = 9036, title = "Next" } } },
+					{ title = "Hand in", goals = { { t = "turnin", quest = 9033, title = "Ahead" } } },
+				},
+			})
+			local function ids(list)
+				local out = {}
+				for _, e in ipairs(list) do for _, q in ipairs(e.quests) do out[#out + 1] = q.id end end
+				table.sort(out)
+				return out
+			end
+			E.SetGuide("test/arathi")
+			stub.advance(2)
+			AB.Changed()
+			emit({ running = ids(AB.List("all")) })
+			ns.RoutePlan.Invalidate()
+			E.SetGuide("test/dust")
+			stub.advance(2)
+			AB.Changed()
+			emit({ before = ids(AB.List("all")) })
+		`,
+	});
+	assert.deepEqual(emitted, [
+		{ running: [9033, 9034] },
+		{ before: [9032, 9033, 9034] },
+	]);
 });
 
 // A burst of bag and quest-log updates (the game sends dozens on looting, selling, moving items) refilled the guide

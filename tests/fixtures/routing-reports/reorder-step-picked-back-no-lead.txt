@@ -1,0 +1,46 @@
+HopHopQuest routing report
+Player actions vs plan: 24 in the last 24 · 4 on the plan · 5 look only · 13 your choice · 2 off the guide
+  Each line below is the player's own action. None is an addon fault; the addon's own moves are under Who moved things.
+Last player actions, oldest first (the last 12 shown):
+  20:46:14 (12:46 ago) · accept · on the plan · quest 6134 entered the log and auto-accept took it.
+  20:51:03 (7:57 ago) · step · on the plan · you picked a step: guide step 34 to guide step 33, the live step. The guide's plan is unchanged. · you (a click) via Core/PlayerLog.lua:159 Note < Core/PlayerLog.lua:243 < UI/GuideFrameBanner.lua:1055 TakeBanner
+Quest timeline: 20 lines · 4 accepted (8 by hand) · 9 progress · 1 ready · 1 hand-in · 5 left the log
+Quest timeline, oldest first (all kept):
+  20:54:04 (4:56 ago) · progress · quest 97265 · kill 1/2 · 1/2 Hatefury Felsworn slain
+  20:58:00 (60 s ago) · progress · quest 97265 · kill 1/2 · 1/2 Hatefury Hellcaller slain
+Arrow source: a goal picked by a row, a click or a waypoint key
+Arrow target: Kill Hatefury Hellcaller · Desolace (map 1443 @74.40,22.70) · 21 yd straight, 3 s (0:03) by the travel planner · step 24 (guide step 34) goal 2 (kill, quest 97265)
+Arrow state: arrived · 0 yd to the next point of its route
+Guide goal: step 23 (guide step 33) goal 2 (collect, quest 5381) · Kill Demon Spirit for Demon Box · Desolace (map 1443 @55.00,26.60) · 859 yd straight, 118 s (1:58) by the travel planner
+The arrow is NOT on the guide's goal · the arrow's target is 115 s nearer than the guide's goal by the travel planner
+Arrow chain 1, held on a point (the way back to a corpse): none
+Arrow chain 2, a trip or a point set by hand: none
+Arrow chain 3, a goal picked by a row, a click or a waypoint key: set · THE ARROW FOLLOWS THIS
+Arrow chain 4, an On the way line the arrow took: none
+Arrow chain 5, the guide's own goal: step 23 (guide step 33) goal 2 (collect, quest 5381)
+Guide window banner: none
+Arrow changes, oldest first (the last 40 kept):
+  20:46:15 (12:46 ago) · the guide's own next goal · Kill Hatefury Rogue · Desolace (map 1443 @76.19,29.33 live) · step 24 (guide step 34) goal 5 · because the guide moved to step 34 · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget
+  20:51:03 (7:57 ago) · the guide's own next goal · Kill Demon Spirit for Demon Box · Desolace (map 1443 @55.00,26.60 live) · step 23 (guide step 33) goal 2 · because the guide moved to step 33 · set by you (a click) via Nav/ArrowLog.lua:151 OnTarget
+  20:56:03 (2:57 ago) · the guide's own next goal · Kill Demon Spirit for Demon Box · Desolace (map 1443 @55.00,26.60 live) · step 23 (guide step 33) goal 2 · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget
+  20:56:04 (2:56 ago) · an On the way line the arrow took by itself (Take nearby objectives) · Kill Hatefury Shadowstalker · Desolace (map 1443 @76.10,27.10 live) · step 24 (guide step 34) goal 3 · because took the first line of the best path · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget
+  20:57:18 (102 s ago) · the guide's own next goal · Kill Demon Spirit for Demon Box · Desolace (map 1443 @55.00,26.60 live) · step 23 (guide step 33) goal 2 · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget
+  20:58:50 (11 s ago) · a goal picked by a row, a click or a waypoint key · Kill Hatefury Hellcaller · Desolace (map 1443 @74.40,22.70 live) · step 24 (guide step 34) goal 2 · set by the addon on its own via Nav/ArrowLog.lua:151 OnTarget
+Who moved things: guide changes: 14 by you (a click), 2 by the addon on its own · step changes: 17 by you (a click), 7 by the addon on its own
+Course head: player (aim), 11 s ago, clicked a line, step 34, quest 97265, goal kill, 56.474918423067 yd away
+Course rest: reorder:forever/horde/30-40/04-dustwallow-marsh:34, until the live step changes
+Course decisions: the last 32, newest first (the log keeps 32)
+  20:58:49 aim kept: no path of lines fits the seconds limit (122 polls in a row)
+      numbers: age 0, limit 15, lines 1, margin 1.3, release 1.5, stops 4, trigger 3
+      lost q:97265:work (aim): xp 3.5, work 0s, walk 0s
+  20:57:39 reorder kept: you walked away from the step that walks least: it comes back when the live step changes (22 polls in a row)
+      numbers: age 0, best 1245.5, own 1505.1, release 5, saved 259.6, steps 7, switch 30, take 20, xpOrder no
+Step reorder: on · live step 23 (guide step 33) · on screen the live step · you walked away from the step that walks least: it comes back when the live step changes
+Take nearby objectives: on · up to 15 s of extra walking · the arrow is aimed elsewhere (a row, a click or the guide's pick) (0 s ago)
+Objective 1: quest 97265 · worth 3.5% of a level · no score a minute, ? s extra · lost: the guide's own next stop, which the step reorder owns
+Level pace: level 37, 51.7% into it · 23036 XP/h now, 4180 for the session · 1h 35m to level at that rate · 0.3% rested
+Autopilot: on
+Build stamp: 96e5f0cce4
+HopHopQuest 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
+Tauren Druid · level 37 (51%) · Horde
+Guide: Dustwallow Marsh & Desolace (forever/horde/30-40/04-dustwallow-marsh) · pack HopHopQuest Guides 0.4.4.2

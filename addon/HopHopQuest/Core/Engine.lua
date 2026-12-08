@@ -20453,6 +20453,8 @@ end
 -- ns.StopPlanner's gown: for each of the m next stops of the guide, the index among the n lines
 -- (Own.autoE) whose goal it is, else 0.
 function Own.hereOwners(Plan, m, n)
+	-- A line of a step the player went back from by hand is nobody's to order: the reorder rests it (Own.orderLetGo).
+	for i = 1, n do Plan.loose[i] = Own.orderLetGo(Own.autoE[i].s) end
 	for k = 1, m do
 		local own, goal = 0, Own.autoGG[k]
 		for i = 1, goal and n or 0 do
@@ -21605,7 +21607,7 @@ function Own.orderForget(st)
 end
 
 -- Back to the live step: the step this module showed goes, the plan with it.
-function Own.orderRelease(cool, keepRest)
+function Own.orderRelease(cool, keepRest, byHand)
 	local st = Own.orderOf()
 	local was = st.pin
 	-- keepRest: the step it showed was done; the steps still to do keep the order it was going by (Order.keep).
@@ -21616,6 +21618,9 @@ function Own.orderRelease(cool, keepRest)
 		-- live step changes (the Course's "step" rest).
 		ns.Course.Rest(Own.orderRestId("cool"), "time", st.why)
 		if was then ns.Course.Rest(Own.orderRestId(was), "step", st.why) end
+		-- The player's own look back (Own.view) says more than a walk away: the step is theirs to leave, so its lines are
+		-- not the reorder's either (Own.orderLetGo).
+		if was and byHand then ns.Course.Rest(Own.orderHandId(was), "step", st.why) end
 	end
 	if was and pin == was then
 		Own.move("reorder", "view", nil, st.why, function() Own.view(nil) end, nil, Own.orderDetail(st))
@@ -21628,6 +21633,17 @@ end
 -- not shown again until the live step changes or Recalibrate, so the window does not go back and forth.
 function Own.orderDropped(s)
 	return (ns.Course.Rested(Own.orderRestId(s)))
+end
+
+-- Whether the player went back from step s to the live step by hand (a Back, Next, Prev, Goto or skip that landed on it) and
+-- the live step is the same since: the reorder will not show s, so its work is no step the reorder owns. The arrow's planner
+-- may start a path to a line of it (Plan.loose). A walk away is no such word: the player left the ground, and the
+-- arrow does not take them back.
+function Own.orderLetGo(s)
+	return guide ~= nil and s ~= nil and (ns.Course.Rested(Own.orderHandId(s))) or false
+end
+function Own.orderHandId(s)
+	return Own.orderRestId(s) .. ":hand"
 end
 
 -- The id of this guide's reorder rests in the Course's store: `which` a step (that step rests), "cool" (the module rests),
@@ -23718,7 +23734,7 @@ function Own.view(s)
 		local st = guide and Own.orderStates[guide]
 		if st and st.pin then
 			st.why = "you went back to the live step"
-			Own.orderRelease(true)
+			Own.orderRelease(true, nil, true)
 		end
 	else
 		pin, pinDone = s, stepDone(s)

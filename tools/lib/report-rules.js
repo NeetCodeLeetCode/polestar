@@ -300,6 +300,36 @@ const RULES = {
 		return out;
 	},
 
+	// The player went back from a step to the live step by hand while the reorder showed it, and the reorder rests it. The
+	// arrow never starts a path to a stop the reorder owns, so a line of that step the report names "the guide's own next stop,
+	// which the step reorder owns" has nobody to lead it (scenario rule reorder-owns-only-what-it-shows). The report of
+	// 2026-12-08, Desolace: the satyrs, quest 97265, guide step 34, the arrow back at the demon mine 859 yd away.
+	'reorder-owns-only-what-it-shows': (r, card, text) => {
+		const lines = String(text || '').split('\n');
+		const rested = new Set();
+		for (const l of lines) {
+			if (!l.startsWith('Course rest:')) continue;
+			for (const m of l.matchAll(/reorder:[^,\s]*?:(\d+)(?::hand)?(?=,|$)/g)) rested.add(Number(m[1]));
+		}
+		const wentBack = new Set();
+		for (const l of lines) {
+			const m = /you picked a step: guide step (\d+) to guide step \d+, the live step/.exec(l);
+			if (m) wentBack.add(Number(m[1]));
+		}
+		const stepOf = new Map();
+		for (const m of lines.join('\n').matchAll(/guide step (\d+)\) goal \d+ \([a-z]+, quest (\d+)\)/g)) stepOf.set(Number(m[2]), Number(m[1]));
+		for (const m of lines.join('\n').matchAll(/Course head: .*?step (\d+), quest (\d+)/g)) stepOf.set(Number(m[2]), Number(m[1]));
+		const out = [];
+		for (const l of lines) {
+			const m = /^Objective \d+: quest (\d+) .*lost: the guide's own next stop, which the step reorder owns/.exec(l);
+			const s = m && stepOf.get(Number(m[1]));
+			if (s && rested.has(s) && wentBack.has(s)) {
+				out.push({ at: r.reportAt != null ? clockOf(r.reportAt) : null, msg: `quest ${m[1]} was held back as the reorder's own while the reorder rests guide step ${s}, which the player went back from by hand` });
+			}
+		}
+		return out;
+	},
+
 	// The player pressed Back to the guide, and a trip by itself started anyway (scenario rule back-holds). The user's
 	// report of 2026-12-02: a Back at 20:28:22, then Next stop to the Festival Talespinner at 20:28:42.
 	// Above the open guide's top level, Next stop weighs the guide for the level first: a place in the world wins only
@@ -451,7 +481,7 @@ function lintReport(text) {
 	const { card, report } = scoreReport(text);
 	const out = [];
 	for (const [rule, fn] of Object.entries(RULES)) {
-		for (const f of fn(report, card)) out.push({ rule, at: f.at, msg: f.msg });
+		for (const f of fn(report, card, text)) out.push({ rule, at: f.at, msg: f.msg });
 	}
 	return out;
 }

@@ -260,3 +260,17 @@ test('quest 568 killed for and held open, named by no Shared work or On the way 
 	assert.deepEqual(lintReport(row).filter((f) => f.rule === 'started-work-is-named'), []);
 	assert.deepEqual(lintReport(read('stv-started-raptors-no-row.txt').replace(/^Shared work:.*$/m, 'Shared: none')).filter((f) => f.rule === 'started-work-is-named'), []);
 });
+
+test('a line of the step the player went back from, held back as the reorder\'s own while the reorder rests it, breaks reorder-owns-only-what-it-shows', () => {
+	// The report of 2026-12-08 (Desolace, build 96e5f0cce4): the satyrs of guide step 34, the arrow back at the demon mine.
+	const faults = others(read('reorder-step-picked-back-no-lead.txt'));
+	assert.equal(faults.length, 1, JSON.stringify(faults));
+	assert.equal(faults[0].rule, 'reorder-owns-only-what-it-shows');
+	assert.match(faults[0].msg, /quest 97265 .* guide step 34/);
+});
+
+test('the same report with the line not held back, or with no pick of the step, breaks no rule', () => {
+	const text = read('reorder-step-picked-back-no-lead.txt');
+	assert.deepEqual(others(text.replace(', which the step reorder owns', '')), []);
+	assert.deepEqual(others(text.replace('you picked a step: guide step 34', 'you picked a step: guide step 35')), []);
+});

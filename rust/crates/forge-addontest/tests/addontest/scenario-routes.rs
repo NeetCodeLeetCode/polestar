@@ -500,6 +500,38 @@ fn working_another_goal_of_the_step_the_reorder_shows_keeps_the_step() {
 	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
 }
 
+// The report of 2026-12-08 (Desolace, build 96e5f0cce4): the reorder showed the satyr step, the player pressed back to the live
+// step by hand and worked the satyrs anyway. The reorder rests that step, and the arrow never starts a path to a stop the
+// reorder owns, so no planner led the satyrs: the arrow went to the guide's far goal between kills, for 92 s at the last one
+// (rule reorder-owns-only-what-it-shows). Both quests are in the log, the vermin started.
+#[test]
+fn work_at_hand_of_a_step_the_player_went_back_from_is_led_by_the_arrow() {
+	let setup = format!(
+		"{}\n{}",
+		r#"stub.world.onQuest(33, { { required = 8, fulfilled = 0 } }, "Wolves")
+stub.world.onQuest(7, { { required = 10, fulfilled = 1 }, { required = 10, fulfilled = 0 } }, "Vermin"); stub.fire("QUEST_LOG_UPDATE")"#,
+		REORDER_AND_LINES.lines().last().unwrap()
+	);
+	let events = r#"{ { at = 1, when = "reorder-shown", kind = "prev" } }"#;
+	let p = played(&reorder_guide(), &setup, &format!("events = {events}"), 200);
+	assert!(p.stats["reorder"].as_u64().unwrap_or(0) > 0, "the reorder never showed a step: {}", p.stats);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+	assert!(p.stats["held"].as_u64().unwrap_or(0) > 0, "the arrow never took a line of the vermin: {}", p.stats);
+	assert_eq!(p.stats["closed"], json!([7, 33]), "{}", p.stats);
+	assert_eq!(p.stats["handRest"], json!(true), "the look back rested the step as the player's word: {}", p.stats);
+}
+
+// A walk away is not the player's word: the reorder rests the step it showed, and the arrow does not take lines of it as
+// loose work (Own.orderLetGo), so a player who leaves the ground is not led back.
+#[test]
+fn a_walk_away_from_the_shown_step_is_not_a_look_back() {
+	let events = r#"{ { at = 1, when = "reorder-shown", kind = "wander", x = 47.6, y = 85, secs = 30 } }"#;
+	let p = played(&reorder_guide(), REORDER_ON, &format!("events = {events}"), 120);
+	assert!(p.stats["reorder"].as_u64().unwrap_or(0) > 0, "the reorder never showed a step: {}", p.stats);
+	assert!(p.stats.get("handRest").is_none(), "a walk away rested the step as a look back: {}", p.stats);
+	assert!(p.broke.is_empty(), "{}", p.broke.join("\n"));
+}
+
 // The report of 2026-12-05 (Desolace): the reorder showed a later step, a zone event placed the guide again and the window
 // went back to the live step while the reorder still said it showed the later one (rule reorder-view-holds). A quest
 // event first, so the guide counts as played on since it was placed (Own.placementStale).

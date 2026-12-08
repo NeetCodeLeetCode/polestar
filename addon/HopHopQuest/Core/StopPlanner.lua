@@ -28,8 +28,10 @@ Plan.MAX, Plan.AHEAD = MAX, AHEAD
 Plan.x, Plan.y, Plan.value, Plan.allow, Plan.work, Plan.keep = {}, {}, {}, {}, {}, {}
 -- ownFirst: whether a stop that is one of the guide's next stops (gown) may come first. The Engine sets it false
 -- while the step reorder orders the guide's own stops, so the two do not take turns with the arrow.
+-- loose[i]: stop i is one of those stops, but nobody orders it: the reorder will not show its step (the player went back
+-- to the live step by hand), so the arrow may start a path to it as to any other work.
 Plan.ownFirst = true
-Plan.gx, Plan.gy, Plan.gown = {}, {}, {}
+Plan.gx, Plan.gy, Plan.gown, Plan.loose = {}, {}, {}, {}
 -- The result for each first stop i of a path done now: the best such path, or nil when none fits the limit.
 --   score[i]  its value for each minute of extra walking
 --   secs[i]   the extra walking, in seconds, and the work of its stops (Plan.work)
@@ -42,6 +44,7 @@ Plan.leg, Plan.legSecs = {}, {}
 local X, Y, V, ALLOW, GX, GY, GOWN, SCORE, SECS = Plan.x, Plan.y, Plan.value, Plan.allow, Plan.gx, Plan.gy, Plan.gown, Plan.score, Plan.secs
 local WORK, LEG, LEGSECS, KEEP = Plan.work, Plan.leg, Plan.legSecs, Plan.keep
 local USED, OWNED, FX, FY, PL, SL = {}, {}, {}, {}, {}, {}
+local LOOSE = Plan.loose
 local N, M, PX, PY, PER, FLOOR, BASE
 local bestFirst, bestScore, bestSecs, laterScore
 local legsOnly = false -- Plan.Legs: each stop's own leg only, no scores
@@ -163,7 +166,7 @@ function Plan.Best(n, m, px, py, perYard, floor, limit)
 	if not Plan.ownFirst then
 		for k = 1, m do
 			local own = GOWN[k]
-			if own and own > 0 then OWNED[own] = true end
+			if own and own > 0 and not LOOSE[own] then OWNED[own] = true end
 		end
 	end
 	for i = 1, n do
