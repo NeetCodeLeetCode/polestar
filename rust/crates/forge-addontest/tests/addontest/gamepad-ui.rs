@@ -138,7 +138,7 @@ const REACHES: &[&str] = &[
 
 // file -> lines that reach, why it is safe with the gamepad interface
 const ALLOWED: &[(&str, usize, &str)] = &[
-	("HopHopQuest/Core/Init.lua", 12, "ns.CloseOnEscape (and taking HopHopQuest's windows out of the list while HopHopQuest is hidden) and the /hophopquest (/hophopquest, /pole, /ps, /hophopquest, /hhq) and /rl registrations, none with the gamepad interface"),
+	("HopHopQuest/Core/Init.lua", 11, "ns.CloseOnEscape (and taking HopHopQuest's windows out of the list while HopHopQuest is hidden) and the /hophopquest (/hophopquest, /pole, /ps, /hhq) and /rl registrations, none with the gamepad interface"),
 	("HopHopQuest/Core/Profiles.lua", 1, "a profile's key (P.ApplyKeys): override bindings on HopHopQuest's own hidden button, never in a fight; a gamepad button is left out while the game's gamepad interface holds the buttons"),
 	("HopHopQuest/Core/OtherAutomation.lua", 1, "another addon's slash command, run to open its window from the clash card; the button is left out with the gamepad interface (OtherAutomation.List)"),
 	("HopHopQuest/Core/Compat.lua", 6, "Compat.OpenWorldMap and Compat.OpenQuestLog (both through C_Map.OpenWorldMap) open nothing with the gamepad interface; Compat.AskAbandonQuest shows the game's abandon dialog only without it"),
