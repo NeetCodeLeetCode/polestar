@@ -7540,7 +7540,12 @@ who hands the item over, quests done or skipped, and quests that hand the item o
 themselves are left out. Scope `all` adds the item objectives of the other
 quests in the log, but not of a quest whose every goal in the running guide
 is optional (an `optional` goal or step, #2553: the guide takes it only when
-the player already has the item). Per item: the most each quest asks for,
+the player already has the item), and not of a quest the route left behind
+(`RoutePlan.Passed(q)`: a guide of the route went past its hand-in, or the
+player skipped it, and no guide does it ahead) or that Autopilot ignores
+(`OffGuide.Ignores(q)`): the trip would be for a hand-in the route does not
+come back for. `AuctionBuys.LeftOut()` lists those quests for the routing
+report's "Auction house buys" line. Per item: the most each quest asks for,
 summed over the quests, less what the character holds (`Materials.Have`: the
 bags, the bank, the mail and what was bought and is on its way;
 `GetItemCount` with the bank without it); only items still short are listed.

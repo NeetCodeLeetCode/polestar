@@ -12,7 +12,8 @@
 -- goals and steps, a goal naming the NPC who hands the item over, quests done or
 -- skipped, and quests that hand the item over themselves. Scope "all" adds
 -- the item objectives of the other quests in the log, except a quest the
--- running guide only takes as optional (#2553). Per item: the most each
+-- running guide only takes as optional (#2553) and a quest the route left
+-- behind or Autopilot ignores (routeLeaves below). Per item: the most each
 -- quest asks for, summed over the quests, less what the bags and the bank
 -- hold (the bank as far as the client knows it; Core/Materials.lua's count
 -- where it runs); only items still short are listed.
@@ -50,6 +51,7 @@
 --       arrived: something a judgement waited for came (an item, the quest database, the Codex).
 --       The judgement is kept until what the quests want changes (the step, the log, the guide);
 --       the bags only count again.
+--   AuctionBuys.LeftOut() -> { quest id, ... }   log quests with an item objective the route left behind (no buy for them)
 --   AuctionBuys.Judge(itemID, count, goal, buys) -> why, kills, skill | false | nil (not known yet)
 
 local ADDON, ns = ...
@@ -293,6 +295,16 @@ local function itemName(id, w, rec)
 	return C().GetItemName(id) or (N and N.Item and N.Item(id)) or w.itemName or (rec and rec[1]) or ("#" .. id)
 end
 
+-- Whether the route no longer does quest q: a guide of it went past its hand-in or the player skipped it
+-- (RoutePlan.Passed), or Autopilot leaves a quest no guide plans alone (OffGuide.Ignores). A trip to the auction
+-- house for its item is a trip for a hand-in the route does not come back for (Dustwallow's Jarl Needs a Blade, bought
+-- in Orgrimmar after the guide moved on to Arathi). Left alone when the route cannot say.
+local function routeLeaves(q)
+	local P, OG = ns.RoutePlan, ns.OffGuide
+	if P and P.Passed(q) then return true end
+	return OG ~= nil and (OG.Ignores(q)) == true
+end
+
 local judged = {} -- scope -> { cands, pending }: what the quests want that the rule lists, whatever the bags hold
 local cache = {} -- scope -> { list, pending }: those of them still short
 
@@ -376,7 +388,9 @@ local function judge(scope)
 		end
 	end
 	if scope == "all" then
-		for _, q in ipairs(Cp.GetLogQuests()) do if not optionalOnly[q] then wantObjectives(q) end end
+		for _, q in ipairs(Cp.GetLogQuests()) do
+			if not optionalOnly[q] and not routeLeaves(q) then wantObjectives(q) end
+		end
 	end
 	for _, id in ipairs(order) do
 		local w = wants[id]
@@ -399,6 +413,22 @@ local function judge(scope)
 		end
 	end
 	return cands, pending
+end
+
+-- The quests of the log with an item objective that the route no longer does, so their items are no buy (routeLeaves):
+-- ids, for the routing report.
+function AB.LeftOut()
+	local out, objs = {}, {}
+	for _, q in ipairs(C().GetLogQuests() or {}) do
+		local obj = objectives(objs, q)
+		for k = 1, obj and #obj or 0, 3 do
+			if obj[k] == 2 then
+				if routeLeaves(q) then out[#out + 1] = q end
+				break
+			end
+		end
+	end
+	return out
 end
 
 function AB.List(scope)
