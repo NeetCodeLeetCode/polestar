@@ -4,6 +4,7 @@
 // Text is read as latin1 so any byte survives a round trip, including the high bytes in generated Lua data.
 
 const fs = require('node:fs');
+const zlib = require('node:zlib');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
@@ -38,15 +39,20 @@ function extensionOf(file) {
 	return i < 0 ? '' : file.slice(i + 1).toLowerCase();
 }
 
+// A gzip file holds text of its own: the rename reads it unpacked and writes it packed again (level 9, no stored time, so a run is repeatable).
+const isGzip = (file) => extensionOf(file) === 'gz';
+
 // A file with a NUL byte is binary: the rename never edits it and the report lists it when it holds the old name.
 function readText(root, file) {
-	const buf = fs.readFileSync(path.join(root, file));
+	let buf = fs.readFileSync(path.join(root, file));
+	if (isGzip(file)) buf = zlib.gunzipSync(buf);
 	if (buf.includes(0)) return null;
 	return buf.toString('latin1');
 }
 
 function writeText(root, file, text) {
-	fs.writeFileSync(path.join(root, file), Buffer.from(text, 'latin1'));
+	const buf = Buffer.from(text, 'latin1');
+	fs.writeFileSync(path.join(root, file), isGzip(file) ? zlib.gzipSync(buf, { level: 9 }) : buf);
 }
 
 function movePath(root, from, to) {

@@ -185,3 +185,14 @@ test('command: bad verbs and bad scopes exit 2, plan writes nothing', () => {
 	assert.equal(quiet(() => command.run(['plan', '--root', root])), 0);
 	assert.equal(read(root, 'a.lua'), 'Polestar\n');
 });
+
+test('gzip files are read unpacked and written packed again, and a second run leaves them alone', () => {
+	const zlib = require('node:zlib');
+	const root = tree({ 'data/a.json.gz': zlib.gzipSync(Buffer.from('{"name":"Polestar_Nav"}')), 'data/b.gz': zlib.gzipSync(Buffer.from('nothing here')) });
+	const plan = buildPlan(root, loaded);
+	assert.equal(plan.totals.filesChanged, 1);
+	applyPlan(root, plan);
+	assert.equal(zlib.gunzipSync(fs.readFileSync(path.join(root, 'data/a.json.gz'))).toString(), '{"name":"HopHopQuest_Nav"}');
+	assert.equal(buildPlan(root, loaded).totals.filesChanged, 0);
+	assert.deepEqual(checkTree(root, loaded), { files: [], paths: [] });
+});
