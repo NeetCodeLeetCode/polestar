@@ -1,28 +1,28 @@
 ---
-name: polestar-guide-fix
-description: Fixes a confirmed wrong step in Polestar's own leveling guides (guides/forever) and takes it to a pull request on the right branch, with its test, the recompiled guides and the changelog entry. Use when changing a step, route, quest order, giver or coordinate in guides/ for a reported or found bug. Run the polestar-triage skill first when the bug comes from a report.
-compatibility: A Polestar clone with data/forever built (forge data build, or the public data pack), Node 24 or newer, and Lua 5.1 or LuaJIT for playtest. Without the data, the fix can still be sent, saying which checks did not run.
+name: hophopquest-guide-fix
+description: Fixes a confirmed wrong step in HopHopQuest's own leveling guides (guides/forever) and takes it to a pull request on the right branch, with its test, the recompiled guides and the changelog entry. Use when changing a step, route, quest order, giver or coordinate in guides/ for a reported or found bug. Run the hophopquest-triage skill first when the bug comes from a report.
+compatibility: A HopHopQuest clone with data/forever built (forge data build, or the public data pack), Node 24 or newer, and Lua 5.1 or LuaJIT for playtest. Without the data, the fix can still be sent, saying which checks did not run.
 ---
 
-# Fixing a step in Polestar's guides
+# Fixing a step in HopHopQuest's guides
 
-`polestar` below is `node tools/polestar.js` in the clone (`find`,
-`playtest`, `changelog` and `regen` are still current; lint is `forge guide lint`); `forge` is Polestar
+`hophopquest` below is `node tools/hophopquest.js` in the clone (`find`,
+`playtest`, `changelog` and `regen` are still current; lint is `forge guide lint`); `forge` is HopHopQuest
 Forge (docs/FORGE.md). CONTRIBUTING.md ("Fixing a guide", "Branches") is the
 long form; docs/GUIDE_CHEATSHEET.md has the guide format on one page.
 
 ## 0. Is it confirmed?
 
 Fix only what you have shown is wrong. If the bug came from a report and
-nobody has checked it yet, run the polestar-triage skill
-(`skills/polestar-triage/SKILL.md`) first. A fix needs a verdict of
+nobody has checked it yet, run the hophopquest-triage skill
+(`skills/hophopquest-triage/SKILL.md`) first. A fix needs a verdict of
 "confirmed" or "partly right" and the evidence behind it.
 
 Then make sure no one is fixing it already: the issue's "Pull requests for
 this issue" comment (label `has-pr`), and
 `gh pr list --state open --search "<issue number>"`, then the quest id. An
 open pull request that covers it means you help on that one instead
-(polestar-contributing, "Before you start on an issue").
+(hophopquest-contributing, "Before you start on an issue").
 
 ## 1. Pick the branch
 
@@ -39,7 +39,7 @@ Every fix goes to `next`. Never open a pull request against `main`.
 
 ```sh
 git grep -n "accept 184" guides/
-polestar find 184
+hophopquest find 184
 ```
 
 Read the comments at the top of the guide before moving anything. They say
@@ -97,7 +97,7 @@ Check the records with `forge data check-corrections`, then go on to step 4.
 The rest of this step is for hand-edited guides.
 
 - Look up every quest, NPC, object and item id, and every inn and flight
-  point name, with `polestar find` before writing it. Never write one from
+  point name, with `hophopquest find` before writing it. Never write one from
   memory: Forever's ids and givers differ from Classic.
 - Leave out what the compiler fills in. `accept 184` is enough: the title,
   giver and coordinates come from the data. Type coordinates only for
@@ -124,7 +124,7 @@ deliver it.
 
 ```sh
 forge guide lint
-polestar playtest --filter <guide file or id>
+hophopquest playtest --filter <guide file or id>
 node --test tests/guides-reported.test.js  # or tests/guides-caves.test.js for a cave mouth
 ```
 
@@ -133,7 +133,7 @@ you if anything else broke.
 
 A fix that moves a quest (to a later step, into another guide, into a new
 step) shows its flow diff in the pull request:
-`polestar flow-diff --base origin/next --guides <guide id> --md flow.md`
+`hophopquest flow-diff --base origin/next --guides <guide id> --md flow.md`
 plays the route on `next` and on your branch, each through its own engine,
 and lists per guide that plays differently the zones in order, new trips
 back into a zone the route had left, one-quest trips and walks to a place
@@ -150,7 +150,7 @@ After your last guide edit (and after merging `next` into your branch):
 
 ```sh
 forge i18n guides sync    # guides/locales/<locale>/
-forge guide compile       # addon/Polestar_Guides*/ and each language's Texts.lua
+forge guide compile       # addon/HopHopQuest_Guides*/ and each language's Texts.lua
 ```
 
 and commit everything they write. Never edit the compiled files by hand or

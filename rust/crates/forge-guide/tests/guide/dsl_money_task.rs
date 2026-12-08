@@ -64,14 +64,14 @@ fn the_resolver_writes_the_goals_and_the_predicate_for_the_engine_and_the_emitte
 }
 
 #[test]
-fn a_task_in_an_along_step_warns_polestar_checks_it_off_only_on_the_step_the_route_is_on() {
+fn a_task_in_an_along_step_warns_hophopquest_checks_it_off_only_on_the_step_the_route_is_on() {
 	let text = guide_text(&["step Along", "  along", "  task \"Pick up any Tough Wolf Meat\"", "  money 1s", "step Two", "  accept 783"]);
 	let r = compile(&text);
 	assert!(r.errors.is_empty(), "{}", r.text);
 	assert_eq!(
 		r.warned("along"),
 		vec![format!(
-			"test.guide:{}: `task` in an `along` step never checks off: Polestar checks it only on the step the route is on, so it stays listed",
+			"test.guide:{}: `task` in an `along` step never checks off: HopHopQuest checks it only on the step the route is on, so it stays listed",
 			line_of(&text, "task \"Pick up any Tough Wolf Meat\"")
 		)]
 	);
@@ -94,7 +94,7 @@ fn a_pack_with_a_money_or_task_goal_or_a_when_money_predicate_is_written_in_form
 }
 
 #[test]
-fn a_pack_with_a_wait_goal_is_written_in_format_9_which_an_older_polestar_refuses_as_too_new() {
+fn a_pack_with_a_wait_goal_is_written_in_format_9_which_an_older_hophopquest_refuses_as_too_new() {
 	let guides = compile_pack_fixture("mini").guides;
 	let copy = with_first_step(&guides, |s| s.get("goals").push(parse_json(r#"{"t":"wait","seconds":30}"#).unwrap()));
 	assert_eq!(format_for(&copy), WAIT_FORMAT);

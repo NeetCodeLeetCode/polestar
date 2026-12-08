@@ -1,11 +1,11 @@
 'use strict';
-// Polestar.Codex lookups (addon/Polestar/Lookup/Codex.lua): an entry is found
+// HopHopQuest.Codex lookups (addon/HopHopQuest/Lookup/Codex.lua): an entry is found
 // by halving its chunk's id-ordered lines, not by a find over the whole blob
 // (0.3.7 perf: a guide opened or a step changed asks for hundreds). Every id a
 // chunk holds is found with its name, an id between them is absent (and stays
 // absent until a chunk that has it is registered), and string keys (roles)
 // still resolve. Synthetic chunks in the pack's format, no data needed; and,
-// with the built Polestar_Codex present (local, skipped elsewhere), every id
+// with the built HopHopQuest_Codex present (local, skipped elsewhere), every id
 // of every chunk of the real pack lands on the same line a plain find of
 // "\n<id>\t" finds (its first), and ids next to them that no line holds on none.
 // Codex.FollowUps reads the quest records once, on its first ask: the same
@@ -41,9 +41,9 @@ test('Codex: every id of id-ordered chunks is found by halving, the ones between
 	const gaps = [];
 	for (let k = 0; k <= id + 5; k++) if (!held.has(k)) gaps.push(k);
 	const [r] = runAddon({
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Codex.lua'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Lookup/Codex.lua'] }],
 		script: `
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 C.Register("meta", { sources = {} })
 ${register}
 C.Register("role", "\\ntrainer\\t\\t12,40\\nvendor\\t\\t7")
@@ -72,17 +72,17 @@ emit({ found = found, wrong = table.concat(wrong, ","), present = table.concat(p
 	assert.deepEqual([r.trainer, r.vendor, r.none], ['12,40', '7', 0], 'string keys (roles) resolve');
 });
 
-const codexBuilt = fs.existsSync(path.join(ADDONS, 'Polestar_Codex', 'Polestar_Codex.toc'));
+const codexBuilt = fs.existsSync(path.join(ADDONS, 'HopHopQuest_Codex', 'HopHopQuest_Codex.toc'));
 
-test('Codex: on the real pack, every id is found at the offset a plain find gives, every gap is absent', { skip: !codexBuilt && 'Polestar_Codex not built' }, () => {
+test('Codex: on the real pack, every id is found at the offset a plain find gives, every gap is absent', { skip: !codexBuilt && 'HopHopQuest_Codex not built' }, () => {
 	const packs = localPacks();
 	const [r] = runAddon({
 		stubs: ['stub_world.lua', ...packs.stubs],
 		before: packs.before,
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `
 stub.login()
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 assert(C.Load(), "the Codex pack loads")
 local function up(fn, want)
 	for i = 1, 255 do
@@ -145,9 +145,9 @@ emit({ blobs = blobs, ids = ids, gaps = gaps, nbad = #bad, bad = table.concat(ba
 test('Codex: finding an id near the end of a chunk costs about what one near the start does', () => {
 	const n = 40000;
 	const [r] = runAddon({
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Codex.lua'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Lookup/Codex.lua'] }],
 		script: `
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 C.Register("meta", { sources = {} })
 local parts = {}
 for i = 1, ${n} do parts[i] = "\\n" .. (i * 3) .. "\\t\\tZone number " .. i .. " with a name of some length" end
@@ -194,9 +194,9 @@ test('Codex: FollowUps lists the quests whose pre or preAny names a quest, once 
 		[61, { 15: '101' }],
 	]);
 	const [r] = runAddon({
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Codex.lua'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Lookup/Codex.lua'] }],
 		script: `
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 C.Register("meta", { sources = {} })
 local function ids(id)
 	local t = {}
@@ -234,9 +234,9 @@ emit({ before = before, seven = ids(7), oneOhOne = ids(101), fifty = ids(50) })`
 // during the call would hide the allocation we want to prevent.
 test('Codex: after the first FollowUps, an ask does not copy the quest records', () => {
 	const [r] = runAddon({
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Codex.lua'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Lookup/Codex.lua'] }],
 		script: `
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 C.Register("meta", { sources = {} })
 local names, recs = {}, {}
 for i = 1, 1000 do
@@ -270,14 +270,14 @@ emit({ worst = worst, wrong = wrong })`,
 	assert.ok(r.worst < 16, `a warm lookup allocated ${r.worst.toFixed(1)} KiB`);
 });
 
-test('Codex: on the real pack, FollowUps of every quest is what reading each record\'s pre and preAny gives', { skip: !codexBuilt && 'Polestar_Codex not built' }, () => {
+test('Codex: on the real pack, FollowUps of every quest is what reading each record\'s pre and preAny gives', { skip: !codexBuilt && 'HopHopQuest_Codex not built' }, () => {
 	const packs = localPacks();
 	const [r] = runAddon({
 		stubs: ['stub_world.lua', ...packs.stubs],
 		before: packs.before,
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 local chunks, register = {}, C.Register
 C.Register = function(group, names, records, ...)
 	if group == "quest" and records then chunks[#chunks + 1] = records end
@@ -333,9 +333,9 @@ string.gmatch = function(s, pattern)
 	return gmatch(s, pattern)
 end`;
 	const [r] = runAddon({
-		stubs: ['stub_world.lua'], before: count, addons: ['Polestar'],
+		stubs: ['stub_world.lua'], before: count, addons: ['HopHopQuest'],
 		script: `stub.login()
-local C, L = Polestar.Codex, Polestar.Lookup
+local C, L = HopHopQuest.Codex, HopHopQuest.Lookup
 local names, records = {}, {}
 for id = 66, 1066 do
 	names[#names + 1] = "\\n" .. id .. "\\t\\tQuest " .. id

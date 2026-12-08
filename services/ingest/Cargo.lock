@@ -517,7 +517,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
-name = "polestar-ingest"
+name = "hophopquest-ingest"
 version = "0.1.0"
 dependencies = [
  "axum",
@@ -527,7 +527,7 @@ dependencies = [
  "hmac",
  "http-body-util",
  "libc",
- "polestar-recording",
+ "hophopquest-recording",
  "rusqlite",
  "serde",
  "serde_json",
@@ -542,7 +542,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "polestar-recording"
+name = "hophopquest-recording"
 version = "0.1.1"
 dependencies = [
  "serde",

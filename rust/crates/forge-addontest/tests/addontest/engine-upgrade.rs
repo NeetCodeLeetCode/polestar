@@ -27,7 +27,7 @@ const GUIDE: &str = r#"
 local M = 1429
 local function a(q, x) return { t = "accept", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
 local function t(q, x) return { t = "turnin", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
-Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
 	{ title = "Start", goals = { a(100) } },
 	{ title = "New behind", goals = { a(108, 40) } },
 	{ title = "Hand in 100", goals = { t(100) } },
@@ -49,22 +49,22 @@ for i, p in ipairs(OLD) do keys[i] = h(p) end"#;
 fn saved(extra: &str) -> String {
 	format!(
 		r#"{HASH}
-PolestarCharDB = {{ schema = 1, tabs = {{ "test/up" }}, activeTab = 1,
+HopHopQuestCharDB = {{ schema = 1, tabs = {{ "test/up" }}, activeTab = 1,
 	shapes = {{ ["test/up"] = "7-1" }}, stepKeys = {{ ["test/up"] = keys }}, {extra} }}"#
 	)
 }
 
 const SCRIPT: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 -- The changed step's goals as the earlier release had them (forge guide legacy-steps).
 local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
-Polestar.LegacyStepsLoad = function() return { ["test/up"] = { [h("accept:102")] = "accept:102" } } end
+HopHopQuest.LegacyStepsLoad = function() return { ["test/up"] = { [h("accept:102")] = "accept:102" } } end
 stub.login(); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 local g = E.GetGuide()
 local status = {}
 for i = 1, #g.steps do status[i] = E.GetStepView(i).status end
-local db = PolestarCharDB
+local db = HopHopQuestCharDB
 emit({ live = E.GetLiveStep(), view = E.GetStepIndex(), status = status, skipped = db.skipped["test/up"] or false,
 	manual = db.manual["test/up"] or false, pin = db.pins and db.pins["test/up"] and db.pins["test/up"].step or false,
 	ahead = E.GetStepView(9).goals[1].status, behind = E.GetStepView(2).goals[1].status,
@@ -75,8 +75,8 @@ fn run(saved: Option<String>) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: saved.map(|s| ("Polestar".to_string(), s)).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s)).into_iter().collect(),
 		login: false,
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{SCRIPT}"),
 	})
@@ -129,15 +129,15 @@ fn a_quest_the_player_carries_whose_work_the_update_put_behind_them_is_still_to_
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nstub.world.onQuest(108, {{ {{ required = 5, fulfilled = 1 }} }}, \"Quest 108\")"),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".to_string(), saved(""))],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".to_string(), saved(""))],
 		login: false,
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {}
 {SCRIPT}
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 GF.Update()
 local function plain(s) return (s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") end
 local rows = {{}}
@@ -192,15 +192,15 @@ fn updated_guide_only_offers_and_targets_behind_work_once_its_level_gate_holds()
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nw.level = 32; w.onQuest(108, {{5, 5}}, 'Quest 108')"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved(""))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved(""))],
 		login: false,
 		script: format!(
 			r#"{TEST_PACK}
 			{TEST_SOURCE}
 			{guide}
 			{SCRIPT}
-			assert(PolestarCharDB.behind["test/up"][108], "the update left the held work behind")
+			assert(HopHopQuestCharDB.behind["test/up"][108], "the update left the held work behind")
 			local w = stub.world
 			for level = 32, 34 do
 				if level ~= 32 then w.setLevel(level); stub.advance(2) end
@@ -225,8 +225,8 @@ fn a_carried_quest_whose_work_the_update_put_behind_them_is_still_to_do_when_its
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nstub.world.onQuest(108, {{ {{ required = 5, fulfilled = 1 }} }}, \"Quest 108\")"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved(""))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved(""))],
 		login: false,
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{guide}\n{SCRIPT}\nlocal b = E.GetBehind()[1]\nemit({{ behind = b and b.quest or false, step = b and b.step or false }})"),
 	});
@@ -256,8 +256,8 @@ fn the_arrow_leads_to_a_carried_quest_s_work_an_update_put_behind_the_player_bef
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: format!("{WORLD}\nstub.world.onQuest(108, {{ {{ required = 5, fulfilled = {progress} }} }}, \"Quest 108\")"),
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-			saved: vec![("Polestar".to_string(), saved(""))],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+			saved: vec![("HopHopQuest".to_string(), saved(""))],
 			login: false,
 			script: format!(
 				"{TEST_PACK}\n{TEST_SOURCE}\n{guide}\n{script}\nlocal p = E.GetWaypoint()\nlocal b = E.GetBehind()[1]\nemit({{ goal = E.GetStepView(8).goals[1].status, x = p and p.x or false, y = p and p.y or false, behind = b and b.quest or false }})"
@@ -278,20 +278,20 @@ fn an_error_in_the_update_s_mapping_falls_back_to_the_plain_restore_with_one_deb
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved(r#"manual = { ["test/up"] = { ["4:1"] = true } }"#))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved(r#"manual = { ["test/up"] = { ["4:1"] = true } }"#))],
 		login: false,
 		script: format!(
-			"{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{}\nlocal log = table.concat(Polestar.DebugLog(), \"\\n\")\nemit({{ log = log, ver = PolestarCharDB.shapeVersions[\"test/up\"], added = PolestarCharDB.added and PolestarCharDB.added[\"test/up\"] or false, gone = PolestarCharDB.gone and PolestarCharDB.gone[\"test/up\"] or false, legacy = Polestar.LegacyStepsLoad == nil }})",
+			"{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{}\nlocal log = table.concat(HopHopQuest.DebugLog(), \"\\n\")\nemit({{ log = log, ver = HopHopQuestCharDB.shapeVersions[\"test/up\"], added = HopHopQuestCharDB.added and HopHopQuestCharDB.added[\"test/up\"] or false, gone = HopHopQuestCharDB.gone and HopHopQuestCharDB.gone[\"test/up\"] or false, legacy = HopHopQuest.LegacyStepsLoad == nil }})",
 			// The earlier releases' steps, broken: the mapping errors.
 			SCRIPT.replace(
-				r#"Polestar.LegacyStepsLoad = function() return { ["test/up"] = { [h("accept:102")] = "accept:102" } } end"#,
-				r#"Polestar.LegacyStepsLoad = function() error("broken") end"#
+				r#"HopHopQuest.LegacyStepsLoad = function() return { ["test/up"] = { [h("accept:102")] = "accept:102" } } end"#,
+				r#"HopHopQuest.LegacyStepsLoad = function() error("broken") end"#
 			)
 		),
 	});
 	let (at, after) = (&out[0], &out[1]);
-	// No Lua error reached the player (the run would fail), one line in the log for /polestar report.
+	// No Lua error reached the player (the run would fail), one line in the log for /hophopquest report.
 	let log = after["log"].as_str().unwrap();
 	assert_eq!(log.matches("upgrade mapping failed, plain restore").count(), 1, "{log}");
 	// The plain restore: the kept walk keeps its tick at its new number; nothing passed or noted.
@@ -308,11 +308,11 @@ fn reset_progress_brings_back_what_an_update_passed() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved(""))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved(""))],
 		login: false,
 		script: format!(
-			"{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{SCRIPT}\nE.ResetProgress()\nstub.advance(11)\nemit({{ live = E.GetLiveStep(), behind = E.GetStepView(2).goals[1].status, gone = PolestarCharDB.gone and PolestarCharDB.gone[\"test/up\"] or false }})"
+			"{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{SCRIPT}\nE.ResetProgress()\nstub.advance(11)\nemit({{ live = E.GetLiveStep(), behind = E.GetStepView(2).goals[1].status, gone = HopHopQuestCharDB.gone and HopHopQuestCharDB.gone[\"test/up\"] or false }})"
 		),
 	});
 	assert_eq!(out[0]["status"][1], "na", "{}", out[0]);
@@ -338,8 +338,8 @@ fn a_skipped_step_an_update_split_stays_skipped_in_every_part() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), old)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), old)],
 		login: false,
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{guide}\n{script}"),
 	})
@@ -366,8 +366,8 @@ fn a_vendor_beside_what_an_update_added_to_a_step_behind_the_player_never_holds_
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nstub.world.onQuest(109, {{ {{ required = 5, fulfilled = 1 }} }}, \"Quest 109\")"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), old)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), old)],
 		login: false,
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{guide}\n{script}"),
 	})
@@ -385,7 +385,7 @@ local M = 1429
 local function a(q, x, pre) return { t = "accept", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50, pre = pre } end
 local function t(q, x) return { t = "turnin", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
 local P111 = PRE111
-Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
 	{ title = "Start", goals = { a(100) } },
 	{ title = "New behind", goals = {
 		{ t = "accept", quest = 111, title = "Quest 111", map = P111[1], x = P111[2], y = P111[3] },
@@ -400,22 +400,22 @@ Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", fact
 "#;
 
 const PRE_SAVED: &str = r#"local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
-PolestarCharDB = { schema = 1, tabs = { "test/up" }, activeTab = 1, shapes = { ["test/up"] = "4-1" },
+HopHopQuestCharDB = { schema = 1, tabs = { "test/up" }, activeTab = 1, shapes = { ["test/up"] = "4-1" },
 	stepKeys = { ["test/up"] = { h("accept:100"), h("turnin:100"), h("accept:103"), h("turnin:103") } } }"#;
 
 fn run_pre(at: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nstub.world.addMap(1440, {{ name = \"Ashenvale\", c = 1, left = 1000, right = -1000, top = 1000, bottom = -3000 }})"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), PRE_SAVED.to_string())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), PRE_SAVED.to_string())],
 		login: false,
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 PRE111 = {{ {at} }}
 {PRE_GUIDE}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 stub.login(); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 local g = E.GetGuide()
@@ -467,8 +467,8 @@ fn a_changed_step_whose_old_goals_no_release_lists_stays_open_where_the_player_i
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.replace("w.complete({ 100, 102 })\nw.onQuest(103, { { required = 5, fulfilled = 1 } }, \"Quest 103\")", "w.complete({ 100 })"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved(""))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved(""))],
 		login: false,
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{}", SCRIPT.replace(r#"{ [h("accept:102")] = "accept:102" }"#, "{}")),
 	})
@@ -485,8 +485,8 @@ fn what_an_update_added_behind_the_player_that_they_have_done_shows_done() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nstub.world.complete({{ 108, 109 }})"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved(""))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved(""))],
 		login: false,
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{SCRIPT}"),
 	})
@@ -507,8 +507,8 @@ fn a_saved_step_planned_without_a_quest_is_read_from_its_released_step_and_never
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved(""))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved(""))],
 		login: false,
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{}", SCRIPT.replace(r#"{ [h("accept:102")] = "accept:102" }"#, r#"{ [h("accept:102,accept:111")] = "accept:102,accept:111" }"#)),
 	})
@@ -525,7 +525,7 @@ const KEPT_GUIDE: &str = r#"
 local M = 1429
 local function a(q, x) return { t = "accept", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
 local function t(q, x) return { t = "turnin", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
-Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
 	{ title = "Start", goals = { a(100) } },
 	{ title = "Hand in 100", goals = { t(100) } },
 	{ title = "Take 102", goals = { a(102), a(112, 45) } },
@@ -547,15 +547,15 @@ fn a_saved_step_planned_without_a_quest_from_a_step_the_update_kept_never_holds_
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved)],
 		login: false,
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {KEPT_GUIDE}
-E = Polestar.Engine
-Polestar.LegacyStepsLoad = function() return {{}} end
+E = HopHopQuest.Engine
+HopHopQuest.LegacyStepsLoad = function() return {{}} end
 stub.login(); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 emit({{ live = E.GetLiveStep(), took112 = E.GetStepView(3).goals[2].status, new = E.GetStepView(4).status }})"#
@@ -575,8 +575,8 @@ fn a_saved_step_with_a_class_goal_and_two_quests_left_out_is_read_from_its_relea
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved("").replace(r#""accept:102", "goto:1429""#, r#""accept:102,accept:116", "goto:1429""#))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved("").replace(r#""accept:102", "goto:1429""#, r#""accept:102,accept:116", "goto:1429""#))],
 		login: false,
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{}", SCRIPT.replace(r#"{ [h("accept:102")] = "accept:102" }"#, &format!(r#"{{ [h("{released}")] = "{released}" }}"#))),
 	})
@@ -602,7 +602,7 @@ fn work_of_a_quest_the_update_moved_before_the_player_never_reads_as_their_place
 local M = 1429
 local function a(q, x) return { t = "accept", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
 local function t(q, x) return { t = "turnin", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
-Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
 	{ title = "Start", goals = { a(100) } },
 	{ title = "The Night Watch, moved here", goals = { a(150, 40) } },
 	{ title = "Raven Hill: kill these as you meet them", goals = { { t = "kill", target = "Skeletal Warrior", npc = 9, count = 3, quest = 150, oi = 1, map = M, x = 40, y = 40 } } },
@@ -618,15 +618,15 @@ Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", fact
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved)],
 		login: false,
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {guide}
-E = Polestar.Engine
-Polestar.LegacyStepsLoad = function() return {{}} end
+E = HopHopQuest.Engine
+HopHopQuest.LegacyStepsLoad = function() return {{}} end
 stub.login(); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 emit({{ live = E.GetLiveStep(), moved = E.GetStepView(2).status, new = E.GetStepView(5).status }})"#
@@ -656,7 +656,7 @@ fn a_reworked_tab_is_placed_by_the_save_s_own_order_of_its_steps_burning_steppes
 local M = 1429
 local function a(q, x) return { t = "accept", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
 local function t(q, x) return { t = "turnin", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
-Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
 	{ title = "Ironforge", goals = { a(300) } },
 	{ title = "Fly on", goals = { { t = "goto", map = M, x = 60, y = 60 } } },
 	{ title = "Chillwind Camp", goals = { a(310, 80) } },
@@ -670,16 +670,16 @@ Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", fact
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.replace("w.complete({ 100, 102 })\nw.onQuest(103, { { required = 5, fulfilled = 1 } }, \"Quest 103\")", "w.complete({ 200, 201 })\nw.onQuest(300, {}, \"Quest 300\")"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved)],
 		login: false,
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {guide}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
-Polestar.LegacyStepsLoad = function() return {{ ["test/up"] = {{ [h("accept:301")] = "accept:301", [h("turnin:301")] = "turnin:301" }} }} end
+HopHopQuest.LegacyStepsLoad = function() return {{ ["test/up"] = {{ [h("accept:301")] = "accept:301", [h("turnin:301")] = "turnin:301" }} }} end
 stub.login(); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 local status = {{}}
@@ -713,7 +713,7 @@ fn a_kept_step_s_accept_repeated_in_a_step_the_update_added_behind_the_player_pa
 local M = 1429
 local function a(q, x) return { t = "accept", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
 local function t(q, x) return { t = "turnin", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 } end
-Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {
 	{ title = "Start", goals = { a(100) } },
 	{ title = "Moktar Krin", when = { { k = "onquest", q = { 100 } } }, goals = { t(100), a(102) } },
 	{ title = "Moktar Krin, the next part", when = { { k = "turnedin", q = 100 } }, goals = { a(102, 40) } },
@@ -723,15 +723,15 @@ Polestar.RegisterGuide({ id = "test/up", pack = "test", title = "Upgraded", fact
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.replace("w.complete({ 100, 102 })", "w.complete({ 100 })"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved)],
 		login: false,
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {guide}
-E = Polestar.Engine
-Polestar.LegacyStepsLoad = function() return {{}} end
+E = HopHopQuest.Engine
+HopHopQuest.LegacyStepsLoad = function() return {{}} end
 stub.login(); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 emit({{ live = E.GetLiveStep() or false, copy = E.GetStepView(3).status }})"#
@@ -750,7 +750,7 @@ emit({{ live = E.GetLiveStep() or false, copy = E.GetStepView(3).status }})"#
 const PROFESSION: &str = r#"
 local function train(rank, top) return { t = "train", skill = "Mining", skillLine = 186, rank = rank, rankMax = top } end
 local function skill(n) return { t = "skill", skill = "Mining", skillLine = 186, level = n } end
-Polestar.RegisterGuide({ id = "test/mining", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/mining", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Learn Mining", goals = { train(1, 75) } },
 	{ title = "Mine until 65", goals = { skill(65) } },
 	{ title = "Train Journeyman", goals = { train(2, 150) } },
@@ -768,15 +768,15 @@ fn changed_steps_after_the_last_kept_one_that_no_release_lists_never_pass_mining
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nw.level = 60; w.learnSkill(186, \"Mining\", 203, 300)"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		saved: vec![(
-			"Polestar".to_string(),
+			"HopHopQuest".to_string(),
 			r#"local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
 local OLD = { "train:,buy:2901", "goto:1429,skill:50", "train:,learn:1230161", "goto:1429,skill:125", "train:,learn:3307",
 	"goto:1418,skill:200", "train:", "goto:1418,skill:230", "goto:1423,skill:300" }
 local keys = {}
 for i, p in ipairs(OLD) do keys[i] = h(p) end
-PolestarCharDB = { schema = 1, tabs = { "test/mining" }, activeTab = 1, shapes = { ["test/mining"] = "9-1" }, stepKeys = { ["test/mining"] = keys } }"#
+HopHopQuestCharDB = { schema = 1, tabs = { "test/mining" }, activeTab = 1, shapes = { ["test/mining"] = "9-1" }, stepKeys = { ["test/mining"] = keys } }"#
 				.to_string(),
 		)],
 		login: false,
@@ -784,13 +784,13 @@ PolestarCharDB = { schema = 1, tabs = { "test/mining" }, activeTab = 1, shapes =
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {PROFESSION}
-E = Polestar.Engine
-Polestar.LegacyStepsLoad = function() return {{}} end
+E = HopHopQuest.Engine
+HopHopQuest.LegacyStepsLoad = function() return {{}} end
 stub.login(); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 local status = {{}}
 for i = 1, #E.GetGuide().steps do status[i] = E.GetStepView(i).status end
-emit({{ live = E.GetLiveStep() or false, status = status, done = (PolestarCharDB.guideDone or {{}})["test/mining"] or false }})"#
+emit({{ live = E.GetLiveStep() or false, status = status, done = (HopHopQuestCharDB.guideDone or {{}})["test/mining"] or false }})"#
 		),
 	})
 	.remove(0);
@@ -810,7 +810,7 @@ local PARTS = {{ {parts} }}
 local keys = {{}}
 for i, p in ipairs(PARTS) do keys[i] = h(p) end
 local shape = {shape}
-PolestarCharDB = {{ schema = 1, tabs = {{ "test/mining" }}, activeTab = 1, shapes = {{ ["test/mining"] = shape }}, stepKeys = {{ ["test/mining"] = keys }}, {extra} }}"#
+HopHopQuestCharDB = {{ schema = 1, tabs = {{ "test/mining" }}, activeTab = 1, shapes = {{ ["test/mining"] = shape }}, stepKeys = {{ ["test/mining"] = keys }}, {extra} }}"#
 	)
 }
 
@@ -818,19 +818,19 @@ fn mining_run(saved: String) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nw.level = 60; w.learnSkill(186, \"Mining\", 203, 300)"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved)],
 		login: false,
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {PROFESSION}
-E = Polestar.Engine
-Polestar.LegacyStepsLoad = function() return {{}} end
+E = HopHopQuest.Engine
+HopHopQuest.LegacyStepsLoad = function() return {{}} end
 local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
 stub.login(); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
-local db = PolestarCharDB
+local db = HopHopQuestCharDB
 emit({{ keys = db.stepKeys["test/mining"], want = {{ h("train:186:1"), h("train:186:2"), h("train:186:3"), h("train:186:4") }},
 	shape = db.shapes["test/mining"], skipped = db.skipped and db.skipped["test/mining"] or false, added = db.added and db.added["test/mining"] or false }})"#
 		),
@@ -869,22 +869,22 @@ fn class_trainer_steps_are_keyed_by_their_zone_and_a_trainer_with_an_npc_keeps_i
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nw.level = 12"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		saved: vec![],
 		login: false,
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
-Polestar.RegisterGuide({{ id = "test/classes", pack = "test", title = "Classes", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {{
+HopHopQuest.RegisterGuide({{ id = "test/classes", pack = "test", title = "Classes", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {{
 	{{ title = "Stormwind", goals = {{ {{ t = "train", class = true, zone = 1453 }} }} }},
 	{{ title = "Ironforge", goals = {{ {{ t = "train", class = true, zone = 1455 }} }} }},
 	{{ title = "Woo Ping", goals = {{ {{ t = "train", npc = 11867, map = 1453, x = 63, y = 68 }} }} }},
 }} }})
-E = Polestar.Engine
+E = HopHopQuest.Engine
 local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
 stub.login(); stub.advance(0.25)
 E.SetGuide("test/classes"); stub.advance(1)
-local keys = PolestarCharDB.stepKeys["test/classes"]
+local keys = HopHopQuestCharDB.stepKeys["test/classes"]
 emit({{ keys = keys, want = {{ h("train:1453"), h("train:1455"), h("train:11867") }} }})"#
 		),
 	})

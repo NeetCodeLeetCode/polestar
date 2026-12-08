@@ -1,9 +1,9 @@
 //! Another addon keeping the guide window or the arrow out of sight. Some UI addons follow the guide's steps in
 //! their own quest tracker and route and, to keep one arrow on screen, turn HopHopQuest's window and arrow down to
 //! nothing (alpha 0, a scale far below a pixel) instead of hiding them, laying that again whenever HopHopQuest sets
-//! their scale or alpha. Both still read as shown: a player saw only the target button, and /polestar took that
+//! their scale or alpha. Both still read as shown: a player saw only the target button, and /hophopquest took that
 //! too, as it turned the unseen window off. Now the account is told once (a notice and a chat line), and the
-//! window's toggle, /polestar show and the arrow's commands keep what is out of sight on and say why it is not
+//! window's toggle, /hophopquest show and the arrow's commands keep what is out of sight on and say why it is not
 //! seen. Out of sight is told by the scale alone (under 0.2): the player's own fades take the window and the arrow
 //! to alpha 0 in a fight. VEIL stands in for such an addon (our own code). The report runs the whole addon with the
 //! shipped guides over tests/lua/stub_world.lua, the window the UI over stub_ui.lua, the arrow and the notice the
@@ -55,8 +55,8 @@ const ARROW: &str = "Another addon is keeping the arrow out of sight. Some UI ad
 fn window(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])],
-		script: format!("uistub.install()\nstub.login()\nlocal F = PolestarGuideFrame\n{VEIL}{script}"),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])],
+		script: format!("uistub.install()\nstub.login()\nlocal F = HopHopQuestGuideFrame\n{VEIL}{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -66,7 +66,7 @@ fn window(script: &str) -> Value {
 fn arrow(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml"])],
 		login: true,
 		script: format!("{VEIL}{script}"),
 		..Default::default()
@@ -87,17 +87,17 @@ stub.advance(0.5)
 stub.world.accept(783, {}, "A Threat Within")
 stub.advance(0.5)
 local function look()
-	return { window = PolestarGuideFrame:IsShown(), windowSeen = seen(PolestarGuideFrame), arrowSeen = seen(PolestarNavArrow),
+	return { window = HopHopQuestGuideFrame:IsShown(), windowSeen = seen(HopHopQuestGuideFrame), arrowSeen = seen(HopHopQuestNavArrow),
 		-- The target button, or beside its list the HopHopQuest mark in its slot.
-		targetButton = seen(PolestarTargetButton) or seen(PolestarTargetAnchor), on = Polestar.Get("ui.shown") }
+		targetButton = seen(HopHopQuestTargetButton) or seen(HopHopQuestTargetAnchor), on = HopHopQuest.Get("ui.shown") }
 end
 local before = look()
-for _, f in ipairs({ PolestarGuideFrame, PolestarNavArrow, PolestarQuestItemButton, PolestarHearthButton }) do veil(f) end
-Polestar.Set("nav.minimapPins", false)
+for _, f in ipairs({ HopHopQuestGuideFrame, HopHopQuestNavArrow, HopHopQuestQuestItemButton, HopHopQuestHearthButton }) do veil(f) end
+HopHopQuest.Set("nav.minimapPins", false)
 stub.advance(0.5)
 local hidden = look()
 local n = #stub.messages
-SlashCmdList.POLESTAR("")
+SlashCmdList.HOPHOPQUEST("")
 stub.advance(0.5)
 local after = look()
 after.said = said(n)
@@ -105,11 +105,11 @@ emit({ before = before, veiled = hidden, after = after })
 "#;
 
 #[test]
-fn the_report_another_addon_veiling_the_window_and_arrow_leaves_the_target_button_and_polestar_no_longer_turns_the_window_off() {
+fn the_report_another_addon_veiling_the_window_and_arrow_leaves_the_target_button_and_hophopquest_no_longer_turns_the_window_off() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: NORTHSHIRE.into(),
-		addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Guides"), Addon::name("Polestar_Guides_Alliance")],
+		addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Guides"), Addon::name("HopHopQuest_Guides_Alliance")],
 		script: format!("{VEIL}{REPORT}"),
 		..Default::default()
 	})
@@ -119,11 +119,11 @@ fn the_report_another_addon_veiling_the_window_and_arrow_leaves_the_target_butto
 	assert_eq!(out["veiled"], look(false), "the window and the arrow out of sight, the target button all that shows");
 	let mut after = look(false);
 	after["said"] = json!(BOTH);
-	assert_eq!(out["after"], after, "/polestar keeps the window on, the target button with it, and says why it is not seen");
+	assert_eq!(out["after"], after, "/hophopquest keeps the window on, the target button with it, and says why it is not seen");
 }
 
 #[test]
-fn a_window_another_addon_keeps_out_of_sight_stays_on_through_polestar_and_polestar_show_which_say_why_and_toggles_as_before_once_seen() {
+fn a_window_another_addon_keeps_out_of_sight_stays_on_through_hophopquest_and_hophopquest_show_which_say_why_and_toggles_as_before_once_seen() {
 	let out = window(
 		r#"
 uistub.setGuide(uistub.elwynn, 3)
@@ -133,17 +133,17 @@ veil(F)
 stub.advance(0.1)
 local told = said(n)
 n = #stub.messages
-SlashCmdList.POLESTAR("")
-local toggled = { on = Polestar.Get("ui.shown"), window = F:IsShown(), said = said(n) }
+SlashCmdList.HOPHOPQUEST("")
+local toggled = { on = HopHopQuest.Get("ui.shown"), window = F:IsShown(), said = said(n) }
 n = #stub.messages
-SlashCmdList.POLESTAR("show")
+SlashCmdList.HOPHOPQUEST("show")
 local shown = said(n)
 unveil(F)
 n = #stub.messages
-SlashCmdList.POLESTAR("")
-local off = { on = Polestar.Get("ui.shown"), window = F:IsShown(), said = said(n) }
-SlashCmdList.POLESTAR("")
-emit({ told = told, toggled = toggled, shown = shown, off = off, back = { on = Polestar.Get("ui.shown"), seen = seen(F) } })
+SlashCmdList.HOPHOPQUEST("")
+local off = { on = HopHopQuest.Get("ui.shown"), window = F:IsShown(), said = said(n) }
+SlashCmdList.HOPHOPQUEST("")
+emit({ told = told, toggled = toggled, shown = shown, off = off, back = { on = HopHopQuest.Get("ui.shown"), seen = seen(F) } })
 "#,
 	);
 	assert_eq!(out["told"], WINDOW, "the account is told the moment the window goes out of sight");
@@ -161,7 +161,7 @@ emit({ told = told, toggled = toggled, shown = shown, off = off, back = { on = P
 fn a_window_scale_changed_while_another_addon_keeps_the_window_out_of_sight_keeps_its_place() {
 	let out = window(
 		r#"
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 uistub.setGuide(uistub.elwynn, 3)
 F.x, F.y = 1500, 300
 -- A drag (ns.DragWindow): press, the pointer's travel, release; the drop saves the spot.
@@ -171,9 +171,9 @@ stub.cursor = { 910, 490 }
 stub.RunScript(GF.parts.nav, "OnMouseUp", "LeftButton")
 local top = F:GetTop()
 veil(F)
-Polestar.Set("ui.scale", 1.2)
+HopHopQuest.Set("ui.scale", 1.2)
 unveil(F)
-local pos = Polestar.Get("ui.pos")
+local pos = HopHopQuest.Get("ui.pos")
 emit({ pos = { pos[1], pos[2] }, top = top, scale = F:GetScale() })
 "#,
 	);
@@ -184,10 +184,10 @@ emit({ pos = { pos[1], pos[2] }, top = top, scale = F:GetScale() })
 }
 
 #[test]
-fn an_arrow_another_addon_keeps_out_of_sight_stays_on_through_polestar_arrow_arrow_show_says_why_arrow_hide_hides_and_the_account_is_told_once() {
+fn an_arrow_another_addon_keeps_out_of_sight_stays_on_through_hophopquest_arrow_arrow_show_says_why_arrow_hide_hides_and_the_account_is_told_once() {
 	let out = arrow(
 		r#"
-local Nav = Polestar.Nav
+local Nav = HopHopQuest.Nav
 local A = Nav.arrow.frame
 stub.nav.setWaypoint({ map = 9000, x = 50, y = 20, label = "Somewhere", stepIndex = 1, goalIndex = 1, kind = "goto", r = 8 })
 Nav.Refresh()
@@ -201,14 +201,14 @@ veil(A)
 stub.advance(0.1)
 local told = { said = said(n), notice = notice() }
 n = #stub.messages
-SlashCmdList.POLESTAR("arrow")
-local toggled = { on = Polestar.Get("nav.arrow"), arrow = A:IsShown(), said = said(n) }
+SlashCmdList.HOPHOPQUEST("arrow")
+local toggled = { on = HopHopQuest.Get("nav.arrow"), arrow = A:IsShown(), said = said(n) }
 n = #stub.messages
-SlashCmdList.POLESTAR("arrow show")
+SlashCmdList.HOPHOPQUEST("arrow show")
 local shown = said(n)
-SlashCmdList.POLESTAR("arrow hide")
-local hidden = { on = Polestar.Get("nav.arrow"), arrow = A:IsShown() }
-SlashCmdList.POLESTAR("arrow show")
+SlashCmdList.HOPHOPQUEST("arrow hide")
+local hidden = { on = HopHopQuest.Get("nav.arrow"), arrow = A:IsShown() }
+SlashCmdList.HOPHOPQUEST("arrow show")
 unveil(A)
 stub.advance(13)
 n = #stub.messages
@@ -229,34 +229,34 @@ emit({ told = told, toggled = toggled, shown = shown, hidden = hidden, again = {
 // opacity 0.1, nothing in a fight (nav.arrowCombatAlpha 0). None of it reads as out of sight: the toggles turn
 // them off as always and nothing is said.
 #[test]
-fn polestar_s_own_lowest_scale_and_opacity_never_read_as_out_of_sight() {
+fn hophopquest_s_own_lowest_scale_and_opacity_never_read_as_out_of_sight() {
 	let out = window(
 		r#"
 uistub.setGuide(uistub.elwynn, 3)
-Polestar.Set("ui.scale", 0.6)
-Polestar.Set("ui.opacity", 0.3)
-Polestar.Set("ui.combat", "fade")
-Polestar.Set("guideWindow.combatAlpha", 0)
-Polestar.Set("guideWindow.idleAlpha", 0.1)
+HopHopQuest.Set("ui.scale", 0.6)
+HopHopQuest.Set("ui.opacity", 0.3)
+HopHopQuest.Set("ui.combat", "fade")
+HopHopQuest.Set("guideWindow.combatAlpha", 0)
+HopHopQuest.Set("guideWindow.idleAlpha", 0.1)
 stub.fire("PLAYER_REGEN_DISABLED")
 stub.advance(2)
 local n = #stub.messages
-local fight = { shown = F:IsShown(), alpha = F:GetAlpha(), out = Polestar.OutOfSight(F) }
+local fight = { shown = F:IsShown(), alpha = F:GetAlpha(), out = HopHopQuest.OutOfSight(F) }
 stub.fire("PLAYER_REGEN_ENABLED")
 stub.advance(2)
-local rest = { alpha = math.floor(F:GetAlpha() * 100 + 0.5) / 100, out = Polestar.OutOfSight(F) }
-SlashCmdList.POLESTAR("")
-emit({ fight = fight, rest = rest, on = Polestar.Get("ui.shown"), said = said(n) })
+local rest = { alpha = math.floor(F:GetAlpha() * 100 + 0.5) / 100, out = HopHopQuest.OutOfSight(F) }
+SlashCmdList.HOPHOPQUEST("")
+emit({ fight = fight, rest = rest, on = HopHopQuest.Get("ui.shown"), said = said(n) })
 "#,
 	);
 	assert_eq!(out, json!({ "fight": { "shown": true, "alpha": 0, "out": false }, "rest": { "alpha": 0.03, "out": false }, "on": false, "said": "" }));
 	let out = arrow(
 		r#"
-local Nav = Polestar.Nav
+local Nav = HopHopQuest.Nav
 local A = Nav.arrow.frame
-Polestar.Set("nav.arrowScale", 0.5)
-Polestar.Set("nav.arrowAlpha", 0.1)
-Polestar.Set("nav.arrowCombatAlpha", 0)
+HopHopQuest.Set("nav.arrowScale", 0.5)
+HopHopQuest.Set("nav.arrowAlpha", 0.1)
+HopHopQuest.Set("nav.arrowCombatAlpha", 0)
 stub.nav.setWaypoint({ map = 9000, x = 50, y = 20, label = "Somewhere", stepIndex = 1, goalIndex = 1, kind = "goto", r = 8 })
 Nav.Refresh()
 stub.runTimers()
@@ -264,9 +264,9 @@ stub.fire("PLAYER_REGEN_DISABLED")
 stub.advance(0.1)
 local n = #stub.messages
 local B = Nav.alerts.banner
-local low = { shown = A:IsShown(), alpha = A:GetAlpha(), out = Polestar.OutOfSight(A), notice = B ~= nil and B:IsShown() }
-SlashCmdList.POLESTAR("arrow")
-emit({ low = low, on = Polestar.Get("nav.arrow"), said = said(n) })
+local low = { shown = A:IsShown(), alpha = A:GetAlpha(), out = HopHopQuest.OutOfSight(A), notice = B ~= nil and B:IsShown() }
+SlashCmdList.HOPHOPQUEST("arrow")
+emit({ low = low, on = HopHopQuest.Get("nav.arrow"), said = said(n) })
 "#,
 	);
 	assert_eq!(out, json!({ "low": { "shown": true, "alpha": 0, "out": false, "notice": false }, "on": false, "said": "" }));
@@ -276,20 +276,20 @@ emit({ low = low, on = Polestar.Get("nav.arrow"), said = said(n) })
 // the scale HopHopQuest set, not shrunk to a speck in the corner, and a drag saves a place on the screen (one worked
 // out at the other addon's scale lands thousands of times too far away).
 #[test]
-fn unlock_mode_over_a_window_another_addon_keeps_out_of_sight_boxes_and_drags_it_at_polestar_s_scale() {
+fn unlock_mode_over_a_window_another_addon_keeps_out_of_sight_boxes_and_drags_it_at_hophopquest_s_scale() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: format!(
 			"{VEIL}{}",
 			r#"
 stub.login()
-local M = Polestar.Movers
+local M = HopHopQuest.Movers
 local function r(v) return math.floor(v + 0.5) end
 local function rect() local l, b, w, h = M.Rect("guide"); return { r(l), r(b), r(w), r(h) } end
-Polestar.Set("movers.grid", false)
-Polestar.Set("movers.snap", false)
-local F = PolestarGuideFrame
+HopHopQuest.Set("movers.grid", false)
+HopHopQuest.Set("movers.snap", false)
+local F = HopHopQuestGuideFrame
 M.Unlock()
 local seen = rect()
 M.Lock()
@@ -301,12 +301,12 @@ local l, bt, w, h = M.Rect("guide")
 stub.cursor = { l + w / 2, bt + h / 2 }
 stub.RunScript(b, "OnMouseDown", "LeftButton")
 stub.cursor = { l + w / 2 - 100, bt + h / 2 - 50 }
-PolestarMovers:GetScript("OnUpdate")(PolestarMovers, 0.02)
+HopHopQuestMovers:GetScript("OnUpdate")(HopHopQuestMovers, 0.02)
 stub.RunScript(b, "OnMouseUp", "LeftButton")
 M.Lock()
 unveil(F)
 M.Unlock()
-emit({ out = Polestar.OutOfSight(F), seen = seen, veiled = veiled, moved = rect() })
+emit({ out = HopHopQuest.OutOfSight(F), seen = seen, veiled = veiled, moved = rect() })
 "#
 		),
 		..Default::default()

@@ -1,4 +1,4 @@
-//! A quest the route had passed leaves the log (addon/Polestar/Core/Engine.lua, Own.holdLost): the live
+//! A quest the route had passed leaves the log (addon/HopHopQuest/Core/Engine.lua, Own.holdLost): the live
 //! step stays where it was and Engine.LostQuestion asks; "back" sends the route to the giver, "skip"
 //! skips the quest and what follows from it. While it asks, the quest's own goals are greyed and the
 //! arrow leads to its giver (#1365); behavior.lostQuests answers at once. Real Core manifest, stub world
@@ -18,7 +18,7 @@ w.onQuest(7, {})
 "#;
 
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/lost", pack = "test", title = "Lost", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Deputy Willem", goals = {
@@ -33,7 +33,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 function state()
 	local q, title = E.LostQuestion()
@@ -45,8 +45,8 @@ fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/lost" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/lost" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -58,7 +58,7 @@ fn a_passed_quest_leaving_the_log_holds_the_live_step_and_asks() {
 		emit(state())
 		stub.world.abandon(7); flush()
 		emit(state())
-		emit(PolestarCharDB.lostQuests["test/lost"][7])
+		emit(HopHopQuestCharDB.lostQuests["test/lost"][7])
 	"#);
 	assert_eq!(out[0], json!({ "live": 3, "skipped": false }));
 	assert_eq!(out[1], json!({ "live": 3, "lost": 7, "title": "Kobold Camp Cleanup", "skipped": false }));
@@ -71,7 +71,7 @@ fn going_back_for_a_lost_quest_sends_the_route_to_its_giver() {
 		stub.world.abandon(7); flush()
 		E.AnswerLost(7, "back"); flush()
 		emit(state())
-		emit(PolestarCharDB.lostQuests == nil)
+		emit(HopHopQuestCharDB.lostQuests == nil)
 	"#);
 	assert_eq!(out[0], json!({ "live": 2, "skipped": false }));
 	assert_eq!(out[1], true);
@@ -100,7 +100,7 @@ fn taking_a_lost_quest_again_ends_the_question() {
 // The held quest's work in the live step (#1365: Cutting Teeth's boars, Durotar): the kills, then the
 // turn-in ahead, and a trainer after it.
 const WORK_GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/lostwork", pack = "test", title = "Lost work", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Deputy Willem", goals = {
@@ -141,12 +141,12 @@ end
 
 fn run_work(setting: Option<&str>, script: &str) -> Vec<Value> {
 	let world = format!("{WORLD}\nw.onQuest(7, {{ {{ required = 10, fulfilled = 2 }} }})\n");
-	let set = setting.map(|s| format!(r#"Polestar.Set("behavior.lostQuests", "{s}"); flush()"#)).unwrap_or_default();
+	let set = setting.map(|s| format!(r#"HopHopQuest.Set("behavior.lostQuests", "{s}"); flush()"#)).unwrap_or_default();
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world,
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/lostwork" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/lostwork" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, WORK_GUIDE, HELPERS, WORK_HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, &set, script].join("\n"),
 		..Default::default()
 	})
@@ -211,7 +211,7 @@ fn skip_it_and_what_follows_still_works_while_the_goals_are_greyed() {
 
 #[test]
 fn the_ask_setting_is_the_default() {
-	let out = run_work(None, r#"emit(Polestar.Get("behavior.lostQuests"))"#);
+	let out = run_work(None, r#"emit(HopHopQuest.Get("behavior.lostQuests"))"#);
 	assert_eq!(out[0], "ask");
 }
 
@@ -222,7 +222,7 @@ fn always_go_back_for_it_returns_to_the_giver_without_asking_and_says_so() {
 		r#"
 		stub.world.abandon(7); flush()
 		emit(work())
-		emit(PolestarCharDB.lostQuests == nil)
+		emit(HopHopQuestCharDB.lostQuests == nil)
 	"#,
 	);
 	assert_eq!(
@@ -241,7 +241,7 @@ fn always_skip_it_skips_the_quest_and_what_follows_without_asking_and_says_so() 
 		r#"
 		stub.world.abandon(7); flush()
 		emit(work())
-		emit(PolestarCharDB.lostQuests == nil)
+		emit(HopHopQuestCharDB.lostQuests == nil)
 	"#,
 	);
 	assert_eq!(out[0]["live"], 5);
@@ -259,7 +259,7 @@ fn choosing_an_always_answer_answers_the_question_already_up() {
 		None,
 		r#"
 		stub.world.abandon(7); flush()
-		Polestar.Set("behavior.lostQuests", "back"); flush()
+		HopHopQuest.Set("behavior.lostQuests", "back"); flush()
 		emit(work())
 	"#,
 	);

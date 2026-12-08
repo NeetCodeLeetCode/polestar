@@ -3,14 +3,14 @@
 --
 --   AcceptAllow.Feed(name, claims, opts?)   a feature says which quests it sent the player to take.
 --       claims(quest, npc) -> true | false, why   quest: the id offered; npc: the id of the NPC whose window is open.
---       opts.offer: Polestar made the offer, so the quest must also pass the shared offer rule (Lookup.OfferBlock).
+--       opts.offer: HopHopQuest made the offer, so the quest must also pass the shared offer rule (Lookup.OfferBlock).
 --       A guide's own rows (opts.offer unset) are the guide's word: the guide wins.
 --   AcceptAllow.Gate(fn)   one check every feed shares: fn(quest) -> why the quest may not be taken now, or nil.
 --   AcceptAllow.Wants(quest) -> true, name | false, why   whether some feed claims the quest (and the rule allows it)
 --
---   AcceptAllow.Took(quest, name)   auto-accept took the quest for feed `name`; kept when Polestar made the offer.
+--   AcceptAllow.Took(quest, name)   auto-accept took the quest for feed `name`; kept when HopHopQuest made the offer.
 --   AcceptAllow.TookByHand(quest, npc) -> name | nil   the player took the quest by hand, and an offer feed claimed it: kept the same way.
---   AcceptAllow.Offered(quest) -> name | nil   the feed whose offer Polestar made and was taken, by auto-accept or by hand (a trip, a follow-up).
+--   AcceptAllow.Offered(quest) -> name | nil   the feed whose offer HopHopQuest made and was taken, by auto-accept or by hand (a trip, a follow-up).
 --
 -- Feeds: the guides (Core/Engine.lua: accepts ahead, a later guide's, the While-you're-here pick-up lines, a quest
 -- kept from an earlier guide), a trip to a giver (Nav.StartTrip's `gives`: Next stop's pick-up stops, "Show me").
@@ -35,7 +35,7 @@ end
 
 function AA.Gate(fn) gate = fn end
 
--- Why Polestar may not offer quest q now (Lookup.OfferBlockOf, strict), or nil. A quest with no Codex record is not offered:
+-- Why HopHopQuest may not offer quest q now (Lookup.OfferBlockOf, strict), or nil. A quest with no Codex record is not offered:
 -- the data is uncertain, so the guide's own rows stay the only word.
 function AA.OfferWhy(q)
 	local Lk = ns.Lookup
@@ -43,8 +43,8 @@ function AA.OfferWhy(q)
 	return Lk.OfferBlockOf(q, true)
 end
 
--- Quests auto-accept took for a feed Polestar made the offer for (opts.offer), by quest, for the character: the route
--- may not plan them (a follow-up the guide leaves out, a trip's pick-up), yet Polestar chose them, so no rule that
+-- Quests auto-accept took for a feed HopHopQuest made the offer for (opts.offer), by quest, for the character: the route
+-- may not plan them (a follow-up the guide leaves out, a trip's pick-up), yet HopHopQuest chose them, so no rule that
 -- ignores quests no guide plans (Core/OffGuide.lua) touches them. A quest that left the log leaves the list.
 local function offered()
 	local st = ns.CharState()
@@ -66,9 +66,9 @@ function AA.Took(q, name)
 	list[q] = name
 end
 
--- The player took quest q by hand: when a feed whose offer Polestar made claims it (a trip came to this giver for it), the
+-- The player took quest q by hand: when a feed whose offer HopHopQuest made claims it (a trip came to this giver for it), the
 -- offer was taken all the same, so it is kept like one auto-accept took. Auto-accept off, Shift held or a paused automation
--- must not turn Polestar's own pick into "a quest no guide plans". -> the feed's name | nil
+-- must not turn HopHopQuest's own pick into "a quest no guide plans". -> the feed's name | nil
 function AA.TookByHand(q, npc)
 	if not q then return nil end
 	for _, f in ipairs(feeds) do
@@ -84,7 +84,7 @@ end
 ns.RegisterEvent("QUEST_ACCEPTED", function(...)
 	local n = select("#", ...)
 	local q = n > 0 and select(n, ...) or nil
-	if type(q) ~= "number" or (ns.PlayerLog and ns.PlayerLog.ByPolestar(q)) or AA.Offered(q) then return end
+	if type(q) ~= "number" or (ns.PlayerLog and ns.PlayerLog.ByHopHopQuest(q)) or AA.Offered(q) then return end
 	AA.TookByHand(q, ns.Compat.GetNpcID("npc"))
 end)
 
@@ -111,7 +111,7 @@ function AA.Wants(q)
 end
 
 -- The feed for a trip to a giver (Nav.StartTrip's `gives`): a quest the trip under way came for, at the giver it came to.
--- A trip that ended by Back, or another target the arrow took, claims nothing (one that ended on arrival keeps its claim for a short while: Nav.Gives). Polestar made the offer, so it passes the offer rule.
+-- A trip that ended by Back, or another target the arrow took, claims nothing (one that ended on arrival keeps its claim for a short while: Nav.Gives). HopHopQuest made the offer, so it passes the offer rule.
 AA.Feed("trip", function(q, npc)
 	local Nav = ns.Nav
 	local g = Nav and Nav.Gives and Nav.Gives()

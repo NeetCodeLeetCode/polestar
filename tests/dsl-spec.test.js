@@ -37,7 +37,7 @@ test('`when spec` holds for a specialisation known or picked', () => {
 	assert.ok(compile(guideText(['step One', '  when spec 100', '  accept 783'])).errors.some((e) => e.includes('spell 100 is no profession specialisation')));
 });
 
-test('a guide with a `spec` goal or predicate is written in format 12, read by Polestar 0.4.4 and later', () => {
+test('a guide with a `spec` goal or predicate is written in format 12, read by HopHopQuest 0.4.4 and later', () => {
 	assert.deepEqual([SPEC_FORMAT, NEEDS[SPEC_FORMAT]], [12, '0.4.4']);
 	const spec = { k: 'spec', spell: 9788, specs: [9787, 9788] };
 	assert.equal(formatFor([{ steps: [{ goals: [{ t: 'accept', quest: 1 }] }] }]), FORMAT);

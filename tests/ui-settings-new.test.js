@@ -1,6 +1,6 @@
 'use strict';
-// The settings window's new marks (addon/Polestar_Options/UI/Options.lua,
-// the seen record seeded by addon/Polestar/UI/OptionsLoader.lua): a setting
+// The settings window's new marks (addon/HopHopQuest_Options/UI/Options.lua,
+// the seen record seeded by addon/HopHopQuest/UI/OptionsLoader.lua): a setting
 // tagged with the release it came in carries a ring on its row, and its page
 // one on its sidebar row until the page is opened. A fresh install has every setting there is from the start, so
 // nothing is new to it; an account from an older version still sees the
@@ -19,20 +19,20 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function newCounts(saved) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		saved: saved ? { Polestar: saved } : undefined,
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: saved ? { HopHopQuest: saved } : undefined,
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
-			Polestar.UI.ShowOptions()
+			local O = HopHopQuest.UI.Options
+			HopHopQuest.UI.ShowOptions()
 			local keys, n, tagged = {}, 0, 0
 			for _, c in ipairs(O.AllControls()) do
 				if c.new then tagged = tagged + 1 end
 				if not keys[c.page.key] then keys[c.page.key] = true; n = n + O.PageNew(c.page.key) end
 			end
 			local seen = {}
-			for k, v in pairs(PolestarDB.optionsSeen or {}) do seen[#seen + 1] = tostring(k) .. "=" .. tostring(v) end
+			for k, v in pairs(HopHopQuestDB.optionsSeen or {}) do seen[#seen + 1] = tostring(k) .. "=" .. tostring(v) end
 			emit({ new = n, tagged = tagged, seen = seen })`,
 	}).emitted[0];
 }
@@ -40,36 +40,36 @@ function newCounts(saved) {
 test('a fresh install sees no setting as new, also when it first opens the settings after a reload', () => {
 	const fresh = newCounts();
 	assert.ok(fresh.tagged > 0, 'some settings are tagged with the release they came in');
-	assert.equal(fresh.new, 0, 'nothing is new to a player who has just installed Polestar');
+	assert.equal(fresh.new, 0, 'nothing is new to a player who has just installed HopHopQuest');
 	// The next session: the saved table is back, so the account no longer reads as new.
-	const later = newCounts('PolestarDB = { settings = {}, optionsSeen = { ["*"] = true } }');
+	const later = newCounts('HopHopQuestDB = { settings = {}, optionsSeen = { ["*"] = true } }');
 	assert.equal(later.new, 0, 'the window first opened in a later session still shows nothing new');
 });
 
 test('an account from an older version still sees the settings that came after it as new', () => {
-	const upgrade = newCounts('PolestarDB = { settings = {} }');
+	const upgrade = newCounts('HopHopQuestDB = { settings = {} }');
 	assert.ok(upgrade.new > 0, `the settings added since the version it had count as new (${upgrade.new})`);
-	const seenOld = newCounts('PolestarDB = { settings = {}, optionsSeen = { arrow = "0.3.8" } }');
+	const seenOld = newCounts('HopHopQuestDB = { settings = {}, optionsSeen = { arrow = "0.3.8" } }');
 	assert.ok(seenOld.new > 0, 'a seen record from an older release keeps the newer settings new');
 });
 
 test('a new setting is a quiet ring on its row, its page one ring in the sidebar: no count, no pill', () => {
 	const out = runAddon({
 		stubs: ['stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
-			Polestar.UI.ShowOptions("guide")
+			local O = HopHopQuest.UI.Options
+			HopHopQuest.UI.ShowOptions("guide")
 			local function navRow(key)
-				for _, b in ipairs(PolestarOptions.navButtons) do if b:IsShown() and b.psKey == key then return b end end
+				for _, b in ipairs(HopHopQuestOptions.navButtons) do if b:IsShown() and b.psKey == key then return b end end
 			end
 			local b = navRow("guidewindow")
 			local side = { count = b.Count:IsShown(), mark = b.Changed:IsShown() and tostring(b.Changed:GetTexture()):match("[^\\\\/]+$") or false }
-			O.Select("guidewindow", Polestar.L["Window"])
-			local rows = O.Controls("guidewindow", Polestar.L["Window"])
+			O.Select("guidewindow", HopHopQuest.L["Window"])
+			local rows = O.Controls("guidewindow", HopHopQuest.L["Window"])
 			local function ring(key) local r = rawget(rows[key], "NewRing") return r ~= nil and r:IsShown() end
 			local pill = false
 			for _, card in ipairs(O.view.cards) do if rawget(card, "New") and card.New:IsShown() then pill = true end end
@@ -86,16 +86,16 @@ test('a new setting is a quiet ring on its row, its page one ring in the sidebar
 test('the sidebar ring and the gold dot explain themselves; a new row\'s tooltip says which release it came in', () => {
 	const out = runAddon({
 		stubs: ['stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
-			local W = Polestar.Widgets
-			Polestar.UI.ShowOptions("guide")
+			local O = HopHopQuest.UI.Options
+			local W = HopHopQuest.Widgets
+			HopHopQuest.UI.ShowOptions("guide")
 			local function navRow(key)
-				for _, b in ipairs(PolestarOptions.navButtons) do if b:IsShown() and b.psKey == key then return b end end
+				for _, b in ipairs(HopHopQuestOptions.navButtons) do if b:IsShown() and b.psKey == key then return b end end
 			end
 			local function tipLines(key)
 				for _, c in ipairs(O.AllControls()) do
@@ -109,12 +109,12 @@ test('the sidebar ring and the gold dot explain themselves; a new row\'s tooltip
 			end
 			local ringTip = navRow("guidewindow").psTip
 			local padding, older = texts(tipLines("guideWindow.padding")), texts(tipLines("ui.scale"))
-			O.Select("guidewindow", Polestar.L["Window"])
-			Polestar.Set("guideWindow.padding", 3)
+			O.Select("guidewindow", HopHopQuest.L["Window"])
+			HopHopQuest.Set("guideWindow.padding", 3)
 			O.RefreshNav()
 			local dotTip = navRow("guidewindow").psTip
 			local plain = false
-			for _, b in ipairs(PolestarOptions.navButtons) do
+			for _, b in ipairs(HopHopQuestOptions.navButtons) do
 				if b:IsShown() and b.psItem and not b.psItem.group and not b.psItem.new and not b.psItem.changed and b.psTip then plain = b.psKey end
 			end
 			emit({ ringTip = ringTip, padding = padding, older = older, dotTip = dotTip or false, plain = plain })`,

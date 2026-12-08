@@ -6,7 +6,7 @@ levels 1-13
 zone Elwynn Forest
 
 # v1 improved: order from the simulator's search (Human Alliance, 20000 tries, seeded with v1's order;
-# 180.0 h -> 179.7 h to 60 in the model), written by polestar apply-route.
+# 180.0 h -> 179.7 h to 60 in the model), written by hophopquest apply-route.
 # The notes above describe v1's order; the steps below are the improved one.
 
 # Route: the simulator's consensus route for Human (consensus-alliance-human,

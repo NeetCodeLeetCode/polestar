@@ -1,6 +1,6 @@
 # The CurseForge listing
 
-Everything the Polestar project on CurseForge needs, in one folder:
+Everything the HopHopQuest project on CurseForge needs, in one folder:
 
 | File | What it is |
 |---|---|
@@ -48,13 +48,13 @@ little smaller.
 | `media/questlog.jpg` | 1672x728 | 836x364 | 111 KB |
 
 The animations, stills and the gallery's windows are the real addon: the
-Feature Studio (`node tools/polestar.js studio`, the addon's Lua against the
-simulated world with the client's art and fonts) on the 0.3.7 code, Polestar's
+Feature Studio (`node tools/hophopquest.js studio`, the addon's Lua against the
+simulated world with the client's art and fonts) on the 0.3.7 code, HopHopQuest's
 default look, with scripted scenes: a Tauren crossing Thunder Bluff to Elder
 Rise on its baked walking path (walking sped up), a new Human in Northshire,
 an Undead at Hillsbrad Fields, a Human in Goldshire and on the way to
 Darkshore, the level-up card from the Barrens. Each frame is the Studio's own
-render, set on a game scene from polestar.guide's press art in Polestar's night
+render, set on a game scene from polestar.guide's press art in HopHopQuest's night
 tones (© Blizzard Entertainment), and joined with ffmpeg (a palette per GIF,
 MP4 and WebM beside it). The XP line shows a believable pace, not the
 simulator's; the guide menu's version line and its rotating supporter name are
@@ -72,8 +72,8 @@ Free leveling guides for WoW: Forever, 1 to 60 for every race, with a guide wind
 
 ## Project settings
 
-- [ ] **Name:** Polestar Guides (live at https://www.curseforge.com/wow/addons/polestar)
-- [ ] **Slug:** `polestar`
+- [ ] **Name:** HopHopQuest Guides (live at https://www.curseforge.com/wow/addons/polestar)
+- [ ] **Slug:** `hophopquest`
 - [ ] **Summary:** the text above
 - [ ] **Description:** [description.html](description.html), pasted whole into the WYSIWYG editor's HTML source view (see "For a new release")
 - [ ] **Avatar:** `images/logo-400.png` (CurseForge asks for 400x400 pixels; `images/logo-1024.png` is the large copy)
@@ -84,10 +84,10 @@ Free leveling guides for WoW: Forever, 1 to 60 for every race, with a guide wind
 - [ ] **Issues URL:** https://github.com/fitzforge/polestar/issues
 - [ ] **Wiki or docs URL** (if asked): https://github.com/fitzforge/polestar/blob/main/docs/README.md
 - [ ] **Discord** (if the form has a field for it): https://discord.gg/polestar
-- [ ] **Donation:** Ko-fi, `0xfitz` (https://ko-fi.com/0xfitz); the description's "Support Polestar" section links the same page
+- [ ] **Donation:** Ko-fi, `0xfitz` (https://ko-fi.com/0xfitz); the description's "Support HopHopQuest" section links the same page
 - [ ] **Experimental:** off, so the project syncs to the CurseForge app
 - [ ] **Allow comments:** on
-- [ ] **Relations:** none; Polestar needs no other addon
+- [ ] **Relations:** none; HopHopQuest needs no other addon
 
 The categories are CurseForge's World of Warcraft addon categories as its
 search page lists them (checked 2026-10-14): Quests & Leveling for the guides,
@@ -99,10 +99,10 @@ indicator.
 
 ### The file
 
-- **File:** `dist/Polestar-<version>.zip`, from `forge release pack`
+- **File:** `dist/HopHopQuest-<version>.zip`, from `forge release pack`
   (docs/RELEASING.md). Its addon folders sit at the top level, as CurseForge
   and its app expect.
-- **Display name:** `Polestar <version>`
+- **Display name:** `HopHopQuest <version>`
 - **Release type:** Release. CurseForge lists a project in its app only once
   it has a Release file, and offers Beta files only to players who opt in;
   the version number (0.x) says it is a beta. The GitHub release is a full
@@ -110,7 +110,7 @@ indicator.
 - **Game version:** Forever 1.60.1
 - **Changelog:** the version's "For players" section of CHANGELOG.md, in
   Markdown, each list item joined onto one line
-- **Not uploaded:** `Polestar_Recorder-<version>.zip` and `SHA256SUMS` stay on
+- **Not uploaded:** `HopHopQuest_Recorder-<version>.zip` and `SHA256SUMS` stay on
   the GitHub release.
 
 ### The gallery
@@ -123,7 +123,7 @@ the description they show no version, so they stay true.
 
 | File | Title | Description |
 |---|---|---|
-| `01-featured.jpg` | Polestar Community Guides | Free leveling guides for WoW: Forever, 1 to 60, every race |
+| `01-featured.jpg` | HopHopQuest Community Guides | Free leveling guides for WoW: Forever, 1 to 60, every race |
 | `02-arrow.jpg` | The arrow walks real paths | Around cliffs, across bridges and up the lifts, with the distance and time to go |
 | `03-person.jpg` | One person at a time | Who to talk to now, in full; done people fold away and the next one moves up |
 | `04-while-here.jpg` | While you're here | Kills, items and hand-ins from other steps, offered when you are close to them |
@@ -135,14 +135,14 @@ the description they show no version, so they stay true.
 | `10-quest-log.jpg` | A tidy quest log | Quests the route no longer needs, in one list; Abandon asks first |
 | `11-new-spells.jpg` | New spells when you level up | What your trainer has for you, what it costs and where to train; Upgrade puts the new ranks on your bars |
 | `12-quest-loot.jpg` | Loot that starts a quest | It glows on the quest item button until you take the quest |
-| `13-hide-all.jpg` | Hide it all in one click | The minimap button hides everything Polestar shows; click again and it all comes back |
-| `14-keybinds.jpg` | Bind Polestar's buttons | In the game's Quick Keybind Mode: hover a button and press a key |
+| `13-hide-all.jpg` | Hide it all in one click | The minimap button hides everything HopHopQuest shows; click again and it all comes back |
+| `14-keybinds.jpg` | Bind HopHopQuest's buttons | In the game's Quick Keybind Mode: hover a button and press a key |
 | `15-all-steps.jpg` | Every step of the guide | Click the step number to browse the whole guide |
 
 ## For a new release
 
 1. Upload the new zip as above, with its changelog.
-2. The description is evergreen: it says what Polestar is and does, never
+2. The description is evergreen: it says what HopHopQuest is and does, never
    which version did what, so a release usually needs no change to it. Only
    when a release adds a whole feature or removes one, or a section no longer
    says what the addon does, edit [description.html](description.html), make

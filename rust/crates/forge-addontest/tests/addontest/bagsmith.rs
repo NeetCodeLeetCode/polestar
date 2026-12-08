@@ -20,14 +20,14 @@ fn run(before: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_gear.lua"],
 		before: before.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "QoL/QoL.xml", "Quests/Quests.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "QoL/QoL.xml", "Quests/Quests.xml"])],
 		script: script.into(),
 		..Default::default()
 	})
 }
 
 #[test]
-fn bagsmith_registers_all_five_widgets_once_before_or_after_polestar_with_list_rows() {
+fn bagsmith_registers_all_five_widgets_once_before_or_after_hophopquest_with_list_rows() {
 	for late in [false, true] {
 		let script = format!(
 			r#"
@@ -41,7 +41,7 @@ for id, w in pairs(widgets) do
  slot:SetSize(32, 32); slot.bagsmithRowSlot = true
  local t = w.init(slot)
  -- The full-slot borders: a frame holding the ring.
- if id == "polestar_quest_leftover" or id == "polestar_step_glow" then t = t:GetRegions() end
+ if id == "hophopquest_quest_leftover" or id == "hophopquest_step_glow" then t = t:GetRegions() end
  result[id] = {{ list = w.options.listRows, corner = w.position.corner, texture = type(t.texture) == "string", width = t:GetWidth() }}
 end
 emit(result)
@@ -51,11 +51,11 @@ emit(result)
 		let out = run(if late { "" } else { API }, &script);
 		assert_eq!(out[0], 5);
 		for (id, corner, width) in [
-			("polestar_upgrade", "top_left", 20.0),
-			("polestar_quest_needed", "top_right", 16.0),
-			("polestar_quest_leftover", "top_left", 60.8),
-			("polestar_step_glow", "bottom_left", 60.8),
-			("polestar_keep_lock", "bottom_left", 14.0),
+			("hophopquest_upgrade", "top_left", 20.0),
+			("hophopquest_quest_needed", "top_right", 16.0),
+			("hophopquest_quest_leftover", "top_left", 60.8),
+			("hophopquest_step_glow", "bottom_left", 60.8),
+			("hophopquest_keep_lock", "bottom_left", 14.0),
 		] {
 			assert_eq!(out[1][id]["list"], true);
 			assert_eq!(out[1][id]["corner"], corner);
@@ -71,7 +71,7 @@ fn bagsmith_still_registers_when_baganator_loaded_first() {
 baganatorRegistrations, baganatorRefreshes = 0, 0
 Baganator = { API = {
  RegisterCornerWidget = function() baganatorRegistrations = baganatorRegistrations + 1 end,
- IsCornerWidgetActive = function(id) return id == "polestar_quest_leftover" end,
+ IsCornerWidgetActive = function(id) return id == "hophopquest_quest_leftover" end,
  RequestItemButtonsRefresh = function(reasons)
   assert(reasons[1] == 4)
   baganatorRefreshes = baganatorRefreshes + 1
@@ -83,13 +83,13 @@ Baganator = { API = {
 		&format!(
 			r#"
 {API}
-BagSmith.API.IsCornerWidgetActive = function(id) return id == "polestar_quest_leftover" end
+BagSmith.API.IsCornerWidgetActive = function(id) return id == "hophopquest_quest_leftover" end
 stub.addonLoaded("BagSmith")
 stub.addonLoaded("Baganator")
 stub.addonLoaded("BagSmith")
 emit({{baganatorRegistrations, registrations}})
 baganatorRefreshes, refreshes = 0, 0
-Polestar.QuestDB.RedrawBagMarks()
+HopHopQuest.QuestDB.RedrawBagMarks()
 emit({{baganatorRefreshes, refreshes}})
 "#
 		),
@@ -103,43 +103,43 @@ fn bagsmith_verdicts_follow_settings_items_and_refresh_events() {
 	let out = run(
 		API,
 		r#"
-local G, Q, QoL = Polestar.Gear, Polestar.QuestDB, Polestar.QoL
-assert(widgets.polestar_upgrade and widgets.polestar_quest_needed and widgets.polestar_step_glow and widgets.polestar_keep_lock)
+local G, Q, QoL = HopHopQuest.Gear, HopHopQuest.QuestDB, HopHopQuest.QoL
+assert(widgets.hophopquest_upgrade and widgets.hophopquest_quest_needed and widgets.hophopquest_step_glow and widgets.hophopquest_keep_lock)
 G.IsUpgrade = function(link) return link == "item:9002" end
 G.FillsEmptySlot = function() return false end
 Q.IsRunning = function() return true end
 Q.IsItemNeeded = function(id) return id == 9002 end
 Q.IsObsoleteQuestItem = function(id) return id == 9004 end
 QoL.CurrentStep = function() return { goals = { { t = "use", item = 9002, status = "active" } } }, {} end
-Polestar.Engine.KeptItems = function() return { [9003] = 2 } end
+HopHopQuest.Engine.KeptItems = function() return { [9003] = 2 } end
 QoL.Client.SellPrice = function() return 10 end
 QoL.BagGlow.Refresh()
 local function verdict(id, details) return widgets[id].update(nil, details) end
-emit({verdict("polestar_upgrade", {itemLink = "item:9002"}), verdict("polestar_upgrade", {itemLink = "item:9004"}),
- verdict("polestar_quest_needed", {itemLink = "item:9002"}), verdict("polestar_quest_needed", {}),
- verdict("polestar_quest_leftover", {itemID = 9004}), verdict("polestar_quest_leftover", {itemID = 9002}),
- verdict("polestar_step_glow", {itemID = 9002}), verdict("polestar_keep_lock", {itemID = 9003}),
- verdict("polestar_keep_lock", {itemID = 9002})})
+emit({verdict("hophopquest_upgrade", {itemLink = "item:9002"}), verdict("hophopquest_upgrade", {itemLink = "item:9004"}),
+ verdict("hophopquest_quest_needed", {itemLink = "item:9002"}), verdict("hophopquest_quest_needed", {}),
+ verdict("hophopquest_quest_leftover", {itemID = 9004}), verdict("hophopquest_quest_leftover", {itemID = 9002}),
+ verdict("hophopquest_step_glow", {itemID = 9002}), verdict("hophopquest_keep_lock", {itemID = 9003}),
+ verdict("hophopquest_keep_lock", {itemID = 9002})})
 for _, w in pairs(widgets) do assert(w.update(nil, nil) == false); assert(w.update(nil, {}) == false) end
 refreshes = 0
-Polestar.Fire("GEAR_UPDATED"); stub.advance(0.3)
+HopHopQuest.Fire("GEAR_UPDATED"); stub.advance(0.3)
 emit(refreshes > 0)
 refreshes = 0
-Polestar.Fire("QUESTDB_UPDATED")
+HopHopQuest.Fire("QUESTDB_UPDATED")
 emit(refreshes > 0)
 refreshes = 0
 QoL.CurrentStep = function() return { goals = { { t = "use", item = 9003, status = "active" } } }, {} end
-Polestar.Fire("STEP_CHANGED"); stub.advance(0.3)
+HopHopQuest.Fire("STEP_CHANGED"); stub.advance(0.3)
 assert(refreshes > 0)
-assert(not verdict("polestar_step_glow", {itemID = 9002}))
-assert(verdict("polestar_step_glow", {itemID = 9003}))
-assert(not verdict("polestar_keep_lock", {itemID = 9003}))
-Polestar.Set("gear.bagArrows", false)
-Polestar.Set("qol.questBagMarks", false)
-Polestar.Set("qol.bagGlow", false)
+assert(not verdict("hophopquest_step_glow", {itemID = 9002}))
+assert(verdict("hophopquest_step_glow", {itemID = 9003}))
+assert(not verdict("hophopquest_keep_lock", {itemID = 9003}))
+HopHopQuest.Set("gear.bagArrows", false)
+HopHopQuest.Set("qol.questBagMarks", false)
+HopHopQuest.Set("qol.bagGlow", false)
 stub.advance(0.3)
-emit({verdict("polestar_upgrade", {itemLink = "item:9002"}), verdict("polestar_quest_needed", {itemLink = "item:9002"}),
- verdict("polestar_quest_leftover", {itemID = 9004}), verdict("polestar_step_glow", {itemID = 9002}), verdict("polestar_keep_lock", {itemID = 9003})})
+emit({verdict("hophopquest_upgrade", {itemLink = "item:9002"}), verdict("hophopquest_quest_needed", {itemLink = "item:9002"}),
+ verdict("hophopquest_quest_leftover", {itemID = 9004}), verdict("hophopquest_step_glow", {itemID = 9002}), verdict("hophopquest_keep_lock", {itemID = 9003})})
 hidden = true; refreshes = 0
 G.Bags.Redraw(); Q.RedrawBagMarks(); QoL.BagGlow.Redraw()
 emit(refreshes)

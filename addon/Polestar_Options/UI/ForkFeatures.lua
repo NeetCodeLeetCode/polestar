@@ -1,8 +1,8 @@
--- The "My features" page: one switch for each feature the fork adds (Polestar/Core/ForkFlags.lua). A feature with a
+-- The "My features" page: one switch for each feature the fork adds (HopHopQuest/Core/ForkFlags.lua). A feature with a
 -- setting of its own shows that setting's row (a reference to its home); the others show a switch of fork.<id>.
 -- Part of the settings' addon.
 
-local ns = Polestar
+local ns = HopHopQuest
 local L = ns.L
 local W = ns.Widgets
 local Fork = ns.Fork
@@ -57,7 +57,7 @@ for i, g in ipairs(Fork.GROUPS) do
 	end
 	if i == #Fork.GROUPS then
 		controls[#controls + 1] = { kind = "button", button = L["Turn all off"], label = L["All my features off"],
-			help = L["Switches every feature on this page off, so the game acts as the original Polestar does."],
+			help = L["Switches every feature on this page off, so the game acts as the original HopHopQuest does."],
 			confirm = true, confirmTitle = L["Turn all my features off?"], confirmAction = L["Turn all off"],
 			onClick = function() Fork.AllOff() end }
 		controls[#controls + 1] = { kind = "button", button = L["Defaults"], label = L["Back to the defaults"],
@@ -66,7 +66,7 @@ for i, g in ipairs(Fork.GROUPS) do
 	end
 	register({
 		page = PAGE, key = "myfeatures", icon = "flag", order = 66, group = "setup",
-		subtitle = L["The features added in this copy of Polestar, each with its own switch. Off, the game acts as the original does."],
+		subtitle = L["The features added in this copy of HopHopQuest, each with its own switch. Off, the game acts as the original does."],
 		section = g.label, controls = controls,
 	})
 end

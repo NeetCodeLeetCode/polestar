@@ -1,14 +1,14 @@
 -- The settings window's own widgets beside core's kit, loaded with it
--- (Polestar_Options), never at login: a setting's compact control
+-- (HopHopQuest_Options), never at login: a setting's compact control
 -- (W.PinControl), the sidebar's rows of pins and the profile card
 -- (W.NavParts), its icon rail and fly-out (W.ShellNavRail, W.ShellFlyout),
 -- the folder tabs (W.FolderTabs), a card's Legend header and its pill switch
 -- (W.LegendHeader, W.PillSwitch), the header's "Search first"
 -- (W.SearchFirst) and its ··· menu (W.HeaderMenu). They join core's kit
--- (Polestar/Theme/Widgets.lua) under the same names; core's sidebar
+-- (HopHopQuest/Theme/Widgets.lua) under the same names; core's sidebar
 -- (W.ShellNav) calls them only for rows this window gives it.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Theme, W = ns.Theme, ns.Widgets
 local L = ns.L
 local type, pairs, ipairs, floor, max, min = type, pairs, ipairs, math.floor, math.max, math.min
@@ -857,7 +857,7 @@ do
 	-- The new settings page's header, "Search first" (f.psSearchFirst): line one
 	-- the breadcrumb (f.Title, small and grey; the Undo chip beside it while it
 	-- shows) with the description (f.Subtitle, one line) after it, short of the
-	-- close button, which keeps the top-right corner as in every Polestar
+	-- close button, which keeps the top-right corner as in every HopHopQuest
 	-- window; line two the search across what the tools leave, then the tools
 	-- right to left from the main column's pad (f.psHeadTools, the search
 	-- last). The scale is in the page's ··· menu. CRUMB: line one's top. ROW:

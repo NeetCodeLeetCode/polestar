@@ -1,5 +1,5 @@
-Polestar routing report
-Polestar 0.4.3.1 Beta · client 1.60.1 (71139) · enUS
+HopHopQuest routing report
+HopHopQuest 0.4.3.1 Beta · client 1.60.1 (71139) · enUS
 Build stamp: 0628446bf
 Finished quests: 341 · ids and ranges
   9, 12-14, 20, 22, 34-40, 45, 52, 56-58, 64-72, 89, 91-92, 94-95, 101-102, 104, 109
@@ -18,6 +18,6 @@ Finished quests: 341 · ids and ranges
   98197, 98208-98209, 98219, 98221, 98223, 98230, 98245-98246, 98282, 98291, 98319
   98321-98323, 98326, 98386-98387, 98407, 98417, 99158-99162
 Gnome Warlock · level 34 (3%) · Alliance
-Guide: Hillsbrad Foothills (forever/alliance/30-40/01-hillsbrad-foothills) · pack Polestar Guides
+Guide: Hillsbrad Foothills (forever/alliance/30-40/01-hillsbrad-foothills) · pack HopHopQuest Guides
 Where: Southshore · map 1424 @51.24,58.79 live · height zero
 Quest log 14/40: 303 0/30, 559 0/10, 634 0/0, 1012 0/3, 1039 0/0, 1132 0/0, 1135 0/0, 1179 0/0, 1245 0/0, 1302 0/0, 1453 0/0, 1716 0/0, 88756 0/3, 98461 0/0

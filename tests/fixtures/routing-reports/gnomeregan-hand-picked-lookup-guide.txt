@@ -1,8 +1,8 @@
-Polestar routing report
+HopHopQuest routing report
 Player actions vs plan: 1 in the last 24 · 1 off the guide
   Each line below is the player's own action. None is an addon fault; the addon's own moves are under Who moved things.
 Last player actions, oldest first (the last 1 shown):
-  00:15:06 (73 s ago) · accept · off the guide · quest 535 entered the log and Polestar's auto-accept did not take it (you took it by hand, or an item or the game started it). Off the guide: no open guide takes this quest, so this is not an addon fault. Auto-accept would have said: no NPC. · you (a click)
+  00:15:06 (73 s ago) · accept · off the guide · quest 535 entered the log and HopHopQuest's auto-accept did not take it (you took it by hand, or an item or the game started it). Off the guide: no open guide takes this quest, so this is not an addon fault. Auto-accept would have said: no NPC. · you (a click)
 Quest timeline: 3 lines · 1 accepted (1 by hand) · 1 progress · 1 ready · 0 hand-ins · 0 left the log
 Quest timeline, oldest first (all kept):
   00:15:06 (73 s ago) · accepted · quest 535 accepted by hand, or started by an item or the game · off the guide
@@ -48,7 +48,7 @@ Shared work: the arrow's goal is Turn in Chief Engineer Scooty
   quest 97265 objective 1 · Hatefury Trickster, 2 left · shares no creature with the goal · no line: its places are on another map (1443)
 Build stamp: f74a40a67
 Routing settings: behavior.whileHere=on behavior.whileHereRadius=180 behavior.whileHereAim=on behavior.stepReorder=on
-Polestar 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
+HopHopQuest 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
 Tauren Druid · level 34 (21%) · Horde
 Guide: Gnomeregan: hand in the quests (lookup/handin/gnomeregan) · pack Lookup
 Step 1 of 3 (guide step 1): Scooty

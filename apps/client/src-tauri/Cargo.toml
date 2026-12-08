@@ -1,8 +1,8 @@
 [package]
-name = "polestar-client"
+name = "hophopquest-client"
 version = "0.1.10"
-description = "Polestar Client: sends the Polestar Recorder's data to the Polestar project"
-authors = ["Polestar contributors"]
+description = "Polestar Client: sends the HopHopQuest Recorder's data to the HopHopQuest project"
+authors = ["HopHopQuest contributors"]
 license = "GPL-3.0-only"
 repository = "https://github.com/fitzforge/polestar"
 edition = "2021"
@@ -12,14 +12,14 @@ publish = false
 [workspace]
 
 [lib]
-name = "polestar_client_lib"
+name = "hophopquest_client_lib"
 crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-polestar-recording = { path = "../../../rust/crates/polestar-recording" }
+hophopquest-recording = { path = "../../../rust/crates/hophopquest-recording" }
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-autostart = "2"

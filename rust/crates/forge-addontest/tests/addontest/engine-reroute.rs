@@ -1,4 +1,4 @@
-//! The first-login pick of a character that has played (addon/Polestar/Core/Reroute.lua): a first install on a
+//! The first-login pick of a character that has played (addon/HopHopQuest/Core/Reroute.lua): a first install on a
 //! level 34 opens the leveling guide that holds the most of its log quests, in reach of its level, instead of the
 //! race's first guide caught up from there. A guide it has outgrown is not in reach. With fewer than three of one
 //! guide's quests in the log, a character past its race's first guide with a log quest of a guide it outgrew opens the
@@ -27,7 +27,7 @@ local function guide(id, lo, hi, quests)
 		steps[#steps + 1] = { goals = { { t = "accept", quest = q, title = "Quest " .. q, qlvl = lo } } }
 		steps[#steps + 1] = { goals = { { t = "turnin", quest = q, title = "Quest " .. q } } }
 	end
-	Polestar.RegisterGuide({ id = id, pack = "test", title = id, faction = "Alliance", minLevel = lo, maxLevel = hi, steps = steps })
+	HopHopQuest.RegisterGuide({ id = id, pack = "test", title = id, faction = "Alliance", minLevel = lo, maxLevel = hi, steps = steps })
 end
 guide("test/first", 1, 10, { 101, 102 })
 guide("test/old", 20, 25, { 201, 202, 203, 204, 205 })
@@ -50,17 +50,17 @@ fn first_login_then(level: u32, log: &[u32], then: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("LEVEL = {level}\n{WORLD}{held}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {GUIDES}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 {then}
 local starts = {{}}
-for i, e in ipairs(Polestar.Reroute.Starts(Polestar.Compat.GetPlayerInfo(), E, Polestar.Guides)) do starts[i] = e.id .. ":" .. e.held end
+for i, e in ipairs(HopHopQuest.Reroute.Starts(HopHopQuest.Compat.GetPlayerInfo(), E, HopHopQuest.Guides)) do starts[i] = e.id .. ":" .. e.held end
 emit({{ opened = E.GetGuide() and E.GetGuide().id or false, start = E.StartingGuide(), starts = starts }})"#
 		),
 		..Default::default()
@@ -105,6 +105,6 @@ fn a_character_still_in_reach_of_its_first_guide_keeps_the_addons_own_pick() {
 #[test]
 fn with_its_switch_off_the_addons_own_pick_stands() {
 	// The log of the first test: Start guide goes back to the race's first guide, caught up from there.
-	let out = first_login_then(34, &[301, 302, 303, 201, 202, 203, 204, 401], r#"Polestar.Set("fork.firstLoginPick", false)"#);
+	let out = first_login_then(34, &[301, 302, 303, 201, 202, 203, 204, 401], r#"HopHopQuest.Set("fork.firstLoginPick", false)"#);
 	assert_eq!(out["start"], "test/first", "My features > Start where your quest log is, off");
 }

@@ -1,4 +1,4 @@
-//! Dungeons in the route (addon/Polestar/Core/Engine.lua; docs/GUIDE_FORMAT.md, "Dungeon steps"): a leveling
+//! Dungeons in the route (addon/HopHopQuest/Core/Engine.lua; docs/GUIDE_FORMAT.md, "Dungeon steps"): a leveling
 //! guide carries a dungeon's pick-ups, its run and its hand-ins as steps behind `when dungeon` (hand-ins behind
 //! `when complete`), compiled into the one route. "Dungeons in my route" (the behavior.dungeons setting: Skip / Ask
 //! me / Run them; Skip until the player picks another, so the solo route is the default) answers every dungeon the
@@ -33,7 +33,7 @@ w.titles[15] = "Investigate Echo Ridge"
 // dungeon's, the solo way of that stop is behind `when !dungeon`.
 const GUIDE: &str = r#"
 local DM = { k = "dungeon", name = "The Deadmines", map = 36 }
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "Scout Riell", when = { DM }, goals = {
@@ -61,7 +61,7 @@ Polestar.RegisterGuide({
 		} },
 	},
 })
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/shared", pack = "test", title = "Shared stop", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "The Defias Traitor", goals = {
@@ -79,7 +79,7 @@ Polestar.RegisterGuide({
 		} },
 	},
 })
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/gated", pack = "test", title = "Gated", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "Scout Riell", when = { DM, { k = "level", op = ">=", n = 12 } }, goals = {
@@ -98,7 +98,7 @@ Polestar.RegisterGuide({
 	},
 })
 local RFC = { k = "dungeon", name = "Ragefire Chasm", map = 389 }
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/city", pack = "test", title = "City", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "Orgrimmar", when = { RFC }, goals = {
@@ -116,7 +116,7 @@ Polestar.RegisterGuide({
 
 // `trace` records the live step after each action; `take(q)` accepts quest q (its objective open) and settles.
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.25) end
 function at() return E.GetLiveStep() end
@@ -128,8 +128,8 @@ function aim() local p = E.GetWaypoint(); return p and p.x and (p.x .. "," .. p.
 function asked() local d = E.DungeonQuestion(); return d and { map = d.map, name = d.name, quests = d.quests, runIn = d.runIn } or false end
 "#;
 
-/// `saved`: the character's saved PolestarCharDB (None: a character Polestar never saw, whose tab is opened
-/// after login); its `_route`, when given, is "Dungeons in my route" (behavior.dungeons), saved in PolestarDB.
+/// `saved`: the character's saved HopHopQuestCharDB (None: a character HopHopQuest never saw, whose tab is opened
+/// after login); its `_route`, when given, is "Dungeons in my route" (behavior.dungeons), saved in HopHopQuestDB.
 fn run(saved: Option<Value>, script: &str) -> Vec<Value> {
 	run_with("", saved, script)
 }
@@ -142,25 +142,25 @@ fn run_with(world: &str, saved: Option<Value>, script: &str) -> Vec<Value> {
 /// As `run_with`, with dungeons in the route turned on (`on`) or left as they ship (Core/Init.lua's switch).
 fn run_switch(on: bool, world: &str, saved: Option<Value>, script: &str) -> Vec<Value> {
 	let open = if saved.is_none() { r#"E.SetGuide("test/route")"# } else { "" };
-	let switch = if on { "Polestar.dungeonRoute = true" } else { "" };
+	let switch = if on { "HopHopQuest.dungeonRoute = true" } else { "" };
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\n{world}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		saved: saved.map(saved_lua).unwrap_or_default(),
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, switch, "stub.login()", open, r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6); mark()"#, script].join("\n"),
 		..Default::default()
 	})
 }
 
-/// The saved variables: PolestarCharDB, and PolestarDB's behavior.dungeons from `_route`.
+/// The saved variables: HopHopQuestCharDB, and HopHopQuestDB's behavior.dungeons from `_route`.
 fn saved_lua(mut s: Value) -> Vec<(String, String)> {
 	let route = s.as_object_mut().and_then(|o| o.remove("_route"));
-	let mut lua = format!("PolestarCharDB = {}", lua_value(&s));
+	let mut lua = format!("HopHopQuestCharDB = {}", lua_value(&s));
 	if let Some(r) = route {
-		lua += &format!("\nPolestarDB = {{ schema = 1, settings = {{ behavior = {{ dungeons = {} }} }} }}", lua_value(&r));
+		lua += &format!("\nHopHopQuestDB = {{ schema = 1, settings = {{ behavior = {{ dungeons = {} }} }} }}", lua_value(&r));
 	}
-	vec![("Polestar".into(), lua)]
+	vec![("HopHopQuest".into(), lua)]
 }
 
 fn char(route: &str) -> Option<Value> {
@@ -174,11 +174,11 @@ fn non_decreasing(trace: &Value) {
 
 #[test]
 fn dungeon_route_skip_by_default_ask_holds_the_route_at_the_first_pick_up() {
-	let new = run(None, r#"emit({ route = Polestar.Get("behavior.dungeons"), saved = (PolestarDB.settings.behavior or {}).dungeons or false, at = at(), asked = asked(), s1 = st(1) })"#);
+	let new = run(None, r#"emit({ route = HopHopQuest.Get("behavior.dungeons"), saved = (HopHopQuestDB.settings.behavior or {}).dungeons or false, at = at(), asked = asked(), s1 = st(1) })"#);
 	assert_eq!(new[0], json!({ "route": "skip", "saved": false, "at": 2, "asked": false, "s1": "skipped" }), "no answer given: Skip, the solo route, and nothing is written");
-	let seen = run(Some(json!({ "schema": 1, "guide": "test/route" })), r#"emit({ route = Polestar.Get("behavior.dungeons"), at = at(), asked = asked(), s1 = st(1) })"#);
-	assert_eq!(seen[0], json!({ "route": "skip", "at": 2, "asked": false, "s1": "skipped" }), "a character Polestar had seen: Skip, no surprise stop");
-	let ask = run(char("ask"), r#"emit({ route = Polestar.Get("behavior.dungeons"), at = at(), asked = asked(), wants = E.WantsQuest("accept", 214) })"#);
+	let seen = run(Some(json!({ "schema": 1, "guide": "test/route" })), r#"emit({ route = HopHopQuest.Get("behavior.dungeons"), at = at(), asked = asked(), s1 = st(1) })"#);
+	assert_eq!(seen[0], json!({ "route": "skip", "at": 2, "asked": false, "s1": "skipped" }), "a character HopHopQuest had seen: Skip, no surprise stop");
+	let ask = run(char("ask"), r#"emit({ route = HopHopQuest.Get("behavior.dungeons"), at = at(), asked = asked(), wants = E.WantsQuest("accept", 214) })"#);
 	assert_eq!(
 		ask[0],
 		json!({ "route": "ask", "at": 1, "asked": { "map": 36, "name": "The Deadmines", "quests": 2, "runIn": 4 }, "wants": false }),
@@ -202,7 +202,7 @@ fn dungeon_route_ask_answered_run_keeps_the_pick_up_answered_skip_goes_on_and_is
 		r#"
 		E.ChooseDungeon(36, false); flush(); mark()
 		emit({ at = at(), asked = asked(), s1 = st(1), s4 = st(4), trace = trace })
-		stub.fire("PLAYER_LOGOUT"); emit(PolestarCharDB.dungeons)"#,
+		stub.fire("PLAYER_LOGOUT"); emit(HopHopQuestCharDB.dungeons)"#,
 	);
 	assert_eq!(skip[0], json!({ "at": 2, "asked": false, "s1": "skipped", "s4": "na", "trace": [1, 2] }));
 	assert_eq!(skip[1], json!({ "36": false }), "the answer is per dungeon and per character");
@@ -244,7 +244,7 @@ fn dungeon_route_mid_guide_opt_in_and_out_never_moves_the_live_step_back() {
 		r#"
 		take(7)
 		local before = aim()
-		Polestar.Set("behavior.dungeons", "run"); flush(); mark()
+		HopHopQuest.Set("behavior.dungeons", "run"); flush(); mark()
 		emit({ at = at(), s1 = st(1), s4 = st(4), s5 = st(5), arrow = aim(), before = before })
 		take(15); take(214); take(167)
 		emit({ at = at(), run = E.DungeonRun() and true or false, trace = trace })"#,
@@ -259,7 +259,7 @@ fn dungeon_route_mid_guide_opt_in_and_out_never_moves_the_live_step_back() {
 	assert_eq!(before_run[1]["run"], true);
 	non_decreasing(&before_run[1]["trace"]);
 
-	let after_run = run(char("skip"), r#"take(7); take(15); Polestar.Set("behavior.dungeons", "run"); flush(); mark(); emit({ at = at(), s4 = st(4), s5 = st(5), trace = trace })"#);
+	let after_run = run(char("skip"), r#"take(7); take(15); HopHopQuest.Set("behavior.dungeons", "run"); flush(); mark(); emit({ at = at(), s4 = st(4), s5 = st(5), trace = trace })"#);
 	assert_eq!(after_run[0]["at"], 7, "after the run's stop nothing changes");
 	assert_eq!(after_run[0]["s4"], "skipped");
 	assert_eq!(after_run[0]["s5"], "skipped");
@@ -269,7 +269,7 @@ fn dungeon_route_mid_guide_opt_in_and_out_never_moves_the_live_step_back() {
 		char("run"),
 		r#"
 		take(214); take(7)
-		Polestar.Set("behavior.dungeons", "skip"); flush(); mark()
+		HopHopQuest.Set("behavior.dungeons", "skip"); flush(); mark()
 		emit({ at = at() })
 		take(15)
 		emit({ at = at(), s4 = st(4), s5 = st(5), s6 = st(6), kept = w.log[214] ~= nil, trace = trace })"#,
@@ -288,7 +288,7 @@ fn dungeon_route_no_group_skip_it_at_the_run_goes_on_with_the_solo_route_and_kee
 		local kept = E.SkipDungeon(36); flush(); mark()
 		emit({ kept = kept, at = at(), run = E.DungeonRun() or false, s5 = st(5), s6 = st(6), log = { w.log[214] ~= nil, w.log[167] ~= nil }, trace = trace })
 		stub.fire("PLAYER_LOGOUT")
-		emit({ dungeons = PolestarCharDB.dungeons, route = Polestar.Get("behavior.dungeons"), skipped = PolestarCharDB.skipped["test/route"] })"#,
+		emit({ dungeons = HopHopQuestCharDB.dungeons, route = HopHopQuest.Get("behavior.dungeons"), skipped = HopHopQuestCharDB.skipped["test/route"] })"#,
 	);
 	assert_eq!(out[0], json!({ "at": 5, "run": 36 }));
 	assert_eq!(out[1], json!({ "kept": ["Oh Brother. . .", "Red Silk Bandanas"], "at": 7, "run": false, "s5": "skipped", "s6": "skipped", "log": [true, true], "trace": [1, 2, 3, 4, 5, 7] }));
@@ -307,7 +307,7 @@ fn dungeon_route_steps_of_a_skipped_dungeon_have_no_number_so_the_totals_stay_th
 		r#"
 		local n1, h1 = E.StepNumber(1)
 		emit({ total = E.StepTotal(), n1 = n1, h1 = h1, n2 = E.StepNumber(2), n7 = E.StepNumber(7) })
-		Polestar.Set("behavior.dungeons", "run"); flush()
+		HopHopQuest.Set("behavior.dungeons", "run"); flush()
 		local r1, rh1 = E.StepNumber(1)
 		emit({ total = E.StepTotal(), n1 = r1, h1 = rh1, n2 = E.StepNumber(2), n7 = E.StepNumber(7) })
 		E.ChooseDungeon(36, false); flush()
@@ -400,13 +400,13 @@ fn held_back_every_dungeon_reads_skip_whatever_is_saved_the_route_is_the_solo_ro
 		&format!(
 			r#"
 		local n1, h1 = E.StepNumber(1)
-		emit({{ on = Polestar.dungeonRoute, routeOn = E.DungeonRouteOn(), route = Polestar.Get("behavior.dungeons"), at = at(), asked = asked(),
+		emit({{ on = HopHopQuest.dungeonRoute, routeOn = E.DungeonRouteOn(), route = HopHopQuest.Get("behavior.dungeons"), at = at(), asked = asked(),
 			answer = E.DungeonAnswer(36), chosen = E.DungeonChosen(36), listed = next(E.GuideDungeons()) or false, total = E.StepTotal(),
 			n1 = n1, h1 = h1, n7 = E.StepNumber(7), wants = E.WantsQuest("accept", 214), s1 = st(1) }})
 		E.ChooseDungeon(36, false); flush()
 		{walk}
 		stub.fire("PLAYER_LOGOUT")
-		emit({{ route = PolestarDB.settings.behavior.dungeons, dungeons = PolestarCharDB.dungeons }})"#
+		emit({{ route = HopHopQuestDB.settings.behavior.dungeons, dungeons = HopHopQuestCharDB.dungeons }})"#
 		),
 	);
 	assert_eq!(

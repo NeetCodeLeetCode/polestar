@@ -45,10 +45,10 @@
 			]
 		},
 		{
-			"name": "Polestar recordings",
+			"name": "HopHopQuest recordings",
 			"url": null,
 			"revision": "192a9fe9f0d70cec",
-			"license": "Polestar original work",
+			"license": "HopHopQuest original work",
 			"copyright": null,
 			"sessions": [
 				"session-a.json",

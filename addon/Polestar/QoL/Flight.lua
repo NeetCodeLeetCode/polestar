@@ -9,7 +9,7 @@
 -- opened takes the marked flight at once (Flight.AutoTake), unless Shift was
 -- held at the flight master. Nothing else calls TakeTaxiNode. Paused with
 -- "No quest automation while paused" on (pause.automation, Core/Init.lua),
--- neither the map's opening nor AutoTake acts until Polestar resumes (#2945):
+-- neither the map's opening nor AutoTake acts until HopHopQuest resumes (#2945):
 -- the player picks the taxi option and the flight, as with Shift.
 --
 -- Recognising the taxi option without its localized text: the taxi gossip
@@ -25,7 +25,7 @@
 -- leg, or the one right after its approach walk; its node is found by
 -- nodeID through the flight master's own slot (C_TaxiMap), names only when
 -- the client gives no IDs.
--- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-10-15.
+-- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for HopHopQuest, 2026-10-15.
 
 local ADDON, ns = ...
 local L = ns.L
@@ -388,7 +388,7 @@ local function markNode()
 	if not index and not listed then index = Flight.FindNode(dest) end
 	if not index then return end
 	Flight.destination, Flight.node = dest or (TaxiNodeName and TaxiNodeName(index)), index
-	-- While Polestar is hidden the step key still flies there; nothing is drawn.
+	-- While HopHopQuest is hidden the step key still flies there; nothing is drawn.
 	if ns.Hidden() then return end
 	local anchor = nodeFrame(index)
 	if anchor then
@@ -479,12 +479,12 @@ ns.RegisterEvent("TAXIMAP_CLOSED", function()
 	ns.Fire("FLIGHT_MARK_CHANGED", nil)
 end)
 -- A route planned while the map is open (a flight path just learned), and
--- Polestar hidden or back.
+-- HopHopQuest hidden or back.
 local function remark()
 	if TaxiFrame and TaxiFrame:IsShown() then Flight.Highlight() end
 end
 ns.On("ROUTE_CHANGED", remark)
-ns.On("POLESTAR_HIDDEN", remark)
+ns.On("HOPHOPQUEST_HIDDEN", remark)
 -- ui.reduceMotion stops or restarts the mark's loops at once.
 ns.On("SETTING_CHANGED", function(path)
 	if path ~= "" and path ~= "ui" and path ~= "ui.reduceMotion" then return end

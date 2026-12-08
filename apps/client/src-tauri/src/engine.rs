@@ -1,5 +1,5 @@
 //! The client's heart: finds the game, watches each WoW account's
-//! `SavedVariables/Polestar_Recorder.lua`, uploads new chunks, writes the
+//! `SavedVariables/HopHopQuest_Recorder.lua`, uploads new chunks, writes the
 //! addon's ack file and publishes a status snapshot to the window and tray.
 //!
 //! One background task owns the loop (`run`); commands from the window read
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use polestar_recording::{ack, api, install, record, scrub, summary, sv};
+use hophopquest_recording::{ack, api, install, record, scrub, summary, sv};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Emitter};
@@ -737,20 +737,20 @@ impl Engine {
 		}
 	}
 
-	/// Puts Polestar's newest releases from the last check into the Polestar folder's ClientInfo.lua
+	/// Puts HopHopQuest's newest releases from the last check into the HopHopQuest folder's ClientInfo.lua
 	/// (docs/RECORDING.md "Client info"), for the addon's update card. After each check, after
-	/// Polestar is installed or updated (the release ships the file empty) and after every look for
-	/// the game (which also catches a Polestar updated another way); only a changed file is written,
-	/// and never into a folder named Polestar that isn't Polestar.
+	/// HopHopQuest is installed or updated (the release ships the file empty) and after every look for
+	/// the game (which also catches a HopHopQuest updated another way); only a changed file is written,
+	/// and never into a folder named HopHopQuest that isn't HopHopQuest.
 	pub fn sync_client_info(&self) {
 		let state = self.lock();
 		let Some(addons_dir) = state.install.as_ref().map(|i| i.addons_dir()) else { return };
-		let Some(info) = state.catalog.as_ref().and_then(|c| crate::clientinfo::info(c.releases.get("polestar").into_iter().flatten(), c.at / 1000)) else { return };
+		let Some(info) = state.catalog.as_ref().and_then(|c| crate::clientinfo::info(c.releases.get("hophopquest").into_iter().flatten(), c.at / 1000)) else { return };
 		drop(state);
-		if crate::addons::product("polestar").is_some_and(|p| crate::addons::foreign(&addons_dir, p)) {
+		if crate::addons::product("hophopquest").is_some_and(|p| crate::addons::foreign(&addons_dir, p)) {
 			return;
 		}
-		if let Err(e) = crate::clientinfo::write(&addons_dir.join("Polestar"), &info) {
+		if let Err(e) = crate::clientinfo::write(&addons_dir.join("HopHopQuest"), &info) {
 			eprintln!("could not write ClientInfo.lua: {e}");
 		}
 	}
@@ -1093,7 +1093,7 @@ fn old_recorder(installed: Option<&str>, latest: Option<&str>) -> (&'static str,
 	match latest {
 		Some(l) if records_schema2(l) && installed.is_none_or(|have| addons::newer(l, have)) => ("attention", "The Recorder is out of date", "Update it so it records in the format the server reads.", Some("update")),
 		_ if installed.is_some_and(records_schema2) => ("waiting", "Waiting for the new Recorder to run", "Log in (or /reload) with the Recorder on to start recording in the new format.", None),
-		Some(_) => ("attention", "The Recorder is out of date", "It records in an older format the server no longer reads. The new Recorder comes with the next Polestar update.", None),
+		Some(_) => ("attention", "The Recorder is out of date", "It records in an older format the server no longer reads. The new Recorder comes with the next HopHopQuest update.", None),
 		None => ("attention", "The Recorder is out of date", "It records in an older format the server no longer reads. Check for addon updates to get the new one.", None),
 	}
 }
@@ -1129,7 +1129,7 @@ fn status(state: &State, game: &GameView, pending: u64, now: i64) -> StatusView 
 		next_retry: None,
 	};
 	if !state.settings.consent {
-		return make("off", "Sharing is off", "Nothing is sent. Start sharing under Recording to help improve Polestar's guides.".into(), None);
+		return make("off", "Sharing is off", "Nothing is sent. Start sharing under Recording to help improve HopHopQuest's guides.".into(), None);
 	}
 	if state.settings.paused {
 		let detail = if pending > 0 { "Your new play waits on this PC until you resume. The Recorder keeps recording in the game." } else { "Nothing is sent until you resume. The Recorder keeps recording in the game." };
@@ -1155,7 +1155,7 @@ fn status(state: &State, game: &GameView, pending: u64, now: i64) -> StatusView 
 		return make("attention", "The server turned the upload away", message.clone(), Some("retry"));
 	}
 	if state.registering {
-		return make("uploading", "Setting up", "Setting up this PC with the Polestar server. It takes a few seconds, once.".into(), None);
+		return make("uploading", "Setting up", "Setting up this PC with the HopHopQuest server. It takes a few seconds, once.".into(), None);
 	}
 	if let Some(n) = state.uploading {
 		return make("uploading", "Sending", format!("Sending your latest play ({n} {}).", plural(n as u64, "part", "parts")), None);
@@ -1415,7 +1415,7 @@ mod tests {
 		for name in ["World of Warcraft Launcher.exe", "World of Warcraft Launcher", "World of Warcraft.exe", "Battle.net Helper.exe", "Agent.exe"] {
 			assert!(!is_game_process(name), "{name}");
 		}
-		for name in ["WowUp-CF.exe", "WowUp.exe", "wowup.exe", "Battle.net.exe", "polestar-client.exe"] {
+		for name in ["WowUp-CF.exe", "WowUp.exe", "wowup.exe", "Battle.net.exe", "hophopquest-client.exe"] {
 			assert!(!is_game_process(name), "{name}");
 		}
 	}
@@ -1589,7 +1589,7 @@ mod tests {
 	/// An account folder as `poll_files` leaves it: no file, a file read, or one it can't read.
 	fn account(sv: Option<sv::SavedVars>, error: Option<sv::Error>) -> Account {
 		let seen = (sv.is_some() || error.is_some()).then_some((UNIX_EPOCH, 1));
-		Account { sv: sv.map(Arc::new), error, seen, ..Account::new_empty("WOW1", Path::new("Polestar_Recorder.lua")) }
+		Account { sv: sv.map(Arc::new), error, seen, ..Account::new_empty("WOW1", Path::new("HopHopQuest_Recorder.lua")) }
 	}
 
 	fn recording(optout: bool) -> Option<sv::SavedVars> {
@@ -1639,7 +1639,7 @@ mod tests {
 		assert_eq!(action(Some("0.3.1"), Some("0.3.0")), None);
 		// No published release records schema 2 yet: never reinstall the same old one.
 		let (_, _, detail, action) = old_recorder(Some("0.2.6"), Some("0.2.6"));
-		assert!(detail.contains("next Polestar update") && action.is_none(), "{detail}");
+		assert!(detail.contains("next HopHopQuest update") && action.is_none(), "{detail}");
 		assert_eq!(old_recorder(Some("0.2.5"), Some("0.2.6")).3, None);
 		assert_eq!(old_recorder(Some("0.2.6"), None).3, None);
 	}

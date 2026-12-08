@@ -523,7 +523,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		holder = CreateFrame("Frame", nil, UIParent, "SecureHandlerStateTemplate")
 		holder:SetSize(1, 1)
 		if RegisterStateDriver then RegisterStateDriver(holder, "visibility", "[combat] hide; show") end
-		secure = CreateFrame("Button", "PolestarOpenProfession", holder, "SecureActionButtonTemplate")
+		secure = CreateFrame("Button", "HopHopQuestOpenProfession", holder, "SecureActionButtonTemplate")
 		secure:RegisterForClicks("AnyUp", "AnyDown")
 		secure:SetAttribute("type", "spell")
 		secure:Hide()
@@ -570,13 +570,13 @@ ns.UI.GuideFrame.Part(function(GF)
 		if b:GetFrameLevel() ~= level then b:SetFrameLevel(level) end
 		if not b:IsShown() then b:Show() end
 	end
-	-- Its row gone (Polestar hidden, the window closed, the step changed) while a fight kept it from moving: it goes
-	-- once it can, never waiting over nothing. Hiding Polestar out of combat hides it at once (the row's OnHide).
+	-- Its row gone (HopHopQuest hidden, the window closed, the step changed) while a fight kept it from moving: it goes
+	-- once it can, never waiting over nothing. Hiding HopHopQuest out of combat hides it at once (the row's OnHide).
 	if GF.live then
 		local function settle()
 			if secure and secure:IsShown() and not locked() and not (secure.psSlot and secure.psSlot:IsVisible()) then secure:Hide() end
 		end
-		ns.On("POLESTAR_HIDDEN", settle)
+		ns.On("HOPHOPQUEST_HIDDEN", settle)
 		ns.RegisterEvent("PLAYER_REGEN_ENABLED", settle)
 	end
 	-- The row's button: built with the row; its text, its spell, shown or not.
@@ -595,7 +595,7 @@ ns.UI.GuideFrame.Part(function(GF)
 		b:SetScript("OnClick", function() end)
 		-- The mouse goes to the secure button over it, never to this one.
 		b:EnableMouse(false)
-		b.psPadRedirect = GF.live and "PolestarOpenProfession" or nil
+		b.psPadRedirect = GF.live and "HopHopQuestOpenProfession" or nil
 		-- It follows the window as it moves (a few times a second while it shows), out of combat.
 		b:SetScript("OnUpdate", function(self, elapsed)
 			self.psWait = (self.psWait or 0) - elapsed
@@ -776,7 +776,7 @@ ns.UI.GuideFrame.Part(function(GF)
 	end
 
 	-- Puts `count` of item on the buy list: the game's search at an open Auction House, Auctionator's list when it
-	-- is installed, and Polestar's own list at the Auction House (UI/AuctionBuys.lua). -> true when it searched.
+	-- is installed, and HopHopQuest's own list at the Auction House (UI/AuctionBuys.lua). -> true when it searched.
 	local function buyList(list)
 		local Mt = M()
 		if not (Mt and list[1]) then return false end

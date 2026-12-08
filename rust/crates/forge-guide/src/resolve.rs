@@ -19,7 +19,7 @@ use std::rc::Rc;
 
 const SPAWN_CHECK_YARDS: f64 = 50.0;
 /// The fix hint for an id that is not in the reference data.
-const FIND_ID_HINT: &str = "find the id with `polestar find <name>`, or give its name in quotes";
+const FIND_ID_HINT: &str = "find the id with `hophopquest find <name>`, or give its name in quotes";
 
 /// A collect's sources are named only for an item that few creatures or objects drop.
 const MAX_NAMED_SOURCES: usize = 8;
@@ -1913,7 +1913,7 @@ pub fn resolve_guide(ast: &V, data: &Data, diag: &mut Diagnostics, pack: Option<
 	set_if(&guide, "races", h.get("races"));
 	set_if(&guide, "classes", h.get("classes"));
 	// `levels <min>-<max> <Faction>` (parse.rs): each faction's range in `factionLevels`, the plain one standing in for a
-	// faction without its own; minLevel/maxLevel span them all (what a Polestar that reads no `factionLevels` shows).
+	// faction without its own; minLevel/maxLevel span them all (what a HopHopQuest that reads no `factionLevels` shows).
 	let levels = guide_levels(&h);
 	if let Some((lo, hi)) = levels {
 		guide.set("minLevel", lo);
@@ -2093,7 +2093,7 @@ pub fn resolve_guide(ast: &V, data: &Data, diag: &mut Diagnostics, pack: Option<
 	} else if let Some(a) = author.filter(|a| !a.is_empty()) {
 		a.into()
 	} else {
-		"Polestar".into()
+		"HopHopQuest".into()
 	};
 	guide.set("author", author_v);
 	guide.set("version", if !h.get("version").is_undef() { h.get("version") } else { 1.into() });
@@ -2466,7 +2466,7 @@ pub fn resolve_guide(ast: &V, data: &Data, diag: &mut Diagnostics, pack: Option<
 /// and labels keep pointing where they did. `keep <kind> <reason>` keeps one as a step (its kind emitted as `keep`).
 /// An `along` step is passed already. Other categories keep every step as written. A trailing run of them, with no
 /// step of work after it in the guide, is where the guide goes, not a way to a step: it stays as written (a pack made
-/// only of places, `polestar new`'s template, still ends and hands over).
+/// only of places, `hophopquest new`'s template, still ends and hands over).
 fn places_only(step: &V) -> bool {
 	let mut any = false;
 	for goal in step.get("goals").items() {
@@ -2581,7 +2581,7 @@ fn check_along_goals(steps: &[V], r: &mut R) {
 			};
 			r.warn(
 				&goal.hidden("_line"),
-				format!("{what} in an `along` step never checks off: Polestar checks it only on the step the route is on, so it stays listed{until}"),
+				format!("{what} in an `along` step never checks off: HopHopQuest checks it only on the step the route is on, so it stays listed{until}"),
 				Some("put it in a step of its own, or track something the game counts (a quest objective, a bag count)"),
 			);
 		}
@@ -2940,7 +2940,7 @@ fn resolve_when(list: &V, zone_id: &V, levels: Option<(f64, f64)>, sides: &dyn F
 				w.set("name", p.get("name"));
 				let bad = crate::places::check_location(data, "getfp", &p.get("name"));
 				if bad.truthy() {
-					r.warn(&ln, format!("taxi \"{}\": no flight point has that name, so Polestar never counts its flight path as known", p.get("name")), hint_of(&bad.get("hint")));
+					r.warn(&ln, format!("taxi \"{}\": no flight point has that name, so HopHopQuest never counts its flight path as known", p.get("name")), hint_of(&bad.get("hint")));
 				}
 				let probe: V = obj! { "t" => "getfp", "location" => p.get("name") }.into();
 				set_if(&w, "node", crate::places::goal_node(data, &probe, &sides()));
@@ -4133,7 +4133,7 @@ fn resolve_goal(g: &V, zone_map: &V, prev: &V, r: &mut R, ctx: &Ctx) -> V {
 			// with no list in the data (a quest whose objectives it does not know) only a warning.
 			if !oi.is_undef() && oi.num() > olen as f64 {
 				let msg = format!("quest {} has {} objective(s) in data, not {}{}", gq, olen, oi, if olen > 0 { format!(": {}", listed()) } else { String::new() });
-				let hint = if olen > 0 { format!("write `quest {gq}.<n>` with one of these (`polestar find {gq}` lists them)") } else { format!("drop the `.{oi}`: write `quest {gq}`") };
+				let hint = if olen > 0 { format!("write `quest {gq}.<n>` with one of these (`hophopquest find {gq}` lists them)") } else { format!("drop the `.{oi}`: write `quest {gq}`") };
 				if olen > 0 {
 					r.err(&ln, msg, Some(&hint));
 				} else {
@@ -4613,9 +4613,9 @@ fn check_near(data: &Data, kinds: &[V], map: &V, x: f64, y: f64, frame: &str, ln
 	}
 	let (what, look) = if kinds.len() == 1 {
 		let (kk, ki) = (kinds[0].get("kind"), kinds[0].get("id"));
-		(format!("{kk} {ki}"), format!("`polestar find {ki} --kind {kk}`"))
+		(format!("{kk} {ki}"), format!("`hophopquest find {ki} --kind {kk}`"))
 	} else {
-		("the target".to_string(), "`polestar find <id>`".to_string())
+		("the target".to_string(), "`hophopquest find <id>`".to_string())
 	};
 	let hint = format!("{look} prints a known spawn: check the coordinates against it, or keep them when the target stands elsewhere in Forever");
 	let (xs, ys) = (num_str(x), num_str(y));

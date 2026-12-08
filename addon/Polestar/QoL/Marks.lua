@@ -1,7 +1,7 @@
 -- Junk and keep marks (qol.itemMarks, on by default): Ctrl+Alt-click an item
 -- in the bags, a loot slot or a chat link to mark it as junk; again to keep
 -- it; again to clear the mark. Or two keys of the player's choosing (Key
--- Bindings > Polestar: Mark as junk, Mark to keep; unbound by default), each
+-- Bindings > HopHopQuest: Mark as junk, Mark to keep; unbound by default), each
 -- pressed over an item: it takes that mark, or loses it when it has it
 -- already. The click can be turned off (qol.itemMarksClick, on by default)
 -- for players who mark with the keys only. Marks are per character, by item
@@ -10,14 +10,14 @@
 --   junk: sold at a merchant along with the grey items (QoL/Vendor.lua), and
 --     one of the items the bag button can delete (QoL/Space.lua) when it is
 --     of common quality or below.
---   keep: never sold or deleted by Polestar, grey or not.
+--   keep: never sold or deleted by HopHopQuest, grey or not.
 -- An item a later step still needs (QoL.Kept, QoL/Keep.lua) is
 -- kept whatever its mark says.
 --
--- Client: HandleModifiedItemClick, through Polestar.Hooks.ItemClick
+-- Client: HandleModifiedItemClick, through HopHopQuest.Hooks.ItemClick
 -- (Core/Hooks.lua); IsControlKeyDown, IsAltKeyDown, IsShiftKeyDown;
 -- GetBindingKey, GetBindingText; the hovered item through
--- Polestar.Hooks.HoveredItem, its tooltip shown again by Hooks.RefreshItem.
+-- HopHopQuest.Hooks.HoveredItem, its tooltip shown again by Hooks.RefreshItem.
 
 local ADDON, ns = ...
 local L = ns.L
@@ -30,7 +30,7 @@ QoL.Marks = Marks
 
 local NEXT = { [false] = "junk", junk = "keep", keep = false }
 -- The keys' bindings (Bindings.xml; their names in Core/Commands.lua).
-local BINDING = { junk = "POLESTAR_MARK_JUNK", keep = "POLESTAR_MARK_KEEP" }
+local BINDING = { junk = "HOPHOPQUEST_MARK_JUNK", keep = "HOPHOPQUEST_MARK_KEEP" }
 Marks.BINDING = BINDING
 
 local function saved(create)
@@ -84,7 +84,7 @@ local function announce(link, id, mark)
 	if mark == "junk" then
 		ns.Print(format(L["%s is junk now: sold at merchants, and the first to go when your bags are full."], name))
 	elseif mark == "keep" then
-		ns.Print(format(L["%s is kept now: Polestar never sells or deletes it."], name))
+		ns.Print(format(L["%s is kept now: HopHopQuest never sells or deletes it."], name))
 	else
 		ns.Print(format(L["%s: mark cleared."], name))
 	end
@@ -103,7 +103,7 @@ end
 -- The Mark as junk / Mark to keep key (kind "junk" or "keep"), pressed over an
 -- item: the item takes that mark, or loses it when it has it already; said in
 -- chat. Pressed over no item, it says to point at one. Nothing while marks are
--- off or Polestar is hidden (as the click).
+-- off or HopHopQuest is hidden (as the click).
 function Marks.Press(kind)
 	if not BINDING[kind] or not QoL.On("itemMarks") or ns.Hidden() then return end
 	local link, id = ns.Hooks.HoveredItem()
@@ -147,11 +147,11 @@ function Marks.TooltipLine(tooltip, link, id)
 	if mark == "junk" then
 		local r, g, b = color("danger", 0.9, 0.4, 0.4)
 		local text = key and format(L["Marked as junk (%s clears it)"], key) or L["Marked as junk"]
-		ns.Hooks.AddLine(tooltip, L["Polestar"], text, lr, lg, lb, r, g, b)
+		ns.Hooks.AddLine(tooltip, L["HopHopQuest"], text, lr, lg, lb, r, g, b)
 	else
 		local r, g, b = color("success", 0.42, 0.85, 0.6)
 		local text = key and format(L["Marked to keep (%s clears it)"], key) or L["Marked to keep"]
-		ns.Hooks.AddLine(tooltip, L["Polestar"], text, lr, lg, lb, r, g, b)
+		ns.Hooks.AddLine(tooltip, L["HopHopQuest"], text, lr, lg, lb, r, g, b)
 	end
 end
 

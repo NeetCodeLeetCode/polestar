@@ -4,7 +4,7 @@
 -- them only on a manual move). The data (Core/CampOrderData.lua) comes from tools/camp-order.js.
 --
 -- A pick applies only when all of these hold:
---   * the switches "Polestar Plus guide" and "Pick the guide's best camps" are on when the steps are read in;
+--   * the switches "HopHopQuest Plus guide" and "Pick the guide's best camps" are on when the steps are read in;
 --   * the goal's packed spots hash to the pick's guard (a regenerated guide keeps its own camps);
 --   * every primary index is a spot of the goal.
 -- Apply only notes the pick. The goal's packed string stays as it is: when the goal's spots are first read

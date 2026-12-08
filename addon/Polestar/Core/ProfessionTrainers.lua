@@ -1,4 +1,4 @@
--- Polestar.ProfessionTrainers: which of a profession's trainers can teach a rank and accept the
+-- HopHopQuest.ProfessionTrainers: which of a profession's trainers can teach a rank and accept the
 -- character's skill (#3784). Data: Codex.Profession(line) (forge data codex, from professions.json's
 -- rank trainer lists and trainerSkill). No record (secondary professions, an older pack): nil, callers
 -- choose as before.

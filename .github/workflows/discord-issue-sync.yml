@@ -4,7 +4,7 @@ name: Discord bug threads
 # reopened: tell the player in their thread, set its status tag and lock or
 # unlock it. Labelled needs-info: ask the player the maintainer's last
 # comment in the thread, so the question reaches them. An issue opened on
-# GitHub with a bug form whose Polestar version is older than the latest full
+# GitHub with a bug form whose HopHopQuest version is older than the latest full
 # release: ask the reporter to update (the bot does that for Discord posts).
 # tools/discord-bot/README.md has the setup.
 

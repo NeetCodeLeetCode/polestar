@@ -1,9 +1,9 @@
 'use strict';
-// Where each gathering node can spawn, for While you're here's gathering spots (addon/Polestar/Core/Gather.lua,
+// Where each gathering node can spawn, for While you're here's gathering spots (addon/HopHopQuest/Core/Gather.lua,
 // the option behavior.whileHereGather):
 //
-//   node tools/polestar.js profession gathering spots           # rewrite addon/Polestar/Core/GatherData.lua
-//   node tools/polestar.js profession gathering spots --check   # exit 1 when it is out of date (writes nothing)
+//   node tools/hophopquest.js profession gathering spots           # rewrite addon/HopHopQuest/Core/GatherData.lua
+//   node tools/hophopquest.js profession gathering spots --check   # exit 1 when it is out of date (writes nothing)
 //
 // The herb, ore and fishing pool spawns of objects.json (role herb, mine or fishing; Forever's own starting-area
 // nodes, which carry no role, by name: FOREVER_KINDS), with the skill each kind asks (tables.js; a fishing pool:
@@ -18,7 +18,7 @@ const { MINING_NODES, HERB_NODES, FOREVER_KINDS } = require('./tables');
 const R = require('./route');
 const { dist } = require('../../route/geo');
 
-const OUT_DIR = path.join(ROOT, 'addon', 'Polestar', 'Core');
+const OUT_DIR = path.join(ROOT, 'addon', 'HopHopQuest', 'Core');
 const OUT_FILE = 'GatherData.lua';
 const SPOT_YARDS = 40;
 const LINES = { herb: 182, mine: 186, fishing: 356 };

@@ -12,9 +12,9 @@ use serde_json::Value;
 // (reload). -> the live step's title.
 fn place(faction: &str, guide: &str, before: &str, reload: bool) -> Value {
 	let dir = forge_addontest::run::addons_dir();
-	let part = format!("Polestar_Guides_{faction}");
+	let part = format!("HopHopQuest_Guides_{faction}");
 	let saved = if reload {
-		vec![("Polestar".to_string(), format!(r#"PolestarCharDB = {{ schema = 1, tabs = {{ "{guide}" }}, activeTab = 1, flags = {{ started = {{ ["{guide}"] = true }} }} }}"#))]
+		vec![("HopHopQuest".to_string(), format!(r#"HopHopQuestCharDB = {{ schema = 1, tabs = {{ "{guide}" }}, activeTab = 1, flags = {{ started = {{ ["{guide}"] = true }} }} }}"#))]
 	} else {
 		vec![]
 	};
@@ -22,12 +22,12 @@ fn place(faction: &str, guide: &str, before: &str, reload: bool) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(&part, dir.join(&part))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir(&part, dir.join(&part))],
 		saved,
 		script: format!(
 			r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
 {open}
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
@@ -123,7 +123,7 @@ w.onQuest(7734, { { required = 10, fulfilled = 0 } })"#;
 // (`when group`, Grunt Logmar's Wrongly Blamed) is no work the travel before it leads to: the sethome before it,
 // behind the player's progress, passes (before: live at "Camp").
 const GROUP_GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/grp", pack = "test", title = "Group", faction = "Horde", minLevel = 1, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/grp", pack = "test", title = "Group", faction = "Horde", minLevel = 1, maxLevel = 30, steps = {
 	{ title = "Camp", goals = { { t = "sethome", location = "Camp Taurajo", npc = 7714, map = 1413, x = 46, y = 58 } } },
 	{ title = "Logmar", when = { { k = "group", q = 97250 } }, goals = { { t = "accept", quest = 97250, title = "Wrongly Blamed", map = 1413, x = 46, y = 58 } } },
 	{ title = "Gann", goals = { { t = "accept", quest = 843, title = "Gann's Reclamation", map = 1413, x = 46, y = 58 } } },
@@ -136,9 +136,9 @@ fn a_group_quest_waiting_for_its_answer_holds_no_travel_before_it() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: "local w = stub.world\nw.race, w.faction, w.level = \"Scourge\", \"Horde\", 27\nw.addMap(1413, { name = \"The Barrens\", c = 1, left = 1000, right = -3000, top = 1000, bottom = -4000 })\nw.moveTo(1413, 46, 58)\nw.onQuest(843, { { required = 12, fulfilled = 12 } })".to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
-			"{}\n{}\n{GROUP_GUIDE}\nE = Polestar.Engine\nstub.login(); stub.advance(0.25)\nE.SetGuide(\"test/grp\"); stub.advance(0.25)\nstub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(11)\nemit({{ live = E.GetGuide().steps[E.GetLiveStep()].title }})",
+			"{}\n{}\n{GROUP_GUIDE}\nE = HopHopQuest.Engine\nstub.login(); stub.advance(0.25)\nE.SetGuide(\"test/grp\"); stub.advance(0.25)\nstub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(11)\nemit({{ live = E.GetGuide().steps[E.GetLiveStep()].title }})",
 			forge_addontest::TEST_PACK,
 			forge_addontest::TEST_SOURCE
 		),
@@ -155,7 +155,7 @@ fn a_group_quest_waiting_for_its_answer_holds_no_travel_before_it() {
 // travel to it holds (leadsToDone; the judge's leads_to_done the same). Here: 300 taken and handed in before (the
 // progress), 301 carried and ready, its hand-in after the flight.
 const CARRIED: &str = r#"
-Polestar.RegisterGuide({ id = "test/carried", pack = "test", title = "Carried", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/carried", pack = "test", title = "Carried", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Take 300", goals = { { t = "accept", quest = 300, title = "Quest 300", map = 1429, x = 40, y = 40 } } },
 	{ title = "Fly to the camp", goals = { { t = "goto", map = 1429, x = 45, y = 45, text = "flight master" }, { t = "fly", location = "Camp" } } },
 	{ title = "Camp", goals = { { t = "turnin", quest = 301, title = "Quest 301", map = 1429, x = 70, y = 70 } } },
@@ -174,9 +174,9 @@ w.moveTo(1429, 40, 40)
 w.complete({ 300 })
 w.onQuest(301, { { required = 1, fulfilled = 1 } })"#
 			.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
-			"{}\n{}\n{CARRIED}\nE = Polestar.Engine\nstub.login(); stub.advance(0.25)\nE.SetGuide(\"test/carried\"); stub.advance(0.25)\nstub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(11)\nemit({{ live = E.GetLiveStep() }})",
+			"{}\n{}\n{CARRIED}\nE = HopHopQuest.Engine\nstub.login(); stub.advance(0.25)\nE.SetGuide(\"test/carried\"); stub.advance(0.25)\nstub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(11)\nemit({{ live = E.GetLiveStep() }})",
 			forge_addontest::TEST_PACK,
 			forge_addontest::TEST_SOURCE
 		),

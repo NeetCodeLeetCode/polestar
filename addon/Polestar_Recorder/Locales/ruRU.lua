@@ -1,4 +1,4 @@
--- Russian (ruRU): Polestar Recorder's interface strings.
+-- Russian (ruRU): HopHopQuest Recorder's interface strings.
 -- Keys are the English strings exactly as the code writes them; a key
 -- missing here, or commented out, shows in English. Grouped by the file that
 -- first uses each key. docs/TRANSLATING.md explains the rest.
@@ -40,7 +40,7 @@ L["trail stopped after %d min: %s, %d points"] = "след остановлен 
 -- Panel.lua
 L["spot done: %s"] = "место пройдено: %s"
 L["Close"] = "Закрыть"
-L["Polestar Recorder"] = "Polestar: запись"
+L["HopHopQuest Recorder"] = "HopHopQuest: запись"
 L["Start recording"] = "Начать запись"
 L["Trail"] = "След"
 L["Start trail"] = "Начать след"

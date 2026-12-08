@@ -23,10 +23,10 @@ fn fields(points: &[(i32, i32)], extra: &str) -> String {
 fn check(goals: &str, setup: &str, next: &str, script: &str) {
 	let guide = format!(
 		r#"
-assert(Polestar.RegisterGuide({{ id = "test/field-route", pack = "test", title = "Route", zone = 1429,
+assert(HopHopQuest.RegisterGuide({{ id = "test/field-route", pack = "test", title = "Route", zone = 1429,
 	steps = {{ {{ goals = {{ {goals} }} }}, {{ goals = {{ {next} }} }} }} }}))
 stub.login(); stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-local E, w = Polestar.Engine, stub.world
+local E, w = HopHopQuest.Engine, stub.world
 local function flush() stub.advance(0.6) end
 E.SetGuide("test/field-route"); flush()
 {script}
@@ -36,8 +36,8 @@ emit(true)
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\n{setup}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false, whileHere = false } } }".into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestDB = { schema = 1, settings = { behavior = { autoSelectGuide = false, whileHere = false } } }".into())],
 		script: [TEST_PACK, &guide].join("\n"),
 		..Default::default()
 	});
@@ -186,7 +186,7 @@ fn missing_position_and_other_continents_keep_the_existing_fallback() {
 
 /// Counts the plans the Engine asks for from here on.
 const COUNT: &str = r#"
-local R = Polestar.FieldRoute
+local R = HopHopQuest.FieldRoute
 local plans, plan = 0, R.Plan
 R.Plan = function(...) plans = plans + 1; return plan(...) end
 -- One arrival poll (0.5 s) per stretch walked.
@@ -394,7 +394,7 @@ fn solver(script: &str) {
 }
 
 const LENGTH: &str = r#"
-local R = Polestar.FieldRoute
+local R = HopHopQuest.FieldRoute
 local function distance(a, b) return ((a.x - b.x)^2 + (a.y - b.y)^2)^0.5 end
 local function score(points, order, start, finish)
 	local yards, delay, previous = 0, 0, start
@@ -473,7 +473,7 @@ fn a_plan_leaves_only_its_order_behind() {
 	// of garbage a plan, 32 made 26), only the orders tried.
 	solver(
 		r#"
-local R = Polestar.FieldRoute
+local R = HopHopQuest.FieldRoute
 local start, finish = {x = 9, y = -3}, {x = 23, y = 15}
 for n, most in pairs({[8] = 1, [32] = 8}) do
 	local points = {}
@@ -494,7 +494,7 @@ end
 fn unsupported_or_invalid_inputs_request_the_existing_selector() {
 	solver(
 		r#"
-local R, start = Polestar.FieldRoute, {x = 0, y = 0}
+local R, start = HopHopQuest.FieldRoute, {x = 0, y = 0}
 assert(R.Plan({}, start) == nil)
 assert(R.Plan({{x = 0/0, y = 0}}, start) == nil)
 assert(R.Plan({{x = 0, y = math.huge}}, start) == nil)
@@ -509,7 +509,7 @@ assert(R.Plan({{x = 0, y = 1}}, start, nil, 2) == nil)
 fn the_difficulty_preference_is_soft_and_equal_routes_stay_deterministic() {
 	solver(
 		r#"
-local R, start = Polestar.FieldRoute, {x = 0, y = 0}
+local R, start = HopHopQuest.FieldRoute, {x = 0, y = 0}
 local order = R.Plan({{x = 10, y = 0, delay = 40}, {x = 10000, y = 0}}, start)
 assert(order[1] == 1)
 local points = {{x = 1, y = 1}, {x = 1, y = 1}, {x = 2, y = 2}, {x = 2, y = 2}}

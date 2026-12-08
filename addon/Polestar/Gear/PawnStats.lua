@@ -1,30 +1,30 @@
--- Pawn stat names -> Polestar's stat keys (Gear.STAT_KEYS), for importing a
+-- Pawn stat names -> HopHopQuest's stat keys (Gear.STAT_KEYS), for importing a
 -- Pawn scale string (Pawn.lua). Pawn names are matched without regard to case.
 --
 -- Pawn's names are those of its UIStrings.lua (Pawn 2.13.17, Classic client).
 --
 -- Units (#1538): a Pawn scale weighs a rating per rating point, as the item
--- shows it ("+14 critical strike rating" is CritRating 14). Polestar's keys
+-- shows it ("+14 critical strike rating" is CritRating 14). HopHopQuest's keys
 -- hold percent, as the item's ratings are read (Gear.RATINGS: Forever's
 -- rating per 1%), so Pawn.Weights multiplies a rating stat's weight by its
 -- rate (Gear.RATING_RATE: crit and spell crit 14, hit, spell hit, haste,
 -- expertise and armor penetration 10, dodge 12, parry 15, block 5) and
--- Pawn.Build divides it back: CritRating=1 is crit 14 in Polestar, and
+-- Pawn.Build divides it back: CritRating=1 is crit 14 in HopHopQuest, and
 -- exports as CritRating=1 again. DefenseRating is defense skill points, one
 -- for one, as `defense`.
 --
--- `to` is the list of Polestar keys the weight is given to. A `generic` entry
+-- `to` is the list of HopHopQuest keys the weight is given to. A `generic` entry
 -- fills those keys only where no specific entry of the string names them: Dps
 -- covers both weapon slots until MeleeDps or RangedDps say otherwise.
 -- OffHandDps is the off hand's weapon DPS (ohDps); without it an off hand
 -- counts half of the melee weight.
 --
--- Pawn stats with no Polestar key, so ignored (and named in the import
+-- Pawn stats with no HopHopQuest key, so ignored (and named in the import
 -- summary): ArcaneResist, FireResist, FrostResist, NatureResist, ShadowResist
--- and AllResist (Polestar scores no resistance), FeralAp (Polestar's feral
+-- and AllResist (HopHopQuest scores no resistance), FeralAp (HopHopQuest's feral
 -- weights read plain attack power and weapon DPS), Speed, MinDamage and
--- MaxDamage (a weapon's speed and damage range; Polestar scores its DPS), and
--- what Polestar has no key for (SpellPower, ...).
+-- MaxDamage (a weapon's speed and damage range; HopHopQuest scores its DPS), and
+-- what HopHopQuest has no key for (SpellPower, ...).
 --
 -- HasteRating, ExpertiseRating and ArmorPenetration (Forever's ratings, #1529)
 -- map to haste, expertise and armorPen, converted as CritRating above.
@@ -34,7 +34,7 @@ local ADDON, ns = ...
 local Gear = ns.Gear or {}
 ns.Gear = Gear
 
--- { pawn = canonical Pawn name, to = { polestar keys }, generic = bool, alias = { other spellings } }
+-- { pawn = canonical Pawn name, to = { hophopquest keys }, generic = bool, alias = { other spellings } }
 Gear.PAWN_STATS = {
 	{ pawn = "Strength", to = { "str" } },
 	{ pawn = "Agility", to = { "agi" } },

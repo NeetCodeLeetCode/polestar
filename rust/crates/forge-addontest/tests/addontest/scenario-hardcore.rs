@@ -6,7 +6,7 @@
 use forge_addontest::scenario::{deathskip_guide, played, played_in, scale, seeds, Hunt, Scene, HARDCORE};
 use serde_json::json;
 
-const DEATHSKIPS_ON: &str = r#"Polestar.Set("behavior.deathskips", true); stub.advance(0.6)"#;
+const DEATHSKIPS_ON: &str = r#"HopHopQuest.Set("behavior.deathskips", true); stub.advance(0.6)"#;
 
 // The positive control comes first: a softcore character who chose deathskips is led to the die step. Without it
 // the Hardcore tests below could pass because the guide never leads there at all.
@@ -33,7 +33,7 @@ fn a_hardcore_character_is_never_led_to_a_deathskip_however_the_evening_goes() {
 // Hardcore in the card world: the card stays a card and no trip goes by itself, whatever the player does.
 #[test]
 fn a_hardcore_evening_with_every_kind_of_event_breaks_no_rule() {
-	let setup = format!("E = Polestar.Engine\nE.SetGuide(\"test/fields\"); stub.advance(1)\nPolestar.Set(\"behavior.fastestXp\", true); stub.advance(1)\n{HARDCORE}");
+	let setup = format!("E = HopHopQuest.Engine\nE.SetGuide(\"test/fields\"); stub.advance(1)\nHopHopQuest.Set(\"behavior.fastestXp\", true); stub.advance(1)\n{HARDCORE}");
 	let mut hunt = Hunt::default();
 	for seed in seeds(12) {
 		let (count, secs) = (scale(8), scale(200));

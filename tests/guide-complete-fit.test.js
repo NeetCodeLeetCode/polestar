@@ -18,22 +18,22 @@ const { resolve } = require('../tools/preview/render');
 
 const fonts = fontsFor(1.15);
 const prelude = P.metricsLua(fonts);
-const ROOTS = ['PolestarGuideFrame'];
+const ROOTS = ['HopHopQuestGuideFrame'];
 
 // Elwynn Forest finished, Westfall next under another name; a level 41
 // player with one quest carried on and one off the route.
 function complete(width, title) {
 	return `uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
 UnitLevel = function() return 41 end
-Polestar.Set("guideWindow.questLogNotices", true)
-Polestar.Engine.CarriedQuests = function() return { { quest = 1 } } end
-Polestar.RoutePlan.OffRoute = function() return { { quest = 2 } } end
-Polestar.Engine.StepTotalOf = function() return 104 end
-local g = Polestar.Guides.Get("forever/alliance/02-westfall")
+HopHopQuest.Set("guideWindow.questLogNotices", true)
+HopHopQuest.Engine.CarriedQuests = function() return { { quest = 1 } } end
+HopHopQuest.RoutePlan.OffRoute = function() return { { quest = 2 } } end
+HopHopQuest.Engine.StepTotalOf = function() return 104 end
+local g = HopHopQuest.Guides.Get("forever/alliance/02-westfall")
 g.title, g.minLevel, g.maxLevel = ${JSON.stringify(title)}, 41, 44
 uistub.complete()
-Polestar.UI.GuideFrame.frame:SetWidth(${width})
-Polestar.UI.GuideFrame.Render()`;
+HopHopQuest.UI.GuideFrame.frame:SetWidth(${width})
+HopHopQuest.UI.GuideFrame.Render()`;
 }
 
 function layout(script) {
@@ -67,7 +67,7 @@ function shown(dump, re) {
 }
 
 test('Guide complete at the narrowest window: every line wraps inside it and Play next stacks', () => {
-	const { found, dump } = layout(complete('Polestar.UI.MIN_WIDTH', 'Riverglades'));
+	const { found, dump } = layout(complete('HopHopQuest.UI.MIN_WIDTH', 'Riverglades'));
 	assert.ok(shown(dump, /^1 quest in your log carries on to a later guide$/), 'the carried line is shown');
 	assert.ok(shown(dump, /^1 quest isn't part of your route$/), 'the off-route line is shown');
 	assert.ok(shown(dump, /^Next in your route · your level 41$/), 'the why line is shown');
@@ -90,10 +90,10 @@ test('Guide complete at the default width: a long next guide name wraps, the art
 // language, in each font, it wraps inside the page and nothing is cut.
 test("You're in <zone> at the narrowest window, in every language: nothing cut", () => {
 	const codepoints = localeCodepoints(Object.keys(LOCALES).map(interfaceFile));
-	const script = `Polestar.Compat.GetUnitZone = function() return 4242 end
-local g = Polestar.Guides.Get("forever/alliance/02-westfall")
+	const script = `HopHopQuest.Compat.GetUnitZone = function() return 4242 end
+local g = HopHopQuest.Guides.Get("forever/alliance/02-westfall")
 g.zone, g.zoneName = 4242, "Hillsbrad Foothills"
-${complete('Polestar.UI.MIN_WIDTH', 'Hillsbrad Foothills & Arathi Highlands')}`;
+${complete('HopHopQuest.UI.MIN_WIDTH', 'Hillsbrad Foothills & Arathi Highlands')}`;
 	const found = [];
 	let heading = false;
 	try {

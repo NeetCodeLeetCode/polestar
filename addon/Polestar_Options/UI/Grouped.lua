@@ -1,5 +1,5 @@
 -- The settings window's grouped layout ("New settings page", a preview the
--- player turns on in the window's header; PolestarDB.optionsLayout =
+-- player turns on in the window's header; HopHopQuestDB.optionsLayout =
 -- "grouped", account-wide, off by default). The same window and the same
 -- rows as the classic layout, from the same registry and through
 -- UI/Options.lua's own pieces (UI.Options.Kit), laid out in fewer doors:
@@ -8,12 +8,12 @@
 --                    of Life, Setup), the one shown open on its pages (the
 --                    classic pages, another addon's among them), each page's
 --                    changed count; every group open while Expand all is on
---                    (PolestarDB.optionsNavAll). Then the settings pinned
+--                    (HopHopQuestDB.optionsNavAll). Then the settings pinned
 --                    there, each a live control on its setting, About and
 --                    Guiding Stars, and the profile card (Switch) at its
 --                    foot. A group's and a
 --                    page's New ring, a group's hits while a search is open.
---                    Folded to an icon rail (PolestarDB.optionsRail), a
+--                    Folded to an icon rail (HopHopQuestDB.optionsRail), a
 --                    group's icon opens its pages as a fly-out
 --   a page           its own tabs, the classic page's, in the tab band, and
 --                    each tab's rows as the classic page lays them out
@@ -30,14 +30,14 @@
 --   beside the rows  on a page with a live preview (UI/Preview.lua), that
 --                    preview alone; under a 1240 wide window over the rows.
 --                    Preview in the tab band hides it
---                    (PolestarDB.optionsPreviewHidden, account-wide)
+--                    (HopHopQuestDB.optionsPreviewHidden, account-wide)
 --   dependency line  a section whose on/off lives in another tab says so
 --                    first, with the way to it
 --
 -- Options.lua asks this file first (O.Select, the sidebar, the search, the
 -- relayout, LB / RB, a jump to a row) while the layout is on.
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, Theme, W, Anim = ns.UI, ns.Theme, ns.Widgets, ns.Anim
 local L = ns.L
 local O = UI.Options
@@ -75,7 +75,7 @@ G.TREE = {
 		pages = { "guidewindow", "theme", "arrow", "mappins", "routelines", "buttons", "alerts", "trackers" } },
 	{ key = "setup", label = L["Setup"], iconPage = "profiles",
 		pages = { "language", "profiles", "gamepad" } },
-	-- What Polestar works with from outside it: other addons, other
+	-- What HopHopQuest works with from outside it: other addons, other
 	-- players' guides, and the recorder that feeds guide authors.
 	{ key = "addons", label = L["Add-ons"], iconPage = "integrations",
 		pages = { "integrations", "guidepacks", "recorder" } },
@@ -96,9 +96,9 @@ local PIN_MAX = 8
 
 local SUBTITLES = {
 	guidewindow = L["The guide window's frame, bars, step card, tips and progress bar."],
-	guiding = L["What Polestar does for you while you level: suggestions, quests, rewards, buttons, rares."],
-	arrowmap = L["The arrow, its routes, and what Polestar draws on the world map and the minimap."],
-	look = L["The theme every Polestar window wears, the action buttons, the alert cards and the trackers."],
+	guiding = L["What HopHopQuest does for you while you level: suggestions, quests, rewards, buttons, rares."],
+	arrowmap = L["The arrow, its routes, and what HopHopQuest draws on the world map and the minimap."],
+	look = L["The theme every HopHopQuest window wears, the action buttons, the alert cards and the trackers."],
 	setup = L["Language, profiles and gamepad."],
 	addons = L["Other addons, community guides and the recorder."],
 }
@@ -112,7 +112,7 @@ local B = { views = {}, depKeys = {} }
 local shown = false
 local render, navSelect, hookPins, changedKeys, changedTabs, changedJump
 
--- The Preview panel hidden (its button): PolestarDB.optionsPreviewHidden,
+-- The Preview panel hidden (its button): HopHopQuestDB.optionsPreviewHidden,
 -- account-wide, not a setting: true hidden, false shown, nil not chosen yet
 -- (shown beside the rows, hidden where it would stand over them).
 local function previewHidden(wide)
@@ -121,7 +121,7 @@ local function previewHidden(wide)
 	return v and true or false
 end
 
--- The side card's old saved choice (PolestarDB.optionsSideHidden) moved
+-- The side card's old saved choice (HopHopQuestDB.optionsSideHidden) moved
 -- into optionsPreviewHidden, while that one is not chosen yet; once a
 -- session. -> nothing
 local migrated = false
@@ -450,7 +450,7 @@ end
 -- The sidebar's tree, its pins and its foot
 ---------------------------------------------------------------------------
 
--- PolestarDB.optionsPins: the settings pinned to the sidebar, their keys in
+-- HopHopQuestDB.optionsPins: the settings pinned to the sidebar, their keys in
 -- the order pinned (account-wide, not a setting).
 local function pins()
 	local db = ns.DB()
@@ -463,8 +463,8 @@ local function pinnedAt(key)
 end
 G.Pinned = function(key) return pinnedAt(key) ~= nil end
 
--- PolestarDB.optionsNavAll: every group open in the sidebar (Expand all),
--- else the one shown alone. PolestarDB.optionsRail: the sidebar folded to
+-- HopHopQuestDB.optionsNavAll: every group open in the sidebar (Expand all),
+-- else the one shown alone. HopHopQuestDB.optionsRail: the sidebar folded to
 -- its icons. Both account-wide, not settings.
 local function navAll() return ns.DB().optionsNavAll == true end
 local function railOn() return ns.DB().optionsRail == true end
@@ -964,7 +964,7 @@ local function drawPreview(g, wide, from)
 	end
 	local open = not previewHidden(wide)
 	b.psTip = open and L["Hide preview"] or L["Show preview"]
-	b.psTipLines = { open and L["The rows take the full width. Polestar keeps this for all your characters."]
+	b.psTipLines = { open and L["The rows take the full width. HopHopQuest keeps this for all your characters."]
 		or L["A live view of what these settings change, beside the rows."] }
 	local wd = dressFilter(b, L["Preview"], nil, open, true, nil, "eye")
 	b:ClearAllPoints()

@@ -5,7 +5,7 @@ name: Client release
 # also runs on Windows on Arm) and macOS (universal dmg for
 # Apple silicon and Intel) and attaches them, with the updater's signatures and
 # latest.json, to a DRAFT release. The maintainer publishes it (not as the
-# repo's "latest", which stays Polestar's); the app's updater only sees
+# repo's "latest", which stays HopHopQuest's); the app's updater only sees
 # published, non-prerelease client-v* releases.
 #
 # The Linux builds hold no secrets: they build unsigned with a read-only token.

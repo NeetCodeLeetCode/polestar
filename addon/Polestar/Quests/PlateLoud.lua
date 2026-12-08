@@ -7,7 +7,7 @@
 --     (qol.markPulse), each its own switch;
 --   * it ignores its plate's fade, so a plate dimmed as not the target, or far away, still shows it.
 --
--- Everything drawn is a region of the icon frame (Polestar's own, never protected): nothing is written into another
+-- Everything drawn is a region of the icon frame (HopHopQuest's own, never protected): nothing is written into another
 -- addon's bar, colour or name, so no plate addon fights it and a protected plate cannot be tainted. Tooltips.lua calls
 -- Q.PlateStyle.Place(f, bar) after it places an icon; with the switch off the icon is as it was. Every call is guarded.
 --   Q.PlateLoudState(f) -> { size, edges, glow, pulse, pulsing, strata }   (tests)

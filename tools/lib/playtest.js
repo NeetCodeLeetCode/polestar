@@ -4,7 +4,7 @@
 // class each guide branches on plus one class it never names, as every race
 // that can reach it. At each step the simulated player completes the first
 // open goal the way a player would (accept, kill, loot, walk there, talk,
-// train, bind, level up...). Used by `polestar playtest` and
+// train, bind, level up...). Used by `hophopquest playtest` and
 // tests/guides.test.js (every one of our guides), and by the tests that play
 // one guide (buildSimPack, playGuide, SIMULATE). A guide starts with the
 // prerequisites of its accepts that the guides chaining into it turn in
@@ -124,7 +124,7 @@ const loadPack = (folder, scripts) =>
 // Write packs ([{ guides, manifest }]) into one temp folder, in load order
 // -> { loads, maps, dir, dispose }.
 function simPacks(list, data) {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'polestar-sim-'));
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hophopquest-sim-'));
 	const loads = list.map(({ guides, manifest }) => loadPack(manifest.folder, writePackInto(root, { guides, manifest, data }).scripts)).join('\n');
 	return { loads, maps: mapsLua(data), work: workLua(list, data), dir: root, dispose: () => fs.rmSync(root, { recursive: true, force: true }) };
 }
@@ -178,24 +178,24 @@ function playOptions(pack, g, { race, faction, cls, stubs = [], before = '', scr
 			w.level = ${g.minLevel || 1}
 			${start ? `w.moveTo(${start.map}, ${start.x}, ${start.y}${start.z != null ? `, ${start.z}` : ''})` : ''}
 			${before}`,
-		addons: ['Polestar'],
-		...(saved ? { saved: { Polestar: saved } } : {}),
+		addons: ['HopHopQuest'],
+		...(saved ? { saved: { HopHopQuest: saved } } : {}),
 		script: `
 			${pack.loads}
 			stub.login()
 			stub.fire("QUEST_LOG_UPDATE") -- the client fills the quest log right after login
-			Polestar.Set("behavior.guideEnd", ${handOver ? '"continue"' : '"ask"'})
-			Polestar.Set("behavior.groupQuests", ${luaValue(groups)})
-			Polestar.Set("behavior.dungeons", "skip") -- the solo route, whatever "Dungeons in my route" defaults to; --dungeon chooses below
+			HopHopQuest.Set("behavior.guideEnd", ${handOver ? '"continue"' : '"ask"'})
+			HopHopQuest.Set("behavior.groupQuests", ${luaValue(groups)})
+			HopHopQuest.Set("behavior.dungeons", "skip") -- the solo route, whatever "Dungeons in my route" defaults to; --dungeon chooses below
 			-- The arrow's journey off (a player's "travel planner off"): the simulated player is set down at each
 			-- goal, never riding the journey's boats or portals, in a world without walking maps or floors, so a
 			-- live route would still be on its first leg at the goal. Journey prices (Nav.EstimateTravel, which
 			-- ns.TravelCost and route choices weigh) do not need it.
-			Polestar.Set("nav.travel", false)
-			${dungeonMaps.map((m) => `Polestar.Engine.ChooseDungeon(${Number(m)}, true)`).join('\n')}
-			${handOver ? 'Polestar.Set("behavior.routeChoice", "recommended")' : ''}
-			Polestar.Engine.SetGuide(${luaValue(g.id)})
-			SIM_GUIDE = Polestar.Engine.GetGuide() -- a hand-over may replace it before SIMULATE starts
+			HopHopQuest.Set("nav.travel", false)
+			${dungeonMaps.map((m) => `HopHopQuest.Engine.ChooseDungeon(${Number(m)}, true)`).join('\n')}
+			${handOver ? 'HopHopQuest.Set("behavior.routeChoice", "recommended")' : ''}
+			HopHopQuest.Engine.SetGuide(${luaValue(g.id)})
+			SIM_GUIDE = HopHopQuest.Engine.GetGuide() -- a hand-over may replace it before SIMULATE starts
 			stub.advance(0.6)
 			${openStartGates && g.category === 'Class' ? `local openingGuide = ${luaValue(g.id)}\n${OPEN_START_GATES}` : ''}
 			${script == null ? SIMULATE : script}
@@ -206,7 +206,7 @@ function playOptions(pack, g, { race, faction, cls, stubs = [], before = '', scr
 // A class guide can open on a notice instead of its steps. Exercise it as an
 // eligible character, but never supply a quest the guide itself must work.
 const OPEN_START_GATES = `
-local E, w = Polestar.Engine, stub.world
+local E, w = HopHopQuest.Engine, stub.world
 local openedStartGates = {}
 while SIM_GUIDE and SIM_GUIDE.id == openingGuide and E.GetGuide() == SIM_GUIDE do
 	local gate = E.StartGate(SIM_GUIDE.id)
@@ -241,7 +241,7 @@ end`;
 // else the condition that leaves it out ("faction", "race" or "class").
 function handOverCheck(ids, from) {
 	return `do
-	local E, G = Polestar.Engine, Polestar.Guides
+	local E, G = HopHopQuest.Engine, HopHopQuest.Guides
 	local H = E.GetGuide()
 	local i = H and E.GetStepIndex()
 	local open = false
@@ -251,8 +251,8 @@ function handOverCheck(ids, from) {
 		end
 	end
 	local misfit = false
-	if H and not G.GuideMatches(H, Polestar.Compat.GetPlayerInfo()) then
-		local P = Polestar.Compat.GetPlayerInfo()
+	if H and not G.GuideMatches(H, HopHopQuest.Compat.GetPlayerInfo()) then
+		local P = HopHopQuest.Compat.GetPlayerInfo()
 		if H.faction and P.faction and H.faction:lower() ~= P.faction:lower() then misfit = "faction"
 		elseif not G.ListMatches(H.races, P.race, G.NormRace) then misfit = "race"
 		else misfit = "class" end
@@ -433,7 +433,7 @@ function outcome(out, handOver = null, hand = null, persona = null) {
 		let to = handOver.join(' or ');
 		if (!handOver.includes(hand.guide)) {
 			const registered = (hand.registered || []).some(Boolean);
-			reason = registered ? `Polestar did not open ${one ? 'it' : 'any of them'}${hand.guide ? ` (${hand.guide} stayed open)` : ''}` : one ? 'it is not registered' : 'none of them is registered';
+			reason = registered ? `HopHopQuest did not open ${one ? 'it' : 'any of them'}${hand.guide ? ` (${hand.guide} stayed open)` : ''}` : one ? 'it is not registered' : 'none of them is registered';
 		} else if (hand.misfit) {
 			// The engine opened a guide whose race, class or faction leaves this character out.
 			to = hand.guide;
@@ -601,7 +601,7 @@ function playData(dir, diag) {
 // guide's level (tools/lib/playtest-level.js).
 async function playtest({ dir, manifest, official = false, filter = null, classes = null, groups = 'skip', dungeons = null, dataDir = DATA, data = null, contextDir = OFFICIAL_DIR, contextDataDir = DATA, onResult = null, workers = null, honest = false, kb = undefined, learn = null, levelOffset = 0, openStartGates = false }) {
 	// Validate before loading data. The pool starts processes only when a play is queued.
-	const pool = honest ? null : new LuaPool({ size: workers ?? (process.env.POLESTAR_PLAY_WORKERS === undefined ? undefined : Number(process.env.POLESTAR_PLAY_WORKERS)) });
+	const pool = honest ? null : new LuaPool({ size: workers ?? (process.env.HOPHOPQUEST_PLAY_WORKERS === undefined ? undefined : Number(process.env.HOPHOPQUEST_PLAY_WORKERS)) });
 	const dataDiag = new Diagnostics();
 	data = data || playData(dataDir, dataDiag);
 	const contextData = official ? null : contextDataDir && path.resolve(contextDataDir) !== path.resolve(dataDir) ? playData(contextDataDir, dataDiag) : data;
@@ -734,7 +734,7 @@ async function personaPlaytest({ dir = OFFICIAL_DIR, manifest, personas, filter 
 		// The old guides compile against today's data: their errors are not this play's (diagnostics dropped).
 		old = compileSources(oldSources, data, new Diagnostics()).guides;
 	}
-	const pool = new LuaPool({ size: workers ?? (process.env.POLESTAR_PLAY_WORKERS === undefined ? undefined : Number(process.env.POLESTAR_PLAY_WORKERS)) });
+	const pool = new LuaPool({ size: workers ?? (process.env.HOPHOPQUEST_PLAY_WORKERS === undefined ? undefined : Number(process.env.HOPHOPQUEST_PLAY_WORKERS)) });
 	const sim = simPacks([{ guides, manifest }], data);
 	// The Engine maps a save onto changed guides only when its pack version differs from the save's (Own.updated);
 	// a tree not yet bumped for its release (next before the release commit) still carries the last release's, so
@@ -813,7 +813,7 @@ async function personaPlaytest({ dir = OFFICIAL_DIR, manifest, personas, filter 
 									const snap = emitted.find((e) => e && e.snapshot);
 									if (!snap) return;
 									// Where the save opened the updated guide: emitted first, the play's result after it.
-									const [at, o] = await playSession(sim, g, 'update', variant, { before: snap.world, saved: snap.save, script: `stub.advance(11)\nemit({ at = Polestar.Engine.GetStepIndex() or false })\n${lua(base)}` });
+									const [at, o] = await playSession(sim, g, 'update', variant, { before: snap.world, saved: snap.save, script: `stub.advance(11)\nemit({ at = HopHopQuest.Engine.GetStepIndex() or false })\n${lua(base)}` });
 									record('update', `${variant}, reopened at step ${at && at.at ? at.at : 'none'}`, stuckOf(o));
 								}),
 							);
@@ -895,7 +895,7 @@ function resultLines(r) {
 }
 
 const SIMULATE = `
-local E, w = Polestar.Engine, stub.world
+local E, w = HopHopQuest.Engine, stub.world
 -- SIM_GUIDE (playGuide): the guide that was set, which the engine may already
 -- have left for the next one; else the open guide.
 local G = SIM_GUIDE or E.GetGuide()
@@ -1022,7 +1022,7 @@ end
 -- middle); with none safe yet (safeFrom) there is no pick to check.
 local wrongPick = {}
 local function onTrack(c, x, y)
-	local s = Polestar.Guides.CandidateSpots(c) or {}
+	local s = HopHopQuest.Guides.CandidateSpots(c) or {}
 	for k = 1, #s do
 		local a, b = s[k], s[k % #s + 1]
 		local dx, dy = b.x - a.x, b.y - a.y
@@ -1036,7 +1036,7 @@ local function checkPick(i, g, r)
 	if not r.candidates then return end
 	local tag = w.faction == "Horde" and "H" or "A"
 	local function bad(why) wrongPick[#wrongPick + 1] = ("step %d goal %d (%s): %s"):format(i, g.index, r.t, why) end
-	local E = Polestar.Engine
+	local E = HopHopQuest.Engine
 	if E.IsAreaGoal and E.IsAreaGoal(r) then
 		local v = E.AreaChoices(i, g.index)
 		if not (v and v.list and v.list[1]) then

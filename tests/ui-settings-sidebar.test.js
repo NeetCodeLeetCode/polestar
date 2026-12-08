@@ -1,9 +1,9 @@
 'use strict';
-// The new settings page's sidebar (addon/Polestar_Options/UI/Grouped.lua,
-// W.ShellNav and its parts in addon/Polestar/Theme/Widgets.lua): its groups
+// The new settings page's sidebar (addon/HopHopQuest_Options/UI/Grouped.lua,
+// W.ShellNav and its parts in addon/HopHopQuest/Theme/Widgets.lua): its groups
 // fold accordion-style, one open at a time, or all open while Expand all is
-// on (PolestarDB.optionsNavAll); it folds to an icon rail
-// (PolestarDB.optionsRail) whose group icons open their pages as a fly-out;
+// on (HopHopQuestDB.optionsNavAll); it folds to an icon rail
+// (HopHopQuestDB.optionsRail) whose group icons open their pages as a fly-out;
 // the settings pinned at its foot carry live controls acting on the home
 // setting, and follow its row's disabled state; the profile card names the
 // profile in use with a Switch action. Against the real addon's modules and
@@ -19,14 +19,14 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function run(script, saved) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: saved || 'PolestarDB = { settings = {}, optionsSeen = { ["*"] = true }, optionsLayout = "grouped" }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: saved || 'HopHopQuestDB = { settings = {}, optionsSeen = { ["*"] = true }, optionsLayout = "grouped" }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = HopHopQuest.UI.Options
 			local G = O.Grouped
-			local W = Polestar.Widgets
+			local W = HopHopQuest.Widgets
 			local function open()
 				local out = {}
 				for _, it in ipairs(G.NavItems()) do if it.open then out[#out + 1] = it.key end end
@@ -46,7 +46,7 @@ function run(script, saved) {
 
 test('groups fold accordion-style, one open at a time; Expand all is remembered', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guidewindow")
 		local first = open()
 		G.SetNavAll(true)
@@ -54,7 +54,7 @@ test('groups fold accordion-style, one open at a time; Expand all is remembered'
 		local pages = 0
 		for _, it in ipairs(G.NavItems()) do if it.indent then pages = pages + 1 end end
 		local head = G._navHead()
-		emit({ open = first, allOpen = allOpen, saved = PolestarDB.optionsNavAll == true, pages = pages,
+		emit({ open = first, allOpen = allOpen, saved = HopHopQuestDB.optionsNavAll == true, pages = pages,
 			head = head ~= nil and head.Expand:IsShown() and head.Expand:GetParent() == O.frame.Sidebar })`);
 	assert.deepEqual(out.open, ['b:look'], 'one group open: the page shown');
 	assert.deepEqual(out.allOpen, ['b:guiding', 'b:qol', 'b:look', 'b:setup', 'b:addons'], 'Expand all opens every group');
@@ -65,7 +65,7 @@ test('groups fold accordion-style, one open at a time; Expand all is remembered'
 
 test('the head\'s Expand all and fold stand in a toolbar row above the hairline; on the rail the fold sits centred in it', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guide")
 		local f, head = O.frame, G._navHead()
 		local function pt(b) local p, rel, rp, x, y = b:GetPoint(1); return { p = p, rel = rel == f.Sidebar and "side" or "other", rp = rp, x = x, y = y } end
@@ -96,7 +96,7 @@ test('the head\'s Expand all and fold stand in a toolbar row above the hairline;
 
 test('open group\'s sub-pages are a tree: no icon, a guide line, an accent bar on the active one; the rail has 20px icons and a square emblem', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guidewindow")
 		local rows = {}
 		-- The tree's guide line and accent segment are made for the first sub-page row.
@@ -142,12 +142,12 @@ test('open group\'s sub-pages are a tree: no icon, a guide line, an accent bar o
 
 test('the sidebar folds to an icon rail and a hovered icon opens its pages as a fly-out', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guide")
 		local wide = O.frame.Sidebar:GetWidth()
 		local mainW = O.frame.psMainW
 		G.SetRail(true)
-		local saved = PolestarDB.optionsRail == true
+		local saved = HopHopQuestDB.optionsRail == true
 		local row = navRow("b:guiding")
 		stub.RunScript(row, "OnEnter")
 		local fly = G._flyout()
@@ -167,7 +167,7 @@ test('the sidebar folds to an icon rail and a hovered icon opens its pages as a 
 		G.SetRail(false)
 		emit({ rail = saved, flyout = labels, shown = p.key, flyGone = not fly:IsShown(),
 			wide = wide, railW = railW, grew = railMain - mainW, label = label, items = items,
-			back = O.frame.Sidebar:GetWidth(), savedOff = PolestarDB.optionsRail == nil })`);
+			back = O.frame.Sidebar:GetWidth(), savedOff = HopHopQuestDB.optionsRail == nil })`);
 	assert.equal(out.rail, true, 'the rail is remembered for the account');
 	assert.deepEqual(out.flyout.slice(0, 3), ['Guide', 'Questing', 'Map'], "the hovered group's pages, in order");
 	assert.equal(out.shown, 'map', 'a page picked in the fly-out is shown');
@@ -182,7 +182,7 @@ test('the sidebar folds to an icon rail and a hovered icon opens its pages as a 
 
 test('pinned settings sit at the foot with live controls acting on the home setting', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("arrow")
 		G.Pin("nav.arrowScale", true)
 		G.Pin("ui.locked", true)
@@ -191,24 +191,24 @@ test('pinned settings sit at the foot with live controls acting on the home sett
 		local pc = O.frame.navPins["nav.arrowScale"]
 		pc.Slider.value = 1.2
 		stub.RunScript(pc.Slider, "OnValueChanged", 1.2, true)
-		local value = Polestar.Get("nav.arrowScale")
+		local value = HopHopQuest.Get("nav.arrowScale")
 		-- The home row follows.
 		local row = O.JumpTo("nav.arrowScale")
 		local rowValue = row.Slider:GetValue()
 		-- The switch flips the home setting.
 		local sw = O.frame.navPins["ui.locked"]
-		local was = Polestar.Get("ui.locked") and true or false
+		local was = HopHopQuest.Get("ui.locked") and true or false
 		stub.RunScript(sw.Sw, "OnClick")
-		local flipped = (Polestar.Get("ui.locked") and true or false) ~= was
+		local flipped = (HopHopQuest.Get("ui.locked") and true or false) ~= was
 		-- Changed elsewhere, the pinned control repaints.
-		Polestar.Set("nav.arrowScale", 1.5)
+		HopHopQuest.Set("nav.arrowScale", 1.5)
 		local repainted = pc.Slider:GetValue()
 		-- At most eight.
 		for _, c in ipairs(O.AllControls()) do
 			if c.key and (c.kind == "toggle" or c.kind == "slider") then G.Pin(c.key, true) end
 		end
 		emit({ kinds = kinds, value = value, rowValue = rowValue, flipped = flipped, repainted = repainted,
-			max = #PolestarDB.optionsPins, shown = #pinKeys() })`);
+			max = #HopHopQuestDB.optionsPins, shown = #pinKeys() })`);
 	assert.deepEqual(out.kinds, ['slider', 'toggle']);
 	assert.equal(out.value, 1.2, 'the sidebar slider sets the home setting');
 	assert.equal(out.rowValue, 1.2, 'and its home row shows it');
@@ -220,20 +220,20 @@ test('pinned settings sit at the foot with live controls acting on the home sett
 
 test('a pinned setting whose home row is gone is not drawn, and stays saved', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("arrow")
 		local pins = pinKeys()
 		local saved = {}
-		for i, k in ipairs(PolestarDB.optionsPins) do saved[i] = k end
+		for i, k in ipairs(HopHopQuestDB.optionsPins) do saved[i] = k end
 		emit({ pins = pins, saved = saved })`,
-	'PolestarDB = { settings = {}, optionsSeen = { ["*"] = true }, optionsLayout = "grouped", optionsPins = { "gone.key", "nav.arrowScale" } }');
+	'HopHopQuestDB = { settings = {}, optionsSeen = { ["*"] = true }, optionsLayout = "grouped", optionsPins = { "gone.key", "nav.arrowScale" } }');
 	assert.deepEqual(out.pins, ['nav.arrowScale']);
 	assert.deepEqual(out.saved, ['gone.key', 'nav.arrowScale'], 'kept for a session where its row is there');
 });
 
 test('a pinned setting unavailable now draws nothing and stays saved', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("arrow")
 		G.Pin("nav.arrowScale", true)
 		G.Pin("ui.locked", true)
@@ -244,7 +244,7 @@ test('a pinned setting unavailable now draws nothing and stays saved', () => {
 		local pc = O.frame.navPins["nav.arrowScale"]
 		local controlShown = pc:IsShown()
 		local saved = {}
-		for i, k in ipairs(PolestarDB.optionsPins) do saved[i] = k end
+		for i, k in ipairs(HopHopQuestDB.optionsPins) do saved[i] = k end
 		c.needs = nil
 		G.Render({ keep = true })
 		emit({ hidden = hidden, controlShown = controlShown, saved = saved, back = pinKeys() })`);
@@ -256,7 +256,7 @@ test('a pinned setting unavailable now draws nothing and stays saved', () => {
 
 test('a pinned slider with release writes when the drag ends; a pinned list opens its home row\'s menu', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("arrow")
 		local rel, font
 		for _, c in ipairs(O.AllControls()) do
@@ -267,15 +267,15 @@ test('a pinned slider with release writes when the drag ends; a pinned list open
 		if rel then
 			G.Pin(rel.key, true)
 			local pc = O.frame.navPins[rel.key]
-			local before = Polestar.Get(rel.key)
+			local before = HopHopQuest.Get(rel.key)
 			local lo, hi = pc.Slider:GetMinMaxValues()
 			local v = (before == hi) and lo or hi
 			stub.RunScript(pc.Slider, "OnMouseDown")
 			pc.Slider.value = v
 			stub.RunScript(pc.Slider, "OnValueChanged", v, true)
-			res.during = Polestar.Get(rel.key) == before
+			res.during = HopHopQuest.Get(rel.key) == before
 			stub.RunScript(pc.Slider, "OnMouseUp")
-			res.after = Polestar.Get(rel.key) == v
+			res.after = HopHopQuest.Get(rel.key) == v
 		end
 		if font then
 			G.Pin(font.key, true)
@@ -297,7 +297,7 @@ test('a pinned slider with release writes when the drag ends; a pinned list open
 
 test('the fly-out closes with the window', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guide")
 		G.SetRail(true)
 		stub.RunScript(navRow("b:look"), "OnEnter")
@@ -311,7 +311,7 @@ test('the fly-out closes with the window', () => {
 
 test('the profile card shows the profile name and a Switch action', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guide")
 		local card = O.frame.NavProfile
 		local item
@@ -331,10 +331,10 @@ test('the profile card shows the profile name and a Switch action', () => {
 
 test('sidebar marks: New on new pages and groups, no changed dot', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guide")
-		Polestar.Set("nav.arrowScale", 1.4)
-		Polestar.Set("ui.locked", true)
+		HopHopQuest.Set("nav.arrowScale", 1.4)
+		HopHopQuest.Set("ui.locked", true)
 		G.SetNavAll(true)
 		local anyChanged, newKeys = false, {}
 		for _, it in ipairs(G.NavItems()) do
@@ -344,7 +344,7 @@ test('sidebar marks: New on new pages and groups, no changed dot', () => {
 		local look = navRow("b:look")
 		emit({ anyChanged = anyChanged, newKeys = newKeys,
 			marked = (look.Changed:IsShown() or look.Dot:IsShown()) and true or false })`,
-	'PolestarDB = { settings = {}, optionsLayout = "grouped" }');
+	'HopHopQuestDB = { settings = {}, optionsLayout = "grouped" }');
 	assert.equal(out.anyChanged, false);
 	assert.ok(out.newKeys.includes('b:look'), `a group with new settings is marked (${out.newKeys})`);
 	assert.ok(out.newKeys.includes('guidewindow'), 'and so is its page');
@@ -353,7 +353,7 @@ test('sidebar marks: New on new pages and groups, no changed dot', () => {
 
 test("a pinned control follows its home row's disabled state", () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("arrow")
 		-- A slider whose card's module switch is off.
 		local pick
@@ -363,17 +363,17 @@ test("a pinned control follows its home row's disabled state", () => {
 			if not pick and c.kind == "slider" and c.key and t and t ~= c and t.key and t.kind == "toggle" and O.Kit.available(t) then pick = c end
 		end
 		local t = pick.psSection.toggle
-		Polestar.Set(t.key, false)
+		HopHopQuest.Set(t.key, false)
 		G.Pin(pick.key, true)
 		local pc = O.frame.navPins[pick.key]
-		local before = Polestar.Get(pick.key)
+		local before = HopHopQuest.Get(pick.key)
 		local lo, hi = pc.Slider:GetMinMaxValues()
 		local v = (before == hi) and lo or hi
 		pc.Slider.value = v
 		stub.RunScript(pc.Slider, "OnValueChanged", v, true)
 		local enabled = W.Enabled(pc)
-		local unchanged = Polestar.Get(pick.key) == before
-		Polestar.Set(t.key, true)
+		local unchanged = HopHopQuest.Get(pick.key) == before
+		HopHopQuest.Set(t.key, true)
 		emit({ key = pick.key, enabled = enabled, unchanged = unchanged, after = W.Enabled(pc) })`);
 	assert.equal(out.enabled, false, `${out.key} is off while its module is`);
 	assert.equal(out.unchanged, true, 'and the sidebar cannot set it');
@@ -382,8 +382,8 @@ test("a pinned control follows its home row's disabled state", () => {
 
 test('the classic page keeps its sidebar: no rail, no pins, no profile card', () => {
 	const [out] = run(`
-		PolestarDB.optionsRail = true
-		Polestar.UI.ShowOptions()
+		HopHopQuestDB.optionsRail = true
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guide")
 		local railW = O.frame.Sidebar:GetWidth()
 		G.SetOn(false)
@@ -402,9 +402,9 @@ test('the classic page keeps its sidebar: no rail, no pins, no profile card', ()
 // hint, and a Clear that asks first and takes off only those.
 test('pins saved but unavailable here: a line with Clear, which asks and takes off only those', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("arrow")
-		local L = Polestar.L
+		local L = HopHopQuest.L
 		local function labels()
 			local out = {}
 			for _, it in ipairs(G.NavItems()) do if it.heading or it.key == "pins:clear" then out[#out + 1] = it.label end end
@@ -416,12 +416,12 @@ test('pins saved but unavailable here: a line with Clear, which asks and takes o
 		W.Modal = function(spec) modal = spec return realModal(spec) end
 		G.NavSelect("pins:clear")
 		local asked = modal ~= nil and modal.title
-		local kept = #PolestarDB.optionsPins
+		local kept = #HopHopQuestDB.optionsPins
 		modal.onAccept()
 		local saved = {}
-		for i, k in ipairs(PolestarDB.optionsPins) do saved[i] = k end
+		for i, k in ipairs(HopHopQuestDB.optionsPins) do saved[i] = k end
 		emit({ before = before, asked = asked, kept = kept, saved = saved, after = labels() })`,
-	'PolestarDB = { settings = {}, optionsSeen = { ["*"] = true }, optionsLayout = "grouped", optionsPins = { "gone.key", "other.gone" } }');
+	'HopHopQuestDB = { settings = {}, optionsSeen = { ["*"] = true }, optionsLayout = "grouped", optionsPins = { "gone.key", "other.gone" } }');
 	assert.ok(out.before.includes('Pinned, not available here: 2'), out.before.join(' | '));
 	assert.ok(out.before.includes('Clear'));
 	assert.ok(!out.before.includes('Pin a setting with the flag on its row.'), 'not the hint while pins are saved');
@@ -433,7 +433,7 @@ test('pins saved but unavailable here: a line with Clear, which asks and takes o
 
 test('Clear takes off the unavailable pins only, keeping the ones drawn', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("arrow")
 		local any = false
 		for _, it in ipairs(G.NavItems()) do if it.key == "pins:clear" then any = true end end
@@ -443,9 +443,9 @@ test('Clear takes off the unavailable pins only, keeping the ones drawn', () => 
 		G.NavSelect("pins:clear")
 		if modal then modal.onAccept() end
 		local saved = {}
-		for i, k in ipairs(PolestarDB.optionsPins) do saved[i] = k end
+		for i, k in ipairs(HopHopQuestDB.optionsPins) do saved[i] = k end
 		emit({ any = any, saved = saved, shown = pinKeys() })`,
-	'PolestarDB = { settings = {}, optionsSeen = { ["*"] = true }, optionsLayout = "grouped", optionsPins = { "gone.key", "nav.arrowScale" } }');
+	'HopHopQuestDB = { settings = {}, optionsSeen = { ["*"] = true }, optionsLayout = "grouped", optionsPins = { "gone.key", "nav.arrowScale" } }');
 	assert.equal(out.any, false, 'no Clear line while a pin is drawn');
 	assert.deepEqual(out.saved, ['nav.arrowScale'], 'asked from elsewhere, only the unavailable one goes');
 	assert.deepEqual(out.shown, ['nav.arrowScale']);
@@ -453,7 +453,7 @@ test('Clear takes off the unavailable pins only, keeping the ones drawn', () => 
 
 test('a group with one page lists its tabs as rows: no page row, no folder tabs, crumb names the tab', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("qualityoflife")
 		local names = {}
 		for _, t in ipairs(G.Tabs((G.Current()))) do names[#names + 1] = t.name end
@@ -487,7 +487,7 @@ test('a group with one page lists its tabs as rows: no page row, no folder tabs,
 
 test('the group header opens the first tab; a row opens its tab; a search jump lights its row; LB/RB step the rows', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guide")
 		local first = select(2, G.Current())
 		stub.RunScript(navRow("b:qol"), "OnClick")
@@ -519,7 +519,7 @@ test('the group header opens the first tab; a row opens its tab; a search jump l
 
 test('the rail\'s fly-out for such a group lists the same rows', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("qualityoflife")
 		local p = G.Current()
 		local tabs = {}

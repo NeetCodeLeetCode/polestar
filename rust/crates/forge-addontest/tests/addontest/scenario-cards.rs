@@ -10,11 +10,11 @@ use serde_json::json;
 //   card     the card asks (Hands.On false, as the card's own tests see it)
 //   by_self  hands off: the trip goes by itself with a notice and Back
 //   hardcore hands off on a Hardcore character: the card stays, the trip never goes by itself
-const AUTOPILOT: &str = r#"Polestar.Set("behavior.fastestXp", true); stub.advance(1)"#;
-const CARD: &str = r#"Polestar.Hands.On = function() return false end"#;
+const AUTOPILOT: &str = r#"HopHopQuest.Set("behavior.fastestXp", true); stub.advance(1)"#;
+const CARD: &str = r#"HopHopQuest.Hands.On = function() return false end"#;
 
 fn setup(guide: &str, extra: &str) -> String {
-	format!("local E = Polestar.Engine\nE.SetGuide(\"{guide}\"); stub.advance(1)\n{AUTOPILOT}\n{extra}\nstub.advance(0.5)")
+	format!("local E = HopHopQuest.Engine\nE.SetGuide(\"{guide}\"); stub.advance(1)\n{AUTOPILOT}\n{extra}\nstub.advance(0.5)")
 }
 
 #[test]
@@ -247,8 +247,8 @@ fn a_back_on_the_banner_holds_through_the_evening() {
 // missions). A card or a trip by itself never counts them for a place (rule no-closed-giver), in either way the card
 // world can look. The user's report of 2026-12-02: a trip to a giver who was not there.
 const MERROW_UNSEEN: &str = r#"
-local CQ = Polestar.Codex.Quest
-Polestar.Codex.Quest = function(id)
+local CQ = HopHopQuest.Codex.Quest
+HopHopQuest.Codex.Quest = function(id)
 	local r = CQ(id)
 	if r and (r.id == 7101 or r.id == 7102 or r.id == 7103) then r.unseen = true end
 	return r
@@ -267,7 +267,7 @@ fn a_giver_not_seen_on_forever_is_never_counted_for_a_place() {
 // counts them as field work (rule no-dungeon-quest-as-field-work), in either way the card world can look. The friend's report of
 // 2026-12-05: Next stop sent a level 13 Hunter to Varimathras for The Power to Destroy..., a Ragefire Chasm quest.
 const MERROW_DUNGEON: &str = r#"
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.QuestMark = function(id) if id == 7101 or id == 7102 or id == 7103 then return { key = "tdun" } end end
 "#;
 
@@ -284,11 +284,11 @@ fn a_dungeons_own_quest_is_never_counted_as_field_work_for_a_place() {
 // for the level before a place in the world (rule level-guide-first), with the card and hands off. The user's report
 // of 2026-12-02: a level 29 in a guide for 24 to 27 was sent to a place across the world.
 const PAST: &str = r#"
-for _, id in ipairs({ "test/far", "test/zone", "test/near", "test/low", "test/merrow", "test/fields" }) do Polestar.Guides.Get(id).category = "Other" end
-Polestar.RegisterGuide({ id = "test/past", pack = "test", title = "Hale's Reach", minLevel = 15, maxLevel = 18, steps = {
+for _, id in ipairs({ "test/far", "test/zone", "test/near", "test/low", "test/merrow", "test/fields" }) do HopHopQuest.Guides.Get(id).category = "Other" end
+HopHopQuest.RegisterGuide({ id = "test/past", pack = "test", title = "Hale's Reach", minLevel = 15, maxLevel = 18, steps = {
 	{ title = "Far away", goals = { { t = "goto", map = 9003, x = 50, y = 50, text = "Far camp" } } },
 } })
-Polestar.RegisterGuide({ id = "test/merrowq", pack = "test", title = "Merrow Fields", zone = 9002, minLevel = 19, maxLevel = 23, steps = {
+HopHopQuest.RegisterGuide({ id = "test/merrowq", pack = "test", title = "Merrow Fields", zone = 9002, minLevel = 19, maxLevel = 23, steps = {
 	{ title = "The hub", goals = {
 		{ t = "accept", quest = 7101, title = "Merrow's Errand", npc = 5101, npcName = "Scout Merrow", map = 9002, x = 60, y = 40 },
 		{ t = "accept", quest = 7102, title = "Oake's Fields", npc = 5102, npcName = "Farmer Oake", map = 9002, x = 61, y = 41 },

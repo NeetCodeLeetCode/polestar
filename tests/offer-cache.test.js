@@ -11,10 +11,10 @@ w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top 
 w.moveTo(1429, 42.5, 36.0)
 w.setLevel(10)
 stub.login()
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local done, rec = false, { id = 70, title = "Rig Wars", level = 12, minLevel = 20, pre = { 71 } }
-Polestar.Codex.Quest = function(id) if id == 70 then return rec end end
-Polestar.Compat.IsQuestCompleted = function(id) return id == 71 and done end
+HopHopQuest.Codex.Quest = function(id) if id == 70 then return rec end end
+HopHopQuest.Compat.IsQuestCompleted = function(id) return id == 71 and done end
 local out = {}
 local function list() local n = {} for _, d in ipairs(E.OfferDisagreements()) do n[#n + 1] = d.quest .. ":" .. d.who end return table.concat(n, ",") end
 out.first = E.OfferCheck(70, "guide") or false
@@ -27,7 +27,7 @@ done = true; stub.fire("QUEST_LOG_UPDATE")
 out.afterPre = list()
 emit(out)`;
 
-const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script }).emitted[0];
+const out = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script }).emitted[0];
 
 test('a shut quest is listed once, the guide first', () => {
 	assert.ok(out.first, JSON.stringify(out));

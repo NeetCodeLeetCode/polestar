@@ -1,6 +1,6 @@
--- Trackers: how Polestar's small always-there panels look and when they
+-- Trackers: how HopHopQuest's small always-there panels look and when they
 -- show. The options page and its previews are in the settings window's
--- addon (Polestar_Options, UI/Looks/Trackers.lua: Options > Look > Trackers).
+-- addon (HopHopQuest_Options, UI/Looks/Trackers.lua: Options > Look > Trackers).
 --
 -- The trackers: the flight timer (Maps/FlightTimer.lua), the instance
 -- tracker (Maps/Instances.lua), the dungeon tracker (UI/DungeonTracker.lua),

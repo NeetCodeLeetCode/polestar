@@ -3,16 +3,16 @@
 -- on the player it fits. Standard is first and the default; a layout an addon brings (Atlas) follows.
 --
 -- The page comes after the mode pages (UI/WelcomeSetup.lua). It shows only in the full Install, and only while a layout
--- besides Polestar's own is installed (Theme.LayoutPresets): without one there is nothing to choose. An account that had
+-- besides HopHopQuest's own is installed (Theme.LayoutPresets): without one there is nothing to choose. An account that had
 -- its Install is not shown it alone: the choice is in Settings, Guide window, Presets, where the same layouts have their
--- cards, and in Install's page list (/polestar install).
+-- cards, and in Install's page list (/hophopquest install).
 --
 -- There is one setting, ui.layout, written by Theme.SetLayout (it loads the layout's addon). The pictures are drawn by
--- UI.DrawLayoutCard (Polestar_Options/UI/Looks/GuideWindow.lua), the code the Presets row draws its layout cards with. The
+-- UI.DrawLayoutCard (HopHopQuest_Options/UI/Looks/GuideWindow.lua), the code the Presets row draws its layout cards with. The
 -- picture loads when the page first shows (the settings addon and the layout's addon load then, out of combat), so
 -- nothing is loaded before it.
 --
---   UI.WelcomeLayout.Choice() -> false | id        the layout in use (false: Polestar's own)
+--   UI.WelcomeLayout.Choice() -> false | id        the layout in use (false: HopHopQuest's own)
 --   UI.WelcomeLayout.Choose(id)                    the same as a click on that card (false: Standard)
 --   UI.WelcomeLayout.Cards() -> { card, ... }      the cards shown (tests)
 --   UI.WelcomeLayout.Owns() -> bool                this page picks the layout in Install (the look page leaves its list out)
@@ -48,7 +48,7 @@ local LINES = {
 	atlas = L["Fits players who plan their route. The On the way card sits on top. A compact guide sits below it."],
 }
 
--- The choices: Polestar's own first, then each installed layout. { id (false: Polestar's own), name, line, stage }
+-- The choices: HopHopQuest's own first, then each installed layout. { id (false: HopHopQuest's own), name, line, stage }
 local function choices()
 	local out = { { id = false, name = L["Standard"] .. " " .. L["(default)"], line = LINES[false], label = L["Standard"] } }
 	for _, lp in ipairs(presets()) do

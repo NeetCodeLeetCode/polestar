@@ -3,12 +3,12 @@
 -- fields, colours and fonts, its text's legibility, its variants, shadow,
 -- art tint and preset; a layout's structure hooks and preset card). It loads
 -- right after Theme/SkinApi.lua, which hands every registration to it
--- (its own load-on-demand folder before 0.4.3, #3507). Polestar's own internals come through
--- Polestar.ThemeInternal; the checks go back to it as I.register, and the
+-- (its own load-on-demand folder before 0.4.3, #3507). HopHopQuest's own internals come through
+-- HopHopQuest.ThemeInternal; the checks go back to it as I.register, and the
 -- resolver (Theme.lua) reads a resolver's tokens and font with readTokens and
 -- readFont below.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Theme = ns and ns.Theme
 local I = ns and ns.ThemeInternal
 if not (Theme and I) or I.register then return end
@@ -24,7 +24,7 @@ local PAINT_KINDS, HOOKS = I.PAINT_KINDS, I.HOOKS
 local LAYOUT_HOOKS, LAYOUTS = I.LAYOUT_HOOKS, I.LAYOUTS
 local SKIN_MEDIA = { band = true, bandStars = true, medallion = true, dart = true, dartEdge = true, pinFill = true, pinRim = true }
 local ARROW_STYLES = { ["3d"] = true, flat = true, halo = true, hearth = true }
-local MAP_ICONS = { polestar = true, halo = true, hearth = true }
+local MAP_ICONS = { hophopquest = true, halo = true, hearth = true }
 local FONT_KEYS = { game = true, inter = true, fira = true, opensans = true }
 -- The scheme tokens a scheme must give (the grounds and the text ladder),
 -- and those it may (Dusk's stand in).
@@ -130,14 +130,14 @@ end
 -- least that makes it so: darkened under light text, lifted under dark text
 -- (a light palette, Theme.IsLightPalette); nil when even the darkest (or
 -- lightest) grounds would not carry the text. `given`: a scheme's own tokens
--- (a subject colour it left to Polestar is not its to change: the message
+-- (a subject colour it left to HopHopQuest is not its to change: the message
 -- names the ground). -> grounds | nil, why, corrected
 local function legibleGrounds(pal, strict, given)
 	local worst, role, ground, ratio, need = weakest(seen(pal))
 	if worst >= 1 then return pal, nil, false end
 	local why
 	if given and SHARED[role] and not given[role] then
-		why = format("%s is too %s for Polestar's subject colours (%s reads %.1f:1, needs %g:1)", ground,
+		why = format("%s is too %s for HopHopQuest's subject colours (%s reads %.1f:1, needs %g:1)", ground,
 			isLight(pal) and "dark" or "light", role, ratio, need)
 	else
 		why = format("%s on %s reads %.1f:1, needs %g:1", role, ground, ratio, need)
@@ -167,7 +167,7 @@ local function apiCheck(spec)
 	if api == nil then return true end
 	if type(api) ~= "number" or api < 1 or api ~= floor(api) then return false, "api must be a whole number from 1" end
 	if api > Theme.API_VERSION then
-		return false, format("needs Skin API %d; this Polestar has %d (update Polestar)", api, Theme.API_VERSION)
+		return false, format("needs Skin API %d; this HopHopQuest has %d (update HopHopQuest)", api, Theme.API_VERSION)
 	end
 	return true
 end
@@ -204,7 +204,7 @@ local LAYOUT_FIELDS = { api = true, name = true, addon = true, author = true, ve
 local VARIANT_FIELDS = { id = true, name = true, desc = true, base = true, scheme = true, tokens = true, media = true,
 	arrow = true, preset = true, artTint = true, shadow = true }
 
--- A preset may hold the look's settings, never what Polestar does: these
+-- A preset may hold the look's settings, never what HopHopQuest does: these
 -- sections are behaviour (automation, gear, talents...), and ui.skin is the
 -- choice the preset belongs to.
 local PRESET_DENIED_SECTIONS = { behavior = true, gear = true, talents = true, alts = true, party = true, lookup = true,
@@ -224,10 +224,10 @@ local function presetValue(path, v, skinOk)
 		return v
 	end
 	if PRESET_DENIED_KEYS[path] or PRESET_DENIED_SECTIONS[path:match("^[^.]+")] then
-		return nil, format("preset.%s is not a look setting (a preset changes how Polestar looks, never what it does)", path)
+		return nil, format("preset.%s is not a look setting (a preset changes how HopHopQuest looks, never what it does)", path)
 	end
 	local d = ns.GetDefault and ns.GetDefault(path)
-	if d == nil then return nil, format("preset: Polestar has no setting %q", path) end
+	if d == nil then return nil, format("preset: HopHopQuest has no setting %q", path) end
 	if d == false and type(v) ~= "boolean" then
 		local c = specColor(v)
 		if not c then return nil, format("preset.%s must be false or a colour", path) end
@@ -283,7 +283,7 @@ local function registerScheme(id, spec)
 	local ok, why = fieldsCheck(spec, SCHEME_FIELDS)
 	if ok then
 		local info = SCHEME_INFO[id]
-		ok, why = idCheck(id, id == "ellesmere" and "EllesmereUI's" or info and (info.addon or "Polestar"))
+		ok, why = idCheck(id, id == "ellesmere" and "EllesmereUI's" or info and (info.addon or "HopHopQuest"))
 	end
 	if ok then ok, why = metaCheck(spec) end
 	if not ok then return false, why end
@@ -447,13 +447,13 @@ local function readVariants(spec)
 		local rec = { id = v.id, name = v.name, desc = v.desc }
 		if v.base ~= nil then
 			if not (SKINS[v.base] and SKINS[v.base].builtin) then
-				return false, what .. ".base must be one of Polestar's skins: polestar, halo, hearth, forever, blizzard, classic"
+				return false, what .. ".base must be one of HopHopQuest's skins: hophopquest, halo, hearth, forever, blizzard, classic"
 			end
 			rec.base = v.base
 		end
-		local base = rec.base or spec.base or "polestar"
+		local base = rec.base or spec.base or "hophopquest"
 		if v.scheme ~= nil then
-			if base ~= "polestar" then return false, what .. ".scheme goes with base \"polestar\"" end
+			if base ~= "hophopquest" then return false, what .. ".scheme goes with base \"hophopquest\"" end
 			if not (type(v.scheme) == "string" and SCHEMES[v.scheme] and SCHEME_INFO[v.scheme]) then
 				return false, format("%s.scheme %q is not registered (register it first)", what, tostring(v.scheme))
 			end
@@ -500,15 +500,15 @@ end
 local function registerSkin(id, spec)
 	if type(spec) ~= "table" then return false, "the spec must be a table" end
 	local ok, why = fieldsCheck(spec, SKIN_FIELDS)
-	if ok then ok, why = idCheck(id, SKINS[id] and (SKINS[id].addon or "Polestar")) end
+	if ok then ok, why = idCheck(id, SKINS[id] and (SKINS[id].addon or "HopHopQuest")) end
 	if ok then ok, why = metaCheck(spec) end
 	if not ok then return false, why end
-	local base = spec.base or "polestar"
+	local base = spec.base or "hophopquest"
 	if not (SKINS[base] and SKINS[base].builtin) then
-		return false, "base must be one of Polestar's skins: polestar, halo, hearth, forever, blizzard, classic"
+		return false, "base must be one of HopHopQuest's skins: hophopquest, halo, hearth, forever, blizzard, classic"
 	end
 	if spec.scheme ~= nil then
-		if base ~= "polestar" then return false, "scheme goes with base \"polestar\" (the other looks bring their own grounds)" end
+		if base ~= "hophopquest" then return false, "scheme goes with base \"hophopquest\" (the other looks bring their own grounds)" end
 		if not (type(spec.scheme) == "string" and SCHEMES[spec.scheme] and SCHEME_INFO[spec.scheme]) then
 			return false, format("scheme %q is not registered (register it first)", tostring(spec.scheme))
 		end
@@ -538,7 +538,7 @@ local function registerSkin(id, spec)
 		end
 	end
 	if spec.arrow ~= nil and not ARROW_STYLES[spec.arrow] then return false, "arrow must be \"3d\", \"flat\", \"halo\" or \"hearth\"" end
-	if spec.mapIcons ~= nil and not MAP_ICONS[spec.mapIcons] then return false, "mapIcons must be \"polestar\", \"halo\" or \"hearth\"" end
+	if spec.mapIcons ~= nil and not MAP_ICONS[spec.mapIcons] then return false, "mapIcons must be \"hophopquest\", \"halo\" or \"hearth\"" end
 	local preset
 	ok, preset = readPreset(spec.preset)
 	if not ok then return false, preset end
@@ -556,7 +556,7 @@ local function registerSkin(id, spec)
 	-- colours (a skin on the house style: its scheme, else Dusk).
 	local pal = {}
 	for k, c in pairs(SHARED) do pal[k] = c end
-	local under = base == "polestar" and SCHEMES[spec.scheme or "dusk"] or SKIN_PALETTES[base]
+	local under = base == "hophopquest" and SCHEMES[spec.scheme or "dusk"] or SKIN_PALETTES[base]
 	for k, c in pairs(under) do pal[k] = c end
 	for k, c in pairs(tokens) do pal[k] = c end
 	local fixed, note, corrected = legibleGrounds(pal, spec.strict)
@@ -572,7 +572,7 @@ local function registerSkin(id, spec)
 			local vbase = v.base or base
 			local vpal = {}
 			for k, c in pairs(SHARED) do vpal[k] = c end
-			for k, c in pairs(vbase == "polestar" and SCHEMES[v.scheme or spec.scheme or "dusk"] or SKIN_PALETTES[vbase]) do vpal[k] = c end
+			for k, c in pairs(vbase == "hophopquest" and SCHEMES[v.scheme or spec.scheme or "dusk"] or SKIN_PALETTES[vbase]) do vpal[k] = c end
 			for k, c in pairs(tokens) do vpal[k] = c end
 			for k, c in pairs(v.tokens or {}) do vpal[k] = c end
 			local vfixed, vnote, vcorrected = legibleGrounds(vpal, spec.strict)
@@ -623,9 +623,9 @@ local function registerSkin(id, spec)
 end
 
 -- A layout's defaults: { ["guideWindow.tabs"] = false, ["ui.upcomingOpen"] =
--- true, ... }, each a setting Polestar has (not ui.layout or ui.skin, which
+-- true, ... }, each a setting HopHopQuest has (not ui.layout or ui.skin, which
 -- stay the player's choice), with a value of
--- the type of Polestar's default (a string for a string setting such as
+-- the type of HopHopQuest's default (a string for a string setting such as
 -- guideWindow.tabStyle; for a false default: false, a colour for a *Color
 -- setting, true for a switch off by default, a number otherwise). -> true,
 -- the defaults copied | false, why
@@ -656,7 +656,7 @@ local function readLayoutDefaults(t)
 				return false, format("defaults[%q] must be false, true or a number", path)
 			end
 		elseif type(v) ~= type(d) or (type(v) == "number" and (v ~= v or v == math.huge or v == -math.huge)) then
-			return false, format("defaults[%q] must be a %s, like Polestar's default", path, type(d))
+			return false, format("defaults[%q] must be a %s, like HopHopQuest's default", path, type(d))
 		else
 			out[path] = v
 		end
@@ -709,7 +709,7 @@ local function registerLayout(id, spec)
 			return false, format("unknown field %q", tostring(k))
 		end
 	end
-	local ok, why = idCheck(id, LAYOUTS[id] and (LAYOUTS[id].addon or "Polestar"))
+	local ok, why = idCheck(id, LAYOUTS[id] and (LAYOUTS[id].addon or "HopHopQuest"))
 	if ok then ok, why = metaCheck(spec) end
 	if not ok then return false, why end
 	if spec.hooks ~= nil then

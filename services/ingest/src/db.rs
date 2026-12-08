@@ -24,7 +24,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use polestar_recording::api::{AdminContributor, ExportLine, MeResponse, Rejected, Stats, StatsDay, StatsReject, Tombstone, UploadResponse};
+use hophopquest_recording::api::{AdminContributor, ExportLine, MeResponse, Rejected, Stats, StatsDay, StatsReject, Tombstone, UploadResponse};
 use rusqlite::types::{Value, ValueRef};
 use rusqlite::{params, Connection, OptionalExtension};
 
@@ -429,7 +429,7 @@ impl Db {
 			 DELETE FROM quest_counts;
 			 INSERT INTO quest_counts (quest, n) SELECT quest, COUNT(*) FROM quests GROUP BY quest;
 			 INSERT OR REPLACE INTO settings (key, value) SELECT 'quests', COUNT(*) FROM quest_counts;",
-			max_id = polestar_recording::plausible::MAX_ID,
+			max_id = hophopquest_recording::plausible::MAX_ID,
 		))?;
 		tx.pragma_update(None, "user_version", VERSION)?;
 		tx.commit()

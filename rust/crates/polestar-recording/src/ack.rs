@@ -1,10 +1,10 @@
-//! The ack file (docs/RECORDING.md "Ack file"): `Interface/AddOns/Polestar_Recorder/Ack.lua`,
+//! The ack file (docs/RECORDING.md "Ack file"): `Interface/AddOns/HopHopQuest_Recorder/Ack.lua`,
 //! written by the Polestar Client so the addon can delete chunks the server has, and learn
 //! whether the player shares. One game folder holds every WoW account's install, so the file maps
 //! each install id to its highest acknowledged chunk:
-//! `PolestarRecorderAck = { ["<install>"] = <upto>, ... }`, then, once the player has shared at
-//! least once, `PolestarRecorderShare = true|false` (sharing on and not paused in the client), and
-//! once they used the client's explorer toggle, `PolestarRecorderExplore = true|false`.
+//! `HopHopQuestRecorderAck = { ["<install>"] = <upto>, ... }`, then, once the player has shared at
+//! least once, `HopHopQuestRecorderShare = true|false` (sharing on and not paused in the client), and
+//! once they used the client's explorer toggle, `HopHopQuestRecorderExplore = true|false`.
 
 use std::collections::BTreeMap;
 use std::io::{self, Write};
@@ -18,14 +18,14 @@ pub const FILE_NAME: &str = "Ack.lua";
 /// The flags after the acks; `None` leaves one out of the file.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Flags {
-	/// `PolestarRecorderShare`: whether the Recorder records (the player shares, not paused).
+	/// `HopHopQuestRecorderShare`: whether the Recorder records (the player shares, not paused).
 	pub share: Option<bool>,
-	/// `PolestarRecorderExplore`: `false` keeps explorer mode off.
+	/// `HopHopQuestRecorderExplore`: `false` keeps explorer mode off.
 	pub explore: Option<bool>,
 }
 
 /// Records that `install`'s chunks up to `upto` are on the server: reads the ack file in
-/// `addon_dir` (the Polestar_Recorder addon folder), raises this install's entry (never lowers
+/// `addon_dir` (the HopHopQuest_Recorder addon folder), raises this install's entry (never lowers
 /// it), keeps the other installs' entries, and writes the file atomically (a temporary file, then
 /// a rename) with `flags`.
 pub fn write(addon_dir: &Path, install: &str, upto: u64, flags: Flags) -> io::Result<()> {
@@ -44,16 +44,16 @@ pub fn write_flags(addon_dir: &Path, flags: Flags) -> io::Result<()> {
 }
 
 fn save(addon_dir: &Path, acks: &BTreeMap<String, u64>, flags: Flags) -> io::Result<()> {
-	let mut text = String::from("PolestarRecorderAck = {\n");
+	let mut text = String::from("HopHopQuestRecorderAck = {\n");
 	for (i, n) in acks {
 		text.push_str(&format!("\t[\"{i}\"] = {n},\n"));
 	}
 	text.push_str("}\n");
 	if let Some(share) = flags.share {
-		text.push_str(&format!("PolestarRecorderShare = {share}\n"));
+		text.push_str(&format!("HopHopQuestRecorderShare = {share}\n"));
 	}
 	if let Some(explore) = flags.explore {
-		text.push_str(&format!("PolestarRecorderExplore = {explore}\n"));
+		text.push_str(&format!("HopHopQuestRecorderExplore = {explore}\n"));
 	}
 	let tmp = addon_dir.join(format!("{FILE_NAME}.tmp"));
 	{
@@ -74,11 +74,11 @@ fn global(addon_dir: &Path, name: &str) -> Option<Value> {
 }
 
 /// The acks in `addon_dir`: install id -> highest acknowledged chunk. Empty when there is no
-/// file, the release's `PolestarRecorderAck = nil`, or an unreadable file; entries that are not
+/// file, the release's `HopHopQuestRecorderAck = nil`, or an unreadable file; entries that are not
 /// an install id and a whole number are left out.
 pub fn read(addon_dir: &Path) -> BTreeMap<String, u64> {
 	let mut out = BTreeMap::new();
-	let Some(v) = global(addon_dir, "PolestarRecorderAck") else { return out };
+	let Some(v) = global(addon_dir, "HopHopQuestRecorderAck") else { return out };
 	for (k, n) in v.entries() {
 		if let (Value::Str(k), Some(n)) = (k, n.as_u64()) {
 			if valid_install(k) {
@@ -93,7 +93,7 @@ pub fn read(addon_dir: &Path) -> BTreeMap<String, u64> {
 /// says neither).
 pub fn read_flags(addon_dir: &Path) -> Flags {
 	let flag = |name| global(addon_dir, name)?.as_bool();
-	Flags { share: flag("PolestarRecorderShare"), explore: flag("PolestarRecorderExplore") }
+	Flags { share: flag("HopHopQuestRecorderShare"), explore: flag("HopHopQuestRecorderExplore") }
 }
 
 #[cfg(test)]
@@ -104,17 +104,17 @@ mod tests {
 
 	#[test]
 	fn writes_and_reads_the_ack_map() {
-		let dir = std::env::temp_dir().join(format!("polestar-ack-{}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("hophopquest-ack-{}", std::process::id()));
 		std::fs::create_dir_all(&dir).unwrap();
-		std::fs::write(dir.join(FILE_NAME), "PolestarRecorderAck = nil\n").unwrap();
+		std::fs::write(dir.join(FILE_NAME), "HopHopQuestRecorderAck = nil\n").unwrap();
 		assert!(read(&dir).is_empty());
 		assert_eq!(read_flags(&dir), Flags::default());
 		// A player who never shared: acks only, no flag.
 		write(&dir, "k3j9x0q2m7ab", 30, Flags::default()).unwrap();
-		assert_eq!(std::fs::read_to_string(dir.join(FILE_NAME)).unwrap(), "PolestarRecorderAck = {\n\t[\"k3j9x0q2m7ab\"] = 30,\n}\n");
+		assert_eq!(std::fs::read_to_string(dir.join(FILE_NAME)).unwrap(), "HopHopQuestRecorderAck = {\n\t[\"k3j9x0q2m7ab\"] = 30,\n}\n");
 		assert_eq!(read_flags(&dir), Flags::default());
 		write(&dir, "k3j9x0q2m7ab", 37, SHARE).unwrap();
-		assert_eq!(std::fs::read_to_string(dir.join(FILE_NAME)).unwrap(), "PolestarRecorderAck = {\n\t[\"k3j9x0q2m7ab\"] = 37,\n}\nPolestarRecorderShare = true\n");
+		assert_eq!(std::fs::read_to_string(dir.join(FILE_NAME)).unwrap(), "HopHopQuestRecorderAck = {\n\t[\"k3j9x0q2m7ab\"] = 37,\n}\nHopHopQuestRecorderShare = true\n");
 		assert!(!dir.join("Ack.lua.tmp").exists());
 		assert_eq!(read_flags(&dir), SHARE);
 		// A second account's install keeps the first's entry.
@@ -132,16 +132,16 @@ mod tests {
 		assert_eq!(read_flags(&dir).share, Some(false));
 		assert_eq!(read(&dir).len(), 2);
 		// Junk entries and the old single-install form are not acks.
-		std::fs::write(dir.join(FILE_NAME), "PolestarRecorderAck = { install = \"k3j9x0q2m7ab\", upto = 3, [\"BAD\"] = 1 }\n").unwrap();
+		std::fs::write(dir.join(FILE_NAME), "HopHopQuestRecorderAck = { install = \"k3j9x0q2m7ab\", upto = 3, [\"BAD\"] = 1 }\n").unwrap();
 		assert!(read(&dir).is_empty());
 		// With no acks yet, the flag alone is written.
 		write_flags(&dir, SHARE).unwrap();
-		assert_eq!(std::fs::read_to_string(dir.join(FILE_NAME)).unwrap(), "PolestarRecorderAck = {\n}\nPolestarRecorderShare = true\n");
+		assert_eq!(std::fs::read_to_string(dir.join(FILE_NAME)).unwrap(), "HopHopQuestRecorderAck = {\n}\nHopHopQuestRecorderShare = true\n");
 		assert!(read(&dir).is_empty());
 		// The explorer toggle used: its flag follows the share flag, alone or not.
 		let off = Flags { share: Some(true), explore: Some(false) };
 		write(&dir, "k3j9x0q2m7ab", 3, off).unwrap();
-		assert_eq!(std::fs::read_to_string(dir.join(FILE_NAME)).unwrap(), "PolestarRecorderAck = {\n\t[\"k3j9x0q2m7ab\"] = 3,\n}\nPolestarRecorderShare = true\nPolestarRecorderExplore = false\n");
+		assert_eq!(std::fs::read_to_string(dir.join(FILE_NAME)).unwrap(), "HopHopQuestRecorderAck = {\n\t[\"k3j9x0q2m7ab\"] = 3,\n}\nHopHopQuestRecorderShare = true\nHopHopQuestRecorderExplore = false\n");
 		assert_eq!(read_flags(&dir), off);
 		write_flags(&dir, Flags { share: None, explore: Some(true) }).unwrap();
 		assert_eq!(read_flags(&dir), Flags { share: None, explore: Some(true) });

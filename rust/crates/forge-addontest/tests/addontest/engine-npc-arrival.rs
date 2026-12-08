@@ -21,12 +21,12 @@ w.moveTo(1420, 50, 30)
 // The NPC's point (50, 50), the route's pick among his records; their spot's middle 15 yd east of it (x 50.5),
 // radius 19, three records. The kill's spot is the same: its mobs are found anywhere in it.
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({ id = "test/npc", pack = "test", title = "NPC", category = "Leveling", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/npc", pack = "test", title = "NPC", category = "Leveling", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = { { t = "accept", quest = 783, title = "A Threat Within", npc = 197, npcName = "Marshal McBride", map = 1420, x = 50, y = 50,
 		spotsPacked = "50.5,50,,19,3" } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/kill", pack = "test", title = "Kill", category = "Leveling", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/kill", pack = "test", title = "Kill", category = "Leveling", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = { { t = "kill", target = "Mindless Zombie", npc = 1501, npcName = "Mindless Zombie", count = 8, map = 1420, x = 50, y = 50,
 		spotsPacked = "50.5,50,,19,3" } } },
 	{ goals = { { t = "level", level = 60 } } },
@@ -35,7 +35,7 @@ Polestar.RegisterGuide({ id = "test/kill", pack = "test", title = "Kill", catego
 
 // The client's UnitPosition: a height of exactly 0, as Forever's.
 const HELPERS: &str = r#"
-E, Nav, w = Polestar.Engine, Polestar.Nav, stub.world
+E, Nav, w = HopHopQuest.Engine, HopHopQuest.Nav, stub.world
 function UnitPosition(unit)
 	if unit ~= "player" then return nil end
 	local c, pos = C_Map.GetWorldPosFromMapPos(w.map, CreateVector2D(w.x / 100, w.y / 100))
@@ -57,7 +57,7 @@ fn run(guide: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
 		script: [TEST_PACK, TEST_SOURCE, GUIDES, HELPERS, "stub.login()", &format!(r#"E.SetGuide("{guide}"); stub.advance(0.5)"#), script].join("\n"),
 		..Default::default()
 	})

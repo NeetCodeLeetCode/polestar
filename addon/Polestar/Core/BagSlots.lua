@@ -1,4 +1,4 @@
--- Polestar.BagSlots: the one owner of bag slot hooks and addon registration,
+-- HopHopQuest.BagSlots: the one owner of bag slot hooks and addon registration,
 -- so modules paint their marks instead of each hooking the same bags.
 -- Contract: docs/ARCHITECTURE.md, "Core services: Data, Hooks, Search".
 --
@@ -128,7 +128,7 @@ local function registerEllesmere()
 	local B = _G.EUI_Bags
 	if not (type(B) == "table" and type(B.RegisterItemOverlayIcon) == "function") then return false end
 	ellesmere = true
-	B.RegisterItemOverlayIcon("Polestar", paintEllesmere)
+	B.RegisterItemOverlayIcon("HopHopQuest", paintEllesmere)
 	return true
 end
 

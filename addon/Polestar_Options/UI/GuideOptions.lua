@@ -5,7 +5,7 @@
 -- Part of the settings' addon: none of it is in memory before the settings
 -- open.
 
-local ns = Polestar
+local ns = HopHopQuest
 local L = ns.L
 
 if not ns.RegisterOptions then return end
@@ -22,25 +22,25 @@ if G and G.BindingRow then
 	local ORDER = 75
 	register({
 		page = PAGE, key = "gamepad", icon = "gamepad", order = ORDER,
-		subtitle = L["Play Polestar with a gamepad: its windows, its buttons and your bindings. The bindings take keys too."],
+		subtitle = L["Play HopHopQuest with a gamepad: its windows, its buttons and your bindings. The bindings take keys too."],
 		tab = NAV, section = L["Your gamepad"],
 		controls = {
 			{ kind = "dropdown", key = "gamepad.glyphs", label = L["Button names"],
-				help = L["The names and shapes Polestar shows for your gamepad's buttons. Automatic reads them off the gamepad."],
+				help = L["The names and shapes HopHopQuest shows for your gamepad's buttons. Automatic reads them off the gamepad."],
 				choices = {
 					{ value = "auto", label = L["Automatic"] },
 					{ value = "xbox", label = L["Xbox (A, B, X, Y)"] },
 					{ value = "playstation", label = L["PlayStation (shapes)"] },
 				} },
-			{ kind = "toggle", key = "gamepad.navigate", label = L["Navigate Polestar's windows"], search = "controller, gamepad, steam deck, console, joystick",
-				help = L["While a Polestar window is open, the D-pad moves through it, A selects, B closes, LB and RB change tabs, Y restores a default. Out of combat; the game gets every button back when the window closes."] },
+			{ kind = "toggle", key = "gamepad.navigate", label = L["Navigate HopHopQuest's windows"], search = "controller, gamepad, steam deck, console, joystick",
+				help = L["While a HopHopQuest window is open, the D-pad moves through it, A selects, B closes, LB and RB change tabs, Y restores a default. Out of combat; the game gets every button back when the window closes."] },
 			{ kind = "toggle", key = "gamepad.hints", label = L["Button hints"],
 				help = L["A bar under the window says what each button does, and B sits on the close button."] },
 			{ kind = "toggle", key = "gamepad.withMouse", label = L["Use with the keyboard and mouse"],
-				help = L["Off, Polestar uses the gamepad only with the game's gamepad interface (Options, Gamepad, Enable Gamepad UI). On, also with the keyboard and mouse interface, while the gamepad is turned on in the game's options and plugged in."] },
+				help = L["Off, HopHopQuest uses the gamepad only with the game's gamepad interface (Options, Gamepad, Enable Gamepad UI). On, also with the keyboard and mouse interface, while the gamepad is turned on in the game's options and plugged in."] },
 			-- Slash commands are off with the gamepad interface (Core/Init.lua): this box runs them (UI/CommandBox.lua).
 			{ kind = "button", icon = "chevron-right", button = L["Open"], label = L["Run a command"],
-				search = "command, commands, slash, slash commands, chat, chat box, type, typing, keyboard, /polestar, /ps, /way, controller, console",
+				search = "command, commands, slash, slash commands, chat, chat box, type, typing, keyboard, /hophopquest, /ps, /way, controller, console",
 				help = L["With the game's gamepad interface on, slash commands are off: the game blocks gamepad actions after any addon command typed in chat. This box runs the same commands, such as next, options or way 52 40, without the chat. It also opens from the minimap button's menu."],
 				onClick = function() ns.Fire("SHOW_COMMAND_BOX") end },
 		},
@@ -48,9 +48,9 @@ if G and G.BindingRow then
 
 	local SECTIONS = { guide = L["The guide"], windows = L["Windows"], buttons = L["Quest buttons"] }
 	local HELP = {
-		POLESTAR_FOCUS = L["The guide window holds the gamepad until B: the D-pad picks a line, A points the arrow there or uses the item, X shows its details, LB and RB change steps, Y minimizes the window. A window that opened by itself, such as a route choice, waits for this button before it takes the gamepad."],
-		["CLICK PolestarStepButton:LeftButton"] = L["Step action: NPC, quest item, mob or Hearthstone"],
-		["CLICK PolestarTravelButton:LeftButton"] = L["Use the route's Hearthstone or teleport"],
+		HOPHOPQUEST_FOCUS = L["The guide window holds the gamepad until B: the D-pad picks a line, A points the arrow there or uses the item, X shows its details, LB and RB change steps, Y minimizes the window. A window that opened by itself, such as a route choice, waits for this button before it takes the gamepad."],
+		["CLICK HopHopQuestStepButton:LeftButton"] = L["Step action: NPC, quest item, mob or Hearthstone"],
+		["CLICK HopHopQuestTravelButton:LeftButton"] = L["Use the route's Hearthstone or teleport"],
 	}
 	for _, a in ipairs(G.ACTIONS) do
 		register({
@@ -61,7 +61,7 @@ if G and G.BindingRow then
 end
 
 -- The journey's steps in the guide window (Guide > Arrow & routes > Routes),
--- with Polestar's own Nav loaded (its Nav.HandoffOption; a stand-in Nav
+-- with HopHopQuest's own Nav loaded (its Nav.HandoffOption; a stand-in Nav
 -- table has no rows to offer).
 local Nav, UI = ns.Nav, ns.UI
 if Nav and Nav.HandoffOption and UI and UI.JourneyPanel then
@@ -79,7 +79,7 @@ end
 if ns.QuestieTurnIns then
 	register({ page = L["Integrations"], section = "Questie", controls = {
 		{ kind = "toggle", key = "routePlan.questie", label = L["Show planned turn-ins in Questie"],
-			help = L["Completed quests in Questie's tracker show their Polestar turn-in step. Earlier, skipped and unplanned hand-ins are flagged."],
+			help = L["Completed quests in Questie's tracker show their HopHopQuest turn-in step. Earlier, skipped and unplanned hand-ins are flagged."],
 			needs = function() return ns.Compat.AddOnPresent("Questie") end },
 	} })
 end

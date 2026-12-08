@@ -1,4 +1,4 @@
-//! The route choice window (addon/Polestar/UI/RouteChoice.lua) against the real Core + Theme + UI manifests and
+//! The route choice window (addon/HopHopQuest/UI/RouteChoice.lua) against the real Core + Theme + UI manifests and
 //! the fake Engine of tests/lua/stub_ui.lua, given the choice data Engine.GetRouteChoice returns.
 
 use forge_addontest::{emitted, is_match, text, Addon, RunAddon};
@@ -11,7 +11,7 @@ const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 // and whose other, the experimental Riverglades in a zone Forever added, comes back to it (Badlands). A test
 // changes CHOICES before it fires; PENDING is the choice the guide window is waiting on.
 const CHOICE: &str = r#"
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 CHOSEN = nil
 PENDING = "tirisfal"
 local function copy(t)
@@ -45,7 +45,7 @@ CHOICES = {
 E.GetRouteChoice = function(id) return copy(CHOICES[id]) end
 E.ChooseRoute = function(from, to) CHOSEN = from .. ">" .. to; return true end
 E.PendingRouteChoice = function() return PENDING end
-RC = Polestar.UI.RouteChoice
+RC = HopHopQuest.UI.RouteChoice
 function cardFor(id)
 	for _, f in ipairs(stub.frames) do if f.psId == id and f:IsShown() and rawget(f, "Facts") then return f end end
 end
@@ -59,19 +59,19 @@ function plain(s) return (tostring(s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub(
 function shownBullets(list) local n = 0 for _, l in ipairs(list) do if l.Text:IsShown() then n = n + 1 end end return n end
 local function bytes(r, g, b) return { math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5) } end
 function colorOf(fs) return bytes(fs:GetTextColor()) end
-function tokenOf(name) return bytes(Polestar.Theme.Color(name)) end
+function tokenOf(name) return bytes(HopHopQuest.Theme.Color(name)) end
 "#;
 
 fn run(script: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", &FILES)], script: ["uistub.install()", "stub.login()", CHOICE, script].join("\n"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", &FILES)], script: ["uistub.install()", "stub.login()", CHOICE, script].join("\n"), ..Default::default() })
 		.remove(0)
 }
 
 #[test]
 fn route_choice_opens_one_card_per_zone_its_rows_at_one_height_across_cards_3_pros_and_1_con_the_recommended_one_leads() {
 	let out = run(r#"
-		Polestar.Fire("ROUTE_CHOICE", "tirisfal")
-		local F = PolestarRouteChoice
+		HopHopQuest.Fire("ROUTE_CHOICE", "tirisfal")
+		local F = HopHopQuestRouteChoice
 		local s, b = cardFor("silverpine"), cardFor("barrens")
 		local function y(region) local _, _, _, _, py = region:GetPoint(1) return py end
 		stub.RunScript(b, "OnEnter")
@@ -80,7 +80,7 @@ fn route_choice_opens_one_card_per_zone_its_rows_at_one_height_across_cards_3_pr
 			shown = F:IsShown(), subtitle = F.Subtitle:GetText(),
 			names = { s.Name:GetText(), b.Name:GetText() },
 			facts = { plain(s.Facts:GetText()), plain(b.Facts:GetText()) },
-			trip = s.Facts:GetText(), textHex = Polestar.Theme.Hex("text"),
+			trip = s.Facts:GetText(), textHex = HopHopQuest.Theme.Hex("text"),
 			factsY = { y(s.Facts), y(b.Facts) }, pitchY = { y(s.Pitch), y(b.Pitch) }, ruleY = { y(s.Rule), y(b.Rule) },
 			prosY = { y(s.Pros[1].Text), y(b.Pros[1].Text) }, consY = { y(s.Cons[1].Text), y(b.Cons[1].Text) },
 			chips = { shownChips(s), #shownChips(b) },
@@ -122,8 +122,8 @@ fn a_long_pro_stays_on_one_line_the_cards_stay_aligned_and_a_window_taller_than_
 	let out = run(r#"
 		local long = "One zone and one hub, Farholde Keep with its flight path and inn, in place of Desolace's south loop"
 		CHOICES.badlands.options[2].pros = { long, "Short" }
-		Polestar.Fire("ROUTE_CHOICE", "badlands")
-		local F = PolestarRouteChoice
+		HopHopQuest.Fire("ROUTE_CHOICE", "badlands")
+		local F = HopHopQuestRouteChoice
 		local s, r = cardFor("stv"), cardFor("riverglades")
 		local function y(region) local _, _, _, _, py = region:GetPoint(1) return py end
 		local p1 = r.Pros[1].Text
@@ -134,7 +134,7 @@ fn a_long_pro_stays_on_one_line_the_cards_stay_aligned_and_a_window_taller_than_
 		}
 		RC.Hide()
 		UIParent.height = 600
-		Polestar.Fire("ROUTE_CHOICE", "badlands")
+		HopHopQuest.Fire("ROUTE_CHOICE", "badlands")
 		out.small = { scale = F:GetScale(), fits = F:GetHeight() * F:GetScale() <= 600 - 32 + 0.01 }
 		UIParent.height = 1080
 		emit(out)"#);
@@ -153,21 +153,21 @@ fn a_long_pro_stays_on_one_line_the_cards_stay_aligned_and_a_window_taller_than_
 fn the_header_says_where_the_routes_meet_again_or_which_route_comes_back_to_another_else_asks_where_to_level_next() {
 	let out = run(r#"
 		local out = {}
-		Polestar.Fire("ROUTE_CHOICE", "tirisfal")
-		out.two = PolestarRouteChoice.Subtitle:GetText()
+		HopHopQuest.Fire("ROUTE_CHOICE", "tirisfal")
+		out.two = HopHopQuestRouteChoice.Subtitle:GetText()
 		PENDING = "winterspring"
-		Polestar.Fire("ROUTE_CHOICE", "winterspring")
-		out.three = PolestarRouteChoice.Subtitle:GetText()
+		HopHopQuest.Fire("ROUTE_CHOICE", "winterspring")
+		out.three = HopHopQuestRouteChoice.Subtitle:GetText()
 		PENDING = "badlands"
-		Polestar.Fire("ROUTE_CHOICE", "badlands")
-		out.back = PolestarRouteChoice.Subtitle:GetText()
+		HopHopQuest.Fire("ROUTE_CHOICE", "badlands")
+		out.back = HopHopQuestRouteChoice.Subtitle:GetText()
 		CHOICES.badlands.options[2].thenId = "ungoro"
-		Polestar.Fire("ROUTE_CHOICE", "badlands")
-		out.own = PolestarRouteChoice.Subtitle:GetText()
-		-- Opened again from /polestar path while the guide window waits on another choice: no "You finished".
+		HopHopQuest.Fire("ROUTE_CHOICE", "badlands")
+		out.own = HopHopQuestRouteChoice.Subtitle:GetText()
+		-- Opened again from /hophopquest path while the guide window waits on another choice: no "You finished".
 		PENDING = "tirisfal"
 		RC.Show("badlands")
-		out.again = PolestarRouteChoice.Subtitle:GetText()
+		out.again = HopHopQuestRouteChoice.Subtitle:GetText()
 		emit(out)"#);
 	assert_eq!(
 		out,
@@ -185,7 +185,7 @@ fn the_header_says_where_the_routes_meet_again_or_which_route_comes_back_to_anot
 fn the_chips_say_recommended_or_experimental_and_new_in_forever_every_button_says_level_in_the_open_route_keeps() {
 	let out = run(r#"
 		PENDING = "badlands"
-		Polestar.Fire("ROUTE_CHOICE", "badlands")
+		HopHopQuest.Fire("ROUTE_CHOICE", "badlands")
 		local s, r = cardFor("stv"), cardFor("riverglades")
 		local function card(c)
 			return { chips = shownChips(c), chipColor = colorOf(c.Chips[1].Text), go = c.Go.Label:GetText(),
@@ -200,7 +200,7 @@ fn the_chips_say_recommended_or_experimental_and_new_in_forever_every_button_say
 		-- cards keep one height and their buttons one line.
 		CHOICES.badlands.options[1].open = true
 		CHOICES.badlands.options[1].pros, CHOICES.badlands.options[1].cons = nil, nil
-		Polestar.Fire("ROUTE_CHOICE", "badlands")
+		HopHopQuest.Fire("ROUTE_CHOICE", "badlands")
 		s, r = cardFor("stv"), cardFor("riverglades")
 		out.lone = { sameHeight = s:GetHeight() == r:GetHeight(), goY = { select(5, s.Go:GetPoint(1)), select(5, r.Go:GetPoint(1)) },
 			rules = { s.Rule:IsShown(), r.Rule:IsShown() } }
@@ -231,20 +231,20 @@ fn the_chips_say_recommended_or_experimental_and_new_in_forever_every_button_say
 fn the_forever_mark_follows_the_name_of_a_zone_forever_added_and_the_new_in_forever_setting() {
 	let out = run(r#"
 		PENDING = "badlands"
-		Polestar.Fire("ROUTE_CHOICE", "badlands")
+		HopHopQuest.Fire("ROUTE_CHOICE", "badlands")
 		local s, r = cardFor("stv"), cardFor("riverglades")
 		local m = r.Mark
 		local point, rel, relPoint, x = m:GetPoint(1)
 		local out = { shown = { r.Mark:IsShown(), s.Mark:IsShown() }, after = rel == r.Name and point == "LEFT" and relPoint == "RIGHT" and x > 0,
 			onArt = m:GetParent() == r.Art.Over, tex = m:GetTexture(), nameCut = r.Name:IsTruncated() }
 		-- The setting that shows the mark beside quests, changed while the window is open.
-		Polestar.Set("ui.newInForever", false)
+		HopHopQuest.Set("ui.newInForever", false)
 		out.off = { mark = r.Mark:IsShown(), chips = shownChips(r) }
-		Polestar.Set("ui.newInForever", true)
+		HopHopQuest.Set("ui.newInForever", true)
 		out.on = { mark = r.Mark:IsShown(), chips = shownChips(r) }
 		-- A name too long for the painting is cut; the mark stays on it, right after.
 		CHOICES.badlands.options[2].zoneName = "The Shimmering Riverglades of the Southern Badlands"
-		Polestar.Fire("ROUTE_CHOICE", "badlands")
+		HopHopQuest.Fire("ROUTE_CHOICE", "badlands")
 		r = cardFor("riverglades")
 		out.long = { cut = r.Name:IsTruncated(), fits = r.Name:GetWidth() + 8 + r.Mark:GetWidth() <= r.Art:GetWidth() - 16 + 0.01 }
 		emit(out)"#);
@@ -264,14 +264,14 @@ fn the_card_shows_the_authors_con_its_tooltip_every_con_a_detour_first_and_the_g
 		CHOICES.badlands.options[2].detour = "Desolace"
 		CHOICES.badlands.options[2].cons = { "New guide", "Long" }
 		PENDING = "badlands"
-		Polestar.Fire("ROUTE_CHOICE", "badlands")
+		HopHopQuest.Fire("ROUTE_CHOICE", "badlands")
 		local r = cardFor("riverglades")
 		stub.RunScript(r, "OnEnter")
 		local out = { con = r.Cons[1].Text:GetText(), consShown = shownBullets(r.Cons), tip = GameTooltip.lines }
 		-- Routes that meet again: the header says where, no tooltip repeats it.
 		PENDING = "tirisfal"
 		CHOICES.tirisfal.options[2].thenGuideTitle = "Stonetalon Mountains"
-		Polestar.Fire("ROUTE_CHOICE", "tirisfal")
+		HopHopQuest.Fire("ROUTE_CHOICE", "tirisfal")
 		stub.RunScript(cardFor("barrens"), "OnEnter")
 		out.joinedTip = GameTooltip.lines
 		emit(out)"#);
@@ -295,7 +295,7 @@ fn the_facts_say_right_here_or_far_away_and_leave_out_what_is_not_known() {
 		o[1].seconds, o[2].seconds = 30, 6000
 		o[2].quests = nil
 		PENDING = "badlands"
-		Polestar.Fire("ROUTE_CHOICE", "badlands")
+		HopHopQuest.Fire("ROUTE_CHOICE", "badlands")
 		local s, r = cardFor("stv"), cardFor("riverglades")
 		stub.RunScript(r, "OnEnter")
 		emit({ stv = plain(s.Facts:GetText()), riverglades = plain(r.Facts:GetText()), tip = GameTooltip.lines[2] })"#);
@@ -307,13 +307,13 @@ fn the_facts_say_right_here_or_far_away_and_leave_out_what_is_not_known() {
 #[test]
 fn choosing_a_card_calls_engine_chooseroute_and_closes_decide_later_only_closes() {
 	let out = run(r#"
-		Polestar.Fire("ROUTE_CHOICE", "tirisfal")
+		HopHopQuest.Fire("ROUTE_CHOICE", "tirisfal")
 		stub.RunScript(cardFor("barrens").Go, "OnClick", "LeftButton")
-		local r = { chosen = CHOSEN, shown = PolestarRouteChoice:IsShown() }
+		local r = { chosen = CHOSEN, shown = HopHopQuestRouteChoice:IsShown() }
 		CHOSEN = nil
-		Polestar.Fire("ROUTE_CHOICE", "tirisfal")
-		stub.RunScript(PolestarRouteChoice.Later, "OnClick", "LeftButton")
-		r.later = { chosen = CHOSEN, shown = PolestarRouteChoice:IsShown() }
+		HopHopQuest.Fire("ROUTE_CHOICE", "tirisfal")
+		stub.RunScript(HopHopQuestRouteChoice.Later, "OnClick", "LeftButton")
+		r.later = { chosen = CHOSEN, shown = HopHopQuestRouteChoice:IsShown() }
 		emit(r)"#);
 	assert_eq!(out, json!({ "chosen": "tirisfal>barrens", "shown": false, "later": { "shown": false } }));
 }
@@ -322,15 +322,15 @@ fn choosing_a_card_calls_engine_chooseroute_and_closes_decide_later_only_closes(
 fn in_combat_the_window_waits_for_the_fight_to_end_the_checkbox_sets_behavior_routechoice() {
 	let out = run(r#"
 		stub.inCombat = true
-		Polestar.Fire("ROUTE_CHOICE", "tirisfal")
-		local r = { during = PolestarRouteChoice ~= nil and PolestarRouteChoice:IsShown() or false }
+		HopHopQuest.Fire("ROUTE_CHOICE", "tirisfal")
+		local r = { during = HopHopQuestRouteChoice ~= nil and HopHopQuestRouteChoice:IsShown() or false }
 		stub.inCombat = false
 		stub.fire("PLAYER_REGEN_ENABLED")
-		r.after = PolestarRouteChoice:IsShown()
-		local box = PolestarRouteChoice.Always
+		r.after = HopHopQuestRouteChoice:IsShown()
+		local box = HopHopQuestRouteChoice.Always
 		box:SetChecked(true)
 		stub.RunScript(box, "OnClick", "LeftButton")
-		r.setting = Polestar.Get("behavior.routeChoice")
+		r.setting = HopHopQuest.Get("behavior.routeChoice")
 		r.unknown = RC.Show("elsewhere")
 		emit(r)"#);
 	assert_eq!(out, json!({ "during": false, "after": true, "setting": "recommended", "unknown": false }));
@@ -350,8 +350,8 @@ fn each_card_shows_its_zone_painting_from_the_client_framed_on_the_route_start_u
 			for i = 1, 12 do t[i] = 100000 + i end
 			return t
 		end
-		local real = Polestar.Engine.GetRouteChoice
-		Polestar.Engine.GetRouteChoice = function(id)
+		local real = HopHopQuest.Engine.GetRouteChoice
+		HopHopQuest.Engine.GetRouteChoice = function(id)
 			local c = real(id)
 			if c then
 				c.options[1].zone, c.options[1].focusX, c.options[1].focusY = 1421, 45, 42
@@ -359,7 +359,7 @@ fn each_card_shows_its_zone_painting_from_the_client_framed_on_the_route_start_u
 			end
 			return c
 		end
-		Polestar.Fire("ROUTE_CHOICE", "tirisfal")
+		HopHopQuest.Fire("ROUTE_CHOICE", "tirisfal")
 		local s, b = cardFor("silverpine"), cardFor("barrens")
 		local a = s.Art
 		local tiles = {}

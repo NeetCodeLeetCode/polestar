@@ -28,7 +28,7 @@
 -- its prerequisites done, not in the log, not blocked by race, class or faction) and its giver stands on a map.
 -- Its XP is the Codex reward for the character's level, as a percent of the level's bar. Its work is a flat
 -- Places.WORK_SECS: the Codex has no times. The trip is the planner's own estimate (ns.TravelCost).
--- Rules of the maintainer's Free mode (Polestar_FreeMode/Free.lua, a zone hint) are read, not changed.
+-- Rules of the maintainer's Free mode (HopHopQuest_FreeMode/Free.lua, a zone hint) are read, not changed.
 
 local ADDON, ns = ...
 local ipairs, pairs, pcall, tostring, min = ipairs, pairs, pcall, tostring, math.min

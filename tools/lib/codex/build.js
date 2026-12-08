@@ -50,7 +50,7 @@ const TABLES = [
 ];
 
 // curated: the cited reputation gate table (data/codex/repgates.json);
-// guides: Polestar's own curated guides (a collectible's `rep` before its
+// guides: HopHopQuest's own curated guides (a collectible's `rep` before its
 // `buy`). A gate from the client beats the table, the table a guide's.
 const RANK = { recordings: 0, client: 1, curated: 2, guides: 3, questie: 4, rarescanner: 4, dungeons: 4, journal: 4, forever: 4, pfquest: 5, atlasloot: 5, web: 6 };
 const RANK_UNKNOWN = 7;
@@ -1044,7 +1044,7 @@ function mergeCodex(inputs) {
 	// its summon spell is flagged hidden until known (Mount.Flags 0x40: the
 	// client keeps it only for those who already have it; Black Stallion,
 	// still sold, is not flagged), or, in a --local-extras build, when
-	// AtlasLoot's collection lists do not name it. Polestar's own curated
+	// AtlasLoot's collection lists do not name it. HopHopQuest's own curated
 	// guides (`collects`) name collectibles the game hands out: never retired.
 	// Forever-only rows (Questie without pfQuest) are trusted. Companions have
 	// no such client flag, so a release build retires none.
@@ -1416,12 +1416,12 @@ function luaString(s) {
 // files: absolute pack files in TOC order -> { rawKB, decodedKB }
 function measureMemory(files) {
 	const { findLua } = require('../lua');
-	const codexLua = path.join(ROOT, 'addon', 'Polestar', 'Lookup', 'Codex.lua');
+	const codexLua = path.join(ROOT, 'addon', 'HopHopQuest', 'Lookup', 'Codex.lua');
 	const program = `
 local ns = {}
-Polestar = ns
+HopHopQuest = ns
 function ns.RegisterMapFrames() end
-loadfile(${luaString(codexLua)})("Polestar", ns)
+loadfile(${luaString(codexLua)})("HopHopQuest", ns)
 local C = ns.Codex
 collectgarbage("collect"); collectgarbage("collect")
 local base = collectgarbage("count")
@@ -1440,7 +1440,7 @@ collectgarbage("collect"); collectgarbage("collect")
 local decoded = collectgarbage("count") - base
 io.write(string.format("%.1f %.1f %d %.1f\\n", raw, decoded, #keep, loadMs))
 `;
-	const file = path.join(os.tmpdir(), `polestar-codex-mem-${process.pid}.lua`);
+	const file = path.join(os.tmpdir(), `hophopquest-codex-mem-${process.pid}.lua`);
 	fs.writeFileSync(file, program);
 	try {
 		const r = spawnSync(findLua(), [file], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
@@ -1508,13 +1508,13 @@ function sourcesMeta(inputs) {
 		if (n || listed) out.push({ name: `The web quest database's Forever pages: NPC and object pages, item tooltips${listed ? ', NPC list levels' : ''}`, version: `${n} entities${listed ? `, ${listed} listed NPCs` : ''}; cache data/sources/web/codex`, licence: 'Public web pages; facts only (levels, classification, positions, drop counts, requirements)' });
 	}
 	const ne = Object.keys(inputs.entranceTable || {}).length;
-	if (ne && !inputs.atlasloot) out.push({ name: 'Curated instance entrances (data/codex/entrances.json): QuestieDB Forever dungeon table, warcraft.wiki.gg, the web quest database (Forever pages), Polestar Recorder sessions', version: `${ne} entrances`, licence: 'Facts only (coordinates), each entry with its source' });
+	if (ne && !inputs.atlasloot) out.push({ name: 'Curated instance entrances (data/codex/entrances.json): QuestieDB Forever dungeon table, warcraft.wiki.gg, the web quest database (Forever pages), HopHopQuest Recorder sessions', version: `${ne} entrances`, licence: 'Facts only (coordinates), each entry with its source' });
 	const nr = Object.keys(inputs.repTable || {}).length;
 	if (nr) out.push({ name: "Curated reputation gates (data/codex/repgates.json): warcraft.wiki.gg, the web quest database's Classic reputation guides, QuestieDB", version: `${nr} items`, licence: 'Facts only (standings), each row with its source' });
 	const na = (inputs.attunementTable || require('./attunements').loadAttunementTable()).attunements.length;
 	if (na) out.push({ name: 'Curated attunement goals (data/codex/attunements.json): the web quest database (Forever pages), warcraft.wiki.gg', version: `${na} attunements`, licence: 'Facts only (quest and item ids), each entry with its sources' });
 	const nj = (inputs.journalQuests || require('./journal').loadJournalQuests()).length;
-	if (nj) out.push({ name: 'Curated Dungeons journal quests (data/codex/journal-quests.json): the web quest database (Forever pages), Polestar Recorder sessions', version: `${nj} quests`, licence: 'Facts only (quest ids and instances), each row with its source' });
+	if (nj) out.push({ name: 'Curated Dungeons journal quests (data/codex/journal-quests.json): the web quest database (Forever pages), HopHopQuest Recorder sessions', version: `${nj} quests`, licence: 'Facts only (quest ids and instances), each row with its source' });
 	if (inputs.client) out.push({ name: 'World of Warcraft: Forever client tables via wago.tools', version: inputs.client.build, licence: 'Blizzard Entertainment game data, facts only' });
 	if (inputs.client && inputs.client.eraBuild) out.push({ name: 'World of Warcraft Classic Era client item tables via wago.tools (items missing from the Forever tables)', version: inputs.client.eraBuild, licence: 'Blizzard Entertainment game data, facts only' });
 	return out;

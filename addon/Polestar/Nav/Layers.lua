@@ -1,4 +1,4 @@
--- Nav's own pins, drawn through Polestar.Pins:
+-- Nav's own pins, drawn through HopHopQuest.Pins:
 --   nav.target  the point being guided to (world map + minimap, clamped to the rim); an
 --               area target that is not a guide goal's also shows its area as a soft disc
 --   nav.route   where the travel route changes mode: flight masters, docks, the inn (world map)
@@ -262,7 +262,7 @@ end
 
 -- Spawn regions: the places a goal's mobs or objects spawn (compiled
 -- `spots`: centres with the radius that covers their spawns) grouped into
--- regions by Polestar.Regions (Nav/Regions.lua). Built once per goal (the
+-- regions by HopHopQuest.Regions (Nav/Regions.lua). Built once per goal (the
 -- compiled guide never changes):
 -- regions = { { c, wx, wy (its centre), hull = { wx1, wy1, ... }, members, n (spawns), alt (only
 -- places the arrow does not pick by itself) }, ... }, nil without spots or a map frame.
@@ -667,7 +667,7 @@ ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
 	-- A full update through Layers.Update (what other code wraps and counts); a "state" one without the markers.
 	if pendingCombatUpdate == true then Layers.Update() elseif pendingCombatUpdate then update(false) end
 end)
-ns.On("POLESTAR_PAUSED", Layers.Update)
+ns.On("HOPHOPQUEST_PAUSED", Layers.Update)
 ns.On("SETTING_CHANGED", function(path)
 	if path == "pause.map" or path == "pause" or path == "fork.minimapGoalAreas" then Layers.Update()
 	elseif (path == "ui.shown" or path == "ui") and ns.Get("nav.hidePinsWithGuide") then Layers.Update() end

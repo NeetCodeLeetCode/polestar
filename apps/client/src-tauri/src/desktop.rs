@@ -1,23 +1,23 @@
 //! Linux desktop integration for the AppImage. On Wayland the taskbar finds a
 //! window's icon through the desktop entry named after its app id
-//! (`polestar-client`, the binary's name); an AppImage that was only
+//! (`hophopquest-client`, the binary's name); an AppImage that was only
 //! downloaded has none, so the taskbar shows the compositor's generic icon.
 //! Run from an AppImage, the client writes its own entry and icon into the
 //! user's data folder, and keeps the entry pointing at wherever the AppImage
 //! now lives. Entries it did not write are never touched.
 //!
-//! The entry also handles `polestar://` links (polestar.guide's "Install with
-//! Polestar Client"): it lists `x-scheme-handler/polestar`, and the client
+//! The entry also handles `hophopquest://` links (polestar.guide's "Install with
+//! Polestar Client"): it lists `x-scheme-handler/hophopquest`, and the client
 //! becomes that scheme's default in `mimeapps.list` unless the player already
 //! picked another program for it.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const APP_ID: &str = "polestar-client";
+const APP_ID: &str = "hophopquest-client";
 const MARK: &str = "X-Polestar-Client-AppImage=true";
 const ICON: &[u8] = include_bytes!("../icons/128x128@2x.png");
-const SCHEME: &str = "x-scheme-handler/polestar";
+const SCHEME: &str = "x-scheme-handler/hophopquest";
 const DEFAULTS: &str = "[Default Applications]";
 
 pub fn integrate() {
@@ -27,7 +27,7 @@ pub fn integrate() {
 		Ok(true) => {
 			if let Some(config) = xdg_dir("XDG_CONFIG_HOME", ".config") {
 				if let Err(e) = claim_scheme(&config) {
-					eprintln!("could not make Polestar Client open polestar:// links: {e}");
+					eprintln!("could not make Polestar Client open hophopquest:// links: {e}");
 				}
 			}
 		}
@@ -99,11 +99,11 @@ fn desktop_entry(appimage: &Path, icon: &Path) -> Option<String> {
 	};
 	let icon = icon.replace('\\', "\\\\");
 	Some(format!(
-		"[Desktop Entry]\nType=Application\nName=Polestar Client\nComment=Installs Polestar's addons and shares your Polestar Recorder data\nExec={exec} %u\nIcon={icon}\nStartupWMClass={APP_ID}\nCategories=Game;Utility;\nMimeType={SCHEME};\nTerminal=false\n{MARK}\n"
+		"[Desktop Entry]\nType=Application\nName=Polestar Client\nComment=Installs HopHopQuest's addons and shares your HopHopQuest Recorder data\nExec={exec} %u\nIcon={icon}\nStartupWMClass={APP_ID}\nCategories=Game;Utility;\nMimeType={SCHEME};\nTerminal=false\n{MARK}\n"
 	))
 }
 
-/// Makes the entry the default for `polestar://` in `mimeapps.list`, unless a default is set
+/// Makes the entry the default for `hophopquest://` in `mimeapps.list`, unless a default is set
 /// already (ours, or one the player chose).
 fn claim_scheme(config: &Path) -> std::io::Result<()> {
 	let path = config.join("mimeapps.list");
@@ -154,18 +154,18 @@ mod tests {
 
 	#[test]
 	fn writes_its_entry_and_follows_the_appimage() {
-		let data = std::env::temp_dir().join(format!("polestar-desktop-{}", std::process::id()));
+		let data = std::env::temp_dir().join(format!("hophopquest-desktop-{}", std::process::id()));
 		let _ = fs::remove_dir_all(&data);
 		assert!(write(&data, Path::new("/home/p/Apps/Polestar Client.AppImage")).unwrap());
-		let entry = data.join("applications/polestar-client.desktop");
+		let entry = data.join("applications/hophopquest-client.desktop");
 		let text = fs::read_to_string(&entry).unwrap();
 		assert!(text.contains("Exec=\"/home/p/Apps/Polestar Client.AppImage\" %u"));
-		assert!(text.contains("MimeType=x-scheme-handler/polestar;"));
-		assert!(text.contains(&format!("Icon={}", data.join("icons/hicolor/256x256/apps/polestar-client.png").display())));
-		write(&data, Path::new("/opt/apps/Polestar-0.2.AppImage")).unwrap();
-		assert!(fs::read_to_string(&entry).unwrap().contains("Exec=/opt/apps/Polestar-0.2.AppImage %u"));
-		write(&data, Path::new("/opt/$odd/Polestar.AppImage")).unwrap();
-		assert!(fs::read_to_string(&entry).unwrap().contains("Exec=\"/opt/\\\\$odd/Polestar.AppImage\" %u"));
+		assert!(text.contains("MimeType=x-scheme-handler/hophopquest;"));
+		assert!(text.contains(&format!("Icon={}", data.join("icons/hicolor/256x256/apps/hophopquest-client.png").display())));
+		write(&data, Path::new("/opt/apps/HopHopQuest-0.2.AppImage")).unwrap();
+		assert!(fs::read_to_string(&entry).unwrap().contains("Exec=/opt/apps/HopHopQuest-0.2.AppImage %u"));
+		write(&data, Path::new("/opt/$odd/HopHopQuest.AppImage")).unwrap();
+		assert!(fs::read_to_string(&entry).unwrap().contains("Exec=\"/opt/\\\\$odd/HopHopQuest.AppImage\" %u"));
 		write(&data, Path::new("/opt/a\\b 100%/P.AppImage")).unwrap();
 		assert!(fs::read_to_string(&entry).unwrap().contains("Exec=\"/opt/a\\\\\\\\b 100%%/P.AppImage\" %u"));
 		// A line break in the path would add keys: nothing is written.
@@ -181,7 +181,7 @@ mod tests {
 
 	#[test]
 	fn claims_the_scheme_only_when_nobody_has() {
-		let ours = "x-scheme-handler/polestar=polestar-client.desktop;";
+		let ours = "x-scheme-handler/hophopquest=hophopquest-client.desktop;";
 		assert_eq!(with_default("").unwrap(), format!("[Default Applications]\n{ours}\n"));
 		assert_eq!(
 			with_default("[Added Associations]\ntext/plain=kate.desktop;\n").unwrap(),
@@ -191,7 +191,7 @@ mod tests {
 			with_default("[Default Applications]\ntext/html=firefox.desktop;\n[Added Associations]\nx=y\n").unwrap(),
 			format!("[Default Applications]\ntext/html=firefox.desktop;\n{ours}\n[Added Associations]\nx=y\n")
 		);
-		assert_eq!(with_default("[Default Applications]\nx-scheme-handler/polestar=other.desktop;\n"), None);
+		assert_eq!(with_default("[Default Applications]\nx-scheme-handler/hophopquest=other.desktop;\n"), None);
 		assert_eq!(with_default(&format!("[Default Applications]\n{ours}\n")), None);
 	}
 }

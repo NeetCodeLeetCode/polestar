@@ -15,7 +15,7 @@ const { playtest } = require('../tools/lib/playtest');
 const { KB_FILE } = require('../tools/lib/playtest-honest');
 
 function fixture() {
-	const dir = tmpdir('polestar-playtest-kb-');
+	const dir = tmpdir('hophopquest-playtest-kb-');
 	fs.writeFileSync(path.join(dir, 'mage.guide'), [
 		'guide test/mage', 'title Mage fixture', 'faction Alliance', 'class Mage',
 		'race Human', 'levels 1-10', 'zone Elwynn Forest', 'step Kobolds',

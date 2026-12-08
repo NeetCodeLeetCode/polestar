@@ -44,7 +44,7 @@
 -- the materials of the profession guides and of the guides in the tabs (Materials.Tracked), never the whole bank;
 -- an item it does not hold reads what the client reports.
 --
--- Prices: what the searches made through Polestar's shopping list showed (Materials.NoteSearch), the cheapest
+-- Prices: what the searches made through HopHopQuest's shopping list showed (Materials.NoteSearch), the cheapest
 -- listings, so a count is priced for that many, kept per auction house (realm and faction; the faction alone while
 -- the client does not give the realm) for PRICE_DAYS; else Auctionator's when it is installed (its public API).
 -- Shown with their age; they decide nothing.
@@ -70,7 +70,7 @@ end)
 Materials.LOW, Materials.PAST, Materials.LONG = 2, 5, 45
 local PRICE_DAYS = 14
 local PRICE_ROWS = 40 -- listings kept per item, cheapest first: enough to price a bracket's cloth
-local CALLER = "Polestar" -- the caller id Auctionator's API asks for
+local CALLER = "HopHopQuest" -- the caller id Auctionator's API asks for
 
 ---------------------------------------------------------------------------
 -- State
@@ -644,14 +644,14 @@ end
 -- Searching. Materials.Search opens the game's own buy view of an item at the open Auction House (as a click on it
 -- in the game's browse list does) and fills in the count to buy once its listings are there; buying stays the
 -- game's Buy Now, the player's own click. What a search shows is kept as the item's prices (Materials.NoteSearch):
--- the searches Polestar opened and those the player makes for a tracked material.
+-- the searches HopHopQuest opened and those the player makes for a tracked material.
 -- In gamepad mode (ns.GamepadUI) the game's gamepad managers take taint from an addon that drives the Auction House
 -- window (its buy view, its quantity event), and the controller's own actions are then blocked (#3700). There the
 -- search is only the game's browse query for the item's name: the window fills its list from its own event, and
 -- the player picks the result and the count.
 -- The server throttles the Auction House's queries (C_AuctionHouse.IsThrottledMessageSystemReady and the
 -- AUCTION_HOUSE_THROTTLED_* events, which name no query): a query sent too soon is queued, and one queued behind
--- another is dropped. So one Polestar search is out at a time, sent only while the throttle is ready; a click
+-- another is dropped. So one HopHopQuest search is out at a time, sent only while the throttle is ready; a click
 -- meanwhile waits (the last one wins) and goes once the search is answered and the throttle ready again. A
 -- search dropped before it went out is sent again once; dropped again, its row says so (Materials.SearchFailed).
 -- One unanswered after SEARCH_TIMEOUT seconds is let go, so the Search buttons never stay locked. Only a click
@@ -789,7 +789,7 @@ local function answered(item)
 end
 
 -- A stackable's listings (COMMODITY_SEARCH_RESULTS_UPDATED): priced per unit, cheapest first; then the count to buy
--- of a search Polestar opened, through the window's own quantity event (its buy panel and its list both take it).
+-- of a search HopHopQuest opened, through the window's own quantity event (its buy panel and its list both take it).
 ns.RegisterEvent("COMMODITY_SEARCH_RESULTS_UPDATED", function(_, item)
 	item = Compat.Readable(item)
 	answered(item)

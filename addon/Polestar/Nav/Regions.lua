@@ -1,4 +1,4 @@
--- Polestar.Regions: spawn spots grouped into soft areas, shared by the guide's
+-- HopHopQuest.Regions: spawn spots grouped into soft areas, shared by the guide's
 -- spawn regions (Nav/Layers.lua) and the quest objective areas
 -- (Quests/Tracker.lua).
 --

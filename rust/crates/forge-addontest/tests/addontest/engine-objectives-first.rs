@@ -1,5 +1,5 @@
 //! A hand-in that is not ready never leads the arrow while a line of its quest-log entry is open (#3381;
-//! addon/Polestar/Core/Engine.lua, Own.objectiveAim). The guide's own goal for the line leads, wherever it stands
+//! addon/HopHopQuest/Core/Engine.lua, Own.objectiveAim). The guide's own goal for the line leads, wherever it stands
 //! (a step the player skipped, an optional goal, a later step than the hand-in); with no goal for the line in the
 //! guide, one built from the quest database does. Real Core manifest, stub world, the fixture quest database.
 
@@ -20,7 +20,7 @@ const TURNIN: &str = r#"{ t = "turnin", quest = 7, title = "Kobold Camp Cleanup"
 const LEVEL: &str = r#"{ t = "level", level = 6 }"#;
 
 fn guide(steps: &[String]) -> String {
-	format!(r#"Polestar.RegisterGuide({{ id = "test/ofirst", pack = "test", title = "OF", minLevel = 1, maxLevel = 6, steps = {{ {} }} }})"#, steps.join(",\n"))
+	format!(r#"HopHopQuest.RegisterGuide({{ id = "test/ofirst", pack = "test", title = "OF", minLevel = 1, maxLevel = 6, steps = {{ {} }} }})"#, steps.join(",\n"))
 }
 
 fn step(title: &str, goals: &[&str]) -> String {
@@ -33,7 +33,7 @@ fn three_steps(opt: &str) -> String {
 }
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 -- "<step>:<goal>:<verb>" of the goal the arrow leads to.
 function wp()
@@ -57,8 +57,8 @@ fn run_off(db: Option<&QuestDb>, g: &str, script: &str, fork: &str) -> Vec<Value
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_quests.lua"],
 		before: format!("{before}{WORLD}"),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), format!(r#"PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; PolestarCharDB = {{ schema = 1, guide = "test/ofirst" }}"#))],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), format!(r#"HopHopQuestDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; HopHopQuestCharDB = {{ schema = 1, guide = "test/ofirst" }}"#))],
 		script: [TEST_PACK, TEST_SOURCE, g, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})

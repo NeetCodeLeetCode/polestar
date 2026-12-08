@@ -3,7 +3,7 @@
 		"The public-text rule (CONTRIBUTING.md, \"Commits and pull requests\"): what is never written in the repository, commit messages, branch names or pull request titles and descriptions.",
 		"hashed: names kept as the SHA-256 of each lower-case alphanumeric token, so nothing here spells them (other guide products, private material). A phrase matches whole consecutive tokens: the game's \"rested XP\" is two tokens, not a product's name. `node tools/public-text.js --hash <phrase>` prints a phrase's entry.",
 		"rules: case-insensitive regular expressions. A \"tree\" rule holds for every tracked file (tests/wording.test.js) and every message; a \"prose\" rule for the guides (guides/, Forge's seed forge/seed/guides/, experimental/guides/), the fix records' own words (why, reason, note, tip, text, fact and source ref strings in data/route-fixes.json, data/guide-fixes.json, data/mechanics-public.json, data/places.json and forever-db/corrections/) and every message, since no guide or record has a plain use for its words; a \"message\" rule only for commit messages, branch names and pull request text, since the words have plain uses in code, data and the game's own terms a guide's tip may use.",
-		"allow: the credits the rules let through: `phrase` passes the named `rules` only in the files matching `files`; the same name stays a hit in guides, code comments, other files and every message. profession-credit: the profession routes' author's site (as every locale's credit line spells it), in the About page's credits, the locale files carrying them, the README and the changelog. node-source-credit: the node spawn points' MIT sources, named in THIRD_PARTY.md and the notice shipped beside the data (addon/Polestar/LICENSE-NODES.txt) only.",
+		"allow: the credits the rules let through: `phrase` passes the named `rules` only in the files matching `files`; the same name stays a hit in guides, code comments, other files and every message. profession-credit: the profession routes' author's site (as every locale's credit line spells it), in the About page's credits, the locale files carrying them, the README and the changelog. node-source-credit: the node spawn points' MIT sources, named in THIRD_PARTY.md and the notice shipped beside the data (addon/HopHopQuest/LICENSE-NODES.txt) only.",
 		"match and pass: examples each rule must and must not match (tests/wording.test.js, tests/public-text.test.js). This file is the only one the wording test does not read."
 	],
 	"hashed": [
@@ -126,8 +126,8 @@
 			"rules": ["site-name"],
 			"phrase": "WoW-Professions.com",
 			"files": [
-				"^addon/Polestar_[A-Za-z]+/Interface\\.lua$",
-				"^addon/Polestar_Options/UI/Options\\.lua$",
+				"^addon/HopHopQuest_[A-Za-z]+/Interface\\.lua$",
+				"^addon/HopHopQuest_Options/UI/Options\\.lua$",
 				"^README\\.md$",
 				"^CHANGELOG\\.md$",
 				"^changes/[^/]+\\.md$"
@@ -137,13 +137,13 @@
 			"id": "node-source-credit",
 			"rules": ["node-source-name"],
 			"phrase": "Forever Nodes",
-			"files": ["^THIRD_PARTY\\.md$", "^addon/Polestar/LICENSE-NODES\\.txt$"]
+			"files": ["^THIRD_PARTY\\.md$", "^addon/HopHopQuest/LICENSE-NODES\\.txt$"]
 		},
 		{
 			"id": "node-source-credit-2",
 			"rules": ["node-source-name"],
 			"phrase": "GatherLite",
-			"files": ["^THIRD_PARTY\\.md$", "^addon/Polestar/LICENSE-NODES\\.txt$"]
+			"files": ["^THIRD_PARTY\\.md$", "^addon/HopHopQuest/LICENSE-NODES\\.txt$"]
 		}
 	],
 	"rules": [
@@ -154,7 +154,7 @@
 			"match": [
 				"Import your existing guides here",
 				"converting paid guides is easy",
-				"Bring your paid guides into Polestar"
+				"Bring your paid guides into HopHopQuest"
 			],
 			"pass": [
 				"Guide packs are addons made by other players.",

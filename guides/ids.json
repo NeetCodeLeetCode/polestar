@@ -1,5 +1,5 @@
 {
-  "about": "Every guide id Polestar's own packs (guides/, experimental/) have shipped in a release or have now, derived from the release tags v0.1.0 to v0.4.3. An id never leaves this list: a saved tab can hold any of them. A guide renamed or taken out goes into retired.json (with \"to\", the guide it became, when there is one), and a new guide's id is added here (forge-guide's retired_ids test checks both, #3924).",
+  "about": "Every guide id HopHopQuest's own packs (guides/, experimental/) have shipped in a release or have now, derived from the release tags v0.1.0 to v0.4.3. An id never leaves this list: a saved tab can hold any of them. A guide renamed or taken out goes into retired.json (with \"to\", the guide it became, when there is one), and a new guide's id is added here (forge-guide's retired_ids test checks both, #3924).",
   "ids": [
     "forever/40-50/shendralas",
     "forever/50-60/mount-hyjal",
@@ -313,6 +313,6 @@
     "forever/reputation/warsong-gulch",
     "forever/reputation/wintersaber-trainers",
     "forever/reputation/zandalar-tribe",
-    "polestar-experimental/hyjal-1"
+    "hophopquest-experimental/hyjal-1"
   ]
 }

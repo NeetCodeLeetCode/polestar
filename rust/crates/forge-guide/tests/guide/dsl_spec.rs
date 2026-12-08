@@ -52,7 +52,7 @@ fn when_spec_holds_for_a_specialisation_known_or_picked() {
 }
 
 #[test]
-fn a_guide_with_a_spec_goal_or_predicate_is_written_in_format_12_read_by_polestar_0_4_4_and_later() {
+fn a_guide_with_a_spec_goal_or_predicate_is_written_in_format_12_read_by_hophopquest_0_4_4_and_later() {
 	assert_eq!((SPEC_FORMAT, needs(SPEC_FORMAT)), (12, Some("0.4.4")));
 	let spec = json!({ "k": "spec", "spell": 9788, "specs": [9787, 9788] });
 	assert_eq!(format_for(&guides(json!({ "steps": [{ "goals": [{ "t": "accept", "quest": 1 }] }] }))), FORMAT);

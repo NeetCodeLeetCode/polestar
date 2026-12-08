@@ -28,7 +28,7 @@ function luaFiles(dir) {
 
 test('no UI handler tail-calls an Engine mover, so the report reads its click', () => {
 	const found = [];
-	for (const file of luaFiles(path.join(ROOT, 'addon', 'Polestar', 'UI'))) {
+	for (const file of luaFiles(path.join(ROOT, 'addon', 'HopHopQuest', 'UI'))) {
 		fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
 			if (TAIL.test(line) && isTailCall(line) && !/^\s*--/.test(line)) found.push(`${path.relative(ROOT, file)}:${i + 1}`);
 		});

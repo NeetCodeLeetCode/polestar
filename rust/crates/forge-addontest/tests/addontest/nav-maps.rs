@@ -1,8 +1,8 @@
-//! addon/Polestar_Nav: Polestar's walking router (Routing/, started from Shortest Path Forever v1.16.0 by
-//! Cillian Berragan, GPL-3.0-or-later, and Polestar's since 2026-10-16) and Polestar's walking maps of Eastern
+//! addon/HopHopQuest_Nav: HopHopQuest's walking router (Routing/, started from Shortest Path Forever v1.16.0 by
+//! Cillian Berragan, GPL-3.0-or-later, and HopHopQuest's since 2026-10-16) and HopHopQuest's walking maps of Eastern
 //! Kingdoms, Kalimdor and Zephras Isle (maps format 3, `forge nav pack`). The maps match PACK.json, the router
 //! keeps his copyright and the GPL notice, and the addon loads and finds real walking routes on its own
-//! PolestarPathData. Checks from docs/NAV_QA.md name their row (C2, C6, C17, and the shared-tables hazard at
+//! HopHopQuestPathData. Checks from docs/NAV_QA.md name their row (C2, C6, C17, and the shared-tables hazard at
 //! its top). (Ported from tests/nav-maps.test.js.)
 
 use std::io::Read;
@@ -15,7 +15,7 @@ use regex::Regex;
 use serde_json::{json, Value};
 
 fn nav() -> PathBuf {
-	addons_dir().join("Polestar_Nav")
+	addons_dir().join("HopHopQuest_Nav")
 }
 fn read(p: &Path) -> String {
 	std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
@@ -35,8 +35,8 @@ fn run(script: &str, before: &str, addons: Vec<Addon>) -> Value {
 }
 
 #[test]
-fn the_walking_router_is_polestars_started_from_his_his_three_files_keep_his_copyright_and_the_gpl_notice() {
-	let header = "Polestar's walking router. Started from Shortest Path Forever v1.16.0 (b1ad5bd) by Cillian Berragan (GPL-3.0-or-later); modified for Polestar since 2026-10-16.";
+fn the_walking_router_is_hophopquests_started_from_his_his_three_files_keep_his_copyright_and_the_gpl_notice() {
+	let header = "HopHopQuest's walking router. Started from Shortest Path Forever v1.16.0 (b1ad5bd) by Cillian Berragan (GPL-3.0-or-later); modified for HopHopQuest since 2026-10-16.";
 	for name in ["PathGrid.lua", "Path.lua", "PathJobs.lua"] {
 		let text = read(&nav().join("Routing").join(name));
 		let lines: Vec<&str> = text.split('\n').collect();
@@ -47,15 +47,15 @@ fn the_walking_router_is_polestars_started_from_his_his_three_files_keep_his_cop
 			notice.contains("GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version."),
 			"{name}: the GPL notice"
 		);
-		assert!(!text.contains("ShortestPathForeverPathData"), "{name}: reads only PolestarPathData");
+		assert!(!text.contains("ShortestPathForeverPathData"), "{name}: reads only HopHopQuestPathData");
 	}
-	assert!(Regex::new(r"(?m)^-- Copyright \(c\) 2026 The Polestar authors\. GPL-3\.0-or-later").unwrap().is_match(&read(&nav().join("Routing/Costs.lua"))));
+	assert!(Regex::new(r"(?m)^-- Copyright \(c\) 2026 The HopHopQuest authors\. GPL-3\.0-or-later").unwrap().is_match(&read(&nav().join("Routing/Costs.lua"))));
 	let license = ws(&read(&nav().join("LICENSE")));
-	assert!(license.contains("Polestar's walking router started from Shortest Path Forever v1.16.0 by Cillian Berragan, with thanks; Polestar maintains it since 2026-10-16"));
+	assert!(license.contains("HopHopQuest's walking router started from Shortest Path Forever v1.16.0 by Cillian Berragan, with thanks; HopHopQuest maintains it since 2026-10-16"));
 	assert!(Regex::new(r"Routing/PathGrid\.lua, Routing/Path\.lua and Routing/PathJobs\.lua .*Copyright \(C\) 2026 Cillian Berragan").unwrap().is_match(&license));
 	for doc in [nav().join("CREDITS.md"), root().join("LICENSE"), root().join("THIRD_PARTY.md"), root().join("README.md")] {
 		assert!(
-			ws(&read(&doc)).contains("Polestar's walking router started from Shortest Path Forever v1.16.0 by Cillian Berragan, with thanks; Polestar maintains it since 2026-10-16"),
+			ws(&read(&doc)).contains("HopHopQuest's walking router started from Shortest Path Forever v1.16.0 by Cillian Berragan, with thanks; HopHopQuest maintains it since 2026-10-16"),
 			"{}",
 			doc.display()
 		);
@@ -73,7 +73,7 @@ fn nav_check_passes_on_the_committed_folder_and_nothing_of_his_maps_is_left() {
 fn the_walking_maps_pack_json_names_the_grid_the_cells_the_format_and_every_file_their_headers_name_the_command_the_grid_and_the_date() {
 	let p = pack_manifest();
 	let generator = p["generator"].as_str().unwrap();
-	assert!(["forge nav pack", "node tools/polestar.js nav pack"].contains(&generator), "{generator}");
+	assert!(["forge nav pack", "node tools/hophopquest.js nav pack"].contains(&generator), "{generator}");
 	assert_eq!(p["cells"], 128);
 	assert!(Regex::new(r"^\d{4}-\d\d-\d\d$").unwrap().is_match(p["date"].as_str().unwrap()));
 	let build = p["grid"]["build"].as_str().unwrap();
@@ -83,17 +83,17 @@ fn the_walking_maps_pack_json_names_the_grid_the_cells_the_format_and_every_file
 	let keys: Vec<String> = p["files"].as_object().unwrap().keys().cloned().collect();
 	let names: Vec<String> = keys.iter().filter_map(|r| r.strip_prefix("Nav/").map(str::to_string)).collect();
 	let ours = Regex::new(r"^Nav(0|1|2991)(_\d+)?\.lua$").unwrap();
-	// Each map's regions (tools/lib/nav/import-regions.js): one string each, in the map's part (Polestar_Nav for 2991).
+	// Each map's regions (tools/lib/nav/import-regions.js): one string each, in the map's part (HopHopQuest_Nav for 2991).
 	let region = Regex::new(r"^Region(0|1|2991)_(\d+)_(\d+)\.lua$").unwrap();
 	assert_eq!(names.iter().filter(|n| !ours.is_match(n) && !region.is_match(n)).collect::<Vec<_>>(), ["Chokepoints.lua"]);
-	assert!(names.iter().filter(|n| region.is_match(n)).all(|n| n.starts_with("Region2991_")), "only Zephras Isle's regions in Polestar_Nav");
+	assert!(names.iter().filter(|n| region.is_match(n)).all(|n| n.starts_with("Region2991_")), "only Zephras Isle's regions in HopHopQuest_Nav");
 	// Each continent's map parts ship in its part addon (load on demand), its metadata here.
 	for (map, part) in forge_nav::pack::PARTS {
 		let files: Vec<String> = keys.iter().filter_map(|r| r.strip_prefix(&format!("{part}/")).map(str::to_string)).collect();
 		assert!(files.len() > 10 && files.iter().all(|f| f.starts_with(&format!("Nav{map}_")) || f.starts_with(&format!("Region{map}_"))), "{part}: {files:?}");
-		assert!(names.contains(&format!("Nav{map}.lua")) && !names.iter().any(|n| n.starts_with(&format!("Nav{map}_"))), "map {map}: only its metadata in Polestar_Nav");
+		assert!(names.contains(&format!("Nav{map}.lua")) && !names.iter().any(|n| n.starts_with(&format!("Nav{map}_"))), "map {map}: only its metadata in HopHopQuest_Nav");
 		let toc = read(&addons_dir().join(part).join(format!("{part}.toc")));
-		assert!(toc.lines().any(|l| l == "## LoadOnDemand: 1") && toc.lines().any(|l| l == "## Dependencies: Polestar_Nav"), "{part}: loads on demand after Polestar_Nav");
+		assert!(toc.lines().any(|l| l == "## LoadOnDemand: 1") && toc.lines().any(|l| l == "## Dependencies: HopHopQuest_Nav"), "{part}: loads on demand after HopHopQuest_Nav");
 		assert_eq!(toc_entries(&addons_dir().join(part)).unwrap(), files, "{part}: its TOC loads its parts in order");
 		assert_eq!(p["maps"][map.to_string()]["part"], json!(part));
 	}
@@ -131,7 +131,7 @@ fn the_walking_maps_pack_json_names_the_grid_the_cells_the_format_and_every_file
 		assert!(text.lines().any(|l| l == "\tarea = {},") && text.lines().any(|l| l == "\tareaNames = {"), "map {map}: the area field packed, its rows named");
 		assert!(text.lines().any(|l| l == "\tarc = {},"), "map {map}: the jumps and drops packed");
 	}
-	assert!(meta.lines().any(|l| l == "-- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-10-15."), "his notice on one line");
+	assert!(meta.lines().any(|l| l == "-- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for HopHopQuest, 2026-10-15."), "his notice on one line");
 	assert!(meta.lines().any(|l| l == "\tcells = 128,"));
 }
 
@@ -167,7 +167,7 @@ fn security_l12_the_license_names_cillian_berragans_copyright_and_every_file_tha
 	let named: Vec<String> = Regex::new(r"([\w/]+\.lua|[\w/-]+\.js|[\w/-]+\.rs)\b").unwrap().captures_iter(&flat).map(|c| c[1].to_string()).collect();
 	let repo_rel = Regex::new(r"^(tools|tests|rust)/").unwrap();
 	for rel in &named {
-		let file = if repo_rel.is_match(rel) { root().join(rel) } else { addons_dir().join("Polestar").join(rel) };
+		let file = if repo_rel.is_match(rel) { root().join(rel) } else { addons_dir().join("HopHopQuest").join(rel) };
 		assert!(file.exists(), "LICENSE names {rel}, which does not exist");
 	}
 	// Every file carrying the dated notice as its own comment is named.
@@ -183,12 +183,12 @@ fn security_l12_the_license_names_cillian_berragans_copyright_and_every_file_tha
 			}
 		}
 	}
-	let polestar = addons_dir().join("Polestar");
-	for d in [polestar.clone(), root().join("tools/lib"), root().join("tests/helpers"), root().join("rust/crates")] {
+	let hophopquest = addons_dir().join("HopHopQuest");
+	for d in [hophopquest.clone(), root().join("tools/lib"), root().join("tests/helpers"), root().join("rust/crates")] {
 		walk(&d, &marked, &mut found);
 	}
 	for p in found {
-		let rel = p.strip_prefix(&polestar).or_else(|_| p.strip_prefix(root())).unwrap().to_string_lossy().replace('\\', "/");
+		let rel = p.strip_prefix(&hophopquest).or_else(|_| p.strip_prefix(root())).unwrap().to_string_lossy().replace('\\', "/");
 		assert!(named.contains(&rel), "{rel} carries the notice but LICENSE does not name it");
 	}
 }
@@ -212,7 +212,7 @@ const FARGODEEP: &str = "{ x = -9791.249, y = 164.438, z = 27.373 }";
 fn route_script() -> String {
 	format!(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {{}}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local function drain() while #frames > 0 do table.remove(frames, 1)() end end
@@ -238,8 +238,8 @@ emit({{
 }
 
 #[test]
-fn polestar_nav_loads_its_own_maps_and_walks_goldshire_to_the_fargodeep_mine_mouth() {
-	let got = run(&route_script(), "", vec![Addon::name("Polestar_Nav")]);
+fn hophopquest_nav_loads_its_own_maps_and_walks_goldshire_to_the_fargodeep_mine_mouth() {
+	let got = run(&route_script(), "", vec![Addon::name("HopHopQuest_Nav")]);
 	let cost = got["cost"].as_f64().unwrap();
 	assert!(cost > 400.0 && cost < 700.0, "cost {cost}");
 	let len = got["length"].as_f64().unwrap();
@@ -256,16 +256,16 @@ fn polestar_nav_loads_its_own_maps_and_walks_goldshire_to_the_fargodeep_mine_mou
 }
 
 #[test]
-fn shared_tables_hazard_with_shortest_path_forever_installed_our_engine_reads_only_polestarpathdata() {
+fn shared_tables_hazard_with_shortest_path_forever_installed_our_engine_reads_only_hophopquestpathdata() {
 	let files = xml_files(&nav().join("Nav/Nav.xml")).unwrap();
 	let spf_copy = format!(
-		"local spf = {{}}\n{}\nShortestPathForeverPathData, PolestarPathData = PolestarPathData, nil",
+		"local spf = {{}}\n{}\nShortestPathForeverPathData, HopHopQuestPathData = HopHopQuestPathData, nil",
 		files.iter().map(|f| format!("assert(loadfile({}))(\"ShortestPathForever\", spf)", lua_string(&f.to_string_lossy()))).collect::<Vec<_>>().join("\n")
 	);
 	let got = run(
 		&format!(
 			r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 Path.clock = function() return os.clock() * 1000 end
 Path.budget = 0.05
 local frames = {{}}
@@ -283,13 +283,13 @@ while #frames > 0 do
 	trimTheirs()
 end
 local distinct = true
-for map, D in pairs(PolestarPathData) do
+for map, D in pairs(HopHopQuestPathData) do
 	if D == ShortestPathForeverPathData[map] then distinct = false end
 end
-emit({{ cost = got.cost, n = got.points and #got.points, frames = n, distinct = distinct, maps = (function() local k = {{}} for m in pairs(PolestarPathData) do k[#k + 1] = m end table.sort(k) return k end)() }})"#
+emit({{ cost = got.cost, n = got.points and #got.points, frames = n, distinct = distinct, maps = (function() local k = {{}} for m in pairs(HopHopQuestPathData) do k[#k + 1] = m end table.sort(k) return k end)() }})"#
 		),
 		&spf_copy,
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	let cost = got["cost"].as_f64().unwrap();
 	assert!(cost > 400.0 && cost < 700.0, "cost {cost}");
@@ -303,7 +303,7 @@ fn c2_a_search_cancelled_mid_way_never_calls_back_and_the_queue_empties() {
 	let got = run(
 		&format!(
 			r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 Path.clock = function() return os.clock() * 1000 end
 Path.budget = 0.05
 local frames = {{}}
@@ -321,7 +321,7 @@ Path.Busy()
 emit({{ called = called, started = started, cancelled = job.cancelled == true, busy = Path.Busy(), left = #frames }})"#
 		),
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert_eq!(got["started"], true, "cancelled while the search was under way");
 	assert_eq!(got["called"], 0);
@@ -334,7 +334,7 @@ emit({{ called = called, started = started, cancelled = job.cancelled == true, b
 fn c6_stormwind_flight_master_to_the_mage_quarter_never_doubles_back_and_a_rooftop_endpoint_still_routes() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local pts = Path.FindSync(0, { x = -8840.56, y = 489.7, z = 109.61 }, { x = -9100, y = 1200 })
 local reversals = {}
 for i = 2, #pts - 1 do
@@ -347,7 +347,7 @@ end
 local roof = Path.FindSync(0, { x = -9010, y = 870 }, { x = -8840.56, y = 489.7 })
 emit({ n = #pts, reversals = table.concat(reversals, " "), roof = roof ~= nil })"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert!(got["n"].as_i64().unwrap() >= 2);
 	assert_eq!(got["reversals"], "");
@@ -359,7 +359,7 @@ fn c17_searches_are_sliced_over_frames_within_path_budget_and_give_the_synchrono
 	let got = run(
 		&format!(
 			r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local sync, syncCost = Path.FindSync(0, {GOLDSHIRE}, {FARGODEEP})
 Path.ClearCaches()
 Path.clock = function() return os.clock() * 1000 end
@@ -373,12 +373,12 @@ while #frames > 0 do n = n + 1; table.remove(frames, 1)() end
 emit({{ frames = n, cost = got.cost, syncCost = syncCost, points = #got.points, syncPoints = #sync, cacheKB = Path.cacheKB, graphKB = Path.graphKB }})"#
 		),
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert!(got["frames"].as_i64().unwrap() > 1);
 	assert!((got["cost"].as_f64().unwrap() - got["syncCost"].as_f64().unwrap()).abs() < 1e-6);
 	assert_eq!(got["points"], got["syncPoints"]);
-	let toc = read(&nav().join("Polestar_Nav.toc"));
+	let toc = read(&nav().join("HopHopQuest_Nav.toc"));
 	assert!(toc.lines().any(|l| l == "## LoadOnDemand: 1"), "not loaded at startup");
 	let grid = read(&nav().join("Routing/PathGrid.lua"));
 	assert_eq!(Regex::new(r"(?m)^Path\.budget = (\d+)").unwrap().captures(&grid).unwrap()[1].to_string(), "3", "the 3 ms frame budget");
@@ -395,7 +395,7 @@ emit({{ frames = n, cost = got.cost, syncCost = syncCost, points = #got.points, 
 fn c17_no_frame_of_router_work_runs_past_path_budget_at_any_frame_rate_decoding_included() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 GetFramerate = function() return 240 end
 local ticks, STEP = 0, 100
 local function hook() ticks = ticks + STEP end
@@ -426,7 +426,7 @@ end
 debug.sethook()
 emit({ worst = worst / 100000, budget = Path.budget, pumps = pumps, decodes = (Path.decodes or 0) - d0 })"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	let (worst, budget) = (got["worst"].as_f64().unwrap(), got["budget"].as_f64().unwrap());
 	assert!(got["decodes"].as_i64().unwrap() >= 40, "the clusters decoded: {got}");
@@ -442,7 +442,7 @@ emit({ worst = worst / 100000, budget = Path.budget, pumps = pumps, decodes = (P
 fn a_search_s_clusters_stay_decoded_for_the_next_search_until_the_router_has_rested_path_restseconds() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local function drain() while #frames > 0 do table.remove(frames, 1)() end end
@@ -461,7 +461,7 @@ stub.advance(Path.restSeconds + 1)
 local rested = walk()
 emit({ first = first, four = four, again = again, rested = rested, restSeconds = Path.restSeconds })"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert_eq!(got["restSeconds"], 300);
 	for k in ["first", "four", "again", "rested"] {
@@ -475,13 +475,13 @@ emit({ first = first, four = four, again = again, rested = rested, restSeconds =
 
 #[test]
 fn memory_at_rest_a_search_may_decode_graph_up_to_path_graphkb_the_rest_trims_it_to_path_graphrestkb() {
-	let tmp = TempDir::new("polestar-nav-rest-");
+	let tmp = TempDir::new("hophopquest-nav-rest-");
 	let keep = tmp.path().join("keep-ns.lua");
 	std::fs::write(&keep, "local _, ns = ...\nstub.navNs = ns\n").unwrap();
 	let mut files = toc_entries(&nav()).unwrap();
 	files.push(keep.to_string_lossy().into_owned());
 	let got = run(
-		r#"local Path, G = Polestar_NavEngine, stub.navNs.PathGrid
+		r#"local Path, G = HopHopQuest_NavEngine, stub.navNs.PathGrid
 local function kb() local i = 1 while true do local k, v = debug.getupvalue(G.Reset, i) if k == "graphKB" then return v end i = i + 1 end end
 local rest = Path.graphRestKB
 Path.graphRestKB = 512
@@ -491,7 +491,7 @@ local searching = kb()
 G.Rest()
 emit({ found = pts ~= nil, searching = searching, resting = kb(), rest = rest, ceiling = Path.graphKB })"#,
 		"",
-		vec![Addon::Files("Polestar_Nav".into(), files)],
+		vec![Addon::Files("HopHopQuest_Nav".into(), files)],
 	);
 	assert_eq!(got["found"], true);
 	assert_eq!((got["rest"].as_i64().unwrap(), got["ceiling"].as_i64().unwrap()), (1024, 16 * 1024), "API.lua's ceilings");
@@ -500,19 +500,19 @@ emit({ found = pts ~= nil, searching = searching, resting = kb(), rest = rest, c
 }
 
 fn keep_ns() -> (TempDir, Addon) {
-	let tmp = TempDir::new("polestar-nav-keep-");
+	let tmp = TempDir::new("hophopquest-nav-keep-");
 	let keep = tmp.path().join("keep-ns.lua");
 	std::fs::write(&keep, "local _, ns = ...\nstub.navNs = ns\n").unwrap();
 	let mut files = toc_entries(&nav()).unwrap();
 	files.push(keep.to_string_lossy().into_owned());
-	(tmp, Addon::Files("Polestar_Nav".into(), files))
+	(tmp, Addon::Files("HopHopQuest_Nav".into(), files))
 }
 
 #[test]
 fn a_walk_unpacks_only_its_region_reuses_it_and_retries_a_combat_or_missing_page() {
 	let (_tmp, addon) = keep_ns();
 	let got = run(
-		r#"local d, g = PolestarPathData[0], stub.navNs.PathGrid
+		r#"local d, g = HopHopQuestPathData[0], stub.navNs.PathGrid
 assert(C_AddOns.LoadAddOn(d.part))
 local held, keys = {}, {}
 for k, id in pairs(d.packed.floor) do
@@ -529,7 +529,7 @@ assert(not g.unpackField(d, "floor", keys[1]) and left() == all)
 local a,b,c = string.byte(d.solidColumns.directory,1,3)
 local key = (a*256+b)*256+c
 local x, y = (511.5-math.floor(key/1024))*100/3, (511.5-key%1024)*100/3
-assert(Polestar_NavEngine.FinalBodyBlocked(0,x,y,502,x+2,y,2) and left() == all)
+assert(HopHopQuest_NavEngine.FinalBodyBlocked(0,x,y,502,x+2,y,2) and left() == all)
 InCombatLockdown = function() return false end
 -- A region's string missing (a damaged install): its pages are unavailable, and a later request retries them.
 local id = d.packed.floor[keys[1]]
@@ -557,7 +557,7 @@ emit(true)"#,
 fn a_finished_search_s_scratch_stays_path_spareseconds_after_the_last_search_then_goes() {
 	let (_tmp, addon) = keep_ns();
 	let got = run(
-		r#"local Path, S = Polestar_NavEngine, stub.navNs.PathSearch
+		r#"local Path, S = HopHopQuest_NavEngine, stub.navNs.PathSearch
 local function spare() local i = 1 while true do local k, v = debug.getupvalue(S.Spare, i) if not k then return nil end if k == "spare" then return v end i = i + 1 end end
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
@@ -585,7 +585,7 @@ emit({ found = got ~= nil, drained = drained, resting = resting, gone = spare() 
 #[test]
 fn a_walk_asked_again_30_yd_along_reuses_the_last_search_s_scratch() {
 	let got = run(
-		r#"local Path = Polestar_NavEngine
+		r#"local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local function drain() while #frames > 0 do table.remove(frames, 1)() end end
@@ -617,7 +617,7 @@ for _, name in ipairs({ "DecodeBase64", "DecompressString" }) do
 		return r
 	end
 end"#,
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	eprintln!("re-search KiB: first {} again {}", got["first"]["kib"], got["again"]["kib"]);
 	assert_eq!(got["first"]["found"], true, "{got}");
@@ -630,7 +630,7 @@ const MAX_AGAIN: f64 = 4000.0;
 // 0.4.1.1: at rest the newest start's endpoint tree (the player has moved on by the next search) goes to the pool as
 // one of Path.restTrees, and the next walk's first connection fills it instead of growing a tree of a cluster's size
 // key by key. 0.4.1 emptied the pool at every rest, so every walk after a step change grew all its trees new.
-const TREES_REUSED: &str = r#"local Path, S = Polestar_NavEngine, stub.navNs.PathSearch
+const TREES_REUSED: &str = r#"local Path, S = HopHopQuest_NavEngine, stub.navNs.PathSearch
 local function pool() local i = 1 while true do local k, v = debug.getupvalue(S.Release, i) if not k then return nil end if k == "pool" then return v end i = i + 1 end end
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
@@ -670,7 +670,7 @@ fn the_walk_after_a_step_change_fills_the_tree_the_last_walk_s_start_left_instea
 #[test]
 fn a_walk_queued_in_a_fight_searches_path_calmbudget_a_frame_for_path_calmseconds_after_it_ends() {
 	let got = run(
-		r#"local Path = Polestar_NavEngine
+		r#"local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local now = 0
@@ -698,7 +698,7 @@ local asked = Path.Find(0, { x = -651.7, y = 1270.2 }, { x = 2246.1, y = 239.8, 
 local askedCalm = slices(asked, 30)
 emit({ waited = waited, calm = calm, after = after, askedCalm = askedCalm, done = done, budget = Path.budget, calmBudget = Path.calmBudget, calmSeconds = Path.calmSeconds })"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert_eq!(got["waited"], 0, "no search in the fight: {got}");
 	let (calm, after) = (got["calm"].as_f64().unwrap(), got["after"].as_f64().unwrap());
@@ -717,7 +717,7 @@ emit({ waited = waited, calm = calm, after = after, askedCalm = askedCalm, done 
 fn slice_budget(fps: u32, rush: bool, fight: bool) -> Value {
 	run(
 		&format!(
-			r#"local Path = Polestar_NavEngine
+			r#"local Path = HopHopQuest_NavEngine
 GetFramerate = function() return {fps} end
 local frames = {{}}
 Path.after = function(fn) frames[#frames + 1] = fn end
@@ -737,7 +737,7 @@ emit({{ most = most, done = done, budget = Path.budget, rushBudget = Path.rushBu
 			rush = if rush { "Path.Rush(true)" } else { "" },
 		),
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	)
 }
 
@@ -783,7 +783,7 @@ fn a_new_goals_rush_comes_before_the_calm_after_a_fight() {
 fn loaded_frames(game: f64, vsync: bool, rush: bool, frames: u32) -> Value {
 	run(
 		&format!(
-			r#"local Path = Polestar_NavEngine
+			r#"local Path = HopHopQuest_NavEngine
 local queue = {{}}
 Path.after = function(fn) queue[#queue + 1] = fn end
 local now = 0
@@ -810,7 +810,7 @@ emit({{ slices = slices, lengths = lengths, rushBudget = Path.rushBudget, burst 
 			vsync = if vsync { "true" } else { "false" },
 		),
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	)
 }
 fn nums(v: &Value) -> Vec<f64> {
@@ -877,10 +877,10 @@ fn a_new_goals_rush_on_a_loaded_machine_takes_one_bigger_slice_in_four_for_two_s
 }
 
 #[test]
-fn polestar_nav_ships_in_the_release_credits_shortest_path_forever_and_carries_the_gpl() {
-	assert!(forge_release::addons::release_addons(&addons_dir()).unwrap().names.iter().any(|n| n == "Polestar_Nav"));
-	let toc = read(&nav().join("Polestar_Nav.toc"));
-	for line in ["## LoadOnDemand: 1", "## Dependencies: Polestar", "## X-License: GPL-3.0-or-later"] {
+fn hophopquest_nav_ships_in_the_release_credits_shortest_path_forever_and_carries_the_gpl() {
+	assert!(forge_release::addons::release_addons(&addons_dir()).unwrap().names.iter().any(|n| n == "HopHopQuest_Nav"));
+	let toc = read(&nav().join("HopHopQuest_Nav.toc"));
+	for line in ["## LoadOnDemand: 1", "## Dependencies: HopHopQuest", "## X-License: GPL-3.0-or-later"] {
 		assert!(toc.lines().any(|l| l == line), "{line}");
 	}
 	assert!(Regex::new(r"(?m)^## Notes: .*Shortest Path Forever.*Cillian Berragan").unwrap().is_match(&toc));
@@ -892,7 +892,7 @@ fn polestar_nav_ships_in_the_release_credits_shortest_path_forever_and_carries_t
 }
 
 const ENGINE: &str = r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local function d(ax, ay, bx, by) return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
 local function near(p, x, y, upto)
 	local best, walked = math.huge, 0
@@ -921,8 +921,8 @@ r.coast = { found = coast ~= nil, cost = cost }
 emit(r)"#;
 
 #[test]
-fn polestars_maps_on_the_engine_the_inn_is_left_by_its_door_the_undercity_by_an_undervator_open_sea_never_swum() {
-	let got = run(ENGINE, "", vec![Addon::name("Polestar_Nav")]);
+fn hophopquests_maps_on_the_engine_the_inn_is_left_by_its_door_the_undercity_by_an_undervator_open_sea_never_swum() {
+	let got = run(ENGINE, "", vec![Addon::name("HopHopQuest_Nav")]);
 	let door = got["door"].as_f64().unwrap();
 	assert!(door < 3.0, "the walk out of the inn passes {door:.1} yd from the door");
 	let (top, bottom, walk) = (got["lift"]["top"].as_f64().unwrap(), got["lift"]["bottom"].as_f64().unwrap(), got["lift"]["walk"].as_f64().unwrap());
@@ -939,7 +939,7 @@ fn polestars_maps_on_the_engine_the_inn_is_left_by_its_door_the_undercity_by_an_
 fn a_horde_walk_into_southshore_on_the_shipped_maps_reports_the_town_with_its_area_id() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local got = {}
@@ -947,7 +947,7 @@ Path.Find(0, { x = -500, y = -560 }, { x = -850, y = -540 }, function(points, co
 while #frames > 0 do table.remove(frames, 1)() end
 emit(got)"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert_eq!(got["found"], true);
 	assert_eq!(got["hubs"], json!([{ "id": "alliance-southshore", "name": "Southshore", "areaId": 271 }]));
@@ -961,7 +961,7 @@ emit(got)"#,
 fn a_walk_from_ground_joined_only_far_away_gives_up_past_8x_the_straight_line_the_street_still_routes() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local got = {}
@@ -973,7 +973,7 @@ for _, z in ipairs({ 59, false }) do
 end
 emit(got)"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert_eq!(got["buried"]["found"], false, "from the buried terrain: no 20 km walk ({})", got["buried"]);
 	assert_eq!(got["street"]["found"], true, "with no height: the walk to the harbour ({})", got["street"]);
@@ -991,7 +991,7 @@ emit(got)"#,
 fn a_goal_no_walk_reaches_on_a_map_with_lifts_is_unreachable_at_once_and_the_lifts_still_route() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local TELF = { x = -267.9, y = -3998.7 }
 local out = {}
 for name, from in pairs({ kranal = { x = 264.0, y = -3039.6 }, river = { x = -13.7, y = -3735.8 }, orgrimmar = { x = 1600, y = -4400 } }) do
@@ -1009,7 +1009,7 @@ out.down = cost({ x = -1250, y = 50, z = 131 }, { x = -900, y = -100 })
 out.freewind = cost({ x = -5300, y = -2600 }, { x = -5440, y = -2420, z = 92 })
 emit(out)"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	for name in ["kranal", "kranal_z", "river", "river_z", "orgrimmar", "orgrimmar_z"] {
 		assert_eq!(got[name]["found"], false, "{name}: no walk into the shrine ({})", got[name]);
@@ -1034,7 +1034,7 @@ fn issue_1890_a_point_without_a_height_starts_from_the_street_not_the_ground_bur
 	let (_tmp, addon) = keep_ns();
 	let got = run(
 		r#"
-local Path, G = Polestar_NavEngine, stub.navNs.PathGrid
+local Path, G = HopHopQuest_NavEngine, stub.navNs.PathGrid
 local DWARVEN, WESTFALL = { x = -8387.6, y = 692.6 }, { x = -11456.8, y = 273.9 }
 local function walk(from, to)
 	local pts = Path.FindSync(0, from, to)
@@ -1063,7 +1063,7 @@ emit(out)"#,
 }
 
 /// The packed graph strings of a map (Nav<map>_*.lua's data.packed.graph[k] blocks: zlib, as base64 or, with the
-/// metadata's `blocks = "zlib"`, as the bytes themselves; in Polestar_Nav/Nav or the map's part addon).
+/// metadata's `blocks = "zlib"`, as the bytes themselves; in HopHopQuest_Nav/Nav or the map's part addon).
 fn graph_fields(map: u32) -> Vec<(usize, Vec<u8>)> {
 	let zlib = read(&nav().join(format!("Nav/Nav{map}.lua"))).lines().any(|l| l == "\tblocks = \"zlib\",");
 	let line = regex::bytes::Regex::new(r#"(?m-u)^data\.packed\.graph\[(\d+)\] = \{(.*)\}$"#).unwrap();
@@ -1161,7 +1161,7 @@ fn the_packed_maps_decode_every_entrance_names_a_cell_of_its_cluster() {
 fn a_walk_inside_one_cluster_asked_again_as_the_player_walks_in_is_the_full_search_s_walk_without_its_flood() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local function drain() while #frames > 0 do table.remove(frames, 1)() end end
@@ -1191,7 +1191,7 @@ local direct = walkIn(true)
 Path.direct = nil
 emit({ full = full, direct = direct })"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	let (full, direct) = (&got["full"], &got["direct"]);
 	assert_eq!(direct["costs"], full["costs"], "the same costs as the full search: {got}");
@@ -1209,7 +1209,7 @@ emit({ full = full, direct = direct })"#,
 fn a_walk_across_a_cluster_border_asked_again_as_the_player_moves_floods_only_as_far_as_it_must() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local function drain() while #frames > 0 do table.remove(frames, 1)() end end
@@ -1225,7 +1225,7 @@ for _, from in ipairs({ { x = -335.5, y = -2700.4, z = 94 }, { x = -450.5, y = -
 end
 emit({ expansions = exp, costs = costs })"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert_eq!(got["costs"], json!([136.544, 70.594, 85.165]), "the full search's walks: {got}");
 	let e = got["expansions"].as_i64().unwrap();
@@ -1239,7 +1239,7 @@ emit({ expansions = exp, costs = costs })"#,
 fn walks_queued_together_taking_turns_come_back_as_each_does_alone() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local ticks, STEP = 0, 100
 local function hook() ticks = ticks + STEP end
 local create = coroutine.create
@@ -1285,7 +1285,7 @@ for i = 1, #walks do
 end
 emit({ pairs = pairs_, bad = bad, alone = alone })"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert_eq!(got["pairs"], 20);
 	assert!(empty(&got["bad"]), "each walk as alone: {got}");
@@ -1298,7 +1298,7 @@ emit({ pairs = pairs_, bad = bad, alone = alone })"#,
 fn walks_without_a_start_height_cost_what_the_full_search_gives_and_no_more_work() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local function drain() while #frames > 0 do table.remove(frames, 1)() end end
@@ -1336,7 +1336,7 @@ end
 Path.direct = nil
 emit({ diffs = diffs, full = full, bounded = bounded, both = both })"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert!(empty(&got["diffs"]), "the full search's costs: {got}");
 	assert!(got["both"].as_i64().unwrap() >= 12, "enough walks on the maps: {got}");
@@ -1352,7 +1352,7 @@ emit({ diffs = diffs, full = full, bounded = bounded, both = both })"#,
 fn a_walk_from_a_start_without_a_height_starts_at_the_height_of_the_surface_it_was_searched_from() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local function drain() while #frames > 0 do table.remove(frames, 1)() end end
@@ -1373,7 +1373,7 @@ Path.Find(1, { x = from.x, y = from.y, z = heights[1] }, to, function(points) go
 drain()
 emit(got)"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert!(got["n"].as_i64().unwrap() >= 2, "a walk is found: {got}");
 	assert!(got["first"].is_number(), "the first point has a height: {got}");
@@ -1388,7 +1388,7 @@ emit(got)"#,
 fn a_horde_walk_past_southshore_on_the_shipped_maps_reports_the_town_it_goes_round_the_alliance_and_a_walk_in_none() {
 	let got = run(
 		r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local got = {}
@@ -1403,7 +1403,7 @@ walk("alliance", { x = -500, y = -560 }, { x = -1200, y = -540 }, "Alliance")
 walk("into", { x = -500, y = -560 }, { x = -850, y = -540 }, "Horde")
 emit(got)"#,
 		"",
-		vec![Addon::name("Polestar_Nav")],
+		vec![Addon::name("HopHopQuest_Nav")],
 	);
 	assert_eq!(got["horde"]["found"], true);
 	assert_eq!(got["horde"]["hubs"], json!({}), "the path keeps out of the town");

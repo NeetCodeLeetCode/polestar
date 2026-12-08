@@ -66,7 +66,7 @@ const ID_ROWS = ['SpellName', 'ItemSparse', 'Item', 'SpellFocusObject'];
 const ERA_ROWS = [...SPELL_ROWS, ...ID_ROWS, 'ItemEffect'];
 
 async function fetchText(fetchImpl, url) {
-	const res = await fetchImpl(url, { headers: { 'user-agent': 'polestar-data-build' } });
+	const res = await fetchImpl(url, { headers: { 'user-agent': 'hophopquest-data-build' } });
 	if (!res.ok) throw new Error(`GET ${url}: HTTP ${res.status}`);
 	return res.text();
 }

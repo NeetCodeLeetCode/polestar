@@ -1,4 +1,4 @@
-//! `forge data maps art` (addon/Polestar/Dungeons/ArtFiles.lua): each dungeon's and raid's own
+//! `forge data maps art` (addon/HopHopQuest/Dungeons/ArtFiles.lua): each dungeon's and raid's own
 //! loading screen, the picture the client shows on the way in, as the file id of its texture.
 //!
 //! Map.LoadingScreenID names a row of LoadingScreens, whose columns hold the files:

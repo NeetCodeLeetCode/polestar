@@ -1,5 +1,5 @@
--- Lumen: a head-up skin for Polestar through its Skin API
--- (docs/skins in the Polestar repository). The guide as part of the
+-- Lumen: a head-up skin for HopHopQuest through its Skin API
+-- (docs/skins in the HopHopQuest repository). The guide as part of the
 -- game's own HUD: no border and no band, dark glass, a cool white ladder in
 -- Fira Sans a size down, one cyan line along the top of every window and a
 -- lit tick at each corner, just outside it, marking its extent; the flat
@@ -7,18 +7,18 @@
 -- glass with the ticks for its frame; a transparent guide window keeps the
 -- ticks as marks of where the window is.
 --
--- What this example shows, beyond Moonlit (addon/Polestar_Skin_Example):
+-- What this example shows, beyond Moonlit (addon/HopHopQuest_Skin_Example):
 --   * a skin that is mostly a FRAME TREATMENT: its own pieces (lines and
---     ticks) built from Polestar's white texture, over the house ground;
+--     ticks) built from HopHopQuest's white texture, over the house ground;
 --   * a `guide` painter beside `window`: the guide window keeps its corner
 --     ticks while transparent (frame.psBare), where everything else goes;
 --   * fontSizes for the whole ladder, a hard text shadow for text over the
 --     world, and a preset that turns the house chrome off.
--- Nothing here touches Polestar's own files.
+-- Nothing here touches HopHopQuest's own files.
 
-local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/Lumen/ (#3507)
+local ADDON = "HopHopQuest" -- one of HopHopQuest's own skins: HopHopQuest_Skins/Skins/Lumen/ (#3507)
 
-local Theme = Polestar and Polestar.Theme
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
 
 -- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
@@ -37,7 +37,7 @@ end
 -- The palette: near-black cool grounds (the window ground translucent, so a
 -- standard-style window is dark glass), a cool white ladder, a cool ink for
 -- the hairlines, cyan for the accent, the subjects a touch brighter than
--- Polestar's so they hold over the world.
+-- HopHopQuest's so they hold over the world.
 ---------------------------------------------------------------------------
 
 local TOKENS = {
@@ -191,7 +191,7 @@ local PAINT = {
 }
 
 ---------------------------------------------------------------------------
--- The head-up layout, offered on the Theme page where this Polestar has
+-- The head-up layout, offered on the Theme page where this HopHopQuest has
 -- presets (capability "preset"): every window dark glass, the ticks its
 -- only frame, every control of the guide window kept.
 ---------------------------------------------------------------------------
@@ -211,9 +211,9 @@ check("skin lumen", Theme.RegisterSkin("lumen", {
 	api = 2,
 	name = "Lumen",
 	addon = ADDON,
-	author = "Polestar",
+	author = "HopHopQuest",
 	desc = "Head-up: dark glass, no border, a cyan line and lit corner ticks, Fira Sans a size down.",
-	base = "polestar",
+	base = "hophopquest",
 	tokens = TOKENS,
 	font = "fira",
 	-- One size down the whole ladder, nothing under 11.

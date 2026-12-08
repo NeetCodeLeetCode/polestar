@@ -1,4 +1,4 @@
-//! Polestar.Gear (addon/Polestar/Gear): item stats from ItemDB and the client, leveling weights, scoring and
+//! HopHopQuest.Gear (addon/HopHopQuest/Gear): item stats from ItemDB and the client, leveling weights, scoring and
 //! comparison across slot types, spec detection, the tooltip line (also on quest reward choices) and the
 //! options page.
 
@@ -65,9 +65,9 @@ fn run(script: &str, o: Opts) -> Vec<Value> {
 		before: format!(
 			"w = stub.world; g = stub.gear\nw.class, w.className, w.classID, w.level = \"{cls}\", \"{class_name}\", {class_id}, {level}\nw.race, w.raceName, w.raceID, w.faction = \"{race}\", \"{race}\", {race_id}, \"{faction}\"\n{before}"
 		),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Gear/Gear.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Gear/Gear.xml"])],
 		login,
-		script: ["G = Polestar.Gear\nPolestar.ItemDB.Register({ schema = 1, build = \"test\" }, ", FIXTURE, ")\n", script].concat(),
+		script: ["G = HopHopQuest.Gear\nHopHopQuest.ItemDB.Register({ schema = 1, build = \"test\" }, ", FIXTURE, ")\n", script].concat(),
 		..Default::default()
 	})
 }
@@ -80,7 +80,7 @@ fn r1(v: &Value) -> f64 {
 fn itemdb_parses_entries_header_fields_stat_tokens_weapon_dps_class_mask_unique_mp5_alias() {
 	let out = run(
 		r#"
-		emit(Polestar.ItemDB.Get(9032)); emit(Polestar.ItemDB.Get(9050)); emit(Polestar.ItemDB.Get(9013)); emit(Polestar.ItemDB.Get(1) == nil)
+		emit(HopHopQuest.ItemDB.Get(9032)); emit(HopHopQuest.ItemDB.Get(9050)); emit(HopHopQuest.ItemDB.Get(9013)); emit(HopHopQuest.ItemDB.Get(1) == nil)
 	"#,
 		Opts::default(),
 	);
@@ -102,8 +102,8 @@ fn itemdb_parses_entries_header_fields_stat_tokens_weapon_dps_class_mask_unique_
 fn itemdb_reads_decimal_stats_from_converted_ratings() {
 	let out = run(
 		r#"
-		Polestar.ItemDB.Register(nil, { [9900] = "1 51 46 3 4 2 agi9 armor120 crit0.5 spellCrit0.5 hit0.7 spellHit0.7" })
-		emit(Polestar.ItemDB.Get(9900).stats)
+		HopHopQuest.ItemDB.Register(nil, { [9900] = "1 51 46 3 4 2 agi9 armor120 crit0.5 spellCrit0.5 hit0.7 spellHit0.7" })
+		emit(HopHopQuest.ItemDB.Get(9900).stats)
 	"#,
 		Opts::default(),
 	);
@@ -134,7 +134,7 @@ fn combined_client_spell_power_scores_damage_and_healing_but_damage_only_does_no
 	let out = run(
 		r#"
 		local _, imported = G.Scales.Import('( Pawn: v1: "Spellcaster": SpellDamage=0.9, Healing=0.5, Armor=0.005 )', "WARRIOR")
-		Polestar.Set("gear.spec.WARRIOR", "custom:" .. imported.scale.id)
+		HopHopQuest.Set("gear.spec.WARRIOR", "custom:" .. imported.scale.id)
 		local cases = {
 			{ ITEM_MOD_SPELL_POWER_SHORT = 13, RESISTANCE0_NAME = 104 },
 			{ ITEM_MOD_SPELL_DAMAGE_DONE_SHORT = 13, RESISTANCE0_NAME = 104 },
@@ -373,7 +373,7 @@ fn a_two_hander_is_weighed_against_main_hand_off_hand_and_a_one_hander_against_a
 fn dual_wielders_try_a_one_hander_in_the_off_hand_at_half_weapon_dps() {
 	let out = run(
 		r#"
-		Polestar.Set("gear.spec.WARRIOR", "fury")
+		HopHopQuest.Set("gear.spec.WARRIOR", "fury")
 		g.equip(16, "item:9030")
 		emit(G.CompareToEquipped("item:9033"))
 		w.level = 12; w.setLevel(12)
@@ -490,7 +490,7 @@ fn trained_fist_weapons_use_the_passive_when_only_unarmed_and_other_weapon_skill
 		local c = G.CompareToEquipped("item:9080")
 		emit({ usable = c.usable, reason = c.reason, upgrade = G.IsUpgrade("item:9080"),
 			score = G.ScoreItem("item:9080"), tooltip = g.showTooltip(GameTooltip, "item:9080"),
-			listed = Polestar.Compat.GetSkillRank(473) ~= nil })
+			listed = HopHopQuest.Compat.GetSkillRank(473) ~= nil })
 		emit({ G.CompareToEquipped("item:9030").reason, G.IsUpgrade("item:9030"), G.ScoreItem("item:9030") == nil })
 	"#,
 		Opts { cls: "ROGUE", class_name: "Rogue", class_id: 4, ..Default::default() },
@@ -591,9 +591,9 @@ fn spec_automatic_from_the_talent_spread_the_chosen_primary_tree_the_class_defau
 		g.setSpecs({ { "Arms", 5 }, { "Fury", 21 }, { "Protection", 0 } })
 		g.primary = 1
 		emit({ G.GetSpec() })
-		Polestar.Set("gear.spec.WARRIOR", "protection")
+		HopHopQuest.Set("gear.spec.WARRIOR", "protection")
 		emit({ G.GetSpec() })
-		Polestar.Set("gear.spec.WARRIOR", "auto")
+		HopHopQuest.Set("gear.spec.WARRIOR", "auto")
 		emit({ G.GetSpec() })
 	"#,
 		Opts::default(),
@@ -676,7 +676,7 @@ fn spec_automatic_reads_the_active_spec_group_s_talents_a_mage_with_25_arcane_an
 // The column points the talent frame heads its columns with may come shaped otherwise (rows without their
 // traitNodeGroupID, keyed by group, without currency, or none at all): each read as no points, and Automatic fell to
 // the default. The ranks bought on the nodes count whatever the shape, and every reader takes each shape without an
-// error (/polestar gear spec asks them all).
+// error (/hophopquest gear spec asks them all).
 #[test]
 fn spec_automatic_counts_the_ranks_bought_whatever_shape_the_column_points_come_in() {
 	let out = run(
@@ -710,7 +710,7 @@ fn spec_automatic_reads_the_talents_again_when_they_load_after_login() {
 	let out = run(
 		r#"
 		local updates = 0
-		Polestar.On("GEAR_UPDATED", function() updates = updates + 1 end)
+		HopHopQuest.On("GEAR_UPDATED", function() updates = updates + 1 end)
 		emit({ G.GetSpec() })
 		local _, _, report = G.DetectSpec("MAGE", 8)
 		emit(report and report.pending or false)
@@ -755,24 +755,24 @@ fn spec_automatic_with_no_talent_point_spent_is_the_class_default() {
 	assert_eq!(out[1], false);
 }
 
-// /polestar gear spec prints what each way of reading the talents found, and what Automatic picks and why, for a
+// /hophopquest gear spec prints what each way of reading the talents found, and what Automatic picks and why, for a
 // player to paste: the spec group and the configs, each config's ranks and column points, the tabs, the primary tree.
 #[test]
-fn polestar_gear_spec_prints_what_each_reader_found_and_why_automatic_picks_what_it_picks() {
+fn hophopquest_gear_spec_prints_what_each_reader_found_and_why_automatic_picks_what_it_picks() {
 	let out = run(
 		r#"
 		g.setSpecs({ { "Arcane", 0 }, { "Fire", 0 }, { "Frost", 0 } })
 		g.activeConfig = false
 		g.setColumns({ { "Arcane", 25 }, { "Fire", 0 }, { "Frost", 2 } })
 		stub.messages = {}
-		SlashCmdList.POLESTAR("gear spec")
+		SlashCmdList.HOPHOPQUEST("gear spec")
 		emit(stub.messages)
 		stub.messages = {}
 		g.setColumns({ { "Arcane", 0 }, { "Fire", 0 }, { "Frost", 0 } })
-		SlashCmdList.POLESTAR("gear spec")
+		SlashCmdList.HOPHOPQUEST("gear spec")
 		emit(stub.messages)
 		stub.messages = {}
-		SlashCmdList.POLESTAR("gear")
+		SlashCmdList.HOPHOPQUEST("gear")
 		emit(stub.messages)
 	"#,
 		mage(36),
@@ -808,7 +808,7 @@ fn shaman(level: i32) -> Opts {
 // power since Forever's 12 November hotfix (the client's hotfix data, talent curve 85272). The weights' sources know no
 // Forever talent, so Intellect counted only for mana: the ranks bought add that share of the attack power weight to it,
 // on whichever built-in weights are in use (Elemental's carry almost no attack power), never on a custom scale;
-// /polestar gear spec says what it added.
+// /hophopquest gear spec says what it added.
 #[test]
 fn mental_dexterity_adds_33_66_100_percent_of_the_attack_power_weight_to_intellect_on_the_built_in_weights() {
 	let out = run(
@@ -823,12 +823,12 @@ fn mental_dexterity_adds_33_66_100_percent_of_the_attack_power_weight_to_intelle
 		end
 		local spec = { G.GetSpec() }
 		stub.messages = {}
-		SlashCmdList.POLESTAR("gear spec")
+		SlashCmdList.HOPHOPQUEST("gear spec")
 		local report = stub.messages[#stub.messages]
-		Polestar.Set("gear.spec.SHAMAN", "elemental")
+		HopHopQuest.Set("gear.spec.SHAMAN", "elemental")
 		local ele = w()
 		local _, sc = G.Scales.Import('( Pawn: v1: "Mine": Intellect=2, Strength=1, Ap=1 )', "SHAMAN")
-		Polestar.Set("gear.spec.SHAMAN", "custom:" .. sc.scale.id)
+		HopHopQuest.Set("gear.spec.SHAMAN", "custom:" .. sc.scale.id)
 		local custom = G.GetWeights().int
 		g.talentSpells = nil
 		stub.fire("TRAIT_CONFIG_UPDATED", 7)
@@ -866,11 +866,11 @@ fn a_chosen_spec_holds_over_reload_level_up_talent_points_and_cat_form_on_every_
 			"g.columns = { { \"Balance\", 0 }, { \"Feral Combat\", 11 }, { \"Restoration\", 0 } }\n",
 		]
 		.concat(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Gear/Gear.xml"])],
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { gear = { spec = { DRUID = \"restoration\" } } } }".into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Gear/Gear.xml"])],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestDB = { schema = 1, settings = { gear = { spec = { DRUID = \"restoration\" } } } }".into())],
 		login: true,
 		script: [
-			"G = Polestar.Gear\nPolestar.ItemDB.Register({ schema = 1, build = \"test\" }, ",
+			"G = HopHopQuest.Gear\nHopHopQuest.ItemDB.Register({ schema = 1, build = \"test\" }, ",
 			FIXTURE,
 			r#")
 		g.defineItem("item:8001", { equipLoc = "INVTYPE_CHEST", classID = 4, subclassID = 2, minLevel = 15,
@@ -885,7 +885,7 @@ fn a_chosen_spec_holds_over_reload_level_up_talent_points_and_cat_form_on_every_
 			local _, pick = G.RankChoices({ "item:8001", "item:8002" })
 			local lines = g.showTooltip(GameTooltip, "item:8002")
 			emit({ when = when, key = key, label = label, source = source, heal = G.GetWeights().heal or false,
-				pick = pick, line = lines[1], scored = lines[2] or false, saved = PolestarDB.settings.gear.spec.DRUID })
+				pick = pick, line = lines[1], scored = lines[2] or false, saved = HopHopQuestDB.settings.gear.spec.DRUID })
 		end
 		surfaces("login")
 		w.setLevel(21)
@@ -896,7 +896,7 @@ fn a_chosen_spec_holds_over_reload_level_up_talent_points_and_cat_form_on_every_
 		stub.fire("UPDATE_SHAPESHIFT_FORM")
 		stub.fire("ACTIVE_TALENT_GROUP_CHANGED")
 		surfaces("cat form")
-		Polestar.Set("gear.spec.DRUID", "auto")
+		HopHopQuest.Set("gear.spec.DRUID", "auto")
 		surfaces("automatic")
 	"#,
 		]
@@ -929,9 +929,9 @@ fn tooltip_line_upgrade_and_downgrade_percentages_empty_slot_later_level_skipped
 		emit(g.showTooltip(GameTooltip, "item:9002"))
 		g.secret["item:9002"] = nil
 		emit(g.showTooltip(ShoppingTooltip1, "item:9002"))
-		Polestar.Set("gear.tooltip", false)
+		HopHopQuest.Set("gear.tooltip", false)
 		emit(g.showTooltip(GameTooltip, "item:9002"))
-		Polestar.Set("gear.tooltip", true)
+		HopHopQuest.Set("gear.tooltip", true)
 		g.showTooltip(GameTooltip, "item:9002")
 		local up = GameTooltip.colors[1]
 		g.showTooltip(GameTooltip, "item:9004")
@@ -958,7 +958,7 @@ fn tooltip_line_upgrade_and_downgrade_percentages_empty_slot_later_level_skipped
 fn tooltip_line_the_slot_is_the_client_s_own_word_backslot_chestslot_apart_from_the_back_button_and_the_boss_chest() {
 	let out = run(
 		r#"
-		Polestar.ItemDB.Register(nil, { [9041] = "16 25 20 2 4 1 sta8", [9060] = "5 20 15 2 4 3 str5 sta3 armor200", [9061] = "5 25 20 2 4 3 str10 sta4 armor260" })
+		HopHopQuest.ItemDB.Register(nil, { [9041] = "16 25 20 2 4 1 sta8", [9060] = "5 20 15 2 4 3 str5 sta3 armor200", [9061] = "5 25 20 2 4 3 str10 sta4 armor260" })
 		g.equip(15, "item:9040")
 		g.equip(5, "item:9060")
 		emit(g.showTooltip(GameTooltip, "item:9041"))
@@ -980,7 +980,7 @@ fn quest_reward_tooltips_hovering_a_choice_setquestitem_setquestlogitem_shows_th
 		emit(GameTooltip:SetQuestLogItem("choice", 2))
 		g.rewards({ "item:9004", "item:9002" }, { uncached = true })
 		emit(GameTooltip:SetQuestItem("choice", 2))
-		Polestar.Set("gear.tooltip", false)
+		HopHopQuest.Set("gear.tooltip", false)
 		emit(GameTooltip:SetQuestItem("choice", 2))
 	"#,
 		Opts::default(),
@@ -1005,12 +1005,12 @@ fn gear_advice_says_which_weights_it_scored_with_and_where_they_came_from() {
 		emit(last("item:9002"))
 		g.setColumns({ { "Arms", 0 }, { "Fury", 12 }, { "Protection", 0 } })
 		emit(last("item:9002"))
-		Polestar.Set("gear.spec.WARRIOR", "protection")
+		HopHopQuest.Set("gear.spec.WARRIOR", "protection")
 		emit(last("item:9002"))
 		local _, r = G.Scales.Import('( Pawn: v1: "Mine": Strength=10, Stamina=1 )', "WARRIOR")
-		Polestar.Set("gear.spec.WARRIOR", "custom:" .. r.scale.id)
+		HopHopQuest.Set("gear.spec.WARRIOR", "custom:" .. r.scale.id)
 		emit(last("item:9002"))
-		Polestar.Set("gear.spec.WARRIOR", "auto")
+		HopHopQuest.Set("gear.spec.WARRIOR", "auto")
 		g.talentsReady = false
 		stub.fire("PLAYER_TALENT_UPDATE")
 		emit(last("item:9002"))
@@ -1033,21 +1033,21 @@ fn gear_advice_says_which_weights_it_scored_with_and_where_they_came_from() {
 fn the_guide_window_s_reward_pick_opens_stat_weights_on_a_click() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_gear.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: r#"
 		stub.advance(1)
-		assert(Polestar.UI.LoadOptions())
-		local w, g, G = stub.world, stub.gear, Polestar.Gear
+		assert(HopHopQuest.UI.LoadOptions())
+		local w, g, G = stub.world, stub.gear, HopHopQuest.Gear
 		w.race, w.raceName, w.raceID, w.faction = "Troll", "Troll", 8, "Horde"
 		w.setLevel(22)
-		Polestar.ItemDB.Register({ schema = 1, build = "test" }, {
+		HopHopQuest.ItemDB.Register({ schema = 1, build = "test" }, {
 			[9001] = "1 20 15 2 4 3 str5 sta3 armor150",
 			[9101] = "1 25 20 2 4 3 str10 sta6 armor180",
 			[9102] = "1 25 20 2 4 1 int10 spi6 armor40",
 			[9103] = "1 25 20 2 4 3 str10 sta6 armor180",
 		})
-		Polestar.ItemDB.RegisterLeveling({ source = "test" }, {
+		HopHopQuest.ItemDB.RegisterLeveling({ source = "test" }, {
 			names = { [9101] = "Militia Helm", [9102] = "Scholar Cap", [9103] = "Twin Helm" },
 			src = { [9101] = "q5001", [9102] = "q5001", [9103] = "q5001" },
 			quests = { [5001] = "20 15 1 12 0 0 0|9101,9102,9103||Alliance Choice" },
@@ -1057,41 +1057,41 @@ fn the_guide_window_s_reward_pick_opens_stat_weights_on_a_click() {
 		g.equip(1, "item:9001"); G.Invalidate("equipment")
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.moveTo(1429, 48, 42)
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/gear", pack = "test", title = "Gear", minLevel = 1, maxLevel = 30, steps = {
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/gear", pack = "test", title = "Gear", minLevel = 1, maxLevel = 30, steps = {
 			{ goals = { { t = "turnin", quest = 5001, title = "Alliance Choice", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 } } },
 		} })
 		w.onQuest(5001, { { required = 1, fulfilled = 1 } })
-		Polestar.Engine.SetGuide("test/gear")
+		HopHopQuest.Engine.SetGuide("test/gear")
 		stub.advance(0.5)
-		Polestar.Fire("STEP_UPDATED")
+		HopHopQuest.Fire("STEP_UPDATED")
 		stub.advance(0.3)
 		local pick
-		for _, r in ipairs(Polestar.UI.GuideFrame.rows) do
+		for _, r in ipairs(HopHopQuest.UI.GuideFrame.rows) do
 			if r:IsShown() and r.psGearPick and r.psGearPick:IsShown() then pick = r.psGearPick end
 		end
 		stub.RunScript(pick, "OnEnter")
 		local lines = GameTooltip.lines
 		local hint = lines[#lines]
-		local before = PolestarOptions ~= nil and PolestarOptions:IsShown()
+		local before = HopHopQuestOptions ~= nil and HopHopQuestOptions:IsShown()
 		pick:Click()
-		local O = Polestar.UI.Options
+		local O = HopHopQuest.UI.Options
 		local sections = {}
 		for _, c in ipairs(O.view and O.view.cards or {}) do
 			if c:IsShown() and c.psName then sections[#sections + 1] = c.psName end
 		end
-		emit({ text = pick.Text:GetText(), hint = hint, before = before, shown = PolestarOptions:IsShown(), page = O.page and O.page.key,
+		emit({ text = pick.Text:GetText(), hint = hint, before = before, shown = HopHopQuestOptions:IsShown(), page = O.page and O.page.key,
 			gearAdvice = table.concat(sections, ","):find("Gear advice", 1, true) ~= nil })
-		PolestarOptions:Hide()
+		HopHopQuestOptions:Hide()
 		-- A modified click is the item's (a link, the dressing room): with no cached link, HopHopQuest's item click.
-		local linked, H = 0, Polestar.Hooks
+		local linked, H = 0, HopHopQuest.Hooks
 		local realHandle, realHook, realModified = HandleModifiedItemClick, H.OnItemClick, IsModifiedClick
 		HandleModifiedItemClick = function() linked = linked + 1 end
 		H.OnItemClick = function() linked = linked + 1 end
 		IsModifiedClick = function() return true end
 		pick:Click()
 		HandleModifiedItemClick, H.OnItemClick, IsModifiedClick = realHandle, realHook, realModified
-		emit({ linked = linked, shown = PolestarOptions:IsShown() })
+		emit({ linked = linked, shown = HopHopQuestOptions:IsShown() })
 	"#
 		.into(),
 		..Default::default()
@@ -1113,19 +1113,19 @@ fn the_guide_window_s_reward_pick_opens_stat_weights_on_a_click() {
 fn the_reward_pick_s_click_hint_reads_on_the_game_s_tooltip_in_a_light_look() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_gear.lua"],
-		addons: vec![Addon::name("Polestar"), Addon::files("Polestar_Skins", &["Skins/Vellum/Vellum.lua"])],
+		addons: vec![Addon::name("HopHopQuest"), Addon::files("HopHopQuest_Skins", &["Skins/Vellum/Vellum.lua"])],
 		login: true,
 		script: r#"
 		stub.advance(1)
-		local w, g, G, T = stub.world, stub.gear, Polestar.Gear, Polestar.Theme
+		local w, g, G, T = stub.world, stub.gear, HopHopQuest.Gear, HopHopQuest.Theme
 		w.race, w.raceName, w.raceID, w.faction = "Troll", "Troll", 8, "Horde"
 		w.setLevel(22)
-		Polestar.ItemDB.Register({ schema = 1, build = "test" }, {
+		HopHopQuest.ItemDB.Register({ schema = 1, build = "test" }, {
 			[9001] = "1 20 15 2 4 3 str5 sta3 armor150",
 			[9101] = "1 25 20 2 4 3 str10 sta6 armor180",
 			[9102] = "1 25 20 2 4 1 int10 spi6 armor40",
 		})
-		Polestar.ItemDB.RegisterLeveling({ source = "test" }, {
+		HopHopQuest.ItemDB.RegisterLeveling({ source = "test" }, {
 			names = { [9101] = "Militia Helm", [9102] = "Scholar Cap" },
 			src = { [9101] = "q5001", [9102] = "q5001" },
 			quests = { [5001] = "20 15 1 12 0 0 0|9101,9102||Alliance Choice" },
@@ -1135,18 +1135,18 @@ fn the_reward_pick_s_click_hint_reads_on_the_game_s_tooltip_in_a_light_look() {
 		g.equip(1, "item:9001"); G.Invalidate("equipment")
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.moveTo(1429, 48, 42)
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/gear", pack = "test", title = "Gear", minLevel = 1, maxLevel = 30, steps = {
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/gear", pack = "test", title = "Gear", minLevel = 1, maxLevel = 30, steps = {
 			{ goals = { { t = "turnin", quest = 5001, title = "Alliance Choice", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 } } },
 		} })
 		w.onQuest(5001, { { required = 1, fulfilled = 1 } })
-		Polestar.Set("ui.skin", "vellum")
-		Polestar.Engine.SetGuide("test/gear")
+		HopHopQuest.Set("ui.skin", "vellum")
+		HopHopQuest.Engine.SetGuide("test/gear")
 		stub.advance(0.5)
-		Polestar.Fire("STEP_UPDATED")
+		HopHopQuest.Fire("STEP_UPDATED")
 		stub.advance(0.3)
 		local pick
-		for _, r in ipairs(Polestar.UI.GuideFrame.rows) do
+		for _, r in ipairs(HopHopQuest.UI.GuideFrame.rows) do
 			if r:IsShown() and r.psGearPick and r.psGearPick:IsShown() then pick = r.psGearPick end
 		end
 		local seen, add = {}, GameTooltip.AddLine
@@ -1175,14 +1175,14 @@ fn the_reward_pick_s_click_hint_reads_on_the_game_s_tooltip_in_a_light_look() {
 
 #[test]
 fn options_the_gear_advice_on_questing_with_the_class_spec_dropdown_registered_once() {
-	// The rows are the settings' addon's (Polestar_Options/Gear/Options.lua), run here as it loads: one section, the
+	// The rows are the settings' addon's (HopHopQuest_Options/Gear/Options.lua), run here as it loads: one section, the
 	// feature's switch in its header, the comparison's threshold and pairing beside the rest.
-	let file = forge_addontest::run::addons_dir().join("Polestar_Options/Gear/Options.lua").to_string_lossy().into_owned();
+	let file = forge_addontest::run::addons_dir().join("HopHopQuest_Options/Gear/Options.lua").to_string_lossy().into_owned();
 	let out = run(
 		&[
 			r#"
 		local seen = {}
-		Polestar.RegisterOptions = function(def) seen[#seen + 1] = def; return true end
+		HopHopQuest.RegisterOptions = function(def) seen[#seen + 1] = def; return true end
 		dofile([["#,
 			&file,
 			r#"]])
@@ -1229,7 +1229,7 @@ fn options_the_gear_advice_on_questing_with_the_class_spec_dropdown_registered_o
 fn gains_read_in_whole_percents_and_in_words_past_doubling() {
 	let out = run(
 		r#"
-		local G = Polestar.Gear
+		local G = HopHopQuest.Gear
 		local function t(p) local s, big = G.GainText(p); return { s, big } end
 		emit({ t(62.14), t(-88.4), t(0.2), t(-0.3), t(99.4), t(100), t(625) })"#,
 		Opts::default(),
@@ -1245,7 +1245,7 @@ fn staff(id: i32, dps: f64) -> String {
 fn specs_with_no_melee_weapon_dps_weight_get_a_small_one_a_harder_hitting_staff_counts_for_a_druid_and_a_priest_a_warrior_keeps_its_own() {
 	let probe = |cls: &'static str, class_name: &'static str, class_id: i32, spec: &str| {
 		let script = format!(
-			"\n\t\t{}\n\t\t{}\n\t\tg.equip(16, \"item:7001\")\n\t\tPolestar.Set(\"gear.spec.{cls}\", \"{spec}\")\n\t\tlocal up, delta, pct = G.IsUpgrade(\"item:7002\")\n\t\temit({{ up = up, delta = delta, w = G.GetWeights().dps }})\n\t",
+			"\n\t\t{}\n\t\t{}\n\t\tg.equip(16, \"item:7001\")\n\t\tHopHopQuest.Set(\"gear.spec.{cls}\", \"{spec}\")\n\t\tlocal up, delta, pct = G.IsUpgrade(\"item:7002\")\n\t\temit({{ up = up, delta = delta, w = G.GetWeights().dps }})\n\t",
 			staff(7001, 1.2),
 			staff(7002, 2.6)
 		);
@@ -1296,7 +1296,7 @@ fn the_melee_dps_weight_is_only_a_tiebreaker_a_stat_on_the_item_outweighs_any_we
 		g.defineItem("item:7202", { equipLoc = "INVTYPE_2HWEAPON", classID = 2, subclassID = 10, minLevel = 1, stats = { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 2, ITEM_MOD_INTELLECT_SHORT = 1 } })
 		g.defineItem("item:7203", { equipLoc = "INVTYPE_2HWEAPON", classID = 2, subclassID = 10, minLevel = 1, stats = { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 2.6 } })
 		g.defineItem("item:7204", { equipLoc = "INVTYPE_2HWEAPON", classID = 2, subclassID = 10, minLevel = 1, stats = { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 1.3 } })
-		Polestar.Set("gear.spec.PRIEST", "shadow")
+		HopHopQuest.Set("gear.spec.PRIEST", "shadow")
 		g.equip(16, "item:7201")
 		local intWins = { G.IsUpgrade("item:7202") }
 		g.equip(16, "item:7204")
@@ -1314,7 +1314,7 @@ fn the_melee_dps_weight_is_only_a_tiebreaker_a_stat_on_the_item_outweighs_any_we
 fn feral_weighs_weapon_dps_at_14_attack_power_before_and_after_bear_form_balance_keeps_the_tiebreaker() {
 	// In Forever, Cat, Bear and Dire Bear Form hit with the equipped weapon's DPS (#731).
 	let w = |spec: &str, level: i32| {
-		let script = format!("\n\t\tPolestar.Set(\"gear.spec.DRUID\", \"{spec}\")\n\t\tlocal w = G.GetWeights()\n\t\temit({{ dps = w.dps or false, ap = w.ap or false }})\n\t");
+		let script = format!("\n\t\tHopHopQuest.Set(\"gear.spec.DRUID\", \"{spec}\")\n\t\tlocal w = G.GetWeights()\n\t\temit({{ dps = w.dps or false, ap = w.ap or false }})\n\t");
 		run(&script, Opts { cls: "DRUID", class_name: "Druid", class_id: 11, level, ..Default::default() }).remove(0)
 	};
 	assert_eq!(w("feral", 9)["dps"], 7, "before any form the Druid fights with the weapon");
@@ -1337,7 +1337,7 @@ fn a_feral_druid_takes_the_harder_hitting_mace_over_a_caster_staff_with_more_sta
 		g.defineItem("item:7202", { equipLoc = "INVTYPE_2HWEAPON", classID = 2, subclassID = 5, minLevel = 1,
 			stats = { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 20.4 } })
 		g.equip(16, "item:7201")
-		Polestar.Set("gear.spec.DRUID", "feral")
+		HopHopQuest.Set("gear.spec.DRUID", "feral")
 		emit({ up = G.IsUpgrade("item:7202") })
 	"#;
 	let out = run(script, Opts { cls: "DRUID", class_name: "Druid", class_id: 11, level: 20, ..Default::default() }).remove(0);
@@ -1347,12 +1347,12 @@ fn a_feral_druid_takes_the_harder_hitting_mace_over_a_caster_staff_with_more_sta
 // #833: an Orc Hunter at 13 with Rusty Hatchet (2.9 DPS, no stats) was told Jagged Dagger (6.0 DPS, +1 Strength)
 // is a big downgrade. Axe Specialization's 1% crit was worth the Hunter's whole crit weight (10, the bow's) on the
 // axe, against 0.5 per melee DPS: the axe scored 11.45, the dagger 3.1. A melee weapon's racial crit now counts
-// by the spec's melee share (0.5 of 6.5); an Orc Warrior's axe keeps it whole. The items are Polestar_ItemDB's;
+// by the spec's melee share (0.5 of 6.5); an Orc Warrior's axe keeps it whole. The items are HopHopQuest_ItemDB's;
 // the trait is the one the Forever client had then (Forever's racials change between builds).
 const AXE_AND_DAGGER: &str = r#"
 		G.RACIALS[2] = { { name = "Axe Specialization", weaponCrit = { pct = 1, subclasses = { [0] = true, [1] = true } } } }
 		G.RefreshPlayer()
-		Polestar.ItemDB.Register(nil, {
+		HopHopQuest.ItemDB.Register(nil, {
 			[1416] = "21 9 4 0 2 0 dmin4 dmax8 speed2100",
 			[4947] = "13 11 0 2 2 15 str1 dmin6 dmax12 speed1500",
 		})
@@ -1390,7 +1390,7 @@ fn an_orc_hunters_axe_specialization_counts_by_how_much_a_hunter_fights_in_melee
 fn a_miscellaneous_weapon_is_a_profession_tool_never_an_upgrade_even_with_more_dps() {
 	let out = run(
 		r#"
-		Polestar.ItemDB.Register(nil, {
+		HopHopQuest.ItemDB.Register(nil, {
 			[2092] = "13 2 1 1 2 15 dmin1 dmax3 speed1600",
 			[7005] = "13 4 1 1 2 14 dmin2 dmax4 speed1600",
 		})
@@ -1404,7 +1404,7 @@ fn a_miscellaneous_weapon_is_a_profession_tool_never_an_upgrade_even_with_more_d
 		Opts { cls: "ROGUE", class_name: "Rogue", class_id: 4, level: 2, race: "Orc", race_id: 2, ..Default::default() },
 	);
 	assert_eq!(out[0], json!({ "up": false, "usable": false, "scored": false }));
-	assert!(!out[1].to_string().contains("Polestar"), "no gear line on a tool's tooltip: {}", out[1]);
+	assert!(!out[1].to_string().contains("HopHopQuest"), "no gear line on a tool's tooltip: {}", out[1]);
 }
 
 // #1324: Staff of Soran'ruk (+34 Fire, +34 Shadow) against Spine of the Devourer (+36 Spell Power).
@@ -1415,7 +1415,7 @@ fn bonus_damage_to_several_schools_is_worth_no_more_than_its_largest_bonus_as_sp
 		g.equip(16, "item:9061")
 		local res = {}
 		for _, spec in ipairs({ "affliction", "demonology", "destruction" }) do
-			Polestar.Set("gear.spec.WARLOCK", spec)
+			HopHopQuest.Set("gear.spec.WARLOCK", spec)
 			local up, _, pct = G.IsUpgrade("item:9060")
 			res[spec] = { up = up, pct = pct }
 		end
@@ -1434,7 +1434,7 @@ fn bonus_damage_to_several_schools_is_worth_no_more_than_its_largest_bonus_as_sp
 fn a_fire_mage_values_fire_and_frost_damage_together_no_higher_than_the_same_spell_power() {
 	let out = run(
 		r#"
-		Polestar.Set("gear.spec.MAGE", "fire")
+		HopHopQuest.Set("gear.spec.MAGE", "fire")
 		emit({ G.ScoreItem("item:9062"), G.ScoreItem("item:9063") })
 	"#,
 		Opts { cls: "MAGE", class_name: "Mage", class_id: 8, level: 30, ..Default::default() },
@@ -1449,9 +1449,9 @@ fn a_custom_scale_with_school_weights_only_keeps_their_value_and_two_schools_cou
 		r#"
 		local _, one = G.Scales.Import('( Pawn: v1: "Shadow": ShadowSpellDamage=1 )', "WARLOCK")
 		local _, two = G.Scales.Import('( Pawn: v1: "Both": ShadowSpellDamage=1, FireSpellDamage=1 )', "WARLOCK")
-		Polestar.Set("gear.spec.WARLOCK", "custom:" .. one.scale.id)
+		HopHopQuest.Set("gear.spec.WARLOCK", "custom:" .. one.scale.id)
 		emit({ G.ScoreItem("item:9064"), G.ScoreItem("item:9060") })
-		Polestar.Set("gear.spec.WARLOCK", "custom:" .. two.scale.id)
+		HopHopQuest.Set("gear.spec.WARLOCK", "custom:" .. two.scale.id)
 		emit({ G.ScoreItem("item:9064"), G.ScoreItem("item:9060") })
 	"#,
 		Opts { cls: "WARLOCK", class_name: "Warlock", class_id: 9, level: 30, ..Default::default() },
@@ -1468,7 +1468,7 @@ fn item_data_arriving_redoes_the_answers_built_from_that_item_and_no_others() {
 		-- Not in the ItemDB: the client's stats only, not loaded yet.
 		g.defineItem("item:8001", { equipLoc = "INVTYPE_HEAD", classID = 4, subclassID = 3, minLevel = 20, cached = false })
 		local fires = {}
-		Polestar.On("GEAR_UPDATED", function(what) fires[#fires + 1] = what end)
+		HopHopQuest.On("GEAR_UPDATED", function(what) fires[#fires + 1] = what end)
 		emit(G.CompareToEquipped("item:8001") == nil)
 		-- Another item's data (a chat link, a vendor page): no answer used it.
 		stub.fire("GET_ITEM_INFO_RECEIVED", 7777, true)

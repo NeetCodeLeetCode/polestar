@@ -2,7 +2,7 @@
 // #3837 (fekz, 0.4.2.2): Lookup's guide for The Videre Elixir (3909) ended at Gregan Brewspewer with "Collect
 // Videre Elixir" and nothing about the Evoroot: the elixir is Gregan's reward for his own quest, also called The
 // Videre Elixir (4041). An item objective that only another quest's reward gives (no drop with a known chance, no
-// object, vendor or craft) gets that quest's steps first (addon/Polestar/Lookup/Guide.lua, rewardQuestFor).
+// object, vendor or craft) gets that quest's steps first (addon/HopHopQuest/Lookup/Guide.lua, rewardQuestFor).
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -44,10 +44,10 @@ function run(codex, setup = '') {
 		return runAddon({
 			stubs: ['stub_world.lua'],
 			before: `${pack.stubLua}\nlocal w = stub.world\n${maps}\nw.level = 20\nw.race, w.raceName, w.faction = "Human", "Human", "Alliance"\nw.class, w.className = "WARRIOR", "Warrior"\nw.moveTo(9001, 50, 50)\n${setup}`,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] }],
+			addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] }],
 			login: true,
-			script: `assert(Polestar.Codex.Load())
-local def, reason = Polestar.Lookup.BuildGuide("quest", ${TARGET})
+			script: `assert(HopHopQuest.Codex.Load())
+local def, reason = HopHopQuest.Lookup.BuildGuide("quest", ${TARGET})
 local out = {}
 for i, s in ipairs(def and def.steps or {}) do
 	for _, g in ipairs(s.goals or {}) do out[#out + 1] = { t = g.t, quest = g.quest or false, item = g.item or false, step = i } end

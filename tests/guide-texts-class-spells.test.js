@@ -21,7 +21,7 @@ const { Data } = require('../tools/lib/dsl/data');
 // Snap (12472), Ice Block (11958) and Frostbite (11071, its proc 12494),
 // ClassMask 128.
 function classData() {
-	const root = tmpdir('polestar-class-spells-');
+	const root = tmpdir('hophopquest-class-spells-');
 	const wago = path.join(root, 'sources', 'wago', '1.60.1.70862');
 	fs.mkdirSync(wago, { recursive: true });
 	fs.writeFileSync(path.join(wago, 'SpellName.csv'), 'ID,Name_lang\n11071,Frostbite\n11958,"Ice Block"\n12472,"Cold Snap"\n12494,Frostbite\n');

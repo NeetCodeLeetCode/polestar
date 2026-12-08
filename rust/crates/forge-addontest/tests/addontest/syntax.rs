@@ -8,26 +8,26 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const ALLOWED_GLOBAL: &str = r"^(Polestar|PolestarDB|PolestarCharDB|PolestarLanguage|PolestarFlightsDB|PolestarRecorderDB|PolestarRecorderCharDB|PolestarDiagnosticsDB|SLASH_POLESTARDIAG\d+|PolestarRecorderAck|PolestarClientInfo|PolestarRecorder_Command|Polestar_NavEngine|PolestarPathData|PolestarNavChokepoints|SLASH_POLESTAR\d+|SLASH_POLESTARREC\d+|SLASH_POLESTARWAY\d+|SLASH_POLESTAR_RL\d+|BINDING_NAME_POLESTAR_\w+)$";
+const ALLOWED_GLOBAL: &str = r"^(HopHopQuest|HopHopQuestDB|HopHopQuestCharDB|HopHopQuestLanguage|HopHopQuestFlightsDB|HopHopQuestRecorderDB|HopHopQuestRecorderCharDB|HopHopQuestDiagnosticsDB|SLASH_HOPHOPQUESTDIAG\d+|HopHopQuestRecorderAck|HopHopQuestClientInfo|HopHopQuestRecorder_Command|HopHopQuest_NavEngine|HopHopQuestPathData|HopHopQuestNavChokepoints|SLASH_HOPHOPQUEST\d+|SLASH_HOPHOPQUESTREC\d+|SLASH_HOPHOPQUESTWAY\d+|SLASH_HOPHOPQUEST_RL\d+|BINDING_NAME_HOPHOPQUEST_\w+)$";
 
 // Globals one file may write: the TomTom stand-in owns `TomTom` while TomTom is not installed; the walking
-// router's cost table is `Polestar_NavCosts` (tools and the eval harness read it); the addon compartment
+// router's cost table is `HopHopQuest_NavCosts` (tools and the eval harness read it); the addon compartment
 // calls the handlers the .toc names (`AddonCompartmentFunc` and friends), which must be globals. Freedoom
-// Arcade (Polestar_Arcade, a program of its own) keeps its own: its namespace, its API, its commands and its
-// compartment handler. Tetris (Polestar_Arcade/games/tetris) keeps its engine, its API and its saved variables. The
-// session log (Polestar_SessionLog) keeps its saved variables, a file apart from PolestarDB.
+// Arcade (HopHopQuest_Arcade, a program of its own) keeps its own: its namespace, its API, its commands and its
+// compartment handler. Tetris (HopHopQuest_Arcade/games/tetris) keeps its engine, its API and its saved variables. The
+// session log (HopHopQuest_SessionLog) keeps its saved variables, a file apart from HopHopQuestDB.
 fn file_globals(rel: &str) -> &'static [&'static str] {
 	match rel {
-		"addon/Polestar_Arcade/src/core.lua" => &["FreedoomArcade"],
-		"addon/Polestar_Arcade/src/api.lua" => &["FreedoomArcadeAPI"],
-		"addon/Polestar_Arcade/src/main.lua" => &["SLASH_FREEDOOMARCADE1", "SLASH_FREEDOOMARCADE2", "SLASH_FREEDOOMARCADE3"],
-		"addon/Polestar_Arcade/src/minimap.lua" => &["FreedoomArcade_OnAddonCompartmentClick"],
-		"addon/Polestar_Arcade/games/tetris/Engine.lua" => &["Polestar_TetrisDB", "PolestarTetris"],
-		"addon/Polestar_Arcade/games/tetris/Window.lua" => &["PolestarTetrisAPI"],
-		"addon/Polestar/Nav/Journey.lua" => &["TomTom"],
-		"addon/Polestar_Nav/Routing/Costs.lua" => &["Polestar_NavCosts"],
-		"addon/Polestar_SessionLog/SessionLog.lua" => &["PolestarSessionLogDB"],
-		"addon/Polestar/Maps/MinimapButton.lua" => &["Polestar_OnAddonCompartmentClick", "Polestar_OnAddonCompartmentEnter", "Polestar_OnAddonCompartmentLeave"],
+		"addon/HopHopQuest_Arcade/src/core.lua" => &["FreedoomArcade"],
+		"addon/HopHopQuest_Arcade/src/api.lua" => &["FreedoomArcadeAPI"],
+		"addon/HopHopQuest_Arcade/src/main.lua" => &["SLASH_FREEDOOMARCADE1", "SLASH_FREEDOOMARCADE2", "SLASH_FREEDOOMARCADE3"],
+		"addon/HopHopQuest_Arcade/src/minimap.lua" => &["FreedoomArcade_OnAddonCompartmentClick"],
+		"addon/HopHopQuest_Arcade/games/tetris/Engine.lua" => &["HopHopQuest_TetrisDB", "HopHopQuestTetris"],
+		"addon/HopHopQuest_Arcade/games/tetris/Window.lua" => &["HopHopQuestTetrisAPI"],
+		"addon/HopHopQuest/Nav/Journey.lua" => &["TomTom"],
+		"addon/HopHopQuest_Nav/Routing/Costs.lua" => &["HopHopQuest_NavCosts"],
+		"addon/HopHopQuest_SessionLog/SessionLog.lua" => &["HopHopQuestSessionLogDB"],
+		"addon/HopHopQuest/Maps/MinimapButton.lua" => &["HopHopQuest_OnAddonCompartmentClick", "HopHopQuest_OnAddonCompartmentEnter", "HopHopQuest_OnAddonCompartmentLeave"],
 		_ => &[],
 	}
 }
@@ -55,7 +55,7 @@ fn addon_dirs() -> Vec<PathBuf> {
 
 // Freedoom Arcade's build and test tools (its asset builder's mock of the game, its timing scripts): they run on a
 // developer's machine, never in the client, and no manifest loads them.
-const NOT_ADDON_CODE: &[&str] = &["Polestar_Arcade/tools"];
+const NOT_ADDON_CODE: &[&str] = &["HopHopQuest_Arcade/tools"];
 
 fn lua_files() -> Vec<PathBuf> {
 	addon_dirs().iter().flat_map(|d| walk(d, ".lua")).filter(|f| !not_addon_code(f)).collect()

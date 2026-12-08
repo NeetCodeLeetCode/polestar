@@ -6,7 +6,7 @@ name: On-demand gates
 # committed: gates that read only committed files, exact here: the generated guides and the seed are
 # not hand-edited, the corrections' shapes and sources, the public database's guard, one version in
 # every TOC, the walking maps against their PACK.json, changelog fragments, translations, and the
-# static tests (no other guide product named, every guide parses into Polestar_Guides).
+# static tests (no other guide product named, every guide parses into HopHopQuest_Guides).
 #
 # engine: the guide pack's memory budgets (forge-addontest guides_memory, measured alone on the
 # committed pack: exact here) and the engine's skip-ahead and upgrade cases (engine_skip_ahead,
@@ -356,10 +356,10 @@ jobs:
             mkdir -p "$RUNNER_TEMP/ge-$side"
             (cd "$side/rust" && TMPDIR="$RUNNER_TEMP/ge-$side" cargo test --profile quick --locked -p forge-addontest --test addontest -- guides_end::every guides_end_early) \
               > "$logs/guide-end-$side.log" 2>&1 || true
-            mkdir -p "$logs/guide-end-$side" && cp "$RUNNER_TEMP/ge-$side"/polestar-guides-end*.txt "$logs/guide-end-$side/" 2>/dev/null || true
-            cat "$RUNNER_TEMP/ge-$side"/polestar-guides-end*.txt 2>/dev/null | grep '^FAIL' \
+            mkdir -p "$logs/guide-end-$side" && cp "$RUNNER_TEMP/ge-$side"/hophopquest-guides-end*.txt "$logs/guide-end-$side/" 2>/dev/null || true
+            cat "$RUNNER_TEMP/ge-$side"/hophopquest-guides-end*.txt 2>/dev/null | grep '^FAIL' \
               | sed -E 's/\b(step|line) [0-9]+/\1 N/g' | sort -u > "$RUNNER_TEMP/guide-end-$side.txt" || true
-            if ! ls "$RUNNER_TEMP/ge-$side"/polestar-guides-end*.txt > /dev/null 2>&1; then
+            if ! ls "$RUNNER_TEMP/ge-$side"/hophopquest-guides-end*.txt > /dev/null 2>&1; then
               echo "FAIL no guide-end report written (see the log)" > "$RUNNER_TEMP/guide-end-$side.txt"
               tail -n 40 "$logs/guide-end-$side.log"
             fi

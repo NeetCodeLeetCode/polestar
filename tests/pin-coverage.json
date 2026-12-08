@@ -43,7 +43,7 @@
 		},
 		"85": {
 			"title": "When I start fighting a mob I have a circle spinning in the middle",
-			"why": "NOT-A-FIX: not a Polestar bug (game swing timer)"
+			"why": "NOT-A-FIX: not a HopHopQuest bug (game swing timer)"
 		},
 		"93": {
 			"title": "Aggressive Encroachment",
@@ -70,7 +70,7 @@
 			"why": "NOT-A-FIX: already fixed in 0.2.4 (Paladin-only steps), closing note"
 		},
 		"186": {
-			"title": "Weird pathing in Westfall in my own custom Westfall guide using Polestar",
+			"title": "Weird pathing in Westfall in my own custom Westfall guide using HopHopQuest",
 			"why": "NOT-A-FIX: closed: router change, no specific fix"
 		},
 		"228": {
@@ -139,7 +139,7 @@
 		},
 		"503": {
 			"title": "Contributing: small changes should be small (a bot rebuilds generated files)",
-			"why": "PINNED (linked): tests/guides-parse.test.js: test('the compiled Polestar_Guides lists the same guides as guides/', "
+			"why": "PINNED (linked): tests/guides-parse.test.js: test('the compiled HopHopQuest_Guides lists the same guides as guides/', "
 		},
 		"509": {
 			"title": "too much back and forth",
@@ -147,7 +147,7 @@
 		},
 		"510": {
 			"title": "Language packs: 18 extra addons for translations clutter the AddOns list",
-			"why": "HOLDS (code): 40 of 41 shipped TOCs carry \"## Group: Polestar\" (Polestar-0.4.0.zip)"
+			"why": "HOLDS (code): 40 of 41 shipped TOCs carry \"## Group: HopHopQuest\" (Polestar-0.4.0.zip)"
 		},
 		"593": {
 			"title": "Feature: Add abandon and destroy guide goals",
@@ -230,8 +230,8 @@
 			"why": "NOT-A-FIX: link not expired"
 		},
 		"787": {
-			"title": "i can't find Polestar Guides in the Curseforge App",
-			"why": "NOT-A-FIX: CurseForge app config, not a Polestar bug"
+			"title": "i can't find HopHopQuest Guides in the Curseforge App",
+			"why": "NOT-A-FIX: CurseForge app config, not a HopHopQuest bug"
 		},
 		"804": {
 			"title": "Wrong step: Elwynn Forest, step 47",
@@ -250,7 +250,7 @@
 			"why": "PINNED (rule): orc: turnin 482@horde/03-silverpine-forest:384 vs accept 95981@horde/05-stonetalon-mountains:274; skyborne: turnin 482@horde/03-silverpine-forest:384 vs accept 95981@horde/05-stonetalon-mountains:274; tauren: turnin 482@horde/03-silverpine-forest:384 vs accept 95981@horde/05-stonetalon-mountains:274"
 		},
 		"993": {
-			"title": "Waypoint UI: name Polestar's waypoint and track quests instead of \"Map Pin\"",
+			"title": "Waypoint UI: name HopHopQuest's waypoint and track quests instead of \"Map Pin\"",
 			"why": "PINNED (linked): rust/crates/forge-addontest/tests/addontest/nav.rs: fn a_target_set_before_waypoint_ui_s_api_is_ready_is_named_once_it_is(; rust/crates/forge-addontest/tests/addontest/nav.rs: fn with_waypoint_ui_a_quest_goal_in_the_log_tracks_the_quest_and_only_; rust/crates/forge-addontest/tests/addontest/nav.rs: "
 		},
 		"996": {
@@ -318,7 +318,7 @@
 			"why": "PINNED (linked): rust/crates/forge-addontest/tests/addontest/levels.rs: fn pace_at_or_past_the_guide_s_top_is_on_pace_and_reaches_beyond_it() "
 		},
 		"1332": {
-			"title": "Feature: let another addon show Polestar's guide target (a public Nav API for followers)",
+			"title": "Feature: let another addon show HopHopQuest's guide target (a public Nav API for followers)",
 			"why": "PINNED (pr-test): tests added by the fixing PR(s) still present: 5/5"
 		},
 		"1361": {
@@ -423,7 +423,7 @@
 		},
 		"1805": {
 			"title": "MelloUI's Route option hides the guide window and the arrow",
-			"why": "PINNED (linked): rust/crates/forge-addontest/tests/addontest/out-of-sight.rs: fn a_window_another_addon_keeps_out_of_sight_stays_on_through_polestar; rust/crates/forge-addontest/tests/addontest/out-of-sight.rs: fn a_window_scale_changed_while_another_addon_keeps_the_window_out_of_; rust/crates/forge-addontest/tests/"
+			"why": "PINNED (linked): rust/crates/forge-addontest/tests/addontest/out-of-sight.rs: fn a_window_another_addon_keeps_out_of_sight_stays_on_through_hophopquest; rust/crates/forge-addontest/tests/addontest/out-of-sight.rs: fn a_window_scale_changed_while_another_addon_keeps_the_window_out_of_; rust/crates/forge-addontest/tests/"
 		},
 		"1819": {
 			"title": "Navigation Arrow Direction Issues",
@@ -486,7 +486,7 @@
 			"why": "HOLDS (sibling): fixed by the walking-maps / arrow work of #1238 (pinned)"
 		},
 		"1987": {
-			"title": "Shortest Path Forever 1.34.0 (API version 2): hand-off option gone and Polestar no longer steps aside",
+			"title": "Shortest Path Forever 1.34.0 (API version 2): hand-off option gone and HopHopQuest no longer steps aside",
 			"why": "PINNED (linked): rust/crates/forge-addontest/tests/addontest/nav-handoff.rs: fn a_future_version_counts_as_not_installed_nothing_is_sent_or_asked_a; rust/crates/forge-addontest/tests/addontest/nav-handoff.rs: fn spf_version(version: u32) -> String {; rust/crates/forge-addontest/tests/addontest/nav-handoff.rs: fn ver"
 		},
 		"2002": {
@@ -498,7 +498,7 @@
 			"why": "NOT-A-FIX: reporter: nevermind"
 		},
 		"2024": {
-			"title": "New zones in Polestar Experimental: Riverglades, Shen'dralas with The Drowned City, Mount Hyjal",
+			"title": "New zones in HopHopQuest Experimental: Riverglades, Shen'dralas with The Drowned City, Mount Hyjal",
 			"why": "PINNED (sibling): fixed with #2111 (pinned)"
 		},
 		"2030": {
@@ -519,11 +519,11 @@
 		},
 		"2040": {
 			"title": "Translations for 0.4.0: the new interface texts and guide texts",
-			"why": "PINNED (linked): rust/crates/forge-i18n/tests/i18n/leaks.rs: fn the_recorders_scene_runs_without_polestar_and_every_word_on_screen_"
+			"why": "PINNED (linked): rust/crates/forge-i18n/tests/i18n/leaks.rs: fn the_recorders_scene_runs_without_hophopquest_and_every_word_on_screen_"
 		},
 		"2041": {
 			"title": "Release data build, compile and legs bake for 0.4.0",
-			"why": "PINNED (linked): rust/crates/forge-data/tests/data/names.rs: fn the_experimental_index_loads_and_polestar_experimental_s_guides_cou; rust/crates/forge/tests/guide_cli.rs: fn data_from_a_client_build_needs_that_builds_tables_in_the_sources_be; rust/crates/forge/tests/guide_cli.rs: fn data_from_build(name: &str, build"
+			"why": "PINNED (linked): rust/crates/forge-data/tests/data/names.rs: fn the_experimental_index_loads_and_hophopquest_experimental_s_guides_cou; rust/crates/forge/tests/guide_cli.rs: fn data_from_a_client_build_needs_that_builds_tables_in_the_sources_be; rust/crates/forge/tests/guide_cli.rs: fn data_from_build(name: &str, build"
 		},
 		"2044": {
 			"title": "0.4.0 plan",
@@ -687,7 +687,7 @@
 		},
 		"2510": {
 			"title": "zum'rah's head görevini aldırmıyor. skywatcher platosunda camp gev'rek de",
-			"why": "HOLDS (codex): shipped Codex (Polestar_Codex/Dungeons1.lua): Zum'rah's Head 96775 on the zulfarrak page, start Mazu'kon (264074) map 1412 32.5,20.7"
+			"why": "HOLDS (codex): shipped Codex (HopHopQuest_Codex/Dungeons1.lua): Zum'rah's Head 96775 on the zulfarrak page, start Mazu'kon (264074) map 1412 32.5,20.7"
 		},
 		"2524": {
 			"title": "Mount Hyjal: measure it as part of the Alliance route once players have recorded it",

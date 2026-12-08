@@ -1,4 +1,4 @@
-//! `data classspells`: addon/Polestar/QoL/ClassSpells.lua, the spells each class trainer teaches per
+//! `data classspells`: addon/HopHopQuest/QoL/ClassSpells.lua, the spells each class trainer teaches per
 //! level (the level-up card, QoL/LevelUp.lua). From the Forever TDB extract's sniffed class training
 //! lists (<sources>/forever-tdb/extract.json `trainingSpells`: class -> level -> [[spell, cost]],
 //! written by [`crate::tdb`]) and the Forever client's SpellName, Spell (NameSubtext: "Rank N") and

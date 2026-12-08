@@ -1,4 +1,4 @@
-//! Polestar's own stat weights (addon/Polestar/Gear/Weights.lua, Gear.lua's Gear.WeightsFor, docs/gear-weights.md): the
+//! HopHopQuest's own stat weights (addon/HopHopQuest/Gear/Weights.lua, Gear.lua's Gear.WeightsFor, docs/gear-weights.md): the
 //! level bands and the authored table, with the formula weights worked out for the band at the player's level (health,
 //! mana, haste, expertise, armor penetration); known upgrades scoring the right way; an off hand weighed at a scale's own
 //! off-hand weight.
@@ -13,14 +13,14 @@ fn run(script: &str) -> Vec<Value> {
 w.class, w.className, w.classID, w.level = "WARRIOR", "Warrior", 1, 30
 w.race, w.raceName, w.raceID, w.faction = "Troll", "Troll", 8, "Horde""#
 			.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Gear/Gear.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Gear/Gear.xml"])],
 		login: true,
-		script: ["G = Polestar.Gear\n", script].concat(),
+		script: ["G = HopHopQuest.Gear\n", script].concat(),
 		..Default::default()
 	})
 }
 
-// The rules of docs/gear-weights.md ("Polestar's formula weights"), written out again here, for every spec at every
+// The rules of docs/gear-weights.md ("HopHopQuest's formula weights"), written out again here, for every spec at every
 // level: a band's (or the authored table's) own numbers, the formula weights in their place.
 #[test]
 fn every_spec_s_weights_are_its_band_with_the_formula_weights_at_the_level() {
@@ -151,7 +151,7 @@ fn an_off_hand_weapon_counts_at_a_scale_s_own_off_hand_weight_else_half_of_the_m
 	let o = &out[0];
 	assert_eq!(o["pawn"], json!({ "ohDps": 2, "dps": 3 }), "Pawn's OffHandDps is the off hand's weapon DPS weight");
 	assert_eq!(o["own"], json!([20, 30]), "in the off hand at its own weight, in the main hand at the melee one");
-	assert_eq!(o["half"][2], false, "Polestar's own weights have no off-hand weight");
+	assert_eq!(o["half"][2], false, "HopHopQuest's own weights have no off-hand weight");
 	let (off, dps) = (o["half"][0].as_f64().unwrap(), o["half"][1].as_f64().unwrap());
 	assert!((off - 5.0 * dps).abs() < 1e-9, "half of the main hand's: {}", o["half"]);
 }

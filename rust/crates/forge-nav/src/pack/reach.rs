@@ -11,9 +11,9 @@
 //! entrance graph instead of navmesh polygons. His components are undirected; here a walk is followed the way the
 //! router takes it (a jump, drop or one-way graph edge only forward), so ground a fixed place reaches only by a fall
 //! is kept and ground with a way out but none in is dropped.
-//! Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-11-13.
+//! Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for HopHopQuest, 2026-11-13.
 //!
-//! The walks followed are the router's (addon/Polestar_Nav Routing/): a base cell's open steps (its moves), each
+//! The walks followed are the router's (addon/HopHopQuest_Nav Routing/): a base cell's open steps (its moves), each
 //! surface's links (base, the nth floor, or the surface nearest its height in the cell the link points to) and arcs
 //! inside a cluster, and the entrance graph's edges between entrances (the 63 an entrance keeps). A place stands on
 //! the surface of its cell or a neighbouring one nearest it (its distance plus twice the height gap) within

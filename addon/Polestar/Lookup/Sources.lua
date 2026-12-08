@@ -1,4 +1,4 @@
--- Polestar.Lookup.Sources: where an item, mount or pet comes from (and where
+-- HopHopQuest.Lookup.Sources: where an item, mount or pet comes from (and where
 -- an NPC, quest, dungeon or treasure is), ranked for this character.
 -- Contract: docs/ARCHITECTURE.md, "Lookup".
 --
@@ -590,7 +590,7 @@ function Lookup.FieldBlock(q, p)
 end
 
 -- OfferBlock for quest `id` by its Codex record. With no record nothing is known against the quest: nil, and the guide's own
--- data stands (a guide's own row). `strict`: a quest Polestar offers on its own needs the data to agree, so no record
+-- data stands (a guide's own row). `strict`: a quest HopHopQuest offers on its own needs the data to agree, so no record
 -- blocks it ("no Codex record": the accept allow list). The one reader for both, so they differ only in this argument.
 function Lookup.OfferBlockOf(id, strict)
 	local rec = ns.Codex and ns.Codex.Quest and ns.Codex.Quest(id)

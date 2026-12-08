@@ -7,7 +7,7 @@
 --   listed      a quest in the log that the hand-written list of slow quests names (Core/SlowQuestList.lua).
 -- It never abandons, takes or skips by itself. Shown only while the setting is on (Autopilot leaves it off), in a
 -- level-range guide, on events (a level up, a new zone, Recalibrate, a log of 36 quests, once after login), never in
--- combat or while Polestar is hidden, one card at a time, at most RA.PER_HOUR an hour and RA.GAP seconds apart.
+-- combat or while HopHopQuest is hidden, one card at a time, at most RA.PER_HOUR an hour and RA.GAP seconds apart.
 -- A quest is told once for each level (one card for it, whatever the verdict). What was told and when is kept for the
 -- character (CharState().routeAdviceSeen), so a reload does not bring a card back or reset the two cards an hour.
 -- Keep it is remembered for the character; closing the card is no answer.

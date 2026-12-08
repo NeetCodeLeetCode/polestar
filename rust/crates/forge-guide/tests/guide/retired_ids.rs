@@ -1,4 +1,4 @@
-//! Every guide id Polestar's own packs have shipped stays reachable (#3924): guides/ids.json lists every id a
+//! Every guide id HopHopQuest's own packs have shipped stays reachable (#3924): guides/ids.json lists every id a
 //! release of guides/ or experimental/ shipped (derived from the release tags) and every id they have now. Each
 //! one is a guide of the packs or in a retired.json, so a character's saved tab of it opens the guide it became
 //! (Guides.Successor) instead of waiting as a tab of a guide no part has. A new guide's id is added to the list;

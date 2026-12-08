@@ -1,10 +1,10 @@
-# Skin API: gaps and rough edges (version 2, Polestar 0.3.8)
+# Skin API: gaps and rough edges (version 2, HopHopQuest 0.3.8)
 
 What a skin author runs into that the API does not cover, does
 inconsistently, or that the documentation and the code disagree on. First
 found while writing [docs/skins](README.md) and running every snippet
 against the API's preview (version 1); kept current with version 2, the one
-Polestar 0.3.8 ships. Each item says what happens, why it matters to an
+HopHopQuest 0.3.8 ships. Each item says what happens, why it matters to an
 author, and a suggested fix, or that it is done and how. Items marked
 **decision** need the maintainer or Fitz, not just code.
 
@@ -16,7 +16,7 @@ author, and a suggested fix, or that it is done and how. Items marked
    skin's `windowBorder`, else `windowEdge` or `border`. Before, the token
    was accepted and never reached the palette. The reference documents the
    new order.
-2. **`accentLine`, `padSelect`, `chipAccent`, `inputBg` on the `polestar`
+2. **`accentLine`, `padSelect`, `chipAccent`, `inputBg` on the `hophopquest`
    base: done.** `resolve` derives them from the accent and `shade` only
    when the skin does not give its own; a skin's value now stands on every
    base.
@@ -51,7 +51,7 @@ author, and a suggested fix, or that it is done and how. Items marked
    kept (it lets the skin hide its own frames); `docs/SKINS-API.md` no
    longer says that nothing of a broken skin runs again.
 8. **A refused registration was silent for the player: done.** When the
-   player's saved `ui.skin` names the refused skin, Polestar prints one chat
+   player's saved `ui.skin` names the refused skin, HopHopQuest prints one chat
    line, once, naming the skin, its addon and the reason, so a report
    reaches the author. A refused skin nobody chose stays silent.
 
@@ -62,25 +62,25 @@ author, and a suggested fix, or that it is done and how. Items marked
 10. **`fontSizes.<role>` outside 6-40: done.** "must be a number from 6 to
     40".
 11. **A scheme's legibility refusal naming a subject colour: done.** When
-    the colour that fails is one the scheme left to Polestar, the message
-    names the ground: "panelAlt is too light for Polestar's subject colours
+    the colour that fails is one the scheme left to HopHopQuest, the message
+    names the ground: "panelAlt is too light for HopHopQuest's subject colours
     (dungeon reads 1.1:1, needs 4.5:1)". A scheme may also give its own
     subject colours now.
 
 ## Settings window
 
-12. **The accent's source label says "Polestar gold" while a registered
-    scheme's or skin's `accent` is in use** (`Polestar_Options/UI/Looks/Theme.lua`,
+12. **The accent's source label says "HopHopQuest gold" while a registered
+    scheme's or skin's `accent` is in use** (`HopHopQuest_Options/UI/Looks/Theme.lua`,
     the `source` of `ui.accent`). Still open. Fix: when
     `SCHEME_INFO[key].accent` or the live skin's `accent` token supplied the
     colour, show the scheme's or skin's name.
 13. **Per-skin settings: partly done.** `variants` cover the common case
     (one design in several versions: a light and a dark one, another base,
-    another accent): Polestar draws a card per variant under the skin's
+    another accent): HopHopQuest draws a card per variant under the skin's
     card, stores the pick per skin (`ui.skinVariants.<id>`) and repaints.
     Free settings (a glow on or off) stay the skin's own: a saved variable
     and an entry in the guide window's menu (`guideMenu`), as the recipes
-    show. **Decision**: whether Polestar should host other addons' free
+    show. **Decision**: whether HopHopQuest should host other addons' free
     settings at all (a shape for a later capability `skins.options`: an
     `options` list in the spec, stored under `ui.skinOptions.<id>.<key>`,
     read through `Theme.SkinOption(key)`, drawn as rows under the skin
@@ -89,9 +89,9 @@ author, and a suggested fix, or that it is done and how. Items marked
 ## Documentation and policy
 
 14. **Licence statement for skins: done.** LICENSE-EXCEPTION.md has a "Skin
-    addons" permission (GPL-3.0 section 7): an addon that changes Polestar's
+    addons" permission (GPL-3.0 section 7): an addon that changes HopHopQuest's
     look only through the documented Skin API may be licensed as its author
-    chooses; copying or modifying Polestar's code, and Polestar's own art
+    chooses; copying or modifying HopHopQuest's code, and HopHopQuest's own art
     and fonts, stay under their licences. The example addon is CC0-1.0 so its
     code can be copied freely. The publishing page points at the section.
 15. **The deprecation window is written by the docs, not by the code or a
@@ -107,7 +107,7 @@ author, and a suggested fix, or that it is done and how. Items marked
 17. **Theme functions a skin needs were outside the version promise: done.**
     Under the capability `theme.functions`, `Refresh`, `OnChanged`, `Skin`,
     `Repaint`, `Font`, `Border`, `Band` and `TintArt` are part of it; the
-    rest (`Metric`, `FontSpec`...) stay Polestar's own.
+    rest (`Metric`, `FontSpec`...) stay HopHopQuest's own.
 
 ## Smaller notes
 
@@ -119,7 +119,7 @@ author, and a suggested fix, or that it is done and how. Items marked
 20. `Theme.Color(unknownToken)` answers the `text` colour rather than
     raising. Good for robustness; documented, since a typo in a painter
     shows as white rather than an error.
-21. **The example addon's TOC version: done.** It carries Polestar's release
+21. **The example addon's TOC version: done.** It carries HopHopQuest's release
     version, as every folder's TOC does (a release check holds them to it);
     its specs say `version = "2.0"`, the example's own.
 22. **The example's moonline is one pixel: done.** It uses
@@ -129,15 +129,15 @@ author, and a suggested fix, or that it is done and how. Items marked
 
 23. **The preview cards and the presets load with the settings window.**
     `DrawSkinCard`, `DrawSchemeCard` and the preset functions moved to the
-    settings window's own folder (`Polestar_Options`), which loads the first
+    settings window's own folder (`HopHopQuest_Options`), which loads the first
     time the settings open, so a player who never opens them carries none of
     it. A skin addon with a picker of its own has to load that folder first
-    (`C_AddOns.LoadAddOn("Polestar_Options")`, out of combat) or check the
+    (`C_AddOns.LoadAddOn("HopHopQuest_Options")`, out of combat) or check the
     functions exist; the reference says so. Suggested, if one appears: keep
     it so, documented, rather than move the cards back into every login.
 24. **The resolver's answer is not measured for legibility.** A resolver
     answers at paint time, after registration, so its tokens never pass the
-    contrast check; on the `polestar` base the run-time guard still moves
+    contrast check; on the `hophopquest` base the run-time guard still moves
     the grounds, on the other bases nothing does. Suggested: measure the
     resolver's palette once per answer and note a shortfall in the debug
     log, without refusing (a resolver cannot be refused after the fact).

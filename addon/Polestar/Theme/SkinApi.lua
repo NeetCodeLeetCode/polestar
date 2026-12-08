@@ -1,13 +1,13 @@
 -- The Skin API: other addons' colour schemes and skins (docs/skins), split from
 -- Theme/Theme.lua, whose locals it reads through ns.ThemeInternal. What
--- Polestar needs at login lives here: the version and the capabilities, the
+-- HopHopQuest needs at login lives here: the version and the capabilities, the
 -- built-in schemes and skins, the hooks' dispatch and the facts a picker
 -- shows. The checks a scheme or skin from another addon goes through (its
 -- fields, colours, legibility, variants, preset) are Theme/SkinCheck.lua,
 -- loaded right after this file (their own folder before 0.4.3, #3507), and
 -- the settings window's side of the API (the picker's cards, a preset
 -- applied and undone) loads with the settings
--- (Polestar_Options/Theme/SkinPicker.lua).
+-- (HopHopQuest_Options/Theme/SkinPicker.lua).
 
 local _, ns = ...
 local Theme = ns.Theme
@@ -18,7 +18,7 @@ local resolve, switchSkin, type, variantOf = I.resolve, I.switchSkin, I.type, I.
 
 ---------------------------------------------------------------------------
 -- The Skin API (docs/skins/reference.md): other addons add colour schemes
--- and skins without touching Polestar.
+-- and skins without touching HopHopQuest.
 --   Theme.RegisterScheme(id, spec) -> ok, message
 --   Theme.RegisterSkin(id, spec)   -> ok, message
 --   Theme.RegisterLayout(id, spec) -> ok, message (the guide window's
@@ -36,7 +36,7 @@ Theme.API_VERSION = 2
 local PAINT_KINDS = { window = true, guide = true, toast = true, panel = true, sidebar = true, inset = true, button = true,
 	dropdown = true, tile = true, editbox = true, checkbox = true, tab = true, close = true, scrollbar = true }
 -- The art modules paint themselves and hand their frames to a skin's hook
--- (Theme.SkinHook), after Polestar's own look is on:
+-- (Theme.SkinHook), after HopHopQuest's own look is on:
 --   the guide window (Skin API 2): its title (guideTitle), a goal row once
 --   painted (guideRow), its layout (guideLayout: room of the skin's own
 --   under the window's parts), the step on screen (guideRender), its
@@ -51,7 +51,7 @@ local PAINT_KINDS = { window = true, guide = true, toast = true, panel = true, s
 --   the arrow (arrow), the map and minimap pins (pin), the cards on the
 --   guide window (card: the heads-up card, the class quest card), the
 --   toasts (toast: the rare alert, the transport banner, While you're here)
---   and the buttons Polestar puts on the screen (actionButton).
+--   and the buttons HopHopQuest puts on the screen (actionButton).
 local HOOKS = { arrow = true, pin = true, guideTitle = true, guideRow = true, guideLayout = true, guideRender = true,
 	guideProgress = true, guideAnchor = true, guideTab = true, guidePlace = true, guideMenu = true, guideTakes = true, guidePerson = true,
 	guideInset = true, guideUpRow = true, guideShows = true, guideSpace = true, card = true, toast = true,
@@ -96,7 +96,7 @@ for _, c in ipairs({ "schemes", "skins", "tokens", "legibility", "fonts", "fontS
 for kind in pairs(PAINT_KINDS) do CAPABILITIES["surfaces." .. kind] = true end
 for name in pairs(HOOKS) do CAPABILITIES["surfaces." .. name] = true end
 
--- Whether this Polestar's Skin API has capability `name` ("skins",
+-- Whether this HopHopQuest's Skin API has capability `name` ("skins",
 -- "surfaces.arrow", ...): a skin can use a newer feature only where it is.
 function Theme.HasCapability(name)
 	return CAPABILITIES[name] == true
@@ -121,7 +121,7 @@ function Theme.SkinSurfaces()
 	return { paint = paint, hooks = hooks }
 end
 
--- A registration's note or refusal, in the debug log (/polestar debug).
+-- A registration's note or refusal, in the debug log (/hophopquest debug).
 local function report(kind, id, spec, msg)
 	if ns.Debug then ns.Debug(format("%s %s (%s): %s", kind, tostring(id), type(spec) == "table" and tostring(spec.addon) or "?", msg)) end
 end
@@ -148,7 +148,7 @@ function Theme.RegisterSkin(id, spec)
 		if type(id) == "string" and get("ui.skin") == id and not SKINS[id] and not refusedSaid[id] and ns.Print and ns.L then
 			refusedSaid[id] = true
 			local addon = type(spec) == "table" and type(spec.addon) == "string" and spec.addon or "?"
-			ns.Print(format(ns.L["The skin %s (from %s) could not be added: %s. Polestar's own look stands in."], id, addon, tostring(msg)))
+			ns.Print(format(ns.L["The skin %s (from %s) could not be added: %s. HopHopQuest's own look stands in."], id, addon, tostring(msg)))
 		end
 	end
 	return ok, msg
@@ -229,11 +229,11 @@ I.onSwitch = function(id)
 end
 
 -- The hooks of the layout in use (a registered layout's spec.hooks), set as
--- the saved layout (ui.layout) changes: nil is Polestar's own layout.
+-- the saved layout (ui.layout) changes: nil is HopHopQuest's own layout.
 local layoutId, layoutHooks
 
 -- The layout's defaults for the guide window's settings (spec.defaults) in
--- place of Polestar's, under the player's own: each setting whose value
+-- place of HopHopQuest's, under the player's own: each setting whose value
 -- changes with them is announced (SETTING_CHANGED), so the window and the
 -- settings show it. A setting the player set keeps its value.
 local liveDefaults
@@ -252,7 +252,7 @@ local function applyDefaults(defs)
 end
 
 -- A layout's hook or its onApply or onLeave failed: noted, and the layout is
--- off for the session (Polestar's own layout, or the skin's hooks, stand in
+-- off for the session (HopHopQuest's own layout, or the skin's hooks, stand in
 -- from the next draw).
 local function failLayout(id, err)
 	if LAYOUT_FAILED[id] then return end
@@ -275,9 +275,9 @@ local BOTH = { guideTitle = true, guideRow = true, guideRender = true, guidePlac
 local LAYOUT_DECIDES = { guidePlace = true }
 
 -- The layout a window draws with: `choice` nil is the layout in use (the
--- live window, the settings' preview), false Polestar's own (no layout's
+-- live window, the settings' preview), false HopHopQuest's own (no layout's
 -- hooks), an id that layout's, while it is registered and has not failed
--- (Polestar's own until then). -> id, hooks | nil
+-- (HopHopQuest's own until then). -> id, hooks | nil
 local function layoutOf(choice)
 	if choice == nil then return layoutId, layoutHooks end
 	local l = choice and not LAYOUT_FAILED[choice] and LAYOUTS[choice]
@@ -347,7 +347,7 @@ end
 
 -- Theme.SkinHook and Theme.SkinHookValue for a guide window that draws with
 -- a layout of its own (a copy's GF.layoutChoice: a preset card drawn with
--- the layout it picks, or with Polestar's own while another is in use):
+-- the layout it picks, or with HopHopQuest's own while another is in use):
 -- `choice` as layoutOf's. The skin's hooks are the skin in use's.
 function Theme.SkinHookFor(choice, surface, ...)
 	local id, hooks = layoutOf(choice)
@@ -402,10 +402,10 @@ end
 ---------------------------------------------------------------------------
 -- Installed skin addons (capability "skins.installed"). A skin addon names
 -- the skins and schemes it registers in its TOC, as a guide pack names
--- itself with X-Polestar-Pack:
---   ## X-Polestar-Skin: hairline        (several: "hairline, hairline-dark")
+-- itself with X-HopHopQuest-Pack:
+--   ## X-HopHopQuest-Skin: hairline        (several: "hairline, hairline-dark")
 -- With that line it may load on demand (## LoadOnDemand: 1) and cost nothing
--- until one of its skins is wanted: Polestar loads it at login when the
+-- until one of its skins is wanted: HopHopQuest loads it at login when the
 -- saved skin or scheme is one of its own, when the player picks one, and
 -- when the settings list the skins (Theme.SkinChoices) so its cards show.
 ---------------------------------------------------------------------------
@@ -422,7 +422,7 @@ local function installed(key)
 	if not (A and A.GetNumAddOns and A.GetAddOnInfo and A.GetAddOnMetadata) then return out end
 	for i = 1, A.GetNumAddOns() do
 		local name, title, notes, loadable, reason = A.GetAddOnInfo(i)
-		-- A skin folder 0.4.3 folded into Polestar_Skins, left installed, never comes.
+		-- A skin folder 0.4.3 folded into HopHopQuest_Skins, left installed, never comes.
 		local declared = type(name) == "string" and not ns.Data.Folded(name) and A.GetAddOnMetadata(name, key) or nil
 		if type(declared) == "string" then
 			local ids = {}
@@ -436,7 +436,7 @@ local function installed(key)
 	end
 	return out
 end
-function Theme.InstalledSkins() return installed("X-Polestar-Skin") end
+function Theme.InstalledSkins() return installed("X-HopHopQuest-Skin") end
 
 -- Loads (out of combat; in a fight, once it ends) installed skin addon rec,
 -- which is not loaded and can load. -> ok, why
@@ -462,7 +462,7 @@ local function loadSkinAddon(rec)
 end
 
 -- A skin built when it is first wanted (#3881): a folder that holds several
--- skins (Polestar_Skins: ten) registers each with Theme.SkinBuilder(id,
+-- skins (HopHopQuest_Skins: ten) registers each with Theme.SkinBuilder(id,
 -- build), and `build` (the skin's own file: its tables, textures and
 -- Theme.RegisterSkin) runs the first time that skin is applied, or when the
 -- settings list every skin. Loading the folder builds none of them: applying
@@ -508,7 +508,7 @@ function Theme.LoadSkinAddon(id)
 			end
 		end
 	end
-	return false, "no installed addon declares it (## X-Polestar-Skin)"
+	return false, "no installed addon declares it (## X-HopHopQuest-Skin)"
 end
 
 -- Every installed skin addon that can load, loaded (once a session, out of
@@ -551,16 +551,16 @@ end
 -- Layouts (capability "layouts"): the guide window's structure, apart from
 -- its look. A layout sets only the structure hooks (LAYOUT_HOOKS) and sits
 -- under any skin: its hook answers where it has one, else the skin's, else
--- Polestar's own. The player's choice is ui.layout (nil: Polestar's own
+-- HopHopQuest's own. The player's choice is ui.layout (nil: HopHopQuest's own
 -- layout); Theme.SetLayout(id) sets it, Theme.SetLayout() goes back. A
 -- layout addon names its layouts in its TOC, as a skin addon does:
---   ## X-Polestar-Layout: ledger        (several: "ledger, ledger-wide")
--- and may load on demand: Polestar loads it at login when the saved layout
+--   ## X-HopHopQuest-Layout: ledger        (several: "ledger, ledger-wide")
+-- and may load on demand: HopHopQuest loads it at login when the saved layout
 -- is one of its own, and when the player picks one.
 ---------------------------------------------------------------------------
 
 -- Every installed addon that declares layouts (as Theme.InstalledSkins).
-function Theme.InstalledLayouts() return installed("X-Polestar-Layout") end
+function Theme.InstalledLayouts() return installed("X-HopHopQuest-Layout") end
 
 -- Load the installed addon that declares layout `id`, when it is not loaded
 -- and can be. -> ok (registered now, or already), why
@@ -578,7 +578,7 @@ function Theme.LoadLayoutAddon(id)
 			end
 		end
 	end
-	return false, "no installed addon declares it (## X-Polestar-Layout)"
+	return false, "no installed addon declares it (## X-HopHopQuest-Layout)"
 end
 
 -- The layout in use follows ui.layout: the one leaving runs its onLeave, the
@@ -639,7 +639,7 @@ if ns.On then
 	end)
 end
 
--- Choose layout `id` (nil: Polestar's own layout), loading its addon when
+-- Choose layout `id` (nil: HopHopQuest's own layout), loading its addon when
 -- it is installed and not loaded. -> ok, why
 function Theme.SetLayout(id)
 	if id ~= nil and id ~= false then
@@ -650,7 +650,7 @@ function Theme.SetLayout(id)
 	return true
 end
 
--- The layout in use (nil: Polestar's own).
+-- The layout in use (nil: HopHopQuest's own).
 function Theme.LayoutId() return layoutId end
 
 -- The registered layouts' ids, sorted.
@@ -687,20 +687,20 @@ end
 -- order of the addons, then of their ids: a registered layout's when its
 -- spec has a preset; a layout not registered yet (its addon not loaded, or
 -- loading on demand) when its TOC names it in
---   ## X-Polestar-Layout-Preset: ledger = Ledger; ledger-wide = Ledger wide
+--   ## X-HopHopQuest-Layout-Preset: ledger = Ledger; ledger-wide = Ledger wide
 -- (a bare id takes the id as its label), its help the TOC's Notes. A layout
 -- whose addon cannot load, or loaded without registering it, has none.
 -- The addon's stage, for a tag on its cards:
---   ## X-Polestar-Layout-Stage: beta   (alpha or beta)
+--   ## X-HopHopQuest-Layout-Stage: beta   (alpha or beta)
 -- -> { { id, label, help, set (a registered layout's, a copy; {} else), loaded, addon, stage }, ... }
 function Theme.LayoutPresets()
 	local out = {}
 	for _, rec in ipairs(Theme.InstalledLayouts()) do
 		local named = {}
-		local stage = C_AddOns.GetAddOnMetadata(rec.addon, "X-Polestar-Layout-Stage")
+		local stage = C_AddOns.GetAddOnMetadata(rec.addon, "X-HopHopQuest-Layout-Stage")
 		stage = type(stage) == "string" and stage:lower():match("^%s*(%a+)%s*$") or nil
 		if stage ~= "alpha" and stage ~= "beta" then stage = nil end
-		local declared = C_AddOns.GetAddOnMetadata(rec.addon, "X-Polestar-Layout-Preset")
+		local declared = C_AddOns.GetAddOnMetadata(rec.addon, "X-HopHopQuest-Layout-Preset")
 		if type(declared) == "string" then
 			for item in declared:gmatch("[^;]+") do
 				local id, label = item:match("^%s*([^=%s]+)%s*=%s*(.-)%s*$")
@@ -732,7 +732,7 @@ local BUILTIN_SCHEME_LABEL = {
 	graphite = function() return ns.L["Graphite"] end,
 }
 local BUILTIN_SKIN_LABEL = {
-	polestar = function() return ns.L["Polestar"] end,
+	hophopquest = function() return ns.L["HopHopQuest"] end,
 	halo = function() return ns.L["Halo"] end,
 	hearth = function() return ns.L["Hearth"] end,
 	forever = function() return ns.L["WoW Forever"] end,

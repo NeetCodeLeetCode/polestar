@@ -40,7 +40,7 @@ env:
   RUST_BACKTRACE: "1"
   # Timing budgets (forge-addontest's assert_timing!) only warn on GitHub's shared runners; the release
   # gate enforces them on a quiet machine (docs/RELEASING.md, step 3).
-  POLESTAR_TIMING_BUDGETS: warn
+  HOPHOPQUEST_TIMING_BUDGETS: warn
 
 defaults:
   run:
@@ -409,7 +409,7 @@ jobs:
       - name: Package
         shell: bash
         run: |
-          dir="polestar-forge-${{ matrix.name }}"
+          dir="hophopquest-forge-${{ matrix.name }}"
           mkdir -p "$dir"
           # one binary: forge build, plus forge data | doctor | gamedata | guide | judge | nav | sim | walks | writer
           cp "target/${{ matrix.target }}/release/forge${{ matrix.exe }}" "$dir/"
@@ -417,8 +417,8 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: polestar-forge-${{ matrix.name }}
-          path: rust/polestar-forge-${{ matrix.name }}
+          name: hophopquest-forge-${{ matrix.name }}
+          path: rust/hophopquest-forge-${{ matrix.name }}
           if-no-files-found: error
 
   release:
@@ -437,7 +437,7 @@ jobs:
       - name: Archive
         working-directory: dist
         run: |
-          for d in polestar-forge-*/; do
+          for d in hophopquest-forge-*/; do
             d="${d%/}"
             if [ -f "$d/forge" ]; then chmod +x "$d/forge"; fi
             if [[ "$d" == *windows* ]]; then zip -qr "$d.zip" "$d"; else tar -czf "$d.tar.gz" "$d"; fi

@@ -14,7 +14,7 @@ const { cellOf, COLUMNS } = require('../tools/lib/nav/grid/format');
 // One tile of continent 0 whose ground layer counts `voters` along wx = -10 from wy -10 to wy -150, and one step east
 // (DIRS[0]) at wy -50 that `voters` took on short lines.
 function walkedDir(voters) {
-	const dir = tmpdir('polestar-walked-');
+	const dir = tmpdir('hophopquest-walked-');
 	const { col, row } = cellOf(-10, -10);
 	const ground = new Uint8Array(COLUMNS);
 	for (let wy = -10; wy >= -150; wy -= 1) {
@@ -72,7 +72,7 @@ test('a step people took between two columns reads either way, never across a co
 });
 
 test('a folder without walked ground reads as none', () => {
-	assert.equal(openWalked(tmpdir('polestar-walked-none-')), null);
+	assert.equal(openWalked(tmpdir('hophopquest-walked-none-')), null);
 });
 
 // joinCandidates on a hand-made check (nav walked joins): which steps the maps don't make become step joins.

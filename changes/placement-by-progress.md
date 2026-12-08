@@ -1,7 +1,7 @@
 ---
 section: players
 ---
-- A character who installs Polestar part-way through a guide (or logs in with
+- A character who installs HopHopQuest part-way through a guide (or logs in with
   quest history) is put where their turned-in quests reach: one quest skipped
   early on no longer sends them back to it. Quests passed that way are listed
   as "N quests you skipped earlier" in the guide window, each to take back

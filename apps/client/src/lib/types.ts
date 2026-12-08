@@ -66,7 +66,7 @@ export interface CharacterSummary {
 	chunks: number;
 }
 
-/** polestar-recording's summary::Summary. */
+/** hophopquest-recording's summary::Summary. */
 export interface Summary {
 	chunks: number;
 	records: number;
@@ -196,7 +196,7 @@ export interface Pack {
 	published: number | null;
 }
 
-/** The last polestar:// link, until the page has opened it. */
+/** The last hophopquest:// link, until the page has opened it. */
 export interface PackLink {
 	seq: number;
 	pack: string | null;

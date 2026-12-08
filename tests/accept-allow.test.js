@@ -18,34 +18,34 @@ w = stub.world
 w.addMap(1454, { name = "Orgrimmar", c = 1, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1454, 50, 50)
 w.setLevel(32)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide({ id = "test/lvl", pack = "test", title = "Leveling", category = "Leveling", minLevel = 1, maxLevel = 60,
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide({ id = "test/lvl", pack = "test", title = "Leveling", category = "Leveling", minLevel = 1, maxLevel = 60,
 	steps = { { goals = { { t = "goto", map = 1454, x = 70, y = 70 } } } } })
 stub.login()
-Polestar.Set("ui.shown", true)
-Polestar.Engine.OpenTab("test/lvl", true)
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Engine.OpenTab("test/lvl", true)
 stub.advance(0.6)
 local recs = { [${QUEST}] = { id = ${QUEST}, title = "Rig Wars", level = 30, minLevel = 20${o.pre ? ', pre = { 71 }' : ''} } }
-Polestar.Codex.Quest = function(id) return recs[id] end
+HopHopQuest.Codex.Quest = function(id) return recs[id] end
 ${o.pre ? 'w.onQuest(71, {})' : ''}
 w.units.npc = "Creature-0-0-0-0-${o.npc || GIVER}-0000000001"
-local N, NSC = Polestar.Nav, Polestar.UI.NextStopCard
+local N, NSC = HopHopQuest.Nav, HopHopQuest.UI.NextStopCard
 local t = N.SetTarget(1454, 51, 50, "Nogg", "e")
 ${o.leg
 	? `NSC.Leg({ npc = ${GIVER}, name = "Nogg", map = 1454, x = 51, y = 50, f = "e", quests = { { id = ${QUEST} } } }, true)`
 	: `N.StartTrip(t, "Nogg", "Next stop", "owner"${o.gives ? `, { npc = ${GIVER}, quests = { ${QUEST} } }` : ''})`}
 ${o.arrive ? `N.StartTrip(t, "Nogg", "Quest giver", nil, { quests = { ${QUEST} } })
-Polestar.Fire("NAV_ARRIVED", t)
+HopHopQuest.Fire("NAV_ARRIVED", t)
 stub.advance(0.1)` : ''}
 ${o.late ? `stub.advance(${o.late})` : ''}
 ${o.end ? 'N.EndTrip()' : ''}
-${o.skipped ? `Polestar.CharState().skippedQuests = { [${QUEST}] = true }` : ''}
+${o.skipped ? `HopHopQuest.CharState().skippedQuests = { [${QUEST}] = true }` : ''}
 ${o.full ? 'for i = 1, 40 do w.onQuest(9000 + i, {}) end' : ''}
 ${o.extra || ''}
-local E = Polestar.Engine
-emit({ offered = Polestar.AcceptAllow.Offered(${QUEST}) or false, wants = E.WantsQuest("accept", ${o.ask || QUEST}), why = E.AcceptRefusal(${o.ask || QUEST}) or false })`;
+local E = HopHopQuest.Engine
+emit({ offered = HopHopQuest.AcceptAllow.Offered(${QUEST}) or false, wants = E.WantsQuest("accept", ${o.ask || QUEST}), why = E.AcceptRefusal(${o.ask || QUEST}) or false })`;
 
-const run = (o) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: script(o) }).emitted[0];
+const run = (o) => runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script: script(o) }).emitted[0];
 
 test('a trip to a giver for a quest: auto-accept takes it there', () => {
 	const r = run({ gives: true });
@@ -99,10 +99,10 @@ test('a trip that came to another giver does not hide the guide\'s own reason fo
 	assert.doesNotMatch(r.why || '', /another giver/);
 });
 
-// The quest Next stop came to a giver for is Polestar's own pick whoever accepts it: with auto-accept off, Shift held or the
+// The quest Next stop came to a giver for is HopHopQuest's own pick whoever accepts it: with auto-accept off, Shift held or the
 // automation paused the player takes it by hand, and the rule that leaves quests no guide plans alone (Core/OffGuide.lua)
 // must not then read it as the player's own.
-test('a trip\'s quest the player takes by hand is kept as Polestar\'s offer', () => {
+test('a trip\'s quest the player takes by hand is kept as HopHopQuest\'s offer', () => {
 	const r = run({ gives: true, extra: `stub.fire("QUEST_ACCEPTED", 1, ${QUEST})` });
 	assert.equal(r.offered, 'trip', JSON.stringify(r));
 });

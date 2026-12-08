@@ -4,7 +4,7 @@
 --
 --   How Free mode works   the tagline and its lead, then four beats along a
 --                         dotted trail, each a small drawing over its title
---                         and line: you pick up anything (loose stars), Polestar
+--                         and line: you pick up anything (loose stars), HopHopQuest
 --                         orders it (the same stars joined and numbered), the
 --                         arrow leads (the emblem's path to a ringed star), you
 --                         hand in on the way (a hand-in stop on the path)
@@ -17,7 +17,7 @@
 --   Free.About.Lay(c) -> the y under the page (c: Page.lua's context)
 --   Free.About.Hide()
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, Theme, W, L = ns.UI, ns.Theme, ns.Widgets, ns.L
 local Free = ns.Free
 if not (UI and Theme and W and W.SHELL and Free and Free.Hero) then return end
@@ -36,7 +36,7 @@ A.parts = parts
 -- The four beats: the drawing's key, its title and line.
 local BEATS = {
 	{ key = "pick", title = L["Pick up anything"], text = L["Any quest, anywhere: Free mode follows your quest log, not a guide."] },
-	{ key = "order", title = L["Polestar orders it"], text = L["The best trip for the walk, planned again whenever your log changes."] },
+	{ key = "order", title = L["HopHopQuest orders it"], text = L["The best trip for the walk, planned again whenever your log changes."] },
 	{ key = "arrow", title = L["The arrow leads"], text = L["To each objective and hand-in in turn, as in any guide."] },
 	{ key = "handin", title = L["Hand in on the way"], text = L["Finished quests become stops on the trip: you hand them in as you pass."] },
 }
@@ -44,7 +44,7 @@ local BEATS = {
 local WHEN = {
 	{ icon = "guides", title = L["Off your guide's route"], text = L["Quests your guide doesn't have, or a zone it skips: Free mode takes them all."] },
 	{ icon = "icon-group", title = L["Questing with friends"], text = L["Take what the group takes, and the arrow leads you through all of it."] },
-	{ icon = "icon-explore", title = L["Doing your own thing"], text = L["No route to keep to: pick up what looks fun and Polestar finds the way."] },
+	{ icon = "icon-explore", title = L["Doing your own thing"], text = L["No route to keep to: pick up what looks fun and HopHopQuest finds the way."] },
 }
 
 local function build(body)
@@ -153,7 +153,7 @@ local function pick(x, y)
 	end
 end
 
--- 2. Polestar orders it: the same quests joined in order, numbered.
+-- 2. HopHopQuest orders it: the same quests joined in order, numbered.
 local function order(x, y)
 	local pts = {}
 	for i, k in ipairs(ORDER) do

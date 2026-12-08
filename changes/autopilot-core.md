@@ -9,7 +9,7 @@ section: players
   window too. Before, it could replace a trip's notice and its Back button.
 - Every card on the guide window now waits by the same rule: hidden or
   paused, in combat, on a flight, dead or in an instance, or another card up.
-- While Polestar is paused, no trip starts by itself.
+- While HopHopQuest is paused, no trip starts by itself.
 - When Autopilot leaves a guide you outgrew, the guide for your level now
   opens in the same tab. Outgrown guides no longer pile up as tabs, and a
   full row of tabs no longer stops the switch. Back puts the old guide back

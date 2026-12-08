@@ -1,4 +1,4 @@
-//! The numbers a suggestion must clear (addon/Polestar/Core/Bar.lua). Each feature reads its number there and keeps its
+//! The numbers a suggestion must clear (addon/HopHopQuest/Core/Bar.lua). Each feature reads its number there and keeps its
 //! own name for it. The test holds every name equal to its source and to the value it had before the move, so no
 //! feature judges a change by a different number than another.
 
@@ -9,12 +9,12 @@ use serde_json::json;
 fn every_feature_reads_the_one_bar_and_the_values_are_the_old_ones() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: format!(
 			r#"{TEST_PACK}
 stub.advance(0.5)
-local P, B = Polestar, Polestar.Bar
+local P, B = HopHopQuest, HopHopQuest.Bar
 local aim = P.Engine.RoutingState().aim
 emit({{
 	bar = {{ B.FREE_SECS, B.LEAVE, B.NEAR_PLACE_SECS, B.NEAR_GUIDE_SECS }},
@@ -42,12 +42,12 @@ emit({{
 fn the_bench_can_change_the_aim_bar_and_read_it_back() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: format!(
 			r#"{TEST_PACK}
 stub.advance(0.5)
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local t0, r0 = E.AimBar()
 local t1, r1 = E.AimBar(1.5)
 local t2, r2 = E.AimBar(2, 1)

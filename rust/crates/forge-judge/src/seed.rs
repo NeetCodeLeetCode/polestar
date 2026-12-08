@@ -219,7 +219,7 @@ pub fn run(ctx: &Ctx, filter: Option<&str>) -> Vec<Outcome> {
 		.collect()
 }
 
-/// `polestar lint` on a guides folder: every compile check on its guides (and the solo policy against
+/// `hophopquest lint` on a guides folder: every compile check on its guides (and the solo policy against
 /// no exclusions). -> (errors, warnings, the first errors as text).
 pub fn lint(guides: &Path, data: &Data) -> (usize, usize, Vec<String>) {
 	let files = forge_guide::project::find_guide_files(guides, false);

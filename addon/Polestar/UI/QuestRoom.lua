@@ -5,7 +5,7 @@
 -- through the game's own confirmation (Compat.AskAbandonQuest); nothing is
 -- ever abandoned without it. Opened by the guide window's full-log notice
 -- and menu ("Clean up quest log (N)"), the Options button and
--- /polestar questlog.
+-- /hophopquest questlog.
 -- UI.ShowQuestRoom(), or SHOW_QUEST_ROOM from Core.
 --
 -- UI.ShowQuestRoom("carried"): "Finished quests you're still carrying"
@@ -91,7 +91,7 @@ local TONE_GREY = "textMuted" -- a quest with no XP any more
 local QUIET = { dungeon = true, keep = true }
 
 local function build()
-	F = CreateFrame("Frame", "PolestarQuestRoom", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestQuestRoom", ns.UIParent)
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -148,7 +148,7 @@ local function build()
 
 	F.rows, F.heads = {}, {}
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.FAST, "out") end)
-	ns.CloseOnEscape("PolestarQuestRoom")
+	ns.CloseOnEscape("HopHopQuestQuestRoom")
 	if ns.Gamepad and ns.Gamepad.Register then ns.Gamepad.Register(F, {}) end
 end
 

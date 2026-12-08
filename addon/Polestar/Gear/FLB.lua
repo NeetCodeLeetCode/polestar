@@ -1,11 +1,11 @@
 -- Forever Leveling BiS's public API (the global ForeverLevelingBiS_API): gear
 -- scores from Forever Leveling BiS by Timearc when it is installed, through
--- its public API. Nothing of that addon is copied into Polestar: every answer
+-- its public API. Nothing of that addon is copied into HopHopQuest: every answer
 -- is asked of the copy the player runs, while gear advice and gear.useFlbis
 -- are on (Settings > Questing > Rewards & gear > Gear advice); Gear.lua uses
 -- the answers only while Stat weights is Automatic (Gear.UsesFLB). Every call
 -- is guarded (pcall, a type check of each answer), so an API that changes or
--- errors leaves Polestar's own advice, and a value it does not know (a spec,
+-- errors leaves HopHopQuest's own advice, and a value it does not know (a spec,
 -- a weapon setup, a stat, a weights source) is left aside, as its terms ask.
 --
 -- The API (its reference: https://github.com/thunder426/ForeverLevelingBiS-API,
@@ -34,19 +34,19 @@
 --
 --   Gear.FLB.Installed() -> bool: the API is there (whatever the settings say)
 --   Gear.FLB.HasGain() -> bool: it has version 2's GetGain
---   Gear.FLB.Version() -> n | nil: its version while Polestar may use it
---   Gear.FLB.BagUpgrade(link) -> bool | nil (nil: no answer, Polestar's own)
+--   Gear.FLB.Version() -> n | nil: its version while HopHopQuest may use it
+--   Gear.FLB.BagUpgrade(link) -> bool | nil (nil: no answer, HopHopQuest's own)
 --   Gear.FLB.Gain(link) -> points | nil, pending, answered (link: an item
 --       link, else an item ID)
 --   Gear.FLB.Score(link, offHand) -> score | nil, pending, answered
 --   Gear.FLB.Spec(class) -> key, its key, setup, label | nil: key one of
 --       Gear.CLASSES[class]'s specs (its Bear is Feral, its melee Survival
 --       Survival, each with a label of its own)
---   Gear.FLB.Weights(class, spec, level, setup) -> weights in Polestar's keys,
+--   Gear.FLB.Weights(class, spec, level, setup) -> weights in HopHopQuest's keys,
 --       info { source = "flbis", note, profile, from, upTo } | nil
 -- Its OnChanged gets one listener per API table, the first time the API is
 -- asked while it may be used; the listener redoes gear advice (once a frame
--- however many changes arrive together) while Polestar still uses it, which
+-- however many changes arrive together) while HopHopQuest still uses it, which
 -- is also when an answer pending on loading item data is asked again.
 
 local ADDON, ns = ...
@@ -157,7 +157,7 @@ function FLB.Score(link, offHand)
 	return answer(ask("ScoreItem", link, offHand and true or false))
 end
 
--- Its specs that are not Polestar's: Bear is part of Feral, melee Survival of
+-- Its specs that are not HopHopQuest's: Bear is part of Feral, melee Survival of
 -- Survival; each keeps its own label.
 local SPEC_OF = { bear = { "feral", "Bear" }, survivalmelee = { "survival", "Survival (melee)" } }
 -- Its weapon setups (GetSpec's second answer, GetWeights' fourth argument).
@@ -176,16 +176,16 @@ function FLB.Spec(class)
 			return key, spec, (type(setup) == "string" and SETUPS[setup]) and setup or nil, own and own[2] or nil
 		end
 	end
-	return nil -- a spec Polestar does not know: its own pick
+	return nil -- a spec HopHopQuest does not know: its own pick
 end
 
--- Its stat names -> Polestar's. Its crit and hit per 1% (critPct, hitPct;
+-- Its stat names -> HopHopQuest's. Its crit and hit per 1% (critPct, hitPct;
 -- Forever pools them) go to spell crit and spell hit for casters and healers,
 -- to crit and hit for the rest; spell power splits into damage (sp) and
--- healing (heal); expertise is per point of rating, which Polestar counts per
+-- healing (heal); expertise is per point of rating, which HopHopQuest counts per
 -- 1% (Gear.RATING_RATE: 10 points, gametables/combatratings.txt). Feral
 -- attack power, spell penetration, bonus armor and the weapon speed weights
--- are not read from items by Polestar (it scores weapons by their DPS), and a
+-- are not read from items by HopHopQuest (it scores weapons by their DPS), and a
 -- stat it adds later is not known here: those stay its own.
 local NAMES = {
 	str = "str", agi = "agi", sta = "sta", int = "int", spi = "spi", armor = "armor",

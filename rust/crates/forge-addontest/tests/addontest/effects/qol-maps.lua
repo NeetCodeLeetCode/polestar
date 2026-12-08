@@ -4,7 +4,7 @@
 -- what the timer and /pole instances say.
 local M, m
 local function known(...)
-	local flags = Polestar.CharState().flags
+	local flags = HopHopQuest.CharState().flags
 	flags.taxi = {}
 	for _, id in ipairs({ ... }) do flags.taxi[id] = true end
 end
@@ -14,7 +14,7 @@ local function timer()
 	TakeTaxiNode(2)
 	m.board()
 	stub.advance(0.5)
-	local f = stub.frame("PolestarFlightTimer")
+	local f = stub.frame("HopHopQuestFlightTimer")
 	local text = f and f:IsShown() and f.Time:GetText() or false
 	m.land()
 	stub.advance(0.5)
@@ -23,7 +23,7 @@ end
 -- /pole instances: its lines on this hour and the last day.
 local function instances()
 	stub.messages = {}
-	SlashCmdList.POLESTAR("instances")
+	SlashCmdList.HOPHOPQUEST("instances")
 	stub.runTimers()
 	local out = {}
 	for _, line in ipairs(stub.messages) do
@@ -36,10 +36,10 @@ local function instances()
 end
 return {
 	setup = function()
-		M, m = Polestar.Maps, stub.maps
+		M, m = HopHopQuest.Maps, stub.maps
 		m.useWorld()
 		m.place(0, 800)
-		Polestar.Nav.RegisterTravelData(m.travel, true)
+		HopHopQuest.Nav.RegisterTravelData(m.travel, true)
 		known(1, 2, 3)
 		-- One flight learned (40 s), one instance entered and left.
 		m.openTaxi(1, { 3, 2 })

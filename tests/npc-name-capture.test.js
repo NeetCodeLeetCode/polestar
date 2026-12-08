@@ -27,7 +27,7 @@ test('NPC targets skip names the locale already has and unused English entries',
 });
 
 function saved(locale, name) {
-	return `PolestarNpcNameCaptureDB = {
+	return `HopHopQuestNpcNameCaptureDB = {
 	["names"] = {
 		[8] = "Tiger",
 		[6] = ${JSON.stringify(name)},
@@ -60,7 +60,7 @@ test('capture rejects unexpected Lua and duplicate IDs', () => {
 });
 
 test('the addon checks locale, retries missing tooltips and saves only localized results', () => {
-	const base = path.resolve(__dirname, '../tools/dev/PolestarNpcNameCapture');
+	const base = path.resolve(__dirname, '../tools/dev/HopHopQuestNpcNameCapture');
 	assert.ok(fs.existsSync(path.join(base, 'Capture.lua')), 'missing collector addon');
 	for (const [locale, name] of [['deDE', 'Wache'], ['zhTW', '衛兵']]) {
 		const targets = targetsLua(locale, new Map([[6, 'Guard'], [8, 'Tiger']]));
@@ -79,16 +79,16 @@ C_TooltipInfo = { GetHyperlink = function(link)
 	if attempts[id] == 2 then return { lines = {{ leftText = "${name}" }} } end
 end }
 function runCapture()
-	local command = SlashCmdList.POLESTARNPCNAMECAPTURE
+	local command = SlashCmdList.HOPHOPQUESTNPCNAMECAPTURE
 	command("start")
-	emit(PolestarNpcNameCaptureDB ~= nil)
+	emit(HopHopQuestNpcNameCaptureDB ~= nil)
 	locale = "${locale}"
 	command("start")
 	while #timers > 0 do table.remove(timers, 1)() end
-	emit(PolestarNpcNameCaptureDB)
+	emit(HopHopQuestNpcNameCaptureDB)
 	emit(attempts)
 end`,
-			addons: [{ name: 'PolestarNpcNameCapture', files: [path.join(base, 'Capture.lua')] }],
+			addons: [{ name: 'HopHopQuestNpcNameCapture', files: [path.join(base, 'Capture.lua')] }],
 			script: 'runCapture()',
 		});
 		assert.deepEqual(emitted, [

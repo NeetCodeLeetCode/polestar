@@ -1,11 +1,11 @@
 'use strict';
-// node tools/polestar.js gear fetch (gear build was retired: forge data gear)
+// node tools/hophopquest.js gear fetch (gear build was retired: forge data gear)
 
 const path = require('node:path');
 const { parseArgs } = require('node:util');
 const { SOURCES } = require('../lib/paths');
 
-const usage = `usage: node tools/polestar.js gear fetch
+const usage = `usage: node tools/hophopquest.js gear fetch
 
 fetch: refresh the wowsims cache (pinned commits) that \`forge data gear\` reads.
 (gear build was retired: forge data gear [--addons DIR] [--wowsims DIR])`;
@@ -23,7 +23,7 @@ async function runFetch() {
 async function run(argv) {
 	const [sub] = argv;
 	if (sub === 'build') {
-		console.error('polestar gear build was retired: forge data gear [--addons DIR] [--wowsims DIR]');
+		console.error('hophopquest gear build was retired: forge data gear [--addons DIR] [--wowsims DIR]');
 		return 2;
 	}
 	if (sub === 'fetch') return runFetch();

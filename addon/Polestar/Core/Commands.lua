@@ -1,4 +1,4 @@
--- Slash commands and key binding labels. Init.lua owns the /polestar
+-- Slash commands and key binding labels. Init.lua owns the /hophopquest
 -- dispatcher; every command registers here or in its module, after the
 -- locale file, so its help line is read in the client's language.
 -- Bindings.xml (addon root) calls into the functions below.
@@ -8,45 +8,45 @@ local ADDON, ns = ...
 local L = ns.L
 local Engine = ns.Engine
 
--- Options > Keybindings lists them in a "Polestar" section of their own
+-- Options > Keybindings lists them in a "HopHopQuest" section of their own
 -- (Bindings.xml's category, the Recorder's too), whose rows are only ~22
 -- characters wide: short names. None has searchTags: after login the game
 -- builds the Options search's list of bindings and reads each tag's global
 -- outside securecallfunction (Blizzard_SettingsDefinitions_Frame/
 -- Keybindings.lua, CreateSearchableSettings), so a tag global of ours
 -- tainted every search, and the game blocked the Discord sign-in row's
--- C_Discord.IsUserOAuthed() in its results, blaming Polestar or the
+-- C_Discord.IsUserOAuthed() in its results, blaming HopHopQuest or the
 -- Recorder (#1996, #2207). The search finds a binding by its name.
-BINDING_NAME_POLESTAR_TOGGLE = L["Toggle guide window"]
-BINDING_NAME_POLESTAR_HIDE = L["Hide/show Polestar"]
-BINDING_NAME_POLESTAR_NEXT = L["Next step"]
-BINDING_NAME_POLESTAR_PREV = L["Previous step"]
-BINDING_NAME_POLESTAR_FOCUS = L["Browse guide (gamepad)"]
-BINDING_NAME_POLESTAR_MENU = L["Open the guide menu"]
-BINDING_NAME_POLESTAR_OPTIONS = ns.Brand.Short(L["Open Polestar settings"]) -- the client's list cuts a longer name
-BINDING_NAME_POLESTAR_REPORT = L["Report a problem"]
-BINDING_NAME_POLESTAR_NEXT_WAYPOINT = L["Next waypoint"]
-BINDING_NAME_POLESTAR_PREV_WAYPOINT = L["Previous waypoint"]
-BINDING_NAME_POLESTAR_REOPEN_TAB = L["Reopen closed tab"]
-BINDING_NAME_POLESTAR_PAUSE = L["Pause the guide"]
+BINDING_NAME_HOPHOPQUEST_TOGGLE = L["Toggle guide window"]
+BINDING_NAME_HOPHOPQUEST_HIDE = L["Hide/show HopHopQuest"]
+BINDING_NAME_HOPHOPQUEST_NEXT = L["Next step"]
+BINDING_NAME_HOPHOPQUEST_PREV = L["Previous step"]
+BINDING_NAME_HOPHOPQUEST_FOCUS = L["Browse guide (gamepad)"]
+BINDING_NAME_HOPHOPQUEST_MENU = L["Open the guide menu"]
+BINDING_NAME_HOPHOPQUEST_OPTIONS = ns.Brand.Short(L["Open HopHopQuest settings"]) -- the client's list cuts a longer name
+BINDING_NAME_HOPHOPQUEST_REPORT = L["Report a problem"]
+BINDING_NAME_HOPHOPQUEST_NEXT_WAYPOINT = L["Next waypoint"]
+BINDING_NAME_HOPHOPQUEST_PREV_WAYPOINT = L["Previous waypoint"]
+BINDING_NAME_HOPHOPQUEST_REOPEN_TAB = L["Reopen closed tab"]
+BINDING_NAME_HOPHOPQUEST_PAUSE = L["Pause the guide"]
 -- The item under the cursor (QoL/Marks.lua, Marks.Press).
-BINDING_NAME_POLESTAR_MARK_JUNK = L["Mark as junk"]
-BINDING_NAME_POLESTAR_MARK_KEEP = L["Mark to keep"]
+BINDING_NAME_HOPHOPQUEST_MARK_JUNK = L["Mark as junk"]
+BINDING_NAME_HOPHOPQUEST_MARK_KEEP = L["Mark to keep"]
 -- Labels for the QoL secure buttons' CLICK bindings (QoL/Buttons.lua). The
 -- client looks these names up as globals; they contain spaces and a colon,
 -- so they can only be set through _G.
-_G["BINDING_NAME_CLICK PolestarQuestItemButton:LeftButton"] = L["Use quest item"]
-_G["BINDING_NAME_CLICK PolestarTargetButton:LeftButton"] = L["Target quest mob"]
-_G["BINDING_NAME_CLICK PolestarTargetButton:RightButton"] = L["Target and ping"]
-_G["BINDING_NAME_CLICK PolestarRareButton:LeftButton"] = L["Target rare"]
-_G["BINDING_NAME_CLICK PolestarHearthButton:LeftButton"] = L["Use Hearthstone"]
-_G["BINDING_NAME_CLICK PolestarStepButton:LeftButton"] = L["Use the step button"]
-_G["BINDING_NAME_CLICK PolestarStepButton:RightButton"] = L["Step button and ping"]
-_G["BINDING_NAME_CLICK PolestarTravelButton:LeftButton"] = L["Use the travel button"]
-_G["BINDING_NAME_CLICK PolestarBagButton:LeftButton"] = L["Delete cheapest junk"]
+_G["BINDING_NAME_CLICK HopHopQuestQuestItemButton:LeftButton"] = L["Use quest item"]
+_G["BINDING_NAME_CLICK HopHopQuestTargetButton:LeftButton"] = L["Target quest mob"]
+_G["BINDING_NAME_CLICK HopHopQuestTargetButton:RightButton"] = L["Target and ping"]
+_G["BINDING_NAME_CLICK HopHopQuestRareButton:LeftButton"] = L["Target rare"]
+_G["BINDING_NAME_CLICK HopHopQuestHearthButton:LeftButton"] = L["Use Hearthstone"]
+_G["BINDING_NAME_CLICK HopHopQuestStepButton:LeftButton"] = L["Use the step button"]
+_G["BINDING_NAME_CLICK HopHopQuestStepButton:RightButton"] = L["Step button and ping"]
+_G["BINDING_NAME_CLICK HopHopQuestTravelButton:LeftButton"] = L["Use the travel button"]
+_G["BINDING_NAME_CLICK HopHopQuestBagButton:LeftButton"] = L["Delete cheapest junk"]
 
--- Entry points for Bindings.xml (and Polestar's gamepad chords, UI/Gamepad.lua).
--- A key that opens a window brings a hidden Polestar back first (the toggle
+-- Entry points for Bindings.xml (and HopHopQuest's gamepad chords, UI/Gamepad.lua).
+-- A key that opens a window brings a hidden HopHopQuest back first (the toggle
 -- of the guide window does it in UI/UI.lua's TOGGLE_FRAME). -> true when it did
 local function unhide()
 	if not ns.Hidden() then return false end
@@ -59,7 +59,7 @@ ns.Bindings = {
 	Next = function() Engine.Next() end,
 	Prev = function() Engine.Prev() end,
 	Focus = function() unhide(); ns.Fire("TOGGLE_FOCUS") end,
-	-- A window open out of sight comes back with Polestar: shown, not toggled shut.
+	-- A window open out of sight comes back with HopHopQuest: shown, not toggled shut.
 	Menu = function() ns.Fire(unhide() and "SHOW_PICKER" or "TOGGLE_PICKER") end,
 	Options = function() ns.Fire(unhide() and "SHOW_OPTIONS" or "TOGGLE_OPTIONS") end,
 	Report = function() unhide(); ns.Fire("SHOW_REPORT") end,
@@ -76,7 +76,7 @@ ns.Bindings = {
 
 local function needGuide()
 	if Engine.GetGuide() then return true end
-	ns.Print(L["No guide selected. Use /polestar guides to pick one."])
+	ns.Print(L["No guide selected. Use /hophopquest guides to pick one."])
 	return false
 end
 
@@ -88,16 +88,16 @@ local function forkOn(id)
 end
 
 ns.RegisterCommand("show", function() ns.Fire("SHOW_FRAME") end, L["Show the guide window"])
--- Quiet: it toggles the hidden state itself (Polestar.SetHidden).
+-- Quiet: it toggles the hidden state itself (HopHopQuest.SetHidden).
 ns.RegisterCommand("hide", function(rest)
 	if (rest or ""):lower() == "arrow" then
 		ns.SetHideKeepsArrow(not ns.HideKeepsArrow())
-		ns.Print(ns.HideKeepsArrow() and L["Hiding Polestar keeps the arrow."] or L["Hiding Polestar hides the arrow too."])
+		ns.Print(ns.HideKeepsArrow() and L["Hiding HopHopQuest keeps the arrow."] or L["Hiding HopHopQuest hides the arrow too."])
 		return
 	end
 	ns.ToggleHidden()
-	if ns.Hidden() then ns.Print(L["Polestar is hidden: /polestar hide or the minimap button shows it again."]) end
-end, L["Hide or show everything Polestar shows (hide arrow: keep the arrow when hidden)"], true)
+	if ns.Hidden() then ns.Print(L["HopHopQuest is hidden: /hophopquest hide or the minimap button shows it again."]) end
+end, L["Hide or show everything HopHopQuest shows (hide arrow: keep the arrow when hidden)"], true)
 ns.RegisterCommand("guides", function() ns.Fire("SHOW_PICKER") end, L["Choose a guide"])
 ns.RegisterCommand("options", function(rest) ns.Fire("SHOW_OPTIONS", rest ~= "" and rest or nil) end, L["Open settings"])
 -- A question in the player's own words: the settings open with it in their
@@ -166,7 +166,7 @@ ns.RegisterCommand("placement", function(rest)
 		for _, q in ipairs(report.quests) do
 			DEFAULT_CHAT_FRAME:AddMessage(("  %s"):format(string.format(L["Skipped earlier: %s"], ns.Quoted(q.title) or q.title or q.quest)))
 		end
-		ns.Print(L["/polestar placement undo takes this back."])
+		ns.Print(L["/hophopquest placement undo takes this back."])
 	end
 end, L["Show what placement marked in this guide; undo or redo it"])
 
@@ -298,8 +298,8 @@ end, L["Choose (or change) where to level next"])
 -- Install (UI/Welcome.lua): every page, whenever asked; `welcome`, its name
 -- before, still opens it.
 local function showInstall() ns.Fire("SHOW_WELCOME") end
-ns.RegisterCommand("install", showInstall, L["Set Polestar up again, a page at a time (Install)"])
-ns.RegisterCommand("welcome", showInstall, L["Opens Install, as /polestar install does"])
+ns.RegisterCommand("install", showInstall, L["Set HopHopQuest up again, a page at a time (Install)"])
+ns.RegisterCommand("welcome", showInstall, L["Opens Install, as /hophopquest install does"])
 
 ns.RegisterCommand("whatsnew", function()
 	ns.Fire("SHOW_WHATSNEW")
@@ -328,7 +328,7 @@ ns.RegisterCommand("routing", function(rest)
 end, L["Copy a report of why the arrow and the steps were chosen; routing clear forgets its history"])
 ns.RegisterCommand("discord", function() ns.Fire("SHOW_DISCORD") end, L["The invite to the Polestar Discord"])
 
--- What Polestar's addons hold in memory, as the client counts it, before and
+-- What HopHopQuest's addons hold in memory, as the client counts it, before and
 -- after a full garbage collection: a debug aid for reports. The client's
 -- figure carries the garbage an addon made that the collector has not freed
 -- yet; what is left after the collection is what the addon keeps.
@@ -339,7 +339,7 @@ local function memoryNames()
 	if not (count and info and loaded) then return names end
 	for i = 1, count() or 0 do
 		local name = info(i)
-		if type(name) == "string" and name ~= ADDON and name:find("^Polestar_") and loaded(name) then names[#names + 1] = name end
+		if type(name) == "string" and name ~= ADDON and name:find("^HopHopQuest_") and loaded(name) then names[#names + 1] = name end
 	end
 	return names
 end
@@ -357,14 +357,14 @@ ns.RegisterCommand("memory", function()
 	local b = readMemory(names, before)
 	collectgarbage("collect")
 	local a = readMemory(names, after)
-	ns.Print(L["Memory before and after a full garbage collection (what is left is what Polestar keeps):"])
+	ns.Print(L["Memory before and after a full garbage collection (what is left is what HopHopQuest keeps):"])
 	for i, name in ipairs(names) do
 		if before[i] > 0 or after[i] > 0 then
 			DEFAULT_CHAT_FRAME:AddMessage(("  %s  %s -> %s"):format(name, megabytes(before[i]), megabytes(after[i])))
 		end
 	end
-	DEFAULT_CHAT_FRAME:AddMessage("  " .. (L["All of Polestar: %s -> %s (%s was garbage)"]):format(megabytes(b), megabytes(a), megabytes(math.max(0, b - a))))
-end, L["Show Polestar's memory before and after a full garbage collection"], true)
+	DEFAULT_CHAT_FRAME:AddMessage("  " .. (L["All of HopHopQuest: %s -> %s (%s was garbage)"]):format(megabytes(b), megabytes(a), megabytes(math.max(0, b - a))))
+end, L["Show HopHopQuest's memory before and after a full garbage collection"], true)
 
 ns.RegisterCommand("packs", function() ns.Fire("SHOW_OPTIONS", "guidepacks") end, L["Open the Community guides page"])
 ns.RegisterCommand("gamepad", function() ns.Fire("SHOW_OPTIONS", "gamepad") end, L["Open the Gamepad page: button names and bindings"])

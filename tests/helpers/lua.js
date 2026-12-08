@@ -5,10 +5,10 @@
 //   const [result] = runAddon({
 //     stubs: ['stub_world.lua'],             // extra files from tests/lua/, after wow_stub.lua
 //     before: 'stub.world.setLevel(3)',      // Lua run after the stubs, before any addon file
-//     addons: ['Polestar', 'Polestar_Guides'],
-//     saved: { Polestar: 'PolestarDB = { schema = 1, settings = {} }' },  // restored before ADDON_LOADED
+//     addons: ['HopHopQuest', 'HopHopQuest_Guides'],
+//     saved: { HopHopQuest: 'HopHopQuestDB = { schema = 1, settings = {} }' },  // restored before ADDON_LOADED
 //     login: true,                           // fire PLAYER_LOGIN / PLAYER_ENTERING_WORLD after loading
-//     script: 'emit(Polestar.Engine.GetStepIndex())',
+//     script: 'emit(HopHopQuest.Engine.GetStepIndex())',
 //   }).emitted;
 //
 // Addons load the way the client loads them: every file listed by the TOC, XML
@@ -28,21 +28,21 @@ const path = require('node:path');
 const { findLua } = require('../../tools/lib/lua');
 
 const ROOT = path.join(__dirname, '..', '..');
-// POLESTAR_ADDON_DIR loads the addons from another copy (A/B profiling against
+// HOPHOPQUEST_ADDON_DIR loads the addons from another copy (A/B profiling against
 // an earlier build, tests/helpers/profile.js).
-const ADDONS = process.env.POLESTAR_ADDON_DIR ? path.resolve(process.env.POLESTAR_ADDON_DIR) : path.join(ROOT, 'addon');
+const ADDONS = process.env.HOPHOPQUEST_ADDON_DIR ? path.resolve(process.env.HOPHOPQUEST_ADDON_DIR) : path.join(ROOT, 'addon');
 const STUBS = path.join(ROOT, 'tests', 'lua');
-// Polestar's load-on-demand addons runAddon loads when the addon asks (C_AddOns.LoadAddOn): the quest-log
-// modes (Polestar_FreeMode: Free mode, the hand-in planner), settings window (Polestar_Options), our skins and layouts (Polestar_Skins) and Freedoom Arcade (Polestar_Arcade: the
-// first Play) and the session log (Polestar_SessionLog: when its switch is on).
-const LOAD_ON_DEMAND = ['Polestar_FreeMode', 'Polestar_Options', 'Polestar_Skins', 'Polestar_Arcade', 'Polestar_SessionLog'];
+// HopHopQuest's load-on-demand addons runAddon loads when the addon asks (C_AddOns.LoadAddOn): the quest-log
+// modes (HopHopQuest_FreeMode: Free mode, the hand-in planner), settings window (HopHopQuest_Options), our skins and layouts (HopHopQuest_Skins) and Freedoom Arcade (HopHopQuest_Arcade: the
+// first Play) and the session log (HopHopQuest_SessionLog: when its switch is on).
+const LOAD_ON_DEMAND = ['HopHopQuest_FreeMode', 'HopHopQuest_Options', 'HopHopQuest_Skins', 'HopHopQuest_Arcade', 'HopHopQuest_SessionLog'];
 
 function norm(p) {
 	return p.replace(/\\/g, '/');
 }
 
 // Files an XML manifest loads, in order. Only <Script file> and <Include file>
-// are used by Polestar's manifests.
+// are used by HopHopQuest's manifests.
 function xmlFiles(xmlPath) {
 	const dir = path.dirname(xmlPath);
 	const text = fs.readFileSync(xmlPath, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
@@ -112,8 +112,8 @@ function buildProgram(opts) {
   stub.addonLoaded(name)
   return ns
 end`);
-	// The settings window (Polestar_Options, load on demand: UI/OptionsLoader.lua asks for it the first time
-	// the settings open), our skins and layouts (Polestar_Skins: Theme/SkinApi.lua, when one of them is wanted)
+	// The settings window (HopHopQuest_Options, load on demand: UI/OptionsLoader.lua asks for it the first time
+	// the settings open), our skins and layouts (HopHopQuest_Skins: Theme/SkinApi.lua, when one of them is wanted)
 	// and Freedoom Arcade, loaded from their TOC when asked, as the client loads them (forge-addontest's run.rs
 	// does the same; a test's own stub.packs entry, stub_packs.lua, wins).
 	const lod = LOAD_ON_DEMAND.filter((n) => !(opts.addons || []).some((e) => (typeof e === 'string' ? e : e.name) === n) && fs.existsSync(path.join(ADDONS, n, `${n}.toc`)));
@@ -153,7 +153,7 @@ function parseEmitted(stdout) {
 
 function runAddon(opts = {}) {
 	const program = buildProgram(opts);
-	const file = path.join(os.tmpdir(), `polestar-test-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.lua`);
+	const file = path.join(os.tmpdir(), `hophopquest-test-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.lua`);
 	fs.writeFileSync(file, program);
 	try {
 		const r = spawnSync(findLua(), [file], { encoding: 'utf8', cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });

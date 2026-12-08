@@ -30,9 +30,9 @@ struct Arm {
 // The mode on, with the levers of `group` put back to the defaults.
 pub(crate) fn without(group: &str) -> String {
 	format!(
-		r#"Polestar.Set("behavior.fastestXp", true); stub.advance(0.6)
-for _, lv in ipairs(Polestar.FastestXP.LEVERS) do
-	if lv.group == "{group}" then Polestar.Set(lv.key, Polestar.GetDefault(lv.key)) end
+		r#"HopHopQuest.Set("behavior.fastestXp", true); stub.advance(0.6)
+for _, lv in ipairs(HopHopQuest.FastestXP.LEVERS) do
+	if lv.group == "{group}" then HopHopQuest.Set(lv.key, HopHopQuest.GetDefault(lv.key)) end
 end
 stub.advance(0.6)
 "#
@@ -40,7 +40,7 @@ stub.advance(0.6)
 }
 
 fn arms() -> Vec<Arm> {
-	let mut out = vec![Arm { name: "defaults", flip: String::new() }, Arm { name: "Fastest XP", flip: r#"Polestar.Set("behavior.fastestXp", true); stub.advance(0.6)"#.into() }];
+	let mut out = vec![Arm { name: "defaults", flip: String::new() }, Arm { name: "Fastest XP", flip: r#"HopHopQuest.Set("behavior.fastestXp", true); stub.advance(0.6)"#.into() }];
 	for (name, group) in [
 		("mode without here", "here"),
 		("mode without aim", "aim"),
@@ -135,7 +135,7 @@ fn sweep(key: &str, values: &[f64], written: f64) {
 	for (label, seeds, zones) in [("zones 1 to 3", SEEDS_TUNED, ZONES_TUNED), ("zones 4 to 6", SEEDS_HELD, ZONES_HELD)] {
 		for style in [Guide::Random, Guide::Sensible] {
 			let arms: Vec<Arm> =
-				values.iter().map(|v| Arm { name: "value", flip: format!("Polestar.Set(\"behavior.fastestXp\", true); stub.advance(0.6)\nPolestar.Set(\"{key}\", {v}); stub.advance(0.6)") }).collect();
+				values.iter().map(|v| Arm { name: "value", flip: format!("HopHopQuest.Set(\"behavior.fastestXp\", true); stub.advance(0.6)\nHopHopQuest.Set(\"{key}\", {v}); stub.advance(0.6)") }).collect();
 			let table = run(&arms, seeds.clone(), zones.clone(), style);
 			let totals: Vec<f64> = table.iter().map(|rows| total(rows)).collect();
 			let best = totals.iter().cloned().fold(f64::MAX, f64::min);

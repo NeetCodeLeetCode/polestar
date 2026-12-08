@@ -12,7 +12,7 @@ const { findingLines } = require('../lib/playtest-honest');
 const { parseLevelOffset } = require('../lib/playtest-level');
 const { findLua } = require('../lib/lua');
 
-const usage = `usage: node tools/polestar.js playtest [<dir>] [options]
+const usage = `usage: node tools/hophopquest.js playtest [<dir>] [options]
 
 Plays a pack's guides to the end in the real addon against a simulated
 world (needs Lua 5.1; \`doctor\` checks): each guide once per class it
@@ -168,7 +168,7 @@ async function run(argv) {
 	try {
 		findLua();
 	} catch (e) {
-		console.error(`playtest failed: ${e.message} Run \`polestar doctor\` for the install steps.`);
+		console.error(`playtest failed: ${e.message} Run \`hophopquest doctor\` for the install steps.`);
 		return 1;
 	}
 	let stuck = 0;
@@ -300,7 +300,7 @@ async function runPersonas(opts, pack, cls) {
 	try {
 		findLua();
 	} catch (e) {
-		console.error(`playtest failed: ${e.message} Run \`polestar doctor\` for the install steps.`);
+		console.error(`playtest failed: ${e.message} Run \`hophopquest doctor\` for the install steps.`);
 		return 1;
 	}
 	const counts = new Map([['baseline', { plays: 0, stuck: 0 }], ...asked.map((p) => [p, { plays: 0, stuck: 0 }])]);

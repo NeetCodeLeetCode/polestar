@@ -1,4 +1,4 @@
--- Guiding Stars: the people behind Polestar. An options page (Options.lua
+-- Guiding Stars: the people behind HopHopQuest. An options page (Options.lua
 -- adds it, key "thanks") with the top supporter, the top contributor and the
 -- top bug reporter on podiums, then the three lists, then the translators and
 -- the ideas side by side; and the "Special thanks to: <name>" line in the
@@ -97,7 +97,7 @@ function T.HeaderLink(f)
 	end)
 	b.Line:Hide()
 	b.psTip = L["Guiding Stars"]
-	b.psTipLines = { L["Everyone who supports Polestar and helps build it."] }
+	b.psTipLines = { L["Everyone who supports HopHopQuest and helps build it."] }
 	b.psTipAnchor = "ANCHOR_BOTTOMLEFT"
 	b:SetScript("OnEnter", function(self)
 		W.Color(self.Name, "text")
@@ -335,9 +335,9 @@ end
 function T.Build(view)
 	local lead = W.Text(view, "title", "text")
 	lead:SetJustifyH("CENTER")
-	lead:SetText(L["Thank you to everyone who supports Polestar and helps build it"])
+	lead:SetText(L["Thank you to everyone who supports HopHopQuest and helps build it"])
 	local join = W.Text(view, "note", "textDim")
-	join:SetText(L["Polestar is open source:"])
+	join:SetText(L["HopHopQuest is open source:"])
 	local github = W.Link(view, L["contribute on GitHub"], function()
 		UI.ShowCopy(L["Contribute on GitHub"], ns.RepoURL)
 	end, { role = "note" })
@@ -350,14 +350,14 @@ function T.Build(view)
 	local supPanel = panel(view, L["Supporters"], "")
 	local conPanel = panel(view, L["Contributors"], L["Pull requests on GitHub"])
 	local repPanel = panel(view, L["Bug reporters"], L["Confirmed reports"])
-	-- Under the three columns, two halves: who translated Polestar (their
+	-- Under the three columns, two halves: who translated HopHopQuest (their
 	-- language beside each) and whose idea shipped (its pull request or issue).
 	local traPanel = panel(view, L["Translators"], L["Language"], true, "small")
 	local ideaPanel = panel(view, L["Ideas"], L["Pull request or issue"], true)
 
 	local closing = W.Text(view, "small", "textMuted")
 	closing:SetJustifyH("CENTER")
-	closing:SetText(L["Thank you for making Polestar possible."])
+	closing:SetText(L["Thank you for making HopHopQuest possible."])
 
 	view.Podiums = { topSup, topCon, topRep }
 	view.Supporters, view.Contributors, view.BugReporters = supPanel, conPanel, repPanel
@@ -372,7 +372,7 @@ function T.Build(view)
 		lead:SetWidth(width)
 		y = y + lead:GetStringHeight() + 8
 
-		-- "Polestar is open source: contribute on GitHub", centred as one line.
+		-- "HopHopQuest is open source: contribute on GitHub", centred as one line.
 		-- No call to donate: Blizzard's add-on policy (rule 5) keeps donation
 		-- requests out of the game, so supporters are thanked by name only.
 		-- The link re-measures (W.SetLinkText) in case the font changed.

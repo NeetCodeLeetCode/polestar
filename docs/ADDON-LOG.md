@@ -21,7 +21,7 @@ If one topic changes more than 6 times in 60 seconds, the log writes one line th
 
 - The routing report block `Other addons`: a summary, the addons the addon looked for, the latest state of each topic (problems first), and the lines with clock times.
 - The session log kind `addon`. A new session first writes the states noted at login, marked `noted before the log began`.
-- `/polestar routing` and the Clear routing report button use the same block.
+- `/hophopquest routing` and the Clear routing report button use the same block.
 
 The block holds addon folder names, ids and the addon's own words. It holds no character name.
 

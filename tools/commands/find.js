@@ -15,7 +15,7 @@ const CLASS_NAMES = Object.values(CLASSES).map((c) => classLabel(c.file));
 const SEARCHED = ['quests.json', 'npcs.json', 'objects.json', 'items.json', 'zones.json'];
 const PLACES = ['travel.json', 'zones.json'];
 
-const usage = `usage: node tools/polestar.js find <text> [options]
+const usage = `usage: node tools/hophopquest.js find <text> [options]
 
 Searches the reference data (quests, NPCs, objects, items, inns and flight
 points) and our guides. A number matches ids exactly; other text matches

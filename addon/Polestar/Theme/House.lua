@@ -1,17 +1,17 @@
--- The house look: Polestar's own skin ("polestar", the default; docs/DESIGN.md,
+-- The house look: HopHopQuest's own skin ("hophopquest", the default; docs/DESIGN.md,
 -- "The Guiding-Star Instrument"), apart from the Theme core (Theme/Theme.lua)
--- that resolves every look. Here: Polestar gold, the status and subject
+-- that resolves every look. Here: HopHopQuest gold, the status and subject
 -- colours, the colour schemes (Dusk, Night, Graphite), the type ladder and
 -- the frame painters. This file loads first (Theme/Theme.xml); Theme.lua
 -- takes these as its own locals as it loads, and hands the painters its
 -- paint helpers (House.Bind) before anything paints. A skin drawn from the
--- house look (a registered skin on base "polestar") paints with them too.
+-- house look (a registered skin on base "hophopquest") paints with them too.
 
 local ADDON, ns = ...
 local House = {}
 ns.House = House
 
--- Polestar gold: the accent of every scheme.
+-- HopHopQuest gold: the accent of every scheme.
 local DEFAULT_ACCENT = { 0.9, 0.73, 0.4 }
 
 -- Status and subject colours: one set for every scheme (all schemes are
@@ -35,7 +35,7 @@ local SHARED = {
 	rare = { 1, 0.5, 0.32, 1 }, -- rare NPCs (ember; treasures keep object)
 }
 House.DEFAULT_ACCENT, House.SHARED = DEFAULT_ACCENT, SHARED
--- Polestar's experimental guides' chip on the house's own schemes (orchid,
+-- HopHopQuest's experimental guides' chip on the house's own schemes (orchid,
 -- redder than the portal violet). Not a shared subject colour: a registered
 -- scheme without its own `experimental` takes its dungeon violet
 -- (Theme.HOUSE_EXTRA), so it never has to be held legible there.
@@ -128,7 +128,7 @@ House.ROLES = ROLES
 -- The house look's own tokens (the 0.3.8 glow-up, docs/DESIGN.md): what the
 -- house look draws that no other look does. Theme.House(key) answers them
 -- only while the built-in house skin is the one drawn (Theme.SkinId() is
--- "polestar"); a skin registered on the house look, Halo, Hearth, the
+-- "hophopquest"); a skin registered on the house look, Halo, Hearth, the
 -- game's looks and a picker card of another skin get nil, and the code
 -- asking keeps its own way, so no other look changes with these.
 --   raised       While you're here's card: the control ground at this share
@@ -152,7 +152,7 @@ House.ROLES = ROLES
 --   sidePad      the party panel's padding (10 in the other looks)
 --   sideHead     the party panel's head, as the guide window's tab strip
 --                (26 in the other looks)
---   sourceLines  Polestar's tooltip source lines stand out: the source's
+--   sourceLines  HopHopQuest's tooltip source lines stand out: the source's
 --                name in the accent, the type and place in textDim (textDim
 --                and textMuted in the other looks)
 ---------------------------------------------------------------------------
@@ -185,7 +185,7 @@ function House.Bind(t)
 	Theme, fill, hoverWash, glyph, bare, hideBorder = t.Theme, t.fill, t.hoverWash, t.glyph, t.bare, t.hideBorder
 	shadowFor, isColor, get = t.shadowFor, t.isColor, t.get
 	function Theme.House(key)
-		if Theme.SkinId() ~= "polestar" then return nil end
+		if Theme.SkinId() ~= "hophopquest" then return nil end
 		return TOKENS[key]
 	end
 	House.Bind = nil

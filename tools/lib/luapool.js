@@ -91,7 +91,7 @@ class LuaPool {
 
 	runAddon(opts = {}) {
 		if (this.closed) return Promise.reject(new Error('Lua pool is closed'));
-		const file = path.join(os.tmpdir(), `polestar-pool-${process.pid}-${++this.seq}-${Math.random().toString(36).slice(2)}.lua`);
+		const file = path.join(os.tmpdir(), `hophopquest-pool-${process.pid}-${++this.seq}-${Math.random().toString(36).slice(2)}.lua`);
 		fs.writeFileSync(file, buildProgram(opts));
 		return new Promise((resolve, reject) => {
 			this.queue.push({ file, resolve, reject });

@@ -20,7 +20,7 @@ w.learnSkill(197, "Tailoring", 1, 75)
 // with Skinning 1); 75-150 buys or gathers Wool Cloth (mobs of level 15-30).
 const GUIDE: &str = r#"
 local auctioneer = { { npc = 8719, npcName = "Auctioneer Fitch", map = 1453, x = 61.2, y = 70.6, faction = "A" } }
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/tailoring", pack = "test", title = "Tailoring 1-150", category = "Professions", minLevel = 1, maxLevel = 60,
 	sections = { { skill = "Tailoring", skillLine = 197, from = 1, to = 75 }, { skill = "Tailoring", skillLine = 197, from = 75, to = 150 } },
 	steps = {
@@ -40,7 +40,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-local w, E, M = stub.world, Polestar.Engine, Polestar.Materials
+local w, E, M = stub.world, HopHopQuest.Engine, HopHopQuest.Materials
 local ID = "test/tailoring"
 local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 r = {}
@@ -54,8 +54,8 @@ fn run_in(world: &str, guide: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/tailoring" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/tailoring" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guide, "stub.login()", "stub.advance(1)", HELPERS, script, "emit(r)"].join("\n"),
 		..Default::default()
 	})
@@ -79,7 +79,7 @@ fn at_the_auction_house_the_list_opens_beside_it_with_the_guides_materials_to_bu
 		"local selected = {}",
 		AUCTION_HOUSE,
 		r#"
-		local F = PolestarAuctionBuys
+		local F = HopHopQuestAuctionBuys
 		local _, to = F:GetPoint(1)
 		r.docked = { F:IsShown(), to == AuctionHouseFrame }
 		r.head = F.MatHead:GetText()
@@ -102,13 +102,13 @@ fn at_the_auction_house_the_list_opens_beside_it_with_the_guides_materials_to_bu
 	assert_eq!(out["closed"], json!(false), "it goes with the Auction House");
 }
 
-// A guide's title may be in the client's language: the list's heading stays in capitals (Polestar.Upper), where
+// A guide's title may be in the client's language: the list's heading stays in capitals (HopHopQuest.Upper), where
 // Lua's upper() leaves accented letters small ("PREMIÈRE", not "PREMIèRE").
 #[test]
 fn the_shopping_list_heading_keeps_its_capitals_in_the_clients_language() {
 	let world = WORLD.replace(r#"w.learnSkill(197, "Tailoring", 1, 75)"#, r#"w.learnSkill(197, "Портняжное дело", 1, 75)"#);
 	let guide = GUIDE.replace(r#"title = "Tailoring 1-150""#, r#"title = "Couture, première étape 1-150""#);
-	let out = run_in(&world, &guide, &["local selected = {}", AUCTION_HOUSE, "r.auction = PolestarAuctionBuys.MatHead:GetText()"].concat());
+	let out = run_in(&world, &guide, &["local selected = {}", AUCTION_HOUSE, "r.auction = HopHopQuestAuctionBuys.MatHead:GetText()"].concat());
 	assert_eq!(out["auction"], "MATERIALS FOR COUTURE, PREMIÈRE ÉTAPE 1-150");
 }
 
@@ -128,7 +128,7 @@ fn a_materials_tooltip_counts_what_the_material_rows_count() {
 		WORLD,
 		&guide,
 		r#"
-		local QoL = Polestar.QoL
+		local QoL = HopHopQuest.QoL
 		w.addItem(2589, 50); stub.advance(1)
 		-- The Linen Cloth rows, in range order: held, need, still to get.
 		r.rows = {}
@@ -164,9 +164,9 @@ fn the_shopping_list_opens_from_the_guide_menu_and_the_craft_steps_shopping_line
 		WORLD,
 		GUIDE,
 		r#"
-		local AU, GF, F = Polestar.UI.AuctionBuys, Polestar.UI.GuideFrame
+		local AU, GF, F = HopHopQuest.UI.AuctionBuys, HopHopQuest.UI.GuideFrame
 		local function shown()
-			F = PolestarAuctionBuys
+			F = HopHopQuestAuctionBuys
 			local rows = {}
 			for _, row in ipairs(F and F.mrows or {}) do if row:IsShown() then rows[#rows + 1] = plain(row.Title:GetText()) end end
 			return { F ~= nil and F:IsShown(), rows }
@@ -182,7 +182,7 @@ fn the_shopping_list_opens_from_the_guide_menu_and_the_craft_steps_shopping_line
 		r.button = shopping and shopping:IsShown() and shopping.Head.Open:IsShown() or false
 		if shopping then shopping.Head.Open:Click(); stub.advance(0.5) end
 		r.fromStep = shown()
-		Polestar.RegisterGuide({ id = "test/plain", pack = "test", title = "Plain", minLevel = 1, maxLevel = 10,
+		HopHopQuest.RegisterGuide({ id = "test/plain", pack = "test", title = "Plain", minLevel = 1, maxLevel = 10,
 			steps = { { goals = { { t = "accept", quest = 783, title = "A Threat Within" } } } } })
 		E.SetGuide("test/plain"); stub.advance(1)
 		r.plain = AU.ShoppingMenuItem() or false
@@ -196,14 +196,14 @@ fn the_shopping_list_opens_from_the_guide_menu_and_the_craft_steps_shopping_line
 	assert_eq!(out["plain"], json!(false), "no entry for a guide without materials");
 }
 
-// #4274 (Main's review): under the materials, what they come to from the prices Polestar has seen (the searches made
+// #4274 (Main's review): under the materials, what they come to from the prices HopHopQuest has seen (the searches made
 // through the list): all priced, "about" their sum; some not yet, the sum for how many of them; none, no line.
 #[test]
 fn the_shopping_list_totals_the_materials_it_has_prices_for_4274() {
 	let out = run(r#"
-		local AU = Polestar.UI.AuctionBuys
+		local AU = HopHopQuest.UI.AuctionBuys
 		AU.Show(); stub.advance(0.5)
-		local F = PolestarAuctionBuys
+		local F = HopHopQuestAuctionBuys
 		local function line() return F.MatTotal:IsShown() and plain(F.MatTotal:GetText()) or false end
 		r.none = line()
 		M.NoteSearch(2318, { { price = 100, quantity = 20 } }); AU.Layout()

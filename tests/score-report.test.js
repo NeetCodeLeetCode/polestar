@@ -58,7 +58,7 @@ test('the reader gets the Next stop list and the Course decisions', () => {
 
 test('the reader drops words around the report and a line cut by the game', () => {
 	const r = parseReport(`here is my report\n${STUCK}\nlooks like the step is done`);
-	assert.equal(r.title, 'Polestar routing report');
+	assert.equal(r.title, 'HopHopQuest routing report');
 	assert.equal(r.log.length, 5);
 	assert.equal(r.errors.count, 0);
 	assert.equal(r.questLog.used, 20);
@@ -133,7 +133,7 @@ test('an arrow that went A to B to C is no flip', () => {
 });
 
 test('an entry with no arrow ends a target and is no flip', () => {
-	const text = `Polestar routing report
+	const text = `HopHopQuest routing report
 Arrow changes, oldest first (the last 16 kept):
   10:00:00 (30 s ago) · the guide's own next goal · Go to A · Zone (map 1 @1.00,1.00 live) · step 1 goal 1 · set by the addon on its own via x
   10:00:10 (20 s ago) · no arrow · set by the addon on its own via x
@@ -147,7 +147,7 @@ Arrow target: A · 100 yd straight, 20 s (0:20) by the travel planner`;
 });
 
 test('a time past midnight stays in order', () => {
-	const text = `Polestar routing report
+	const text = `HopHopQuest routing report
 Arrow changes, oldest first (the last 16 kept):
   23:59:50 (30 s ago) · the guide's own next goal · Go to A · Zone (map 1 @1.00,1.00 live) · step 1 goal 1 · set by the addon on its own via x
   00:00:10 (10 s ago) · a trip: Next stop to B · B · Zone (map 1 @2.00,2.00 live) · step 1 · set by you (a click) via x

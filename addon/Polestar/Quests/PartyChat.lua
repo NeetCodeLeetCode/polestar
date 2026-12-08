@@ -1,11 +1,11 @@
 -- Party chat: in a party, plain chat lines about your quests that everyone in
--- the party sees, Polestar or not, each starting with a star marker:
---   "{rt1} Polestar: [Plagued Lands] Plagued Hide 5/5, Rabid Wolves 8/8"
---   "{rt1} Polestar: [Plagued Lands] is ready to turn in"
---   "{rt1} Polestar: looted [Mysterious Letter], which starts [The Dark Iron War]"
+-- the party sees, HopHopQuest or not, each starting with a star marker:
+--   "{rt1} HopHopQuest: [Plagued Lands] Plagued Hide 5/5, Rabid Wolves 8/8"
+--   "{rt1} HopHopQuest: [Plagued Lands] is ready to turn in"
+--   "{rt1} HopHopQuest: looted [Mysterious Letter], which starts [The Dark Iron War]"
 -- with the client's quest and item links. `{rt1}` is the chat token every
 -- client draws as the Star raid icon (ruRU sends its own star name,
--- `{звезда}`); the marker is L["{rt1} Polestar: "]. Square brackets go out
+-- `{звезда}`); the marker is L["{rt1} HopHopQuest: "]. Square brackets go out
 -- only inside real links: the server rewrites plain ones. Group play's hidden
 -- addon messages (Quests/Party.lua) are separate and never reach chat.
 --
@@ -24,11 +24,11 @@
 -- never a link); while the client locks chat (InChatMessagingLockdown: boss
 -- encounters and the like) they wait, and one held over MAX_AGE is dropped.
 -- With party.chatOnlyNeeded on, nothing goes out while every member online
--- runs Polestar (Party.AllRunPolestar). The first line sent says once per
+-- runs HopHopQuest (Party.AllRunHopHopQuest). The first line sent says once per
 -- account where to turn it off.
 --
--- A chat filter on the party and instance channels draws Polestar's star
--- (the addon's logo) in place of the marker's token for Polestar users, drops
+-- A chat filter on the party and instance channels draws HopHopQuest's star
+-- (the addon's logo) in place of the marker's token for HopHopQuest users, drops
 -- your own lines unless party.chatEcho is on, and drops other players' lines
 -- with party.chatHideOthers on.
 
@@ -95,7 +95,7 @@ local function cut(s, n)
 end
 
 -- The marker every line starts with.
-local function marker() return L["{rt1} Polestar: "] end
+local function marker() return L["{rt1} HopHopQuest: "] end
 
 -- "[Plagued Lands] Plagued Hide 5/5, Rabid Wolves 8/8": the objectives as
 -- many as fit under MAX_BYTES, the rest cut to an ellipsis; nil when not even
@@ -118,13 +118,13 @@ local function tellOnce()
 	local db = ns.DB()
 	if db.partyChatTold then return end
 	db.partyChatTold = true
-	ns.Print(L["Polestar told your party about your quest progress in chat (Settings > Questing > Quests > Group to change this)."])
+	ns.Print(L["HopHopQuest told your party about your quest progress in chat (Settings > Questing > Quests > Group to change this)."])
 end
 
--- Every member online runs Polestar, and the player asked to stay quiet then.
-local function allHavePolestar()
+-- Every member online runs HopHopQuest, and the player asked to stay quiet then.
+local function allHaveHopHopQuest()
 	local P = ns.Party
-	return ns.Get("party.chatOnlyNeeded") and P and P.AllRunPolestar and P.AllRunPolestar() or false
+	return ns.Get("party.chatOnlyNeeded") and P and P.AllRunHopHopQuest and P.AllRunHopHopQuest() or false
 end
 
 local function pump()
@@ -133,7 +133,7 @@ local function pump()
 	while queue[1] and now - queue[1].at > MAX_AGE do table.remove(queue, 1) end
 	if not queue[1] then return end
 	local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-	if not (live and send) or allHavePolestar() then
+	if not (live and send) or allHaveHopHopQuest() then
 		queue = {}
 		return
 	end
@@ -356,20 +356,20 @@ local function apply()
 end
 
 ---------------------------------------------------------------------------
--- The chat filter: Polestar's star for Polestar users
+-- The chat filter: HopHopQuest's star for HopHopQuest users
 ---------------------------------------------------------------------------
 
 -- The tokens the marker starts with in every language (the locales'
--- L["{rt1} Polestar: "]: "{rt1} Polestar: ", frFR "{rt1} Polestar : ",
--- ruRU "{звезда} Polestar: ").
+-- L["{rt1} HopHopQuest: "]: "{rt1} HopHopQuest: ", frFR "{rt1} HopHopQuest : ",
+-- ruRU "{звезда} HopHopQuest: ").
 local TOKENS = { "{rt1}", "{звезда}" }
 PartyChat.ICON = "|TInterface\\AddOns\\" .. ADDON .. "\\Media\\UI\\logo:0|t"
 
 -- The names a marker line starts with: this build's (Brand.NAME) and the original's, so a party mixing both
 -- builds hides, echoes and stars each other's lines alike.
-local MARKER_NAMES = { ns.Brand.NAME, "Polestar" }
+local MARKER_NAMES = { ns.Brand.NAME, "HopHopQuest" }
 
--- A line's marker token length, nil when it is no Polestar line.
+-- A line's marker token length, nil when it is no HopHopQuest line.
 function PartyChat.MarkerToken(msg)
 	if type(msg) ~= "string" or ns.Compat.IsSecret(msg) then return nil end
 	for _, t in ipairs(TOKENS) do

@@ -9,19 +9,19 @@ const GUIDE: &str = "forever/horde/30-40/03-stranglethorn-vale";
 
 fn run(fork: &str, check: &str) -> Value {
 	let dir = forge_addontest::run::addons_dir();
-	let part = "Polestar_Guides_Horde";
-	let saved = format!("PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; PolestarCharDB = nil");
+	let part = "HopHopQuest_Guides_Horde";
+	let saved = format!("HopHopQuestDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; HopHopQuestCharDB = nil");
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: r#"local w = stub.world; w.race, w.faction, w.level = "Tauren", "Horde", 35"#.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(part, dir.join(part))],
-		saved: vec![("Polestar".into(), saved)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir(part, dir.join(part))],
+		saved: vec![("HopHopQuest".into(), saved)],
 		script: format!(
 			r#"
 stub.login(); stub.advance(0.25)
 local id = "{GUIDE}"
-local def = Polestar.Guides.Get(id)
-local steps = Polestar.Guides.Steps(def)
+local def = HopHopQuest.Guides.Get(id)
+local steps = HopHopQuest.Guides.Steps(def)
 -- The goal (type, quest, objective) in the guide's steps, and its spots as "x,y" lists: primary and alternative.
 local function find(t, q)
 	for _, s in ipairs(steps) do for _, g in ipairs(s.goals or {{}}) do if g.t == t and g.quest == q then return g end end end
@@ -44,8 +44,8 @@ fn a_picked_goal_keeps_only_its_primary_camps_and_no_other_goal_changes() {
 	let check = r#"
 local ears, lashtail = find("collect", 189), find("kill", 195)
 local mine = false
-for _, a in ipairs(Polestar.CampOrder.Applied()) do if a.id == id then mine = true end end
-emit({ ears = camps(ears).own, otherAlt = camps(lashtail).alt, otherOwn = #camps(lashtail).own, applied = #Polestar.CampOrder.Applied(), mine = mine })"#;
+for _, a in ipairs(HopHopQuest.CampOrder.Applied()) do if a.id == id then mine = true end end
+emit({ ears = camps(ears).own, otherAlt = camps(lashtail).alt, otherOwn = #camps(lashtail).own, applied = #HopHopQuest.CampOrder.Applied(), mine = mine })"#;
 	let on = run("", check);
 	assert_eq!(on["ears"], json!(["24.6,12.7", "24.9,10.4"]), "{on}");
 	assert_eq!(on["mine"], true, "{on}");
@@ -66,7 +66,7 @@ local tigers = camps(find("kill", 186))
 local west = false
 for _, p in ipairs(tigers.own) do if p == "30.9,14.7" then west = true end end
 local want = 0
-for _, e in ipairs(Polestar.CampOrder.Entries(id)) do if e.key == "kill:186:1" then want = #e.primary end end
+for _, e in ipairs(HopHopQuest.CampOrder.Entries(id)) do if e.key == "kill:186:1" then want = #e.primary end end
 emit({ own = #tigers.own, alt = tigers.alt, want = want, west = west })"#;
 	let on = run("", check);
 	assert_eq!(on["own"], on["want"], "{on}");
@@ -81,9 +81,9 @@ fn a_guard_that_no_longer_matches_keeps_every_camp() {
 	let out = run(
 		"campOrder = false",
 		r#"
-Polestar.Set("fork.campOrder", true)
-Polestar.CampOrderData[id] = Polestar.CampOrderData[id]:gsub("([kc]%d+,%d+,)%d+", "%11")
-local n = Polestar.CampOrder.Apply(def, steps)
+HopHopQuest.Set("fork.campOrder", true)
+HopHopQuest.CampOrderData[id] = HopHopQuest.CampOrderData[id]:gsub("([kc]%d+,%d+,)%d+", "%11")
+local n = HopHopQuest.CampOrder.Apply(def, steps)
 emit({ n = n, ears = #camps(find("collect", 189)).own })"#,
 	);
 	assert_eq!(out["n"], 0, "{out}");
@@ -98,10 +98,10 @@ fn a_primary_camp_left_empty_is_noted_for_the_report_and_others_are_not() {
 local ears = find("collect", 189)
 local own, other
 for _, s in ipairs(ears.spots) do if s.alt then other = other or s else own = own or s end end
-local a = Polestar.CampOrder.NoteDry(ears, own, 150)
-local b = Polestar.CampOrder.NoteDry(ears, other, 150)
-local c = Polestar.CampOrder.NoteDry(find("collect", 605), own, 150)
-local d = Polestar.CampOrder.Dry()[1]
+local a = HopHopQuest.CampOrder.NoteDry(ears, own, 150)
+local b = HopHopQuest.CampOrder.NoteDry(ears, other, 150)
+local c = HopHopQuest.CampOrder.NoteDry(find("collect", 605), own, 150)
+local d = HopHopQuest.CampOrder.Dry()[1]
 emit({ a = a, b = b, c = c, key = d.key, seconds = d.seconds })"#,
 	);
 	assert_eq!(out, json!({ "a": true, "b": false, "c": false, "key": "collect:189:1", "seconds": 150 }));

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The launch test: smoke.sh <client binary or AppImage> [seconds, default 15]
-# Starts a built Polestar Client once with POLESTAR_SMOKE (src-tauri/src/smoke.rs) on a virtual
+# Starts a built Polestar Client once with HOPHOPQUEST_SMOKE (src-tauri/src/smoke.rs) on a virtual
 # display (xvfb-run, when there is no display or it is set to use one) and a throwaway HOME, and
 # exits with the client's status: 0 when the window loaded and showed no fault, else non-zero.
 set -euo pipefail
@@ -17,5 +17,5 @@ if [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || [ -n "${SMOKE_XVFB:-}" ]; then
 fi
 # An AppImage on a runner without FUSE unpacks itself and runs from there.
 env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME \
-	HOME="$home" POLESTAR_SMOKE="$seconds" APPIMAGE_EXTRACT_AND_RUN=1 \
+	HOME="$home" HOPHOPQUEST_SMOKE="$seconds" APPIMAGE_EXTRACT_AND_RUN=1 \
 	timeout $((seconds + 60)) "${run[@]}" "$app"

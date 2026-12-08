@@ -1,5 +1,5 @@
--- Hairline: the lightest touch, through Polestar's Skin API (docs/skins in
--- the Polestar repository). Frames drawn as single hairlines instead of
+-- Hairline: the lightest touch, through HopHopQuest's Skin API (docs/skins in
+-- the HopHopQuest repository). Frames drawn as single hairlines instead of
 -- panels: a near-black glass ground, a one-pixel light outline, buttons and
 -- fields as outlines with nothing filled, tabs marked by a one-pixel line in
 -- the accent, the rule under the step bar in the accent too. Light type
@@ -7,9 +7,9 @@
 -- round it; one accent, the player's class colour with the skin's layout.
 -- The arrow is an open chevron, the map pins square chips.
 --
--- What this example shows, beyond Moonlit (addon/Polestar_Skin_Example):
+-- What this example shows, beyond Moonlit (addon/HopHopQuest_Skin_Example):
 --   * painters that take a look apart instead of adding to it: buttons and
---     fields keep Polestar's hover and lose their fill;
+--     fields keep HopHopQuest's hover and lose their fill;
 --   * a font of the skin's own: three weights given as files under the
 --     addon's folder (here a light face as the regular one);
 --   * a layout preset for room (padding, row and line spacing, a one-unit
@@ -22,18 +22,18 @@
 --     `media.pinFill` / `media.pinRim` for the step pins, with `pinRing`
 --     the light line inside their black outline;
 --   * the `guideTitle` hook restyling a part (the rule under the step bar).
--- Nothing here touches Polestar's own files.
+-- Nothing here touches HopHopQuest's own files.
 
-local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/Hairline/ (#3507)
+local ADDON = "HopHopQuest" -- one of HopHopQuest's own skins: HopHopQuest_Skins/Skins/Hairline/ (#3507)
 
-local Theme = Polestar and Polestar.Theme
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
 
 -- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
 -- loading the folder builds none of its ten skins.
 Theme.SkinBuilder("hairline", function()
 
-local HOME = "Interface\\AddOns\\Polestar_Skins\\Skins\\Hairline\\"
+local HOME = "Interface\\AddOns\\HopHopQuest_Skins\\Skins\\Hairline\\"
 local FONTS = HOME .. "Fonts\\"
 
 local function check(what, ok, message)
@@ -60,7 +60,7 @@ local TOKENS = {
 	pinRing = "#ffffff73",
 }
 
--- A control as an outline: Polestar's painter for its border and hover,
+-- A control as an outline: HopHopQuest's painter for its border and hover,
 -- then its fill made clear (a field keeps a trace of shade to type on).
 local function outline(fillAlpha)
 	return function(frame, base, kit)
@@ -72,7 +72,7 @@ local function outline(fillAlpha)
 end
 
 -- The arrow's open chevron and the map marks' square ground; the step pins'
--- square body and rim where Polestar takes them (Skin API 2's "media.pins").
+-- square body and rim where HopHopQuest takes them (Skin API 2's "media.pins").
 local MEDIA = { dart = HOME .. "Media\\dart", dartEdge = HOME .. "Media\\dart-edge", medallion = HOME .. "Media\\medallion" }
 if Theme.HasCapability and Theme.HasCapability("media.pins") then
 	MEDIA.pinFill, MEDIA.pinRim = HOME .. "Media\\chip", HOME .. "Media\\chip-rim"
@@ -80,7 +80,7 @@ end
 
 local PAINT = {
 	button = outline(0), dropdown = outline(0), tile = outline(0), editbox = outline(0.25),
-	-- Tabs: Polestar's (its line under the selected tab), the line thinned.
+	-- Tabs: HopHopQuest's (its line under the selected tab), the line thinned.
 	tab = function(frame, base, kit)
 		base(frame)
 		local bar = frame.psSkin and frame.psSkin.bar
@@ -171,9 +171,9 @@ check("skin hairline", Theme.RegisterSkin("hairline", {
 	api = 2,
 	name = "Hairline",
 	addon = ADDON,
-	author = "Polestar",
+	author = "HopHopQuest",
 	desc = "The lightest touch: single hairlines for frames, outlined buttons, light condensed type with room round it, your class colour as the accent.",
-	base = "polestar",
+	base = "hophopquest",
 	tokens = TOKENS,
 	-- A light face as the body, the regular and medium for the stronger roles.
 	font = { regular = FONTS .. "BarlowSemiCondensed-Light.ttf", medium = FONTS .. "BarlowSemiCondensed-Regular.ttf",
@@ -185,7 +185,7 @@ check("skin hairline", Theme.RegisterSkin("hairline", {
 	arrow = "halo",
 	media = MEDIA,
 	shadow = false,
-	mapIcons = "polestar",
+	mapIcons = "hophopquest",
 	paint = PAINT,
 	hooks = HOOKS,
 	preset = PRESET,

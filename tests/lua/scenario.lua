@@ -19,7 +19,7 @@
 --   SCN.describe(events) -> text    the events as one line each, for a failure's message
 --
 -- The rules are in tests/lua/scenario_rules.lua: one `SCN.rule(name, doc, fn)` each.
-local E, w = Polestar.Engine, stub.world
+local E, w = HopHopQuest.Engine, stub.world
 
 SCN = SCN or {}
 SCN.map, SCN.sx, SCN.sy = 1429, 30, 20
@@ -62,9 +62,9 @@ local function questOf(goal) return goal and goal.quest or nil end
 -- went, between two frames, replaced nothing (the rule no-card-over-card).
 local hides, hideHooked = 0, false
 local function cardHides()
-	if not hideHooked and Polestar.On then
+	if not hideHooked and HopHopQuest.On then
 		hideHooked = true
-		Polestar.On("HEADS_UP_HIDDEN", function() hides = hides + 1 end)
+		HopHopQuest.On("HEADS_UP_HIDDEN", function() hides = hides + 1 end)
 	end
 	return hides
 end
@@ -73,7 +73,7 @@ end
 local function sample(S)
 	local wp = E.GetWaypoint()
 	local held = E.HeldLine and E.HeldLine() or nil
-	local D = Polestar.Detour
+	local D = HopHopQuest.Detour
 	local f = {
 		t = S.now, x = w.x, y = w.y, map = w.map,
 		combat = stub.inCombat and true or false,
@@ -85,20 +85,20 @@ local function sample(S)
 		blocked = E.Blocked and E.Blocked() or false,
 		step = E.GetStepIndex(),
 		live = E.GetLiveStep and E.GetLiveStep() or nil,
-		autopilot = Polestar.Hands and Polestar.Hands.On() or false,
+		autopilot = HopHopQuest.Hands and HopHopQuest.Hands.On() or false,
 		strip = D and D.Line() ~= nil or false,
 	}
 	-- The cards and the trip: the card on the guide window (a kind such as "nextstop", "nextstopauto", "routeadvice",
 	-- "reroute"), the On the way toast, the trip the arrow leads, and who started the newest trip (the Course's log:
 	-- "trip" is a trip by itself, "player" one the player chose).
-	local CT = Polestar.UI and Polestar.UI.ClassToast
+	local CT = HopHopQuest.UI and HopHopQuest.UI.ClassToast
 	local cur = CT and CT.current
 	-- A card with no kind of its own is the class quest heads-up (UI/ClassToast.lua CT.Model).
 	f.card = cur and (cur.kind or "classquest") or false
 	f.cardHides = cardHides()
 	f.cardTitle = cur and cur.title or false
 	-- The guide window's banner notice (UI/GuideFrameBanner.lua): its kind, or false.
-	local GF = Polestar.UI and Polestar.UI.GuideFrame
+	local GF = HopHopQuest.UI and HopHopQuest.UI.GuideFrame
 	f.banner = GF and GF.BannerNotice and (GF.BannerNotice()) or false
 	f.clock, f.level = GetTime(), UnitLevel("player")
 	-- The quests in the log, and what a Route advice card says (UI/RouteAdviceCard.lua): the quest it names, the button
@@ -108,15 +108,15 @@ local function sample(S)
 	local about = f.card == "routeadvice" and cur.where and cur.where.quest or nil
 	if about then
 		local have, need = 0, 0
-		for _, o in ipairs(Polestar.Compat.GetQuestObjectives(about) or {}) do have, need = have + (o.numFulfilled or 0), need + (o.numRequired or 0) end
-		f.advice = { quest = about, head = cur.head, act = cur.act and cur.act.label or false, ready = Polestar.Compat.IsQuestReadyForTurnIn(about) or false,
+		for _, o in ipairs(HopHopQuest.Compat.GetQuestObjectives(about) or {}) do have, need = have + (o.numFulfilled or 0), need + (o.numRequired or 0) end
+		f.advice = { quest = about, head = cur.head, act = cur.act and cur.act.label or false, ready = HopHopQuest.Compat.IsQuestReadyForTurnIn(about) or false,
 			progress = need > 0 and have / need or 0 }
 	end
-	local toast = _G.PolestarOnTheWayToast
+	local toast = _G.HopHopQuestOnTheWayToast
 	f.toast = toast and toast:IsShown() and true or false
 	-- The newest move a planner made since the last frame (Course log: a done move, not the player's): who and what. A
 	-- fight holds every planner (the rule no-planner-move-in-combat).
-	local C = Polestar.Course
+	local C = HopHopQuest.Course
 	local since = S.moveAt or -1
 	S.moveAt = GetTime()
 	f.moved = false
@@ -125,26 +125,26 @@ local function sample(S)
 			f.moved = e.who .. " " .. e.what
 		end
 	end
-	local Nav = Polestar.Nav
+	local Nav = HopHopQuest.Nav
 	local trip = Nav and Nav.Trip and Nav.Trip()
 	f.trip = trip and true or false
-	local entry = Polestar.Course and Polestar.Course.Last and Polestar.Course.Last("trip") or nil
-	local mine = Polestar.Course and Polestar.Course.Last and Polestar.Course.Last("player") or nil
+	local entry = HopHopQuest.Course and HopHopQuest.Course.Last and HopHopQuest.Course.Last("trip") or nil
+	local mine = HopHopQuest.Course and HopHopQuest.Course.Last and HopHopQuest.Course.Last("player") or nil
 	if entry ~= S.lastAutoTrip then S.lastAutoTrip, f.autoTripStarted = entry, entry ~= nil and entry.what == "trip" and entry.result == "done" end
 	if mine ~= S.lastOwnTrip then S.lastOwnTrip = mine end
 	-- The bank warning's notices (Core/BankWarn.lua): how many showed, the items of the last, the items forgotten since.
-	local BW = Polestar.BankWarn
+	local BW = HopHopQuest.BankWarn
 	f.bankShown, f.bankKey, f.bankCleared = BW and BW.shown or 0, BW and BW.key or "", BW and BW.cleared or 0
-	f.hardcore = Polestar.FastestXP and Polestar.FastestXP.Hardcore and Polestar.FastestXP.Hardcore() or false
+	f.hardcore = HopHopQuest.FastestXP and HopHopQuest.FastestXP.Hardcore and HopHopQuest.FastestXP.Hardcore() or false
 	-- What the card weighed when it last showed (Core/NextStopLog.lua): the rate of the top place and of staying.
-	local NL = Polestar.NextStopLog
+	local NL = HopHopQuest.NextStopLog
 	local look = NL and NL.Shown and NL.Shown() or nil
 	if look ~= S.lastLook then
 		S.lastLook = look
 		local r = look and look.ranking
 		if r and r.top then
 			-- The open guide's own zone (Core/NextStop.lua guideEntry): the best entry of the ranking in it.
-			local NSC = Polestar.UI.NextStopCard
+			local NSC = HopHopQuest.UI.NextStopCard
 			local zone = NSC and NSC.GuideZone and NSC.GuideZone() or nil
 			local own
 			for _, e in ipairs(r.ranked or {}) do
@@ -159,19 +159,19 @@ local function sample(S)
 			-- Quests of the place whose giver a player cannot count on: a holiday's, one no recording has shown on Forever
 			-- (the Codex's `unseen`), or one whose giver a trip reached at this level and left untaken (Places.LeftIds).
 			local left = {}
-			local Places = Polestar.NextStop and Polestar.NextStop.Places
+			local Places = HopHopQuest.NextStop and HopHopQuest.NextStop.Places
 			for _, id in ipairs(Places and Places.LeftIds and Places.LeftIds() or {}) do left[id] = true end
 			local closed = {}
 			for _, q in ipairs(r.top.place and r.top.place.quests or {}) do
-				local rec = q.id and Polestar.Codex.Quest(q.id)
-				local why = left[q.id] and "left" or (rec and not w.log[q.id] and ((Polestar.Lookup.Holiday(rec) and "holiday") or (rec.unseen and "unseen")))
+				local rec = q.id and HopHopQuest.Codex.Quest(q.id)
+				local why = left[q.id] and "left" or (rec and not w.log[q.id] and ((HopHopQuest.Lookup.Holiday(rec) and "holiday") or (rec.unseen and "unseen")))
 				if why then closed[#closed + 1] = ("%d (%s)"):format(q.id, why) end
 			end
 			-- Quests of the place that only a dungeon run finishes (Lookup.DungeonOwn): a place of the world never counts them as field work.
 			local runOnly = {}
 			if r.top.place and (r.top.place.kind == "hub" or r.top.place.kind == "zone") then
 				for _, q in ipairs(r.top.place.quests or {}) do
-					local key = q.id and Polestar.Lookup.DungeonOwn(q.id)
+					local key = q.id and HopHopQuest.Lookup.DungeonOwn(q.id)
 					if key then runOnly[#runOnly + 1] = ("%d (%s)"):format(q.id, key) end
 				end
 			end
@@ -185,8 +185,8 @@ local function sample(S)
 				topKind = r.top.place and r.top.place.kind, level = level and level.rate or nil }
 		end
 	end
-	-- Free mode (Polestar_FreeMode): the tab is open, the quest pinned first, and the quests left out.
-	local Free = Polestar.Free
+	-- Free mode (HopHopQuest_FreeMode): the tab is open, the quest pinned first, and the quests left out.
+	local Free = HopHopQuest.Free
 	if Free and Free.IsOn and Free.IsOn() then
 		f.freeMode = true
 		f.freePin = Free.Pinned and Free.Pinned() or nil
@@ -200,7 +200,7 @@ local function sample(S)
 	if RO then
 		f.reorder = { shown = RO.shown, why = RO.why }
 		-- The reorder handed its step back since the last frame, and why (the Course's log: the polls after it overwrite `why`).
-		local log = Polestar.Course and Polestar.Course.Log and Polestar.Course.Log() or {}
+		local log = HopHopQuest.Course and HopHopQuest.Course.Log and HopHopQuest.Course.Log() or {}
 		for i = #log, 1, -1 do
 			local e = log[i]
 			if e.who == "reorder" and e.result == "released" then
@@ -222,11 +222,11 @@ local function sample(S)
 		end
 	end
 	-- The strip as the window shows it (UI/RouteStrip.lua): its text, or false while hidden.
-	local RS = Polestar.UI and Polestar.UI.RouteStrip
+	local RS = HopHopQuest.UI and HopHopQuest.UI.RouteStrip
 	local frame = RS and RS.Frame and RS.Frame()
 	f.uiStrip = frame and frame:IsShown() and (frame.Text and frame.Text:GetText() or "") ~= "" or false
 	-- The open window's On the way list names the held line in its first row (UI/OnTheWayList.lua).
-	f.uiListHeld = Polestar.UI and Polestar.UI.WayNames and Polestar.UI.WayNames() or false
+	f.uiListHeld = HopHopQuest.UI and HopHopQuest.UI.WayNames and HopHopQuest.UI.WayNames() or false
 	if wp then
 		f.arrow = { key = wp.stepIndex .. ":" .. wp.goalIndex, x = wp.x, y = wp.y, step = wp.stepIndex, kind = wp.kind, quest = wp.quest, open = wp.quest ~= nil and w.log[wp.quest] ~= nil }
 		-- The quest of the guide's own goal at the arrow's step and goal: the arrow must name the same one.
@@ -235,14 +235,14 @@ local function sample(S)
 		f.arrow.goalQuest = goal and goal.quest or nil
 		f.dist = SCN.yards(w.x, w.y, wp.x, wp.y)
 	end
-	-- Every pick-up row of Polestar's own (Own.DUNGEON_STEP -5, a dungeon quest from the Codex; Own.NEXT_STEP -3, a later guide's accept) whose quest the one
+	-- Every pick-up row of HopHopQuest's own (Own.DUNGEON_STEP -5, a dungeon quest from the Codex; Own.NEXT_STEP -3, a later guide's accept) whose quest the one
 	-- offer rule (Lookup.OfferBlock) shuts: "quest (why)". A guide's own accept is the guide's word (Own.aheadOk).
 	f.offers = {}
-	if E.GetWhileHereList and Polestar.Lookup and Polestar.Lookup.OfferBlock then
-		local Lk = Polestar.Lookup
+	if E.GetWhileHereList and HopHopQuest.Lookup and HopHopQuest.Lookup.OfferBlock then
+		local Lk = HopHopQuest.Lookup
 		local info = Lk.PlayerInfo()
 		for _, v in ipairs(E.GetWhileHereList(true)) do
-			local rec = v.here == "take" and (v.step == -5 or v.step == -3) and v.quest and Polestar.Codex.Quest(v.quest)
+			local rec = v.here == "take" and (v.step == -5 or v.step == -3) and v.quest and HopHopQuest.Codex.Quest(v.quest)
 			local why = rec and Lk.OfferBlock(rec, info)
 			if why then f.offers[#f.offers + 1] = ("%s (%s)"):format(tostring(v.quest), why) end
 		end
@@ -250,7 +250,7 @@ local function sample(S)
 	-- Every quest the On the way list holds a line for (hidden rows too) or the arrow holds that Autopilot ignores
 	-- (Core/OffGuide.lua: a quest taken by hand that no guide of the route plans), by quest. The one rule answers. A line shown only because the live step's own kills do all its work (`ownFree`) is fine.
 	f.ignoredShown = {}
-	local OG = Polestar.OffGuide
+	local OG = HopHopQuest.OffGuide
 	if OG and E.GetWhileHereList then
 		local seen = {}
 		for _, v in ipairs(E.GetWhileHereList(true)) do
@@ -265,13 +265,13 @@ local function sample(S)
 	-- was sent for.
 	f.tripLeft = {}
 	local gives = trip and trip.gives
-	if gives and gives.npc and Polestar.Lookup and Polestar.Lookup.OfferBlock and Polestar.Codex then
-		local Lk = Polestar.Lookup
+	if gives and gives.npc and HopHopQuest.Lookup and HopHopQuest.Lookup.OfferBlock and HopHopQuest.Codex then
+		local Lk = HopHopQuest.Lookup
 		local info = Lk.PlayerInfo()
 		local was = w.units.npc
 		w.units.npc = w.npcGUID(gives.npc)
 		for _, q in ipairs(gives.quests or {}) do
-			local rec = Polestar.Codex.Quest(q)
+			local rec = HopHopQuest.Codex.Quest(q)
 			if rec and not Lk.OfferBlock(rec, info) and not E.WantsQuest("accept", q) then
 				f.tripLeft[#f.tripLeft + 1] = ("%s (%s)"):format(tostring(q), tostring(E.AcceptRefusal(q)))
 			end
@@ -308,11 +308,11 @@ local function sample(S)
 	-- The On the way list as the window reads it (Engine.GetWhileHereList with the switch on): each row's place on the
 	-- way ("now", "later", "off" or "none") and leg, which row is the held line, and what the row tells the player to do
 	-- (Core/WayVerdict.lua: "now", "pass", "later", "off" or "none").
-	if Polestar.Fork and Polestar.Fork.On("onTheWayList") and E.GetWhileHereList then
+	if HopHopQuest.Fork and HopHopQuest.Fork.On("onTheWayList") and E.GetWhileHereList then
 		f.rows = {}
 		for i, v in ipairs(E.GetWhileHereList()) do
 			f.rows[i] = { way = v.way or "none", leg = v.wayLeg or 0, held = v.wayHeld == true, live = v.step == f.step, wide = v.wayWide == true,
-				verdict = Polestar.WayVerdict and Polestar.WayVerdict.Of(v) or "none" }
+				verdict = HopHopQuest.WayVerdict and HopHopQuest.WayVerdict.Of(v) or "none" }
 		end
 		-- Every line's place on the way, hidden rows too (Autopilot leaves a line off the route out of the rows), by line.
 		f.ways = {}
@@ -344,7 +344,7 @@ local function sample(S)
 		end
 	end
 	-- Why the arrow that takes nearby objectives last took or let go of a line (the Course's log).
-	local CL = Polestar.Course and Polestar.Course.Last and Polestar.Course.Last("aim")
+	local CL = HopHopQuest.Course and HopHopQuest.Course.Last and HopHopQuest.Course.Last("aim")
 	f.aimWhy = CL and CL.why or false
 	if held then
 		f.held = { quest = questOf(held.goal) or held.quest, secs = held.secs or 0, step = held.step, spots = held.goal and held.goal.spots, goal = held.goal, r = held.goal and held.goal.r }
@@ -357,9 +357,9 @@ local function sample(S)
 	-- hand or a trip). Without the arrow's frames (the kit's fabricated frames) the fields stay nil.
 	local A = Nav and Nav.arrow
 	local body = A and (A.sheet and A.sheet:IsShown() and A.sheet or A.body)
-	if body and body.GetVertexColor and Polestar.Theme then
+	if body and body.GetVertexColor and HopHopQuest.Theme then
 		local r, g, b = body:GetVertexColor()
-		local pr, pg, pb = Polestar.Theme.Color("detour")
+		local pr, pg, pb = HopHopQuest.Theme.Color("detour")
 		f.arrowPink = math.abs(r - pr) < 0.02 and math.abs(g - pg) < 0.02 and math.abs(b - pb) < 0.02
 		-- The body is drawn only while the arrow travels: inside the arrival radius the dial shows the arrival ring and the body keeps its last colour.
 		-- A flight hides the arrow's frame (Nav.IsHiddenState) and its body keeps the colour it had; it is drawn again
@@ -370,7 +370,7 @@ local function sample(S)
 	-- line themselves, not off the rule: the colour class of the arrow (a line), the kind of colour the areas of On the way
 	-- lines (nav.hereAreas) and of the target's goal (nav.areas) wear ("pink", "arrow" or "other"; nil: none drawn), and
 	-- whether the dotted line wears the pink.
-	local Pins, Co, Th = Polestar.Pins, Polestar.Course, Polestar.Theme
+	local Pins, Co, Th = HopHopQuest.Pins, HopHopQuest.Course, HopHopQuest.Theme
 	if Pins and Co and Co.Colour and Th and Nav and Nav.RGB then
 		local pk, ar = { Th.Color("detour") }, { Nav.RGB("arrow") }
 		local function eq(c, k) return math.abs(c[1] - k[1]) < 0.02 and math.abs(c[2] - k[2]) < 0.02 and math.abs(c[3] - k[3]) < 0.02 end
@@ -386,14 +386,14 @@ local function sample(S)
 		end
 		f.colourLine = Co.Colour() == "line"
 		f.hereAreasKind, f.areasKind = kind("nav.hereAreas"), kind("nav.areas")
-		local RL = Polestar.RouteLines
+		local RL = HopHopQuest.RouteLines
 		if RL and RL.WalkColor then f.walkPink = eq({ RL.WalkColor() }, pk) end
-		f.ownWalkColour = type(Polestar.Get("nav.walkColor")) == "table"
+		f.ownWalkColour = type(HopHopQuest.Get("nav.walkColor")) == "table"
 	end
 	f.navHold = Nav and Nav.IsHeld and Nav.IsHeld() or false
 	f.navPoint = Nav and ((Nav.IsOverride and Nav.IsOverride()) or (Nav.Trip and Nav.Trip())) and true or false
-	f.ownArrowColour = type(Polestar.Get("nav.arrowColor")) == "table"
-	local Fork = Polestar.Fork
+	f.ownArrowColour = type(HopHopQuest.Get("nav.arrowColor")) == "table"
+	local Fork = HopHopQuest.Fork
 	f.cues = Fork ~= nil and (Fork.On("onTheWayToast") or Fork.On("onTheWayList")) or false
 	return f
 end
@@ -488,7 +488,7 @@ function EVENTS.skip(S)
 	S.picked = nil
 	local held = E.HeldLine and E.HeldLine()
 	local q = held and questOf(held.goal)
-	local forever = Polestar.Hands ~= nil and Polestar.Hands.On() == true
+	local forever = HopHopQuest.Hands ~= nil and HopHopQuest.Hands.On() == true
 	if E.SkipHeldLine(forever) and q then
 		-- Either skip lets the line go on purpose (`pressed`); only the strip's goes for good (`skipped`).
 		S.pressed = S.pressed or {}
@@ -514,7 +514,7 @@ end
 -- The rule `back-holds` reads S.back: no trip by itself and no Next stop card until a new level or map.
 function EVENTS.back(S)
 	S.picked = nil
-	if not Polestar.Nav.BackToGuide() then return end -- nothing to go back from: no Back was pressed
+	if not HopHopQuest.Nav.BackToGuide() then return end -- nothing to go back from: no Back was pressed
 	S.back = { t = S.now, level = UnitLevel("player"), map = w.map }
 	S.settingAt = S.now
 end
@@ -551,7 +551,7 @@ end
 function EVENTS.set(S, e)
 	S.picked = nil
 	S.settingAt = S.now
-	Polestar.Set(e.key, e.value)
+	HopHopQuest.Set(e.key, e.value)
 	stub.advance(0.05)
 end
 -- { kind = "call", fn = function(S) ... end }: anything else. `acts = true` says the player did it on purpose (a pin, a

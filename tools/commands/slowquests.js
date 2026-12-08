@@ -1,10 +1,10 @@
 'use strict';
-// node tools/polestar.js slowquests build|check|report
+// node tools/hophopquest.js slowquests build|check|report
 //
 // The quests "Skip slow quests" (behavior.skipSlow) leaves out: the hand-written list data/codex/slow-quests.json
 // names chains that cost far more time than they pay, each with 2 or more agreeing sources and a review date. The
 // build judges no kill count, drop chance or time: a row is slow because people agree it is. build writes
-// addon/Polestar/Core/SlowQuestList.lua; check exits 1 when the committed file differs; report prints each row's age.
+// addon/HopHopQuest/Core/SlowQuestList.lua; check exits 1 when the committed file differs; report prints each row's age.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -14,18 +14,18 @@ const { ROOT } = require('../lib/paths');
 const { loadDb, isClassMask } = require('../lib/slow-quests');
 const { classGuides } = require('./classquests');
 
-const usage = `usage: node tools/polestar.js slowquests build [--list <file>]
-       node tools/polestar.js slowquests check [--list <file>]
-       node tools/polestar.js slowquests report [--list <file>] [--today <yyyy-mm-dd>]
+const usage = `usage: node tools/hophopquest.js slowquests build [--list <file>]
+       node tools/hophopquest.js slowquests check [--list <file>]
+       node tools/hophopquest.js slowquests report [--list <file>] [--today <yyyy-mm-dd>]
 
-build: writes addon/Polestar/Core/SlowQuestList.lua from the list and forever-db. check: exits 1 when the committed
+build: writes addon/HopHopQuest/Core/SlowQuestList.lua from the list and forever-db. check: exits 1 when the committed
 file differs. report: each row's age, and whether a review is due.
 
   --list <file>   the list (default: data/codex/slow-quests.json)
   --today <date>  the day report counts a row's age from (default: today)`;
 
 const LIST = path.join(ROOT, 'data', 'codex', 'slow-quests.json');
-const OUT_DIR = path.join(ROOT, 'addon', 'Polestar', 'Core');
+const OUT_DIR = path.join(ROOT, 'addon', 'HopHopQuest', 'Core');
 const OUT_NAME = 'SlowQuestList.lua';
 // Why a row is slow: what its sources say.
 const CODES = ['low-drop', 'slow-respawn', 'slow-xp'];
@@ -86,7 +86,7 @@ function buildSlowList(list, db, classQuests = new Set()) {
 	return { rows: list.slow || [], keep: list.keep || [], codes, time: list.time };
 }
 
-// One string of ids per code, read with string.find (Polestar's core at login has a memory budget).
+// One string of ids per code, read with string.find (HopHopQuest's core at login has a memory budget).
 function toLua({ codes, time }) {
 	const chunks = (ids) => {
 		const lines = [];

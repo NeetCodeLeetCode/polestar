@@ -1,4 +1,4 @@
-//! Steps of places only (#4467; addon/Polestar/Core/Engine.lua, "Steps of places only"). In a leveling guide the
+//! Steps of places only (#4467; addon/HopHopQuest/Core/Engine.lua, "Steps of places only"). In a leveling guide the
 //! compiler marks a step whose goals are only gotos, a flight or `enter` `via = true`: no step of its own (no number,
 //! never the live step), a hint of the way to the step after it. The arrow goes by the first via still ahead unless
 //! the player is past it, came another way or has a faster way (Nav.ViaPick); the live step reads "<title> · <zone>"
@@ -43,11 +43,11 @@ fn run(start: &str, setup: &str, guides: &str, script: &str) -> Option<Value> {
 		r#"{TEST_PACK}
 {TEST_SOURCE}
 {guides}
-E, N = Polestar.Engine, Polestar.Nav
+E, N = HopHopQuest.Engine, HopHopQuest.Nav
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
 function known(...)
-	local f = Polestar.CharState().flags
+	local f = HopHopQuest.CharState().flags
 	f.taxi, f.taxiSeen = {{}}, {{ [0] = true, [1] = true }}
 	for _, id in ipairs({{ ... }}) do f.taxi[id] = true end
 end
@@ -71,7 +71,7 @@ function look()
 end
 {script}"#
 	);
-	let addons = vec![Addon::name("Polestar"), Addon::files("Polestar_Guides", &["MapFrames.lua"])];
+	let addons = vec![Addon::name("HopHopQuest"), Addon::files("HopHopQuest_Guides", &["MapFrames.lua"])];
 	Some(emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons, script, ..Default::default() }).remove(0))
 }
 
@@ -80,7 +80,7 @@ end
 // Darrowshire. 0.4.3.1 led him to the crossing as a step of its own before the arrow turned to Pamela. The steps as
 // the compiler writes them now: the crossing is a via.
 const WPL: &str = r#"
-Polestar.RegisterGuide({ id = "test/wpl", pack = "test", title = "Western & Eastern Plaguelands", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/wpl", pack = "test", title = "Western & Eastern Plaguelands", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Marlene Redpath", goals = { { t = "accept", quest = 5142, title = "Little Pamela", npc = 10927, npcName = "Marlene Redpath", map = 1422, x = 49.05, y = 78.6 } } },
 	{ title = "Into Eastern Plaguelands", via = true, note = "Follow the southern road east out of the Western Plaguelands.", goals = {
 		{ t = "goto", text = "Into Eastern Plaguelands", map = 1423, x = 8.8, y = 66.2, f = "e" },
@@ -148,7 +148,7 @@ fn with_the_planner_off_a_via_is_a_plain_waypoint_and_still_no_step_4467() {
 		"",
 		WPL,
 		r#"
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		stub.world.accept(5142, {}, "Little Pamela")
 		E.SetGuide("test/wpl"); stub.advance(1)
 		local r = { behind = look() }
@@ -185,7 +185,7 @@ fn a_via_is_dropped_once_the_player_is_past_it_4467() {
 // A Mage's Teleport: Ironforge (3562) beats the walk by the gates: the via is dropped, the arrow leads to the work.
 // Without the teleport the same walk goes by the gates.
 const IRONFORGE: &str = r#"
-Polestar.RegisterGuide({ id = "test/if", pack = "test", title = "Loch Modan", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/if", pack = "test", title = "Loch Modan", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Thelsamar", goals = { { t = "accept", quest = 9001, title = "Letter", npc = 1, npcName = "Mountaineer", map = 1432, x = 35.0, y = 47.0 } } },
 	{ title = "To Ironforge", via = true, goals = { { t = "goto", text = "Ironforge's gates", map = 1426, x = 53.5, y = 34.6, f = "e" } } },
 	{ title = "Royal Historian", goals = { { t = "turnin", quest = 9001, title = "Letter", npc = 2, npcName = "Royal Historian", map = 1455, x = 38.0, y = 55.0 } } },
@@ -218,7 +218,7 @@ fn a_via_is_dropped_when_a_mage_teleport_is_faster_and_kept_without_it_4467() {
 // A step kept as written (`keep door`) is a step of its own; done out of order, the step it leads to takes the door
 // with it. So does a via run: its step done, the arrow goes on to the next unfinished step.
 const DOOR: &str = r#"
-Polestar.RegisterGuide({ id = "test/door", pack = "test", title = "Darnassus", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/door", pack = "test", title = "Darnassus", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Herald Moonstalker", goals = { { t = "accept", quest = 1047, title = "The New Frontier", npc = 10878, npcName = "Herald Moonstalker", map = 1457, x = 38.4, y = 21.6 } } },
 	{ title = "Cenarion Enclave", keep = "door", goals = { { t = "goto", text = "Cenarion Enclave", map = 1457, x = 35.8, y = 11.6, f = "e" } } },
 	{ title = "Arch Druid Fandral Staghelm", goals = { { t = "turnin", quest = 1047, title = "The New Frontier", npc = 3516, npcName = "Arch Druid Fandral Staghelm", map = 1457, x = 34.8, y = 7.6 } } },
@@ -266,12 +266,12 @@ fn a_save_on_a_step_that_became_a_via_lands_on_the_next_step_with_its_ticks_kept
 		r#"
 		stub.world.accept(5142, {}, "Little Pamela")
 		-- A save from before: the window pinned to the crossing's step, Pamela's doll's goto ticked.
-		local cs = Polestar.CharState()
+		local cs = HopHopQuest.CharState()
 		cs.pins = cs.pins or {}; cs.pins["test/wpl"] = { step = 2 }
 		cs.manual = cs.manual or {}; cs.manual["test/wpl"] = { ["4:1"] = true }
 		E.SetGuide("test/wpl"); stub.advance(1)
 		local r = look()
-		r.tick = Polestar.CharState().manual["test/wpl"]["4:1"] or false
+		r.tick = HopHopQuest.CharState().manual["test/wpl"]["4:1"] or false
 		emit(r)
 		"#,
 	) else {
@@ -285,7 +285,7 @@ fn a_save_on_a_step_that_became_a_via_lands_on_the_next_step_with_its_ticks_kept
 // Gnome Warrior who had flown to Sentinel Hill: the arrow sent him north to the road and back. As a via it is
 // behind a player who lands at Sentinel Hill's flight master: the arrow leads straight to Gryan Stoutmantle.
 const WESTFALL: &str = r#"
-Polestar.RegisterGuide({ id = "test/westfall", pack = "test", title = "Loch Modan, Redridge Mountains & Westfall", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/westfall", pack = "test", title = "Loch Modan, Redridge Mountains & Westfall", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Lakeshire", goals = { { t = "accept", quest = 9005, title = "Errand", npc = 4, npcName = "Courier", map = 1433, x = 26.5, y = 44.9 } } },
 	{ title = "Westfall", via = true, note = "West through Westbrook into Westfall.", goals = { { t = "goto", text = "Sentinel Hill", map = 1436, x = 59.9, y = 19.4, f = "e" } } },
 	{ title = "Sentinel Hill", goals = { { t = "turnin", quest = 132, title = "The Defias Brotherhood", npc = 234, npcName = "Gryan Stoutmantle", map = 1436, x = 56.18, y = 47.48 } } },
@@ -315,7 +315,7 @@ fn flown_to_sentinel_hill_the_road_in_from_elwynn_is_behind_and_the_arrow_goes_t
 // in Everlook. From Nighthaven, the Hearthstone bound in Everlook: Nami's step says what and where, and its travel
 // line is the planner's way.
 const HYJAL: &str = r#"
-Polestar.RegisterGuide({ id = "test/hyjal", pack = "test", title = "Mount Hyjal", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/hyjal", pack = "test", title = "Mount Hyjal", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Rabine Saturna", goals = { { t = "accept", quest = 9004, title = "Errand", npc = 11801, npcName = "Rabine Saturna", map = 1450, x = 51.6, y = 45.0 } } },
 	{ title = "Fly to Everlook", via = true, goals = { { t = "fly", location = "Everlook", area = 2255 } } },
 	{ title = "Nami", goals = { { t = "turnin", quest = 92008, title = "Premiere Parts", npc = 228216, npcName = "Nami", map = 1452, x = 61.3, y = 36.93 } } },
@@ -350,7 +350,7 @@ fn the_step_after_a_flight_via_says_what_and_where_and_its_travel_line_is_the_wa
 // plateau's north end is a detour (about 2.6 times the way from the first via straight to Yorn): the way round
 // the cliffs and up.
 const SKYWATCHER: &str = r#"
-Polestar.RegisterGuide({ id = "test/sky", pack = "test", title = "Ashenvale", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/sky", pack = "test", title = "Ashenvale", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Camp Taurajo", goals = { { t = "accept", quest = 9001, title = "Letter", npc = 1, npcName = "Grunt", map = 1413, x = 44.9, y = 59.1 } } },
 	{ title = "Skywatcher Plateau", via = true, goals = { { t = "goto", text = "North of Thunder Bluff", map = 1412, x = 40.6, y = 22.2, f = "e" } } },
 	{ title = "Skywatcher Plateau", via = true, goals = { { t = "goto", text = "Skywatcher Plateau", map = 1412, x = 30.5, y = 8.2, z = 188.6, f = "e" } } },
@@ -362,7 +362,7 @@ const TAUREN: &str = "w.race, w.raceName, w.faction = \"Tauren\", \"Tauren\", \"
 const EAST_OF_THE_BLUFFS: &str = "w.moveTo(1412, 46.0, 33.0, 0)\nw.setZone(\"Mulgore\", \"Red Rocks\")";
 // Yards between two Mulgore points, the arrow's state and number, and the via steps' arrival chime counted.
 const SKY_HELPERS: &str = r#"
-	local C = Polestar.Compat
+	local C = HopHopQuest.Compat
 	function yd(x1, y1, x2, y2)
 		local _, a, b = C.MapToWorld(1412, x1, y1)
 		local _, c, d = C.MapToWorld(1412, x2, y2)
@@ -378,7 +378,7 @@ const SKY_HELPERS: &str = r#"
 		for _, s in ipairs(stub.sounds) do if s == PING then n = n + 1 end end
 		return n
 	end
-	Polestar.Set("nav.arrivalSound", true)
+	HopHopQuest.Set("nav.arrivalSound", true)
 	-- The planner's estimates: how many in all, and the most one via verdict made in one refresh.
 	local T, est = N.travel, N.EstimateTravel
 	CALLS, WORST, VIA_CALLS = 0, 0, 0

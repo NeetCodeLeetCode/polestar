@@ -1,8 +1,8 @@
-//! What's new (addon/Polestar/UI/WhatsNew.lua) against the real Core + Theme + UI manifests and the fake Engine of
-//! tests/lua/stub_ui.lua: once per account on the first login after an update (PolestarDB.whatsNewSeen older than
+//! What's new (addon/HopHopQuest/UI/WhatsNew.lua) against the real Core + Theme + UI manifests and the fake Engine of
+//! tests/lua/stub_ui.lua: once per account on the first login after an update (HopHopQuestDB.whatsNewSeen older than
 //! the newest notes, or missing on an account from before the window), never on a fresh install (the welcome
 //! instead), not again once seen; held back in combat, in an instance and while the welcome is up; reopened by
-//! /polestar whatsnew; "Open the guide list" opens the guide list on its home view. The newest notes are never
+//! /hophopquest whatsnew; "Open the guide list" opens the guide list on its home view. The newest notes are never
 //! behind the release the TOC carries, and every note's setting is one the settings have.
 
 use forge_addontest::{emitted, Addon, RunAddon};
@@ -11,32 +11,32 @@ use serde_json::{json, Value};
 const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 // An account that saw the 0.4.3 notes (a 0.4.3.1 player), updated to 0.4.4.
-const UPDATED: &str = "PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1, whatsNewSeen = \"0.4.3\" }";
+const UPDATED: &str = "HopHopQuestDB = { schema = 1, settings = {}, welcomeSeen = 1, whatsNewSeen = \"0.4.3\" }";
 // An account from before the window: no flag at all.
-const OLD_ACCOUNT: &str = "PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1 }";
-const CHAR_SEEN: &str = "PolestarCharDB = { schema = 1, welcomeSeen = 1 }";
+const OLD_ACCOUNT: &str = "HopHopQuestDB = { schema = 1, settings = {}, welcomeSeen = 1 }";
+const CHAR_SEEN: &str = "HopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }";
 
 // uistub.install marks the welcome and the notes seen for every other UI test; here the account and the
 // character keep what their saved variables (and the addon loading) made of them.
-const HEAD: &str = r#"local savedSeen = PolestarDB and PolestarDB.welcomeSeen
-local savedChar = PolestarCharDB and PolestarCharDB.welcomeSeen
-local savedNew = PolestarDB and PolestarDB.whatsNewSeen
+const HEAD: &str = r#"local savedSeen = HopHopQuestDB and HopHopQuestDB.welcomeSeen
+local savedChar = HopHopQuestCharDB and HopHopQuestCharDB.welcomeSeen
+local savedNew = HopHopQuestDB and HopHopQuestDB.whatsNewSeen
 uistub.install()
-Polestar.DB().welcomeSeen = savedSeen
-Polestar.CharState().welcomeSeen = savedChar
-Polestar.DB().whatsNewSeen = savedNew"#;
+HopHopQuest.DB().welcomeSeen = savedSeen
+HopHopQuest.CharState().welcomeSeen = savedChar
+HopHopQuest.DB().whatsNewSeen = savedNew"#;
 
 const TAIL: &str = r#"stub.login()
-local WN = Polestar.UI.WhatsNew
-function shown() return PolestarWhatsNew ~= nil and PolestarWhatsNew:IsShown() end
-function welcome() return PolestarWelcome ~= nil and PolestarWelcome:IsShown() end
+local WN = HopHopQuest.UI.WhatsNew
+function shown() return HopHopQuestWhatsNew ~= nil and HopHopQuestWhatsNew:IsShown() end
+function welcome() return HopHopQuestWelcome ~= nil and HopHopQuestWelcome:IsShown() end
 function plain(s) return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end"#;
 
 fn run_with(script: &str, saved: Option<String>, before: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
-		saved: saved.map(|s| ("Polestar".to_string(), s)).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s)).into_iter().collect(),
 		script: format!("{HEAD}\n{before}\n{TAIL}\n{script}"),
 		..Default::default()
 	})
@@ -54,9 +54,9 @@ fn after_an_update_it_shows_once_a_few_seconds_after_login_and_got_it_closes_it_
 		local atLogin = shown()
 		stub.advance(4)
 		local after = shown()
-		local title = PolestarWhatsNew.Hero.Title:GetText()
-		local flag = PolestarDB.whatsNewSeen
-		PolestarWhatsNew.GotIt:Click()
+		local title = HopHopQuestWhatsNew.Hero.Title:GetText()
+		local flag = HopHopQuestDB.whatsNewSeen
+		HopHopQuestWhatsNew.GotIt:Click()
 		emit({ atLogin = atLogin, after = after, title = title, flag = flag, closed = not shown(), latest = WN.LATEST,
 			welcome = welcome() })"#,
 		updated(),
@@ -71,7 +71,7 @@ fn after_an_update_it_shows_once_a_few_seconds_after_login_and_got_it_closes_it_
 	// The next login, with what the first one saved.
 	let again = run_with(
 		"stub.advance(10)\nemit({ shown = shown() })",
-		Some(format!("PolestarDB = {{ schema = 1, settings = {{}}, welcomeSeen = 1, whatsNewSeen = \"{}\" }}\n{CHAR_SEEN}", out["flag"].as_str().unwrap())),
+		Some(format!("HopHopQuestDB = {{ schema = 1, settings = {{}}, welcomeSeen = 1, whatsNewSeen = \"{}\" }}\n{CHAR_SEEN}", out["flag"].as_str().unwrap())),
 		"",
 	);
 	assert_eq!(again["shown"], false, "not again after Got it");
@@ -79,7 +79,7 @@ fn after_an_update_it_shows_once_a_few_seconds_after_login_and_got_it_closes_it_
 
 #[test]
 fn an_account_from_before_the_window_has_updated_so_it_shows() {
-	let out = run_with("stub.advance(4)\nemit({ shown = shown(), flag = PolestarDB.whatsNewSeen })", Some(format!("{OLD_ACCOUNT}\n{CHAR_SEEN}")), "");
+	let out = run_with("stub.advance(4)\nemit({ shown = shown(), flag = HopHopQuestDB.whatsNewSeen })", Some(format!("{OLD_ACCOUNT}\n{CHAR_SEEN}")), "");
 	assert_eq!(out, json!({ "shown": true, "flag": "0.4.4" }));
 }
 
@@ -89,10 +89,10 @@ fn the_newest_notes_are_0_4_4_and_an_account_that_saw_0_4_3_gets_them_at_login_n
 		r#"
 		local versions = {}
 		for i, entry in ipairs(WN.NOTES) do versions[i] = entry.version end
-		local atLogin = { shown = shown(), flag = PolestarDB.whatsNewSeen }
+		local atLogin = { shown = shown(), flag = HopHopQuestDB.whatsNewSeen }
 		stub.advance(4)
 		emit({ versions = versions, latest = WN.LATEST, atLogin = atLogin, shown = shown(),
-			title = PolestarWhatsNew.Hero.Title:GetText(), flag = PolestarDB.whatsNewSeen })"#,
+			title = HopHopQuestWhatsNew.Hero.Title:GetText(), flag = HopHopQuestDB.whatsNewSeen })"#,
 		updated(),
 		"",
 	);
@@ -111,7 +111,7 @@ fn the_newest_notes_are_0_4_4_and_an_account_that_saw_0_4_3_gets_them_at_login_n
 // newer, or players updating to it get no What's new. A hotfix (x.y.z.N) shows its x.y.z's notes.
 #[test]
 fn the_newest_notes_are_not_behind_the_release_the_toc_carries() {
-	let toc = std::fs::read_to_string(forge_addontest::run::root().join("addon/Polestar/Polestar.toc")).unwrap();
+	let toc = std::fs::read_to_string(forge_addontest::run::root().join("addon/HopHopQuest/HopHopQuest.toc")).unwrap();
 	let version = toc.lines().find_map(|l| l.strip_prefix("## Version:")).map(str::trim).expect("## Version line");
 	let release: Vec<u32> = version.split('-').next().unwrap().split('.').take(3).map(|n| n.parse().unwrap()).collect();
 	let out = run_with("emit({ latest = WN.LATEST })", updated(), "");
@@ -125,12 +125,12 @@ fn the_newest_notes_are_not_behind_the_release_the_toc_carries() {
 fn every_notes_setting_is_a_setting_with_a_row() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: r#"stub.advance(1)
-		assert(Polestar.UI.LoadOptions())
-		local O, missing, keys = Polestar.UI.Options, {}, 0
-		for _, entry in ipairs(Polestar.UI.WhatsNew.NOTES) do
+		assert(HopHopQuest.UI.LoadOptions())
+		local O, missing, keys = HopHopQuest.UI.Options, {}, 0
+		for _, entry in ipairs(HopHopQuest.UI.WhatsNew.NOTES) do
 			for _, note in ipairs(entry.notes) do
 				if note.setting then
 					keys = keys + 1
@@ -153,9 +153,9 @@ fn a_fresh_install_gets_the_welcome_not_whats_new_even_after_the_welcome_closes(
 		r#"
 		stub.advance(4)
 		local during = { welcome = welcome(), shown = shown() }
-		PolestarWelcome.Skip:Click()
+		HopHopQuestWelcome.Skip:Click()
 		stub.advance(10)
-		emit({ during = during, after = shown(), flag = PolestarDB.whatsNewSeen })"#,
+		emit({ during = during, after = shown(), flag = HopHopQuestDB.whatsNewSeen })"#,
 		None,
 		"",
 	);
@@ -167,10 +167,10 @@ fn in_combat_it_waits_for_the_fight_to_end() {
 	let out = run_with(
 		r#"
 		stub.advance(4)
-		local during = { shown = shown(), flag = PolestarDB.whatsNewSeen }
+		local during = { shown = shown(), flag = HopHopQuestDB.whatsNewSeen }
 		stub.inCombat = false
 		stub.fire("PLAYER_REGEN_ENABLED")
-		emit({ during = during, after = shown(), flag = PolestarDB.whatsNewSeen })"#,
+		emit({ during = during, after = shown(), flag = HopHopQuestDB.whatsNewSeen })"#,
 		updated(),
 		"stub.inCombat = true",
 	);
@@ -185,7 +185,7 @@ fn a_new_character_on_an_updated_account_gets_the_welcome_first_and_whats_new_on
 		local during = { welcome = welcome(), shown = shown() }
 		stub.advance(10)
 		local still = shown()
-		PolestarWelcome.Skip:Click()
+		HopHopQuestWelcome.Skip:Click()
 		emit({ during = during, still = still, after = shown(), welcome = welcome() })"#,
 		Some(UPDATED.to_string()),
 		"",
@@ -210,17 +210,17 @@ fn in_an_instance_or_battleground_it_waits_until_the_player_is_back_in_the_world
 }
 
 #[test]
-fn polestar_whatsnew_and_about_reopen_it_once_seen() {
+fn hophopquest_whatsnew_and_about_reopen_it_once_seen() {
 	let out = run_with(
 		r#"
 		stub.advance(10)
 		local atLogin = shown()
-		SlashCmdList.POLESTAR("whatsnew")
+		SlashCmdList.HOPHOPQUEST("whatsnew")
 		local slash = shown()
-		PolestarWhatsNew:Hide()
-		Polestar.Fire("SHOW_WHATSNEW")
+		HopHopQuestWhatsNew:Hide()
+		HopHopQuest.Fire("SHOW_WHATSNEW")
 		emit({ atLogin = atLogin, slash = slash, event = shown() })"#,
-		Some(format!("PolestarDB = {{ schema = 1, settings = {{}}, welcomeSeen = 1, whatsNewSeen = \"0.4.4\" }}\n{CHAR_SEEN}")),
+		Some(format!("HopHopQuestDB = {{ schema = 1, settings = {{}}, welcomeSeen = 1, whatsNewSeen = \"0.4.4\" }}\n{CHAR_SEEN}")),
 		"",
 	);
 	assert_eq!(out, json!({ "atLogin": false, "slash": true, "event": true }));
@@ -230,12 +230,12 @@ fn polestar_whatsnew_and_about_reopen_it_once_seen() {
 fn open_the_guide_list_closes_it_and_opens_the_guide_list_on_its_home_view_with_suggested_for_you() {
 	let out = run_with(
 		r#"
-		Polestar.UI.Picker.SetView("browse")
+		HopHopQuest.UI.Picker.SetView("browse")
 		stub.advance(4)
 		local before = shown()
-		PolestarWhatsNew.GuideList:Click()
-		emit({ before = before, closed = not shown(), picker = PolestarPicker ~= nil and PolestarPicker:IsShown(),
-			view = Polestar.UI.Picker.View() })"#,
+		HopHopQuestWhatsNew.GuideList:Click()
+		emit({ before = before, closed = not shown(), picker = HopHopQuestPicker ~= nil and HopHopQuestPicker:IsShown(),
+			view = HopHopQuest.UI.Picker.View() })"#,
 		updated(),
 		"",
 	);
@@ -247,13 +247,13 @@ fn it_says_what_changed_in_nine_notes_in_order_and_keeps_the_window_within_one_s
 	let out = run_with(
 		r#"
 		WN.Show()
-		local F = PolestarWhatsNew
+		local F = HopHopQuestWhatsNew
 		local notes = {}
 		for i, n in ipairs(F.Body.Notes) do
 			if n.Head:IsShown() then notes[i] = { head = n.Head:GetText(), text = plain(n.Text:GetText()) } end
 		end
 		local escape = false
-		for _, n in ipairs(UISpecialFrames) do if n == "PolestarWhatsNew" then escape = true end end
+		for _, n in ipairs(UISpecialFrames) do if n == "HopHopQuestWhatsNew" then escape = true end end
 		local sf = F.Scroll
 		local view, content, barAtTop, top = sf.psView, sf.psContent, sf.Bar:IsShown(), sf:GetVerticalScroll()
 		sf:GetScript("OnMouseWheel")(sf, -100)
@@ -280,8 +280,8 @@ fn it_says_what_changed_in_nine_notes_in_order_and_keeps_the_window_within_one_s
 		],
 		"0.4.4's nine notes, in order"
 	);
-	assert_eq!(out["notes"][2]["text"], "Take any quests and HopHopQuest orders them and leads you. Type /polestar free; turn it off to go back to your guide.");
-	assert_eq!(out["notes"][8]["text"], "Steps, floors, cave mouths and flights fixed. Found something off? Type /polestar report.");
+	assert_eq!(out["notes"][2]["text"], "Take any quests and HopHopQuest orders them and leads you. Type /hophopquest free; turn it off to go back to your guide.");
+	assert_eq!(out["notes"][8]["text"], "Steps, floors, cave mouths and flights fixed. Found something off? Type /hophopquest report.");
 	assert_eq!(out["escape"], true, "Escape closes it");
 	let h = out["height"].as_f64().unwrap();
 	assert!(h > 300.0 && h <= 440.0, "the window keeps its size with five notes; the list scrolls instead: {h}");
@@ -301,18 +301,18 @@ fn a_note_about_a_setting_opens_the_settings_on_its_row_and_the_others_stay_text
 		r#"
 		WN.Show()
 		local linked, plainNotes, note = {}, {}, nil
-		for _, n in ipairs(PolestarWhatsNew.Body.Notes) do
+		for _, n in ipairs(HopHopQuestWhatsNew.Body.Notes) do
 			if n.Head:IsShown() then
 				local head = n.Head:GetText()
 				if rawget(n, "Hit") and n.Hit:IsShown() then linked[#linked + 1] = head else plainNotes[#plainNotes + 1] = head end
 				if head == "Hide quest log notices" then note = n end
 			end
 		end
-		local chevron = { note.Chevron:IsShown(), note.Text:GetWidth() < PolestarWhatsNew.Body:GetWidth() - 28 }
+		local chevron = { note.Chevron:IsShown(), note.Text:GetWidth() < HopHopQuestWhatsNew.Body:GetWidth() - 28 }
 		note.Hit:Click()
-		local O = Polestar.UI.Options
+		local O = HopHopQuest.UI.Options
 		local w = O.view.cache[O.ControlByKey("guideWindow.questLogNotices")]
-		emit({ linked = linked, plain = plainNotes, chevron = chevron, closed = not shown(), settings = PolestarOptions:IsShown(),
+		emit({ linked = linked, plain = plainNotes, chevron = chevron, closed = not shown(), settings = HopHopQuestOptions:IsShown(),
 			lit = w ~= nil and rawget(w, "psFlash") ~= nil and w.psFlash:IsShown() })"#,
 		updated(),
 		"",

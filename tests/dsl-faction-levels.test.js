@@ -15,7 +15,7 @@ test('levels per faction compile to factionLevels, with minLevel/maxLevel spanni
 	assert.deepEqual(r.errors, [], r.text);
 	const g = plain(r.guides[0]);
 	assert.deepEqual(g.factionLevels, { Alliance: { min: 45, max: 46 }, Horde: { min: 47, max: 48 } });
-	assert.deepEqual([g.minLevel, g.maxLevel], [45, 48], 'an older Polestar shows the span');
+	assert.deepEqual([g.minLevel, g.maxLevel], [45, 48], 'an older HopHopQuest shows the span');
 	const lua = emitGuides(r.guides.map((guide) => ({ guide })));
 	assert.match(lua, /\n\t\t\tminLevel = 45,\n\t\t\tmaxLevel = 48,\n\t\t\tfactionLevels = \{ Alliance = \{ min = 45, max = 46 \}, Horde = \{ min = 47, max = 48 \} \},\n/);
 	assert.deepEqual(guideData(r.guides[0]).factionLevels, { Alliance: { max: 46, min: 45 }, Horde: { max: 48, min: 47 } });

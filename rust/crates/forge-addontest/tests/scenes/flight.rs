@@ -11,7 +11,7 @@
 //!
 //! In every case the one flight taken is the player's (TakeTaxiNode once: qol.flightAutoTake is off by default)
 //! and nothing else is done for them. Each second of the flight (20 client frames) is timed, but for the seconds
-//! the game is open (it draws every frame: its cost, not Polestar's).
+//! the game is open (it draws every frame: its cost, not HopHopQuest's).
 
 use crate::common::{play, release_or_skip, Play};
 use forge_addontest::assert_timing;
@@ -33,11 +33,11 @@ const FLIGHT: &str = r#"
 local w, S = stub.world, stub.scenes
 stub.advance(3)
 local function card()
-	local c = stub.frame("PolestarArcadeOffer")
+	local c = stub.frame("HopHopQuestArcadeOffer")
 	return c ~= nil and c:IsShown() and c.mode or false
 end
 local function timerShown()
-	local f = stub.frame("PolestarFlightTimer")
+	local f = stub.frame("HopHopQuestFlightTimer")
 	return f ~= nil and f:IsShown() or false
 end
 local s = Scene.snap()
@@ -46,7 +46,7 @@ w.taxi(3310, "Orgrimmar, Durotar", { "Crossroads, The Barrens", "Thunder Bluff, 
 stub.advance(1)
 TakeTaxiNode(2)
 stub.advance(1)
-local to, left = Polestar.Maps.GetFlight()
+local to, left = HopHopQuest.Maps.GetFlight()
 local out = { to = to or false, left = left or false, timer = timerShown(), cards = {}, ticks = {}, game = false, notices = {} }
 local function note(at)
 	local c = card()
@@ -55,13 +55,13 @@ local function note(at)
 end
 note(0)
 if PLAY and card() then
-	stub.frame("PolestarArcadeOffer").Ask.Games.freedoom:Click()
+	stub.frame("HopHopQuestArcadeOffer").Ask.Games.freedoom:Click()
 	stub.advance(1)
 	local A = FreedoomArcade
 	if A and A.G and A.G.InitNew then A.G.InitNew(2, 1, 1) end
 	out.game = FreedoomArcadeAPI and FreedoomArcadeAPI.IsOpen and FreedoomArcadeAPI.IsOpen() or false
 end
--- The seconds the game is open are its own (it draws every frame): only the others are Polestar's to time.
+-- The seconds the game is open are its own (it draws every frame): only the others are HopHopQuest's to time.
 local function playing() return FreedoomArcadeAPI and FreedoomArcadeAPI.IsOpen and FreedoomArcadeAPI.IsOpen() or false end
 out.played = 0
 for i = 1, math.ceil(left or 120) + 2 do
@@ -80,7 +80,7 @@ S.land()
 stub.advance(3)
 note("landed")
 out.flight = Scene.since(s)
-out.landed = { timer = timerShown(), card = card(), onTaxi = UnitOnTaxi("player"), arcadeLoaded = C_AddOns.IsAddOnLoaded("Polestar_Arcade") and true or false }
+out.landed = { timer = timerShown(), card = card(), onTaxi = UnitOnTaxi("player"), arcadeLoaded = C_AddOns.IsAddOnLoaded("HopHopQuest_Arcade") and true or false }
 -- Two fights after the landing.
 s = Scene.snap()
 for i = 1, 2 do
@@ -96,7 +96,7 @@ emit(out)
 "#;
 
 fn fly(arcade: bool, press_play: bool) -> Value {
-	let set = if arcade { "" } else { "Polestar.Set(\"arcade.game\", \"none\")" };
+	let set = if arcade { "" } else { "HopHopQuest.Set(\"arcade.game\", \"none\")" };
 	play(&Play { stubs: vec!["stub_scenes_world.lua"], before: WORLD.into(), script: format!("{set}\nlocal PLAY = {press_play}\n{FLIGHT}"), ..Default::default() }).remove(0)
 }
 
@@ -136,7 +136,7 @@ fn a_flight_with_the_arcade_off_shows_the_timer_and_nothing_of_the_arcade() {
 	let out = fly(false, false);
 	flown("Arcade off", &out);
 	assert_eq!(out["cards"], json!([[0, false]]), "Arcade off: its card showed: {}", out["cards"]);
-	assert_eq!(out["landed"]["arcadeLoaded"], false, "Arcade off: Polestar_Arcade was loaded");
+	assert_eq!(out["landed"]["arcadeLoaded"], false, "Arcade off: HopHopQuest_Arcade was loaded");
 	let d = &out["flight"];
 	let said = lines(d);
 	assert!(said.is_empty(), "Arcade off: {} chat lines on the flight: {said:?}", said.len());
@@ -155,7 +155,7 @@ fn a_flight_with_the_arcade_on_asks_once_and_lands_clean() {
 	assert_eq!(cards[1][1], false);
 	let gone = cards[1][0].as_f64().unwrap_or(-1.0);
 	assert!((left - 60.0 - gone).abs() <= 2.0, "Arcade on: the card went {gone} s into a {left} s flight, not with a minute left");
-	assert_eq!(out["landed"]["arcadeLoaded"], false, "Arcade on, not played: Polestar_Arcade was loaded");
+	assert_eq!(out["landed"]["arcadeLoaded"], false, "Arcade on, not played: HopHopQuest_Arcade was loaded");
 	let d = &out["flight"];
 	let said = lines(d);
 	assert!(said.is_empty(), "Arcade on: {} chat lines on the flight: {said:?}", said.len());

@@ -1,7 +1,7 @@
 //! A locale's state (stale keys, broken formats, a key set twice, a file Lua cannot load) and the
 //! shipped interface files (tests/i18n.test.js).
 
-use crate::{mini_addon, polestar, root, shipped, write};
+use crate::{mini_addon, hophopquest, root, shipped, write};
 use forge_guide::i18n_files::update_locale_text;
 use forge_guide::js::V;
 use forge_i18n::keys::extract_keys;
@@ -43,7 +43,7 @@ fn a_file_in_another_layout_is_an_error_for_the_check() {
 fn every_shipped_interface_file_loads_has_no_stale_or_twice_set_key_and_keeps_the_english_formats() {
 	let shipped = shipped();
 	assert!(!shipped.is_empty());
-	let st = locale_state(root(), &polestar(), &shipped, None).unwrap();
+	let st = locale_state(root(), &hophopquest(), &shipped, None).unwrap();
 	for (l, s) in &st.locales {
 		assert_eq!(s.error, None, "{l}");
 		assert!(s.stale.is_empty(), "{l}: stale keys (run `forge i18n sync {l}`): {:?}", s.stale);
@@ -54,9 +54,9 @@ fn every_shipped_interface_file_loads_has_no_stale_or_twice_set_key_and_keeps_th
 
 #[test]
 fn sync_keeps_every_translation_line_of_the_shipped_files_byte_for_byte() {
-	let keys = extract_keys(root(), &polestar()).unwrap().by_file();
+	let keys = extract_keys(root(), &hophopquest()).unwrap().by_file();
 	for l in shipped() {
-		let file = forge_guide::i18n_files::locale_file(&polestar(), &l);
+		let file = forge_guide::i18n_files::locale_file(&hophopquest(), &l);
 		let text = std::fs::read_to_string(&file).unwrap();
 		let shown = file.to_string_lossy();
 		let out = update_locale_text(&text, &shown, &keys, &V::obj(), &V::obj()).unwrap();
@@ -68,10 +68,10 @@ fn sync_keeps_every_translation_line_of_the_shipped_files_byte_for_byte() {
 }
 
 #[test]
-fn polestar_keys_include_the_tetris_windows_display_text() {
-	let keys = extract_keys(root(), &polestar()).unwrap();
+fn hophopquest_keys_include_the_tetris_windows_display_text() {
+	let keys = extract_keys(root(), &hophopquest()).unwrap();
 	for key in [
-		"Polestar Tetris",
+		"HopHopQuest Tetris",
 		"Score %d\nLines %d\nLevel %d\nBest %d",
 		"Next",
 		"Hold",
@@ -83,16 +83,16 @@ fn polestar_keys_include_the_tetris_windows_display_text() {
 }
 
 #[test]
-fn polestar_keys_include_the_finished_quest_planner() {
-	let keys = extract_keys(root(), &polestar()).unwrap();
+fn hophopquest_keys_include_the_finished_quest_planner() {
+	let keys = extract_keys(root(), &hophopquest()).unwrap();
 	assert!(keys.get("Refining the travel order. Travel times are estimates.").is_some_and(|uses| uses.iter().any(|u| u.file == "Handins.lua")));
 }
 
-// #4347: the skins' layouts show Polestar's texts through Core.tr (Atlas' training card, its off-guide row), so
-// those are keys of Polestar's locale files too.
+// #4347: the skins' layouts show HopHopQuest's texts through Core.tr (Atlas' training card, its off-guide row), so
+// those are keys of HopHopQuest's locale files too.
 #[test]
-fn polestar_keys_include_the_texts_the_skins_layouts_show_through_core_tr_4347() {
-	let keys = extract_keys(root(), &polestar()).unwrap();
+fn hophopquest_keys_include_the_texts_the_skins_layouts_show_through_core_tr_4347() {
+	let keys = extract_keys(root(), &hophopquest()).unwrap();
 	for key in ["Training due", "New spells at your class trainer"] {
 		assert!(keys.get(key).is_some_and(|uses| uses.iter().any(|u| u.file == "Layouts/Atlas/Atlas.lua")), "Atlas locale key {key:?}");
 	}

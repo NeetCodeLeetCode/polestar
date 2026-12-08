@@ -35,7 +35,7 @@ const split = () => {
 const single = () => new Uint16Array(256).fill(101);
 
 async function navOf(s, areas) {
-	const dir = tmpdir('polestar-aids-');
+	const dir = tmpdir('hophopquest-aids-');
 	await buildGrid({
 		outDir: dir, workers: 0,
 		continents: [{ c: 0, name: 'test', tiles: [{ col: s.col, row: s.row }] }],
@@ -152,7 +152,7 @@ test('nav aids writes aids.json in its grid\'s folder: --dir without --out never
 	const path = require('node:path');
 	const nav = require('../tools/commands/nav');
 	const { ROOT } = require('../tools/lib/paths');
-	const dir = tmpdir('polestar-nav-aids-');
+	const dir = tmpdir('hophopquest-nav-aids-');
 	assert.equal(nav.aidsOut({ dir }), path.join(dir, 'aids.json'));
 	assert.equal(nav.aidsOut({}), path.join(ROOT, 'data', 'local', 'nav', 'aids.json'));
 	assert.equal(nav.aidsOut({ dir, out: path.join(dir, 'x.json') }), path.join(dir, 'x.json'));

@@ -1,6 +1,6 @@
--- One guide of its own, and one under our forever/ prefix that Polestar
+-- One guide of its own, and one under our forever/ prefix that HopHopQuest
 -- refuses: our guide of that id stays.
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "acceptance-stray/walk",
 	pack = "acceptance-stray",
 	title = "A Walk",
@@ -10,7 +10,7 @@ Polestar.RegisterGuide({
 	category = "Exploration",
 	steps = { { goals = { { t = "goto", map = 1429, x = 42.9, y = 65.6 } } } },
 })
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "forever/alliance/02-westfall",
 	pack = "acceptance-stray",
 	title = "Not Westfall",

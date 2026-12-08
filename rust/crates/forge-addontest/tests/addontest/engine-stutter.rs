@@ -22,21 +22,21 @@ w.moveTo(1429, 40, 40)
 }
 
 // A fight sends UNIT_AURA and UNIT_SPELLCAST_SUCCEEDED for every nameplate, dozens a second. Every handler of
-// either wants the player's alone; each one heard was a new moment (Polestar.Moment), which starts the per-moment
+// either wants the player's alone; each one heard was a new moment (HopHopQuest.Moment), which starts the per-moment
 // memos over (quest objectives, the keyring, the shared step view). Now they are heard for the player only.
 #[test]
 fn a_unit_event_asked_for_the_player_alone_is_heard_only_for_the_player() {
 	let out = run(
-		vec![Addon::files("Polestar", &["Core/Init.lua"])],
+		vec![Addon::files("HopHopQuest", &["Core/Init.lua"])],
 		r#"
 		local calls = 0
-		Polestar.RegisterEvent("UNIT_AURA", function(_, unit) calls = calls + 1 end, "player")
-		local m = Polestar.Moment()
+		HopHopQuest.RegisterEvent("UNIT_AURA", function(_, unit) calls = calls + 1 end, "player")
+		local m = HopHopQuest.Moment()
 		for i = 1, 30 do stub.fire("UNIT_AURA", "nameplate" .. i) end
 		stub.fire("UNIT_AURA", "target")
-		local fight = Polestar.Moment() - m
+		local fight = HopHopQuest.Moment() - m
 		stub.fire("UNIT_AURA", "player")
-		emit({ calls = calls, fight = fight, player = Polestar.Moment() - m - fight })"#,
+		emit({ calls = calls, fight = fight, player = HopHopQuest.Moment() - m - fight })"#,
 	);
 	assert_eq!(out, json!({ "calls": 1, "fight": 0, "player": 1 }));
 }
@@ -44,19 +44,19 @@ fn a_unit_event_asked_for_the_player_alone_is_heard_only_for_the_player() {
 #[test]
 fn a_fights_nameplate_auras_and_casts_start_no_new_moment_and_the_players_still_count() {
 	let out = run(
-		vec![Addon::name("Polestar")],
+		vec![Addon::name("HopHopQuest")],
 		r#"
 		stub.login(); stub.advance(0.25)
-		local m = Polestar.Moment()
+		local m = HopHopQuest.Moment()
 		for i = 1, 40 do stub.fire("UNIT_AURA", "nameplate" .. (i % 8 + 1)) end
 		for i = 1, 10 do stub.fire("UNIT_SPELLCAST_SUCCEEDED", "nameplate" .. i, "Cast-3-0-0-0-133-0", 133) end
-		local fight = Polestar.Moment() - m
+		local fight = HopHopQuest.Moment() - m
 		local rest = 0
-		Polestar.On("QOL_REST_UPDATED", function() rest = rest + 1 end)
-		m = Polestar.Moment()
+		HopHopQuest.On("QOL_REST_UPDATED", function() rest = rest + 1 end)
+		m = HopHopQuest.Moment()
 		stub.world.setAura(1126, true)
 		stub.world.cast(818)
-		emit({ fight = fight, player = Polestar.Moment() - m >= 2, watching = Polestar.QoL.Watching("UNIT_AURA") })"#,
+		emit({ fight = fight, player = HopHopQuest.Moment() - m >= 2, watching = HopHopQuest.QoL.Watching("UNIT_AURA") })"#,
 	);
 	assert_eq!(out, json!({ "fight": 0, "player": true, "watching": true }));
 }
@@ -67,15 +67,15 @@ fn a_fights_nameplate_auras_and_casts_start_no_new_moment_and_the_players_still_
 #[test]
 fn quest_objective_lines_are_cleaned_once_per_text_not_once_per_read() {
 	let out = run(
-		vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		r#"
-		local C, w = Polestar.Compat, stub.world
+		local C, w = HopHopQuest.Compat, stub.world
 		w.accept(7, { { text = "Kobold Vermin slain: 0/10", required = 10 }, { text = "Kill Credit: 0/1" } })
 		local labels, label = 0, C.ObjectiveLabel
 		C.ObjectiveLabel = function(t) labels = labels + 1 return label(t) end
 		local texts
 		for _ = 1, 20 do
-			Polestar.NewMoment()
+			HopHopQuest.NewMoment()
 			local o = C.GetQuestObjectives(7)
 			texts = { o[1].text, o[2].text }
 		end
@@ -83,7 +83,7 @@ fn quest_objective_lines_are_cleaned_once_per_text_not_once_per_read() {
 		w.log[7].objectives[1].text = "Kobold Vermin slain: 1/10"
 		w.progress(7, 1, 1)
 		for _ = 1, 20 do
-			Polestar.NewMoment()
+			HopHopQuest.NewMoment()
 			C.GetQuestObjectives(7)
 		end
 		emit({ texts = texts, reads = reads, after = labels - reads, now = C.GetQuestObjectives(7)[1].text })"#,
@@ -97,27 +97,27 @@ fn quest_objective_lines_are_cleaned_once_per_text_not_once_per_read() {
 #[test]
 fn an_unready_hand_in_walks_the_behind_list_only_for_a_quest_left_behind() {
 	let out = run(
-		vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		&format!(
 			r#"
 		{TEST_PACK}
 		{TEST_SOURCE}
 		local w = stub.world
-		Polestar.RegisterGuide({{ id = "test/behind", pack = "test", title = "Behind", faction = "Alliance", minLevel = 1, maxLevel = 12, zone = 1429, steps = {{
+		HopHopQuest.RegisterGuide({{ id = "test/behind", pack = "test", title = "Behind", faction = "Alliance", minLevel = 1, maxLevel = 12, zone = 1429, steps = {{
 			{{ title = "Take", goals = {{ {{ t = "accept", quest = 100, title = "Hundred", map = 1429, x = 41, y = 41, npc = 197 }}, {{ t = "accept", quest = 200, title = "Wolves", map = 1429, x = 41, y = 41, npc = 197 }} }} }},
 			{{ title = "Back", goals = {{ {{ t = "turnin", quest = 100, title = "Hundred", map = 1429, x = 45, y = 45, npc = 198 }} }} }},
 			{{ title = "Wolves", goals = {{ {{ t = "kill", quest = 200, obj = 1, target = "Wolf", map = 1429, x = 60, y = 60, text = "Wolves" }} }} }},
 		}} }})
-		E = Polestar.Engine
+		E = HopHopQuest.Engine
 		stub.login(); stub.advance(0.25)
 		w.accept(100, {{ 9 }}); w.accept(200, {{ 9 }})
 		E.SetGuide("test/behind"); stub.advance(0.25)
-		Polestar.CharState().behind = {{ ["test/behind"] = {{ [200] = true }} }}
+		HopHopQuest.CharState().behind = {{ ["test/behind"] = {{ [200] = true }} }}
 		local walks, get = 0, E.GetBehind
 		E.GetBehind = function() walks = walks + 1 return get() end
 		for i = 1, 5 do w.progress(100, 1, i); stub.advance(0.25) end
 		local plain, wp1 = walks, E.GetWaypoint()
-		Polestar.CharState().behind["test/behind"][100] = true
+		HopHopQuest.CharState().behind["test/behind"][100] = true
 		walks = 0
 		for i = 1, 5 do w.progress(200, 1, i); stub.advance(0.25) end
 		local wp2 = E.GetWaypoint()
@@ -135,22 +135,22 @@ fn an_unready_hand_in_walks_the_behind_list_only_for_a_quest_left_behind() {
 #[test]
 fn a_grind_steps_hint_judges_and_places_only_the_givers_near_the_player() {
 	let out = run(
-		vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		&format!(
 			r#"
 		{TEST_PACK}
 		{TEST_SOURCE}
 		local acc = function(q, x) return {{ t = "accept", quest = q, title = "Quest " .. q, qlvl = 10, map = 1429, x = x, y = x, npc = 900 + q }} end
-		Polestar.RegisterGuide({{ id = "test/grind", pack = "test", title = "Grind", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {{
+		HopHopQuest.RegisterGuide({{ id = "test/grind", pack = "test", title = "Grind", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {{
 			{{ title = "Level 12", goals = {{ {{ t = "level", level = 12 }} }} }},
 			{{ title = "Far", goals = {{ acc(301, 90), acc(303, 85) }} }},
 			{{ title = "Near", goals = {{ acc(302, 41), acc(303, 42), acc(304, 39) }} }},
 			{{ title = "More", goals = {{ acc(305, 80), acc(306, 10), acc(307, 43), acc(308, 44) }} }},
 		}} }})
-		E = Polestar.Engine
+		E = HopHopQuest.Engine
 		stub.login(); stub.advance(0.25)
 		E.SetGuide("test/grind"); stub.advance(0.25)
-		local C, calls = Polestar.Compat, 0
+		local C, calls = HopHopQuest.Compat, 0
 		local toWorld = C.MapToWorld
 		C.MapToWorld = function(...) calls = calls + 1 return toWorld(...) end
 		local hints, per = {{}}, {{}}
@@ -176,7 +176,7 @@ fn a_grind_steps_hint_judges_and_places_only_the_givers_near_the_player() {
 #[test]
 fn group_quests_are_counted_once_until_the_guides_change() {
 	let out = run(
-		vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		&format!(
 			r#"
 		{TEST_PACK}
@@ -186,13 +186,13 @@ fn group_quests_are_counted_once_until_the_guides_change() {
 			{{ title = "Do it", when = {{ {{ k = "group", q = q }} }}, goals = {{ {{ t = "turnin", quest = q, title = "Group " .. q, map = 1429, x = 42, y = 42, npc = 197 }} }} }},
 			{{ title = "Solo", goals = {{ {{ t = "accept", quest = q + 1, title = "Solo", map = 1429, x = 43, y = 43, npc = 198 }} }} }},
 		}} }} end
-		Polestar.RegisterGuide(G("test/g1", 501, "Alliance"))
-		Polestar.RegisterGuide(G("test/g2", 601, "Horde"))
-		Polestar.RegisterGuide(G("test/g3", 701))
-		E = Polestar.Engine
+		HopHopQuest.RegisterGuide(G("test/g1", 501, "Alliance"))
+		HopHopQuest.RegisterGuide(G("test/g2", 601, "Horde"))
+		HopHopQuest.RegisterGuide(G("test/g3", 701))
+		E = HopHopQuest.Engine
 		stub.login(); stub.advance(0.25)
-		local walks, matches = 0, Polestar.Guides.Matches
-		Polestar.Guides.Matches = function(...) walks = walks + 1 return matches(...) end
+		local walks, matches = 0, HopHopQuest.Guides.Matches
+		HopHopQuest.Guides.Matches = function(...) walks = walks + 1 return matches(...) end
 		local function quests()
 			local out = {{}}
 			for _, e in ipairs(E.GroupQuests()) do out[#out + 1] = e.quest .. " " .. tostring(e.title) end
@@ -201,7 +201,7 @@ fn group_quests_are_counted_once_until_the_guides_change() {
 		local first = quests()
 		for _ = 1, 9 do quests() end
 		local ten = walks
-		Polestar.RegisterGuide(G("test/g4", 801, "Alliance"))
+		HopHopQuest.RegisterGuide(G("test/g4", 801, "Alliance"))
 		walks = 0
 		local after = quests()
 		quests()
@@ -220,7 +220,7 @@ fn group_quests_are_counted_once_until_the_guides_change() {
 #[test]
 fn the_progress_count_asks_each_goal_and_step_once() {
 	let out = run(
-		vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		&format!(
 			r#"
 		{TEST_PACK}
@@ -239,8 +239,8 @@ fn the_progress_count_asks_each_goal_and_step_once() {
 				}} }}
 			end
 		end
-		Polestar.RegisterGuide({{ id = "test/prog", pack = "test", title = "Prog", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = steps }})
-		E = Polestar.Engine
+		HopHopQuest.RegisterGuide({{ id = "test/prog", pack = "test", title = "Prog", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = steps }})
+		E = HopHopQuest.Engine
 		stub.world.complete({{ 1004, 1005, 1010, 1020 }})
 		stub.login(); stub.advance(0.25)
 		E.SetGuide("test/prog"); stub.advance(0.25)
@@ -253,7 +253,7 @@ fn the_progress_count_asks_each_goal_and_step_once() {
 		local done, total = E.GetProgress()
 		local once = calls
 		calls = 0
-		Polestar.NewMoment()
+		HopHopQuest.NewMoment()
 		E.RequestUpdate(); stub.advance(0.25)
 		calls = 0
 		local d2, t2 = E.GetProgress()
@@ -270,7 +270,7 @@ fn the_progress_count_asks_each_goal_and_step_once() {
 #[test]
 fn the_while_here_build_reads_the_quest_log_once() {
 	let out = run(
-		vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		&format!(
 			r#"
 		{TEST_PACK}
@@ -280,8 +280,8 @@ fn the_while_here_build_reads_the_quest_log_once() {
 			local q = 2000 + i
 			steps[#steps + 1] = {{ title = "Hand in " .. i, goals = {{ {{ t = "turnin", quest = q, title = "Q" .. q, map = 1429, x = 40 + i * 0.2, y = 40, npc = 300 + i }} }} }}
 		end
-		Polestar.RegisterGuide({{ id = "test/here", pack = "test", title = "Here", faction = "Alliance", minLevel = 1, maxLevel = 30, zone = 1429, steps = steps }})
-		E = Polestar.Engine
+		HopHopQuest.RegisterGuide({{ id = "test/here", pack = "test", title = "Here", faction = "Alliance", minLevel = 1, maxLevel = 30, zone = 1429, steps = steps }})
+		E = HopHopQuest.Engine
 		stub.login(); stub.advance(0.25)
 		for i = 1, 12 do stub.world.accept(2000 + i, {{ 1 }}) end
 		for i = 1, 12 do stub.world.finish(2000 + i) end
@@ -304,7 +304,7 @@ fn the_while_here_build_reads_the_quest_log_once() {
 #[test]
 fn in_combat_background_tabs_and_while_here_wait_and_catch_up_on_leaving_combat() {
 	let out = run(
-		vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		&format!(
 			r#"
 		{TEST_PACK}
@@ -314,12 +314,12 @@ fn in_combat_background_tabs_and_while_here_wait_and_catch_up_on_leaving_combat(
 			local q = 2000 + i
 			steps[#steps + 1] = {{ title = "Hand in " .. i, goals = {{ {{ t = "turnin", quest = q, title = "Q" .. q, map = 1429, x = 40 + i * 0.2, y = 40, npc = 300 + i }} }} }}
 		end
-		Polestar.RegisterGuide({{ id = "test/tab1", pack = "test", title = "Tab 1", faction = "Alliance", minLevel = 1, maxLevel = 30, zone = 1429, steps = steps }})
-		Polestar.RegisterGuide({{ id = "test/tab2", pack = "test", title = "Tab 2", faction = "Alliance", minLevel = 1, maxLevel = 30, zone = 1429, steps = {{
+		HopHopQuest.RegisterGuide({{ id = "test/tab1", pack = "test", title = "Tab 1", faction = "Alliance", minLevel = 1, maxLevel = 30, zone = 1429, steps = steps }})
+		HopHopQuest.RegisterGuide({{ id = "test/tab2", pack = "test", title = "Tab 2", faction = "Alliance", minLevel = 1, maxLevel = 30, zone = 1429, steps = {{
 			{{ title = "Kill", goals = {{ {{ t = "kill", quest = 3002, oi = 1, target = "Wolf", map = 1429, x = 50, y = 50, text = "Wolves" }} }} }},
 			{{ title = "Done", goals = {{ {{ t = "turnin", quest = 3002, title = "Q3002", map = 1429, x = 40, y = 40, npc = 502 }} }} }},
 		}} }})
-		E = Polestar.Engine
+		E = HopHopQuest.Engine
 		stub.login(); stub.advance(0.25)
 		for i = 1, 12 do stub.world.accept(2000 + i, {{ 1 }}) end
 		stub.world.accept(3002, {{ 1 }})
@@ -366,7 +366,7 @@ fn in_combat_background_tabs_and_while_here_wait_and_catch_up_on_leaving_combat(
 #[test]
 fn while_here_queued_before_combat_waits_and_vendor_retry_rebuilds_after_combat() {
 	let out = run(
-		vec![Addon::name("Polestar")],
+		vec![Addon::name("HopHopQuest")],
 		&format!(
 			r#"
 		{TEST_PACK}
@@ -378,9 +378,9 @@ fn while_here_queued_before_combat_waits_and_vendor_retry_rebuilds_after_combat(
 		C_Container = C_Container or {{}}
 		C_Container.GetContainerNumSlots = function(bag) return bag == 0 and 16 or 0 end
 		C_Container.GetContainerNumFreeSlots = function(bag) return bag == 0 and bagFree or 0, 0 end
-		Polestar.MapFrames.era[1429] = {{ c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }}
+		HopHopQuest.MapFrames.era[1429] = {{ c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }}
 		local npcs = {{ [102] = {{ id = 102, name = "Brog Hamfist", subName = "General Supplies", faction = "A", spawns = {{ {{ map = 1429, x = 43, y = 65 }} }} }} }}
-		Polestar.Codex = {{
+		HopHopQuest.Codex = {{
 			IsLoaded = function()
 				if enterCombatOnCodexCheck then
 					enterCombatOnCodexCheck = false
@@ -397,8 +397,8 @@ fn while_here_queued_before_combat_waits_and_vendor_retry_rebuilds_after_combat(
 			local q = 2100 + i
 			steps[#steps + 1] = {{ title = "Hand in " .. i, goals = {{ {{ t = "turnin", quest = q, title = "Q" .. q, map = 1429, x = 40 + i * 0.2, y = 40, npc = 300 + i }} }} }}
 		end
-		Polestar.RegisterGuide({{ id = "test/queued", pack = "test", title = "Queued", faction = "Alliance", minLevel = 1, maxLevel = 30, zone = 1429, steps = steps }})
-		local E = Polestar.Engine
+		HopHopQuest.RegisterGuide({{ id = "test/queued", pack = "test", title = "Queued", faction = "Alliance", minLevel = 1, maxLevel = 30, zone = 1429, steps = steps }})
+		local E = HopHopQuest.Engine
 		stub.login(); stub.advance(0.25)
 		w.onQuest(33, {{ 8 }})
 		for i = 1, 6 do w.accept(2100 + i, {{ 1 }}) end
@@ -444,24 +444,24 @@ fn while_here_queued_before_combat_waits_and_vendor_retry_rebuilds_after_combat(
 #[test]
 fn in_combat_the_map_layer_waits_and_catches_up_on_leaving_combat() {
 	let out = run(
-		vec![Addon::name("Polestar")],
+		vec![Addon::name("HopHopQuest")],
 		&format!(
 			r#"
 		{TEST_PACK}
 		{TEST_SOURCE}
-		Polestar.RegisterGuide({{ id = "test/mapstep", pack = "test", title = "Map Step", faction = "Alliance", minLevel = 1, maxLevel = 30, zone = 1429, steps = {{
+		HopHopQuest.RegisterGuide({{ id = "test/mapstep", pack = "test", title = "Map Step", faction = "Alliance", minLevel = 1, maxLevel = 30, zone = 1429, steps = {{
 			{{ title = "Step 1", goals = {{ {{ t = "kill", quest = 4001, count = 2, oi = 1, target = "Wolf", map = 1429, x = 40, y = 40, text = "Wolves" }} }} }},
 			{{ title = "Step 2", goals = {{ {{ t = "kill", quest = 4002, oi = 1, target = "Bear", map = 1429, x = 60, y = 60, text = "Bears" }} }} }},
 		}} }})
-		E = Polestar.Engine
+		E = HopHopQuest.Engine
 		stub.login(); stub.advance(0.25)
 		stub.world.accept(4001, {{ {{ text = "Wolves: 0/2", required = 2 }} }})
 		stub.world.accept(4002, {{ 1 }})
 		E.SetGuide("test/mapstep"); stub.advance(0.5)
 
 		local updates = 0
-		local origUpdate = Polestar.Nav.layers.Update
-		Polestar.Nav.layers.Update = function(...)
+		local origUpdate = HopHopQuest.Nav.layers.Update
+		HopHopQuest.Nav.layers.Update = function(...)
 			updates = updates + 1
 			return origUpdate(...)
 		end
@@ -474,8 +474,8 @@ fn in_combat_the_map_layer_waits_and_catches_up_on_leaving_combat() {
 		-- Progress 1 of 2 kills in combat (fires STEP_UPDATED), plus route and while-here updates
 		stub.world.progress(4001, 1, 1)
 		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.25)
-		Polestar.Fire("ROUTE_CHANGED")
-		Polestar.Fire("WHILE_HERE_CHANGED")
+		HopHopQuest.Fire("ROUTE_CHANGED")
+		HopHopQuest.Fire("WHILE_HERE_CHANGED")
 
 		local stepInCombat = E.GetStepIndex()
 		local updatesInCombat = updates - beforeFightUpdates

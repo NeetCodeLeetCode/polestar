@@ -13,12 +13,12 @@
 -- each copying strokes onto its own pool of line pairs (a core over a dark
 -- outline), created on demand and only ever hidden, bounded by the stroke
 -- buffer's limit.
--- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-10-15.
+-- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for HopHopQuest, 2026-10-15.
 --
--- On the world map the canvas-sized frame is Polestar's own, on the map's
+-- On the world map the canvas-sized frame is HopHopQuest's own, on the map's
 -- canvas through the map's view (Nav/MapCanvas.lua): the map is only read,
 -- never written (no data provider, no pin pool, no AcquirePin), so the
--- gamepad interface's secure code meets nothing of Polestar's there.
+-- gamepad interface's secure code meets nothing of HopHopQuest's there.
 --
 -- Cost model: the draw paths are built once per NAV_ROUTE_GEOMETRY (flights
 -- expanded along their tracks then). The world map frame redraws on map,
@@ -27,7 +27,7 @@
 -- the map shows it). While there is a route to draw on the minimap, it is laid
 -- out again on every rendered frame the minimap's view changes (the player,
 -- the facing, the zoom, its size or shape), as the game redraws the minimap
--- (a slower rate lags the terrain and jitters): Polestar.Pins reports those
+-- (a slower rate lags the terrain and jitters): HopHopQuest.Pins reports those
 -- frames (Pins.WatchMinimapView) from its own sampling, so the line reads
 -- nothing more and sleeps with the pins' driver. A route, setting or theme
 -- change draws it at once. Its own driver runs only while the line moves on
@@ -39,7 +39,7 @@
 -- nav.routeLines turns the lines on; nav.worldPins and nav.minimapPins pick
 -- the surfaces, as for Nav's pins, and nav.minimapRoute takes the line (not
 -- the pin) off the minimap, nav.worldRoute off the world map (the trail
--- does not stand in there). Polestar.Pins' trail dots (Nav/Layers.lua)
+-- does not stand in there). HopHopQuest.Pins' trail dots (Nav/Layers.lua)
 -- stand in while the lines are off.
 --
 -- nav.dotColor tints the walks one colour (RouteLines.DOT_COLORS) in place of
@@ -63,7 +63,7 @@
 -- each walk as one continuous line nav.lineWidth px thick over a soft
 -- shadow, the walked stretch fading behind the player (nav.walkedFade),
 -- chevrons on the world map with nav.routeChevrons, flights dashed
--- (nav.flightDash) (RouteStrokes); "dots" (Polestar's breadcrumbs, kept
+-- (nav.flightDash) (RouteStrokes); "dots" (HopHopQuest's breadcrumbs, kept
 -- for every account from before the line: keepDots below); "sparkle" as
 -- below, or the dots while ui.reduceMotion is on.
 --
@@ -183,10 +183,10 @@ local worldAlpha, laterAlpha, outlineK = 1, Strokes.LATER_ALPHA, 1
 local dotSize, dotSpacing = Strokes.DOT, Strokes.SPACING
 local tailOn, chevronsOn, dashOn = true, false, true
 
--- Players from before the line style keep their dots: an account Polestar
+-- Players from before the line style keep their dots: an account HopHopQuest
 -- knew before (ns.IsNewAccount false) with no style of its own gets "dots"
 -- written once, at its first load of this version; a new account starts on
--- the line, the default. PolestarDB.lineStyleKept marks it done either way.
+-- the line, the default. HopHopQuestDB.lineStyleKept marks it done either way.
 local function keepDots()
 	local db = ns.DB()
 	if db.lineStyleKept then return end
@@ -226,7 +226,7 @@ local function sparklePhase(now)
 	return phase + (now - phaseAt) * (sparkleStyle and sparkleStyle.flow or 0)
 end
 
--- Where the lines draw (world map, minimap): nowhere while Polestar is hidden,
+-- Where the lines draw (world map, minimap): nowhere while HopHopQuest is hidden,
 -- nor while the guide window is with nav.hidePinsWithGuide on.
 local function surfaces()
 	if not ns.Get("nav.routeLines") or ns.Hidden() then return false, false end
@@ -912,7 +912,7 @@ local function drawWorld(pin)
 	end
 	v.width, v.height, v.small = width, height, isSmall(mapID)
 	pin.opacity = look(v, "world", pin:GetEffectiveScale())
-	-- Polestar's pins keep their size on screen while the canvas zooms under them.
+	-- HopHopQuest's pins keep their size on screen while the canvas zooms under them.
 	local vm, n = v.marks, 0
 	for i = 1, markCount * 4, 4 do
 		local fx, fy
@@ -974,7 +974,7 @@ end
 
 -- The frame for the strokes: on the canvas at its top left, under every pin,
 -- no mouse; its OnUpdate runs only while the map shows it (a child of the
--- map's view frame, as every frame of Polestar's on a map: Nav/MapCanvas.lua).
+-- map's view frame, as every frame of HopHopQuest's on a map: Nav/MapCanvas.lua).
 local function ensureWorldPin(v)
 	local pin = worldPins[v]
 	if pin then return pin end
@@ -1024,7 +1024,7 @@ local function installWorld()
 end
 
 ---------------------------------------------------------------------------
--- The minimap: one frame over its face, just under Polestar.Pins' trail and pins.
+-- The minimap: one frame over its face, just under HopHopQuest.Pins' trail and pins.
 ---------------------------------------------------------------------------
 
 local minimapStrokes = Strokes.New(MINIMAP_LIMIT)
@@ -1408,7 +1408,7 @@ end)
 
 -- Hidden: the minimap's line goes (the map's goes with its view frame);
 -- shown again, both draw afresh.
-ns.On("POLESTAR_HIDDEN", function()
+ns.On("HOPHOPQUEST_HIDDEN", function()
 	if not ns.IsLoggedIn() then return end
 	refreshWorld()
 	refreshMinimap()
@@ -1485,7 +1485,7 @@ ns.OnLogin(function()
 		end, true)
 	end
 	-- Blizzard_WorldMap may load after login: watch the map when it does,
-	-- as Polestar.Pins does (review P3-8).
+	-- as HopHopQuest.Pins does (review P3-8).
 	if view then return end
 	local function onLoaded(_, name)
 		if name == "Blizzard_WorldMap" and installWorld() then

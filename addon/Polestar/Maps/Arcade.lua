@@ -4,13 +4,13 @@
 -- game the flight card offers (Integrations > Flight arcade, arcade.game:
 -- "freedoom" | "skyjewels" | "tetris" | "none", which offers nothing).
 --
--- Where they live: Polestar_Arcade, one folder in Polestar's download, loaded
+-- Where they live: HopHopQuest_Arcade, one folder in HopHopQuest's download, loaded
 -- on demand the first time Play is pressed (nothing of it is in memory
 -- before): Freedoom Arcade's engine and three levels, and each other game in
 -- its own folder under games/, which hands Arcade.Register its Open(),
 -- Close(saveAndPause) -> saved and IsOpen() as the folder loads. Freedoom
 -- Arcade may instead be the standalone FreedoomArcade addon, installed and
--- enabled: the whole game. Then Polestar never loads its own folder (both
+-- enabled: the whole game. Then HopHopQuest never loads its own folder (both
 -- copies are one engine on the same globals), so only Freedoom Arcade is
 -- offered. Freedoom Arcade is driven through FreedoomArcadeAPI (version 1:
 -- Open(), Close(saveAndPause) -> saved, IsOpen()), each function checked
@@ -18,7 +18,7 @@
 -- opened with its slash command, only while its window is not shown (the
 -- command toggles), and is never closed by us. With the game's gamepad
 -- interface on, only Tetris is offered: it plays with the gamepad (the
--- D-pad, A, B, X, Y and Start, through Polestar.Gamepad), while Freedoom
+-- D-pad, A, B, X, Y and Start, through HopHopQuest.Gamepad), while Freedoom
 -- Arcade and Sky Jewels play with the keyboard and mouse. A saved choice of
 -- another game stays as saved: the flight offers Tetris in its place, and
 -- playing Tetris there leaves the saved choice alone.
@@ -34,8 +34,8 @@
 -- banner says so (Nav.alerts.ShowNotice) and the game is saved, paused and
 -- closed so the keys are the character's again. The landing itself (a
 -- loading screen ends a flight too) and a fight on the way do the same with
--- the game still open; a chat line says how to go on. /polestar arcade,
--- /polestar jewels, /polestar tetris and the guide window's menu open a game
+-- the game still open; a chat line says how to go on. /hophopquest arcade,
+-- /hophopquest jewels, /hophopquest tetris and the guide window's menu open a game
 -- any time.
 --
 -- Cost: with "none" nothing is made and nothing runs on a flight. With a
@@ -51,7 +51,7 @@ local L = ns.L
 
 local type, pcall, ipairs, floor, max = type, pcall, ipairs, math.floor, math.max
 
-local STANDALONE, BUNDLED = "FreedoomArcade", "Polestar_Arcade"
+local STANDALONE, BUNDLED = "FreedoomArcade", "HopHopQuest_Arcade"
 local MIN_LEFT = 60 -- seconds of flight left to offer a game
 local LANDING = 10  -- seconds before arrival: the game is put away
 local TICK = 0.5
@@ -74,11 +74,11 @@ end)
 local Arcade = { MIN_LEFT = MIN_LEFT, LANDING = LANDING }
 ns.Arcade = Arcade
 
--- The games, in the picker's order, with what Polestar says about each.
+-- The games, in the picker's order, with what HopHopQuest says about each.
 local GAMES = {
 	{
 		id = "freedoom", command = "arcade", name = L["Freedoom Arcade"], credit = L["Freedoom Arcade by petllama"], play = L["Play Freedoom Arcade"],
-		missing = L["Freedoom Arcade can't open: its folder Polestar_Arcade is missing or turned off."],
+		missing = L["Freedoom Arcade can't open: its folder HopHopQuest_Arcade is missing or turned off."],
 		afterFight = L["Freedoom Arcade opens after the fight."],
 		fight = L["Freedoom Arcade is saved and paused for the fight: type %s to continue."],
 		paused = L["Freedoom Arcade is saved and paused."],
@@ -87,7 +87,7 @@ local GAMES = {
 	},
 	{
 		id = "skyjewels", command = "jewels", name = L["Sky Jewels"], credit = L["Sky Jewels by RikyZ90"], play = L["Play Sky Jewels"],
-		missing = L["Sky Jewels can't open: its folder Polestar_Arcade is missing or turned off."],
+		missing = L["Sky Jewels can't open: its folder HopHopQuest_Arcade is missing or turned off."],
 		afterFight = L["Sky Jewels opens after the fight."],
 		fight = L["Sky Jewels is saved and paused for the fight: type %s to continue."],
 		paused = L["Sky Jewels is saved and paused."],
@@ -95,8 +95,8 @@ local GAMES = {
 	},
 	{
 		id = "tetris", command = "tetris", name = L["Tetris"], credit = L["Tetris by beemerwt"], play = L["Play Tetris"],
-		pad = true, -- has gamepad controls (Polestar.Gamepad): offered with the gamepad interface too
-		missing = L["Tetris can't open: its folder Polestar_Arcade is missing or turned off."],
+		pad = true, -- has gamepad controls (HopHopQuest.Gamepad): offered with the gamepad interface too
+		missing = L["Tetris can't open: its folder HopHopQuest_Arcade is missing or turned off."],
 		afterFight = L["Tetris opens after the fight."],
 		fight = L["Tetris is saved and paused for the fight: type %s to continue."],
 		paused = L["Tetris is saved and paused."],
@@ -110,8 +110,8 @@ for _, g in ipairs(GAMES) do BY_ID[g.id] = g end
 -- The games
 ---------------------------------------------------------------------------
 
--- "FreedoomArcade" | "Polestar_Arcade" | nil: the copy of Freedoom Arcade
--- Polestar uses.
+-- "FreedoomArcade" | "HopHopQuest_Arcade" | nil: the copy of Freedoom Arcade
+-- HopHopQuest uses.
 function Arcade.Which()
 	if ns.GamepadUI() then return nil end
 	if ns.Compat.AddOnPresent(STANDALONE) then return STANDALONE end
@@ -120,7 +120,7 @@ function Arcade.Which()
 end
 
 -- Can the game (by id) be played here? The others than Freedoom Arcade are
--- in Polestar_Arcade only, never loaded beside the standalone addon. With
+-- in HopHopQuest_Arcade only, never loaded beside the standalone addon. With
 -- the gamepad interface, only a game with gamepad controls (g.pad).
 local function available(g)
 	if g.id == "freedoom" then return Arcade.Which() ~= nil end
@@ -178,7 +178,7 @@ local function api()
 end
 Arcade.API = api
 
--- The other games' functions, handed over as Polestar_Arcade loads them.
+-- The other games' functions, handed over as HopHopQuest_Arcade loads them.
 local registered = {}
 function Arcade.Register(id, fns)
 	if BY_ID[id] and id ~= "freedoom" and type(fns) == "table" then registered[id] = fns end
@@ -226,7 +226,7 @@ function Arcade.IsOpen(id)
 	return Arcade.Active() ~= nil
 end
 
--- Polestar's look on the Freedoom Arcade we ship: the window skin round the
+-- HopHopQuest's look on the Freedoom Arcade we ship: the window skin round the
 -- game's view, its title and keys in the theme's type, the close the look's own.
 local dressWindow
 
@@ -285,7 +285,7 @@ function Arcade.ResumeCommand(id)
 		local slash = SlashCmdList and SlashCmdList.FREEDOOMARCADE
 		if type(slash) == "function" then return "/doom" end
 	end
-	return "/polestar " .. g.command
+	return "/hophopquest " .. g.command
 end
 
 for _, g in ipairs(GAMES) do
@@ -293,7 +293,7 @@ for _, g in ipairs(GAMES) do
 end
 
 ---------------------------------------------------------------------------
--- Freedoom Arcade's window in Polestar's look (our copy only)
+-- Freedoom Arcade's window in HopHopQuest's look (our copy only)
 ---------------------------------------------------------------------------
 
 function dressWindow(f)
@@ -302,7 +302,7 @@ function dressWindow(f)
 	f.psDressed = true
 	-- The window skin on a frame just behind the game's, a little larger:
 	-- its edge never covers the picture.
-	local back = CreateFrame("Frame", "PolestarArcadeFrame", f)
+	local back = CreateFrame("Frame", "HopHopQuestArcadeFrame", f)
 	back:SetPoint("TOPLEFT", f, "TOPLEFT", -6, 6)
 	back:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 6, -6)
 	back:SetFrameLevel(max(0, f:GetFrameLevel() - 1))
@@ -340,15 +340,15 @@ Arcade.DressWindow = function(f) dressWindow(f) end
 
 local card
 
-local function timer() return _G.PolestarFlightTimer end
+local function timer() return _G.HopHopQuestFlightTimer end
 
 local function build()
 	local W, Theme = ns.Widgets, ns.Theme
 	local parent = timer()
 	if not (W and Theme and parent) then return nil end
-	-- A window of its own on Polestar's layer, under the timer at the timer's
+	-- A window of its own on HopHopQuest's layer, under the timer at the timer's
 	-- scale, going when the timer goes.
-	local f = CreateFrame("Frame", "PolestarArcadeOffer", ns.UIParent)
+	local f = CreateFrame("Frame", "HopHopQuestArcadeOffer", ns.UIParent)
 	f:SetFrameStrata(parent:GetFrameStrata())
 	f:SetClampedToScreen(true)
 	f:EnableMouse(true)

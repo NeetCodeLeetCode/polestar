@@ -40,7 +40,7 @@
 			"event": null,
 			"source": [
 				"pfquest",
-				"polestar-correction"
+				"hophopquest-correction"
 			]
 		},
 		"quests/990001": {
@@ -73,7 +73,7 @@
 			"skill": null,
 			"event": null,
 			"source": [
-				"polestar-correction"
+				"hophopquest-correction"
 			]
 		},
 		"npcs/990101": {
@@ -93,7 +93,7 @@
 				}
 			},
 			"source": [
-				"polestar-correction"
+				"hophopquest-correction"
 			]
 		},
 		"items/159": {
@@ -549,7 +549,7 @@
 				16458
 			],
 			"source": [
-				"polestar-correction"
+				"hophopquest-correction"
 			]
 		}
 	},

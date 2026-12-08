@@ -1,20 +1,20 @@
-Polestar Nav (addon/Polestar_Nav)
+HopHopQuest Nav (addon/HopHopQuest_Nav)
 
-Polestar's walking router started from Shortest Path Forever v1.16.0 by
-Cillian Berragan, with thanks; Polestar maintains it since 2026-10-16.
+HopHopQuest's walking router started from Shortest Path Forever v1.16.0 by
+Cillian Berragan, with thanks; HopHopQuest maintains it since 2026-10-16.
 Routing/PathGrid.lua, Routing/Path.lua and Routing/PathJobs.lua began as his
-files (commit b1ad5bd) and keep his copyright, with Polestar's changes since:
+files (commit b1ad5bd) and keep his copyright, with HopHopQuest's changes since:
 Copyright (C) 2026 Cillian Berragan (cjber),
 https://github.com/cjber/shortest-path-forever;
-Polestar's changes Copyright (c) 2026 The Polestar authors.
+HopHopQuest's changes Copyright (c) 2026 The HopHopQuest authors.
 Routing/Costs.lua, the walking maps of Eastern Kingdoms, Kalimdor and
 Zephras Isle (Nav/Nav0*.lua, Nav/Nav1*.lua, Nav/Nav2991*.lua), the
 chokepoints (Nav/Chokepoints.lua),
-PACK.json, API.lua and the TOC are Polestar's: Copyright (c) 2026 The Polestar
+PACK.json, API.lua and the TOC are HopHopQuest's: Copyright (c) 2026 The HopHopQuest
 authors. The maps are written in a format grown from his by a port of his map baker
-(tools/lib/nav/pack.js in Polestar's repository): Portions Copyright (C) 2026
+(tools/lib/nav/pack.js in HopHopQuest's repository): Portions Copyright (C) 2026
 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for
-Polestar, 2026-10-15.
+HopHopQuest, 2026-10-15.
 
 This addon is free software: you can redistribute it and/or modify it under
 the terms of the GNU General Public License as published by the Free Software
@@ -25,7 +25,7 @@ This program is distributed in the hope that it will be useful, but WITHOUT
 ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
 FOR A PARTICULAR PURPOSE. See the GNU General Public License below for more
 details. CREDITS.md says what came from Shortest Path Forever, and from which
-commit. Polestar's guide-pack exception (LICENSE-EXCEPTION.md in Polestar's
+commit. HopHopQuest's guide-pack exception (LICENSE-EXCEPTION.md in HopHopQuest's
 repository) does not cover anything in this folder.
 
 -------------------------------------------------------------------------------

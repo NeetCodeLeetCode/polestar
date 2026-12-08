@@ -5,52 +5,52 @@
 use crate::emit::header;
 use crate::js::V;
 
-// The pack format the compiler writes, and the first Polestar version that
-// reads each format (written into the TOC as X-Polestar-Needs). Format 2
+// The pack format the compiler writes, and the first HopHopQuest version that
+// reads each format (written into the TOC as X-HopHopQuest-Needs). Format 2
 // adds `group` (docs/PACK_FORMAT.md, "Format 2"); format 4 adds a step's
 // `when`, `label` and `along`, a level goal's `frac` and a `next` option's
 // `when` (`nextWhen`); format 5 adds the `money`, `task`, `enter`, `cast`, `abandon`, `destroy` and `die` goals, the
 // `money`, `dungeon`, `upgrade`, `done`, `skill`, `cooldown`, `group` and `knows` when predicates and a step's `skipto`;
 // format 10 adds the `taxi` when predicate, the `auction` goal and a collect's `gather`; a pack is written in the
-// first format its guides need (format_for): a pack without any stays readable by Polestar 0.2.5.
+// first format its guides need (format_for): a pack without any stays readable by HopHopQuest 0.2.5.
 pub const FORMAT: u32 = 3;
 pub const WHEN_FORMAT: u32 = 4;
 pub const MONEY_TASK_FORMAT: u32 = 5;
 /// Format 6 (read, no longer written): a guide's baked legs inline (`legs`). Format 7: baked legs
-/// in the race parts' Legs.lua (Polestar.RegisterLegs; legs.json, forge guide bake).
+/// in the race parts' Legs.lua (HopHopQuest.RegisterLegs; legs.json, forge guide bake).
 pub const LEGS_FORMAT: u32 = 7;
-/// Format 8: Polestar's own pack written for memory (project.rs build_pack_files): a goal's spawn
+/// Format 8: HopHopQuest's own pack written for memory (project.rs build_pack_files): a goal's spawn
 /// spots as one string (`spotsPacked`) and the guides of each faction in a part of their own.
 pub const PACKED_FORMAT: u32 = 8;
-/// Format 9: the `wait` goal (a countdown in the step). An older Polestar refuses the pack as too new
+/// Format 9: the `wait` goal (a countdown in the step). An older HopHopQuest refuses the pack as too new
 /// instead of refusing each guide with "unknown verb".
 pub const WAIT_FORMAT: u32 = 9;
-/// Format 10, read by Polestar 0.4.0: the `taxi` when predicate (a flight path the character knows), and the
+/// Format 10, read by HopHopQuest 0.4.0: the `taxi` when predicate (a flight path the character knows), and the
 /// `auction` goal and a collect's `gather` (a profession guide's materials, gathered or bought: Core/Materials.lua).
-/// An older Polestar refuses the pack as too new instead of refusing each guide with "bad when" or "unknown verb".
+/// An older HopHopQuest refuses the pack as too new instead of refusing each guide with "bad when" or "unknown verb".
 pub const TAXI_FORMAT: u32 = 10;
 pub const MATERIALS_FORMAT: u32 = 10;
-/// Format 11, read by Polestar 0.4.1: a goal's `either` (one of a set in its step). An older Polestar would wait
+/// Format 11, read by HopHopQuest 0.4.1: a goal's `either` (one of a set in its step). An older HopHopQuest would wait
 /// for every goal of the set, so a pack that uses it is written in a format of its own.
 pub const EITHER_FORMAT: u32 = 11;
 /// Format 11 also: the `buff` goal, a `rep` goal's `points` and the `rep` and `buff` when predicates. An older
-/// Polestar refuses the pack as too new instead of refusing each guide with "unknown verb" or "bad when", or
+/// HopHopQuest refuses the pack as too new instead of refusing each guide with "unknown verb" or "bad when", or
 /// counting a `rep` goal done at the start of its standing.
 pub const BUFF_REP_FORMAT: u32 = 11;
 /// Format 11 also: the `deposit` and `equip` goals and the `equipped` and `indoors` when predicates. An older
-/// Polestar refuses the pack as too new instead of refusing each guide with "unknown verb" or "bad when".
+/// HopHopQuest refuses the pack as too new instead of refusing each guide with "unknown verb" or "bad when".
 pub const DEPOSIT_EQUIP_FORMAT: u32 = 11;
-/// Format 11 also: an objective goal's `upto` (part of the objective's count). An older Polestar would hold the
+/// Format 11 also: an objective goal's `upto` (part of the objective's count). An older HopHopQuest would hold the
 /// step until the whole objective is done.
 pub const UPTO_FORMAT: u32 = 11;
-/// Format 12, read by Polestar 0.4.4: a `goto` goal with `candidates` (`goto … nearest`: a profession guide's "Go to
-/// an anvil"). An older Polestar would wait at a goto with no place of its own.
+/// Format 12, read by HopHopQuest 0.4.4: a `goto` goal with `candidates` (`goto … nearest`: a profession guide's "Go to
+/// an anvil"). An older HopHopQuest would wait at a goto with no place of its own.
 pub const GOTO_NEAREST_FORMAT: u32 = 12;
 /// Format 12 also: the `spec` goal and when predicate (a profession specialisation the player picks). An older
-/// Polestar refuses the pack as too new instead of refusing each guide with "unknown verb" or "bad when".
+/// HopHopQuest refuses the pack as too new instead of refusing each guide with "unknown verb" or "bad when".
 pub const SPEC_FORMAT: u32 = 12;
 
-/// NEEDS[format]: the first Polestar version that reads it (`undefined` -> None).
+/// NEEDS[format]: the first HopHopQuest version that reads it (`undefined` -> None).
 pub fn needs(format: u32) -> Option<&'static str> {
 	Some(match format {
 		1 => "0.1.0",
@@ -65,13 +65,13 @@ pub fn needs(format: u32) -> Option<&'static str> {
 	})
 }
 
-/// A step with `label` or `along` (an older Polestar would stop at an along step).
+/// A step with `label` or `along` (an older HopHopQuest would stop at an along step).
 fn uses_along(s: &V) -> bool {
 	!s.get("label").is_undef() || !s.get("along").is_undef()
 }
 
 /// A `level` goal with `frac` (a point inside the level) needs format 4:
-/// an older Polestar would count it done at the start of the level.
+/// an older HopHopQuest would count it done at the start of the level.
 fn uses_level_frac(g: &V) -> bool {
 	g.get("steps").items().iter().any(|s| s.get("goals").items().iter().any(|goal| goal.get("t").as_str() == Some("level") && goal.get("frac").truthy()))
 }
@@ -80,7 +80,7 @@ fn uses_level_frac(g: &V) -> bool {
 // `skill`, `cooldown`, `group` and `knows` when predicates (on a step or a `next` option) and a
 // step's `skipto` need format 5: a 0.2.6 client would accept a format-4 pack
 // but refuse these with "unknown verb" or "bad when" rather than "needs
-// Polestar 0.3.0", and would never take a `skipto` jump.
+// HopHopQuest 0.3.0", and would never take a `skipto` jump.
 const MONEY_TASK_VERBS: [&str; 7] = ["money", "task", "enter", "cast", "abandon", "destroy", "die"];
 const FORMAT5_WHEN: [&str; 8] = ["money", "dungeon", "upgrade", "done", "skill", "cooldown", "group", "knows"];
 
@@ -237,10 +237,10 @@ pub fn is_folder(s: &str) -> bool {
 	(1..=64).contains(&s.len()) && s.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-')
 }
 
-/// RESERVED_IDS, in its insertion order: the pack ids only Polestar's own packs may give (our guides'
-/// `guides`, the ids Polestar's own prefixes and packs use, and each of Polestar's own extra packs', project.rs
+/// RESERVED_IDS, in its insertion order: the pack ids only HopHopQuest's own packs may give (our guides'
+/// `guides`, the ids HopHopQuest's own prefixes and packs use, and each of HopHopQuest's own extra packs', project.rs
 /// OWN_EXTRAS), as Core/Guides.lua's Guides.RESERVED has them.
-pub const RESERVED_IDS: [&str; 7] = ["guides", "forever", "lookup", "draft", "polestar", "imported", "polestar-experimental"];
+pub const RESERVED_IDS: [&str; 7] = ["guides", "forever", "lookup", "draft", "hophopquest", "imported", "hophopquest-experimental"];
 
 /// The command that builds a pack folder, named in every file it writes.
 pub const COMPILE_COMMAND: &str = "forge guide compile";
@@ -249,7 +249,7 @@ pub const COMPILE_COMMAND: &str = "forge guide compile";
 /// only such a folder is ever replaced by compile, install or dev.
 pub const GENERATED_MARKER: &str = "Generated by `forge guide compile`";
 /// The marker of folders the JS compiler built: released packs and installed folders carry it.
-pub const LEGACY_GENERATED_MARKER: &str = "Generated by `node tools/polestar.js compile`";
+pub const LEGACY_GENERATED_MARKER: &str = "Generated by `node tools/hophopquest.js compile`";
 
 /// Whether a TOC's (or Pack.xml's) text carries the marker, new or legacy.
 pub fn is_generated(text: &str) -> bool {
@@ -264,8 +264,8 @@ pub fn toc_marker() -> String {
 /// What a community addon's TOC Title starts with, so the AddOns list reads it
 /// as one (Core/Guides.lua drops it again for the Community guides page).
 /// Community addons built before the rename carry the legacy prefix.
-pub const TOC_TITLE_PREFIX: &str = "Polestar Community: ";
-pub const LEGACY_TOC_TITLE_PREFIX: &str = "Polestar Pack: ";
+pub const TOC_TITLE_PREFIX: &str = "HopHopQuest Community: ";
+pub const LEGACY_TOC_TITLE_PREFIX: &str = "HopHopQuest Pack: ";
 
 /// Our pack `guides` owns forever/ and draft/; every other pack owns `<id>/`.
 pub fn owns_guide_id(pack_id: &str, guide_id: &str) -> bool {
@@ -275,8 +275,8 @@ pub fn owns_guide_id(pack_id: &str, guide_id: &str) -> bool {
 	guide_id.starts_with(&format!("{pack_id}/"))
 }
 
-/// "Joe's Routes" -> "PolestarPack_JoesRoutes"; a title with no letters or
-/// digits falls back to the id ("joe-routes" -> "PolestarPack_JoeRoutes").
+/// "Joe's Routes" -> "HopHopQuestPack_JoesRoutes"; a title with no letters or
+/// digits falls back to the id ("joe-routes" -> "HopHopQuestPack_JoeRoutes").
 /// `None` stands for a missing value (`String(s || '')`).
 pub fn default_folder(title: Option<&str>, id: Option<&str>) -> String {
 	let camel = |s: Option<&str>| -> String {
@@ -295,7 +295,7 @@ pub fn default_folder(title: Option<&str>, id: Option<&str>) -> String {
 		name = camel(id);
 	}
 	// ASCII only, so a byte slice is the JS UTF-16 slice.
-	let mut out = format!("PolestarPack_{name}");
+	let mut out = format!("HopHopQuestPack_{name}");
 	out.truncate(64);
 	out
 }

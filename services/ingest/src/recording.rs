@@ -4,9 +4,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use polestar_recording::api::{Rejected, UploadChunk, MAX_CHUNK_BYTES, MAX_CHUNK_RECORDS, MAX_UNKNOWN_RECORDS};
-use polestar_recording::plausible::{self, check_chunk};
-use polestar_recording::record::{decode_chunk, Kind};
+use hophopquest_recording::api::{Rejected, UploadChunk, MAX_CHUNK_BYTES, MAX_CHUNK_RECORDS, MAX_UNKNOWN_RECORDS};
+use hophopquest_recording::plausible::{self, check_chunk};
+use hophopquest_recording::record::{decode_chunk, Kind};
 
 use crate::db::{NewChunk, Prepared};
 
@@ -65,7 +65,7 @@ pub fn prepare(upload: UploadChunk, min_build: u32, ctx: &mut plausible::Context
 
 /// The quests a chunk's records name: the kinds whose `q` is a single quest id; ids no quest has
 /// are not counted.
-fn quests_of(decoded: &polestar_recording::record::Chunk) -> BTreeSet<u32> {
+fn quests_of(decoded: &hophopquest_recording::record::Chunk) -> BTreeSet<u32> {
 	let mut quests = BTreeSet::new();
 	for record in &decoded.records {
 		if matches!(record.kind, Kind::Detail | Kind::Text | Kind::Accept | Kind::Objectives | Kind::Progress | Kind::Complete | Kind::Turnin | Kind::Abandon | Kind::Escort | Kind::Poi) {

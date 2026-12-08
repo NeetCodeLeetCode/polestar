@@ -18,7 +18,7 @@ on:
       - "forever-db/**"
       - "guides/**"
       - "experimental/**"
-      - "addon/Polestar_*/Texts.lua"
+      - "addon/HopHopQuest_*/Texts.lua"
       - ".github/workflows/ci-release-data.yml"
   push:
     branches: ["release/**"]
@@ -44,7 +44,7 @@ jobs:
       contents: read
       pull-requests: write
     env:
-      POLESTAR_TIMING_BUDGETS: warn
+      HOPHOPQUEST_TIMING_BUDGETS: warn
       # One test file at a time: each guide suite on the data starts up to 8 Lua workers of its own (the pool sizes
       # by the machine's cores, not the runner's share), and two at once went over the runner's 6 GB.
       CI_TEST_CONCURRENCY: "1"
@@ -106,15 +106,15 @@ jobs:
             echo "$(wc -w <<< "$files") test file(s) read the data; guide texts: ${LOCALES:-none}"
           fi
 
-      # The runner's copy of the release data ($POLESTAR_DATA: forever/ and the sources it was built from,
+      # The runner's copy of the release data ($HOPHOPQUEST_DATA: forever/ and the sources it was built from,
       # sources/), read-only there: forever/ copied (some tools write beside it), each source folder linked.
       - name: Release data
         if: steps.plan.outputs.run == 'yes'
         run: |
-          test -f "$POLESTAR_DATA/forever/meta.json"
-          rm -rf data/forever && cp -r "$POLESTAR_DATA/forever" data/forever
+          test -f "$HOPHOPQUEST_DATA/forever/meta.json"
+          rm -rf data/forever && cp -r "$HOPHOPQUEST_DATA/forever" data/forever
           mkdir -p data/sources
-          for s in "$POLESTAR_DATA"/sources/*; do ln -sfn "$s" "data/sources/$(basename "$s")"; done
+          for s in "$HOPHOPQUEST_DATA"/sources/*; do ln -sfn "$s" "data/sources/$(basename "$s")"; done
           printf '## Release data\n\n%s\n' "$(jq -r '"built \(.builtAt // "?")"' data/forever/meta.json)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Forge cache key
@@ -177,9 +177,9 @@ jobs:
           [ -s "$f" ] || exit 0
           cat "$f" >> "$GITHUB_STEP_SUMMARY"
           if grep -q 'no leveling guide edited' "$f"; then exit 0; fi
-          body=$(printf '<!-- polestar:route-integrity -->\n%s\n\nRun: %s\n' "$(cat "$f")" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          body=$(printf '<!-- hophopquest:route-integrity -->\n%s\n\nRun: %s\n' "$(cat "$f")" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
           auth=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
-          id=$(curl -sSf "${auth[@]}" "$URL?per_page=100" | jq -r '[.[] | select(.body | startswith("<!-- polestar:route-integrity -->"))][0].id // empty')
+          id=$(curl -sSf "${auth[@]}" "$URL?per_page=100" | jq -r '[.[] | select(.body | startswith("<!-- hophopquest:route-integrity -->"))][0].id // empty')
           payload=$(jq -n --arg b "$body" '{body: $b}')
           if [ -n "$id" ]; then
             curl -sSf -X PATCH "${auth[@]}" "${URL%/issues/*}/issues/comments/$id" -d "$payload" > /dev/null

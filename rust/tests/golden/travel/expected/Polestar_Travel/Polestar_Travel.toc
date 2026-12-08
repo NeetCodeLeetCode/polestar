@@ -1,10 +1,10 @@
 ## Interface: 16001
-## Title: Polestar Travel (local)
-## Notes: Zone crossings for Polestar's travel planner, built from an optional local crossings file. Local use only.
-## Author: Polestar
+## Title: HopHopQuest Travel (local)
+## Notes: Zone crossings for HopHopQuest's travel planner, built from an optional local crossings file. Local use only.
+## Author: HopHopQuest
 ## Version: 0.2.6
-## Category: Polestar
-## Group: Polestar
-## Dependencies: Polestar
+## Category: HopHopQuest
+## Group: HopHopQuest
+## Dependencies: HopHopQuest
 
 Crossings.lua

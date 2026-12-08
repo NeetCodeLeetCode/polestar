@@ -1,7 +1,7 @@
 'use strict';
-// node tools/polestar.js classquests build|check
+// node tools/hophopquest.js classquests build|check
 //
-// Which class quest chains Polestar alerts for (#3925): the hand-written list
+// Which class quest chains HopHopQuest alerts for (#3925): the hand-written list
 // data/codex/class-quests.json names, for every Class guide (`category
 // Class`), why the class quest banner (QoL/ClassQuests.lua), the level-up
 // heads-up (UI/ClassToast.lua) and the class card (UI/ClassCard.lua) speak up
@@ -10,7 +10,7 @@
 // the guide menu in its class's folder of optional class quests, and never a
 // feeder of a leveling guide (Core/Engine.lua). This writes the optional
 // guides and the quests only they take into
-// addon/Polestar/Core/ClassQuestList.lua; `check` exits 1 when the committed
+// addon/HopHopQuest/Core/ClassQuestList.lua; `check` exits 1 when the committed
 // file differs.
 
 const fs = require('node:fs');
@@ -20,17 +20,17 @@ const { header, reportSync } = require('../lib/generated');
 const { parseGuide } = require('../lib/dsl/parse');
 const { ROOT } = require('../lib/paths');
 
-const usage = `usage: node tools/polestar.js classquests build [--list <file>] [--guides <dir>]
-       node tools/polestar.js classquests check [--list <file>] [--guides <dir>]
+const usage = `usage: node tools/hophopquest.js classquests build [--list <file>] [--guides <dir>]
+       node tools/hophopquest.js classquests check [--list <file>] [--guides <dir>]
 
-build: writes addon/Polestar/Core/ClassQuestList.lua from the list and the
+build: writes addon/HopHopQuest/Core/ClassQuestList.lua from the list and the
 Class guides' quests. check: exits 1 when the committed file differs.
 
   --list <file>    the list (default: data/codex/class-quests.json)
   --guides <dir>   the guides (default: guides/)`;
 
 const LIST = path.join(ROOT, 'data', 'codex', 'class-quests.json');
-const OUT_DIR = path.join(ROOT, 'addon', 'Polestar', 'Core');
+const OUT_DIR = path.join(ROOT, 'addon', 'HopHopQuest', 'Core');
 const OUT_NAME = 'ClassQuestList.lua';
 // Why a chain is prompted; "optional" is the one that is not.
 const PROMPTS = ['spell', 'ability', 'mount', 'key', 'unlock', 'worth', 'optional'];
@@ -96,7 +96,7 @@ function buildClassQuestList(list, guides) {
 	return { prompt, optional };
 }
 
-// The addon keeps only what it asks (Polestar's core at login has a memory budget, options-memory.rs): the
+// The addon keeps only what it asks (HopHopQuest's core at login has a memory budget, options-memory.rs): the
 // optional guides and their quests, each a space-separated list in one string, read with string.find.
 function toLua({ prompt, optional }) {
 	const ids = Object.keys(prompt).filter((id) => prompt[id] === 'optional').sort();
@@ -143,7 +143,7 @@ function toLua({ prompt, optional }) {
 
 module.exports = {
 	name: 'classquests',
-	summary: 'Build the list of class quest chains Polestar alerts for (Core/ClassQuestList.lua)',
+	summary: 'Build the list of class quest chains HopHopQuest alerts for (Core/ClassQuestList.lua)',
 	usage,
 	PROMPTS,
 	classGuides,

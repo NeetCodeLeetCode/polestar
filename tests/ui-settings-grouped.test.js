@@ -1,5 +1,5 @@
 'use strict';
-// The settings window's grouped layout (addon/Polestar_Options/UI/Grouped.lua):
+// The settings window's grouped layout (addon/HopHopQuest_Options/UI/Grouped.lua):
 // the layout shows the same rows as the classic window in groups, switched on
 // and off in the open window. Against the real addon's modules and the fakes of
 // tests/lua/stub_ui.lua.
@@ -14,12 +14,12 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function run(script, saved) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: saved || 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: saved || 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = HopHopQuest.UI.Options
 			${script}`,
 	}).emitted;
 }
@@ -27,8 +27,8 @@ function run(script, saved) {
 test('the new page lists groups, each open on its pages, and a page shows its own tabs', () => {
 	const [out] = run(`
 		local G = O.Grouped
-		PolestarDB.optionsLayout = "grouped"
-		Polestar.UI.ShowOptions()
+		HopHopQuestDB.optionsLayout = "grouped"
+		HopHopQuest.UI.ShowOptions()
 		O.Select("questing")
 		local groups, open = {}, {}
 		for _, it in ipairs(G.NavItems()) do
@@ -65,7 +65,7 @@ test('the new page lists groups, each open on its pages, and a page shows its ow
 test('groups come from G.TREE: a fifth group and a moved page need only a table edit', () => {
 	const [out] = run(`
 		local G = O.Grouped
-		PolestarDB.optionsLayout = "grouped"
+		HopHopQuestDB.optionsLayout = "grouped"
 		for i = #G.TREE, 1, -1 do
 			local g = G.TREE[i]
 			if g.key == "qol" then table.remove(G.TREE, i)
@@ -77,7 +77,7 @@ test('groups come from G.TREE: a fifth group and a moved page need only a table 
 		end
 		G.TREE[#G.TREE + 1] = { key = "extra", pages = { "qualityoflife" } }
 		G.Invalidate()
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("qualityoflife")
 		local crumbQol = O.frame.Title:GetText()
 		local groups = {}
@@ -104,7 +104,7 @@ test('groups come from G.TREE: a fifth group and a moved page need only a table 
 test('the switch lays the open window out in groups and back, with the same rows', () => {
 	const [out] = run(`
 		local G = O.Grouped
-		Polestar.UI.ShowOptions("guide")
+		HopHopQuest.UI.ShowOptions("guide")
 		local function rows()
 			local n = 0
 			for _, w in pairs(O.view.cache) do if w:IsShown() then n = n + 1 end end
@@ -113,11 +113,11 @@ test('the switch lays the open window out in groups and back, with the same rows
 		G.SetOn(true)
 		local nav = {}
 		for _, it in ipairs(G.NavItems()) do if it.key then nav[#nav + 1] = it.key end end
-		local on = { layout = PolestarDB.optionsLayout, title = O.frame.Title:GetText(), rows = rows() }
+		local on = { layout = HopHopQuestDB.optionsLayout, title = O.frame.Title:GetText(), rows = rows() }
 		O.Select("b:look")
 		local look = { title = O.frame.Title:GetText(), rows = rows() }
 		-- A setting off its default shows under Changed; the window's search keeps the groups.
-		Polestar.Set("nav.arrowScale", 1.3)
+		HopHopQuest.Set("nav.arrowScale", 1.3)
 		O.Select("arrow")
 		G.Filter("changed")
 		local changed = {}
@@ -140,7 +140,7 @@ test('the switch lays the open window out in groups and back, with the same rows
 		G.SetOn(false)
 		emit({ nav = nav, on = on, look = look, changed = changed, titles = titles, back = back,
 			stepped = stepped, steppedTab = steppedTab.name, jumped = jumped,
-			off = { layout = PolestarDB.optionsLayout or false, title = O.frame.Title:GetText() } })`);
+			off = { layout = HopHopQuestDB.optionsLayout or false, title = O.frame.Title:GetText() } })`);
 	assert.deepEqual(out.nav, ['b:guiding', 'guide', 'questing', 'map', 'discovery', 'b:qol', 'b:look', 'b:setup', 'b:addons', 'about', 'thanks', 'profile'],
 		'five groups, Guiding open on its pages, then About, Guiding Stars and the profile at the foot');
 	assert.equal(out.on.layout, 'grouped', 'the choice is saved for the account');
@@ -166,24 +166,24 @@ test("at 860 wide the longest page breadcrumb reads whole in German and Russian"
 	const { LOCALES } = require('../tools/lib/i18n/locales');
 	const fonts = fontsFor(1.15);
 	const metrics = P.metricsLua(fonts, localeCodepoints(Object.keys(LOCALES).map(interfaceFile)));
-	const panel = { roots: ['PolestarOptions'] };
+	const panel = { roots: ['HopHopQuestOptions'] };
 	for (const locale of ['deDE', 'ruRU']) {
 		const { emitted } = runAddon({
 			stubs: ['stub_ui.lua'],
 			before: P.panelBefore(panel, `${metrics}\n${localeLua(locale)}`),
-			addons: [{ name: 'Polestar', files: P.FILES }],
+			addons: [{ name: 'HopHopQuest', files: P.FILES }],
 			script: `uistub.install()
 				stub.login()
-				PolestarDB.optionsLayout = "grouped"
-				Polestar.Set("ui.optionsSize", { 860, 800 })
-				Polestar.UI.ShowOptions()
-				local f, O = PolestarOptions, Polestar.UI.Options
+				HopHopQuestDB.optionsLayout = "grouped"
+				HopHopQuest.Set("ui.optionsSize", { 860, 800 })
+				HopHopQuest.UI.ShowOptions()
+				local f, O = HopHopQuestOptions, HopHopQuest.UI.Options
 				local long, most = nil, 0
 				local keys = {}
 				for _, g in ipairs(O.Grouped.Tree()) do for _, p in ipairs(g.pages) do keys[#keys + 1] = p.key end end
 				for _, key in ipairs(keys) do
 					O.Select(key)
-					Polestar.Theme.SetFontScale(f.Title, nil)
+					HopHopQuest.Theme.SetFontScale(f.Title, nil)
 					local w = f.Title:GetUnboundedStringWidth()
 					if w > most then long, most = key, w end
 				end
@@ -205,13 +205,13 @@ test("at 860 wide the longest page breadcrumb reads whole in German and Russian"
 test("a long tab shows no section index under its tabs, and no empty run past its last section", () => {
 	const [out] = run(`
 		local G = O.Grouped
-		Polestar.UI.ShowOptions("guide")
+		HopHopQuest.UI.ShowOptions("guide")
 		G.SetOn(true)
 		-- A tab of many sections: 36 rows.
 		for i = 1, 12 do
 			local rows = {}
 			for j = 1, 3 do rows[j] = { kind = "button", button = "Go", label = "Row " .. j, onClick = function() end } end
-			assert(Polestar.RegisterOptions({ page = "Long", key = "long", tab = "Tab", section = "Section number " .. i, controls = rows }))
+			assert(HopHopQuest.RegisterOptions({ page = "Long", key = "long", tab = "Tab", section = "Section number " .. i, controls = rows }))
 		end
 		O.Select("long")
 		local sf = O.frame.Scroll
@@ -219,7 +219,7 @@ test("a long tab shows no section index under its tabs, and no empty run past it
 		for _, c in ipairs(O.view.cards) do if c:IsShown() and (not last or (c.psTop or 0) > (last.psTop or 0)) then last = c end end
 		local range = math.max(0, (sf.psContent or 0) - (sf.psView or 0))
 		local shownSlot = 0
-		for _, s in ipairs({ Polestar.Widgets.ShellPreviewSlot(O.frame):GetChildren() }) do
+		for _, s in ipairs({ HopHopQuest.Widgets.ShellPreviewSlot(O.frame):GetChildren() }) do
 			if s:IsShown() then shownSlot = shownSlot + 1 end
 		end
 		emit({ bottom = (last.psTop or 0) + last:GetHeight(), range = range, view = sf.psView or 0, slot = shownSlot })`);
@@ -233,21 +233,21 @@ test("a long tab shows no section index under its tabs, and no empty run past it
 test('closing after a Guide window or Look change offers a reload; Guiding and Arrow changes do not', () => {
 	const [out] = run(`
 		local G = O.Grouped
-		local W = Polestar.Widgets
+		local W = HopHopQuest.Widgets
 		local asked = {}
 		local modal = W.Modal
 		W.Modal = function(spec) asked[#asked + 1] = { title = spec.title, action = spec.action, cancel = spec.cancel } end
-		Polestar.UI.ShowOptions("guide")
+		HopHopQuest.UI.ShowOptions("guide")
 		G.SetOn(true)
-		Polestar.Set("qol.xpTracker", false)
+		HopHopQuest.Set("qol.xpTracker", false)
 		O.frame:Hide(); G._offerReload()
 		local guiding = #asked
-		Polestar.UI.ShowOptions("guide")
-		Polestar.Set("nav.arrowScale", 1.3)
+		HopHopQuest.UI.ShowOptions("guide")
+		HopHopQuest.Set("nav.arrowScale", 1.3)
 		O.frame:Hide(); G._offerReload()
 		local arrow = #asked
-		Polestar.UI.ShowOptions("guide")
-		Polestar.Set("ui.scale", 1.2)
+		HopHopQuest.UI.ShowOptions("guide")
+		HopHopQuest.Set("ui.scale", 1.2)
 		O.frame:Hide(); G._offerReload()
 		local look = #asked
 		O.frame:Hide(); G._offerReload()
@@ -265,8 +265,8 @@ test('closing after a Guide window or Look change offers a reload; Guiding and A
 test('the sidebar opens the group shown on its pages, and a page picked there is shown', () => {
 	const [out] = run(`
 		local G = O.Grouped
-		PolestarDB.optionsLayout = "grouped"
-		Polestar.UI.ShowOptions()
+		HopHopQuestDB.optionsLayout = "grouped"
+		HopHopQuest.UI.ShowOptions()
 		O.Select("b:look")
 		local function keys()
 			local out, open, pages = {}, {}, {}
@@ -308,8 +308,8 @@ test('the sidebar opens the group shown on its pages, and a page picked there is
 test('pinned settings sit under the tree, with the profile last', () => {
 	const [out] = run(`
 		local G = O.Grouped
-		PolestarDB.optionsLayout = "grouped"
-		Polestar.UI.ShowOptions()
+		HopHopQuestDB.optionsLayout = "grouped"
+		HopHopQuest.UI.ShowOptions()
 		O.Select("arrow")
 		local function order()
 			local out = {}
@@ -330,12 +330,12 @@ test('pinned settings sit under the tree, with the profile last', () => {
 		for _, k in ipairs({ row:GetChildren() }) do if rawget(k, "psKey") == "nav.arrowScale" then flag = k end end
 		flag:Click()
 		local pinned = order()
-		local saved = PolestarDB.optionsPins and PolestarDB.optionsPins[1]
+		local saved = HopHopQuestDB.optionsPins and HopHopQuestDB.optionsPins[1]
 		O.Select("b:guiding")
 		G.NavSelect("p:nav.arrowScale")
 		local went = O.frame.Title:GetText()
 		G.Pin("nav.arrowScale", false)
-		emit({ empty = empty, pinned = pinned, saved = saved or false, went = went, after = PolestarDB.optionsPins[1] or false })`);
+		emit({ empty = empty, pinned = pinned, saved = saved or false, went = went, after = HopHopQuestDB.optionsPins[1] or false })`);
 	const L = { pinned: 'h:Pinned', hint: 'h:Pin a setting with the flag on its row.' };
 	assert.deepEqual(out.empty, ['b:guiding', 'b:qol', 'b:look', 'b:setup', 'b:addons', L.pinned, L.hint, 'fill', 'about', 'thanks', 'profile:Default'], 'with none pinned the heading says how');
 	assert.deepEqual(out.pinned.slice(5), [L.pinned, 'pin:nav.arrowScale', 'fill', 'about', 'thanks', 'profile:Default'], 'a pinned setting under its heading');
@@ -349,10 +349,10 @@ test('pinned settings sit under the tree, with the profile last', () => {
 // and goes once the pointer is on neither (POL-54).
 test("a row's pin stays while the pointer moves onto it and goes once it leaves both", () => {
 	const [out] = run(`
-		PolestarDB.optionsLayout = "grouped"
-		Polestar.UI.ShowOptions()
+		HopHopQuestDB.optionsLayout = "grouped"
+		HopHopQuest.UI.ShowOptions()
 		O.Select("arrow")
-		Polestar.Set("nav.arrowScale", 1.4)
+		HopHopQuest.Set("nav.arrowScale", 1.4)
 		local row = O.JumpTo("nav.arrowScale")
 		local onRow, onFlag = false, false
 		row.IsMouseOver = function() return onRow end
@@ -387,7 +387,7 @@ test("a row's pin stays while the pointer moves onto it and goes once it leaves 
 		onRow = false
 		stub.RunScript(row, "OnLeave")
 		seen.offRow = flag:IsShown()
-		Polestar.Set("nav.arrowScale", nil)
+		HopHopQuest.Set("nav.arrowScale", nil)
 		emit(seen)`);
 	assert.equal(out.reset, true, 'the changed row shows its reset next to the flag');
 	assert.equal(out.onReset, true, 'the flag stays while the pointer crosses the reset');
@@ -403,9 +403,9 @@ test("a row's pin stays while the pointer moves onto it and goes once it leaves 
 test('the Preview panel stands only beside a page with a live preview, and its button hides it for the account', () => {
 	const [out] = run(`
 		local G = O.Grouped
-		PolestarDB.optionsLayout = "grouped"
-		Polestar.Set("ui.optionsSize", { 1500, 900 })
-		Polestar.UI.ShowOptions()
+		HopHopQuestDB.optionsLayout = "grouped"
+		HopHopQuest.Set("ui.optionsSize", { 1500, 900 })
+		HopHopQuest.UI.ShowOptions()
 		local names = {}
 		for _, key in ipairs({ "guide", "guidewindow", "arrow", "theme", "profiles" }) do
 			O.Select(key)
@@ -417,7 +417,7 @@ test('the Preview panel stands only beside a page with a live preview, and its b
 		local b = G.PreviewButton()
 		local shownTip = b.psTip
 		stub.RunScript(b, "OnClick")
-		emit({ names = names, hidden = PolestarDB.optionsPreviewHidden or false, shownTip = shownTip, hiddenTip = b.psTip,
+		emit({ names = names, hidden = HopHopQuestDB.optionsPreviewHidden or false, shownTip = shownTip, hiddenTip = b.psTip,
 			still = b:IsShown(), grew = O.frame.BodyWidth > narrowed })`);
 	assert.deepEqual(out.names, { guide: false, guidewindow: 'Preview', arrow: 'Preview', theme: 'Preview', profiles: false });
 	assert.equal(out.shownTip, 'Hide preview');
@@ -428,13 +428,13 @@ test('the Preview panel stands only beside a page with a live preview, and its b
 	// Not chosen yet, a narrow window keeps the panel off its rows; the button shows it.
 	const [narrow] = run(`
 		local G = O.Grouped
-		Polestar.Set("ui.optionsSize", { 860, 800 })
-		Polestar.UI.ShowOptions()
+		HopHopQuest.Set("ui.optionsSize", { 860, 800 })
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guidewindow")
 		local b = G.PreviewButton()
 		local tip = b.psTip
 		stub.RunScript(b, "OnClick")
-		emit({ tip = tip, after = b.psTip, saved = PolestarDB.optionsPreviewHidden })`, 'PolestarDB = { settings = {}, optionsLayout = "grouped" }');
+		emit({ tip = tip, after = b.psTip, saved = HopHopQuestDB.optionsPreviewHidden })`, 'HopHopQuestDB = { settings = {}, optionsLayout = "grouped" }');
 	assert.deepEqual(narrow, { tip: 'Show preview', after: 'Hide preview', saved: false }, 'narrow: hidden until the button shows it, then saved shown');
 });
 
@@ -442,8 +442,8 @@ test('the Preview panel stands only beside a page with a live preview, and its b
 // window steps aside and comes back); the new page has no footer.
 test('Move frames is in ··· and opens unlock mode; the new page shows no footer', () => {
 	const [out] = run(`
-		PolestarDB.optionsLayout = "grouped"
-		Polestar.UI.ShowOptions()
+		HopHopQuestDB.optionsLayout = "grouped"
+		HopHopQuest.UI.ShowOptions()
 		O.Select("b:look")
 		local f = O.frame
 		local foot = {}
@@ -452,7 +452,7 @@ test('Move frames is in ··· and opens unlock mode; the new page shows no foot
 		end
 		local item = O.Grouped.MenuItems()[2]
 		item.onClick()
-		local M = Polestar.Movers
+		local M = HopHopQuest.Movers
 		local unlocked, away = M.IsUnlocked(), not f:IsShown()
 		M.Lock()
 		emit({ foot = #foot, footer = f.Footer:IsShown(), text = item.text, header = f.MoveButton:IsShown(), unlocked = unlocked,
@@ -471,7 +471,7 @@ test('Move frames is in ··· and opens unlock mode; the new page shows no foot
 // each header tool is anchored RIGHT to the one on its right.
 test('the switch reads "New settings page" and stands where each page puts it', () => {
 	const [out, again] = run(`
-		Polestar.UI.ShowOptions("guide")
+		HopHopQuest.UI.ShowOptions("guide")
 		local f, G = O.frame, O.Grouped
 		local sw, scale = G.Switch(), f.HeaderTools
 		local function rightOf(w) local _, rel = w:GetPoint(1) return rel end
@@ -493,8 +493,8 @@ test('the switch reads "New settings page" and stands where each page puts it', 
 
 test('the new page says Settings, never Options', () => {
 	const [out] = run(`
-		PolestarDB.optionsLayout = "grouped"
-		Polestar.UI.ShowOptions()
+		HopHopQuestDB.optionsLayout = "grouped"
+		HopHopQuest.UI.ShowOptions()
 		local texts = {}
 		for _, key in ipairs({ "b:guiding", "b:qol", "b:look", "b:setup", "b:addons" }) do O.Select(key); for _, t in ipairs(O.Grouped.NewPageText(O.frame)) do texts[#texts + 1] = t end end
 		emit({ texts = texts })`);
@@ -503,8 +503,8 @@ test('the new page says Settings, never Options', () => {
 
 test('the halves split on one hairline per run of halves, at the column split, none of them overlapping', () => {
 	const [out] = run(`
-		PolestarDB.optionsLayout = "grouped"
-		Polestar.UI.ShowOptions()
+		HopHopQuestDB.optionsLayout = "grouped"
+		HopHopQuest.UI.ShowOptions()
 		O.Select("questing")
 		local view = O.view
 		local mids, left, right = {}, nil, nil
@@ -531,11 +531,11 @@ test('the halves split on one hairline per run of halves, at the column split, n
 test('a reference waiting on a switch in another tab shows the dependency line and its way there', () => {
 	const [out] = run(`
 		local G = O.Grouped
-		local L = Polestar.L
-		PolestarDB.optionsLayout = "grouped"
-		Polestar.Set("nav.routeLines", false)
-		Polestar.Set("maps.instances", false)
-		Polestar.UI.ShowOptions()
+		local L = HopHopQuest.L
+		HopHopQuestDB.optionsLayout = "grouped"
+		HopHopQuest.Set("nav.routeLines", false)
+		HopHopQuest.Set("maps.instances", false)
+		HopHopQuest.UI.ShowOptions()
 		local function lineFor(key)
 			local text = string.format(L["Turn on %s first."], O.Kit.labelOf(O.HomeControl(key)))
 			for c, w in pairs(O.view.cache) do
@@ -546,7 +546,7 @@ test('a reference waiting on a switch in another tab shows the dependency line a
 		local own = lineFor("maps.instances") ~= nil
 		-- Map pins › Essentials › Numbered pins holds its switch in its header:
 		-- off, the card folds to its pill and line, with no dependency line.
-		Polestar.Set("nav.upcomingPins", false)
+		HopHopQuest.Set("nav.upcomingPins", false)
 		O.Select("mappins", L["Essentials"])
 		local pinsCard
 		for _, card in ipairs(O.view.cards) do
@@ -558,7 +558,7 @@ test('a reference waiting on a switch in another tab shows the dependency line a
 		-- A section with no switch of its own (a card whose own header holds
 		-- the switch folds while it is off, the line with it): Trackers ›
 		-- Essentials' time format waits on the flight timer's switch.
-		Polestar.Set("maps.flightTimer", false)
+		HopHopQuest.Set("maps.flightTimer", false)
 		O.Select("trackers", L["Essentials"])
 		local line = lineFor("maps.flightTimer")
 		local went, tab
@@ -567,7 +567,7 @@ test('a reference waiting on a switch in another tab shows the dependency line a
 			went = O.frame.Title:GetText()
 			tab = select(2, G.Current()).name
 		end
-		Polestar.Set("maps.flightTimer", true)
+		HopHopQuest.Set("maps.flightTimer", true)
 		O.Select("trackers", L["Essentials"])
 		local still = false
 		for c, w in pairs(O.view.cache) do if w:IsShown() and c == line then still = true end end
@@ -586,12 +586,12 @@ test('a reference waiting on a switch in another tab shows the dependency line a
 test('the sidebar\'s count and ring say what they are when hovered (#2541)', () => {
 	const [out] = run(`
 		local G = O.Grouped
-		PolestarDB.optionsLayout = "grouped"
-		Polestar.Set("nav.arrowScale", 1.3)
-		Polestar.UI.ShowOptions()
+		HopHopQuestDB.optionsLayout = "grouped"
+		HopHopQuest.Set("nav.arrowScale", 1.3)
+		HopHopQuest.UI.ShowOptions()
 		O.Select("questing")
 		local function row(key)
-			for _, b in ipairs(PolestarOptions.navButtons) do if b:IsShown() and b.psKey == key then return b end end
+			for _, b in ipairs(HopHopQuestOptions.navButtons) do if b:IsShown() and b.psKey == key then return b end end
 		end
 		-- What the row's tooltip says (W.SimpleTip shows psTip).
 		local function hover(b) return b.psTip or false end

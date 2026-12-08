@@ -1,4 +1,4 @@
--- The end of a leveling guide (PolestarGuideEnd): with behavior.guideEnd
+-- The end of a leveling guide (HopHopQuestGuideEnd): with behavior.guideEnd
 -- "ask" (the default) the Engine does not load the next guide by itself; it
 -- fires GUIDE_END once per guide per character when the guide's last step is
 -- done (Core/Engine.lua, Own.noteEnd) and this window, centred on the screen,
@@ -6,7 +6,7 @@
 --
 -- It wears the route choice window's chrome (UI/RouteChoice.lua): the gold
 -- rim on top (W.Rim), a night header (the band, and in the house style a
--- gradient and the haze) with the Polestar emblem centred in its soft accent
+-- gradient and the haze) with the HopHopQuest emblem centred in its soft accent
 -- glow and the star's bright centre (emblem-hot, as on the hub), then the
 -- heading in the hero font, the guide's name and levels in the accent:
 -- "You've completed Durotar (1–12)", or "You've reached the end of Durotar
@@ -199,7 +199,7 @@ local function paintTitle(fs)
 end
 
 local function build()
-	F = CreateFrame("Frame", "PolestarGuideEnd", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestGuideEnd", ns.UIParent)
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -236,7 +236,7 @@ local function build()
 	W.Painter(F.Glow, function(t)
 		local r, g, b = Theme.Accent()
 		t:SetVertexColor(r, g, b, 0.3)
-		t:SetShown(Theme.SkinKey() == "polestar")
+		t:SetShown(Theme.SkinKey() == "hophopquest")
 	end)
 	F.Title = W.Text(head, "hero", "text")
 	F.Title:SetWidth(WIDTH - PAD * 2)
@@ -338,7 +338,7 @@ local function build()
 		Anim.To(self, "alpha", 0, 1, Anim.SLOW, "out")
 		Anim.To(self, "offset", -RISE, 0, Anim.SLOW, "out")
 	end)
-	ns.CloseOnEscape("PolestarGuideEnd")
+	ns.CloseOnEscape("HopHopQuestGuideEnd")
 	-- A gamepad (UI/Gamepad.lua) starts on the main button (Start, else the
 	-- other); the window shows by itself, so it waits for the player before
 	-- it takes the pad.

@@ -1,7 +1,7 @@
 # Examples and recipes
 
 The example addon, annotated, then recipes you can paste into a skin of your
-own. Every block below is complete and was run against Polestar 0.3.8's
+own. Every block below is complete and was run against HopHopQuest 0.3.8's
 Skin API (version 2); ids are prefixed so they do not collide with each
 other or with the example. In your own addon, replace `local ADDON = ...`
 with nothing (it is already the first line of your file) and change the ids.
@@ -24,29 +24,29 @@ with nothing (it is already the first line of your file) and change the ids.
 
 ## The example addon: Moonlit
 
-[`addon/Polestar_Skin_Example`](../../addon/Polestar_Skin_Example) is a
+[`addon/HopHopQuest_Skin_Example`](../../addon/HopHopQuest_Skin_Example) is a
 two-file addon: the TOC and `Moonlit.lua`. It registers a scheme and a skin
 named Moonlit, and its skin reaches every surface a skin can. In the order
 the file is written:
 
-**The TOC.** `## Dependencies: Polestar` (the game loads Polestar first),
-`## X-Polestar-Skin: moonlit` (the id it registers) and `## LoadOnDemand: 1`:
-the addon costs nothing until a player wants Moonlit. Polestar loads it at
+**The TOC.** `## Dependencies: HopHopQuest` (the game loads HopHopQuest first),
+`## X-HopHopQuest-Skin: moonlit` (the id it registers) and `## LoadOnDemand: 1`:
+the addon costs nothing until a player wants Moonlit. HopHopQuest loads it at
 login when Moonlit is the saved skin or scheme, when the player picks it,
 and when the settings list the skins.
 
-**The guard.** Polestar must be loaded and have a Skin API of version 2 or
+**The guard.** HopHopQuest must be loaded and have a Skin API of version 2 or
 newer; otherwise the file returns and the addon does nothing. This is what
-keeps the addon harmless on an older Polestar.
+keeps the addon harmless on an older HopHopQuest.
 
 ```lua
 -- not runnable: excerpt of Moonlit.lua
 local ADDON = ...
 
--- Polestar loads first (## Dependencies: Polestar in the .toc). This file
--- is written for Skin API 2 (Polestar 0.3.8 and later): on an older
--- Polestar, without the API or its hooks, it does nothing.
-local Theme = Polestar and Polestar.Theme
+-- HopHopQuest loads first (## Dependencies: HopHopQuest in the .toc). This file
+-- is written for Skin API 2 (HopHopQuest 0.3.8 and later): on an older
+-- HopHopQuest, without the API or its hooks, it does nothing.
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and (Theme.API_VERSION or 0) >= 2) then return end
 local kit = Theme.SkinKit
 ```
@@ -58,16 +58,16 @@ you, not the player.
 
 **The scheme.** `api = 2`, nine required tokens (six grounds, three text
 colours) in `#rrggbb` and `#rrggbbaa`, three optional ones (`star`, `scrim`,
-`onAccent`), a moonlight `accent` that stands in for Polestar gold when the
+`onAccent`), a moonlight `accent` that stands in for HopHopQuest gold when the
 player has none of their own, and `washes` making the hairlines a little
 stronger on the lighter ground. Every text role reads at its floor on every
 ground as given, so the registration answers `true` with no note. Players
-can pick Moonlit as a scheme under Polestar's own skin.
+can pick Moonlit as a scheme under HopHopQuest's own skin.
 
 **`moonline`.** The one piece of art the skin adds everywhere: a line of
 moonlight one pixel high along the top (or the bottom) of a frame, created
 once in the skin's own store on that frame, then placed, tinted and shown
-each time. Polestar hides the store's contents when another skin takes over;
+each time. HopHopQuest hides the store's contents when another skin takes over;
 the hooks show the line again each time they run.
 
 ```lua
@@ -92,7 +92,7 @@ local function moonline(frame, key, token, alpha, bottom)
 end
 ```
 
-**The skin.** `base = "polestar"` (the house frames, band and sizes),
+**The skin.** `base = "hophopquest"` (the house frames, band and sizes),
 `scheme = "moonlit"` (so the skin always wears its scheme, whatever scheme
 the player picked), tokens over the scheme (`accent2`, the arrow's moonlight;
 `glow`, the arrow's light; `pinRing` and `pinFill`, the map pins' rim and
@@ -120,7 +120,7 @@ end,
 ```
 
 **A hook on every surface.** All twenty-two hooks are there; those that draw
-add the same idea where it lands, after Polestar's own look is on: a glow of
+add the same idea where it lands, after HopHopQuest's own look is on: a glow of
 `accent2` behind the arrow's dial (`kit.glow`), a shadow under the step pins'
 numbers, the moonline over the guide window's title, a bar of `accent2`
 beside the current goal's row, a rule under the window's parts (`guideLayout` answers the six
@@ -134,7 +134,7 @@ share (`guideMeter`). `guideAnchor` answers nil,
 `guidePlace` false and `guideTakes` false, `guidePerson` the height it is
 given, `guideInset` 0, `guideShows` the default it is given, `guideSpace`
 nil and `guideUpRow` leaves the rows as they are: Moonlit keeps the heads-up card,
-every part of the window and every goal where and as Polestar puts them.
+every part of the window and every goal where and as HopHopQuest puts them.
 Two of them:
 
 ```lua
@@ -164,14 +164,14 @@ end,
 ```
 
 Things to copy from it: every texture is created once and kept in
-`kit.store(frame)` (so Polestar hides it when another skin takes the frame);
+`kit.store(frame)` (so HopHopQuest hides it when another skin takes the frame);
 it is hidden on a transparent window (`psBare`); colours are read at paint
 time through `Theme.Color`, so the player's own accent colours the lines;
 `base(frame)` runs first, so everything the house style does still happens;
 and a pooled frame (a goal row) gets every piece set on every call.
 
 To make your own: copy the folder, rename it and its `.toc` (keep the
-`X-Polestar-Skin` line, with your own ids), change the ids, names and
+`X-HopHopQuest-Skin` line, with your own ids), change the ids, names and
 colours, and register what you need.
 
 ## Recipes
@@ -179,11 +179,11 @@ colours, and register what you need.
 ### Recolour only
 
 The smallest useful skin is a scheme: grounds and text, nothing else.
-Everything Polestar draws follows.
+Everything HopHopQuest draws follows.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.RegisterScheme("rx-slate", {
 	api = 2, name = "Slate", addon = ADDON,
 	desc = "Cool grey-blue grounds, a crisp white ladder.",
@@ -197,17 +197,17 @@ assert(Theme.RegisterScheme("rx-slate", {
 ```
 
 To recolour the **roles** too (titles, links, the washes), you need a skin:
-those tokens belong to skins. A skin with only `tokens` is Polestar's own
+those tokens belong to skins. A skin with only `tokens` is HopHopQuest's own
 look recoloured, and it still follows the player's scheme unless you give it
 one.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.RegisterSkin("rx-slate", {
 	api = 2, name = "Slate", addon = ADDON,
-	desc = "Polestar's frames in Slate, with softer subject colours.",
-	base = "polestar", scheme = "rx-slate",
+	desc = "HopHopQuest's frames in Slate, with softer subject colours.",
+	base = "hophopquest", scheme = "rx-slate",
 	tokens = {
 		quest = "#ffd98a", npc = "#9fd0ff", item = "#d0bdff", place = "#ffc2a3",
 		success = "#8fe3b0", warning = "#ffd27a", danger = "#ff9b9b",
@@ -218,18 +218,18 @@ assert(Theme.RegisterSkin("rx-slate", {
 
 ### New fonts
 
-Polestar ships `inter`, `fira` and `opensans`; name one, or ship your own
+HopHopQuest ships `inter`, `fira` and `opensans`; name one, or ship your own
 `.ttf` files and give full paths. Sizes are per role, before the player's
 text size scales them.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local FONTS = "Interface\\AddOns\\" .. ADDON .. "\\Fonts\\"
 assert(Theme.RegisterSkin("rx-serif", {
 	api = 2, name = "Serif", addon = ADDON,
-	desc = "Polestar set in a book face, larger goals, no text shadow.",
-	base = "polestar",
+	desc = "HopHopQuest set in a book face, larger goals, no text shadow.",
+	base = "hophopquest",
 	font = {
 		regular = FONTS .. "Book-Regular.ttf",
 		medium = FONTS .. "Book-Medium.ttf",   -- optional: defaults to regular
@@ -255,19 +255,19 @@ icons follow the skin.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 assert(Theme.RegisterSkin("rx-aurora", {
 	api = 2, name = "Aurora", addon = ADDON,
 	desc = "A northern-lights header and a rune medallion on the map.",
-	base = "polestar",
+	base = "hophopquest",
 	tokens = { sky = "#1b3a3f", star = "#b8ffe6" },  -- what the band's textures are tinted with
 	media = {
 		band = MEDIA .. "aurora-band.tga",        -- 1024x128, white where the sky shows
 		bandStars = MEDIA .. "aurora-stars.tga",  -- 1024x128, white sparks on transparent
 		medallion = MEDIA .. "rune-medallion.tga", -- square, the disc under pin glyphs
 	},
-	mapIcons = "polestar",
+	mapIcons = "hophopquest",
 }))
 ```
 
@@ -284,12 +284,12 @@ The texture lives in `kit.store(frame)` so a skin switch hides it.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local GRAIN = "Interface\\AddOns\\" .. ADDON .. "\\Media\\grain.tga"
 assert(Theme.RegisterSkin("rx-parchment", {
 	api = 2, name = "Parchment", addon = ADDON,
-	desc = "A faint paper grain over every Polestar window.",
-	base = "polestar",
+	desc = "A faint paper grain over every HopHopQuest window.",
+	base = "hophopquest",
 	paint = {
 		window = function(frame, base, kit)
 			base(frame)
@@ -319,7 +319,7 @@ assert(Theme.RegisterSkin("rx-parchment", {
 For the texture to tile, `SetTexture(path, "REPEAT", "REPEAT")` and the
 tiling flags are both needed on current clients, and the file's size must be
 a power of two (256x256 here). Textures on `BACKGROUND` at sub-level -6 sit
-just over the fill Polestar paints at -7 and under every panel and string.
+just over the fill HopHopQuest paints at -7 and under every panel and string.
 
 ### Per-surface tweaks: buttons, edit boxes, tabs
 
@@ -329,11 +329,11 @@ palette. Marks on the frame tell you its state.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.RegisterSkin("rx-controls", {
 	api = 2, name = "Controls", addon = ADDON,
 	desc = "Accent-filled text buttons, underlined edit boxes, bar tabs.",
-	base = "polestar",
+	base = "hophopquest",
 	paint = {
 		-- Text buttons (W.Button) get a solid accent fill with dark ink; cards
 		-- and rows painted as buttons keep the house ground.
@@ -401,7 +401,7 @@ arrow and map icons, and may tint the game art itself with `artTint`.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.RegisterSkin("rx-ironforge", {
 	api = 2, name = "Ironforge", addon = ADDON,
 	desc = "The Classic frame in cold steel, with a cooler gold.",
@@ -419,7 +419,7 @@ assert(Theme.RegisterSkin("rx-ironforge", {
 assert(Theme.SkinInfo("rx-ironforge").base == "classic")
 ```
 
-A skin on a game look is a "game skin" to the rest of Polestar
+A skin on a game look is a "game skin" to the rest of HopHopQuest
 (`Theme.GameSkin()` is true): it gets the client's check boxes, sliders and
 red buttons, the game font with its hard shadow, and Hearth's sizes. The
 player's background, panel, sidebar and brightness controls are off for it,
@@ -433,14 +433,14 @@ skins side by side. A variant names only what it changes.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 assert(Theme.RegisterSkin("rx-tide", {
 	api = 2, name = "Tide", addon = ADDON,
 	desc = "Sea colours, in three versions.",
-	base = "polestar",
+	base = "hophopquest",
 	tokens = { accent = "#6fe3c9", accent2 = "#2f9e8a" },
 	variants = {
-		{ id = "shallows", name = "Shallows", desc = "Teal on Polestar's night." },
+		{ id = "shallows", name = "Shallows", desc = "Teal on HopHopQuest's night." },
 		{ id = "deep", name = "Deep", desc = "Darker grounds, a blue accent.",
 			tokens = { accent = "#5aa8ff", bg = "#070d17f7", panel = "#0a1220fa" } },
 		{ id = "harbour", name = "Harbour", desc = "The game's own frame, salted.", base = "hearth",
@@ -457,13 +457,13 @@ from, as the skin's is. Your hooks and painters run for every variant; ask
 ### Colours by where the player is: a resolver
 
 A resolver answers tokens (and a font) from the player's context, asked on
-every repaint and on a new zone. Polestar repaints after a new zone only
+every repaint and on a new zone. HopHopQuest repaints after a new zone only
 when the answer changed, so a skin keyed to the faction or the continent
 costs nothing at a zone border.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local FACTION = { Alliance = "#5b8cff", Horde = "#e5533d" }
 assert(Theme.RegisterSkin("rx-banner", {
 	api = 2, name = "Banner", addon = ADDON,
@@ -477,14 +477,14 @@ assert(Theme.RegisterSkin("rx-banner", {
 ### The arrow and the pins: your own art and light
 
 The Halo and Hearth arrows draw a dart you can replace (`media.dart`, and
-its edge `media.dartEdge`, 128x128, pointing up); Polestar's map pin is a
+its edge `media.dartEdge`, 128x128, pointing up); HopHopQuest's map pin is a
 disc and a rim you can replace (`media.pinFill`, `media.pinRim`, 64x64
 masks). The tokens colour them where the player has not: `glow` the arrow's
 light, `pinFill` and `pinRing` the pins.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 assert(Theme.RegisterSkin("rx-compass", {
 	api = 2, name = "Compass", addon = ADDON,
@@ -503,7 +503,7 @@ assert(Theme.RegisterSkin("rx-compass", {
 ```
 
 The player's own arrow and pin colours win over the tokens, as everywhere.
-Draw the masks white where they show: Polestar tints them.
+Draw the masks white where they show: HopHopQuest tints them.
 
 ### A picture of the game behind a window
 
@@ -514,7 +514,7 @@ follow the continent.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local SCREENS = "Interface\\Glues\\LoadingScreens\\"
 local LANDS = {
 	["Kalimdor"] = { file = SCREENS .. "LoadScreenKalimdor", accent = "#d9a441" },
@@ -554,13 +554,13 @@ holds it at 0.35 at most) so the text over the picture keeps its contrast.
 
 ### A dense goal row
 
-The `guideRow` hook dresses each goal's row after Polestar painted it. Rows
+The `guideRow` hook dresses each goal's row after HopHopQuest painted it. Rows
 are pooled, so set everything you use on every call. The goal carries its
 count (`progress`), where it is (`map`, `x`, `y`) and its ids.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local kit = Theme.SkinKit
 -- The count and the zone at the right of each row.
 local function zoneName(map)
@@ -597,7 +597,7 @@ assert(Theme.RegisterSkin("rx-ledger", {
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 local card -- a frame above the window, holding While you're here
 assert(Theme.RegisterSkin("rx-cards", {
 	api = 2, name = "Cards", addon = ADDON,
@@ -644,18 +644,18 @@ entry in the guide window's menu (`guideMenu`), and a call to
 `Theme.Refresh()` when something your painters read has changed (part of
 the version promise under `theme.functions`). For a choice between whole
 versions of the skin, [variants](#one-skin-in-several-versions-variants)
-are simpler: Polestar draws their cards.
+are simpler: HopHopQuest draws their cards.
 
 TOC line: `## SavedVariables: EmberSkinDB`.
 
 ```lua
 local ADDON = ...
-local Theme = Polestar.Theme
+local Theme = HopHopQuest.Theme
 EmberSkinDB = EmberSkinDB or { glow = true }
 assert(Theme.RegisterSkin("rx-ember", {
 	api = 2, name = "Ember", addon = ADDON,
 	desc = "Ember, with an optional glow line (in the guide window's menu).",
-	base = "polestar",
+	base = "hophopquest",
 	paint = {
 		window = function(frame, base, kit)
 			base(frame)

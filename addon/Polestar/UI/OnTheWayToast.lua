@@ -1,4 +1,4 @@
--- The "On the way" toast (fork, PolestarOnTheWayToast): when the arrow that takes lines (Engine Own.hereAutoAim)
+-- The "On the way" toast (fork, HopHopQuestOnTheWayToast): when the arrow that takes lines (Engine Own.hereAutoAim)
 -- leaves the guide's next stop for work on the way, this card says what the work is, why the arrow took it, the
 -- XP it adds and the time it adds (extra walking, and the work of a quest the route would not do), with Skip. The
 -- arrow has taken the line already: the toast tells, and nothing needs a press. It shows whether or not the guide
@@ -122,7 +122,7 @@ local function skip()
 end
 
 local function build()
-	local c = CreateFrame("Frame", "PolestarOnTheWayToast", ns.UIParent)
+	local c = CreateFrame("Frame", "HopHopQuestOnTheWayToast", ns.UIParent)
 	c:SetSize(WIDTH, 72)
 	c.psLight = true
 	Theme.Skin(c, "window")
@@ -236,11 +236,11 @@ ns.On("SETTING_CHANGED", function(path)
 	if (path == "" or path == "behavior.fastestXp") and ns.Hands and ns.Hands.On() then T.Hide() end
 end)
 
--- Hiding or pausing Polestar takes the toast down at once.
+-- Hiding or pausing HopHopQuest takes the toast down at once.
 local function drop()
 	if not (f and f:IsShown()) then return end
 	token = token + 1
 	f:Hide()
 end
-ns.On("POLESTAR_HIDDEN", function(hidden) if hidden then drop() end end)
-ns.On("POLESTAR_PAUSED", function() if ns.PauseHides("nagging") then drop() end end)
+ns.On("HOPHOPQUEST_HIDDEN", function(hidden) if hidden then drop() end end)
+ns.On("HOPHOPQUEST_PAUSED", function() if ns.PauseHides("nagging") then drop() end end)

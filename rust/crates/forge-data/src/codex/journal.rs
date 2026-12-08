@@ -1022,11 +1022,11 @@ fn build_pages(inp: &JournalInputs, codex: &Codex, warnings: &mut Vec<String>) -
 			if ie.get("A").truthy() {
 				o.set("A", ie.get("A"));
 			}
-			// (the door's floor, Polestar/Dungeons' arrow to the entrance: instances.rs choose_entrance)
+			// (the door's floor, HopHopQuest/Dungeons' arrow to the entrance: instances.rs choose_entrance)
 			if ie.get("z").is_num() {
 				o.set("z", ie.get("z"));
 			}
-			// (other ways in open to both sides, the nearer one the arrow's: Polestar/Dungeons' Dungeons.Entrance, #3348)
+			// (other ways in open to both sides, the nearer one the arrow's: HopHopQuest/Dungeons' Dungeons.Entrance, #3348)
 			if ie.get("doors").truthy() {
 				o.set("doors", ie.get("doors"));
 			}
@@ -1467,7 +1467,7 @@ fn summary_of(p: &V) -> V {
 /// The prerequisites before a dungeon's quest that carry its dungeon mark: the nearest this many.
 pub const MARK_NEAREST: usize = 3;
 
-/// The dungeon marks (Polestar/Dungeons/Mark.lua), per side ("A", "H"): every page quest of the side, and the
+/// The dungeon marks (HopHopQuest/Dungeons/Mark.lua), per side ("A", "H"): every page quest of the side, and the
 /// MARK_NEAREST nearest quests before it that the side may take, as `id:key` (a dungeon's own quest), `id:key:quest`
 /// (needed for that page quest) or `id:key:quest:b` (a breadcrumb that leads to it, or to a quest before it),
 /// `;`-separated. Nearest: breadth-first from the page quest through its prerequisites as `chain_of` reads them
@@ -1570,9 +1570,9 @@ pub fn emit_journal(journal: &V) -> String {
 	let mut lines: Vec<String> = vec![
 		forge_guide::emit::header("lua", "forge data codex", "the sources listed in Meta.lua (tools/lib/codex/journal.js)"),
 		"-- Dungeon facts (ids, names, levels, coordinates, amounts). Read by".into(),
-		"-- Polestar/Dungeons/Dungeons.lua; each page compiles when opened.".into(),
+		"-- HopHopQuest/Dungeons/Dungeons.lua; each page compiles when opened.".into(),
 		String::new(),
-		"local D = Polestar and Polestar.Dungeons".into(),
+		"local D = HopHopQuest and HopHopQuest.Dungeons".into(),
 		"if not (D and D.Register) then return end".into(),
 		String::new(),
 	];

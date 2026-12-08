@@ -126,7 +126,7 @@ fn a_buff_goal_is_the_aura_to_have_or_with_off_to_be_rid_of_and_its_name_is_requ
 }
 
 #[test]
-fn a_guide_with_any_of_them_is_written_in_format_11_read_by_polestar_0_4_1_and_later() {
+fn a_guide_with_any_of_them_is_written_in_format_11_read_by_hophopquest_0_4_1_and_later() {
 	assert_eq!((BUFF_REP_FORMAT, needs(BUFF_REP_FORMAT)), (11, Some("0.4.1")));
 	let step = |extra: Value| {
 		let mut s = json!({ "goals": [{ "t": "task", "text": "x" }] });

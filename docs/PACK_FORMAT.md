@@ -1,7 +1,7 @@
 # Community addon format
 
-The contract between a community addon and Polestar, for anyone building
-tools of their own. Authors who use Polestar's tools never write any of this
+The contract between a community addon and HopHopQuest, for anyone building
+tools of their own. Authors who use HopHopQuest's tools never write any of this
 by hand: they write `pack.json` and `.guide` files
 ([GUIDE_FORMAT.md](GUIDE_FORMAT.md)) and `forge guide compile` writes the rest.
 The handbook is [PACKS.md](PACKS.md).
@@ -9,21 +9,21 @@ The handbook is [PACKS.md](PACKS.md).
 > [!TIP]
 > Building a tool that generates guides? The simplest path is to write a
 > pack (`pack.json` and `.guide` files) and let `forge guide lint`,
-> `polestar playtest` and `forge release pack` check and build it. Write the
+> `hophopquest playtest` and `forge release pack` check and build it. Write the
 > addon described below yourself only when that is not an option.
 
 **On this page:** [`pack.json`](#packjson) ·
 [The addon](#the-addon) · [TOC fields](#toc-fields) ·
-[Rules Polestar enforces](#rules-polestar-enforces) ·
-[Polestar's own extra packs](#polestars-own-extra-packs) ·
+[Rules HopHopQuest enforces](#rules-hophopquest-enforces) ·
+[HopHopQuest's own extra packs](#hophopquests-own-extra-packs) ·
 [Format 3](#format-3) · [Format 4](#format-4) · [Format 5](#format-5) · [Format 6](#format-6) · [Format 7](#format-7) · [Format 8](#format-8) · [Format 10](#format-10) · [Format 11](#format-11) · [Import strings](#import-strings) · [Versioning](#versioning)
 
 A community addon is an addon for World of Warcraft: Forever that depends
-on Polestar and registers guides with it. It is built from a pack: a folder
+on HopHopQuest and registers guides with it. It is built from a pack: a folder
 with a `pack.json` and `.guide` files. In the format, every such addon is a
-pack; Polestar's own guides are a pack too (`Polestar_Guides`, pack id
-`guides`), and so are its experimental guides (inside `Polestar`,
-`Polestar/Experimental`, [below](#polestars-own-extra-packs)).
+pack; HopHopQuest's own guides are a pack too (`HopHopQuest_Guides`, pack id
+`guides`), and so are its experimental guides (inside `HopHopQuest`,
+`HopHopQuest/Experimental`, [below](#hophopquests-own-extra-packs)).
 
 ## `pack.json`
 
@@ -41,7 +41,7 @@ a parent.
 	"license": "CC-BY-4.0",
 	"website": "https://github.com/joe/joe-routes",
 	"source": "Written from my own play",
-	"folder": "PolestarPack_JoesRoutes"
+	"folder": "HopHopQuestPack_JoesRoutes"
 }
 ```
 
@@ -54,9 +54,9 @@ a parent.
 | `license` | yes | the licence of the pack's guides, as an SPDX id where one exists (`CC-BY-4.0`, `CC0-1.0`, `MIT`, `GPL-3.0-only`); at most 64 characters |
 | `website` | no | `https://` or `http://` address; at most 200 characters |
 | `source` | no | where the guides come from, in the author's words; at most 200 characters |
-| `notes` | no | one line for the AddOns list, shown when the player points at the pack there; at most 200 characters (default "Community addon for Polestar by <author>") |
-| `folder` | no | the addon's folder name: 1 to 64 letters, digits, `_` and `-`, not `Polestar` and not starting with `Polestar_` (in any case: those are Polestar's own, [below](#polestars-own-extra-packs)); default `PolestarPack_` and the title in CamelCase (`Joe's Routes` → `PolestarPack_JoesRoutes`), or the id when the title has no letters or digits |
-| `load` | no | `on-demand`, for a large pack: each faction's guides are written into a part of their own (`<folder>_Alliance`, `<folder>_Horde`) that Polestar loads for a character of that faction, and every guide's steps as source, read when the guide is opened and given back when no tab shows it (as our pack's side shelves, [Format 8](#format-8)). The pack is then written in format 8 at least. A guide with a `class` header that goes into a race part registers only for that class, as in any pack; elsewhere it registers for every character. Without `load` the pack is one addon loaded whole. |
+| `notes` | no | one line for the AddOns list, shown when the player points at the pack there; at most 200 characters (default "Community addon for HopHopQuest by <author>") |
+| `folder` | no | the addon's folder name: 1 to 64 letters, digits, `_` and `-`, not `HopHopQuest` and not starting with `HopHopQuest_` (in any case: those are HopHopQuest's own, [below](#hophopquests-own-extra-packs)); default `HopHopQuestPack_` and the title in CamelCase (`Joe's Routes` → `HopHopQuestPack_JoesRoutes`), or the id when the title has no letters or digits |
+| `load` | no | `on-demand`, for a large pack: each faction's guides are written into a part of their own (`<folder>_Alliance`, `<folder>_Horde`) that HopHopQuest loads for a character of that faction, and every guide's steps as source, read when the guide is opened and given back when no tab shows it (as our pack's side shelves, [Format 8](#format-8)). The pack is then written in format 8 at least. A guide with a `class` header that goes into a race part registers only for that class, as in any pack; elsewhere it registers for every character. Without `load` the pack is one addon loaded whole. |
 
 Every value is a string on one line. A missing required field, or a value
 that breaks these rules, is a lint error; an unknown key is a warning; a `|`
@@ -71,25 +71,25 @@ every `.guide` file under the folder except in `dist/`, `drafts/`,
 
 ## The addon
 
-`forge guide compile` writes `dist/<folder>/` (ours: `addon/Polestar_Guides/`):
+`forge guide compile` writes `dist/<folder>/` (ours: `addon/HopHopQuest_Guides/`):
 
 ```
-PolestarPack_JoesRoutes/
-  PolestarPack_JoesRoutes.toc
-  Pack.lua           Polestar.RegisterPack({ ... })
-  MapFrames.lua      Polestar.RegisterMapFrames({ ... }, "joe-routes")
-  Guides.lua         one Polestar.RegisterGuide({ ... }) per guide
+HopHopQuestPack_JoesRoutes/
+  HopHopQuestPack_JoesRoutes.toc
+  Pack.lua           HopHopQuest.RegisterPack({ ... })
+  MapFrames.lua      HopHopQuest.RegisterMapFrames({ ... }, "joe-routes")
+  Guides.lua         one HopHopQuest.RegisterGuide({ ... }) per guide
   LICENSE-DATA.txt   the reference data sources the guides draw on
   LICENSE.txt        the pack folder's LICENSE, copied as is (only when it has one)
   media/cave.tga     each picture an `image` line names, at its path in the pack folder
-PolestarPack_JoesRoutes_deDE/   one texts addon per language the pack translates
-  PolestarPack_JoesRoutes_deDE.toc
-  Texts.lua          Polestar.RegisterGuideTexts("deDE", "joe-routes", { ... })
+HopHopQuestPack_JoesRoutes_deDE/   one texts addon per language the pack translates
+  HopHopQuestPack_JoesRoutes_deDE.toc
+  Texts.lua          HopHopQuest.RegisterGuideTexts("deDE", "joe-routes", { ... })
   LICENSE.txt        as above
-PolestarPack_JoesRoutes_Orc/    one race part per race the pack's class chains or baked legs are for
-  PolestarPack_JoesRoutes_Orc.toc
-  Guides.lua         those guides' Polestar.RegisterGuide({ ... }) calls (a race with class chains)
-  Legs.lua           Polestar.RegisterLegs("joe-routes", "<grid>", { ... }) (format 7: baked legs)
+HopHopQuestPack_JoesRoutes_Orc/    one race part per race the pack's class chains or baked legs are for
+  HopHopQuestPack_JoesRoutes_Orc.toc
+  Guides.lua         those guides' HopHopQuest.RegisterGuide({ ... }) calls (a race with class chains)
+  Legs.lua           HopHopQuest.RegisterLegs("joe-routes", "<grid>", { ... }) (format 7: baked legs)
   LICENSE.txt        as above
 ```
 
@@ -97,50 +97,50 @@ PolestarPack_JoesRoutes_Orc/    one race part per race the pack's class chains o
 `class` and a `race` header, one class's chain through the game, ships in
 `<folder>_<race file>` for each race it names (`Orc`, `Scourge`, `NightElf`,
 ...), not in the pack's own `Guides.lua`: one chain per race and class adds
-up to tens of megabytes, and a character only needs its own race's. Polestar
+up to tens of megabytes, and a character only needs its own race's. HopHopQuest
 loads the player's race part once the pack's own files are in, and no other;
 its guides register into the pack. Its TOC carries `## LoadOnDemand: 1`,
-`## Dependencies: Polestar, <folder>`, `## X-Polestar-Part: <pack id>` and
-`## X-Polestar-Race: <race file>` with the generated-folder marker. A
+`## Dependencies: HopHopQuest, <folder>`, `## X-HopHopQuest-Part: <pack id>` and
+`## X-HopHopQuest-Race: <race file>` with the generated-folder marker. A
 part is written for memory: each guide registers only for a character of
-one of its classes (`if Polestar.PartWants({ "WARRIOR" }) then register()
+one of its classes (`if HopHopQuest.PartWants({ "WARRIOR" }) then register()
 end`), and carries its steps as one Lua source string, `stepsSrc = "return
 { ... }"`, with `stepCount` (and `groupQuests`, the quests its steps ask
 about with `when group`). The first read of the guide's `steps` runs the
 string, checks the steps and writes their texts in the client's language as
 at registration; a guide no tab shows any more gives its steps back
-(`Polestar.Guides.Release`), so a character holds its own route's headers
+(`HopHopQuest.Guides.Release`), so a character holds its own route's headers
 and the guides it has open, about 2 MiB, not every route of its race. The
 pack's `MapFrames.lua` and format cover the parts' guides too. `compile`,
 `install` and `dev` write and replace a race part by the same rule as a
-texts addon (its marker and `X-Polestar-Part`) and remove the one of a race
+texts addon (its marker and `X-HopHopQuest-Part`) and remove the one of a race
 the pack no longer has a chain or baked legs for. A race part also carries
 the baked legs of the leveling guides that race may follow, in `Legs.lua`
 ([Format 7](#format-7)); a race with legs and no class chain gets a part
-with `Legs.lua` only. Polestar's own pack also splits its other guides by
+with `Legs.lua` only. HopHopQuest's own pack also splits its other guides by
 faction ([Format 8](#format-8)), and since 0.4.3 writes no race parts: each
 race's guides and legs go into its faction's part (Skyborne's into both) as
 `Guides_<race file>.lua` and `Legs_<race file>.lua`, listed in that part's
-TOC, each starting with `if not Polestar.IsPlayerRace("<race file>") then
+TOC, each starting with `if not HopHopQuest.IsPlayerRace("<race file>") then
 return end`, so a character still reads only its own race's (#3507: two
 folders where there were eleven).
 
 **Retired guides.** A pack folder's `retired.json`, a list of guide ids
 (`["forever/horde/02-the-barrens", ...]`), names the guides a new route set
-replaced. `Guides.lua` ends with `Polestar.RetireGuides("<pack id>", { ...
+replaced. `Guides.lua` ends with `HopHopQuest.RetireGuides("<pack id>", { ...
 })`, and a character whose saved tab holds one of them opens, at login, the
 pack's leveling guide for it now (the one the guide menu would suggest at
 its level), whose progress is read from the quest log. An entry may name
 the guide an old id became instead, `{ "id": "<old id>", "to": "<new id>" }`
 (a guide moved to another folder): its saved tab opens that guide when the
 character's faction has it (`["<old id>"] = "<new id>"` in the call's table;
-a Polestar from before reads past it). A retired id that is still one of the
-pack's guides warns; a `to` that is none of them is an error. Polestar's own
+a HopHopQuest from before reads past it). A retired id that is still one of the
+pack's guides warns; a `to` that is none of them is an error. HopHopQuest's own
 packs keep every id they have shipped in `guides/ids.json`: one that is no
 longer a guide must be retired (forge-guide's `retired_ids` test, #3924).
 
-**Faction part index.** Polestar's own pack's `Guides.lua` also lists the
-guide ids each faction part registers, `Polestar.PartGuides("guides", {
+**Faction part index.** HopHopQuest's own pack's `Guides.lua` also lists the
+guide ids each faction part registers, `HopHopQuest.PartGuides("guides", {
 ["Alliance"] = "\n<id>\n...", ["Alliance_Human"] = "...", ... })` (a key per
 faction, and per faction and race for guides of one race), so a saved tab
 loads the other faction's part only for a guide that part has for the
@@ -148,15 +148,15 @@ character; a tab of a guide no part has loads nothing (#3924).
 
 **Texts addons.** A pack whose `locales/<locale>/` folder holds translations
 (docs/TRANSLATING.md, "Guide texts") gets, beside its folder, one
-load-on-demand addon per language, `<folder>_<locale>`. Polestar loads the
+load-on-demand addon per language, `<folder>_<locale>`. HopHopQuest loads the
 client's own once the pack's files are in, and no other: a German client
 never reads the French texts. Its TOC carries `## LoadOnDemand: 1`,
-`## Dependencies: Polestar`, `## X-Polestar-Texts: <pack id>` and
-`## X-Polestar-Locale: <locale>` with the generated-folder marker, and
+`## Dependencies: HopHopQuest`, `## X-HopHopQuest-Texts: <pack id>` and
+`## X-HopHopQuest-Locale: <locale>` with the generated-folder marker, and
 `Texts.lua` makes one call:
 
 ```lua
-Polestar.RegisterGuideTexts("deDE", "joe-routes", {
+HopHopQuest.RegisterGuideTexts("deDE", "joe-routes", {
 	pack = { ["Joe's Routes"] = "Joes Routen" },   -- the pack's title and notes, its guides' folders
 	guides = { ["joe-routes/elwynn"] = { ["{npc:240} stands outside the inn."] = "{npc:240} steht vor dem Gasthaus." } },
 })
@@ -165,7 +165,7 @@ Polestar.RegisterGuideTexts("deDE", "joe-routes", {
 Each table maps a text's English, name tokens and all, to its translation;
 a text without one shows in English. `compile`, `install` and `dev` write
 and replace a texts addon folder by the same rule as the pack folder (its
-marker and `X-Polestar-Texts`), and remove the one of a language the pack no
+marker and `X-HopHopQuest-Texts`), and remove the one of a language the pack no
 longer translates; `pack` puts each into the zip as a folder of its own.
 
 The file set is fixed: a new guide changes `Guides.lua`, never the file list,
@@ -179,16 +179,16 @@ Each guide's table is built inside its own function in `Guides.lua`, so Lua
 
 ```
 ## Interface: 16001
-## Title: Polestar Community: Joe's Routes
-## Notes: Community addon for Polestar by Joe
+## Title: HopHopQuest Community: Joe's Routes
+## Notes: Community addon for HopHopQuest by Joe
 ## Author: Joe
 ## Version: 1.2.0
-## Category: Polestar
-## Group: Polestar
-## Dependencies: Polestar
-## X-Polestar-Pack: joe-routes
-## X-Polestar-Format: 3
-## X-Polestar-Needs: 0.2.5
+## Category: HopHopQuest
+## Group: HopHopQuest
+## Dependencies: HopHopQuest
+## X-HopHopQuest-Pack: joe-routes
+## X-HopHopQuest-Format: 3
+## X-HopHopQuest-Needs: 0.2.5
 ## X-License: CC-BY-4.0
 ## X-Website: https://github.com/joe/joe-routes
 # Generated by `forge guide compile` from pack.json and the .guide files. Do not edit: rebuild with that command.
@@ -200,21 +200,21 @@ Guides.lua
 
 | Field | Value |
 |---|---|
-| `Interface` | copied from `addon/Polestar/Polestar.toc` at build time |
-| `Title` | "Polestar Community: " and `pack.json` `title` (the title alone when it already starts so), so the AddOns list reads the addon as a community addon. Community addons built before this prefix carry "Polestar Pack: " until rebuilt; Polestar recognises both. Polestar's own menus show the title without it. Polestar's own pack (`guides`) gets no prefix |
+| `Interface` | copied from `addon/HopHopQuest/HopHopQuest.toc` at build time |
+| `Title` | "HopHopQuest Community: " and `pack.json` `title` (the title alone when it already starts so), so the AddOns list reads the addon as a community addon. Community addons built before this prefix carry "HopHopQuest Pack: " until rebuilt; HopHopQuest recognises both. HopHopQuest's own menus show the title without it. HopHopQuest's own pack (`guides`) gets no prefix |
 | `Author`, `Version` | from `pack.json` |
-| `Notes` | `pack.json` `notes`, else "Community addon for Polestar by <author>" |
-| `Category` | `Quests`, Polestar's category in the AddOns list |
-| `Group` | `Polestar`: the AddOns list shows the pack under Polestar's own entry, beside Polestar's own addons. Not written for Polestar's own pack |
-| `Dependencies` | `Polestar`: the client loads Polestar first |
-| `X-Polestar-Pack` | the pack id. Polestar lists every addon carrying it on the Community guides page, loaded or not |
-| `X-Polestar-Format` | the pack format (below) |
-| `X-Polestar-Needs` | the first Polestar version that reads that format, so an older Polestar can say which version the pack needs |
+| `Notes` | `pack.json` `notes`, else "Community addon for HopHopQuest by <author>" |
+| `Category` | `Quests`, HopHopQuest's category in the AddOns list |
+| `Group` | `HopHopQuest`: the AddOns list shows the pack under HopHopQuest's own entry, beside HopHopQuest's own addons. Not written for HopHopQuest's own pack |
+| `Dependencies` | `HopHopQuest`: the client loads HopHopQuest first |
+| `X-HopHopQuest-Pack` | the pack id. HopHopQuest lists every addon carrying it on the Community guides page, loaded or not |
+| `X-HopHopQuest-Format` | the pack format (below) |
+| `X-HopHopQuest-Needs` | the first HopHopQuest version that reads that format, so an older HopHopQuest can say which version the pack needs |
 | `X-License` | `pack.json` `license` |
 | `X-Website` | `pack.json` `website`, only when given |
 
 The comment line is the **generated-folder marker**, and with
-`X-Polestar-Pack` it makes the folder rule: `compile` (its output folder),
+`X-HopHopQuest-Pack` it makes the folder rule: `compile` (its output folder),
 `install` (`dist/<folder>/` and the folder in AddOns, where a symlink is
 replaced without the check) and `dev` (the folder
 in AddOns) write a pack folder only when it is absent, empty, or carrying
@@ -224,19 +224,19 @@ for another pack as holding that pack, with the hint to set `folder` in
 `pack.json`. `pack` builds a community addon's zip in memory, and `play` writes
 into a new temporary folder, so neither touches an existing pack folder.
 
-## Rules Polestar enforces
+## Rules HopHopQuest enforces
 
 `Core/Guides.lua` applies these at registration; lint reports the same ones
 before a pack is built (`rust/crates/forge-addontest/tests/addontest/packs-parity.rs` holds the two together).
 
 1. **Ids.** Pack ids match `^[a-z0-9][a-z0-9-]{1,31}$`; `guides`, `forever`,
-   `lookup`, `draft`, `polestar`, `imported` and `polestar-experimental` are
-   reserved: lint refuses them in a `pack.json`, and Polestar a pack or an
+   `lookup`, `draft`, `hophopquest`, `imported` and `hophopquest-experimental` are
+   reserved: lint refuses them in a `pack.json`, and HopHopQuest a pack or an
    imported guide that uses one. Only `guides` (from the addon
-   `Polestar_Guides`) and `polestar-experimental` (from `Polestar`, its
-   `Experimental/` files, [below](#polestars-own-extra-packs)) belong to an addon, and only that one
+   `HopHopQuest_Guides`) and `hophopquest-experimental` (from `HopHopQuest`, its
+   `Experimental/` files, [below](#hophopquests-own-extra-packs)) belong to an addon, and only that one
    may register it. Every guide id starts with `<pack id>/`, except in
-   Polestar's own packs: `guides` owns `forever/` and `draft/`, Polestar's
+   HopHopQuest's own packs: `guides` owns `forever/` and `draft/`, HopHopQuest's
    internal `lookup` pack owns `lookup/`, and `imported` (the guides pasted as
    import strings, below) owns every `<author>/` that is a valid pack id
    nobody reserves.
@@ -247,7 +247,7 @@ before a pack is built (`rust/crates/forge-addontest/tests/addontest/packs-parit
    share a prefix with a pack.
 3. **Clashes.** A pack whose id is already registered is refused whole, and
    the problem names both addons; a pack with a reserved id is refused whole
-   with "Pack id <id> is reserved for Polestar.". Either way the guides and
+   with "Pack id <id> is reserved for HopHopQuest.". Either way the guides and
    map frames its files register for that id while it loads are dropped,
    never given to the holder, and the dropped guides are counted in the
    problem. A pack with a malformed id, no `format` or a required field
@@ -256,14 +256,14 @@ before a pack is built (`rust/crates/forge-addontest/tests/addontest/packs-parit
    A guide registered before its pack is refused (listed once the pack
    registers); one for a pack that never registers is ignored, since there
    is no row to list it on.
-4. **Map frames.** A pack may add Era map frames for maps Polestar's lack; for
-   a map both cover, Polestar's win whatever the load order (lint warns when
+4. **Map frames.** A pack may add Era map frames for maps HopHopQuest's lack; for
+   a map both cover, HopHopQuest's win whatever the load order (lint warns when
    the bounds differ). Frames for a pack that is not registered, or was
    refused, are dropped.
-5. **Format.** A pack declaring a format Polestar does not read is refused
-   whole, with the status `too-new` and "Needs Polestar <X-Polestar-Needs> or
-   newer." ("Needs a newer Polestar." when its TOC has no
-   `X-Polestar-Needs`). An unknown verb or a malformed field inside a known
+5. **Format.** A pack declaring a format HopHopQuest does not read is refused
+   whole, with the status `too-new` and "Needs HopHopQuest <X-HopHopQuest-Needs> or
+   newer." ("Needs a newer HopHopQuest." when its TOC has no
+   `X-HopHopQuest-Needs`). An unknown verb or a malformed field inside a known
    format refuses only that guide.
 6. **Visible problems.** Every refusal is recorded against its pack with a
    kind: `pack-refused` (the pack), `guide-refused` (one guide, with its id),
@@ -274,8 +274,8 @@ before a pack is built (`rust/crates/forge-addontest/tests/addontest/packs-parit
    guide's ids (`id`, `pack`, `next`, `nextChoices`) are left as written.
 8. **Missing guides keep their place.** Saved tabs of a guide whose pack is
    missing or switched off reopen in their old place when it comes back.
-9. **Packs on disk.** At login Polestar lists every addon whose TOC carries
-   `X-Polestar-Pack`, loaded or not, with a status. A registered pack is
+9. **Packs on disk.** At login HopHopQuest lists every addon whose TOC carries
+   `X-HopHopQuest-Pack`, loaded or not, with a status. A registered pack is
    `on`, `off` (switched off on the Community guides page), `refused`, `too-new`
    (a newer format) or `broken` (registered no guides). One that never
    registered is, in this order of precedence, `too-new`, `disabled` (turned
@@ -284,11 +284,11 @@ before a pack is built (`rust/crates/forge-addontest/tests/addontest/packs-parit
    missing) or `broken`.
 10. **Packs that load on demand.** A pack whose addon the client loads only
     on demand (`## LoadOnDemand: 1`; `forge guide compile` writes it for no
-    community addon), and Polestar's own experimental pack, whose
-    `Guides.lua` hands its guides to `Polestar.DeferGuides` (below; until
-    0.4.3 it was such an addon, `Polestar_Experimental`), are `off` until the
+    community addon), and HopHopQuest's own experimental pack, whose
+    `Guides.lua` hands its guides to `HopHopQuest.DeferGuides` (below; until
+    0.4.3 it was such an addon, `HopHopQuest_Experimental`), are `off` until the
     player switches them on on the Community guides page (or, for
-    Polestar's experimental pack, chooses one of its guides at a route
+    HopHopQuest's experimental pack, chooses one of its guides at a route
     choice, below; it is on by default). Switching one on loads the addon,
     or runs the experimental pack's guides (never in combat: then once the
     fight ends), and its guides come in without a reload; while it stays on
@@ -296,37 +296,37 @@ before a pack is built (`rust/crates/forge-addontest/tests/addontest/packs-parit
     guides hide; from the next login it no longer loads. Left off, it costs a
     login its row and nothing more. Its row shows no guide count until it has
     loaded, and one whose addon the client could not load is `not-loaded`,
-    with the reason. The switch is kept per account (`PolestarDB.packs[id].on`).
+    with the reason. The switch is kept per account (`HopHopQuestDB.packs[id].on`).
 
 Only guides of packs that are on are shown, searched and suggested.
-Suggestions come from Polestar's guides unless the player picks a pack under
+Suggestions come from HopHopQuest's guides unless the player picks a pack under
 **Suggest guides from** on the Community guides page; only packs with Leveling
-guides are offered there, never Polestar's experimental pack, and Polestar's
+guides are offered there, never HopHopQuest's experimental pack, and HopHopQuest's
 guides fill in where the chosen pack has nothing for the character.
 
-## Polestar's own extra packs
+## HopHopQuest's own extra packs
 
-Besides `Polestar_Guides`, the release zip carries one more pack of
-Polestar's own: **Polestar Experimental** (`Polestar/Experimental` inside
-`Polestar`, pack id `polestar-experimental`; its own folder
-`Polestar_Experimental` until 0.4.3), guides for Forever's new zones while
+Besides `HopHopQuest_Guides`, the release zip carries one more pack of
+HopHopQuest's own: **HopHopQuest Experimental** (`HopHopQuest/Experimental` inside
+`HopHopQuest`, pack id `hophopquest-experimental`; its own folder
+`HopHopQuest_Experimental` until 0.4.3), guides for Forever's new zones while
 they are in testing (alpha). It is built from `experimental/` in the
 checkout (`pack.json` and `.guide` files) by `forge release pack`, and by
-`forge guide compile experimental` (`polestar regen` runs it) into
-`addon/Polestar/Experimental/`, which is committed like `Polestar_Guides`.
-It has no TOC: `Polestar.toc` lists its `Pack.lua`, `MapFrames.lua` and
+`forge guide compile experimental` (`hophopquest regen` runs it) into
+`addon/HopHopQuest/Experimental/`, which is committed like `HopHopQuest_Guides`.
+It has no TOC: `HopHopQuest.toc` lists its `Pack.lua`, `MapFrames.lua` and
 `Guides.lua`, whose guides are wrapped in
-`Polestar.DeferGuides("polestar-experimental", function() ... end)` and
+`HopHopQuest.DeferGuides("hophopquest-experimental", function() ... end)` and
 come in the first time the pack is shown (at login while it is on, or when
 the player switches it on), never in combat.
 
 - Its `pack.json` is checked as a community pack's: the folder rule still
-  refuses `Polestar_` for it as for every pack, so it leaves `folder` out;
-  it gives the id `polestar-experimental` and `"author": "Polestar"`, and
+  refuses `HopHopQuest_` for it as for every pack, so it leaves `folder` out;
+  it gives the id `hophopquest-experimental` and `"author": "HopHopQuest"`, and
   the build names the folder. That id is reserved (rule 1): only this
   `pack.json` may give it, read from `experimental/` beside `guides/` in the
-  checkout (`forge guide lint`, `polestar playtest` and the other pack
-  commands know it), and in game only `Polestar` may register
+  checkout (`forge guide lint`, `hophopquest playtest` and the other pack
+  commands know it), and in game only `HopHopQuest` may register
   it. Its `version` follows the release: `forge release version` sets it as
   it sets `guides/pack.json`'s.
 - Its guides are linted and compiled as another pack's
@@ -334,14 +334,14 @@ the player switches it on), never in combat.
   may hand over to one of ours. `forge release pack` stops on an error in
   them, and leaves the folder out when `experimental/pack.json` is missing.
   `forge release pack experimental` is refused: it ships inside our zip.
-- Its TOC is Polestar's: the title as written ("Polestar Experimental",
-  without "Polestar Community: "), the AddOns list in every client language,
-  `## Author: Polestar` (the Polestar Client updates it with Polestar's
+- Its TOC is HopHopQuest's: the title as written ("HopHopQuest Experimental",
+  without "HopHopQuest Community: "), the AddOns list in every client language,
+  `## Author: HopHopQuest` (the Polestar Client updates it with HopHopQuest's
   other folders), and `## LoadOnDemand: 1`, so rule 10 applies: off until
   the player switches it on, or chooses one of its guides at a route choice.
 - Its guides are never suggested and never part of the route by themselves:
   **Suggest guides from** never offers the pack, a saved choice of it counts
-  as Polestar's own guides, and its guides' route choices are never offered.
+  as HopHopQuest's own guides, and its guides' route choices are never offered.
   The player opens one from the guide menu, under Community guides, or
   chooses it where one of our guides offers it.
 - **Offered by our route choices.** One of our guides may offer one of its
@@ -349,8 +349,8 @@ the player switches it on), never in combat.
   "Route choices"), never the first, which stays the default. `forge guide
   compile` (and `lint`) reads `experimental/` beside our guides, checks each
   such id (known, the guide's faction, not the default line) and writes the
-  **experimental index** after Polestar_Guides' guides in its `Guides.lua`:
-  one `Polestar.RegisterExperimental({ ... })` call (Core/Guides.lua), an
+  **experimental index** after HopHopQuest_Guides' guides in its `Guides.lua`:
+  one `HopHopQuest.RegisterExperimental({ ... })` call (Core/Guides.lua), an
   entry per offered guide, in id order, with its header as its guide
   registers it (`id`, `pack`, `title`, `faction`, `races`, `classes`,
   `minLevel`, `maxLevel`, `factionLevels`, `zone`, `zoneName`, `pitch`, `pros`, `cons` and the
@@ -374,9 +374,9 @@ The format the compiler writes for a pack whose guides have no `when` (on a
 step or a `next` option), `along` or `label`, and whose `level` goals have no
 `frac` (format 4, below). Format 2 is format 1 with the two `group`
 keys (a guide's and a goal's) and a guide's `reward` and `why`, marked
-"format 2" below; Polestar 0.2.4 and later read it. Format 3 is format 2
+"format 2" below; HopHopQuest 0.2.4 and later read it. Format 3 is format 2
 with **name tokens** in the texts and a guide's `names`, marked "format 3"
-below; Polestar 0.2.5 and later read it. A format 1 or 2 pack is the same
+below; HopHopQuest 0.2.5 and later read it. A format 1 or 2 pack is the same
 without them and keeps loading.
 
 **Name tokens** (format 3). The game's names inside the texts a player reads
@@ -384,14 +384,14 @@ without them and keeps loading.
 step's `title` and `note`; a goal's `note` and `text`) are written
 `{kind:id}`: `{npc:240}`, `{object:68}`, `{item:1528}`, `{quest:176}`,
 `{zone:1429}` (a uiMapID), `{area:87}` (an AreaTable ID), `{spell:5487}`,
-`{faction:72}`, `{skill:182}` (a profession's skill line). Polestar shows
-each as the game names it in the client's language (Polestar.Names, the
+`{faction:72}`, `{skill:182}` (a profession's skill line). HopHopQuest shows
+each as the game names it in the client's language (HopHopQuest.Names, the
 client's map and area names, the profession's translation), else as the
 guide's `names` give it, so an English client reads the text as its author
 wrote it (a text that spells a name otherwise, "Dendrite" for Dendrite
 Starblaze, is in the guide's `written` with the author's words). The
 compiler writes the tokens (GUIDE_FORMAT.md, "Names in
-texts"); an older Polestar would show them as written, hence the format.
+texts"); an older HopHopQuest would show them as written, hence the format.
 
 ## Format 4
 
@@ -399,11 +399,11 @@ Format 3 with a step's **`when`**: the conditions checked during play
 (GUIDE_FORMAT.md, "Conditions checked during play"), a step's **`along`** and
 **`label`** (GUIDE_FORMAT.md, "Along the way"), a `level` goal's **`frac`**:
 a point inside the level, and a guide's **`nextWhen`**: conditional
-hand-offs (GUIDE_FORMAT.md, "Conditional hand-offs"). Polestar 0.2.6 and
+hand-offs (GUIDE_FORMAT.md, "Conditional hand-offs"). HopHopQuest 0.2.6 and
 later read it.
 The compiler writes a pack in format 4 only when its guides use one of them;
-any other pack stays in format 3, so the Polestar it needs does not change. An
-older Polestar would show every conditional step to every character, stop the
+any other pack stays in format 3, so the HopHopQuest it needs does not change. An
+older HopHopQuest would show every conditional step to every character, stop the
 route at every along step, count `level 12.5` done at level 12 and offer every
 `next` option (it ignores keys it does not know), hence the format.
 
@@ -419,7 +419,7 @@ hold:
 | `"turnedin"` | `q` | the quest is handed in |
 | `"available"` | `q`; optional `minLevel`, `pre`, `preAll`, `closedBy`, `parent` (as on an `accept`) | the quest is not in the log or done, the level is reached, one of `pre` and every one of `preAll` is done, `parent` is in the log, and none of `closedBy` is in the log or done |
 | `"has"` | `item`; optional `n` (default 1) | the bags hold `n` or more |
-| `"upgrade"` | `item` | Polestar's gear advice rates the item an upgrade for the character now (`Gear.IsUpgrade`); an item it cannot judge, or gear advice turned off, counts as one |
+| `"upgrade"` | `item` | HopHopQuest's gear advice rates the item an upgrade for the character now (`Gear.IsUpgrade`); an item it cannot judge, or gear advice turned off, counts as one |
 | `"zone"`, `"subzone"` | `name`; optional `area` | the zone (subzone) text reads as the area's name in the client's language, or as `name` |
 | `"bound"` | `name`; optional `area` | the bind location reads so |
 | `"dungeon"` | `name`; optional `map` (the instance's Map.csv id) | the character runs the dungeon with that `map` in leveling guides (its answer for that dungeon, else its answer for every dungeon, Skip at first; unanswered with Ask me, a step with work now holds and asks); without `map` it never holds |
@@ -439,12 +439,12 @@ hold:
 ```
 
 A `when` that is not a non-empty list, or a predicate of another kind or
-without its keys, refuses the guide. Polestar 0.2.6 reads every kind above
+without its keys, refuses the guide. HopHopQuest 0.2.6 reads every kind above
 but `"money"`, `"dungeon"`, `"upgrade"`, `"done"`, `"skill"`, `"cooldown"`, `"group"` and `"knows"`, which came after it: a guide with one, on a
 step or a `next` option, is written in format 5, so 0.2.6 says the pack needs
-Polestar 0.3.0 instead of refusing the guide ("bad when"). `"taxi"` came with
-Polestar 0.4.0 the same way (format 10). Once the route has moved past a step,
-Polestar stores whether its `when` held (per character, guide and step) and
+HopHopQuest 0.3.0 instead of refusing the guide ("bad when"). `"taxi"` came with
+HopHopQuest 0.4.0 the same way (format 10). Once the route has moved past a step,
+HopHopQuest stores whether its `when` held (per character, guide and step) and
 reads that from then on.
 
 `label` is a string, the step's name, unique in the guide. `along` is
@@ -471,7 +471,7 @@ is done at level 12 with XP / XPMax >= 0.5, or at any later level. A goal's
 `nextWhen` maps a `next` option to its predicates, the same tables as a
 step's `when`: `{ ["joe-routes/barrens-early"] = { { k = "level", op = "<", n = 12 } } }`.
 Every key must be one of `nextChoices`, which the compiler writes whenever
-`nextWhen` is there, even for one option. Polestar offers an option only
+`nextWhen` is there, even for one option. HopHopQuest offers an option only
 while its predicates hold, checked on the character's live state each time
 it lists the options; with one option offered it goes on to it without
 asking, with none the guide ends there. Nothing is stored. A `nextWhen` that
@@ -483,7 +483,7 @@ list refuses the guide.
 Format 4 with the **`money`**, **`task`**, **`enter`**, **`cast`**, **`abandon`** and **`destroy`** goals, the **`money`**,
 **`dungeon`**, **`upgrade`**, **`done`**, **`skill`**, **`cooldown`**, **`group`** and **`knows`**
 `when` predicates (on a step or a `next` option; `done` on a step only) and a step's
-**`skipto`** jumps. Polestar 0.3.0 and later read it.
+**`skipto`** jumps. HopHopQuest 0.3.0 and later read it.
 The compiler writes a pack in format 5 only when its guides use one of them;
 any other pack stays in format 3 or 4. A 0.2.6 client accepts a format-4 pack
 and then refuses a guide with an unknown verb or predicate, so these features
@@ -527,7 +527,7 @@ name (`Compat.GetSkillRank`).
 `cooldown` when predicate: `{ k = "cooldown", item = <id> }` or
 `{ k = "cooldown", spell = <id> }`, one of the two. Holds while the item
 (`Compat.GetItemCooldown`) or spell (`Compat.GetSpellCooldown`) has a cooldown
-longer than the global cooldown that has not run out; Polestar evaluates the
+longer than the global cooldown that has not run out; HopHopQuest evaluates the
 guide again when it does.
 
 `knows` when predicate: `{ k = "knows", spell = <id> }`. Holds while the
@@ -559,9 +559,9 @@ skipto").
 
 `via = true` on a step (a leveling guide's step of places only, written by the
 compiler: docs/GUIDE_FORMAT.md, "Steps of places only"): no step of its own.
-Polestar 0.4.4 and later never stop at it, number it or show it, and lead the
+HopHopQuest 0.4.4 and later never stop at it, number it or show it, and lead the
 step after it by its place only while it is on the player's way; an older
-Polestar ignores the key and shows the step as written, so no format change is
+HopHopQuest ignores the key and shows the step as written, so no format change is
 needed. `keep = "<kind>"` (`door`, `instance`, `boarding`, `phasing`,
 `safety`): a step of places only kept as a step; it passes once the step it
 leads to is done.
@@ -580,7 +580,7 @@ once the bags hold none of the item; stays done for the rest of its step.
 
 ```lua
 local ADDON = ...
-Polestar.RegisterPack({
+HopHopQuest.RegisterPack({
 	addon = ADDON, id = "joe-routes", format = 3,
 	title = "Joe's Routes", author = "Joe", version = "1.2.0", license = "CC-BY-4.0",
 	website = "https://github.com/joe/joe-routes", source = "Written from my own play",
@@ -603,7 +603,7 @@ guide.
 One table per guide; returns `ok, err`.
 
 ```lua
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "joe-routes/elwynn", pack = "joe-routes",
 	title = "Elwynn Forest", faction = "Alliance", minLevel = 5, maxLevel = 10,
 	category = "Leveling", zone = 1429, zoneName = "Elwynn Forest",
@@ -627,18 +627,18 @@ Guide keys (the compiler writes them in this order):
 | `races` | no | list of race file names (`"Human"`, `"Scourge"`, `"NightElf"`, …); absent: any |
 | `classes` | no | list of class file names (`"WARRIOR"`, …); absent: any |
 | `minLevel`, `maxLevel` | no | numbers; with `factionLevels`, the span of both sides' ranges |
-| `factionLevels` | no | a guide both factions play with each side's own levels (GUIDE_FORMAT, "Levels per faction"): `{ Alliance = { min = 45, max = 46 }, Horde = { min = 47, max = 48 } }`. Polestar 0.4.0 reads the player's side's range wherever it uses a guide's levels (`Guides.Levels`); an older Polestar loads the pack and reads `minLevel`/`maxLevel`, so no new format (an import string carrying it needs 0.4.0, whose import reads the key). A side without its `min`/`max` numbers refuses the guide |
+| `factionLevels` | no | a guide both factions play with each side's own levels (GUIDE_FORMAT, "Levels per faction"): `{ Alliance = { min = 45, max = 46 }, Horde = { min = 47, max = 48 } }`. HopHopQuest 0.4.0 reads the player's side's range wherever it uses a guide's levels (`Guides.Levels`); an older HopHopQuest loads the pack and reads `minLevel`/`maxLevel`, so no new format (an import string carrying it needs 0.4.0, whose import reads the key). A side without its `min`/`max` numbers refuses the guide |
 | `category` | no | `"Leveling"` (default), `"Class"`, `"Professions"`, `"Reputation"`, `"Legacy"`, `"Exploration"`, `"Collectibles"`, `"Miscellaneous"`, `"Dungeons"`; the compiler passes another name through with a warning |
-| `kind` | no | what the guide window shows for the guide (GUIDE_FORMAT, "Guide kind"): `"leveling"`, `"profession"`, `"reputation"`, `"dungeon"`, `"class"`, `"collectible"`, `"exploration"`, `"misc"`; without it, the category's. Written only when the guide's header sets it; an older Polestar ignores it (an import string carrying it needs 0.4.4, whose import reads the key) |
-| `dungeon` | no | a `kind = "dungeon"` guide's dungeon: the Dungeons key whose picture, levels, quests to pick up and way in the window shows (else its title names it). An older Polestar ignores it |
-| `skillLines` | no | a profession guide's skill lines (GUIDE_FORMAT, "Guide kind", the `skills` header): `{ 393, 165 }`, a paired guide's gathering skill then its crafting skill. The guide window shows a skill meter for each of the first two; without it the window takes the skill of the guide's first section or skill goal. Written only when the guide's header sets it; an older Polestar ignores it (an import string carrying it needs 0.4.4, whose import reads the key). Not a list of numbers refuses the guide |
+| `kind` | no | what the guide window shows for the guide (GUIDE_FORMAT, "Guide kind"): `"leveling"`, `"profession"`, `"reputation"`, `"dungeon"`, `"class"`, `"collectible"`, `"exploration"`, `"misc"`; without it, the category's. Written only when the guide's header sets it; an older HopHopQuest ignores it (an import string carrying it needs 0.4.4, whose import reads the key) |
+| `dungeon` | no | a `kind = "dungeon"` guide's dungeon: the Dungeons key whose picture, levels, quests to pick up and way in the window shows (else its title names it). An older HopHopQuest ignores it |
+| `skillLines` | no | a profession guide's skill lines (GUIDE_FORMAT, "Guide kind", the `skills` header): `{ 393, 165 }`, a paired guide's gathering skill then its crafting skill. The guide window shows a skill meter for each of the first two; without it the window takes the skill of the guide's first section or skill goal. Written only when the guide's header sets it; an older HopHopQuest ignores it (an import string carrying it needs 0.4.4, whose import reads the key). Not a list of numbers refuses the guide |
 | `folder` | no | the guide menu folder |
 | `keywords` | no | list of extra search words |
 | `collects` | no | list of item ids the guide obtains |
 | `reward` | no | format 2: what the guide's goal gives, shown first in the guide menu's details, in order: `{ item = 20536, itemName = "Soul Harvester", quality = 3, choice = true }` (an item; `choice` when one of several to choose from; `group`, the number of its choice line, when the guide has several, each line a choice of its own shown as a row; the name shows in the client's quality colour when the item is cached, else the compiled `quality`'s), `{ spell = 23161, spellName = "Summon Dreadsteed" }` or `{ text = "Shen'dralar reputation" }`; an entry with none of `item`, `spell` or `text` refuses the guide |
 | `why` | no | format 2: one line on why the goal is worth doing, shown under the reward |
 | `zone`, `zoneName` | no | the default zone's uiMapID and name |
-| `next` | no | the id of the guide that follows: one of the pack's or one of Polestar's |
+| `next` | no | the id of the guide that follows: one of the pack's or one of HopHopQuest's |
 | `nextChoices` | no | list of guide ids offered as a route choice (the first is the default); with `nextWhen`, every option, even one |
 | `nextWhen` | no | format 4: `{ [<guide id>] = { <predicate>, ... } }`, an option of `nextChoices` offered only while its predicates hold (Format 4, above) |
 | `pitch` | no | one line for the route choice card |
@@ -649,17 +649,17 @@ Guide keys (the compiler writes them in this order):
 | `names` | no | format 3: `{ ["npc:240"] = "Marshal Dughan", ... }`, the English of every name token the guide's texts hold (a token it lacks is shown as written) |
 | `written` | no | format 3: `{ ["Back to {npc:3649}"] = "Back to Dendrite", ... }`, a text whose names its tokens' English in `names` would spell otherwise, with the author's words an English client reads |
 | `legsGrid`, `legs` | no | format 6 (read, no longer written): the navigation grid the legs were baked on, and `{ [<step>] = "<leg>" }`, one baked walk into each step ([Format 6](#format-6)); format 7 carries them in the race parts ([Format 7](#format-7)) |
-| `sections` | no | a profession guide's skill-range headings (`section <Profession> <from>-<to>`, GUIDE_FORMAT.md "Sections"): `{ { skill = "First Aid", skillLine = 129, from = 1, to = 40 }, ... }`, `skill` or `skillLine` (or both) and `from` < `to`; a step's `section` is its index. Polestar 0.3.7 and later start the guide at the range the player's skill is in, ask only for the materials still needed in it and show the range as a heading; older Polestar ignores them and plays the steps from the start, so they do not change the format |
-| `fresh` | no | written by the compiler, never by hand: `{ from = "<guide id>", share = <percent>, xp = <XP>, needs = { <quest ids> } }`, on a leveling guide that other leveling guides lead to, when at least 10% of its quest XP (`xp`, each quest it hands in once) hinges on quests earlier guides take: `share` that percentage, `from` the earlier guide holding most of it, `needs` up to 8 of those quests, most XP first ([GUIDE_FORMAT.md](GUIDE_FORMAT.md), "Fresh starts"). Polestar 0.4.0 and later show a character who opens the guide without those quests a note with a button to `from`, and rank the guide lower in "Suggested for you"; older Polestar ignores it, so it does not change the format |
+| `sections` | no | a profession guide's skill-range headings (`section <Profession> <from>-<to>`, GUIDE_FORMAT.md "Sections"): `{ { skill = "First Aid", skillLine = 129, from = 1, to = 40 }, ... }`, `skill` or `skillLine` (or both) and `from` < `to`; a step's `section` is its index. HopHopQuest 0.3.7 and later start the guide at the range the player's skill is in, ask only for the materials still needed in it and show the range as a heading; older HopHopQuest ignores them and plays the steps from the start, so they do not change the format |
+| `fresh` | no | written by the compiler, never by hand: `{ from = "<guide id>", share = <percent>, xp = <XP>, needs = { <quest ids> } }`, on a leveling guide that other leveling guides lead to, when at least 10% of its quest XP (`xp`, each quest it hands in once) hinges on quests earlier guides take: `share` that percentage, `from` the earlier guide holding most of it, `needs` up to 8 of those quests, most XP first ([GUIDE_FORMAT.md](GUIDE_FORMAT.md), "Fresh starts"). HopHopQuest 0.4.0 and later show a character who opens the guide without those quests a note with a button to `from`, and rank the guide lower in "Suggested for you"; older HopHopQuest ignores it, so it does not change the format |
 | `steps` | yes | list of steps, at least one |
 
 Step keys: `title` (optional), `note` (optional, player-facing), `image`
 (optional: `{ file = "media\\cave", w = 512, h = 256 }`, the step's picture:
 `file` its path in the pack's addon folder without the extension, `\`
-between folders, `w` and `h` its size in pixels; Polestar shows it under the
+between folders, `w` and `h` its size in pixels; HopHopQuest shows it under the
 step's tip, and an imported guide, which has no addon folder, shows none),
 `only` (optional: `{ classes = { ... }, races = { ... }, factions = { ... } }`,
-AND across keys, OR within; Polestar also reads an entry `"!X"` as "not X",
+AND across keys, OR within; HopHopQuest also reads an entry `"!X"` as "not X",
 but the compiler writes positive lists only), `when` (optional, format 4: the
 step's conditions checked during play, below), `section` (optional: the
 index in the guide's `sections` of the skill range the step is under; a
@@ -717,57 +717,57 @@ The fields:
 | `quest`, `npc`, `object`, `item`, `spell`, `faction`, `achievement` | numeric ids |
 | `title`, `npcName`, `objName`, `itemName`, `spellName`, `factionName`, `achievementName`, `target` | names |
 | `count` | number to collect, kill or buy; on `craft`, the number of items to make |
-| `gather` | on a `collect` (format 10): the goal is its item's gather way in a profession guide, beside an `auction` goal that buys the same item; Polestar applies one of them per item: the player's pick on the step, else gathered when the character can ([Format 10](#format-10)). `true`, or what the way takes: `{ skill, skillLine, rank }` a profession at that rank, `{ min, max }` the levels of the mobs it drops from as the player levels |
+| `gather` | on a `collect` (format 10): the goal is its item's gather way in a profession guide, beside an `auction` goal that buys the same item; HopHopQuest applies one of them per item: the player's pick on the step, else gathered when the character can ([Format 10](#format-10)). `true`, or what the way takes: `{ skill, skillLine, rank }` a profession at that rank, `{ min, max }` the levels of the mobs it drops from as the player levels |
 | `oi` | 1-based quest objective index (`C_QuestLog.GetQuestObjectives`) |
 | `minLevel` | the level an `accept` needs; `qlvl` the quest's level (number or string) |
-| `limit` | on an `accept` of a timed quest: the seconds it allows once taken (Dynamic Questing takes it early only when the walk to it still fits). Polestar 0.3.6 and later also say under the accept how long it allows, and count down from the accept with it when the client reports no timer (a delivery quest) |
+| `limit` | on an `accept` of a timed quest: the seconds it allows once taken (Dynamic Questing takes it early only when the walk to it still fits). HopHopQuest 0.3.6 and later also say under the accept how long it allows, and count down from the accept with it when the client reports no timer (a delivery quest) |
 | `pre` | prerequisite quest ids, any one suffices; `preAll` every one needed |
 | `closedBy` | quest ids that close this one once taken or done |
-| `endNpcs`, `xp` | on an `accept` with `closedBy`: the NPC ids the quest is handed in to and its XP. Polestar 0.3.8 and later say nothing of such a quest when a quest that closes it is offered at one of those NPCs (a breadcrumb to where the player stands), or when its `xp` is 0, and otherwise name its giver, distance and XP |
-| `parent` | on an `accept` of a child quest: the quest id its giver offers it under, only while that quest is in the log. Polestar 0.3.7 and later pass the accept once the parent is handed in, and while the parent is not in the log and the guide no longer brings it; older Polestar ignores it |
-| `crumbs` | on an `accept`: the quest's breadcrumbs (quest ids). None is a prerequisite, but the game does not offer the quest while one of them is in the log. Polestar 0.4.0 and later say "Hand in … first" on the accept while one is in the log and the guide does not hand it in, and Dynamic Questing does not offer the quest meanwhile; older Polestar ignores it |
+| `endNpcs`, `xp` | on an `accept` with `closedBy`: the NPC ids the quest is handed in to and its XP. HopHopQuest 0.3.8 and later say nothing of such a quest when a quest that closes it is offered at one of those NPCs (a breadcrumb to where the player stands), or when its `xp` is 0, and otherwise name its giver, distance and XP |
+| `parent` | on an `accept` of a child quest: the quest id its giver offers it under, only while that quest is in the log. HopHopQuest 0.3.7 and later pass the accept once the parent is handed in, and while the parent is not in the log and the guide no longer brings it; older HopHopQuest ignores it |
+| `crumbs` | on an `accept`: the quest's breadcrumbs (quest ids). None is a prerequisite, but the game does not offer the quest while one of them is in the log. HopHopQuest 0.4.0 and later say "Hand in … first" on the accept while one is in the log and the guide does not hand it in, and Dynamic Questing does not offer the quest meanwhile; older HopHopQuest ignores it |
 | `preTitles` | `{ [questId] = title }` for the quests those name |
 | `profLine`, `profName`, `profRank` | on any goal of a quest only characters with a profession can take: its skill line id, name and the rank it needs; the goal is hidden from characters without it |
 | `location` | an inn, flight point or zone name as the game shows it |
 | `class` | `true` on `train`: the nearest trainer of the player's class |
-| `zone` | on a `train` with `class`: its step's zone (a uiMapID), written by the compiler from the step's `zone`. Polestar 0.3.6 and 0.3.7 rank the candidates on that map first, wherever the player stands, unless another stands within 100 yards of them; from 0.3.8 only Polestar's own packs do, and a community pack's goal goes to the nearest trainer of the player's class (a pack's step can't know the player's race); older Polestar ignores it |
+| `zone` | on a `train` with `class`: its step's zone (a uiMapID), written by the compiler from the step's `zone`. HopHopQuest 0.3.6 and 0.3.7 rank the candidates on that map first, wherever the player stands, unless another stands within 100 yards of them; from 0.3.8 only HopHopQuest's own packs do, and a community pack's goal goes to the nearest trainer of the player's class (a pack's step can't know the player's race); older HopHopQuest ignores it |
 | `skill` | a profession name; `skillLine` its skill line id |
-| `rank`, `rankMax` | on `train`: the profession rank (1 Apprentice to 4 Artisan; Polestar also reads a rank name or a skill cap) and its skill cap (written by the compiler, not read by Polestar) |
+| `rank`, `rankMax` | on `train`: the profession rank (1 Apprentice to 4 Artisan; HopHopQuest also reads a rank name or a skill cap) and its skill cap (written by the compiler, not read by HopHopQuest) |
 | `level` | on `level`: the level to reach; on `skill`: the skill to reach |
 | `frac` | on `level` (format 4): the share of the level's XP to reach, 0 < frac < 1 (above) |
-| `grind` | on `level`: the npc id of the mob the level is reached on (`level N grind <npc>`, GUIDE_FORMAT.md). The compiler places the goal at that mob's spawn areas, as a `kill`'s, leaving out the alternatives; Polestar 0.3.6 and later lead the arrow there rather than to a `goto` before it in the step. Older Polestar ignores it and leads to the goto, so it does not change the format |
+| `grind` | on `level`: the npc id of the mob the level is reached on (`level N grind <npc>`, GUIDE_FORMAT.md). The compiler places the goal at that mob's spawn areas, as a `kill`'s, leaving out the alternatives; HopHopQuest 0.3.6 and later lead the arrow there rather than to a `goto` before it in the step. Older HopHopQuest ignores it and leads to the goto, so it does not change the format |
 | `untilSkill` | on `craft`: craft until the profession reaches this skill |
-| `yellow`, `grey` | on a `craft` with `untilSkill`: the skill at which the recipe turns yellow and grey (the compiler's, from professions.json). Polestar 0.3.7 and later count the crafts still to make from them for a guide's `sections` (each craft gives a point below yellow, then (grey - skill) / (grey - yellow)); older Polestar ignores them, so they do not change the format |
+| `yellow`, `grey` | on a `craft` with `untilSkill`: the skill at which the recipe turns yellow and grey (the compiler's, from professions.json). HopHopQuest 0.3.7 and later count the crafts still to make from them for a guide's `sections` (each craft gives a point below yellow, then (grey - skill) / (grey - yellow)); older HopHopQuest ignores them, so they do not change the format |
 | `reagents` | `{ { item, itemName, count } }` |
 | `standing` | 1 Hated to 8 Exalted |
 | `criteria` | an achievement's criterion index |
-| `z` | the height (world z, yards) of the NPC or object the goal's `x`,`y` stands for, so the walking route ends on its floor (an Undercity quarter rather than the street above it). Polestar 0.2.4 and later pass it to the walking engine while the arrow leads to that point, and ask again without it when the route found with it fails or ends more than 30 yards above or below it. A spot (`spots`) and a smart target's candidate (`candidates`) may carry their own `z`, which Polestar 0.2.5 and later pass the same way when the arrow leads there (#180). The compiler fills it in (GUIDE_FORMAT.md, "Heights"); a hand-written pack may leave it out. Older Polestar ignores it, so it does not change the format |
-| `area` | the AreaTable area ID (`C_Map.GetAreaInfo`) of the place a `sethome`, `hearth`, `fly` or `getfp` location or a `goto` label names. Polestar 0.2.5 and later complete a `hearth` or `fly` when the zone or subzone text is that area's name in the client's language, accept a `sethome` bind location that reads so, count a `goto` arrived when the player goes indoors in that subzone (a cave or mine past its mouth; never for a zone), and show that name in place of the English one. The compiler fills it in (GUIDE_FORMAT.md, "Places by ID"); without it the goal matches by its English name. Older Polestar ignores it, so it does not change the format |
-| `node` | on `getfp`: the taxi node ID (`C_TaxiMap` `nodeID`) of its flight point. Polestar 0.2.5 and later count the goal done once the flight map lists that node as known, instead of comparing names. Filled in like `area`; older Polestar ignores it |
-| `spots` | spawn places `{ { x, y, z, r, n, alt, lvl } }`: centre in the goal's map and frame, its height (optional, see `z`), radius in yards, spawn count; `alt = true` for another place the target spawns, which the arrow takes only when the player moves on to it (the world map marks it); `lvl` on a `kill` or `collect`'s place: the highest level of the mobs spawning there, so the arrow takes the places at the player's level first (Polestar 0.3.2 and later; older Polestar ignores it), written only where it differs from the goal's `lvl`. `r = 0`, without `n`: an exact point, where the target stands (GUIDE_FORMAT.md, "Spawn areas", Points). Polestar 0.3.8 and later search a goal whose spots are all exact points point by point (the arrow moves on from each the player has reached to the nearest not reached lately) and mark every point on the world map and the minimap instead of shading regions; older Polestar takes them as places with no width. They need no new format |
+| `z` | the height (world z, yards) of the NPC or object the goal's `x`,`y` stands for, so the walking route ends on its floor (an Undercity quarter rather than the street above it). HopHopQuest 0.2.4 and later pass it to the walking engine while the arrow leads to that point, and ask again without it when the route found with it fails or ends more than 30 yards above or below it. A spot (`spots`) and a smart target's candidate (`candidates`) may carry their own `z`, which HopHopQuest 0.2.5 and later pass the same way when the arrow leads there (#180). The compiler fills it in (GUIDE_FORMAT.md, "Heights"); a hand-written pack may leave it out. Older HopHopQuest ignores it, so it does not change the format |
+| `area` | the AreaTable area ID (`C_Map.GetAreaInfo`) of the place a `sethome`, `hearth`, `fly` or `getfp` location or a `goto` label names. HopHopQuest 0.2.5 and later complete a `hearth` or `fly` when the zone or subzone text is that area's name in the client's language, accept a `sethome` bind location that reads so, count a `goto` arrived when the player goes indoors in that subzone (a cave or mine past its mouth; never for a zone), and show that name in place of the English one. The compiler fills it in (GUIDE_FORMAT.md, "Places by ID"); without it the goal matches by its English name. Older HopHopQuest ignores it, so it does not change the format |
+| `node` | on `getfp`: the taxi node ID (`C_TaxiMap` `nodeID`) of its flight point. HopHopQuest 0.2.5 and later count the goal done once the flight map lists that node as known, instead of comparing names. Filled in like `area`; older HopHopQuest ignores it |
+| `spots` | spawn places `{ { x, y, z, r, n, alt, lvl } }`: centre in the goal's map and frame, its height (optional, see `z`), radius in yards, spawn count; `alt = true` for another place the target spawns, which the arrow takes only when the player moves on to it (the world map marks it); `lvl` on a `kill` or `collect`'s place: the highest level of the mobs spawning there, so the arrow takes the places at the player's level first (HopHopQuest 0.3.2 and later; older HopHopQuest ignores it), written only where it differs from the goal's `lvl`. `r = 0`, without `n`: an exact point, where the target stands (GUIDE_FORMAT.md, "Spawn areas", Points). HopHopQuest 0.3.8 and later search a goal whose spots are all exact points point by point (the arrow moves on from each the player has reached to the nearest not reached lately) and mark every point on the world map and the minimap instead of shading regions; older HopHopQuest takes them as places with no width. They need no new format |
 | `lvl` | on a `kill` or `collect` with `spots`, every place having a level: the level most of its places share (see `spots`) |
-| `spotsPacked` | format 8, Polestar's own pack: the same spots as one string instead of `spots` ([Format 8](#format-8)) |
+| `spotsPacked` | format 8, HopHopQuest's own pack: the same spots as one string instead of `spots` ([Format 8](#format-8)) |
 | `spread` | `true` with `spots`: an area objective, searched spot by spot |
 | `from`, `fromAlso`, `fromKind`, `fromRank`, `fromFaction` | a `collect`'s main source: name, a second source of the same kind dropping it at 50% or more, `"npc"` or `"object"`, rank (1 elite, 2 rare elite, 3 boss, 4 rare), faction `"A"`, `"H"` or `"AH"` |
-| `fromId`, `fromAlsoId` | the ids of `from` and `fromAlso` (of kind `fromKind`): Polestar names them in the client's language (`Polestar.Names`), keeping `from`/`fromAlso` where it has no name; older Polestar ignores them |
+| `fromId`, `fromAlsoId` | the ids of `from` and `fromAlso` (of kind `fromKind`): HopHopQuest names them in the client's language (`HopHopQuest.Names`), keeping `from`/`fromAlso` where it has no name; older HopHopQuest ignores them |
 | `npc`, `npcName` | a `collect` whose guide names the NPC who hands the item over (`npc <id>`), for an item nothing drops: the target button targets them first. The farm spot a `collect … nearest` goal settles on carries the same pair |
-| `fromNpcs` | a `collect`'s source creatures where the goal stands: `{ { npc, npcName } }`, the one its point belongs to first, then the other likely sources there, at most 5 (GUIDE_FORMAT.md, "What the compiler fills in"); with `fromNpcsAt`, the sources at its other spots follow, up to 32. On a `kill`, every creature its quest objective credits when the data lists several, its own first; on a `use`, the creatures its item works on, those the objective of the quest handing it over credits (Kodo Roundup's Aged, Dying and Ancient Kodos), at most 5 each. Newer Polestar gives them to the target button, named in the client's language by their ids, before the item's own droppers from the quest database, whose drop chances rank them over the whole world (a `kill`'s and a `use`'s from Polestar 0.3.7). Older Polestar ignores them, so it does not change the format |
-| `fromNpcsAt` | a `collect` whose spots hold sources its point's `fromNpcs` left out: per spot, in `spots` order, the 1-based places in `fromNpcs` of the sources spawning there, most spawns first, separated by `,`, spots by `;` (`"1,2;3,4;;5"`, empty for a spot with none). Polestar 0.3.7 and later name the mobs of the spot the arrow takes alone on the target button (Centaur Bounty's spots run through every centaur tribe's camps). Older Polestar ignores it in a pack; an import string carrying it needs 0.3.7 or later (older Import refuses keys it does not know) |
-| `candidates` | smart targets: `{ { npc, npcName, map, x, y, z, f, faction, races, classes, lvl, rate, spawns } }` (`z` optional, see `z`); Polestar picks the nearest usable one at runtime |
+| `fromNpcs` | a `collect`'s source creatures where the goal stands: `{ { npc, npcName } }`, the one its point belongs to first, then the other likely sources there, at most 5 (GUIDE_FORMAT.md, "What the compiler fills in"); with `fromNpcsAt`, the sources at its other spots follow, up to 32. On a `kill`, every creature its quest objective credits when the data lists several, its own first; on a `use`, the creatures its item works on, those the objective of the quest handing it over credits (Kodo Roundup's Aged, Dying and Ancient Kodos), at most 5 each. Newer HopHopQuest gives them to the target button, named in the client's language by their ids, before the item's own droppers from the quest database, whose drop chances rank them over the whole world (a `kill`'s and a `use`'s from HopHopQuest 0.3.7). Older HopHopQuest ignores them, so it does not change the format |
+| `fromNpcsAt` | a `collect` whose spots hold sources its point's `fromNpcs` left out: per spot, in `spots` order, the 1-based places in `fromNpcs` of the sources spawning there, most spawns first, separated by `,`, spots by `;` (`"1,2;3,4;;5"`, empty for a spot with none). HopHopQuest 0.3.7 and later name the mobs of the spot the arrow takes alone on the target button (Centaur Bounty's spots run through every centaur tribe's camps). Older HopHopQuest ignores it in a pack; an import string carrying it needs 0.3.7 or later (older Import refuses keys it does not know) |
+| `candidates` | smart targets: `{ { npc, npcName, map, x, y, z, f, faction, races, classes, lvl, rate, spawns } }` (`z` optional, see `z`); HopHopQuest picks the nearest usable one at runtime |
 | `rewards` | `{ choices = { { item, itemName, quality } }, items = { ... }, xp, money }` (money in copper) |
-| `direct` | `true` on a `turnin`: the quest is handed in straight from the giver's window and never enters the quest log, so the goal needs no `accept` before it and carries no objectives. Polestar counts it done on the hand-in itself and stores that, so a repeatable stays done after a reload |
-| `repeatable` | `true` on a `turnin` (not `direct`) of a repeatable quest, which the game never marks completed: Polestar stores the hand-in, one per goal, so the step stays done after a reload, and the accept and work of the same round before it with it. Older Polestar ignores it |
-| `gossip` | On a `talk`, `vendor` or `train`: the `gossipOptionID` Polestar picks at that NPC on the live step |
+| `direct` | `true` on a `turnin`: the quest is handed in straight from the giver's window and never enters the quest log, so the goal needs no `accept` before it and carries no objectives. HopHopQuest counts it done on the hand-in itself and stores that, so a repeatable stays done after a reload |
+| `repeatable` | `true` on a `turnin` (not `direct`) of a repeatable quest, which the game never marks completed: HopHopQuest stores the hand-in, one per goal, so the step stays done after a reload, and the accept and work of the same round before it with it. Older HopHopQuest ignores it |
+| `gossip` | On a `talk`, `vendor` or `train`: the `gossipOptionID` HopHopQuest picks at that NPC on the live step |
 | `seconds` | A `wait` goal's countdown, 1 to 3600 |
-| `escort` | `true` on the accept, `complete` and objective goals of an escort quest: the guide window says under the goal that the NPC may have to respawn (GUIDE_FORMAT.md, "Escort quests"). Older Polestar ignores it |
-| `escortSecs`, `escortFail` | on an escort's `accept`: the median seconds players' completed runs of it took and the share of their runs that failed (`data/recorded/escorts.json`), for the escort's Do it / Skip question (GUIDE_FORMAT.md, "Escort quests"). Older Polestar ignores them |
-| `objs` | on a `complete`: its quest's objectives from the quest data, `{ { text, count } }`, which the guide window shows while the quest is not in the log (looked at ahead); in the log it shows the game's own lines. Older Polestar ignores it |
-| `startItem`, `startItemName` | on a `complete`: the item its quest hands over when taken (Tharnariun's Hope for Plagued Lands), id and name; while it is in the bags and usable the guide window starts the goal with "Use <item>:". Older Polestar ignores them |
-| `carriedTo` | on a `complete` or objective goal (`kill`, `collect`, `interact`, `use`, `talk` with `quest`): the id of the later guide of the chain that hands its quest in, this guide not (GUIDE_FORMAT.md, "Quests carried to a later guide"). The guide window says to keep the quest, the guide-end window lists it while it is still in the log, and "Clean up quest log" never calls it unneeded. Older Polestar ignores it |
-| `logLine` | `true` on a `kill` or `talk` the compiler found aimed at one of the game's placeholder targets (a "[DNT] Kill Credit", Alterac Valley's "PvP Graveyard Credit Marker" or "Trigger Ichman", #2614): it carries no `npc`, and `target` (`npcName` on a `talk`) is the name the placeholder carries, else its objective's text, else the goal's note. The guide window reads the goal by its quest-log line, in the game's words, and by that name before the quest is in the log. Older Polestar shows the name with "Kill" |
-| `group` | format 2: the goal needs a group, shown under it in the guide window: `{ kind = "elite", rank = 1, lvl = 29 }` (rank 1 elite, 2 rare elite, 3 boss: "Elite: group advised"; `lvl`, when known, the elites' highest level, which also holds back the class-quest offer), `{ kind = "dungeon", name = "Dire Maul" }` ("Dungeon: Dire Maul"), `{ kind = "raid", name = "Molten Core" }` ("Raid: Molten Core"), `{ kind = "group", size = 3 }` ("Group of 3 advised"; without `size`, "Group advised"). The compiler derives it or takes the author's `group [N]` (GUIDE_FORMAT.md, "Group content"); Polestar shows nothing for a kind it does not know |
+| `escort` | `true` on the accept, `complete` and objective goals of an escort quest: the guide window says under the goal that the NPC may have to respawn (GUIDE_FORMAT.md, "Escort quests"). Older HopHopQuest ignores it |
+| `escortSecs`, `escortFail` | on an escort's `accept`: the median seconds players' completed runs of it took and the share of their runs that failed (`data/recorded/escorts.json`), for the escort's Do it / Skip question (GUIDE_FORMAT.md, "Escort quests"). Older HopHopQuest ignores them |
+| `objs` | on a `complete`: its quest's objectives from the quest data, `{ { text, count } }`, which the guide window shows while the quest is not in the log (looked at ahead); in the log it shows the game's own lines. Older HopHopQuest ignores it |
+| `startItem`, `startItemName` | on a `complete`: the item its quest hands over when taken (Tharnariun's Hope for Plagued Lands), id and name; while it is in the bags and usable the guide window starts the goal with "Use <item>:". Older HopHopQuest ignores them |
+| `carriedTo` | on a `complete` or objective goal (`kill`, `collect`, `interact`, `use`, `talk` with `quest`): the id of the later guide of the chain that hands its quest in, this guide not (GUIDE_FORMAT.md, "Quests carried to a later guide"). The guide window says to keep the quest, the guide-end window lists it while it is still in the log, and "Clean up quest log" never calls it unneeded. Older HopHopQuest ignores it |
+| `logLine` | `true` on a `kill` or `talk` the compiler found aimed at one of the game's placeholder targets (a "[DNT] Kill Credit", Alterac Valley's "PvP Graveyard Credit Marker" or "Trigger Ichman", #2614): it carries no `npc`, and `target` (`npcName` on a `talk`) is the name the placeholder carries, else its objective's text, else the goal's note. The guide window reads the goal by its quest-log line, in the game's words, and by that name before the quest is in the log. Older HopHopQuest shows the name with "Kill" |
+| `group` | format 2: the goal needs a group, shown under it in the guide window: `{ kind = "elite", rank = 1, lvl = 29 }` (rank 1 elite, 2 rare elite, 3 boss: "Elite: group advised"; `lvl`, when known, the elites' highest level, which also holds back the class-quest offer), `{ kind = "dungeon", name = "Dire Maul" }` ("Dungeon: Dire Maul"), `{ kind = "raid", name = "Molten Core" }` ("Raid: Molten Core"), `{ kind = "group", size = 3 }` ("Group of 3 advised"; without `size`, "Group advised"). The compiler derives it or takes the author's `group [N]` (GUIDE_FORMAT.md, "Group content"); HopHopQuest shows nothing for a kind it does not know |
 
-Polestar 0.1.0 reads every verb above; 0.2.4 and later read the `group`
+HopHopQuest 0.1.0 reads every verb above; 0.2.4 and later read the `group`
 keys; 0.2.4 and later read `z`; 0.2.5 and later read `area`, `node` and
 `direct`. ARCHITECTURE.md ("Guide data") describes when the Engine counts each
 goal done.
@@ -775,7 +775,7 @@ goal done.
 ### `RegisterMapFrames(frames, packId)`
 
 ```lua
-Polestar.RegisterMapFrames({
+HopHopQuest.RegisterMapFrames({
 	era = {
 		[1429] = { c = 0, left = 1535.417, right = -1935.417, top = -7939.583, bottom = -10254.166 },
 	},
@@ -784,8 +784,8 @@ Polestar.RegisterMapFrames({
 
 The Era world bounds of every map the pack's guides place a goal or a
 candidate on, where the reference data has them: `c` the continent,
-`left`/`right` world Y, `top`/`bottom` world X. For a map Polestar already
-covers, Polestar's bounds win (rule 4). Call it after `RegisterPack`: the
+`left`/`right` world Y, `top`/`bottom` world X. For a map HopHopQuest already
+covers, HopHopQuest's bounds win (rule 4). Call it after `RegisterPack`: the
 frames of a pack that is not registered are dropped.
 
 
@@ -793,8 +793,8 @@ frames of a pack that is not registered are dropped.
 
 Format 5 with **baked legs** on the guide: `legs = { [<step>] = "<leg>" }` and
 `legsGrid = "<grid>"`, the walk into each step routed offline, each leg a
-version-1 string ([Format 7](#format-7) has the string). Polestar 0.3.0 and
-later read it; no Polestar release wrote it, and the compiler now writes
+version-1 string ([Format 7](#format-7) has the string). HopHopQuest 0.3.0 and
+later read it; no HopHopQuest release wrote it, and the compiler now writes
 format 7 instead.
 
 ## Format 7
@@ -816,14 +816,14 @@ without the steps and goals `only` the other faction, and kept as `{ "sides":
 its faction's races' `Legs.lua` under the guide's id. One call per grid:
 
 ```lua
-Polestar.RegisterLegs("joe-routes", "grid 1.60.1.70450, leffe 6e0f5f2529c5", {
+HopHopQuest.RegisterLegs("joe-routes", "grid 1.60.1.70450, leffe 6e0f5f2529c5", {
 	["joe-routes/barrens"] = { [3] = "CgA...", [5] = "CkB..." },
 })
 ```
 
-Polestar 0.3.0 and later read it: `RegisterLegs` keeps a registered pack's
+HopHopQuest 0.3.0 and later read it: `RegisterLegs` keeps a registered pack's
 legs for its own guide ids (strings only, never run), and the arrow follows
-the current step's leg (`Polestar.Nav.BakedLeg(step)`, Nav/Walk.lua) instead
+the current step's leg (`HopHopQuest.Nav.BakedLeg(step)`, Nav/Walk.lua) instead
 of searching, from the player's place on it, while the player keeps within
 25 yards of it; off it, it searches as for any walk.
 
@@ -849,46 +849,46 @@ strip change.
 
 ## Format 8
 
-Polestar's own pack (`guides`, the `Polestar_Guides` folder) is written for
+HopHopQuest's own pack (`guides`, the `HopHopQuest_Guides` folder) is written for
 memory; a community addon is written as before. Format 8 is format 7 with
-these changes, read by Polestar 0.3.0 and later:
+these changes, read by HopHopQuest 0.3.0 and later:
 
 - **Packed spawn spots.** A goal carries its `spots` as one string,
   `spotsPacked = "<spot>;<spot>;..."`, each spot its `x`, `y`, `z`, `r`, `n`,
   `alt` and `lvl` in that order, separated by commas: numbers as `Guides.lua`
   writes them, `alt` as `1`, an absent value empty and trailing empty values
   left out (`"57.6,62.1,,33,4"`, `"43.5,9.2,-12.5,110,19,1"`,
-  `"51.1,47,,40,2,,12"`; `lvl` from Polestar 0.3.2). Polestar
+  `"51.1,47,,40,2,,12"`; `lvl` from HopHopQuest 0.3.2). HopHopQuest
   checks the string when the guide registers and builds the spot tables when
   the goal's `spots` is first read; they stay on the goal for the session.
   Goals with the same string on the same map and frame share one list (from
-  Polestar 0.3.6). A table per spot costs about 250 bytes in the game, its
+  HopHopQuest 0.3.6). A table per spot costs about 250 bytes in the game, its
   text about 16. An exact point (`r` 0, `"43.41,14.62,,0"`) is built as a
-  smaller table from Polestar 0.3.8, about 110 bytes: its `x`, `y` and `z`
+  smaller table from HopHopQuest 0.3.8, about 110 bytes: its `x`, `y` and `z`
   in an array that reads them by name.
 - **Faction parts.** The pack's guides of one faction that no race part
-  holds ship in `Polestar_Guides_Alliance` and `Polestar_Guides_Horde` beside
-  it. Their TOC carries `## LoadOnDemand: 1`, `## Dependencies: Polestar,
-  Polestar_Guides`, `## X-Polestar-Part: guides` and `## X-Polestar-Faction:
+  holds ship in `HopHopQuest_Guides_Alliance` and `HopHopQuest_Guides_Horde` beside
+  it. Their TOC carries `## LoadOnDemand: 1`, `## Dependencies: HopHopQuest,
+  HopHopQuest_Guides`, `## X-HopHopQuest-Part: guides` and `## X-HopHopQuest-Faction:
   <faction>` with the generated-folder marker, and their `Guides.lua` is
-  written like the pack's. Polestar loads the player's faction's part once
+  written like the pack's. HopHopQuest loads the player's faction's part once
   the pack's own files are in, before the player's race part (whose baked
-  legs, `Legs.lua`, name those guides; in Polestar's own pack since 0.4.3,
+  legs, `Legs.lua`, name those guides; in HopHopQuest's own pack since 0.4.3,
   the faction part's `Legs_<race file>.lua`, [The addon](#the-addon)); the other faction's only when a saved
   tab holds a guide no loaded part has (the guide menu never lists the other
   side's guides). A character holds its own faction's guides and the
   factionless ones, not the other side's.
 
-- **Side shelves** (from Polestar 0.4.3). Every guide of the pack that is not
+- **Side shelves** (from HopHopQuest 0.4.3). Every guide of the pack that is not
   a leveling guide (class, profession, reputation, collectible, exploration,
   ...) carries its steps as one Lua source string, `stepsSrc = "return { ...
   }"`, with `stepCount` (and `groupQuests`), as a race part's guide does
   ([Race parts](#the-addon)), but registers for every character (no
-  `Polestar.PartWants`): the guide menu lists it with its header alone, and
+  `HopHopQuest.PartWants`): the guide menu lists it with its header alone, and
   its steps are read in when it is opened in a tab, and given back when no
   tab shows it. A look at the steps of many guides (the guide menu's facts
   and quest search, the follow-up and closes indexes, the class-quest card)
-  reads a shelf guide in and gives it back (`Polestar.Guides.Peek`). Leveling
+  reads a shelf guide in and gives it back (`HopHopQuest.Guides.Peek`). Leveling
   guides keep their steps as tables: the route's guides are read together.
 
 ## Format 10
@@ -896,20 +896,20 @@ these changes, read by Polestar 0.3.0 and later:
 The **`taxi`** `when` predicate (on a step, a `skipto` or a `next` option)
 and a profession guide's materials, gathered or bought (the **`auction`**
 goal and a collect's **`gather`**), beside everything the earlier formats
-have, read by Polestar 0.4.0 and later. The compiler writes a pack in format
-10 only when its guides use one of them; an older Polestar refuses the pack
+have, read by HopHopQuest 0.4.0 and later. The compiler writes a pack in format
+10 only when its guides use one of them; an older HopHopQuest refuses the pack
 as too new rather than each guide as "bad when" or "unknown verb auction".
 
 `taxi` when predicate: `{ k = "taxi", name = "<Flight point>", node = <id> }`.
 Holds while the character knows the flight path, checked as a `getfp` goal
 is: with `node` (the taxi node of the flight master `name` stands for, for the
 factions the step is for; the compiler leaves it out when the name has no
-single one), among the nodes Polestar records as known
+single one), among the nodes HopHopQuest records as known
 (`CharState().flags.taxi`: those the flight map and the world map's flight
 points list as discovered, and the one a "New flight path discovered" message
 names); without it, `name` against the flight maps the character has opened
 (their node's name, or its part before the first comma). A flight path
-Polestar has not seen yet counts as unknown. Learning one evaluates the guide
+HopHopQuest has not seen yet counts as unknown. Learning one evaluates the guide
 again.
 
 A profession guide's materials (GUIDE_FORMAT.md, "Materials"):
@@ -919,7 +919,7 @@ A profession guide's materials (GUIDE_FORMAT.md, "Materials"):
   factions; the neutral houses are left out). A bag count like `buy`, and
   under a guide's `sections` its count shrinks as `collect` and `buy` do.
 - **`gather`** on a `collect`: that collect is the item's gather way.
-- Per item, Polestar applies either its `gather` collects or its `auction`
+- Per item, HopHopQuest applies either its `gather` collects or its `auction`
   goals, never both: an item with only one of them always takes that one; for
   the others the player's pick per item on its step decides, else what the
   character can gather at its level and with its professions (from
@@ -932,9 +932,9 @@ A profession guide's materials (GUIDE_FORMAT.md, "Materials"):
 Format 10 with a goal's **`either`**, an objective goal's **`upto`**, the
 **`buff`**, **`deposit`** and **`equip`** goals, a `rep` goal's **`points`**
 and the **`rep`**, **`buff`**, **`equipped`** and **`indoors`** `when`
-predicates (on a step, a `skipto` or a `next` option). Polestar 0.4.1 and
+predicates (on a step, a `skipto` or a `next` option). HopHopQuest 0.4.1 and
 later read it. The compiler writes a pack in format 11 only when its guides
-use one of them: an older Polestar would wait for every goal of an `either`
+use one of them: an older HopHopQuest would wait for every goal of an `either`
 set, hold a step until the whole objective is done, refuse a guide with the
 others ("unknown verb", "bad when") or count a `rep` goal done at the start
 of its standing, so they need a format of their own.
@@ -972,14 +972,14 @@ Done once the bags hold none of the item, latched within its live step as a
 `destroy` is (not on a step ahead: an item not in the bags yet is not an
 item put in the bank). With `count = N` it is done once the bank holds N of
 the item (the count with the bank less the bags'), and its progress counts
-them. Polestar reads the counts and moves nothing.
+them. HopHopQuest reads the counts and moves nothing.
 
 `equip` goal: `{ t = "equip", item = <itemId>, itemName = "<Name>" }`. Done
 while the player wears the item (`Compat.IsItemEquipped`), and latched once
 its live step had it or the route has moved past it. With `off = true` it is
 done while the item is not worn. A client that cannot say makes it the
 player's to tick. An `off` that is not `true`, or on another verb, refuses
-the guide. Polestar equips nothing.
+the guide. HopHopQuest equips nothing.
 
 ```lua
 { when = { { k = "equipped", neg = true, item = 6256 }, { k = "indoors", neg = true } }, goals = { { t = "equip", item = 6256, itemName = "Fishing Pole" } } }
@@ -1001,7 +1001,7 @@ places of one kind, such as a profession guide's anvils). The goal has no
 place of its own; the arrow leads to the candidate nearest the player that
 the character may use (`faction`, `races`, `classes`, as for a smart
 target), and arriving within the goal's radius of any of them finishes it.
-Polestar 0.4.4 and later read it; an older Polestar would wait at a `goto`
+HopHopQuest 0.4.4 and later read it; an older HopHopQuest would wait at a `goto`
 with no place.
 
 ```lua
@@ -1013,7 +1013,7 @@ with no place.
 
 Format 12 also carries the **`spec` goal** and the **`spec` `when`
 predicate** (a profession specialisation, on a step, a `skipto` or a `next`
-option); an older Polestar would refuse a guide with them ("unknown verb",
+option); an older HopHopQuest would refuse a guide with them ("unknown verb",
 "bad when").
 
 `spec` goal: `{ t = "spec", spell = <spellId>, spellName = "<Name>", specs
@@ -1037,10 +1037,10 @@ holding as the goal is done.
 
 ## Import strings
 
-One compiled guide as one line of text, for a player to paste under Polestar's
+One compiled guide as one line of text, for a player to paste under HopHopQuest's
 Settings, Community guides, Import a guide instead of installing an addon (GUIDE_PACKS.md, "Import
-strings"). `polestar export <file.guide>` writes it
-(`tools/lib/pack/importstring.js`); `addon/Polestar/Core/Import.lua` reads
+strings"). `hophopquest export <file.guide>` writes it
+(`tools/lib/pack/importstring.js`); `addon/HopHopQuest/Core/Import.lua` reads
 it.
 
 ```text
@@ -1049,7 +1049,7 @@ it.
 
 | Part | Value |
 |---|---|
-| `!PS1!` | the string format, version 1. A later format gets another number; Polestar refuses one it does not know with "This import string needs a newer Polestar." |
+| `!PS1!` | the string format, version 1. A later format gets another number; HopHopQuest refuses one it does not know with "This import string needs a newer HopHopQuest." |
 | `<checksum>` | the Adler-32 of the payload (the JSON below, as UTF-8 bytes), 8 hex digits |
 | `<body>` | the payload, compressed with zlib (RFC 1950) and written in base64 (`A`–`Z`, `a`–`z`, `0`–`9`, `+`, `/`, `=` padding) |
 
@@ -1062,18 +1062,18 @@ wrap it). The payload is JSON:
 
 | Key | Required | Value |
 |---|---|---|
-| `format` | yes | the guide data's format (above): 10 when the guide has a `taxi` when predicate, an `auction` goal or a `gather` collect, 5 when it uses `money`/`task`/`enter`/`cast`/`abandon`/`destroy` goals or a `money` when predicate, 4 when a step has `when`, `along` or `label` or a `level` goal has `frac`, else 3; Polestar refuses a format it does not read |
+| `format` | yes | the guide data's format (above): 10 when the guide has a `taxi` when predicate, an `auction` goal or a `gather` collect, 5 when it uses `money`/`task`/`enter`/`cast`/`abandon`/`destroy` goals or a `money` when predicate, 4 when a step has `when`, `along` or `label` or a `level` goal has `frac`, else 3; HopHopQuest refuses a format it does not read |
 | `license` | yes | the licence of the guide, from the pack's `pack.json` |
 | `guide` | yes | one guide exactly as `RegisterGuide(def)` takes it, without `pack`: the keys above, numbers rounded as `Guides.lua` writes them, `preTitles` with the quest ids as the object's keys |
-| `frames` | no | `RegisterMapFrames`'s `era` table for the maps its goals use, by uiMapID. Polestar takes a frame only for a map the guide's goals or their smart targets stand on, and only where no one (Polestar, a community addon, an earlier import) has registered one |
+| `frames` | no | `RegisterMapFrames`'s `era` table for the maps its goals use, by uiMapID. HopHopQuest takes a frame only for a map the guide's goals or their smart targets stand on, and only where no one (HopHopQuest, a community addon, an earlier import) has registered one |
 
-Polestar reads it as data only. The client's own decoders
+HopHopQuest reads it as data only. The client's own decoders
 (`C_EncodingUtil.DecodeBase64` and `DecompressString`, the ones the walking
-maps use) unpack it; Polestar parses the JSON itself (objects, arrays,
+maps use) unpack it; HopHopQuest parses the JSON itself (objects, arrays,
 strings, numbers, `true`, `false`; no `null`, nested 12 deep at most) and
 builds the guide field by field from the keys this page lists, each with its
 type. A key it does not know refuses the string, naming the key ("This
-import string holds a field Polestar does not read (guide.steps[3].goals[1].onLoad).").
+import string holds a field HopHopQuest does not read (guide.steps[3].goals[1].onLoad).").
 Nothing in a string is ever run: the reader never hands its text to
 `loadstring` or anything like it.
 
@@ -1084,13 +1084,13 @@ Then the guide meets the rules above, as a community addon's would, plus:
   it, before any text is filled in; `export` refuses it too);
 - its id is `<author>/<name>`, under no reserved id and no id of a
   community addon the player has installed (registered or only listed);
-- `next` and every `nextChoices` entry name one of Polestar's guides
+- `next` and every `nextChoices` entry name one of HopHopQuest's guides
   (`forever/`, `draft/`) or a guide already imported;
 - `Guides.Validate` passes (the message is the Community guides page's:
   "Guide <id> was refused: <reason>.").
 
 A refused string saves nothing. An accepted one is kept account-wide in
-`PolestarDB.imports[<guide id>]` as its payload, and registered at every
+`HopHopQuestDB.imports[<guide id>]` as its payload, and registered at every
 login through the same checks under the reserved pack `imported`. A guide's
 `version` (a number) against the stored one's decides Import, Update (higher)
 or nothing (equal or lower). Imported guides are listed in the guide menu as
@@ -1100,12 +1100,12 @@ or nothing (equal or lower). Imported guides are listed in the guide menu as
 ## Versioning
 
 - The format number changes when a verb, a field or a field's meaning is
-  added or changed. Polestar ignores keys it does not know; an unknown verb
+  added or changed. HopHopQuest ignores keys it does not know; an unknown verb
   refuses the guide.
-- Polestar keeps reading every format it has shipped, so a published pack
-  keeps working when Polestar updates.
-- The compiler writes the first Polestar version that reads the pack's format
-  into the TOC as `X-Polestar-Needs`. Format 1 is read by Polestar 0.1.0 and
+- HopHopQuest keeps reading every format it has shipped, so a published pack
+  keeps working when HopHopQuest updates.
+- The compiler writes the first HopHopQuest version that reads the pack's format
+  into the TOC as `X-HopHopQuest-Needs`. Format 1 is read by HopHopQuest 0.1.0 and
   later, format 2 (the `group`, `reward` and `why` keys) by 0.2.4 and later,
   format 3 (name tokens) by 0.2.5 and later, format 4 (a step's `when`,
   `along` and `label`, a `level` goal's `frac`, a guide's `nextWhen`) by 0.2.6
@@ -1113,13 +1113,13 @@ or nothing (equal or lower). Imported guides are listed in the guide menu as
   `upgrade`, `done`, `skill`, `cooldown`, `group` and `knows` when predicates, a step's
   `skipto`) by 0.3.0 and later, format 6 (a guide's `legs`), format 7
   (baked legs in the race parts) and format 8 (packed spawn spots and
-  faction parts, Polestar's own pack only) by 0.3.0 and later, format 9
+  faction parts, HopHopQuest's own pack only) by 0.3.0 and later, format 9
   (the `wait` goal) by 0.3.0 and later, format 10 (the `taxi` when
   predicate, the `auction` goal and a `collect`'s `gather`) by 0.4.0 and later,
   format 11 (a goal's `either`, an objective goal's `upto`, the `buff`,
   `deposit` and `equip` goals, a `rep` goal's `points`, the `rep`, `buff`,
   `equipped` and `indoors` when predicates) by 0.4.1 and later, and format 12
   (a `goto` goal's `candidates`, the `spec` goal and when predicate) by 0.4.4 and later.
-- A pack in a format this Polestar does not read registers nothing; the
-  Community guides page shows it as `too-new` with "Needs Polestar <version> or
+- A pack in a format this HopHopQuest does not read registers nothing; the
+  Community guides page shows it as `too-new` with "Needs HopHopQuest <version> or
   newer." (rule 5).

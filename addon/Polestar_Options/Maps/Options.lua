@@ -5,7 +5,7 @@
 -- Part of the settings' addon: none of it is in memory before the settings
 -- open. One setting has one home row.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Maps = ns.Maps
 local L = ns.L
 
@@ -23,7 +23,7 @@ local function register(spec)
 end
 
 -- Integrations > Flight arcade (Maps/Arcade.lua): the game the flight card offers, there while a game is
--- (Polestar_Arcade ships them; the standalone Freedoom Arcade addon takes its place when installed). With the
+-- (HopHopQuest_Arcade ships them; the standalone Freedoom Arcade addon takes its place when installed). With the
 -- game's gamepad interface on it shows too, with only the games that play there (Tetris), so a search for
 -- "arcade" finds it; a saved Freedoom Arcade or Sky Jewels stays saved and shows as the Tetris the flight offers.
 local ARCADE = {
@@ -32,7 +32,7 @@ local ARCADE = {
 if ns.Arcade then
 	register({ page = L["Integrations"], section = L["Flight arcade"], controls = {
 		{ kind = "dropdown", key = "arcade.game", label = L["Game on flights"],
-			help = L["On a flight with a minute or more to go, Polestar offers a game to play while you wait: Freedoom Arcade by petllama (three levels of Freedoom, or the whole game when the Freedoom Arcade addon is installed), Sky Jewels by RikyZ90, a match-three game, or Tetris by beemerwt. The card under the flight timer plays the one you pick. 10 seconds before you land, the game is saved, paused and closed. /polestar arcade, /polestar jewels and /polestar tetris open them any time. With the game's gamepad interface on, only Tetris is offered, because it plays with the gamepad: Freedoom Arcade and Sky Jewels need the keyboard and mouse. There, slash commands are off: open Tetris from the guide window's menu or the Run a command box."],
+			help = L["On a flight with a minute or more to go, HopHopQuest offers a game to play while you wait: Freedoom Arcade by petllama (three levels of Freedoom, or the whole game when the Freedoom Arcade addon is installed), Sky Jewels by RikyZ90, a match-three game, or Tetris by beemerwt. The card under the flight timer plays the one you pick. 10 seconds before you land, the game is saved, paused and closed. /hophopquest arcade, /hophopquest jewels and /hophopquest tetris open them any time. With the game's gamepad interface on, only Tetris is offered, because it plays with the gamepad: Freedoom Arcade and Sky Jewels need the keyboard and mouse. There, slash commands are off: open Tetris from the guide window's menu or the Run a command box."],
 			search = "doom, freedoom, arcade, game, flight, taxi, petllama, sky jewels, match three, jewels, rikyz90, tetris, blocks, beemerwt, gamepad, controller, steam deck",
 			-- A control reads back what it wrote, except with the gamepad interface, where a saved game that can't be played shows as the one offered.
 			get = function() return ns.GamepadUI() and ns.Arcade.Shown() or ns.Get("arcade.game") end,
@@ -137,6 +137,6 @@ if CATEGORIES then
 	end
 	register({ page = MAP, tab = PLACES, section = L["NPC services"],
 		toggle = { kind = "toggle", key = "maps.servicePins", label = L["Show NPC services"],
-			help = L["Marks friendly service NPCs and mailboxes on zone and city maps using Polestar's bundled Codex. Click an individual icon to set a waypoint, or a city group to choose an NPC and destination; choose categories here or in the map's tracking menu. Flight masters and inns have their own toggles under Dungeons and travel."] },
+			help = L["Marks friendly service NPCs and mailboxes on zone and city maps using HopHopQuest's bundled Codex. Click an individual icon to set a waypoint, or a city group to choose an NPC and destination; choose categories here or in the map's tracking menu. Flight masters and inns have their own toggles under Dungeons and travel."] },
 		controls = controls })
 end

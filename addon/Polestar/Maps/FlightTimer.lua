@@ -316,7 +316,7 @@ end
 
 local function buildFrame()
 	if frame or not ns.Widgets then return end
-	frame = dress(Maps.CompactFrame("PolestarFlightTimer", "maps.timerPos", "TOP", 0, -140))
+	frame = dress(Maps.CompactFrame("HopHopQuestFlightTimer", "maps.timerPos", "TOP", 0, -140))
 end
 
 driver = CreateFrame("Frame")

@@ -12,7 +12,7 @@
 const path = require('node:path');
 const fs = require('node:fs');
 
-const LEVELS_LUA = path.join(__dirname, '..', '..', 'addon', 'Polestar', 'Core', 'Levels.lua');
+const LEVELS_LUA = path.join(__dirname, '..', '..', 'addon', 'HopHopQuest', 'Core', 'Levels.lua');
 const CLASSES = ['WARRIOR', 'PALADIN', 'HUNTER', 'ROGUE', 'PRIEST', 'SHAMAN', 'MAGE', 'WARLOCK', 'DRUID'];
 const RACES = ['Human', 'Dwarf', 'Gnome', 'NightElf', 'Orc', 'Undead', 'Tauren', 'Troll'];
 

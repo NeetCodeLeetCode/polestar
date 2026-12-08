@@ -54,7 +54,7 @@ function newestCachedBuild(cacheRoot, product, tables = product.tables) {
 const RETRY_DELAYS = [2000, 6000];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function fetchText(fetchImpl, url, { userAgent = 'polestar-data-build', delays = RETRY_DELAYS, wait = sleep } = {}) {
+async function fetchText(fetchImpl, url, { userAgent = 'hophopquest-data-build', delays = RETRY_DELAYS, wait = sleep } = {}) {
 	for (let attempt = 0; ; attempt++) {
 		const res = await fetchImpl(url, { headers: { 'user-agent': userAgent } });
 		if (res.ok) return res.text();

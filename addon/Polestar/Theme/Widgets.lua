@@ -1,11 +1,11 @@
--- Polestar.Widgets: the widget kit the guide window, picker and options are
--- built from. Every piece paints itself from Polestar.Theme.
+-- HopHopQuest.Widgets: the widget kit the guide window, picker and options are
+-- built from. Every piece paints itself from HopHopQuest.Theme.
 --
 -- Setting controls (Toggle, Slider, Dropdown, Swatch) are rows, 40px high
 -- at least, label left and control right; their description is the row's
 -- tooltip. The settings window makes them compact halves (W.CompactRow).
--- Each is bound to a settings path: it reads Polestar.Get, writes
--- Polestar.Set, and refreshes on SETTING_CHANGED, so a change made anywhere
+-- Each is bound to a settings path: it reads HopHopQuest.Get, writes
+-- HopHopQuest.Set, and refreshes on SETTING_CHANGED, so a change made anywhere
 -- (slash command, another control, a reset) shows up everywhere.
 --
 -- W.Shell is the window both the options and the guide picker live in: a
@@ -400,7 +400,7 @@ function W.Tooltip(owner, anchor, title, lines)
 	GameTooltip:Show()
 end
 
--- Hide the game's tooltip (only `owner`'s, when given), and Polestar's own tip with it: a hover target's
+-- Hide the game's tooltip (only `owner`'s, when given), and HopHopQuest's own tip with it: a hover target's
 -- OnLeave hides whichever of the two it showed.
 function W.HideTooltip(owner)
 	if GameTooltip and (not owner or GameTooltip:GetOwner() == owner) then GameTooltip:Hide() end
@@ -424,7 +424,7 @@ local tip
 
 local function tipFrame()
 	if tip then return tip end
-	tip = CreateFrame("Frame", "PolestarTip", ns.UIParent)
+	tip = CreateFrame("Frame", "HopHopQuestTip", ns.UIParent)
 	tip:SetFrameStrata("TOOLTIP")
 	tip:SetClampedToScreen(true)
 	tip:EnableMouse(false)
@@ -550,7 +550,7 @@ end
 local function hideTip(self) self.psHover = nil; W.HideTooltip(self); W.TipHide(self) end
 W.SimpleTip, W.HideTip = simpleTip, hideTip
 
--- The game's own item and spell tooltips on Polestar's buttons (reward
+-- The game's own item and spell tooltips on HopHopQuest's buttons (reward
 -- tiles, loot tiles, gear picks, rare drops, a profession guide's recipes),
 -- and their modified clicks.
 --   W.ItemTip(owner, item, extra?, place?)     -- extra(tooltip): lines after the game's
@@ -655,7 +655,7 @@ function W.PrefetchSpell(spellID) if ns.Compat.RequestSpell then ns.Compat.Reque
 
 -- A modified click on an item button, as on a bag item: the client's
 -- HandleModifiedItemClick (Shift: chat link, Ctrl: dressing room), whose
--- post-hook (Core/Hooks.lua) runs Polestar's Alt-click guide. An item not
+-- post-hook (Core/Hooks.lua) runs HopHopQuest's Alt-click guide. An item not
 -- cached yet has no link: it is requested, and the Alt-click still guides.
 function W.ItemClick(item)
 	if not (type(item) == "number" or type(item) == "string") or not (IsModifiedClick and IsModifiedClick()) then return false end
@@ -858,7 +858,7 @@ function W.Button(parent, text, onClick, opts)
 			self.Label:SetTextColor(Theme.Color("onAccent"))
 			if icon then icon:SetVertexColor(Theme.Color("onAccent")) end
 			-- The house primary: one lit line inside its top edge.
-			if Theme.SkinKey() == "polestar" and not self.psGhost then
+			if Theme.SkinKey() == "hophopquest" and not self.psGhost then
 				if not hi then
 					hi = self:CreateTexture(nil, "ARTWORK", nil, 7)
 					hi:SetTexture(WHITE)
@@ -876,7 +876,7 @@ function W.Button(parent, text, onClick, opts)
 			if hi then hi:Hide() end
 			-- The house danger button: red text over a red hairline and the
 			-- faintest red ground.
-			if self.psDanger and not self.psGhost and Theme.SkinKey() == "polestar" then
+			if self.psDanger and not self.psGhost and Theme.SkinKey() == "hophopquest" then
 				local r, g, bb = Theme.Color("danger")
 				if d and d.bg then d.bg:SetVertexColor(r, g, bb, 0.07) end
 				if self.psBorder then for i = 1, 4 do self.psBorder[i]:SetVertexColor(r, g, bb, 0.45) end end
@@ -1115,7 +1115,7 @@ W.Capsule, W.Pill = capsule, capsule
 
 -- A small labelled capsule: level ranges, races, states. kind: "neutral" |
 -- "accent" | "success" | "warning" (the release stage) | "dungeon" (group
--- content) | "experimental" (one of Polestar's experimental guides: its own
+-- content) | "experimental" (one of HopHopQuest's experimental guides: its own
 -- purple, the `experimental` token of every look).
 W.CHIP_H = 20
 function W.Chip(parent)
@@ -1562,7 +1562,7 @@ W.RowEnter = rowEnter
 -- crossfades with it in one 150 ms ease-out; with reduced motion it lands at
 -- once. Under the cursor the track lightens a touch; held down, the knob
 -- widens by 4 toward where it will go; with the gamepad's focus a ring
--- stands 2px outside the track. All of it is Polestar's own art; the game's
+-- stands 2px outside the track. All of it is HopHopQuest's own art; the game's
 -- looks draw their kit's check box instead (gameCheck).
 ---------------------------------------------------------------------------
 
@@ -2295,7 +2295,7 @@ local function buildMenu()
 	catcher:SetScript("OnClick", function() W.HideMenu() end)
 	catcher:Hide()
 
-	menu = CreateFrame("Frame", "PolestarMenu", UIParent)
+	menu = CreateFrame("Frame", "HopHopQuestMenu", UIParent)
 	menu:SetFrameStrata("FULLSCREEN_DIALOG")
 	menu:SetFrameLevel(20)
 	menu:SetClampedToScreen(true)
@@ -2312,7 +2312,7 @@ local function buildMenu()
 		if f then f:ClearFocus() end
 	end)
 	menu:Hide()
-	ns.CloseOnEscape("PolestarMenu")
+	ns.CloseOnEscape("HopHopQuestMenu")
 	-- A gamepad (UI/Gamepad.lua) picks a row, starting on the current choice; B closes.
 	if ns.Gamepad and ns.Gamepad.Register then
 		ns.Gamepad.Register(menu, {
@@ -2735,10 +2735,10 @@ function W.MenuShown(owner)
 	return menu and menu:IsShown() and (not owner or menu.psOwner == owner) or false
 end
 
--- The menu is on UIParent, not Polestar's layer (Core/Init.lua): the minimap
--- button's menu works while Polestar is hidden. One open as Polestar hides
+-- The menu is on UIParent, not HopHopQuest's layer (Core/Init.lua): the minimap
+-- button's menu works while HopHopQuest is hidden. One open as HopHopQuest hides
 -- (a window's dropdown, a key pressed) closes.
-ns.On("POLESTAR_HIDDEN", function(hidden)
+ns.On("HOPHOPQUEST_HIDDEN", function(hidden)
 	if hidden then W.HideMenu() end
 end)
 
@@ -3227,7 +3227,7 @@ end
 
 -- The parts the settings window's own widgets build on: its colour rows,
 -- picture cards, inline extras, cogs, section cards, action rows and tiles
--- are Polestar_Options/UI/Controls.lua's, its compact controls, folder tabs,
+-- are HopHopQuest_Options/UI/Controls.lua's, its compact controls, folder tabs,
 -- Legend headers and pill switches, header and ··· menu UI/Kit.lua's, loaded
 -- with the window, never at login.
 W.RowParts = {
@@ -3238,7 +3238,7 @@ W.RowParts = {
 	roundTo = roundTo, SLIDER_W = SLIDER_W,
 }
 
--- A section card's header (W.SectionCard, Polestar_Options/UI/Controls.lua).
+-- A section card's header (W.SectionCard, HopHopQuest_Options/UI/Controls.lua).
 W.CARD_HEADER = 36
 
 ---------------------------------------------------------------------------
@@ -3576,14 +3576,14 @@ function W.ScrollTo(sf, offset)
 end
 
 ---------------------------------------------------------------------------
--- The gold rim: a line of light along the top edge of a Polestar window,
+-- The gold rim: a line of light along the top edge of a HopHopQuest window,
 -- clear at the corners, accent at 22 % and 78 % of the way, bright at the
 -- centre, with a soft light thrown down from it. The house style alone: the
 -- other skins draw their own frames.
 ---------------------------------------------------------------------------
 
 -- The accent lifted toward white: the rim's bright centre (#f5d898 on
--- Polestar gold). -> r, g, b
+-- HopHopQuest gold). -> r, g, b
 function W.AccentHi()
 	local r, g, b = Theme.Accent()
 	return r + (1 - r) * 0.4, g + (1 - g) * 0.4, b + (1 - b) * 0.4
@@ -3618,7 +3618,7 @@ local function layoutRim(rim)
 end
 
 local function paintRim(rim)
-	local on = Theme.SkinKey() == "polestar" and not rim.psOwner.psBare and (not Theme.ShowsRim or Theme.ShowsRim())
+	local on = Theme.SkinKey() == "hophopquest" and not rim.psOwner.psBare and (not Theme.ShowsRim or Theme.ShowsRim())
 	rim:SetShown(on)
 	if not on then return end
 	local px = Theme.Pixel(rim)
@@ -3700,7 +3700,7 @@ function W.Haze(parent, opts)
 		w = w or (parent:GetWidth() or 0) * 0.8
 		tex:SetSize(math.max(1, w), opts.height or 120)
 		tex:SetVertexColor(Theme.Color("haze"))
-		tex:SetShown(Theme.SkinKey() == "polestar" and Theme.ShowsBand())
+		tex:SetShown(Theme.SkinKey() == "hophopquest" and Theme.ShowsBand())
 	end)
 	return t
 end
@@ -3709,14 +3709,14 @@ end
 -- `head` (a frame over its top): the scheme's scrim fading down into the
 -- ground, the haze hung from its top (W.Haze, `haze` its opts) and the
 -- starlit band. The scrim shows in the house style (Theme.SkinKey()
--- "polestar"); with `own` the caller shows and hides `head` instead.
+-- "hophopquest"); with `own` the caller shows and hides `head` instead.
 -- -> night, haze, band
 function W.Night(head, haze, own)
 	local night = head:CreateTexture(nil, "BACKGROUND", nil, -8)
 	night:SetTexture(WHITE)
 	night:SetAllPoints(head)
 	W.Painter(night, function(t)
-		if not own then t:SetShown(Theme.SkinKey() == "polestar") end
+		if not own then t:SetShown(Theme.SkinKey() == "hophopquest") end
 		local tr, tg, tb = Theme.Color("scrim")
 		local br, bg, bb = Theme.Color("bg")
 		if t.SetGradient and CreateColor then
@@ -3793,7 +3793,7 @@ local function closeModal(accept)
 end
 
 local function buildModal()
-	local s = CreateFrame("Button", "PolestarModal", ns.UIParent)
+	local s = CreateFrame("Button", "HopHopQuestModal", ns.UIParent)
 	s:SetAllPoints(UIParent)
 	s:SetFrameStrata("FULLSCREEN_DIALOG")
 	s:EnableMouse(true)
@@ -4020,7 +4020,7 @@ local function navButton(f, i)
 		t:ClearAllPoints()
 		t:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
 		t:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
-		if Theme.SkinKey() == "polestar" then
+		if Theme.SkinKey() == "hophopquest" then
 			local r, g, bb = Theme.Accent()
 			t:SetWidth(((f.psSidebar or SHELL.sidebar) - 1) * 0.85)
 			gradient(t, r, g, bb, 0.12, r, g, bb, 0)
@@ -4105,7 +4105,7 @@ end
 -- { separator = true } is a hairline between groups of rows, at the text
 -- edges, not a row. A row's `rowH` is its height. { part = name, ... } is a
 -- row W.NavParts[name] draws and measures (pinned settings, the profile
--- card, a fill: Polestar_Options/UI/Kit.lua); W.NavRowAfter(b, item, on) may
+-- card, a fill: HopHopQuest_Options/UI/Kit.lua); W.NavRowAfter(b, item, on) may
 -- lay a plain row out again (the rail, a page's tabs as a tree).
 local NAV_SEP, NAV_GROUP, NAV_INDENT = 17, 32, 12
 W.NavParts = {}
@@ -4582,7 +4582,7 @@ local function fitLines(fs, text, lines)
 		if fs:GetNumLines() <= lines then return end
 	end
 end
--- Shared with the settings window's header (Polestar_Options/UI/Kit.lua).
+-- Shared with the settings window's header (HopHopQuest_Options/UI/Kit.lua).
 W.RowParts.fitLines, W.RowParts.SUBTITLE_H, W.RowParts.SUBTITLE_LINES = fitLines, SUBTITLE_H, SUBTITLE_LINES
 
 -- The window's scale in its header, left of the close button (or on the
@@ -5155,7 +5155,7 @@ function W.Shell(name, opts)
 	W.OnFontChanged(function() if f:IsShown() then W.ShellStatus(f) end end)
 	f:HookScript("OnHide", function(self)
 		W.HideMenu()
-		-- The rail's fly-out (Polestar_Options/UI/Kit.lua, with the settings).
+		-- The rail's fly-out (HopHopQuest_Options/UI/Kit.lua, with the settings).
 		if W.ShellFlyoutHide then W.ShellFlyoutHide(self) end
 	end)
 	ns.CloseOnEscape(name)
@@ -5389,7 +5389,7 @@ end
 --
 -- The rows are only the settings window's, so none of them is built at
 -- login: every page, the modules' rows included, registers from the
--- window's own addon (Polestar_Options, load on demand: <Module>/Options.lua
+-- window's own addon (HopHopQuest_Options, load on demand: <Module>/Options.lua
 -- there). Reading W.OptionsRegistry loads that addon (out of combat), so it
 -- holds every row.
 ---------------------------------------------------------------------------
@@ -5406,7 +5406,7 @@ setmetatable(W, { __index = function(_, k)
 	end
 end })
 
--- binding: a key binding row (UI/GamepadGuide.lua): { kind = "binding", action = "POLESTAR_NEXT", label, help }.
+-- binding: a key binding row (UI/GamepadGuide.lua): { kind = "binding", action = "HOPHOPQUEST_NEXT", label, help }.
 -- cards: picture cards, choices = { { value, label, draw = function(card, value) end } }.
 -- font: a font face list, each name drawn in its face (choices as a dropdown's, each with `font` = the file path).
 local CONTROL_KINDS = { toggle = true, slider = true, dropdown = true, color = true, button = true, binding = true, cards = true, font = true }

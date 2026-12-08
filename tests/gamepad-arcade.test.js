@@ -1,9 +1,9 @@
 'use strict';
-// The flight games with the game's gamepad interface on (Maps/Arcade.lua, Polestar_Arcade): only Tetris is
-// offered, because it has gamepad controls (D-pad, A, B, X, Y, Start through Polestar.Gamepad); Freedoom Arcade
+// The flight games with the game's gamepad interface on (Maps/Arcade.lua, HopHopQuest_Arcade): only Tetris is
+// offered, because it has gamepad controls (D-pad, A, B, X, Y, Start through HopHopQuest.Gamepad); Freedoom Arcade
 // and Sky Jewels play with the keyboard and mouse. The flight card offers it, its window takes and gives back the
 // gamepad, the Flight arcade settings show (and a search finds them) with only the games that play there, and a
-// saved choice of another game stays saved. Polestar_Arcade registers no slash command then. Against the real
+// saved choice of another game stays saved. HopHopQuest_Arcade registers no slash command then. Against the real
 // Core, Theme, Nav, Maps and UI on the small travel world of tests/lua/stub_maps.lua.
 
 const { test } = require('node:test');
@@ -17,14 +17,14 @@ stub.maps.useWorld(); stub.maps.place(0, 800); stub.world.faction = "Alliance"
 Enum.InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 }
 C_InputInterfaceStyle = { GetCurrentStyle = function() return ${gamepad ? 1 : 0} end }`;
 
-// A flight from West Hold to Mid Camp (tests/addontest/maps-arcade.rs's), the card under its timer, Polestar_Arcade in
+// A flight from West Hold to Mid Camp (tests/addontest/maps-arcade.rs's), the card under its timer, HopHopQuest_Arcade in
 // the AddOns list as the client gives it (loaded on demand).
 const PRELUDE = `
-stub.addons[#stub.addons + 1] = { name = "Polestar_Arcade", reason = "DEMAND_LOADED" }
-local M, A, G, UI = Polestar.Maps, Polestar.Arcade, Polestar.Gamepad, Polestar.UI
+stub.addons[#stub.addons + 1] = { name = "HopHopQuest_Arcade", reason = "DEMAND_LOADED" }
+local M, A, G, UI = HopHopQuest.Maps, HopHopQuest.Arcade, HopHopQuest.Gamepad, HopHopQuest.UI
 local m = stub.maps
-Polestar.Nav.RegisterTravelData(m.travel, true)
-Polestar.CharState().flags.taxi = { [1] = true, [2] = true, [3] = true }
+HopHopQuest.Nav.RegisterTravelData(m.travel, true)
+HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true, [3] = true }
 local function takeoff(seconds)
 	M.CharTable("flightTimes")["1>3"] = seconds
 	m.openTaxi(1, { 3, 2 })
@@ -33,7 +33,7 @@ local function takeoff(seconds)
 	stub.advance(1)
 end
 local function card()
-	local c = stub.frame("PolestarArcadeOffer")
+	local c = stub.frame("HopHopQuestArcadeOffer")
 	return c ~= nil and c:IsShown() and c.mode or false
 end
 local function chat()
@@ -47,23 +47,23 @@ function run(script, { gamepad = true, saved } = {}) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_maps.lua', 'stub_ui.lua', 'stub_gamepad.lua'],
 		before: style(gamepad),
-		addons: [{ name: 'Polestar', files: FILES }],
-		saved: saved ? { Polestar: saved } : undefined,
+		addons: [{ name: 'HopHopQuest', files: FILES }],
+		saved: saved ? { HopHopQuest: saved } : undefined,
 		login: true,
 		script: PRELUDE + script,
 	}).emitted;
 }
 
-const SKY_JEWELS = 'PolestarDB = { schema = 1, settings = { arcade = { game = "skyjewels" } } }';
+const SKY_JEWELS = 'HopHopQuestDB = { schema = 1, settings = { arcade = { game = "skyjewels" } } }';
 
 test('with the gamepad interface the flight card offers Tetris alone, and a saved other game falls back to it', () => {
 	const [out] = run(
 		`
 		takeoff(300)
-		local games = card() == "ask" and stub.frame("PolestarArcadeOffer").Ask.Games or {}
+		local games = card() == "ask" and stub.frame("HopHopQuestArcadeOffer").Ask.Games or {}
 		local shown = {}
 		for id, b in pairs(games) do shown[id] = b:IsShown() end
-		emit({ card = card(), shown = shown, choice = A.Choice().id, saved = Polestar.Get("arcade.game"),
+		emit({ card = card(), shown = shown, choice = A.Choice().id, saved = HopHopQuest.Get("arcade.game"),
 			available = { freedoom = A.Available("freedoom"), skyjewels = A.Available("skyjewels"), tetris = A.Available("tetris") } })`,
 		{ saved: SKY_JEWELS },
 	);
@@ -78,11 +78,11 @@ test('Tetris from the card: the D-pad moves, A rotates, Start pauses, RB closes 
 	const [out] = run(
 		`
 		takeoff(300)
-		stub.frame("PolestarArcadeOffer").Ask.Games.tetris:Click()
-		local T = PolestarTetris
+		stub.frame("HopHopQuestArcadeOffer").Ask.Games.tetris:Click()
+		local T = HopHopQuestTetris
 		local g = T.Run()
 		g.piece = { kind = "T", x = 4, y = 0, rot = 0 }
-		local out = { open = PolestarTetrisAPI.IsOpen(), owner = G.owner == PolestarTetrisFrame, active = Polestar.Arcade.Active() }
+		local out = { open = HopHopQuestTetrisAPI.IsOpen(), owner = G.owner == HopHopQuestTetrisFrame, active = HopHopQuest.Arcade.Active() }
 		out.left = stub.press("PADDLEFT")
 		out.moved = g.piece.x == 3
 		out.rotate = stub.press("PAD1")
@@ -92,8 +92,8 @@ test('Tetris from the card: the D-pad moves, A rotates, Start pauses, RB closes 
 		stub.press("PADFORWARD")
 		out.resumed = not g.paused
 		out.close = stub.press("PADRSHOULDER")
-		out.closed = not PolestarTetrisAPI.IsOpen()
-		out.owner2 = G.owner == PolestarTetrisFrame
+		out.closed = not HopHopQuestTetrisAPI.IsOpen()
+		out.owner2 = G.owner == HopHopQuestTetrisFrame
 		out.back = stub.press("PADDLEFT")
 		emit(out)`,
 		{ saved: SKY_JEWELS },
@@ -109,37 +109,37 @@ test('playing Tetris from the card keeps a saved Freedoom Arcade or Sky Jewels, 
 	const kept = run(
 		`
 		takeoff(300)
-		stub.frame("PolestarArcadeOffer").Ask.Games.tetris:Click()
-		emit({ saved = Polestar.Get("arcade.game"), open = PolestarTetrisAPI.IsOpen() })`,
+		stub.frame("HopHopQuestArcadeOffer").Ask.Games.tetris:Click()
+		emit({ saved = HopHopQuest.Get("arcade.game"), open = HopHopQuestTetrisAPI.IsOpen() })`,
 		{ saved: SKY_JEWELS },
 	)[0];
 	assert.deepEqual(kept, { saved: 'skyjewels', open: true });
 	const never = run(
 		`
 		takeoff(300)
-		local ask = stub.frame("PolestarArcadeOffer").Ask
+		local ask = stub.frame("HopHopQuestArcadeOffer").Ask
 		ask.Never:SetChecked(true)
 		ask.Games.tetris:Click()
-		emit({ saved = Polestar.Get("arcade.game") })`,
+		emit({ saved = HopHopQuest.Get("arcade.game") })`,
 		{ saved: SKY_JEWELS },
 	)[0];
 	assert.deepEqual(never, { saved: 'none' });
 	const chosen = run(
 		`
 		takeoff(300)
-		stub.frame("PolestarArcadeOffer").Ask.Games.tetris:Click()
-		emit({ saved = Polestar.Get("arcade.game") })`,
+		stub.frame("HopHopQuestArcadeOffer").Ask.Games.tetris:Click()
+		emit({ saved = HopHopQuest.Get("arcade.game") })`,
 		{ gamepad: false },
 	)[0];
 	assert.deepEqual(chosen, { saved: 'tetris' }, 'with the keyboard and mouse a game played is the choice, as before');
 });
 
-test('Polestar_Arcade registers no slash command with the gamepad interface, and its commands still do with the keyboard', () => {
+test('HopHopQuest_Arcade registers no slash command with the gamepad interface, and its commands still do with the keyboard', () => {
 	const load = (gamepad) =>
 		run(
 			`
-		Polestar.RunCommand("tetris")
-		emit({ loaded = C_AddOns.IsAddOnLoaded("Polestar_Arcade"), tetris = PolestarTetrisAPI.IsOpen(),
+		HopHopQuest.RunCommand("tetris")
+		emit({ loaded = C_AddOns.IsAddOnLoaded("HopHopQuest_Arcade"), tetris = HopHopQuestTetrisAPI.IsOpen(),
 			slash = SlashCmdList.FREEDOOMARCADE ~= nil, word = SLASH_FREEDOOMARCADE1 ~= nil })`,
 			{ gamepad },
 		)[0];
@@ -149,11 +149,11 @@ test('Polestar_Arcade registers no slash command with the gamepad interface, and
 
 test('Freedoom Arcade and Sky Jewels say they need the keyboard and mouse instead of opening or claiming a missing folder', () => {
 	const [out] = run(`
-		Polestar.RunCommand("jewels")
-		Polestar.RunCommand("arcade")
+		HopHopQuest.RunCommand("jewels")
+		HopHopQuest.RunCommand("arcade")
 		local lines = {}
 		for _, s in ipairs(chat()) do if s:find("keyboard and mouse", 1, true) then lines[#lines + 1] = s end end
-		emit({ lines = lines, active = Polestar.Arcade.Active() or false, loaded = C_AddOns.IsAddOnLoaded("Polestar_Arcade") })`);
+		emit({ lines = lines, active = HopHopQuest.Arcade.Active() or false, loaded = C_AddOns.IsAddOnLoaded("HopHopQuest_Arcade") })`);
 	assert.deepEqual(out.lines.map((s) => s.replace(/^.*?(Sky Jewels|Freedoom Arcade)/, '$1')), [
 		"Sky Jewels needs the keyboard and mouse. With the game's gamepad interface on, Tetris is the game that plays.",
 		"Freedoom Arcade needs the keyboard and mouse. With the game's gamepad interface on, Tetris is the game that plays.",
@@ -167,7 +167,7 @@ test('the Flight arcade settings show with the gamepad interface, a search finds
 		run(
 			`
 		UI.LoadOptions()
-		local O = Polestar.UI.Options
+		local O = HopHopQuest.UI.Options
 		local control
 		for _, p in ipairs(O.Kit.pages) do
 			for _, t in ipairs(p.tabs) do
@@ -185,7 +185,7 @@ test('the Flight arcade settings show with the gamepad interface, a search finds
 				for _, c in ipairs(g.controls) do if rawget(c, "key") == "arcade.game" then found[q] = true end end
 			end
 		end
-		emit({ shown = control.needs(), values = values, picker = control.get(), saved = Polestar.Get("arcade.game"), found = found, help = control.help })`,
+		emit({ shown = control.needs(), values = values, picker = control.get(), saved = HopHopQuest.Get("arcade.game"), found = found, help = control.help })`,
 			{ gamepad, saved },
 		)[0];
 	const pad = settings(true, SKY_JEWELS);

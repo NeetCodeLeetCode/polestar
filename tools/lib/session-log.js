@@ -1,6 +1,6 @@
 'use strict';
-// Reads the session log's saved file (WTF/Account/<account>/SavedVariables/Polestar_SessionLog.lua, written by
-// addon/Polestar_SessionLog) into plain data, and turns a session into text the routing report's reader reads
+// Reads the session log's saved file (WTF/Account/<account>/SavedVariables/HopHopQuest_SessionLog.lua, written by
+// addon/HopHopQuest_SessionLog) into plain data, and turns a session into text the routing report's reader reads
 // (tools/lib/routing-report.js), so the scorecard scores a whole session and not the last 16 arrow changes.
 //
 //   const { readSessions, sessionReport, timelineText, parseSavedVariables } = require('./session-log');
@@ -176,7 +176,7 @@ function parseSavedVariables(input) {
 // ---------------------------------------------------------------- sessions
 
 function isSessionLog(text) {
-	return /(^|\n)\s*PolestarSessionLogDB\s*=/.test(String(text).slice(0, 4096));
+	return /(^|\n)\s*HopHopQuestSessionLogDB\s*=/.test(String(text).slice(0, 4096));
 }
 
 const asList = (v) => (Array.isArray(v) ? v : v && typeof v === 'object' ? Object.keys(v).filter((k) => /^\d+$/.test(k)).sort((a, b) => a - b).map((k) => v[k]) : []);
@@ -187,7 +187,7 @@ function readEvent(line) {
 }
 
 function readSessions(text) {
-	const db = parseSavedVariables(text).PolestarSessionLogDB;
+	const db = parseSavedVariables(text).HopHopQuestSessionLogDB;
 	if (!db || typeof db !== 'object') return [];
 	return asList(db.sessions).map((s) => ({
 		started: s.started || null,
@@ -257,7 +257,7 @@ function sessionReport(session) {
 
 function timelineText(session) {
 	const head = [
-		`Session ${session.started ? new Date(session.started * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : '(no start time)'} · build ${session.build} · Polestar ${session.version || '?'} · ${session.who || '?'} · level ${session.level || '?'}`,
+		`Session ${session.started ? new Date(session.started * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : '(no start time)'} · build ${session.build} · HopHopQuest ${session.version || '?'} · ${session.who || '?'} · level ${session.level || '?'}`,
 		`${session.events.length} timeline lines, ${session.snapshots.length} routing reports${session.dropped.events || session.dropped.snapshots ? ` (dropped for size: ${session.dropped.events} lines, ${session.dropped.snapshots} reports)` : ''}`,
 		'',
 	];

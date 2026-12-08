@@ -69,7 +69,7 @@ test('a name no flight point has warns and keeps the name alone', () => {
 	const text = guideText(['step One', '  when !taxi "Ironforgee"', '  accept 783']);
 	const r = compile(text, DATA);
 	const line = lineOf(text, 'when !taxi "Ironforgee"');
-	assert.deepEqual(r.warnings.filter((w) => w.includes('no flight point has that name')), [`test.guide:${line}: taxi "Ironforgee": no flight point has that name, so Polestar never counts its flight path as known`]);
+	assert.deepEqual(r.warnings.filter((w) => w.includes('no flight point has that name')), [`test.guide:${line}: taxi "Ironforgee": no flight point has that name, so HopHopQuest never counts its flight path as known`]);
 	assert.ok(r.text.includes('did you mean "Ironforge"?'), r.text);
 	assert.deepEqual(whens(r), [[{ k: 'taxi', neg: true, name: 'Ironforgee' }]]);
 });

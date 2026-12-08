@@ -60,7 +60,7 @@ test('`when equipped <item>` and `when indoors`', () => {
 	assert.deepEqual(compile(unknown).warnings.filter((w) => w.includes('item 999999')), [`test.guide:${lineOf(unknown, 'when equipped 999999')}: item 999999 is not in data (new Forever content?)`]);
 });
 
-test('format 11: a guide with either goal or either predicate, read by Polestar 0.4.1 and later', () => {
+test('format 11: a guide with either goal or either predicate, read by HopHopQuest 0.4.1 and later', () => {
 	assert.equal(DEPOSIT_EQUIP_FORMAT, 11);
 	assert.equal(NEEDS[DEPOSIT_EQUIP_FORMAT], '0.4.1');
 	const step = (extra) => [{ steps: [{ goals: [{ t: 'accept', quest: 1 }], ...extra }] }];

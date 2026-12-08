@@ -1,8 +1,8 @@
-# polestar-ingest
+# hophopquest-ingest
 
-The server side of Polestar's recording program. Polestar Client registers
+The server side of HopHopQuest's recording program. Polestar Client registers
 with it for a token, then sends it the Recorder's chunks; it checks every
-chunk with the recording library (`rust/crates/polestar-recording`), stores
+chunk with the recording library (`rust/crates/hophopquest-recording`), stores
 it, and serves the totals, each contributor's own view and deletion, the
 maintainer export that `forge record pull` reads, and moderation. What is
 recorded and the API itself are specified in
@@ -234,7 +234,7 @@ services/ingest/deploy.sh <ssh-target> [remote-dir] [git-ref]
 ```
 
 This sends the committed `services/ingest` and
-`rust/crates/polestar-recording` to `remote-dir` (default `polestar-ingest`
+`rust/crates/hophopquest-recording` to `remote-dir` (default `hophopquest-ingest`
 in the ssh user's home) and runs `docker compose up -d --build` there. The
 host needs `remote-dir/.env` (chmod 600) first:
 
@@ -250,17 +250,17 @@ COMPOSE_PROFILES=tunnel
 cohorts from then on (contributors keep the cohort they have); tokens stay
 valid.
 
-The container (Compose project `polestar-ingest`) runs read-only as a
+The container (Compose project `hophopquest-ingest`) runs read-only as a
 non-root user (uid 65532) with a 512 MiB memory cap and no swap beyond it,
 at most 64 processes, and keeps its database in the named volume
-`polestar-ingest_data`. Its healthcheck is the binary itself
-(`polestar-ingest healthcheck`). The tunnel runs as uid 65533, with 128 MiB
+`hophopquest-ingest_data`. Its healthcheck is the binary itself
+(`hophopquest-ingest healthcheck`). The tunnel runs as uid 65533, with 128 MiB
 and at most 32 processes.
 
 The recording server's public hostname, `data.polestar.guide`, comes
 through the Cloudflare Tunnel (the `tunnel` service in `compose.yaml`). In
 Cloudflare Zero Trust create a tunnel, give it the public hostname
-`data.polestar.guide` → `http://polestar-ingest:8080`, and put its token in
+`data.polestar.guide` → `http://hophopquest-ingest:8080`, and put its token in
 `.env` as `TUNNEL_TOKEN`. The tunnel's metrics listen on its own loopback
 only (`--metrics 127.0.0.1:20241`). The images are pinned by digest
 (`Dockerfile`, `compose.yaml`); update them on purpose.
@@ -269,13 +269,13 @@ To try the server from the host without the tunnel, run a client on the
 project network and send the header Cloudflare would:
 
 ```sh
-docker run --rm --network polestar-ingest_default curlimages/curl \
-	-s -H 'CF-Connecting-IP: 192.0.2.1' http://polestar-ingest:8080/v1/stats
+docker run --rm --network hophopquest-ingest_default curlimages/curl \
+	-s -H 'CF-Connecting-IP: 192.0.2.1' http://hophopquest-ingest:8080/v1/stats
 ```
 
 ## Backups
 
-`polestar-ingest backup <path>` writes a consistent copy of the live
+`hophopquest-ingest backup <path>` writes a consistent copy of the live
 database (SQLite's online backup) to `<path>`, gzipped and mode 600, and
 keeps the newest 7 `ingest-*.sqlite.gz` in that folder. The copy leaves out
 `day_salt`, `registrations` and the instance id, and is compacted
@@ -287,7 +287,7 @@ nightly into the `/backup` mount (`INGEST_BACKUP_MOUNT`), fetches it with
 `BACKUP_PASSPHRASE_FILE`, required), uploads it with rclone when
 `BACKUP_REMOTE` is set (`rclone copyto`, a new object per night, never
 overwritten), and keeps 7 locally (`BACKUP_DIR`, default
-`~/backups/polestar`). The script deletes nothing remotely: the bucket
+`~/backups/hophopquest`). The script deletes nothing remotely: the bucket
 expires objects with a lifecycle rule (30 days) and an object lock (14 days)
 keeps them from being deleted or overwritten before, even with the
 uploader's key. The plain copy in the mount is
@@ -296,7 +296,7 @@ than `BACKUP_MIN_FREE_MB` (default 1024) free beyond the backup. Its
 settings go in the deploy folder's `.env`:
 
 ```sh
-INGEST_BACKUP_MOUNT=/home/<user>/backups/polestar/incoming
+INGEST_BACKUP_MOUNT=/home/<user>/backups/hophopquest/incoming
 BACKUP_PASSPHRASE_FILE=<path>     # required
 BACKUP_REMOTE=<remote:bucket/dir> # optional
 BACKUP_MIN_FREE_MB=1024           # optional
@@ -308,12 +308,12 @@ database at once, from the local backups 7 days later and from the remote
 ones 30 days later. Both are encrypted.
 
 The mount folder must be writable by the server's uid (65532) and nobody
-else, e.g. `mkdir -p ~/backups/polestar/incoming && chmod 700
-~/backups/polestar ~/backups/polestar/incoming && setfacl -m u:65532:rwx
-~/backups/polestar/incoming`. Cron:
+else, e.g. `mkdir -p ~/backups/hophopquest/incoming && chmod 700
+~/backups/hophopquest ~/backups/hophopquest/incoming && setfacl -m u:65532:rwx
+~/backups/hophopquest/incoming`. Cron:
 
 ```sh
-45 3 * * * $HOME/polestar-ingest/services/ingest/backup.sh >> $HOME/backups/polestar/backup.log 2>&1
+45 3 * * * $HOME/hophopquest-ingest/services/ingest/backup.sh >> $HOME/backups/hophopquest/backup.log 2>&1
 ```
 
 To restore: decrypt (`gpg -d`), `gunzip`, stop the container and put the

@@ -13,6 +13,6 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/data" "$out"
 cp "$here/input/data/items.json" "$here/../world/root/data/forever/npcs.json" "$here/../world/root/data/forever/objects.json" "$tmp/data/"
 cd "$out"
-node "$js/tools/polestar.js" profession build --offline --data "$tmp/data" --sources "$here/input/sources" --out professions.json \
+node "$js/tools/hophopquest.js" profession build --offline --data "$tmp/data" --sources "$here/input/sources" --out professions.json \
 	>report.txt 2>"$tmp/stderr"
 grep '^warning: ' "$tmp/stderr" >warnings.txt || true

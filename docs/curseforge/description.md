@@ -1,12 +1,12 @@
-![Polestar: leveling guides for World of Warcraft: Forever](https://raw.githubusercontent.com/fitzforge/polestar/next/docs/curseforge/media/banner.png)
+![HopHopQuest: leveling guides for World of Warcraft: Forever](https://raw.githubusercontent.com/fitzforge/polestar/next/docs/curseforge/media/banner.png)
 
 # Leveling guides for every race, 1 to 60.
 
-**Polestar is a free, open-source guide addon for World of Warcraft: Forever.** Routes planned from the game's own data, a guide window that ticks goals off as you play, and an arrow that walks the real paths between them.
+**HopHopQuest is a free, open-source guide addon for World of Warcraft: Forever.** Routes planned from the game's own data, a guide window that ticks goals off as you play, and an arrow that walks the real paths between them.
 
 ![The arrow leading a Tauren across Thunder Bluff's rises and bridges to Arch Druid Hamuul Runetotem: the yards count down, the arrow turns at each corner, says Arrived, the quest is handed in and the next step opens](https://raw.githubusercontent.com/fitzforge/polestar/next/docs/curseforge/media/arrow-walk.gif)
 
-**Get started:** install with the CurseForge app or the [Polestar Client](https://polestar.guide/client), restart the game completely, and type `/polestar guides` to pick your start.
+**Get started:** install with the CurseForge app or the [Polestar Client](https://polestar.guide/client), restart the game completely, and type `/hophopquest guides` to pick your start.
 
 ## A guide window that keeps up with you
 
@@ -18,7 +18,7 @@ Skip a quest with undo, look ahead without losing your place, keep up to six gui
 
 ## While you're here
 
-Nobody follows a route exactly, so Polestar watches what is around you. Kills, items and hand-ins from other steps show up while you are close, with how far away they are, and count as you do them.
+Nobody follows a route exactly, so HopHopQuest watches what is around you. Kills, items and hand-ins from other steps show up while you are close, with how far away they are, and count as you do them.
 
 ![Hillsbrad Fields: the farmer and farmhand kills count up on the step while Mountain Lion Blood, from another step, counts up under While you're here](https://raw.githubusercontent.com/fitzforge/polestar/next/docs/curseforge/media/while-here.gif)
 
@@ -68,11 +68,11 @@ Every dungeon's quests with who starts and ends them, their chains and rewards, 
 
 Givers, objectives and turn-ins on the world map and the minimap, the route drawn, and icons on the nameplates of mobs you still need.
 
-![The Barrens on the world map with Polestar's route and quest pins](https://raw.githubusercontent.com/fitzforge/polestar/next/docs/curseforge/media/worldmap.jpg)
+![The Barrens on the world map with HopHopQuest's route and quest pins](https://raw.githubusercontent.com/fitzforge/polestar/next/docs/curseforge/media/worldmap.jpg)
 
 ## A tidy quest log
 
-Quests the route will never hand in, and ones that no longer give XP, in one list with an Abandon button each. Open it from the guide window's menu or with `/polestar questlog`.
+Quests the route will never hand in, and ones that no longer give XP, in one list with an Abandon button each. Open it from the guide window's menu or with `/hophopquest questlog`.
 
 ![Make room in your quest log: three quests not handed in on this route, each with Abandon](https://raw.githubusercontent.com/fitzforge/polestar/next/docs/curseforge/media/questlog.jpg)
 
@@ -84,8 +84,8 @@ Quests the route will never hand in, and ones that no longer give XP, in one lis
 | **Finished quests** | Handed in where the route passes their NPC; the rest are listed under Still to do, and the end of a guide says what carries on and what isn't part of your route. Nothing is abandoned unless you choose. |
 | **Target list** | The step's mobs with their portraits and what they drop; click one to target it and mark it. |
 | **Browse all steps** | Click the step number to see every step of the guide. |
-| **Hide it all** | One click on the minimap button hides everything Polestar shows; another brings it back. |
-| **Update notice** | At login, a card says when a newer Polestar is out and how to update. |
+| **Hide it all** | One click on the minimap button hides everything HopHopQuest shows; another brings it back. |
+| **Update notice** | At login, a card says when a newer HopHopQuest is out and how to update. |
 | **Play together** | See where friends are on the guide and who still needs what, share a quest someone is missing, and offer your step with Sync to my guide. |
 | **Class quests** | Spells, pets, totems, forms and class mounts for every class, with a heads-up when one opens at your level. |
 | **Rares** | Every rare and treasure by zone, with an alert when one shows up. |
@@ -95,31 +95,31 @@ Quests the route will never hand in, and ones that no longer give XP, in one lis
 | **Quest automation** | Accept and hand in guide quests and pick the best reward. Each helper is a switch you can turn off. |
 | **Your pace** | XP per hour, time to level, and whether you will reach the guide's next level on time; Boosted Rest and your sleeping bag too. |
 | **Characters** | Every character on your account at a glance. |
-| **Keybinds** | Bind Polestar's buttons in the game's Quick Keybind Mode. |
-| **Your look** | Polestar's looks, the game's own (WoW Forever, Blizzard, Classic) and nine skins that load only when you pick them, colour schemes, your own accent or class colour, and EllesmereUI's look when it is installed. |
+| **Keybinds** | Bind HopHopQuest's buttons in the game's Quick Keybind Mode. |
+| **Your look** | HopHopQuest's looks, the game's own (WoW Forever, Blizzard, Classic) and nine skins that load only when you pick them, colour schemes, your own accent or class colour, and EllesmereUI's look when it is installed. |
 | **Settings** | A settings window with a live preview on every look page, a search that understands questions, profiles to switch and share, and Install to set up each new character. |
 | **Your language** | English, German, French, Spanish (Spain and Latin America), Brazilian Portuguese, Russian, Korean and Chinese (Simplified and Traditional), with every NPC, place, item and quest named as your game names it. |
-| **Polestar Client** | For Windows, macOS and Linux: finds WoW: Forever, installs and updates Polestar, and installs community guides in one click. |
-| **Polestar Recorder** | Optional. Notes kill pace, drops and flight times, never character, realm or account names, so the routes are built on Forever's real numbers. Sent only with your consent. |
+| **Polestar Client** | For Windows, macOS and Linux: finds WoW: Forever, installs and updates HopHopQuest, and installs community guides in one click. |
+| **HopHopQuest Recorder** | Optional. Notes kill pace, drops and flight times, never character, realm or account names, so the routes are built on Forever's real numbers. Sent only with your consent. |
 
 ## Getting started
 
 1. **Install** with the CurseForge app or the [Polestar Client](https://polestar.guide/client), then restart the game completely.
-2. **Open the guide menu** with `/polestar guides` (Install opens on each new character to set Polestar up).
+2. **Open the guide menu** with `/hophopquest guides` (Install opens on each new character to set HopHopQuest up).
 3. **Pick your start** and follow the arrow. Goals tick off by themselves as you play.
 
-Installing by hand: unzip into `World of Warcraft/_forever_/Interface/AddOns/` so the Polestar folders sit directly inside it, and restart the game. Delete the old Polestar folders before an update.
+Installing by hand: unzip into `World of Warcraft/_forever_/Interface/AddOns/` so the HopHopQuest folders sit directly inside it, and restart the game. Delete the old HopHopQuest folders before an update.
 
 ## FAQ
 
 **Which commands are there?**  
-`/polestar` shows the guide window, `/polestar guides` opens the guide menu, `/polestar options` holds every setting, `/polestar near vendor` points at the nearest vendor, and `/polestar help` lists the rest.
+`/hophopquest` shows the guide window, `/hophopquest guides` opens the guide menu, `/hophopquest options` holds every setting, `/hophopquest near vendor` points at the nearest vendor, and `/hophopquest help` lists the rest.
 
 **How do I close a guide tab?**  
 Click the × on the tab in the guide window. On the guide menu's Home, point at a card under Continue and click its ×.
 
 **A step is wrong. How do I report it?**  
-Click the bug button on the guide window (or type `/polestar report`), copy the report, and post it on the [Polestar Discord](https://discord.gg/vMbee6F2e9) or as a [GitHub issue](https://github.com/fitzforge/polestar/issues). Every report becomes a fix the next build keeps.
+Click the bug button on the guide window (or type `/hophopquest report`), copy the report, and post it on the [Polestar Discord](https://discord.gg/vMbee6F2e9) or as a [GitHub issue](https://github.com/fitzforge/polestar/issues). Every report becomes a fix the next build keeps.
 
 **How do recordings help, and how do I opt out?**  
 Recordings replace estimates with what really happens in Forever, so routes get faster and wrong steps get found. Sharing is on by default in the Polestar Client: turn it off there at any time, type `/psrec off`, or don't install the Recorder.
@@ -128,18 +128,18 @@ Recordings replace estimates with what really happens in Forever, so routes get 
 
 ## Links
 
-*   **Discord:** [Polestar | Leveling Guides](https://discord.gg/vMbee6F2e9)
+*   **Discord:** [HopHopQuest | Leveling Guides](https://discord.gg/vMbee6F2e9)
 *   **Website:** [polestar.guide](https://polestar.guide)
 *   **Source code:** [github.com/fitzforge/polestar](https://github.com/fitzforge/polestar)
 *   **Changelog:** [what changed in each version](https://github.com/fitzforge/polestar/blob/main/CHANGELOG.md)
 *   **Write your own guides:** [community guides explained](https://github.com/fitzforge/polestar/blob/main/docs/GUIDE_PACKS.md)
 
-## Support Polestar
+## Support HopHopQuest
 
-Polestar is free and stays free, with no ads and nothing locked. If it saves you some hours on the way to 60, you can [buy me a coffee on Ko-fi](https://ko-fi.com/0xfitz). Reports, guides and translations help just as much.
+HopHopQuest is free and stays free, with no ads and nothing locked. If it saves you some hours on the way to 60, you can [buy me a coffee on Ko-fi](https://ko-fi.com/0xfitz). Reports, guides and translations help just as much.
 
 ## Licence and credits
 
-Free and open source under the [GNU GPL, version 3](https://github.com/fitzforge/polestar/blob/main/LICENSE). The walking paths use Leffe's navigation maps and Polestar's own, with a router that started from Cillian Berragan's [Shortest Path Forever](https://github.com/cjber/shortest-path-forever), used with his kind permission. Every data source is credited with its licence in [THIRD_PARTY.md](https://github.com/fitzforge/polestar/blob/main/THIRD_PARTY.md). No game art ships with Polestar; the pictures show the game (© Blizzard Entertainment).
+Free and open source under the [GNU GPL, version 3](https://github.com/fitzforge/polestar/blob/main/LICENSE). The walking paths use Leffe's navigation maps and HopHopQuest's own, with a router that started from Cillian Berragan's [Shortest Path Forever](https://github.com/cjber/shortest-path-forever), used with his kind permission. Every data source is credited with its licence in [THIRD_PARTY.md](https://github.com/fitzforge/polestar/blob/main/THIRD_PARTY.md). No game art ships with HopHopQuest; the pictures show the game (© Blizzard Entertainment).
 
-_World of Warcraft is a trademark of Blizzard Entertainment. Polestar is a community project, not affiliated with or endorsed by Blizzard._
+_World of Warcraft is a trademark of Blizzard Entertainment. HopHopQuest is a community project, not affiliated with or endorsed by Blizzard._

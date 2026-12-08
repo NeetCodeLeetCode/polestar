@@ -1,6 +1,6 @@
 //! The release version: kept in package.json, in our guides' pack manifest (guides/pack.json: compile
-//! writes its version into Polestar_Guides.toc) and Polestar's own extra packs' (experimental/pack.json,
-//! into Polestar/Experimental/Pack.lua), and in the `## Version` line of every addon TOC.
+//! writes its version into HopHopQuest_Guides.toc) and HopHopQuest's own extra packs' (experimental/pack.json,
+//! into HopHopQuest/Experimental/Pack.lua), and in the `## Version` line of every addon TOC.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;

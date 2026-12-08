@@ -1,11 +1,11 @@
--- Sky Jewels by RikyZ90, a match-three game in Polestar's Arcade (Polestar_Arcade/games/skyjewels).
--- GPL-3.0-only, as Polestar: see CREDITS.md in this folder and LICENSE in the Polestar folder.
--- The window and its play; Maps/Arcade.lua opens it (the flight card, /polestar jewels, the guide
+-- Sky Jewels by RikyZ90, a match-three game in HopHopQuest's Arcade (HopHopQuest_Arcade/games/skyjewels).
+-- GPL-3.0-only, as HopHopQuest: see CREDITS.md in this folder and LICENSE in the HopHopQuest folder.
+-- The window and its play; Maps/Arcade.lua opens it (the flight card, /hophopquest jewels, the guide
 -- menu), puts it away before a landing and in a fight on a flight, and keeps one game open at a time.
 local ADDON, game = ...
-local ns = Polestar
+local ns = HopHopQuest
 local Board, L = game.SkyJewelsBoard, ns.L
-local SkyJewels = { title = L["Sky Jewels"], command = "/polestar jewels" }
+local SkyJewels = { title = L["Sky Jewels"], command = "/hophopquest jewels" }
 
 local CELL, SIDE, SIDEBAR_X = 46, 134, 354
 local media = "Interface\\AddOns\\" .. ADDON .. "\\games\\skyjewels\\Media\\"
@@ -259,7 +259,7 @@ end
 
 local function build()
 	local W, Theme = ns.Widgets, ns.Theme
-	local f = CreateFrame("Frame", "PolestarSkyJewels", ns.UIParent)
+	local f = CreateFrame("Frame", "HopHopQuestSkyJewels", ns.UIParent)
 	f:SetSize(504, 426)
 	f:SetPoint("CENTER", UIParent, "CENTER", 0, 30)
 	f:SetFrameStrata("DIALOG")
@@ -274,7 +274,7 @@ local function build()
 	f.ZoneArt:SetPoint("TOPLEFT", f, "TOPLEFT", 4, -4)
 	f.ZoneArt:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -4, 4)
 	f.ZoneArt:SetAlpha(0.32)
-	ns.CloseOnEscape("PolestarSkyJewels")
+	ns.CloseOnEscape("HopHopQuestSkyJewels")
 	f:SetScript("OnHide", function(self)
 		ns.UnregisterEvent("PLAYER_REGEN_DISABLED", onCombat)
 		motion = nil

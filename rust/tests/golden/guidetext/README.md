@@ -3,7 +3,7 @@
 References for `forge-judge/tests/guidetext_parity.rs`.
 
 - `<case>.json.gz`: the dumps that `forge-judge/tests/js/guidetext-dump.js` makes: guidetext.js `scoreTarget`'s result, its goals with the levels of its sim replay, and the sim view it read.
-  - `shipped-orc` (`polestar:Horde:Orc`) and `shipped-human` (`polestar:Alliance:Human`): the default chains of the guide slice (`../guide/slice`).
+  - `shipped-orc` (`hophopquest:Horde:Orc`) and `shipped-human` (`hophopquest:Alliance:Human`): the default chains of the guide slice (`../guide/slice`).
   - `dir-orc` (`file:<slice>/forever/horde/orc-troll:Horde:Orc`): a guide folder as the target, its guides in id order (the code path of a written v2 pack).
   - Inputs: the guide slice and the data slice (`../world/root/data/forever`, sources `../world/root/data/sources`). The sim dir is the golden slice worlds (`../world/expected`) with `../sim/params.json`. There is no consensus export (`simConsensus` is null), no walks and no walking grid.
   - File names are relative to the guide slice's parent (`slice/forever/...`).

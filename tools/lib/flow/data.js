@@ -17,14 +17,14 @@ const XP_TO_LEVEL = [0, 400, 900, 1400, 2100, 2800, 3600, 4500, 5400, 6500, 7600
 // Extra mobs on the way and drop-rate kills (calibrated against players' recordings).
 const KILL_XP_FACTOR = 1.6;
 
-// The guides and legs of an addon folder: every Polestar_Guides* part (the faction parts carry their races' files,
-// Guides_<race>.lua and Legs_<race>.lua, since 0.4.3) and Polestar/Experimental (the route choices' experimental
-// guides). Compiled guides call only Polestar.RegisterGuide, RegisterExperimental, RetireGuides, RegisterLegs,
+// The guides and legs of an addon folder: every HopHopQuest_Guides* part (the faction parts carry their races' files,
+// Guides_<race>.lua and Legs_<race>.lua, since 0.4.3) and HopHopQuest/Experimental (the route choices' experimental
+// guides). Compiled guides call only HopHopQuest.RegisterGuide, RegisterExperimental, RetireGuides, RegisterLegs,
 // IsPlayerRace (every race's files are read here) and DeferGuides (the experimental guides, run at once); the
 // rest are no-ops here.
 const LOADER = `
 __guides, __legs = {}, {}
-Polestar = setmetatable({
+HopHopQuest = setmetatable({
   RegisterGuide = function(g) __guides[#__guides + 1] = g end,
   RegisterLegs = function(_, _, list)
     for id, steps in pairs(list) do
@@ -41,9 +41,9 @@ function compiledFiles(addon) {
 	const files = [];
 	const lua = (dir) => fs.readdirSync(dir).filter((f) => /^(Guides|Legs)(_\w+)?\.lua$/.test(f)).sort().map((f) => path.join(dir, f));
 	for (const d of fs.readdirSync(addon).sort()) {
-		if (d.startsWith('Polestar_Guides')) files.push(...lua(path.join(addon, d)));
+		if (d.startsWith('HopHopQuest_Guides')) files.push(...lua(path.join(addon, d)));
 	}
-	const experimental = path.join(addon, 'Polestar', 'Experimental');
+	const experimental = path.join(addon, 'HopHopQuest', 'Experimental');
 	if (fs.existsSync(experimental)) files.push(...lua(experimental));
 	return files;
 }
@@ -51,7 +51,7 @@ function compiledFiles(addon) {
 // { guides: [...], legs: { guideId: { step: legString } } }
 function loadCompiled(addon) {
 	const files = compiledFiles(addon);
-	if (!files.some((f) => f.endsWith('Guides.lua'))) throw new Error(`no compiled guides under ${addon}: run forge guide compile --out ${path.join(addon, 'Polestar_Guides')}`);
+	if (!files.some((f) => f.endsWith('Guides.lua'))) throw new Error(`no compiled guides under ${addon}: run forge guide compile --out ${path.join(addon, 'HopHopQuest_Guides')}`);
 	const r = luaToJson({ files, prelude: LOADER, expr: 'return { guides = __guides, legs = __legs }', timeout: 600000 });
 	return { guides: Array.isArray(r.guides) ? r.guides : [], legs: r.legs && !Array.isArray(r.legs) ? r.legs : {} };
 }

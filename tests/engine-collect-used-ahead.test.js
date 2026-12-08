@@ -57,7 +57,7 @@ test('the gather ends with the first use of its item: a later use for another qu
 
 // Own.usedQuestDone (the item a quest becomes, QuestDB.UsesOnly) reads the next step the same way. The quest
 // database is stubbed: it says quest 654 uses item 9439 without asking for it.
-const STUB = `Polestar.QuestDB = {
+const STUB = `HopHopQuest.QuestDB = {
 		IsLoaded = function() return true end,
 		UsesOnly = function(q, i) return q == 654 and i == 9439 end,
 		Asks = function() return false end,

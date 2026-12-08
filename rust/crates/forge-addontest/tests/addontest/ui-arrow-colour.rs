@@ -1,4 +1,4 @@
-//! The colour of the arrow follows what it is on (addon/Polestar/Core/Course/Colour.lua, Nav.OnLine and Nav.LiveRGB;
+//! The colour of the arrow follows what it is on (addon/HopHopQuest/Core/Course/Colour.lua, Nav.OnLine and Nav.LiveRGB;
 //! switches fork.onTheWayToast and fork.onTheWayList). One rule says whether the arrow leads to an On the way line, taken
 //! by the arrow or clicked as a row, and the arrow, the map's dotted lines and the list's stripe all ask it.
 //!
@@ -12,25 +12,25 @@ use super::ui_on_the_way::{run_real, LIST_ON};
 use serde_json::{json, Value};
 
 const HELPERS: &str = r#"
-local T, N, A = Polestar.Theme, Polestar.Nav, Polestar.Nav.arrow
+local T, N, A = HopHopQuest.Theme, HopHopQuest.Nav, HopHopQuest.Nav.arrow
 local function same(a, b) return math.abs(a[1] - b[1]) < 0.02 and math.abs(a[2] - b[2]) < 0.02 and math.abs(a[3] - b[3]) < 0.02 end
 local pink = { T.Color("detour") }
 -- The arrow's body as drawn (its own texture, not what Nav.RGB says).
 local function drawn() local t = A.sheet:IsShown() and A.sheet or A.body; local r, g, b = t:GetVertexColor(); return { r, g, b } end
 function isPink() return same(drawn(), pink) end
-function walkPink() return same({ Polestar.RouteLines.WalkColor() }, pink) end
+function walkPink() return same({ HopHopQuest.RouteLines.WalkColor() }, pink) end
 -- Whether row i of the guide window's list wears the pink stripe.
 function stripe(i)
-	local here = Polestar.UI.GuideFrame.here
+	local here = HopHopQuest.UI.GuideFrame.here
 	local r = here.Rows[i or 1]
 	return here:IsShown() and r ~= nil and r:IsShown() and r.psWayStripe ~= nil and r.psWayStripe:IsShown() or false
 end
 -- The classes the surfaces heard, in order.
 classes = {}
-Polestar.On("COURSE_COLOUR_CHANGED", function(class) classes[#classes + 1] = class end)
+HopHopQuest.On("COURSE_COLOUR_CHANGED", function(class) classes[#classes + 1] = class end)
 function snap(label)
 	return { at = label, yards = N.GetDistance() and math.floor(N.GetDistance() + 0.5) or false, from = E.RoutingState().arrowFrom,
-		pink = isPink(), walk = walkPink(), stripe = stripe(1), owner = Polestar.Course.Owner() }
+		pink = isPink(), walk = walkPink(), stripe = stripe(1), owner = HopHopQuest.Course.Owner() }
 end
 "#;
 
@@ -105,8 +105,8 @@ fn a_clicked_on_the_way_row_is_pink_and_a_click_on_the_guides_goal_is_not() {
 	for list in [true, false] {
 		let out = run(&format!(
 			r#"
-		Polestar.Set("behavior.whileHereAim", false); stub.advance(0.6)
-		Polestar.Set("fork.onTheWayList", {list}); stub.advance(0.6)
+		HopHopQuest.Set("behavior.whileHereAim", false); stub.advance(0.6)
+		HopHopQuest.Set("fork.onTheWayList", {list}); stub.advance(0.6)
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
 		emit(snap("nothing taken"))
 		E.AimWhileHere(1); stub.advance(1.2)
@@ -127,7 +127,7 @@ fn a_clicked_on_the_way_row_is_pink_and_a_click_on_the_guides_goal_is_not() {
 #[test]
 fn with_both_switches_off_the_arrow_never_wears_the_pink() {
 	let out = run(r#"
-		Polestar.Set("fork.onTheWayToast", false); Polestar.Set("fork.onTheWayList", false); stub.advance(0.6)
+		HopHopQuest.Set("fork.onTheWayToast", false); HopHopQuest.Set("fork.onTheWayList", false); stub.advance(0.6)
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
 		emit(snap("line"))"#);
 	assert_eq!((out[0]["from"].as_str(), out[0]["pink"].as_bool(), out[0]["walk"].as_bool()), (Some("auto"), Some(false), Some(false)), "{out:?}");
@@ -137,9 +137,9 @@ fn with_both_switches_off_the_arrow_never_wears_the_pink() {
 #[test]
 fn a_walk_colour_of_the_players_own_stays_on_the_walk_line() {
 	let out = run(r#"
-		Polestar.Set("nav.walkColor", { 0.1, 0.8, 0.8 }); stub.advance(0.6)
+		HopHopQuest.Set("nav.walkColor", { 0.1, 0.8, 0.8 }); stub.advance(0.6)
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
-		local r, g, b = Polestar.RouteLines.WalkColor()
+		local r, g, b = HopHopQuest.RouteLines.WalkColor()
 		emit({ pink = isPink(), walkOwn = same({ r, g, b }, { 0.1, 0.8, 0.8 }) })"#);
 	assert_eq!(out[0], json!({ "pink": true, "walkOwn": true }), "{out:?}");
 }
@@ -150,7 +150,7 @@ fn a_walk_colour_of_the_players_own_stays_on_the_walk_line() {
 #[test]
 fn a_clicked_row_is_not_pink_while_dead_or_on_a_flight() {
 	let out = run(r#"
-		Polestar.Set("behavior.whileHereAim", false); stub.advance(0.6)
+		HopHopQuest.Set("behavior.whileHereAim", false); stub.advance(0.6)
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
 		E.AimWhileHere(1); stub.advance(1.2)
 		emit(snap("clicked row"))
@@ -177,16 +177,16 @@ fn the_note_under_the_arrow_says_clear_it_now_on_a_taken_line_and_only_if_passin
 	let out = run(r#"
 		local function note() return A.Note and A.Note() or false end
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
-		emit({ at = "took", owner = Polestar.Course.Owner(), note = note() })
+		emit({ at = "took", owner = HopHopQuest.Course.Owner(), note = note() })
 		N.Hold(1429, 47.6, 50, "Your corpse"); stub.advance(1.2)
-		emit({ at = "corpse run", owner = Polestar.Course.Owner(), note = note() })
+		emit({ at = "corpse run", owner = HopHopQuest.Course.Owner(), note = note() })
 		N.Unhold(); stub.advance(1.2)
-		emit({ at = "back", owner = Polestar.Course.Owner(), note = note() })
+		emit({ at = "back", owner = HopHopQuest.Course.Owner(), note = note() })
 		N.SetTarget(1429, 47.6, 55, "Waypoint"); stub.advance(1.2)
-		emit({ at = "point by hand", owner = Polestar.Course.Owner(), note = note() })
+		emit({ at = "point by hand", owner = HopHopQuest.Course.Owner(), note = note() })
 		N.ReleaseTarget(); stub.advance(1.2)
-		Polestar.Set("fork.onTheWayList", false); stub.advance(1.2)
-		emit({ at = "list off", owner = Polestar.Course.Owner(), note = note() })"#);
+		HopHopQuest.Set("fork.onTheWayList", false); stub.advance(1.2)
+		emit({ at = "list off", owner = HopHopQuest.Course.Owner(), note = note() })"#);
 	assert_eq!(out[0]["note"], "Clear it now", "{out:?}");
 	assert_eq!(out[1]["note"], false, "a corpse run has no note: {out:?}");
 	assert_eq!(out[2]["note"], "Clear it now", "{out:?}");
@@ -198,13 +198,13 @@ fn the_note_under_the_arrow_says_clear_it_now_on_a_taken_line_and_only_if_passin
 fn a_clicked_row_says_clear_it_now_and_the_guides_goal_says_only_if_passing_or_nothing() {
 	let out = run(r#"
 		local function note() return A.Note and A.Note() or false end
-		Polestar.Set("behavior.whileHereAim", false); stub.advance(0.6)
+		HopHopQuest.Set("behavior.whileHereAim", false); stub.advance(0.6)
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
-		emit({ at = "nothing taken", owner = Polestar.Course.Owner(), note = note(), pass = E.PassCount() })
+		emit({ at = "nothing taken", owner = HopHopQuest.Course.Owner(), note = note(), pass = E.PassCount() })
 		E.AimWhileHere(1); stub.advance(1.2)
-		emit({ at = "clicked row", owner = Polestar.Course.Owner(), note = note() })
+		emit({ at = "clicked row", owner = HopHopQuest.Course.Owner(), note = note() })
 		E.AimGoal(1, 1); stub.advance(1.2)
-		emit({ at = "clicked the goal", owner = Polestar.Course.Owner(), note = note(), pass = E.PassCount() })"#);
+		emit({ at = "clicked the goal", owner = HopHopQuest.Course.Owner(), note = note(), pass = E.PassCount() })"#);
 	assert_eq!(out[1]["note"], "Clear it now", "{out:?}");
 	assert_eq!(out[2]["owner"], "guide", "{out:?}");
 	assert_eq!(out[2]["pass"], 1, "the vermin stay in the list as work to do if passing: {out:?}");
@@ -221,14 +221,14 @@ fn the_now_row_goes_on_to_the_guides_goal_and_the_heading_names_none_while_the_a
 		at(47.6, 62); at(47.6, 62); stub.advance(0.5)
 		local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 		local function lead()
-			for _, r in ipairs(Polestar.UI.GuideFrame.here.Rows) do
+			for _, r in ipairs(HopHopQuest.UI.GuideFrame.here.Rows) do
 				if r:IsShown() and r.psView and r.psView.wayLead then return plain(r.Sub:GetText()) end
 			end
 			return false
 		end
-		emit({ at = "arrow on the line", owner = Polestar.Course.Owner(), to = E.WayTo() or false, next = E.WayNext() or false, lead = lead() })
+		emit({ at = "arrow on the line", owner = HopHopQuest.Course.Owner(), to = E.WayTo() or false, next = E.WayNext() or false, lead = lead() })
 		E.AimGoal(1, 1); stub.advance(1.2)
-		emit({ at = "arrow on the goal", owner = Polestar.Course.Owner(), to = E.WayTo() or false, next = E.WayNext() or false })"#);
+		emit({ at = "arrow on the goal", owner = HopHopQuest.Course.Owner(), to = E.WayTo() or false, next = E.WayNext() or false })"#);
 	assert_eq!(out[0]["owner"], "took", "{out:?}");
 	assert_eq!(out[0]["to"], false, "the heading names no goal while the arrow is on the line: {out:?}");
 	let next = out[0]["next"].as_str().expect("a goal to go on to");

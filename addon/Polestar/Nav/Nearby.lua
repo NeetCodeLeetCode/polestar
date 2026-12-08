@@ -3,12 +3,12 @@
 --
 -- Adapted from Shortest Path Forever by Cillian Berragan (GPL-3.0-or-later,
 -- used with permission): UI/Nearby.lua (the services, the tracking-menu
--- entry and the command), here on Polestar's own data.
--- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-10-15.
+-- entry and the command), here on HopHopQuest's own data.
+-- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for HopHopQuest, 2026-10-15.
 --
---   /polestar near <kind> [profession]   kinds: trainer, class, riding, repair, reagents, vendor,
+--   /hophopquest near <kind> [profession]   kinds: trainer, class, riding, repair, reagents, vendor,
 --                                        innkeeper, bank, mailbox, auction, flight, stable, transmog;
---                                        `/polestar near mining` = trainer mining
+--                                        `/hophopquest near mining` = trainer mining
 --   Nearby.Find(kind, line) -> place, seconds, rank | nil, reason, rank
 --       reason "kind" | "combat" | "none" | "rank" (no trainer on the player's side teaches the
 --       profession's next rank and accepts their skill) | a Codex failure: "missing" (not installed,
@@ -24,7 +24,7 @@
 --   place = { id, name, map, x, y, f, z? }   z: the class trainer's height (Core/ClassTrainers.lua);
 --           the Codex's places carry none
 --
--- Data: the Codex's NPC roles (Polestar_Codex, loaded on demand, never in
+-- Data: the Codex's NPC roles (HopHopQuest_Codex, loaded on demand, never in
 -- combat), faction-filtered, outside instances; profession trainers by skill
 -- line ("trainer:<line>"); reagent vendors from QoL.data.reagentVendors (qol
 -- build); the class trainer from Engine.NearestClassTrainer, which ranks the
@@ -595,21 +595,21 @@ function Nearby.Go(key, line)
 	if not place then
 		local why = seconds
 		if why == "kind" then
-			ns.Print(L["Usage: /polestar near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding")
+			ns.Print(L["Usage: /hophopquest near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding")
 		elseif why == "combat" then
 			ns.Print(L["Nearby services can be looked up after combat."])
 		elseif why == "missing" then
-			ns.Print(L["Nearby services need the Polestar Codex addon, which is not installed: install every folder of the Polestar zip."])
+			ns.Print(L["Nearby services need the HopHopQuest Codex addon, which is not installed: install every folder of the HopHopQuest zip."])
 		elseif why == "disabled" then
-			ns.Print(L["Nearby services need the Polestar Codex addon: turn it on in the AddOns list."])
+			ns.Print(L["Nearby services need the HopHopQuest Codex addon: turn it on in the AddOns list."])
 		elseif why == "empty" then
-			ns.Print(L["Nearby services could not read the Polestar Codex: reinstall Polestar."])
+			ns.Print(L["Nearby services could not read the HopHopQuest Codex: reinstall HopHopQuest."])
 		elseif why == "rank" then
 			ns.Print(format(L["No %s for your side."], lower(kindLabel(key, line, rank))))
 		elseif why == "none" then
 			ns.Print(format(L["No %s known for your faction."], lower(kindLabel(key, line))))
 		else
-			ns.Print(format(L["Nearby services could not load the Polestar Codex (%s)."], tostring(why)))
+			ns.Print(format(L["Nearby services could not load the HopHopQuest Codex (%s)."], tostring(why)))
 		end
 		return false
 	end
@@ -653,12 +653,12 @@ function Nearby.Sellers(id, c)
 	return list
 end
 
--- "/polestar near <kind> [profession]"; a profession alone means its trainer.
+-- "/hophopquest near <kind> [profession]"; a profession alone means its trainer.
 function Nearby.Command(rest)
 	local text = lower((rest or ""):match("^%s*(.-)%s*$"))
 	local word, more = text:match("^(%S+)%s*(.-)$")
 	if not word then
-		ns.Print(L["Usage: /polestar near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding")
+		ns.Print(L["Usage: /hophopquest near trainer [profession] | class | weapon | repair | reagents | vendor | food | general | arrows | bullets | ranged | innkeeper | bank | mailbox | auction | flight | stable"] .. " | transmog | riding")
 		return
 	end
 	local key = ALIAS[word] or word
@@ -686,7 +686,7 @@ end
 -- Menus
 ---------------------------------------------------------------------------
 
--- Not while Polestar is hidden: no entry of Polestar's in the game's menus.
+-- Not while HopHopQuest is hidden: no entry of HopHopQuest's in the game's menus.
 local function addMenu(_, root)
 	if ns.Hidden() or not ns.Get("nav.nearbyMenu") then return end
 	local sub = root:CreateButton(L["Nearby services"])
@@ -762,7 +762,7 @@ function Nearby.MenuItems()
 end
 
 -- Not with the gamepad interface (ns.GamepadUI): the game's menus join its
--- focus as they open, and an entry of Polestar's runs in that flow.
+-- focus as they open, and an entry of HopHopQuest's runs in that flow.
 ns.OnLogin(function()
 	if ns.GamepadUI() or not (Menu and Menu.ModifyMenu) then return end
 	Menu.ModifyMenu("MENU_WORLD_MAP_TRACKING", addMenu)

@@ -1,6 +1,6 @@
-//! `polestar-ingest`             serve (configuration from the environment, see README.md)
-//! `polestar-ingest healthcheck` exit 0 when the local server answers `/healthz` (for the container healthcheck)
-//! `polestar-ingest backup <path>` a gzipped online copy of the database (INGEST_DB) at `path`; keeps the newest 7
+//! `hophopquest-ingest`             serve (configuration from the environment, see README.md)
+//! `hophopquest-ingest healthcheck` exit 0 when the local server answers `/healthz` (for the container healthcheck)
+//! `hophopquest-ingest backup <path>` a gzipped online copy of the database (INGEST_DB) at `path`; keeps the newest 7
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
@@ -9,8 +9,8 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
-use polestar_ingest::db::Db;
-use polestar_ingest::{router, AppState, Config};
+use hophopquest_ingest::db::Db;
+use hophopquest_ingest::{router, AppState, Config};
 use tracing_subscriber::EnvFilter;
 
 fn env(name: &str) -> Option<String> {
@@ -52,7 +52,7 @@ fn config() -> Result<(Config, PathBuf, SocketAddr), String> {
 	}
 	let pow_bits = match env("INGEST_POW_BITS") {
 		Some(v) => v.trim().parse().ok().filter(|b| (1..=40).contains(b)).ok_or_else(|| format!("INGEST_POW_BITS {v:?}: expected 1..=40"))?,
-		None => polestar_recording::api::POW_BITS,
+		None => hophopquest_recording::api::POW_BITS,
 	};
 	let allow_direct = env("INGEST_ALLOW_DIRECT").as_deref() == Some("1");
 	let number = |name: &str, default: u64| -> Result<u64, String> {
@@ -61,9 +61,9 @@ fn config() -> Result<(Config, PathBuf, SocketAddr), String> {
 			None => Ok(default),
 		}
 	};
-	let max_db_bytes = number("INGEST_MAX_DB_MB", polestar_ingest::MAX_DB_BYTES >> 20)?.saturating_mul(1 << 20);
-	let min_free_bytes = number("INGEST_MIN_FREE_GB", polestar_ingest::MIN_FREE_BYTES >> 30)?.saturating_mul(1 << 30);
-	let retain_days = i64::try_from(number("INGEST_RETAIN_DAYS", polestar_ingest::RETAIN_DAYS as u64)?).map_err(|e| e.to_string())?;
+	let max_db_bytes = number("INGEST_MAX_DB_MB", hophopquest_ingest::MAX_DB_BYTES >> 20)?.saturating_mul(1 << 20);
+	let min_free_bytes = number("INGEST_MIN_FREE_GB", hophopquest_ingest::MIN_FREE_BYTES >> 30)?.saturating_mul(1 << 30);
+	let retain_days = i64::try_from(number("INGEST_RETAIN_DAYS", hophopquest_ingest::RETAIN_DAYS as u64)?).map_err(|e| e.to_string())?;
 	let db = db_path();
 	let data_dir = db.parent().map(Path::to_path_buf);
 	Ok((Config { maintainer_key, min_build, secret, pow_bits, allow_direct, max_db_bytes, data_dir, min_free_bytes, retain_days }, db, addr()?))
@@ -73,9 +73,9 @@ fn db_path() -> PathBuf {
 	env("INGEST_DB").map_or_else(|| PathBuf::from("/data/ingest.sqlite"), PathBuf::from)
 }
 
-/// Runs [`AppState::maintain`] now and every [`polestar_ingest::MAINTENANCE_EVERY`].
+/// Runs [`AppState::maintain`] now and every [`hophopquest_ingest::MAINTENANCE_EVERY`].
 async fn maintenance(state: Arc<AppState>) {
-	let mut every = tokio::time::interval(polestar_ingest::MAINTENANCE_EVERY);
+	let mut every = tokio::time::interval(hophopquest_ingest::MAINTENANCE_EVERY);
 	loop {
 		every.tick().await;
 		let s = state.clone();
@@ -112,10 +112,10 @@ async fn main() -> ExitCode {
 	let args: Vec<String> = std::env::args().skip(1).collect();
 	if args.first().map(String::as_str) == Some("backup") {
 		let [_, dest] = args.as_slice() else {
-			eprintln!("usage: polestar-ingest backup <path>");
+			eprintln!("usage: hophopquest-ingest backup <path>");
 			return ExitCode::from(2);
 		};
-		return match polestar_ingest::backup::backup(&db_path(), Path::new(dest)) {
+		return match hophopquest_ingest::backup::backup(&db_path(), Path::new(dest)) {
 			Ok(size) => {
 				println!("{dest}: {size} bytes");
 				ExitCode::SUCCESS
@@ -139,14 +139,14 @@ async fn main() -> ExitCode {
 	let (config, db_path, addr) = match config() {
 		Ok(c) => c,
 		Err(e) => {
-			eprintln!("polestar-ingest: {e}");
+			eprintln!("hophopquest-ingest: {e}");
 			return ExitCode::FAILURE;
 		}
 	};
 	let db = match Db::open(&db_path) {
 		Ok(db) => db,
 		Err(e) => {
-			eprintln!("polestar-ingest: opening {}: {e}", db_path.display());
+			eprintln!("hophopquest-ingest: opening {}: {e}", db_path.display());
 			return ExitCode::FAILURE;
 		}
 	};
@@ -163,7 +163,7 @@ async fn main() -> ExitCode {
 	let listener = match tokio::net::TcpListener::bind(addr).await {
 		Ok(l) => l,
 		Err(e) => {
-			eprintln!("polestar-ingest: binding {addr}: {e}");
+			eprintln!("hophopquest-ingest: binding {addr}: {e}");
 			return ExitCode::FAILURE;
 		}
 	};
@@ -173,7 +173,7 @@ async fn main() -> ExitCode {
 		if allow_direct { "allowed" } else { "refused" }
 	);
 	if let Err(e) = axum::serve(listener, app).with_graceful_shutdown(shutdown()).await {
-		eprintln!("polestar-ingest: {e}");
+		eprintln!("hophopquest-ingest: {e}");
 		return ExitCode::FAILURE;
 	}
 	ExitCode::SUCCESS

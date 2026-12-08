@@ -11,7 +11,7 @@
 --
 -- A slot counts when the client says its item begins a quest that is not in
 -- the log (C_Container.GetContainerItemQuestInfo, QoL.Client.SlotStartsQuest)
--- or, without that, Polestar.QuestDB names the quests the item starts
+-- or, without that, HopHopQuest.QuestDB names the quests the item starts
 -- (QuestDB.StartedBy); and QuestDB.CheckAvailable says this character can
 -- take that quest now: faction, race, class, level, not done, not in the log,
 -- prerequisites done (a grey quest counts too). Race and class are only known

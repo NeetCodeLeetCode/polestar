@@ -1,5 +1,5 @@
 -- Theme/Looks/GameSkins.lua, the game's own skins (docs/ARCHITECTURE.md, "Skins"):
--- Polestar drawn in the client's art, the three looks EllesmereUI offers on
+-- HopHopQuest drawn in the client's art, the three looks EllesmereUI offers on
 -- the Forever client (only their visual spec is followed; nothing of that
 -- addon is used), composed the way the client's own templates compose them
 -- (SharedUIPanelTemplates, NineSliceLayouts and the Settings panel of the
@@ -20,11 +20,11 @@
 --               the cast bar's frame. Every backdrop is drawn piece by
 --               piece (Theme.KitEdge), as the client cuts its edge files.
 -- Every piece drawn here lives in frame.psSkin.kit, so Theme's clearSkin
--- hides it when another skin paints the frame. This file loads with Polestar,
+-- hides it when another skin paints the frame. This file loads with HopHopQuest,
 -- after Theme.lua (in its own load-on-demand folder before 0.4.3, #3507), and
 -- sets Theme.Kit and the Theme.Kit* calls.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Theme = ns.Theme
 local P = Theme.Paint
 
@@ -545,7 +545,7 @@ local function tooltip(f, key, host, r, g, b, a, br, bg, bb, pad)
 	edge(f, key .. "Edge", TOOLTIP_EDGE, 16, host, -pad, "BACKGROUND", -5, br or 1, bg or 1, bb or 1, 1)
 end
 
--- A panel standing inside another Polestar window (a card, a hint bar),
+-- A panel standing inside another HopHopQuest window (a card, a hint bar),
 -- not a menu or tooltip of its own on the screen (one marked psMenu is a
 -- menu wherever it hangs: the settings search's dropdown).
 local function embedded(f)

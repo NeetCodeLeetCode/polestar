@@ -1,4 +1,4 @@
--- Polestar.Dungeons, handing in a dungeon's quests after the run: the page's
+-- HopHopQuest.Dungeons, handing in a dungeon's quests after the run: the page's
 -- quests in the log, each routed to where it is turned in once its
 -- objectives are done, and the follow-ups those turn-ins open, taken from the
 -- same NPC or one close by. The guide is a Lookup planner kind ("handin",
@@ -176,7 +176,7 @@ end
 
 -- The client's quest-log lines of quest record `rec`'s objectives `objs`, as
 -- { [oi] = line }: the line labelled with the objective's words (its text, or
--- its item's, NPC's or object's name in the client's language: Polestar.Names)
+-- its item's, NPC's or object's name in the client's language: HopHopQuest.Names)
 -- first, else the one at the objective's place when free, else the first free
 -- one. The client need not list them in the Codex's order (#3703: Rot and
 -- Regret's open "Woodwyrd extinguished" line read as its vial's, done, by

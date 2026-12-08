@@ -80,7 +80,7 @@ local function cuesLine(add)
 end
 
 -- Quests a guide's accept offers that the Codex shuts (a prerequisite not handed in, the other side): the guide's word
--- stands for its own accept, a pick-up of Polestar's own is not offered (Engine Own.offerCheck).
+-- stands for its own accept, a pick-up of HopHopQuest's own is not offered (Engine Own.offerCheck).
 local function offerLine(add)
 	local E = ns.Engine
 	local list = E and E.OfferDisagreements and E.OfferDisagreements() or {}

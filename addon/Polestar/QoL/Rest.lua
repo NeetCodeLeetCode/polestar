@@ -5,9 +5,9 @@
 -- Party members' Boosted Rest comes through party sync ("2B|",
 -- Quests/Party.lua) and shows in the party panel.
 --
---   Polestar.QoL.Rest.Left() -> seconds left, true (on, no end given) or nil (off)
---   Polestar.QoL.Rest.BagLeft() -> nil (no bag), 0 (ready) or seconds
---   Polestar.QoL.Rest.Parts() -> { text, ... } for that line; empty while the
+--   HopHopQuest.QoL.Rest.Left() -> seconds left, true (on, no end given) or nil (off)
+--   HopHopQuest.QoL.Rest.BagLeft() -> nil (no bag), 0 (ready) or seconds
+--   HopHopQuest.QoL.Rest.Parts() -> { text, ... } for that line; empty while the
 --     setting is off or there is nothing to say. "Boosted Rest: off" only
 --     beside the bag, so it never makes the line appear by itself.
 --   message QOL_REST_UPDATED(changed): changed true when Boosted Rest starts,

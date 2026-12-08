@@ -47,13 +47,13 @@ function args(argv) {
 	return out;
 }
 
-// The Lua of one setting: "behavior.whileHereAim=true" -> Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)
+// The Lua of one setting: "behavior.whileHereAim=true" -> HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(0.6)
 function setLua(pair) {
 	const m = /^([\w.]+)=(.*)$/.exec(pair || '');
 	if (!m) throw new Error(`--set wants key=value, got "${pair}"`);
 	const v = m[2];
 	const lit = v === 'true' || v === 'false' || /^-?\d+(\.\d+)?$/.test(v) ? v : JSON.stringify(v);
-	return `Polestar.Set(${JSON.stringify(m[1])}, ${lit}); stub.advance(0.6)`;
+	return `HopHopQuest.Set(${JSON.stringify(m[1])}, ${lit}); stub.advance(0.6)`;
 }
 
 function play(o) {

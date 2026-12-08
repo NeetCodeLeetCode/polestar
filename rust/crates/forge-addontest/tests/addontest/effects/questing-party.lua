@@ -1,6 +1,6 @@
 -- env: world stub_party.lua
 -- The Questing page's Group settings (Quests/Party.lua, PartyChat.lua; UI/PartyLoot.lua) on the whole addon in a
--- party with Ana, who runs Polestar (party.rs, party-chat.rs, party-group.rs): a guide at its kobold step with Kobold
+-- party with Ana, who runs HopHopQuest (party.rs, party-chat.rs, party-group.rs): a guide at its kobold step with Kobold
 -- Camp Cleanup done for you and Ana at 3/10, Wolves Across the Border's livers done for you and Ana at 3/5; what
 -- goes to the party, what the guide window and the loot window say, and the party chat lines and filters.
 local w, p, P, E
@@ -27,20 +27,20 @@ local function finish()
 	return said
 end
 local version -- the build's own, while a check runs on a release's
--- What Ana's Polestar sends: her progress on both quests.
+-- What Ana's HopHopQuest sends: her progress on both quests.
 local function heard()
 	p.receive("Ana-TestRealm", "1|7:3/10;33:3/5")
 	stub.advance(1)
 end
-local MINE = "{rt1} Polestar: |cffffff00|Hquest:33:0|h[Wolves Across the Border]|h|r is ready to turn in"
+local MINE = "{rt1} HopHopQuest: |cffffff00|Hquest:33:0|h[Wolves Across the Border]|h|r is ready to turn in"
 local SHOW = { ["party.show"] = true }
 return {
 	setup = function()
-		w, p, P, E = stub.world, stub.party, Polestar.Party, Polestar.Engine
+		w, p, P, E = stub.world, stub.party, HopHopQuest.Party, HopHopQuest.Engine
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.moveTo(1429, 48.5, 42.5)
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/party", pack = "test", title = "Party", minLevel = 1, maxLevel = 10, steps = {
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/party", pack = "test", title = "Party", minLevel = 1, maxLevel = 10, steps = {
 			{ goals = { { t = "accept", quest = 783, title = "A Threat Within", npc = 823, npcName = "Deputy Willem", map = 1429, x = 48.2, y = 42.0 } } },
 			{ goals = {
 				{ t = "turnin", quest = 783, title = "A Threat Within", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 },
@@ -56,7 +56,7 @@ return {
 		w.accept(7, { { text = "Kobold Vermin slain: 0/10", required = 10 } }, "Kobold Camp Cleanup")
 		w.accept(33, { { text = "Goretusk Liver: 0/5", required = 5 } }, "Wolves Across the Border")
 		w.onQuest(18, { 8 })
-		Polestar.Engine.SetGuide("test/party")
+		HopHopQuest.Engine.SetGuide("test/party")
 		stub.advance(0.5)
 		p.join("Ana")
 		p.onQuest.Ana = { [7] = true, [33] = true }
@@ -99,7 +99,7 @@ return {
 			GetLootSlotLink = function() return LIVER end
 			stub.fire("LOOT_OPENED")
 			stub.advance(0.1)
-			local lines = Polestar.UI.PartyLoot.Lines()
+			local lines = HopHopQuest.UI.PartyLoot.Lines()
 			local out = table.concat(lines, " / ")
 			stub.fire("LOOT_CLOSED")
 			return out
@@ -109,7 +109,7 @@ return {
 		-- Looting an item that starts a quest (the database's word): said in party chat.
 		["party.chatLoot"] = function()
 			n = n + 1
-			local Q = Polestar.QuestDB
+			local Q = HopHopQuest.QuestDB
 			local startedBy = Q.StartedBy
 			Q.StartedBy = function(id) if id == 9000 + n then return { 7700 + n } end end
 			w.titles[7700 + n] = "The Dark Iron War " .. n
@@ -121,18 +121,18 @@ return {
 		end,
 		-- Your own line in the party chat frame, and Ana's.
 		["party.chatEcho"] = function() return p.show("CHAT_MSG_PARTY", MINE, "Testchar") or "dropped" end,
-		["party.chatHideOthers"] = function() return p.show("CHAT_MSG_PARTY", "{rt1} Polestar: x", "Ana-TestRealm") or "dropped" end,
+		["party.chatHideOthers"] = function() return p.show("CHAT_MSG_PARTY", "{rt1} HopHopQuest: x", "Ana-TestRealm") or "dropped" end,
 		-- A stranger of your faction targeted out of town, half a minute after the last one (ui-update.rs's meet), on
 		-- a release build (the test build's "0.1.0-test" is none, and only a release asks): the tagged whisper that
-		-- asks their Polestar's version.
+		-- asks their HopHopQuest's version.
 		-- Each read meets another stranger after half a minute, as the asks are paced (once: no reads over a profile
 		-- switch beside the runner's three).
 		["update.probe"] = { once = true, prepare = function()
-			version, Polestar.version = Polestar.version, "0.3.7"
-			Polestar.Update.Listen()
+			version, HopHopQuest.version = HopHopQuest.version, "0.3.7"
+			HopHopQuest.Update.Listen()
 		end, cleanup = function()
-			Polestar.version = version
-			Polestar.Update.Listen()
+			HopHopQuest.version = version
+			HopHopQuest.Update.Listen()
 		end, probe = function()
 			stub.advance(31)
 			n = n + 1

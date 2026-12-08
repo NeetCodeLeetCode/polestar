@@ -1,4 +1,4 @@
--- Korean (koKR): Polestar Recorder's interface strings.
+-- Korean (koKR): HopHopQuest Recorder's interface strings.
 -- Keys are the English strings exactly as the code writes them; a key
 -- missing here, or commented out, shows in English. Grouped by the file that
 -- first uses each key. docs/TRANSLATING.md explains the rest.
@@ -40,7 +40,7 @@ L["trail stopped after %d min: %s, %d points"] = "%d분 후 경로 기록 멈춤
 -- Panel.lua
 L["spot done: %s"] = "장소 완료: %s"
 L["Close"] = "닫기"
-L["Polestar Recorder"] = "Polestar 기록기"
+L["HopHopQuest Recorder"] = "HopHopQuest 기록기"
 L["Start recording"] = "기록 시작"
 L["Trail"] = "경로"
 L["Start trail"] = "경로 기록 시작"

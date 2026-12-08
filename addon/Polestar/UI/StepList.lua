@@ -87,8 +87,8 @@ local function build(parent)
 	-- its own frame as well, so the next Escape is not spent on a list nobody
 	-- sees, and comes back with the window (its OnShow draws it again).
 	-- Under the gamepad UI Escape does not reach it: the step number closes it.
-	_G.PolestarStepList = f
-	ns.CloseOnEscape("PolestarStepList")
+	_G.HopHopQuestStepList = f
+	ns.CloseOnEscape("HopHopQuestStepList")
 	f:SetScript("OnHide", function(self)
 		if SL.placing or not SL.wantShown then return end
 		if self:IsShown() then

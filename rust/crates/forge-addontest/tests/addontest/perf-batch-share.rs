@@ -22,9 +22,9 @@ use serde_json::{json, Value};
 
 const SCRIPT: &str = r#"
 stub.advance(1)
-C_AddOns.LoadAddOn("Polestar_Nav")
-local Path = Polestar_NavEngine
-C_AddOns.LoadAddOn("Polestar_Nav_Kalimdor")
+C_AddOns.LoadAddOn("HopHopQuest_Nav")
+local Path = HopHopQuest_NavEngine
+C_AddOns.LoadAddOn("HopHopQuest_Nav_Kalimdor")
 local OPTS = { profile = "Horde", style = "balanced", walkLevel = 60, waterWalking = false }
 -- Mourning's Rest: x = 6304.1 - 57.8 * 23.145, y = -922.7 - 26.8 * 34.73 (Mount Hyjal's frame through Summit of
 -- Eternity, 68.64, 44.11 at 5283.2, -3306.7, and Tainted Foothills, 55.1, 82.55 at 4393.5, -2836.4).
@@ -60,17 +60,17 @@ emit({ cap = Path.manyCap, batch = many(T), others = many(others), at = at })
 
 #[test]
 fn a_batch_whose_crossing_ends_no_walk_joins_still_prices_every_other_place_within_its_cap() {
-	if !addons_dir().join("Polestar_Nav_Kalimdor").is_dir() {
+	if !addons_dir().join("HopHopQuest_Nav_Kalimdor").is_dir() {
 		eprintln!("skipped: no continent parts (the walking maps are not Leffe's)");
 		return;
 	}
-	// Polestar loaded (its walking policy prices the player's walks), Polestar_Nav as the load-on-demand pack it is.
-	let files = dir_files(&addons_dir().join("Polestar_Nav")).unwrap_or_else(|e| panic!("{e}"));
+	// HopHopQuest loaded (its walking policy prices the player's walks), HopHopQuest_Nav as the load-on-demand pack it is.
+	let files = dir_files(&addons_dir().join("HopHopQuest_Nav")).unwrap_or_else(|e| panic!("{e}"));
 	let list: Vec<String> = files.iter().map(|f| lua_string(&f.to_string_lossy())).collect();
 	let out: Value = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua", "stub_encoding.lua"],
-		before: format!("stub.packs[\"Polestar_Nav\"] = {{ {} }}\n", list.join(", ")),
-		addons: vec![Addon::name("Polestar")],
+		before: format!("stub.packs[\"HopHopQuest_Nav\"] = {{ {} }}\n", list.join(", ")),
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: SCRIPT.to_string(),
 		..Default::default()

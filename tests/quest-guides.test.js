@@ -1,5 +1,5 @@
 'use strict';
-// Which guides use a quest (addon/Polestar/Quests/QuestGuides.lua,
+// Which guides use a quest (addon/HopHopQuest/Quests/QuestGuides.lua,
 // qol.questGuides): the guides for this character that pick a quest up,
 // work it or hand it in, by their first level; another race's guide left
 // out; the lines a tooltip gets. Against the real Core, Theme, Quests and UI.
@@ -10,22 +10,22 @@ const { runAddon } = require('./helpers/lua');
 const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'Quests/Quests.xml', 'UI/UI.xml'];
 
 const GUIDES = `
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({
 	id = "test/later", pack = "test", title = "Later Zone", minLevel = 30, maxLevel = 32,
 	steps = {
 		{ goals = { { t = "kill", target = "Kobold Vermin", npc = 6, quest = 100, oi = 1, count = 5 } } },
 		{ goals = { { t = "turnin", quest = 100, title = "Pre-quest" } } },
 	},
 })
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/early", pack = "test", title = "Early Zone", minLevel = 10, maxLevel = 12,
 	steps = {
 		{ goals = { { t = "accept", quest = 100, title = "Pre-quest" }, { t = "accept", quest = 200, title = "Other" } } },
 	},
 })
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/orc", pack = "test", title = "Orc Zone", minLevel = 1, maxLevel = 5, races = { "Orc" },
 	steps = { { goals = { { t = "accept", quest = 100, title = "Pre-quest" } } } },
 })
@@ -34,10 +34,10 @@ Polestar.RegisterGuide({
 function run(script) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
+		addons: [{ name: 'HopHopQuest', files: FILES }],
 		script: `${GUIDES}
 stub.login()
-local QG = Polestar.QuestGuides
+local QG = HopHopQuest.QuestGuides
 QG.BuildNow()
 ${script}`,
 	}).emitted[0];
@@ -56,7 +56,7 @@ emit({ rows = rows, none = #QG.For(999), other = #QG.For(200) })`);
 	assert.equal(out.other, 1);
 });
 
-test('AddLines: a "Polestar guides" heading and a line per guide, its levels and what it does', () => {
+test('AddLines: a "HopHopQuest guides" heading and a line per guide, its levels and what it does', () => {
 	const out = run(`GameTooltip:SetOwner(UIParent, "ANCHOR_RIGHT")
 GameTooltip:SetText("Pre-quest")
 local added = QG.AddLines(GameTooltip, 100)
@@ -71,14 +71,14 @@ emit({ added = added, lines = GameTooltip.lines, none = QG.AddLines(GameTooltip,
 });
 
 test('with the setting off, no lines', () => {
-	const out = run(`Polestar.Set("qol.questGuides", false)
+	const out = run(`HopHopQuest.Set("qol.questGuides", false)
 GameTooltip:SetOwner(UIParent, "ANCHOR_RIGHT")
 emit({ added = QG.AddLines(GameTooltip, 100) })`);
 	assert.equal(out.added, false);
 });
 
 test('an open guide comes first and is marked; the others follow unmarked', () => {
-	const out = run(`local E = Polestar.Engine
+	const out = run(`local E = HopHopQuest.Engine
 E.OpenTab("test/later", true)
 local tabs = E.GetTabs()
 for i = #tabs, 1, -1 do if tabs[i].guideId == "test/early" then E.CloseTab(i, true) end end
@@ -96,18 +96,18 @@ emit({ first = list[1].guide.id, open = list[1].open, second = list[2].guide.id,
 });
 
 test('labels: no levels twice when the title has them; the pack named when two packs share a title; same lines once', () => {
-	const out = run(`Polestar.RegisterPack({ addon = "Polestar_Other", id = "other", format = 1, title = "Other Pack", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide({ id = "test/el1", pack = "test", title = "6-11 Elwynn Forest", minLevel = 6, maxLevel = 11,
+	const out = run(`HopHopQuest.RegisterPack({ addon = "HopHopQuest_Other", id = "other", format = 1, title = "Other Pack", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide({ id = "test/el1", pack = "test", title = "6-11 Elwynn Forest", minLevel = 6, maxLevel = 11,
 	steps = { { goals = { { t = "accept", quest = 300, title = "Q" } } } } })
-Polestar.RegisterGuide({ id = "test/el2", pack = "test", title = "6-11 Elwynn Forest", minLevel = 6, maxLevel = 11,
+HopHopQuest.RegisterGuide({ id = "test/el2", pack = "test", title = "6-11 Elwynn Forest", minLevel = 6, maxLevel = 11,
 	steps = { { goals = { { t = "accept", quest = 300, title = "Q" } } } } })
-Polestar.RegisterGuide({ id = "other/el", pack = "other", title = "6-11 Elwynn Forest", minLevel = 6, maxLevel = 11,
+HopHopQuest.RegisterGuide({ id = "other/el", pack = "other", title = "6-11 Elwynn Forest", minLevel = 6, maxLevel = 11,
 	steps = { { goals = { { t = "turnin", quest = 300, title = "Q" } } } } })
-Polestar.Set("behavior.suggestFrom", "test")
+HopHopQuest.Set("behavior.suggestFrom", "test")
 QG.BuildNow()
 local labels = {}
 for _, e in ipairs(QG.Shown(QG.For(300))) do labels[#labels + 1] = e.label end
-emit({ labels = labels, plain = Polestar.UI.GuideLabel({ title = "Early Zone", minLevel = 10, maxLevel = 12 }) })`);
+emit({ labels = labels, plain = HopHopQuest.UI.GuideLabel({ title = "Early Zone", minLevel = 10, maxLevel = 12 }) })`);
 	assert.deepEqual(out.labels, ['6-11 Elwynn Forest · Test', '6-11 Elwynn Forest · Other Pack']);
 	assert.match(out.plain, /^Early Zone \(10.12\)$/);
 });
@@ -120,13 +120,13 @@ test('our guides: the index is the one reading every guide in full gives, and le
 		const [out] = runAddon({
 			stubs: ['stub_world.lua'],
 			before: `stub.world.faction, stub.world.race, stub.world.raceName = "${faction}", "${race}", "${race}"`,
-			addons: ['Polestar', 'Polestar_Guides'],
+			addons: ['HopHopQuest', 'HopHopQuest_Guides'],
 			login: true,
 			script: `
-local QG, G, C = Polestar.QuestGuides, Polestar.Guides, Polestar.Compat
+local QG, G, C = HopHopQuest.QuestGuides, HopHopQuest.Guides, HopHopQuest.Compat
 QG.BuildNow()
 local player = C.GetPlayerInfo()
-local tabs = Polestar.Engine.TabIds()
+local tabs = HopHopQuest.Engine.TabIds()
 local stray, want, got = {}, {}, {}
 for _, h in ipairs(G.List()) do
 	local def = G.Get(h.id)

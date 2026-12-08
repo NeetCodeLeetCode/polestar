@@ -75,7 +75,7 @@ end)
 
 -- behavior.skipGrey was off by default before 0.4.3: a setting at its
 -- default is never stored, so a profile saved before then that holds no
--- value had it off, and keeps it off (an account Polestar had seen, every
+-- value had it off, and keeps it off (an account HopHopQuest had seen, every
 -- stored profile, once). A fresh install starts on the new default, as does
 -- a profile made later. A profile string carries what its maker changed, so
 -- one from before 0.4.3 leaves this setting at today's default.
@@ -304,7 +304,7 @@ local function missingPre(goal)
 end
 
 -- Whether experimental offer `id` of guide `from` (Guides.ExperimentalOffer:
--- one of Polestar's experimental guides, offered by a route choice of ours)
+-- one of HopHopQuest's experimental guides, offered by a route choice of ours)
 -- is taken: the player chose it (CharState().routes) and its guide is in.
 -- Only then does the route go there by itself (routeNext, the catch-up, the
 -- hand-in plan, the chain's needs); until then the route is the same as
@@ -1247,7 +1247,7 @@ end
 Engine.DEATHSKIP_LEVEL = Own.DEATHSKIP_LEVEL
 function Engine.DeathskipsOn() return Own.deathskips() end -- the routing report says whether the setting is in force
 
--- `when upgrade`: Polestar's gear advice (Gear.IsUpgrade: wearable now and at
+-- `when upgrade`: HopHopQuest's gear advice (Gear.IsUpgrade: wearable now and at
 -- least the "minimum upgrade" better than what is worn) rates the item an
 -- upgrade. When it cannot judge (gear advice off, the item's stats or the
 -- spec's weights unknown) the item counts as one, so the step is shown and
@@ -1679,7 +1679,7 @@ function Own.failsForNow(step, taken)
 end
 
 -- A `next` option's `when` (from.nextWhen[id], format 4): whether it holds
--- now. Checked each time Polestar lists the options (routeOptions,
+-- now. Checked each time HopHopQuest lists the options (routeOptions,
 -- ChooseRoute, Engine.RouteOffered: Guides.OfferedBy, the guide menu), on
 -- the character as they are then: at the hand-off, that decides the route.
 function Own.optionHolds(from, id)
@@ -3342,7 +3342,7 @@ function Own.otherStart(g)
 	return c.v
 end
 
--- Such a guide the character has not reached: Polestar does not guide them
+-- Such a guide the character has not reached: HopHopQuest does not guide them
 -- there (Fitz, 2026-10-30). While none of it is played (Own.untouched) and
 -- the player is outside its zone, the guide window shows a notice instead of
 -- its live step (Engine.AwayStart) and the arrow points nowhere; arriving
@@ -3536,7 +3536,7 @@ Own.trainerTop = {} -- class trainer npc -> the highest level it teaches, below 
 -- Farm spots (`collect … nearest`): seconds to farm the items still missing
 -- there, and how many levels the spot's weakest mobs are above the player
 -- (2 or more: too high, the route rule "never send a solo player at mobs 2+
--- levels above them"; Polestar 0.4.4, #3661).
+-- levels above them"; HopHopQuest 0.4.4, #3661).
 Own.TOO_HIGH = 2
 -- Gathering areas (`area <zone> "<name>" …`, docs/GUIDE_FORMAT.md "Gathering
 -- areas": Mining, Herbalism, Skinning, Fishing's waters): candidates with `lap`
@@ -3545,7 +3545,7 @@ Own.TOO_HIGH = 2
 -- level safe there (the builder's rule: no creature that can reach it more
 -- than a level above the player, no elite by it). A goal whose candidates are
 -- areas ranks them as farm spots, and never takes one whose `lvl` is above the
--- character's level, whatever else is left (Polestar 0.4.4: a level 3 Tauren
+-- character's level, whatever else is left (HopHopQuest 0.4.4: a level 3 Tauren
 -- was sent on Mulgore's level 8 farming loop): with none at their level it has
 -- no place, and the window says from which level one is safe (Own.farmView
 -- `safeFrom`). An area candidate has `poly` (its outline).
@@ -3948,7 +3948,7 @@ end
 
 -- The NPC a goal is done with (the chosen candidate's, if any; the banker
 -- for a material taken from the bank, none from the mail: Own.materialPlace),
--- named in the client's language where Polestar.Names has it.
+-- named in the client's language where HopHopQuest.Names has it.
 local function npcOf(goal)
 	local held = (goal.t == "auction" or goal.gather) and Own.materialPlace(goal)
 	if held then return held.npc, held.npc and (ns.Names.Npc(held.npc) or held.name) or nil end
@@ -4031,7 +4031,7 @@ local Spots = {
 	points = setmetatable({}, { __mode = "k" }), -- spot list -> whether its spots are exact points (Spots.exact)
 }
 
--- Gathering areas (Polestar 0.4.4, Fitz: "areas, not circuits"). A starting area's own (`starter`) is offered up
+-- Gathering areas (HopHopQuest 0.4.4, Fitz: "areas, not circuits"). A starting area's own (`starter`) is offered up
 -- to its safe level plus STARTER_BAND (pickFor). An area on the player's own map comes first while it takes at
 -- most 1 + AREA_HOME times the best one's minutes. The player is in an area while the client says they are in its
 -- subzone (its `aid`: Fitz, 0.4.4, "the region IS the game's subzone"), or for open ground (`near`, or an area with
@@ -4102,7 +4102,7 @@ Own.FISH_SHORE, Own.CITY_TRIP, Own.CITY_TIER = 40, 600, 8
 -- leads to the one of the STAND_PLANNED nearest that the planner reaches first.
 Own.FISH_STAND, Own.STAND_PLANNED = 20, 4
 Own.CITY_WATERS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
--- Whether the trip to an area is safe for the character (Polestar 0.4.4: a level 3 Tauren on Red Cloud Mesa was
+-- Whether the trip to an area is safe for the character (HopHopQuest 0.4.4: a level 3 Tauren on Red Cloud Mesa was
 -- sent to Durotar's loop across the Barrens, 10.3k yd through creatures of 10-20): every zone the straight way
 -- from the player to the area's middle crosses (Nav's walking maps, Nav.danger.ZoneAt, every TRIP_STEP
 -- yards) other than the player's and the area's own starts at most TRIP_ABOVE levels above the character (its
@@ -5254,7 +5254,7 @@ local goalDone
 -- lists Murloc Streamrunners first, so `oi` alone read the other
 -- objective's count and ticked the other line. With more than one line: the
 -- line labelled with the goal's target (its NPC, item or object, in the
--- client's language where Polestar.Names has it) wins, else the line holding
+-- client's language where HopHopQuest.Names has it) wins, else the line holding
 -- that name with the least else in its label ("Murloc" never takes "Murloc
 -- Streamrunner slain"), the compiled `oi` among equals; with no name, or no
 -- line holding it (a label not filled in yet, another language), `oi` as
@@ -5427,7 +5427,7 @@ end
 
 -- The client's name for objective `text` (the quest data's English) of quest
 -- q: the Codex's objective of q with that text, named by what it counts, its
--- NPC, item or object (Polestar.Names). Nil for an event ("Sit near the
+-- NPC, item or object (HopHopQuest.Names). Nil for an event ("Sit near the
 -- campfire": no name to give), a name the client lacks, or without the Codex.
 Own.OBJECTIVE_NAMES = { kill = "Npc", item = "Item", object = "Object" }
 function Own.objectiveName(q, text)
@@ -7203,7 +7203,7 @@ end
 
 -- Placement: where the quest log puts the player in the guide. Runs while the
 -- tab is being placed (`placing`: its guide was just loaded at login, reload,
--- in a new tab, after /polestar reset).
+-- in a new tab, after /hophopquest reset).
 --
 -- The start is the first open step with work the player has started (a goal
 -- of a quest in the log: objectives in progress, ready to turn in) or can do
@@ -7961,8 +7961,8 @@ function Own.acceptNotice(s, g, goal, status)
 	if nl then
 		local N = ns.Names
 		local who = N.Npc(goal.npc) or goal.npcName or N.Object(goal.object) or goal.objName or L["the quest giver"]
-		if nl.chat then return L["Not in %s's quest list: try a chat option, or report it with /polestar if none offers it"]:format(who) end
-		return L["Not offered by %s? Report it with /polestar"]:format(who)
+		if nl.chat then return L["Not in %s's quest list: try a chat option, or report it with /hophopquest if none offers it"]:format(who) end
+		return L["Not offered by %s? Report it with /hophopquest"]:format(who)
 	end
 	return nil
 end
@@ -8075,7 +8075,7 @@ end
 -- verb, subject, subjectKind, detail. An accept above the character's level
 -- says from which level (an attunement's quests stay in its guide until then).
 -- Quests, NPCs, objects and items are named in the client's language where
--- Polestar.Names has them, else as the guide names them. `s`: the goal's step
+-- HopHopQuest.Names has them, else as the guide names them. `s`: the goal's step
 -- (Own.onThroughZone), when known.
 local function describe(goal, s)
 	local t = goal.t
@@ -10192,7 +10192,7 @@ function Own.matchSteps(old, new, alt)
 	return map
 end
 
--- Polestar.API.ReplaceSteps' match (Engine.ReplaceSteps) of guide `from`'s
+-- HopHopQuest.API.ReplaceSteps' match (Engine.ReplaceSteps) of guide `from`'s
 -- steps with the new list `g`'s, by their keys (verbs and ids), never by
 -- number. The steps before the live step `live` (done, skipped, or not for
 -- the character) whose goals the new list has nowhere stay where they were,
@@ -11167,7 +11167,7 @@ end
 -- Runs f(...) for the update's mapping of guide `id`; an error drops what the
 -- update noted for it (the plain restore: kept steps only, with what earlier
 -- updates passed while it is set aside), says one line in the debug log
--- (/polestar report) and shows none. -> true when f ran clean.
+-- (/hophopquest report) and shows none. -> true when f ran clean.
 function Own.safely(what, id, f, ...)
 	local ok, err = pcall(f, ...)
 	if ok then return true end
@@ -12232,7 +12232,7 @@ local pendingChoices = {} -- ROUTE_CHOICE from-guide ids, fired at the end of th
 -- stand (1-minute bands), then the author's order. An option with `when`
 -- (`nextWhen`) is offered only while it holds (Own.optionHolds): with one
 -- option left the Engine continues to it, with none the guide ends there.
--- An experimental offer (Guides.ExperimentalOffer: one of Polestar's
+-- An experimental offer (Guides.ExperimentalOffer: one of HopHopQuest's
 -- experimental guides) is offered beside the others, from the experimental
 -- index while its pack is off (Guides.Experimental), but never recommended
 -- and never taken by itself: only once the player chose it (Own.offerTaken).
@@ -13989,7 +13989,7 @@ end
 -- Closing the active tab activates its right neighbour (else the left one);
 -- closing the last tab leaves no guide. The player's close keeps the tab
 -- among the closed ones (Engine.ReopenClosedTab) and fires
--- TAB_CLOSED(guideId), for the window's undo. `quiet`: Polestar closes a tab
+-- TAB_CLOSED(guideId), for the window's undo. `quiet`: HopHopQuest closes a tab
 -- it is done with (a finished dungeon pick-up or class guide, a generated
 -- guide reopening rebuilt), which is neither kept nor announced.
 function Engine.CloseTab(index, quiet)
@@ -14921,7 +14921,7 @@ function Engine.StartNext(fromId)
 	return true
 end
 
--- The guide Polestar goes on with after `fromId` now (as at its hand-off),
+-- The guide HopHopQuest goes on with after `fromId` now (as at its hand-off),
 -- or nil: none is offered, or the player has to choose first.
 function Engine.NextGuide(fromId)
 	local from = fromId and Guides.Get(fromId)
@@ -15079,7 +15079,7 @@ function Engine.RouteChoiceFor(id)
 	return from and from.id or nil
 end
 
--- `/polestar path`: the waiting choice of the active tab, else the choice that
+-- `/hophopquest path`: the waiting choice of the active tab, else the choice that
 -- offered the active guide. Fires ROUTE_CHOICE; returns the from-guide id or nil.
 function Engine.OfferRouteChoice()
 	local fromId = Engine.PendingRouteChoice() or (guide and Engine.RouteChoiceFor(guide.id))
@@ -15114,7 +15114,7 @@ end
 -- for the character, nothing open but gotos and a `fly` (a flight step: the
 -- walk to a flight master and the flight) or gotos alone (a walk): it is a
 -- way to the work after it, not work of its own. With the travel planner on
--- and leading on Polestar's own arrow (nav.travel and nav.arrow on, neither
+-- and leading on HopHopQuest's own arrow (nav.travel and nav.arrow on, neither
 -- TomTom's arrow nor a hand-off to another addon; Own.plannerFlies):
 --   * a flight step's arrow leads to the flight's end, a node the character
 --     knows, so the route flies there from whichever flight master reaches
@@ -15143,7 +15143,7 @@ end
 -- (Own.unknownLanding, Own.landingReached); so too with no arrow at all
 -- (nav.arrow off, Own.travelsToLanding: #2260, "Fly to Astranaar" at
 -- Auberdine's flight master with no flight path there and no way on said).
--- A landing it may have though Polestar doesn't know it (Nav.TaxiMaybe: no
+-- A landing it may have though HopHopQuest doesn't know it (Nav.TaxiMaybe: no
 -- flight map opened on that continent yet, #1795) stays a flight: the
 -- planner flies there at a cost. With the planner off the guide's steps hold
 -- as written, and with TomTom's arrow a landing not known does too (#1756).
@@ -15155,7 +15155,7 @@ end
 Own.FLY_MARGIN, Own.FLY_SHARE = 60, 0.1 -- seconds, and share of the trip via the flight's end
 Own.flyVerdicts = setmetatable({}, { __mode = "k" }) -- guide -> { [step] = { passed, known } }
 
--- The travel route leads, on Polestar's own arrow: the route's legs ("Walk to
+-- The travel route leads, on HopHopQuest's own arrow: the route's legs ("Walk to
 -- the flight master", "Fly to ...") show only there. TomTom's arrow and the
 -- hand-off to Shortest Path Forever get the target alone.
 function Own.plannerFlies()
@@ -15165,7 +15165,7 @@ end
 
 -- A flight step to a landing the character has no flight path to leads there
 -- as travel (Own.unknownLanding): the planner on and TomTom's arrow not
--- leading; Polestar's own arrow on (Own.plannerFlies) or off, or the way
+-- leading; HopHopQuest's own arrow on (Own.plannerFlies) or off, or the way
 -- handed to Shortest Path Forever.
 function Own.travelsToLanding()
 	local nav = ns.Nav
@@ -15268,7 +15268,7 @@ function Own.unknownLanding(goal)
 	return node and node.map and node.x and node.y and node or nil
 end
 
--- The landing node of a `fly` goal the character may have though Polestar
+-- The landing node of a `fly` goal the character may have though HopHopQuest
 -- doesn't know it (Nav.TaxiMaybe, #1795), while the planner leads; else nil.
 -- Led to and arrived at like a known landing (Own.flyAimed, Own.landingNode).
 function Own.maybeLanding(goal)
@@ -15815,7 +15815,7 @@ function Own.flyAimed(s)
 		end
 	end
 	if not goal then return nil end
-	-- With Polestar's arrow off only a landing not known is led to (as travel); the others hold as written.
+	-- With HopHopQuest's arrow off only a landing not known is led to (as travel); the others hold as written.
 	local node
 	if Own.plannerFlies() then
 		node = Own.knownLanding(goal) or Own.maybeLanding(goal) or Own.unknownLanding(goal)
@@ -15891,7 +15891,7 @@ end
 -- 2026). A step that is only a way somewhere (Own.writtenTravel) says where
 -- to get to; the planner (Nav/Travel.lua) picks how: the Hearthstone, a
 -- flight, a class teleport, a boat, a zeppelin, a portal or the road. Only
--- while the planner leads on Polestar's own arrow (Own.plannerFlies); with it
+-- while the planner leads on HopHopQuest's own arrow (Own.plannerFlies); with it
 -- off, TomTom's arrow or a hand-off, the step leads as written.
 --   * A flight step leads to its landing (Own.flyAim; its node resolved by
 --     town for a flight written for both factions, Own.flyNodeId).
@@ -18275,8 +18275,8 @@ function Own.waitForHuntPartner(s, goal, live, nearTo)
 	return deferred
 end
 
--- The one offer rule for the pick-ups Polestar offers on its own (Lookup.OfferBlock, from the Codex) beside the guide's
--- own data (Own.aheadOk, missingPre). Where the two disagree on a quest, a pick-up of Polestar's own is not offered (the
+-- The one offer rule for the pick-ups HopHopQuest offers on its own (Lookup.OfferBlock, from the Codex) beside the guide's
+-- own data (Own.aheadOk, missingPre). Where the two disagree on a quest, a pick-up of HopHopQuest's own is not offered (the
 -- Codex is checked data, and doubt falls back to the guide), a guide's own accept stays the guide's word. Each
 -- disagreement is kept for the routing report (Engine.OfferDisagreements). -> why | nil
 Own.offerWhy = {} -- who .. ":" .. quest -> { quest, stamp, why, who }
@@ -20469,7 +20469,7 @@ function Own.fastOut()
 	local FX = ns.FastestXP
 	return FX ~= nil and guide ~= nil and not Own.leveling(guide) and FX.On()
 end
--- Whether the open guide is a level-range guide (Quick settings, /polestar fast).
+-- Whether the open guide is a level-range guide (Quick settings, /hophopquest fast).
 function Engine.IsLeveling() return guide ~= nil and Own.leveling(guide) end
 
 -- The lines the arrow weighs (fork, split out of Own.hereAutoAim so the On the way list measures with the same
@@ -21951,7 +21951,7 @@ function Engine.DismissWhileHere(i)
 	return Own.dismissAt(at)
 end
 
--- The candidates now, in route order, for tests and /polestar debug:
+-- The candidates now, in route order, for tests and /hophopquest debug:
 -- { { step, index, kind, left, measured, soon, credit, first }, ... };
 -- `measured`: the poll measures it (all of them, or the nearest HERE_MAX); a
 -- hand-in's `soon` (Own.hereSoon) and `credit` (its visit's seconds saved, or
@@ -22223,7 +22223,7 @@ end)
 -- the character has not learned (Nav.UnknownTaxiOn: its faction's or
 -- neutral, on the player's continent, never a class's own flight such as the
 -- Druids' at Nighthaven, #2079; once a flight map has opened there: before
--- that a flight master not known may be one learnt before Polestar ran,
+-- that a flight master not known may be one learnt before HopHopQuest ran,
 -- #1795) is a line of its own: "Learn the flight
 -- path at Thelsamar"; a click leads the arrow to it. One at a time, after
 -- the quest lines (it never takes a place they fill), with their rules: not
@@ -23522,7 +23522,7 @@ function Engine.KeptItems()
 	return items
 end
 
--- The guides after the active one that Polestar goes on with (Engine.NextGuide
+-- The guides after the active one that HopHopQuest goes on with (Engine.NextGuide
 -- from each in turn), at most Own.ahead.n, stopping at none or at one already
 -- listed (a loop): their ids, in route order. One Own key holds all of it
 -- (Own.ahead: n, key, index, ids, build): a key more on Own doubles its table.
@@ -24718,7 +24718,7 @@ function Engine.CycleCandidate(stepIndex, goalIndex)
 end
 
 ---------------------------------------------------------------------------
--- Gathering areas for the guide window, the maps and the arrow (Polestar 0.4.4; the UI's side reads these only).
+-- Gathering areas for the guide window, the maps and the arrow (HopHopQuest 0.4.4; the UI's side reads these only).
 ---------------------------------------------------------------------------
 
 function Engine.IsAreaGoal(goal)
@@ -25461,7 +25461,7 @@ end
 -- refusal the data does not explain is never a skip (Fitz, #741: a giver the
 -- server lacks would take the quest and its later steps out of the guide):
 -- the accept stays open, the arrow stays on the giver, and its line says
--- "Not offered by <giver>? Report it with /polestar" (Own.notListed, this
+-- "Not offered by <giver>? Report it with /hophopquest" (Own.notListed, this
 -- session, until the giver's window lists the quest or it is taken). From a
 -- gossip window with a chat option (Compat.GossipHasChat) the line says to
 -- try that option first: the quest can sit behind one, as Chief Engineer
@@ -26063,7 +26063,7 @@ function Own.replan(id)
 	evaluate()
 end
 
--- Guide `id` takes `steps` in place and for the session (Polestar.API.
+-- Guide `id` takes `steps` in place and for the session (HopHopQuest.API.
 -- ReplaceSteps, Core/API.lua; the registry's part is Guides.ReplaceSteps).
 -- The player's done steps stay: those before the live step that the new
 -- list does not carry on keep their place in front of it (Own.stepsKept);

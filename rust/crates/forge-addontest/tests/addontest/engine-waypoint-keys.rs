@@ -1,4 +1,4 @@
-//! The waypoint keys (addon/Polestar/Core/Engine.lua, Engine.CycleWaypoint; Bindings.xml): the arrow moves to
+//! The waypoint keys (addon/HopHopQuest/Core/Engine.lua, Engine.CycleWaypoint; Bindings.xml): the arrow moves to
 //! the next or previous open goal of the step that has a place, round the step, and a goal with spawn spots
 //! moves on through its spots. Real Core manifest, stub world (a level 1 Human Warrior in Elwynn Forest).
 
@@ -12,7 +12,7 @@ w.moveTo(1429, 48, 42)
 "#;
 
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/keys", pack = "test", title = "Keys", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Around Goldshire", goals = {
@@ -29,9 +29,9 @@ fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/keys" }"#.into())],
-		script: [TEST_PACK, TEST_SOURCE, GUIDE, "E = Polestar.Engine", "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/keys" }"#.into())],
+		script: [TEST_PACK, TEST_SOURCE, GUIDE, "E = HopHopQuest.Engine", "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
 }
@@ -41,10 +41,10 @@ fn the_waypoint_keys_move_the_arrow_to_the_next_or_previous_located_goal_of_the_
 	let out = run(r#"
 		local function at() local wp = E.GetWaypoint(); return wp and wp.goalIndex end
 		local seen = { at() }
-		Polestar.Bindings.NextWaypoint(); seen[#seen + 1] = at()
-		Polestar.Bindings.NextWaypoint(); seen[#seen + 1] = at()
-		Polestar.Bindings.NextWaypoint(); seen[#seen + 1] = at()
-		Polestar.Bindings.PrevWaypoint(); seen[#seen + 1] = at()
+		HopHopQuest.Bindings.NextWaypoint(); seen[#seen + 1] = at()
+		HopHopQuest.Bindings.NextWaypoint(); seen[#seen + 1] = at()
+		HopHopQuest.Bindings.NextWaypoint(); seen[#seen + 1] = at()
+		HopHopQuest.Bindings.PrevWaypoint(); seen[#seen + 1] = at()
 		emit(seen)
 	"#);
 	assert_eq!(out[0], json!([1, 3, 4, 1, 4]), "the note has no place and is passed over; past the last goal it comes round");

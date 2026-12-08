@@ -1,4 +1,4 @@
--- Polestar.NewQuests: which quests Forever added (in no Classic quest data),
+-- HopHopQuest.NewQuests: which quests Forever added (in no Classic quest data),
 -- and the "New in Forever" mark beside their names: a small, quiet ∞ on guide
 -- steps, "While you're here" rows, the Codex's quest pages and the quest
 -- lines of tooltips (ui.newInForever turns it off).

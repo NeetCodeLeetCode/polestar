@@ -16,13 +16,13 @@ test('Bosses shows one boss drop list at a time and hides it on another tab', ()
 	try {
 		const out = runAddon({
 			stubs: ['stub_ui.lua'], before: pack.stubLua,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Gear/Gear.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml', 'UI/UI.xml'] }],
+			addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Gear/Gear.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml', 'UI/UI.xml'] }],
 			script: `uistub.install()
 stub.login()
 uistub.player.level, uistub.player.race, uistub.player.class, uistub.player.faction = 20, 'Tauren', 'DRUID', 'Horde'
-assert(Polestar.Codex.Load())
-Polestar.Dungeons.Open('wailing-caverns')
-local DS = Polestar.UI.DungeonsSection
+assert(HopHopQuest.Codex.Load())
+HopHopQuest.Dungeons.Open('wailing-caverns')
+local DS = HopHopQuest.UI.DungeonsSection
 DS.SetTab('bosses')
 local empty = DS.bossRows[2].NoLoot:IsShown()
 local arrowBefore = DS.bossRows[3].Loot.psIconName

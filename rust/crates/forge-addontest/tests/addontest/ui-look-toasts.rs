@@ -1,4 +1,4 @@
-//! Alerts & toasts and Trackers (addon/Polestar/UI/Toasts.lua, UI/Trackers.lua; their pages and previews in Polestar_Options/UI/Looks/): the player's scale,
+//! Alerts & toasts and Trackers (addon/HopHopQuest/UI/Toasts.lua, UI/Trackers.lua; their pages and previews in HopHopQuest_Options/UI/Looks/): the player's scale,
 //! opacity, type sizes, duration, entrance and stacking reach the real rare alert (Rares/Toast.lua), transport
 //! banner (Nav/Alerts.lua) and heads-up card (UI/ClassToast.lua); the While you're here toast (UI/WhileHere.lua) keeps
 //! only its time and place, in the theme's look; the
@@ -11,7 +11,7 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const HELPERS: &str = r#"
-local UI, TS, TR = Polestar.UI, Polestar.UI.Toasts, Polestar.UI.Trackers
+local UI, TS, TR = HopHopQuest.UI, HopHopQuest.UI.Toasts, HopHopQuest.UI.Trackers
 local function size(fs) local _, s = fs:GetFont(); return s end
 local function r2(v) return math.floor(v * 100 + 0.5) / 100 end
 local RARE = { kind = "rare", id = 61, name = "Thuros Lightfingers", level = 11, zone = "Elwynn Forest", yards = 70, map = 1429, x = 50, y = 50, source = "test" }
@@ -19,45 +19,45 @@ local HERE = { t = "kill", hereText = "Kill Kobold Vermin  8/10", yards = 50, st
 "#;
 
 fn run(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::name("Polestar")], login: true, script: format!("Polestar.UI.LoadOptions()\n{HELPERS}\n{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::name("HopHopQuest")], login: true, script: format!("HopHopQuest.UI.LoadOptions()\n{HELPERS}\n{script}"), ..Default::default() })
 }
 
 #[test]
 fn scale_opacity_type_sizes_and_time_on_screen_reach_the_real_rare_alert_and_banner_while_here_keeps_only_its_time() {
 	let out = run(r#"
 		-- The rare alert, as the player left it, then changed while it shows.
-		Polestar.Rares.Toast.Show(RARE)
+		HopHopQuest.Rares.Toast.Show(RARE)
 		stub.advance(1)
-		local f = PolestarRareToast
+		local f = HopHopQuestRareToast
 		local before = { scale = r2(f:GetScale()), title = size(f.Name), body = size(f.Facts), alpha = r2(f:GetAlpha()), width = f:GetWidth() }
-		Polestar.Set("toasts.rare.scale", 1.5)
-		Polestar.Set("toasts.rare.alpha", 0.6)
-		Polestar.Set("toasts.rare.titleSize", 1.4)
-		Polestar.Set("toasts.rare.bodySize", 1.2)
+		HopHopQuest.Set("toasts.rare.scale", 1.5)
+		HopHopQuest.Set("toasts.rare.alpha", 0.6)
+		HopHopQuest.Set("toasts.rare.titleSize", 1.4)
+		HopHopQuest.Set("toasts.rare.bodySize", 1.2)
 		local after = { scale = r2(f:GetScale()), title = size(f.Name), body = size(f.Facts), alpha = r2(f:GetAlpha()), width = f:GetWidth() }
 		emit({ before = before, after = after })
 
 		-- Time on screen and the entrance: none appears at its opacity at once.
-		Polestar.Rares.Toast.Hide()
-		Polestar.Set("rares.toastSeconds", 5)
-		Polestar.Set("toasts.rare.enter", "none")
-		Polestar.Rares.Toast.Show(RARE)
-		local at = { alpha = r2(f:GetAlpha()), sliding = Polestar.Anim.IsRunning(f, "offset") }
+		HopHopQuest.Rares.Toast.Hide()
+		HopHopQuest.Set("rares.toastSeconds", 5)
+		HopHopQuest.Set("toasts.rare.enter", "none")
+		HopHopQuest.Rares.Toast.Show(RARE)
+		local at = { alpha = r2(f:GetAlpha()), sliding = HopHopQuest.Anim.IsRunning(f, "offset") }
 		stub.advance(4.5)
 		local still = f:IsShown()
 		stub.advance(1)
 		emit({ at = at, still = still, gone = not f:IsShown() })
 
 		-- The transport banner: its scale, and how long it stays after the arrival.
-		local A = Polestar.Nav.alerts
-		Polestar.Set("toasts.transport.scale", 1.3)
-		Polestar.Set("toasts.transport.linger", 0)
+		local A = HopHopQuest.Nav.alerts
+		HopHopQuest.Set("toasts.transport.scale", 1.3)
+		HopHopQuest.Set("toasts.transport.linger", 0)
 		A.ShowBanner("Boat to Menethil Harbor", "Arrives in %s", 3)
-		local b = PolestarAlert
+		local b = HopHopQuestAlert
 		local bscale = r2(b:GetScale())
 		stub.advance(3.3)
 		local lingerZero = b:IsShown()
-		Polestar.Set("toasts.transport.linger", nil)
+		HopHopQuest.Set("toasts.transport.linger", nil)
 		A.ShowBanner("Boat to Menethil Harbor", "Arrives in %s", 3)
 		stub.advance(5)
 		local lingerDefault = b:IsShown()
@@ -66,15 +66,15 @@ fn scale_opacity_type_sizes_and_time_on_screen_reach_the_real_rare_alert_and_ban
 
 		-- While you're here: its own time; no look of its own (a value its old tab saved is not read).
 		local W = UI.WhileHereToast
-		Polestar.Set("toasts.whilehere.seconds", 3)
-		Polestar.Set("toasts.whilehere.scale", 0.8)
-		Polestar.Set("toasts.whilehere.alpha", 0.5)
+		HopHopQuest.Set("toasts.whilehere.seconds", 3)
+		HopHopQuest.Set("toasts.whilehere.scale", 0.8)
+		HopHopQuest.Set("toasts.whilehere.alpha", 0.5)
 		W.Show(HERE)
-		local t = PolestarWhileHereToast
+		local t = HopHopQuestWhileHereToast
 		-- Its header as shown: the house look's band over the card.
 		local head = ((t.psHouse and t.psHouse:IsShown()) and t.psHouse or t).Head
 		local s0 = size(head)
-		Polestar.Set("toasts.whilehere.titleSize", 1.6)
+		HopHopQuest.Set("toasts.whilehere.titleSize", 1.6)
 		stub.advance(0.5)
 		local s1, alpha = size(head), r2(t:GetAlpha())
 		stub.advance(2)
@@ -99,23 +99,23 @@ fn scale_opacity_type_sizes_and_time_on_screen_reach_the_real_rare_alert_and_ban
 #[test]
 fn stacked_alerts_hang_one_under_the_other_spacing_apart_grow_up_when_asked_and_at_most_max_show() {
 	let out = run(r#"
-		Polestar.Set("toasts.stack", true)
-		Polestar.Set("toasts.spacing", 12)
-		Polestar.Rares.Toast.Show(RARE)
-		Polestar.Nav.alerts.ShowBanner("Boat to Menethil Harbor", "Arrives in %s", 20)
+		HopHopQuest.Set("toasts.stack", true)
+		HopHopQuest.Set("toasts.spacing", 12)
+		HopHopQuest.Rares.Toast.Show(RARE)
+		HopHopQuest.Nav.alerts.ShowBanner("Boat to Menethil Harbor", "Arrives in %s", 20)
 		UI.WhileHereToast.Show(HERE)
 		stub.advance(1)
 		local function pt(f) local p, rel, rp, x, y = f:GetPoint(1); return { p, rel and (rel:GetName() or "?") or false, rp, r2(x), r2(y) } end
-		emit({ PolestarRareToast:IsShown(), pt(PolestarRareToast), pt(PolestarAlert), pt(PolestarWhileHereToast) })
-		Polestar.Set("toasts.growth", "up")
-		emit({ pt(PolestarRareToast), pt(PolestarAlert) })
-		Polestar.Set("toasts.max", 2)
-		emit({ PolestarRareToast:IsShown(), #TS.Line() })
-		Polestar.Set("toasts.stack", false)
-		emit({ pt(PolestarAlert), #TS.Line() })
+		emit({ HopHopQuestRareToast:IsShown(), pt(HopHopQuestRareToast), pt(HopHopQuestAlert), pt(HopHopQuestWhileHereToast) })
+		HopHopQuest.Set("toasts.growth", "up")
+		emit({ pt(HopHopQuestRareToast), pt(HopHopQuestAlert) })
+		HopHopQuest.Set("toasts.max", 2)
+		emit({ HopHopQuestRareToast:IsShown(), #TS.Line() })
+		HopHopQuest.Set("toasts.stack", false)
+		emit({ pt(HopHopQuestAlert), #TS.Line() })
 	"#);
-	assert_eq!(out[0], json!([true, ["TOP", "PolestarToastLine", "TOP", 0, 0], ["TOP", "PolestarRareToast", "BOTTOM", 0, -12], ["TOP", "PolestarAlert", "BOTTOM", 0, -12]]));
-	assert_eq!(out[1], json!([["BOTTOM", "PolestarToastLine", "BOTTOM", 0, 0], ["BOTTOM", "PolestarRareToast", "TOP", 0, 12]]));
+	assert_eq!(out[0], json!([true, ["TOP", "HopHopQuestToastLine", "TOP", 0, 0], ["TOP", "HopHopQuestRareToast", "BOTTOM", 0, -12], ["TOP", "HopHopQuestAlert", "BOTTOM", 0, -12]]));
+	assert_eq!(out[1], json!([["BOTTOM", "HopHopQuestToastLine", "BOTTOM", 0, 0], ["BOTTOM", "HopHopQuestRareToast", "TOP", 0, 12]]));
 	assert_eq!(out[2], json!([false, 2]), "the oldest (the rare alert) went");
 	assert_eq!(out[3], json!([["TOP", "UIParent", "TOP", 0, -72], 0]), "back to its own place");
 }
@@ -124,10 +124,10 @@ fn stacked_alerts_hang_one_under_the_other_spacing_apart_grow_up_when_asked_and_
 fn the_heads_up_card_takes_its_scale_over_the_window_s_and_goes_by_itself_when_asked() {
 	let out = run(r#"
 		local CT = UI.ClassToast
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		UI.GuideFrame.frame:Show()
-		Polestar.Set("toasts.headsup.scale", 1.25)
-		Polestar.Set("toasts.headsup.seconds", 10)
+		HopHopQuest.Set("toasts.headsup.scale", 1.25)
+		HopHopQuest.Set("toasts.headsup.seconds", 10)
 		local m = { head = "LEVEL 18 · DUNGEON", title = "The Deadmines is open to you", icon = "x", iconColor = "dungeon",
 			act = { label = "Pick up the quests", run = function() end } }
 		local shown = CT.ShowCard(m)
@@ -145,29 +145,29 @@ fn the_heads_up_card_takes_its_scale_over_the_window_s_and_goes_by_itself_when_a
 #[test]
 fn tracker_settings_reach_the_real_flight_timer_instance_tracker_party_panel_and_xp_mark_and_fights_hide_them() {
 	let out = run(r#"
-		local ft, it = PolestarFlightTimer, PolestarInstanceTracker
+		local ft, it = HopHopQuestFlightTimer, HopHopQuestInstanceTracker
 		local before = { scale = r2(ft:GetScale()), width = ft:GetWidth(), bar = ft.Progress:GetHeight(), time = size(ft.Time) }
-		Polestar.Set("trackers.flight.scale", 1.4)
-		Polestar.Set("trackers.flight.width", 300)
-		Polestar.Set("trackers.flight.barHeight", 6)
-		Polestar.Set("trackers.flight.titleSize", 1.5)
-		Polestar.Set("trackers.flight.barColor", { 1, 0, 0 })
+		HopHopQuest.Set("trackers.flight.scale", 1.4)
+		HopHopQuest.Set("trackers.flight.width", 300)
+		HopHopQuest.Set("trackers.flight.barHeight", 6)
+		HopHopQuest.Set("trackers.flight.titleSize", 1.5)
+		HopHopQuest.Set("trackers.flight.barColor", { 1, 0, 0 })
 		local r = { ft.Progress.Fill:GetVertexColor() }
 		local after = { scale = r2(ft:GetScale()), width = ft:GetWidth(), bar = ft.Progress:GetHeight(), time = size(ft.Time), height = ft:GetHeight(), red = r2(r[1]) == 1 and r2(r[2]) == 0 }
-		Polestar.Set("trackers.flight.format", "percent")
-		local pct = Polestar.Maps.FlightTimeText("learned", 74, 0.62)
-		Polestar.Set("trackers.flight.format", "both")
-		local both = Polestar.Maps.FlightTimeText("estimate", 74, 0.62)
+		HopHopQuest.Set("trackers.flight.format", "percent")
+		local pct = HopHopQuest.Maps.FlightTimeText("learned", 74, 0.62)
+		HopHopQuest.Set("trackers.flight.format", "both")
+		local both = HopHopQuest.Maps.FlightTimeText("estimate", 74, 0.62)
 		emit({ before = before, after = after, pct = pct, both = both })
 
-		Polestar.Set("trackers.instances.scale", 0.75)
-		Polestar.Set("trackers.instances.width", 280)
-		Polestar.Set("trackers.instances.alpha", 0.5)
-		Polestar.Set("trackers.instances.combat", "fade")
+		HopHopQuest.Set("trackers.instances.scale", 0.75)
+		HopHopQuest.Set("trackers.instances.width", 280)
+		HopHopQuest.Set("trackers.instances.alpha", 0.5)
+		HopHopQuest.Set("trackers.instances.combat", "fade")
 		local calm = TR.Allowed("instances")
 		stub.fire("PLAYER_REGEN_DISABLED")
 		local faded = { TR.Allowed("instances"), r2(it:GetAlpha()) }
-		Polestar.Set("trackers.instances.combat", "hide")
+		HopHopQuest.Set("trackers.instances.combat", "hide")
 		local hidden = TR.Allowed("instances")
 		stub.fire("PLAYER_REGEN_ENABLED")
 		emit({ scale = r2(it:GetScale()), width = it:GetWidth(), calm = calm, faded = faded, hidden = hidden, after = TR.Allowed("instances"), alpha = r2(it:GetAlpha()) })
@@ -175,16 +175,16 @@ fn tracker_settings_reach_the_real_flight_timer_instance_tracker_party_panel_and
 		-- The party panel's width reaches its rows; the XP mark's width, colour and label.
 		local PP = UI.PartyPanel
 		local p = PP.NewPanel(UIParent)
-		Polestar.Set("trackers.party.width", 360)
+		HopHopQuest.Set("trackers.party.width", 360)
 		PP.FillRows(p, { { name = "Brogan", class = "WARRIOR", level = 22, xp = 12, step = "Step 39", needs = { { what = "Defias Bandana", cur = 6, max = 10 } } } })
-		local Mk = Polestar.QoL.XPMark
-		-- A frame of Polestar's for the bar (the stub refuses addon frames under the test's own).
+		local Mk = HopHopQuest.QoL.XPMark
+		-- A frame of HopHopQuest's for the bar (the stub refuses addon frames under the test's own).
 		local bar = UI.Preview.Band(UIParent)
 		bar:SetSize(300, 10)
 		local m = Mk.NewDemo(bar)
-		Polestar.Set("trackers.xp.tickWidth", 5)
-		Polestar.Set("trackers.xp.label", false)
-		Polestar.Set("trackers.xp.labelSize", 1.5)
+		HopHopQuest.Set("trackers.xp.tickWidth", 5)
+		HopHopQuest.Set("trackers.xp.label", false)
+		HopHopQuest.Set("trackers.xp.labelSize", 1.5)
 		Mk.FillDemo(m, "Guide: 14 (2 levels)", nil)
 		emit({ panel = p:GetWidth(), needs = p.rows[1].Needs:GetWidth(), tick = m.Tick:GetWidth(), label = m.Label:IsShown() })
 	"#);
@@ -206,9 +206,9 @@ fn tracker_settings_reach_the_real_flight_timer_instance_tracker_party_panel_and
 #[test]
 fn previews_are_sandbox_copies_that_fire_nothing_play_sound_only_on_play_and_run_nothing_while_hidden() {
 	let out = run(r#"
-		Polestar.Set("rares.sound", true)
+		HopHopQuest.Set("rares.sound", true)
 		local fired = 0
-		Polestar.On("RARE_SPOTTED", function() fired = fired + 1 end)
+		HopHopQuest.On("RARE_SPOTTED", function() fired = fired + 1 end)
 		-- The bands on UIParent (the stub refuses addon frames under the test's own).
 		local host = UIParent
 		local stages, heights = {}, {}
@@ -238,7 +238,7 @@ fn previews_are_sandbox_copies_that_fire_nothing_play_sound_only_on_play_and_run
 		end
 		local rare = stages.rare.Card
 		local live = {
-			sandbox = rare ~= PolestarRareToast and rare:GetName() == nil,
+			sandbox = rare ~= HopHopQuestRareToast and rare:GetName() == nil,
 			name = rare.Name:GetText(),
 			banner = stages.transport.Card:GetName() == nil and stages.transport.Card.Title:GetText(),
 			heads = stages.headsup.Card.Title:GetText(),
@@ -255,10 +255,10 @@ fn previews_are_sandbox_copies_that_fire_nothing_play_sound_only_on_play_and_run
 		end
 		table.sort(hots)
 		live.hots = hots
-		emit({ heights = heights, live = live, sounds = #stub.sounds, fired = fired, target = Polestar.Nav.GetTarget() ~= nil })
+		emit({ heights = heights, live = live, sounds = #stub.sounds, fired = fired, target = HopHopQuest.Nav.GetTarget() ~= nil })
 
 		-- A bigger rare alert: the band shows it shrunk to fit and its hint line says so.
-		Polestar.Set("toasts.rare.scale", 2)
+		HopHopQuest.Set("toasts.rare.scale", 2)
 		stages.rare:Layout(640, 400)
 		emit({ fit = r2(rare:GetScale()) < 2, note = stages.rare.Hint:IsShown() and stages.rare.Hint:GetText() or "" })
 
@@ -270,10 +270,10 @@ fn previews_are_sandbox_copies_that_fire_nothing_play_sound_only_on_play_and_run
 		local pp, _, prp = stages.transport.Play:GetPoint(1)
 		stages.rare.Play:Click()
 		local on = #stub.sounds
-		Polestar.Set("rares.sound", false)
+		HopHopQuest.Set("rares.sound", false)
 		stages.rare.Play:Click()
-		emit({ sounds = on, quiet = #stub.sounds, entering = Polestar.Anim.IsRunning(rare, "alpha"), plays = plays, foot = { pp, prp } })
-		Polestar.Set("rares.sound", true)
+		emit({ sounds = on, quiet = #stub.sounds, entering = HopHopQuest.Anim.IsRunning(rare, "alpha"), plays = plays, foot = { pp, prp } })
+		HopHopQuest.Set("rares.sound", true)
 
 		-- Hidden: nothing ticks, and a change waits for the preview to show again.
 		stub.advance(1)
@@ -288,10 +288,10 @@ fn previews_are_sandbox_copies_that_fire_nothing_play_sound_only_on_play_and_run
 				if c:GetScript("OnUpdate") then updates = updates + 1 end
 			end
 		end
-		Polestar.Set("toasts.rare.alpha", 0.5)
+		HopHopQuest.Set("toasts.rare.alpha", 0.5)
 		local waiting = r2(rare:GetAlpha())
 		stages.rare:Show()
-		emit({ updates = updates, anim = Polestar.Anim.Active(), waiting = waiting, shown = r2(rare:GetAlpha()) })
+		emit({ updates = updates, anim = HopHopQuest.Anim.Active(), waiting = waiting, shown = r2(rare:GetAlpha()) })
 	"#);
 	let first = &out[0];
 	for b in first["heights"].as_array().unwrap() {
@@ -361,7 +361,7 @@ fn the_look_pages_put_switches_in_section_headers_colours_beside_their_sliders_a
 		end
 		-- The deep tabs' registrations (Essentials stands for their rows: settings-essentials.rs). The rows homed on
 		-- Essentials (the alerts' line, All alerts) are checked and kept too.
-		Polestar.Widgets.OnOptionsRegistered(function(spec)
+		HopHopQuest.Widgets.OnOptionsRegistered(function(spec)
 			if spec.key ~= "alerts" and spec.key ~= "trackers" then return end
 			if spec.tab == "Essentials" then
 				for _, c in ipairs(spec.controls or {}) do
@@ -491,16 +491,16 @@ fn on_the_rare_alert_tab_the_header_switch_the_inline_swatch_and_the_cog_are_the
 		local c = O.Controls("alerts", "Rare alert")
 		local found = { header = c["rares.alerts"] ~= nil, swatch = c["toasts.rare.bg"] ~= nil, slider = c["toasts.rare.bgAlpha"] ~= nil }
 		c["rares.alerts"]:Click()
-		local off = Polestar.Get("rares.alerts")
+		local off = HopHopQuest.Get("rares.alerts")
 		c["rares.alerts"]:Click()
-		Polestar.Set("toasts.rare.bg", { 0.2, 0.1, 0.3 })
+		HopHopQuest.Set("toasts.rare.bg", { 0.2, 0.1, 0.3 })
 		c["toasts.rare.bg"]:Click("RightButton")
-		local bg = Polestar.Get("toasts.rare.bg")
+		local bg = HopHopQuest.Get("toasts.rare.bg")
 		-- The alerts' line has its home on Essentials (All alerts): its cog is there.
 		O.Select("alerts", "Essentials")
 		O.Controls("alerts", "Essentials")["toasts.stack"].Cog:Click()
 		local more = O.MoreControls()
-		emit({ found = found, off = off, on = Polestar.Get("rares.alerts"), bg = bg, speed = more["toasts.spacing"] ~= nil })
+		emit({ found = found, off = off, on = HopHopQuest.Get("rares.alerts"), bg = bg, speed = more["toasts.spacing"] ~= nil })
 	"#);
 	assert_eq!(out[0], json!({ "found": { "header": true, "swatch": true, "slider": true }, "off": false, "on": true, "bg": false, "speed": true }));
 }

@@ -24,7 +24,7 @@
 -- (Theme.LayoutPresets, the Skin API's spec.preset), after its own: such a
 -- preset has `layout = id`. Picking it chooses the layout (Theme.SetLayout,
 -- which loads its addon), then writes its values over the row's defaults;
--- picking one of the row's own goes back to Polestar's own layout, the
+-- picking one of the row's own goes back to HopHopQuest's own layout, the
 -- layout preset's values still in place back to their defaults. A layout
 -- card is lit while its layout is in use, and the row's own only while none
 -- is.
@@ -34,7 +34,7 @@
 -- before a card of the row replaced it), newest first, each drawn with its
 -- values; a click puts back exactly the keys it holds. They are never lit.
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, W = ns.UI, ns.Widgets
 local L = ns.L
 local O = UI.Options
@@ -71,7 +71,7 @@ local function unionOf(list)
 	return set, keys
 end
 
--- The layout in use (nil: Polestar's own), for a row with layout cards.
+-- The layout in use (nil: HopHopQuest's own), for a row with layout cards.
 local function layoutInUse()
 	local T = ns.Theme
 	return T and T.LayoutId and T.LayoutId() or nil
@@ -294,7 +294,7 @@ local function presetsOf(opts)
 	for i, p in ipairs(opts.presets) do list[i] = p end
 	for _, lp in ipairs(T.LayoutPresets()) do
 		local stage = STAGES[lp.stage]
-		-- Who to tell: the layout's author as it registered (Polestar's own
+		-- Who to tell: the layout's author as it registered (HopHopQuest's own
 		-- layouts share one folder, #3507), else its addon's TOC Author.
 		local info = stage and T.LayoutInfo and T.LayoutInfo(lp.id)
 		local author = stage and (info and info.author or (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(lp.addon, "Author")))

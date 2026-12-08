@@ -14,7 +14,7 @@
 -- home (Alerts & toasts' All alerts), then these settings. The current page
 -- keeps its own tabs as they are.
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, W = ns.UI, ns.Widgets
 local L = ns.L
 local O = UI.Options

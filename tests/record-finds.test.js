@@ -3,7 +3,7 @@
 // applyFinds): drop chances from kills and loot windows merged across sessions,
 // ranks, levels, rare roles and spawns, treasures, instances and encounters,
 // quest rewards. (Recorder files reach data/recordings through `forge record
-// import`; polestar-recording's normalize tests cover that step.)
+// import`; hophopquest-recording's normalize tests cover that step.)
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');

@@ -1,5 +1,5 @@
 'use strict';
-// flow-diff's numbers (tools/lib/flowdiff/analyse.js, `polestar flow-diff`) on made-up plays: zone revisits across
+// flow-diff's numbers (tools/lib/flowdiff/analyse.js, `hophopquest flow-diff`) on made-up plays: zone revisits across
 // guides, one-quest trips, walks to a stop with nothing there, carried spans, travel and moved quests. The plays
 // themselves (tools/lib/flowdiff/play.js) need two trees and data/forever; these only need the dumps' shape.
 
@@ -156,7 +156,7 @@ test('the play traces SIMULATE through its own act() and skips quests first', ()
 	assert.doesNotMatch(traced(sim, []), /SkipQuest|"skipped"/);
 	const out = traced(sim, [533]);
 	assert.match(out, /local function act\(i, g, r\)\n\tFLOW_ACT\(i, g, r\)/);
-	assert.match(out, /Polestar\.Engine\.SkipQuest\(q\)/);
+	assert.match(out, /HopHopQuest\.Engine\.SkipQuest\(q\)/);
 	assert.match(out, /g\.status ~= "na" and g\.status ~= "skipped" and not g\.optional/, 'a skipped goal is left alone');
 	assert.match(out, /emit\(FLOW\)\n$/);
 	assert.throws(() => traced('emit({})', []), /can't trace/);
@@ -183,7 +183,7 @@ test('branches: each start race down its guides\' default `next`, experimental c
 	const g = (id, extra) => ({ id, category: 'Leveling', faction: 'Horde', ...extra });
 	const guides = [
 		g('h/orc', { races: ['Orc', 'Troll'], next: 'h/barrens' }),
-		g('h/barrens', { nextChoices: ['polestar-experimental/x', 'h/stv'] }),
+		g('h/barrens', { nextChoices: ['hophopquest-experimental/x', 'h/stv'] }),
 		g('h/stv', {}),
 	];
 	assert.deepEqual(

@@ -1,26 +1,26 @@
--- Umbra: a dark mode for Polestar through its Skin API (docs/skins in the
--- Polestar repository). Neutral charcoal with no blue in it, a cool grey
+-- Umbra: a dark mode for HopHopQuest through its Skin API (docs/skins in the
+-- HopHopQuest repository). Neutral charcoal with no blue in it, a cool grey
 -- ladder, a muted steel accent, the subject colours a quarter of the way
 -- toward grey so nothing glows, the band's stars dimmed, the haze off.
 -- Every window sinks into a soft vignette, lit by a thin steel glow along
--- its edge, over a deep, wide shadow. Two kinds: Flat (Polestar's own
+-- its edge, over a deep, wide shadow. Two kinds: Flat (HopHopQuest's own
 -- frames in charcoal) and the game's looks dimmed (WoW Forever, Blizzard or
 -- Classic with their art darkened and drained of colour, the vignette over
 -- it).
 --
 -- What this skin shows:
 --   * a scheme and a skin from ONE table of colours: the scheme serves the
---     players who keep Polestar's skin, the skin adds the quieter subject
+--     players who keep HopHopQuest's skin, the skin adds the quieter subject
 --     colours a scheme may not carry;
 --   * `variants` that change the base look, and `artTint` darkening and
 --     desaturating a game look's own art;
---   * painters adding depth with gradients on Polestar's white texture
+--   * painters adding depth with gradients on HopHopQuest's white texture
 --     (edge strips), and `shadow` for a deeper drop shadow.
--- Nothing here touches Polestar's own files.
+-- Nothing here touches HopHopQuest's own files.
 
-local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/Umbra/ (#3507)
+local ADDON = "HopHopQuest" -- one of HopHopQuest's own skins: HopHopQuest_Skins/Skins/Umbra/ (#3507)
 
-local Theme = Polestar and Polestar.Theme
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
 
 -- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
@@ -38,7 +38,7 @@ end
 local ACCENT = "#9fb4c7"
 
 check("scheme umbra", Theme.RegisterScheme("umbra", {
-	api = 2, name = "Umbra", addon = ADDON, author = "Polestar",
+	api = 2, name = "Umbra", addon = ADDON, author = "HopHopQuest",
 	desc = "Dark mode: neutral charcoal, a cool grey ladder, a steel accent.",
 	tokens = {
 		bg = "#141516f7", panel = "#1a1b1dfa", panelAlt = "#232426", sidebar = "#0f1011", footer = "#111213", sky = "#1c1d20",
@@ -49,7 +49,7 @@ check("scheme umbra", Theme.RegisterScheme("umbra", {
 	washes = { border = 0.1, divider = 0.1, selected = 0.12, hover = 0.07 },
 }))
 
--- Polestar's subjects, each a quarter of the way to grey.
+-- HopHopQuest's subjects, each a quarter of the way to grey.
 local SUBJECTS = {
 	success = "#86cf9f", warning = "#e6b86b", danger = "#e08484", quest = "#e8cf8a", npc = "#9fc3e8", item = "#c3b3e6",
 	place = "#e2ad8d", object = "#d2c7b2", level = "#eef0f4", skill = "#a8d089", spell = "#8ed0dc", faction = "#e3a6c6",
@@ -194,19 +194,19 @@ check("skin umbra", Theme.RegisterSkin("umbra", {
 	api = 2,
 	name = "Umbra",
 	addon = ADDON,
-	author = "Polestar",
-	desc = "Dark mode: charcoal and muted colours, on Polestar's frames or on the game's own art, dimmed.",
-	base = "polestar",
+	author = "HopHopQuest",
+	desc = "Dark mode: charcoal and muted colours, on HopHopQuest's frames or on the game's own art, dimmed.",
+	base = "hophopquest",
 	scheme = "umbra",
 	tokens = FLAT,
 	arrow = "3d",
-	mapIcons = "polestar",
+	mapIcons = "hophopquest",
 	paint = PAINT,
 	hooks = HOOKS,
 	-- Deep and wide: the windows sit well above the world.
 	shadow = { size = 46, drop = 12, alpha = 0.9 },
 	variants = {
-		{ id = "flat", name = "Flat", desc = "Polestar's own frames in charcoal." },
+		{ id = "flat", name = "Flat", desc = "HopHopQuest's own frames in charcoal." },
 		{ id = "forever", name = "WoW Forever, dimmed", desc = "The WoW Forever look with its art darkened and greyed.", base = "forever", artTint = DIM },
 		{ id = "blizzard", name = "Blizzard, dimmed", desc = "The Blizzard look with its art darkened and greyed.", base = "blizzard", artTint = DIM },
 		{ id = "classic", name = "Classic, dimmed", desc = "The Classic look with its art darkened and greyed.", base = "classic", artTint = DIM },

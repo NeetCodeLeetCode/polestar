@@ -19,7 +19,7 @@
 -- A choice only flips when the other one is clearly better, so the arrow
 -- does not flicker.
 --
---   Polestar.QoL.GetDeathAdvice() -> { choice = "corpse"|"healer"|"inside", corpseYards, healerYards,
+--   HopHopQuest.QoL.GetDeathAdvice() -> { choice = "corpse"|"healer"|"inside", corpseYards, healerYards,
 --                                      corpseSeconds, healerSeconds, sickness, note, via } | nil
 --
 -- Died in a dungeon or raid and released outside it, the corpse is on no map

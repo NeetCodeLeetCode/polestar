@@ -1,14 +1,14 @@
 //! The Map pins look settings (Settings > Map pins, Nav/PinsOptions.lua): the numbered pins of the steps
 //! ahead (Silverina asked for bigger ones), the target, every mark's size and opacity on each surface, the
-//! areas; each with real effect on the pins Polestar.Pins draws, the defaults drawing exactly as before,
+//! areas; each with real effect on the pins HopHopQuest.Pins draws, the defaults drawing exactly as before,
 //! and the page's preview painting sandbox pins with Pins' own code.
 
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
-local Pins = Polestar.Pins
+local N = HopHopQuest.Nav
+local Pins = HopHopQuest.Pins
 local nav = stub.nav
 local scroll = WorldMapFrame.ScrollContainer
 local function at(wx, wy, extra)
@@ -23,7 +23,7 @@ local function r3(v) return math.floor(v * 1000 + 0.5) / 1000 end
 local function steps(n)
 	local views = { [3] = { status = "current", goals = {} } }
 	for s = 4, 3 + n do views[s] = { title = "S" .. s, status = "upcoming", goals = { { map = 9000, x = 10 * s, y = 50, status = "pending" } } } end
-	Polestar.Engine = { GetLiveStep = function() return 3 end, GetStepCount = function() return 3 + n end, GetStepView = function(i) return views[i] end }
+	HopHopQuest.Engine = { GetLiveStep = function() return 3 end, GetStepCount = function() return 3 + n end, GetStepView = function(i) return views[i] end }
 end
 -- The world map's numbered pins, left to right: size, size on screen, number font, colours.
 local function drawn()
@@ -46,13 +46,13 @@ local function drawn()
 end
 "#;
 
-// The Map pins page is the settings window's (Polestar_Options): its file, after the pins' own, and the
+// The Map pins page is the settings window's (HopHopQuest_Options): its file, after the pins' own, and the
 // settings window's preview stage it draws on (UI/Preview.lua).
 fn run(script: &str) -> Value {
-	let page = forge_addontest::run::addons_dir().join("Polestar_Options/Nav/PinsOptions.lua").to_string_lossy().into_owned();
+	let page = forge_addontest::run::addons_dir().join("HopHopQuest_Options/Nav/PinsOptions.lua").to_string_lossy().into_owned();
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", "../Polestar_Options/UI/Preview.lua", &page])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", "../HopHopQuest_Options/UI/Preview.lua", &page])],
 		login: true,
 		script: format!("{PRELUDE}{script}"),
 		..Default::default()
@@ -67,26 +67,26 @@ fn the_numbered_pins_size_number_colours_fade_and_count_apply_to_the_real_upcomi
 	let out = run(r#"
 		local out = {}
 		steps(3)
-		Polestar.Set("ui.upcoming", 3)                 -- Up next shows three
-		Polestar.Set("nav.upcomingPins", true)
+		HopHopQuest.Set("ui.upcoming", 3)                 -- Up next shows three
+		HopHopQuest.Set("nav.upcomingPins", true)
 		nav.showWorldMap(9000)
 		out.default = drawn()
-		out.accent = { Polestar.Theme.Accent() }
+		out.accent = { HopHopQuest.Theme.Accent() }
 		for i = 1, 3 do out.accent[i] = r3(out.accent[i]) end
-		Polestar.Set("nav.stepPinSize", 3)
-		Polestar.Set("nav.stepNumberSize", 1.5)
-		Polestar.Set("nav.stepNumberColor", { 1, 0, 0 })
-		Polestar.Set("nav.stepNumberOutline", "THICKOUTLINE")
-		Polestar.Set("nav.stepColorMode", "own")
-		Polestar.Set("nav.stepColor", { 0, 0, 1 })
-		Polestar.Set("nav.stepAlpha", 0.8)
-		Polestar.Set("nav.stepFadeTo", 0.2)
+		HopHopQuest.Set("nav.stepPinSize", 3)
+		HopHopQuest.Set("nav.stepNumberSize", 1.5)
+		HopHopQuest.Set("nav.stepNumberColor", { 1, 0, 0 })
+		HopHopQuest.Set("nav.stepNumberOutline", "THICKOUTLINE")
+		HopHopQuest.Set("nav.stepColorMode", "own")
+		HopHopQuest.Set("nav.stepColor", { 0, 0, 1 })
+		HopHopQuest.Set("nav.stepAlpha", 0.8)
+		HopHopQuest.Set("nav.stepFadeTo", 0.2)
 		out.big = drawn()
-		Polestar.Set("nav.upcomingCount", 2)
-		Polestar.Set("nav.stepNumbers", false)
+		HopHopQuest.Set("nav.upcomingCount", 2)
+		HopHopQuest.Set("nav.stepNumbers", false)
 		out.two = drawn()
 		out.minimap = #Pins.GetMinimapFrames("nav.upcoming")
-		Polestar.Set("nav.upcomingMinimap", false)
+		HopHopQuest.Set("nav.upcomingMinimap", false)
 		stub.advance(0.05)
 		out.minimapOff = #Pins.GetMinimapFrames("nav.upcoming")
 		out.worldStill = #drawn()
@@ -118,7 +118,7 @@ fn the_numbered_pins_size_number_colours_fade_and_count_apply_to_the_real_upcomi
 	assert_eq!(json!([out["minimapOff"], out["worldStill"]]), json!([0, 2]), "minimap off, the world map keeps them");
 }
 
-// Every Polestar mark on the world map scales with nav.worldIconSize, its 28 px cap with it, and takes
+// Every HopHopQuest mark on the world map scales with nav.worldIconSize, its 28 px cap with it, and takes
 // nav.worldPinAlpha; the minimap's take their own opacity and may stop fading over the player's arrow; areas
 // take their opacity and an own colour.
 #[test]
@@ -151,20 +151,20 @@ fn world_icon_size_scales_every_mark_and_its_cap_and_the_opacities_reach_both_su
 		local out = { defaults = {} }
 		for _, k in ipairs({ "worldIconSize", "worldPinAlpha", "minimapPinAlpha", "minimapArrowFade", "areaAlpha", "areaColor",
 			"medalColor", "pinBacking", "badgeSize", "stepPinSize", "upcomingCount", "targetPinSize", "targetGlow", "targetPulse" }) do
-			out.defaults[k] = Polestar.Get("nav." .. k)
+			out.defaults[k] = HopHopQuest.Get("nav." .. k)
 		end
 		nav.showWorldMap(9000)
 		out.world = world()
 		out.mm = minimap()
-		Polestar.Set("nav.worldIconSize", 2)
-		Polestar.Set("nav.worldPinAlpha", 0.5)
-		Polestar.Set("nav.areaAlpha", 0.64)
-		Polestar.Set("nav.areaColor", { 0, 1, 0 })
+		HopHopQuest.Set("nav.worldIconSize", 2)
+		HopHopQuest.Set("nav.worldPinAlpha", 0.5)
+		HopHopQuest.Set("nav.areaAlpha", 0.64)
+		HopHopQuest.Set("nav.areaColor", { 0, 1, 0 })
 		out.bigWorld = world()
 		scroll.currentScale, scroll.zoomPercent = 8, 1; stub.runMapFrame(WorldMapFrame, 0)
 		out.bigZoomed = world()
-		Polestar.Set("nav.minimapPinAlpha", 0.5)
-		Polestar.Set("nav.minimapArrowFade", false)
+		HopHopQuest.Set("nav.minimapPinAlpha", 0.5)
+		HopHopQuest.Set("nav.minimapArrowFade", false)
 		out.mmSet = minimap()
 		emit(out)"#);
 	assert_eq!(
@@ -205,13 +205,13 @@ fn the_target_pin_takes_its_size_glow_and_pulse_and_reduce_motion_stops_the_puls
 			end
 		end
 		local out = { default = target() }
-		Polestar.Set("nav.targetPinSize", 2)
-		Polestar.Set("nav.targetPulse", true)
+		HopHopQuest.Set("nav.targetPinSize", 2)
+		HopHopQuest.Set("nav.targetPulse", true)
 		out.big = target()
-		Polestar.Set("ui.reduceMotion", true)
+		HopHopQuest.Set("ui.reduceMotion", true)
 		out.reduced = target()
-		Polestar.Set("ui.reduceMotion", false)
-		Polestar.Set("nav.targetGlow", false)
+		HopHopQuest.Set("ui.reduceMotion", false)
+		HopHopQuest.Set("nav.targetGlow", false)
 		out.noGlow = target()
 		emit(out)"#);
 	assert_eq!(out["default"], json!({ "w": 22.4, "glow": true, "pulsing": false, "plays": 0 }), "16 x 1.4, glowing, still");
@@ -238,22 +238,22 @@ fn the_preview_paints_sandbox_pins_with_the_pins_code_and_repaints_only_while_sh
 		out.height = P:Layout(900)
 		local M, H = P.Map, P.Hero
 		local s1 = M.steps[1]
-		local t = Polestar.UI.Preview.TrueScale(P)
+		local t = HopHopQuest.UI.Preview.TrueScale(P)
 		out.live = #nav.pins() == 0 and s1:GetParent() ~= WorldMapFrame.Child
 		out.map = { math.floor(H.Map:GetWidth() + 0.5), math.floor(H.Map:GetHeight() + 0.5), H.Minimap:GetWidth(), H.Mask ~= nil,
 			H.Ring:GetTexture(), #(H.Tiles or {}) }
 		-- Off by default: the numbered pins at 70%, at the zoomed-out map's size.
 		out.off = { r3(s1:GetAlpha() / Pins.look.worldAlpha), r3(s1.scale) == r3(Pins.WorldScale(s1, 0) * t), s1.text:GetText() }
-		Polestar.Set("nav.upcomingPins", true)
+		HopHopQuest.Set("nav.upcomingPins", true)
 		out.on = r3(s1:GetAlpha() / Pins.look.worldAlpha)
-		Polestar.Set("nav.upcomingPins", nil)
+		HopHopQuest.Set("nav.upcomingPins", nil)
 		out.target = { glow = M.target.glow:IsShown(), icon = M.target.icon.texture:match("icon%-[%a-]+$") }
 		local w0 = r3(s1.width)
-		Polestar.Set("nav.stepPinSize", 2)
+		HopHopQuest.Set("nav.stepPinSize", 2)
 		out.repainted = r3(s1.width) > w0
 		local w2 = r3(s1.width)
 		P:Hide()
-		Polestar.Set("nav.stepPinSize", 2.5)
+		HopHopQuest.Set("nav.stepPinSize", 2.5)
 		out.hidden = r3(s1.width) == w2
 		P:Show()
 		out.shown = r3(s1.width) > w2
@@ -266,18 +266,18 @@ fn the_preview_paints_sandbox_pins_with_the_pins_code_and_repaints_only_while_sh
 		local badged
 		for _, m in ipairs(I.Marks) do if m.badge.text:IsShown() then badged = m.badge.text:GetText() end end
 		local m1 = I.Marks[1]
-		out.icons = { #I.Marks, r3(m1.scale) == r3(Pins.WorldScale(m1, 0) * Polestar.UI.Preview.TrueScale(I)), badged, I.Hero.Map:GetWidth() }
+		out.icons = { #I.Marks, r3(m1.scale) == r3(Pins.WorldScale(m1, 0) * HopHopQuest.UI.Preview.TrueScale(I)), badged, I.Hero.Map:GetWidth() }
 		local n, page, keys, sections = 0, nil, {}, {}
 		local function visit(c)
 			n = n + 1
 			if c.key then keys[#keys + 1] = c.key end
 			if c.new and not (c.search and c.help) then out.missing = c.key end
-			if c.key and Polestar.GetDefault(c.key) == nil then out.noDefault = c.key end
+			if c.key and HopHopQuest.GetDefault(c.key) == nil then out.noDefault = c.key end
 			for _, e in ipairs(c.extras or {}) do visit(e) end
 			for _, e in ipairs(c.more or {}) do visit(e) end
 		end
-		for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
-			if spec.page == Polestar.L["Map pins"] then
+		for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
+			if spec.page == HopHopQuest.L["Map pins"] then
 				if spec.key then page = { key = spec.key, order = spec.order, group = spec.group } end
 				sections[#sections + 1] = spec.tab .. " / " .. spec.section .. (spec.toggle and " [" .. spec.toggle.key .. "]" or "")
 				if spec.toggle then visit(spec.toggle) end
@@ -354,8 +354,8 @@ const PAGE_FILES: [&str; 5] = ["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"
 fn page(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &PAGE_FILES)],
-		script: format!("uistub.install({{ noNav = true }})\nstub.login()\nPolestar.UI.LoadOptions()\nlocal UI, O, W = Polestar.UI, Polestar.UI.Options, Polestar.Widgets\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &PAGE_FILES)],
+		script: format!("uistub.install({{ noNav = true }})\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal UI, O, W = HopHopQuest.UI, HopHopQuest.UI.Options, HopHopQuest.Widgets\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -394,25 +394,25 @@ fn in_the_window_the_numbered_pins_switch_heads_its_section_and_extras_and_cogs_
 		r.targetLive = W.Enabled(m["nav.targetPinSize"])
 		r.offRow = W.Enabled(m["nav.stepPinSize"])
 		m["nav.upcomingPins"]:Click()
-		r.on = Polestar.Get("nav.upcomingPins")
+		r.on = HopHopQuest.Get("nav.upcomingPins")
 		r.onRow = W.Enabled(m["nav.stepPinSize"])
 		-- The numbers' own switch: off dims their size, the switch itself stays live.
 		m["nav.stepNumbers"]:Click()
-		r.numbersOff = { Polestar.Get("nav.stepNumbers"), W.Enabled(m["nav.stepNumberSize"]), W.Enabled(m["nav.stepNumbers"]) }
+		r.numbersOff = { HopHopQuest.Get("nav.stepNumbers"), W.Enabled(m["nav.stepNumberSize"]), W.Enabled(m["nav.stepNumbers"]) }
 		m["nav.stepNumbers"]:Click("RightButton")
-		r.numbersReset = Polestar.Get("nav.stepNumbers")
+		r.numbersReset = HopHopQuest.Get("nav.stepNumbers")
 		r.cogs = { cog(m["nav.stepNumberSize"], "nav.stepNumberOutline"), cog(m["nav.stepPinSize"], "nav.stepRingColor"),
 			cog(m["nav.targetGlow"], "nav.targetPulse", "nav.pulseSeconds") }
 		-- The own colour swatch waits for "Own colour".
 		r.ownBefore = W.Enabled(m["nav.stepColor"])
-		Polestar.Set("nav.stepColorMode", "own")
+		HopHopQuest.Set("nav.stepColorMode", "own")
 		r.ownAfter = W.Enabled(m["nav.stepColor"])
 		-- Help is the tooltip (the row's own spec, not Essentials' reference to it).
 		local spec
 		for _, s in ipairs(W.OptionsRegistry) do
 			for _, c in ipairs(s.controls) do if c.key == "nav.stepPinSize" and not c.ref then spec = c end end
 		end
-		Polestar.Set("nav.stepPinSize", 2)
+		HopHopQuest.Set("nav.stepPinSize", 2)
 		local tip = O.TipOf(spec)(m["nav.stepPinSize"])
 		r.tip = { type(tip[1]) == "string" and tip[1]:find("numbered pins") ~= nil, #tip }
 		-- The previews' parts jump to their rows.

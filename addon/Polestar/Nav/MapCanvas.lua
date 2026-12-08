@@ -1,4 +1,4 @@
--- Polestar.MapCanvas: Polestar's drawings on Blizzard's map frames (the
+-- HopHopQuest.MapCanvas: HopHopQuest's drawings on Blizzard's map frames (the
 -- world map, the battlefield map), on frames of its own, without writing
 -- into the map. Contract: docs/ARCHITECTURE.md, "MapCanvas".
 --
@@ -11,11 +11,11 @@
 -- tables (a data provider, a pin pool, a pin AcquirePin handed out, any
 -- field a Blizzard method sets when an addon calls it) taints that code and
 -- the game blocks the call: "An action was blocked because of taint from
--- Polestar". So Polestar adds no data provider, acquires no pin and calls
+-- HopHopQuest". So HopHopQuest adds no data provider, acquires no pin and calls
 -- no map method that writes. Its frames are children of the map's canvas
 -- (parenting is the client's, in C: the scroll frame clips them and they
 -- show and hide with the map), each made with no parent, then set under the
--- canvas (Polestar.CreateFrameUnder, Core/Init.lua): the gamepad interface
+-- canvas (HopHopQuest.CreateFrameUnder, Core/Init.lua): the gamepad interface
 -- hooks CreateFrame and, for a parent on the open map, rebuilds the map's
 -- buttons in the caller's code. The map is only read, through
 --   map:GetMapID(), map:GetCanvas(), map:GetCanvasScale(),
@@ -28,16 +28,16 @@
 -- OpenMap's stitched map, Nav/Pins.lua). Frames on the canvas carry
 -- no field the client's code reads on the frames it finds there (owningMap
 -- on the mouse focus, smartNavigation* and the other SmartNavigation keys
--- on the buttons it scans): such a field would be Polestar's value in that
+-- on the buttons it scans): such a field would be HopHopQuest's value in that
 -- code.
 --
--- One view per map frame, shared by every module: a frame of Polestar's on
+-- One view per map frame, shared by every module: a frame of HopHopQuest's on
 -- the canvas (view.frame) whose OnUpdate runs only while the map is shown
 -- (the client does not update a hidden frame's children). Each frame it
 -- compares the map ID, the canvas size, scale and zoom, the pin scale and
 -- the alpha, a handful of reads, and tells its listeners only what changed.
 -- Every module's frames on that map are made under view.frame, not the
--- canvas: while Polestar is hidden (ns.Hidden) the view frame hides, which
+-- canvas: while HopHopQuest is hidden (ns.Hidden) the view frame hides, which
 -- takes them all off the map and stops the ticks ("hide"), and showing it
 -- again draws everything afresh ("show" on the open map's next frame). None
 -- of the frames on the canvas is a button to the gamepad's navigation (a
@@ -45,13 +45,13 @@
 -- a script back as it scans the map (Nav/Pins.lua says how pins take clicks).
 --
 --   MapCanvas.Watch(map, fn) -> view | nil    fn(view, what, elapsed), what:
---       "show"   the map opened, or Polestar came back on the open map (the
+--       "show"   the map opened, or HopHopQuest came back on the open map (the
 --                view's values are fresh): draw everything
 --       "map"    another map is shown: draw everything
 --       "size"   the canvas was resized (positions in canvas units changed)
 --       "scale"  the canvas scale, the zoom or the pin scale changed
 --       "alpha"  the map's global alpha changed (the battlefield map's opacity)
---       "hide"   the map closed, or Polestar was hidden
+--       "hide"   the map closed, or HopHopQuest was hidden
 --       "tick"   every frame while the map is shown, after the above
 --   view.map, view.canvas, view.frame, view.shown, view.mapID, view.width,
 --   view.height, view.scale, view.zoom (0..1), view.pinScale, view.alpha,
@@ -65,7 +65,7 @@
 --       at startScale zoomed out, endScale zoomed in
 --
 --   MapCanvas.Add(map)   another addon's map canvas (a MapCanvasMixin frame,
---       e.g. Polestar: UI's PolestarUIWorldMapCanvas): every module that draws
+--       e.g. HopHopQuest: UI's HopHopQuestUIWorldMapCanvas): every module that draws
 --       on the world map draws on it too, with frames of its own. Call it once,
 --       after the frame is made; it is only read, as the world map is.
 --   MapCanvas.Add(map, true)   a map that stands in for the world map over
@@ -175,8 +175,8 @@ function MapCanvas.Watch(map, fn)
 	return view
 end
 
--- Hiding Polestar takes its drawings off every map at once.
-ns.On("POLESTAR_HIDDEN", function(hidden)
+-- Hiding HopHopQuest takes its drawings off every map at once.
+ns.On("HOPHOPQUEST_HIDDEN", function(hidden)
 	for _, view in pairs(views) do view.frame:SetShown(not hidden) end
 end)
 
@@ -211,7 +211,7 @@ end
 -- OpenMap's own views (OpenMap, an optional world map addon; its
 -- OpenMapAPI). Two of them draw OpenMap's map on frames of its own over the
 -- world map and make the map's canvas see-through (its alpha 0), so what
--- Polestar draws on that canvas doesn't show there (#4206):
+-- HopHopQuest draws on that canvas doesn't show there (#4206):
 --   "pad"    its controller view (with the game's Gamepad UI on and its
 --            "OpenMap's map with the Gamepad UI" switch): a frame on the
 --            world map over its scroll frame, whose canvas, anchored by its
@@ -223,7 +223,7 @@ end
 --            frame's top left, is laid out as the map's canvas (its size).
 -- OpenMapAPI has nothing for these views, so each is recognised by that
 -- shape, only read (the frames' children, points, size and scale). On its
--- canvas Polestar puts a frame of its own, `host`, over the map the view
+-- canvas HopHopQuest puts a frame of its own, `host`, over the map the view
 -- shows, in that map's place, and adds `cover` with MapCanvas.Add(cover,
 -- true): a map whose canvas is `host`, so the route lines and pins draw
 -- there as on the world map, in percent of that map. The controller view's
@@ -231,7 +231,7 @@ end
 -- continent holding it, the first that spans FILL of the view across or
 -- down, placed through OpenMapAPI.WorldFromMap; in a fight, the world map's
 -- own. Nothing of OpenMap's is written or hooked: `host` is made with no
--- parent and then set under its canvas, as Polestar's frames on the map are.
+-- parent and then set under its canvas, as HopHopQuest's frames on the map are.
 -- Meanwhile the world map's view is `covered`.
 ---------------------------------------------------------------------------
 
@@ -242,7 +242,7 @@ local ZOOM_SPAN = math.log(4) -- zoom percent 1 at four times the view that fits
 local OM_PIN_LEVELS = { PIN_FRAME_LEVEL_QUEST_BLOB = 1 } -- over `host`'s level; every other kind 2
 
 local om = { zoom = 0 }       -- the view up: frame, canvas, kind, map; zoom (0..1); the place host is set for
-local host                    -- Polestar's frame on OpenMap's canvas, over the map shown
+local host                    -- HopHopQuest's frame on OpenMap's canvas, over the map shown
 local worldView               -- the world map's view, watched for OpenMap's
 
 -- The stand-in map: what MapCanvas and the modules read of a map, answered
@@ -384,7 +384,7 @@ local function followOpenMap(view, what)
 	if v then v.clip = f end
 end
 
--- Only with OpenMap loaded (an optional dependency: before Polestar).
+-- Only with OpenMap loaded (an optional dependency: before HopHopQuest).
 ns.OnLogin(function()
 	if not api() then return end
 	local function install()

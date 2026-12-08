@@ -1,20 +1,20 @@
 'use strict';
-// nav eval's broad sample: how good a Polestar_Nav folder's walking graph is overall, not only on the reported
+// nav eval's broad sample: how good a HopHopQuest_Nav folder's walking graph is overall, not only on the reported
 // walks. Random pairs of quest points per continent, drawn from the sim worlds' points (data/sim/world-<faction>.json:
 // every giver, ender and objective spot), run through the eval harness (harness.lua, the addon's own router), and
 // measured on each drawn line.
 //
 //   node tools/lib/nav/eval/broad.js sample [--per 1000] [--max 4000] [--min 40] [--seed 1] [--worlds <dir>] --out pairs.json
-//   node tools/lib/nav/eval/broad.js run --nav <Polestar_Nav dir> --pairs pairs.json [--workers N] [--grid <dir>] --out run.json
+//   node tools/lib/nav/eval/broad.js run --nav <HopHopQuest_Nav dir> --pairs pairs.json [--workers N] [--grid <dir>] --out run.json
 //   node tools/lib/nav/eval/broad.js run --spf <Shortest Path Forever checkout> --pairs pairs.json ... --out run.json
 //     a second opinion, offline only: the same pairs on Shortest Path Forever's own router and walking maps (its
 //     Routing/{PathGrid,Path,PathJobs}.lua, Nav/ and Data/Road*.lua, GPL-3.0-or-later, read from a local checkout,
-//     nothing of it copied here), each line measured the same way. `compare` against a Polestar run lists the walks it
-//     finds and Polestar does not: leads for grid joins (0.4.1 path study: 13 per 1,000, 8 in the Hinterlands). Its
-//     lines carry its own maps' heights, read here against Polestar's grid: compare routed and detour, not the height
+//     nothing of it copied here), each line measured the same way. `compare` against a HopHopQuest run lists the walks it
+//     finds and HopHopQuest does not: leads for grid joins (0.4.1 path study: 13 per 1,000, 8 in the Hinterlands). Its
+//     lines carry its own maps' heights, read here against HopHopQuest's grid: compare routed and detour, not the height
 //     rows (drops, underground, steep).
 //   node tools/lib/nav/eval/broad.js compare <base run.json> <cand run.json>
-//   node tools/lib/nav/eval/broad.js workers --nav <Polestar_Nav dir>     the harness processes run would use there
+//   node tools/lib/nav/eval/broad.js workers --nav <HopHopQuest_Nav dir>     the harness processes run would use there
 //
 // sample: per continent (0, 1) `per` pairs, half from each faction's world (its profile), both points in the same
 // region (the world's islands), between `min` and `max` yd apart (flat), from a seeded generator: the same seed and
@@ -101,7 +101,7 @@ function spfFiles(dir) {
 
 // One harness process over `queries`; resolves { init, results }. spf: navDir is a Shortest Path Forever checkout.
 function harness({ navDir, queries, lua, tag, spf = false }) {
-	const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `polestar-broad-${tag}-`));
+	const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `hophopquest-broad-${tag}-`));
 	const list = path.join(tmp, 'files.txt');
 	const qfile = path.join(tmp, 'queries.jsonl');
 	const out = path.join(tmp, 'out.jsonl');
@@ -341,7 +341,7 @@ async function main(argv) {
 		console.log(`broad: ${doc.pairs.length} pairs in ${o.out}`);
 	} else if (cmd === 'run') {
 		const pairsDoc = JSON.parse(fs.readFileSync(path.resolve(o.pairs), 'utf8'));
-		if (!o.nav === !o.spf) throw new Error('broad run: --nav <Polestar_Nav dir> or --spf <Shortest Path Forever checkout>');
+		if (!o.nav === !o.spf) throw new Error('broad run: --nav <HopHopQuest_Nav dir> or --spf <Shortest Path Forever checkout>');
 		const rep = await runBroad({ navDir: path.resolve(o.nav || o.spf), spf: !!o.spf, pairsDoc, workers: o.workers ? +o.workers : null, gridDir: path.resolve(o.grid || path.join(ROOT, 'data', 'local', 'nav4')), log: (m) => console.error(m) });
 		fs.writeFileSync(path.resolve(o.out), JSON.stringify(rep) + '\n');
 		console.log(table([{ label: path.basename(path.dirname(rep.navDir)) || rep.navDir, s: rep.summary.all }]));

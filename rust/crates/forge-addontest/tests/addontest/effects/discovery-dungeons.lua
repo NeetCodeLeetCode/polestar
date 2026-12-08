@@ -6,11 +6,11 @@ local w, UI
 local level = 13
 return {
 	setup = function()
-		w, UI = stub.world, Polestar.UI
+		w, UI = stub.world, HopHopQuest.UI
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.moveTo(1429, 45, 50)
 		w.setLevel(level)
-		local Dg = Polestar.Dungeons
+		local Dg = HopHopQuest.Dungeons
 		Dg.List = function()
 			return { { key = "rfc", name = "Ragefire Chasm", zoneName = "Orgrimmar", kind = "dungeon", minLevel = 13, maxLevel = 22, quests = { A = 3, H = 3 } } }
 		end
@@ -27,14 +27,14 @@ return {
 			DS.Render()
 			local _, home = DS.Frames()
 			local out = home and home:IsVisible() and home.EmptyTitle:GetText() or false
-			if PolestarPicker then PolestarPicker:Hide() end
+			if HopHopQuestPicker then HopHopQuestPicker:Hide() end
 			return out
 		end,
 		-- A level-up into the dungeon's range: its heads-up card ("Ragefire Chasm is open to you"). Each read levels the
 		-- character up (once: no reads over a profile switch beside the runner's three).
 		["dungeons.headsUp"] = { once = true, probe = function()
 			local CT = UI.ClassToast
-			Polestar.CharState().dungeonToastSeen = {}
+			HopHopQuest.CharState().dungeonToastSeen = {}
 			level = level + 1
 			w.setLevel(level)
 			stub.advance(2)

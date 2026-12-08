@@ -1,5 +1,5 @@
 //! The way the arrow takes on a flight step (fork switch fork.travelShown, Own.flyShown in
-//! addon/Polestar/Core/Engine.lua). With the travel planner on, a flight step's arrow leads to the flight's end and
+//! addon/HopHopQuest/Core/Engine.lua). With the travel planner on, a flight step's arrow leads to the flight's end and
 //! the route picks the way there. The Barrens report (Tauren Druid, level 22, guide step 71): the step read "Go to
 //! Ratchet flight master, then fly to Crossroads", while the arrow walked straight to the Crossroads. Now the goto
 //! reads as skipped with why when the route does not fly from that flight master, and the flight's line says when
@@ -23,7 +23,7 @@ NODES = {
 }
 KNOWN = { [25] = true, [80] = true, [77] = true }
 ROUTE = nil
-Polestar.Nav = {
+HopHopQuest.Nav = {
 	GetTaxiNode = function(id) return id and NODES[id] end,
 	GetKnownTaxiNodes = function() return KNOWN end,
 	EstimateTravel = function() return nil end,
@@ -31,13 +31,13 @@ Polestar.Nav = {
 	UsingTomTomArrow = function() return false end,
 	GetRoute = function() return ROUTE, ROUTE and 1 or nil end,
 }
-Polestar.Set("nav.travel", true)
+HopHopQuest.Set("nav.travel", true)
 stub.fire("QUEST_LOG_UPDATE")
 "#;
 
 // The Barrens guide's step 71, as the Tauren Druid saw it, and the Crossroads stop after it.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Fly to Crossroads", goals = {
 		{ t = "goto", map = 1413, x = 63.1, y = 37.1, text = "Ratchet flight master" },
 		{ t = "fly", location = "Crossroads", node = 25 },
@@ -51,12 +51,12 @@ fn lines(setup: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {GUIDE}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 stub.login()
 {NAV}
 {setup}
@@ -101,7 +101,7 @@ fn a_walk_to_a_flight_master_the_route_does_not_take_reads_as_not_needed_with_wh
 fn the_step_reads_as_written_when_the_route_flies_from_the_named_flight_master_or_the_switch_is_off() {
 	let written = json!({ "arrow": [2, "fly"], "goto": ["active", false], "fly": ["active", false] });
 	assert_eq!(lines(&flies_from(80)), written, "the route flies from Ratchet, as the guide says");
-	assert_eq!(lines(r#"Polestar.Set("fork.travelShown", false)"#), written, "My features > Show the way the arrow takes on a flight step, off");
+	assert_eq!(lines(r#"HopHopQuest.Set("fork.travelShown", false)"#), written, "My features > Show the way the arrow takes on a flight step, off");
 }
 
 #[test]

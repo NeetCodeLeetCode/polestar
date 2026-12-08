@@ -1,6 +1,6 @@
--- Unlock mode's door in core: /polestar unlock and /polestar lock, the
+-- Unlock mode's door in core: /hophopquest unlock and /hophopquest lock, the
 -- mode's saved settings and ns.Movers. The mode itself (a box over every
--- movable frame, the grid, snapping, the bar; Polestar_Options/UI/Movers.lua)
+-- movable frame, the grid, snapping, the bar; HopHopQuest_Options/UI/Movers.lua)
 -- is the settings' addon's, loaded the first time it is asked for, never at
 -- login (UI.LoadOptions; not in a fight).
 --
@@ -51,5 +51,5 @@ for _, name in ipairs(LOADS) do
 	M[name] = stub
 end
 
-ns.RegisterCommand("unlock", function() M.Toggle() end, L["Move Polestar's frames (again to lock them)"])
-ns.RegisterCommand("lock", function() M.Lock() end, L["Lock Polestar's frames in place"])
+ns.RegisterCommand("unlock", function() M.Toggle() end, L["Move HopHopQuest's frames (again to lock them)"])
+ns.RegisterCommand("lock", function() M.Lock() end, L["Lock HopHopQuest's frames in place"])

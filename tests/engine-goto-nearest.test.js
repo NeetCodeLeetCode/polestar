@@ -21,7 +21,7 @@ w.zone, w.subzone = "Durotar", "Razor Hill"
 
 // Anvils: Orgrimmar and Razor Hill (Horde), Goldshire (Alliance).
 const GUIDE = `
-Polestar.RegisterGuide({ id = "test/anvil", pack = "test", title = "Blacksmithing", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/anvil", pack = "test", title = "Blacksmithing", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Go to an anvil", goals = { { t = "goto", text = "Anvil", candidates = {
 		{ map = 1454, x = 80, y = 23, faction = "H" },
 		{ map = 1411, x = 52, y = 41, faction = "H" },
@@ -35,11 +35,11 @@ function run(script) {
 	const { emitted } = runAddon({
 		stubs: ['stub_world.lua'],
 		before: WORLD,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
 ${GUIDE}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 local w = stub.world
 stub.login()
 E.SetGuide("test/anvil")

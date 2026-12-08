@@ -1,5 +1,5 @@
--- The interface strings in the language Polestar shows: Interface.lua in the
--- language folder Polestar_<locale> (load on demand), which fills L. Contract:
+-- The interface strings in the language HopHopQuest shows: Interface.lua in the
+-- language folder HopHopQuest_<locale> (load on demand), which fills L. Contract:
 -- docs/ARCHITECTURE.md, "Localisation".
 --
 -- While the files load, the client's language: its folder loads here, before
@@ -14,8 +14,8 @@
 -- in English for the session, and keeps a failure for the session.
 --
 -- The Language setting (#3643): Follow the game (the default), English, or
--- any language Polestar ships, account-wide in its own saved variable,
--- PolestarLanguage, which the game hands over only at ADDON_LOADED. Another
+-- any language HopHopQuest ships, account-wide in its own saved variable,
+-- HopHopQuestLanguage, which the game hands over only at ADDON_LOADED. Another
 -- language than the client's then replaces the client's: L empties, Names
 -- and GuideTexts drop what the client's folder brought, and the chosen
 -- folder loads (none for English). A change takes effect at the next
@@ -23,12 +23,12 @@
 -- binding names, the options' labels) comes before the setting is read, so it
 -- stays in the client's language.
 --
---   Polestar.Language.Get() -> "game" | "enUS" | "<locale>"
---   Polestar.Language.Set(name) -> bool   -- one of Language.CHOICES; shown
+--   HopHopQuest.Language.Get() -> "game" | "enUS" | "<locale>"
+--   HopHopQuest.Language.Set(name) -> bool   -- one of Language.CHOICES; shown
 --     from the next /reload
---   Polestar.Language.CHOICES   -- "game", "enUS", then the shipped languages
---   /polestar language [name]   -- the same; the settings' row is Setup >
---     General > Language (Polestar_Options/UI/Options.lua)
+--   HopHopQuest.Language.CHOICES   -- "game", "enUS", then the shipped languages
+--   /hophopquest language [name]   -- the same; the settings' row is Setup >
+--     General > Language (HopHopQuest_Options/UI/Options.lua)
 --
 -- A folder still not loaded at login while Language follows the game, and
 -- not in the AddOns folder at all, gets one chat line, in English: the
@@ -42,7 +42,7 @@ local Readable = ns.Compat.Readable
 local Language = {}
 ns.Language = Language
 
--- The languages Polestar ships a folder for; a client in another language
+-- The languages HopHopQuest ships a folder for; a client in another language
 -- (itIT) has none to miss and plays in English without a word.
 local LANGUAGE = {
 	deDE = "German", esES = "Spanish (Spain)", esMX = "Spanish (Latin America)", frFR = "French", koKR = "Korean",
@@ -63,14 +63,14 @@ end
 loadFolder(Names.PackName())
 
 function Language.Get()
-	local v = PolestarLanguage
+	local v = HopHopQuestLanguage
 	if v == ENGLISH or LANGUAGE[v] then return v end
 	return FOLLOW
 end
 
 function Language.Set(name)
 	if name ~= FOLLOW and name ~= ENGLISH and not LANGUAGE[name] then return false end
-	PolestarLanguage = name ~= FOLLOW and name or nil
+	HopHopQuestLanguage = name ~= FOLLOW and name or nil
 	return true
 end
 
@@ -98,7 +98,7 @@ ns.OnLogin(function()
 	local ok, loaded = pcall(isLoaded, pack)
 	if ok and Readable(loaded) then return end
 	if ns.Data.Installed(pack) then return end
-	ns.Print(ns.Brand.Text("the %s language files (%s) are missing, so Polestar shows in English."):format(language, pack))
+	ns.Print(ns.Brand.Text("the %s language files (%s) are missing, so HopHopQuest shows in English."):format(language, pack))
 end)
 
 -- What a player types: a choice's code in any case, "english", "follow".
@@ -109,7 +109,7 @@ ns.RegisterCommand("language", function(rest)
 	local typed = rest and rest:match("^%s*(.-)%s*$") or ""
 	local choices = table.concat(Language.CHOICES, ", ")
 	if typed == "" then
-		ns.Print((L["Language: %s. Change it with /polestar language <name>, one of: %s."]):format(Language.Get(), choices))
+		ns.Print((L["Language: %s. Change it with /hophopquest language <name>, one of: %s."]):format(Language.Get(), choices))
 		return
 	end
 	local name = TYPED[typed:lower()]
@@ -118,4 +118,4 @@ ns.RegisterCommand("language", function(rest)
 		return
 	end
 	ns.Print((L["Language: %s, from the next /reload."]):format(name))
-end, L["Choose Polestar's language (game, enUS, deDE...), from the next /reload"], true)
+end, L["Choose HopHopQuest's language (game, enUS, deDE...), from the next /reload"], true)

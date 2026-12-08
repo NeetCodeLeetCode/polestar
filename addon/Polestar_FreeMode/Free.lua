@@ -1,4 +1,4 @@
--- Polestar Free mode (#3701): the character's own quest log as a guide. The
+-- HopHopQuest Free mode (#3701): the character's own quest log as a guide. The
 -- player picks up their own quests; Free mode lists them, the nearest (or the
 -- most XP a minute) first, and the arrow leads to it. A guide Lookup builds
 -- (planner kind "free", Lookup.RegisterPlanner), in a tab of its own, so the
@@ -7,8 +7,8 @@
 -- docs/ARCHITECTURE.md, "Free mode".
 --
 -- This folder loads on demand (Data.Pack, the first time Free mode starts or
--- a saved Free mode tab comes back after /reload); Polestar's door
--- (Polestar/Lookup/Free.lua) holds its settings, its command, the planner
+-- a saved Free mode tab comes back after /reload); HopHopQuest's door
+-- (HopHopQuest/Lookup/Free.lua) holds its settings, its command, the planner
 -- kind and what the window asks before it is loaded, and these take its
 -- functions' place as it loads:
 --
@@ -17,7 +17,7 @@
 --   Free.Stop()                         -- close its tab; the last guide of a pack
 --                                          the player had in front (else none) is
 --                                          active again (the door's Free.IsBackTarget)
---   Free.Toggle() ; Free.Command(arg)   -- /polestar free [on | off | back | balanced | nearest | xp]
+--   Free.Toggle() ; Free.Command(arg)   -- /hophopquest free [on | off | back | balanced | nearest | xp]
 --   Free.ReturnTitle() -> title | nil   -- the guide Stop hands back to
 --   Free.Pin(questID, on)               -- that quest first, whatever the rule
 --   Free.LeaveOut(questID, on)          -- not listed (on = false: back)
@@ -44,7 +44,7 @@
 --   Free.Page                           -- the quests page (Page.lua)
 --   Fires FREE_CHANGED when a pin or a left-out quest changes.
 
-local ns = Polestar
+local ns = HopHopQuest
 
 local Lookup, L = ns.Lookup, ns.L
 local Free = ns.Free
@@ -820,7 +820,7 @@ end
 
 -- The guide Stop hands back to: the last guide of a pack the player had in
 -- front (the door keeps it, CharState().free.from), else the first other
--- tab holding one; never a tab Polestar built (the hand-in route, a
+-- tab holding one; never a tab HopHopQuest built (the hand-in route, a
 -- dungeon's pick-up run) -> its title, index | nil.
 local function returnTab()
 	local i, _, tabs = tabIndex()
@@ -1021,7 +1021,7 @@ end
 -- three orders with the one in use checked, and the quests left out.
 function Free.MenuItems()
 	if not Free.IsOn() then
-		return { { text = L["Turn on Free mode"], icon = "icon-freemode", tip = L["Your own quests, planned for you: pick up what you like, Polestar orders them and the arrow leads."],
+		return { { text = L["Turn on Free mode"], icon = "icon-freemode", tip = L["Your own quests, planned for you: pick up what you like, HopHopQuest orders them and the arrow leads."],
 			onClick = function() Free.Toggle() end } }
 	end
 	local items = {}

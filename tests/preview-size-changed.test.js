@@ -12,13 +12,13 @@ const { fontsFor } = require('../tools/preview/fit');
 const prelude = P.metricsLua(fontsFor(1));
 
 function texts(script) {
-	const dump = P.dumpPanel({ roots: ['PolestarSizeProbe'], script }, prelude);
-	const probe = dump.objects.find((o) => o.name === 'PolestarSizeProbe');
+	const dump = P.dumpPanel({ roots: ['HopHopQuestSizeProbe'], script }, prelude);
+	const probe = dump.objects.find((o) => o.name === 'HopHopQuestSizeProbe');
 	return dump.objects.filter((o) => o.kind === 'FontString' && o.parent === probe.id && o.text).map((o) => o.text);
 }
 
 test('a new size runs OnSizeChanged with it, once per change; the same size runs nothing', () => {
-	const got = texts(`local f = CreateFrame("Frame", "PolestarSizeProbe", UIParent)
+	const got = texts(`local f = CreateFrame("Frame", "HopHopQuestSizeProbe", UIParent)
 f:SetSize(100, 20)
 local said = f:CreateFontString()
 local n = 0
@@ -35,7 +35,7 @@ f:SetSize(300, 40)`);
 });
 
 test('the settings window at its smallest size shows the search wording that fits, not the longest', () => {
-	const dump = P.dumpPanel({ roots: ['PolestarOptions'], script: 'Polestar.Set("ui.optionsSize", { 860, 560 })\nPolestar.UI.ShowOptions("guide")' }, prelude);
+	const dump = P.dumpPanel({ roots: ['HopHopQuestOptions'], script: 'HopHopQuest.Set("ui.optionsSize", { 860, 560 })\nHopHopQuest.UI.ShowOptions("guide")' }, prelude);
 	const shown = dump.objects.filter((o) => o.kind === 'FontString' && o.shown && o.text).map((o) => o.text);
 	assert.ok(!shown.includes('Ask or search: how do I hide the arrow?'), shown.join(' | '));
 	P.cleanupPacks();

@@ -67,7 +67,7 @@ test('quests that close each other are no warning as an `either` set, and still 
 	assert.equal(closed(compile(beside, forkData())).length, 1);
 });
 
-test('format 11: a guide with an `either` goal, read by Polestar 0.4.1 and later', () => {
+test('format 11: a guide with an `either` goal, read by HopHopQuest 0.4.1 and later', () => {
 	assert.equal(EITHER_FORMAT, 11);
 	assert.equal(NEEDS[EITHER_FORMAT], '0.4.1');
 	const set = compile(guideText(['step One', '  accept 783 either', '  accept 7 either']));

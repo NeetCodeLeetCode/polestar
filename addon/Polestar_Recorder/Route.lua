@@ -1,6 +1,6 @@
 -- Route telemetry (docs/RECORDING.md, "Guide", "Movement"): where the player
--- stands in Polestar's guide, so the data build can measure each step (time,
--- XP, combat vs travel), and with or without Polestar: combat start/end, AFK
+-- stands in HopHopQuest's guide, so the data build can measure each step (time,
+-- XP, combat vs travel), and with or without HopHopQuest: combat start/end, AFK
 -- on/off and revives.
 --
 -- `step` reasons: `next` (Engine.Next), `skip` (Engine.Skip, or the engine
@@ -12,7 +12,7 @@
 -- so a step change is written a moment later, with the reason its action
 -- left.
 --
--- Polestar is optional: everything here reads it through the global, guarded
+-- HopHopQuest is optional: everything here reads it through the global, guarded
 -- and pcall'd, and attaches whenever it shows up (it may load after us).
 
 local ADDON, ns = ...
@@ -23,7 +23,7 @@ local DEDUP_WINDOW = 1 -- seconds: GUIDE_CHANGED then STEP_CHANGED for the same 
 local REASON_WINDOW = 1 -- seconds an action's reason waits for its step change
 
 local function engine()
-	local P = Polestar
+	local P = HopHopQuest
 	if type(P) ~= "table" or type(P.Engine) ~= "table" then return nil end
 	return P.Engine
 end
@@ -107,7 +107,7 @@ local HOOKS = { Next = "next", Skip = "skip", Prev = "back", Goto = "pick" }
 local attached = false
 local function attach()
 	if attached then return end
-	local P = Polestar
+	local P = HopHopQuest
 	if type(P) ~= "table" or type(P.On) ~= "function" then return end
 	attached = true
 	P.On("STEP_CHANGED", onStepChanged)
@@ -123,10 +123,10 @@ local function attach()
 		end
 	end
 end
-ns.AttachPolestar = attach
+ns.AttachHopHopQuest = attach
 
 ns.On("ADDON_LOADED", function(_, name)
-	if name == ADDON or name == "Polestar" then attach() end
+	if name == ADDON or name == "HopHopQuest" then attach() end
 end)
 ns.On("PLAYER_LOGIN", attach)
 

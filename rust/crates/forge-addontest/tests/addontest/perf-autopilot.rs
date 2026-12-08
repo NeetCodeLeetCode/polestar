@@ -58,7 +58,7 @@ fn guide() -> String {
 		steps += &format!(r#"{{ title = "Hand in {q}", goals = {{ {{ t = "turnin", quest = {q}, title = "Quest {q}", npc = 800, npcName = "Marshal", map = 1429, x = 48.0, y = 42.0 }} }} }},"#);
 	}
 	steps += r#"{ title = "Wait", goals = { { t = "level", level = 10 } } },"#;
-	format!(r#"Polestar.RegisterGuide({{ id = "test/autopilot", pack = "test", title = "Autopilot", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})"#)
+	format!(r#"HopHopQuest.RegisterGuide({{ id = "test/autopilot", pack = "test", title = "Autopilot", minLevel = 1, maxLevel = 10, steps = {{ {steps} }} }})"#)
 }
 
 const MEASURE: &str = r#"
@@ -69,7 +69,7 @@ local c0, c1 = os.clock(), os.clock()
 while c1 == c0 do c1 = os.clock() end
 out.resolution = math.min((c1 - c0) * 1000, 1)
 local refFrame = CreateFrame("Frame")
-refFrame:RegisterEvent("POLESTAR_TEST_REFERENCE")
+refFrame:RegisterEvent("HOPHOPQUEST_TEST_REFERENCE")
 local refText = { "Kobold Vermin slain: 3/10", "Gold Dust: 1/5", "Tough Wolf Meat: 4/8", "Plainstrider Beak: 0/7",
 	"Bring the meat to Grull Hawkwind", "Speak with Thrall in Orgrimmar", "Zhevra Hooves: 2/4", "Explore the Crossroads" }
 refFrame:SetScript("OnEvent", function(_, _, i)
@@ -85,15 +85,15 @@ refFrame:SetScript("OnEvent", function(_, _, i)
 end)
 out.reference = math.huge
 
-Polestar.Set("behavior.fastestXp", AUTOPILOT)
+HopHopQuest.Set("behavior.fastestXp", AUTOPILOT)
 flush(); flush()
-out.reorder, out.aim = Polestar.Get("behavior.stepReorder"), Polestar.Get("behavior.whileHereAim")
+out.reorder, out.aim = HopHopQuest.Get("behavior.stepReorder"), HopHopQuest.Get("behavior.whileHereAim")
 P.start({ instructions = true })
 
 -- The planners' polls in the report's "Planner cost" rows (Core/Course/Stats.lua).
 local function polls()
 	local n = {}
-	for _, r in ipairs(Polestar.Course.Stats.Rows()) do n[r.name] = r.n end
+	for _, r in ipairs(HopHopQuest.Course.Stats.Rows()) do n[r.name] = r.n end
 	return n
 end
 
@@ -128,7 +128,7 @@ end
 for r = 1, ROUNDS do
 	gc("collect")
 	local t = P.total()
-	for i = 1, 5000 do stub.fire("POLESTAR_TEST_REFERENCE", i) end
+	for i = 1, 5000 do stub.fire("HOPHOPQUEST_TEST_REFERENCE", i) end
 	out.reference = math.min(out.reference, (P.total() - t) / 10)
 	w.moveTo(1429, x0, y0)
 	flush()
@@ -142,8 +142,8 @@ fn measure(autopilot: bool) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "profile.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/autopilot" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/autopilot" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, &guide(), "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, &script].join("\n"),
 		..Default::default()
 	})
@@ -193,7 +193,7 @@ const SEARCH_INSTRUCTIONS: f64 = 260_000.0;
 #[test]
 fn a_step_order_search_over_a_full_window_stays_within_its_instruction_budget() {
 	let script = r#"
-local O = Polestar.StepOrder
+local O = HopHopQuest.StepOrder
 local n = 8
 local seed = 7
 local function rnd() seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 end
@@ -212,7 +212,7 @@ for k = 1, steps do O.Best(n, 10 * k, 3 * k) end
 debug.sethook()
 emit({ instructions = count * 1000 / steps })
 "#;
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::files("Polestar", &["Core/Core.xml"])], script: script.into(), ..Default::default() }).remove(0);
+	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])], script: script.into(), ..Default::default() }).remove(0);
 	let n = num(&out["instructions"]);
 	assert!(n < SEARCH_INSTRUCTIONS, "a search of eight steps took {n:.0} VM instructions, budget {SEARCH_INSTRUCTIONS}: {out}");
 	println!("{out}");

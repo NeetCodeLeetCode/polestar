@@ -1,6 +1,6 @@
 'use strict';
 // The default guide window's audit fixes, in
-// addon/Polestar/UI/GuideFrame*.lua. Against the real Core, Theme and UI and
+// addon/HopHopQuest/UI/GuideFrame*.lua. Against the real Core, Theme and UI and
 // the fakes of tests/lua/stub_ui.lua.
 
 const { test } = require('node:test');
@@ -12,16 +12,16 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 function run(script) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
-		script: `uistub.install()\nstub.login()\nlocal GF = Polestar.UI.GuideFrame\n${script}`,
+		addons: [{ name: 'HopHopQuest', files: FILES }],
+		script: `uistub.install()\nstub.login()\nlocal GF = HopHopQuest.UI.GuideFrame\n${script}`,
 	}).emitted;
 }
 
 test('opening a "Then:" line brings it and its goals into sight', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 4)
-		Polestar.Set("ui.wholeStep", false)
-		Polestar.Set("ui.maxHeight", 0.01)
+		HopHopQuest.Set("ui.wholeStep", false)
+		HopHopQuest.Set("ui.maxHeight", 0.01)
 		GF.Render() GF.Layout()
 		local goals = GF.parts.goals
 		local line
@@ -85,7 +85,7 @@ test("a banner's two links never overlap: right or under mode, long names, narro
 			{ "wear", { link = "[Sword of the Crown]", pct = 12, slot = "MainHandSlot" } },
 		}
 		for _, mode in ipairs({ "right", "under" }) do
-			Polestar.Set("guideWindow.bannerLinks", mode)
+			HopHopQuest.Set("guideWindow.bannerLinks", mode)
 			for _, width in ipairs({ 220, 260, 400, 560 }) do
 				for i, c in ipairs(cases) do
 					banner.Later:Hide()
@@ -106,7 +106,7 @@ test('the divider lines show in the opaque window only', () => {
 		uistub.setGuide(uistub.elwynn, 3)
 		local p = GF.parts
 		local function rules(style)
-			Polestar.Set("ui.style", style)
+			HopHopQuest.Set("ui.style", style)
 			GF.ApplyStyle()
 			return { nav = p.nav.Rule:IsShown(), xp = GF.xp.Rule:IsShown(), banner = p.banner.Rule:IsShown() }
 		end
@@ -120,7 +120,7 @@ test('the foot line names a later step as "Next step:", this step\'s next person
 	const [later, here] = run(`
 		local function after(step, whole)
 			uistub.setGuide(uistub.elwynn, step)
-			Polestar.Set("ui.wholeStep", whole)
+			HopHopQuest.Set("ui.wholeStep", whole)
 			GF.Render() GF.Layout()
 			return GF.parts.after.Text:GetText()
 		end
@@ -133,24 +133,24 @@ test('the foot line names a later step as "Next step:", this step\'s next person
 test("a finished guide's window offers the next guide as the guide-end window names it", () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 local steps = { { goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride" } } } }
-Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "A", minLevel = 1, maxLevel = 10, next = "test/b", steps = steps })
-Polestar.RegisterGuide({ id = "test/b", pack = "test", title = "Westfall", minLevel = 10, maxLevel = 17, steps = steps })
+HopHopQuest.RegisterGuide({ id = "test/a", pack = "test", title = "A", minLevel = 1, maxLevel = 10, next = "test/b", steps = steps })
+HopHopQuest.RegisterGuide({ id = "test/b", pack = "test", title = "Westfall", minLevel = 10, maxLevel = 17, steps = steps })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local E, GF = Polestar.Engine, Polestar.UI.GuideFrame
+HopHopQuest.Set("ui.shown", true)
+local E, GF = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame
 E.SetGuide("test/a")
 E.Skip()
 GF.Render(); GF.Layout(); stub.advance(1)
 local empty = GF.parts.empty
-local pn = Polestar.UI.GuideFrame.PlayNext
+local pn = HopHopQuest.UI.GuideFrame.PlayNext
 local card, other = pn.card(), pn.other()
 local snap = { shown = empty:IsShown(), text = empty.Text:GetText(), go = empty.Primary:IsShown() and empty.Primary.Label:GetText(),
 	card = card:IsShown(), title = card.Title:GetText(), why = card.Why:GetText(), steps = card.Steps:GetText(),
@@ -177,7 +177,7 @@ emit(snap)`,
 test('banners tint by their kind and resting glyphs are dim; the accent stays the live goal\'s', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
-		local T, banner = Polestar.Theme, GF.parts.banner
+		local T, banner = HopHopQuest.Theme, GF.parts.banner
 		local function same(tex, role)
 			local r, g, b = tex:GetVertexColor()
 			local R, G, B = T.Color(role)

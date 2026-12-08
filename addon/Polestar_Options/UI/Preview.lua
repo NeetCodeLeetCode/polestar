@@ -1,5 +1,5 @@
 -- The settings window's live previews: one component every page's preview
--- goes through (UI.Preview, Polestar_Options: loaded with the window).
+-- goes through (UI.Preview, HopHopQuest_Options: loaded with the window).
 --
 -- The pinned preview. A page tab's `preview(host)` -> frame f is built the
 -- first time the tab shows, into its own host in the shell's preview slot,
@@ -46,7 +46,7 @@
 --   and the tooltip names the setting; a click opens its row (O.Jump) and
 --   lights it. The first preview with hotspots says so once ("Click a part
 --   of the preview to find its settings", its hint line) until the first
---   click (PolestarDB.optionsPreviewHint).
+--   click (HopHopQuestDB.optionsPreviewHint).
 -- The other way round: the pointer on a setting's row (its extras, its cog)
 -- lights every hotspot of that setting and every region a page lights for it,
 -- the accent outline and a soft accent wash, until it leaves (P.Focus ->
@@ -61,12 +61,12 @@
 -- draws a part at its true size on screen (the game's UI scale), whatever
 -- the settings window's Menu scale.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Theme, W = ns.Theme, ns.Widgets
 local L = ns.L
 local type, pairs, ipairs, pcall, floor, max, min = type, pairs, ipairs, pcall, math.floor, math.max, math.min
 
--- Core's UI table (Polestar/UI/UI.lua); a test that loads a page alone, with
+-- Core's UI table (HopHopQuest/UI/UI.lua); a test that loads a page alone, with
 -- the module it draws but not core's UI, gets one here.
 local UI = ns.UI or {}
 ns.UI = UI
@@ -82,9 +82,9 @@ local function report(err)
 	if geterrorhandler then geterrorhandler()(err) end
 end
 
--- The old stage's backdrop pick (PolestarDB.optionsBackdrop) went with it:
+-- The old stage's backdrop pick (HopHopQuestDB.optionsBackdrop) went with it:
 -- cleared the first time the window opens, so no stale value lingers.
-if type(PolestarDB) == "table" then PolestarDB.optionsBackdrop = nil end
+if type(HopHopQuestDB) == "table" then HopHopQuestDB.optionsBackdrop = nil end
 
 ---------------------------------------------------------------------------
 -- Pixels and scale

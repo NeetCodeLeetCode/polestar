@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 'use strict';
-// Polestar's command line. Each command is a module in tools/commands/
+// HopHopQuest's command line. Each command is a module in tools/commands/
 // exporting { name, summary, usage, run(argv) -> exit code }; this file only
 // finds and dispatches them, so adding a command never edits a shared file.
 // `<command> ... --help` (or -h) prints the command's usage and never runs it.
 //
-//   node tools/polestar.js help
-//   node tools/polestar.js help <command>
+//   node tools/hophopquest.js help
+//   node tools/hophopquest.js help <command>
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -44,12 +44,12 @@ function overview(cmds) {
 	const names = [...cmds.keys()];
 	const width = Math.max(4, ...names.map((n) => n.length));
 	return [
-		'usage: node tools/polestar.js <command> [args]',
+		'usage: node tools/hophopquest.js <command> [args]',
 		'',
 		'commands:',
 		...names.map((n) => `  ${n.padEnd(width)}  ${cmds.get(n).summary || ''}`),
 		'',
-		'node tools/polestar.js help <command> for details',
+		'node tools/hophopquest.js help <command> for details',
 		'',
 		'moved to forge:',
 		...Object.entries(MOVED).map(([n, f]) => `  ${n.padEnd(width)}  ${f.split(' ').slice(0, 3).join(' ')}`),
@@ -62,7 +62,7 @@ async function main(argv) {
 	if (!name || name === 'help' || name === '--help' || name === '-h') {
 		const target = name === 'help' && rest[0] ? cmds.get(rest[0]) : null;
 		if (name === 'help' && MOVED[rest[0]]) {
-			console.error(`polestar ${rest[0]} moved to forge: ${MOVED[rest[0]]}`);
+			console.error(`hophopquest ${rest[0]} moved to forge: ${MOVED[rest[0]]}`);
 			return 2;
 		}
 		if (name === 'help' && rest[0] && !target) {
@@ -74,7 +74,7 @@ async function main(argv) {
 	}
 	const moved = MOVED[name];
 	if (moved) {
-		console.error(`polestar ${name} moved to forge: ${moved}`);
+		console.error(`hophopquest ${name} moved to forge: ${moved}`);
 		return 2;
 	}
 	const cmd = cmds.get(name);

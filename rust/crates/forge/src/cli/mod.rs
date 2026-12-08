@@ -104,14 +104,14 @@ The data builders, one at a time (forge build's data stage runs the ones it need
   sources       fill data/sources: client tables, pfQuest, EG Link, forever-vo, CMaNGOS, web XP, WoWDBDefs
                 [--only LIST --root --sources --build --forever-build --forever-tables --wow --defs --data]
   check         data/forever's statistics against its last good ones  [--root --data --sources --accept --all]
-  itemdb        addon/Polestar_ItemDB (Items.lua + TOC)  [--root --sources --build --out --offline]
-  questdb       addon/Polestar_QuestDB from data/forever  [--root --data --out --radius --droppers --json]
-  names         Names.lua in addon/Polestar_<locale>, the data's names per language  [<locale>... --offline --no-questie
+  itemdb        addon/HopHopQuest_ItemDB (Items.lua + TOC)  [--root --sources --build --out --offline]
+  questdb       addon/HopHopQuest_QuestDB from data/forever  [--root --data --out --radius --droppers --json]
+  names         Names.lua in addon/HopHopQuest_<locale>, the data's names per language  [<locale>... --offline --no-questie
                 --no-tables --build --sources --ding --pfquest --guides --questdb --codex --travel
                 --chokepoints --out --root --json]
-  subzones      Subzones.lua in addon/Polestar_<locale>, the walking maps' subzone names per language
+  subzones      Subzones.lua in addon/HopHopQuest_<locale>, the walking maps' subzone names per language
                 [<locale>... --offline --sources --data --nav --out --root]
-  talents       build|check addon/Polestar/Talents/Builds.lua  [--root --plans --out --sources --build --offline]
+  talents       build|check addon/HopHopQuest/Talents/Builds.lua  [--root --plans --out --sources --build --offline]
   maps          build: Maps/ZoneLevels.lua [--data --lua]; overlays: UI/ZoneArtOverlays.lua; art: Dungeons/ArtFiles.lua
                 [--build --sources --offline --lua]
   newquests     Quests/NewQuestIds.lua: the quests Forever added (the \"New in Forever\" mark)
@@ -126,7 +126,7 @@ The data builders, one at a time (forge build's data stage runs the ones it need
   dungeons      dungeons.json from the installed dungeon journal addon  [--source --data --out]
   travel        travel.json, TravelData.lua, FlightPaths.lua  [--root --data --recordings --sources --grid <dir>|none
                 --crossings --build --forever-build --json --lua --flight-lua --travel-addon]
-  codex         data/forever/codex and the Polestar_Codex pack  [--root --data --sources --addons --build --out --pack
+  codex         data/forever/codex and the HopHopQuest_Codex pack  [--root --data --sources --addons --build --out --pack
                 --local-extras --recordings <dir> (rewrites data/codex/recorded.json first) --verdicts <verdict.json>]
   gear          Forever.lua, SpecData.lua and gear/report.json, from the Forever client's tables (with the
                 hotfixes under <sources>/hotfix/<build>) and the Codex  [--root --sources --data --build --hotfixes
@@ -154,14 +154,14 @@ describes it (TOC, Pack.lua, MapFrames.lua, Guides.lua, LICENSE-DATA.txt, and LI
 lint: every compile check without writing anything; with a cached simulator world also the solo policy.
 The pack is the one in <dir> (or --pack), else the nearest folder holding a pack.json (this one or a
 parent), else our guides/. Another pack is checked with our guides as context and written to
-<pack>/dist/<folder>/; ours to <checkout>/addon/<folder>/, and so is Polestar's own experimental pack
-(experimental/, checked with our guides as context, into addon/Polestar/Experimental/: inside Polestar,
-no TOC of its own, docs/PACK_FORMAT.md \"Polestar's own extra packs\"). Nothing is written when there are errors (unless
+<pack>/dist/<folder>/; ours to <checkout>/addon/<folder>/, and so is HopHopQuest's own experimental pack
+(experimental/, checked with our guides as context, into addon/HopHopQuest/Experimental/: inside HopHopQuest,
+no TOC of its own, docs/PACK_FORMAT.md \"HopHopQuest's own extra packs\"). Nothing is written when there are errors (unless
 --force), nor without reference data: the command then stops with one error, unless --no-data.
 
 options (compile and lint):
   <dir>, --pack <dir>   the pack folder (holding pack.json)
-  --root <dir>          the Polestar checkout (default: the one above here, else above the forge binary)
+  --root <dir>          the HopHopQuest checkout (default: the one above here, else above the forge binary)
   --guides <dir>        our pack's guide sources in another folder (default guides/)
   --data <dir>          reference data (default data/forever/)
   --context <dir>       our guides, read as context for another pack (default guides/)
@@ -202,9 +202,9 @@ where the fix goes instead.
 rehash: recompute guides/GENERATED.json (every leveling guide with the generated header, legs.json)
 and forge/seed/SEED.json (every seed guide) from the files on disk: after the maintainer's hand edit
 to a generated guide and its seed copy, or for a merge conflict in either (take either side, run it).
-legacy-steps: addon/Polestar/Core/LegacySteps.lua (--out): each leveling guide's steps the earlier
+legacy-steps: addon/HopHopQuest/Core/LegacySteps.lua (--out): each leveling guide's steps the earlier
 releases shipped (each --old, a release's addon folder from its tag, in release order: the steps as its
-Polestar_Guides*/Guides.lua have them, never recompiled) that the current guides (--current, default
+HopHopQuest_Guides*/Guides.lua have them, never recompiled) that the current guides (--current, default
 guides/, compiled with --data, default data/forever/) no longer have, the quests a release offered in
 another guide, and the titles it gave them: an update mid-guide keeps the player's check-offs and skips
 (docs/RELEASING.md). Run at a release whose leveling guides changed.
@@ -235,7 +235,7 @@ const SIM_HELP: &str = "usage: forge sim <command> [options]
 --seed guides (default): the order of the guides in --guides (default <root>/guides), as forge build
 makes it; --seed <file>: a chain document. --guard: a kept change may not raise the seed's guard counts
 (seed), the current order's (current), or is unguarded (off). The route fixes are <root>/data/route-fixes.json
-($POLESTAR_ROUTE_FIXES names another file); $POLESTAR_ROUTES the routes dir for why and skips. --edits: the
+($HOPHOPQUEST_ROUTE_FIXES names another file); $HOPHOPQUEST_ROUTES the routes dir for why and skips. --edits: the
 edit descent's cap; --budget: keep that many of its edits; else --cut: every edit (all, the default) or
 the knee's (knee). --search: the edit descent, the free search (--tries over --members) or both, the
 free search first (default: edits when --edits is given, else free). --deathskips (off by default): the route
@@ -247,8 +247,8 @@ const WALKS_HELP: &str = "usage: forge walks <command> ...
 
   world <root> <grid> <simDir> <faction>                         world-<faction>.json from root's data
   walks <root> <grid> <simDir> <faction> <store> <navFp> [bands] the walks (default: the hybrid when
-                                                                  POLESTAR_LEFFE_NAV=<Leffe's Nav folder>,
-                                                                  else our grid; POLESTAR_NAV=grid|leffe|hybrid)
+                                                                  HOPHOPQUEST_LEFFE_NAV=<Leffe's Nav folder>,
+                                                                  else our grid; HOPHOPQUEST_NAV=grid|leffe|hybrid)
   hybrid <grid walks.bin> <Leffe walks.bin> <out.bin> [slack]    the hybrid of two walks files
 ";
 

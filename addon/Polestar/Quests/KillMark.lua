@@ -11,7 +11,7 @@
 --   * Shown on a change of the aimed unit (mouseover, soft enemy or target) for a living, attackable unit whose npc id Quests.NeedsKill accepts;
 --     the progress ("3/10") sits beside it when the objective has a count.
 --   * Hidden when the mouse leaves the unit, the unit dies, the objective is done, the switch turns off,
---     or Polestar is hidden. It follows the cursor in an OnUpdate that runs only while it shows.
+--     or HopHopQuest is hidden. It follows the cursor in an OnUpdate that runs only while it shows.
 --   * Every API read is guarded: a missing function or a secret value means no skull, never an error.
 --   * The ping (fork.killPing) is a quiet sound, with a short pulse of the skull, once per mob the aim lands on;
 --     one second apart at most, never in a fight. Skull and ping are two switches, so each, both or neither.
@@ -185,4 +185,4 @@ ns.On("QUEST_MARK_CHANGED", refresh)
 ns.On("SETTING_CHANGED", function(path)
 	if path == "fork.killMark" or path == "fork.killPing" or path == "fork" or path == "" then refresh() end
 end)
-ns.On("POLESTAR_HIDDEN", hide)
+ns.On("HOPHOPQUEST_HIDDEN", hide)

@@ -14,7 +14,7 @@
 -- read in this session (a reload or relogin may change it), and left alone
 -- for the session once two creatures of one visit disagree.
 --
--- Account-wide entries: PolestarDB.instances.entries = { { t, name, char }, ... }
+-- Account-wide entries: HopHopQuestDB.instances.entries = { { t, name, char }, ... }
 -- (pruned to 24 hours; char as Alts.Key() forms it). Per character:
 -- CharState().instanceRuns = { run, ... } (last RUNS_KEPT), run = { id, name,
 -- kind, entered, since, left, time, xp, level, zone, reset }. Times are server
@@ -398,7 +398,7 @@ local function paint()
 	return fill(frame, Maps.GetInstanceStatus())
 end
 
--- Not while Polestar is hidden: the frame goes with it and its ticker stops.
+-- Not while HopHopQuest is hidden: the frame goes with it and its ticker stops.
 local function wanted()
 	if not (ns.Get("maps.instances") and ns.Get("maps.instanceDisplay")) or ns.Hidden() then return false end
 	-- In a fight or inside an instance, as the player asked (Options > Trackers).
@@ -476,7 +476,7 @@ end
 local function buildFrame()
 	if frame or not ns.Widgets then return end
 	local W = ns.Widgets
-	frame = dress(Maps.CompactFrame("PolestarInstanceTracker", "maps.trackerPos", "TOPRIGHT", -220, -220))
+	frame = dress(Maps.CompactFrame("HopHopQuestInstanceTracker", "maps.trackerPos", "TOPRIGHT", -220, -220))
 	frame:SetScript("OnEnter", function(self)
 		W.Tooltip(self, "ANCHOR_BOTTOMLEFT", L["Instances"], {
 			L["New instances you entered on this account in the last hour. Re-entering an instance you have not reset does not count."],
@@ -487,7 +487,7 @@ local function buildFrame()
 	frame:SetScript("OnHide", stopTicker)
 end
 
-ns.On("POLESTAR_HIDDEN", function() refreshDisplay() end)
+ns.On("HOPHOPQUEST_HIDDEN", function() refreshDisplay() end)
 
 ---------------------------------------------------------------------------
 -- Slash command: /pole instances [clear]

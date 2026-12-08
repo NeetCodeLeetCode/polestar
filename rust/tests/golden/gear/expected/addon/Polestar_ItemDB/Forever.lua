@@ -6,7 +6,7 @@
 --   src     q<quest> | d<npc>x<pct*10>z<zone> | c<spell>p<profession>s<skill>
 --   quests  "<level> <req> <side> <zone> <reqRace> <reqClass> <dungeon>|<choices>|<items>|<name>"
 
-local DB = Polestar and Polestar.ItemDB
+local DB = HopHopQuest and HopHopQuest.ItemDB
 if not (DB and DB.Register and DB.RegisterLeveling) then return end
 
 DB.Register(nil, {

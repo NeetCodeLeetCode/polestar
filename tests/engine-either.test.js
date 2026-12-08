@@ -86,7 +86,7 @@ test('Guides.Validate refuses an `either` that is not true', () => {
 	const [out] = playGuide(['step One', '  task "A"'], `local function def(either)
 			return { id = "test/v", title = "V", steps = { { goals = { { t = "task", text = "A", either = either }, { t = "task", text = "B", either = true } } } } }
 		end
-		emit({ ok = Polestar.Guides.Validate(def(true)) == nil, bad = Polestar.Guides.Validate(def("yes")) })`);
+		emit({ ok = HopHopQuest.Guides.Validate(def(true)) == nil, bad = HopHopQuest.Guides.Validate(def("yes")) })`);
 	assert.equal(out.ok, true);
 	assert.match(out.bad, /bad either/);
 });

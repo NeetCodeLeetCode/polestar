@@ -23,7 +23,7 @@
 --   UI.CozyBagOffer.Due(level) -> ask index | nil   the ask the card is due for
 --   UI.CozyBagOffer.Started() -> bool               the bag is owned or a chain quest is taken or done
 --   UI.CozyBagOffer.Check(level) -> bool            show the card when it is due and free
---   /polestar cozybag                               show the card again
+--   /hophopquest cozybag                               show the card again
 
 local ADDON, ns = ...
 local UI, Theme = ns.UI, ns.Theme

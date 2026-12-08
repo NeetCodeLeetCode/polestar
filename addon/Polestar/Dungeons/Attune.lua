@@ -1,4 +1,4 @@
--- Polestar.Dungeons, attunements and keys: what lets a character into a raid
+-- HopHopQuest.Dungeons, attunements and keys: what lets a character into a raid
 -- or opens a dungeon's doors (Dungeons.Attunements, from the Codex journal:
 -- tools/lib/codex/attunements.js), this character's progress through it, and
 -- a guide that walks the rest. The guide is a Lookup planner kind ("attune",

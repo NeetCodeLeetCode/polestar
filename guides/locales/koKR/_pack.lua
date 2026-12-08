@@ -7,8 +7,8 @@
 -- The comments are rewritten by sync.
 return {
 	-- Pack
-	["Polestar Guides"] = "Polestar 가이드",
-	["Leveling, profession, reputation and collectible guides for Polestar."] = "Polestar용 레벨업, 전문 기술, 평판, 수집품 가이드.",
+	["HopHopQuest Guides"] = "HopHopQuest 가이드",
+	["Leveling, profession, reputation and collectible guides for HopHopQuest."] = "HopHopQuest용 레벨업, 전문 기술, 평판, 수집품 가이드.",
 
 	-- Folders
 	["Companion pets · Drops"] = "애완동물 · 획득",

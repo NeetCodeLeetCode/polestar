@@ -14,11 +14,11 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, fs, io::Read, path::Path};
 
-const MANIFEST: &str = "Polestar_Nav/PACK.json";
+const MANIFEST: &str = "HopHopQuest_Nav/PACK.json";
 // The reviewed pack: forge nav pack with joins.json's four joins of #3098, #3618, #3495 and #3581 (Nav0_20 and
 // Nav0_21 unchanged from the 0.4.2 pack bcbe88bb), the 0.4.2 pack's appended layers kept.
 const SOURCE: &str = "0e5f5cbbd850c43c20ef51bb2b2e83cd57fe4957020e8ae79918021681d615f8";
-const PARTS: [&str; 2] = ["Polestar_Nav_EK/Nav0_20.lua", "Polestar_Nav_EK/Nav0_21.lua"];
+const PARTS: [&str; 2] = ["HopHopQuest_Nav_EK/Nav0_20.lua", "HopHopQuest_Nav_EK/Nav0_21.lua"];
 const CLUSTER: usize = 471;
 const CELL: usize = 15594;
 // Map 0, cluster 471: both ends are layer 1 at packed height 502. These are cell IDs, not node IDs.
@@ -47,7 +47,7 @@ const RAMP_PAIRS: [(usize, usize); 14] = [
 	(27613, 27728),
 ];
 const SOLID_SAMPLES: &str = concat!(
-	"PolestarPathData[0].solidSamples = { [471] = {-4866.847,-1107.031,502.515,-4864.583,-1106.652,502.515,-4866.632,-1108.366,502.515,",
+	"HopHopQuestPathData[0].solidSamples = { [471] = {-4866.847,-1107.031,502.515,-4864.583,-1106.652,502.515,-4866.632,-1108.366,502.515,",
 	"-4861.745934,-1139.989935,502.750054,-4868.890104,-1143.820089,506.549525,-4863.879720,-1135.746168,503.250200,",
 	"-4861.273418,-1141.422549,503.223817,-4868.359568,-1147.723829,506.619640},",
 	" [472] = {-4825.530720,-1013.096860,503.236699,-4843.076958,-871.850614,502.55} }\n",
@@ -220,7 +220,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		assert_eq!(manifest["files"][key], hash(&b), "unrecognized {key}");
 		Ok(b)
 	};
-	let mut meta = String::from_utf8(read("Polestar_Nav/Nav/Nav0.lua", "Nav/Nav0.lua")?)?;
+	let mut meta = String::from_utf8(read("HopHopQuest_Nav/Nav/Nav0.lua", "Nav/Nav0.lua")?)?;
 	let number = |key: &str| -> f64 { meta.split_once(&format!("\n\t{key} = ")).unwrap().1.split(',').next().unwrap().parse().unwrap() };
 	let c = number("cells") as usize;
 	let ny = number("ny") as usize;
@@ -278,12 +278,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	}
 	let (mut raw_delta, mut packed_delta) = (0i64, 0i64);
 	fs::create_dir(dest)?; // Never overwrite or follow links into the input (or into an installed addon).
-	fs::create_dir(dest.join("Polestar_Nav_EK"))?;
-	fs::create_dir(dest.join("Polestar_Nav"))?;
+	fs::create_dir(dest.join("HopHopQuest_Nav_EK"))?;
+	fs::create_dir(dest.join("HopHopQuest_Nav"))?;
 	meta.push_str(SOLID_SAMPLES);
-	fs::create_dir(dest.join("Polestar_Nav/Nav"))?;
+	fs::create_dir(dest.join("HopHopQuest_Nav/Nav"))?;
 	manifest["files"]["Nav/Nav0.lua"] = json!(hash(meta.as_bytes()));
-	fs::write(dest.join("Polestar_Nav/Nav/Nav0.lua"), meta)?;
+	fs::write(dest.join("HopHopQuest_Nav/Nav/Nav0.lua"), meta)?;
 	for (key, part) in PARTS.iter().zip(&parts) {
 		let mut out = Vec::with_capacity(part.len());
 		for line in part.split_inclusive(|&b| b == b'\n') {

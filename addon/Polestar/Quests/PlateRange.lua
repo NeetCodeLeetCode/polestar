@@ -8,9 +8,9 @@
 -- Enemy plates are asked for once, when the switch turns on: the player's own V key wins after that. The distance is
 -- asked for again at login, at a reload and when the switch changes (the client puts its own default back then, and an
 -- older build's record never stops the ask), never at a zone loading screen: a value the player lowers stays. It lends the player's settings, as Toggles.lua does for
--- instantQuestText: the value it replaces is saved (PolestarDB.plateRange), and turning the switch off puts it back, but only for a CVar that still holds the value
+-- instantQuestText: the value it replaces is saved (HopHopQuestDB.plateRange), and turning the switch off puts it back, but only for a CVar that still holds the value
 -- this file left. Every write waits for the end of a fight. A client without a CVar, or one that keeps its own cap,
--- is left to its answer: the value the game kept is read back and /polestar plates says it. The names the game draws
+-- is left to its answer: the value the game kept is read back and /hophopquest plates says it. The names the game draws
 -- over units' heads are engine text, not frames, so no icon can ride on them: only plates carry skulls.
 --   Q.PlateRange.Apply()  Q.PlateRange.Report() -> { { cvar, value, from } ... }  Q.PlateRange.Probe() -> { asked, kept, from }
 
@@ -110,7 +110,7 @@ function Range.Apply()
 	end
 end
 
--- What the game holds now, for /polestar plates and the tests.
+-- What the game holds now, for /hophopquest plates and the tests.
 function Range.Report()
 	local out, saved = {}, lent()
 	for _, name in ipairs(CVARS) do

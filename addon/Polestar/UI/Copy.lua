@@ -1,10 +1,10 @@
--- A small window holding text to copy (a position from /polestar where, a
+-- A small window holding text to copy (a position from /hophopquest where, a
 -- link): the band with a title, a read-only copy box with the text selected
 -- and focused, and how to copy it. The ✕ and Escape close it.
 -- UI.ShowCopy(title, text, opts), or SHOW_COPY(title, text) from Core.
 -- opts: { icon = media name shown before the title, iconColor = palette
 -- name (default text), hint = the line above the box, view = the most
--- lines the box shows at once, width = the window's width }; the Polestar
+-- lines the box shows at once, width = the window's width }; the HopHopQuest
 -- Discord's invite comes with its mark (UI/Report.lua). A text of more
 -- lines than `view` scrolls in a well of that height (the routing report,
 -- UI/RoutingReport.lua); a shorter one is as tall as it is.
@@ -23,7 +23,7 @@ local VIEW_LINE = 12 -- the scrolling box's small font: points of one line
 local F
 
 local function build()
-	F = CreateFrame("Frame", "PolestarCopy", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestCopy", ns.UIParent)
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -65,7 +65,7 @@ local function build()
 	F.Hint:SetWordWrap(true)
 
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.FAST, "out") end)
-	ns.CloseOnEscape("PolestarCopy")
+	ns.CloseOnEscape("HopHopQuestCopy")
 	if ns.Gamepad and ns.Gamepad.Register then ns.Gamepad.Register(F, {}) end
 end
 

@@ -19,7 +19,7 @@ w.titles[404] = "A Putrid Task"; w.titles[367] = "A New Plague"
 // Brill: two quests taken, then their hand-ins with a sell-and-repair stop between them (the vendor first,
 // so the arrow's turn is its own), then a vendor-only stop, then a last step of a hand-in and a vendor.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/vendor", pack = "test", title = "Vendor", faction = "Horde", minLevel = 1, maxLevel = 12, steps = {
+HopHopQuest.RegisterGuide({ id = "test/vendor", pack = "test", title = "Vendor", faction = "Horde", minLevel = 1, maxLevel = 12, steps = {
 	{ title = "Take", goals = {
 		{ t = "accept", quest = 404, title = "A Putrid Task", npc = 1496, npcName = "Deathguard Dillinger", map = 1420, x = 58.2, y = 51.5 },
 		{ t = "accept", quest = 367, title = "A New Plague", npc = 1518, npcName = "Apothecary Johaan", map = 1420, x = 59.4, y = 52.4 },
@@ -36,14 +36,14 @@ Polestar.RegisterGuide({ id = "test/vendor", pack = "test", title = "Vendor", fa
 } })
 "#;
 
-const HELPERS: &str = r#"			E = Polestar.Engine
+const HELPERS: &str = r#"			E = HopHopQuest.Engine
 			w = stub.world
 			function flush() stub.advance(0.25) end
 			stub.login()
-			Polestar.Set("behavior.autoAccept", false)
-			Polestar.Set("behavior.autoTurnin", false)
+			HopHopQuest.Set("behavior.autoAccept", false)
+			HopHopQuest.Set("behavior.autoTurnin", false)
 			ENDS = {}
-			Polestar.On("GUIDE_END", function(id) ENDS[#ENDS + 1] = id end)
+			HopHopQuest.On("GUIDE_END", function(id) ENDS[#ENDS + 1] = id end)
 			E.SetGuide("test/vendor")
 			flush()
 			w.accept(404, {}); w.accept(367, {}); stub.fire("QUEST_LOG_UPDATE"); flush()
@@ -53,7 +53,7 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{HELPERS}{script}"),
 		..Default::default()
 	})
@@ -137,7 +137,7 @@ fn a_last_step_of_a_hand_in_and_a_vendor_ends_the_guide_with_the_hand_in() {
 // candidate's town ticks it. Brill's candidate is Mrs. Winters (61.4, 53.0); Morley Bates (2135) stands beside
 // her. A `vendor` naming its NPC stays that NPC's. 1% of the test map is 20 yards.
 const TOWN_GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/vendor-town", pack = "test", title = "Vendor town", faction = "Horde", minLevel = 1, maxLevel = 12, steps = {
+HopHopQuest.RegisterGuide({ id = "test/vendor-town", pack = "test", title = "Vendor town", faction = "Horde", minLevel = 1, maxLevel = 12, steps = {
 	{ title = "Brill", goals = { { t = "vendor", candidates = {
 		{ npc = 2134, npcName = "Mrs. Winters", map = 1420, x = 61.4, y = 53.0, faction = "H" },
 		{ npc = 2116, npcName = "Blacksmith Rand", map = 1420, x = 20.0, y = 20.0, faction = "H" },
@@ -151,10 +151,10 @@ fn run_town(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
 			"{TEST_PACK}\n{TEST_SOURCE}\n{TOWN_GUIDE}\n{}",
-			r#"			E = Polestar.Engine
+			r#"			E = HopHopQuest.Engine
 			w = stub.world
 			function flush() stub.advance(0.25) end
 			stub.login()

@@ -1,6 +1,6 @@
 'use strict';
-// The client's share flag (addon/Polestar_Recorder/Recorder.lua, docs/RECORDING.md
-// "Ack file"): Polestar Client writes PolestarRecorderShare into Ack.lua while
+// The client's share flag (addon/HopHopQuest_Recorder/Recorder.lua, docs/RECORDING.md
+// "Ack file"): Polestar Client writes HopHopQuestRecorderShare into Ack.lua while
 // sharing (on by default there). true turns recording on at login (once, with
 // a message) unless the player typed /psrec off; false turns it off; nil (no
 // client) leaves the player's choice, so a Recorder on its own stays off.
@@ -12,19 +12,19 @@ const { runAddon } = require('./helpers/lua');
 function run(share, saved) {
 	const [out] = runAddon({
 		stubs: ['stub_recorder.lua'],
-		before: share === undefined ? '' : `PolestarRecorderShare = ${share}`,
-		addons: ['Polestar_Recorder'],
-		saved: saved ? { Polestar_Recorder: saved } : undefined,
+		before: share === undefined ? '' : `HopHopQuestRecorderShare = ${share}`,
+		addons: ['HopHopQuest_Recorder'],
+		saved: saved ? { HopHopQuest_Recorder: saved } : undefined,
 		login: true,
-		script: 'emit({ on = PolestarRecorderDB.enabled == true, optout = PolestarRecorderDB.optout == true, said = table.concat(stub.messages, "\\n") })',
+		script: 'emit({ on = HopHopQuestRecorderDB.enabled == true, optout = HopHopQuestRecorderDB.optout == true, said = table.concat(stub.messages, "\\n") })',
 	}).emitted;
 	return out;
 }
 
-const OFF = 'PolestarRecorderDB = { schema = 2, enabled = false }';
-const ON = 'PolestarRecorderDB = { schema = 2, enabled = true }';
+const OFF = 'HopHopQuestRecorderDB = { schema = 2, enabled = false }';
+const ON = 'HopHopQuestRecorderDB = { schema = 2, enabled = true }';
 // A first login: no SavedVariables at all.
-const NONE = 'PolestarRecorderDB = nil';
+const NONE = 'HopHopQuestRecorderDB = nil';
 
 test('the client sharing turns recording on, once, and says so', () => {
 	const out = run('true', OFF);
@@ -42,21 +42,21 @@ test('the client not sharing turns recording off without an opt-out', () => {
 });
 
 test('/psrec off beats the client; /psrec on clears it', () => {
-	const out = run('true', 'PolestarRecorderDB = { schema = 2, enabled = false, optout = true }');
+	const out = run('true', 'HopHopQuestRecorderDB = { schema = 2, enabled = false, optout = true }');
 	assert.equal(out.on, false);
 	assert.equal(out.optout, true);
 	const [after] = runAddon({
 		stubs: ['stub_recorder.lua'],
-		before: 'PolestarRecorderShare = true',
-		addons: ['Polestar_Recorder'],
-		saved: { Polestar_Recorder: ON },
+		before: 'HopHopQuestRecorderShare = true',
+		addons: ['HopHopQuest_Recorder'],
+		saved: { HopHopQuest_Recorder: ON },
 		login: true,
 		script: `
-		local cmd = SlashCmdList.POLESTARREC
+		local cmd = SlashCmdList.HOPHOPQUESTREC
 		cmd("off")
-		local off = { on = PolestarRecorderDB.enabled, optout = PolestarRecorderDB.optout }
+		local off = { on = HopHopQuestRecorderDB.enabled, optout = HopHopQuestRecorderDB.optout }
 		cmd("on")
-		emit({ off = off, on = PolestarRecorderDB.enabled, optout = PolestarRecorderDB.optout or false })`,
+		emit({ off = off, on = HopHopQuestRecorderDB.enabled, optout = HopHopQuestRecorderDB.optout or false })`,
 	}).emitted;
 	assert.deepEqual(after, { off: { on: false, optout: true }, on: true, optout: false });
 });

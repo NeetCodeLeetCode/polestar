@@ -21,13 +21,13 @@ Inputs:
 - `root/data/codex/*.json`: copies of this checkout's curated tables (attunements, entrances, journal quests, dungeon levels, rep gates). The Rust build reads them from its root; regen.js checks that they match the JS tree's.
 - There is no web quest database cache (`sources/web`).
 
-expected/: `codex/*.json`, `Polestar_Codex/*` and `warnings.txt`. Files over 64 KiB are gzipped (`<name>.gz`).
+expected/: `codex/*.json`, `HopHopQuest_Codex/*` and `warnings.txt`. Files over 64 KiB are gzipped (`<name>.gz`).
 
-When the curated tables moved out of tools/ to data/codex/, the source names in `codex/meta.json`, `Polestar_Codex/Meta.lua` and `Polestar_Codex/LICENSE-DATA.txt` (which name each table's path) were updated by hand to the new paths, in the Rust and the JS builders alike; nothing else changed. A regen needs a JS tree with that move (its tables in `data/codex/`).
+When the curated tables moved out of tools/ to data/codex/, the source names in `codex/meta.json`, `HopHopQuest_Codex/Meta.lua` and `HopHopQuest_Codex/LICENSE-DATA.txt` (which name each table's path) were updated by hand to the new paths, in the Rust and the JS builders alike; nothing else changed. A regen needs a JS tree with that move (its tables in `data/codex/`).
 
 Test: rust/crates/forge-data/tests/data/codex.rs. It byte-compares every file.
 
-Since the JS command was retired, the generated files' first line names `forge data codex` instead of `node tools/polestar.js codex build`; expected/ is the JS output with that line (and the byte counts that include it) as forge writes it.
+Since the JS command was retired, the generated files' first line names `forge data codex` instead of `node tools/hophopquest.js codex build`; expected/ is the JS output with that line (and the byte counts that include it) as forge writes it.
 
 When ForeverLevelingBiS left the Codex (2026-11), expected/ was rewritten by the Rust build (`FORGE_GOLDEN_BLESS=1 cargo test -p forge-data --test data codex::`): its synthetic item sources, their items and the source's notice went; nothing else changed. The Rust build is the reference now (the JS generators above predate the change), so later changes are blessed the same way and reviewed in the diff.
 
@@ -35,8 +35,8 @@ Spawn heights (#1024, blessed the same way): NPC and object places in `codex/npc
 
 Elites at objects (#1778): four objectives in `codex/quests.json` (an object to use or an item only objects give, among hostile elites in the world slice) gained `elites`, their Quests1 records the `w` fields, and `meta.json`'s pack bytes grew by those 49 bytes; nothing else changed.
 
-Dungeon marks (0.3.8): `Polestar_Codex/Dungeons1.lua` gained its `D.Register("marks", …)` line and `codex/journal.json` its `marks` (the slice's three page quests and the nearest prerequisites of each, per side: `journal.rs` `marks_of`), and `meta.json`'s pack bytes grew by the line's 371 bytes; nothing else changed.
+Dungeon marks (0.3.8): `HopHopQuest_Codex/Dungeons1.lua` gained its `D.Register("marks", …)` line and `codex/journal.json` its `marks` (the slice's three page quests and the nearest prerequisites of each, per side: `journal.rs` `marks_of`), and `meta.json`'s pack bytes grew by the line's 371 bytes; nothing else changed.
 
-Dungeon levels and group sizes (0.4.0, blessed the same way): `GroupFinderActivity.csv` (build 1.60.1.70450, verbatim: that build's Group Finder lists every dungeon of the slice; its five newest Forever rows came later) and `root/data/codex/levels.json` joined the inputs. Each dungeon page in `codex/journal.json` and its `Polestar_Codex/Dungeons1.lua` summary takes its range and group size from the Group Finder (`players`, and `playersMax` for Blackrock Spire's two wings) and gains `floor` (`journal.rs` `levels_of`; the slice has no recorded entries, so each floor is its range's bottom); The Hall of Thanes' top is levels.json's 18; `meta.json`'s pack bytes and sources follow.
+Dungeon levels and group sizes (0.4.0, blessed the same way): `GroupFinderActivity.csv` (build 1.60.1.70450, verbatim: that build's Group Finder lists every dungeon of the slice; its five newest Forever rows came later) and `root/data/codex/levels.json` joined the inputs. Each dungeon page in `codex/journal.json` and its `HopHopQuest_Codex/Dungeons1.lua` summary takes its range and group size from the Group Finder (`players`, and `playersMax` for Blackrock Spire's two wings) and gains `floor` (`journal.rs` `levels_of`; the slice has no recorded entries, so each floor is its range's bottom); The Hall of Thanes' top is levels.json's 18; `meta.json`'s pack bytes and sources follow.
 
-Profession rank trainers (#3784, blessed the same way): `codex/professions.json` and `Polestar_Codex/Professions1.lua` are new (each profession's four ranks with their Alliance and Horde trainer ids and its `trainerSkill`; First Aid, Cooking and Fishing have no trainers on Expert and Artisan, so no record), `Polestar_Codex.toc` gained its `Professions1.lua` line after `Roles1.lua`, and `meta.json`'s pack files and bytes grew by them; nothing else changed.
+Profession rank trainers (#3784, blessed the same way): `codex/professions.json` and `HopHopQuest_Codex/Professions1.lua` are new (each profession's four ranks with their Alliance and Horde trainer ids and its `trainerSkill`; First Aid, Cooking and Fishing have no trainers on Expert and Artisan, so no record), `HopHopQuest_Codex.toc` gained its `Professions1.lua` line after `Roles1.lua`, and `meta.json`'s pack files and bytes grew by them; nothing else changed.

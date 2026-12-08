@@ -24,7 +24,7 @@
 --   OTW.ClearLast()      forget the last decision only (Clear routing report)
 --   OTW.Reset()          forget what was told (Recalibrate)
 --
--- The toast tells a decision when the switch fork.onTheWayToast is on, the player is not in combat, Polestar is
+-- The toast tells a decision when the switch fork.onTheWayToast is on, the player is not in combat, HopHopQuest is
 -- neither hidden nor paused, at least OTW.GAP seconds passed since the last toast, its line adds more than
 -- OTW.QUIET_SECS seconds of walking and pays at least OTW.MIN_PCT percent of the level (OTW.Small; a pick-up pays
 -- none by itself, so it never gets a toast), and its quest

@@ -15,7 +15,7 @@
 
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null] };
+const LOOKS = { hophopquest: ['hophopquest', null], halo: ['halo', null] };
 for (const [name, look] of Object.entries(skins.SKINS)) if (!look[2]) LOOKS[name] = look;
 const SCALES = ['0.64', '1.0', '1.5'];
 
@@ -25,7 +25,7 @@ const SCALE = (scale) => `local s = ${scale}
 UIParent:SetScale(s)
 function UIParent:GetWidth() return 1920 / s end
 function UIParent:GetHeight() return 1080 / s end
-Polestar.Set("ui.pos", { 1300 / s, 900 / s })`;
+HopHopQuest.Set("ui.pos", { 1300 / s, 900 / s })`;
 
 const LOG = `local w = stub.world
 w.accept(12, { { text = "Defias Trapper slain: 6/15", required = 15, fulfilled = 6 }, { text = "Defias Smuggler slain: 2/15", required = 15, fulfilled = 2 } }, "The People's Militia")
@@ -35,20 +35,20 @@ w.accept(64, { { text = "Furlbrow's Pocket Watch: 0/1", required = 1, type = "it
 stub.advance(1)`;
 
 const START = `studio.clearHeadsUps()
-assert(Polestar.Free.Start())
+assert(HopHopQuest.Free.Start())
 stub.advance(1)
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)
-return Polestar.Engine.GetStepView(Polestar.Engine.GetStepIndex() or 1).title`;
+return HopHopQuest.Engine.GetStepView(HopHopQuest.Engine.GetStepIndex() or 1).title`;
 
 const LIST = `${LOG}
 ${START}`;
 
 // No guide open: every tab closed.
-const EMPTY = `local E = Polestar.Engine
+const EMPTY = `local E = HopHopQuest.Engine
 for i = #E.GetTabs(), 1, -1 do E.CloseTab(i, true) end
 studio.clearHeadsUps()
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)`;
 
 // An empty log, away from any givers: the zone with the most quests for the level.
@@ -66,7 +66,7 @@ local function find(f)
 		if r then return r end
 	end
 end
-local row = find(PolestarGuideFrame)
+local row = find(HopHopQuestGuideFrame)
 if row then stub.RunScript(row, "OnClick", "RightButton") end
 stub.advance(0.3)
 return row and row.psGoal.text`;
@@ -74,11 +74,11 @@ return row and row.psGoal.text`;
 // The settings: Questing > Quests scrolled to its Free mode section, Free mode on.
 const SETTINGS = `${LOG}
 ${START.replace(/\nreturn .*$/, '')}
-if PolestarNavArrow then PolestarNavArrow:Hide() end
-if PolestarGuideFrame then PolestarGuideFrame:Hide() end
-Polestar.UI.ShowOptions("questing")
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end
+HopHopQuest.UI.ShowOptions("questing")
 stub.advance(0.5)
-local card = Polestar.UI.Options.ShowSection("questing", "Quests", "Free mode")
+local card = HopHopQuest.UI.Options.ShowSection("questing", "Quests", "Free mode")
 stub.advance(1)
 return card and card.psName`;
 
@@ -89,8 +89,8 @@ for (const [name, [id, folder, variant]] of Object.entries(LOOKS)) {
 		shots[`${name}-list-${scale}`] = { title: `${name} at UI scale ${scale}: Free mode's tab, banner and nearest quest`, lua: `${base}\n${SCALE(scale)}\n${LIST}` };
 		shots[`${name}-empty-${scale}`] = { title: `${name} at UI scale ${scale}: no guide open, Free mode under the buttons`, lua: `${base}\n${SCALE(scale)}\n${EMPTY}` };
 		shots[`${name}-hint-${scale}`] = { title: `${name} at UI scale ${scale}: an empty quest log's zone hint`, lua: `${base}\n${SCALE(scale)}\n${HINT}` };
-		shots[`${name}-menu-${scale}`] = { title: `${name} at UI scale ${scale}: a quest line's right-click menu`, capture: ['PolestarGuideFrame', 'PolestarMenu'], lua: `${base}\n${SCALE(scale)}\n${MENU}` };
-		shots[`${name}-settings-${scale}`] = { title: `${name} at UI scale ${scale}: Settings, Questing > Quests, Free mode`, capture: ['PolestarOptions'], lua: `${base}\n${SCALE(scale)}\n${SETTINGS}` };
+		shots[`${name}-menu-${scale}`] = { title: `${name} at UI scale ${scale}: a quest line's right-click menu`, capture: ['HopHopQuestGuideFrame', 'HopHopQuestMenu'], lua: `${base}\n${SCALE(scale)}\n${MENU}` };
+		shots[`${name}-settings-${scale}`] = { title: `${name} at UI scale ${scale}: Settings, Questing > Quests, Free mode`, capture: ['HopHopQuestOptions'], lua: `${base}\n${SCALE(scale)}\n${SETTINGS}` };
 	}
 }
 
@@ -102,7 +102,7 @@ module.exports = {
 	settings: { 'behavior.offerClassQuests': false },
 	window: [1440, 690],
 	art: skins.art,
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	LOOKS,
 	shots,
 };

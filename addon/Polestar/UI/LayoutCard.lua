@@ -12,7 +12,7 @@
 -- matches the setup already is used again, not taken twice. The ✕ or Escape
 -- put the snapshot back, so nothing changes by accident; What's new's
 -- buttons (Keep this, Open the guide list) keep what is showing. Standard is
--- Polestar's own layout and Atlas the new one, whatever the player had: the
+-- HopHopQuest's own layout and Atlas the new one, whatever the player had: the
 -- one they had is marked "(your current)", and picking it puts their whole
 -- setup back (the tab style with it). Atlas writes only its own key
 -- (ui.layout); a tab style only guideWindow.tabStyle. The credit line names
@@ -24,13 +24,13 @@
 -- card, not two. The section is in What's new only while it is due, so an
 -- account that made the choice reads later releases' notes without it. A
 -- fresh install never sees the section at login: Install's look step offers
--- the same choice (UI/Welcome.lua). Per account: PolestarDB.layoutCardSeen.
+-- the same choice (UI/Welcome.lua). Per account: HopHopQuestDB.layoutCardSeen.
 --
 -- Look snapshots (also taken by the Presets row before a card replaces the
--- player's own look, Polestar_Options/UI/Presets.lua): the stored values of
+-- player's own look, HopHopQuest_Options/UI/Presets.lua): the stored values of
 -- every guide window setting (LC.SnapshotKeys: the guideWindow section, the
 -- ui keys of the window, the layout's own defaults' keys), account-wide in
--- PolestarDB.lookSnapshots, newest first, LC.MAX at most. Restoring one puts
+-- HopHopQuestDB.lookSnapshots, newest first, LC.MAX at most. Restoring one puts
 -- back exactly the keys it holds, each as it was stored (nil: the default),
 -- and nothing else.
 --
@@ -186,7 +186,7 @@ end
 
 local function atlasOn() return ns.Theme and ns.Theme.LayoutId and ns.Theme.LayoutId() == LC.ATLAS end
 
-local function guideWindow() return _G.PolestarGuideFrame end
+local function guideWindow() return _G.HopHopQuestGuideFrame end
 
 -- Without Atlas there is nothing to choose: no section, and it stays due for
 -- when Atlas is installed. Made once (Keep this, the ✕ or Escape), the choice

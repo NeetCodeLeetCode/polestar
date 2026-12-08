@@ -4,7 +4,7 @@
 -- lines, Alt-click guides, the mount spotter and commands. Part of the
 -- settings' addon: none of it is in memory before the settings open.
 
-local ns = Polestar
+local ns = HopHopQuest
 local L = ns.L
 
 if not (ns.Lookup and ns.RegisterOptions) then return end

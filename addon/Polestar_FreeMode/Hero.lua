@@ -1,5 +1,5 @@
 -- The hero of the Free mode section's Main page (Page.lua), off and on: the
--- Polestar emblem and a faint constellation around it, the tagline, the
+-- HopHopQuest emblem and a faint constellation around it, the tagline, the
 -- player's own first quests in Free mode's order as stars, one big button at
 -- the centre (off: Activate Free mode; on: Turn off Free mode, under the line
 -- "Free mode is on · following N quests"), and a plain line under it (off:
@@ -9,7 +9,7 @@
 -- through Theme tokens, so the gold follows each look's accent and the stars
 -- its star colour; the button is the Skin API's.
 --
--- Three compositions, one shown (dev switch: PolestarDB.devFreeHero, "sky",
+-- Three compositions, one shown (dev switch: HopHopQuestDB.devFreeHero, "sky",
 -- "polaris" or "seal"; unset is "sky"):
 --   sky      your quests as a constellation: the emblem leads a dotted path
 --            through a star for each of the first three, their names beside
@@ -26,7 +26,7 @@
 --   Free.Hero.Direction() -> the composition shown
 --   Free.Hero.Kit(frame) -> kit
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, Theme, W, L = ns.UI, ns.Theme, ns.Widgets, ns.L
 local Free = ns.Free
 if not (UI and Theme and W and W.SHELL and Free) then return end
@@ -51,7 +51,7 @@ end
 ---------------------------------------------------------------------------
 
 local function house()
-	return Theme.SkinKey() == "polestar"
+	return Theme.SkinKey() == "hophopquest"
 end
 
 local function tint(t, token, alpha)

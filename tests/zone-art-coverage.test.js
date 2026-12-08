@@ -28,14 +28,14 @@ const NO_OVERLAYS = {
 
 function paintedMaps() {
 	const maps = new Set(Object.keys(NO_OVERLAYS).map(Number));
-	for (const m of read('Polestar', 'UI', 'ZoneArtOverlays.lua').matchAll(/^\t\[\d+\] = \{ \d+, \d+, -- .+ \((\d+)\)$/gm)) maps.add(Number(m[1]));
+	for (const m of read('HopHopQuest', 'UI', 'ZoneArtOverlays.lua').matchAll(/^\t\[\d+\] = \{ \d+, \d+, -- .+ \((\d+)\)$/gm)) maps.add(Number(m[1]));
 	return maps;
 }
 
 // Every RegisterGuide header of the shipped guide packs: { file, id, zone }.
 function shippedGuides() {
 	const out = [];
-	for (const dir of fs.readdirSync(ADDON).filter((d) => /^Polestar_(Guides|Experimental)/.test(d))) {
+	for (const dir of fs.readdirSync(ADDON).filter((d) => /^HopHopQuest_(Guides|Experimental)/.test(d))) {
 		const file = path.join(ADDON, dir, 'Guides.lua');
 		if (!fs.existsSync(file)) continue;
 		for (const block of fs.readFileSync(file, 'utf8').split('RegisterGuide({').slice(1)) {
@@ -50,7 +50,7 @@ function shippedGuides() {
 
 // Dungeons/ArtFiles.lua's loading screens (wide and narrow), by instance Map id.
 function loadingScreens() {
-	return new Set([...read('Polestar', 'Dungeons', 'ArtFiles.lua').matchAll(/^\t\t\[(\d+)\] = \d+,/gm)].map((m) => Number(m[1])));
+	return new Set([...read('HopHopQuest', 'Dungeons', 'ArtFiles.lua').matchAll(/^\t\t\[(\d+)\] = \d+,/gm)].map((m) => Number(m[1])));
 }
 
 test('the painted-map list reads the overlay table (45 zones) and the maps without overlays', () => {
@@ -82,8 +82,8 @@ test("every dungeon has art: a painted zone for each recorded door, and each one
 
 test('the fixed paintings: the Rares page world map, the Options preview hero zone', () => {
 	const maps = paintedMaps();
-	const world = /local WORLD, DIM = (\d+),/.exec(read('Polestar', 'Rares', 'View.lua'));
+	const world = /local WORLD, DIM = (\d+),/.exec(read('HopHopQuest', 'Rares', 'View.lua'));
 	assert.ok(world && maps.has(Number(world[1])), 'the Rares page: the world map');
-	const hero = /local HERO_SCENE = \{\s*zone = (\d+),/.exec(read('Polestar_Options', 'UI', 'Preview.lua'));
+	const hero = /local HERO_SCENE = \{\s*zone = (\d+),/.exec(read('HopHopQuest_Options', 'UI', 'Preview.lua'));
 	assert.ok(hero && maps.has(Number(hero[1])), 'the Options preview: Elwynn Forest');
 });

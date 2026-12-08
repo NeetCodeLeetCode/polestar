@@ -26,7 +26,7 @@ options:
   --strict-placeholders  stop on a placeholder name a player would read (#2614), as our own builds
                          do; without it each is named as a warning and the build goes on (a
                          QuestieDB newer than the corrections)
-  --root DIR             the Polestar checkout (default: the one above the current folder)
+  --root DIR             the HopHopQuest checkout (default: the one above the current folder)
   --out DIR              output folder (default: <root>/data/forever)
   --sources DIR          source cache folder (default: <root>/data/sources)
   --recordings DIR       recordings folder (default: <root>/data/recordings)
@@ -38,7 +38,7 @@ options:
   --forever-tables S     client (default when a client is found: the installed client via
                          forge-gamedata), wago (the cached wago.tools CSVs) or saved (the client
                          tables forge build saved under <sources>/client-tables)
-  --wow DIR              World of Warcraft folder (default: $POLESTAR_WOW_DIR or detected)
+  --wow DIR              World of Warcraft folder (default: $HOPHOPQUEST_WOW_DIR or detected)
   --product P            client product (default: the Forever client, wowf, else the old
                          beta wow_classic_beta)
   --defs DIR             WoWDBDefs checkout (default: <sources>/wowdbdefs)
@@ -64,7 +64,7 @@ options:
   --client-cache DIR     the client caches for --kb: a Cache folder (WDB/enUS, ADB/enUS) or a folder
                          of the .wdb files and DBCache.bin (default: the --product's Cache folder)
   --client-tables DIR    the client tables for --kb as <Table>.csv files instead of the install's
-POLESTAR_DATA_TIMES=1 prints each phase's elapsed time.";
+HOPHOPQUEST_DATA_TIMES=1 prints each phase's elapsed time.";
 
 pub fn main() {
 	super::exit("data", run());
@@ -218,7 +218,7 @@ fn other(cmd: &str, args: Vec<String>) -> Result<(), Fail> {
 			// A --local-extras build never lands where `pack` and `install` look.
 			let extras = root.join("data").join("local").join("codex-extras");
 			let json_dir = get("--out").map(abs).unwrap_or_else(|| if local_extras { extras.clone() } else { o.data_dir.join("codex") });
-			let pack_dir = get("--pack").map(abs).unwrap_or_else(|| if local_extras { extras.join("Polestar_Codex") } else { root.join("addon").join("Polestar_Codex") });
+			let pack_dir = get("--pack").map(abs).unwrap_or_else(|| if local_extras { extras.join("HopHopQuest_Codex") } else { root.join("addon").join("HopHopQuest_Codex") });
 			forge_data::codex::write(&out, &json_dir, &pack_dir)?;
 			for w in &out.warnings {
 				eprintln!("warning: {w}");
@@ -393,7 +393,7 @@ fn run() -> Result<(), Fail> {
 			eprintln!("warning: curated {c} trainer \"{n}\" not found on map {m} in npcs.json; skipped");
 		}
 		eprintln!("wrote {}: curated {}, from guides {} goals, from recordings {} npcs", out.display(), rep.curated, rep.guide, rep.record);
-		if let Some(l) = lua.or_else(|| root.map(|r| r.join("addon/Polestar/Core/ClassTrainers.lua"))) {
+		if let Some(l) = lua.or_else(|| root.map(|r| r.join("addon/HopHopQuest/Core/ClassTrainers.lua"))) {
 			std::fs::write(&l, text).map_err(|e| e.to_string())?;
 			eprintln!("wrote {}", l.display());
 		}
@@ -402,7 +402,7 @@ fn run() -> Result<(), Fail> {
 	}
 	if cmd == "classspells" {
 		// classspells: --sources DIR (data/sources), --forever-build V (a cached wago build), --lua FILE
-		// (default <root>/addon/Polestar/QoL/ClassSpells.lua).
+		// (default <root>/addon/HopHopQuest/QoL/ClassSpells.lua).
 		let root = find_root(&std::env::current_dir().map_err(|e| e.to_string())?);
 		let (mut sources, mut build, mut lua) = (None, None, None);
 		while let Some(a) = args.next() {
@@ -415,7 +415,7 @@ fn run() -> Result<(), Fail> {
 			}
 		}
 		let sources = sources.or_else(|| root.as_ref().map(|r| r.join("data/sources"))).ok_or_else(|| usage("--sources <dir> is required (no checkout above here)"))?;
-		let lua = lua.or_else(|| root.as_ref().map(|r| r.join("addon/Polestar/QoL/ClassSpells.lua"))).ok_or_else(|| usage("--lua <file> is required (no checkout above here)"))?;
+		let lua = lua.or_else(|| root.as_ref().map(|r| r.join("addon/HopHopQuest/QoL/ClassSpells.lua"))).ok_or_else(|| usage("--lua <file> is required (no checkout above here)"))?;
 		let (text, n, b) = forge_data::class_spells::run(&sources, build.as_deref())?;
 		std::fs::write(&lua, text).map_err(|e| e.to_string())?;
 		eprintln!("wrote {}: {n} class spells (client tables {b})", lua.display());
@@ -622,7 +622,7 @@ fn run() -> Result<(), Fail> {
 }
 
 /// The deDE names the statistics' names.matched reads (the deDE language folder's Names.lua).
-const NAMES: &str = "addon/Polestar_deDE/Names.lua";
+const NAMES: &str = "addon/HopHopQuest_deDE/Names.lua";
 
 fn rel(p: &Path) -> String {
 	let s = forge_data::jsv::relative(&std::env::current_dir().unwrap_or_default(), p);
@@ -684,13 +684,13 @@ cached file is never fetched again (cached builds and pinned commits do not chan
 
 options:
   --only LIST          these parts only, comma-separated (default: all)
-  --root DIR           the Polestar checkout (default: the one above the current folder)
+  --root DIR           the HopHopQuest checkout (default: the one above the current folder)
   --sources DIR        source cache (default: <root>/data/sources)
   --build V            Classic Era build (default: the newest wago.tools lists)
   --forever-build V    Forever build (default: the newest listed)
   --forever-tables S   client (default when a client is found) or wago: whether the data build's
                        Forever tables come from wago.tools
-  --wow DIR            World of Warcraft folder (default: $POLESTAR_WOW_DIR or detected)
+  --wow DIR            World of Warcraft folder (default: $HOPHOPQUEST_WOW_DIR or detected)
   --defs DIR           WoWDBDefs checkout (default: <sources>/wowdbdefs)
   --data DIR           the data build whose quests without XP webxp looks up (default: <root>/data/forever)";
 
@@ -782,16 +782,16 @@ fn check(args: Vec<String>) -> Result<(), Fail> {
 
 pub(super) const ITEMDB_USAGE: &str = "usage: forge data itemdb [options]
 
-Writes the load-on-demand data addon addon/Polestar_ItemDB (Items.lua + TOC): stats of every
+Writes the load-on-demand data addon addon/HopHopQuest_ItemDB (Items.lua + TOC): stats of every
 equippable Classic Era item (item level, required level, inventory type, armor, weapon damage and
-speed, primary stats and the equip bonuses Polestar.Gear scores), from the Classic Era client
+speed, primary stats and the equip bonuses HopHopQuest.Gear scores), from the Classic Era client
 tables (ItemSparse, Item, ItemEffect, SpellEffect). Size budget: 1024 KiB.
 
   --offline            use cached tables only
   --build V            Classic Era build (default: the newest wago.tools lists)
-  --root DIR           the Polestar checkout (default: the one above the current folder)
+  --root DIR           the HopHopQuest checkout (default: the one above the current folder)
   --sources DIR        source cache (default <root>/data/sources)
-  --out DIR            default <root>/addon/Polestar_ItemDB";
+  --out DIR            default <root>/addon/HopHopQuest_ItemDB";
 
 fn itemdb(args: Vec<String>) -> Result<(), Fail> {
 	let (kv, fl, pos) = opts(args, &["--root", "--sources", "--build", "--out"], &["--offline"])?;
@@ -826,14 +826,14 @@ fn itemdb(args: Vec<String>) -> Result<(), Fail> {
 
 pub(super) const QUESTDB_USAGE: &str = "usage: forge data questdb [options]
 
-Builds the load-on-demand quest database addon (addon/Polestar_QuestDB) from data/forever: quests
+Builds the load-on-demand quest database addon (addon/HopHopQuest_QuestDB) from data/forever: quests
 (levels, race/class masks, faction, givers, enders, prerequisites, objectives), NPCs and objects
 (spawn clusters per map, covering every known spawn; Era frames) and items (drop sources, objects,
 vendors). Prints the Lua size and an estimate of the in-game memory it costs once loaded.
 
-  --root DIR           the Polestar checkout (default: the one above the current folder)
+  --root DIR           the HopHopQuest checkout (default: the one above the current folder)
   --data DIR           data/forever (quests, npcs, objects, items, map-frames)
-  --out DIR            output addon folder (default: <root>/addon/Polestar_QuestDB)
+  --out DIR            output addon folder (default: <root>/addon/HopHopQuest_QuestDB)
   --radius YD          spawn cluster radius (default 70)
   --droppers N         NPC drop sources kept per item (default 8)
   --json               print the stats as JSON";
@@ -901,7 +901,7 @@ fn questdb(args: Vec<String>) -> Result<(), Fail> {
 
 pub(super) const NAMES_USAGE: &str = "usage: forge data names [<locale>...] [options]
 
-Builds the names in the language folders addon/Polestar_<locale> (every language, or those named; Names.lua
+Builds the names in the language folders addon/HopHopQuest_<locale> (every language, or those named; Names.lua
 beside our guides' Texts.lua, the TOC shared with `forge guide compile`): the names of
 quests, NPCs, objects, items, instances, encounters, factions and flight points (and the objectives of
 dungeon event quests) in each language. Per id, the first source with a name that is no English name
@@ -910,10 +910,10 @@ wins: the Forever client's tables (wago.tools, &locale=), the names the client s
 what is cached in data/sources/web/names), DingDB (pinned commit and sha256s, cloned into
 data/sources/ding), then pfQuest's db/<locale>. Only the ids the compiled guides, the quest database, the
 Codex's data, the travel data and the chokepoints' lifts name. A language left without names loses its
-Names.lua (and its folder when no texts are left there); the old Polestar_Names_<locale> folders are
+Names.lua (and its folder when no texts are left there); the old HopHopQuest_Names_<locale> folders are
 removed. A build into the checkout's addon folder also writes data/local/names-same-as-english.json.
 
-  --root DIR           the Polestar checkout (default: the one above the current folder)
+  --root DIR           the HopHopQuest checkout (default: the one above the current folder)
   --offline            no downloads: the cached clones and tables only
   --no-questie         leave DingDB out (its base data is QuestieDB's)
   --no-tables          leave the client tables out (otherwise missing tables stop the build)
@@ -923,12 +923,12 @@ removed. A build into the checkout's addon folder also writes data/local/names-s
                        (default data/i18n/names-observed)
   --ding DIR           this DingDB checkout, used as it is (default data/sources/ding)
   --pfquest DIR        this pfQuest checkout (default data/sources/pfQuest)
-  --guides FILE        the compiled guides (default addon/Polestar_Guides/Guides.lua)
-  --questdb DIR        the built quest database (default addon/Polestar_QuestDB)
+  --guides FILE        the compiled guides (default addon/HopHopQuest_Guides/Guides.lua)
+  --questdb DIR        the built quest database (default addon/HopHopQuest_QuestDB)
   --codex DIR          the Codex's data (default data/forever/codex)
-  --travel FILE        the travel data (default addon/Polestar/Nav/TravelData.lua)
+  --travel FILE        the travel data (default addon/HopHopQuest/Nav/TravelData.lua)
   --chokepoints FILE   the walking map's chokepoints, for the lifts' objects
-                       (default addon/Polestar_Nav/Nav/Chokepoints.lua)
+                       (default addon/HopHopQuest_Nav/Nav/Chokepoints.lua)
   --out DIR            where the addon folders go (default addon/)
   --json               one JSON document on stdout";
 
@@ -987,20 +987,20 @@ fn names(args: Vec<String>) -> Result<(), Fail> {
 
 pub(super) const SUBZONES_USAGE: &str = "usage: forge data subzones [<locale>...] [options]
 
-Writes Subzones.lua in the language folders addon/Polestar_<locale> (every language, or those named;
+Writes Subzones.lua in the language folders addon/HopHopQuest_<locale> (every language, or those named;
 beside Names.lua, the TOC shared with `forge guide compile` and `forge data names`): the subzone name
-the client shows on each area of the walking maps (Polestar_Nav's areaNames: WMOAreaTable rows, the
+the client shows on each area of the walking maps (HopHopQuest_Nav's areaNames: WMOAreaTable rows, the
 row's own name, else its AreaTable row's), in that language, for the rows not named as in English. The
 arrow tells a city's floors apart by the client's subzone. From the Forever client's WMOAreaTable and
 AreaTable in English and each language (wago.tools, &locale=, cached under data/sources/wago) at the
 client build the data is built from (forge_data::subzones::BUILD): data that names another build stops
 it. Run it after `forge nav pack`.
 
-  --root DIR           the Polestar checkout (default: the one above the current folder)
+  --root DIR           the HopHopQuest checkout (default: the one above the current folder)
   --offline            no downloads: the cached tables only
   --sources DIR        the client-table cache (default data/sources)
   --data DIR           the data whose client build the tables must be (default data/forever)
-  --nav DIR            the walking maps' metadata (default addon/Polestar_Nav/Nav)
+  --nav DIR            the walking maps' metadata (default addon/HopHopQuest_Nav/Nav)
   --out DIR            where the addon folders go (default addon/)";
 
 fn subzones(args: Vec<String>) -> Result<(), Fail> {
@@ -1030,13 +1030,13 @@ Resolves the talent plans in talents/forever/*.json (one file per class, one pic
 talent name) against the Forever client's trait tables (wago.tools, a pinned build, cached under
 data/sources/wago/), replays every pick under the client's rules (one point a level from 10, tier
 gates, arrows; arrows need their source at full rank), and writes every class into
-addon/Polestar/Talents/Builds.lua. check rebuilds in memory and fails if the file differs or a plan
+addon/HopHopQuest/Talents/Builds.lua. check rebuilds in memory and fails if the file differs or a plan
 breaks a rule.
 
 options:
-  --root DIR       the Polestar checkout (default: the one above the current folder)
+  --root DIR       the HopHopQuest checkout (default: the one above the current folder)
   --plans DIR      plan sources (default <root>/talents/forever/)
-  --out DIR        output folder (default <root>/addon/Polestar/Talents/)
+  --out DIR        output folder (default <root>/addon/HopHopQuest/Talents/)
   --sources DIR    source cache (default <root>/data/sources/)
   --build V        client build (default the pinned one)
   --offline        use cached tables only";
@@ -1097,24 +1097,24 @@ fn talents(args: Vec<String>) -> Result<(), Fail> {
 pub(super) const MAPS_USAGE: &str = "usage: forge data maps build|overlays|art [options]
 
 build: zone level ranges for the world map (hostile creature levels per zone, spawn-weighted
-P10..P90) -> addon/Polestar/Maps/ZoneLevels.lua.
+P10..P90) -> addon/HopHopQuest/Maps/ZoneLevels.lua.
   --data DIR      data/forever (npcs.json, zones.json, map-frames.json)
-  --lua FILE      output (default: <root>/addon/Polestar/Maps/ZoneLevels.lua)
+  --lua FILE      output (default: <root>/addon/HopHopQuest/Maps/ZoneLevels.lua)
 
 overlays: every world map overlay of every zone map (the explored-area paintings), from the
 client's tables via wago.tools, so the zone art shows a map without fog of war
--> addon/Polestar/UI/ZoneArtOverlays.lua.
+-> addon/HopHopQuest/UI/ZoneArtOverlays.lua.
   --build V       client build (default: the pinned Forever build)
   --sources DIR   source cache folder (default: <root>/data/sources)
   --offline       use cached tables only
-  --lua FILE      output (default: <root>/addon/Polestar/UI/ZoneArtOverlays.lua)
+  --lua FILE      output (default: <root>/addon/HopHopQuest/UI/ZoneArtOverlays.lua)
 
 art: each dungeon's and raid's own loading screen (Map.LoadingScreenID -> LoadingScreens), as file ids
--> addon/Polestar/Dungeons/ArtFiles.lua.
+-> addon/HopHopQuest/Dungeons/ArtFiles.lua.
   --build V       client build (default: the pinned Forever build)
   --sources DIR   source cache folder (default: <root>/data/sources)
   --offline       use cached tables only
-  --lua FILE      output (default: <root>/addon/Polestar/Dungeons/ArtFiles.lua)
+  --lua FILE      output (default: <root>/addon/HopHopQuest/Dungeons/ArtFiles.lua)
 
 Each takes --root DIR (default: the checkout above the current folder).";
 
@@ -1128,7 +1128,7 @@ fn maps(args: Vec<String>) -> Result<(), Fail> {
 				return Err(usage(format!("{k} is an overlays and art option")));
 			}
 			let data = get("--data").map(abs).unwrap_or_else(|| root.join("data").join("forever"));
-			let out = get("--lua").map(abs).unwrap_or_else(|| root.join("addon/Polestar/Maps/ZoneLevels.lua"));
+			let out = get("--lua").map(abs).unwrap_or_else(|| root.join("addon/HopHopQuest/Maps/ZoneLevels.lua"));
 			let (n, lua) = forge_data::worldmap::zone_levels(&data)?;
 			std::fs::write(&out, lua).map_err(|e| format!("{}: {e}", out.display()))?;
 			println!("maps: {n} zone level ranges");
@@ -1140,7 +1140,7 @@ fn maps(args: Vec<String>) -> Result<(), Fail> {
 			}
 			let build = get("--build").unwrap_or_else(|| forge_data::worldmap::OVERLAYS_BUILD.to_string());
 			let src = get("--sources").map(abs).unwrap_or_else(|| root.join("data").join("sources"));
-			let out = get("--lua").map(abs).unwrap_or_else(|| root.join("addon/Polestar/UI/ZoneArtOverlays.lua"));
+			let out = get("--lua").map(abs).unwrap_or_else(|| root.join("addon/HopHopQuest/UI/ZoneArtOverlays.lua"));
 			let t = forge_data::worldmap::overlay_tables(&src, &build, !fl.is_empty(), &|m| println!("{m}"))?;
 			let o = forge_data::worldmap::build_overlays(&t);
 			for w in &o.warnings {
@@ -1157,7 +1157,7 @@ fn maps(args: Vec<String>) -> Result<(), Fail> {
 			}
 			let build = get("--build").unwrap_or_else(|| forge_data::dungeon_art::BUILD.to_string());
 			let src = get("--sources").map(abs).unwrap_or_else(|| root.join("data").join("sources"));
-			let out = get("--lua").map(abs).unwrap_or_else(|| root.join("addon/Polestar/Dungeons/ArtFiles.lua"));
+			let out = get("--lua").map(abs).unwrap_or_else(|| root.join("addon/HopHopQuest/Dungeons/ArtFiles.lua"));
 			let (map, screens) = forge_data::dungeon_art::tables(&src, &build, !fl.is_empty(), &|m| println!("{m}"))?;
 			let a = forge_data::dungeon_art::build(&map, &screens);
 			for w in &a.warnings {
@@ -1182,12 +1182,12 @@ fn maps(args: Vec<String>) -> Result<(), Fail> {
 pub(super) const NEWQUESTS_USAGE: &str = "usage: forge data newquests [options]
 
 The quests Forever added (in neither pfQuest's Classic database nor the Classic Era client's quest
-table), for the addon's \"New in Forever\" mark -> addon/Polestar/Quests/NewQuestIds.lua.
+table), for the addon's \"New in Forever\" mark -> addon/HopHopQuest/Quests/NewQuestIds.lua.
   --data DIR      data/forever (quests.json)
   --sources DIR   source cache folder (default: <root>/data/sources): the pinned client quest tables
   --offline       use cached tables only
   --check         fail when the file is out of date instead of writing it
-  --lua FILE      output (default: <root>/addon/Polestar/Quests/NewQuestIds.lua)
+  --lua FILE      output (default: <root>/addon/HopHopQuest/Quests/NewQuestIds.lua)
   --root DIR      the checkout (default: the one above the current folder)";
 
 fn newquests(args: Vec<String>) -> Result<(), Fail> {
@@ -1199,7 +1199,7 @@ fn newquests(args: Vec<String>) -> Result<(), Fail> {
 	let root = root_of(&kv)?;
 	let data = get("--data").map(abs).unwrap_or_else(|| root.join("data").join("forever"));
 	let src = get("--sources").map(abs).unwrap_or_else(|| root.join("data").join("sources"));
-	let out = get("--lua").map(abs).unwrap_or_else(|| root.join("addon/Polestar/Quests/NewQuestIds.lua"));
+	let out = get("--lua").map(abs).unwrap_or_else(|| root.join("addon/HopHopQuest/Quests/NewQuestIds.lua"));
 	let (ids, lua) = forge_data::newquests::build(&data, &src, fl.iter().any(|f| f == "--offline"), &|m| println!("{m}"))?;
 	println!("newquests: {} quests new in Forever ({} bytes of ids)", ids.len(), ids.len() * forge_data::newquests::WIDTH);
 	if fl.iter().any(|f| f == "--check") {

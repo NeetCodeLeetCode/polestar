@@ -1,8 +1,8 @@
-function POLESTAR_extra()
+function HOPHOPQUEST_extra()
   local P = AtlasLoot.Data.Profession
   local out = {}
   if not P or not P.GetProfessionData then return out end
-  for _, store in pairs(POLESTAR_AL.stores) do
+  for _, store in pairs(HOPHOPQUEST_AL.stores) do
     local meta = rawget(store, "__al")
     for _, key in ipairs(meta.order) do
       local c = rawget(store, key)

@@ -1,4 +1,4 @@
-//! One test per class: today's routing changes against that class's own content (addon/Polestar/Core/Engine.lua:
+//! One test per class: today's routing changes against that class's own content (addon/HopHopQuest/Core/Engine.lua:
 //! the route-aware trainer pick, objectives-first, placement, Take nearby objectives, the live step reorder).
 //! The guide is a small one in the shape of the class's real chain in the leveling guides (real quest ids): a common
 //! step, two class-only steps (the chain: the second quest waits for the first), the class training step and a
@@ -48,7 +48,7 @@ fn trainers(own: &str) -> String {
 fn guide(class: &str, q1: u32, q2: u32) -> String {
 	format!(
 		r#"
-Polestar.RegisterGuide({{ id = "test/class", pack = "test", title = "Class", minLevel = 1, maxLevel = 20, steps = {{
+HopHopQuest.RegisterGuide({{ id = "test/class", pack = "test", title = "Class", minLevel = 1, maxLevel = 20, steps = {{
 	{{ title = "A", goals = {{ {{ t = "kill", target = "A", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 20 }} }} }},
 	{{ title = "Chain 1", only = {{ classes = {{ "{class}" }} }}, goals = {{
 		{{ t = "accept", quest = {q1}, title = "Chain one", npc = 197, npcName = "Giver", map = 1429, x = 47.6, y = 45 }},
@@ -66,7 +66,7 @@ Polestar.RegisterGuide({{ id = "test/class", pack = "test", title = "Class", min
 }
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.6) end
 -- The stops the arrow leads to for a player who follows only the arrow, 3.5 yd every 0.5 s; each stop's work is done there.
@@ -104,14 +104,14 @@ fn run_as(player: &str, class: &str, q1: u32, q2: u32, setup: &str, script: &str
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(player),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/class" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/class" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, &guide(class, q1, q2), HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, setup, script].join("\n"),
 		..Default::default()
 	})
 }
 
-const ALL_ON: &str = r#"Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHereAim", true); flush(); flush()"#;
+const ALL_ON: &str = r#"HopHopQuest.Set("behavior.stepReorder", true); HopHopQuest.Set("behavior.whileHereAim", true); flush(); flush()"#;
 
 fn other(class: &str) -> &'static str {
 	let i = CLASSES.iter().position(|c| *c == class).unwrap();
@@ -186,7 +186,7 @@ class_test!(druid_chain, "DRUID", 6122, 29);
 fn every_class_keeps_its_training_step_when_a_later_quest_is_taken_early_and_a_zone_changes() {
 	for class in CLASSES {
 		let g = format!(
-			r#"Polestar.RegisterGuide({{ id = "test/class", pack = "test", title = "Class", minLevel = 1, maxLevel = 20, steps = {{
+			r#"HopHopQuest.RegisterGuide({{ id = "test/class", pack = "test", title = "Class", minLevel = 1, maxLevel = 20, steps = {{
 	{{ title = "Train", goals = {{ {{ t = "train", class = true, zone = 1429, candidates = {{ {} }} }} }} }},
 	{{ title = "Take", goals = {{ {{ t = "accept", quest = 5, title = "Quest Five", npc = 197, npcName = "Giver", map = 1429, x = 50, y = 45 }},
 		{{ t = "kill", target = "Wolf", npc = 299, count = 8, quest = 5, oi = 1, map = 1429, x = 50, y = 60 }} }} }},
@@ -196,8 +196,8 @@ fn every_class_keeps_its_training_step_when_a_later_quest_is_taken_early_and_a_z
 		let out = emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: world(class),
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-			saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/class" }"#.into())],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+			saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/class" }"#.into())],
 			script: [
 				TEST_PACK,
 				TEST_SOURCE,
@@ -224,7 +224,7 @@ fn the_reorder_counts_the_walk_to_the_class_trainer_after_its_window() {
 	for class in CLASSES {
 		let trainer = format!(r#"{{ npc = 198, npcName = "Trainer", map = 1429, x = 47.6, y = 98, faction = "A", classes = {{ "{class}" }} }}"#);
 		let g = format!(
-			r#"Polestar.RegisterGuide({{ id = "test/class", pack = "test", title = "Class", minLevel = 1, maxLevel = 20, steps = {{
+			r#"HopHopQuest.RegisterGuide({{ id = "test/class", pack = "test", title = "Class", minLevel = 1, maxLevel = 20, steps = {{
 	{{ title = "North", goals = {{ {{ t = "kill", target = "N", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 20 }} }} }},
 	{{ title = "South", goals = {{ {{ t = "kill", target = "S", npc = 6, count = 8, quest = 7, oi = 1, map = 1429, x = 47.6, y = 80 }} }} }},
 	{{ title = "Train", goals = {{ {{ t = "train", class = true, zone = 1429, candidates = {{ {trainer} }} }} }} }},
@@ -233,8 +233,8 @@ fn the_reorder_counts_the_walk_to_the_class_trainer_after_its_window() {
 		let out = emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: world(class).replace("w.moveTo(1429, 47.6, 45)", "w.moveTo(1429, 47.6, 56)"),
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-			saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/class" }"#.into())],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+			saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/class" }"#.into())],
 			script: [
 				TEST_PACK,
 				TEST_SOURCE,
@@ -243,7 +243,7 @@ fn the_reorder_counts_the_walk_to_the_class_trainer_after_its_window() {
 				"stub.login()",
 				r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
 				r#"w.onQuest(33, { 8 }, "N"); w.onQuest(7, { 8 }, "S"); stub.fire("QUEST_LOG_UPDATE"); flush(); "#,
-				r#"Polestar.Set("behavior.stepReorder", true); flush(); flush(); emit(E.GetStepIndex())"#,
+				r#"HopHopQuest.Set("behavior.stepReorder", true); flush(); flush(); emit(E.GetStepIndex())"#,
 			]
 			.join("\n"),
 			..Default::default()
@@ -259,7 +259,7 @@ fn the_reorder_counts_the_walk_to_the_class_trainer_after_its_window() {
 fn the_vendor_pick_counts_the_class_trainer_stop_between_two_steps() {
 	let class = "MAGE";
 	let g = format!(
-		r#"Polestar.RegisterGuide({{ id = "test/class", pack = "test", title = "Class", minLevel = 1, maxLevel = 20, steps = {{
+		r#"HopHopQuest.RegisterGuide({{ id = "test/class", pack = "test", title = "Class", minLevel = 1, maxLevel = 20, steps = {{
 	{{ title = "Sell", goals = {{ {{ t = "vendor", candidates = {{
 		{{ npc = 1, npcName = "NORTH vendor", map = 1429, x = 47.6, y = 2, faction = "A" }},
 		{{ npc = 2, npcName = "SOUTH vendor", map = 1429, x = 47.6, y = 38, faction = "A" }} }} }} }} }},
@@ -270,8 +270,8 @@ fn the_vendor_pick_counts_the_class_trainer_stop_between_two_steps() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(class).replace("w.moveTo(1429, 47.6, 45)", "w.moveTo(1429, 47.6, 20)"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/class" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/class" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, &g, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, r#"emit(E.GetStepView(1).goals[1].npcName)"#].join("\n"),
 		..Default::default()
 	});

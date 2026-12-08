@@ -11,7 +11,7 @@
 -- another way, never closed); a
 -- zone without a level range (a city, an unknown one) never counts, nor do the
 -- zones the walk starts and ends in (a quest inside Moonglade at level 15 is
--- still walked to). The router (Polestar_Nav's Routing/Path.lua) takes the
+-- still walked to). The router (HopHopQuest_Nav's Routing/Path.lua) takes the
 -- table as opts.danger; no zone is ever closed. The journey planner
 -- (Nav/Travel.lua) prices its straight walks by the same table (Danger.Along).
 -- The zone danger idea and its 4-level threshold come from Ding! by Yendi
@@ -99,7 +99,7 @@ end)
 
 -- Are map's zones known without loading another continent's walking maps?
 -- Its maps are in memory (Path.Resident), or it is the player's continent
--- (its part of Polestar_Nav loads with its first search anyway).
+-- (its part of HopHopQuest_Nav loads with its first search anyway).
 local function known(P, map)
 	if not P.Resident or P.Resident(map) then return true end
 	local C = ns.Compat

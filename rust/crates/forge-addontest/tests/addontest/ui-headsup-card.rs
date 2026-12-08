@@ -1,4 +1,4 @@
-//! The heads-up card over the guide window (addon/Polestar/UI/ClassToast.lua: the class quest's, a dungeon's and
+//! The heads-up card over the guide window (addon/HopHopQuest/UI/ClassToast.lua: the class quest's, a dungeon's and
 //! the others it carries): a fresh install draws it in the house look's own way since 0.3.8 (the title first, the
 //! facts under it in sentence case with the chip, no stripe); a skin built on the house look draws it exactly as
 //! 0.3.7 did; where it goes (toasts.headsup.place: above the window, below it, or a spot of its own) and its compact
@@ -91,7 +91,7 @@ const HOUSE_0_3_8: &str = r#"{"Act": {"at": "", "h": 28, "shown": false, "text":
 
 fn run(script: &str) -> Value {
 	let pre = crate::class_quests::TOAST_PRE;
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", &UI_FILES)], script: format!("{pre}{DUMP}{script}"), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", &UI_FILES)], script: format!("{pre}{DUMP}{script}"), ..Default::default() }).remove(0)
 }
 
 // A player who never touches the card's options sees it above the window, as wide as it, in the house look's own
@@ -101,7 +101,7 @@ fn a_fresh_install_draws_the_heads_up_card_in_the_house_looks_own_way() {
 	let out = run(r#"
 		CT.Show(1506)
 		stub.advance(1)
-		emit({ dump = DUMP(), place = Polestar.Get("toasts.headsup.place"), compact = Polestar.Get("toasts.headsup.compact") })"#);
+		emit({ dump = DUMP(), place = HopHopQuest.Get("toasts.headsup.place"), compact = HopHopQuest.Get("toasts.headsup.compact") })"#);
 	let want: Value = serde_json::from_str(HOUSE_0_3_8).unwrap();
 	assert_eq!(out["dump"], want, "the card at a fresh install");
 	assert_eq!(out["place"], "above");
@@ -113,12 +113,12 @@ fn a_fresh_install_draws_the_heads_up_card_in_the_house_looks_own_way() {
 #[test]
 fn a_skin_on_the_house_look_draws_the_heads_up_card_exactly_as_0_3_7_did() {
 	let out = run(r#"
-		Polestar.Theme.RegisterSkin("plain", { name = "Plain", addon = "Test_Plain" })
-		Polestar.Set("ui.skin", "plain")
+		HopHopQuest.Theme.RegisterSkin("plain", { name = "Plain", addon = "Test_Plain" })
+		HopHopQuest.Set("ui.skin", "plain")
 		CT.Show(1506)
 		stub.advance(1)
-		emit({ dump = DUMP(), skin = Polestar.Theme.SkinId(), base = Polestar.Theme.SkinKey() })"#);
-	assert_eq!((out["skin"].as_str(), out["base"].as_str()), (Some("plain"), Some("polestar")), "a skin on the house look");
+		emit({ dump = DUMP(), skin = HopHopQuest.Theme.SkinId(), base = HopHopQuest.Theme.SkinKey() })"#);
+	assert_eq!((out["skin"].as_str(), out["base"].as_str()), (Some("plain"), Some("hophopquest")), "a skin on the house look");
 	let want: Value = serde_json::from_str(AS_IN_0_3_7).unwrap();
 	assert_eq!(out["dump"], want, "the card as 0.3.7 drew it");
 }
@@ -134,7 +134,7 @@ fn below_puts_the_card_under_the_window_and_each_side_turns_where_the_screen_has
 		-- The window in the middle of the screen (the stub's frames stand at x, y): room on both sides.
 		local w = GF.frame
 		w.y = 300
-		Polestar.Set("toasts.headsup.place", "below")
+		HopHopQuest.Set("toasts.headsup.place", "below")
 		CT.Place()
 		local below = { side = CT.side, at = DUMP().card.at }
 		-- The window at the screen's bottom: no room under it.
@@ -142,7 +142,7 @@ fn below_puts_the_card_under_the_window_and_each_side_turns_where_the_screen_has
 		CT.Place()
 		local noRoomBelow = CT.side
 		-- Above, the window at the screen's top: no room over it.
-		Polestar.Set("toasts.headsup.place", nil)
+		HopHopQuest.Set("toasts.headsup.place", nil)
 		w.y = UIParent.height - w:GetHeight() + 10
 		CT.Place()
 		emit({ below = below, noRoomBelow = noRoomBelow, noRoomAbove = CT.side, aboveAt = DUMP().card.at })"#);
@@ -188,9 +188,9 @@ fn under_a_skin_s_cards_above_the_window_the_card_never_lands_on_the_window_4212
 		stub.advance(1)
 		local w = GF.frame
 		local stack = CreateFrame("Frame", nil, UIParent)
-		local ok, why = Polestar.Theme.RegisterSkin("stacked", { name = "Stacked", addon = "Test_Stacked", base = "polestar",
+		local ok, why = HopHopQuest.Theme.RegisterSkin("stacked", { name = "Stacked", addon = "Test_Stacked", base = "hophopquest",
 			hooks = { guideAnchor = function() return stack end } })
-		Polestar.Set("ui.skin", "stacked")
+		HopHopQuest.Set("ui.skin", "stacked")
 		-- The card's box from its first anchor (to the window or the skin's frame), against the window's.
 		local function at()
 			local f = CT.frame
@@ -230,9 +230,9 @@ fn the_card_follows_the_skin_s_cards_as_they_come_and_go() {
 		local stack = CreateFrame("Frame", nil, UIParent)
 		stack:SetSize(w:GetWidth(), 70)
 		local up = false
-		Polestar.Theme.RegisterSkin("stacked", { name = "Stacked", addon = "Test_Stacked", base = "polestar",
+		HopHopQuest.Theme.RegisterSkin("stacked", { name = "Stacked", addon = "Test_Stacked", base = "hophopquest",
 			hooks = { guideAnchor = function() if up then return stack end end } })
-		Polestar.Set("ui.skin", "stacked")
+		HopHopQuest.Set("ui.skin", "stacked")
 		w.y = 200
 		stack.x, stack.y = w.x, w:GetTop()
 		CT.Place()
@@ -254,7 +254,7 @@ fn a_spot_of_its_own_takes_the_card_off_the_window_to_its_saved_place_moved_with
 	let out = run(r#"
 		CT.Show(1506)
 		stub.advance(1)
-		local M = Polestar.Movers
+		local M = HopHopQuest.Movers
 		local boxBefore = (function()
 			M.Unlock()
 			local b = M.Box("headsUp")
@@ -262,10 +262,10 @@ fn a_spot_of_its_own_takes_the_card_off_the_window_to_its_saved_place_moved_with
 			M.Lock()
 			return shown
 		end)()
-		Polestar.Set("toasts.headsup.place", "free")
+		HopHopQuest.Set("toasts.headsup.place", "free")
 		CT.Place()
 		local first = { side = CT.side, at = DUMP().card.at }
-		Polestar.Set("toasts.headsup.pos", { "TOPLEFT", 120, -80 })
+		HopHopQuest.Set("toasts.headsup.pos", { "TOPLEFT", 120, -80 })
 		CT.Place()
 		local moved = DUMP().card.at
 		M.Unlock()
@@ -286,14 +286,14 @@ fn compact_draws_the_card_on_one_line_and_off_again_the_full_card_is_back() {
 		CT.Show(1506)
 		stub.advance(1)
 		local full = CT.frame:GetHeight()
-		Polestar.Set("toasts.headsup.compact", true)
+		HopHopQuest.Set("toasts.headsup.compact", true)
 		CT.Place()
 		local f = CT.frame
 		local compact = { h = f:GetHeight(), title = f.Title:IsShown(), open = f.Open:IsShown(), close = f.Close:IsShown(),
 			head = f.Head:IsShown(), giver = f.Giver:IsShown(), route = f.Route:IsShown(), later = f.Later:IsShown() }
 		CT.CompactTip(f)
 		local tip = GameTooltip:IsShown()
-		Polestar.Set("toasts.headsup.compact", nil)
+		HopHopQuest.Set("toasts.headsup.compact", nil)
 		CT.Place()
 		emit({ full = full, compact = compact, tip = tip, back = f:GetHeight(), giver = f.Giver:IsShown() })"#);
 	let c = &out["compact"];
@@ -345,7 +345,7 @@ fn dragging_the_heads_up_card_switches_its_place_to_free_and_saves_its_spot_2629
 		local f = CT.frame
 		live(f)
 		local movable = f:IsMovable() and true or false
-		local placeBefore = Polestar.Get("toasts.headsup.place")
+		local placeBefore = HopHopQuest.Get("toasts.headsup.place")
 		-- A drag on the card (pressed, moved, released)
 		stub.cursor = { 500, 500 }
 		stub.RunScript(f, "OnMouseDown", "LeftButton")
@@ -353,11 +353,11 @@ fn dragging_the_heads_up_card_switches_its_place_to_free_and_saves_its_spot_2629
 		stub.cursor = { 550, 450 }
 		stub.advance(0.016)
 		stub.RunScript(f, "OnMouseUp", "LeftButton")
-		local pos = Polestar.Get("toasts.headsup.pos")
-		local placeAfter = Polestar.Get("toasts.headsup.place")
+		local pos = HopHopQuest.Get("toasts.headsup.pos")
+		local placeAfter = HopHopQuest.Get("toasts.headsup.place")
 
 		-- With ui.lockHud, a plain drag does nothing
-		Polestar.Set("ui.lockHud", true)
+		HopHopQuest.Set("ui.lockHud", true)
 		local savedPos = { pos[1], pos[2], pos[3] }
 		stub.cursor = { 550, 450 }
 		stub.RunScript(f, "OnMouseDown", "LeftButton")
@@ -365,7 +365,7 @@ fn dragging_the_heads_up_card_switches_its_place_to_free_and_saves_its_spot_2629
 		stub.cursor = { 600, 400 }
 		stub.advance(0.016)
 		stub.RunScript(f, "OnMouseUp", "LeftButton")
-		local posLocked = Polestar.Get("toasts.headsup.pos")
+		local posLocked = HopHopQuest.Get("toasts.headsup.pos")
 		local lockedStayed = posLocked[1] == savedPos[1] and posLocked[2] == savedPos[2] and posLocked[3] == savedPos[3]
 
 		-- With ui.lockHud, Shift-drag moves it
@@ -377,7 +377,7 @@ fn dragging_the_heads_up_card_switches_its_place_to_free_and_saves_its_spot_2629
 		stub.advance(0.016)
 		stub.RunScript(f, "OnMouseUp", "LeftButton")
 		stub.keys.shift = false
-		local posShift = Polestar.Get("toasts.headsup.pos")
+		local posShift = HopHopQuest.Get("toasts.headsup.pos")
 		local shiftMoved = posShift[2] ~= savedPos[2] or posShift[3] ~= savedPos[3]
 
 		emit({ movable = movable, placeBefore = placeBefore, placeAfter = placeAfter,
@@ -400,12 +400,12 @@ fn dragging_the_heads_up_card_switches_its_place_to_free_and_saves_its_spot_2629
 // each hangs from, every scale counted). The screen is 1366 x 768 pixels; UIParent's units follow the UI scale.
 // The step has five mobs, so the list shows five rows.
 const ON_SCREEN: &str = r#"
-local B, QoL = Polestar.QoL.Buttons, Polestar.QoL
+local B, QoL = HopHopQuest.QoL.Buttons, HopHopQuest.QoL
 local w = GF.frame
 local function screen(scale) UIParent.scale, UIParent.width, UIParent.height = scale, 1366 / scale, 768 / scale end
 local function kill(name, id) return G("kill", { verb = "Kill", subject = name, subjectKind = "npc", npc = id, status = "active" }) end
 add({ id = "test/boars", pack = "guides", title = "Boars", faction = "Horde", category = "Leveling", minLevel = 1, maxLevel = 12,
-	zone = 1411, zoneName = "Durotar", author = "Polestar", version = 1, steps = {
+	zone = 1411, zoneName = "Durotar", author = "HopHopQuest", version = 1, steps = {
 	{ title = "Boars", goals = { kill("Test Boar A", 9001), kill("Test Boar B", 9002), kill("Test Boar C", 9003), kill("Test Boar D", 9004), kill("Test Boar E", 9005) } },
 } })
 uistub.openTabs({ { "test/boars", 1 } }, 1)
@@ -439,7 +439,7 @@ fn run_on_screen(script: &str) -> Value {
 	let pre = crate::class_quests::TOAST_PRE;
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "QoL/QoL.xml", "UI/UI.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "QoL/QoL.xml", "UI/UI.xml"])],
 		script: format!("{pre}{DUMP}{LIVE}{ON_SCREEN}{script}"),
 		..Default::default()
 	})
@@ -460,9 +460,9 @@ fn at_their_default_places_the_heads_up_card_never_covers_the_target_list_2629()
 				for _, compact in ipairs({ false, true }) do
 					for _, tall in ipairs({ false, 300 }) do
 						screen(scale)
-						Polestar.Set("toasts.headsup.place", place)
-						Polestar.Set("toasts.headsup.compact", compact)
-						Polestar.Set("ui.compact", compact)
+						HopHopQuest.Set("toasts.headsup.place", place)
+						HopHopQuest.Set("toasts.headsup.compact", compact)
+						HopHopQuest.Set("ui.compact", compact)
 						GF.ApplyPosition()
 						GF.Layout()
 						if tall then w:SetHeight(tall) end
@@ -477,7 +477,7 @@ fn at_their_default_places_the_heads_up_card_never_covers_the_target_list_2629()
 				end
 			end
 		end
-		emit({ rows = rowsShown(), scenes = #scenes, bad = bad, moved = QoL.State().buttonPos or false, pos = Polestar.Get("ui.pos") or false })"#,
+		emit({ rows = rowsShown(), scenes = #scenes, bad = bad, moved = QoL.State().buttonPos or false, pos = HopHopQuest.Get("ui.pos") or false })"#,
 	);
 	assert_eq!(out["rows"], 5, "the list shows the step's five mobs");
 	assert_eq!(out["scenes"], 36);
@@ -497,14 +497,14 @@ fn the_heads_up_card_takes_a_side_clear_of_a_moved_target_list_2629() {
 		local spot = { "CENTER", "CENTER", 260, 140 }
 		B.SetPosition(spot)
 		local row = box(B.rows[1])
-		Polestar.Set("ui.pos", { row[1] - 40, row[4] - 60 })
+		HopHopQuest.Set("ui.pos", { row[1] - 40, row[4] - 60 })
 		w:SetHeight(300)
 		CT.Place(false)
 		stub.advance(1)
-		local moved = { side = CT.side, covered = covered(), buttons = QoL.State().buttonPos, pos = Polestar.Get("ui.pos") }
+		local moved = { side = CT.side, covered = covered(), buttons = QoL.State().buttonPos, pos = HopHopQuest.Get("ui.pos") }
 		-- Back to the default places, the card above the window; then the buttons dragged so the first row lands on it.
 		B.SetPosition(nil)
-		Polestar.Set("ui.pos", nil)
+		HopHopQuest.Set("ui.pos", nil)
 		w:SetHeight(300)
 		CT.Place(false)
 		stub.advance(1)
@@ -540,7 +540,7 @@ fn buttons_coming_and_going_in_one_frame_place_the_heads_up_card_once_and_only_w
 		CT.Place(false)
 		stub.advance(1)
 		local fired, placed, real = 0, 0, CT.Place
-		Polestar.On("QUEST_BUTTONS_PLACED", function() fired = fired + 1 end)
+		HopHopQuest.On("QUEST_BUTTONS_PLACED", function() fired = fired + 1 end)
 		CT.Place = function(...) placed = placed + 1 return real(...) end
 		local function burst(spot)
 			fired, placed = 0, 0

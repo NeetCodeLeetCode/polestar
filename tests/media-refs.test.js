@@ -1,6 +1,6 @@
 'use strict';
-// Every texture shipped in addon/Polestar/Media is used: its name appears in
-// the Lua, XML or TOC of the addon or of the settings window (Polestar_Options,
+// Every texture shipped in addon/HopHopQuest/Media is used: its name appears in
+// the Lua, XML or TOC of the addon or of the settings window (HopHopQuest_Options,
 // which draws with core's Media), as a quoted name or the end of a path, or it
 // is a goal verb's icon, which Theme.lua builds as "icon-" .. verb, or a
 // profession's glyph, which UI.lua builds as "prof-" .. name from
@@ -16,8 +16,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ADDON = path.join(__dirname, '..', 'addon', 'Polestar');
-const OPTIONS = path.join(__dirname, '..', 'addon', 'Polestar_Options');
+const ADDON = path.join(__dirname, '..', 'addon', 'HopHopQuest');
+const OPTIONS = path.join(__dirname, '..', 'addon', 'HopHopQuest_Options');
 
 function sources(dir, out = []) {
 	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

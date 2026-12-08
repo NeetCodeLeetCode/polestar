@@ -4,7 +4,7 @@ The scorecard turns a pasted routing report into a few numbers. The numbers show
 
 ## Score a report
 
-1. Copy the routing report in the game. Use the guide menu row Copy routing report or `/polestar routing`.
+1. Copy the routing report in the game. Use the guide menu row Copy routing report or `/hophopquest routing`.
 2. Save the text in a file, for example `report.txt`.
 3. Run the tool with the build hash of the addon you played.
 
@@ -14,10 +14,10 @@ node tools/score-report.js report.txt --build 0628446bf --log scorecards.jsonl -
 node tools/score-report.js --history scorecards.jsonl
 ```
 
-The tools also read the session log's saved file, `Polestar_SessionLog.lua` (docs/SESSION-LOG.md). Each session is scored as one report that holds every change of the session. `--session <n>` scores one session.
+The tools also read the session log's saved file, `HopHopQuest_SessionLog.lua` (docs/SESSION-LOG.md). Each session is scored as one report that holds every change of the session. `--session <n>` scores one session.
 
 ```sh
-node tools/score-report.js Polestar_SessionLog.lua --log scorecards.jsonl
+node tools/score-report.js HopHopQuest_SessionLog.lua --log scorecards.jsonl
 ```
 
 The report has no build hash. If you do not pass `--build`, the build is `unknown`. Words around the report in the file are ignored. The tool reads from the title line to the end of the Log block. Give `-` as the file to read standard input.

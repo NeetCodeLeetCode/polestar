@@ -3,7 +3,7 @@
 // scales 0.64, 1.0 and 1.5: the flight timer on a flight to Ratchet with the
 // card under it asking "Play a game while you fly?" (a button per game, Not
 // now, Don't ask again), the timer with the row a "Not now" leaves
-// (Play Freedoom Arcade), and Freedoom Arcade's window from Polestar_Arcade,
+// (Play Freedoom Arcade), and Freedoom Arcade's window from HopHopQuest_Arcade,
 // loaded as the first Play loads it, on its menu (its title in the theme's
 // type, the look's frame round the game). At 1.0 also the settings window on
 // Integrations, its Flight arcade section. The looks are the built-in six
@@ -18,7 +18,7 @@
 
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null], ...skins.SKINS };
+const LOOKS = { hophopquest: ['hophopquest', null], halo: ['halo', null], ...skins.SKINS };
 
 const SCALES = ['0.64', '1.0', '1.5'];
 
@@ -28,44 +28,44 @@ function UIParent:GetWidth() return 1920 / s end
 function UIParent:GetHeight() return 1080 / s end`;
 
 // The arrow and the guide window stay out of the frame.
-const ALONE = `if PolestarNavArrow then PolestarNavArrow:Hide() end
-if PolestarGuideFrame then PolestarGuideFrame:Hide() end`;
+const ALONE = `if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end`;
 
 // The flight timer 4:12 from Ratchet, a quarter of the way, with the card in `mode` under it.
 const TIMER = (mode) => `${ALONE}
-local f = PolestarFlightTimer
+local f = HopHopQuestFlightTimer
 f.Place()
 f.Dest:SetText("Ratchet")
 f.Time:SetText("4:12")
-Polestar.Widgets.SetProgress(f.Progress, 0.25)
+HopHopQuest.Widgets.SetProgress(f.Progress, 0.25)
 f:Show()
-Polestar.Arcade.ShowCard(${JSON.stringify(mode)})
+HopHopQuest.Arcade.ShowCard(${JSON.stringify(mode)})
 stub.advance(0.5)
-assert(PolestarArcadeOffer and PolestarArcadeOffer:IsShown(), "no card")`;
+assert(HopHopQuestArcadeOffer and HopHopQuestArcadeOffer:IsShown(), "no card")`;
 
-// The game's window, opened as Play opens it: Polestar_Arcade loaded on demand, on its menu.
+// The game's window, opened as Play opens it: HopHopQuest_Arcade loaded on demand, on its menu.
 const WINDOW = `${ALONE}
-assert(Polestar.Arcade.Open(), "the game did not open")
+assert(HopHopQuest.Arcade.Open(), "the game did not open")
 stub.advance(0.5)
 local D = FreedoomArcade
 D.G.OpenMenu()
 D.G.menuReturn = "title"
 stub.advance(1)
-assert(Polestar_ArcadeFrame and Polestar_ArcadeFrame:IsShown() and PolestarArcadeFrame, "no window")`;
+assert(HopHopQuest_ArcadeFrame and HopHopQuest_ArcadeFrame:IsShown() and HopHopQuestArcadeFrame, "no window")`;
 
 const SETTINGS = `${ALONE}
-Polestar.UI.ShowOptions("integrations")
+HopHopQuest.UI.ShowOptions("integrations")
 stub.advance(1)`;
 
 const shots = {};
 for (const [name, [id, folder, variant]] of Object.entries(LOOKS)) {
 	const base = skins.pick(id, folder, variant);
 	for (const scale of SCALES) {
-		shots[`${name}-${scale}-ask`] = { title: `${name} at UI scale ${scale}: the flight timer and the card asking to play`, capture: ['PolestarFlightTimer', 'PolestarArcadeOffer'], pad: 24, lua: `${base}\n${SCALE(scale)}\n${TIMER('ask')}` };
-		shots[`${name}-${scale}-row`] = { title: `${name} at UI scale ${scale}: the flight timer and its Play Freedoom Arcade row`, capture: ['PolestarFlightTimer', 'PolestarArcadeOffer'], pad: 24, lua: `${base}\n${SCALE(scale)}\n${TIMER('row')}` };
-		shots[`${name}-${scale}-window`] = { title: `${name} at UI scale ${scale}: Freedoom Arcade's window on its menu`, capture: ['PolestarArcadeFrame'], pad: 16, lua: `${base}\n${SCALE(scale)}\n${WINDOW}` };
+		shots[`${name}-${scale}-ask`] = { title: `${name} at UI scale ${scale}: the flight timer and the card asking to play`, capture: ['HopHopQuestFlightTimer', 'HopHopQuestArcadeOffer'], pad: 24, lua: `${base}\n${SCALE(scale)}\n${TIMER('ask')}` };
+		shots[`${name}-${scale}-row`] = { title: `${name} at UI scale ${scale}: the flight timer and its Play Freedoom Arcade row`, capture: ['HopHopQuestFlightTimer', 'HopHopQuestArcadeOffer'], pad: 24, lua: `${base}\n${SCALE(scale)}\n${TIMER('row')}` };
+		shots[`${name}-${scale}-window`] = { title: `${name} at UI scale ${scale}: Freedoom Arcade's window on its menu`, capture: ['HopHopQuestArcadeFrame'], pad: 16, lua: `${base}\n${SCALE(scale)}\n${WINDOW}` };
 	}
-	shots[`${name}-1.0-settings`] = { title: `${name} at UI scale 1.0: Integrations, the Freedoom Arcade section`, capture: ['PolestarOptions'], lua: `${base}\n${SCALE('1.0')}\n${SETTINGS}` };
+	shots[`${name}-1.0-settings`] = { title: `${name} at UI scale 1.0: Integrations, the Freedoom Arcade section`, capture: ['HopHopQuestOptions'], lua: `${base}\n${SCALE('1.0')}\n${SETTINGS}` };
 }
 
 module.exports = {
@@ -75,7 +75,7 @@ module.exports = {
 	settings: { 'behavior.offerClassQuests': false, 'dungeons.headsUp': false, 'nav.arrow': false },
 	window: [1920, 1080],
 	art: skins.art,
-	capture: ['PolestarFlightTimer'],
+	capture: ['HopHopQuestFlightTimer'],
 	LOOKS,
 	shots,
 };

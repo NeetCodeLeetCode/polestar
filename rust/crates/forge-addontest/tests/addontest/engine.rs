@@ -1,4 +1,4 @@
-//! Engine scenarios (addon/Polestar/Core/Engine.lua + Guides.lua + Commands.lua) against the stub world in
+//! Engine scenarios (addon/HopHopQuest/Core/Engine.lua + Guides.lua + Commands.lua) against the stub world in
 //! tests/lua/stub_world.lua, loading the real Core manifest.
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
@@ -16,7 +16,7 @@ w.titles[783] = "A Threat Within"; w.titles[7] = "Kobold Camp Cleanup"
 // A Northshire-shaped route: accept -> turn in -> accept -> goto + kill -> class training (one step per class)
 // -> turn in + level.
 const NORTHSHIRE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/01-northshire", pack = "test", title = "Northshire Valley",
 	faction = "Alliance", races = { "Human" }, minLevel = 1, maxLevel = 6,
 	zone = 1429, next = "test/02-elwynn",
@@ -49,7 +49,7 @@ Polestar.RegisterGuide({
 "#;
 
 const ELWYNN: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/02-elwynn", pack = "test", title = "Elwynn Forest",
 	faction = "Alliance", minLevel = 5, maxLevel = 12, zone = 1429,
 	steps = {
@@ -63,7 +63,7 @@ Polestar.RegisterGuide({
 const RECORDER: &str = r#"
 LOG = {}
 for _, m in ipairs({ "GUIDE_CHANGED", "STEP_CHANGED", "STEP_UPDATED", "WAYPOINT_CHANGED", "GUIDE_COMPLETED" }) do
-	Polestar.On(m, function(a)
+	HopHopQuest.On(m, function(a)
 		local v = a
 		if m == "WAYPOINT_CHANGED" then v = a and (a.stepIndex .. ":" .. a.goalIndex) or "nil" end
 		LOG[#LOG + 1] = m .. " " .. tostring(v)
@@ -76,7 +76,7 @@ function activeTickers()
 	for _, t in ipairs(stub.timers) do if t.handle and not t.cancelled then n = n + 1 end end
 	return n
 end
-E = Polestar.Engine
+E = HopHopQuest.Engine
 "#;
 
 struct Run<'a> {
@@ -85,7 +85,7 @@ struct Run<'a> {
 	saved: Option<&'a str>,
 	script: &'a str,
 	login: bool,
-	/// Load addon/Polestar by its TOC instead of the Core manifest alone.
+	/// Load addon/HopHopQuest by its TOC instead of the Core manifest alone.
 	full: bool,
 }
 
@@ -99,8 +99,8 @@ fn run(o: Run) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{}", o.before),
-		addons: vec![if o.full { Addon::name("Polestar") } else { Addon::files("Polestar", &["Core/Core.xml"]) }],
-		saved: o.saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![if o.full { Addon::name("HopHopQuest") } else { Addon::files("HopHopQuest", &["Core/Core.xml"]) }],
+		saved: o.saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		login: false,
 		script: [TEST_PACK, TEST_SOURCE, o.guides, RECORDER, if o.login { "stub.login()" } else { "" }, o.script].join("\n"),
 	})
@@ -203,7 +203,7 @@ fn an_alt_with_quests_already_done_starts_at_the_first_step_that_is_not_done() {
 
 // A route whose second quest is offered from level 5: its accept and its turn-in wait on the level.
 const LEVEL_GATED: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/level-gated", pack = "test", title = "Level gated",
 	faction = "Alliance", minLevel = 1, maxLevel = 6, zone = 1429,
 	steps = {
@@ -332,7 +332,7 @@ fn item_casts_only_finish_the_use_before_a_single_object_collection() {
 	for (source, count, expected) in [("object", 1, "done"), ("object", 2, "active"), ("npc", 1, "active")] {
 		let guides = format!(
 			r#"
-Polestar.RegisterGuide({{ id = "test/item-cast", pack = "test", title = "Item cast", zone = 1429, steps = {{
+HopHopQuest.RegisterGuide({{ id = "test/item-cast", pack = "test", title = "Item cast", zone = 1429, steps = {{
 	{{ goals = {{
 		{{ t = "use", item = 900001, itemName = "Test item", quest = 7, oi = 1 }},
 		{{ t = "collect", item = 900002, itemName = "Test reward", quest = 7, oi = 1, count = {count}, fromKind = "{source}", from = "Test source" }},
@@ -370,7 +370,7 @@ fn a_use_whose_objective_ticks_at_the_placed_complete_after_it_is_done_by_its_ca
 		let at = if placed { ", map = 1429, x = 60, y = 60" } else { "" };
 		let guides = format!(
 			r#"
-Polestar.RegisterGuide({{ id = "test/kitten", pack = "test", title = "Kitten", zone = 1429, steps = {{
+HopHopQuest.RegisterGuide({{ id = "test/kitten", pack = "test", title = "Kitten", zone = 1429, steps = {{
 	{{ goals = {{
 		{{ t = "use", item = 12565, itemName = "Winna's Kitten Carrier", quest = 4506, oi = 1, map = 1429, x = 30, y = 30 }},
 		{{ t = "complete", quest = 4506, title = "Corrupted Sabers"{at} }},
@@ -405,7 +405,7 @@ emit({ other, E.GetStepView(1).goals[1].status, E.GetStepView(1).goals[2].status
 fn kodo_roundup_the_arrow_goes_to_the_camp_after_each_kombobulator_use_and_back_after_each_count_2666() {
 	let out = run1(Run {
 		guides: r#"
-Polestar.RegisterGuide({ id = "test/kodo", pack = "test", title = "Kodo", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/kodo", pack = "test", title = "Kodo", zone = 1429, steps = {
 	{ title = "Kodo Graveyard", goals = {
 		{ t = "use", item = 13892, itemName = "Kodo Kombobulator", map = 1429, x = 30, y = 30 },
 		{ t = "talk", npc = 4700, npcName = "Aged Kodo", quest = 5561, oi = 1, map = 1429, x = 60, y = 60 },
@@ -444,7 +444,7 @@ fn the_filled_cleansing_bowl_advances_to_xabraxxis_before_the_talisman_is_collec
 	let note = fixes["fixes"].as_array().unwrap().iter().find(|r| r["id"] == "2107-xabraxxis-demon-bag").unwrap()["goalNote"].as_str().unwrap();
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml", "QoL/QoL.xml"]), Addon::name("Polestar_Guides"), Addon::name("Polestar_Guides_Alliance")],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml", "QoL/QoL.xml"]), Addon::name("HopHopQuest_Guides"), Addon::name("HopHopQuest_Guides_Alliance")],
 		before: r#"
 local w = stub.world
 C_Item.GetItemSpell = function(id) if id == 12347 then return "Purify and Place Food", 16072 end end
@@ -458,8 +458,8 @@ for _, item in ipairs({12341, 12342, 12343, 12347}) do w.addItem(item, 1) end
 			TEST_PACK,
 			&format!("local followupNote = {}", serde_json::to_string(note).unwrap()),
 			r#"
-local E, w = Polestar.Engine, stub.world
-local guide = assert(Polestar.Guides.Get("forever/alliance/03-darkshore"))
+local E, w = HopHopQuest.Engine, stub.world
+local guide = assert(HopHopQuest.Guides.Get("forever/alliance/03-darkshore"))
 local camp, useIndex
 for _, step in ipairs(guide.steps) do
 	for i, goal in ipairs(step.goals) do
@@ -467,10 +467,10 @@ for _, step in ipairs(guide.steps) do
 	end
 end
 camp.goals[useIndex + 1].note = followupNote
-local frame = Polestar.MapFrames.era[1439]
+local frame = HopHopQuest.MapFrames.era[1439]
 w.addMap(1439, { name = "Darkshore", c = frame.c, left = frame.left, right = frame.right, top = frame.top, bottom = frame.bottom })
 w.moveTo(1439, 52.5, 33.4)
-Polestar.RegisterGuide({ id = "test/xabraxxis", pack = "test", title = "Blackwood camp", zone = 1439, steps = { assert(camp) } })
+HopHopQuest.RegisterGuide({ id = "test/xabraxxis", pack = "test", title = "Blackwood camp", zone = 1439, steps = { assert(camp) } })
 E.SetGuide("test/xabraxxis")
 local function campGoals()
 	stub.advance(1.1)
@@ -480,7 +480,7 @@ end
 w.cast(818)
 campGoals()
 local function summon()
-	local button = PolestarQuestItemButton
+	local button = HopHopQuestQuestItemButton
 	emit(button:IsShown() and button:GetAttribute("item") or false)
 	w.cast(16072)
 	for _, item in ipairs({12341, 12342, 12343, 12347}) do w.removeItem(item) end
@@ -489,10 +489,10 @@ local function summon()
 end
 summon()
 for _, compact in ipairs({false, true}) do
-Polestar.Set("ui.compact", compact)
-Polestar.UI.GuideFrame.Render()
+HopHopQuest.Set("ui.compact", compact)
+HopHopQuest.UI.GuideFrame.Render()
 local shown = {}
-for _, row in ipairs(Polestar.UI.GuideFrame.rows) do
+for _, row in ipairs(HopHopQuest.UI.GuideFrame.rows) do
 	if row:IsShown() and row.psGoal then
 		shown[#shown + 1] = { row.psGoal.index, row.Text:GetText(), row.Sub:IsShown() and row.Sub:GetText() or "" }
 	end
@@ -534,7 +534,7 @@ campGoals()
 #[test]
 fn a_quest_less_use_is_done_once_a_later_quest_goal_of_its_step_is_1120_runes_of_summoning() {
 	const BINDING: &str = r#"
-Polestar.RegisterGuide({ id = "test/binding", pack = "test", title = "Binding", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/binding", pack = "test", title = "Binding", zone = 1429, steps = {
 	{ title = "Carendin", goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, map = 1429, x = 48.9, y = 41.6 } } },
 	{ title = "Circle", goals = {
 		{ t = "use", item = 6284, itemName = "Runes of Summoning", map = 1429, x = 47.6, y = 35.1 },
@@ -570,7 +570,7 @@ Polestar.RegisterGuide({ id = "test/binding", pack = "test", title = "Binding", 
 #[test]
 fn an_untied_collect_of_an_item_its_step_then_uses_is_done_once_the_use_is_2099_shrine_bauble() {
 	const TRIAL: &str = r#"
-Polestar.RegisterGuide({ id = "test/trial", pack = "test", title = "Trial", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/trial", pack = "test", title = "Trial", zone = 1429, steps = {
 	{ title = "Dendrite", goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, map = 1429, x = 48.9, y = 41.6 } } },
 	{ title = "Trial of the Lake", goals = {
 		{ t = "collect", item = 15877, itemName = "Shrine Bauble", count = 1, map = 1429, x = 47.6, y = 35.1 },
@@ -610,7 +610,7 @@ Polestar.RegisterGuide({ id = "test/trial", pack = "test", title = "Trial", zone
 #[test]
 fn an_item_fetched_again_for_each_use_reopens_after_every_use_until_the_objective_is_done_2633() {
 	const FLETCH: &str = r#"
-Polestar.RegisterGuide({ id = "test/fletch", pack = "test", title = "Riverglades", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/fletch", pack = "test", title = "Riverglades", zone = 1429, steps = {
 	{ title = "Turner's Logging Camp", goals = {
 		{ t = "collect", item = 271629, itemName = "Wood Bundle", count = 1, map = 1429, x = 41.5, y = 61.2 },
 		{ t = "use", item = 271629, itemName = "Wood Bundle", quest = 95951, oi = 1, map = 1429, x = 39.2, y = 62.8 },
@@ -644,7 +644,7 @@ Polestar.RegisterGuide({ id = "test/fletch", pack = "test", title = "Riverglades
 	assert_eq!(out["done"], json!({ "index": 2, "collect": "done" }), "20 of 20: the step is done: {out}");
 }
 
-// #2099 on the shipped guide (addon/Polestar_Guides_Horde), Corey's state: a level 19 Tauren Druid at the Crossroads
+// #2099 on the shipped guide (addon/HopHopQuest_Guides_Horde), Corey's state: a level 19 Tauren Druid at the Crossroads
 // who had done the aquatic form chain (27, 28, 30, 31) and Lessons Anew (6126, 6127) before The Barrens' Druid
 // block, every flight path in the guide known. Quests the guide hands in up to Trial of the Lake are done; those
 // taken by then and handed in later are in the log with nothing done yet (he carried 16), so his progress stands
@@ -657,10 +657,10 @@ fn a_druid_who_did_the_aquatic_chain_is_not_sent_to_moonglade_on_the_shipped_bar
 w.race, w.raceName, w.faction, w.class, w.className, w.level = "Tauren", "Tauren", "Horde", "DRUID", "Druid", 19
 w.money = 500000"#;
 	let script = r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
-Polestar.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoAccept", false)
 E.SetGuide("forever/horde/02-the-barrens"); stub.advance(0.25)
 local g = E.GetGuide()
 local moon
@@ -668,7 +668,7 @@ for i, step in ipairs(g.steps) do
 	local goal = step.goals[1]
 	if not moon and #step.goals == 1 and goal.t == "goto" and goal.map == 1450 then moon = i end
 end
-local flags, acceptAt, turninAt = Polestar.CharState().flags, {}, {}
+local flags, acceptAt, turninAt = HopHopQuest.CharState().flags, {}, {}
 flags.taxi = {}
 for i, step in ipairs(g.steps) do
 	for _, x in ipairs(step.goals) do
@@ -693,7 +693,7 @@ emit({ moon = moon, trial = g.steps[moon + 1].goals[5].item, at = E.GetStepIndex
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before.to_string(),
-		addons: vec![Addon::name("Polestar"), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+		addons: vec![Addon::name("HopHopQuest"), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
 		script: script.to_string(),
 		..Default::default()
 	})
@@ -724,7 +724,7 @@ fn a_goto_that_leads_into_the_next_step_is_done_once_that_step_s_quest_work_is_s
 	// way; a goto ahead of a step with no quest work (training, a level) still holds, and so does one with
 	// optional work after it in its own step (the Wailing Caverns mound), which is where that work is.
 	const COVEN: &str = r#"
-Polestar.RegisterGuide({ id = "test/coven", pack = "test", title = "Coven", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/coven", pack = "test", title = "Coven", zone = 1429, steps = {
 	{ title = "Zureetha", goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, map = 1429, x = 48.9, y = 41.6 } } },
 	{ title = "Burning Blade Coven", goals = { { t = "goto", map = 1429, x = 20, y = 20, text = "Burning Blade Coven" } } },
 	{ title = "Yarrog", goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 22, y = 18 } } },
@@ -779,7 +779,7 @@ fn a_goto_ahead_of_a_step_done_only_through_class_quests_a_skipped_step_or_unava
 	// accept `only Warrior`); a step the player skipped or one whose only quest the giver will never offer
 	// proves nothing either. The last pair is the control.
 	const STEPS: &str = r#"
-Polestar.RegisterGuide({ id = "test/evidence", pack = "test", title = "Evidence", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/evidence", pack = "test", title = "Evidence", zone = 1429, steps = {
 	{ title = "Hold", goals = { { t = "level", level = 60 } } },
 	{ title = "Zeppelin", goals = { { t = "goto", map = 1429, x = 20, y = 20, text = "Zeppelin" } } },
 	{ title = "Sorek", goals = { { t = "turnin", quest = 783, title = "A Threat Within", npc = 197, map = 1429, x = 22, y = 20, only = { classes = { "WARRIOR" } } } } },
@@ -801,7 +801,7 @@ Polestar.RegisterGuide({ id = "test/evidence", pack = "test", title = "Evidence"
 			E.SetGuide("test/evidence"); flush()
 			E.Goto(7); E.Skip(); flush()
 			w.accept(783, {}); w.turnIn(783); w.accept(7, {}); w.turnIn(7); flush()
-			emit({ skipped = PolestarCharDB.skipped["test/evidence"][7] == true,
+			emit({ skipped = HopHopQuestCharDB.skipped["test/evidence"][7] == true,
 				gotos = { E.GetStepView(2).goals[1].status, E.GetStepView(4).goals[1].status, E.GetStepView(6).goals[1].status,
 				E.GetStepView(8).goals[1].status, E.GetStepView(10).goals[1].status } })
 		"#,
@@ -814,7 +814,7 @@ Polestar.RegisterGuide({ id = "test/evidence", pack = "test", title = "Evidence"
 
 // A step with several field goals (Garren's Haunt from Brill): Elwynn here is 30 yd per map percent across.
 const FIELD: &str = r#"
-Polestar.RegisterGuide({ id = "test/field", pack = "test", title = "Field", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/field", pack = "test", title = "Field", zone = 1429, steps = {
 	{ title = "Garren's Haunt", goals = {
 		{ t = "kill", target = "Maggot Eye", npc = 300, count = 1, quest = 7, oi = 1, map = 1429, x = 80, y = 50,
 			spots = { { x = 80, y = 50, r = 10, n = 1 } } },
@@ -881,7 +881,7 @@ fn the_field_route_keeps_the_left_arm_before_heading_right_and_moves_on_when_it_
 fn a_kill_goal_with_spawn_areas_points_at_the_area_nearest_the_player_switching_only_once_another_is_clearly_nearer() {
 	// Elwynn here is 30 yd per map percent across: the two areas are 600 yd apart, radius 30.
 	const SPOTS: &str = r#"
-Polestar.RegisterGuide({ id = "test/spots", pack = "test", title = "Spots", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/spots", pack = "test", title = "Spots", zone = 1429, steps = {
 	{ goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 40, y = 50,
 		spots = { { x = 40, y = 50, r = 30, n = 5 }, { x = 60, y = 50, r = 30, n = 4 } } } } },
 	{ goals = { { t = "level", level = 60 } } },
@@ -927,7 +927,7 @@ Polestar.RegisterGuide({ id = "test/spots", pack = "test", title = "Spots", zone
 
 // An area objective: three spots along y = 50 (Elwynn here: 30 yd per map percent across), radius 30 each.
 const SEARCH: &str = r#"
-Polestar.RegisterGuide({ id = "test/search", pack = "test", title = "Search", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/search", pack = "test", title = "Search", zone = 1429, steps = {
 	{ goals = { { t = "collect", item = 5062, itemName = "Raptor Head", count = 12, quest = 7, oi = 1, map = 1429, x = 20, y = 50, spread = true,
 		spots = { { x = 20, y = 50, r = 30, n = 3 }, { x = 40, y = 50, r = 30, n = 2 }, { x = 80, y = 50, r = 30, n = 1 } } } } },
 	{ goals = { { t = "level", level = 60 } } },
@@ -1022,7 +1022,7 @@ fn another_place_the_target_spawns_alt_is_never_picked_on_its_own_moving_on_by_h
 	// Camps at 40 and 60 along y = 50, and another place at 30 (alt), radius 30 each. The player stands inside
 	// the alt.
 	const ALT: &str = r#"
-Polestar.RegisterGuide({ id = "test/alt", pack = "test", title = "Alt", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/alt", pack = "test", title = "Alt", zone = 1429, steps = {
 	{ goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 40, y = 50,
 		spots = { { x = 40, y = 50, r = 30, n = 5 }, { x = 60, y = 50, r = 30, n = 4 }, { x = 30, y = 50, r = 30, n = 1, alt = true } } } } },
 	{ goals = { { t = "level", level = 60 } } },
@@ -1069,7 +1069,7 @@ fn a_circuit_of_waypoints_in_one_step_costs_one_pass_over_the_step_and_a_later_a
 	let n = 22;
 	let gotos = (0..n).map(|i| format!("{{ t = \"goto\", map = 1429, x = {}, y = 70, r = 5 }}", 10 + i * 3)).collect::<Vec<_>>().join(",\n");
 	let guide = r#"
-		Polestar.RegisterGuide({ id = "test/circuit", pack = "test", title = "Circuit", minLevel = 1, maxLevel = 60, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/circuit", pack = "test", title = "Circuit", minLevel = 1, maxLevel = 60, steps = {
 			{ goals = { {GOTOS}, { t = "level", level = 3 } } },
 			{ goals = { { t = "level", level = 60 } } },
 		} })
@@ -1102,8 +1102,8 @@ fn a_circuit_of_waypoints_in_one_step_costs_one_pass_over_the_step_and_a_later_a
 #[test]
 fn era_frame_goto_coordinates_convert_through_the_registered_era_bounds() {
 	let guide = r#"
-		Polestar.RegisterMapFrames({ era = { [1429] = { c = 0, left = 1600, right = -1400, top = 600, bottom = -1400 } } }, "guides")
-		Polestar.RegisterGuide({ id = "test/era", pack = "test", title = "Era", minLevel = 1, maxLevel = 60, steps = {
+		HopHopQuest.RegisterMapFrames({ era = { [1429] = { c = 0, left = 1600, right = -1400, top = 600, bottom = -1400 } } }, "guides")
+		HopHopQuest.RegisterGuide({ id = "test/era", pack = "test", title = "Era", minLevel = 1, maxLevel = 60, steps = {
 			{ goals = { { t = "goto", map = 1429, x = 50, y = 50, f = "e" } } },
 			{ goals = { { t = "level", level = 60 } } },
 		} })
@@ -1126,7 +1126,7 @@ fn era_frame_goto_coordinates_convert_through_the_registered_era_bounds() {
 #[test]
 fn check_offs_are_stored_per_guide_survive_recomputes_and_a_reload_and_toggle_off_any_goal_ticks_not_only_manual_ones() {
 	let guide = r#"
-		Polestar.RegisterGuide({ id = "test/manual", pack = "test", title = "Manual", minLevel = 1, maxLevel = 10, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/manual", pack = "test", title = "Manual", minLevel = 1, maxLevel = 10, steps = {
 			{ goals = { { t = "talk", npc = 197, npcName = "Marshal McBride" } } },
 			{ goals = { { t = "kill", target = "Young Wolf", count = 5 }, { t = "level", level = 2 } } },
 			{ goals = { { t = "talk", npc = 295, npcName = "Innkeeper Farley" } } },
@@ -1144,7 +1144,7 @@ fn check_offs_are_stored_per_guide_survive_recomputes_and_a_reload_and_toggle_of
 			w.setLevel(2); flush()
 			w.accept(5, { 1 }); w.addItem(1, 1); flush() -- unrelated recomputes
 			emit({ levelTick = levelTick, ok = ok, afterTalk = afterTalk, manualFlags = { view.goals[1].manual, view.goals[2].manual },
-				index = E.GetStepIndex(), saved = PolestarCharDB.manual["test/manual"] })
+				index = E.GetStepIndex(), saved = HopHopQuestCharDB.manual["test/manual"] })
 		"#,
 		..Default::default()
 	});
@@ -1163,11 +1163,11 @@ fn check_offs_are_stored_per_guide_survive_recomputes_and_a_reload_and_toggle_of
 	let second = run1(Run {
 		guides: guide,
 		before: "w.level = 2",
-		saved: Some(r#"PolestarCharDB = { schema = 1, guide = "test/manual", manual = { ["test/manual"] = { ["1:1"] = true, ["2:1"] = true } } }"#),
+		saved: Some(r#"HopHopQuestCharDB = { schema = 1, guide = "test/manual", manual = { ["test/manual"] = { ["1:1"] = true, ["2:1"] = true } } }"#),
 		script: r#"
 			local resumed = E.GetStepIndex()
 			E.ToggleGoal(1, 1)
-			emit({ resumed = resumed, untoggled = E.GetStepIndex(), saved = PolestarCharDB.manual["test/manual"] })
+			emit({ resumed = resumed, untoggled = E.GetStepIndex(), saved = HopHopQuestCharDB.manual["test/manual"] })
 		"#,
 		..Default::default()
 	});
@@ -1180,8 +1180,8 @@ fn nil_savedvariables_at_login_still_resume_the_right_step_from_live_quest_state
 	let cold = run1(Run {
 		guides: &both,
 		before: "w.level = 2; w.complete({ 783 }); w.onQuest(7, { 10 })",
-		saved: Some("PolestarDB = nil; PolestarCharDB = nil"),
-		script: "emit({ guide = E.GetGuide().id, index = E.GetStepIndex(), stored = PolestarCharDB.guide })",
+		saved: Some("HopHopQuestDB = nil; HopHopQuestCharDB = nil"),
+		script: "emit({ guide = E.GetGuide().id, index = E.GetStepIndex(), stored = HopHopQuestCharDB.guide })",
 		..Default::default()
 	});
 	assert_eq!(cold, json!({ "guide": "test/01-northshire", "index": 3, "stored": "test/01-northshire" }));
@@ -1189,7 +1189,7 @@ fn nil_savedvariables_at_login_still_resume_the_right_step_from_live_quest_state
 	let warm = run1(Run {
 		guides: &both,
 		before: "w.level = 2",
-		saved: Some(r#"PolestarCharDB = { schema = 1, guide = "test/02-elwynn" }"#),
+		saved: Some(r#"HopHopQuestCharDB = { schema = 1, guide = "test/02-elwynn" }"#),
 		script: "emit({ guide = E.GetGuide().id, index = E.GetStepIndex() })",
 		..Default::default()
 	});
@@ -1197,7 +1197,7 @@ fn nil_savedvariables_at_login_still_resume_the_right_step_from_live_quest_state
 
 	let off = run1(Run {
 		guides: NORTHSHIRE,
-		saved: Some("PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }"),
+		saved: Some("HopHopQuestDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }"),
 		script: "emit({ guide = E.GetGuide() == nil, index = E.GetStepIndex() == nil })",
 		..Default::default()
 	});
@@ -1207,7 +1207,7 @@ fn nil_savedvariables_at_login_still_resume_the_right_step_from_live_quest_state
 #[test]
 fn suggest_matches_faction_race_and_class_then_level_preferring_specific_and_narrow_guides() {
 	let guides = r#"
-		local function g(id, t) t.id = "test/" .. id; t.pack = "test"; t.title = id; t.steps = { { goals = { { t = "level", level = 60 } } } }; Polestar.RegisterGuide(t) end
+		local function g(id, t) t.id = "test/" .. id; t.pack = "test"; t.title = id; t.steps = { { goals = { { t = "level", level = 60 } } } }; HopHopQuest.RegisterGuide(t) end
 		g("human-1", { faction = "Alliance", races = { "Human" }, minLevel = 1, maxLevel = 6 })
 		g("dwarf-1", { faction = "Alliance", races = { "Dwarf", "Gnome" }, minLevel = 1, maxLevel = 6 })
 		g("alliance-5", { faction = "Alliance", minLevel = 5, maxLevel = 12 })
@@ -1223,7 +1223,7 @@ fn suggest_matches_faction_race_and_class_then_level_preferring_specific_and_nar
 			local w = stub.world
 			local function s(race, class, faction, level)
 				w.race, w.class, w.faction, w.level = race, class, faction, level
-				return Polestar.Guides.Suggest()
+				return HopHopQuest.Guides.Suggest()
 			end
 			emit({
 				s("Human", "MAGE", "Alliance", 1), s("Dwarf", "MAGE", "Alliance", 3), s("Human", "MAGE", "Alliance", 6),
@@ -1241,7 +1241,7 @@ fn suggest_matches_faction_race_and_class_then_level_preferring_specific_and_nar
 #[test]
 fn suggestions_lists_every_leveling_guide_for_the_level_best_first_else_the_nearest_upcoming_one() {
 	let guides = r#"
-		local function g(id, t) t.id = "test/" .. id; t.pack = "test"; t.title = id; t.steps = { { goals = { { t = "level", level = 60 } } } }; Polestar.RegisterGuide(t) end
+		local function g(id, t) t.id = "test/" .. id; t.pack = "test"; t.title = id; t.steps = { { goals = { { t = "level", level = 60 } } } }; HopHopQuest.RegisterGuide(t) end
 		g("human-1", { faction = "Alliance", races = { "Human" }, minLevel = 1, maxLevel = 6 })
 		g("alliance-5", { faction = "Alliance", minLevel = 5, maxLevel = 12 })
 		g("alliance-wide", { faction = "Alliance", minLevel = 1, maxLevel = 20 })
@@ -1257,7 +1257,7 @@ fn suggestions_lists_every_leveling_guide_for_the_level_best_first_else_the_near
 			local w = stub.world
 			local function s(level)
 				w.race, w.class, w.faction, w.level = "Human", "MAGE", "Alliance", level
-				return Polestar.Guides.Suggestions()
+				return HopHopQuest.Guides.Suggestions()
 			end
 			emit({ s(5), s(25) })
 		"#,
@@ -1271,7 +1271,7 @@ fn suggestions_lists_every_leveling_guide_for_the_level_best_first_else_the_near
 #[test]
 fn a_quest_started_by_a_dropped_item_is_one_line_the_collect_stands_for_it_then_the_accept_a_go_to_naming_the_step_is_its_header() {
 	let guides = r#"
-		Polestar.RegisterGuide({ id = "test/fog", pack = "test", title = "Field", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/fog", pack = "test", title = "Field", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
 			{ title = "Field of Giants", goals = {
 				{ t = "goto", text = "Field of Giants", map = 1429, x = 44.7, y = 70.7 },
 				{ t = "collect", item = 10621, itemName = "Runed Scroll", count = 1, map = 1429, x = 46, y = 70, note = "Aean Swiftriver",
@@ -1323,7 +1323,7 @@ fn a_quest_started_by_a_dropped_item_is_one_line_the_collect_stands_for_it_then_
 #[test]
 fn an_item_started_accept_with_no_collect_says_it_is_in_the_bags_only_while_the_item_is_held() {
 	let guides = r#"
-		Polestar.RegisterGuide({ id = "test/beacon", pack = "test", title = "Beacon", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/beacon", pack = "test", title = "Beacon", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
 			{ title = "Beacon", goals = {
 				{ t = "accept", quest = 3513, title = "The Runed Scroll", item = 10621, itemName = "Runed Scroll", note = "Keep it" },
 				{ t = "level", level = 20 },
@@ -1359,7 +1359,7 @@ fn an_item_started_accept_with_no_collect_says_it_is_in_the_bags_only_while_the_
 #[test]
 fn the_collect_of_a_quest_s_starting_item_is_done_once_the_quest_is_taken_though_the_item_is_gone() {
 	let guides = r#"
-		Polestar.RegisterGuide({ id = "test/paw", pack = "test", title = "Paw", faction = "Horde", minLevel = 20, maxLevel = 30, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/paw", pack = "test", title = "Paw", faction = "Horde", minLevel = 20, maxLevel = 30, steps = {
 			{ title = "Ursangous", goals = {
 				{ t = "collect", item = 16303, itemName = "Ursangous's Paw", count = 1, map = 1429, x = 40, y = 65 },
 				{ t = "accept", quest = 23, title = "Ursangous's Paw", item = 16303, itemName = "Ursangous's Paw" },
@@ -1399,7 +1399,7 @@ fn a_taken_quest_does_not_count_for_other_collects_of_its_item() {
 		),
 	];
 	for (name, goals) in cases {
-		let guides = r#"Polestar.RegisterGuide({ id = "test/paws", pack = "test", title = "Paws", faction = "Horde", minLevel = 20, maxLevel = 30, steps = {
+		let guides = r#"HopHopQuest.RegisterGuide({ id = "test/paws", pack = "test", title = "Paws", faction = "Horde", minLevel = 20, maxLevel = 30, steps = {
 				{ title = "Paws", goals = { {GOALS} } },
 				{ title = "Later", goals = { { t = "level", level = 60 } } },
 			} })"#
@@ -1423,7 +1423,7 @@ fn a_taken_quest_does_not_count_for_other_collects_of_its_item() {
 #[test]
 fn a_collect_with_a_known_source_names_it_kill_an_enemy_for_the_item_collect_from_a_friend_or_an_object() {
 	let guides = r#"
-		Polestar.RegisterGuide({ id = "test/src", pack = "test", title = "Src", faction = "Alliance", minLevel = 1, maxLevel = 10, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/src", pack = "test", title = "Src", faction = "Alliance", minLevel = 1, maxLevel = 10, steps = {
 			{ title = "Woods", goals = {
 				{ t = "collect", quest = 459, title = "The Woodland Protector", item = 3297, itemName = "Fel Moss", count = 8, oi = 1, map = 1438, x = 56, y = 45,
 					from = "Grell", fromAlso = "Grellkin", fromKind = "npc", fromFaction = "H" },
@@ -1468,9 +1468,9 @@ fn registerguide_rejects_malformed_guides_with_a_debug_message_instead_of_errori
 		guides: "",
 		login: false,
 		script: r#"
-			Polestar.debug = true
+			HopHopQuest.debug = true
 			local results = {}
-			local function try(def) local ok, err = Polestar.RegisterGuide(def); results[#results + 1] = ok and "ok" or err end
+			local function try(def) local ok, err = HopHopQuest.RegisterGuide(def); results[#results + 1] = ok and "ok" or err end
 			try("nope")
 			try({ title = "No id", steps = { { goals = { { t = "level", level = 2 } } } } })
 			try({ id = "test/a", pack = "test", title = "No steps", steps = {} })
@@ -1480,7 +1480,7 @@ fn registerguide_rejects_malformed_guides_with_a_debug_message_instead_of_errori
 			try({ id = "test/e", pack = "test", title = "Bad coords", steps = { { goals = { { t = "goto", map = 1, x = 120, y = 5 } } } } })
 			try({ id = "test/f", pack = "test", title = "Good", minLevel = 1, maxLevel = 2, steps = { { goals = { { t = "note", text = "hi", extra = 1 } } } } })
 			local ids = {}
-			for i, h in ipairs(Polestar.Guides.List()) do ids[i] = h.id .. ":" .. h.stepCount .. ":" .. tostring(h.steps) end
+			for i, h in ipairs(HopHopQuest.Guides.List()) do ids[i] = h.id .. ":" .. h.stepCount .. ":" .. tostring(h.steps) end
 			emit({ results = results, ids = ids, debugLines = #stub.messages })
 		"#,
 		..Default::default()
@@ -1505,15 +1505,15 @@ fn registerguide_rejects_malformed_guides_with_a_debug_message_instead_of_errori
 #[test]
 fn completing_a_leveling_guide_chains_to_next_with_guideend_continue_and_stays_with_ask() {
 	let guides = r#"
-		Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "A", minLevel = 1, maxLevel = 2, next = "test/b", steps = { { goals = { { t = "level", level = 2 } } } } })
-		Polestar.RegisterGuide({ id = "test/b", pack = "test", title = "B", minLevel = 2, maxLevel = 3, steps = { { goals = { { t = "level", level = 3 } } } } })
+		HopHopQuest.RegisterGuide({ id = "test/a", pack = "test", title = "A", minLevel = 1, maxLevel = 2, next = "test/b", steps = { { goals = { { t = "level", level = 2 } } } } })
+		HopHopQuest.RegisterGuide({ id = "test/b", pack = "test", title = "B", minLevel = 2, maxLevel = 3, steps = { { goals = { { t = "level", level = 3 } } } } })
 	"#;
-	const CONTINUE: &str = r#"PolestarDB = { schema = 1, settings = { behavior = { guideEnd = "continue" } } }"#;
+	const CONTINUE: &str = r#"HopHopQuestDB = { schema = 1, settings = { behavior = { guideEnd = "continue" } } }"#;
 	let on = run1(Run {
 		guides,
 		saved: Some(CONTINUE),
 		script: r#"takeLog(); stub.world.setLevel(2); flush()
-			emit({ log = takeLog(), guide = E.GetGuide().id, stored = PolestarCharDB.guide, index = E.GetStepIndex() })"#,
+			emit({ log = takeLog(), guide = E.GetGuide().id, stored = HopHopQuestCharDB.guide, index = E.GetStepIndex() })"#,
 		..Default::default()
 	});
 	assert_eq!(
@@ -1537,19 +1537,19 @@ fn completing_a_leveling_guide_chains_to_next_with_guideend_continue_and_stays_w
 
 	let at_login = |saved: &str| run1(Run { guides, before: "w.level = 2", saved: Some(saved), script: "emit({ log = takeLog(), guide = E.GetGuide().id })", ..Default::default() });
 	assert_eq!(
-		at_login(&format!("{CONTINUE}\nPolestarCharDB = {{ schema = 1, guide = \"test/a\" }}")),
+		at_login(&format!("{CONTINUE}\nHopHopQuestCharDB = {{ schema = 1, guide = \"test/a\" }}")),
 		json!({
 			"log": ["GUIDE_CHANGED test/a", "GUIDE_COMPLETED test/a", "GUIDE_CHANGED test/b", "STEP_CHANGED 1"],
 			"guide": "test/b",
 		})
 	);
-	assert_eq!(at_login(r#"PolestarCharDB = { schema = 1, guide = "test/a" }"#), json!({ "log": ["GUIDE_CHANGED test/a", "GUIDE_COMPLETED test/a"], "guide": "test/a" }));
+	assert_eq!(at_login(r#"HopHopQuestCharDB = { schema = 1, guide = "test/a" }"#), json!({ "log": ["GUIDE_CHANGED test/a", "GUIDE_COMPLETED test/a"], "guide": "test/a" }));
 
 	// Picking a finished guide by hand reports it complete but stays on it.
 	let picked = run1(Run {
 		guides,
 		before: "w.level = 2",
-		saved: Some("PolestarDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }"),
+		saved: Some("HopHopQuestDB = { schema = 1, settings = { behavior = { autoSelectGuide = false } } }"),
 		script: r#"takeLog(); E.SetGuide("test/a")
 			emit({ log = takeLog(), guide = E.GetGuide().id })"#,
 		..Default::default()
@@ -1570,16 +1570,16 @@ fn prev_next_skip_and_goto_move_the_current_step_only_skip_saves_a_skip_goto_ahe
 			E.Next(); mark("next")
 			E.Skip(); mark("skip")
 			local skippedStatus = E.GetStepView(3).status
-			local stored = PolestarCharDB.skipped["test/01-northshire"][3]
+			local stored = HopHopQuestCharDB.skipped["test/01-northshire"][3]
 			E.Goto(3); mark("goto3")
 			E.Goto(6); mark("goto6")
 			local jumped = { E.GetStepView(3).status, E.GetStepView(4).status, E.GetStepView(5).status, E.GetLiveStep() }
 			E.Prev(); mark("prev")
 			E.Next(); mark("next")
-			SlashCmdList.POLESTAR("reset")
+			SlashCmdList.HOPHOPQUEST("reset")
 			mark("reset")
 			emit({ trail = trail, pinnedStatus = pinnedStatus, skippedStatus = skippedStatus, stored = stored, jumped = jumped,
-				skipped = PolestarCharDB.skipped["test/01-northshire"] == nil })
+				skipped = HopHopQuestCharDB.skipped["test/01-northshire"] == nil })
 		"#,
 		..Default::default()
 	});
@@ -1605,7 +1605,7 @@ fn prev_walks_back_over_every_applicable_step_done_or_skipped_and_next_walks_the
 			for k, v in pairs(extra or {}) do step[k] = v end
 			return step
 		end
-		Polestar.RegisterGuide({ id = "test/walk", pack = "test", title = "Walk", minLevel = 1, maxLevel = 60, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/walk", pack = "test", title = "Walk", minLevel = 1, maxLevel = 60, steps = {
 			accept(901),                                 -- done (turned in)
 			accept(902),                                 -- open, skipped earlier
 			accept(903, { only = { classes = { "MAGE" } } }), -- not for a Warrior
@@ -1617,18 +1617,18 @@ fn prev_walks_back_over_every_applicable_step_done_or_skipped_and_next_walks_the
 	let out = run1(Run {
 		guides,
 		before: "w.complete({ 901 }); w.onQuest(904, {})",
-		saved: Some(r#"PolestarCharDB = { schema = 1, guide = "test/walk", skipped = { ["test/walk"] = { [2] = true } } }"#),
+		saved: Some(r#"HopHopQuestCharDB = { schema = 1, guide = "test/walk", skipped = { ["test/walk"] = { [2] = true } } }"#),
 		script: r#"
 			local back, forward = {}, {}
 			local start = E.GetStepIndex()
 			for k = 1, 4 do E.Prev(); flush(); back[k] = E.GetStepIndex() .. ":" .. E.GetStepView(E.GetStepIndex()).goals[1].status end
 			for k = 1, 3 do E.Next(); flush(); forward[k] = E.GetStepIndex() end
 			local skips = {}
-			for s in pairs(PolestarCharDB.skipped["test/walk"]) do skips[#skips + 1] = s end
+			for s in pairs(HopHopQuestCharDB.skipped["test/walk"]) do skips[#skips + 1] = s end
 			table.sort(skips)
 			E.Next(); flush()
 			local after = {}
-			for s in pairs(PolestarCharDB.skipped["test/walk"]) do after[#after + 1] = s end
+			for s in pairs(HopHopQuestCharDB.skipped["test/walk"]) do after[#after + 1] = s end
 			emit({ start = start, back = back, forward = forward, skips = skips, skipNext = E.GetStepIndex(), live = E.GetLiveStep(), after = after })
 		"#,
 		..Default::default()
@@ -1651,7 +1651,7 @@ fn prev_walks_back_over_every_applicable_step_done_or_skipped_and_next_walks_the
 #[test]
 fn talk_sethome_getfp_fly_vendor_buy_collect_and_hearth_complete_from_interactions() {
 	let guide = r#"
-		Polestar.RegisterGuide({ id = "test/actions", pack = "test", title = "Actions", minLevel = 1, maxLevel = 10, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/actions", pack = "test", title = "Actions", minLevel = 1, maxLevel = 10, steps = {
 			{ goals = { { t = "talk", npc = 197, npcName = "Marshal McBride" } } },
 			{ goals = { { t = "sethome", location = "Goldshire", npc = 295, npcName = "Innkeeper Farley" } } },
 			{ goals = { { t = "getfp", location = "Stormwind", npc = 352, npcName = "Dungar Longdrink" } } },
@@ -1688,7 +1688,7 @@ fn talk_sethome_getfp_fly_vendor_buy_collect_and_hearth_complete_from_interactio
 			w.setZone("Westfall", "Sentinel Hill"); flush(); mark("moved-on")
 			local texts = {}
 			for i = 1, 8 do texts[i] = E.GetStepView(i).goals[1].text end
-			emit({ trail = trail, fp = PolestarCharDB.flags.fp, progress = progress, texts = texts })
+			emit({ trail = trail, fp = HopHopQuestCharDB.flags.fp, progress = progress, texts = texts })
 		"#,
 		..Default::default()
 	});
@@ -1720,7 +1720,7 @@ fn talk_sethome_getfp_fly_vendor_buy_collect_and_hearth_complete_from_interactio
 fn t_1298_a_bind_after_the_innkeeper_s_window_closed_completes_the_sethome_at_that_innkeeper_only() {
 	let out = run1(Run {
 		guides: r#"
-			Polestar.RegisterGuide({ id = "test/bind", pack = "test", title = "Bind", minLevel = 1, maxLevel = 30, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/bind", pack = "test", title = "Bind", minLevel = 1, maxLevel = 30, steps = {
 				{ goals = { { t = "sethome", location = "Lakeshire", npc = 6727, npcName = "Innkeeper Brianna" } } },
 				{ goals = { { t = "level", level = 99 } } },
 			} })
@@ -1747,7 +1747,7 @@ fn t_1298_a_bind_after_the_innkeeper_s_window_closed_completes_the_sethome_at_th
 // reads its quest-log line; talking checks it off only on a line the client does not list yet, with every
 // line before it finished.
 const DESPERATE_TIMES: &str = r#"
-	Polestar.RegisterGuide({ id = "test/talkq", pack = "test", title = "Talk objectives", minLevel = 1, maxLevel = 90, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/talkq", pack = "test", title = "Talk objectives", minLevel = 1, maxLevel = 90, steps = {
 		{ goals = {
 			{ t = "talk", npc = 252383, npcName = "Valennia", quest = 92640, title = "Desperate Times", oi = 1 },
 			{ t = "talk", npc = 251968, npcName = "Ayessa", quest = 92640, title = "Desperate Times", oi = 2 },
@@ -1821,7 +1821,7 @@ fn t_859_a_quest_talk_goal_ticks_from_its_quest_log_line_and_a_talk_counts_only_
 #[test]
 fn a_step_that_hearths_and_then_flies_completes_when_the_flight_lands_the_hearth_counts_as_done_once_a_later_goal_is() {
 	let guide = r#"
-		Polestar.RegisterGuide({ id = "test/travel", pack = "test", title = "Travel", minLevel = 1, maxLevel = 10, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/travel", pack = "test", title = "Travel", minLevel = 1, maxLevel = 10, steps = {
 			{ goals = { { t = "hearth", location = "Goldshire" }, { t = "fly", location = "Stormwind City" } } },
 			{ goals = { { t = "level", level = 99 } } },
 		} })
@@ -1845,7 +1845,7 @@ fn a_step_that_hearths_and_then_flies_completes_when_the_flight_lands_the_hearth
 // #362: Body and Heart's Darkshore leg, `fly Auberdine` -> work outside the town; Goldshire stands in for
 // Auberdine.
 const LANDED: &str = r#"
-	Polestar.RegisterGuide({ id = "test/landed", pack = "test", title = "Landed", minLevel = 1, maxLevel = 10, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/landed", pack = "test", title = "Landed", minLevel = 1, maxLevel = 10, steps = {
 		{ goals = {
 			{ t = "fly", location = "Goldshire", npc = 352, npcName = "Dungar Longdrink", map = 1453, x = 66, y = 62 },
 			{ t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 35.1 },
@@ -1877,7 +1877,7 @@ fn a_flight_that_landed_stays_done_when_the_player_walks_out_of_the_town_and_acr
 	let reloaded = run1(Run {
 		guides: LANDED,
 		before: r#"w.onQuest(7, { { required = 10, fulfilled = 3 } }); w.setZone("Elwynn Forest", "")"#,
-		saved: Some(r#"PolestarCharDB = { schema = 1, tabs = { "test/landed" }, activeTab = 1, manual = { ["test/landed"] = { ["1:1"] = true } } }"#),
+		saved: Some(r#"HopHopQuestCharDB = { schema = 1, tabs = { "test/landed" }, activeTab = 1, manual = { ["test/landed"] = { ["1:1"] = true } } }"#),
 		script: "emit({ E.GetStepIndex(), E.GetStepView(1).goals[1].status, E.GetWaypoint().goalIndex })",
 		..Default::default()
 	});
@@ -1888,7 +1888,7 @@ fn a_flight_that_landed_stays_done_when_the_player_walks_out_of_the_town_and_acr
 fn a_flight_looked_at_ahead_while_standing_at_its_end_is_not_latched_362() {
 	let out = run1(Run {
 		guides: r#"
-			Polestar.RegisterGuide({ id = "test/ahead", pack = "test", title = "Ahead", minLevel = 1, maxLevel = 10, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/ahead", pack = "test", title = "Ahead", minLevel = 1, maxLevel = 10, steps = {
 				{ goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 35.1 } } },
 				{ goals = { { t = "fly", location = "Goldshire" }, { t = "level", level = 99 } } },
 			} })
@@ -1899,7 +1899,7 @@ fn a_flight_looked_at_ahead_while_standing_at_its_end_is_not_latched_362() {
 			E.Goto(2); flush()
 			local looked = { E.GetStepIndex(), E.GetStepView(2).goals[1].status }
 			stub.world.setZone("Elwynn Forest", ""); flush()
-			emit({ looked = looked, latches = PolestarCharDB.manual["test/ahead"] or {} })
+			emit({ looked = looked, latches = HopHopQuestCharDB.manual["test/ahead"] or {} })
 		"#,
 		..Default::default()
 	});
@@ -1910,7 +1910,7 @@ fn a_flight_looked_at_ahead_while_standing_at_its_end_is_not_latched_362() {
 fn a_hearth_that_landed_stays_done_when_the_player_walks_out_of_the_inn_s_town_while_the_step_goes_on_362() {
 	let out = run1(Run {
 		guides: r#"
-			Polestar.RegisterGuide({ id = "test/hearthed", pack = "test", title = "Hearthed", minLevel = 1, maxLevel = 10, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/hearthed", pack = "test", title = "Hearthed", minLevel = 1, maxLevel = 10, steps = {
 				{ goals = {
 					{ t = "hearth", location = "Goldshire" },
 					{ t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 35.1 },
@@ -1939,7 +1939,7 @@ fn a_hearth_that_landed_stays_done_when_the_player_walks_out_of_the_inn_s_town_w
 fn hotline_s_report_576_a_hearth_step_while_the_hearthstone_waits_says_how_long_and_walks_the_arrow_to_the_inn_once_it_is_ready_both_go() {
 	let out = run1(Run {
 		guides: r#"
-			Polestar.RegisterGuide({ id = "test/hearth-cd", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/hearth-cd", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
 				-- A note beside the hearth keeps the step (a hearth-only step is hidden: Own.hearthOnly).
 				{ goals = { { t = "hearth", location = "Goldshire" }, { t = "note", text = "The inn by the road." } } },
 				{ goals = { { t = "hearth", location = "Nowhere Inn" }, { t = "note", text = "Somewhere." } } },
@@ -1951,13 +1951,13 @@ fn hotline_s_report_576_a_hearth_step_while_the_hearthstone_waits_says_how_long_
 			local w = stub.world
 			-- The Hearthstone (QoL/Hearth.lua) and the inns (Nav/Travel.lua), as the test sets them.
 			local hs = { have = true, remaining = 23 * 60 - 20 }
-			Polestar.QoL = Polestar.QoL or {}
-			Polestar.QoL.GetHearth = function() return hs end
-			Polestar.Nav = Polestar.Nav or {}
-			Polestar.Nav.FindInn = function(npc, name)
+			HopHopQuest.QoL = HopHopQuest.QoL or {}
+			HopHopQuest.QoL.GetHearth = function() return hs end
+			HopHopQuest.Nav = HopHopQuest.Nav or {}
+			HopHopQuest.Nav.FindInn = function(npc, name)
 				if name == "Goldshire" then return { map = 1429, x = 43.8, y = 65.8, f = "e", npc = 295 } end
 			end
-			local function changed() Polestar.Fire("QOL_HEARTH_CHANGED"); flush() end
+			local function changed() HopHopQuest.Fire("QOL_HEARTH_CHANGED"); flush() end
 			local function state()
 				local g, wp = E.GetStepView(E.GetStepIndex()).goals[1], E.GetWaypoint()
 				return { line = g.hearthText or false, arrow = wp and { wp.map, wp.x, wp.y, wp.label } or false }
@@ -1994,22 +1994,22 @@ fn hotline_s_report_576_a_hearth_step_while_the_hearthstone_waits_says_how_long_
 fn a_hearth_step_while_the_hearthstone_waits_or_is_not_in_the_bags_says_ride_to_the_inn_for_a_character_who_can_ride() {
 	let out = run1(Run {
 		guides: r#"
-			Polestar.RegisterGuide({ id = "test/hearth-ride", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/hearth-ride", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
 				{ goals = { { t = "hearth", location = "Goldshire" }, { t = "note", text = "The inn by the road." } } },
 				{ goals = { { t = "level", level = 99 } } },
 			} })
 		"#,
 		before: r#"w.setZone("Stormwind City", "Trade District")"#,
 		script: r#"
-			Polestar.Compat.GetSkillRank = function(line) if line == 762 then return 75, 75 end end
+			HopHopQuest.Compat.GetSkillRank = function(line) if line == 762 then return 75, 75 end end
 			local hs = { have = true, remaining = 23 * 60 - 20 }
-			Polestar.QoL = Polestar.QoL or {}
-			Polestar.QoL.GetHearth = function() return hs end
-			Polestar.Nav = Polestar.Nav or {}
-			Polestar.Nav.FindInn = function(npc, name)
+			HopHopQuest.QoL = HopHopQuest.QoL or {}
+			HopHopQuest.QoL.GetHearth = function() return hs end
+			HopHopQuest.Nav = HopHopQuest.Nav or {}
+			HopHopQuest.Nav.FindInn = function(npc, name)
 				if name == "Goldshire" then return { map = 1429, x = 43.8, y = 65.8, f = "e", npc = 295 } end
 			end
-			local function changed() Polestar.Fire("QOL_HEARTH_CHANGED"); flush() end
+			local function changed() HopHopQuest.Fire("QOL_HEARTH_CHANGED"); flush() end
 			local function state()
 				local g, wp = E.GetStepView(E.GetStepIndex()).goals[1], E.GetWaypoint()
 				return { line = g.hearthText or false, arrow = wp and { wp.map, wp.x, wp.y, wp.label } or false }
@@ -2019,7 +2019,7 @@ fn a_hearth_step_while_the_hearthstone_waits_or_is_not_in_the_bags_says_ride_to_
 			hs.have = false; changed()
 			r.none = state()
 			-- a ghost walks (Nav/Travel.lua), the line and the arrow alike
-			Polestar.Nav.travel = { IsGhost = function() return true end }; changed()
+			HopHopQuest.Nav.travel = { IsGhost = function() return true end }; changed()
 			r.ghost = state()
 			emit(r)
 		"#,
@@ -2038,7 +2038,7 @@ fn a_hearth_step_while_the_hearthstone_waits_or_is_not_in_the_bags_says_ride_to_
 fn a_hearth_step_while_the_hearthstone_waits_and_astral_recall_is_ready_names_the_spell_and_walks_nowhere() {
 	let out = run1(Run {
 		guides: r#"
-			Polestar.RegisterGuide({ id = "test/hearth-recall", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/hearth-recall", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
 				{ goals = { { t = "hearth", location = "Goldshire" }, { t = "note", text = "The inn by the road." } } },
 				{ goals = { { t = "level", level = 99 } } },
 			} })
@@ -2046,16 +2046,16 @@ fn a_hearth_step_while_the_hearthstone_waits_and_astral_recall_is_ready_names_th
 		before: r#"w.setZone("Stormwind City", "Trade District")"#,
 		script: r#"
 			local hs = { have = true, remaining = 23 * 60 - 20 }
-			Polestar.QoL = Polestar.QoL or {}
-			Polestar.QoL.GetHearth = function() return hs end
-			Polestar.Nav = Polestar.Nav or {}
-			Polestar.Nav.FindInn = function(npc, name)
+			HopHopQuest.QoL = HopHopQuest.QoL or {}
+			HopHopQuest.QoL.GetHearth = function() return hs end
+			HopHopQuest.Nav = HopHopQuest.Nav or {}
+			HopHopQuest.Nav.FindInn = function(npc, name)
 				if name == "Goldshire" then return { map = 1429, x = 43.8, y = 65.8, f = "e", npc = 295 } end
 			end
 			local recall = { spell = 556, name = "Astral Recall", cast = 10, ready = 0, bind = true }
-			Polestar.Transit = Polestar.Transit or {}
-			Polestar.Transit.Teleports = function() return { recall } end
-			local function changed() Polestar.Fire("QOL_HEARTH_CHANGED"); flush() end
+			HopHopQuest.Transit = HopHopQuest.Transit or {}
+			HopHopQuest.Transit.Teleports = function() return { recall } end
+			local function changed() HopHopQuest.Fire("QOL_HEARTH_CHANGED"); flush() end
 			local function state()
 				local g, wp = E.GetStepView(E.GetStepIndex()).goals[1], E.GetWaypoint()
 				return { line = g.hearthText or false, arrow = wp and { wp.map, wp.x, wp.y, wp.label } or false }
@@ -2088,7 +2088,7 @@ fn a_hearth_step_while_the_hearthstone_waits_and_astral_recall_is_ready_names_th
 fn a_hearth_step_never_offers_astral_recall_to_another_class_or_a_shaman_who_has_not_learned_it_only_once_the_spell_book_has_it() {
 	let out = run1(Run {
 		guides: r#"
-			Polestar.RegisterGuide({ id = "test/hearth-class", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/hearth-class", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
 				{ goals = { { t = "hearth", location = "Goldshire" }, { t = "note", text = "The inn by the road." } } },
 				{ goals = { { t = "level", level = 99 } } },
 			} })
@@ -2098,15 +2098,15 @@ fn a_hearth_step_never_offers_astral_recall_to_another_class_or_a_shaman_who_has
 		script: r#"
 			local w = stub.world
 			local hs = { have = true, remaining = 23 * 60 - 20 }
-			Polestar.QoL.GetHearth = function() return hs end
-			Polestar.Nav.FindInn = function(npc, name)
+			HopHopQuest.QoL.GetHearth = function() return hs end
+			HopHopQuest.Nav.FindInn = function(npc, name)
 				if name == "Goldshire" then return { map = 1429, x = 43.8, y = 65.8, f = "e", npc = 295 } end
 			end
-			local function changed() Polestar.Fire("QOL_HEARTH_CHANGED"); flush() end
+			local function changed() HopHopQuest.Fire("QOL_HEARTH_CHANGED"); flush() end
 			local function state()
 				local g, wp = E.GetStepView(E.GetStepIndex()).goals[1], E.GetWaypoint()
 				local listed = {}
-				for _, t in ipairs(Polestar.Transit.Teleports()) do listed[#listed + 1] = t.name end
+				for _, t in ipairs(HopHopQuest.Transit.Teleports()) do listed[#listed + 1] = t.name end
 				return { line = g.hearthText or false, arrow = wp and { wp.map, wp.x, wp.y, wp.label } or false, listed = table.concat(listed, ",") }
 			end
 			E.SetGuide("test/hearth-class"); flush()
@@ -2138,7 +2138,7 @@ fn a_hearth_step_never_offers_astral_recall_to_another_class_or_a_shaman_who_has
 fn a_hearth_step_weighs_the_hearthstone_against_the_trip_set_off_while_it_waits_longer_wait_when_it_is_sooner_travel_when_the_inn_is_close() {
 	let out = run1(Run {
 		guides: r#"
-			Polestar.RegisterGuide({ id = "test/hearth-trip", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/hearth-trip", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
 				{ goals = { { t = "hearth", location = "Goldshire" }, { t = "note", text = "The inn by the road." } } },
 				{ goals = { { t = "level", level = 99 } } },
 			} })
@@ -2146,20 +2146,20 @@ fn a_hearth_step_weighs_the_hearthstone_against_the_trip_set_off_while_it_waits_
 		before: r#"w.setZone("Stormwind City", "Trade District")"#,
 		script: r#"
 			local hs = { have = true, remaining = 20 * 60 }
-			Polestar.QoL = Polestar.QoL or {}
-			Polestar.QoL.GetHearth = function() return hs end
+			HopHopQuest.QoL = HopHopQuest.QoL or {}
+			HopHopQuest.QoL.GetHearth = function() return hs end
 			-- The way to the inn without the Hearthstone, as Nav plans it (seconds); noHearth asked for.
 			local trip, asked = 9 * 60, {}
-			Polestar.Nav = Polestar.Nav or {}
-			Polestar.Nav.HEARTH_SECONDS, Polestar.Nav.HEARTH_MARGIN, Polestar.Nav.HEARTH_MIN_TRIP = 15, 120, 180
-			Polestar.Nav.FindInn = function(npc, name)
+			HopHopQuest.Nav = HopHopQuest.Nav or {}
+			HopHopQuest.Nav.HEARTH_SECONDS, HopHopQuest.Nav.HEARTH_MARGIN, HopHopQuest.Nav.HEARTH_MIN_TRIP = 15, 120, 180
+			HopHopQuest.Nav.FindInn = function(npc, name)
 				if name == "Goldshire" then return { map = 1429, x = 43.8, y = 65.8, f = "e", npc = 295 } end
 			end
-			Polestar.Nav.EstimateTravel = function(from, to, budgeted, noHearth)
+			HopHopQuest.Nav.EstimateTravel = function(from, to, budgeted, noHearth)
 				asked[#asked + 1] = (from == nil and to.map == 1429 and noHearth == true) and "noHearth" or "other"
 				return trip
 			end
-			local function changed() Polestar.Fire("QOL_HEARTH_CHANGED"); flush() end
+			local function changed() HopHopQuest.Fire("QOL_HEARTH_CHANGED"); flush() end
 			local function state()
 				local g, wp = E.GetStepView(1).goals[1], E.GetWaypoint()
 				return { line = g.hearthText or false, arrow = wp and wp.label or false }
@@ -2197,7 +2197,7 @@ fn a_hearth_step_weighs_the_hearthstone_against_the_trip_set_off_while_it_waits_
 fn a_hearth_only_step_is_never_paged_to_counted_or_live() {
 	let out = run1(Run {
 		guides: r#"
-			Polestar.RegisterGuide({ id = "test/hearth-hidden", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/hearth-hidden", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
 				{ goals = { { t = "talk", npc = 197, npcName = "Marshal McBride" } } },
 				{ title = "Hearth to Goldshire", goals = { { t = "hearth", location = "Goldshire" } } },
 				{ goals = { { t = "sethome", location = "Goldshire", npc = 295, npcName = "Innkeeper Farley" } } },
@@ -2260,8 +2260,8 @@ fn bursts_of_quest_events_are_coalesced_to_at_most_10_evaluations_per_second() {
 	let out = run1(Run {
 		script: r#"
 			local n = 0
-			local real = Polestar.Compat.GetPlayerInfo
-			Polestar.Compat.GetPlayerInfo = function() n = n + 1; return real() end
+			local real = HopHopQuest.Compat.GetPlayerInfo
+			HopHopQuest.Compat.GetPlayerInfo = function() n = n + 1; return real() end
 			for i = 1, 100 do
 				stub.fire("QUEST_LOG_UPDATE")
 				stub.advance(0.01)
@@ -2282,20 +2282,20 @@ fn slash_commands_drive_the_engine_and_report_status() {
 		before: "w.complete({ 783 }); w.onQuest(7, { { required = 10, fulfilled = 4 } })",
 		script: r#"
 			stub.messages = {}
-			SlashCmdList.POLESTAR("status")
+			SlashCmdList.HOPHOPQUEST("status")
 			local status = stub.messages
 			stub.messages = {}
-			SlashCmdList.POLESTAR("skip")
+			SlashCmdList.HOPHOPQUEST("skip")
 			local afterSkip = E.GetStepIndex()
-			SlashCmdList.POLESTAR("prev")
+			SlashCmdList.HOPHOPQUEST("prev")
 			local afterPrev = E.GetStepIndex()
-			SlashCmdList.POLESTAR("guide nope")
-			SlashCmdList.POLESTAR("guide test/02-elwynn")
+			SlashCmdList.HOPHOPQUEST("guide nope")
+			SlashCmdList.HOPHOPQUEST("guide test/02-elwynn")
 			local exact = E.GetGuide().id
-			SlashCmdList.POLESTAR("guide test/01-northshire")
-			SlashCmdList.POLESTAR("guide Test/02-Elwynn")
+			SlashCmdList.HOPHOPQUEST("guide test/01-northshire")
+			SlashCmdList.HOPHOPQUEST("guide Test/02-Elwynn")
 			emit({ status = status, afterSkip = afterSkip, afterPrev = afterPrev, exact = exact, guide = E.GetGuide().id, msgs = stub.messages,
-				binding = BINDING_NAME_POLESTAR_NEXT })
+				binding = BINDING_NAME_HOPHOPQUEST_NEXT })
 		"#,
 		..Default::default()
 	});
@@ -2322,7 +2322,7 @@ fn slash_commands_drive_the_engine_and_report_status() {
 // kill) and reads as each of them in the game's words with its own count (`objectiveLines`, #942; a player's
 // report: The Hunt Begins showed no x of y).
 const HUNT: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/hunt", pack = "test", title = "Camp Narache", faction = "Alliance", minLevel = 1, maxLevel = 4, zone = 1429,
 	steps = {
 		{ title = "The Hunt Begins", goals = {
@@ -2381,7 +2381,7 @@ fn slash_status_breaks_down_a_multi_objective_quest_and_keeps_a_single_objective
 		script: r#"
 			E.SetGuide("test/hunt"); flush()
 			stub.messages = {}
-			SlashCmdList.POLESTAR("status")
+			SlashCmdList.HOPHOPQUEST("status")
 			table.remove(stub.messages, 1)
 			emit(stub.messages)
 		"#,
@@ -2415,7 +2415,7 @@ fn a_quest_to_complete_reads_an_frfr_kill_line_without_its_grammar_escape() {
 // compiled objectives (`objs`, the quest data's); taken, as the game's own line, "Use Tharnariun's Hope:" first
 // while the trap the quest hands over (`startItem`) is in the bags.
 const PLAGUED: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/plagued", pack = "test", title = "Auberdine", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429,
 	steps = {
 		{ title = "Tharnariun", goals = {
@@ -2464,7 +2464,7 @@ fn a_complete_goal_reads_the_data_s_objectives_ahead_then_the_game_s_line_with_i
 // has Murloc Streamrunner first, and An Enticing Offer's Vial of Animal Blood first, where the data has Duskweed
 // Petal. By position, each line read the other's count ("Kill Murloc 1/4") and ticked the other line.
 const MURLOCS: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/murlocs", pack = "test", title = "Crystal Lake", faction = "Alliance", minLevel = 1, maxLevel = 10, zone = 1429,
 	steps = {
 		{ title = "The murloc camp", goals = {
@@ -2526,7 +2526,7 @@ fn an_objective_goal_reads_the_quest_log_line_named_after_its_target_not_the_pos
 // Carcass lures Ishamuhale (quest 882's one line is his Fang). No line counts either item, so the bags do; the
 // Fang still reads its line.
 const USED_ITEMS: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/used", pack = "test", title = "The Barrens", faction = "Horde", minLevel = 10, maxLevel = 20, zone = 1413,
 	steps = {
 		{ title = "A feather", goals = {
@@ -2545,7 +2545,7 @@ Polestar.RegisterGuide({
 })
 "#;
 const USED_DB: &str = r#"
-Polestar.QuestDB.SetMeta({ schema = 2 })
+HopHopQuest.QuestDB.SetMeta({ schema = 2 })
 AddRecords("quests", {
 	[905] = { "The Angry Scytheclaws", 17, 10, nil, nil, 2, 3338, 3338, nil, 881, nil, { 3, 6907, nil, 3, 6908, nil, 3, 6906 }, 1413, nil, nil, nil, nil, 2, 5165 },
 	[882] = { "Ishamuhale", 19, 10, nil, nil, 2, 3387, 3387, nil, nil, nil, { 2, 5101 }, 1413, nil, nil, nil, nil, 2, 10338 },
@@ -2618,7 +2618,7 @@ fn without_the_quest_database_a_quest_collect_reads_its_quest_log_line_as_before
 // ground them before the step came up was sent to kill for Living Rot with the quest ready. An untied collect of an
 // item a later `complete` or `turnin` of its step uses without asking for it is done once that goal is.
 const ROT: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/rot", pack = "test", title = "Eastern Plaguelands", faction = "Horde", minLevel = 53, maxLevel = 60, zone = 1423,
 	steps = {
 		{ title = "Corin's Crossing", goals = {
@@ -2630,7 +2630,7 @@ Polestar.RegisterGuide({
 })
 "#;
 const ROT_DB: &str = r#"
-Polestar.QuestDB.SetMeta({ schema = 2 })
+HopHopQuest.QuestDB.SetMeta({ schema = 2 })
 AddRecords("quests", {
 	[6022] = { "To Kill With Purpose", 58, 54, nil, nil, 2, 11878, 11878, nil, nil, nil, { 2, 15448 }, 1423, nil, nil, nil, nil, 2, 15447 },
 })
@@ -2668,7 +2668,7 @@ fn an_untied_collect_of_an_item_its_quest_uses_is_done_once_that_quest_is_ready_
 // collect of an item a later goal's quest uses without asking for it is done once that quest is ready or handed
 // in, whatever kind the later goal is; with no dropper to name, its line says which quest it is for.
 const PAMELA: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/pamela", pack = "test", title = "Eastern Plaguelands", faction = "Horde", minLevel = 53, maxLevel = 60, zone = 1423,
 	steps = {
 		{ title = "Pamela's Doll", goals = {
@@ -2682,7 +2682,7 @@ Polestar.RegisterGuide({
 })
 "#;
 const PAMELA_DB: &str = r#"
-Polestar.QuestDB.SetMeta({ schema = 2 })
+HopHopQuest.QuestDB.SetMeta({ schema = 2 })
 AddRecords("quests", {
 	[5149] = { "Pamela's Doll", 55, 52, nil, nil, 2, 10926, 10926, nil, nil, nil, { 2, 12885 }, 1423, nil, nil, nil, nil, nil, { 12886, 12887, 12888 } },
 })
@@ -2726,7 +2726,7 @@ fn untied_pieces_of_a_quests_item_are_done_once_the_quest_is_ready_or_handed_in_
 // one item that a later `turnin` of the guide asks for is done once that quest is handed in; a `direct` or
 // `repeatable` hand-in does not count, and the bank does not count (the hand-in takes the item from the bags).
 const BOOKS: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/books", pack = "test", title = "Library Books", category = "Miscellaneous", faction = "Alliance", minLevel = 15, maxLevel = 60, zone = 1429,
 	steps = {
 		{ title = "Elwynn Forest", goals = {
@@ -2748,7 +2748,7 @@ Polestar.RegisterGuide({
 })
 "#;
 const BOOKS_DB: &str = r#"
-Polestar.QuestDB.SetMeta({ schema = 2 })
+HopHopQuest.QuestDB.SetMeta({ schema = 2 })
 AddRecords("quests", {
 	[79092] = { "Archmage Theocritus' Research Journal", 20, 1, nil, nil, 1, 211033, 211033, nil, nil, nil, { 2, 203755 }, 1453 },
 	[79093] = { "Rumi of Gnomeregan: The Collected Works", 20, 1, nil, nil, 1, 211033, 211033, nil, nil, nil, { 2, 208860 }, 1453 },
@@ -2809,7 +2809,7 @@ fn the_route_passes_a_book_handed_in_before_4280_library_books() {
 // A repeatable handed in straight from its giver's window (`turnin … direct`: Mortal Champions, one Qiraji Lord's
 // Insignia each time) is handed in again further on: its first round does not collect the next insignia.
 const INSIGNIAS: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/insignias", pack = "test", title = "Brood of Nozdormu", category = "Reputation", minLevel = 60, maxLevel = 60, zone = 1451,
 	steps = {
 		{ title = "First insignia", goals = {
@@ -2825,7 +2825,7 @@ Polestar.RegisterGuide({
 })
 "#;
 const INSIGNIAS_DB: &str = r#"
-Polestar.QuestDB.SetMeta({ schema = 2 })
+HopHopQuest.QuestDB.SetMeta({ schema = 2 })
 AddRecords("quests", {
 	[8595] = { "Mortal Champions", 60, 60, nil, nil, nil, 15503, 15503, nil, nil, nil, { 2, 21229 }, 1451 },
 })
@@ -2852,7 +2852,7 @@ fn a_collect_before_a_direct_repeatable_hand_in_is_not_done_by_an_earlier_round_
 // The same for a repeatable taken from the log (`repeatable`, #3334): its hand-in is remembered for the session, so the
 // next round's insignia is not collected by the round before.
 const INSIGNIAS_LOG: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/insignias-log", pack = "test", title = "Brood of Nozdormu", category = "Reputation", minLevel = 60, maxLevel = 60, zone = 1451,
 	steps = {
 		{ title = "First insignia", goals = {
@@ -2924,7 +2924,7 @@ fn an_objective_goal_keeps_its_compiled_position_when_no_line_names_its_target()
 fn a_hearth_step_whose_hearthstone_is_bound_at_another_inn_says_so_and_walks_the_arrow_to_its_inn_bound_there_it_is_as_before_667() {
 	let out = run1(Run {
 		guides: r#"
-			Polestar.RegisterGuide({ id = "test/hearth-bound", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/hearth-bound", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
 				{ goals = { { t = "hearth", location = "Goldshire" }, { t = "note", text = "The inn by the road." } } },
 				{ goals = { { t = "hearth", location = "Nowhere Inn" }, { t = "note", text = "Somewhere." } } },
 				{ goals = { { t = "level", level = 99 } } },
@@ -2938,14 +2938,14 @@ fn a_hearth_step_whose_hearthstone_is_bound_at_another_inn_says_so_and_walks_the
 			local goldshire = { map = 1429, x = 43.8, y = 65.8, f = "e", npc = 295 }
 			local kharanos = { map = 1426, x = 47.4, y = 52.4, f = "w", npc = 1247 }
 			local bound = kharanos
-			Polestar.QoL = Polestar.QoL or {}
-			Polestar.QoL.GetHearth = function() return hs end
-			Polestar.Nav = Polestar.Nav or {}
-			Polestar.Nav.FindInn = function(npc, name)
+			HopHopQuest.QoL = HopHopQuest.QoL or {}
+			HopHopQuest.QoL.GetHearth = function() return hs end
+			HopHopQuest.Nav = HopHopQuest.Nav or {}
+			HopHopQuest.Nav.FindInn = function(npc, name)
 				if name == "Goldshire" then return goldshire end
 			end
-			Polestar.Nav.BoundInn = function() return bound end
-			local function changed() Polestar.Fire("QOL_HEARTH_CHANGED"); flush() end
+			HopHopQuest.Nav.BoundInn = function() return bound end
+			local function changed() HopHopQuest.Fire("QOL_HEARTH_CHANGED"); flush() end
 			local function state()
 				local g, wp = E.GetStepView(E.GetStepIndex()).goals[1], E.GetWaypoint()
 				return { line = g.hearthText or false, arrow = wp and { wp.map, wp.x, wp.y, wp.label } or false }
@@ -2988,22 +2988,22 @@ fn a_hearth_step_whose_hearthstone_is_bound_at_another_inn_says_so_and_walks_the
 fn a_hearth_step_whose_hearthstone_is_bound_at_another_inn_says_ride_to_the_inn_for_a_character_who_can_ride() {
 	let out = run1(Run {
 		guides: r#"
-			Polestar.RegisterGuide({ id = "test/hearth-bound-ride", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/hearth-bound-ride", pack = "test", title = "Hearth", minLevel = 1, maxLevel = 10, steps = {
 				{ goals = { { t = "hearth", location = "Goldshire" }, { t = "note", text = "The inn by the road." } } },
 				{ goals = { { t = "level", level = 99 } } },
 			} })
 		"#,
 		before: r#"w.setZone("Stormwind City", "Trade District"); w.bind("Kharanos")"#,
 		script: r#"
-			Polestar.Compat.GetSkillRank = function(line) if line == 762 then return 75, 75 end end
+			HopHopQuest.Compat.GetSkillRank = function(line) if line == 762 then return 75, 75 end end
 			local hs = { have = true, remaining = 0 }
-			Polestar.QoL = Polestar.QoL or {}
-			Polestar.QoL.GetHearth = function() return hs end
-			Polestar.Nav = Polestar.Nav or {}
-			Polestar.Nav.FindInn = function(npc, name)
+			HopHopQuest.QoL = HopHopQuest.QoL or {}
+			HopHopQuest.QoL.GetHearth = function() return hs end
+			HopHopQuest.Nav = HopHopQuest.Nav or {}
+			HopHopQuest.Nav.FindInn = function(npc, name)
 				if name == "Goldshire" then return { map = 1429, x = 43.8, y = 65.8, f = "e", npc = 295 } end
 			end
-			Polestar.Nav.BoundInn = function() return { map = 1426, x = 47.4, y = 52.4, f = "w", npc = 1247 } end
+			HopHopQuest.Nav.BoundInn = function() return { map = 1426, x = 47.4, y = 52.4, f = "w", npc = 1247 } end
 			E.SetGuide("test/hearth-bound-ride"); flush()
 			local g, wp = E.GetStepView(E.GetStepIndex()).goals[1], E.GetWaypoint()
 			emit({ line = g.hearthText or false, arrow = wp and { wp.map, wp.x, wp.y, wp.label } or false })
@@ -3023,7 +3023,7 @@ fn a_hearth_step_whose_hearthstone_is_bound_at_another_inn_says_ride_to_the_inn_
 fn a_spot_picked_by_hand_with_no_other_spot_fresh_is_kept_without_a_lua_error_1753() {
 	let out = run1(Run {
 		guides: r#"
-Polestar.RegisterGuide({ id = "test/hushed", pack = "test", title = "Hushed Bank", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/hushed", pack = "test", title = "Hushed Bank", zone = 1429, steps = {
 	{ title = "The Hushed Bank: kill these as you meet them", goals = {
 		{ t = "kill", target = "Pygmy Venom Web Spider", npc = 539, count = 15, quest = 245, oi = 1, map = 1429, x = 55, y = 50,
 			spots = { { x = 55, y = 50, r = 10, n = 4 }, { x = 30, y = 50, r = 10, n = 2, alt = true } } },
@@ -3048,7 +3048,7 @@ Polestar.RegisterGuide({ id = "test/hushed", pack = "test", title = "Hushed Bank
 			-- Polls on: a dwell there with no kill may move on (Spots, "Dwell"), never with an error.
 			for _ = 1, 10 do stub.advance(1) end
 			local errs = {}
-			for _, e in ipairs(Polestar.Errors()) do errs[#errs + 1] = e.count .. "x " .. e.msg end
+			for _, e in ipairs(HopHopQuest.Errors()) do errs[#errs + 1] = e.count .. "x " .. e.msg end
 			r.errors = errs
 			emit(r)
 		"#,
@@ -3164,7 +3164,7 @@ fn readers_of_one_moment_share_a_step_view_and_any_change_gives_a_fresh_one() {
 			local a = E.GetStepView(2, true)
 			r.same = E.GetStepView(2, true) == a
 			r.plain = E.GetStepView(2) ~= a and E.GetStepView(2) ~= E.GetStepView(2)
-			Polestar.Fire("SOME_MESSAGE")
+			HopHopQuest.Fire("SOME_MESSAGE")
 			r.message = E.GetStepView(2, true) ~= a
 			a = E.GetStepView(2, true)
 			stub.fire("PLAYER_TARGET_CHANGED")
@@ -3177,8 +3177,8 @@ fn readers_of_one_moment_share_a_step_view_and_any_change_gives_a_fresh_one() {
 			r.frame = E.GetStepView(2, true) ~= a
 			-- Two listeners of one message: one view between them.
 			local got = {}
-			Polestar.On("STEP_UPDATED", function(i) got[#got + 1] = E.GetStepView(i, true) end)
-			Polestar.On("STEP_UPDATED", function(i) got[#got + 1] = E.GetStepView(i, true) end)
+			HopHopQuest.On("STEP_UPDATED", function(i) got[#got + 1] = E.GetStepView(i, true) end)
+			HopHopQuest.On("STEP_UPDATED", function(i) got[#got + 1] = E.GetStepView(i, true) end)
 			check()
 			w.turnIn(783); flush(); check()
 			w.accept(7, { { required = 10 } }, "Kobold Camp Cleanup"); flush(); check()
@@ -3214,7 +3214,7 @@ fn the_quality_of_life_refreshes_of_one_frame_share_a_step_view() {
 	let out = run1(Run {
 		full: true,
 		script: r#"
-			local w, QoL = stub.world, Polestar.QoL
+			local w, QoL = stub.world, HopHopQuest.QoL
 			w.accept(783, {}, "A Threat Within"); flush()
 			local got, order, fresh = {}, {}, true
 			local function statuses(v)
@@ -3233,7 +3233,7 @@ fn the_quality_of_life_refreshes_of_one_frame_share_a_step_view() {
 			a(); b(); a(); stub.advance(0.02)
 			local r = { shared = got.a ~= nil and got.a == got.b }
 			got = {}
-			a(); Polestar.After(0, function() end); c(); stub.advance(0.02)
+			a(); HopHopQuest.After(0, function() end); c(); stub.advance(0.02)
 			r.timer = got.a ~= nil and got.c ~= nil and got.a ~= got.c
 			r.order, r.fresh = table.concat(order), fresh
 			emit(r)
@@ -3251,8 +3251,8 @@ fn the_guide_window_reads_the_moments_shared_step_views() {
 	let out = run1(Run {
 		full: true,
 		script: r#"
-			local w, GF = stub.world, Polestar.UI.GuideFrame
-			PolestarGuideFrame:Show(); flush()
+			local w, GF = stub.world, HopHopQuest.UI.GuideFrame
+			HopHopQuestGuideFrame:Show(); flush()
 			local reads, unshared = 0, 0
 			local view = E.GetStepView
 			E.GetStepView = function(i, shared)
@@ -3337,7 +3337,7 @@ local steps = {}
 for k = 1, 120 do
 	steps[k] = { title = "Q" .. k, goals = { { t = "accept", quest = 9000 + k, title = "Q" .. k, npc = 823, npcName = "Deputy Willem", map = 1429, x = 48.2, y = 42.0 } } }
 end
-Polestar.RegisterGuide({ id = "test/long", pack = "test", title = "Long", faction = "Alliance", minLevel = 1, maxLevel = 60, zone = 1429, steps = steps })
+HopHopQuest.RegisterGuide({ id = "test/long", pack = "test", title = "Long", faction = "Alliance", minLevel = 1, maxLevel = 60, zone = 1429, steps = steps })
 "#;
 
 // #2461 (Erisez, Skyborne Druid 51, 0.3.7.2, Horde Azshara): Betrayed (3504) taken early in Orgrimmar and handed in
@@ -3347,7 +3347,7 @@ Polestar.RegisterGuide({ id = "test/long", pack = "test", title = "Long", factio
 // way, transitively) that this character can take and that need it (in `preAll`, or a one-of `pre` naming no other
 // quest this character can take) prove it. The accept and its hand-in are then done.
 const BETRAYED: &str = r#"
-Polestar.RegisterGuide({ id = "test/betrayed", pack = "test", title = "Azshara", faction = "Horde", minLevel = 44, maxLevel = 54, zone = 1411, steps = {
+HopHopQuest.RegisterGuide({ id = "test/betrayed", pack = "test", title = "Azshara", faction = "Horde", minLevel = 44, maxLevel = 54, zone = 1411, steps = {
 	{ title = "Belgrom Rockmaul", goals = { { t = "accept", quest = 3504, title = "Betrayed", npc = 4485, npcName = "Belgrom Rockmaul", map = 1411, x = 40, y = 40 } } },
 	{ title = "Ag'tor Bloodfist", goals = { { t = "turnin", quest = 3504, title = "Betrayed", npc = 8576, npcName = "Ag'tor Bloodfist", map = 1411, x = 60, y = 60 } } },
 	{ goals = { { t = "level", level = 60 } } },
@@ -3377,7 +3377,7 @@ fn betrayed(records: &str, world: &str) -> Value {
 // Layout: title, level, minLevel, races, classes, faction, start, finish, startItem, pre (one of), excl, objectives,
 // zone, events, skill, holiday, preAll.
 const BETRAYED_DB: &str = r#"
-Polestar.QuestDB.SetMeta({ schema = 2 })
+HopHopQuest.QuestDB.SetMeta({ schema = 2 })
 AddRecords("quests", {
 	[3504] = { "Betrayed", 53, 44, 178, nil, 2 },
 	[3505] = { "Betrayed", 53, 44, 178, nil, 2, nil, nil, nil, { 3504 } },
@@ -3409,7 +3409,7 @@ fn an_accept_and_hand_in_are_done_once_a_later_quest_of_the_chain_is_in_the_log_
 // waited on its accept. The quest database's `doneBy` (field 21) names the quests that prove it done: one of them in
 // the log or done, or one of their follow-ups, and its accept and hand-in are done.
 const KOR_GEM_DB: &str = r#"
-Polestar.QuestDB.SetMeta({ schema = 2 })
+HopHopQuest.QuestDB.SetMeta({ schema = 2 })
 AddRecords("quests", {
 	[3504] = { "Seeking the Kor Gem", 53, 44, 178, nil, 2, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, 3505 },
 	[3505] = { "An Underrated Talent", 53, 44, 178, nil, 2 },
@@ -3427,7 +3427,7 @@ fn a_quest_the_game_never_flags_is_done_once_a_quest_its_done_by_names_is_taken_
 	assert_eq!(betrayed(KOR_GEM_DB, "w.onQuest(3506, {})"), past, "a follow-up of it in the log");
 }
 
-// #2461 on the shipped guides (addon/Polestar_Guides_Horde): Erisez had Ag'tor's Betrayed (3505) in the log while
+// #2461 on the shipped guides (addon/HopHopQuest_Guides_Horde): Erisez had Ag'tor's Betrayed (3505) in the log while
 // 06-azshara's Orgrimmar step held her on Belgrom's letter (3504). Since #2390 Betrayed starts at Ag'tor Bloodfist in
 // Valormok on Forever, so no Horde guide takes 3504 any more and the route takes 3505 from Ag'tor (50-60/02-felwood's
 // Valormok stop since the 0.4.2 route round, 50-60/04-azshara before); the engine's rule for an accept that a later
@@ -3439,7 +3439,7 @@ fn erisezs_betrayed_no_shipped_horde_guide_holds_on_belgroms_letter_2461() {
 w.race, w.raceName, w.faction, w.class, w.className, w.level = "Skyborne", "Skyborne", "Horde", "DRUID", "Druid", 50"#;
 	let script = r#"
 stub.login(); stub.advance(0.25)
-local G = Polestar.Guides
+local G = HopHopQuest.Guides
 local r = { guides = 0, belgrom = {}, agtor = false }
 for _, h in ipairs(G.List()) do
 	local def = G.Get(h.id)
@@ -3459,7 +3459,7 @@ emit(r)
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before.to_string(),
-		addons: vec![Addon::name("Polestar"), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+		addons: vec![Addon::name("HopHopQuest"), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
 		script: script.to_string(),
 		..Default::default()
 	})
@@ -3476,7 +3476,7 @@ emit(r)
 // 882 look handed in (#2461's rule); players' recordings show Jorn offering 1130 without 882. A quest still in the
 // log is never handed in, whatever its later chain says: the game takes it out of the log at the hand-in.
 const ISHAMUHALE: &str = r#"
-Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", faction = "Horde", minLevel = 14, maxLevel = 30, zone = 1411, steps = {
+HopHopQuest.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", faction = "Horde", minLevel = 14, maxLevel = 30, zone = 1411, steps = {
 	{ title = "Camp Taurajo", goals = {
 		{ t = "turnin", quest = 882, title = "Ishamuhale", npc = 3387, npcName = "Jorn Skyseer", map = 1411, x = 44.9, y = 59.1 },
 		{ t = "accept", quest = 907, title = "Enraged Thunder Lizards", npc = 3387, npcName = "Jorn Skyseer", map = 1411, x = 44.9, y = 59.1 },
@@ -3487,7 +3487,7 @@ Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barren
 
 // Layout as BETRAYED_DB's: 1130's one-of `pre` is 882, as in 0.4.0.1's quest database.
 const ISHAMUHALE_DB: &str = r#"
-Polestar.QuestDB.SetMeta({ schema = 2 })
+HopHopQuest.QuestDB.SetMeta({ schema = 2 })
 AddRecords("quests", {
 	[882] = { "Ishamuhale", 19, 10, 178, nil, 2, nil, nil, nil, { 3261 } },
 	[907] = { "Enraged Thunder Lizards", 18, 10, 178, nil, 2, nil, nil, nil, { 882 } },
@@ -3528,20 +3528,20 @@ fn a_quest_still_in_the_log_is_not_handed_in_whatever_its_later_chain_says_2681_
 fn t_2939_bloodmage_supplies_count_each_unpaid_quest_against_the_same_stack() {
 	for (faction, race, guide) in [("Alliance", "Human", "forever/alliance/50-60/01-burning-steppes"), ("Horde", "Tauren", "forever/horde/40-50/05-the-hinterlands")] {
 		let dir = forge_addontest::run::addons_dir();
-		let part = format!("Polestar_Guides_{faction}");
+		let part = format!("HopHopQuest_Guides_{faction}");
 		let out = emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: format!(r#"local w = stub.world; w.race, w.faction, w.level = "{race}", "{faction}", 51"#),
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(&part, dir.join(&part))],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir(&part, dir.join(&part))],
 			script: format!(
-				r#"local w, E = stub.world, Polestar.Engine
+				r#"local w, E = stub.world, HopHopQuest.Engine
 				local id = "{guide}"
 				local organs = {{ [8391]=true, [8392]=true, [8393]=true, [8394]=true, [8396]=true }}
 				stub.login()
 				-- Three of each item satisfies several individual lines, not all the payments.
 				for item in pairs(organs) do w.addItem(item, 3) end
 				local log = {{}}
-				for _, step in ipairs(Polestar.Guides.Get(id).steps) do
+				for _, step in ipairs(HopHopQuest.Guides.Get(id).steps) do
 					for _, g in ipairs(step.goals) do
 						if g.t == "collect" and organs[g.item] and g.quest then
 							local lines = log[g.quest] or {{}}
@@ -3586,7 +3586,7 @@ fn shared_collect_does_not_charge_the_required_row_for_optional_or_skipped_work(
 			local function supply(q, n, optional)
 				return { t = "collect", quest = q, item = 950, itemName = "Candle", oi = 1, count = n, optional = optional }
 			end
-			assert(Polestar.RegisterGuide({ id = "test/candles", pack = "test", title = "Candles", steps = {
+			assert(HopHopQuest.RegisterGuide({ id = "test/candles", pack = "test", title = "Candles", steps = {
 				{ goals = { supply(11, 2), supply(12, 4), supply(13, 8, true) } },
 			} }))
 		"#,

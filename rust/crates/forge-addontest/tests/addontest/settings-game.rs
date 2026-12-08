@@ -1,5 +1,5 @@
-//! Quality of Life > Game (Polestar_Options/QoL/Options.lua): "Increase game image quality" is the game's own
-//! setting, the client CVar ResampleAlwaysSharpen, with no Polestar setting behind it. The row shows the client's
+//! Quality of Life > Game (HopHopQuest_Options/QoL/Options.lua): "Increase game image quality" is the game's own
+//! setting, the client CVar ResampleAlwaysSharpen, with no HopHopQuest setting behind it. The row shows the client's
 //! value and writes it only when the player clicks it: never at login, on a profile switch, a reset, a right-click
 //! or an import. In combat the click's write waits for the fight to end; a client without the CVar has no row (the
 //! section's other rows, second homes of the client options on Quests, stay). A search for its words finds it first.
@@ -24,12 +24,12 @@ SetCVar = function(k, v)
 	return set(k, v)
 end"#
 		),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: format!(
 			r#"stub.advance(1)
-assert(Polestar.UI.LoadOptions())
-local UI, O, P = Polestar.UI, Polestar.UI.Options, Polestar.Profiles
+assert(HopHopQuest.UI.LoadOptions())
+local UI, O, P = HopHopQuest.UI, HopHopQuest.UI.Options, HopHopQuest.Profiles
 local LABEL = "{LABEL}"
 -- The row on Quality of Life > Game, its tab open (nil: not drawn).
 local function row()
@@ -59,15 +59,15 @@ fn login_profiles_resets_a_right_click_and_an_import_never_write_the_game_s_shar
 		r = row()
 		local reset = false
 		for _, side in ipairs({ "left", "right" }) do
-			for _, b in ipairs(PolestarOptions.footerButtons[side]) do
+			for _, b in ipairs(HopHopQuestOptions.footerButtons[side]) do
 				if b:IsShown() and b.Label:GetText() == "Reset page" then
 					b:Click()
-					PolestarModal.Box.Action:Click()
+					HopHopQuestModal.Box.Action:Click()
 					reset = true
 				end
 			end
 		end
-		Polestar.ResetSettings()
+		HopHopQuest.ResetSettings()
 		-- A right-click on the row (back to its default).
 		r = row()
 		r:GetScript("OnClick")(r, "RightButton")

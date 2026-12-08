@@ -1,23 +1,23 @@
-//! The report of a Polestar Diagnostics session (addon/Polestar_Diagnostics, addon/README.md): from the
-//! addon's saved variables (`WTF/Account/<account>/SavedVariables/Polestar_Diagnostics.lua`), the frame times,
-//! every frame of 50 ms or more with its cause, how much of those frames was Polestar, other addons or the game,
+//! The report of a HopHopQuest Diagnostics session (addon/HopHopQuest_Diagnostics, addon/README.md): from the
+//! addon's saved variables (`WTF/Account/<account>/SavedVariables/HopHopQuest_Diagnostics.lua`), the frame times,
+//! every frame of 50 ms or more with its cause, how much of those frames was HopHopQuest, other addons or the game,
 //! and each addon's slow frames and memory. `forge diag report` prints it.
 //!
-//! A hitch's cause is the biggest share of its frame: Polestar (its addons together), another addon by name, this
+//! A hitch's cause is the biggest share of its frame: HopHopQuest (its addons together), another addon by name, this
 //! addon itself, or the game (the frame's time less every addon's, as the client's addon profiler measured them).
 //! The game's share is named by what the player was doing: a loading screen, a zone change, a flight, a fight.
 //! Garbage collection runs inside the Lua code that allocates, so it is in an addon's share; a frame where it gave
 //! back a megabyte or more says so.
 
-use polestar_recording::lua::{self, Value as Lua};
+use hophopquest_recording::lua::{self, Value as Lua};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::fmt::Write;
 
 /// The addon's saved variables file, under `WTF/Account/<account>/SavedVariables/`.
-pub const FILE_NAME: &str = "Polestar_Diagnostics.lua";
-/// The addon's folder name: its own share of a frame is named apart from Polestar's.
-pub const ADDON: &str = "Polestar_Diagnostics";
+pub const FILE_NAME: &str = "HopHopQuest_Diagnostics.lua";
+/// The addon's folder name: its own share of a frame is named apart from HopHopQuest's.
+pub const ADDON: &str = "HopHopQuest_Diagnostics";
 /// Garbage collection worth naming in a frame: this many KB given back.
 const GC_NOTED_KB: f64 = 1024.0;
 
@@ -72,11 +72,11 @@ fn json(v: &Lua) -> Value {
 /// The sessions saved in the file's text, oldest first, as JSON.
 pub fn sessions(text: &str) -> Result<Vec<Value>, String> {
 	let vars = lua::parse_assignments(text).map_err(|e| format!("not a saved variables file: {e}"))?;
-	let db = vars.iter().find(|(n, _)| n == "PolestarDiagnosticsDB").map(|(_, v)| json(v)).ok_or("no PolestarDiagnosticsDB in it: the addon has saved nothing yet")?;
+	let db = vars.iter().find(|(n, _)| n == "HopHopQuestDiagnosticsDB").map(|(_, v)| json(v)).ok_or("no HopHopQuestDiagnosticsDB in it: the addon has saved nothing yet")?;
 	match &db["sessions"] {
 		Value::Array(a) => Ok(a.clone()),
 		Value::Object(o) if o.is_empty() => Ok(vec![]),
-		_ => Err("PolestarDiagnosticsDB has no sessions".into()),
+		_ => Err("HopHopQuestDiagnosticsDB has no sessions".into()),
 	}
 }
 
@@ -87,9 +87,9 @@ fn num(v: &Value) -> f64 {
 /// Why a hitch happened: who had the biggest share of its frame, and what the player was doing.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Cause {
-	/// "Polestar", an addon's name, "Polestar Diagnostics", "the game", or "unknown" (no profiler).
+	/// "HopHopQuest", an addon's name, "HopHopQuest Diagnostics", "the game", or "unknown" (no profiler).
 	pub who: String,
-	/// What it was doing: "loading screen", "zone change (Stormwind City)", "Polestar_Nav 40 ms", ...
+	/// What it was doing: "loading screen", "zone change (Stormwind City)", "HopHopQuest_Nav 40 ms", ...
 	pub detail: Option<String>,
 	/// Its share of the frame, ms (0 when unknown).
 	pub ms: f64,
@@ -104,11 +104,11 @@ impl Cause {
 	}
 }
 
-/// A hitch's shares, ms: Polestar's, this addon's, each other addon's the profiler named, the other addons'
+/// A hitch's shares, ms: HopHopQuest's, this addon's, each other addon's the profiler named, the other addons'
 /// rest, and the game's.
 #[derive(Clone, Debug, Default)]
 pub struct Shares {
-	pub polestar: f64,
+	pub hophopquest: f64,
 	pub own: f64,
 	pub named: Vec<(String, f64)>,
 	pub other_rest: f64,
@@ -125,13 +125,13 @@ impl Shares {
 pub fn shares(h: &Value) -> Option<Shares> {
 	let all = h.get("all").and_then(Value::as_f64)?;
 	let ms = num(&h["ms"]);
-	let polestar = num(&h["ps"]);
+	let hophopquest = num(&h["ps"]);
 	let own = num(&h["own"]);
-	let mut named: Vec<(String, f64)> = h["top"].as_object().map(|o| o.iter().filter(|(n, _)| !n.starts_with("Polestar")).map(|(n, v)| (n.clone(), num(v))).collect()).unwrap_or_default();
+	let mut named: Vec<(String, f64)> = h["top"].as_object().map(|o| o.iter().filter(|(n, _)| !n.starts_with("HopHopQuest")).map(|(n, v)| (n.clone(), num(v))).collect()).unwrap_or_default();
 	named.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
-	let others = (all - polestar - own).max(0.0);
+	let others = (all - hophopquest - own).max(0.0);
 	let named_sum: f64 = named.iter().map(|(_, v)| v).sum();
-	Some(Shares { polestar, own, other_rest: (others - named_sum).max(0.0), named, game: (ms - all).max(0.0) })
+	Some(Shares { hophopquest, own, other_rest: (others - named_sum).max(0.0), named, game: (ms - all).max(0.0) })
 }
 
 /// The map names the session's zone marks gave: uiMapID -> name.
@@ -186,8 +186,8 @@ pub fn cause(h: &Value, maps: &BTreeMap<i64, String>) -> Cause {
 			best = (who.to_string(), ms);
 		}
 	};
-	consider("Polestar", sh.polestar);
-	consider("Polestar Diagnostics", sh.own);
+	consider("HopHopQuest", sh.hophopquest);
+	consider("HopHopQuest Diagnostics", sh.own);
 	for (n, v) in &sh.named {
 		consider(n, *v);
 	}
@@ -195,10 +195,10 @@ pub fn cause(h: &Value, maps: &BTreeMap<i64, String>) -> Cause {
 	let (who, ms) = best;
 	let detail = match who.as_str() {
 		"the game" => doing(h, maps),
-		"Polestar" => {
-			// Polestar's busiest addons apart from the main one, when they show.
+		"HopHopQuest" => {
+			// HopHopQuest's busiest addons apart from the main one, when they show.
 			let mut parts: Vec<(String, f64)> =
-				h["top"].as_object().map(|o| o.iter().filter(|(n, _)| n.starts_with("Polestar_") && n.as_str() != ADDON).map(|(n, v)| (n.clone(), num(v))).collect()).unwrap_or_default();
+				h["top"].as_object().map(|o| o.iter().filter(|(n, _)| n.starts_with("HopHopQuest_") && n.as_str() != ADDON).map(|(n, v)| (n.clone(), num(v))).collect()).unwrap_or_default();
 			parts.sort_by(|a, b| b.1.total_cmp(&a.1));
 			let mut notes: Vec<String> = parts.iter().map(|(n, v)| format!("{n} {v:.0} ms")).collect();
 			notes.extend(gc_note);
@@ -281,8 +281,8 @@ pub fn session_report(s: &Value, n: usize, of: usize, opts: &Options) -> String 
 	let secs = num(&s["seconds"]);
 	let minutes = (secs / 60.0).max(1.0 / 60.0);
 	let started = s["start"].as_i64().map(utc).unwrap_or_default();
-	let polestar = s["polestar"].as_str().map(|v| format!(", Polestar {v}")).unwrap_or_default();
-	let _ = writeln!(out, "Polestar Diagnostics, session {n} of {of}: {started} UTC, {} min {} s, client {}{polestar}", secs as u64 / 60, secs as u64 % 60, s["client"].as_str().unwrap_or("?"));
+	let hophopquest = s["hophopquest"].as_str().map(|v| format!(", HopHopQuest {v}")).unwrap_or_default();
+	let _ = writeln!(out, "HopHopQuest Diagnostics, session {n} of {of}: {started} UTC, {} min {} s, client {}{hophopquest}", secs as u64 / 60, secs as u64 % 60, s["client"].as_str().unwrap_or("?"));
 	if s.get("stop").is_none() {
 		let _ = writeln!(out, "(This session did not end with a logout or a /reload: its last minutes, the addons' memory and slow-frame counts are missing.)");
 	}
@@ -328,7 +328,7 @@ pub fn session_report(s: &Value, n: usize, of: usize, opts: &Options) -> String 
 		mb(num(&s["freedKB"])),
 		mb(num(&s["freedKB"]) / minutes)
 	);
-	let _ = writeln!(out, "Polestar Diagnostics' own work: {:.2} ms a minute ({:.4} ms a frame).", num(&s["own"]) / minutes, if frames > 0.0 { num(&s["own"]) / frames } else { 0.0 });
+	let _ = writeln!(out, "HopHopQuest Diagnostics' own work: {:.2} ms a minute ({:.4} ms a frame).", num(&s["own"]) / minutes, if frames > 0.0 { num(&s["own"]) / frames } else { 0.0 });
 
 	// Hitches by cause.
 	let maps = map_names(s);
@@ -371,7 +371,7 @@ pub fn session_report(s: &Value, n: usize, of: usize, opts: &Options) -> String 
 		for h in &hitches {
 			if let Some(sh) = shares(h) {
 				measured += 1;
-				ps += sh.polestar;
+				ps += sh.hophopquest;
 				own += sh.own;
 				game += sh.game;
 				other_rest += sh.other_rest;
@@ -387,7 +387,7 @@ pub fn session_report(s: &Value, n: usize, of: usize, opts: &Options) -> String 
 			let list: Vec<String> = named.iter().take(5).map(|(n, v)| format!("{n} {}", seconds(*v))).collect();
 			let _ = writeln!(
 				out,
-				"Their time: the game {}, Polestar {}, other addons {}{}, Polestar Diagnostics {}.",
+				"Their time: the game {}, HopHopQuest {}, other addons {}{}, HopHopQuest Diagnostics {}.",
 				seconds(game),
 				seconds(ps),
 				seconds(other_total),
@@ -403,7 +403,7 @@ pub fn session_report(s: &Value, n: usize, of: usize, opts: &Options) -> String 
 			idx.truncate(opts.worst);
 		}
 		let _ = writeln!(out, "\n{}", if opts.all { "Every one, in order:".to_string() } else { format!("The worst {}:", idx.len()) });
-		let _ = writeln!(out, "  {:>8}  {:>6}  {:<44} {:>8} {:>8} {:>8}  events", "at", "ms", "cause", "Polestar", "addons", "game");
+		let _ = writeln!(out, "  {:>8}  {:>6}  {:<44} {:>8} {:>8} {:>8}  events", "at", "ms", "cause", "HopHopQuest", "addons", "game");
 		for i in idx {
 			let h = hitches[i];
 			let sh = shares(h);
@@ -414,7 +414,7 @@ pub fn session_report(s: &Value, n: usize, of: usize, opts: &Options) -> String 
 				clock(num(&h["t"])),
 				num(&h["ms"]),
 				causes[i].text(),
-				col(sh.as_ref().map(|s| s.polestar)),
+				col(sh.as_ref().map(|s| s.hophopquest)),
 				col(sh.as_ref().map(Shares::others)),
 				col(sh.as_ref().map(|s| s.game)),
 				events(h)
@@ -474,12 +474,12 @@ mod tests {
 	fn a_frame_is_put_down_to_its_biggest_share() {
 		let maps = BTreeMap::from([(1453, "Stormwind City".to_string())]);
 		let h = |v: Value| cause(&v, &maps);
-		// Questie's 70 of 120 ms over Polestar's 20 and the game's 25.
-		let c = h(serde_json::json!({ "ms": 120, "all": 95, "ps": 20, "own": 0.1, "top": { "Questie": 70, "Polestar": 15, "Polestar_Nav": 5 } }));
+		// Questie's 70 of 120 ms over HopHopQuest's 20 and the game's 25.
+		let c = h(serde_json::json!({ "ms": 120, "all": 95, "ps": 20, "own": 0.1, "top": { "Questie": 70, "HopHopQuest": 15, "HopHopQuest_Nav": 5 } }));
 		assert_eq!((c.who.as_str(), c.ms.round()), ("Questie", 70.0));
-		// Polestar's addons together, named apart; garbage collection noted.
-		let c = h(serde_json::json!({ "ms": 90, "all": 70, "ps": 60, "own": 0, "gc": 3072, "top": { "Polestar": 20, "Polestar_Nav": 40, "Questie": 10 } }));
-		assert_eq!(c.text(), "Polestar: Polestar_Nav 40 ms, garbage collection gave back 3.0 MB");
+		// HopHopQuest's addons together, named apart; garbage collection noted.
+		let c = h(serde_json::json!({ "ms": 90, "all": 70, "ps": 60, "own": 0, "gc": 3072, "top": { "HopHopQuest": 20, "HopHopQuest_Nav": 40, "Questie": 10 } }));
+		assert_eq!(c.text(), "HopHopQuest: HopHopQuest_Nav 40 ms, garbage collection gave back 3.0 MB");
 		// The game: named by what the player was doing.
 		let c = h(serde_json::json!({ "ms": 400, "all": 5, "ps": 3, "own": 0, "zone": true, "map": 1453 }));
 		assert_eq!(c.text(), "the game: zone change (Stormwind City)");
@@ -495,10 +495,10 @@ mod tests {
 
 	#[test]
 	fn a_file_with_no_session_or_another_addon_s_says_so() {
-		assert!(report("PolestarRecorderDB = {}", &Options::default()).unwrap_err().contains("no PolestarDiagnosticsDB"));
-		assert!(report("PolestarDiagnosticsDB = { sessions = {} }", &Options::default()).unwrap_err().contains("no session saved yet"));
-		let one = "PolestarDiagnosticsDB = { sessions = { { frames = 10, seconds = 1, hitches = {} } } }";
+		assert!(report("HopHopQuestRecorderDB = {}", &Options::default()).unwrap_err().contains("no HopHopQuestDiagnosticsDB"));
+		assert!(report("HopHopQuestDiagnosticsDB = { sessions = {} }", &Options::default()).unwrap_err().contains("no session saved yet"));
+		let one = "HopHopQuestDiagnosticsDB = { sessions = { { frames = 10, seconds = 1, hitches = {} } } }";
 		assert!(report(one, &Options { session: Some(2), ..Options::default() }).unwrap_err().contains("no session 2"));
-		assert!(report(one, &Options::default()).unwrap().starts_with("Polestar Diagnostics, session 1 of 1"));
+		assert!(report(one, &Options::default()).unwrap().starts_with("HopHopQuest Diagnostics, session 1 of 1"));
 	}
 }

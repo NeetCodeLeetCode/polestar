@@ -1,4 +1,4 @@
-//! The step browser (addon/Polestar/UI/StepList.lua), end to end: a guide compiled from DSL, loaded by the real
+//! The step browser (addon/HopHopQuest/UI/StepList.lua), end to end: a guide compiled from DSL, loaded by the real
 //! addon (Core, Theme, Nav, UI) and driven in the stub world. A click on the navigator's step number swaps the step
 //! card for a scrolling list of every step (the along step, which has no number, is left out). A card names its
 //! people and a line per goal as the step card words them, six at most then "+N more", wrapping and growing to fit;
@@ -64,9 +64,9 @@ const BEFORE: &str = r#"
 const SCRIPT: &str = r#"
 				stub.login()
 				stub.advance(0.5)
-				local GF = Polestar.UI.GuideFrame
-				local E = Polestar.Engine
-				local SL = Polestar.UI.StepList
+				local GF = HopHopQuest.UI.GuideFrame
+				local E = HopHopQuest.Engine
+				local SL = HopHopQuest.UI.StepList
 				local hit = GF.parts.nav.Steps.Hit
 				local function plain(s) return (s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") end
 				local function listed() return SL.frame ~= nil and SL.frame:IsShown() end
@@ -80,7 +80,7 @@ const SCRIPT: &str = r#"
 							local t = fs:GetText()
 							lines[j] = plain(t)
 							coloured = coloured or t:find("|c", 1, true) ~= nil
-							icons[j] = r.G[j].Icon:GetTexture() == Polestar.Theme.Media("check") and "tick" or "verb"
+							icons[j] = r.G[j].Icon:GetTexture() == HopHopQuest.Theme.Media("check") and "tick" or "verb"
 							if fs:GetStringHeight() > fs:GetLineHeight() * 1.5 then wrapped = true end
 						end
 						cards[#cards + 1] = { step = r.psIndex, tab = plain(r.Tab:GetText()), lines = lines, icons = icons, coloured = coloured,
@@ -107,8 +107,8 @@ const SCRIPT: &str = r#"
 				stub.advance(0.3)
 				snap("clicked")
 				-- Every look: the list in place of the card, and the card back once it closes.
-				for _, skin in ipairs({ "polestar", "hearth", "forever", "blizzard", "classic", "halo" }) do
-					Polestar.Set("ui.skin", skin)
+				for _, skin in ipairs({ "hophopquest", "hearth", "forever", "blizzard", "classic", "halo" }) do
+					HopHopQuest.Set("ui.skin", skin)
 					stub.advance(0.3)
 					click()
 					local o = { skin = skin, list = listed(), card = GF.parts.card:IsShown(), n = SL.n }
@@ -116,7 +116,7 @@ const SCRIPT: &str = r#"
 					o.after = { list = listed(), card = GF.parts.card:IsShown() }
 					emit(o)
 				end
-				Polestar.Set("ui.skin", "polestar")
+				HopHopQuest.Set("ui.skin", "hophopquest")
 				stub.advance(0.3)
 				-- Escape hides the list: it closes.
 				click()
@@ -126,7 +126,7 @@ const SCRIPT: &str = r#"
 				esc.after = { on = listed(), open = SL.On(), card = GF.parts.card:IsShown() }
 				emit({ escape = esc })
 				-- The compact window keeps the list: every step, a click looks at one and closes it.
-				Polestar.Set("ui.compact", true)
+				HopHopQuest.Set("ui.compact", true)
 				stub.advance(0.3)
 				click()
 				local function compactSnap() return { list = listed(), card = GF.parts.card:IsShown(), n = SL.n,
@@ -142,9 +142,9 @@ fn run_script(script: &str) -> Vec<serde_json::Value> {
 }
 
 fn run_guide(pack: TestPack, script: &str) -> Vec<serde_json::Value> {
-	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let loads = format!("do local ns = {{}}\n{}\nend", lines.join("\n"));
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: BEFORE.into(), addons: vec![Addon::name("Polestar")], script: "\n\t\t\t\t".to_string() + &loads + script, ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: BEFORE.into(), addons: vec![Addon::name("HopHopQuest")], script: "\n\t\t\t\t".to_string() + &loads + script, ..Default::default() })
 }
 
 #[test]
@@ -193,7 +193,7 @@ fn the_step_number_opens_every_step_in_place_of_the_card_marks_the_live_one_and_
 	assert_eq!((clicked["list"].clone(), clicked["card"].clone(), clicked["on"].clone()), (json!(false), json!(true), json!(false)), "{clicked}");
 
 	// Every look: the step number opens the list in place of the card, and a second click brings the card back.
-	for (i, skin) in ["polestar", "hearth", "forever", "blizzard", "classic", "halo"].iter().enumerate() {
+	for (i, skin) in ["hophopquest", "hearth", "forever", "blizzard", "classic", "halo"].iter().enumerate() {
 		let o = &out[4 + i];
 		assert_eq!(o["skin"], *skin);
 		assert_eq!((o["list"].clone(), o["card"].clone(), o["n"].clone()), (json!(true), json!(false), json!(4)), "{skin}: {o}");
@@ -225,11 +225,11 @@ fn browser_heights(guide: &str) -> Vec<serde_json::Value> {
 		r#"
 				stub.login()
 				stub.advance(0.5)
-				local GF, SL = Polestar.UI.GuideFrame, Polestar.UI.StepList
+				local GF, SL = HopHopQuest.UI.GuideFrame, HopHopQuest.UI.StepList
 				for _, compact in ipairs({ false, true }) do
 					for _, growUp in ipairs({ false, true }) do
-						Polestar.Set("ui.compact", compact)
-						Polestar.Set("ui.growUp", growUp)
+						HopHopQuest.Set("ui.compact", compact)
+						HopHopQuest.Set("ui.growUp", growUp)
 						stub.advance(0.5)
 						local before = GF.frame:GetHeight()
 						SL.Toggle(true)
@@ -237,7 +237,7 @@ fn browser_heights(guide: &str) -> Vec<serde_json::Value> {
 						local opened = GF.frame:GetHeight()
 						local sc = SL.scroll
 						local content, view, bar = sc.psContent, sc.psView, sc.Bar:IsShown()
-						Polestar.Widgets.ScrollTo(sc, content)
+						HopHopQuest.Widgets.ScrollTo(sc, content)
 						local scrolled = sc:GetVerticalScroll()
 						GF.Render()
 						stub.advance(0.3)
@@ -300,11 +300,11 @@ fn a_compact_window_s_step_browser_grows_to_the_height_cap_at_every_ui_scale() {
 		r#"
 				stub.login()
 				stub.advance(0.5)
-				local GF, SL = Polestar.UI.GuideFrame, Polestar.UI.StepList
+				local GF, SL = HopHopQuest.UI.GuideFrame, HopHopQuest.UI.StepList
 				for _, ui in ipairs({ 0.64, 1, 1.5 }) do
 					UIParent:SetScale(ui)
 					for _, compact in ipairs({ true, false }) do
-						Polestar.Set("ui.compact", compact)
+						HopHopQuest.Set("ui.compact", compact)
 						stub.advance(0.5)
 						local before = GF.frame:GetHeight()
 						SL.Toggle(true)
@@ -384,20 +384,20 @@ fn a_browser_near_the_top_of_the_screen_keeps_the_grow_upward_window_s_minimum_b
 		r#"
 				stub.login()
 				stub.advance(0.5)
-				local GF, SL = Polestar.UI.GuideFrame, Polestar.UI.StepList
-				Polestar.Set("ui.growUp", true)
-				Polestar.Set("ui.barsBottom", true)
+				local GF, SL = HopHopQuest.UI.GuideFrame, HopHopQuest.UI.StepList
+				HopHopQuest.Set("ui.growUp", true)
+				HopHopQuest.Set("ui.barsBottom", true)
 				local top = UIParent:GetTop()
-				Polestar.Set("ui.pos", { 1500, top - 120 })
+				HopHopQuest.Set("ui.pos", { 1500, top - 120 })
 				stub.advance(0.3)
 				local before = GF.frame:GetHeight()
 				SL.Toggle(true)
 				stub.advance(0.3)
 				local opened = GF.frame:GetHeight()
-				Polestar.Set("ui.pos", { 1500, top - 100 })
+				HopHopQuest.Set("ui.pos", { 1500, top - 100 })
 				stub.advance(0.3)
 				local tighter = GF.frame:GetHeight()
-				Polestar.Set("ui.pos", { 1500, top - 120 })
+				HopHopQuest.Set("ui.pos", { 1500, top - 120 })
 				stub.advance(0.3)
 				local back = GF.frame:GetHeight()
 				local point, _, _, _, bottom = GF.frame:GetPoint(1)
@@ -421,7 +421,7 @@ fn opening_the_browser_during_a_goal_fold_keeps_its_height_and_closing_resumes_n
 		r#"
 				stub.login()
 				stub.advance(0.5)
-				local GF, SL = Polestar.UI.GuideFrame, Polestar.UI.StepList
+				local GF, SL = HopHopQuest.UI.GuideFrame, HopHopQuest.UI.StepList
 				stub.world.accept(783)
 				stub.advance(0.5)
 				stub.world.turnIn(783)
@@ -437,7 +437,7 @@ fn opening_the_browser_during_a_goal_fold_keeps_its_height_and_closing_resumes_n
 				local r = SL.rows[3]
 				r:GetScript("OnClick")(r)
 				stub.advance(0.5)
-				local closed, card, step = GF.frame:GetHeight(), GF.parts.card:IsShown(), Polestar.Engine.GetStepIndex()
+				local closed, card, step = GF.frame:GetHeight(), GF.parts.card:IsShown(), HopHopQuest.Engine.GetStepIndex()
 				SL.Toggle(true)
 				stub.advance(0.3)
 				emit({ folding = folding, before = before, heights = heights, closed = closed, card = card, step = step,
@@ -462,8 +462,8 @@ fn the_step_list_comes_back_with_the_window_a_hide_of_the_window_is_not_a_close(
 		r#"
 				stub.login()
 				stub.advance(0.5)
-				local GF = Polestar.UI.GuideFrame
-				local SL = Polestar.UI.StepList
+				local GF = HopHopQuest.UI.GuideFrame
+				local SL = HopHopQuest.UI.StepList
 				SL.Toggle(true)
 				stub.advance(0.3)
 				local open = SL.frame:IsShown()
@@ -489,9 +489,9 @@ fn the_step_list_closes_when_the_guide_goes_and_the_next_guide_opens_on_its_card
 		r#"
 				stub.login()
 				stub.advance(0.5)
-				local GF = Polestar.UI.GuideFrame
-				local E = Polestar.Engine
-				local SL = Polestar.UI.StepList
+				local GF = HopHopQuest.UI.GuideFrame
+				local E = HopHopQuest.Engine
+				local SL = HopHopQuest.UI.StepList
 				local id = E.GetGuide().id
 				SL.Toggle(true)
 				stub.advance(0.3)
@@ -539,8 +539,8 @@ fn a_profession_guide_s_skill_ranges_head_their_cards_the_current_one_in_the_acc
 				stub.world.learnSkill(129, "First Aid", 45, 75)
 				stub.login()
 				stub.advance(0.5)
-				local E = Polestar.Engine
-				local SL = Polestar.UI.StepList
+				local E = HopHopQuest.Engine
+				local SL = HopHopQuest.UI.StepList
 				E.SetGuide("forever/professions/first-aid-list")
 				stub.advance(0.5)
 				SL.Toggle(true)
@@ -627,8 +627,8 @@ fn prelude(id: &str, setup: &str) -> String {
 				{}
 				stub.login()
 				stub.advance(0.5)
-				local E = Polestar.Engine
-				local SL = Polestar.UI.StepList
+				local E = HopHopQuest.Engine
+				local SL = HopHopQuest.UI.StepList
 				E.SetGuide("{}")
 				stub.advance(0.5)
 				local function plain(s) return (s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") end
@@ -674,14 +674,14 @@ fn steps_that_keep_their_number_but_do_not_apply_share_one_card_per_run_that_say
 				stub.advance(0.3)
 				emit({ tag = "clicked", open = SL.frame:IsShown(), same = E.GetStepIndex() == before })
 				-- Every look and the compact window draw the same cards.
-				for _, skin in ipairs({ "hearth", "forever", "blizzard", "classic", "halo", "polestar" }) do
-					Polestar.Set("ui.skin", skin)
+				for _, skin in ipairs({ "hearth", "forever", "blizzard", "classic", "halo", "hophopquest" }) do
+					HopHopQuest.Set("ui.skin", skin)
 					stub.advance(0.3)
 					SL.Toggle(true)
 					stub.advance(0.3)
 					snap(skin)
 				end
-				Polestar.Set("ui.compact", true)
+				HopHopQuest.Set("ui.compact", true)
 				stub.advance(0.3)
 				SL.Toggle(true)
 				stub.advance(0.3)
@@ -744,7 +744,7 @@ fn the_open_list_follows_a_later_step_whose_when_starts_holding() {
 		&(skips_prelude(true)
 			+ r#"
 				-- A `when` starting to hold, not Skip grey quests passing the quests level 50 greys.
-				Polestar.Set("behavior.skipGrey", false)
+				HopHopQuest.Set("behavior.skipGrey", false)
 				SL.Toggle(true)
 				stub.advance(0.3)
 				snap("before")
@@ -822,7 +822,7 @@ fn the_open_list_follows_one_step_starting_to_apply_as_another_stops() {
 		&(prelude("forever/alliance/human/03-swap", "stub.world.level = 5")
 			+ r#"
 				-- A `when` starting and stopping, not Skip grey quests passing the quests level 10 greys.
-				Polestar.Set("behavior.skipGrey", false)
+				HopHopQuest.Set("behavior.skipGrey", false)
 				SL.Toggle(true)
 				stub.advance(0.3)
 				snap("before")
@@ -980,8 +980,8 @@ fn a_run_card_s_reasons_follow_names_that_arrive_while_the_list_is_open() {
 					return v
 				end
 				-- What Names' redraw does for a burst of arrivals: the revision, then STEP_UPDATED.
-				Polestar.Names.revision = Polestar.Names.revision + 1
-				Polestar.Fire("STEP_UPDATED", E.GetStepIndex())
+				HopHopQuest.Names.revision = HopHopQuest.Names.revision + 1
+				HopHopQuest.Fire("STEP_UPDATED", E.GetStepIndex())
 				stub.advance(0.3)
 				snap("after")"#),
 	);

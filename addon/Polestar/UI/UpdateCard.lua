@@ -2,7 +2,7 @@
 -- what is known).
 --
 -- The card: the class quest heads-up's card (UI/ClassToast.lua) with
--- "POLESTAR UPDATE", "Polestar 0.3.7 is out", "You're on 0.3.6." (two or more
+-- "HOPHOPQUEST UPDATE", "HopHopQuest 0.3.7 is out", "You're on 0.3.6." (two or more
 -- releases behind: "You're on 0.3.5, 2 updates behind: fixes for the quests
 -- and arrow issues players report are in the newer versions."), how to
 -- update (with Polestar Client installed: that it can do it), "What's new"
@@ -18,18 +18,18 @@
 -- it off, except two or more releases behind: then it still shows, at most
 -- once a day.
 --
--- The line (GuideFrame's banner, below every other notice): "Polestar 0.3.7
+-- The line (GuideFrame's banner, below every other notice): "HopHopQuest 0.3.7
 -- is out: you're on 0.3.6." with "Update" (the card, at any time), while a
 -- newer release is known; one release behind its close button hides it for
 -- the session, two or more it has none and update.card does not hide it.
 -- With nothing known, a build first run three weeks ago or more: "This
--- Polestar is 3 weeks old: updates come often, check for a newer one." with
+-- HopHopQuest is 3 weeks old: updates come often, check for a newer one." with
 -- "How to update" (the card's how-to), closable for the session. Option
 -- update.card off hides both of those.
 --
 --   UI.UpdateCard.Show(force), .Model(notice), .Banner(), .BannerText(n),
 --   .DismissBanner(), .Wanted(), .WhatsNew(version)
---   /polestar update   the card now
+--   /hophopquest update   the card now
 
 local ADDON, ns = ...
 local UI, Theme = ns.UI, ns.Theme
@@ -64,12 +64,12 @@ end
 -- The card for notice n (Update.Notice).
 function UC.Model(n)
 	-- The header, and the house look's facts line under the title (UI/ClassToast.lua).
-	local m = { update = n.latest or "old", icon = Theme.Media("logo"), titleColor = "text", head = L["POLESTAR UPDATE"], facts = L["Polestar update"] }
+	local m = { update = n.latest or "old", icon = Theme.Media("logo"), titleColor = "text", head = L["HOPHOPQUEST UPDATE"], facts = L["HopHopQuest update"] }
 	if n.kind == "old" then
-		m.title = L["Check for a newer Polestar"]
-		m.giver = format(L["This Polestar is %d weeks old: updates come often."], n.weeks)
+		m.title = L["Check for a newer HopHopQuest"]
+		m.giver = format(L["This HopHopQuest is %d weeks old: updates come often."], n.weeks)
 	else
-		m.title = format(L["Polestar %s is out"], n.latest)
+		m.title = format(L["HopHopQuest %s is out"], n.latest)
 		if n.behind >= 2 then
 			m.giver = format(L["You're on %s, %d updates behind: fixes for the quests and arrow issues players report are in the newer versions."], n.mine, n.behind)
 		else
@@ -87,7 +87,7 @@ end
 -- build), to copy into a browser.
 function UC.WhatsNew(version)
 	if not UI.ShowCopy then return false end
-	UI.ShowCopy(version and format(L["Polestar %s: what's new"], version) or L["Polestar releases"], U().ReleaseURL(version), {
+	UI.ShowCopy(version and format(L["HopHopQuest %s: what's new"], version) or L["HopHopQuest releases"], U().ReleaseURL(version), {
 		hint = L["The link is selected for you: copy it with Ctrl+C (Cmd+C on a Mac) and open it in your browser."],
 	})
 	return true
@@ -153,7 +153,7 @@ local function put(n)
 	return on
 end
 
--- Show the card. force (the line's Update, /polestar update): now, whatever
+-- Show the card. force (the line's Update, /hophopquest update): now, whatever
 -- the moment and the rules, also the how-to for an old build. -> true when
 -- shown (or waiting for the hidden guide window)
 function UC.Show(force)
@@ -210,9 +210,9 @@ function UC.Banner()
 end
 
 function UC.BannerText(n)
-	if n.kind == "old" then return format(L["This Polestar is %d weeks old: updates come often, check for a newer one."], n.weeks) end
-	if n.behind >= 2 then return format(L["Polestar %s is out: you're on %s, %d updates behind."], n.latest, n.mine, n.behind) end
-	return format(L["Polestar %s is out: you're on %s."], n.latest, n.mine)
+	if n.kind == "old" then return format(L["This HopHopQuest is %d weeks old: updates come often, check for a newer one."], n.weeks) end
+	if n.behind >= 2 then return format(L["HopHopQuest %s is out: you're on %s, %d updates behind."], n.latest, n.mine, n.behind) end
+	return format(L["HopHopQuest %s is out: you're on %s."], n.latest, n.mine)
 end
 
 function UC.DismissBanner()

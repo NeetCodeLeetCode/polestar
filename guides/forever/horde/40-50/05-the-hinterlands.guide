@@ -251,7 +251,7 @@ step The bloodmages
   accept 2581                           -- Bloodmage Drazial
   accept 2601                           -- Bloodmage Lynnore
   accept 2603
-# Route from the Polestar route simulator's Horde consensus (Tauren export),
+# Route from the HopHopQuest route simulator's Horde consensus (Tauren export),
 # visits 49-53, levels 47.6-49.5. Checked by lint, not play-tested on
 # Forever yet. Era + known Forever quests only.
 #

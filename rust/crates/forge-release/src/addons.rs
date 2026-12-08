@@ -5,59 +5,59 @@ use std::path::Path;
 /// Always in the release: the addon (with the game looks and Hearth, the Skin API's checks, the tab styles and
 /// our experimental guides inside it since 0.4.3), our guides, the walking router and maps, and the settings
 /// window and the quest-log modes, Free mode and the finished-quest planner (loaded on demand; all committed).
-pub const RELEASE_ADDONS: [&str; 5] = ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options"];
+pub const RELEASE_ADDONS: [&str; 5] = ["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options"];
 /// Our eleven skins and the Atlas layout, one folder loaded on demand with the first one used or listed (#3507:
 /// their own folders before 0.4.3; not in the settings folder, so a player on one of them never loads the
 /// settings for it); shipped when present (committed), right after the settings.
-pub const SKINS: &str = "Polestar_Skins";
+pub const SKINS: &str = "HopHopQuest_Skins";
 /// Freedoom Arcade by petllama, three levels to play on a flight (GPL-2.0-or-later, its own folder: LICENSE,
 /// FREEDOOM-COPYING.txt, CREDITS.md), loaded on demand the first time Play is pressed; shipped when present
 /// (committed), right after the settings and the skins.
-pub const ARCADE: &str = "Polestar_Arcade";
+pub const ARCADE: &str = "HopHopQuest_Arcade";
 /// Parts of a shipped folder that stay in the repository and out of the release zip (archive paths; a name
 /// ending in `/` is a folder and everything in it): Freedoom Arcade's own build, test and publish scripts, its
 /// CurseForge page images, and the standalone addon's TOC under src/ (the client never reads a TOC there).
 /// Its licences, credits, README and changelog ship.
-pub const NOT_SHIPPED: &[&str] = &["Polestar_Arcade/tools/", "Polestar_Arcade/curseforge/", "Polestar_Arcade/src/FreedoomArcade.toc"];
+pub const NOT_SHIPPED: &[&str] = &["HopHopQuest_Arcade/tools/", "HopHopQuest_Arcade/curseforge/", "HopHopQuest_Arcade/src/FreedoomArcade.toc"];
 /// The Codex folder (Lookup, Dungeons and Rares read it): a release refuses to go without it.
-pub const CODEX: &str = "Polestar_Codex";
+pub const CODEX: &str = "HopHopQuest_Codex";
 /// The optional recorder, in a zip of its own.
-pub const RECORDER: &str = "Polestar_Recorder";
+pub const RECORDER: &str = "HopHopQuest_Recorder";
 /// The folders 0.4.3 folded into others (#3507), which no release ships any more: the game looks, the Skin
-/// API's checks, the tab styles and the experimental guides went into Polestar; our skins and the Atlas
-/// layout into Polestar_Skins; the race parts into their faction parts (Polestar_Guides_Alliance,
+/// API's checks, the tab styles and the experimental guides went into HopHopQuest; our skins and the Atlas
+/// layout into HopHopQuest_Skins; the race parts into their faction parts (HopHopQuest_Guides_Alliance,
 /// _Horde). Core/Data.lua's FOLDED has the same; the Polestar Client deletes them on update.
 pub const FOLDED_ADDONS: &[&str] = &[
-	"Polestar_Looks",
-	"Polestar_SkinAPI",
-	"Polestar_TabStyles",
-	"Polestar_Experimental",
-	"Polestar_Layout_Atlas",
-	"Polestar_Skin_Vellum",
-	"Polestar_Skin_Lumen",
-	"Polestar_Skin_Beacon",
-	"Polestar_Skin_Aurora",
-	"Polestar_Skin_Hairline",
-	"Polestar_Skin_Umbra",
-	"Polestar_Skin_Waymark",
-	"Polestar_Skin_Lanterns",
-	"Polestar_Skin_Sheen",
-	"Polestar_Skin_Atlas",
-	"Polestar_Guides_Human",
-	"Polestar_Guides_Orc",
-	"Polestar_Guides_Dwarf",
-	"Polestar_Guides_NightElf",
-	"Polestar_Guides_Scourge",
-	"Polestar_Guides_Tauren",
-	"Polestar_Guides_Gnome",
-	"Polestar_Guides_Troll",
-	"Polestar_Guides_Skyborne",
+	"HopHopQuest_Looks",
+	"HopHopQuest_SkinAPI",
+	"HopHopQuest_TabStyles",
+	"HopHopQuest_Experimental",
+	"HopHopQuest_Layout_Atlas",
+	"HopHopQuest_Skin_Vellum",
+	"HopHopQuest_Skin_Lumen",
+	"HopHopQuest_Skin_Beacon",
+	"HopHopQuest_Skin_Aurora",
+	"HopHopQuest_Skin_Hairline",
+	"HopHopQuest_Skin_Umbra",
+	"HopHopQuest_Skin_Waymark",
+	"HopHopQuest_Skin_Lanterns",
+	"HopHopQuest_Skin_Sheen",
+	"HopHopQuest_Skin_Atlas",
+	"HopHopQuest_Guides_Human",
+	"HopHopQuest_Guides_Orc",
+	"HopHopQuest_Guides_Dwarf",
+	"HopHopQuest_Guides_NightElf",
+	"HopHopQuest_Guides_Scourge",
+	"HopHopQuest_Guides_Tauren",
+	"HopHopQuest_Guides_Gnome",
+	"HopHopQuest_Guides_Troll",
+	"HopHopQuest_Guides_Skyborne",
 ];
 
 /// The generated data addons, shipped when built: the quest and item databases, the Codex, then the
-/// language folders `Polestar_<locale>` (our guides' texts and the game's names in each language).
+/// language folders `HopHopQuest_<locale>` (our guides' texts and the game's names in each language).
 pub fn data_addons() -> Vec<String> {
-	let mut out: Vec<String> = ["Polestar_QuestDB", "Polestar_ItemDB", CODEX].iter().map(|s| s.to_string()).collect();
+	let mut out: Vec<String> = ["HopHopQuest_QuestDB", "HopHopQuest_ItemDB", CODEX].iter().map(|s| s.to_string()).collect();
 	out.extend(forge_guide::locales::LOCALE_CODES.iter().map(|l| forge_guide::toc::language_addon(l)));
 	out
 }
@@ -74,8 +74,8 @@ fn has_toc(addons: &Path, name: &str) -> bool {
 }
 
 /// The walking maps' part addons, shipped when `forge nav pack --leffe` wrote them (each continent's maps of
-/// Leffe's, loaded on demand by Polestar_Nav's router).
-pub const NAV_PARTS: [&str; 2] = ["Polestar_Nav_EK", "Polestar_Nav_Kalimdor"];
+/// Leffe's, loaded on demand by HopHopQuest_Nav's router).
+pub const NAV_PARTS: [&str; 2] = ["HopHopQuest_Nav_EK", "HopHopQuest_Nav_Kalimdor"];
 
 /// The release's folders: the five always shipped, our skins and Freedoom Arcade's folder when there, the walking
 /// maps' part addons when written, our guides' faction parts once built (with their races' guides and legs
@@ -92,8 +92,8 @@ pub fn release_addons(addons: &Path) -> Result<Release, String> {
 	Ok(Release { names, skipped })
 }
 
-/// The folders under `addons` the language folders replaced (Polestar_Guides_<locale> and
-/// Polestar_Names_<locale>, before 0.3.0): never shipped; a release names them so they get deleted.
+/// The folders under `addons` the language folders replaced (HopHopQuest_Guides_<locale> and
+/// HopHopQuest_Names_<locale>, before 0.3.0): never shipped; a release names them so they get deleted.
 pub fn retired_addons(addons: &Path) -> Vec<String> {
 	forge_guide::locales::LOCALE_CODES.iter().flat_map(|l| forge_guide::toc::retired_language_addons(l)).filter(|n| addons.join(n).is_dir()).collect()
 }
@@ -110,15 +110,15 @@ pub fn toc_version(dir: &Path, name: &str) -> Option<String> {
 	text.lines().find_map(|l| l.strip_prefix("## Version:")).and_then(|v| v.split_whitespace().next()).map(str::to_string)
 }
 
-/// The first built data addon among `names` (Polestar_QuestDB, Polestar_ItemDB, the language folders) that
+/// The first built data addon among `names` (HopHopQuest_QuestDB, HopHopQuest_ItemDB, the language folders) that
 /// lacks its third-party notice, LICENSE-DATA.txt, with the command that writes it; None when each has one.
 /// A data addon holds facts from the sources its notice credits, so it never ships without it.
 pub fn notice_refusal(addons: &Path, names: &[String]) -> Option<String> {
 	for n in names.iter().filter(|n| data_addons().contains(n) && n.as_str() != CODEX) {
 		if !addons.join(n).join("LICENSE-DATA.txt").exists() {
 			let cmd = match n.as_str() {
-				"Polestar_QuestDB" => "forge data questdb".to_string(),
-				"Polestar_ItemDB" => "forge data itemdb".to_string(),
+				"HopHopQuest_QuestDB" => "forge data questdb".to_string(),
+				"HopHopQuest_ItemDB" => "forge data itemdb".to_string(),
 				_ => format!("forge data names {}", n.trim_start_matches(forge_guide::toc::LANGUAGE_PREFIX)),
 			};
 			return Some(format!("{n} has no LICENSE-DATA.txt (rebuild it with `{cmd}`)"));
@@ -127,7 +127,7 @@ pub fn notice_refusal(addons: &Path, names: &[String]) -> Option<String> {
 	None
 }
 
-/// The first of our guide parts among `names` (Polestar_Guides and its faction parts) that lacks its
+/// The first of our guide parts among `names` (HopHopQuest_Guides and its faction parts) that lacks its
 /// LICENSE-DATA.txt; None when each has one. Their guides carry the reference data's facts, so like a data
 /// addon none ships without the notice `forge guide compile` writes beside it.
 pub fn guide_notice_refusal(addons: &Path, names: &[String]) -> Option<String> {
@@ -207,19 +207,19 @@ mod tests {
 	fn the_release_holds_the_built_data_addons_in_load_order_and_names_the_others() {
 		let root = tmp("order");
 		for n in [
-			"Polestar",
-			"Polestar_Skins",
-			"Polestar_Codex",
-			"Polestar_QuestDB",
-			"Polestar_deDE",
-			"Polestar_Guides_Orc",
-			"Polestar_Guides_Horde",
-			"Polestar_Guides_Alliance",
-			"Polestar_frFR",
-			"Polestar_Guides_deDE",
-			"Polestar_Names_frFR",
-			"Polestar_Looks",
-			"Polestar_Skin_Sheen",
+			"HopHopQuest",
+			"HopHopQuest_Skins",
+			"HopHopQuest_Codex",
+			"HopHopQuest_QuestDB",
+			"HopHopQuest_deDE",
+			"HopHopQuest_Guides_Orc",
+			"HopHopQuest_Guides_Horde",
+			"HopHopQuest_Guides_Alliance",
+			"HopHopQuest_frFR",
+			"HopHopQuest_Guides_deDE",
+			"HopHopQuest_Names_frFR",
+			"HopHopQuest_Looks",
+			"HopHopQuest_Skin_Sheen",
 		] {
 			addon(&root, n);
 		}
@@ -227,26 +227,26 @@ mod tests {
 		assert_eq!(
 			r.names,
 			[
-				"Polestar",
-				"Polestar_Guides",
-				"Polestar_Nav",
-				"Polestar_FreeMode",
-				"Polestar_Options",
-				"Polestar_Skins",
-				"Polestar_Guides_Alliance",
-				"Polestar_Guides_Horde",
-				"Polestar_QuestDB",
-				"Polestar_Codex",
-				"Polestar_deDE",
-				"Polestar_frFR"
+				"HopHopQuest",
+				"HopHopQuest_Guides",
+				"HopHopQuest_Nav",
+				"HopHopQuest_FreeMode",
+				"HopHopQuest_Options",
+				"HopHopQuest_Skins",
+				"HopHopQuest_Guides_Alliance",
+				"HopHopQuest_Guides_Horde",
+				"HopHopQuest_QuestDB",
+				"HopHopQuest_Codex",
+				"HopHopQuest_deDE",
+				"HopHopQuest_frFR"
 			]
 		);
-		assert!(r.skipped.contains(&"Polestar_ItemDB".to_string()));
-		assert!(!r.skipped.contains(&"Polestar_Codex".to_string()));
+		assert!(r.skipped.contains(&"HopHopQuest_ItemDB".to_string()));
+		assert!(!r.skipped.contains(&"HopHopQuest_Codex".to_string()));
 		// The folders the language folders replaced never ship; the release names them.
-		assert_eq!(retired_addons(&root), ["Polestar_Guides_deDE", "Polestar_Names_frFR"]);
+		assert_eq!(retired_addons(&root), ["HopHopQuest_Guides_deDE", "HopHopQuest_Names_frFR"]);
 		// Nor do the ones 0.4.3 folded into others (#3507): a race part, the looks, a skin.
-		assert_eq!(folded_addons(&root), ["Polestar_Looks", "Polestar_Skin_Sheen", "Polestar_Guides_Orc"]);
+		assert_eq!(folded_addons(&root), ["HopHopQuest_Looks", "HopHopQuest_Skin_Sheen", "HopHopQuest_Guides_Orc"]);
 	}
 
 	// Our skins' and Freedoom Arcade's folders ship when they are there (both are committed), after the settings
@@ -254,7 +254,7 @@ mod tests {
 	#[test]
 	fn the_skins_and_arcade_folders_ship_after_the_settings_when_they_are_there() {
 		let root = tmp("arcade");
-		for n in ["Polestar", "Polestar_Nav_EK"] {
+		for n in ["HopHopQuest", "HopHopQuest_Nav_EK"] {
 			addon(&root, n);
 		}
 		let names = release_addons(&root).unwrap().names;
@@ -263,9 +263,9 @@ mod tests {
 		addon(&root, SKINS);
 		let names = release_addons(&root).unwrap().names;
 		let at = |n: &str| names.iter().position(|x| x == n).unwrap();
-		assert_eq!(at(SKINS), at("Polestar_Options") + 1);
+		assert_eq!(at(SKINS), at("HopHopQuest_Options") + 1);
 		assert_eq!(at(ARCADE), at(SKINS) + 1);
-		assert!(at(ARCADE) < at("Polestar_Nav_EK"));
+		assert!(at(ARCADE) < at("HopHopQuest_Nav_EK"));
 	}
 
 	#[test]
@@ -277,7 +277,7 @@ mod tests {
 		assert!(codex_refusal(&dir).unwrap().starts_with("Meta.lua is missing"));
 		std::fs::write(dir.join("Meta.lua"), "C.Register(\"meta\", {\n\tlocalExtras = false,\n\tsources = {\n\t\t{\n\t\t\tname = \"pfQuest\",\n\t\t},\n\t},\n})\n").unwrap();
 		assert!(codex_refusal(&dir).unwrap().starts_with("LICENSE-DATA.txt is missing"));
-		std::fs::write(dir.join("LICENSE-DATA.txt"), "Polestar Codex: third-party notices\n").unwrap();
+		std::fs::write(dir.join("LICENSE-DATA.txt"), "HopHopQuest Codex: third-party notices\n").unwrap();
 		assert_eq!(codex_refusal(&dir), None);
 		std::fs::write(dir.join("Meta.lua"), "C.Register(\"meta\", {\n\tlocalExtras = true,\n})\n").unwrap();
 		assert!(codex_refusal(&dir).unwrap().starts_with("it is a --local-extras build"));
@@ -293,36 +293,36 @@ mod tests {
 		let root = tmp("codex-flbis");
 		let dir = root.join(CODEX);
 		addon(&root, CODEX);
-		std::fs::write(dir.join("LICENSE-DATA.txt"), "Polestar Codex: third-party notices\n").unwrap();
+		std::fs::write(dir.join("LICENSE-DATA.txt"), "HopHopQuest Codex: third-party notices\n").unwrap();
 		let flbis = "C.Register(\"meta\", {\n\tlocalExtras = false,\n\tsources = {\n\t\t{\n\t\t\tlicence = \"MIT\",\n\t\t\tname = \"ForeverLevelingBiS\",\n\t\t\tversion = \"v0.12.0-beta\",\n\t\t},\n\t},\n})\n";
 		std::fs::write(dir.join("Meta.lua"), flbis).unwrap();
 		assert_eq!(codex_refusal(&dir).unwrap(), "its sources include ForeverLevelingBiS, which the Codex no longer ships; rebuild it with `forge data codex`");
 		// Named only in its notices.
 		std::fs::write(dir.join("Meta.lua"), "C.Register(\"meta\", {\n\tlocalExtras = false,\n})\n").unwrap();
-		std::fs::write(dir.join("LICENSE-DATA.txt"), "Polestar Codex: third-party notices\n\nForeverLevelingBiS\n------------------\nVersion: v0.12.0-beta\nLicence: MIT\n").unwrap();
+		std::fs::write(dir.join("LICENSE-DATA.txt"), "HopHopQuest Codex: third-party notices\n\nForeverLevelingBiS\n------------------\nVersion: v0.12.0-beta\nLicence: MIT\n").unwrap();
 		assert!(codex_refusal(&dir).unwrap().starts_with("its sources include ForeverLevelingBiS"));
 	}
 
 	#[test]
 	fn a_data_addon_ships_only_with_its_notice() {
 		let root = tmp("notice");
-		addon(&root, "Polestar_QuestDB");
-		let names = vec!["Polestar".to_string(), "Polestar_QuestDB".to_string()];
-		assert_eq!(notice_refusal(&root, &names).unwrap(), "Polestar_QuestDB has no LICENSE-DATA.txt (rebuild it with `forge data questdb`)");
-		std::fs::write(root.join("Polestar_QuestDB").join("LICENSE-DATA.txt"), "Polestar quest database: third-party notices\n").unwrap();
+		addon(&root, "HopHopQuest_QuestDB");
+		let names = vec!["HopHopQuest".to_string(), "HopHopQuest_QuestDB".to_string()];
+		assert_eq!(notice_refusal(&root, &names).unwrap(), "HopHopQuest_QuestDB has no LICENSE-DATA.txt (rebuild it with `forge data questdb`)");
+		std::fs::write(root.join("HopHopQuest_QuestDB").join("LICENSE-DATA.txt"), "HopHopQuest quest database: third-party notices\n").unwrap();
 		assert_eq!(notice_refusal(&root, &names), None);
 	}
 
 	#[test]
 	fn a_guide_part_ships_only_with_its_notice() {
 		let root = tmp("guide-notice");
-		for n in ["Polestar_Guides", "Polestar_Guides_Horde"] {
+		for n in ["HopHopQuest_Guides", "HopHopQuest_Guides_Horde"] {
 			addon(&root, n);
 		}
-		std::fs::write(root.join("Polestar_Guides").join("LICENSE-DATA.txt"), "notices\n").unwrap();
-		let names = vec!["Polestar_Guides".to_string(), "Polestar_Guides_Horde".to_string()];
-		assert_eq!(guide_notice_refusal(&root, &names).unwrap(), "Polestar_Guides_Horde has no LICENSE-DATA.txt (rebuild it with `forge guide compile`)");
-		std::fs::write(root.join("Polestar_Guides_Horde").join("LICENSE-DATA.txt"), "notices\n").unwrap();
+		std::fs::write(root.join("HopHopQuest_Guides").join("LICENSE-DATA.txt"), "notices\n").unwrap();
+		let names = vec!["HopHopQuest_Guides".to_string(), "HopHopQuest_Guides_Horde".to_string()];
+		assert_eq!(guide_notice_refusal(&root, &names).unwrap(), "HopHopQuest_Guides_Horde has no LICENSE-DATA.txt (rebuild it with `forge guide compile`)");
+		std::fs::write(root.join("HopHopQuest_Guides_Horde").join("LICENSE-DATA.txt"), "notices\n").unwrap();
 		assert_eq!(guide_notice_refusal(&root, &names), None);
 	}
 
@@ -336,7 +336,7 @@ mod tests {
 		// #999: 0.3.3 shipped a Codex from the 2026-11-02 data; the Rath'mael prerequisite came later.
 		std::fs::write(dir.join("Meta.lua"), "C.Register(\"meta\", {\n\tbuiltAt = \"2026-11-02T16:05:25.128Z\",\n})\n").unwrap();
 		let w = codex_data_warning(&dir, &data).unwrap();
-		assert!(w.starts_with("Polestar_Codex was built from the reference data of 2026-11-02T16:05:25.128Z,"), "{w}");
+		assert!(w.starts_with("HopHopQuest_Codex was built from the reference data of 2026-11-02T16:05:25.128Z,"), "{w}");
 		assert!(w.contains("is from 2026-11-05T23:10:00.000Z") && w.contains("`forge data codex`"), "{w}");
 		std::fs::write(dir.join("Meta.lua"), "C.Register(\"meta\", {\n\tbuiltAt = \"2026-11-05T23:10:00.000Z\",\n})\n").unwrap();
 		assert_eq!(codex_data_warning(&dir, &data), None);

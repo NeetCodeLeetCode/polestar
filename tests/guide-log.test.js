@@ -1,5 +1,5 @@
 'use strict';
-// The change logs of the routing report (addon/Polestar/Core/GuideLog.lua, Core/Course/Stats.lua, Course.Note's lazy
+// The change logs of the routing report (addon/HopHopQuest/Core/GuideLog.lua, Core/Course/Stats.lua, Course.Note's lazy
 // numbers) and the report sections that read them (UI/RoutingReportGuides.lua, RoutingReportLive.lua,
 // RoutingReportCost.lua). Real Core on the world stub; the report on the UI stub.
 
@@ -10,21 +10,21 @@ const { runAddon } = require('./helpers/lua');
 function core(script) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `stub.login()
-local GL, C = Polestar.GuideLog, Polestar.Course
+local GL, C = HopHopQuest.GuideLog, HopHopQuest.Course
 ${script}`,
 	}).emitted;
 }
 
 const STACKS = `
 local function stack(...) return table.concat({ ... }, "\\n") end
-local TAB = "Interface/AddOns/Polestar/UI/GuideFrameTabs.lua:46: in function <Interface/AddOns/Polestar/UI/GuideFrameTabs.lua:44>"
-local SEL = "Interface/AddOns/Polestar/Core/Engine.lua:11940: in function \`SelectTab'"
-local FIRE = "Interface/AddOns/Polestar/Core/Init.lua:760: in function \`Fire'"
-local EVT = "Interface/AddOns/Polestar/Core/Init.lua:812: in function \`dispatch'"
-local CMD = "Interface/AddOns/Polestar/Core/Commands.lua:255: in function \`Run'"
-local EVAL = "Interface/AddOns/Polestar/Core/Engine.lua:11621: in function \`evaluate'"
+local TAB = "Interface/AddOns/HopHopQuest/UI/GuideFrameTabs.lua:46: in function <Interface/AddOns/HopHopQuest/UI/GuideFrameTabs.lua:44>"
+local SEL = "Interface/AddOns/HopHopQuest/Core/Engine.lua:11940: in function \`SelectTab'"
+local FIRE = "Interface/AddOns/HopHopQuest/Core/Init.lua:760: in function \`Fire'"
+local EVT = "Interface/AddOns/HopHopQuest/Core/Init.lua:812: in function \`dispatch'"
+local CMD = "Interface/AddOns/HopHopQuest/Core/Commands.lua:255: in function \`Run'"
+local EVAL = "Interface/AddOns/HopHopQuest/Core/Engine.lua:11621: in function \`evaluate'"
 `;
 
 test('who caused a change: a click on a window, a command, or the addon on its own', () => {
@@ -42,17 +42,17 @@ test('who caused a change: a click on a window, a command, or the addon on its o
 	assert.deepEqual(out.none, ['auto', false]);
 });
 
-// A slash command's outermost Polestar frame is the dispatcher (Core/Init.lua), which the stack rule reads as the addon's
+// A slash command's outermost HopHopQuest frame is the dispatcher (Core/Init.lua), which the stack rule reads as the addon's
 // own: the command says it is the player's hand itself (GuideLog.As), and the mark ends with the command, even an error.
 test('a typed slash command reads as the player\'s own change, and only while it runs', () => {
 	const [out] = core(`${STACKS}
-		local RUN = "Interface/AddOns/Polestar/Core/Init.lua:1665: in function \`RunCommand'"
+		local RUN = "Interface/AddOns/HopHopQuest/Core/Init.lua:1665: in function \`RunCommand'"
 		debugstack = function() return stack(FIRE, SEL, RUN) end
-		Polestar.RegisterCommand("zzmove", function() Polestar.Fire("STEP_CHANGED", 7) end, "", true)
-		Polestar.RegisterCommand("zzfail", function() error("boom") end, "", true)
-		Polestar.RunCommand("zzmove")
-		pcall(Polestar.RunCommand, "zzfail")
-		Polestar.Fire("STEP_CHANGED", 8)
+		HopHopQuest.RegisterCommand("zzmove", function() HopHopQuest.Fire("STEP_CHANGED", 7) end, "", true)
+		HopHopQuest.RegisterCommand("zzfail", function() error("boom") end, "", true)
+		HopHopQuest.RunCommand("zzmove")
+		pcall(HopHopQuest.RunCommand, "zzfail")
+		HopHopQuest.Fire("STEP_CHANGED", 8)
 		local s = GL.StepEntries()
 		emit({ who = { s[1] and s[1].who, s[2] and s[2].who }, now = GL.Who().who })`);
 	assert.deepEqual(out.who, ['command', 'auto'], 'the command is the player\'s, the next change is not');
@@ -62,13 +62,13 @@ test('a typed slash command reads as the player\'s own change, and only while it
 test('a guide change and a step change are logged with who, where and why; a repeat folds', () => {
 	const [out] = core(`${STACKS}
 		debugstack = function() return stack(FIRE, SEL, TAB) end
-		Polestar.Fire("GUIDE_CHANGED", "forever/horde/01-durotar")
+		HopHopQuest.Fire("GUIDE_CHANGED", "forever/horde/01-durotar")
 		GL.Because("the guide ended and the next one opened by itself")
 		debugstack = function() return stack(FIRE, EVAL, EVT) end
-		Polestar.Fire("GUIDE_CHANGED", "forever/horde/02-barrens")
-		Polestar.Fire("GUIDE_CHANGED", "forever/horde/02-barrens")
-		Polestar.Fire("GUIDE_CHANGED", "forever/horde/02-barrens")
-		Polestar.Fire("STEP_CHANGED", 7)
+		HopHopQuest.Fire("GUIDE_CHANGED", "forever/horde/02-barrens")
+		HopHopQuest.Fire("GUIDE_CHANGED", "forever/horde/02-barrens")
+		HopHopQuest.Fire("GUIDE_CHANGED", "forever/horde/02-barrens")
+		HopHopQuest.Fire("STEP_CHANGED", 7)
 		local g, s = GL.Entries(), GL.StepEntries()
 		emit({ g = g, s = s, recent = GL.Recent() ~= nil, text = GL.Describe(g[2]) })`);
 	assert.equal(out.g[2].n, 2, 'the same change again folds into one entry');
@@ -91,15 +91,15 @@ test('a step change takes the caller\'s reason, and a planner moving the view sa
 	const [out] = core(`${STACKS}
 		debugstack = function() return stack(FIRE, EVAL, EVT) end
 		GL.Because("Reset everything: the guide was placed again")
-		Polestar.Fire("STEP_CHANGED", 3)
+		HopHopQuest.Fire("STEP_CHANGED", 3)
 		-- A planner's move of the view (Own.move) names the planner and its reason for the change that follows.
 		C.Move("reorder", "view", 4, "showing the step that walks least", function() return true end)
-		Polestar.Fire("STEP_CHANGED", 4)
-		Polestar.Fire("STEP_CHANGED", 5)
+		HopHopQuest.Fire("STEP_CHANGED", 4)
+		HopHopQuest.Fire("STEP_CHANGED", 5)
 		-- A guide change takes the reason first: the step change after it has none to repeat.
 		GL.Because("Start guide: the pick for this character")
-		Polestar.Fire("GUIDE_CHANGED", "forever/horde/01-durotar")
-		Polestar.Fire("STEP_CHANGED", 1)
+		HopHopQuest.Fire("GUIDE_CHANGED", "forever/horde/01-durotar")
+		HopHopQuest.Fire("STEP_CHANGED", 1)
 		local s, g = GL.StepEntries(), GL.Entries()
 		emit({ why = { s[1].why or false, s[2].why or false, s[3].why or false, s[4].why or false }, guide = g[1].why })`);
 	assert.deepEqual(out.why, [
@@ -115,15 +115,15 @@ test('with the routing report switch off nothing is logged and no stack is read'
 	const [out] = core(`${STACKS}
 		local reads = 0
 		debugstack = function() reads = reads + 1 return "" end
-		Polestar.Set("fork.routingReport", false)
-		Polestar.Fire("GUIDE_CHANGED", "a")
-		Polestar.Fire("STEP_CHANGED", 2)
+		HopHopQuest.Set("fork.routingReport", false)
+		HopHopQuest.Fire("GUIDE_CHANGED", "a")
+		HopHopQuest.Fire("STEP_CHANGED", 2)
 		emit({ n = #GL.Entries(), steps = #GL.StepEntries(), reads = reads })`);
 	assert.deepEqual(out, { n: 0, steps: 0, reads: 0 });
 });
 
 test('the log keeps its last 40 changes', () => {
-	const [out] = core(`for i = 1, 60 do Polestar.Fire("GUIDE_CHANGED", "g" .. i) end
+	const [out] = core(`for i = 1, 60 do HopHopQuest.Fire("GUIDE_CHANGED", "g" .. i) end
 		local e = GL.Entries()
 		emit({ n = #e, first = e[1].to, last = e[#e].to })`);
 	assert.deepEqual(out, { n: 40, first: 'g21', last: 'g60' });
@@ -153,7 +153,7 @@ test('the planner cost rows count runs and time, with plain counts beside them',
 		S.Count("kept answer") S.Count("kept answer", 4)
 		local rows = S.Rows()
 		local before = #rows
-		Polestar.Set("fork.routingReport", false)
+		HopHopQuest.Set("fork.routingReport", false)
 		local t0 = S.Begin()
 		S.End("reorder poll", t0) S.Count("kept answer")
 		local after = S.Rows()
@@ -178,16 +178,16 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 function report(script) {
 	const [out] = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
+		addons: [{ name: 'HopHopQuest', files: FILES }],
 		script: `uistub.install()
 stub.login()
-local RR = Polestar.UI.RoutingReport
+local RR = HopHopQuest.UI.RoutingReport
 local state = {
 	reorder = { on = false, olderOn = false, live = 3, take = 20, switch = 30, release = 5 },
 	aim = { on = false, limit = 15, trigger = 3, release = 1.5, margin = 1.3, free = 3 },
 	arrowFrom = "guide",
 }
-Polestar.Engine.RoutingState = function() return state end
+HopHopQuest.Engine.RoutingState = function() return state end
 ${script}
 emit({ lines = RR.Lines() })`,
 	}).emitted;
@@ -197,9 +197,9 @@ emit({ lines = RR.Lines() })`,
 test('the report says who moved the guide and the steps, and where from', () => {
 	const lines = report(`${STACKS}
 		debugstack = function() return stack(FIRE, SEL, TAB) end
-		Polestar.Fire("GUIDE_CHANGED", "lookup/pickup/ruins-of-lordaeron")
+		HopHopQuest.Fire("GUIDE_CHANGED", "lookup/pickup/ruins-of-lordaeron")
 		debugstack = function() return stack(FIRE, EVAL, EVT) end
-		Polestar.Fire("STEP_CHANGED", 134)`);
+		HopHopQuest.Fire("STEP_CHANGED", 134)`);
 	const text = lines.join('\n');
 	assert.ok(text.includes('Who moved things: guide changes: 1 by you (a click) · step changes: 1 by the addon on its own'), text);
 	const g = lines.find((l) => l.includes('from no guide to lookup/pickup/ruins-of-lordaeron'));
@@ -210,12 +210,12 @@ test('the report says who moved the guide and the steps, and where from', () => 
 
 test('a step change in the report says guide step, and why when the caller gave a reason', () => {
 	const lines = report(`${STACKS}
-		local GL = Polestar.GuideLog
+		local GL = HopHopQuest.GuideLog
 		debugstack = function() return stack(FIRE, SEL, TAB) end
 		GL.Because("Reset everything: the guide was placed again")
-		Polestar.Fire("STEP_CHANGED", 3)
+		HopHopQuest.Fire("STEP_CHANGED", 3)
 		debugstack = function() return stack(FIRE, EVAL, EVT) end
-		Polestar.Fire("STEP_CHANGED", 4)`);
+		HopHopQuest.Fire("STEP_CHANGED", 4)`);
 	const first = lines.find((l) => l.includes('guide step 3') && l.includes('you (a click)'));
 	assert.ok(first && first.includes('no guide to guide step 3') === false && first.includes('because Reset everything: the guide was placed again'), first);
 	const second = lines.find((l) => l.includes('guide step 3 to guide step 4'));
@@ -237,7 +237,7 @@ test('the Live order section says the switch is off, and what the last solve cho
 });
 
 test('the Planner cost row says when its longest run came, so a hitch at login reads apart from one in play', () => {
-	const lines = report(`local S = Polestar.Course.Stats
+	const lines = report(`local S = HopHopQuest.Course.Stats
 		local clock = 0
 		debugprofilestop = function() return clock end
 		local t0 = S.Begin() clock = clock + 48 S.End("While-here poll", t0)
@@ -248,14 +248,14 @@ test('the Planner cost row says when its longest run came, so a hitch at login r
 });
 
 test('the report has a Planner cost section that Clear routing report empties', () => {
-	const lines = report(`local S = Polestar.Course.Stats
+	const lines = report(`local S = HopHopQuest.Course.Stats
 		local t0 = S.Begin() S.End("reorder poll", t0)
 		S.Count("live answer kept from the last solve", 2)`);
 	const i = lines.indexOf('Planner cost (ms; a slow run is over 4 ms):');
 	assert.ok(i > 0, lines.join('\n'));
 	assert.match(lines[i + 1], /^  live answer kept from the last solve: 2 times$/);
 	assert.match(lines[i + 2], /^  reorder poll: 1 run, \d+\.\d\d ms each, longest \d+\.\d\d ms( \(just now\))?, 0 slow$/);
-	const after = report(`local S = Polestar.Course.Stats
+	const after = report(`local S = HopHopQuest.Course.Stats
 		local t0 = S.Begin() S.End("reorder poll", t0)
 		RR.Clear()
 		RR.Clear = nil`);

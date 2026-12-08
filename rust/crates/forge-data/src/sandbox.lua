@@ -46,7 +46,7 @@ local function __split(src)
   if group > 0 then out[#out + 1] = "} for k, v in pairs(g) do t[k] = v end end)(__t);" end
   return table.concat(out, "\n")
 end
-function __polestar_loaddata(path, ...)
+function __hophopquest_loaddata(path, ...)
   local f, err = __rawopen(path, "rb")
   if not f then return false, err end
   local src = f:read("*a")

@@ -2,7 +2,7 @@
 # Nightly backup of the ingest database, run on the Docker host from the deploying user's
 # crontab (README.md, "Backups"):
 #
-#   45 3 * * * $HOME/polestar-ingest/services/ingest/backup.sh >> $HOME/backups/polestar/backup.log 2>&1
+#   45 3 * * * $HOME/hophopquest-ingest/services/ingest/backup.sh >> $HOME/backups/hophopquest/backup.log 2>&1
 #
 # The server makes a consistent online copy, scrubbed of the day's network salt and compacted,
 # gzipped and mode 600, into its /backup mount (the host folder INGEST_BACKUP_MOUNT, which the
@@ -14,8 +14,8 @@
 #
 #   INGEST_BACKUP_MOUNT      required: the host folder compose mounts at /backup
 #   BACKUP_PASSPHRASE_FILE   required: encrypt with this passphrase
-#   BACKUP_DIR               default $HOME/backups/polestar
-#   BACKUP_REMOTE            optional: rclone destination, e.g. remote:bucket/polestar-ingest
+#   BACKUP_DIR               default $HOME/backups/hophopquest
+#   BACKUP_REMOTE            optional: rclone destination, e.g. remote:bucket/hophopquest-ingest
 #   BACKUP_MIN_FREE_MB       default 1024: free space both folders keep beyond a backup
 #
 # Any failing step exits non-zero, so the log shows it.
@@ -25,7 +25,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 env_file="$here/.env"
 setting() { { grep -E "^$1=" "$env_file" 2>/dev/null || true; } | tail -n 1 | cut -d= -f2-; }
 dir="$(setting BACKUP_DIR)"
-dir="${dir:-$HOME/backups/polestar}"
+dir="${dir:-$HOME/backups/hophopquest}"
 passphrase_file="$(setting BACKUP_PASSPHRASE_FILE)"
 remote="$(setting BACKUP_REMOTE)"
 mount="$(setting INGEST_BACKUP_MOUNT)"
@@ -56,8 +56,8 @@ if [ "$(free_mb "$mount")" -lt "$min_free_mb" ]; then
 	exit 1
 fi
 # The server refuses too when its folder lacks room for two copies of the database.
-docker exec polestar-ingest /polestar-ingest backup "/backup/$name"
-fetch() { docker cp "polestar-ingest:/backup/$name" - | tar -xO; }
+docker exec hophopquest-ingest /hophopquest-ingest backup "/backup/$name"
+fetch() { docker cp "hophopquest-ingest:/backup/$name" - | tar -xO; }
 size=$(fetch | wc -c)
 if [ "$size" -lt 200 ]; then
 	echo "backup too small ($size bytes)" >&2

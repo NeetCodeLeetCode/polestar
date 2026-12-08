@@ -1,33 +1,33 @@
--- Vellum: a parchment skin for Polestar through its Skin API
--- (docs/skins in the Polestar repository). The guide window as a page
+-- Vellum: a parchment skin for HopHopQuest through its Skin API
+-- (docs/skins in the HopHopQuest repository). The guide window as a page
 -- of the quest log: mottled paper, dark umber ink, a sealing-wax red for the
 -- one accent, every quest and name in a dark ink of its own colour, the game's
 -- own font. Windows are framed by a brown rule with a gilt line just inside
 -- it; menus, buttons and fields are paper too, a shade lighter or darker.
 --
--- What this example shows, beyond Moonlit (addon/Polestar_Skin_Example):
---   * a LIGHT skin: a base-"polestar" skin can give every token, grounds,
---     text ladder and the sixteen subject colours alike, and Polestar's
+-- What this example shows, beyond Moonlit (addon/HopHopQuest_Skin_Example):
+--   * a LIGHT skin: a base-"hophopquest" skin can give every token, grounds,
+--     text ladder and the sixteen subject colours alike, and HopHopQuest's
 --     legibility rule (7:1 primary, 4.5:1 the rest) still holds it;
 --   * a texture of its own (Media/paper.tga, tinted at paint time so the
 --     player's own ground colour and opacity still apply);
 --   * painters for most kinds of frame, each keeping its pieces in
 --     kit.store(frame) so a switch to another skin leaves nothing behind;
---   * a layout preset (where this Polestar offers one): the settings that
+--   * a layout preset (where this HopHopQuest offers one): the settings that
 --     make the paper read as paper, offered to the player, never applied
 --     behind their back.
--- Nothing here touches Polestar's own files.
+-- Nothing here touches HopHopQuest's own files.
 
-local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/Vellum/ (#3507)
+local ADDON = "HopHopQuest" -- one of HopHopQuest's own skins: HopHopQuest_Skins/Skins/Vellum/ (#3507)
 
-local Theme = Polestar and Polestar.Theme
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
 
 -- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
 -- loading the folder builds none of its ten skins.
 Theme.SkinBuilder("vellum", function()
 
-local MEDIA = "Interface\\AddOns\\Polestar_Skins\\Skins\\Vellum\\Media\\"
+local MEDIA = "Interface\\AddOns\\HopHopQuest_Skins\\Skins\\Vellum\\Media\\"
 
 local function check(what, ok, message)
 	if not ok then
@@ -40,7 +40,7 @@ end
 ---------------------------------------------------------------------------
 -- The palette. Paper grounds (the controls a shade darker, menus a shade
 -- lighter, the band at the top a toned strip), an ink ladder, inks for the
--- subjects. Every pair below reads at Polestar's floors as given, so the
+-- subjects. Every pair below reads at HopHopQuest's floors as given, so the
 -- registration answers true with no correction; the muted ink, the wax and
 -- the warning ink are deep enough for 4.5:1 on the sidebar's grained paper,
 -- the darkest ground they sit on.
@@ -59,7 +59,7 @@ local TOKENS = {
 	border = "#5a3d22bf", divider = "#5a3d2273", separator = "#5a3d2273", rowLine = "#5a3d2259",
 	hover = INK .. "14", selected = INK .. "24", progress = INK .. "1f", track = INK .. "2e", toggle = INK .. "38",
 	box = INK .. "66", thumb = INK .. "4d", swatch = INK .. "4d", chip = INK .. "14", watermark = INK .. "0d", mover = INK .. "14",
-	-- The subjects as inks: the same hues Polestar gives them, deep enough to
+	-- The subjects as inks: the same hues HopHopQuest gives them, deep enough to
 	-- read on the darkest paper.
 	success = "#1f5a2e", warning = "#5f3b00", danger = "#962222", quest = "#654200", npc = "#1c477c", item = "#553484",
 	place = "#7e3c12", object = "#524026", level = "#1e1a16", skill = "#2f5a12", spell = "#105a64", faction = "#7e2c58",
@@ -74,7 +74,7 @@ local GILT = { 0.66, 0.47, 0.16 }
 -- Paint helpers. Everything a painter makes lives in kit.store(frame).
 ---------------------------------------------------------------------------
 
--- The paper grain over a frame's ground: Polestar's flat fill goes clear and
+-- The paper grain over a frame's ground: HopHopQuest's flat fill goes clear and
 -- the grain carries the colour, so the mottling is the ground itself. The
 -- grain's values average GRAIN (Media/paper.tga: 214-245 of 255), so the
 -- colour is lifted by it: the paper averages the palette's ground, the
@@ -130,7 +130,7 @@ local function ground(frame, token)
 end
 
 local PAINT = {
-	-- Every window, the guide window included: Polestar's own painter lays
+	-- Every window, the guide window included: HopHopQuest's own painter lays
 	-- the ground, the window border (the player's setting) and the drop
 	-- shadow; the paper goes over the ground and the gilt line inside the
 	-- rule. A heads-up card (drawn as the guide window, psGuide, and docked
@@ -169,7 +169,7 @@ local PAINT = {
 		local r, g, b = Theme.Color("shade")
 		kit.fill(frame):SetVertexColor(r, g, b, 0.08)
 	end,
-	-- Fields: a lighter sheet under Polestar's own rule (the accent while
+	-- Fields: a lighter sheet under HopHopQuest's own rule (the accent while
 	-- the field has the cursor).
 	editbox = function(frame, base, kit)
 		base(frame)
@@ -178,7 +178,7 @@ local PAINT = {
 	-- Check boxes as printed on the page: a box ruled in ink on the paper,
 	-- not a grey square; its inside left clear, as the box's ground lies
 	-- over the tick (the sealing-wax accent) and would pale it. The
-	-- transparent window's boxes over the world keep Polestar's own.
+	-- transparent window's boxes over the world keep HopHopQuest's own.
 	checkbox = function(frame, base, kit)
 		base(frame)
 		local box = frame.psSkin and frame.psSkin.box
@@ -191,7 +191,7 @@ local PAINT = {
 
 ---------------------------------------------------------------------------
 -- The layout that reads as paper, offered to the player on the Theme page
--- where this Polestar supports presets (capability "preset"); an older one
+-- where this HopHopQuest supports presets (capability "preset"); an older one
 -- loads the skin without it.
 ---------------------------------------------------------------------------
 
@@ -203,7 +203,7 @@ local PRESET = {
 	-- Should the player go transparent anyway: dark ink wants a light shade
 	-- behind each line and a shadow, not a black outline.
 	["ui.backing"] = "soft", ["guideWindow.outline"] = "shadow",
-	-- The arrow's words over the world (Polestar draws them in the paper's
+	-- The arrow's words over the world (HopHopQuest draws them in the paper's
 	-- colour on a light skin) on a dark plate; the dart a brighter
 	-- sealing-wax red than the ink's, to hold over the world.
 	["nav.arrowBacking"] = true, ["nav.arrowBackingAlpha"] = 0.55,
@@ -215,9 +215,9 @@ check("skin vellum", Theme.RegisterSkin("vellum", {
 	api = 2,
 	name = "Vellum",
 	addon = ADDON,
-	author = "Polestar",
+	author = "HopHopQuest",
 	desc = "A page of the quest log: dark ink on mottled parchment, a sealing-wax accent, the game's own font.",
-	base = "polestar",
+	base = "hophopquest",
 	tokens = TOKENS,
 	font = "game",
 	-- Dark ink needs no shadow.

@@ -1,4 +1,4 @@
-//! The report's Settings section (addon/Polestar/UI/Report.lua, settingsSection): the settings the player changed
+//! The report's Settings section (addon/HopHopQuest/UI/Report.lua, settingsSection): the settings the player changed
 //! from their defaults in the profile in use, so a report tells a setting they turned from a bug of ours. "all
 //! defaults" when nothing changed; each setting by its key, ranked, the looks in one line; past R.SETTINGS_MAX
 //! characters "+N more #hash" and the packed line that unfolds to every one; never a character's name or realm;
@@ -12,15 +12,15 @@ const FILES: [&str; 4] = ["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "
 // Defaults of modules these files leave out, as those modules register them (Nav/Walk.lua, Nav/Travel.lua,
 // QoL/QoL.lua).
 const MORE_DEFAULTS: &str = r#"
-Polestar.RegisterDefaults("nav", { routeStyle = "balanced", travel = true })
-Polestar.RegisterDefaults("qol", { sellJunk = true, stepGossip = true, markMob = "8" })
+HopHopQuest.RegisterDefaults("nav", { routeStyle = "balanced", travel = true })
+HopHopQuest.RegisterDefaults("qol", { sellJunk = true, stepGossip = true, markMob = "8" })
 "#;
 
 const HELPERS: &str = r#"
-local UI, R, P = Polestar.UI, Polestar.UI.Report, Polestar.Profiles
+local UI, R, P = HopHopQuest.UI, HopHopQuest.UI.Report, HopHopQuest.Profiles
 -- A setting straight into the profile in use, as the SavedVariables hold it.
 local function set(path, v)
-	local node = Polestar.DB().settings
+	local node = HopHopQuest.DB().settings
 	local keys = {}
 	for k in path:gmatch("[^.]+") do keys[#keys + 1] = k end
 	for i = 1, #keys - 1 do
@@ -58,9 +58,9 @@ local function changeAll()
 			end
 		end
 	end
-	local s = Polestar.DB().settings
+	local s = HopHopQuest.DB().settings
 	for _, sec in ipairs({ "behavior", "update", "ui", "guideWindow", "toasts", "trackers", "movers", "routePlan", "gear", "gamepad", "nav", "qol" }) do
-		local def = Polestar.GetDefault(sec)
+		local def = HopHopQuest.GetDefault(sec)
 		if type(def) == "table" then
 			s[sec] = s[sec] or {}
 			turn(def, s[sec], 1)
@@ -74,7 +74,7 @@ local function unfold(line)
 	local raw = C_EncodingUtil.DecompressString(C_EncodingUtil.DecodeBase64(body), Enum.CompressionMethod.Zlib)
 	local out = {}
 	for l in (raw .. "\n"):gmatch("([^\n]*)\n") do out[#out + 1] = l end
-	return { sum = sum, check = Polestar.Import.Adler32(raw), settings = out }
+	return { sum = sum, check = HopHopQuest.Import.Adler32(raw), settings = out }
 end
 "#;
 
@@ -82,7 +82,7 @@ fn run_in(before: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua", "stub_encoding.lua"],
 		before: before.into(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!("uistub.install()\nstub.login()\n{MORE_DEFAULTS}\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
@@ -183,7 +183,7 @@ end
 local all = {}
 for _, e in ipairs(listed) do all[#all + 1] = e end
 for _, e in ipairs(packed.settings) do all[#all + 1] = e end
-emit({ n = n, max = R.SETTINGS_MAX, section = s, packed = packed, hashOfAll = Polestar.Import.Adler32(table.concat(all, "\n")) })"#);
+emit({ n = n, max = R.SETTINGS_MAX, section = s, packed = packed, hashOfAll = HopHopQuest.Import.Adler32(table.concat(all, "\n")) })"#);
 	let o = &out[0];
 	let n = o["n"].as_u64().unwrap() as usize;
 	assert!(n > 200, "every setting these files register turned: {n}");
@@ -289,7 +289,7 @@ emit(section(R.Details()).lines)"#);
 	assert_eq!(
 		strs(&out[0]),
 		["Settings: profile Default (account) \u{b7} 4 changed", "behavior.closeSkipped=off behavior.trainReminder=2->off behavior.whileHereTurninSeconds=20->33.33", "gear.spec.WARRIOR=auto->arms",],
-		"numbers to two places, a choice's id, a record's own key; a key no module registers (an old or a newer Polestar's) is no setting"
+		"numbers to two places, a choice's id, a record's own key; a key no module registers (an old or a newer HopHopQuest's) is no setting"
 	);
 }
 
@@ -311,7 +311,7 @@ local named = settingsLine()
 P.New("test realm farm")
 P.Switch("test realm farm")
 local realm = settingsLine()
-Polestar.DB().alts = { chars = { ["Altname-Other Realm"] = { name = "Altname", realm = "Other Realm" } } }
+HopHopQuest.DB().alts = { chars = { ["Altname-Other Realm"] = { name = "Altname", realm = "Other Realm" } } }
 P.New("Altname's")
 P.Switch("Altname's")
 local alt = settingsLine()
@@ -329,7 +329,7 @@ fn the_window_says_what_the_reports_settings_hold_until_the_report_shows_and_the
 	let out = run(r#"
 uistub.setGuide(uistub.elwynn, 3)
 UI.ShowReport()
-local F = PolestarReport
+local F = HopHopQuestReport
 local before = { note = F.SettingsNote:IsShown() and F.SettingsNote:GetText() or false, hint = F.CopyHint:IsShown() }
 F.Desc:SetText("The vermin were all by the tents.")
 stub.RunScript(F.Desc, "OnTextChanged", true)
@@ -353,27 +353,27 @@ for i = 1, 9 do
 end
 local id = "test/a-long-guide"
 uistub.guides[id] = { id = id, pack = "guides", title = word, faction = "Alliance", minLevel = 1, maxLevel = 60, steps = { { title = long, goals = goals } } }
-for i = 1, 6 do Polestar.NoteError("Interface/AddOns/Polestar/UI/" .. string.rep("Long", 12) .. i .. ".lua:1: " .. long) end
+for i = 1, 6 do HopHopQuest.NoteError("Interface/AddOns/HopHopQuest/UI/" .. string.rep("Long", 12) .. i .. ".lua:1: " .. long) end
 for i = 1, 40 do
 	local name = ("QuestAndMapHelperWithALongName%02d"):format(i)
 	stub.addons[#stub.addons + 1] = { name = name, loaded = true }
 	stub.addonMeta[name] = { Version = "v12.34.56-" .. word }
 end
 uistub.player = { level = 59, xp = 1, xpMax = 3, race = long, class = "WARRIOR", faction = word }
-Polestar.Compat.GetZoneText = function() return word, "Goldshire Inn" end
-Polestar.Guides.Pack = function() return { title = long, version = word } end
-Polestar.Guides.Packs = function() return { { title = long, version = word, status = "on" }, { title = long, status = "on" } } end
-Polestar.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
-stub.addonMeta["Polestar_" .. string.rep("Long", 10)] = { Author = "Polestar" }
-for i = 1, 4 do stub.fire("ADDON_ACTION_BLOCKED", "Polestar_" .. string.rep("Long", 10), string.rep("Protected", 8) .. i .. "()") end
+HopHopQuest.Compat.GetZoneText = function() return word, "Goldshire Inn" end
+HopHopQuest.Guides.Pack = function() return { title = long, version = word } end
+HopHopQuest.Guides.Packs = function() return { { title = long, version = word, status = "on" }, { title = long, status = "on" } } end
+HopHopQuest.Compat.GetPlayerMapPosition = function() return 1429, 51.234, 40.5 end
+stub.addonMeta["HopHopQuest_" .. string.rep("Long", 10)] = { Author = "HopHopQuest" }
+for i = 1, 4 do stub.fire("ADDON_ACTION_BLOCKED", "HopHopQuest_" .. string.rep("Long", 10), string.rep("Protected", 8) .. i .. "()") end
 local changed = changeAll()
 uistub.setGuide(id, 1)
 UI.ShowReport()
-local F = PolestarReport
+local F = HopHopQuestReport
 F.Desc:SetText(string.rep(letter, DESC))
 stub.RunScript(F.Desc, "OnTextChanged", true)
 F.Mark:Click()
-PolestarMark.Here:Click()
+HopHopQuestMark.Here:Click()
 F.Copy:Click()
 local s = section(F.details)
 local visible, packed = 0, 0

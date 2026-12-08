@@ -1,4 +1,4 @@
-//! The built Codex pack (addon/Polestar_Codex, local: `forge data codex`) end to end:
+//! The built Codex pack (addon/HopHopQuest_Codex, local: `forge data codex`) end to end:
 //! searching a mount's name finds it, it has ranked sources, the curated guide that collects it is the one
 //! Lookup opens, and the guide Lookup builds from its best source plays to the end in the real engine
 //! (tools/lib/playtest.js). Skips when the pack has not been built.
@@ -10,11 +10,11 @@ use serde_json::{json, Value};
 use std::path::PathBuf;
 
 fn pack_dir() -> PathBuf {
-	addons_dir().join("Polestar_Codex")
+	addons_dir().join("HopHopQuest_Codex")
 }
 
 fn toc() -> PathBuf {
-	pack_dir().join("Polestar_Codex.toc")
+	pack_dir().join("HopHopQuest_Codex.toc")
 }
 
 fn frames() -> PathBuf {
@@ -39,7 +39,7 @@ fn pack_lua() -> String {
 		"do
   local __files, __load = {list}, C_AddOns.LoadAddOn
   function C_AddOns.LoadAddOn(name)
-    if name ~= \"Polestar_Codex\" then return __load(name) end
+    if name ~= \"HopHopQuest_Codex\" then return __load(name) end
     if not stub.addonsLoaded[name] then
       for _, f in ipairs(__files) do dofile(f) end
       stub.addonsLoaded[name] = true
@@ -118,12 +118,12 @@ fn nums(v: &Value) -> Vec<i64> {
 
 const LOOKUP: &str = r#"
 stub.login()
-local results = Polestar.Search.Query(@QUERY@)
+local results = HopHopQuest.Search.Query(@QUERY@)
 local hit
 for _, r in ipairs(results) do
 	if r.kind == @KIND@ then hit = r; break end
 end
-local rows = hit and Polestar.Lookup.Sources(hit.kind, hit.id) or {}
+local rows = hit and HopHopQuest.Lookup.Sources(hit.kind, hit.id) or {}
 local types = {}
 for i, r in ipairs(rows) do types[i] = r.type .. (r.available and "" or ("!" .. tostring(r.why))) end
 local mounts = {}
@@ -131,11 +131,11 @@ for _, r in ipairs(results) do
 	if r.kind == "mount" then mounts[#mounts + 1] = { id = r.id, status = r.status or false, curated = r.curated or false } end
 end
 emit({ id = hit and hit.id or false, title = hit and hit.title or false, kinds = #results, types = types, mounts = mounts,
-	curated = hit and Polestar.Lookup.CuratedGuide(hit.kind, hit.id) or false })
+	curated = hit and HopHopQuest.Lookup.CuratedGuide(hit.kind, hit.id) or false })
 local best
 for i, r in ipairs(rows) do if r.available and r.guideable then best = i; break end end
-local gid, why = Polestar.Lookup.Guide(hit.kind, hit.id, best or 1)
-local g = gid and Polestar.Guides.Get(gid)
+local gid, why = HopHopQuest.Lookup.Guide(hit.kind, hit.id, best or 1)
+local g = gid and HopHopQuest.Guides.Get(gid)
 emit({ id = gid or false, why = why or false, steps = g and #g.steps or 0 })
 stub.advance(0.6)
 @SIMULATE@"#;
@@ -145,8 +145,8 @@ fn look_up(query: &str, kind_of: &str, race: &str, faction: &str, cls: &str, lev
 	let mut out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before(&lv(race), &lv(cls), &lv(faction), level, at),
-		// The pack and the player's faction's part (Polestar loads it on demand in game).
-		addons: vec!["Polestar".into(), "Polestar_Guides".into(), Addon::name(&format!("Polestar_Guides_{faction}"))],
+		// The pack and the player's faction's part (HopHopQuest loads it on demand in game).
+		addons: vec!["HopHopQuest".into(), "HopHopQuest_Guides".into(), Addon::name(&format!("HopHopQuest_Guides_{faction}"))],
 		script: LOOKUP.replace("@QUERY@", &lv(query)).replace("@KIND@", &lv(kind_of)).replace("@SIMULATE@", SIMULATE.as_str()),
 		..Default::default()
 	});
@@ -217,13 +217,13 @@ fn release_refusal(dir: &std::path::Path) -> Option<String> {
 
 const CODEX_SCRIPT: &str = r#"
 stub.login()
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 local loaded = C.Load()
 local function first(q, kind)
-	for _, r in ipairs(Polestar.Search.Query(q)) do if r.kind == kind then return r.id end end
+	for _, r in ipairs(HopHopQuest.Search.Query(q)) do if r.kind == kind then return r.id end end
 	return false
 end
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 local list, bossed, quested = 0, 0, 0
 for _, d in ipairs(D.List()) do
@@ -248,7 +248,7 @@ fn the_built_codex_is_release_safe_and_in_game_lookup_finds_items_mounts_and_npc
 		return;
 	}
 	assert_eq!(release_refusal(&pack_dir()), None, "pack would ship it");
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: pack_lua(), addons: vec!["Polestar".into()], script: CODEX_SCRIPT.into(), ..Default::default() }).remove(0);
+	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: pack_lua(), addons: vec!["HopHopQuest".into()], script: CODEX_SCRIPT.into(), ..Default::default() }).remove(0);
 	assert_eq!(out["loaded"], true);
 	assert_eq!(out["item"], 2589);
 	assert_eq!(out["mount"], 13335);
@@ -266,7 +266,7 @@ fn the_built_codex_is_release_safe_and_in_game_lookup_finds_items_mounts_and_npc
 
 const KP_SCRIPT: &str = r#"
 stub.login()
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 local plan = D.PickupPlan("deadmines")
 local take = {}
@@ -285,7 +285,7 @@ fn kp_s_report_the_deadmines_pick_up_guide_of_a_level_21_gnome_rogue_in_lakeshir
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before("\"Gnome\"", "\"ROGUE\"", "\"Alliance\"", 21, &[1433.0, 26.5, 45.0]),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: KP_SCRIPT.into(),
 		..Default::default()
 	})
@@ -315,8 +315,8 @@ local w = stub.world
 w.complete({ 65, 132, 135, 141, 142, 92742, 92744, 92745, 92747, 92748, 92749, 92750, 92751, 92752, 92753 })
 for _, q in ipairs({ 168, 167, 2040 }) do w.onQuest(q, { 1 }) end
 stub.login()
-Polestar.Set("behavior.autoAccept", false)
-local D, E = Polestar.Dungeons, Polestar.Engine
+HopHopQuest.Set("behavior.autoAccept", false)
+local D, E = HopHopQuest.Dungeons, HopHopQuest.Engine
 D.Load()
 D.PickUp("deadmines")
 stub.advance(0.25)
@@ -350,7 +350,7 @@ fn in0k_s_report_a_skipped_defias_traitor_escort_leaves_gryan_s_and_riell_s_acce
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before("\"Human\"", "\"MAGE\"", "\"Alliance\"", 18, &[1436.0, 55.78, 48.03]),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: IN0K_SCRIPT.into(),
 		..Default::default()
 	})
@@ -372,7 +372,7 @@ fn in0k_s_report_a_skipped_defias_traitor_escort_leaves_gryan_s_and_riell_s_acce
 
 const TABETHA: &str = r#"
 stub.login()
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 local own, onWay = false, false
 for _, t in ipairs(D.PickupPlan("zulfarrak").take) do
@@ -382,7 +382,7 @@ for _, t in ipairs(D.PickupPlan("zulfarrak").take) do
 	end
 end
 local target = D.GiverTarget("zulfarrak", 2861)
-local npc = target and target.kind == "npc" and Polestar.Codex.Npc(target.id)
+local npc = target and target.kind == "npc" and HopHopQuest.Codex.Npc(target.id)
 emit({ own = own, onWay = onWay, map = target and target.map or false, side = npc and npc.faction or false, target = target and target.name or false })"#;
 
 // Tabetha's Task (2861) for Zul'Farrak: the mage trainers of both sides give it; the page names the first,
@@ -390,7 +390,7 @@ emit({ own = own, onWay = onWay, map = target and target.map or false, side = np
 // while it is in the log, so the pick-up guide takes it on Tiara's way (the last of Tiara's `pre`, handed in right
 // before Tiara's accept), not as a pick-up of its own.
 fn tabetha(race: &str, faction: &str, at: &[f64]) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: before(&lv(race), "\"MAGE\"", &lv(faction), 44, at), addons: vec!["Polestar".into()], script: TABETHA.into(), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: before(&lv(race), "\"MAGE\"", &lv(faction), 44, at), addons: vec!["HopHopQuest".into()], script: TABETHA.into(), ..Default::default() })
 		.remove(0)
 }
 
@@ -398,7 +398,7 @@ const NEARBY_VENDORS: &str = r#"
 stub.login()
 local out = {}
 for _, key in ipairs({ "food", "general", "arrows", "bullets", "ranged" }) do
-	local place, why = Polestar.Nav.nearby.Find(key)
+	local place, why = HopHopQuest.Nav.nearby.Find(key)
 	out[key] = place and { name = place.name, map = place.map } or { why = why or false }
 end
 emit(out)"#;
@@ -413,7 +413,7 @@ fn nearby_services_finds_a_food_general_goods_arrow_bullet_and_bow_vendor_near_g
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before("\"Human\"", "\"HUNTER\"", "\"Alliance\"", 12, &[1429.0, 42.0, 65.0]),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: NEARBY_VENDORS.into(),
 		..Default::default()
 	})
@@ -441,7 +441,7 @@ fn tabetha_s_task_a_level_44_alliance_mage_in_stormwind_is_sent_to_an_alliance_m
 
 const ATTUNE: &str = r#"
 stub.login()
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 local a
 for _, x in ipairs(D.Attunements(@KEY@)) do if x.id == @ID@ then a = x end end
@@ -461,7 +461,7 @@ emit({ quests = quests, accepts = accepts, bare = table.concat(bare, ", "), why 
 if def then
 	D.Attune(@KEY@, @ID@)
 	stub.advance(0.6)
-	SIM_GUIDE = Polestar.Engine.GetGuide()
+	SIM_GUIDE = HopHopQuest.Engine.GetGuide()
 	@SCRIPT@
 end"#;
 
@@ -478,7 +478,7 @@ fn attune_guide(r: &str, who: &Who, level: u32, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before(&lv(who.race), "\"WARRIOR\"", &lv(who.faction), level, &who.at),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: ATTUNE.replace("@KEY@", &lv(key)).replace("@ID@", &lv(id)).replace("@SCRIPT@", script),
 		..Default::default()
 	})
@@ -527,7 +527,7 @@ fn every_attunement_and_key_the_guide_has_a_step_per_quest_still_to_do_none_a_ba
 // asking for the old ids (core, aqual) builds no guide and raises no error.
 const MC_CLOSED: &str = r#"
 stub.login()
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 local ids = {}
 for _, a in ipairs(D.Attunements("molten-core")) do ids[#ids + 1] = a.id end
@@ -547,7 +547,7 @@ fn molten_core_closed_with_its_attunement_quests_out_of_the_data_lists_no_attune
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before("\"Scourge\"", "\"WARRIOR\"", "\"Horde\"", 20, &[1458.0, 66.0, 44.0]),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: MC_CLOSED.into(),
 		..Default::default()
 	});
@@ -561,7 +561,7 @@ fn molten_core_closed_with_its_attunement_quests_out_of_the_data_lists_no_attune
 
 const DUNGEON_QUESTS: &str = r#"
 stub.login()
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
 local ids = function(list, f) local o = {} for i, x in ipairs(list or {}) do o[i] = f(x) end return o end
 local plan = D.PickupPlan(@KEY@)
@@ -592,7 +592,7 @@ fn dungeon_quests(key: &str, who: &Dq) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before(&lv(who.race), &lv(who.cls), &lv(who.faction), who.level, &who.at) + "\nfor _, q in ipairs(" + &lua_value(&json!(who.ready)) + ") do w.onQuest(q, {}) end",
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: DUNGEON_QUESTS.replace("@KEY@", &lv(key)),
 		..Default::default()
 	})

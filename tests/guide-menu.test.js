@@ -20,8 +20,8 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 function run(script, { folds = false } = {}) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
-		script: `uistub.install()\nstub.login()\nlocal GF, UI, W = Polestar.UI.GuideFrame, Polestar.UI, Polestar.Widgets\n${folds ? '' : 'Polestar.Set("fork.menuGroups", false)\n'}${script}`,
+		addons: [{ name: 'HopHopQuest', files: FILES }],
+		script: `uistub.install()\nstub.login()\nlocal GF, UI, W = HopHopQuest.UI.GuideFrame, HopHopQuest.UI, HopHopQuest.Widgets\n${folds ? '' : 'HopHopQuest.Set("fork.menuGroups", false)\n'}${script}`,
 	}).emitted;
 }
 
@@ -91,8 +91,8 @@ test('rows the header shows as buttons stay out of the menu, and come back when 
 	assert.equal(where('Report a problem'), where('Settings'));
 });
 
-test('paused, the bar lights Pause and its caption says Polestar is paused, in the warning colour', () => {
-	const [{ bar }] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}\nPolestar.TogglePaused()\nemit(menu())`);
+test('paused, the bar lights Pause and its caption says HopHopQuest is paused, in the warning colour', () => {
+	const [{ bar }] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}\nHopHopQuest.TogglePaused()\nemit(menu())`);
 	assert.deepEqual(bar.entries.find((e) => e.text === 'Pause'), { text: 'Pause', checked: true });
 	assert.equal(bar.caption, 'HopHopQuest is paused');
 	assert.equal(bar.color, 'warning');
@@ -100,7 +100,7 @@ test('paused, the bar lights Pause and its caption says Polestar is paused, in t
 
 test('a pin row wears a pin glyph that ships with the addon', () => {
 	const [icon] = run(`
-		local C, E = Polestar.Compat, Polestar.Engine
+		local C, E = HopHopQuest.Compat, HopHopQuest.Engine
 		C.IsOnQuest = function() return true end
 		C.IsQuestReadyForTurnIn = function() return false end
 		C.GetQuestTitle = function() return "Kobold Camp Cleanup" end
@@ -109,8 +109,8 @@ test('a pin row wears a pin glyph that ships with the addon', () => {
 		local rows = GF.PinItems({ goals = { { quest = 7 } } })
 		emit(rows[1] and rows[1].icon or false)`);
 	assert.ok(icon, 'the step\'s quest has a pin row');
-	const file = icon.replace(/^Interface\\AddOns\\Polestar\\/, '').split('\\').join('/');
-	assert.ok(fs.existsSync(path.join(__dirname, '..', 'addon', 'Polestar', `${file}.tga`)), `${icon} is a texture in Media`);
+	const file = icon.replace(/^Interface\\AddOns\\HopHopQuest\\/, '').split('\\').join('/');
+	assert.ok(fs.existsSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', `${file}.tga`)), `${icon} is a texture in Media`);
 });
 
 test('a toggle bar: its buttons light while on, hovering one names it and its state in the caption, a click acts and closes', () => {
@@ -128,7 +128,7 @@ test('a toggle bar: its buttons light while on, hovering one names it and its st
 			{ separator = true },
 			{ text = "Options" },
 		}, { short = true })
-		local m = PolestarMenu
+		local m = HopHopQuestMenu
 		local bar = m.Bar
 		local b = bar.buttons
 		local function cap() return bar.Caption:GetText() end
@@ -183,15 +183,15 @@ test('a short menu shows every row past 12, with no filter box', () => {
 		for i = 1, 16 do items[i] = { text = "Row " .. i } end
 		W.ShowMenu(anchor, items, { short = true })
 		local shown = 0
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then shown = shown + 1 end end
-		local filter = rawget(PolestarMenu, "Filter")
+		for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() then shown = shown + 1 end end
+		local filter = rawget(HopHopQuestMenu, "Filter")
 		emit({ shown = shown, filter = filter ~= nil and filter:IsShown() })`);
 	assert.deepEqual(out, { shown: 16, filter: false });
 });
 
 test('Sync with my quests: a row in the step group, and a click syncs the guide and says so in the chat when nothing was marked', () => {
 	const [out] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		local function row()
 			local got
 			local show = W.ShowMenu
@@ -205,7 +205,7 @@ test('Sync with my quests: a row in the step group, and a click syncs the guide 
 		E.SyncPlacement = function() calls = calls + 1; return "Already in sync.", false end
 		local shown = menu().items
 		local r = row()
-		Polestar.Print = function(m) said[#said + 1] = m end
+		HopHopQuest.Print = function(m) said[#said + 1] = m end
 		r.onClick()
 		local first = { calls = calls, said = said[1] or false }
 		E.SyncPlacement = function() calls = calls + 1; return "Placed you at step 4: 2 steps marked done.", true end
@@ -223,7 +223,7 @@ test('Sync with my quests: a row in the step group, and a click syncs the guide 
 
 test('Recalibrate the arrow: a row next to Sync with my quests, and a click recalibrates and says so in the chat', () => {
 	const [out] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		local function row()
 			local got
 			local show = W.ShowMenu
@@ -236,7 +236,7 @@ test('Recalibrate the arrow: a row next to Sync with my quests, and a click reca
 		E.Recalibrate = function() calls = calls + 1; return "Recalibrated." end
 		local shown = menu().items
 		local r = row()
-		Polestar.Print = function(m) said[#said + 1] = m end
+		HopHopQuest.Print = function(m) said[#said + 1] = m end
 		r.onClick()
 		emit({ shown = shown, enabled = r.disabled ~= true, tip = r.tip ~= nil, calls = calls, said = said[1] or false })`);
 	const groups = groupsOf(out.shown);

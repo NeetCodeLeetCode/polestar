@@ -26,14 +26,14 @@ fn loader_hash(key: &str, bytes: &[u8]) -> Option<String> {
 pub(super) fn check(addon: &Path, doc: &Value, files: &Map<String, Value>, problems: &mut Vec<String>) {
 	let parent = addon.parent().unwrap_or(Path::new("."));
 	// 0.4.2 shipped each region as an addon of its own; their pages are in the parts now.
-	let mut leftovers: Vec<String> = std::fs::read_dir(parent).into_iter().flatten().flatten().filter_map(|e| e.file_name().into_string().ok()).filter(|n| n.starts_with("Polestar_Nav_R")).collect();
+	let mut leftovers: Vec<String> = std::fs::read_dir(parent).into_iter().flatten().flatten().filter_map(|e| e.file_name().into_string().ok()).filter(|n| n.starts_with("HopHopQuest_Nav_R")).collect();
 	leftovers.sort();
 	problems.extend(leftovers.into_iter().map(|name| format!("{name} is left from 0.4.2's regional addons: delete it")));
 	if doc.get("regions").is_some() {
 		problems.push("PACK.json lists regional addons: rerun tools/lib/nav/import-regions.js".into());
 	}
 	let Some(loaders) = doc["loaders"].as_object() else { return };
-	let mut expected = BTreeSet::from(["Nav/Nav.xml".to_string(), "Polestar_Nav/Polestar_Nav.toc".to_string()]);
+	let mut expected = BTreeSet::from(["Nav/Nav.xml".to_string(), "HopHopQuest_Nav/HopHopQuest_Nav.toc".to_string()]);
 	for (_, part) in PARTS {
 		if files.keys().any(|f| f.split_once('/').is_some_and(|(dir, _)| dir == part)) {
 			expected.insert(format!("{part}/{part}.toc"));
@@ -55,10 +55,10 @@ mod tests {
 
 	#[test]
 	fn toc_hash_ignores_display_edits_but_not_execution_order_or_dependencies() {
-		let a = "## Interface: 16001\n## Version: 1\n## Title-frFR: A\n## Notes: X\n## Dependencies: Polestar_Nav\n## LoadOnDemand: 1\nA.lua\nB.lua\n";
+		let a = "## Interface: 16001\n## Version: 1\n## Title-frFR: A\n## Notes: X\n## Dependencies: HopHopQuest_Nav\n## LoadOnDemand: 1\nA.lua\nB.lua\n";
 		let hash = |s: &str| loader_hash("region.toc", s.as_bytes());
 		assert_eq!(hash(a), hash(&a.replace("Version: 1", "Version: 2").replace("Title-frFR: A", "Title-frFR: B\n## Notes-deDE: Y").replace("Notes: X", "Notes: Z")));
-		for (from, to) in [("A.lua\nB.lua", "B.lua\nA.lua"), ("A.lua", "C.lua"), ("Dependencies: Polestar_Nav", "Dependencies: Polestar"), ("LoadOnDemand: 1", "LoadOnDemand: 0"), ("16001", "16002")] {
+		for (from, to) in [("A.lua\nB.lua", "B.lua\nA.lua"), ("A.lua", "C.lua"), ("Dependencies: HopHopQuest_Nav", "Dependencies: HopHopQuest"), ("LoadOnDemand: 1", "LoadOnDemand: 0"), ("16001", "16002")] {
 			assert_ne!(hash(a), hash(&a.replace(from, to)));
 		}
 	}

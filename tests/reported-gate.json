@@ -162,7 +162,7 @@
 		] },
 		"181": { "tests": [
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/gamepad-ui.rs", "test": "every_reach_into_the_game_s_ui_is_guarded_for_the_gamepad_interface_and_listed" },
-			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/gamepad-ui.rs", "test": "with_the_gamepad_interface_polestar_keeps_to_its_own_windows_and_its_minimap_button_is_the_way_in" }
+			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/gamepad-ui.rs", "test": "with_the_gamepad_interface_hophopquest_keeps_to_its_own_windows_and_its_minimap_button_is_the_way_in" }
 		] },
 		"190": { "tests": [
 			{ "node": "tests/guides-reported.test.js", "test": "#190, #297, #1958, #1808: profession guides craft and learn what Forever's trainers teach" }
@@ -213,8 +213,8 @@
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/nav-spf.rs", "test": "t_234_floor_ruling_36b_a_search_sent_without_a_height_then_the_floor_found_within_5_s_is_asked_once_more_with_it_once" }
 		] },
 		"235": { "tests": [
-			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/nav-handoff.rs", "test": "no_way_there_235_a_stop_it_took_but_guides_nothing_to_is_guided_by_polestar_itself_until_it_guides_again" },
-			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/nav-handoff.rs", "test": "off_by_default_235_with_it_installed_polestar_guides_and_sends_nothing_the_option_shows_off" }
+			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/nav-handoff.rs", "test": "no_way_there_235_a_stop_it_took_but_guides_nothing_to_is_guided_by_hophopquest_itself_until_it_guides_again" },
+			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/nav-handoff.rs", "test": "off_by_default_235_with_it_installed_hophopquest_guides_and_sends_nothing_the_option_shows_off" }
 		] },
 		"237": { "tests": [
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/nav-crossings.rs", "test": "the_barrens_to_ashenvale_road_plans_made_between_the_crossing_s_ends_keep_heading_north_237" }
@@ -281,7 +281,7 @@
 			{ "seed": "forever/alliance/03-darkshore.guide: XooVe's report (#302): The Blackwood Corrupted fills the bowl and gathers the three samples before the Talisman, never uses the empty bowl after the filled one is collected, and uses the bowl where Xabraxxis comes" }
 		] },
 		"306": { "tests": [
-			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/nav-handoff.rs", "test": "its_tomtom_stand_in_gets_no_mirrored_waypoint_polestar_guides_and_does_not_step_aside_for_a_journey_it_started_itself_306" },
+			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/nav-handoff.rs", "test": "its_tomtom_stand_in_gets_no_mirrored_waypoint_hophopquest_guides_and_does_not_step_aside_for_a_journey_it_started_itself_306" },
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/theme.rs", "test": "skins_forever_s_progress_bar_draws_its_own_fill_to_the_bar_s_value_the_frame_round_it_at_half_its_2x_margins_the_tick_boxes_fit_their_control_306" }
 		] },
 		"309": { "tests": [
@@ -564,9 +564,9 @@
 			{ "node": "tests/guides-reported.test.js", "test": "#703: quests whose objectives are away from the giver lead to each objective" }
 		] },
 		"776": { "tests": [
-			{ "cargo": "polestar-recording", "target": "lib", "file": "rust/crates/polestar-recording/src/install.rs", "test": "a_picked_install_is_the_same_folder_as_the_found_one" },
-			{ "cargo": "polestar-recording", "target": "lib", "file": "rust/crates/polestar-recording/src/install.rs", "test": "windows_paths_lose_the_verbatim_prefix" },
-			{ "cargo": "polestar-recording", "target": "lib", "file": "rust/crates/polestar-recording/src/install.rs", "test": "only_the_forever_folder_is_offered" }
+			{ "cargo": "hophopquest-recording", "target": "lib", "file": "rust/crates/hophopquest-recording/src/install.rs", "test": "a_picked_install_is_the_same_folder_as_the_found_one" },
+			{ "cargo": "hophopquest-recording", "target": "lib", "file": "rust/crates/hophopquest-recording/src/install.rs", "test": "windows_paths_lose_the_verbatim_prefix" },
+			{ "cargo": "hophopquest-recording", "target": "lib", "file": "rust/crates/hophopquest-recording/src/install.rs", "test": "only_the_forever_folder_is_offered" }
 		] },
 		"785": { "tests": [
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/lookup.rs", "test": "generated_guides_a_live_frame_point_is_a_goal_without_a_frame_an_era_one_keeps_e" },
@@ -874,7 +874,7 @@
 			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/gear.rs", "test": "bonus_damage_to_several_schools_is_worth_no_more_than_its_largest_bonus_as_spell_power_soranruk_is_no_upgrade_over_spine_of_the_devourer" }
 		] },
 		"1325": { "tests": [
-			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/nav.rs", "test": "with_tomtom_s_arrow_polestar_s_guides_to_another_continent_and_gives_way_on_arriving_1325" }
+			{ "cargo": "forge-addontest", "target": "addontest", "file": "rust/crates/forge-addontest/tests/addontest/nav.rs", "test": "with_tomtom_s_arrow_hophopquest_s_guides_to_another_continent_and_gives_way_on_arriving_1325" }
 		] },
 		"1326": { "tests": [
 			{ "node": "tests/data-corrections.test.js", "test": "The Glowing Shard's one line is to speak with Sputtervalve in Ratchet, so its hand-in guide goes there first (#1326)" },

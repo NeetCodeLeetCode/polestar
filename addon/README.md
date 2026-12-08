@@ -1,8 +1,8 @@
 # addon/
 
-The in-game side of Polestar: Lua 5.1 addons for World of Warcraft: Forever
+The in-game side of HopHopQuest: Lua 5.1 addons for World of Warcraft: Forever
 (`## Interface: 16001`). Each folder here is one addon, installed into the
-game's `Interface/AddOns` by `node tools/polestar.js install`. The contract
+game's `Interface/AddOns` by `node tools/hophopquest.js install`. The contract
 between the modules is [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md); this
 page says which part is which.
 
@@ -10,56 +10,56 @@ page says which part is which.
 
 | Folder | What it holds | Built by | In git | Ships |
 |---|---|---|---|---|
-| `Polestar` | The addon: guide engine, waypoint arrow and travel planner, quest markers, gear advice, world map, quality of life, Lookup, Dungeons, Rares, Talents, Characters and every window but the settings window (`Polestar_Options`); also the game looks and Hearth (`Theme/Looks`), the Skin API's checks (`Theme/SkinCheck.lua`), the guide window's tab styles (`UI/TabStyles`) and Polestar's experimental guides (`Experimental/`), each its own addon before 0.4.3. | Hand-written, apart from the generated files listed below | yes | yes, in `Polestar-<version>.zip` |
-| `Polestar_Guides` | Polestar's own guide pack (pack id `guides`): every guide under `guides/`, compiled to Lua: the factionless guides here, each faction's leveling guides in its faction part. Loads with Polestar. | `compile`, from `guides/` | yes (generated) | yes, in `Polestar-<version>.zip` |
-| `Polestar_Guides_Alliance`, `Polestar_Guides_Horde` | Each faction's guides of `Polestar_Guides` (`Guides.lua`), and for each race of that faction its guides (`Guides_<Race>.lua`) and the baked walks into every leveling step (`Legs_<Race>.lua`, `Polestar.RegisterLegs`), each race's files read only for a character of that race (their own `Polestar_Guides_<Race>` folders before 0.4.3); the player's faction's part loads with the pack, on demand. | `forge guide compile`, the walks from `guides/legs.json` (`forge guide bake`) | yes (generated) | yes, in `Polestar-<version>.zip` |
-| `Polestar/Experimental` (inside `Polestar`) | Polestar's experimental guides (pack id `polestar-experimental`): guides for Forever's new zones in testing (alpha), from `experimental/`; none at the moment (Mount Hyjal joined both routes in 0.4.3). Registered at login, its guides read once shown and out of combat, unless the player switches them off (Options > Guide > Show experimental guides, on by default); listed with Polestar's guides under Leveling with a purple Experimental chip; never suggested, picked or put in a route for the player, though "Choose your path" may offer its zone. `Polestar.toc` lists its files; it has no TOC of its own. | `forge guide compile experimental` and `forge release pack`, from `experimental/` | yes (generated) | yes, in `Polestar-<version>.zip` |
-| `Polestar_ItemDB` | Item stats for the gear advice (`Items.lua`) and Forever item stats with quest reward choices (`Forever.lua`). Loaded on demand. | `forge data itemdb`, then `forge data gear` | yes (generated) | yes, in `Polestar-<version>.zip` |
-| `Polestar_<locale>` | One language folder per client language (`deDE` … `zhTW`): Polestar's interface strings in that language (`Interface.lua`, kept by translators and `forge i18n sync`), our guides' texts in that language (`Texts.lua`, from `guides/locales/<locale>/`) the quest, NPC, object and item names of Polestar's guides, quest database and Codex in it (`Names.lua`, from the client's tables, DingDB and pfQuest: `LICENSE-DATA.txt`, Ding's `CREDITS.md`) and the walking maps' areas named as the client names the subzone there (`Subzones.lua`, from the client's tables, for the arrow's floor by subzone). Loaded on demand by `Core/Locale.lua` while Polestar loads, only the client's own; none on an English client. Before 0.3.0 these were two folders per language, `Polestar_Guides_<locale>` and `Polestar_Names_<locale>`. | `forge guide compile` (`Texts.lua`), `forge data names` (`Names.lua`) and `forge data subzones` (`Subzones.lua`); each writes the same TOC, which lists `Interface.lua` too | yes (generated) | yes, in `Polestar-<version>.zip` |
-| `Polestar_QuestDB` | The quest database behind the quest markers, available-quest markers, tooltips and nameplate icons. Loaded on demand. | `forge data questdb`, from `data/forever` | no (gitignored, built locally) | yes, in `Polestar-<version>.zip` when built |
-| `Polestar_Codex` | Lookup's Codex: items, mounts, pets, recipes, NPCs, rares, quests, zones, dungeons and treasures with where each comes from; also the Dungeons and Rares data. Loaded on demand. | `forge data codex`, from release-safe inputs (`--local-extras` builds a local-only one) | no (gitignored, built locally) | yes, always: `forge release pack` refuses to go without it |
-| `Polestar_Nav` | The arrow's walking routes: Polestar's walking router (`Routing/`, started from [Shortest Path Forever](https://github.com/cjber/shortest-path-forever)'s by Cillian Berragan, GPL-3.0-or-later, used with his permission, and Polestar's since 2026-10-16; `CREDITS.md`), pricing each step by its ground class and the player's faction (`Routing/Costs.lua`), on the walking maps of Eastern Kingdoms, Kalimdor and Zephras Isle (maps format 5: Leffe's navigation maps, with the walk's chokepoints and our floors' area names; format 3 from our grid without `--leffe`). `API.lua` hands the engine to Polestar as `Polestar_NavEngine`; it reads only its own maps (`PolestarPathData`), also with Shortest Path Forever installed. Loaded on demand at login. | the router hand-written; `forge nav pack --leffe` (the maps and `Chokepoints.lua`, `PACK.json`); the maps never edited by hand | yes (the maps generated) | yes, in `Polestar-<version>.zip` |
-| `Polestar_Nav_EK`, `Polestar_Nav_Kalimdor` | Each continent's map parts of Leffe's maps; Polestar_Nav's router loads the player's continent's the first time it searches there (never in combat). | `forge nav pack --leffe` | yes (generated) | yes, in `Polestar-<version>.zip` |
-| `Polestar_Travel` | Zone crossings for the travel planner, from the optional local crossings file `data/local/crossings.json`. Loads with Polestar. | `travel build` | no (gitignored, built locally) | no: `install` copies it when built, `pack` never packages it |
-| `Polestar_Options` | The settings window: its pages, the Look pages with their previews and presets, the Profiles page and profile strings, Move frames. Loaded on demand the first time the settings open (`UI/OptionsLoader.lua` in `Polestar` is its door). | Hand-written | yes | yes, in `Polestar-<version>.zip` |
-| `Polestar_FreeMode` | The quest-log modes: Free mode (#3701: the character's own quest log as a guide in a tab of its own, the pick rule (`Order.lua`: balanced, nearest or most XP a minute, and why the first quest is first), pins and quests left out, zone hints; `Free.lua`) and the finished-quest guide's planner (#2486: finished quests grouped by recipient, their stops ordered by estimated travel time; `Route.lua`, `Handins.lua`). Loaded on demand when either guide opens or a saved tab of one comes back (`Lookup/Free.lua` and `Lookup/Handins.lua` in `Polestar` are their doors). | Hand-written | yes | yes, in `Polestar-<version>.zip` |
-| `Polestar_Skins` | The eleven skins that ship with Polestar (`Skins/<Name>`: Vellum, Lumen, Beacon, Aurora, Hairline, Umbra, Waymark, Lanterns, Sheen, Tokyo Night, Atlas, named in its TOC's `## X-Polestar-Skin`) and the Atlas layout (`Layouts/Atlas`), each its own addon before 0.4.3. Loaded on demand when one of them is wanted: at login when one is in use, on a pick, and when the settings list the skins. | Hand-written | yes | yes, in `Polestar-<version>.zip` |
-| `Polestar_Recorder` | An optional, standalone recorder (no dependency on Polestar): quests, routes, world data and, while Polestar runs, guide progress, as compact records into `PolestarRecorderDB` (schema 2, [docs/RECORDING.md](../docs/RECORDING.md)). Off until turned on (`/psrec on`, or Polestar Client's share flag: sharing is on by default in the client; `/psrec off` always wins). Polestar Client sends it; `forge record import` reads what it wrote. `Ack.lua` is the client's acknowledgement and share flag, shipped empty. | Hand-written | yes | yes, as its own `Polestar_Recorder-<version>.zip`; `install --recorder` |
-| `Polestar_Diagnostics` | A maintainer's tool for finding what causes hitches (#5079): while it is on, it records the play session (frame times, every addon's CPU through the client's addon profiler and memory, garbage collection, loading screens, zones, fights, flights) at a cost of one OnUpdate, and saves the last five sessions to `PolestarDiagnosticsDB`. A session is one load of the UI: it is saved at a /reload or logout. `/psdiag` says how the session goes, `/psdiag mark <text>` notes something in it. `forge diag report` turns the saved file into the report: every frame of 50 ms or more put down to Polestar, another addon by name or the game (a loading screen, a zone change, a flight, a fight), the worst of them with the events that ran, and each addon's slow frames and memory. English only for now. Its TOC's author is "Polestar maintainers", so Polestar Client's updates leave it in place. | Hand-written | yes | no: copy or link it into `Interface/AddOns` by hand |
-| `Polestar_Skin_Example` | The Skin API's example ([docs/SKINS-API.md](../docs/SKINS-API.md)): "Moonlit", a colour scheme and a skin registered from an addon of its own, for skin authors to copy. Depends on Polestar. | Hand-written | yes | no: never packed or installed; copy it into `Interface/AddOns` by hand to try it |
+| `HopHopQuest` | The addon: guide engine, waypoint arrow and travel planner, quest markers, gear advice, world map, quality of life, Lookup, Dungeons, Rares, Talents, Characters and every window but the settings window (`HopHopQuest_Options`); also the game looks and Hearth (`Theme/Looks`), the Skin API's checks (`Theme/SkinCheck.lua`), the guide window's tab styles (`UI/TabStyles`) and HopHopQuest's experimental guides (`Experimental/`), each its own addon before 0.4.3. | Hand-written, apart from the generated files listed below | yes | yes, in `HopHopQuest-<version>.zip` |
+| `HopHopQuest_Guides` | HopHopQuest's own guide pack (pack id `guides`): every guide under `guides/`, compiled to Lua: the factionless guides here, each faction's leveling guides in its faction part. Loads with HopHopQuest. | `compile`, from `guides/` | yes (generated) | yes, in `HopHopQuest-<version>.zip` |
+| `HopHopQuest_Guides_Alliance`, `HopHopQuest_Guides_Horde` | Each faction's guides of `HopHopQuest_Guides` (`Guides.lua`), and for each race of that faction its guides (`Guides_<Race>.lua`) and the baked walks into every leveling step (`Legs_<Race>.lua`, `HopHopQuest.RegisterLegs`), each race's files read only for a character of that race (their own `HopHopQuest_Guides_<Race>` folders before 0.4.3); the player's faction's part loads with the pack, on demand. | `forge guide compile`, the walks from `guides/legs.json` (`forge guide bake`) | yes (generated) | yes, in `HopHopQuest-<version>.zip` |
+| `HopHopQuest/Experimental` (inside `HopHopQuest`) | HopHopQuest's experimental guides (pack id `hophopquest-experimental`): guides for Forever's new zones in testing (alpha), from `experimental/`; none at the moment (Mount Hyjal joined both routes in 0.4.3). Registered at login, its guides read once shown and out of combat, unless the player switches them off (Options > Guide > Show experimental guides, on by default); listed with HopHopQuest's guides under Leveling with a purple Experimental chip; never suggested, picked or put in a route for the player, though "Choose your path" may offer its zone. `HopHopQuest.toc` lists its files; it has no TOC of its own. | `forge guide compile experimental` and `forge release pack`, from `experimental/` | yes (generated) | yes, in `HopHopQuest-<version>.zip` |
+| `HopHopQuest_ItemDB` | Item stats for the gear advice (`Items.lua`) and Forever item stats with quest reward choices (`Forever.lua`). Loaded on demand. | `forge data itemdb`, then `forge data gear` | yes (generated) | yes, in `HopHopQuest-<version>.zip` |
+| `HopHopQuest_<locale>` | One language folder per client language (`deDE` … `zhTW`): HopHopQuest's interface strings in that language (`Interface.lua`, kept by translators and `forge i18n sync`), our guides' texts in that language (`Texts.lua`, from `guides/locales/<locale>/`) the quest, NPC, object and item names of HopHopQuest's guides, quest database and Codex in it (`Names.lua`, from the client's tables, DingDB and pfQuest: `LICENSE-DATA.txt`, Ding's `CREDITS.md`) and the walking maps' areas named as the client names the subzone there (`Subzones.lua`, from the client's tables, for the arrow's floor by subzone). Loaded on demand by `Core/Locale.lua` while HopHopQuest loads, only the client's own; none on an English client. Before 0.3.0 these were two folders per language, `HopHopQuest_Guides_<locale>` and `HopHopQuest_Names_<locale>`. | `forge guide compile` (`Texts.lua`), `forge data names` (`Names.lua`) and `forge data subzones` (`Subzones.lua`); each writes the same TOC, which lists `Interface.lua` too | yes (generated) | yes, in `HopHopQuest-<version>.zip` |
+| `HopHopQuest_QuestDB` | The quest database behind the quest markers, available-quest markers, tooltips and nameplate icons. Loaded on demand. | `forge data questdb`, from `data/forever` | no (gitignored, built locally) | yes, in `HopHopQuest-<version>.zip` when built |
+| `HopHopQuest_Codex` | Lookup's Codex: items, mounts, pets, recipes, NPCs, rares, quests, zones, dungeons and treasures with where each comes from; also the Dungeons and Rares data. Loaded on demand. | `forge data codex`, from release-safe inputs (`--local-extras` builds a local-only one) | no (gitignored, built locally) | yes, always: `forge release pack` refuses to go without it |
+| `HopHopQuest_Nav` | The arrow's walking routes: HopHopQuest's walking router (`Routing/`, started from [Shortest Path Forever](https://github.com/cjber/shortest-path-forever)'s by Cillian Berragan, GPL-3.0-or-later, used with his permission, and HopHopQuest's since 2026-10-16; `CREDITS.md`), pricing each step by its ground class and the player's faction (`Routing/Costs.lua`), on the walking maps of Eastern Kingdoms, Kalimdor and Zephras Isle (maps format 5: Leffe's navigation maps, with the walk's chokepoints and our floors' area names; format 3 from our grid without `--leffe`). `API.lua` hands the engine to HopHopQuest as `HopHopQuest_NavEngine`; it reads only its own maps (`HopHopQuestPathData`), also with Shortest Path Forever installed. Loaded on demand at login. | the router hand-written; `forge nav pack --leffe` (the maps and `Chokepoints.lua`, `PACK.json`); the maps never edited by hand | yes (the maps generated) | yes, in `HopHopQuest-<version>.zip` |
+| `HopHopQuest_Nav_EK`, `HopHopQuest_Nav_Kalimdor` | Each continent's map parts of Leffe's maps; HopHopQuest_Nav's router loads the player's continent's the first time it searches there (never in combat). | `forge nav pack --leffe` | yes (generated) | yes, in `HopHopQuest-<version>.zip` |
+| `HopHopQuest_Travel` | Zone crossings for the travel planner, from the optional local crossings file `data/local/crossings.json`. Loads with HopHopQuest. | `travel build` | no (gitignored, built locally) | no: `install` copies it when built, `pack` never packages it |
+| `HopHopQuest_Options` | The settings window: its pages, the Look pages with their previews and presets, the Profiles page and profile strings, Move frames. Loaded on demand the first time the settings open (`UI/OptionsLoader.lua` in `HopHopQuest` is its door). | Hand-written | yes | yes, in `HopHopQuest-<version>.zip` |
+| `HopHopQuest_FreeMode` | The quest-log modes: Free mode (#3701: the character's own quest log as a guide in a tab of its own, the pick rule (`Order.lua`: balanced, nearest or most XP a minute, and why the first quest is first), pins and quests left out, zone hints; `Free.lua`) and the finished-quest guide's planner (#2486: finished quests grouped by recipient, their stops ordered by estimated travel time; `Route.lua`, `Handins.lua`). Loaded on demand when either guide opens or a saved tab of one comes back (`Lookup/Free.lua` and `Lookup/Handins.lua` in `HopHopQuest` are their doors). | Hand-written | yes | yes, in `HopHopQuest-<version>.zip` |
+| `HopHopQuest_Skins` | The eleven skins that ship with HopHopQuest (`Skins/<Name>`: Vellum, Lumen, Beacon, Aurora, Hairline, Umbra, Waymark, Lanterns, Sheen, Tokyo Night, Atlas, named in its TOC's `## X-HopHopQuest-Skin`) and the Atlas layout (`Layouts/Atlas`), each its own addon before 0.4.3. Loaded on demand when one of them is wanted: at login when one is in use, on a pick, and when the settings list the skins. | Hand-written | yes | yes, in `HopHopQuest-<version>.zip` |
+| `HopHopQuest_Recorder` | An optional, standalone recorder (no dependency on HopHopQuest): quests, routes, world data and, while HopHopQuest runs, guide progress, as compact records into `HopHopQuestRecorderDB` (schema 2, [docs/RECORDING.md](../docs/RECORDING.md)). Off until turned on (`/psrec on`, or Polestar Client's share flag: sharing is on by default in the client; `/psrec off` always wins). Polestar Client sends it; `forge record import` reads what it wrote. `Ack.lua` is the client's acknowledgement and share flag, shipped empty. | Hand-written | yes | yes, as its own `HopHopQuest_Recorder-<version>.zip`; `install --recorder` |
+| `HopHopQuest_Diagnostics` | A maintainer's tool for finding what causes hitches (#5079): while it is on, it records the play session (frame times, every addon's CPU through the client's addon profiler and memory, garbage collection, loading screens, zones, fights, flights) at a cost of one OnUpdate, and saves the last five sessions to `HopHopQuestDiagnosticsDB`. A session is one load of the UI: it is saved at a /reload or logout. `/psdiag` says how the session goes, `/psdiag mark <text>` notes something in it. `forge diag report` turns the saved file into the report: every frame of 50 ms or more put down to HopHopQuest, another addon by name or the game (a loading screen, a zone change, a flight, a fight), the worst of them with the events that ran, and each addon's slow frames and memory. English only for now. Its TOC's author is "HopHopQuest maintainers", so Polestar Client's updates leave it in place. | Hand-written | yes | no: copy or link it into `Interface/AddOns` by hand |
+| `HopHopQuest_Skin_Example` | The Skin API's example ([docs/SKINS-API.md](../docs/SKINS-API.md)): "Moonlit", a colour scheme and a skin registered from an addon of its own, for skin authors to copy. Depends on HopHopQuest. | Hand-written | yes | no: never packed or installed; copy it into `Interface/AddOns` by hand to try it |
 
-The data addons Polestar can do without: with `Polestar_QuestDB`,
-`Polestar_Codex` or `Polestar_ItemDB` missing, the features that read them say
-what is missing instead of failing; without its `Polestar_<locale>` a
-client reads the guides in English with English names; without `Polestar_Nav` the arrow points
+The data addons HopHopQuest can do without: with `HopHopQuest_QuestDB`,
+`HopHopQuest_Codex` or `HopHopQuest_ItemDB` missing, the features that read them say
+what is missing instead of failing; without its `HopHopQuest_<locale>` a
+client reads the guides in English with English names; without `HopHopQuest_Nav` the arrow points
 straight at each stop. Which inputs may be redistributed, and so
 which data addons may ship, is in [THIRD_PARTY.md](../THIRD_PARTY.md).
 
-Every folder carries `## Category: Polestar` and every folder but `Polestar`
-`## Group: Polestar`: the game's AddOns list (the client's
-`Blizzard_AddOnList`) shows them as one collapsible "Polestar" heading, the
-folders indented under Polestar's own line. Only a category folds there (a
+Every folder carries `## Category: HopHopQuest` and every folder but `HopHopQuest`
+`## Group: HopHopQuest`: the game's AddOns list (the client's
+`Blizzard_AddOnList`) shows them as one collapsible "HopHopQuest" heading, the
+folders indented under HopHopQuest's own line. Only a category folds there (a
 group only indents), and the client reads the category of a group's parent,
-so the heading comes from `Polestar.toc`; whether it is folded is the
+so the heading comes from `HopHopQuest.toc`; whether it is folded is the
 player's choice, remembered per machine (`g_addonCategoriesCollapsed`).
 
-## Polestar, module by module
+## HopHopQuest, module by module
 
-`Polestar.toc` loads thirteen XML manifests, one per module, and each manifest
+`HopHopQuest.toc` loads thirteen XML manifests, one per module, and each manifest
 lists that module's files. The order below is the load order. The addon's
-namespace is one table, `ns` inside the addon and the global `Polestar`
-outside it (`Core/Init.lua`: `Polestar = ns`), so `ns.Engine` and
-`Polestar.Engine` are the same table. "Public table" is the table a file
+namespace is one table, `ns` inside the addon and the global `HopHopQuest`
+outside it (`Core/Init.lua`: `HopHopQuest = ns`), so `ns.Engine` and
+`HopHopQuest.Engine` are the same table. "Public table" is the table a file
 defines or adds to.
 
-Fields Polestar adds to a game frame (`row.psRecord`, `button.psTip`,
+Fields HopHopQuest adds to a game frame (`row.psRecord`, `button.psTip`,
 `frame.psSkin`) start with `ps`, so they never clash with the frame's own keys
 or with fields other addons set on shared frames. They live only on the frame,
 never in saved variables.
 
 | # | Module | Manifest | Public tables | What it is |
 |---|---|---|---|---|
-| 1 | Core | `Core/Core.xml` | `Polestar` itself, `Compat`, `Data`, `Hooks`, `Guides`, `Search`, `Engine`, `Automation`, `Bindings` | Namespace, lifecycle, events, settings, client API wrapper, guide registry, guide engine, quest automation, slash commands |
+| 1 | Core | `Core/Core.xml` | `HopHopQuest` itself, `Compat`, `Data`, `Hooks`, `Guides`, `Search`, `Engine`, `Automation`, `Bindings` | Namespace, lifecycle, events, settings, client API wrapper, guide registry, guide engine, quest automation, slash commands |
 | 2 | Theme | `Theme/Theme.xml` | `Theme`, `Anim`, `Widgets` | Colours, fonts, media, tweens and the widget kit every window is built from |
 | 3 | Nav | `Nav/Nav.xml` | `Nav`, `Pins` | The navigation target, map and minimap pins for every module, the waypoint arrow, the travel planner |
 | 4 | Quests | `Quests/Quests.xml` | `QuestDB` | Quest database access, quest markers, quest tooltip lines, quest levels in titles |
@@ -68,7 +68,7 @@ never in saved variables.
 | 7 | QoL | `QoL/QoL.xml` | `QoL` | Quality of life helpers: action buttons, XP and pace, merchant, reward marks, flight masters, death helper, toggles, requests from other players |
 | 8 | Lookup | `Lookup/Lookup.xml` | `Codex`, `Lookup` | The Codex reader, where things come from, generated guides, mount spotting |
 | 9 | Dungeons | `Dungeons/Dungeons.xml` | `Dungeons` | A quest journal per dungeon and raid, and the guide that picks up a dungeon's quests |
-| 10 | UI | `UI/UI.xml` | `UI` | The guide window, the hub and its Guides, Lookup and Dungeons sections, zone art, route choice, Install, problem report, heads-up cards, the settings window's door (the window itself is `Polestar_Options`) |
+| 10 | UI | `UI/UI.xml` | `UI` | The guide window, the hub and its Guides, Lookup and Dungeons sections, zone art, route choice, Install, problem report, heads-up cards, the settings window's door (the window itself is `HopHopQuest_Options`) |
 | 11 | Rares | `Rares/Rares.xml` | `Rares` | Rare NPCs and treasures: detection, pins, alerts and the hub's Rares section |
 | 12 | Talents | `Talents/Talents.xml` | `Talents` | Talent plans for every class: the hub's Talents section, marks and tooltip lines on the talent frame, a reminder when a point waits |
 | 13 | Alts | `Alts/Alts.xml` | `Alts` | A snapshot of each character on the account and the hub's Characters section |
@@ -81,11 +81,11 @@ never in saved variables.
 
 | File | Public table | What it does |
 |---|---|---|
-| `Init.lua` | `Polestar` (`ns`) | The namespace and shared plumbing: lifecycle (`OnInit`, `OnLogin`), message bus (`On`, `Off`, `Fire`), game events, settings (`Get`, `Set`, `RegisterDefaults`), per-character state, the `/polestar` and `/pole` commands; translations (`L`, `LC`; filled by the language folder `Locale.lua` loads), game terms in the client's words (`StandingName`, `QualityName`, `FactionName`) and `AI_LOCALES` |
+| `Init.lua` | `HopHopQuest` (`ns`) | The namespace and shared plumbing: lifecycle (`OnInit`, `OnLogin`), message bus (`On`, `Off`, `Fire`), game events, settings (`Get`, `Set`, `RegisterDefaults`), per-character state, the `/hophopquest` and `/pole` commands; translations (`L`, `LC`; filled by the language folder `Locale.lua` loads), game terms in the client's words (`StandingName`, `QualityName`, `FactionName`) and `AI_LOCALES` |
 | `Compat.lua` | `Compat` | Every quest, map and unit client call, in one place, so tests can swap it for a fake; also the one copy of the client helpers every module shares: `IsSecret` and `Readable` (secret values from combat-restricted APIs), `Now` (the server clock) and `MapName` (the client's map name, else the Codex zone's) |
 | `Data.lua` | `Data` | Loads the load-on-demand data addons (`Data.Pack(name)`) |
-| `Locale.lua` | – | Loads the client's language folder `Polestar_<locale>` (interface strings, names, guide texts) right after `GuideTexts.lua`, before any file reads `L` at load; nothing on an English client, English when the folder is missing |
-| `Names.lua` | `Names` | Quest, NPC, object and item names in the client's language: the client's own, else its language folder `Polestar_<locale>`'s `Names.lua`, loaded on demand; the walking maps' areas as the client names the subzone there (kind `subzone`, the folder's `Subzones.lua`); nil (English) on an English client |
+| `Locale.lua` | – | Loads the client's language folder `HopHopQuest_<locale>` (interface strings, names, guide texts) right after `GuideTexts.lua`, before any file reads `L` at load; nothing on an English client, English when the folder is missing |
+| `Names.lua` | `Names` | Quest, NPC, object and item names in the client's language: the client's own, else its language folder `HopHopQuest_<locale>`'s `Names.lua`, loaded on demand; the walking maps' areas as the client names the subzone there (kind `subzone`, the folder's `Subzones.lua`); nil (English) on an English client |
 | `Hooks.lua` | `Hooks` | The one owner of the tooltip and item-click hooks; modules add lines and handle clicks through it |
 | `BagSlots.lua` | `BagSlots` | The one owner of bag slot hooks and addon registration; modules register painters and corner widgets through it |
 | `Guides.lua` | `Guides` | The guide registry: packs, guides and map frames registered at load time, and the queries behind the guide menu (lists, suggestions) |
@@ -110,9 +110,9 @@ never in saved variables.
 | `LuaChunks.lua` | (local) | Records kept as text in long-string chunks, decoded on first read |
 | `Import.lua` | `Import` | Import strings: a small guide shared as one line of text |
 | `Profiles.lua` | `Profiles` | Named sets of settings, the settings keys' migrations, and profile strings |
-| `Pause.lua` | `Polestar` | Pause: its watcher, chat lines and the `pause` and `resume` commands |
-| `Update.lua` | `Update` | What Polestar knows of a newer release, and when to say so (the card is `UI/UpdateCard.lua`) |
-| `Perf.lua` | `Perf`, `LoginTimes` | The perf probe, `/polestar perf`: off, nothing runs; on, it times Polestar's own handlers and keeps the spikes and the game profiler's figures for `/polestar report`. The login times, always taken (Init.lua's stamps, the first 10 s in the world): `/polestar perf login`, and `/polestar report` when the login was slow |
+| `Pause.lua` | `HopHopQuest` | Pause: its watcher, chat lines and the `pause` and `resume` commands |
+| `Update.lua` | `Update` | What HopHopQuest knows of a newer release, and when to say so (the card is `UI/UpdateCard.lua`) |
+| `Perf.lua` | `Perf`, `LoginTimes` | The perf probe, `/hophopquest perf`: off, nothing runs; on, it times HopHopQuest's own handlers and keeps the spikes and the game profiler's figures for `/hophopquest report`. The login times, always taken (Init.lua's stamps, the first 10 s in the world): `/hophopquest perf login`, and `/hophopquest report` when the login was slow |
 | `Credits.lua` | `Credits` | Generated by `forge release credits`: Guiding Stars' supporters, contributors, reporters and translators |
 | `Commands.lua` | `Bindings` | Guide slash commands and key binding labels |
 
@@ -121,17 +121,17 @@ never in saved variables.
 | File | Public table | What it does |
 |---|---|---|
 | `Theme.lua` | `Theme` | Resolves every look: colour schemes, fonts, media paths and frame skins |
-| `House.lua` | `House` | Polestar's own look: Polestar gold, the status and subject colours, the colour schemes (Dusk, Night, Graphite), the type ladder |
+| `House.lua` | `House` | HopHopQuest's own look: HopHopQuest gold, the status and subject colours, the colour schemes (Dusk, Night, Graphite), the type ladder |
 | `SkinApi.lua` | `Theme` | The Skin API: other addons' colour schemes and skins ([docs/SKINS-API.md](../docs/SKINS-API.md)); their checks are `SkinCheck.lua` |
 | `Anim.lua` | `Anim` | Short property tweens (fade, slide, pop, fill) on one driver frame |
-| `Widgets.lua` | `Widgets` | The widget kit: the Polestar shell, setting controls, rows; also defines the options registry `RegisterOptions` |
+| `Widgets.lua` | `Widgets` | The widget kit: the HopHopQuest shell, setting controls, rows; also defines the options registry `RegisterOptions` |
 
 ### Nav
 
 | File | Public table | What it does |
 |---|---|---|
 | `Nav.lua` | `Nav` | The point being guided to and where it is relative to the player |
-| `MapCanvas.lua` | `MapCanvas` | Drawing on Blizzard's map frames (world map, battlefield map) with Polestar's own frames, the maps only read |
+| `MapCanvas.lua` | `MapCanvas` | Drawing on Blizzard's map frames (world map, battlefield map) with HopHopQuest's own frames, the maps only read |
 | `Pins.lua` | `Pins` | Map and minimap icons for every module, in named layers |
 | `Arrow.lua` | `Nav.arrow` | The waypoint arrow: turning, distance, label, arrival ring |
 | `Layers.lua` | (local) | Nav's own pins: the target, its area, the points where the travel route changes mode |
@@ -141,7 +141,7 @@ never in saved variables.
 | `Travel.lua` | `Nav` | The travel planner: walking, flights, boats, hearth, crossings, as a shortest-path search |
 | `Transit.lua` | `Transit` | When boats, zeppelins, the Deeprun Tram and lifts leave, and which class teleports the character can cast now |
 | `Danger.lua` | `Nav` | How much dearer a walk through a zone far above the character is |
-| `Walk.lua` | `Nav` | Walking paths from `Polestar_Nav`'s router instead of a straight line |
+| `Walk.lua` | `Nav` | Walking paths from `HopHopQuest_Nav`'s router instead of a straight line |
 | `Baked.lua` | `Nav` | Baked legs: the walk into a guide step, routed offline and shipped in the faction parts (`Legs_<Race>.lua`) |
 | `Follow.lua` | `Nav` | The arrow's path follower: how far along the path the player is and where the arrow points |
 | `Journey.lua` | `Nav.API` | Going anywhere (Shift- and Alt-click on the maps) and letting other addons steer the arrow |
@@ -155,24 +155,24 @@ never in saved variables.
 
 | File | Public table | What it does |
 |---|---|---|
-| `QuestDB.lua` | `QuestDB` | Reads `Polestar_QuestDB` and answers lookups |
+| `QuestDB.lua` | `QuestDB` | Reads `HopHopQuest_QuestDB` and answers lookups |
 | `Tracker.lua` | `QuestDB` | Quest markers on the map: objectives, turn-ins and quest givers with quests available now |
 | `Tooltips.lua` | `QuestDB` | Quest lines on unit, item and object tooltips; quest icons on nameplates |
 | `QuestLevels.lua` | (local) | Quest levels before quest titles wherever the client draws a title without one |
 | `KeptFor.lua` | (local) | "Kept for <guide>" after the titles of quests a later guide of the route hands in, in the quest log and the objective tracker |
 | `NewQuestIds.lua`, `NewQuests.lua` | `NewQuests` | Which quests Forever added (the first generated by `forge data newquests`), and their "New in Forever" mark |
 | `Timed.lua` | `Timed` | Timed quests: time left on their goals and the arrow, alerts, the way to the hand-in against the clock |
-| `Party.lua` | `Party` | Party sync: quest progress shared with party members who run Polestar |
+| `Party.lua` | `Party` | Party sync: quest progress shared with party members who run HopHopQuest |
 | `PartyChat.lua` | `PartyChat` | Tell my party: plain party chat lines about your quests |
 | `BagMarks.lua`, `DeleteWarning.lua`, `SellWarning.lua` | `QuestDB` | A quest mark on bag items a quest still needs, a line on the delete confirmation, and a buy-back offer when one is sold |
-| `QuestLogLink.lua` | `Polestar` | "Show in quest log": the game's quest log opened at a quest |
+| `QuestLogLink.lua` | `HopHopQuest` | "Show in quest log": the game's quest log opened at a quest |
 | `AuctionBuys.lua` | `AuctionBuys` | Which quest items of the running guide and the quest log an auction house can sell: tradeable, sold by no merchant, a long farm or dropped by nothing |
 
 ### Gear
 
 | File | Public table | What it does |
 |---|---|---|
-| `ItemDB.lua` | `ItemDB` | Reads `Polestar_ItemDB`; entries are parsed on first lookup |
+| `ItemDB.lua` | `ItemDB` | Reads `HopHopQuest_ItemDB`; entries are parsed on first lookup |
 | `Weights.lua` | `Gear` | Leveling stat weights per class and spec, and what each class can wear |
 | `SpecData.lua` | `Gear` | Generated: stat weight bands per spec and level, racial gear traits |
 | `PawnStats.lua`, `Pawn.lua` | `Gear.Pawn`, `Gear.Scales` | Custom stat weights from Pawn scale strings |
@@ -193,7 +193,7 @@ never in saved variables.
 | `ZoneLevels.lua` | (registers data) | Generated: each zone's level range |
 | `Reveal.lua` | `Maps` | The world map without fog of war |
 | `Coords.lua` | `Maps` | The player's coordinates under the minimap |
-| `MinimapButton.lua` | `Maps` | The Polestar button on the minimap's edge (on by default) |
+| `MinimapButton.lua` | `Maps` | The HopHopQuest button on the minimap's edge (on by default) |
 | `Dungeons.lua` | `Maps` | Dungeon entrance pins on the world map |
 | `TravelPins.lua` | `Maps` | Flight master and transport pins |
 | `FlightTimer.lua` | `Maps` | Destination and time left while on a flight |
@@ -217,8 +217,8 @@ never in saved variables.
 | `Death.lua` | `QoL.Death` | As a ghost: run back or use the nearest Spirit Healer, whichever is faster |
 | `Toggles.lua` | `QoL.Toggles` | Small questing toggles, each inert while off |
 | `Social.lua` | `QoL.Social` | Summons, resurrections, invitations and duels |
-| `Space.lua` | `QoL.Space` | Free bag slots and a way to make room (`/polestar bags`) |
-| `Restock.lua` | `QoL.Restock` | Drinks, food, ammunition and other items topped up at merchants (`/polestar restock`) |
+| `Space.lua` | `QoL.Space` | Free bag slots and a way to make room (`/hophopquest bags`) |
+| `Restock.lua` | `QoL.Restock` | Drinks, food, ammunition and other items topped up at merchants (`/hophopquest restock`) |
 | `Buy.lua` | `QoL.Buy` | Buys what the step's buy goals still need (off by default) |
 | `Keep.lua` | `QoL` | Items the guide keeps for later, never sold |
 | `Marks.lua` | `QoL.Marks` | Junk and keep marks on items |
@@ -234,16 +234,16 @@ never in saved variables.
 | `Rest.lua` | `QoL.Rest` | Boosted Rest and the Cozy Sleeping Bag's cooldown |
 | `XPMark.lua` | `QoL.XPMark` | The guide's level on the game's XP bar |
 | `Breath.lua` | `QoL.Breath` | The breath warning under water (off by default) |
-| `QuickBind.lua` | `QoL.QuickBind` | Polestar's buttons in the game's Quick Keybind Mode |
+| `QuickBind.lua` | `QoL.QuickBind` | HopHopQuest's buttons in the game's Quick Keybind Mode |
 
 ### Lookup
 
 | File | Public table | What it does |
 |---|---|---|
-| `Codex.lua` | `Codex` | Reads `Polestar_Codex`, chunk by chunk |
+| `Codex.lua` | `Codex` | Reads `HopHopQuest_Codex`, chunk by chunk |
 | `Sources.lua` | `Lookup` | Where an item, mount or pet comes from (and where an NPC, quest, dungeon or treasure is), ranked for this character |
 | `Guide.lua` | `Lookup` | Opens the curated guide for an item, or builds one from a ranked source |
-| `Handins.lua` | `Handins` | Counts ready quests for the menu and loads `Polestar_FreeMode` on first open or saved-tab restore |
+| `Handins.lua` | `Handins` | Counts ready quests for the menu and loads `HopHopQuest_FreeMode` on first open or saved-tab restore |
 | `Spotter.lua` | `Lookup` | What mount another player rides; where-from lines on tooltips |
 | `Options.lua` | (registers options) | The Lookup settings |
 
@@ -274,21 +274,21 @@ never in saved variables.
 | `WhileHere.lua` | `UI.WhileHereToast` | The "While you're here" toast |
 | `NameTargets.lua` | `UI.NameTargets` | Clickable objectives and NPC headers, and the target list |
 | `GuideEnd.lua` | `UI.GuideEnd` | The end of a leveling guide: the next guide, the quests carried to later guides and those not part of your route |
-| `QuestRoom.lua` | `UI` | Make room in the quest log: the quests no open route hands in, each with Abandon (`/polestar questlog`) |
+| `QuestRoom.lua` | `UI` | Make room in the quest log: the quests no open route hands in, each with Abandon (`/hophopquest questlog`) |
 | `LevelTip.lua` | `UI.LevelTip` | What a route is worth in levels, as a chip and its tooltip |
-| `ClassToast.lua`, `DungeonToast.lua`, `SpellCards.lua`, `UpdateCard.lua` | `UI.ClassToast`, `UI.DungeonToast`, `UI.SpellCards`, `UI.UpdateCard` | The heads-up cards on the guide window: class quests, a dungeon opening up, new spells and old ranks, a newer Polestar |
+| `ClassToast.lua`, `DungeonToast.lua`, `SpellCards.lua`, `UpdateCard.lua` | `UI.ClassToast`, `UI.DungeonToast`, `UI.SpellCards`, `UI.UpdateCard` | The heads-up cards on the guide window: class quests, a dungeon opening up, new spells and old ranks, a newer HopHopQuest |
 | `ClassCard.lua`, `ClassRewards.lua` | `UI.ClassCard`, `ClassRewards` | The class-quest card above a class quest's step, and what each chain gives (generated by `classrewards build`) |
 | `PartyPanel.lua`, `PartyLoot.lua` | `UI.PartyPanel`, `UI.PartyLoot` | The party panel, and the line on loot a party member still needs |
 | `QuickSettings.lua` | `UI.QuickSettings` | Quick settings from the guide window's menu |
-| `Toasts.lua`, `Trackers.lua` | `UI.Toasts`, `UI.Trackers` | How the toasts and the small trackers look and when they show (their pages are in `Polestar_Options`) |
-| `Movers.lua` | `Movers` | `/polestar unlock` and `lock`; the Move frames mode itself is in `Polestar_Options` |
-| `GameMenu.lua` | `UI.GameMenu` | The Polestar button in the game menu (Esc) |
-| `Gamepad.lua`, `GamepadGuide.lua` | `Gamepad` | Playing Polestar with a gamepad (adapted from Ding! by Yendi, GPL-3.0) |
+| `Toasts.lua`, `Trackers.lua` | `UI.Toasts`, `UI.Trackers` | How the toasts and the small trackers look and when they show (their pages are in `HopHopQuest_Options`) |
+| `Movers.lua` | `Movers` | `/hophopquest unlock` and `lock`; the Move frames mode itself is in `HopHopQuest_Options` |
+| `GameMenu.lua` | `UI.GameMenu` | The HopHopQuest button in the game menu (Esc) |
+| `Gamepad.lua`, `GamepadGuide.lua` | `Gamepad` | Playing HopHopQuest with a gamepad (adapted from Ding! by Yendi, GPL-3.0) |
 | `Import.lua` | `UI.Import` | Import a guide, a section of Settings > Community guides |
-| `FreeMode.lua` | `UI.ShowFreeMode` | The Free mode section of the hub (its page is in `Polestar_FreeMode`) |
+| `FreeMode.lua` | `UI.ShowFreeMode` | The Free mode section of the hub (its page is in `HopHopQuest_FreeMode`) |
 | `QuestieTurnIns.lua` | `QuestieTurnIns` | Optional captions on Questie's tracker (Options > Integrations, off by default) |
-| `Thanks.lua` | `UI.Thanks` | Guiding Stars: the people behind Polestar, an options page |
-| `Launcher.lua` | `UI.Launcher` | The optional floating Polestar button: show or hide the window, menu, drag |
+| `Thanks.lua` | `UI.Thanks` | Guiding Stars: the people behind HopHopQuest, an options page |
+| `Launcher.lua` | `UI.Launcher` | The optional floating HopHopQuest button: show or hide the window, menu, drag |
 | `GearPick.lua` | `UI.GearPick` | The reward pick under a turn-in goal |
 | `GearScales.lua` | `UI.ShowScales` | The custom stat weights window |
 | `GearAdjust.lua` | `UI.ShowAdjust` | The Adjust weights window |
@@ -297,14 +297,14 @@ never in saved variables.
 | `Lookup.lua` | `UI.Lookup` | The hub's Lookup section |
 | `Dungeons.lua` | `UI.DungeonsSection` | The hub's Dungeons section |
 | `RouteChoice.lua` | `UI.RouteChoice` | "Choose your path": one card per zone where a guide offers several next guides |
-| `Welcome.lua` | `UI.Welcome` | Install: the setup a character gets the first time Polestar meets it, a page at a time (`/polestar install`) |
+| `Welcome.lua` | `UI.Welcome` | Install: the setup a character gets the first time HopHopQuest meets it, a page at a time (`/hophopquest install`) |
 | `WhatsNew.lua` | `UI.WhatsNew` | What's new: the release's notes, once per account on the first login after an update |
 | `Copy.lua` | `UI.ShowCopy` | A small window holding text to copy; a long text scrolls in it |
-| `AuctionBuys.lua` | `UI.AuctionBuys` | Auction house buys on screen: the card when a guide opens, the reminder in a town with an auction house, the list (`/polestar ah`, the guide window's menu) with the profession guide's materials, beside the Auction House while it is open |
-| `Report.lua` | `UI.Report` | "Report a problem" (the guide window's bug button, `/polestar report`): a report on the step on screen to copy for the Polestar Discord; `UI.ShowDiscord`, the invite on its own |
-| `RoutingReport.lua` | `UI.RoutingReport` | "Copy routing report" (the guide window's menu, `/polestar routing`): why the arrow and the steps were chosen, with the bug report's details and no player names, in the copy window; "Clear routing report" and `/polestar routing clear` forget its history |
+| `AuctionBuys.lua` | `UI.AuctionBuys` | Auction house buys on screen: the card when a guide opens, the reminder in a town with an auction house, the list (`/hophopquest ah`, the guide window's menu) with the profession guide's materials, beside the Auction House while it is open |
+| `Report.lua` | `UI.Report` | "Report a problem" (the guide window's bug button, `/hophopquest report`): a report on the step on screen to copy for the Polestar Discord; `UI.ShowDiscord`, the invite on its own |
+| `RoutingReport.lua` | `UI.RoutingReport` | "Copy routing report" (the guide window's menu, `/hophopquest routing`): why the arrow and the steps were chosen, with the bug report's details and no player names, in the copy window; "Clear routing report" and `/hophopquest routing clear` forget its history |
 | `Packs.lua` | `UI.Packs` | The Community guides page of the options window |
-| `OptionsLoader.lua` | `UI.ShowOptions` | The settings window's door: loads `Polestar_Options` the first time the settings open |
+| `OptionsLoader.lua` | `UI.ShowOptions` | The settings window's door: loads `HopHopQuest_Options` the first time the settings open |
 
 ### Rares
 
@@ -353,12 +353,12 @@ screens in their own modules, which works because `Rares.xml`,
 `Talents.xml` and `Alts.xml` load after `UI.xml`. A new
 section registers the same way, from a file that loads after `UI/Picker.lua`.
 
-## Polestar_Options, the settings window
+## HopHopQuest_Options, the settings window
 
 The settings window and everything only it uses load from their own addon
-the first time the settings open (`UI/OptionsLoader.lua` in `Polestar` is
+the first time the settings open (`UI/OptionsLoader.lua` in `HopHopQuest` is
 the door), so a session that never opens them never loads them. Its folders
-mirror `Polestar`'s modules:
+mirror `HopHopQuest`'s modules:
 
 | File | What it does |
 |---|---|
@@ -368,12 +368,12 @@ mirror `Polestar`'s modules:
 | `UI/Presets.lua` | Essentials' presets: a Look page's named looks as picture cards |
 | `UI/Preview.lua` | The live previews every Look page goes through |
 | `UI/Profiles.lua`, `Core/ProfileStrings.lua` | The Profiles page (Profiles and Share tabs) and profile strings, read back as a preview before anything changes |
-| `UI/Movers.lua` | Move frames (unlock mode): every movable Polestar frame at once, with Revert and Save |
+| `UI/Movers.lua` | Move frames (unlock mode): every movable HopHopQuest frame at once, with Revert and Save |
 | `UI/Looks/Theme.lua`, `UI/Looks/GuideWindow.lua`, `UI/Looks/Toasts.lua`, `UI/Looks/Trackers.lua` | The Look pages: Theme, Guide window, Alerts & toasts, Trackers |
 | `Nav/ArrowOptions.lua`, `Nav/PinsOptions.lua`, `Maps/RouteOptions.lua`, `QoL/ButtonsOptions.lua` | The Look pages: Arrow, Map pins, Route lines, Buttons |
 | `Theme/SkinPicker.lua` | The skin picker's picture cards of every look, skin and scheme |
 | `UI/GuideOptions.lua` | The guide window's modules' rows and the Gamepad page |
-| `Alts/`, `Dungeons/`, `Gear/`, `Lookup/`, `Maps/`, `Nav/`, `QoL/`, `Quests/`, `Rares/`, `Talents/` `Options.lua` | Each module's rows on the Guiding pages; the settings themselves stay in `Polestar` |
+| `Alts/`, `Dungeons/`, `Gear/`, `Lookup/`, `Maps/`, `Nav/`, `QoL/`, `Quests/`, `Rares/`, `Talents/` `Options.lua` | Each module's rows on the Guiding pages; the settings themselves stay in `HopHopQuest` |
 
 ## Generated files: do not edit
 
@@ -383,34 +383,34 @@ to rebuild in.
 
 | File | Command |
 |---|---|
-| `Polestar/Core/ClassTrainers.lua` | `forge data trainers` |
-| `Polestar/Nav/TravelData.lua` | `node tools/polestar.js travel build` |
-| `Polestar/Gear/SpecData.lua`, `Polestar/Gear/LICENSE-DATA.txt` | `forge data gear` |
-| `Polestar/Maps/ZoneLevels.lua` | `forge data maps build` |
-| `Polestar/UI/ZoneArtOverlays.lua` | `forge data maps overlays` |
-| `Polestar/QoL/Data.lua` | `node tools/polestar.js qol build` |
-| `Polestar/QoL/ClassSpells.lua` | `forge data classspells` |
-| `Polestar/Quests/NewQuestIds.lua` | `forge data newquests` |
-| `Polestar/Maps/FlightPaths.lua` | `node tools/polestar.js travel build` |
-| `Polestar/Core/GatherData.lua` | `node tools/polestar.js profession gathering spots` |
-| `Polestar/Core/LegacySteps.lua` | `forge guide legacy-steps` |
-| `Polestar/Core/Credits.lua` | `forge release credits` |
-| `Polestar/UI/ClassRewards.lua` | `node tools/polestar.js classrewards build` |
-| `Polestar/Theme/Looks/GameArt.lua` | `node tools/polestar.js media game-art` |
-| `Polestar/Media/Nav/*.tga`, `Polestar/Media/UI/*.tga` | `node tools/polestar.js media` |
-| `Polestar_Guides/*` (TOC, `Pack.lua`, `MapFrames.lua`, `Guides.lua`, `LICENSE-DATA.txt`) | `forge guide compile` |
-| `Polestar_Guides_Alliance/*`, `Polestar_Guides_Horde/*` (TOC, `Guides.lua`, `Guides_<Race>.lua`, `Legs_<Race>.lua`, `LICENSE-DATA.txt`) | `forge guide compile`, the legs from `guides/legs.json` (`forge guide bake`) |
-| `Polestar/Experimental/*` (`Pack.lua`, `MapFrames.lua`, `Guides.lua`, `LICENSE-DATA.txt`) | `forge guide compile experimental` (and `forge release pack`), from `experimental/` |
-| `Polestar_ItemDB/Items.lua` | `forge data itemdb` |
-| `Polestar_ItemDB/Forever.lua`, `Polestar_ItemDB/LICENSE-DATA.txt` | `forge data gear` |
-| `Polestar_ItemDB/Polestar_ItemDB.toc` | `forge data itemdb`, then `forge data gear` adds `Forever.lua` to it |
-| `Polestar_<locale>/Names.lua`, `LICENSE-DATA.txt`, `CREDITS.md` | `forge data names` |
-| `Polestar_<locale>/Subzones.lua` | `forge data subzones` |
-| `Polestar_<locale>/Texts.lua` | `forge guide compile` |
-| `Polestar_<locale>/Polestar_<locale>.toc` | any of the three, alike |
-| `Polestar_QuestDB/*` (local) | `forge data questdb` |
-| `Polestar_Codex/*` (local) | `forge data codex` |
-| `Polestar_Travel/*` (local) | `node tools/polestar.js travel build` |
+| `HopHopQuest/Core/ClassTrainers.lua` | `forge data trainers` |
+| `HopHopQuest/Nav/TravelData.lua` | `node tools/hophopquest.js travel build` |
+| `HopHopQuest/Gear/SpecData.lua`, `HopHopQuest/Gear/LICENSE-DATA.txt` | `forge data gear` |
+| `HopHopQuest/Maps/ZoneLevels.lua` | `forge data maps build` |
+| `HopHopQuest/UI/ZoneArtOverlays.lua` | `forge data maps overlays` |
+| `HopHopQuest/QoL/Data.lua` | `node tools/hophopquest.js qol build` |
+| `HopHopQuest/QoL/ClassSpells.lua` | `forge data classspells` |
+| `HopHopQuest/Quests/NewQuestIds.lua` | `forge data newquests` |
+| `HopHopQuest/Maps/FlightPaths.lua` | `node tools/hophopquest.js travel build` |
+| `HopHopQuest/Core/GatherData.lua` | `node tools/hophopquest.js profession gathering spots` |
+| `HopHopQuest/Core/LegacySteps.lua` | `forge guide legacy-steps` |
+| `HopHopQuest/Core/Credits.lua` | `forge release credits` |
+| `HopHopQuest/UI/ClassRewards.lua` | `node tools/hophopquest.js classrewards build` |
+| `HopHopQuest/Theme/Looks/GameArt.lua` | `node tools/hophopquest.js media game-art` |
+| `HopHopQuest/Media/Nav/*.tga`, `HopHopQuest/Media/UI/*.tga` | `node tools/hophopquest.js media` |
+| `HopHopQuest_Guides/*` (TOC, `Pack.lua`, `MapFrames.lua`, `Guides.lua`, `LICENSE-DATA.txt`) | `forge guide compile` |
+| `HopHopQuest_Guides_Alliance/*`, `HopHopQuest_Guides_Horde/*` (TOC, `Guides.lua`, `Guides_<Race>.lua`, `Legs_<Race>.lua`, `LICENSE-DATA.txt`) | `forge guide compile`, the legs from `guides/legs.json` (`forge guide bake`) |
+| `HopHopQuest/Experimental/*` (`Pack.lua`, `MapFrames.lua`, `Guides.lua`, `LICENSE-DATA.txt`) | `forge guide compile experimental` (and `forge release pack`), from `experimental/` |
+| `HopHopQuest_ItemDB/Items.lua` | `forge data itemdb` |
+| `HopHopQuest_ItemDB/Forever.lua`, `HopHopQuest_ItemDB/LICENSE-DATA.txt` | `forge data gear` |
+| `HopHopQuest_ItemDB/HopHopQuest_ItemDB.toc` | `forge data itemdb`, then `forge data gear` adds `Forever.lua` to it |
+| `HopHopQuest_<locale>/Names.lua`, `LICENSE-DATA.txt`, `CREDITS.md` | `forge data names` |
+| `HopHopQuest_<locale>/Subzones.lua` | `forge data subzones` |
+| `HopHopQuest_<locale>/Texts.lua` | `forge guide compile` |
+| `HopHopQuest_<locale>/HopHopQuest_<locale>.toc` | any of the three, alike |
+| `HopHopQuest_QuestDB/*` (local) | `forge data questdb` |
+| `HopHopQuest_Codex/*` (local) | `forge data codex` |
+| `HopHopQuest_Travel/*` (local) | `node tools/hophopquest.js travel build` |
 
 The `## Version` line of every TOC is set by `forge release version
 <x.y.z>`. The generated Lua files say on their first lines which command

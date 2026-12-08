@@ -1,4 +1,4 @@
--- Polestar.Dungeons, the run inside: which of the instance's bosses died this
+-- HopHopQuest.Dungeons, the run inside: which of the instance's bosses died this
 -- run, what a dead boss dropped that a quest still needs or starts, and the
 -- instance's quests with their live counts. The dungeon tracker's model
 -- (UI/DungeonTracker.lua; docs/DESIGN.md, "The Dungeon Tracker").

@@ -1,24 +1,24 @@
--- Polestar core: the namespace every other file hangs off, and the plumbing
+-- HopHopQuest core: the namespace every other file hangs off, and the plumbing
 -- they share: lifecycle, message bus, game events, settings, slash commands.
 -- Contract: docs/ARCHITECTURE.md, "Core".
 --
 -- SavedVariables can come back nil after a cold client restart on Forever
--- beta builds, so nothing here keeps a reference to PolestarDB or
--- PolestarCharDB: every access goes through DB()/CharState(), which recreate
+-- beta builds, so nothing here keeps a reference to HopHopQuestDB or
+-- HopHopQuestCharDB: every access goes through DB()/CharState(), which recreate
 -- them on demand.
 
 local ADDON, ns = ...
-Polestar = ns
--- What the login costs Polestar, taken every session (Core/Perf.lua's login times
+HopHopQuest = ns
+-- What the login costs HopHopQuest, taken every session (Core/Perf.lua's login times
 -- reads it): when its files began to load (debugprofilestop) and the Lua
 -- heap then; below, each lifecycle stage and its slowest callbacks, and the
--- addons Polestar loads (ns.NoteLoad).
+-- addons HopHopQuest loads (ns.NoteLoad).
 ns.LoginStamps = { start = debugprofilestop and debugprofilestop() or nil, startKB = collectgarbage("count"), loads = {} }
 
 ns.name = ADDON
 ns.version = (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "dev"
 -- The release stage, the one place it is set: shown as a chip beside the
--- version (the shell sidebar, About). nil once Polestar is released.
+-- version (the shell sidebar, About). nil once HopHopQuest is released.
 ns.stage = "Beta"
 -- The leveling routes are planned and played in the simulator but not yet
 -- followed through the live game: the welcome (UI/Welcome.lua) says so on
@@ -35,7 +35,7 @@ ns.routesBeta = false
 -- Engine.DungeonRouteOn, or Engine.GuideDungeons, which then lists none).
 -- The Dungeons hub (its pages, Pick up and Hand in guides, For your level)
 -- is not part of it. Read at call time: a test turns it on with
--- `Polestar.dungeonRoute = true` before login.
+-- `HopHopQuest.dungeonRoute = true` before login.
 ns.dungeonRoute = false
 
 -- The pack docs online: the TOC's X-Website (the public repository, added at
@@ -49,19 +49,19 @@ end
 
 -- The Polestar Discord's invite: where players report problems (UI/Report.lua).
 ns.DiscordURL = "https://discord.gg/polestar"
--- A new issue on Polestar's GitHub: the report window fills one in (UI/Report.lua).
+-- A new issue on HopHopQuest's GitHub: the report window fills one in (UI/Report.lua).
 ns.IssueURL = "https://github.com/fitzforge/polestar/issues/new"
 
 local pcall, type, pairs, select, tostring = pcall, type, pairs, select, tostring
 
 -- The addon's name in what the player reads: the one place it is set. Code, saved
--- variables, folder names, slash commands and pack authors keep "Polestar" (an
+-- variables, folder names, slash commands and pack authors keep "HopHopQuest" (an
 -- upgrade keeps every setting); what a player reads says Brand.NAME. Every
 -- visible text passes Brand.Text: L does it for each key and translation, the chat
 -- prefix and the TOC do it by hand. tests/brand-name.test.js holds the rule.
 local Brand = { NAME = "HopHopQuest" }
 ns.Brand = Brand
-local OLD = "Polestar"
+local OLD = "HopHopQuest"
 -- Names that stay: products of the original project, not the addon's own name.
 -- and the addon's own folders, which keep their names on disk.
 local OTHER_PRODUCT = { " Client", "-Client", " Forge", " Discord", "-Discord", " on Discord", "'s Discord", " folder" }
@@ -176,7 +176,7 @@ end
 -- The coins' symbols, gold, silver, copper, as the game draws money
 -- (GetMoneyString): the coin icons while its colorblind mode is off, the
 -- letters while it is on. The letters are the client's own
--- (GOLD_AMOUNT_SYMBOL...; German "G", "S", "K"), else Polestar's translated
+-- (GOLD_AMOUNT_SYMBOL...; German "G", "S", "K"), else HopHopQuest's translated
 -- "g s c". The mode is ENABLE_COLORBLIND_MODE, else the colorblindMode CVar
 -- (before the UI sets the global); a client that tells neither gets the
 -- letters. Asked at each call, so turning the mode on or off shows at the
@@ -247,8 +247,8 @@ end
 -- status "ai"; tests/i18n.test.js keeps the two lists equal).
 ns.AI_LOCALES = { koKR = true, ptBR = true, ruRU = true, zhCN = true, zhTW = true }
 
--- True when Polestar shows an AI-made translation: the language it shows
--- (Polestar.Names.Language) is one of AI_LOCALES and its file filled L.
+-- True when HopHopQuest shows an AI-made translation: the language it shows
+-- (HopHopQuest.Names.Language) is one of AI_LOCALES and its file filled L.
 -- Options' About then says so.
 function ns.AITranslation()
 	return (ns.AI_LOCALES[ns.Names.Language()] == true and next(L) ~= nil) or false
@@ -319,7 +319,7 @@ function ns.CanRide()
 	return type(rank) == "number" and rank > 0
 end
 
--- The rolling debug log: the last DEBUG_LINES lines Polestar noted (ns.Debug,
+-- The rolling debug log: the last DEBUG_LINES lines HopHopQuest noted (ns.Debug,
 -- caught errors, blocked calls), kept whether or not debug output is on, so
 -- a report carries what led up to a problem (UI/Report.lua). A ring: one
 -- string per line, nothing else kept.
@@ -340,7 +340,7 @@ function ns.DebugLog(n)
 	return out
 end
 
--- The errors Polestar caught this session, for the report a player copies
+-- The errors HopHopQuest caught this session, for the report a player copies
 -- (UI/Report.lua): each message's first line with how often it came, oldest
 -- first, the last few kept. seq, shared with the blocked calls below, says
 -- which came last, so the report lists the newest few of both.
@@ -362,13 +362,13 @@ function ns.NoteError(err)
 end
 function ns.Errors() return errors end
 
--- The protected calls the game blocked from Polestar this session
+-- The protected calls the game blocked from HopHopQuest this session
 -- (ADDON_ACTION_BLOCKED, ADDON_ACTION_FORBIDDEN: the addon blamed, then the
 -- function), for the report: taint is no Lua error, so without these a
 -- report on a broken gamepad or button reads "Errors: none". The last few,
--- oldest first, each with the Polestar addon blamed, how often and when it
--- last came. Only our own addons count: another author's "Polestar_..."
--- folder (Polestar_Mob_Markers, #1123) is not ours. `where` is the first line
+-- oldest first, each with the HopHopQuest addon blamed, how often and when it
+-- last came. Only our own addons count: another author's "HopHopQuest_..."
+-- folder (HopHopQuest_Mob_Markers, #1123) is not ours. `where` is the first line
 -- of our code under the blocked call (the event fires inside it), since the
 -- game names a namespaced or anonymous frame's function only "UNKNOWN()".
 -- With none of ours under it, the game's own code made the call, tainted by
@@ -378,24 +378,24 @@ local MAX_BLOCKED = 5
 local blocked = {}
 local function ownAddon(addon)
 	if addon == ADDON then return true end
-	if not addon:find("^Polestar_") then return false end
+	if not addon:find("^HopHopQuest_") then return false end
 	local get = C_AddOns and C_AddOns.GetAddOnMetadata
 	local author = get and get(addon, "Author")
-	return type(author) == "string" and (author == "Polestar" or author:find("^Polestar;") ~= nil)
+	return type(author) == "string" and (author == "HopHopQuest" or author:find("^HopHopQuest;") ~= nil)
 end
 ns.OwnAddon = ownAddon
--- The first line of Polestar's own code in a debugstack() text, as its path
--- from the AddOns folder and its line ("Polestar/Core/Engine.lua:812"),
+-- The first line of HopHopQuest's own code in a debugstack() text, as its path
+-- from the AddOns folder and its line ("HopHopQuest/Core/Engine.lua:812"),
 -- past the files in `skip` (path -> true); nil with none of ours.
 function ns.OurSite(stack, skip)
-	for path, line in stack:gmatch("AddOns[/\\](Polestar[%w_]*[/\\][^:\"%]\n]-%.lua)\"?%]?:(%d+)") do
+	for path, line in stack:gmatch("AddOns[/\\](HopHopQuest[%w_]*[/\\][^:\"%]\n]-%.lua)\"?%]?:(%d+)") do
 		local rel = path:gsub("\\", "/")
 		if not skip[rel] then return rel .. ":" .. line end
 	end
 	return nil
 end
 -- Where a callback that runs through a shared function was made
--- ("Polestar/QoL/Buttons.lua:3580"), for the perf probe's report, which
+-- ("HopHopQuest/QoL/Buttons.lua:3580"), for the perf probe's report, which
 -- could not tell such callbacks apart (QoL.Coalesce's): noted once each, as
 -- it is made, past Init.lua and the file `from` that makes it for others.
 local madeAt = setmetatable({}, { __mode = "k" })
@@ -420,7 +420,7 @@ local function blockedSite()
 		local path, line = l:match("Interface[/\\]([^:\"%]\n]-%.lua)\"?%]?:(%d+)")
 		if path then
 			path = path:gsub("\\", "/"):gsub("^AddOns/", "")
-			if not path:find("^Polestar") then return "via " .. (fn and (fn .. " ") or "") .. path .. ":" .. line end
+			if not path:find("^HopHopQuest") then return "via " .. (fn and (fn .. " ") or "") .. path .. ":" .. line end
 		end
 	end
 	return nil
@@ -464,11 +464,11 @@ local function raise(err)
 	geterrorhandler()(err)
 end
 
--- Moments: one more for each timer, script or game event Polestar handles
+-- Moments: one more for each timer, script or game event HopHopQuest handles
 -- (ns.Safe, the event frame), each message it sends (ns.Fire) and each
 -- change the Engine is asked to weigh (Engine.RequestUpdate). Between two
 -- reads of ns.Moment() that give the same number in the same frame, nothing
--- Polestar knows of has changed: Engine.GetStepView(i, true) shares one view
+-- HopHopQuest knows of has changed: Engine.GetStepView(i, true) shares one view
 -- among the readers of such a moment.
 local serial = 0
 function ns.Moment() return serial end
@@ -484,7 +484,7 @@ local function call(fn, ...)
 end
 ns.SafeCall = call
 -- What ns.Safe's callbacks run their function through: `call`, or the perf
--- probe's timing while /polestar perf is on (ns.SetProbe).
+-- probe's timing while /hophopquest perf is on (ns.SetProbe).
 local run = call
 
 -- fn wrapped so its errors are caught, noted and passed on like an event
@@ -521,13 +521,13 @@ function ns.NewTimer(seconds, fn)
 	return C_Timer.NewTimer(seconds, ns.Safe(fn))
 end
 
--- A frame of Polestar's that goes under the game's own UI (the world map's
+-- A frame of HopHopQuest's that goes under the game's own UI (the world map's
 -- canvas, the minimap, a quest reward or talent button): made with no parent,
 -- then set under it. The gamepad interface hooks CreateFrame and, when the
 -- parent is inside one of its open panels (the world map, the quest frame,
 -- the talents...), rebuilds that panel's button list inside the caller's
--- code: called from Polestar, the panel is left tainted and the next gamepad
--- action there is blocked. SetParent is not hooked. Every Polestar frame
+-- code: called from HopHopQuest, the panel is left tainted and the next gamepad
+-- action there is blocked. SetParent is not hooked. Every HopHopQuest frame
 -- whose parent is a game frame, or is under one, is made through this.
 function ns.CreateFrameUnder(kind, name, parent, template)
 	local f = CreateFrame(kind, name, nil, template)
@@ -543,7 +543,7 @@ end
 -- that flow (a slash command the chat box calls before it closes, a menu or
 -- popup shown, a window closed, a hook on a button it focuses), the calls
 -- are blocked, and the "AddOn blocked" popup's own gamepad handling blocks
--- the next one, until the client freezes. With it on, Polestar keeps to its
+-- the next one, until the client freezes. With it on, HopHopQuest keeps to its
 -- own windows: every reach into the game's UI asks ns.GamepadUI() first
 -- (the list: docs/ARCHITECTURE.md, "Gamepad interface"; the test:
 -- tests/gamepad-ui.test.js). The style is read once, as the addon loads:
@@ -563,16 +563,16 @@ local gamepadUI = readGamepadUI()
 function ns.GamepadUI() return gamepadUI end
 
 ---------------------------------------------------------------------------
--- Hiding Polestar (docs/ARCHITECTURE.md, "Hiding Polestar"): one switch per
+-- Hiding HopHopQuest (docs/ARCHITECTURE.md, "Hiding HopHopQuest"): one switch per
 -- character (the minimap button's click, the addon compartment, the
--- POLESTAR_HIDE binding, /polestar hide), kept through a /reload in
--- PolestarCharDB.hidden. While it holds nothing of Polestar shows and its
+-- HOPHOPQUEST_HIDE binding, /hophopquest hide), kept through a /reload in
+-- HopHopQuestCharDB.hidden. While it holds nothing of HopHopQuest shows and its
 -- sounds are silent; the engine, party sync and the Recorder run on. With
--- "Keep the arrow when hidden" (PolestarCharDB.hideKeepsArrow) the arrow,
--- its travel button and its arrival chime stay (Polestar.ArrowHidden).
+-- "Keep the arrow when hidden" (HopHopQuestCharDB.hideKeepsArrow) the arrow,
+-- its travel button and its arrival chime stay (HopHopQuest.ArrowHidden).
 --
--- Polestar's frames on UIParent hang off one layer of its own,
--- Polestar.UIParent (PolestarUIParent: the screen's size, at UIParent's
+-- HopHopQuest's frames on UIParent hang off one layer of its own,
+-- HopHopQuest.UIParent (HopHopQuestUIParent: the screen's size, at UIParent's
 -- frame level), made with it as their parent and anchored to UIParent as
 -- before. Hiding is the layer's Hide(): each window, card and toast keeps
 -- its own shown state and comes back as it was, and their OnUpdate scripts
@@ -581,11 +581,11 @@ function ns.GamepadUI() return gamepadUI end
 -- combat), the arrow (hiding may keep it), and the ways back (the minimap
 -- and floating buttons, the menu they open). The maps' frames hide with
 -- their view (Nav/MapCanvas.lua); the minimap's drawings, the marks on the
--- game's frames and the tooltip lines ask Polestar.Hidden() and redraw on
--- POLESTAR_HIDDEN.
+-- game's frames and the tooltip lines ask HopHopQuest.Hidden() and redraw on
+-- HOPHOPQUEST_HIDDEN.
 ---------------------------------------------------------------------------
 
-local layer = CreateFrame("Frame", "PolestarUIParent", UIParent)
+local layer = CreateFrame("Frame", "HopHopQuestUIParent", UIParent)
 layer:SetAllPoints(UIParent)
 layer:SetFrameLevel(UIParent:GetFrameLevel())
 ns.UIParent = layer
@@ -605,10 +605,10 @@ local function underLayer(f)
 	return false
 end
 
--- A Polestar window that Escape closes: listed in UISpecialFrames, which
+-- A HopHopQuest window that Escape closes: listed in UISpecialFrames, which
 -- the gamepad interface's menus also read and close, so not with it on
 -- (the window's own close button, and B where it takes the gamepad). While
--- Polestar is hidden, the windows under its layer leave the list: the
+-- HopHopQuest is hidden, the windows under its layer leave the list: the
 -- client's CloseSpecialWindows hides a listed window that IsShown, seen or
 -- not, so Escape would close one out of sight instead of opening the menu.
 local escapes, escapeOut = {}, {}
@@ -642,7 +642,7 @@ local function applyLayer()
 	end
 end
 
--- Hide (true) or show everything Polestar shows. POLESTAR_HIDDEN(hidden)
+-- Hide (true) or show everything HopHopQuest shows. HOPHOPQUEST_HIDDEN(hidden)
 -- says it changed, GUIDE_SHOWN what goes with the guide (ns.GuideShown).
 function ns.SetHidden(on)
 	on = on and true or false
@@ -651,7 +651,7 @@ function ns.SetHidden(on)
 	hidden = on
 	ns.CharState().hidden = on or nil
 	applyLayer()
-	ns.Fire("POLESTAR_HIDDEN", on)
+	ns.Fire("HOPHOPQUEST_HIDDEN", on)
 	if ns.GuideShown() ~= guide then ns.Fire("GUIDE_SHOWN", not guide) end
 end
 
@@ -663,7 +663,7 @@ function ns.SetHideKeepsArrow(on)
 	if on == keepArrow then return end
 	keepArrow = on
 	ns.CharState().hideKeepsArrow = on or nil
-	if hidden then ns.Fire("POLESTAR_HIDDEN", true) end
+	if hidden then ns.Fire("HOPHOPQUEST_HIDDEN", true) end
 end
 
 -- The character's saved state, as the addon loads (ADDON_LOADED).
@@ -673,8 +673,8 @@ local function loadHidden()
 	if hidden then applyLayer() end
 end
 
--- Polestar's sounds, each tied to something it shows, go through these:
--- silent while Polestar is hidden, an `arrow` sound (the arrival chime)
+-- HopHopQuest's sounds, each tied to something it shows, go through these:
+-- silent while HopHopQuest is hidden, an `arrow` sound (the arrival chime)
 -- while hiding takes the arrow. -> the client's answer, false when silent
 function ns.PlaySound(kit, channel, arrow)
 	if not PlaySound or (arrow and ns.ArrowHidden()) or (not arrow and hidden) then return false end
@@ -690,7 +690,7 @@ end
 -- Pause (docs/ARCHITECTURE.md, "Pause"): one switch per character, apart
 -- from hiding, that makes the guide step aside on the way to a dungeon and
 -- inside it, and resumes by itself once the player is back out alive. It
--- pauses what Polestar shows and steers with, not the Engine, which keeps
+-- pauses what HopHopQuest shows and steers with, not the Engine, which keeps
 -- following the quest log. While paused, the arrow drops the Engine's own
 -- waypoint (Nav.lua's apply; a hold and points the player picks still
 -- show), the guide window and what goes with it (ns.GuideShown) go, and so
@@ -700,13 +700,13 @@ end
 -- nav.arrow, hidden or a behavior.* setting, so resuming restores
 -- everything by itself, and it leaves hiding as it is (and hiding leaves it).
 --
--- PolestarCharDB.pause = { state = "armed" | "inside", at, map }: "armed"
+-- HopHopQuestCharDB.pause = { state = "armed" | "inside", at, map }: "armed"
 -- paused outside (at: ns.Now() then), "inside" in a dungeon, raid,
 -- battleground or arena (map: its instance map id, when the client gives
 -- it); nil not paused. Core/Pause.lua watches the way in and out and
 -- resumes, and ends an armed pause pause.lasts after `at` (two hours unless
 -- the player picked another length, or never) wherever the player is (a
--- timer); POLESTAR_PAUSED(state | nil, why) says it changed.
+-- timer); HOPHOPQUEST_PAUSED(state | nil, why) says it changed.
 ---------------------------------------------------------------------------
 
 -- Instances that count, as the guide window's instance rule has them.
@@ -753,9 +753,9 @@ end
 -- Pause (true) or resume. Paused inside an instance that counts it is
 -- "inside" there, elsewhere "armed" (an armed pause keeps the time it was
 -- armed). Paused again as it is, nothing changes; "armed" to "inside", or into another
--- instance, fires POLESTAR_PAUSED again. `why`: what paused or resumed it
+-- instance, fires HOPHOPQUEST_PAUSED again. `why`: what paused or resumed it
 -- ("hand", "entered", "left", "expired", "window"), passed on with
--- POLESTAR_PAUSED for Core/Pause.lua's chat lines.
+-- HOPHOPQUEST_PAUSED for Core/Pause.lua's chat lines.
 function ns.SetPaused(on, why)
 	local new
 	if on then
@@ -774,14 +774,14 @@ function ns.SetPaused(on, why)
 	local guide = ns.GuideShown()
 	pauseState = new
 	ns.CharState().pause = new
-	ns.Fire("POLESTAR_PAUSED", new and new.state or nil, why)
+	ns.Fire("HOPHOPQUEST_PAUSED", new and new.state or nil, why)
 	if ns.GuideShown() ~= guide then ns.Fire("GUIDE_SHOWN", not guide) end
 end
 
 function ns.TogglePaused(why) ns.SetPaused(not pauseState, why or "hand") end
 
 -- The character's saved state, as the addon loads (ADDON_LOADED). It fires
--- no POLESTAR_PAUSED: Core/Pause.lua times a loaded armed pause from ns.OnInit.
+-- no HOPHOPQUEST_PAUSED: Core/Pause.lua times a loaded armed pause from ns.OnInit.
 local function loadPause()
 	local s = ns.CharState().pause
 	if type(s) == "table" and (s.state == "armed" or s.state == "inside") then
@@ -855,14 +855,14 @@ function ns.Fire(msg, ...)
 end
 
 -- Whether a message is being handed out now (one of its handlers runs):
--- Polestar.API refuses calls made from there (docs/API.md).
+-- HopHopQuest.API refuses calls made from there (docs/API.md).
 function ns.Dispatching() return busDepth > 0 end
 
 ---------------------------------------------------------------------------
 -- Game events, all through one hidden frame, and one more per unit that a
 -- unit event is asked for alone (RegisterUnitEvent): the client sends
 -- UNIT_AURA and UNIT_SPELLCAST_SUCCEEDED for every nameplate in a fight,
--- dozens a second, and each one Polestar hears is a new moment (the
+-- dozens a second, and each one HopHopQuest hears is a new moment (the
 -- per-moment memos start over) for handlers that only want the player's.
 ---------------------------------------------------------------------------
 
@@ -880,7 +880,7 @@ local function settle(bus, event)
 end
 
 -- Each game event's handler runs through eventRun: `call`, or the perf
--- probe's timing while /polestar perf is on (ns.SetProbe).
+-- probe's timing while /hophopquest perf is on (ns.SetProbe).
 local eventRun = call
 
 local function dispatch(bus, event, ...)
@@ -959,10 +959,10 @@ function ns.UnregisterEvent(event, fn, unit)
 end
 
 ---------------------------------------------------------------------------
--- The perf probe's way in (Core/Perf.lua, /polestar perf). Off, none of it
+-- The perf probe's way in (Core/Perf.lua, /hophopquest perf). Off, none of it
 -- runs: game events' handlers, ns.Safe's callbacks and ns.SafeCall run
 -- `call`, and ns.Fire is the plain one. ns.SetProbe(timed) hands every
--- handler Polestar runs to timed(fn, kind, where, ...), which runs
+-- handler HopHopQuest runs to timed(fn, kind, where, ...), which runs
 -- call(fn, ...) and times it: a game event's on any bus (kind PROBE.EVENT,
 -- where the event), a message's (PROBE.MESSAGE, the message), an OnUpdate
 -- script's or timer's made with ns.Safe (PROBE.SAFE) and ns.SafeCall's
@@ -1064,16 +1064,16 @@ end
 -- saved one if there is one, so still holding it at ADDON_LOADED means a
 -- fresh install.
 local madeDB
--- The table DB()'s checks last passed: only the saved variables replace PolestarDB, and its settings are only ever
+-- The table DB()'s checks last passed: only the saved variables replace HopHopQuestDB, and its settings are only ever
 -- set to a table (a profile switched to or copied in).
 local checkedDB
 
 local function DB()
-	local db = PolestarDB
+	local db = HopHopQuestDB
 	if db ~= nil and db == checkedDB then return db end
 	if type(db) ~= "table" then
 		db = { schema = 1 }
-		PolestarDB = db
+		HopHopQuestDB = db
 		madeDB = db
 	end
 	if type(db.settings) ~= "table" then db.settings = {} end
@@ -1093,7 +1093,7 @@ end
 
 -- The layout in use's defaults (Theme.RegisterLayout's spec.defaults, set
 -- by Theme/SkinApi.lua): "guideWindow.tabs" -> value. A setting reads the
--- player's saved value, else the layout's default, else Polestar's.
+-- player's saved value, else the layout's default, else HopHopQuest's.
 local layered = {}
 local function defaultOf(path, keys)
 	local v = layered[path]
@@ -1110,12 +1110,12 @@ function ns.Get(path)
 	return v
 end
 
--- The default a setting goes back to on reset: the layout's, else Polestar's.
+-- The default a setting goes back to on reset: the layout's, else HopHopQuest's.
 function ns.GetDefault(path)
 	return defaultOf(path, keysOf(path))
 end
 
--- Polestar's own default, whatever the layout.
+-- HopHopQuest's own default, whatever the layout.
 function ns.GetBaseDefault(path)
 	return lookup(defaults, keysOf(path))
 end
@@ -1259,7 +1259,7 @@ end
 -- frame's scale and the UI scale are both counted, so the window keeps its
 -- place under the pointer at any scale. The move runs on a driver frame of
 -- its own, so the window's and the handle's OnUpdate scripts stay theirs.
--- Every Polestar window and the HUD's frames (the arrow, the floating
+-- Every HopHopQuest window and the HUD's frames (the arrow, the floating
 -- button, the timers, the rare alert; the action buttons through
 -- ns.StartDrag) move this way. opts: locked() (true: the press does
 -- nothing; the guide window's lock, ns.DragLocked), onLocked(handle) (the
@@ -1424,15 +1424,15 @@ end
 -- qol.hideButtonsWithGuide on (the default; QoL.Buttons.Shown), the arrow
 -- only with nav.hideArrowWithGuide on (Nav.HiddenWithGuide). An instance hide
 -- (ui.instance "hide") takes them too; a combat hide leaves them. Hiding
--- Polestar takes them all, and so does the pause (ns.PauseHides).
+-- HopHopQuest takes them all, and so does the pause (ns.PauseHides).
 local awayInside = false
 function ns.GuideShown()
 	return not hidden and not ns.PauseHides("window") and ns.GuideWindowOn()
 end
 
--- The window's own on/off and instance wait, Polestar hidden or not: what
+-- The window's own on/off and instance wait, HopHopQuest hidden or not: what
 -- "Hide the arrow with the guide" and the travel button follow (hiding
--- Polestar takes those only with the arrow, ns.ArrowHidden).
+-- HopHopQuest takes those only with the arrow, ns.ArrowHidden).
 function ns.GuideWindowOn()
 	return ns.Get("ui.shown") ~= false and not awayInside
 end
@@ -1448,11 +1448,11 @@ end
 
 ---------------------------------------------------------------------------
 -- Out of sight. Some UI addons follow the guide's steps in their own quest
--- tracker and route, and keep one arrow on screen by turning Polestar's
+-- tracker and route, and keep one arrow on screen by turning HopHopQuest's
 -- guide window and arrow down to nothing (a scale far below a pixel, alpha
 -- 0) instead of hiding them. Both still read as shown here, so the window's
 -- toggle would turn off a window nobody sees, and the action buttons with
--- it. Told by the scale alone: Polestar never sets its own that low (the
+-- it. Told by the scale alone: HopHopQuest never sets its own that low (the
 -- window's scale is 0.6 at least, the arrow's 0.5), while the player's own
 -- fades take the window and the arrow to alpha 0 in combat or 0.03 at rest.
 ---------------------------------------------------------------------------
@@ -1472,7 +1472,7 @@ function ns.SayOutOfSight()
 	if not (window or arrow) then return false end
 	DB().sightTold = true
 	if window and arrow then
-		ns.Print(L["Another addon is keeping the guide window and the arrow out of sight. Some UI addons show the guide's steps in their own quest tracker and route instead: turn that off in that addon to get Polestar's back."])
+		ns.Print(L["Another addon is keeping the guide window and the arrow out of sight. Some UI addons show the guide's steps in their own quest tracker and route instead: turn that off in that addon to get HopHopQuest's back."])
 	elseif window then
 		ns.Print(L["Another addon is keeping the guide window out of sight. Some UI addons show the guide's steps in their own quest tracker instead: turn that off in that addon to get it back."])
 	else
@@ -1490,7 +1490,7 @@ function sight.check()
 	if not (ns.OutOfSight(sight.window) or ns.OutOfSight(sight.arrow)) then return end
 	local alerts = ns.Nav and ns.Nav.alerts
 	if alerts and alerts.ShowNotice then
-		alerts.ShowNotice(L["Polestar is out of sight"], L["Another addon is hiding the guide window or the arrow. The chat says how to get it back."], 12)
+		alerts.ShowNotice(L["HopHopQuest is out of sight"], L["Another addon is hiding the guide window or the arrow. The chat says how to get it back."], 12)
 	end
 	ns.SayOutOfSight()
 end
@@ -1502,7 +1502,7 @@ end
 function sight.scale(_, s) if type(s) == "number" and s < SIGHT_SCALE then sight.soon() end end
 function sight.show(self) if ns.OutOfSight(self) then sight.soon() end end
 
--- One of Polestar's frames another addon may take out of sight (role
+-- One of HopHopQuest's frames another addon may take out of sight (role
 -- "window" or "arrow"): a post-hook on its SetScale and its OnShow notice the
 -- moment it happens, looked at a frame later. Called once the frame's own
 -- OnShow is set: the client's SetScript drops a hooked script.
@@ -1523,16 +1523,16 @@ function ns.ResetSettings(section)
 	ns.Fire("SETTING_CHANGED", section or "", nil)
 end
 
--- The table the checks below last passed: only the saved variables replace PolestarCharDB (a reload, a new
+-- The table the checks below last passed: only the saved variables replace HopHopQuestCharDB (a reload, a new
 -- character) and nothing else sets the fields they make, so one table needs them once (it is asked for on every goal
 -- a step change reads).
 local checkedChar
 function ns.CharState()
-	local s = PolestarCharDB
+	local s = HopHopQuestCharDB
 	if s ~= nil and s == checkedChar then return s end
 	if type(s) ~= "table" then
 		s = {}
-		PolestarCharDB = s
+		HopHopQuestCharDB = s
 	end
 	if s.schema == nil then s.schema = 1 end
 	if type(s.manual) ~= "table" then s.manual = {} end
@@ -1574,10 +1574,10 @@ function ns.CharState()
 	return s
 end
 
--- A character Polestar had never seen: no saved PolestarCharDB when the addon
+-- A character HopHopQuest had never seen: no saved HopHopQuestCharDB when the addon
 -- loaded. A /reload loads the saved table again, so it reads false after one.
 local newCharacter = false
--- An account the same way: no saved PolestarDB (a fresh install), or only
+-- An account the same way: no saved HopHopQuestDB (a fresh install), or only
 -- the table DB() made while the files loaded.
 local newAccount = false
 
@@ -1631,8 +1631,8 @@ local function runQueue(queue, stage, t0)
 	ns.LoginStamps[stage] = { ms = stamp() - t0, slow = slow }
 end
 
--- A load-on-demand addon Polestar loaded (Data.Pack, the item database, the
--- language folder, Polestar_Nav's continent parts): its name, the time the
+-- A load-on-demand addon HopHopQuest loaded (Data.Pack, the item database, the
+-- language folder, HopHopQuest_Nav's continent parts): its name, the time the
 -- load took, the Lua heap it grew by, and when (debugprofilestop). The first
 -- MAX_LOADS of the session.
 local MAX_LOADS = 16
@@ -1653,15 +1653,15 @@ end
 local function onAddonLoaded(_, name)
 	if name ~= ADDON then return end
 	local t0, times = stamp and stamp(), ns.LoginStamps
-	-- Polestar's files and its saved variables, from the first file.
+	-- HopHopQuest's files and its saved variables, from the first file.
 	if t0 and times.start then times.files = t0 - times.start end
 	times.filesKB = collectgarbage("count") - times.startKB
 	ns.UnregisterEvent("ADDON_LOADED", onAddonLoaded)
-	newAccount = type(PolestarDB) ~= "table" or PolestarDB == madeDB
+	newAccount = type(HopHopQuestDB) ~= "table" or HopHopQuestDB == madeDB
 	DB()
-	newCharacter = type(PolestarCharDB) ~= "table"
+	newCharacter = type(HopHopQuestCharDB) ~= "table"
 	ns.CharState()
-	-- The character's settings profile into PolestarDB.settings and the
+	-- The character's settings profile into HopHopQuestDB.settings and the
 	-- settings migrations, before anything reads a setting (Core/Profiles.lua).
 	if ns.Profiles and ns.Profiles.Load then call(ns.Profiles.Load) end
 	loadHidden()
@@ -1705,7 +1705,7 @@ function ns.Print(...)
 	frame:AddMessage(text)
 end
 
--- A line telling what Polestar did or wants by itself (a turn-in waiting on a
+-- A line telling what HopHopQuest did or wants by itself (a turn-in waiting on a
 -- reward, buttons upgraded, junk sold): silent with Settings > Guide >
 -- Window > Show and hide > Chat messages off (#2527). Errors and command replies use
 -- ns.Print.
@@ -1717,7 +1717,7 @@ end
 
 ns.debug = false
 -- A debug line: always into the rolling log (ns.Log), to chat while
--- /polestar debug is on.
+-- /hophopquest debug is on.
 function ns.Debug(...)
 	local n = select("#", ...)
 	local parts = {}
@@ -1727,18 +1727,18 @@ function ns.Debug(...)
 end
 
 ---------------------------------------------------------------------------
--- Slash commands: /polestar and /pole. Not with the gamepad interface: the
+-- Slash commands: /hophopquest and /pole. Not with the gamepad interface: the
 -- chat box calls a command's function and then closes itself in that
 -- function's taint, which blocks the gamepad's actions (ns.GamepadUI).
--- The minimap button and the key bindings open Polestar then, and the
+-- The minimap button and the key bindings open HopHopQuest then, and the
 -- command box (UI/CommandBox.lua) runs the same commands from a box of
--- Polestar's own: ns.RunCommand, never the chat box.
+-- HopHopQuest's own: ns.RunCommand, never the chat box.
 ---------------------------------------------------------------------------
 
 local commands, commandOrder = {}, {}
 
 -- quiet: a command that only prints or sets (status, the arrow's commands);
--- any other, typed while Polestar is hidden, brings Polestar back first, as
+-- any other, typed while HopHopQuest is hidden, brings HopHopQuest back first, as
 -- it is asking to see something.
 function ns.RegisterCommand(name, fn, help, quiet)
 	name = name:lower()
@@ -1750,7 +1750,7 @@ local function showHelp()
 	ns.Print(L["Commands"])
 	for i = 1, #commandOrder do
 		local name = commandOrder[i]
-		DEFAULT_CHAT_FRAME:AddMessage(("  /polestar %s  |cff8a8f98%s|r"):format(name, commands[name].help or ""))
+		DEFAULT_CHAT_FRAME:AddMessage(("  /hophopquest %s  |cff8a8f98%s|r"):format(name, commands[name].help or ""))
 	end
 end
 
@@ -1776,29 +1776,29 @@ function ns.RunCommand(msg)
 	if ns.GuideLog then ns.GuideLog.As("command", call, c.fn, rest) else call(c.fn, rest) end
 end
 
--- The command words in the order /polestar help lists them.
+-- The command words in the order /hophopquest help lists them.
 function ns.CommandNames()
 	local out = {}
 	for i = 1, #commandOrder do out[i] = commandOrder[i] end
 	return out
 end
 
--- Whether ns.RunCommand knows the word (a bare /polestar and help count).
+-- Whether ns.RunCommand knows the word (a bare /hophopquest and help count).
 function ns.HasCommand(name)
 	name = (name or ""):lower()
 	return name == "" or name == "help" or commands[name] ~= nil
 end
 if not gamepadUI then
-	SLASH_POLESTAR1 = "/polestar"
-	SLASH_POLESTAR2 = "/pole"
-	SLASH_POLESTAR3 = "/ps"
-	SLASH_POLESTAR4 = "/hophopquest"
-	SLASH_POLESTAR5 = "/hhq"
-	SlashCmdList.POLESTAR = ns.RunCommand
+	SLASH_HOPHOPQUEST1 = "/hophopquest"
+	SLASH_HOPHOPQUEST2 = "/pole"
+	SLASH_HOPHOPQUEST3 = "/ps"
+	SLASH_HOPHOPQUEST4 = "/hophopquest"
+	SLASH_HOPHOPQUEST5 = "/hhq"
+	SlashCmdList.HOPHOPQUEST = ns.RunCommand
 end
-if not gamepadUI and not SLASH_POLESTAR_RL1 then
-	SLASH_POLESTAR_RL1 = "/rl"
-	SlashCmdList.POLESTAR_RL = function()
+if not gamepadUI and not SLASH_HOPHOPQUEST_RL1 then
+	SLASH_HOPHOPQUEST_RL1 = "/rl"
+	SlashCmdList.HOPHOPQUEST_RL = function()
 		if C_UI and C_UI.Reload then
 			C_UI.Reload()
 		elseif ReloadUI then

@@ -41,22 +41,22 @@ stub.advance(1)
 local w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-assert(Polestar.RegisterGuide({ id = "test/perf", pack = "test", title = "Perf", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+assert(HopHopQuest.RegisterGuide({ id = "test/perf", pack = "test", title = "Perf", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Marshal McBride", goals = {
 		{ t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 },
 		{ t = "accept", quest = 33, title = "Wolves Across the Border", npc = 196, npcName = "Eagan Peltskinner", map = 1429, x = 48.1, y = 42.6 },
 	} },
 	{ title = "Kobolds", goals = { { t = "kill", quest = 7, obj = 1, target = "Kobold Vermin", npc = 6, map = 1429, x = 47, y = 35 } } },
 } }))
-Polestar.Engine.SetGuide("test/perf")
+HopHopQuest.Engine.SetGuide("test/perf")
 stub.fire("QUEST_LOG_UPDATE")
 stub.advance(3)
 -- A fresh install opens the install window first; a player changing settings has it closed.
-if PolestarWelcome and PolestarWelcome:IsShown() then PolestarWelcome:Hide() end
-assert(Polestar.UI.LoadOptions())
-local UI, O, T = Polestar.UI, Polestar.UI.Options, Polestar.Theme
-local F = PolestarGuideFrame
+if HopHopQuestWelcome and HopHopQuestWelcome:IsShown() then HopHopQuestWelcome:Hide() end
+assert(HopHopQuest.UI.LoadOptions())
+local UI, O, T = HopHopQuest.UI, HopHopQuest.UI.Options, HopHopQuest.Theme
+local F = HopHopQuestGuideFrame
 assert(F and F:IsVisible(), "the guide window is shown")
 
 local out = {}
@@ -67,7 +67,7 @@ out.resolution = math.min((c1 - c0) * 1000, 1)
 -- perf.test.js's reference: 500 events through the same event path to a
 -- plain handler doing addon-like work (here timed over 5,000).
 local refFrame = CreateFrame("Frame")
-refFrame:RegisterEvent("POLESTAR_TEST_REFERENCE")
+refFrame:RegisterEvent("HOPHOPQUEST_TEST_REFERENCE")
 local refText = { "Kobold Vermin slain: 3/10", "Gold Dust: 1/5", "Tough Wolf Meat: 4/8", "Plainstrider Beak: 0/7",
 	"Bring the meat to Grull Hawkwind", "Speak with Thrall in Orgrimmar", "Zhevra Hooves: 2/4", "Explore the Crossroads" }
 refFrame:SetScript("OnEvent", function(_, _, i)
@@ -85,7 +85,7 @@ out.reference = math.huge
 local function reference()
 	collectgarbage("collect")
 	local t = P.total()
-	for i = 1, 5000 do stub.fire("POLESTAR_TEST_REFERENCE", i) end
+	for i = 1, 5000 do stub.fire("HOPHOPQUEST_TEST_REFERENCE", i) end
 	out.reference = math.min(out.reference, (P.total() - t) / 10)
 end
 
@@ -126,9 +126,9 @@ end
 -- The ground's opacity the guide window shows (its skin's ground texture).
 local function groundAlpha() return F.psSkin.bg.vertexColor[4] end
 
--- Live writes (SETTING_CHANGED heard while Polestar.SettingLive()).
+-- Live writes (SETTING_CHANGED heard while HopHopQuest.SettingLive()).
 local writes = 0
-Polestar.On("SETTING_CHANGED", function() if Polestar.SettingLive() then writes = writes + 1 end end)
+HopHopQuest.On("SETTING_CHANGED", function() if HopHopQuest.SettingLive() then writes = writes + 1 end end)
 
 -- A drag of row's slider through `values`, one a frame: the median step's ms
 -- and KiB (the release aside), the frames it wrote a value in, the full
@@ -166,9 +166,9 @@ local bg = O.Controls("theme", "Colour")["ui.bgOpacity"]
 assert(bg and bg.Slider and bg:IsVisible(), "the Background slider is on screen")
 for _ = 1, ROUNDS do
 	reference()
-	best("theme", drag(bg, bounce(0, 1, 0.05, Polestar.Get("ui.bgOpacity"), 30), function() return math.abs(groundAlpha() - T.GroundAlpha()) < 1e-6 end))
+	best("theme", drag(bg, bounce(0, 1, 0.05, HopHopQuest.Get("ui.bgOpacity"), 30), function() return math.abs(groundAlpha() - T.GroundAlpha()) < 1e-6 end))
 end
-out.themeValue = Polestar.Get("ui.bgOpacity")
+out.themeValue = HopHopQuest.Get("ui.bgOpacity")
 
 -- Three values within one frame: one live repaint.
 do
@@ -196,11 +196,11 @@ assert(own and own:IsVisible() and opacity and opacity:IsVisible(), "the Guide w
 for _ = 1, ROUNDS do
 	reference()
 	best("own", drag(own, bounce(0, 1, 0.05, 0.9, 30), function()
-		local a = tonumber(Polestar.Get("guideWindow.bgOpacity"))
+		local a = tonumber(HopHopQuest.Get("guideWindow.bgOpacity"))
 		return F.psBgAlpha == a and math.abs(groundAlpha() - a) < 1e-6
 	end))
 	best("opacity", drag(opacity, bounce(0.3, 1, 0.05, 1, 30), function()
-		return math.abs(F:GetAlpha() - Polestar.Get("ui.opacity")) < 1e-6
+		return math.abs(F:GetAlpha() - HopHopQuest.Get("ui.opacity")) < 1e-6
 	end))
 end
 emit(out)
@@ -209,7 +209,7 @@ emit(out)
 fn run() -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "profile.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		before: "stub.profile.start({ instructions = true })".into(),
 		script: SCRIPT.replace("ROUNDS", &ROUNDS.to_string()),

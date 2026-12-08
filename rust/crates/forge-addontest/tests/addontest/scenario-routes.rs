@@ -165,7 +165,7 @@ mod rules {
 	fn storm(n: u32) -> Vec<String> {
 		let frames = format!(
 			r#"(function()
-				local C = Polestar.Course
+				local C = HopHopQuest.Course
 				C.Move("reorder", "view", 2, "showing the step that walks least", function() end, function() return true end)
 				for _ = 1, {n} do C.Move("trip", "trip", {{ name = "Inn" }}, "a trip", function() end) end
 				return {{ fr(0, {{}}), fr(0.5, {{}}) }}
@@ -467,7 +467,7 @@ const WORK_THE_FAR_SIDE: &str = r#"{ { at = 1, when = "near-held", kind = "wande
 // 30 yd off the way (its centre is 150 yd off), and the player works the camp 100 yd west of its centre. The arrow keeps
 // the line the whole time (no-release-at-target, no-flip-flop). Measured to the centre, it never took it.
 const WORK_THE_WIDE_CAMP: &str = r#"{ { at = 1, when = "near-held", kind = "wander", x = 49.3, y = 70, secs = 40 } }"#;
-const DEFAULT_LIMIT: &str = r#"Polestar.Set("behavior.whileHereAimSeconds", 15); stub.advance(0.6)"#;
+const DEFAULT_LIMIT: &str = r#"HopHopQuest.Set("behavior.whileHereAimSeconds", 15); stub.advance(0.6)"#;
 
 #[test]
 fn working_the_edge_of_a_wide_camp_keeps_the_line() {

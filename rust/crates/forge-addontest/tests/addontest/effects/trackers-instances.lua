@@ -21,7 +21,7 @@ local function inside(read, fight)
 		stub.fire("PLAYER_REGEN_DISABLED")
 		stub.advance(0.2)
 	end
-	local out = read(PolestarInstanceTracker)
+	local out = read(HopHopQuestInstanceTracker)
 	if fight then
 		stub.inCombat = false
 		stub.fire("PLAYER_REGEN_ENABLED")
@@ -33,7 +33,7 @@ local function inside(read, fight)
 end
 -- The tracker is opt-in: the checks that read it turn it on.
 local function shown(read) return { with = { ["maps.instanceDisplay"] = true }, probe = function() return inside(read) end } end
-local function mark() return Polestar.QoL.XPMark.frame end
+local function mark() return HopHopQuest.QoL.XPMark.frame end
 -- The game's XP bar (Blizzard_StatusTrackingBar): two containers of bars under StatusTrackingBarManager, the
 -- experience bar shown in the main one.
 local function xpBar()
@@ -64,11 +64,11 @@ return {
 		m.place(0, 800)
 		stub.world.setLevel(10)
 		xpBar()
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/xp", pack = "test", title = "Level", minLevel = 1, maxLevel = 12, steps = {
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/xp", pack = "test", title = "Level", minLevel = 1, maxLevel = 12, steps = {
 			{ goals = { { t = "level", level = 12 } } },
 		} })
-		Polestar.Engine.SetGuide("test/xp")
+		HopHopQuest.Engine.SetGuide("test/xp")
 		stub.advance(0.5)
 	end,
 	settle = 0.2,
@@ -99,14 +99,14 @@ return {
 				GetQuestLogRewardXP = function(id) if id == 11 then return 250 end end
 				stub.world.accept(11, {})
 				stub.advance(0.2)
-				local f = Polestar.QoL.QuestXP.frame
+				local f = HopHopQuest.QoL.QuestXP.frame
 				if f then
 					f:SetSize(565, 11) -- The stub does not size the overlay from its anchors.
 					stub.RunScript(f, "OnSizeChanged")
 				end
 			end,
 			probe = function()
-				local f = Polestar.QoL.QuestXP.frame
+				local f = HopHopQuest.QoL.QuestXP.frame
 				return f ~= nil and f:IsShown()
 			end,
 			cleanup = function()

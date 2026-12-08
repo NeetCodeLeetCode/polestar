@@ -8,14 +8,14 @@ const { runAddon } = require('./helpers/lua');
 
 const script = `
 stub.login()
-local RR = Polestar.UI.RoutingReport
+local RR = HopHopQuest.UI.RoutingReport
 local a = { limit = 15, trigger = 3, free = 5 }
 local last = { first = 2, lines = { { score = 6, secs = 20, allow = 20 }, { score = 38, secs = 0 } } }
 local plain = { score = 6, secs = 20 }
 emit({ pickUp = RR.WhyObjective(1, last.lines[1], last, a), same = RR.WhyObjective(1, plain, last, a),
 	first = RR.WhyObjective(2, last.lines[2], last, a) })`;
 
-const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script }).emitted[0];
+const out = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script }).emitted[0];
 
 test('a pick-up inside its own budget loses to a better path, not to the limit', () => {
 	assert.match(out.pickUp, /lost: the best path through objective 2 scores 38\.0 a minute against 6\.0/, out.pickUp);

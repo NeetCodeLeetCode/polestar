@@ -1,4 +1,4 @@
-//! The Liminal Passage scroll (addon/Polestar/Nav/LiminalScroll.lua, #4341): a Mage resting in an inn or a city, on a long
+//! The Liminal Passage scroll (addon/HopHopQuest/Nav/LiminalScroll.lua, #4341): a Mage resting in an inn or a city, on a long
 //! trip, is offered the scroll when a party member stands at an inn and the teleport clearly shortens the trip, or is
 //! told to buy scrolls when there are none. Runs the real Core/Init.lua + Nav/Nav.xml against tests/lua/stub_nav.lua's
 //! travel world (the inn is Testshire Inn at world -500, -700).
@@ -7,7 +7,7 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
+local N = HopHopQuest.Nav
 local Lim = N.liminal
 local nav = stub.nav
 local SCROLL = 213548
@@ -17,19 +17,19 @@ IsResting = function() return resting end
 InCombatLockdown = function() return combat end
 GetNumSubgroupMembers = function() return #members end
 UnitIsConnected = function(unit) return members[tonumber(unit:match("%d+"))].online ~= false end
-Polestar.Compat.GetUnitMapPosition = function(unit)
+HopHopQuest.Compat.GetUnitMapPosition = function(unit)
 	local m = members[tonumber(unit:match("%d+"))]
 	local map, x, y = nav.mapPoint(m.wx, m.wy)
 	return map, x, y
 end
-Polestar.Compat.UnitFullName = function(unit) local m = members[tonumber(unit:match("%d+"))]; return m.name .. " Smith", m.name end
-Polestar.Compat.GetUnitZone = function() return 9000 end
+HopHopQuest.Compat.UnitFullName = function(unit) local m = members[tonumber(unit:match("%d+"))]; return m.name .. " Smith", m.name end
+HopHopQuest.Compat.GetUnitZone = function() return 9000 end
 local function target(wx, wy, label)
 	local m, x, y = nav.mapPoint(wx, wy)
 	return N.SetTarget(m, x, y, label or "Target")
 end
 local function known(...)
-	local flags = Polestar.CharState().flags
+	local flags = HopHopQuest.CharState().flags
 	flags.taxi = {}
 	for _, id in ipairs({ ... }) do flags.taxi[id] = true end
 end
@@ -40,10 +40,10 @@ local INN = { -500, -700 } -- Testshire Inn
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 		login: true,
 		script: format!(
-			"{PRELUDE}\nnav.faction = \"Alliance\"\nPolestar.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\nnav.useTravelWorld(6000)\nknown(1, 2)\nnav.place(0, 600)\n{script}"
+			"{PRELUDE}\nnav.faction = \"Alliance\"\nHopHopQuest.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\nnav.useTravelWorld(6000)\nknown(1, 2)\nnav.place(0, 600)\n{script}"
 		),
 		..Default::default()
 	})
@@ -90,10 +90,10 @@ fn a_mage_with_no_scroll_anywhere_is_told_to_buy_some_but_one_in_the_bank_is_eno
 		target(0, -780, "Kobolds")
 		local o = Lim.Find()
 		r.kind = o and o.kind
-		local bank = Polestar.Compat.GetItemCount
-		Polestar.Compat.GetItemCount = function(id, withBank) return (withBank and id == SCROLL) and 1 or 0 end
+		local bank = HopHopQuest.Compat.GetItemCount
+		HopHopQuest.Compat.GetItemCount = function(id, withBank) return (withBank and id == SCROLL) and 1 or 0 end
 		r.bank = Lim.Find()
-		Polestar.Compat.GetItemCount = bank
+		HopHopQuest.Compat.GetItemCount = bank
 		emit(r)"#);
 	assert_eq!(out["kind"], "need");
 	assert_eq!(out["bank"], Value::Null, "a scroll in the bank is not a reason to buy; one not carried cannot be used either");
@@ -110,8 +110,8 @@ fn no_offer_without_a_mage_rest_a_long_trip_a_setting_or_a_calm_moment() {
 		class = "WARRIOR"; r.notMage = Lim.Find() == nil; class = "MAGE"
 		resting = false; r.notResting = Lim.Find() == nil; resting = true
 		combat = true; r.inCombat = Lim.Find() == nil; combat = false
-		Polestar.Set("nav.liminalScroll", false); r.settingOff = Lim.Find() == nil; Polestar.Set("nav.liminalScroll", true)
-		Polestar.Set("nav.teleports", false); r.teleportsOff = Lim.Find() == nil; Polestar.Set("nav.teleports", true)
+		HopHopQuest.Set("nav.liminalScroll", false); r.settingOff = Lim.Find() == nil; HopHopQuest.Set("nav.liminalScroll", true)
+		HopHopQuest.Set("nav.teleports", false); r.teleportsOff = Lim.Find() == nil; HopHopQuest.Set("nav.teleports", true)
 		target(0, 560, "Next door") -- a short walk: no trip to shorten
 		r.shortTrip = Lim.Find() == nil
 		emit(r)"#);
@@ -151,7 +151,7 @@ fn the_offer_is_handed_on_with_every_look_and_once_more_when_it_is_gone() {
 		nav.items[SCROLL] = 1
 		members = { member("Ana", INN[1], INN[2]) }
 		local got, fired = nil, 0
-		Polestar.On("LIMINAL_OFFER", function(o) got, fired = o, fired + 1 end)
+		HopHopQuest.On("LIMINAL_OFFER", function(o) got, fired = o, fired + 1 end)
 		target(0, -780, "Kobolds")
 		Lim.Refresh()
 		r.first = got and got.kind

@@ -31,7 +31,7 @@ test('negative zero is written as 0', () => {
 
 test('the playground writes whole numbers above 2^31 exactly, in SavedVariables and in its replies', { skip: needs('races.json'), timeout: 120000 }, async () => {
 	const { Session } = require('../tools/play/session');
-	const s = new Session({ dataDir: tmpdir('polestar-lua-json-play-') });
+	const s = new Session({ dataDir: tmpdir('hophopquest-lua-json-play-') });
 	await s.start();
 	try {
 		const r = await s.call(`return { saved = play.serialize(${LUA}), json = ${LUA} }`);

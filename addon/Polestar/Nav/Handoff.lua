@@ -1,19 +1,19 @@
--- Shortest Path Forever beside Polestar: the two never guide at once.
+-- Shortest Path Forever beside HopHopQuest: the two never guide at once.
 -- Contract: docs/ARCHITECTURE.md, "Hand-off to Shortest Path Forever".
 --
 --   Hand-off (nav.spfHandoff on; an option, off by default): with it
---   installed, it guides to Polestar's target and Polestar's own guidance
+--   installed, it guides to HopHopQuest's target and HopHopQuest's own guidance
 --   steps aside.
---   Yield (the option off, the default): Polestar guides, and steps aside
+--   Yield (the option off, the default): HopHopQuest guides, and steps aside
 --   the same way while Shortest Path Forever runs a journey that is not
---   Polestar's (one the player started there, or another addon's); when that
---   journey ends Polestar guides again. Its API is never called in combat:
+--   HopHopQuest's (one the player started there, or another addon's); when that
+--   journey ends HopHopQuest guides again. Its API is never called in combat:
 --   news that comes then is looked at when combat ends.
 --
 -- Shortest Path Forever by Cillian Berragan (GPL-3.0-or-later,
 -- https://github.com/cjber/shortest-path-forever) is driven only through its
 -- public API, ShortestPathForever.API (version 1 or 2: 2 drops its peer
--- sharing and Leaderboard, which Polestar never used; a later version is
+-- sharing and Leaderboard, which HopHopQuest never used; a later version is
 -- treated as absent), each function checked before it is called, Subscribe
 -- included (version 1 minor 0 lacks it).
 --
@@ -21,29 +21,29 @@
 --       (handed off, or yielding): the arrow, the trail and transport alerts;
 --       the travel planner, which then plans no route, so no route lines,
 --       journey steps or travel button; the walking engine (Nav/Walk.lua
---       neither loads Polestar_Nav nor searches); map clicks, the TomTom
+--       neither loads HopHopQuest_Nav nor searches); map clicks, the TomTom
 --       stand-in and /way (Nav/Journey.lua); and the TomTom and Blizzard
 --       waypoint mirrors (Nav/Bridges.lua). Pins, the guide window and
 --       everything else stay.
---   Handoff.Yielding() -> bool   stepping aside for a journey not Polestar's
+--   Handoff.Yielding() -> bool   stepping aside for a journey not HopHopQuest's
 --   Handoff.ClickTaken() -> bool   a map click it planned a journey of its own
 --       for (Nav/Journey.lua leaves its Shift- and Alt-click to it)
 --
--- The target goes as one stop, owner "Polestar": its live map point, its
+-- The target goes as one stop, owner "HopHopQuest": its live map point, its
 -- label as the title, a stop kind (the goal's verb, a hand-set target's
 -- `stop`, else a flight master, inn, dock or portal it stands at), and for a
 -- kill, collect, use or click goal with a spawn area `hold` with `radius`,
 -- `shapes` (every spawn spot) and the quests the area stands for, so the
 -- stop never "arrives" while the area is worked. It is sent again only when
 -- what it says changes; one the player cleared, or that arrived, stays theirs
--- until Polestar's target changes. One another journey replaced (the player's
+-- until HopHopQuest's target changes. One another journey replaced (the player's
 -- own, or another addon's) goes back once no journey runs there any more, as
--- Polestar guides again in yield when a journey not its own ends. A send
+-- HopHopQuest guides again in yield when a journey not its own ends. A send
 -- refused in combat (or without a position: an instance, a loading screen)
 -- waits for combat's end or the world; one refused otherwise (Journeys off in
--- Shortest Path Forever, a point it cannot place) lets Polestar guide that
+-- Shortest Path Forever, a point it cannot place) lets HopHopQuest guide that
 -- target itself, and so does a stop it took but guides nothing to (its search
--- found no way there): Polestar guides until it guides again. While the
+-- found no way there): HopHopQuest guides until it guides again. While the
 -- player is dead or a ghost nothing is sent: it guides corpse runs itself.
 
 local ADDON, ns = ...
@@ -58,7 +58,7 @@ Nav.handoff = Handoff
 
 ns.RegisterDefaults("nav", { spfHandoff = false })
 
-local OWNER = "Polestar"
+local OWNER = "HopHopQuest"
 local PLACE = 15 -- yards: a target this close to a flight master, inn or portal stands at it
 local DOCK = 30  -- yards: ... to a boat, zeppelin, lift or tram's landing
 
@@ -93,25 +93,25 @@ function Handoff.Available()
 	return api() ~= nil
 end
 
--- Handing off: the option on, Shortest Path Forever there, and Polestar not
+-- Handing off: the option on, Shortest Path Forever there, and HopHopQuest not
 -- hidden with its arrow (ns.ArrowHidden: its guidance is the arrow's, so it
 -- goes and comes back as turning the option off and on does).
 local function engaged()
 	return ns.Get("nav.spfHandoff") and not ns.ArrowHidden() and api() ~= nil or false
 end
 
-local refused = false -- it refused the last stop: Polestar guides that target itself
-local unguided = false -- it holds Polestar's stop but guides nothing (no way there): Polestar guides it
+local refused = false -- it refused the last stop: HopHopQuest guides that target itself
+local unguided = false -- it holds HopHopQuest's stop but guides nothing (no way there): HopHopQuest guides it
 local refusedKey      -- the stop (or target) refused, not offered again until it changes or the world reloads
 local sentKey         -- the stop it last took, kept after its journey ends: never sent twice
-local live = false    -- that journey still runs, as far as Polestar knows
+local live = false    -- that journey still runs, as far as HopHopQuest knows
 local replacedKey     -- that stop, when another journey replaced it: sent again once no journey runs there
 local pending = false -- a stop waits for combat's end or a position
 local worldUp = false -- PLAYER_ENTERING_WORLD seen: nothing is sent before
 local subscribed = false
 local subscribeOwed = false -- Subscribe waits for combat's end
 local wasEngaged
-local yielding = false -- the option off: a journey not Polestar's runs in it, so Polestar steps aside
+local yielding = false -- the option off: a journey not HopHopQuest's runs in it, so HopHopQuest steps aside
 local lookOwed = false -- news of its journeys came in combat: looked at when combat ends
 local leftoverDone, leftoverOwed = false, false -- a 0.2.4 journey's cancel (cancelLeftover): done, or owed to combat's end
 
@@ -151,7 +151,7 @@ local function inCombat()
 	return InCombatLockdown ~= nil and InCombatLockdown() and true or false
 end
 
--- Polestar steps aside for a journey that is not its own, or comes back:
+-- HopHopQuest steps aside for a journey that is not its own, or comes back:
 -- every guidance surface hears it (Nav.Reapply), the TomTom stand-in too.
 local function setYielding(on)
 	if yielding == on then return end
@@ -163,10 +163,10 @@ local function setYielding(on)
 end
 
 -- With the option off: does Shortest Path Forever run a journey that is not
--- Polestar's (Active, and no current stop of Polestar's)? Never asked in
+-- HopHopQuest's (Active, and no current stop of HopHopQuest's)? Never asked in
 -- combat: the question waits for its end. While a leftover journey's cancel,
--- or the cancel of Polestar's journey after the hand-off was turned off,
--- waits for it too, that journey may still guide: Polestar steps aside.
+-- or the cancel of HopHopQuest's journey after the hand-off was turned off,
+-- waits for it too, that journey may still guide: HopHopQuest steps aside.
 local function look()
 	local A = api()
 	if not A or engaged() then
@@ -199,7 +199,7 @@ local function look()
 	setYielding(on)
 end
 
--- A journey of Polestar's left running in Shortest Path Forever from when
+-- A journey of HopHopQuest's left running in Shortest Path Forever from when
 -- handing off was on (0.2.4's default): with the option off it is cancelled
 -- once, at the first PLAYER_ENTERING_WORLD (or when combat ends), so the two
 -- never guide at once. With the option on it stays: the hand-off takes it.
@@ -394,7 +394,7 @@ local function cancel(A)
 	live = false
 end
 
--- Polestar's own guidance comes back (or steps aside again) for the same target.
+-- HopHopQuest's own guidance comes back (or steps aside again) for the same target.
 local function setRefused(on)
 	if refused == on and not unguided then return end
 	refused, unguided = on, false
@@ -473,18 +473,18 @@ local function running(A)
 	return not ok2 or j ~= nil or why == "loading"
 end
 
--- Its guidance changed. Handing off: has the journey Polestar sent ended
--- (arrived, cleared, replaced)? Then it stays ended until Polestar's target
+-- Its guidance changed. Handing off: has the journey HopHopQuest sent ended
+-- (arrived, cleared, replaced)? Then it stays ended until HopHopQuest's target
 -- changes, except one another journey replaced: once no journey runs there
 -- (that one arrived or was cleared) and the target is the same, it is sent
 -- again (never in combat or while dead: the fight's end looks again). Does it
 -- still hold that stop but guide nothing (Active() false: its
 -- search found no way there, or its guidance was turned off in its tracker)?
--- Then Polestar guides that target, also after that journey ends, until it
+-- Then HopHopQuest guides that target, also after that journey ends, until it
 -- guides anything again (that journey, the player's own, another addon's or
--- its corpse run): then Polestar steps aside. Never decided while dead or a
+-- its corpse run): then HopHopQuest steps aside. Never decided while dead or a
 -- ghost: the corpse run is its own. Not handing off: does a journey not
--- Polestar's run (look)?
+-- HopHopQuest's run (look)?
 local function heard()
 	if not engaged() then return look() end
 	local A = api()
@@ -513,7 +513,7 @@ local function heard()
 	end
 end
 
--- A map click Shortest Path Forever planned itself (Nav/Journey.lua): a journey not Polestar's guides there now.
+-- A map click Shortest Path Forever planned itself (Nav/Journey.lua): a journey not HopHopQuest's guides there now.
 -- Never asked in combat, where the click counts as its own.
 function Handoff.ClickTaken()
 	local A = api()
@@ -530,7 +530,7 @@ end
 
 -- A map click left to Shortest Path Forever (ClickTaken) whose journey it now holds but guides nothing to: its search
 -- found no way there, so its pin stays on the map and no arrow leads (#2028, 0.4.0.1: the player's Shift-click drew
--- its journey while Polestar's arrow kept to the guide's objective). Read through Journey (version 1 minor 3,
+-- its journey while HopHopQuest's arrow kept to the guide's objective). Read through Journey (version 1 minor 3,
 -- version 2): a journey of the player's own, or another addon's, unguided and not still searching. Never in combat.
 function Handoff.ClickUnguided()
 	local A = api()
@@ -594,7 +594,7 @@ function Handoff:OnSettings()
 end
 
 Nav.RegisterModule(Handoff)
-ns.On("POLESTAR_HIDDEN", function() Handoff:OnSettings() end)
+ns.On("HOPHOPQUEST_HIDDEN", function() Handoff:OnSettings() end)
 
 ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
 	worldUp = true

@@ -28,5 +28,5 @@ test('only Lookup.PrereqsDone reads a Codex quest\'s pre and preAny lists to say
 		}
 	}
 	assert.equal(copies.length, 1, `second copies of the prerequisite rule: ${copies.join(', ')}`);
-	assert.match(copies[0], /^Polestar\/Lookup\/Sources\.lua:/);
+	assert.match(copies[0], /^HopHopQuest\/Lookup\/Sources\.lua:/);
 });

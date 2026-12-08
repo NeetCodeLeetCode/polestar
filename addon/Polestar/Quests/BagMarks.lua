@@ -32,7 +32,7 @@ local SIZE = 16
 local BORDER = "Interface\\Buttons\\UI-ActionButton-Border"
 local BORDER_SCALE = 1.9
 
--- Bag visuals only (none while Polestar is hidden); guards still ask Q.IsItemNeeded.
+-- Bag visuals only (none while HopHopQuest is hidden); guards still ask Q.IsItemNeeded.
 local function isOn()
 	return Q.IsRunning() and ns.Get("qol.questBagMarks") and not ns.Hidden() and true or false
 end
@@ -104,8 +104,8 @@ local function needed(link)
 end
 
 -- Baganator and BagSmith place the quest icon and leftover border as corner widgets.
-local WIDGET = "polestar_quest_needed"
-local RED_WIDGET = "polestar_quest_leftover"
+local WIDGET = "hophopquest_quest_needed"
+local RED_WIDGET = "hophopquest_quest_leftover"
 local widgetBorders = setmetatable({}, { __mode = "k" })
 
 local function showNeeded(details)
@@ -168,9 +168,9 @@ end
 
 if Slots then
 	Slots.Painter("quest-marks", paintBagSlot)
-	Slots.Widget("quest-marks", WIDGET, ns.L["Polestar quest items"], showNeeded, makeNeeded, "top_right")
+	Slots.Widget("quest-marks", WIDGET, ns.L["HopHopQuest quest items"], showNeeded, makeNeeded, "top_right")
 	-- The leftover's full-slot border shares top-left with the upgrade arrow: a quest-class item is never a gear upgrade.
-	Slots.Widget("quest-marks", RED_WIDGET, ns.L["Polestar quest leftovers"], showLeftover, makeLeftover, "top_left")
+	Slots.Widget("quest-marks", RED_WIDGET, ns.L["HopHopQuest quest leftovers"], showLeftover, makeLeftover, "top_left")
 end
 
 local tooltipOn = false
@@ -204,4 +204,4 @@ ns.On("GUIDE_CHANGED", Q.RedrawBagMarks)
 ns.On("SETTING_CHANGED", function(path)
 	if path == "qol.questBagMarks" or path == "qol.questDB" or path == "qol" or path == "" then Q.RedrawBagMarks() end
 end)
-ns.On("POLESTAR_HIDDEN", Q.RedrawBagMarks)
+ns.On("HOPHOPQUEST_HIDDEN", Q.RedrawBagMarks)

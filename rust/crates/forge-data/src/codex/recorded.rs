@@ -1,5 +1,5 @@
 //! The Codex's recorded item sources: `data/codex/recorded.json`, a snapshot of what players'
-//! Polestar Recorder sessions saw, exported from a recordings folder with
+//! HopHopQuest Recorder sessions saw, exported from a recordings folder with
 //! `forge data codex --recordings <dir>` and committed, so a build reads only the snapshot and gives
 //! the same Codex on every machine.
 //!
@@ -438,9 +438,9 @@ pub fn source_meta(rec: &V) -> Option<V> {
 	o.set(
 		"name",
 		if dungeons > 0 {
-			"Polestar Recorder sessions (data/codex/recorded.json): loot, merchant and quest reward windows, and dungeon entry levels"
+			"HopHopQuest Recorder sessions (data/codex/recorded.json): loot, merchant and quest reward windows, and dungeon entry levels"
 		} else {
-			"Polestar Recorder sessions (data/codex/recorded.json): loot, merchant and quest reward windows"
+			"HopHopQuest Recorder sessions (data/codex/recorded.json): loot, merchant and quest reward windows"
 		},
 	);
 	let mut version = format!(
@@ -456,7 +456,7 @@ pub fn source_meta(rec: &V) -> Option<V> {
 		version.push_str(&format!(", {dungeons} dungeons"));
 	}
 	o.set("version", V::str(&version));
-	o.set("licence", "Polestar's own recordings: CC BY 4.0; facts only, no player data");
+	o.set("licence", "HopHopQuest's own recordings: CC BY 4.0; facts only, no player data");
 	Some(V::Obj(o))
 }
 

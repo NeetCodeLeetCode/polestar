@@ -196,7 +196,7 @@ fn quest_menu_starts_a_guide_or_opens_search_when_lookup_is_disabled() {
 questMenus = {}
 Menu = { ModifyMenu = function(tag, build) questMenus[tag] = build end }
 "#,
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: r#"
 stub.login()
 local function questButtons()
@@ -210,13 +210,13 @@ end
 local label = "HopHopQuest: Start quest guide"
 local start = questButtons()[label]
 start()
-local active = Polestar.Engine.GetGuide().id
-Polestar.Set("lookup.enabled", false)
+local active = HopHopQuest.Engine.GetGuide().id
+HopHopQuest.Set("lookup.enabled", false)
 assert(questButtons()[label] == nil)
-Polestar.Compat.GetQuestTitle = function() return "Taming the Beast" end
+HopHopQuest.Compat.GetQuestTitle = function() return "Taming the Beast" end
 start()
-emit({ active = active, after = Polestar.Engine.GetGuide().id,
-	shown = PolestarPicker:IsShown(), query = Polestar.UI.Picker.Query() })
+emit({ active = active, after = HopHopQuest.Engine.GetGuide().id,
+	shown = HopHopQuestPicker:IsShown(), query = HopHopQuest.UI.Picker.Query() })
 "#
 		.into(),
 		..Default::default()
@@ -230,8 +230,8 @@ emit({ active = active, after = Polestar.Engine.GetGuide().id,
 
 const PLAY: &str = r#"
 stub.login()
-local id, why = Polestar.Lookup.Guide(@KIND@, @ID@, @INDEX@)
-local g = id and Polestar.Guides.Get(id)
+local id, why = HopHopQuest.Lookup.Guide(@KIND@, @ID@, @INDEX@)
+local g = id and HopHopQuest.Guides.Get(id)
 local steps = {}
 if g then
 	for i, s in ipairs(g.steps) do
@@ -240,7 +240,7 @@ if g then
 		steps[i] = { title = s.title, goals = table.concat(verbs, " ") }
 	end
 end
-emit({ id = id or false, why = why or false, active = Polestar.Engine.GetGuide() and Polestar.Engine.GetGuide().id or false, steps = steps })
+emit({ id = id or false, why = why or false, active = HopHopQuest.Engine.GetGuide() and HopHopQuest.Engine.GetGuide().id or false, steps = steps })
 stub.advance(0.6)
 "#;
 
@@ -251,7 +251,7 @@ fn play(c: &Ctx, kind: &str, id: &Value, level: i64, setup: &str) -> (Value, Val
 	let mut out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(c, &format!("w.level = {level}\nw.moveTo({}, 50, 50)\n{setup}", c.home)),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: PLAY.replace("@KIND@", &lua_value(&json!(kind))).replace("@ID@", &lua_value(id)).replace("@INDEX@", index) + SIMULATE.as_str(),
 		..Default::default()
 	});
@@ -338,11 +338,11 @@ fn an_event_objective_explore_report_is_placed_where_the_data_puts_it_not_at_the
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(&c, &format!("w.level = 20\nw.moveTo({}, 50, 50)", c.home)),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: r#"
 stub.login()
-local id = Polestar.Lookup.Guide("item", 8001)
-for _, s in ipairs(Polestar.Guides.Get(id).steps) do
+local id = HopHopQuest.Lookup.Guide("item", 8001)
+for _, s in ipairs(HopHopQuest.Guides.Get(id).steps) do
 	for _, g in ipairs(s.goals) do
 		if g.t == "complete" and g.quest == 7002 then emit({ map = g.map or false, x = g.x or false, y = g.y or false, f = g.f or false }) end
 	end
@@ -361,11 +361,11 @@ fn a_beast_to_tame_taming_the_beast_reads_tame_not_kill_and_still_plays_565() {
 		json!(emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: world(&c, &format!("w.level = 20\nw.moveTo({}, 50, 50)", c.home)),
-			addons: vec!["Polestar".into()],
+			addons: vec!["HopHopQuest".into()],
 			script: r#"
 stub.login()
-Polestar.Lookup.Guide("quest", @QUEST@)
-local view = Polestar.Engine.GetStepView(1)
+HopHopQuest.Lookup.Guide("quest", @QUEST@)
+local view = HopHopQuest.Engine.GetStepView(1)
 for _, g in ipairs(view.goals) do
 	if g.t == "kill" then emit(g.text) end
 end"#
@@ -396,10 +396,10 @@ fn a_target_an_item_calls_up_use_the_item_on_its_creature_then_speak_to_it_2326_
 	let got = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(&c, &format!("w.level = 20\nw.moveTo({}, 50, 50)\n", c.home)),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: r#"stub.login()
-			local id = Polestar.Lookup.Guide("quest", 7011)
-			local step = Polestar.Guides.Get(id).steps[1]
+			local id = HopHopQuest.Lookup.Guide("quest", 7011)
+			local step = HopHopQuest.Guides.Get(id).steps[1]
 			local use = step.goals[2]
 			emit({ note = step.note or false, npc = use.npc or false, target = use.target or false, from = use.fromNpcs and use.fromNpcs[1].npcName or false, x = use.x or false, y = use.y or false })"#
 			.into(),
@@ -423,10 +423,10 @@ fn a_quest_s_how_is_its_step_s_note_2714() {
 	let got = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(&c, &format!("w.level = 20\nw.moveTo({}, 50, 50)\n", c.home)),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: r#"stub.login()
-			local id = Polestar.Lookup.Guide("quest", 7012)
-			emit({ note = Polestar.Guides.Get(id).steps[1].note or false })"#
+			local id = HopHopQuest.Lookup.Guide("quest", 7012)
+			emit({ note = HopHopQuest.Guides.Get(id).steps[1].note or false })"#
 			.into(),
 		..Default::default()
 	})
@@ -443,11 +443,11 @@ fn an_unplaced_event_keeps_its_order_among_the_objectives_3054() {
 	let got = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(&c, &format!("w.level = 20\nw.moveTo({}, 50, 50)\n", c.home)),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: r#"stub.login()
-			local id = Polestar.Lookup.Guide("quest", 7014)
+			local id = HopHopQuest.Lookup.Guide("quest", 7014)
 			local kinds = {}
-			for _, g in ipairs(Polestar.Guides.Get(id).steps[1].goals) do kinds[#kinds + 1] = g.t end
+			for _, g in ipairs(HopHopQuest.Guides.Get(id).steps[1].goals) do kinds[#kinds + 1] = g.t end
 			emit({ kinds = table.concat(kinds, " ") })"#
 			.into(),
 		..Default::default()
@@ -465,11 +465,11 @@ fn a_quest_with_two_placed_events_has_a_goal_at_each_and_moves_on_as_each_ticks_
 	let got = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(&c, &format!("w.level = 20\nw.moveTo({}, 50, 50)\n", c.home)),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: r#"stub.login()
-			local E, w = Polestar.Engine, stub.world
-			local id = Polestar.Lookup.Guide("quest", 7013)
-			local step = Polestar.Guides.Get(id).steps[1]
+			local E, w = HopHopQuest.Engine, stub.world
+			local id = HopHopQuest.Lookup.Guide("quest", 7013)
+			local step = HopHopQuest.Guides.Get(id).steps[1]
 			local goals = {}
 			for _, g in ipairs(step.goals) do goals[#goals + 1] = { t = g.t, oi = g.oi or false, logLine = g.logLine or false, x = g.x or false, y = g.y or false } end
 			w.accept(7013, { { text = "Western pylon repaired: 0/1", required = 1 }, { text = "Eastern pylon repaired: 0/1", required = 1 } }); stub.advance(0.6)
@@ -507,11 +507,11 @@ fn each_pylon_gathers_the_crystals_its_repair_spends_then_uses_the_parts_in_the_
 	let got = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(&c, &format!("w.level = 20\nw.moveTo({}, 70, 31)\n", c.home)),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: r#"stub.login()
-			local E, w = Polestar.Engine, stub.world
-			local id = Polestar.Lookup.Guide("quest", 7015)
-			local step = Polestar.Guides.Get(id).steps[1]
+			local E, w = HopHopQuest.Engine, stub.world
+			local id = HopHopQuest.Lookup.Guide("quest", 7015)
+			local step = HopHopQuest.Guides.Get(id).steps[1]
 			local goals = {}
 			for _, g in ipairs(step.goals) do
 				goals[#goals + 1] = table.concat({ g.t, tostring(g.item or ""), tostring(g.count or ""), tostring(g.oi or ""), tostring(g.npc or "") }, " ")
@@ -619,18 +619,18 @@ fn tazul_s_report_610_a_lookup_quest_objective_lists_every_place_its_mob_spawns_
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(&c, &tail),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: r#"
 stub.login()
-local id = Polestar.Lookup.Guide("quest", 7010)
+local id = HopHopQuest.Lookup.Guide("quest", 7010)
 local kill
-for _, s in ipairs(Polestar.Guides.Get(id).steps) do
+for _, s in ipairs(HopHopQuest.Guides.Get(id).steps) do
 	for _, g in ipairs(s.goals) do
 		if g.t == "kill" and g.npc == 5014 then kill = g end
 	end
 end
 stub.advance(0.6)
-local p = Polestar.Engine.GetWaypoint()
+local p = HopHopQuest.Engine.GetWaypoint()
 local spots = {}
 for i, s in ipairs(kill.spots or {}) do spots[i] = { x = s.x, y = s.y } end
 emit({ x = kill.x, y = kill.y, spread = kill.spread or false, spots = spots, arrow = p and { kind = p.kind, x = p.x, y = p.y } or false })"#
@@ -669,11 +669,11 @@ fn a_collect_goal_for_an_item_nothing_drops_goes_where_players_get_it_and_says_i
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(&c, &tail),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: r#"
 stub.login()
-local id = Polestar.Lookup.Guide("quest", 7030)
-for _, s in ipairs(Polestar.Guides.Get(id).steps) do
+local id = HopHopQuest.Lookup.Guide("quest", 7030)
+for _, s in ipairs(HopHopQuest.Guides.Get(id).steps) do
 	for _, g in ipairs(s.goals) do
 		if g.t == "collect" and g.item == 8005 then emit({ x = g.x or false, y = g.y or false, note = s.note or false }) end
 	end
@@ -698,12 +698,12 @@ fn t_1996_a_pick_up_guide_s_accept_closed_by_a_quest_taken_or_done_says_so_and_p
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: world(&c, &format!("w.level = 20\nw.moveTo({}, 50, 50)\n{setup}", c.home)),
-			addons: vec!["Polestar".into()],
+			addons: vec!["HopHopQuest".into()],
 			script: r#"
 stub.login()
-local id = Polestar.Lookup.Guide("quest", 7010)
+local id = HopHopQuest.Lookup.Guide("quest", 7010)
 stub.advance(0.6)
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local g = E.GetGuide().steps[1].goals[1]
 local v = E.GetStepView(1).goals[1]
 emit({ t = g.t, closedBy = g.closedBy or false, status = v.status, text = v.unavailableText or false })"#
@@ -752,11 +752,11 @@ fn chain_progress_walks_back_through_prerequisites_and_forward_through_one_follo
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(&c, &tail),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: r#"
 stub.login()
-local LK = Polestar.Lookup
-local cold = { tip = LK.ChainTooltipText(9503) or false, loaded = Polestar.Codex.IsLoaded() }
+local LK = HopHopQuest.Lookup
+local cold = { tip = LK.ChainTooltipText(9503) or false, loaded = HopHopQuest.Codex.IsLoaded() }
 local ch = LK.ChainProgress(9503)
 local quests = {}
 for i, e in ipairs(ch.quests) do quests[i] = { e.id, e.state, e.why or false, e.skipped or false } end
@@ -764,9 +764,9 @@ local branches = {}
 for i, b in ipairs(ch.branches or {}) do branches[i] = b.id end
 table.sort(branches)
 local tip = LK.ChainTooltipText(9503)
-Polestar.Set("lookup.enabled", false)
+HopHopQuest.Set("lookup.enabled", false)
 local offTip = LK.ChainTooltipText(9503) or false
-Polestar.Set("lookup.enabled", true)
+HopHopQuest.Set("lookup.enabled", true)
 for _, id in ipairs({ 9501, 9503, 9504 }) do stub.world.turnIn(id) end
 stub.advance(0.3)
 emit({ quests = quests, step = ch.step, total = ch.total, done = ch.done, branches = branches,
@@ -812,10 +812,10 @@ fn a_quest_still_needed_by_a_later_one_is_not_skipped_and_a_chain_left_with_only
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: world(&c, &tail),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: r#"
 stub.login()
-local LK = Polestar.Lookup
+local LK = HopHopQuest.Lookup
 local function line()
 	local ch = LK.ChainProgress(9513)
 	local quests = {}
@@ -854,11 +854,11 @@ fn a_quest_started_from_an_item_goes_where_the_item_drops_first_2677() {
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: world(&c, &format!("w.level = 20\nw.moveTo({}, 50, 50)\n{setup}", c.home)),
-			addons: vec!["Polestar".into()],
+			addons: vec!["HopHopQuest".into()],
 			script: r#"
 stub.login()
-local id = Polestar.Lookup.Guide("quest", 7040)
-local verbs, g = {}, Polestar.Guides.Get(id).steps[1].goals
+local id = HopHopQuest.Lookup.Guide("quest", 7040)
+local verbs, g = {}, HopHopQuest.Guides.Get(id).steps[1].goals
 for i, x in ipairs(g) do verbs[i] = x.t end
 emit({ goals = table.concat(verbs, " "), item = g[1].item or false, x = g[1].x or false, y = g[1].y or false, from = g[1].from or false })"#
 				.into(),

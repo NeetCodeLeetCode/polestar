@@ -361,17 +361,17 @@ function runAudit(compiled, dataDir, opts = {}, log = () => {}) {
 	return { branches: branchRows, guides, dynamic, route, dungeons, dungeon_quests: dungeons ? dungeonQuests : null, level_offset: levelOffset };
 }
 
-// The experimental route choices a faction's leveling guides offer (`next` options in Polestar Experimental) and the
+// The experimental route choices a faction's leveling guides offer (`next` options in HopHopQuest Experimental) and the
 // compiled guides hold (compile the experimental pack too), as [label, guide id]: "riverglades" for
-// polestar-experimental/riverglades-alliance-1.
+// hophopquest-experimental/riverglades-alliance-1.
 function routeChoices(compiled, faction) {
 	const have = new Set(compiled.guides.map((g) => g.id));
 	const out = new Map();
 	for (const g of compiled.guides) {
-		if (g.category !== 'Leveling' || g.faction !== faction || String(g.id).startsWith('polestar-experimental/')) continue;
+		if (g.category !== 'Leveling' || g.faction !== faction || String(g.id).startsWith('hophopquest-experimental/')) continue;
 		for (const c of list(g.nextChoices)) {
-			if (!String(c).startsWith('polestar-experimental/') || !have.has(c)) continue;
-			const label = c.slice('polestar-experimental/'.length).replace(/(-(horde|alliance))?(-\d+)?$/, '');
+			if (!String(c).startsWith('hophopquest-experimental/') || !have.has(c)) continue;
+			const label = c.slice('hophopquest-experimental/'.length).replace(/(-(horde|alliance))?(-\d+)?$/, '');
 			if (!out.has(label)) out.set(label, c);
 		}
 	}

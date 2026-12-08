@@ -1,8 +1,8 @@
-//! Quests the player took by hand that no guide of the route plans (addon/Polestar/Core/OffGuide.lua). The report of
+//! Quests the player took by hand that no guide of the route plans (addon/HopHopQuest/Core/OffGuide.lua). The report of
 //! 2026-12-05 (Desolace, Autopilot on): the arrow took "Collect Bloodbelly Fish" for quest 5386, which no guide takes,
 //! and let it go a few minutes later. With Autopilot on in a level-range guide the work of such a quest gets no line, so
 //! the arrow, Take nearby objectives and the On the way list leave it alone. A quest a later guide of the route hands in,
-//! one Polestar offered itself, and every quest with Autopilot off stay as they were. Real Core manifest, stub world, a
+//! one HopHopQuest offered itself, and every quest with Autopilot off stay as they were. Real Core manifest, stub world, a
 //! quest database built from the fixture plus three quests.
 
 use forge_addontest::questdb::{build_db, data_with, QuestDb};
@@ -25,16 +25,16 @@ w.titles[9660] = "Class"
 "#;
 
 // Step 1 (live): kill the vermin for quest 7. Quest 9600 (tusks) is in the log and no guide takes it. The next guide hands
-// in 9620 (whiskers). 9630 (hides) is in the log, no guide takes it, and Polestar offered it itself in one test.
+// in 9620 (whiskers). 9630 (hides) is in the log, no guide takes it, and HopHopQuest offered it itself in one test.
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/off", pack = "test", title = "Off", minLevel = 1, maxLevel = 10, next = "test/later",
 	steps = {
 		{ title = "Kobolds", goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 35.1 } } },
 		{ title = "End", goals = { { t = "level", level = 6 } } },
 	},
 })
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/later", pack = "test", title = "Later", minLevel = 5, maxLevel = 12,
 	steps = {
 		{ title = "Hand in", goals = { { t = "turnin", quest = 9620, title = "Whiskers", npc = 998, npcName = "Someone", map = 1429, x = 70, y = 70 } } },
@@ -43,7 +43,7 @@ Polestar.RegisterGuide({
 	},
 })
 -- A guide that is no level-range guide: a class guide with its own quest 9660 (a step that works it).
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/class", pack = "test", title = "Class", category = "Class", minLevel = 1, maxLevel = 60,
 	steps = {
 		{ title = "Class work", goals = { { t = "task", text = "Hand in the class quest" }, { t = "turnin", quest = 9660, title = "Class", npc = 998, npcName = "Someone", map = 1429, x = 70, y = 70 } } },
@@ -52,7 +52,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 -- The quests of every line the On the way list holds, hidden rows too, by quest.
 function quests()
@@ -65,7 +65,7 @@ function quests()
 end
 function heldQuest() local h = E.HeldLine(); return h and h.quest or false end
 function ignores()
-	for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do
+	for _, l in ipairs(HopHopQuest.UI.RoutingReport.Lines()) do
 		if l:find("^Autopilot ignores") then return l end
 	end
 	return false
@@ -102,15 +102,15 @@ fn run_in(db: &QuestDb, guide: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_quests.lua"],
 		before: format!("stub.quests.dbFiles = {}\n{WORLD}", db.lua_files()),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), format!(r#"PolestarCharDB = {{ schema = 1, guide = "{guide}" }}"#))],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), format!(r#"HopHopQuestCharDB = {{ schema = 1, guide = "{guide}" }}"#))],
 		script: [TEST_PACK, TEST_SOURCE, GUIDES, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
 }
 
 const SETUP: &str = r#"
-Polestar.Set("behavior.whileHereRadius", 60)
+HopHopQuest.Set("behavior.whileHereRadius", 60)
 stub.world.accept(7, { 10 })
 for q, item in pairs({ [9600] = "Lion Tusk", [9620] = "Boar Whisker", [9630] = "Boar Hide", [9640] = "Vermin Fur" }) do
 	stub.world.accept(q, { { text = item .. ": 0/5", type = "item", required = 5, fulfilled = 0 } })
@@ -132,7 +132,7 @@ fn with_autopilot_off_every_quest_in_the_log_has_its_line() {
 fn with_autopilot_on_a_quest_no_guide_plans_gets_no_line_unless_the_goals_own_kills_do_all_its_work() {
 	let out = run(
 		&db(),
-		&format!("{SETUP}\nPolestar.Set(\"behavior.fastestXp\", true)\nPolestar.Set(\"behavior.whileHereAim\", true)\nstub.advance(3)\nemit({{ quests = quests(), held = heldQuest(), ignores = ignores() }})"),
+		&format!("{SETUP}\nHopHopQuest.Set(\"behavior.fastestXp\", true)\nHopHopQuest.Set(\"behavior.whileHereAim\", true)\nstub.advance(3)\nemit({{ quests = quests(), held = heldQuest(), ignores = ignores() }})"),
 	);
 	let r = &out[0];
 	// 9620 is handed in by the next guide of the route: planned. 9600, 9630 and 9640 are on no guide, but the vermin the live
@@ -144,10 +144,10 @@ fn with_autopilot_on_a_quest_no_guide_plans_gets_no_line_unless_the_goals_own_ki
 }
 
 #[test]
-fn a_quest_polestar_offered_and_auto_accept_took_keeps_its_line_with_autopilot_on() {
+fn a_quest_hophopquest_offered_and_auto_accept_took_keeps_its_line_with_autopilot_on() {
 	let out = run(
 		&db(),
-		&format!("{SETUP}\nPolestar.Set(\"behavior.fastestXp\", true)\nPolestar.AcceptAllow.Took(9630, \"trip\")\nstub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(3)\nemit({{ quests = quests(), ignores = ignores() }})"),
+		&format!("{SETUP}\nHopHopQuest.Set(\"behavior.fastestXp\", true)\nHopHopQuest.AcceptAllow.Took(9630, \"trip\")\nstub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(3)\nemit({{ quests = quests(), ignores = ignores() }})"),
 	);
 	let r = &out[0];
 	assert_eq!(r["quests"], json!([9620, 9630, 9640]), "{r}");
@@ -155,8 +155,8 @@ fn a_quest_polestar_offered_and_auto_accept_took_keeps_its_line_with_autopilot_o
 }
 
 #[test]
-fn a_guide_feed_is_no_offer_of_polestar_so_its_quest_is_not_kept_by_that() {
-	let out = run(&db(), &format!("{SETUP}\nPolestar.AcceptAllow.Took(9600, \"guide\")\nemit(Polestar.AcceptAllow.Offered(9600) or false)"));
+fn a_guide_feed_is_no_offer_of_hophopquest_so_its_quest_is_not_kept_by_that() {
+	let out = run(&db(), &format!("{SETUP}\nHopHopQuest.AcceptAllow.Took(9600, \"guide\")\nemit(HopHopQuest.AcceptAllow.Offered(9600) or false)"));
 	assert_eq!(out[0], json!(false), "{}", out[0]);
 }
 
@@ -165,7 +165,7 @@ fn a_guide_feed_is_no_offer_of_polestar_so_its_quest_is_not_kept_by_that() {
 #[test]
 fn including_quests_picked_up_by_hand_brings_every_line_back_with_autopilot_on() {
 	let out =
-		run(&db(), &format!("{SETUP}\nPolestar.Set(\"behavior.fastestXp\", true)\nPolestar.Set(\"behavior.handPicked\", true)\nstub.advance(3)\nemit({{ quests = quests(), ignores = ignores() }})"));
+		run(&db(), &format!("{SETUP}\nHopHopQuest.Set(\"behavior.fastestXp\", true)\nHopHopQuest.Set(\"behavior.handPicked\", true)\nstub.advance(3)\nemit({{ quests = quests(), ignores = ignores() }})"));
 	let r = &out[0];
 	assert_eq!(r["quests"], json!([9600, 9620, 9630, 9640]), "{r}");
 	assert_eq!(r["ignores"], json!("Autopilot ignores: none · you chose to include quests you picked up by hand (behavior.handPicked)"), "{r}");
@@ -175,10 +175,10 @@ fn including_quests_picked_up_by_hand_brings_every_line_back_with_autopilot_on()
 fn the_choice_is_off_by_default_and_shows_in_autopilots_rows_and_quick_settings() {
 	let out = run(
 		&db(),
-		r#"local ok, rows = pcall(function() return Polestar.UI.QuickSettings.ROWS end)
+		r#"local ok, rows = pcall(function() return HopHopQuest.UI.QuickSettings.ROWS end)
 		local keys = {}
 		for _, r in ipairs(ok and rows or {}) do keys[#keys + 1] = r.key or r.id end
-		emit({ default = Polestar.Get("behavior.handPicked"), keys = keys, fork = Polestar.Fork.On("handPicked") })"#,
+		emit({ default = HopHopQuest.Get("behavior.handPicked"), keys = keys, fork = HopHopQuest.Fork.On("handPicked") })"#,
 	);
 	let r = &out[0];
 	assert_eq!(r["default"], json!(false), "{r}");
@@ -194,7 +194,7 @@ fn with_a_guide_that_is_no_level_range_guide_open_the_route_is_the_guide_for_the
 	let out = run_in(
 		&db(),
 		"test/class",
-		&format!("{SETUP}\nPolestar.Set(\"behavior.fastestXp\", true)\nstub.advance(3)\nemit({{ leveling = E.IsLeveling(), home = Polestar.RoutePlan.Home() and Polestar.RoutePlan.Home().id, quests = quests(), ignores = ignores(), planned = {{ Polestar.RoutePlan.Planned(9620), Polestar.RoutePlan.Planned(9600), Polestar.RoutePlan.Planned(7) }} }})"),
+		&format!("{SETUP}\nHopHopQuest.Set(\"behavior.fastestXp\", true)\nstub.advance(3)\nemit({{ leveling = E.IsLeveling(), home = HopHopQuest.RoutePlan.Home() and HopHopQuest.RoutePlan.Home().id, quests = quests(), ignores = ignores(), planned = {{ HopHopQuest.RoutePlan.Planned(9620), HopHopQuest.RoutePlan.Planned(9600), HopHopQuest.RoutePlan.Planned(7) }} }})"),
 	);
 	let r = &out[0];
 	assert_eq!(r["leveling"], json!(false), "{r}");
@@ -217,10 +217,10 @@ fn with_autopilot_off_a_class_guide_leaves_every_line() {
 // the quest is ignored like any on no guide. With 9999 in the log the step holds and the quest is planned.
 #[test]
 fn a_step_that_cannot_hold_now_plans_nothing_and_one_that_holds_plans_its_quest() {
-	let without = run(&db(), &format!("{SETUP}\nstub.world.accept(9650, {{ {{ text = \"Vermin Fur: 0/5\", type = \"item\", required = 5, fulfilled = 0 }} }})\nPolestar.Set(\"behavior.fastestXp\", true)\nstub.advance(3)\nemit({{ planned = Polestar.RoutePlan.Planned(9650), ignores = ignores() }})"));
+	let without = run(&db(), &format!("{SETUP}\nstub.world.accept(9650, {{ {{ text = \"Vermin Fur: 0/5\", type = \"item\", required = 5, fulfilled = 0 }} }})\nHopHopQuest.Set(\"behavior.fastestXp\", true)\nstub.advance(3)\nemit({{ planned = HopHopQuest.RoutePlan.Planned(9650), ignores = ignores() }})"));
 	assert_eq!(without[0]["planned"], json!(false), "{}", without[0]);
 	assert!(without[0]["ignores"].as_str().unwrap().contains("9650"), "{}", without[0]);
-	let with = run(&db(), &format!("{SETUP}\nstub.world.accept(9999, {{}})\nstub.world.accept(9650, {{ {{ text = \"Vermin Fur: 0/5\", type = \"item\", required = 5, fulfilled = 0 }} }})\nPolestar.Set(\"behavior.fastestXp\", true)\nstub.advance(3)\nemit({{ planned = Polestar.RoutePlan.Planned(9650), ignores = ignores() }})"));
+	let with = run(&db(), &format!("{SETUP}\nstub.world.accept(9999, {{}})\nstub.world.accept(9650, {{ {{ text = \"Vermin Fur: 0/5\", type = \"item\", required = 5, fulfilled = 0 }} }})\nHopHopQuest.Set(\"behavior.fastestXp\", true)\nstub.advance(3)\nemit({{ planned = HopHopQuest.RoutePlan.Planned(9650), ignores = ignores() }})"));
 	assert_eq!(with[0]["planned"], json!(true), "{}", with[0]);
 	assert!(!with[0]["ignores"].as_str().unwrap().contains("9650"), "{}", with[0]);
 }

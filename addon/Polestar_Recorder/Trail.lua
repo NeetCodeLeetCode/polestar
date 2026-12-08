@@ -1,6 +1,6 @@
 -- Position trail: `/psrec trail on [label]` records where the player walks,
 -- densely enough to rebuild the path (city ramps, lifts, rope bridges) for
--- Polestar's navigation. Off by default, and only while the Recorder itself
+-- HopHopQuest's navigation. Off by default, and only while the Recorder itself
 -- records; `/psrec trail off` ends it, and it stops by itself after
 -- MAX_TIME, on /psrec off and on logout or /reload.
 --
@@ -32,7 +32,7 @@ end
 -- World coordinates (the Map frames convention of ARCHITECTURE: wx north,
 -- wy west): UnitPosition when it answers (with the height), else the map
 -- position converted, without a height. Forever's client has answered a
--- height of exactly 0 where the ground is at 12 yd (Polestar's
+-- height of exactly 0 where the ground is at 12 yd (HopHopQuest's
 -- Compat.GetPlayerUnitPosition); a real height is never exactly 0, so that
 -- one is left out. Only for spacing the samples: `pos` has no height.
 local function world(map, x, y)

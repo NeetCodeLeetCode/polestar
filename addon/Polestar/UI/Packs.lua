@@ -1,5 +1,5 @@
 -- The Community guides page of the options window (Options.lua registers it at
--- order 70; `/polestar packs` opens it): one row per pack the core found
+-- order 70; `/hophopquest packs` opens it): one row per pack the core found
 -- (Guides.Packs: ours first, then by title) with its credits, its website
 -- (a link opening the copy window), its source and its state: a switch while
 -- it can be shown or hidden, otherwise why it is not running, and its
@@ -55,7 +55,7 @@ function P.AnySwitchedOff()
 	return false
 end
 
--- Is our own pack (Polestar Guides) switched off on this page? The empty
+-- Is our own pack (HopHopQuest Guides) switched off on this page? The empty
 -- states then say so and offer to turn it back on, not blame the community
 -- addons.
 function P.OursSwitchedOff()
@@ -65,27 +65,27 @@ function P.OursSwitchedOff()
 	return false
 end
 
--- Polestar Guides installed but turned off in the game's AddOns list. The
--- list nests it under Polestar (the client groups addons by name and
--- dependency), and ticking Polestar there does not tick it: after "Disable
--- All" and ticking Polestar again, or one untick, Polestar opens with no
+-- HopHopQuest Guides installed but turned off in the game's AddOns list. The
+-- list nests it under HopHopQuest (the client groups addons by name and
+-- dependency), and ticking HopHopQuest there does not tick it: after "Disable
+-- All" and ticking HopHopQuest again, or one untick, HopHopQuest opens with no
 -- guides. The empty states and a question at login turn it back on.
-local OWN = "Polestar_Guides"
+local OWN = "HopHopQuest_Guides"
 
 -- The parts every release needs beside the guides: the settings window
 -- (load on demand). An update can leave it
--- unticked (#2594, on GeForce NOW): Options then cannot open. Polestar asks
+-- unticked (#2594, on GeForce NOW): Options then cannot open. HopHopQuest asks
 -- before it turns it back on, never on its own.
-local NEEDED = { Polestar_Options = true }
+local NEEDED = { HopHopQuest_Options = true }
 
 -- Ours to turn on with it: its faction parts, the walking packs
--- (Polestar_Nav*) and the needed parts, never the 0.2.x language folders a
--- hand install may have left (Polestar_Guides_deDE), the race parts 0.4.3
+-- (HopHopQuest_Nav*) and the needed parts, never the 0.2.x language folders a
+-- hand install may have left (HopHopQuest_Guides_deDE), the race parts 0.4.3
 -- folded into the faction parts (Data.Folded), nor the Recorder or community
 -- addons.
 local function ownPart(name)
-	if name == OWN or NEEDED[name] or name:find("^Polestar_Nav") then return true end
-	return name:find("^Polestar_Guides_") ~= nil and not name:find("_%l%l%u%u$") and not ns.Data.Folded(name)
+	if name == OWN or NEEDED[name] or name:find("^HopHopQuest_Nav") then return true end
+	return name:find("^HopHopQuest_Guides_") ~= nil and not name:find("_%l%l%u%u$") and not ns.Data.Folded(name)
 end
 
 -- The installed addons `want` picks that are off for this character:
@@ -111,7 +111,7 @@ local function offAddOns(want)
 	return out
 end
 
--- Is Polestar Guides installed and turned off in the AddOns list?
+-- Is HopHopQuest Guides installed and turned off in the AddOns list?
 function P.OwnGuidesOff()
 	return #offAddOns(function(name) return name == OWN end) > 0
 end
@@ -121,7 +121,7 @@ function P.NeededOff()
 	return offAddOns(function(name) return NEEDED[name] == true end)
 end
 
--- Turn Polestar Guides and its parts back on for every character (no
+-- Turn HopHopQuest Guides and its parts back on for every character (no
 -- character given: all of them, as the AddOns list's "All"), then reload.
 -- Returns the addons it turned on.
 function P.TurnOnOwnGuides()
@@ -139,10 +139,10 @@ end
 -- (its focus owns the game's dialogs): the guide window's button stays.
 -- The same question covers the needed parts, and opening Options while one
 -- is off asks again whatever the answer was.
-local POPUP = "POLESTAR_GUIDES_OFF"
+local POPUP = "HOPHOPQUEST_GUIDES_OFF"
 local askPending = false
 
--- The addons' titles as the AddOns list shows them ("Polestar Settings").
+-- The addons' titles as the AddOns list shows them ("HopHopQuest Settings").
 local function titles(names)
 	local A = C_AddOns
 	local out = {}
@@ -155,11 +155,11 @@ end
 
 local function question()
 	if P.OwnGuidesOff() then
-		return L["Polestar Guides is turned off in the AddOns list, so Polestar has no guides to show. Turn it on for all your characters and reload?"]
+		return L["HopHopQuest Guides is turned off in the AddOns list, so HopHopQuest has no guides to show. Turn it on for all your characters and reload?"]
 	end
 	local needed = P.NeededOff()
 	if #needed == 0 then return nil end
-	return string.format(L["Part of Polestar is turned off in the AddOns list (%s), so its settings cannot open. Turn it on for all your characters and reload?"], titles(needed))
+	return string.format(L["Part of HopHopQuest is turned off in the AddOns list (%s), so its settings cannot open. Turn it on for all your characters and reload?"], titles(needed))
 end
 
 local function showQuestion()
@@ -235,7 +235,7 @@ function P.StatusText(r)
 		return r.reason and (L["not loaded: %s"]):format(r.reason) or L["not loaded"]
 	end
 	if s == "too-new" then
-		return r.needs and (L["needs Polestar %s or newer"]):format(r.needs) or L["needs a newer Polestar"]
+		return r.needs and (L["needs HopHopQuest %s or newer"]):format(r.needs) or L["needs a newer HopHopQuest"]
 	end
 	if s == "broken" then return L["broken: registered no guides"] end
 	if s == "refused" then return (L["refused: %s"]):format(r.reason or "?") end
@@ -245,7 +245,7 @@ end
 local function switchable(r) return r.status == "on" or r.status == "off" end
 
 -- The report a player copies for the pack's author: the pack, its version,
--- Polestar's, the client build, then every problem, one per line. A refused
+-- HopHopQuest's, the client build, then every problem, one per line. A refused
 -- pack's id and addon are kept as given, so they are escaped here.
 function P.Report(r)
 	local version, build = "?", "?"
@@ -257,7 +257,7 @@ function P.Report(r)
 	local lines = {
 		(L["Community addon: %s (%s)"]):format(esc(r.id), esc(r.addon or "?")),
 		(L["Community addon version: %s"]):format(r.version or "?"),
-		(L["Polestar version: %s"]):format(tostring(ns.version or "dev")),
+		(L["HopHopQuest version: %s"]):format(tostring(ns.version or "dev")),
 		(L["Client build: %s (%s)"]):format(version, build),
 		L["Problems:"],
 	}
@@ -269,14 +269,14 @@ function P.Report(r)
 	return table.concat(lines, "\n")
 end
 
--- Polestar, then every pack suggestions can come from (Guides.SuggestSources:
+-- HopHopQuest, then every pack suggestions can come from (Guides.SuggestSources:
 -- on, with leveling guides).
 function P.SourceChoices()
 	local G = registry()
 	local out = {}
 	for _, id in ipairs(G and G.SuggestSources and G.SuggestSources() or { "guides" }) do
 		if id == "guides" then
-			out[#out + 1] = { value = id, text = L["Polestar"] }
+			out[#out + 1] = { value = id, text = L["HopHopQuest"] }
 		else
 			local r = G.Pack(id)
 			out[#out + 1] = { value = id, text = r and r.title or id }
@@ -535,7 +535,7 @@ function P.Build(view)
 	local suggestH = W.SectionHeader(view)
 	W.SetSection(suggestH, L["Suggestions"])
 	local source = W.Dropdown(view, L["Suggest guides from"], "behavior.suggestFrom", P.SourceChoices,
-		L["Where the guide for your level is suggested from. Polestar's guides fill in where a community addon has none for you."], nil,
+		L["Where the guide for your level is suggested from. HopHopQuest's guides fill in where a community addon has none for you."], nil,
 		{ get = function()
 			local G = registry()
 			return G and G.SuggestSource and G.SuggestSource() or "guides"
@@ -549,10 +549,10 @@ function P.Build(view)
 	about:SetJustifyH("LEFT")
 	about:SetJustifyV("TOP")
 	about:SetText(table.concat({
-		L["A community addon is a separate addon with someone else's guides for Polestar. It is not part of Polestar, and its guides are not Polestar's own routes."],
+		L["A community addon is a separate addon with someone else's guides for HopHopQuest. It is not part of HopHopQuest, and its guides are not HopHopQuest's own routes."],
 		L["Get a community addon from wherever its author publishes it and install it like any addon, then restart the game. Its guides appear in the guide menu under Community guides, with the author's name. The switch on its row above turns it on or off."],
-		L["Each community addon is made and supported by its author: report its problems to them, not to Polestar. It is an addon like any other, so install community addons from authors you trust."],
-		L["Anyone can make a community addon with Polestar's own tools."],
+		L["Each community addon is made and supported by its author: report its problems to them, not to HopHopQuest. It is an addon like any other, so install community addons from authors you trust."],
+		L["Anyone can make a community addon with HopHopQuest's own tools."],
 	}, "\n\n"))
 	local docsLabel = oneLine(W.Text(view, "note", "text"))
 	-- The page on guide packs: a link opening the copy window.
@@ -627,7 +627,7 @@ function P.Build(view)
 			docs:SetPoint("TOPLEFT", view, "TOPLEFT", SH.pad + lw + 8, -y)
 			docs:Show()
 		else
-			docsLabel:SetText(L["Read more: docs/GUIDE_PACKS.md in Polestar's source"])
+			docsLabel:SetText(L["Read more: docs/GUIDE_PACKS.md in HopHopQuest's source"])
 			docsLabel:SetWidth(width)
 			docs:Hide()
 		end

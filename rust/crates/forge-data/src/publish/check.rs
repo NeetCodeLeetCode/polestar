@@ -50,7 +50,7 @@ pub const SOURCE_LABELS: &[&str] = &[
 	"classic",
 	"pfquest",
 	"cmangos",
-	"polestar-correction",
+	"hophopquest-correction",
 	"server-forever",
 	"player-notes",
 	"quest-text",

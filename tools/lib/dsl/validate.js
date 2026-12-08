@@ -64,7 +64,7 @@ function followProblem(g, other, data) {
 	const same = g.classes ? (g.races ? 'races and classes' : 'classes') : 'races';
 	return {
 		message: `no ${whoLabel(g)} character can follow ${other.id} (it is for ${whoLabel(other)} only)`,
-		hint: `pick a guide for the same ${same}: \`polestar find --kind guide <zone>${flags}\``,
+		hint: `pick a guide for the same ${same}: \`hophopquest find --kind guide <zone>${flags}\``,
 	};
 }
 
@@ -161,7 +161,7 @@ const PIPE_NAMES = [
 // Player-facing text exactly as the author wrote it (the parsed guide, so
 // names filled in from data and defaults such as the pack's author are not
 // reported): header title, folder, pitch, pros, cons and author; step titles
-// and tips; goal texts, notes and quoted names (rewards included). Polestar
+// and tips; goal texts, notes and quoted names (rewards included). HopHopQuest
 // shows it as written (every `|` is escaped when a guide registers), so a `|`
 // prints literally.
 function checkPipes(g, diag) {
@@ -221,7 +221,7 @@ function validatePackFrames(guides, data, ours, ourData, diag) {
 		const mine = data.eraFrame(map);
 		const theirs = ourFrames.get(map);
 		if (!mine || !theirs || FRAME_KEYS.every((k) => mine[k] === theirs[k])) return;
-		diag.warn(g._ast.file, goal._line, `map ${map}: this pack's Era frame differs from the one Polestar's guides register; in game Polestar's wins, so coordinates on this map may be off`);
+		diag.warn(g._ast.file, goal._line, `map ${map}: this pack's Era frame differs from the one HopHopQuest's guides register; in game HopHopQuest's wins, so coordinates on this map may be off`);
 	});
 }
 
@@ -497,7 +497,7 @@ function validateGuides(guides, data, diag) {
 	// Predecessors through `next` and every route choice (`nextChoices`,
 	// conditional options too: any of them can be the route).
 	const preds = new Map();
-	// Polestar's own extra packs (OWN_EXTRAS) with a guide in this compile: a `next` to an unknown id of one of
+	// HopHopQuest's own extra packs (OWN_EXTRAS) with a guide in this compile: a `next` to an unknown id of one of
 	// them is an error; of one compiled elsewhere (an experimental guide our route choice offers) forge checks it
 	// where that pack is read (forge-guide's project.rs experimental_index).
 	const extraOf = (id) => (OWN_EXTRAS.find((e) => id.startsWith(`${e.id}/`)) || {}).id;
@@ -508,7 +508,7 @@ function validateGuides(guides, data, diag) {
 			if (!byId.has(to)) {
 				const extra = extraOf(to);
 				if (extra && !extrasIn.has(extra)) continue;
-				diag.error(g._ast.file, nextLine(to), `\`next\` points to unknown guide "${to}"`, 'list guide ids with `polestar find --kind guide <text>`');
+				diag.error(g._ast.file, nextLine(to), `\`next\` points to unknown guide "${to}"`, 'list guide ids with `hophopquest find --kind guide <text>`');
 				continue;
 			}
 			const other = byId.get(to);

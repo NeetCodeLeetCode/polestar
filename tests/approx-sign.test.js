@@ -14,7 +14,7 @@ const { runAddon, ROOT } = require('./helpers/lua');
 const ADDON = path.join(ROOT, 'addon');
 const APPROX = '\u2248';
 
-// Every font file the addon folders bundle (Polestar's faces, the skins').
+// Every font file the addon folders bundle (HopHopQuest's faces, the skins').
 function bundledFonts() {
 	const out = [];
 	const walk = (dir) => {
@@ -30,21 +30,21 @@ function bundledFonts() {
 }
 
 function lua(script, before = '') {
-	return runAddon({ stubs: ['stub_world.lua'], before, addons: ['Polestar'], login: true, script }).emitted;
+	return runAddon({ stubs: ['stub_world.lua'], before, addons: ['HopHopQuest'], login: true, script }).emitted;
 }
 
 test('every bundled font has "≈", and Theme.Approx counts it as one that does', () => {
 	const fonts = bundledFonts();
 	assert.ok(fonts.length >= 11, `bundled fonts found: ${fonts.length}`);
-	const [listed] = lua('local t = {}; for k in pairs(Polestar.Theme.APPROX_FACES) do t[#t + 1] = k end; table.sort(t); emit(t)');
+	const [listed] = lua('local t = {}; for k in pairs(HopHopQuest.Theme.APPROX_FACES) do t[#t + 1] = k end; table.sort(t); emit(t)');
 	for (const f of fonts) {
 		assert.ok(new Font(f).glyphId(0x2248) > 0, `${path.relative(ROOT, f)} has no "≈"`);
 		assert.ok(listed.includes(path.basename(f).toLowerCase()), `${path.basename(f)} is not in Theme.APPROX_FACES`);
 	}
 });
 
-test('Theme.Approx: "≈" for a face with it, "~" for the ruRU client font and a face Polestar does not know', () => {
-	const [out] = lua(`local T = Polestar.Theme
+test('Theme.Approx: "≈" for a face with it, "~" for the ruRU client font and a face HopHopQuest does not know', () => {
+	const [out] = lua(`local T = HopHopQuest.Theme
 emit({
 	body = T.Approx(),
 	game = T.Approx("Fonts\\\\FRIZQT__.TTF"),
@@ -56,21 +56,21 @@ emit({
 });
 
 test('the flight timer\'s estimate takes the sign of the face it is drawn in', () => {
-	const [inter] = lua('emit(Polestar.Maps.FlightTimeText("estimate", 38))');
+	const [inter] = lua('emit(HopHopQuest.Maps.FlightTimeText("estimate", 38))');
 	assert.equal(inter, `${APPROX}0:38`);
-	const [game] = lua('Polestar.Set("ui.font", "game"); emit(Polestar.Maps.FlightTimeText("estimate", 38))');
+	const [game] = lua('HopHopQuest.Set("ui.font", "game"); emit(HopHopQuest.Maps.FlightTimeText("estimate", 38))');
 	assert.equal(game, `${APPROX}0:38`, 'the enUS game font has "≈"');
 	// ruRU with the game font picked (Theme.FontSpec keeps a font the player chose): FRIZQT___CYR, no "≈".
-	const [ru] = lua('Polestar.Set("ui.font", "game"); emit({ face = Polestar.Theme.FontSpec("body"), text = Polestar.Maps.FlightTimeText("estimate", 38) })',
+	const [ru] = lua('HopHopQuest.Set("ui.font", "game"); emit({ face = HopHopQuest.Theme.FontSpec("body"), text = HopHopQuest.Maps.FlightTimeText("estimate", 38) })',
 		'function GetLocale() return "ruRU" end\nSTANDARD_TEXT_FONT = "Fonts\\\\FRIZQT___CYR.TTF"');
 	assert.deepEqual(ru, { face: 'Fonts\\FRIZQT___CYR.TTF', text: '~0:38' });
 });
 
 test('no player-visible "~" is written into the text at the sites: each takes Theme.Approx', () => {
 	const sites = [
-		'Polestar/Maps/FlightTimer.lua', 'Polestar/Maps/TravelPins.lua', 'Polestar/QoL/Death.lua', 'Polestar/Quests/Timed.lua',
-		'Polestar/UI/GuideFrameStatus.lua', 'Polestar/UI/RouteChoice.lua', 'Polestar_Options/UI/Looks/Trackers.lua',
-		'Polestar/UI/AuctionBuys.lua', 'Polestar/UI/UI.lua',
+		'HopHopQuest/Maps/FlightTimer.lua', 'HopHopQuest/Maps/TravelPins.lua', 'HopHopQuest/QoL/Death.lua', 'HopHopQuest/Quests/Timed.lua',
+		'HopHopQuest/UI/GuideFrameStatus.lua', 'HopHopQuest/UI/RouteChoice.lua', 'HopHopQuest_Options/UI/Looks/Trackers.lua',
+		'HopHopQuest/UI/AuctionBuys.lua', 'HopHopQuest/UI/UI.lua',
 	];
 	for (const rel of sites) {
 		const code = fs.readFileSync(path.join(ADDON, rel), 'utf8').split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
@@ -87,7 +87,7 @@ test('no player-visible "~" is written into the text at the sites: each takes Th
 // text. The three lines that show one: the guide window's material goal and
 // the Auction House list's quest and profession rows.
 test('a material\'s price takes the sign of the face it is drawn in, on each line that shows one', () => {
-	const script = `local P = Polestar
+	const script = `local P = HopHopQuest
 P.AuctionBuys.On = function() return true end
 P.AuctionBuys.List = function() return { { item = 1, need = 5, have = 0, name = "Silk Cloth", quests = { { title = "Caught!" } }, why = "made" } } end
 P.Materials.BuyRows = function() return { { item = 2, toBuy = 3, have = 0, name = "Wool Cloth", section = "Tailoring 75-150", price = 87, guideTitle = "Tailoring" } } end
@@ -95,11 +95,11 @@ P.Materials.Price = function() return 87 end
 P.UI.AuctionBuys.Show()
 emit({
 	goal = P.UI.MaterialsLine({ t = "auction", materials = { bank = 0, mail = 0, alts = {}, toGet = 5, price = 87 } }),
-	quest = PolestarAuctionBuys.rows[1].Price:GetText(),
-	profession = PolestarAuctionBuys.mrows[1].Why:GetText(),
+	quest = HopHopQuestAuctionBuys.rows[1].Price:GetText(),
+	profession = HopHopQuestAuctionBuys.mrows[1].Why:GetText(),
 })`;
 	const [inter] = lua(script);
-	const [ru] = lua(`Polestar.Set("ui.font", "game"); ${script}`,
+	const [ru] = lua(`HopHopQuest.Set("ui.font", "game"); ${script}`,
 		'function GetLocale() return "ruRU" end\nSTANDARD_TEXT_FONT = "Fonts\\\\FRIZQT___CYR.TTF"');
 	for (const line of ['goal', 'quest', 'profession']) {
 		assert.ok(inter[line].includes(`${APPROX} 87`), `${line}, Inter: ${inter[line]}`);

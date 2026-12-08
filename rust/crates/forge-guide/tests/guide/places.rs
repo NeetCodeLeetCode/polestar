@@ -74,28 +74,28 @@ fn a_misspelled_or_unknown_place_warns_with_the_closest_known_names() {
 			w(
 				"sethome \"Goldshyre\"",
 				"sethome \"Goldshyre\": no inn has that bind location; the game never reports that name, so the goal never checks off by itself",
-				"did you mean \"Goldshire\"? (`polestar find --kind inn` lists every inn)"
+				"did you mean \"Goldshire\"? (`hophopquest find --kind inn` lists every inn)"
 			),
 			w(
 				"hearth \"Grom'gol\"",
 				"hearth \"Grom'gol\": no inn stands there (an inn's area or the zone it is in); the game never reports that name, so the goal never checks off by itself",
-				"did you mean \"Grom'gol Base Camp\"? (`polestar find --kind inn` lists every inn)"
+				"did you mean \"Grom'gol Base Camp\"? (`hophopquest find --kind inn` lists every inn)"
 			),
 			w(
 				"getfp \"Stormwnd\"",
 				"getfp \"Stormwnd\": no flight point has that name; the game never reports that name, so the goal never checks off by itself",
-				"did you mean \"Stormwind\"? (`polestar find --kind flight` lists every flight point)"
+				"did you mean \"Stormwind\"? (`hophopquest find --kind flight` lists every flight point)"
 			),
 			w(
 				"fly \"Nowhere At All\"",
 				"fly \"Nowhere At All\": no flight point lands there (its town, an inn's area or the zone it is in); the game never reports that name, so the goal never checks off by itself",
-				"`polestar find --kind flight` lists every flight point"
+				"`hophopquest find --kind flight` lists every flight point"
 			),
 			// The node's area after the comma is not what the addon compares.
 			w(
 				"getfp \"Elwynn\"",
 				"getfp \"Elwynn\": no flight point has that name; the game never reports that name, so the goal never checks off by itself",
-				"`polestar find --kind flight` lists every flight point"
+				"`hophopquest find --kind flight` lists every flight point"
 			),
 		]
 	);

@@ -1,31 +1,31 @@
--- Moonlit: an example of a Polestar skin in an addon of its own, through
--- Polestar's Skin API (docs/skins in the Polestar repository). It adds two
--- things a player picks under Polestar's settings, Look > Theme:
+-- Moonlit: an example of a HopHopQuest skin in an addon of its own, through
+-- HopHopQuest's Skin API (docs/skins in the HopHopQuest repository). It adds two
+-- things a player picks under HopHopQuest's settings, Look > Theme:
 --   * the colour scheme "Moonlit": cool indigo grounds under a silver text
---     ladder, usable with Polestar's own skin;
---   * the skin "Moonlit": Polestar's own look in that scheme, set in Fira
+--     ladder, usable with HopHopQuest's own skin;
+--   * the skin "Moonlit": HopHopQuest's own look in that scheme, set in Fira
 --     Sans, in two variants (a full moon in silver, a new moon in blue),
 --     with a line of moonlight on every surface a skin can reach: the
 --     windows, the guide window, the arrow, the map pins, the cards on the
---     guide window, the toasts and the buttons Polestar puts on the screen.
--- Nothing here touches Polestar's own files. Copy this folder, rename it and
--- its .toc (keep the X-Polestar-Skin line, with your own ids), and change
+--     guide window, the toasts and the buttons HopHopQuest puts on the screen.
+-- Nothing here touches HopHopQuest's own files. Copy this folder, rename it and
+-- its .toc (keep the X-HopHopQuest-Skin line, with your own ids), and change
 -- the ids, names and colours to make your own skin.
 -- This example is CC0-1.0 (public domain; LICENSE in this folder): copy any
 -- of it into your own skin without conditions.
 
 local ADDON = ...
 
--- Polestar loads first (## Dependencies: Polestar in the .toc). This file
--- is written for Skin API 2 (Polestar 0.3.8 and later): on an older
--- Polestar, without the API or its hooks, it does nothing.
-local Theme = Polestar and Polestar.Theme
+-- HopHopQuest loads first (## Dependencies: HopHopQuest in the .toc). This file
+-- is written for Skin API 2 (HopHopQuest 0.3.8 and later): on an older
+-- HopHopQuest, without the API or its hooks, it does nothing.
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and (Theme.API_VERSION or 0) >= 2) then return end
 local kit = Theme.SkinKit
 
 -- Each registration answers ok, message. A refusal says why (a missing
 -- token, a colour that is not one, text that would not read); an accepted
--- spec may carry a note of what Polestar corrected. Say it where an author
+-- spec may carry a note of what HopHopQuest corrected. Say it where an author
 -- sees it.
 local function check(what, ok, message)
 	if not ok then
@@ -43,14 +43,14 @@ end
 -- and may add ink (hairlines), star (the band's stars), shade, scrim,
 -- onAccent (text on an accent fill) and shadow (the window's drop shadow).
 -- Colours are "#rrggbb", "#rrggbbaa" or { r, g, b[, a] } from 0 to 1.
--- Polestar holds the text to 7:1 (primary) and 4.5:1 (the rest) on every
+-- HopHopQuest holds the text to 7:1 (primary) and 4.5:1 (the rest) on every
 -- ground; a scheme that falls short has its grounds darkened until it reads
 -- (or is refused, with strict = true).
 check("scheme moonlit", Theme.RegisterScheme("moonlit", {
 	api = 2, -- the Skin API version this was written for
 	name = "Moonlit", -- shown in the picker as it is (yours to translate)
 	addon = ADDON, -- shown beside the name
-	author = "Polestar",
+	author = "HopHopQuest",
 	version = "2.0",
 	desc = "Cool indigo grounds under a silver text ladder.",
 	tokens = {
@@ -68,7 +68,7 @@ check("scheme moonlit", Theme.RegisterScheme("moonlit", {
 
 -- A line of moonlight one pixel high along the top of `frame` (or its
 -- bottom), kept in this skin's own store on that frame: kit.store(frame).
--- Polestar hides what is in the store when another skin takes over, and the
+-- HopHopQuest hides what is in the store when another skin takes over, and the
 -- hooks below show it again each time they run. `token` names the colour
 -- (the player's own accent wins over the scheme's moonlight).
 local function moonline(frame, key, token, alpha, bottom)
@@ -90,7 +90,7 @@ local function moonline(frame, key, token, alpha, bottom)
 	return t
 end
 
--- The skin: Polestar's own look (base = "polestar") in the scheme above. A
+-- The skin: HopHopQuest's own look (base = "hophopquest") in the scheme above. A
 -- skin may also extend "halo", "hearth" or the game's looks ("forever",
 -- "blizzard", "classic"); then it gives tokens over that look's palette
 -- instead of a scheme.
@@ -98,10 +98,10 @@ check("skin moonlit", Theme.RegisterSkin("moonlit", {
 	api = 2,
 	name = "Moonlit",
 	addon = ADDON,
-	author = "Polestar",
+	author = "HopHopQuest",
 	version = "2.0",
-	desc = "Polestar in moonlight: Moonlit's colours, Fira Sans, a line of moonlight on every window, card and button.",
-	base = "polestar",
+	desc = "HopHopQuest in moonlight: Moonlit's colours, Fira Sans, a line of moonlight on every window, card and button.",
+	base = "hophopquest",
 	scheme = "moonlit",
 	-- Tokens over the scheme: the second accent (the arrow's moonlight), the
 	-- arrow's glow, and the pins' rim and fill (where the player has not set
@@ -116,7 +116,7 @@ check("skin moonlit", Theme.RegisterSkin("moonlit", {
 			tokens = { accent2 = "#7f9cff", glow = "#6f8dff", pinRing = "#9fb4ff" } },
 	},
 	defaultVariant = "full",
-	-- The face every Polestar string takes while the player keeps the font
+	-- The face every HopHopQuest string takes while the player keeps the font
 	-- on "The skin's font": "game", "inter", "fira", "opensans", or your own
 	-- files: { regular = "Interface\\AddOns\\<you>\\Fonts\\X.ttf", ... }.
 	font = "fira",
@@ -126,10 +126,10 @@ check("skin moonlit", Theme.RegisterSkin("moonlit", {
 	-- The arrow and the map icons a player on "Skin" gets.
 	arrow = "halo",
 	mapIcons = "halo",
-	-- Painters: one per kind of frame Polestar skins. Each gets the frame,
+	-- Painters: one per kind of frame HopHopQuest skins. Each gets the frame,
 	-- `base` (the look this skin extends, for that kind) and `kit` (fills,
 	-- borders and a store for your own textures). An error here turns this
-	-- skin off for the session and Polestar's own look stands in, so a
+	-- skin off for the session and HopHopQuest's own look stands in, so a
 	-- mistake never breaks the UI.
 	paint = {
 		window = function(frame, base, k)
@@ -143,7 +143,7 @@ check("skin moonlit", Theme.RegisterSkin("moonlit", {
 			moonline(frame, "moon")
 		end,
 	},
-	-- Hooks: each surface's own art, handed over after Polestar painted it.
+	-- Hooks: each surface's own art, handed over after HopHopQuest painted it.
 	-- They run under the same guard as the painters.
 	hooks = {
 		-- The arrow: its frame, its style ("3d", "flat", "halo", "hearth")
@@ -153,7 +153,7 @@ check("skin moonlit", Theme.RegisterSkin("moonlit", {
 			kit.glow(parts.dial, { key = "moon", size = 110, color = "accent2", layer = "BACKGROUND", sub = -8 })
 		end,
 		-- A pin on the world map or the minimap: "mark" (a map mark on its
-		-- medallion) or "pin" (the Polestar pin, an icon pin, a numbered step
+		-- medallion) or "pin" (the HopHopQuest pin, an icon pin, a numbered step
 		-- pin). The numbered pins' digits get a moonlit shadow.
 		pin = function(pin, parts, kind)
 			if kind == "pin" and parts.text:IsShown() then
@@ -211,7 +211,7 @@ check("skin moonlit", Theme.RegisterSkin("moonlit", {
 		guideAnchor = function()
 			return nil
 		end,
-		-- Each tab of the window's strip, after Polestar painted it; parts:
+		-- Each tab of the window's strip, after HopHopQuest painted it; parts:
 		-- selected (the active tab's wash), bar (its line), label, range,
 		-- icon, close. A moonlit line along the top of the tab in view.
 		guideTab = function(button, parts, active)
@@ -237,7 +237,7 @@ check("skin moonlit", Theme.RegisterSkin("moonlit", {
 			return false
 		end,
 		-- The step's header (Name, Where, Why, Level, Icon), laid out: the
-		-- answer is its height. Moonlit keeps Polestar's.
+		-- answer is its height. Moonlit keeps HopHopQuest's.
 		guidePerson = function(person, width, height)
 			return height
 		end,
@@ -248,7 +248,7 @@ check("skin moonlit", Theme.RegisterSkin("moonlit", {
 		end,
 		-- An Up next row once painted (Num, Icon, Text), with the step it
 		-- shows and that step's number. Rows are pooled: a skin sets every
-		-- piece it uses each time. Moonlit leaves them as Polestar paints them.
+		-- piece it uses each time. Moonlit leaves them as HopHopQuest paints them.
 		guideUpRow = function(row, view, index)
 		end,
 		-- A row of a guide kind's region (a profession guide's materials, a
@@ -272,21 +272,21 @@ check("skin moonlit", Theme.RegisterSkin("moonlit", {
 		end,
 		-- Whether a part shows the skin's way: "tip" (in compact mode),
 		-- "done" (finished goals kept in place), "upnextHead", "goalScroll",
-		-- "classCardLater"; `default` is Polestar's own choice. A name the
+		-- "classCardLater"; `default` is HopHopQuest's own choice. A name the
 		-- skin does not know gets its default back. Moonlit keeps them all.
 		guideShows = function(name, default)
 			return default
 		end,
 		-- A gap or height in the window's layout: "upRow", "lastRow",
 		-- "upnextFoot", "upAbove", "tipPad", "tipGap", "xpRow", "xpRoom",
-		-- "litInset"; `px` is Polestar's own (the player's sizes on it). Answer
+		-- "litInset"; `px` is HopHopQuest's own (the player's sizes on it). Answer
 		-- a number of 0 or more, or nil to keep px. Moonlit keeps them all.
 		guideSpace = function(name, px)
 			return nil
 		end,
 		-- The cards on the guide window: "headsup" (a class quest or dungeon
 		-- heads-up) and "classcard" (the class quest card in the window);
-		-- parts: titles, bodies (the strings Polestar sizes), accents.
+		-- parts: titles, bodies (the strings HopHopQuest sizes), accents.
 		card = function(card, kind, parts)
 			moonline(card, "moon", "accent2", 0.7)
 		end,
@@ -294,9 +294,9 @@ check("skin moonlit", Theme.RegisterSkin("moonlit", {
 		toast = function(toast, kind, parts)
 			moonline(toast, "moon")
 		end,
-		-- The buttons Polestar puts on the screen: "item", "hearth",
+		-- The buttons HopHopQuest puts on the screen: "item", "hearth",
 		-- "target", "rare", "bag" (the action buttons), "targetRow" and
-		-- "targetMark" (the target list's rows and its Polestar mark),
+		-- "targetMark" (the target list's rows and its HopHopQuest mark),
 		-- "travel" (the arrow's travel button), "launcher" (the floating
 		-- button); parts:
 		-- ground, icon, highlight (and cooldown, count, hotkey, label,
@@ -307,8 +307,8 @@ check("skin moonlit", Theme.RegisterSkin("moonlit", {
 		-- The dungeon tracker's parts, at each of its layouts: "loot" and
 		-- "quests". Answer true to place one yourself (a layout's cards do);
 		-- Moonlit leaves them in the tracker and draws its line over the loot.
-		-- A newer hook (0.4.4): offered only where Polestar has it, so an older
-		-- Polestar still takes the skin.
+		-- A newer hook (0.4.4): offered only where HopHopQuest has it, so an older
+		-- HopHopQuest still takes the skin.
 		trackerPlace = Theme.HasCapability("surfaces.trackerPlace") and function(name, frame, width, height)
 			if name == "loot" then moonline(frame, "moon") end
 		end or nil,

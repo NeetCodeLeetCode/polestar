@@ -1,8 +1,8 @@
--- A Polestar button on the edge of the minimap (setting maps.minimapButton,
--- on by default): click hides or shows everything Polestar shows
--- (Polestar.ToggleHidden; docs/ARCHITECTURE.md, "Hiding Polestar"), and
--- while Polestar is hidden the button stays, its logo greyed and dimmed, as
--- the way back; right-click opens Polestar's menu (the guide window, the
+-- A HopHopQuest button on the edge of the minimap (setting maps.minimapButton,
+-- on by default): click hides or shows everything HopHopQuest shows
+-- (HopHopQuest.ToggleHidden; docs/ARCHITECTURE.md, "Hiding HopHopQuest"), and
+-- while HopHopQuest is hidden the button stays, its logo greyed and dimmed, as
+-- the way back; right-click opens HopHopQuest's menu (the guide window, the
 -- arrow, hiding, the guides, Lookup, the settings, a report), drag moves it
 -- around the edge. Where it sits is
 -- maps.minimapButtonAngle, in degrees (0 = east, counter-clockwise); on a
@@ -11,7 +11,7 @@
 --
 -- Minimap button collectors (a flyout or a row of buttons gathered from
 -- the minimap's named children) take it as they take any addon's button:
--- it is a Button named PolestarMinimapButton, a child of Minimap, with its
+-- it is a Button named HopHopQuestMinimapButton, a child of Minimap, with its
 -- icon at button.Icon. Once one has moved it (into its own panel, or onto
 -- its own row), the button is theirs to place: a drag or a resized
 -- minimap no longer pulls it back to the edge, and click and right-click
@@ -19,7 +19,7 @@
 --
 -- The game's addon compartment (the minimap's addon list, on clients that
 -- have one: AddonCompartmentFrame) does the same through the globals the
--- .toc names: Polestar_OnAddonCompartmentClick / OnEnter / OnLeave.
+-- .toc names: HopHopQuest_OnAddonCompartmentClick / OnEnter / OnLeave.
 --
 -- Its size and mark (the logo, or the emblem in the accent or white) are
 -- maps.minimapButtonSize and maps.minimapButtonIcon, on the Buttons page;
@@ -87,9 +87,9 @@ end
 -- and the compartment's row: what a click does now, the menu, then `drag`.
 function Maps.ButtonTip(owner, drag)
 	local T = ns.Theme
-	local lines = { ns.Hidden() and { L["Polestar is hidden: click to show"], T.Accent() } or L["Click: hide Polestar"] }
+	local lines = { ns.Hidden() and { L["HopHopQuest is hidden: click to show"], T.Accent() } or L["Click: hide HopHopQuest"] }
 	-- Paused (Core/Init.lua): said, and how to resume.
-	if ns.Paused() then lines[#lines + 1] = { L["Polestar is paused: right-click to resume"], T.Accent() } end
+	if ns.Paused() then lines[#lines + 1] = { L["HopHopQuest is paused: right-click to resume"], T.Accent() } end
 	lines[#lines + 1] = L["Right-click: menu"]
 	lines[#lines + 1] = drag
 	ns.Widgets.Tooltip(owner, "ANCHOR_LEFT", ns.Brand.NAME, lines)
@@ -99,7 +99,7 @@ local function showTip(self)
 	Maps.ButtonTip(self, self == button and L["Drag: move it around the minimap"] or nil)
 end
 
--- The look of a way back (this button, the floating one) while Polestar is
+-- The look of a way back (this button, the floating one) while HopHopQuest is
 -- hidden: its logo greyed and dimmed.
 function Maps.PaintHidden(b)
 	local icon = b and b.Icon
@@ -109,10 +109,10 @@ function Maps.PaintHidden(b)
 	icon:SetAlpha(hidden and 0.4 or 1)
 end
 
--- Polestar's menu from the minimap button, the floating button or the
+-- HopHopQuest's menu from the minimap button, the floating button or the
 -- compartment, opening beside `anchor`: the guide window, the arrow
--- (nav.arrow), hiding Polestar and whether that keeps the arrow, Pause,
--- then the windows, which bring a hidden Polestar back first.
+-- (nav.arrow), hiding HopHopQuest and whether that keeps the arrow, Pause,
+-- then the windows, which bring a hidden HopHopQuest back first.
 function Maps.ShowMenu(anchor)
 	local W = ns.Widgets
 	if not (W and W.ShowMenu and anchor) then return end
@@ -128,7 +128,7 @@ function Maps.ShowMenu(anchor)
 	if Nav and Nav.ToggleArrow then
 		items[#items + 1] = { text = ns.Get("nav.arrow") and L["Hide arrow"] or L["Show arrow"], icon = "dart", onClick = Nav.ToggleArrow }
 	end
-	items[#items + 1] = { text = ns.Hidden() and L["Show Polestar"] or L["Hide Polestar"], icon = "emblem", onClick = ns.ToggleHidden }
+	items[#items + 1] = { text = ns.Hidden() and L["Show HopHopQuest"] or L["Hide HopHopQuest"], icon = "emblem", onClick = ns.ToggleHidden }
 	items[#items + 1] = { text = L["Keep the arrow when hidden"], checked = ns.HideKeepsArrow(),
 		onClick = function() ns.SetHideKeepsArrow(not ns.HideKeepsArrow()) end }
 	-- Pause (Core/Init.lua), apart from hiding: the guide steps aside and resumes once you are back out of a dungeon alive.
@@ -147,9 +147,9 @@ function Maps.ShowMenu(anchor)
 	W.ShowMenu(anchor, items, { point = "TOPRIGHT", relPoint = "BOTTOMLEFT", x = 4, y = 4 })
 end
 
--- The addon compartment's entry (Polestar.toc). The client passes the
+-- The addon compartment's entry (HopHopQuest.toc). The client passes the
 -- addon's name, the mouse button and the compartment's row.
-function Polestar_OnAddonCompartmentClick(_, which, row)
+function HopHopQuest_OnAddonCompartmentClick(_, which, row)
 	if which == "RightButton" then
 		Maps.ShowMenu(row or UIParent)
 	else
@@ -157,11 +157,11 @@ function Polestar_OnAddonCompartmentClick(_, which, row)
 	end
 end
 
-function Polestar_OnAddonCompartmentEnter(_, row)
+function HopHopQuest_OnAddonCompartmentEnter(_, row)
 	if row then showTip(row) end
 end
 
-function Polestar_OnAddonCompartmentLeave(_, row)
+function HopHopQuest_OnAddonCompartmentLeave(_, row)
 	if ns.Widgets then ns.Widgets.HideTooltip(row) end
 end
 
@@ -219,16 +219,16 @@ local function build()
 	if button then return button end
 	local W = ns.Widgets
 	if not (W and W.Tex and Minimap) then return nil end
-	button = ns.CreateFrameUnder("Button", "PolestarMinimapButton", Minimap)
+	button = ns.CreateFrameUnder("Button", "HopHopQuestMinimapButton", Minimap)
 	button:SetFrameStrata("MEDIUM")
 	button:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 8)
 	button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	button:RegisterForDrag("LeftButton")
-	-- Named PolestarMinimapButtonIcon: minimap tidiers that stand a proxy in
+	-- Named HopHopQuestMinimapButtonIcon: minimap tidiers that stand a proxy in
 	-- for the button (Leatrix Plus's Enhance minimap) take its icon from
 	-- _G[name .. "Icon"]; without it they took the last small region, the
-	-- hover's plain circle, and showed that as Polestar's icon.
-	Maps.MinimapButtonFace(button, "PolestarMinimapButtonIcon")
+	-- hover's plain circle, and showed that as HopHopQuest's icon.
+	Maps.MinimapButtonFace(button, "HopHopQuestMinimapButtonIcon")
 	button:SetScript("OnClick", function(self, which)
 		if which == "RightButton" then
 			W.HideTooltip(self)
@@ -270,7 +270,7 @@ function Maps.RefreshMinimapButton()
 	end
 end
 
-ns.On("POLESTAR_HIDDEN", function()
+ns.On("HOPHOPQUEST_HIDDEN", function()
 	if button then Maps.PaintHidden(button) end
 end)
 

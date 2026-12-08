@@ -210,7 +210,7 @@ refresh = function()
 	if not source then
 		if failure ~= why then
 			failure = why
-			ns.Print(L["NPC service data is unavailable. Reinstall the complete Polestar package, including Polestar_Codex."])
+			ns.Print(L["NPC service data is unavailable. Reinstall the complete HopHopQuest package, including HopHopQuest_Codex."])
 		end
 		return
 	end
@@ -231,10 +231,10 @@ function Maps.ServiceMapShown()
 	refresh()
 end
 
--- Not while Polestar is hidden: no entry of Polestar's in the game's menus.
+-- Not while HopHopQuest is hidden: no entry of HopHopQuest's in the game's menus.
 local function addMenu(_, root)
 	if ns.Hidden() then return end
-	local menu = root:CreateButton(L["Polestar: NPC services"])
+	local menu = root:CreateButton(L["HopHopQuest: NPC services"])
 	local function checkbox(parent, label, key)
 		return parent:CreateCheckbox(label, function() return ns.Get(key) == true end, function()
 			ns.Set(key, not ns.Get(key))
@@ -256,7 +256,7 @@ ns.On("SETTING_CHANGED", function(path)
 end)
 ns.RegisterEvent("PLAYER_REGEN_ENABLED", refresh)
 ns.RegisterEvent("ADDON_LOADED", function(_, name)
-	if name == "Polestar_Codex" then refresh() end
+	if name == "HopHopQuest_Codex" then refresh() end
 end)
 local function invalidate()
 	records, job = nil, nil

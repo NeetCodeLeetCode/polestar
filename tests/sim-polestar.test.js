@@ -1,25 +1,25 @@
 'use strict';
-// Polestar route extractor (docs/legacy/SIMULATION-js.md §5) on a synthetic sample in
-// tests/fixtures/sim/polestar: invented guide names and ids.
+// HopHopQuest route extractor (docs/legacy/SIMULATION-js.md §5) on a synthetic sample in
+// tests/fixtures/sim/hophopquest: invented guide names and ids.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
-const { loadPolestarRoutes } = require('../tools/lib/sim/baselines/polestar');
+const { loadHopHopQuestRoutes } = require('../tools/lib/sim/baselines/hophopquest');
 
 const FIX = path.join(__dirname, 'fixtures', 'sim');
-const GUIDES = path.join(FIX, 'polestar', 'guides');
-const DATA = path.join(FIX, 'polestar', 'data');
+const GUIDES = path.join(FIX, 'hophopquest', 'guides');
+const DATA = path.join(FIX, 'hophopquest', 'data');
 
 const ids = (seq, t) => seq.events.filter((e) => e.t === t).map((e) => e.q);
 
-const routes = (opts) => loadPolestarRoutes({ guidesDir: GUIDES, dataDir: DATA, race: 'Orc', ...opts });
+const routes = (opts) => loadHopHopQuestRoutes({ guidesDir: GUIDES, dataDir: DATA, race: 'Orc', ...opts });
 
-test('polestar: default route, conditions and missing quests', () => {
+test('hophopquest: default route, conditions and missing quests', () => {
 	const r = routes();
 	const def = r.default;
-	assert.equal(def.source, 'polestar');
+	assert.equal(def.source, 'hophopquest');
 	assert.deepEqual(
 		def.guides.map((g) => [g.id, g.file]),
 		[
@@ -52,7 +52,7 @@ test('polestar: default route, conditions and missing quests', () => {
 	assert.equal(routes({ race: 'Skyborne', faction: 'Horde' }), null);
 });
 
-test('polestar: every path through the route choices, and the graph', () => {
+test('hophopquest: every path through the route choices, and the graph', () => {
 	const r = routes();
 	assert.equal(r.mode, 'all');
 	assert.deepEqual(

@@ -20,11 +20,11 @@ const FILES = [
 	'Polestar.Client_0.1.5_amd64.deb',
 	'Polestar.Client_0.1.5_arm64.deb',
 	'Polestar.Client_0.1.5_x64_en-US.msi',
-	'Polestar.Client.app_universal.app.tar.gz',
+	'HopHopQuest.Client.app_universal.app.tar.gz',
 ];
 
 function release(files = FILES) {
-	const dir = tmpdir('polestar-client-release-');
+	const dir = tmpdir('hophopquest-client-release-');
 	for (const f of files) {
 		fs.writeFileSync(path.join(dir, f), 'installer');
 		fs.writeFileSync(path.join(dir, `${f}.sig`), `sig of ${f}`);

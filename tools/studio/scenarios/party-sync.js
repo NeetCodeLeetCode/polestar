@@ -1,20 +1,20 @@
 'use strict';
 // Party sync's lines (Quests/Party.lua, UI/PartyPanel.lua; #1617): a Tauren
-// Hunter on the shipped Barrens guide in a party of three Polestar users,
+// Hunter on the shipped Barrens guide in a party of three HopHopQuest users,
 // their messages sent through the addon channel (tests/lua/stub_party.lua)
-// as the real encoders write them. Ana (Tauren Hunter 17, on Polestar 0.3.6)
+// as the real encoders write them. Ana (Tauren Hunter 17, on HopHopQuest 0.3.6)
 // is on the step's quest with her own counts; Ben (Orc Warrior 8) lacks it
-// (with a current Polestar_QuestDB loaded the line adds that he is below its
+// (with a current HopHopQuest_QuestDB loaded the line adds that he is below its
 // level); Dee (Troll Shaman 18) handed it in already ("2D|"). The chat
 // stand-in shows the once-a-session version note.
 
-const MEMBERS = `local P, p = Polestar.Party, stub.party
-Polestar.version = "0.3.7"
+const MEMBERS = `local P, p = HopHopQuest.Party, stub.party
+HopHopQuest.version = "0.3.7"
 -- Played on from where the guide's plays stop to the first step with an open objective goal
 -- (a kill, collect or click of a quest in the log: the goal the party's counts sit under). A
 -- fixed step would break whenever the guide gains or loses a step before it; looking ahead
 -- with Goto shows a step the player isn't on, and the counts never go under an accept.
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local function objective()
 	local view = E.GetStepView(E.GetStepIndex())
 	for _, g in ipairs(view and view.goals or {}) do
@@ -49,11 +49,11 @@ say("Dee", P.Encode({ { q = 9998, counts = { { 2, 5 } } } }, true)[1])
 say("Dee", P.EncodeUnit({ level = 18, xp = 5, class = 7, race = 8, version = "0.3.7" }))
 say("Dee", P.EncodeDone({ q }))
 stub.advance(3)
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(1)
 -- The panel beside the guide window, where a player would drag it.
-PolestarPartyPanel:ClearAllPoints()
-PolestarPartyPanel:SetPoint("TOPRIGHT", PolestarGuideFrame, "TOPLEFT", -12, 0)`;
+HopHopQuestPartyPanel:ClearAllPoints()
+HopHopQuestPartyPanel:SetPoint("TOPRIGHT", HopHopQuestGuideFrame, "TOPLEFT", -12, 0)`;
 
 module.exports = {
 	title: 'Party sync: version note, "already done", class/race-locked members left out (#1617)',
@@ -63,14 +63,14 @@ module.exports = {
 	stubs: ['stub_party.lua'],
 	settings: { 'behavior.offerClassQuests': false, 'party.panel': true },
 	window: [1440, 690],
-	capture: ['PolestarGuideFrame', 'PolestarPartyPanel'],
+	capture: ['HopHopQuestGuideFrame', 'HopHopQuestPartyPanel'],
 	shots: {
 		lines: {
 			title: 'Under the quest goal: Ana\'s counts, "Not on this quest: Ben, Dee (already done)"; the party panel beside the window',
 			lua: `${MEMBERS}\nstudio.chat(6)`,
 		},
 		chat: {
-			title: 'The chat: "Ana is on Polestar 0.3.6: your guides can differ." and the party sync notice',
+			title: 'The chat: "Ana is on HopHopQuest 0.3.6: your guides can differ." and the party sync notice',
 			capture: ['StudioChat'],
 			lua: `${MEMBERS}\nstudio.chat(6)`,
 		},

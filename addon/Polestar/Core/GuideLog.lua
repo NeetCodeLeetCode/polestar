@@ -6,7 +6,7 @@
 -- stop Go, a pack that reloaded, the login) fires GUIDE_CHANGED, and every step change fires STEP_CHANGED, so one
 -- listener sees them all. Who caused it is read from the call stack, once per change (a change is rare, so the log costs
 -- nothing between changes):
---   click    the outermost Polestar code on the stack is a window, a widget or a map (UI, Theme, Maps, Lookup, QoL):
+--   click    the outermost HopHopQuest code on the stack is a window, a widget or a map (UI, Theme, Maps, Lookup, QoL):
 --            the game called it because you used the mouse or a key on that window
 --   command  the outermost code is the slash commands or a key binding (Core/Commands.lua)
 --   auto     the outermost code is Core/Init.lua: a game event or a timer ran it, no input from you
@@ -23,7 +23,7 @@
 --   GuideLog.Describe(entry) -> text     "from <from> to <to>, <who>, <why or via>"
 --   GuideLog.Clear()                     forget both logs (Clear routing report; the tests)
 -- Each new entry (not a repeat that folds into the last) fires ROUTING_LOGGED("guide" | "step", entry): the session log
--- (Polestar_SessionLog) keeps them all.
+-- (HopHopQuest_SessionLog) keeps them all.
 --
 -- Plain tables only.
 
@@ -51,12 +51,12 @@ function GL.On() return ns.Fork == nil or ns.Fork.On("routingReport") end
 local INPUT = { UI = true, Theme = true, Maps = true, Lookup = true, QoL = true, Dungeons = true, Rares = true, Talents = true, Alts = true }
 local SKIP = { [ADDON .. "/Core/Init.lua"] = true, [ADDON .. "/Core/GuideLog.lua"] = true }
 
--- The Polestar frames of a debugstack() text, innermost first: { path ("UI/GuideFrameTabs.lua"), line, fn }. A function the
+-- The HopHopQuest frames of a debugstack() text, innermost first: { path ("UI/GuideFrameTabs.lua"), line, fn }. A function the
 -- stack names comes in `fn`.
 function GL.Frames(stack)
 	local out, n = {}, 0
 	for line in (stack or ""):gmatch("[^\n]+") do
-		local path, row = line:match("AddOns[/\\](Polestar[%w_]*[/\\][^:\"%]]-%.lua)\"?%]?:(%d+)")
+		local path, row = line:match("AddOns[/\\](HopHopQuest[%w_]*[/\\][^:\"%]]-%.lua)\"?%]?:(%d+)")
 		if path then
 			path = path:gsub("\\", "/")
 			n = n + 1
@@ -67,7 +67,7 @@ function GL.Frames(stack)
 end
 
 -- Who caused the change running now, from the frames of a stack: see the header. `via` lists the first FRAMES lines of
--- Polestar's code past the files that only pass a change on.
+-- HopHopQuest's code past the files that only pass a change on.
 function GL.Classify(frames)
 	local n = #frames
 	if n == 0 then return { who = "auto" } end
@@ -76,7 +76,7 @@ function GL.Classify(frames)
 	if outer == ADDON .. "/Core/Commands.lua" then
 		who = "command"
 	elseif outer ~= ADDON .. "/Core/Init.lua" then
-		local folder = outer:match("^Polestar[%w_]*/([%w_]+)/")
+		local folder = outer:match("^HopHopQuest[%w_]*/([%w_]+)/")
 		if folder and INPUT[folder] then who = "click" end
 	end
 	local out, k = {}, 0

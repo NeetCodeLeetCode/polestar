@@ -17,7 +17,7 @@ w.titles[7081] = "Alterac Valley Graveyards"
 
 // Alterac Valley's `kill 13756 quest 7081.1 -- assault a graveyard` as 0.4.1's compiler writes it.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/av", pack = "test", title = "Alterac Valley", faction = "Alliance", minLevel = 51, maxLevel = 60, zone = 1429,
 	steps = {
 		{ title = "The battle", goals = {
@@ -37,9 +37,9 @@ fn run_in(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{before}\n{WORLD}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		login: false,
-		script: [TEST_PACK, TEST_SOURCE, GUIDE, "stub.login()", "E = Polestar.Engine", "E.SetGuide(\"test/av\"); stub.advance(0.25)", script].join("\n"),
+		script: [TEST_PACK, TEST_SOURCE, GUIDE, "stub.login()", "E = HopHopQuest.Engine", "E.SetGuide(\"test/av\"); stub.advance(0.25)", script].join("\n"),
 		..Default::default()
 	})
 	.remove(0)
@@ -93,9 +93,9 @@ fn on_a_translated_client_a_credit_goal_never_shows_the_datas_english() {
 fn a_quest_log_line_worded_with_a_placeholder_has_no_name_its_counts_stay() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: r#"
-			local C = Polestar.Compat
+			local C = HopHopQuest.Compat
 			C_QuestLog.GetQuestObjectives = function()
 				return {
 					{ text = "[DNT] Kill Credit: 2/5", type = "monster", finished = false, numFulfilled = 2, numRequired = 5 },
@@ -125,11 +125,11 @@ fn lookups_quest_step_never_names_a_credit_target() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_lookup_runtime.lua"],
 		before: "local w = stub.world\nw.addMap(9001, { name = \"Amber Vale\", c = 0, left = 1000, right = -1000, top = 1000, bottom = -1000 })\nw.moveTo(9001, 50, 50)\nw.level, w.race, w.raceName, w.faction = 55, \"Human\", \"Human\", \"Alliance\"".into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Lookup/Lookup.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Lookup/Lookup.xml"])],
 		login: true,
 		script: r#"
-Polestar.RegisterMapFrames({ era = { [9001] = { c = 0, left = 1000, right = -1000, top = 1000, bottom = -1000 } } })
-local C = Polestar.Codex
+HopHopQuest.RegisterMapFrames({ era = { [9001] = { c = 0, left = 1000, right = -1000, top = 1000, bottom = -1000 } } })
+local C = HopHopQuest.Codex
 C.Register("meta", { version = 1 })
 C.Register("npc", "\n8003\t\tWarden Ilsa\n8010\t\tPvP Tower Credit Marker\n8011\t\tKobold Sapper",
 	"\n8003\t19;;;;;;;9001,e,500,500\n8010\t1;;;;;;;9001,e,600,600\n8011\t20;;;;;;;9001,e,400,400")
@@ -138,7 +138,7 @@ C.Register("quest", "\n7201\t\tTowers and Bunkers\n7202\t\tSappers",
 	"\n7202\t20;15;;;;9001;8003;;;8003;;;;;;k8011,5,Kobold Sapper slain")
 local function work(id)
 	local out = {}
-	for _, g in ipairs(Polestar.Lookup.QuestStep(C.Quest(id), nil).goals) do
+	for _, g in ipairs(HopHopQuest.Lookup.QuestStep(C.Quest(id), nil).goals) do
 		if g.t ~= "accept" and g.t ~= "turnin" then out[#out + 1] = { t = g.t, target = g.target, npc = g.npc or false, logLine = g.logLine or false } end
 	end
 	return out

@@ -13,22 +13,22 @@ const path = require('node:path');
 const { runAddon, ADDONS } = require('./helpers/lua');
 const { localPacks } = require('./helpers/profile');
 
-const skip = !fs.existsSync(path.join(ADDONS, 'Polestar_Codex', 'Polestar_Codex.toc')) && 'the Codex is not built (forge data codex)';
+const skip = !fs.existsSync(path.join(ADDONS, 'HopHopQuest_Codex', 'HopHopQuest_Codex.toc')) && 'the Codex is not built (forge data codex)';
 
 function steps(faction, race) {
 	const packs = localPacks();
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', ...packs.stubs],
 		before: packs.before,
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
 local w = stub.world
 w.level, w.race, w.raceName, w.faction = 60, "${race}", "${race}", "${faction}"
 w.class, w.className = "WARRIOR", "WARRIOR"
-Polestar.Dungeons.Load()
-Polestar.Compat.MapToWorld = function(m, x, y) return 0, (x or 0) * 10, (y or 0) * 10 end
-local def = Polestar.Dungeons.PickupGuide("stratholme")
+HopHopQuest.Dungeons.Load()
+HopHopQuest.Compat.MapToWorld = function(m, x, y) return 0, (x or 0) * 10, (y or 0) * 10 end
+local def = HopHopQuest.Dungeons.PickupGuide("stratholme")
 local out = {}
 for i, s in ipairs(def.steps) do
 	local names = {}
@@ -60,15 +60,15 @@ function split(faction, race, keys) {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', ...packs.stubs],
 		before: packs.before,
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
 local w = stub.world
 w.level, w.race, w.raceName, w.faction = 60, "${race}", "${race}", "${faction}"
 w.class, w.className = "WARRIOR", "WARRIOR"
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load()
-Polestar.Compat.MapToWorld = function(m, x, y) return 0, (x or 0) * 10, (y or 0) * 10 end
+HopHopQuest.Compat.MapToWorld = function(m, x, y) return 0, (x or 0) * 10, (y or 0) * 10 end
 local function last(goals) for i = #goals, 1, -1 do if goals[i].map then return goals[i] end end end
 local out = { split = {}, woods = false }
 for _, key in ipairs({ ${keys.map((k) => JSON.stringify(k)).join(', ')} }) do

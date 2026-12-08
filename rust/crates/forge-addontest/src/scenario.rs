@@ -49,7 +49,7 @@ pub fn off_the_way_guide() -> String {
 /// at the road and more of them 90 yd east. The step reorder shows the vermin first. Turn it on with [`REORDER_ON`].
 pub fn reorder_guide() -> String {
 	r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/way", pack = "test", title = "Way", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 85 } } },
@@ -72,7 +72,7 @@ pub fn reorder_line_guide() -> String {
 	let stay = r#"{ title = "Stay", goals = { { t = "goto", map = 1429, x = 47.6, y = 85, r = 10 } } },"#.repeat(3);
 	format!(
 		r#"
-Polestar.RegisterGuide({{
+HopHopQuest.RegisterGuide({{
 	id = "test/way", pack = "test", title = "Way", minLevel = 1, maxLevel = 10,
 	steps = {{
 		{{ title = "Wolves", goals = {{ {{ t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 85 }} }} }},
@@ -90,13 +90,13 @@ QUEST = {{ ["1:1"] = 33, ["2:1"] = 7, ["7:1"] = 60 }}
 /// Setup Lua for [`reorder_line_guide`]: the candles quest in the log, the step reorder and the arrow that takes
 /// objectives both on.
 pub const REORDER_AND_LINES: &str = r#"stub.world.onQuest(60, { { required = 5, fulfilled = 1 } }, "Candles"); stub.fire("QUEST_LOG_UPDATE")
-Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#;
+HopHopQuest.Set("behavior.stepReorder", true); HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(0.6)"#;
 
 /// Setup Lua: the step reorder (behavior.stepReorder) on, the arrow that takes objectives off, so the reorder alone leads.
-pub const REORDER_ON: &str = r#"Polestar.Set("behavior.whileHereAim", false); Polestar.Set("behavior.stepReorder", true); stub.advance(0.6)"#;
+pub const REORDER_ON: &str = r#"HopHopQuest.Set("behavior.whileHereAim", false); HopHopQuest.Set("behavior.stepReorder", true); stub.advance(0.6)"#;
 
 /// Setup Lua: the arrow takes objectives up to 60 s out of the way.
-pub const TAKE_DETOURS: &str = r#"Polestar.Set("behavior.whileHereAimSeconds", 60); stub.advance(0.6)"#;
+pub const TAKE_DETOURS: &str = r#"HopHopQuest.Set("behavior.whileHereAimSeconds", 60); stub.advance(0.6)"#;
 
 /// The vermin off the way as a camp: a spot 40 yd across at (52.6, 70), 150 yd east of the way. A player can work its
 /// far side, 90 yd west of the centre, and still be on the objective.
@@ -112,11 +112,11 @@ pub fn wide_camp_guide() -> String {
 
 /// Setup Lua: Autopilot's whole mode, with its levers (the live order, the step reorder, the arrow's objectives). The
 /// vermin come as a step of the mode's own order, so the arrow holds no line for them.
-pub const AUTOPILOT_ON: &str = r#"Polestar.Set("behavior.fastestXp", true); stub.advance(0.6)"#;
+pub const AUTOPILOT_ON: &str = r#"HopHopQuest.Set("behavior.fastestXp", true); stub.advance(0.6)"#;
 
 /// Setup Lua: Autopilot's hands off alone (Core/Hands.lua), with none of the mode's levers, so the arrow still leads
 /// the vermin as a line it took, as in the tests of ui-on-the-way.rs.
-pub const HANDS_OFF: &str = r#"Polestar.FastestXP.On = function() return true end; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)"#;
+pub const HANDS_OFF: &str = r#"HopHopQuest.FastestXP.On = function() return true end; HopHopQuest.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(0.6)"#;
 
 /// Setup Lua: a Hardcore character (`C_GameRules.IsHardcoreActive`, what the addon reads).
 pub const HARDCORE: &str = r#"C_GameRules = C_GameRules or {}; C_GameRules.IsHardcoreActive = function() return true end; stub.advance(0.6)"#;
@@ -125,7 +125,7 @@ pub const HARDCORE: &str = r#"C_GameRules = C_GameRules or {}; C_GameRules.IsHar
 /// on a player of level 10 or less is led to the `die` step; a Hardcore character is never led there.
 pub fn deathskip_guide() -> String {
 	r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/way", pack = "test", title = "Way", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Road", goals = { { t = "goto", map = 1429, x = 47.6, y = 52, r = 10 } } },
@@ -141,7 +141,7 @@ QUEST = {}
 fn guide_with_vermin(place: &str) -> String {
 	format!(
 		r#"
-Polestar.RegisterGuide({{
+HopHopQuest.RegisterGuide({{
 	id = "test/way", pack = "test", title = "Way", minLevel = 1, maxLevel = 10,
 	steps = {{
 		{{ title = "Wolves", goals = {{ {{ t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 85 }} }} }},
@@ -185,10 +185,10 @@ impl Scene {
 	pub fn way(guide: &str) -> Scene {
 		Scene {
 			before: WORLD.into(),
-			body: [TEST_PACK, TEST_SOURCE, guide, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, r#"Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)"#]
+			body: [TEST_PACK, TEST_SOURCE, guide, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, r#"HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(0.6)"#]
 				.join("\n"),
 			after: "",
-			saved: r#"PolestarCharDB = { schema = 1, guide = "test/way" }"#.into(),
+			saved: r#"HopHopQuestCharDB = { schema = 1, guide = "test/way" }"#.into(),
 			login: false,
 		}
 	}
@@ -200,7 +200,7 @@ impl Scene {
 	pub fn cards() -> Scene {
 		Scene {
 			before: codex_world("w.moveTo(9001, 10, 90)\nw.complete({ 7001, 7002, 7003, 7004, 7005, 7106, 7110 })"),
-			body: [TEST_PACK, CARD_GUIDES, "stub.advance(0.5)", r#"Polestar.Set("fork.betterWay", false)"#, "QUEST = {}", "SCN_CONFIG = { map = 9001, sx = 20, sy = 20 }"].join("\n"),
+			body: [TEST_PACK, CARD_GUIDES, "stub.advance(0.5)", r#"HopHopQuest.Set("fork.betterWay", false)"#, "QUEST = {}", "SCN_CONFIG = { map = 9001, sx = 20, sy = 20 }"].join("\n"),
 			after: "",
 			saved: String::new(),
 			login: true,
@@ -208,8 +208,8 @@ impl Scene {
 	}
 
 	/// The same character at the middle of Hale's Reach with no quest done, for Free mode (the character's own quest
-	/// log as a guide, Polestar_FreeMode). `take(7001, 7002, ...)` puts quests of the codex in the log and `F` is
-	/// `Polestar.Free`; start it with `F.Start()` in `setup`. The player does the work of the quest the arrow names
+	/// log as a guide, HopHopQuest_FreeMode). `take(7001, 7002, ...)` puts quests of the codex in the log and `F` is
+	/// `HopHopQuest.Free`; start it with `F.Start()` in `setup`. The player does the work of the quest the arrow names
 	/// (`byQuest`) and turns it in at its giver. Events of its own are fuzz kinds `pin`, `leaveout` and `take`.
 	pub fn free() -> Scene {
 		Scene {
@@ -224,7 +224,7 @@ impl Scene {
 	/// The same character at (10, 90) in Hale's Reach with Lurkers in the Marsh (7003) in the log and the guide `test/near`
 	/// next door, for the Route advice card (UI/RouteAdviceCard.lua; as ui-route-advice-card.rs). The detours of the quests
 	/// are stood in (`DETOUR`), a pickup is missed (`MISSED`) and the game's abandon dialog is a stub that waits for the
-	/// player (`ASKED`). Open the card with `Polestar.Set("behavior.routeAdvice", true)` and `E.SetGuide("test/near")` in
+	/// player (`ASKED`). Open the card with `HopHopQuest.Set("behavior.routeAdvice", true)` and `E.SetGuide("test/near")` in
 	/// `setup`. Fuzz kinds of its own: `levelup`, `zone`, `later`, `reload`, `take`, `detour`, `progress`, `finish`, `answer`.
 	pub fn advice() -> Scene {
 		let before = codex_world(
@@ -232,7 +232,7 @@ impl Scene {
 		);
 		Scene {
 			before,
-			body: [TEST_PACK, CARD_GUIDES, "stub.advance(0.5)", r#"Polestar.Set("fork.betterWay", false)"#, ADVICE_HELPERS, "QUEST = {}", "SCN_CONFIG = { map = 9001, sx = 20, sy = 20 }"].join("\n"),
+			body: [TEST_PACK, CARD_GUIDES, "stub.advance(0.5)", r#"HopHopQuest.Set("fork.betterWay", false)"#, ADVICE_HELPERS, "QUEST = {}", "SCN_CONFIG = { map = 9001, sx = 20, sy = 20 }"].join("\n"),
 			after: ADVICE_FUZZ,
 			saved: String::new(),
 			login: true,
@@ -267,7 +267,7 @@ fn codex_world(extra: &str) -> String {
 
 /// Free mode's helpers (as free-mode.rs): the quests of the codex as the log takes them, and `take`.
 const FREE_HELPERS: &str = r#"
-E, F = Polestar.Engine, Polestar.Free
+E, F = HopHopQuest.Engine, HopHopQuest.Free
 local Q = {
 	[7001] = { { text = "Ridge Gnoll slain: 0/5", required = 5 } },
 	[7002] = { { text = "Boar Tusk: 0/4", required = 4, type = "item" } },
@@ -313,7 +313,7 @@ end
 /// The Route advice scene's world: four quests the log can hold, each with the detour it adds to the guide's next stops,
 /// a missed pickup, and the game's abandon dialog standing by.
 const ADVICE_HELPERS: &str = r#"
-E, RAC, CT = Polestar.Engine, Polestar.UI.RouteAdviceCard, Polestar.UI.ClassToast
+E, RAC, CT = HopHopQuest.Engine, HopHopQuest.UI.RouteAdviceCard, HopHopQuest.UI.ClassToast
 ADVICE_QUESTS = { 7003, 7001, 7005, 701 }
 ADVICE_OBJ = { [7003] = { 6 }, [7001] = { 5 }, [7005] = { 6 }, [701] = { 12 } }
 -- Seconds each quest adds to the next stops: 7003 and 7001 are far, 7005 is on the way, 701 is on the hand-written list.
@@ -326,7 +326,7 @@ E.PickupDetour = function() return 30 end
 E.TakeEarlier, E.DismissEarlier = drop, drop
 -- The game's confirmation: the card asks, the player answers in the dialog.
 ASKED = nil
-Polestar.Compat.AskAbandonQuest = function(q) ASKED = q; return true end
+HopHopQuest.Compat.AskAbandonQuest = function(q) ASKED = q; return true end
 "#;
 
 /// The fuzz kinds of the Route advice scene, registered once the kit is loaded: the player levels up, changes zone,
@@ -386,9 +386,9 @@ end
 
 /// The guides of the card scene.
 const CARD_GUIDES: &str = r#"
-Polestar.Set("behavior.suggestFrom", "test")
+HopHopQuest.Set("behavior.suggestFrom", "test")
 local function guide(id, o, map, x, y)
-	Polestar.RegisterGuide({ id = id, pack = "test", title = o.title, zone = o.zone, minLevel = o.lo or 1, maxLevel = o.hi or 60, steps = {
+	HopHopQuest.RegisterGuide({ id = id, pack = "test", title = o.title, zone = o.zone, minLevel = o.lo or 1, maxLevel = o.hi or 60, steps = {
 		{ title = "Stop", goals = { { t = "goto", map = map, x = x, y = y, text = "Stop" } } } } })
 end
 guide("test/far", { title = "Far" }, 9003, 50, 50)
@@ -474,8 +474,8 @@ pub fn played_in(scene: &Scene, setup: &str, options: &str, seconds: u32) -> Pla
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: scene.before.clone(),
-		addons: vec![Addon::name("Polestar")],
-		saved: if scene.saved.is_empty() { vec![] } else { vec![("Polestar".into(), scene.saved.clone())] },
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: if scene.saved.is_empty() { vec![] } else { vec![("HopHopQuest".into(), scene.saved.clone())] },
 		login: scene.login,
 		script,
 	});
@@ -501,8 +501,8 @@ pub fn check_rules(frames: &str, state: &str, rules: &str) -> Vec<String> {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1 }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1 }"#.into())],
 		script,
 		..Default::default()
 	});

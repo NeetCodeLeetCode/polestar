@@ -10,9 +10,9 @@ const { runAddon } = require('./helpers/lua');
 const line = (farm) =>
 	runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `stub.login()
-emit({ line = Polestar.UI.FarmLine({ t = "collect", farm = ${farm} }) or false })`,
+emit({ line = HopHopQuest.UI.FarmLine({ t = "collect", farm = ${farm} }) or false })`,
 	}).emitted[0].line;
 
 test('a short farm: kills, minutes and the second choice', () => {

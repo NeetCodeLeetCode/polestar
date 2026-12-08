@@ -1,9 +1,9 @@
-Polestar names (esES): third-party notices
+HopHopQuest names (esES): third-party notices
 ==========================================
 
 The names in this folder (quests, NPCs, objects, items, instances, dungeon
 encounters, factions, flight points and some quest objectives) are the game's
-texts in Spanish (Spain), for Polestar. Names and texts of the game belong to
+texts in Spanish (Spain), for HopHopQuest. Names and texts of the game belong to
 Blizzard Entertainment. They come from the sources below, in this order, the
 first one with a name for an id winning.
 
@@ -33,8 +33,8 @@ URL: https://github.com/moust4ki/DingGuideWoWForever
 Version: v1.8.1, commit fb0a06a43d054ab53b67e8d7af9743a9f8953ac3
 File: Ding/DB/CREDITS.md (sha256 d32ce3d857766e88d0afd94d39eb0d4e3317ccc5538a46720f0ac743dfd64ab9)
 File: Ding/DB/Locales/esES.lua (sha256 6bcc8a55f21723c641f7b8daa275649c548ea3eb08df3793197e75c4579ecf66)
-License: GPL-3.0 (Copyright Yendi), used in Polestar with his permission
-(THIRD_PARTY.md in the Polestar repository).
+License: GPL-3.0 (Copyright Yendi), used in HopHopQuest with his permission
+(THIRD_PARTY.md in the HopHopQuest repository).
 Names taken: 4175 quests, 6222 NPCs, 953 objects, 11 items.
 DingDB's base data is generated from Questie and QuestieDB: see CREDITS.md
 beside this file.

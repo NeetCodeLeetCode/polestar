@@ -15,7 +15,7 @@
 -- card opens the dungeon page's Attunement tab, where every step is listed
 -- with its arrow pin. The rail's icon and the cards' glyph are a key.
 --
--- Data: Polestar.Dungeons over the Codex pack, loaded on first show as the
+-- Data: HopHopQuest.Dungeons over the Codex pack, loaded on first show as the
 -- Dungeons section loads it; only dungeons whose summary counts an
 -- attunement for this side are decoded, one page at a time.
 --
@@ -373,7 +373,7 @@ AT.cards = cards
 
 function AT.Show()
 	local P = UI.Picker
-	local win = PolestarPicker
+	local win = HopHopQuestPicker
 	local was = win and win:IsShown()
 	if P and P.ShowSection then P.ShowSection(KEY) end
 	if not was and UI.ShowPicker then UI.ShowPicker() end

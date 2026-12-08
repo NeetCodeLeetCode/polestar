@@ -14,7 +14,7 @@ const { runAddon } = require('./helpers/lua');
 const { DATA, needs } = require('./helpers/data');
 const { TEST_PACK, TEST_SOURCE } = require('./helpers/packs');
 
-const skip = needs('map-frames.json', 'zones.json') || (!fs.existsSync(path.join(__dirname, '..', 'addon', 'Polestar_Guides', 'MapFrames.lua')) && 'addon/Polestar_Guides/MapFrames.lua not built (forge compile)');
+const skip = needs('map-frames.json', 'zones.json') || (!fs.existsSync(path.join(__dirname, '..', 'addon', 'HopHopQuest_Guides', 'MapFrames.lua')) && 'addon/HopHopQuest_Guides/MapFrames.lua not built (forge compile)');
 
 // The stub world's maps: the live (Forever) frame where it differs, else Era's (as nav-e2e.rs).
 function mapsLua() {
@@ -54,16 +54,16 @@ ${(who.items || []).map((i) => `w.items[${i}] = 1`).join('\n')}
 ${(who.spells || []).map((s) => `w.spells[${s}] = true`).join('\n')}
 ${(who.explored || []).map((m, i) => `w.addArea(${m}, 0, 0, 100, 100, ${9900 + i}); w.explore(${9900 + i})`).join('\n')}
 w.moveTo(${who.at.join(', ')})`,
-		addons: ['Polestar', { name: 'Polestar_Guides', files: ['MapFrames.lua'] }],
-		saved: { Polestar: 'PolestarDB = { schema = 1, settings = { nav = { navRouting = false } } }' },
+		addons: ['HopHopQuest', { name: 'HopHopQuest_Guides', files: ['MapFrames.lua'] }],
+		saved: { HopHopQuest: 'HopHopQuestDB = { schema = 1, settings = { nav = { navRouting = false } } }' },
 		login: true,
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
-local E, N, C = Polestar.Engine, Polestar.Nav, Polestar.Compat
-Polestar.Set("nav.travel", true)
+local E, N, C = HopHopQuest.Engine, HopHopQuest.Nav, HopHopQuest.Compat
+HopHopQuest.Set("nav.travel", true)
 -- The flight masters the character knows (by name, as a flight map lists them).
 local names = ${known}
-local taxi = Polestar.CharState().flags
+local taxi = HopHopQuest.CharState().flags
 taxi.taxi = taxi.taxi or {}
 for id = 1, 600 do
 	local node = N.GetTaxiNode and N.GetTaxiNode(id)
@@ -71,7 +71,7 @@ for id = 1, 600 do
 		for _, name in ipairs(names) do if node.name == name then taxi.taxi[id] = true end end
 	end
 end
-Polestar.RegisterGuide({ id = "test/trip", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/trip", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Mine 140 Copper Ore", goals = { { t = "collect", item = 2770, itemName = "Copper Ore", count = 140, gather = { rank = 1, skill = "Mining", skillLine = 186 }, candidates = { ${cand} } } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
@@ -116,7 +116,7 @@ test('boat: an Alliance character in Auberdine with a Wetlands area goes by the 
 	assert.ok(kinds(out).includes('boat'), `the journey takes the boat: ${JSON.stringify(out.legs)}`);
 });
 
-// The flight stops at the Crossroads or Camp Taurajo, flight paths Polestar doesn't know this character has: it may
+// The flight stops at the Crossroads or Camp Taurajo, flight paths HopHopQuest doesn't know this character has: it may
 // have them only where it has been (Travel.TaxiExplored), here the whole Barrens.
 test('flight: from Freewind Post to an area by Ratchet the journey flies; its minutes are that flight, not the straight line', { skip }, () => {
 	const out = trip({ faction: 'Horde', race: 'Orc', level: 30, at: [1441, 45.6, 50.6], fps: ['Freewind Post, Thousand Needles', 'Ratchet, The Barrens'], explored: [1413] },

@@ -11,7 +11,7 @@ const MINING = 186;
 const ENCHANTING = 333;
 
 // The guide opened at its `n`th step, the skill as given (rank nil: not learned).
-const OPEN = (guide, n, line, name, rank, extra = '') => `local w, E = stub.world, Polestar.Engine
+const OPEN = (guide, n, line, name, rank, extra = '') => `local w, E = stub.world, HopHopQuest.Engine
 ${rank ? `w.learnSkill(${line}, ${JSON.stringify(name)}, ${rank}, 75)` : ''}
 w.learnSkill(${MINING}, "Mining", 1, 75)
 stub.fire("SKILL_LINES_CHANGED")
@@ -21,11 +21,11 @@ stub.advance(2)
 E.Goto(${n})
 stub.advance(2)
 studio.clearHeadsUps()
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)`;
 
 // The green items' levels on the dust's gather goal, as the generator is to write them.
-const DUST_LEVELS = `for _, s in ipairs(Polestar.Guides.Get("forever/professions/enchanting").steps) do
+const DUST_LEVELS = `for _, s in ipairs(HopHopQuest.Guides.Get("forever/professions/enchanting").steps) do
 	for _, g in ipairs(s.goals or {}) do
 		if g.t == "collect" and g.item == 10940 and type(g.gather) == "table" then g.gather.min, g.gather.max = 1, 20 end
 	end
@@ -43,17 +43,17 @@ const STEPS = {
 
 const LAYOUTS = {
 	standard: '',
-	atlas: `${skins.loadSkin('Polestar_Skins')}\nPolestar.Set("ui.layout", "atlas")\nstub.advance(0.5)`,
-	compact: 'Polestar.Set("ui.compact", true)\nstub.advance(0.5)',
+	atlas: `${skins.loadSkin('HopHopQuest_Skins')}\nHopHopQuest.Set("ui.layout", "atlas")\nstub.advance(0.5)`,
+	compact: 'HopHopQuest.Set("ui.compact", true)\nstub.advance(0.5)',
 };
 
 const shots = {};
-for (const look of ['polestar', 'blizzard']) {
+for (const look of ['hophopquest', 'blizzard']) {
 	for (const [layout, set] of Object.entries(LAYOUTS)) {
 		for (const [step, [title, lua]] of Object.entries(STEPS)) {
 			shots[`${step}-${look}-${layout}`] = {
 				title: `${title} (${look}, ${layout})`,
-				capture: layout === 'atlas' ? ['PolestarGuideFrame', 'PolestarGuideFrameCards'] : ['PolestarGuideFrame'],
+				capture: layout === 'atlas' ? ['HopHopQuestGuideFrame', 'HopHopQuestGuideFrameCards'] : ['HopHopQuestGuideFrame'],
 				lua: `${skins.pick(look, null)}\n${set}\n${lua}`,
 			};
 		}
@@ -61,16 +61,16 @@ for (const look of ['polestar', 'blizzard']) {
 }
 
 // The recipe row hovered: the game's tooltip of the recipe (the enchant: link; a stand-in shows the spell's lines).
-for (const look of ['polestar', 'blizzard']) {
+for (const look of ['hophopquest', 'blizzard']) {
 	shots[`ench-craft-hover-${look}`] = {
 		title: `Enchanting: the craft row hovered, the recipe's tooltip (${look})`,
-		capture: ['PolestarGuideFrame', 'GameTooltip'],
-		lua: `${skins.pick(look, null)}\n${STEPS['ench-craft'][1]}\nstudio.hover(Polestar.UI.GuideFrame.RegionFrame("stretch").Row)`,
+		capture: ['HopHopQuestGuideFrame', 'GameTooltip'],
+		lua: `${skins.pick(look, null)}\n${STEPS['ench-craft'][1]}\nstudio.hover(HopHopQuest.UI.GuideFrame.RegionFrame("stretch").Row)`,
 	};
 	shots[`ench-learn-hover-${look}`] = {
 		title: `Enchanting: the learn row hovered, the recipe's tooltip (${look})`,
-		capture: ['PolestarGuideFrame', 'GameTooltip'],
-		lua: `${skins.pick(look, null)}\n${STEPS['ench-learn'][1]}\nlocal row\nfor _, r in ipairs(Polestar.UI.GuideFrame.rows) do if r:IsShown() and r.psGoal and r.psGoal.t == "learn" then row = r; break end end\nassert(row, "no learn row")\nstudio.hover(row)`,
+		capture: ['HopHopQuestGuideFrame', 'GameTooltip'],
+		lua: `${skins.pick(look, null)}\n${STEPS['ench-learn'][1]}\nlocal row\nfor _, r in ipairs(HopHopQuest.UI.GuideFrame.rows) do if r:IsShown() and r.psGoal and r.psGoal.t == "learn" then row = r; break end end\nassert(row, "no learn row")\nstudio.hover(row)`,
 	};
 }
 
@@ -80,13 +80,13 @@ for (const look of ['polestar', 'blizzard']) {
 // advice is off so the warrior's empty slots don't keep the greens as upgrades; the item names take the client's
 // quality colours (ITEM_QUALITY_COLORS, which the stub client lacks).
 const DE_STEP = `do
-	local G = Polestar.Guides.Get("forever/professions/enchanting")
+	local G = HopHopQuest.Guides.Get("forever/professions/enchanting")
 	G.steps[3] = { title = "Disenchant green items until 20 · Disenchant: Professions tab (K by default)", section = G.steps[3].section, note = "Nearly every item gives a point below 20.", goals = {
 		{ t = "skill", skill = "Enchanting", skillLine = 333, level = 20, either = true, text = "Disenchant greens you have", note = "from quests and mobs" },
 		{ t = "task", text = "Buy cheap greens", either = true, note = "Auction House \\194\\183 item level 5-15" },
 		{ t = "task", text = "Skip to the bracer enchants", either = true, note = "They get you to 20" } } }
 end
-Polestar.Set("gear.enabled", false)
+HopHopQuest.Set("gear.enabled", false)
 ITEM_QUALITY_COLORS = ITEM_QUALITY_COLORS or { [0] = { r = 0.62, g = 0.62, b = 0.62 }, [1] = { r = 1, g = 1, b = 1 },
 	[2] = { r = 0.12, g = 1, b = 0 }, [3] = { r = 0, g = 0.44, b = 0.87 }, [4] = { r = 0.64, g = 0.21, b = 0.93 } }
 studio.learn({ 13262 })`;
@@ -95,12 +95,12 @@ const DE_SHOTS = {
 	'ench-de-3': ['Enchanting: Disenchant green items until 20 with three greens in the bags: the count, the list, the item button', `${DE_STEP}\n${GREENS.map((id) => `studio.bag(${id})`).join('\n')}\nstudio.bag(2387)`],
 	'ench-de-0': ['Enchanting: Disenchant green items until 20 with no green in the bags: no way picked, where greens come from', `${DE_STEP}\nstudio.bag(2387)`],
 };
-for (const look of ['polestar', 'blizzard']) {
+for (const look of ['hophopquest', 'blizzard']) {
 	for (const [layout, set] of Object.entries(LAYOUTS)) {
 		for (const [step, [title, extra]] of Object.entries(DE_SHOTS)) {
 			shots[`${step}-${look}-${layout}`] = {
 				title: `${title} (${look}, ${layout})`,
-				capture: [...(layout === 'atlas' ? ['PolestarGuideFrame', 'PolestarGuideFrameCards'] : ['PolestarGuideFrame']), 'PolestarQuestItemButton'],
+				capture: [...(layout === 'atlas' ? ['HopHopQuestGuideFrame', 'HopHopQuestGuideFrameCards'] : ['HopHopQuestGuideFrame']), 'HopHopQuestQuestItemButton'],
 				lua: `${skins.pick(look, null)}\n${set}\n${OPEN('forever/professions/enchanting', 3, ENCHANTING, 'Enchanting', 4, extra)}`,
 			};
 		}
@@ -119,6 +119,6 @@ module.exports = {
 	// spells (Enchanting, Blacksmithing: the icon of the window's Open button without its words).
 	// Disenchant (its name and icon) and the greens the disenchanting step lists, with a white one it leaves out.
 	data: { spells: [7411, 2018, 7418, 7420, 7421, 7771, 1230643, 13262], items: [2835, 6217, 6218, 10940, 247786, 1913, 3008, 763, 2387] },
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	shots,
 };

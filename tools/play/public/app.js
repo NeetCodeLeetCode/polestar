@@ -4,7 +4,7 @@
 // control panel. Every request returns the next frame.
 (function () {
 	'use strict';
-	const { hitTest, toScreen } = window.PolestarHit;
+	const { hitTest, toScreen } = window.HopHopQuestHit;
 	const $ = (sel, el = document) => el.querySelector(sel);
 	const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 
@@ -402,11 +402,11 @@
 		if (!changed.length) {
 			text = '-- Every setting is at its default.';
 		} else {
-			const run = changed.map(([k, v]) => `/run Polestar.Set(${JSON.stringify(k)}, ${luaLiteral(v)})`);
-			const db = changed.map(([k, v]) => `PolestarDB.settings.${k.split('.').map((p) => (/^[A-Za-z_]\w*$/.test(p) ? p : `[${JSON.stringify(p)}]`)).join('.').replace(/\.\[/g, '[')} = ${luaLiteral(v)}`);
-			text = ['-- In game: paste each line into chat', ...run, '', '-- As PolestarDB values (WTF/Account/<account>/SavedVariables/Polestar.lua)', ...db].join('\n');
+			const run = changed.map(([k, v]) => `/run HopHopQuest.Set(${JSON.stringify(k)}, ${luaLiteral(v)})`);
+			const db = changed.map(([k, v]) => `HopHopQuestDB.settings.${k.split('.').map((p) => (/^[A-Za-z_]\w*$/.test(p) ? p : `[${JSON.stringify(p)}]`)).join('.').replace(/\.\[/g, '[')} = ${luaLiteral(v)}`);
+			text = ['-- In game: paste each line into chat', ...run, '', '-- As HopHopQuestDB values (WTF/Account/<account>/SavedVariables/HopHopQuest.lua)', ...db].join('\n');
 		}
-		showCopy('Changed settings', 'Paste the /run lines into chat in game, or set the values in PolestarDB.', text);
+		showCopy('Changed settings', 'Paste the /run lines into chat in game, or set the values in HopHopQuestDB.', text);
 	});
 
 	// The copy dialog with its text selected (and on the clipboard when the browser allows).
@@ -429,13 +429,13 @@
 		const id = $('#guide-pick').value;
 		if (id) act({ type: 'loadGuide', guide: id });
 	});
-	// The picked guide as an import string (tools/lib/pack/importstring.js), as `polestar export` prints it.
+	// The picked guide as an import string (tools/lib/pack/importstring.js), as `hophopquest export` prints it.
 	$('#guide-export').addEventListener('click', async () => {
 		const id = $('#guide-pick').value;
 		if (!id) return;
 		let r;
 		try { r = await post('/api/import', { guide: id }); } catch (err) { r = { error: err.message }; }
-		if (r.text) showCopy('Import string', `${id}: paste it on the Import page in game (/polestar import).`, r.text);
+		if (r.text) showCopy('Import string', `${id}: paste it on the Import page in game (/hophopquest import).`, r.text);
 		else showCopy('No import string', `${id} cannot go in an import string.`, r.error || 'unknown error');
 	});
 
@@ -663,7 +663,7 @@
 		watchVersion(meta.version);
 	}
 
-	// `polestar dev` restarts the session after a rebuild: the page asks for the
+	// `hophopquest dev` restarts the session after a rebuild: the page asks for the
 	// rebuild count every second and redraws (with the new guide list) when it
 	// changes, without waiting for a click. `known` is the count /api/meta gave
 	// before the first frame, so a rebuild during start-up is not missed.
@@ -684,7 +684,7 @@
 	}
 	// For scripted sessions and debugging: the current hit map and state, and
 	// where a screen point is on the page.
-	window.PolestarPlay = {
+	window.HopHopQuestPlay = {
 		get hits() { return hits; },
 		get state() { return state; },
 		pageXY(x, y) {

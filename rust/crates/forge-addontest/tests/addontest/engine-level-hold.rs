@@ -63,8 +63,8 @@ local function kroldok(id, category)
 		{ title = "Krol'dok Stronghold", goals = { { t = "goto", text = "Krol'dok Stronghold", map = 2548, x = 37.5, y = 38.2 } } },
 	} }
 end
-assert(Polestar.RegisterGuide(kroldok("test/kroldok", "Lookup")))
-assert(Polestar.RegisterGuide(kroldok("test/kroldok-dungeon", "Dungeons")))
+assert(HopHopQuest.RegisterGuide(kroldok("test/kroldok", "Lookup")))
+assert(HopHopQuest.RegisterGuide(kroldok("test/kroldok-dungeon", "Dungeons")))
 do
 	n = 0
 	local steps = {}
@@ -73,12 +73,12 @@ do
 		local preAll = k > 2 and { q - 1, q - 2 } or k == 2 and { q - 1 } or nil
 		steps[#steps + 1] = { goals = { A(q, 30 + k, nil, preAll), K(q), T(q) } }
 	end
-	assert(Polestar.RegisterGuide({ id = "test/class", pack = "test", title = "Class quests", category = "Class", faction = "Horde", minLevel = 30, maxLevel = 50, steps = steps }))
+	assert(HopHopQuest.RegisterGuide({ id = "test/class", pack = "test", title = "Class quests", category = "Class", faction = "Horde", minLevel = 30, maxLevel = 50, steps = steps }))
 end
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 -- The Engine's private table (Own), as its functions see it.
 local function findOwn()
 	for _, fn in pairs(E) do
@@ -102,15 +102,15 @@ local count = Own[key]
 Own[key] = function(...) CALLS = CALLS + 1; return count(...) end
 function settle() for _ = 1, 4 do stub.advance(0.25) end end
 stub.login()
-Polestar.Set("behavior.autoAccept", false)
-Polestar.Set("behavior.autoTurnin", false)
+HopHopQuest.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoTurnin", false)
 "#;
 
 fn run(script: &str, profile: bool, level: u32) -> Value {
 	emitted(&RunAddon {
 		stubs: if profile { vec!["stub_world.lua", "profile.lua"] } else { vec!["stub_world.lua"] },
 		before: format!("{WORLD}stub.world.level = {level}\n{}", if profile { "stub.profile.start()" } else { "" }),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDES}\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
@@ -149,7 +149,7 @@ local function both()
 end
 -- Each state adds to the one before: the character levels from 35 up (the level waits come and go), takes and
 -- finishes the guide's first quests, skips one and finishes one out of order.
-local G = Polestar.Guides.Get("GUIDE_ID")
+local G = HopHopQuest.Guides.Get("GUIDE_ID")
 local accepts = {}
 for _, st in ipairs(G.steps) do
 	for _, g in ipairs(st.goals) do if g.t == "accept" then accepts[#accepts + 1] = g.quest end end
@@ -228,7 +228,7 @@ local function both()
 	Own.comingSeen = nil
 	return { memo = memo, plain = plain, mcalls = m, pcalls = p, at = E.GetStepIndex() }
 end
-local G = Polestar.Guides.Get("GUIDE_ID")
+local G = HopHopQuest.Guides.Get("GUIDE_ID")
 local accepts = {}
 for _, st in ipairs(G.steps) do
 	for _, g in ipairs(st.goals) do if g.t == "accept" then accepts[#accepts + 1] = g.quest end end
@@ -291,7 +291,7 @@ const PERF: &str = r#"
 local P = stub.profile
 local out = {}
 local refFrame = CreateFrame("Frame")
-refFrame:RegisterEvent("POLESTAR_TEST_REFERENCE")
+refFrame:RegisterEvent("HOPHOPQUEST_TEST_REFERENCE")
 local refText = { "Kobold Vermin slain: 3/10", "Gold Dust: 1/5", "Tough Wolf Meat: 4/8", "Plainstrider Beak: 0/7",
 	"Bring the meat to Grull Hawkwind", "Speak with Thrall in Orgrimmar", "Zhevra Hooves: 2/4", "Explore the Crossroads" }
 refFrame:SetScript("OnEvent", function(_, _, i)
@@ -309,7 +309,7 @@ out.reference = math.huge
 local function reference()
 	collectgarbage("collect")
 	local t = P.total()
-	for i = 1, 5000 do stub.fire("POLESTAR_TEST_REFERENCE", i) end
+	for i = 1, 5000 do stub.fire("HOPHOPQUEST_TEST_REFERENCE", i) end
 	out.reference = math.min(out.reference, (P.total() - t) / 10)
 end
 E.SetGuide("test/kroldok")

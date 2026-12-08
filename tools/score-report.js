@@ -4,10 +4,10 @@
 //   node tools/score-report.js report.txt [more.txt ...] [--build <hash>] [--label <text>] [--log scorecards.jsonl]
 //                              [--md scorecards.md] [--json]
 //   node tools/score-report.js --history scorecards.jsonl     # the log as a Markdown page
-//   node tools/score-report.js Polestar_SessionLog.lua [--session <n>]   # the session log's saved file
+//   node tools/score-report.js HopHopQuest_SessionLog.lua [--session <n>]   # the session log's saved file
 //
 // Give "-" as the file to read the report from standard input. The session log's saved file
-// (WTF/Account/<account>/SavedVariables/Polestar_SessionLog.lua) scores each session as one report that holds every
+// (WTF/Account/<account>/SavedVariables/HopHopQuest_SessionLog.lua) scores each session as one report that holds every
 // change of the session (tools/lib/session-log.js); --session scores only the n-th, counted from 1, oldest first. --log adds one JSON line for each report (a
 // report already in the log under the same build is skipped). --md writes the Markdown page from the log.
 // docs/SCORECARD.md explains each number.
@@ -40,7 +40,7 @@ function parseArgs(argv) {
 	return opts;
 }
 
-const USAGE = 'usage: node tools/score-report.js <report.txt|Polestar_SessionLog.lua|-> [...] [--build <hash>] [--label <text>] [--log <file.jsonl>] [--md <file.md>] [--json] [--session <n>]\n       node tools/score-report.js --history <file.jsonl>';
+const USAGE = 'usage: node tools/score-report.js <report.txt|HopHopQuest_SessionLog.lua|-> [...] [--build <hash>] [--label <text>] [--log <file.jsonl>] [--md <file.md>] [--json] [--session <n>]\n       node tools/score-report.js --history <file.jsonl>';
 
 function main(argv, io = { out: (s) => process.stdout.write(`${s}\n`), read: (f) => fs.readFileSync(f === '-' ? 0 : f, 'utf8') }) {
 	const opts = parseArgs(argv);

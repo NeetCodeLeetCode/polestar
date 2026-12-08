@@ -44,16 +44,16 @@ QoL.BagGlow = BagGlow
 local TEXTURE = "Interface\\Buttons\\UI-ActionButton-Border"
 local SCALE = 1.9 -- the border texture's size against the item button's
 local LAYER = 2 -- OVERLAY sublevel: under the upgrade arrow (3) and the search overlay (4)
--- Bag addon corner widget id of the glow. A new id (it was polestar_step_item,
+-- Bag addon corner widget id of the glow. A new id (it was hophopquest_step_item,
 -- a small square bottom-right in Baganator, drawn there instead of the stack
 -- count): placed at its default corner once per id, as the lock's below.
-local WIDGET = "polestar_step_glow"
+local WIDGET = "hophopquest_step_glow"
 local LOCK = "Interface\\PetBattles\\PetBattle-LockIcon"
 local LOCK_SIZE = 14
--- Bag addon corner widget id of the lock. A new id (it was polestar_kept_item):
+-- Bag addon corner widget id of the lock. A new id (it was hophopquest_kept_item):
 -- Baganator and BagSmith place a widget at its default corner only once per
 -- id, so players who had the old one get the lock bottom-left too (#2704).
-local KEEP_WIDGET = "polestar_keep_lock"
+local KEEP_WIDGET = "hophopquest_keep_lock"
 
 local function paint(t)
 	local T = ns.Theme
@@ -175,7 +175,7 @@ local function hide(t)
 	t:Hide()
 end
 
--- The glow and the locks: with the setting, not while Polestar is hidden.
+-- The glow and the locks: with the setting, not while HopHopQuest is hidden.
 local function glowing()
 	return QoL.On("bagGlow") and not ns.Hidden()
 end
@@ -229,8 +229,8 @@ end
 if Slots then
 	Slots.Painter("step-glow", paintBagSlot)
 	-- Bottom-left, with the lock: locked excludes wanted, so glow and lock never compete.
-	Slots.Widget("step-glow", WIDGET, L["Polestar: step item"], showStepItem, makeStepItem, "bottom_left")
-	Slots.Widget("step-glow", KEEP_WIDGET, L["Polestar: kept for the guide"], showKeptItem, makeKeptItem, "bottom_left")
+	Slots.Widget("step-glow", WIDGET, L["HopHopQuest: step item"], showStepItem, makeStepItem, "bottom_left")
+	Slots.Widget("step-glow", KEEP_WIDGET, L["HopHopQuest: kept for the guide"], showKeptItem, makeKeptItem, "bottom_left")
 end
 
 ---------------------------------------------------------------------------
@@ -276,7 +276,7 @@ ns.On("SETTING_CHANGED", function(path)
 	if path == "qol.bagGlow" or path == "qol" or path == "" then reset() end
 	if path == "ui.reduceMotion" or path == "ui" then BagGlow.Redraw() end
 end)
-ns.On("POLESTAR_HIDDEN", reset)
+ns.On("HOPHOPQUEST_HIDDEN", reset)
 
 if ns.Theme and ns.Theme.OnChanged then
 	ns.Theme.OnChanged(function()

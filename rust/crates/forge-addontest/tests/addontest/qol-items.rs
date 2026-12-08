@@ -1,4 +1,4 @@
-//! Bags and supplies (addon/Polestar/QoL): bag space and the two-press junk delete (Space.lua and the bag
+//! Bags and supplies (addon/HopHopQuest/QoL): bag space and the two-press junk delete (Space.lua and the bag
 //! button in Buttons.lua), junk and keep marks (Marks.lua, with the merchant's selling in Vendor.lua), gear
 //! from loot or a merchant offered to wear (Wear.lua), restocking at a merchant on a press (Restock.lua), and
 //! their guide-window banners (UI/GuideFrame.lua) and per-character option sliders (Theme/Widgets.lua).
@@ -8,13 +8,13 @@
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
-// The Quality of Life rows are the settings' addon's (Polestar_Options/QoL/Options.lua).
-const FILES: [&str; 6] = ["Core/Init.lua", "Core/Compat.lua", "Core/Hooks.lua", "Theme/Theme.xml", "QoL/QoL.xml", "../Polestar_Options/QoL/Options.lua"];
+// The Quality of Life rows are the settings' addon's (HopHopQuest_Options/QoL/Options.lua).
+const FILES: [&str; 6] = ["Core/Init.lua", "Core/Compat.lua", "Core/Hooks.lua", "Theme/Theme.xml", "QoL/QoL.xml", "../HopHopQuest_Options/QoL/Options.lua"];
 
 const PRELUDE: &str = r#"
 local q = stub.qol
-local QoL = Polestar.QoL
-local function set(k, v) Polestar.Set("qol." .. k, v); stub.runTimers() end
+local QoL = HopHopQuest.QoL
+local function set(k, v) HopHopQuest.Set("qol." .. k, v); stub.runTimers() end
 local function calls(name)
 	local out = {}
 	for _, c in ipairs(q.calls) do if c[1] == name then out[#out + 1] = c[2] or true end end
@@ -28,7 +28,7 @@ local function bagsChanged() stub.fire("BAG_UPDATE_DELAYED"); stub.advance(0.1) 
 "#;
 
 fn run_with(script: &str, before: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_qol.lua"], addons: vec![Addon::files("Polestar", &FILES)], before: before.into(), saved: vec![], login: true, script: format!("{PRELUDE}{script}") })
+	emitted(&RunAddon { stubs: vec!["stub_qol.lua"], addons: vec![Addon::files("HopHopQuest", &FILES)], before: before.into(), saved: vec![], login: true, script: format!("{PRELUDE}{script}") })
 }
 
 fn run(script: &str) -> Vec<Value> {
@@ -326,14 +326,14 @@ fn marks_ctrl_alt_click_cycles_junk_keep_and_clear_junk_is_sold_kept_greys_are_n
 		local M, S = QoL.Marks, QoL.Space
 		local cloth = "|Hitem:3|h[Linen Cloth]|h"
 		stub.keys.ctrl, stub.keys.alt = true, true
-		Polestar.Hooks.OnItemClick(cloth)
+		HopHopQuest.Hooks.OnItemClick(cloth)
 		local first = M.Get(3)
-		Polestar.Hooks.OnItemClick(cloth)
+		HopHopQuest.Hooks.OnItemClick(cloth)
 		local second = M.Get(3)
-		Polestar.Hooks.OnItemClick(cloth)
+		HopHopQuest.Hooks.OnItemClick(cloth)
 		local third = M.Get(3)
 		stub.keys.ctrl = false
-		Polestar.Hooks.OnItemClick(cloth)   -- Alt alone is the Lookup's
+		HopHopQuest.Hooks.OnItemClick(cloth)   -- Alt alone is the Lookup's
 		emit({ first = first, second = second, third = third or false, altOnly = M.Get(3) or false,
 			said = printed("Linen Cloth%]|h is junk now") })
 		stub.keys.alt = false
@@ -392,7 +392,7 @@ const FILES_KEYS: [&str; 6] = ["Core/Init.lua", "Core/Compat.lua", "Core/Hooks.l
 fn run_keys(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_qol.lua"],
-		addons: vec![Addon::files("Polestar", &FILES_KEYS)],
+		addons: vec![Addon::files("HopHopQuest", &FILES_KEYS)],
 		before: TYPED_TOOLTIP.into(),
 		saved: vec![],
 		login: true,
@@ -401,7 +401,7 @@ fn run_keys(script: &str) -> Vec<Value> {
 }
 
 // Ramirez's two keys (Key Bindings > HopHopQuest: Mark as junk, Mark to keep), pressed through their bindings
-// (Polestar.Bindings.MarkJunk / MarkKeep) over an item: each gives it that mark, or takes it off when the item has
+// (HopHopQuest.Bindings.MarkJunk / MarkKeep) over an item: each gives it that mark, or takes it off when the item has
 // it already, and the tooltip under the cursor shows the new mark at once. Over no item, a spell or a unit (whose
 // GetItem still names the cloth) they say to point at an item; nothing while marks are off or HopHopQuest is hidden.
 // The Ctrl+Alt-click cycle is unchanged (the test above).
@@ -409,7 +409,7 @@ fn run_keys(script: &str) -> Vec<Value> {
 fn mark_keys_set_or_clear_their_own_mark_on_the_hovered_item_and_its_tooltip_shows_it_at_once() {
 	let out = run_keys(
 		r#"
-		local B, M = Polestar.Bindings, QoL.Marks
+		local B, M = HopHopQuest.Bindings, QoL.Marks
 		local cloth = "|Hitem:3|h[Linen Cloth]|h"
 		local function mark() return M.Get(3) or "none" end
 		local function line()
@@ -438,8 +438,8 @@ fn mark_keys_set_or_clear_their_own_mark_on_the_hovered_item_and_its_tooltip_sho
 		emit({ seq = seq, said = printed("Linen Cloth%]|h is junk now"), kept = printed("Linen Cloth%]|h is kept now"),
 			cleared = printed("Linen Cloth%]|h: mark cleared") })
 
-		q.bindings.POLESTAR_MARK_JUNK = { "CTRL-J" }
-		q.bindings.POLESTAR_MARK_KEEP = { "CTRL-K" }
+		q.bindings.HOPHOPQUEST_MARK_JUNK = { "CTRL-J" }
+		q.bindings.HOPHOPQUEST_MARK_KEEP = { "CTRL-K" }
 		B.MarkJunk()
 		local junk = line()
 		B.MarkKeep()
@@ -452,12 +452,12 @@ fn mark_keys_set_or_clear_their_own_mark_on_the_hovered_item_and_its_tooltip_sho
 		emit({ off = mark(), quiet = #stub.messages })
 		set("itemMarks", true)
 
-		Polestar.SetHidden(true)
+		HopHopQuest.SetHidden(true)
 		stub.messages = {}
 		local refreshes = GameTooltip.refreshes or 0
 		B.MarkJunk()
 		emit({ hidden = mark(), quiet = #stub.messages, refreshed = (GameTooltip.refreshes or 0) - refreshes })
-		Polestar.SetHidden(false)
+		HopHopQuest.SetHidden(false)
 		"#,
 	);
 	assert_eq!(out[0], json!({ "mark": "none", "asked": { "hidden": true, "spell": true, "unit": true } }), "over no item, a spell or a unit: nothing marked, and it says to point at an item");
@@ -513,20 +513,20 @@ fn mark_click_refreshes_the_tooltip_only_when_it_shows_that_item() {
 fn mark_click_switch_off_leaves_marking_to_the_keys_and_on_again_the_click_cycles() {
 	let out = run_keys(
 		r#"
-		local B, M = Polestar.Bindings, QoL.Marks
+		local B, M = HopHopQuest.Bindings, QoL.Marks
 		local cloth = "|Hitem:3|h[Linen Cloth]|h"
-		local default = Polestar.GetDefault("qol.itemMarksClick")
+		local default = HopHopQuest.GetDefault("qol.itemMarksClick")
 		stub.keys.ctrl, stub.keys.alt = true, true
 		set("itemMarksClick", false)
 		stub.messages = {}
-		Polestar.Hooks.OnItemClick(cloth)
+		HopHopQuest.Hooks.OnItemClick(cloth)
 		local clicked, quiet = M.Get(3) or "none", #stub.messages
 		hover(0, cloth)
 		B.MarkKeep()
 		local key = M.Get(3) or "none"
 		M.Set(3, nil)
 		set("itemMarksClick", true)
-		Polestar.Hooks.OnItemClick(cloth)
+		HopHopQuest.Hooks.OnItemClick(cloth)
 		stub.keys.ctrl, stub.keys.alt = false, false
 		emit({ default = default, clicked = clicked, quiet = quiet, key = key, on = M.Get(3) or "none" })
 		"#,
@@ -601,7 +601,7 @@ const WEAR: &str = r#"
 	q.items[16] = { name = "Rusted Belt", quality = 2, equipLoc = "INVTYPE_WAIST" }
 	q.items[17] = { name = "Watcher's Bracers", quality = 2, equipLoc = "INVTYPE_WRIST" }
 	local SLOT = { [11] = 8, [12] = 10, [14] = 1, [15] = 15, [16] = 6, [17] = 9 }
-	Polestar.Gear = {
+	HopHopQuest.Gear = {
 		IsEnabled = function() return true end,
 		IsUpgrade = function(link)
 			if link:find("item:12|", 1, true) then return false, -1 end
@@ -653,7 +653,7 @@ fn wear_offers_new_gear_from_loot_puts_it_on_only_when_taken_and_remembers_a_no(
 		emit(Wr.Offer() == nil)
 		QoL.Kept = kept
 
-		Polestar.Gear.IsEnabled = function() return false end
+		HopHopQuest.Gear.IsEnabled = function() return false end
 		loot(7, 11)
 		emit(Wr.Offer() == nil)
 	"#,
@@ -674,7 +674,7 @@ fn wear_offers_new_gear_from_loot_puts_it_on_only_when_taken_and_remembers_a_no(
 fn wear_uses_the_clients_required_level_when_itemdb_is_out_of_date() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_qol.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Gear/Gear.xml", "QoL/QoL.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Gear/Gear.xml", "QoL/QoL.xml"])],
 		before: r#"
 		stub.qol.level = 37
 		UnitClass = function() return "Warlock", "WARLOCK", 9 end
@@ -684,7 +684,7 @@ fn wear_uses_the_clients_required_level_when_itemdb_is_out_of_date() {
 		script: format!(
 			"{PRELUDE}{}",
 			r#"
-		Polestar.ItemDB.Register({ schema = 1, build = "test" }, {
+		HopHopQuest.ItemDB.Register({ schema = 1, build = "test" }, {
 			[5608] = "1 40 35 2 4 1 sta11 spi10 armor43",
 			[4491] = "1 1 20 1 12 0 uniq1", -- Simulate a stale positive requirement for the goggles.
 		})
@@ -692,7 +692,7 @@ fn wear_uses_the_clients_required_level_when_itemdb_is_out_of_date() {
 		q.items[4491] = { name = "Goggles of Gem Hunting", equipLoc = "INVTYPE_HEAD", minLevel = 0 }
 		q.addItem(0, 1, 5608, 1); bagsChanged()
 		local link = C_Container.GetContainerItemInfo(0, 1).hyperlink
-		emit({ Polestar.Gear.CompareToEquipped(link).minLevel, QoL.Wear.Offer() ~= nil })
+		emit({ HopHopQuest.Gear.CompareToEquipped(link).minLevel, QoL.Wear.Offer() ~= nil })
 
 		q.bags[0].slots[1] = nil; bagsChanged()
 		q.level = 39
@@ -700,7 +700,7 @@ fn wear_uses_the_clients_required_level_when_itemdb_is_out_of_date() {
 		q.addItem(0, 1, 5608, 1); bagsChanged()
 		local offer = QoL.Wear.Offer()
 		emit(offer and offer.id or false)
-		emit(Polestar.Gear.GetItemInfo(4491).req)
+		emit(HopHopQuest.Gear.GetItemInfo(4491).req)
 	"#
 		),
 		..Default::default()
@@ -799,14 +799,14 @@ fn restock_money_short_is_said_and_the_amounts_are_per_character_set_by_command(
 fn options_restock_sliders_hold_per_character_amounts_through_get_and_set() {
 	let out = run(r#"
 		local spec
-		for _, s in ipairs(Polestar.Widgets.OptionsRegistry) do
+		for _, s in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 			if s.section == "Restock" then spec = s end
 		end
 		-- The restock button's switch in the section's header, its amounts below.
 		local kinds = { "header:" .. tostring(spec.toggle and spec.toggle.key) }
 		for _, c in ipairs(spec.controls) do kinds[#kinds + 1] = c.kind .. ":" .. tostring(c.key or "-") end
 		emit(kinds)
-		local W = Polestar.Widgets
+		local W = HopHopQuest.Widgets
 		local drink = spec.controls[1]
 		local row = W.Slider(UIParent, drink.label, nil, drink.min, drink.max, drink.step, drink.format, drink.help, nil, { get = drink.get, set = drink.set })
 		stub.RunScript(row.Slider, "OnMouseWheel", 1)
@@ -828,12 +828,12 @@ const UI_FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 const UI_PRE: &str = r#"uistub.install()
 stub.login()
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 local B = GF.parts.banner
 uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
 local log = {}
 local bags, offer
-Polestar.QoL = {
+HopHopQuest.QoL = {
 	Money = function(c) return c .. "c" end,
 	Space = {
 		Banner = function() return bags end,
@@ -848,11 +848,11 @@ Polestar.QoL = {
 		Dismiss = function() log[#log + 1] = "let go"; offer = nil end,
 	},
 }
-Polestar.Gear = { GainText = function(p) return "+" .. p .. "%" end, SlotName = function(s) return s == 1 and "Head" or nil end }
+HopHopQuest.Gear = { GainText = function(p) return "+" .. p .. "%" end, SlotName = function(s) return s == 1 and "Head" or nil end }
 "#;
 
 fn run_ui(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", &UI_FILES)], script: format!("{UI_PRE}{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", &UI_FILES)], script: format!("{UI_PRE}{script}"), ..Default::default() })
 }
 
 #[test]
@@ -860,7 +860,7 @@ fn banner_bags_full_offers_the_two_click_delete_and_close_dismisses_it() {
 	let out = run_ui(
 		r#"
 		bags = { free = 0, junk = { id = 2, count = 2, value = 14, link = "[Broken Fang]" }, armed = false }
-		Polestar.Fire("BAG_SPACE")
+		HopHopQuest.Fire("BAG_SPACE")
 		emit({ shown = B:IsShown(), text = B.Text:GetText(), jump = B.Jump.Label:GetText(), close = B.Close:IsShown() })
 		B.Jump:Click()
 		emit(B.Jump.Label:GetText())
@@ -880,9 +880,9 @@ fn banner_bags_full_offers_the_two_click_delete_and_close_dismisses_it() {
 fn banner_bags_with_the_action_on_the_right_the_armed_delete_link_reads_whole_4314() {
 	let out = run_ui(
 		r#"
-		Polestar.Set("guideWindow.bannerLinks", "right")
+		HopHopQuest.Set("guideWindow.bannerLinks", "right")
 		bags = { free = 0, junk = { id = 2, count = 2, value = 14, link = "[Broken Fang]" }, armed = false }
-		Polestar.Fire("BAG_SPACE")
+		HopHopQuest.Fire("BAG_SPACE")
 		B.Jump:Click()
 		local point, rel, relPoint = B.Jump:GetPoint(1)
 		emit({ text = B.Jump.Label:GetText(), cut = B.Jump.Label:IsTruncated(), point = point, under = rel == B.Text, relPoint = relPoint })
@@ -897,7 +897,7 @@ fn banner_bags_full_without_junk_says_only_that_the_bags_are_full() {
 	let out = run_ui(
 		r#"
 		bags = { free = 0, armed = false }
-		Polestar.Fire("BAG_SPACE")
+		HopHopQuest.Fire("BAG_SPACE")
 		emit({ shown = B:IsShown(), text = B.Text:GetText(), jump = B.Jump:IsShown() })
 	"#,
 	);
@@ -909,7 +909,7 @@ fn banner_bags_full_offers_a_spare_bag_before_the_junk() {
 	let out = run_ui(
 		r#"
 		bags = { free = 0, spare = { id = 20, link = "[Small Bag]", into = 2 }, junk = { id = 2, count = 2, value = 14, link = "[Broken Fang]" }, armed = false }
-		Polestar.Fire("BAG_SPACE")
+		HopHopQuest.Fire("BAG_SPACE")
 		emit({ text = B.Text:GetText(), jump = B.Jump.Label:GetText() })
 		B.Jump:Click()
 		emit(log)
@@ -924,11 +924,11 @@ fn banner_gear_offer_wear_it_or_not_this_one() {
 	let out = run_ui(
 		r#"
 		offer = { id = 14, link = "[Ridge Helm]", slot = 1, pct = 10 }
-		Polestar.Fire("WEAR_OFFER")
+		HopHopQuest.Fire("WEAR_OFFER")
 		emit({ text = B.Text:GetText(), jump = B.Jump.Label:GetText(), later = B.Later.Label:GetText() })
 		B.Jump:Click()
 		offer = { id = 15, link = "[Dusty Cloak]", slot = 15 }
-		Polestar.Fire("WEAR_OFFER")
+		HopHopQuest.Fire("WEAR_OFFER")
 		B.Later:Click()
 		emit({ shown = B:IsShown(), log = log })
 	"#,
@@ -944,18 +944,18 @@ fn banner_the_second_link_stays_shown_across_redraws_and_hides_only_when_the_not
 	let out = run_ui(
 		r#"
 		offer = { id = 14, link = "[Ridge Helm]", slot = 1, pct = 10 }
-		Polestar.Fire("WEAR_OFFER")
+		HopHopQuest.Fire("WEAR_OFFER")
 		local hides = 0
 		B.Later:HookScript("OnHide", function() hides = hides + 1 end)
 		for _ = 1, 5 do
-			Polestar.Fire("WEAR_OFFER")
+			HopHopQuest.Fire("WEAR_OFFER")
 			uistub.update()
 		end
 		local kept = { shown = B.Later:IsShown(), hides = hides, label = B.Later.Label:GetText() }
 		offer = nil
 		bags = { free = 0, junk = { id = 2, count = 2, value = 14, link = "[Broken Fang]" }, armed = false }
-		Polestar.Fire("WEAR_OFFER")
-		Polestar.Fire("BAG_SPACE")
+		HopHopQuest.Fire("WEAR_OFFER")
+		HopHopQuest.Fire("BAG_SPACE")
 		emit({ kept = kept, after = { jump = B.Jump.Label:GetText(), later = B.Later:IsShown() } })
 	"#,
 	);
@@ -980,14 +980,14 @@ fn banner_item_shows_its_tooltip_on_hover_and_links_on_a_modified_click() {
 			return r
 		end
 		offer = { id = 14, link = "|Hitem:14::::::1184|h[Ridge Helm of the Bear]|h", slot = 1, pct = 10 }
-		Polestar.Fire("WEAR_OFFER")
+		HopHopQuest.Fire("WEAR_OFFER")
 		local wear = hover()
 		B.Item:Click()
 		modified = true
 		B.Item:Click()
 		offer = nil
 		bags = { free = 0, junk = { id = 2, count = 2, value = 14, link = "[Broken Fang]" }, armed = false }
-		Polestar.Fire("BAG_SPACE")
+		HopHopQuest.Fire("BAG_SPACE")
 		local junk = hover()
 		emit({ wear = wear, junk = junk, handled = handled })
 	"#,

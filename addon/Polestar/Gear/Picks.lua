@@ -1,4 +1,4 @@
--- Quest reward picks from Polestar.ItemDB's leveling data (Forever.lua:
+-- Quest reward picks from HopHopQuest.ItemDB's leveling data (Forever.lua:
 -- which quest offers which reward choices): the choice to take for this
 -- character, for the guide window's turn-in goals and reward-item tooltips.
 --

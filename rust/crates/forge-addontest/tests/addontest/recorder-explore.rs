@@ -1,4 +1,4 @@
-//! The recorder's explorer mode (addon/Polestar_Recorder/Explore.lua, docs/RECORDING.md "Explorer mode"): it
+//! The recorder's explorer mode (addon/HopHopQuest_Recorder/Explore.lua, docs/RECORDING.md "Explorer mode"): it
 //! works by itself while recording in Forever's new places (its new zones, new dungeons and around their
 //! entrances) and nowhere else, unless `/psrec explore off` (or Polestar Client's explorer flag false) turns it
 //! off; there it makes `unit` and `pos` denser and writes the explorer kinds (`unitx`, `poi`, `imap`,
@@ -205,7 +205,7 @@ fn it_says_so_once_the_first_time_and_explore_off_or_the_client_flag_keep_it_off
 	let run_case = |before: &str, saved: &str, script: &str| {
 		run_with(
 			&format!(
-				"{WORLD}{script}\nlocal said, notes = table.concat(stub.messages, \"\\n\"), 0\nfor _, m in ipairs(stub.messages) do if m:find(\"recording more detail here\", 1, true) then notes = notes + 1 end end\nlogout()\nemit({{ notes = notes, said = said, saidFlag = PolestarRecorderDB.exploreSaid == true, off = PolestarRecorderDB.exploreOff == true, unitx = count(\"unitx\", 2521) }})"
+				"{WORLD}{script}\nlocal said, notes = table.concat(stub.messages, \"\\n\"), 0\nfor _, m in ipairs(stub.messages) do if m:find(\"recording more detail here\", 1, true) then notes = notes + 1 end end\nlogout()\nemit({{ notes = notes, said = said, saidFlag = HopHopQuestRecorderDB.exploreSaid == true, off = HopHopQuestRecorderDB.exploreOff == true, unitx = count(\"unitx\", 2521) }})"
 			),
 			before,
 			true,
@@ -214,35 +214,35 @@ fn it_says_so_once_the_first_time_and_explore_off_or_the_client_flag_keep_it_off
 	};
 	let enter = "walk(2521, 40, 42, 0.7); walk(1429, 10, 10.5, 0.135); walk(2521, 40, 42, 0.7)";
 	// Recording, nothing typed: the note once, the first time, in the Recorder's words; spawns recorded.
-	let first = run_case("", "PolestarRecorderDB = { schema = 2, enabled = true }", enter);
+	let first = run_case("", "HopHopQuestRecorderDB = { schema = 2, enabled = true }", enter);
 	assert_eq!((first["notes"].as_u64(), first["saidFlag"].as_bool()), (Some(1), Some(true)), "{first}");
-	assert!(first["said"].as_str().unwrap().contains(&format!("Polestar Recorder|r: {NOTE}")), "{}", first["said"]);
+	assert!(first["said"].as_str().unwrap().contains(&format!("HopHopQuest Recorder|r: {NOTE}")), "{}", first["said"]);
 	assert!(first["unitx"].as_u64().unwrap() > 0);
 	// Shown once per account: not again at a later login.
-	let later = run_case("", "PolestarRecorderDB = { schema = 2, enabled = true, exploreSaid = true }", enter);
+	let later = run_case("", "HopHopQuestRecorderDB = { schema = 2, enabled = true, exploreSaid = true }", enter);
 	assert_eq!(later["notes"], 0);
 	assert!(later["unitx"].as_u64().unwrap() > 0);
 	// Outside the new zones: no note.
-	assert_eq!(run_case("", "PolestarRecorderDB = { schema = 2, enabled = true }", "walk(1429, 10, 11, 0.135)")["notes"], 0);
+	assert_eq!(run_case("", "HopHopQuestRecorderDB = { schema = 2, enabled = true }", "walk(1429, 10, 11, 0.135)")["notes"], 0);
 	// Recording off: nothing at all.
-	let rec_off = run_case("", "PolestarRecorderDB = { schema = 2, enabled = false }", enter);
+	let rec_off = run_case("", "HopHopQuestRecorderDB = { schema = 2, enabled = false }", enter);
 	assert_eq!((rec_off["notes"].as_u64(), rec_off["unitx"].as_u64()), (Some(0), Some(0)));
 	// /psrec explore off (kept): no note, no explorer records, and the status says off.
-	let opted = run_case("", "PolestarRecorderDB = { schema = 2, enabled = true, exploreOff = true }", &format!("{enter}; cmd(\"status\")"));
+	let opted = run_case("", "HopHopQuestRecorderDB = { schema = 2, enabled = true, exploreOff = true }", &format!("{enter}; cmd(\"status\")"));
 	assert_eq!((opted["notes"].as_u64(), opted["unitx"].as_u64(), opted["off"].as_bool()), (Some(0), Some(0), Some(true)), "{opted}");
 	assert!(opted["said"].as_str().unwrap().contains("explorer mode: |cffd14f4foff|r (/psrec explore on | off)"), "{}", opted["said"]);
 	// Polestar Client's explorer flag false keeps it off too (without the player's opt-out); true does not
 	// undo /psrec explore off; /psrec explore on overrides the flag.
-	let client_off = run_case("PolestarRecorderExplore = false", "PolestarRecorderDB = { schema = 2, enabled = true }", enter);
+	let client_off = run_case("HopHopQuestRecorderExplore = false", "HopHopQuestRecorderDB = { schema = 2, enabled = true }", enter);
 	assert_eq!((client_off["notes"].as_u64(), client_off["unitx"].as_u64(), client_off["off"].as_bool()), (Some(0), Some(0), Some(false)));
-	let flag_on = run_case("PolestarRecorderExplore = true", "PolestarRecorderDB = { schema = 2, enabled = true, exploreOff = true }", enter);
+	let flag_on = run_case("HopHopQuestRecorderExplore = true", "HopHopQuestRecorderDB = { schema = 2, enabled = true, exploreOff = true }", enter);
 	assert_eq!(flag_on["unitx"], 0);
-	let back_on = run_case("PolestarRecorderExplore = false", "PolestarRecorderDB = { schema = 2, enabled = true, exploreOff = true }", &format!("cmd(\"explore on\"); {enter}"));
+	let back_on = run_case("HopHopQuestRecorderExplore = false", "HopHopQuestRecorderDB = { schema = 2, enabled = true, exploreOff = true }", &format!("cmd(\"explore on\"); {enter}"));
 	assert_eq!((back_on["notes"].as_u64(), back_on["off"].as_bool()), (Some(1), Some(false)), "{back_on}");
 	assert!(back_on["unitx"].as_u64().unwrap() > 0);
 	assert!(back_on["said"].as_str().unwrap().contains("Nothing new about you."));
 	// Typed off in play: off from then on, and kept.
-	let typed = run_case("", "PolestarRecorderDB = { schema = 2, enabled = true, exploreSaid = true }", &format!("cmd(\"explore off\"); {enter}"));
+	let typed = run_case("", "HopHopQuestRecorderDB = { schema = 2, enabled = true, exploreSaid = true }", &format!("cmd(\"explore off\"); {enter}"));
 	assert_eq!((typed["unitx"].as_u64(), typed["off"].as_bool()), (Some(0), Some(true)));
-	assert!(run_case("", "PolestarRecorderDB = { schema = 2, enabled = true }", "cmd(\"explore maybe\")")["said"].as_str().unwrap().contains("usage: /psrec explore on | off"));
+	assert!(run_case("", "HopHopQuestRecorderDB = { schema = 2, enabled = true }", "cmd(\"explore maybe\")")["said"].as_str().unwrap().contains("usage: /psrec explore on | off"));
 }

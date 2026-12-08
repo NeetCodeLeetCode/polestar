@@ -1,4 +1,4 @@
-//! The route advice card (addon/Polestar/UI/RouteAdviceCard.lua, behavior.routeAdvice) on the stub world, with the
+//! The route advice card (addon/HopHopQuest/UI/RouteAdviceCard.lua, behavior.routeAdvice) on the stub world, with the
 //! synthetic Codex tests/fixtures/codex/free-mode.json (the same one as ui-next-stop-card.rs): a Human Warrior at
 //! level 20 in Hale's Reach (map 9001) at (10, 90), a guide whose next stop is next door, and Lurkers in the Marsh
 //! (7003) in the log, with a detour of seven minutes stood in. The card tells a quest off the route to be abandoned, a quest of the hand-written list, and a missed pickup. It never abandons,
@@ -34,16 +34,16 @@ fn maps() -> String {
 }
 
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({ id = "test/near", pack = "test", title = "Near", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/near", pack = "test", title = "Near", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Next door", goals = { { t = "goto", map = 9001, x = 12, y = 88, text = "Near camp" } } },
 } })
-Polestar.RegisterGuide({ id = "test/dungeon", pack = "test", title = "Dungeon", category = "Dungeons", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/dungeon", pack = "test", title = "Dungeon", category = "Dungeons", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Next door", goals = { { t = "goto", map = 9001, x = 12, y = 88, text = "Near camp" } } },
 } })
 "#;
 
 const PRELUDE: &str = r#"
-local E, CT, RAC, FX = Polestar.Engine, Polestar.UI.ClassToast, Polestar.UI.RouteAdviceCard, Polestar.FastestXP
+local E, CT, RAC, FX = HopHopQuest.Engine, HopHopQuest.UI.ClassToast, HopHopQuest.UI.RouteAdviceCard, HopHopQuest.FastestXP
 function card()
 	local m = CT.current
 	if not m then return false end
@@ -53,7 +53,7 @@ end
 -- The advice on, in the guide next door. The pack has no quest database, so the quest's detour is stood in (the real
 -- one: engine-route-advice-reads.rs): `detour` seconds, or none when false.
 function ready(detour)
-	Polestar.Set("behavior.routeAdvice", true)
+	HopHopQuest.Set("behavior.routeAdvice", true)
 	E.SetGuide("test/near"); stub.advance(1)
 	local seconds = detour == nil and 420 or detour
 	E.QuestDetour = function() return seconds or nil end
@@ -72,7 +72,7 @@ fn run(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before,
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: format!("{TEST_PACK}\n{GUIDES}\nstub.advance(0.5)\n{PRELUDE}\n{script}"),
 		..Default::default()
@@ -87,14 +87,14 @@ fn it_is_off_by_default_and_autopilot_keeps_it_off() {
 	let out = run(
 		FAR_QUEST,
 		r#"
-		local r = { default = Polestar.Get("behavior.routeAdvice") }
-		ready(); Polestar.Set("behavior.routeAdvice", false)
+		local r = { default = HopHopQuest.Get("behavior.routeAdvice") }
+		ready(); HopHopQuest.Set("behavior.routeAdvice", false)
 		look()
 		r.card = card()
-		Polestar.Set("behavior.fastestXp", true); stub.advance(1)
-		r.on = Polestar.Get("behavior.routeAdvice")
-		Polestar.Set("behavior.fastestXp", false); stub.advance(1)
-		r.off = Polestar.Get("behavior.routeAdvice")
+		HopHopQuest.Set("behavior.fastestXp", true); stub.advance(1)
+		r.on = HopHopQuest.Get("behavior.routeAdvice")
+		HopHopQuest.Set("behavior.fastestXp", false); stub.advance(1)
+		r.off = HopHopQuest.Get("behavior.routeAdvice")
 		emit(r)"#,
 	);
 	assert_eq!(out, json!({ "default": false, "card": false, "on": false, "off": false }));
@@ -120,7 +120,7 @@ fn abandon_asks_the_game_and_never_abandons_by_itself() {
 		FAR_QUEST,
 		r#"
 		local asked
-		Polestar.Compat.AskAbandonQuest = function(q) asked = q; return true end
+		HopHopQuest.Compat.AskAbandonQuest = function(q) asked = q; return true end
 		ready(); look()
 		local before = asked
 		CT.current.act.run()
@@ -136,7 +136,7 @@ fn keep_it_is_remembered_for_the_character() {
 		r#"
 		ready(); look()
 		CT.current.off.run()
-		local r = { kept = Polestar.CharState().routeAdvice[7003] }
+		local r = { kept = HopHopQuest.CharState().routeAdvice[7003] }
 		later(); RAC.Reset(); look()
 		r.again = card()
 		emit(r)"#,
@@ -175,7 +175,7 @@ fn a_reload_keeps_the_quests_told_and_saves_the_cards_an_hour() {
 		CT.Hide()
 		RAC.Reload(); later(); look()
 		r.sameLevelAfterReload = card()
-		local seen = Polestar.CharState().routeAdviceSeen
+		local seen = HopHopQuest.CharState().routeAdviceSeen
 		r.saved = { told = seen.told["7003:20"] == true, times = #seen.times }
 		emit(r)"#,
 	);
@@ -302,12 +302,12 @@ fn the_quests_name_in_the_title_opens_the_map_at_its_place() {
 		r#"
 		local opened, logged = {}, {}
 		C_Map.OpenWorldMap = function(map) opened[#opened + 1] = map end
-		Polestar.ShowInQuestLog = function(q) logged[#logged + 1] = q; return true end
-		local AL = Polestar.UI.AdviceLink
+		HopHopQuest.ShowInQuestLog = function(q) logged[#logged + 1] = q; return true end
+		local AL = HopHopQuest.UI.AdviceLink
 		local place = { map = 7003, x = 40, y = 60, quest = 7003 }
 		E.QuestPlace = function(q) return place and q == 7003 and { map = place.map, x = place.x, y = place.y, quest = q } or nil end
 		ready(); look()
-		local b = PolestarClassToast.Title.psLink
+		local b = HopHopQuestClassToast.Title.psLink
 		local r = { link = b:IsShown() }
 		b:Click()
 		local s = AL.Shown()
@@ -336,7 +336,7 @@ fn no_card_on_a_flight_and_one_look_after_the_landing_tells_it() {
 		r.aloft = card()
 		w.onTaxi = false; stub.fire("PLAYER_CONTROL_GAINED"); stub.advance(1)
 		r.justLanded = card()
-		stub.advance(Polestar.FlightHold.SETTLE + 1)
+		stub.advance(HopHopQuest.FlightHold.SETTLE + 1)
 		r.landed = card() and card().kind
 		emit(r)"#,
 	);
@@ -349,7 +349,7 @@ fn with_the_flight_switch_off_the_card_shows_in_flight() {
 		FAR_QUEST,
 		r#"
 		ready()
-		Polestar.Set("fork.holdOnFlights", false)
+		HopHopQuest.Set("fork.holdOnFlights", false)
 		w.onTaxi = true; stub.fire("PLAYER_CONTROL_LOST"); stub.advance(1)
 		look()
 		emit({ card = card() and card().kind })"#,
@@ -372,10 +372,10 @@ fn no_card_while_dead_or_in_an_instance_and_one_look_when_free() {
 		r.dead = card()
 		dead = false
 		w.inInstance = true
-		stub.advance(Polestar.Busy.RETRY + 1)
+		stub.advance(HopHopQuest.Busy.RETRY + 1)
 		r.instance = card()
 		w.inInstance = false
-		stub.advance(Polestar.Busy.RETRY + 1)
+		stub.advance(HopHopQuest.Busy.RETRY + 1)
 		r.free = card() and card().kind
 		emit(r)"#,
 	);
@@ -388,7 +388,7 @@ fn with_the_busy_switch_off_the_card_shows_while_dead() {
 		FAR_QUEST,
 		r#"
 		ready()
-		Polestar.Set("fork.holdWhenBusy", false)
+		HopHopQuest.Set("fork.holdWhenBusy", false)
 		UnitIsDeadOrGhost = function(unit) return unit == "player" end
 		look()
 		emit({ card = card() and card().kind })"#,
@@ -405,8 +405,8 @@ fn with_autopilot_hands_off_the_card_stays_quiet_and_otherwise_it_shows() {
 			FAR_QUEST,
 			&format!(
 				r#"
-		Polestar.FastestXP.On = function() return {autopilot} end
-		Polestar.FastestXP.Hardcore = function() return {hardcore} end
+		HopHopQuest.FastestXP.On = function() return {autopilot} end
+		HopHopQuest.FastestXP.Hardcore = function() return {hardcore} end
 		ready()
 		look()
 		emit({{ card = card() and true or false, enabled = RAC.Enabled() }})"#

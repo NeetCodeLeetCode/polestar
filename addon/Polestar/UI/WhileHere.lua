@@ -1,4 +1,4 @@
--- The "While you're here" toast (PolestarWhileHereToast). The guide window
+-- The "While you're here" toast (HopHopQuestWhileHereToast). The guide window
 -- shows Dynamic Questing's suggestions in its "While you're here" panel under
 -- the step, in every mode and style (UI/GuideFrame.lua, GF.FillHere;
 -- Core/Engine.lua, Engine.GetWhileHereList). While the window is
@@ -19,7 +19,7 @@
 -- least SOUND_EVERY seconds apart, so several at once chime once, on the game's sound effects channel), as
 -- the minimap's mark pings (Nav/Layers.lua, Pins `ping`), so the player knows
 -- to glance at it. Media/Sounds/while-here.ogg, "star twinkle", was made for
--- Polestar: synthesized, no third-party source. Three quick rising glass-bell
+-- HopHopQuest: synthesized, no third-party source. Three quick rising glass-bell
 -- notes, E6, G#6 and B6, 75 ms apart, each with bell partials at 1, 2.76 and
 -- 5.4 times its pitch, a light reverb; 0.9 s with a soft fade, mono, peak
 -- -12 dB. Regenerate it with tools/sounds/while-here-chime.py.
@@ -188,7 +188,7 @@ local function place()
 end
 
 local function build()
-	f = newToast(ns.UIParent, "PolestarWhileHereToast")
+	f = newToast(ns.UIParent, "HopHopQuestWhileHereToast")
 	f:SetFrameStrata("HIGH")
 	f:SetClampedToScreen(true)
 	f:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -265,7 +265,7 @@ function T.Hide()
 	Anim.To(f, "alpha", f:GetAlpha(), 0, Anim.FAST, "out", gone)
 end
 
--- The chime for a new line, unless off, Polestar is hidden or paused, or
+-- The chime for a new line, unless off, HopHopQuest is hidden or paused, or
 -- one played less than SOUND_EVERY seconds ago. True when it played.
 function T.Chime()
 	if not (ns.Get("behavior.whileHereSound") and PlaySoundFile) or ns.Hidden() or ns.PauseHides("nagging") then return false end
@@ -303,14 +303,14 @@ ns.On("WHILE_HERE_CHANGED", function()
 	seen = new.appeared
 	if not ns.IsLoggedIn() then return end
 	T.Chime()
-	-- Hidden or paused, Polestar keeps no toast for later: the window's panel lists the line when it is back.
+	-- Hidden or paused, HopHopQuest keeps no toast for later: the window's panel lists the line when it is back.
 	if windowShows() or ns.Hidden() or ns.PauseHides("nagging") then return end
 	shownKey = new.appeared
 	T.Show(new)
 end)
 
--- Hiding Polestar takes the toast down at once.
-ns.On("POLESTAR_HIDDEN", function(hidden)
+-- Hiding HopHopQuest takes the toast down at once.
+ns.On("HOPHOPQUEST_HIDDEN", function(hidden)
 	if not (hidden and f and f:IsShown()) then return end
 	token = token + 1
 	shownKey = nil
@@ -318,7 +318,7 @@ ns.On("POLESTAR_HIDDEN", function(hidden)
 end)
 
 -- So does pausing.
-ns.On("POLESTAR_PAUSED", function()
+ns.On("HOPHOPQUEST_PAUSED", function()
 	if not (ns.PauseHides("nagging") and f and f:IsShown()) then return end
 	token = token + 1
 	shownKey = nil

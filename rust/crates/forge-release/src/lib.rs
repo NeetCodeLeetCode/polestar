@@ -6,7 +6,7 @@
 //! - [`version`]: the version in package.json, guides/pack.json and every addon TOC.
 //! - [`changelog`]: the changelog fragments in changes/ and the release section they become.
 //! - [`notes`]: the release notes (GitHub, CurseForge, Discord) from a version's changelog section.
-//! - [`credits`]: the Guiding Stars page's names (addon/Polestar/Core/Credits.lua).
+//! - [`credits`]: the Guiding Stars page's names (addon/HopHopQuest/Core/Credits.lua).
 //! - [`contributors`]: the logins a release's notes tag (their `## Contributors` section).
 
 pub mod addons;

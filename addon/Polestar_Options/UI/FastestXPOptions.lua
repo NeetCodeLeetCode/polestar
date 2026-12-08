@@ -1,7 +1,7 @@
--- Autopilot (Polestar/Core/FastestXP.lua): the switch, in Guide > Automation, and the button that puts its settings
+-- Autopilot (HopHopQuest/Core/FastestXP.lua): the switch, in Guide > Automation, and the button that puts its settings
 -- back. Part of the settings' addon.
 
-local ns = Polestar
+local ns = HopHopQuest
 local L = ns.L
 local FX = ns.FastestXP
 

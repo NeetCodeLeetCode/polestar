@@ -1,5 +1,5 @@
 'use strict';
-// The target's other spawn spots on the world map (addon/Polestar/Nav/Layers.lua,
+// The target's other spawn spots on the world map (addon/HopHopQuest/Nav/Layers.lua,
 // layer nav.spots) and the Map pins switch that hides them (nav.spawnSpots, #2034).
 // Runs the real Core/Init.lua + Nav/Nav.xml against tests/lua/stub_nav.lua.
 
@@ -10,9 +10,9 @@ const { runAddon } = require('./helpers/lua');
 function run(script) {
 	return runAddon({
 		stubs: ['stub_nav.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
 		login: true,
-		script: `local N, nav = Polestar.Nav, stub.nav
+		script: `local N, nav = HopHopQuest.Nav, stub.nav
 local spots = {}
 for i, p in ipairs({ { 200, 0 }, { 0, 300 }, { -200, 0 } }) do
 	local _, x, y = nav.mapPoint(p[1], p[2])
@@ -30,15 +30,15 @@ ${script}`,
 
 test('Spawn spots on by default marks the other spots; off hides them and on brings them back, the target pin stays', () => {
 	const out = run(`
-		local r = { default = Polestar.Get("nav.spawnSpots") }
+		local r = { default = HopHopQuest.Get("nav.spawnSpots") }
 		nav.setWaypoint({ map = m, x = x, y = y, label = "Collect Raptor Head", stepIndex = 1, goalIndex = 1,
 			kind = "collect", area = 60, search = true, spots = spots, spot = 1, r = 8 })
 		nav.showWorldMap(9000)
 		r.on = marks()
-		Polestar.Set("nav.spawnSpots", false)
+		HopHopQuest.Set("nav.spawnSpots", false)
 		r.off = marks()
-		r.target = #Polestar.Pins.GetLayer("nav.target") > 0
-		Polestar.Set("nav.spawnSpots", true)
+		r.target = #HopHopQuest.Pins.GetLayer("nav.target") > 0
+		HopHopQuest.Set("nav.spawnSpots", true)
 		r.back = marks()
 		emit(r)`);
 	assert.equal(out.default, true);

@@ -1,4 +1,4 @@
--- Polestar.UI: the guide window, the guide picker and the options window.
+-- HopHopQuest.UI: the guide window, the guide picker and the options window.
 -- This file holds what they share: the ui.* defaults, the goal text
 -- formatting, and the routing of commands (TOGGLE_FRAME, SHOW_PICKER, ...).
 --
@@ -27,7 +27,7 @@ ns.RegisterDefaults("ui", {
 	barShown = false, -- transparent: the tabs and the step bar stay shown instead of only under the cursor
 	scale = 1,
 	opacity = 1,
-	bgOpacity = 0.94, -- the ground of every Polestar window
+	bgOpacity = 0.94, -- the ground of every HopHopQuest window
 	width = 340,
 	stepListHeight = 0, -- the step browser's height, dragged with the window's grip while it is open; 0: the window's height when it opens
 	maxHeight = 0.5, -- the guide window's tallest, as a share of the screen's height; a longer step scrolls (#843)
@@ -42,12 +42,12 @@ ns.RegisterDefaults("ui", {
 	instance = "hide", -- "show" | "hide": in dungeons, raids, battlegrounds and arenas, until the player opens it there; hidden by default, a healer asked for it out of the way
 	reduceMotion = false,
 	classCardSound = true, -- the class-quest card's and the class quest heads-up's chime (UI/ClassCard.lua, UI/ClassToast.lua)
-	-- layout: unset (Polestar's own) | a registered layout's id (Theme.SetLayout, Theme.RegisterLayout)
-	skin = "polestar", -- "polestar" (the house style, the default) | "halo" | "hearth" | "forever" | "blizzard" | "classic" (Polestar.Theme, "Skins")
-	font = "skin", -- "skin" (the game's in Polestar) | "opensans" | "game" | "inter" | "fira"
+	-- layout: unset (HopHopQuest's own) | a registered layout's id (Theme.SetLayout, Theme.RegisterLayout)
+	skin = "hophopquest", -- "hophopquest" (the house style, the default) | "halo" | "hearth" | "forever" | "blizzard" | "classic" (HopHopQuest.Theme, "Skins")
+	font = "skin", -- "skin" (the game's in HopHopQuest) | "opensans" | "game" | "inter" | "fira"
 	textSize = 1, -- 0.8..1.4: every text role's size against its own (Theme.FontSpec), apart from the window scale; the guide window has its own (guideTextSize)
 	guideTextSize = 1, -- 0.8..1.4: the same, for the guide window's text only (Theme.TextScope)
-	scheme = "dusk", -- "dusk" | "night" | "graphite" | "ellesmere" (Polestar.Theme.SCHEMES)
+	scheme = "dusk", -- "dusk" | "night" | "graphite" | "ellesmere" (HopHopQuest.Theme.SCHEMES)
 	accent = false, -- false: the scheme's (or EllesmereUI's) accent; { r, g, b }: your own
 	bgColor = false, -- false: the scheme's ground; { r, g, b }: your own
 	brightness = 0, -- -1..1: lifts or lowers every ground together
@@ -383,7 +383,7 @@ UI.CATEGORY_ICON = {
 -- Leveling's chevrons, since a magnifier there reads as a search control.
 local PICKER_ONLY = { Favorites = true, Lookup = true }
 
--- The guides Polestar plans as it goes that wear a glyph of their own, by
+-- The guides HopHopQuest plans as it goes that wear a glyph of their own, by
 -- planner kind (Lookup.GuideId): Free mode the running figure, the hand-in
 -- route the "?" of a quest to hand in.
 local PLANNER_ICON = { free = "icon-freemode", carried = "icon-turnin" }
@@ -1135,7 +1135,7 @@ function UI.GoalSubline(goal, shownMap, noParty, noMissing, noEscort, noFinder)
 	if note then parts[#parts + 1] = note end
 	if starter and goal.startsQuest then parts[#parts + 1] = starter end
 	local AU = UI.AuctionBuys
-	if AU and AU.CanBuyGoal(goal) then parts[#parts + 1] = L["Optional: buy at the auction house (/polestar ah)"] end
+	if AU and AU.CanBuyGoal(goal) then parts[#parts + 1] = L["Optional: buy at the auction house (/hophopquest ah)"] end
 	-- Party members' counts on this quest (Quests/Party.lua).
 	local together = ns.Party and ns.Party.Line(goal, noMissing)
 	if together then parts[#parts + 1] = together end
@@ -1389,15 +1389,15 @@ end
 -- Routing
 ---------------------------------------------------------------------------
 
--- The window's toggle (its key, /polestar, the menu's Guide window) asks to
--- see the guide: from hidden it brings Polestar back, turning the window on
+-- The window's toggle (its key, /hophopquest, the menu's Guide window) asks to
+-- see the guide: from hidden it brings HopHopQuest back, turning the window on
 -- when it was off. A window that is on but that another addon keeps out of
 -- sight (ns.OutOfSight) stays on: turning it off would take away only the
 -- action buttons, the one part still seen. The toggle says why the window is
--- not seen instead, as it and /polestar show do after showing one that stays
--- out of sight. Paused, Polestar resumes (Core/Init.lua) and shows the
+-- not seen instead, as it and /hophopquest show do after showing one that stays
+-- out of sight. Paused, HopHopQuest resumes (Core/Init.lua) and shows the
 -- window: inside, a ui.shown set again opens it for the visit (GuideFrame.lua's
--- APPLY), as /polestar show does.
+-- APPLY), as /hophopquest show does.
 local function windowOutOfSight()
 	local GF = UI.GuideFrame
 	return GF ~= nil and ns.OutOfSight(GF.frame)

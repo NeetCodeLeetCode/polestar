@@ -135,7 +135,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			end
 		end
 		-- The regions that head the card (GF.REGIONS_TOP: a profession guide's skill line), over the steps before,
-		-- the room over them a look's own (GF.Space "headTop", none by Polestar's own).
+		-- the room over them a look's own (GF.Space "headTop", none by HopHopQuest's own).
 		local headTop = GF.Space("headTop", 0)
 		local headY = GF.LayoutRegions(width, y + headTop, true)
 		if headY > y + headTop then y = headY end
@@ -181,7 +181,7 @@ ns.UI.GuideFrame.Part(function(GF)
 			person.Where:SetWidth(nameW)
 			person.Why:SetWidth(nameW)
 			-- The room over the title and under the header (GF.Gap "stepSpace",
-			-- "titleSpace"): 10 and 8 by Polestar's own.
+			-- "titleSpace"): 10 and 8 by HopHopQuest's own.
 			local top = GF.Gap("stepSpace", 10)
 			person.Name:SetPoint("TOPLEFT", person, "TOPLEFT", TEXT_X, -top)
 			person.Icon:SetPoint("TOPLEFT", person, "TOPLEFT", PAD - 1, -(top + 1 + floor((GF.Num("titleSize") - 1) * 7 + 0.5)))
@@ -737,7 +737,7 @@ ns.UI.GuideFrame.Part(function(GF)
 
 		local y = 0
 		-- With no guide open, only the tab just closed (its Reopen) and a newer
-		-- Polestar show.
+		-- HopHopQuest show.
 		local kind, notice = bannerNotice()
 		if kind and ((state ~= "noguide" and state ~= "noguides") or kind == "closedTab" or kind == "update") then
 			banner:Show()

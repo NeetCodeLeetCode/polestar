@@ -44,21 +44,21 @@ stub.advance(1)
 local w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-assert(Polestar.RegisterGuide({ id = "test/perf", pack = "test", title = "Perf", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+assert(HopHopQuest.RegisterGuide({ id = "test/perf", pack = "test", title = "Perf", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Marshal McBride", goals = {
 		{ t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 },
 		{ t = "accept", quest = 33, title = "Wolves Across the Border", npc = 196, npcName = "Eagan Peltskinner", map = 1429, x = 48.1, y = 42.6 },
 	} },
 	{ title = "Kobolds", goals = { { t = "kill", quest = 7, obj = 1, target = "Kobold Vermin", npc = 6, map = 1429, x = 47, y = 35 } } },
 } }))
-Polestar.Engine.SetGuide("test/perf")
+HopHopQuest.Engine.SetGuide("test/perf")
 stub.fire("QUEST_LOG_UPDATE")
 stub.advance(3)
 -- A fresh install opens the install window first; a player in the settings has it closed.
-if PolestarWelcome and PolestarWelcome:IsShown() then PolestarWelcome:Hide() end
-assert(Polestar.UI.LoadOptions())
-local UI, O, T, Anim = Polestar.UI, Polestar.UI.Options, Polestar.Theme, Polestar.Anim
+if HopHopQuestWelcome and HopHopQuestWelcome:IsShown() then HopHopQuestWelcome:Hide() end
+assert(HopHopQuest.UI.LoadOptions())
+local UI, O, T, Anim = HopHopQuest.UI, HopHopQuest.UI.Options, HopHopQuest.Theme, HopHopQuest.Anim
 
 local out = {}
 local c0, c1 = os.clock(), os.clock()
@@ -67,7 +67,7 @@ out.resolution = math.min((c1 - c0) * 1000, 1)
 
 -- perf.test.js's reference (as settings-perf.rs): 500 events to a plain handler doing addon-like work.
 local refFrame = CreateFrame("Frame")
-refFrame:RegisterEvent("POLESTAR_TEST_REFERENCE")
+refFrame:RegisterEvent("HOPHOPQUEST_TEST_REFERENCE")
 local refText = { "Kobold Vermin slain: 3/10", "Gold Dust: 1/5", "Tough Wolf Meat: 4/8", "Plainstrider Beak: 0/7",
 	"Bring the meat to Grull Hawkwind", "Speak with Thrall in Orgrimmar", "Zhevra Hooves: 2/4", "Explore the Crossroads" }
 refFrame:SetScript("OnEvent", function(_, _, i)
@@ -85,7 +85,7 @@ out.reference = math.huge
 local function reference()
 	collectgarbage("collect")
 	local t = P.total()
-	for i = 1, 5000 do stub.fire("POLESTAR_TEST_REFERENCE", i) end
+	for i = 1, 5000 do stub.fire("HOPHOPQUEST_TEST_REFERENCE", i) end
 	out.reference = math.min(out.reference, (P.total() - t) / 10)
 end
 
@@ -209,9 +209,9 @@ out.handover = { onAccent = onAccent > 0, inGap = inGap == onAccent, onNext = on
 O.frame:Hide()
 UI.Welcome.Show("look")
 stub.advance(0.5)
-local page = PolestarWelcome.pages.look.Body
+local page = HopHopQuestWelcome.pages.look.Body
 local looks = {}
-for _, r in ipairs(PolestarWelcome.Skins) do if r:IsShown() then looks[#looks + 1] = r end end
+for _, r in ipairs(HopHopQuestWelcome.Skins) do if r:IsShown() then looks[#looks + 1] = r end end
 local draws, drawn = 0, {}
 local draw = T.DrawSkinCard
 T.DrawSkinCard = function(card, id, ...)
@@ -244,7 +244,7 @@ fn run(alloc: bool) -> Value {
 	if alloc {
 		stubs.push("stub_alloc.lua");
 	}
-	emitted(&RunAddon { stubs, addons: vec![Addon::name("Polestar")], login: true, before: "stub.profile.start()".into(), script: SCRIPT.replace("ROUNDS", &ROUNDS.to_string()), ..Default::default() })
+	emitted(&RunAddon { stubs, addons: vec![Addon::name("HopHopQuest")], login: true, before: "stub.profile.start()".into(), script: SCRIPT.replace("ROUNDS", &ROUNDS.to_string()), ..Default::default() })
 		.remove(0)
 }
 

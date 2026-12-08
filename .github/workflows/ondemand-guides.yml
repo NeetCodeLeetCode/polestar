@@ -5,7 +5,7 @@ name: On-demand guides
 # (.github/actions/public-data), compiles our pack with every compile check (annotations on the
 # guide lines) and plays it from its lines with `playtest --honest` (R1-R4; R5 needs the local
 # knowledge base). Then one job per guide group, and per class when `classes` names some, plays the
-# group's guides to the end in the real addon under Lua 5.1 (`node tools/polestar.js playtest`).
+# group's guides to the end in the real addon under Lua 5.1 (`node tools/hophopquest.js playtest`).
 #
 # The data is close to the release data, not equal to it: no recordings, no private corrections, no
 # web facts, and no Forever TrinityCore extract (the sniffed trainer lists professions.json can take
@@ -204,7 +204,7 @@ jobs:
             for dir in "$side"/guides/forever/*/; do
               f="forever/$(basename "$dir")/"
               log="$logs/honest-$side-$(basename "$dir").log"
-              (cd "$side" && node tools/polestar.js playtest --honest --filter "$f") > "$log" 2>&1 || true
+              (cd "$side" && node tools/hophopquest.js playtest --honest --filter "$f") > "$log" 2>&1 || true
               grep -E '^R[0-9]+ +fail ' "$log" >> "$RUNNER_TEMP/honest-$side.raw" || true
               if ! grep -qE '^playtest --honest (ok|failed):' "$log"; then echo "not played: $f" >> "$RUNNER_TEMP/honest-$side.raw"; fi
               echo "$side $f: $(grep -E '^(playtest|no guide)' "$log" | tail -n 1)"
@@ -315,7 +315,7 @@ jobs:
           norm() { sed -E 's/(\.guide):[0-9]+/\1/g; s/\b(step|line) [0-9]+/\1 N/g' | sort -u; }
           for side in head base; do
             [ -d "$side" ] || continue
-            (cd "$side" && node tools/polestar.js playtest --filter "$FILTER" ${CLASS:+--class "$CLASS"} --group "$ANSWER") > "$logs/playtest-$side.log" 2>&1 || true
+            (cd "$side" && node tools/hophopquest.js playtest --filter "$FILTER" ${CLASS:+--class "$CLASS"} --group "$ANSWER") > "$logs/playtest-$side.log" 2>&1 || true
             grep -E '^(stuck|fail) ' "$logs/playtest-$side.log" | norm > "$RUNNER_TEMP/$side.txt" || true
             if ! grep -qE '^(ok|stuck|fail) ' "$logs/playtest-$side.log"; then
               echo "not played: $(grep -E '^(playtest failed|no guide)' "$logs/playtest-$side.log" | sed -E 's/[0-9]+ errors?/errors/' | tail -n 1)" >> "$RUNNER_TEMP/$side.txt"

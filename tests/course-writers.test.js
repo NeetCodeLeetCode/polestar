@@ -1,6 +1,6 @@
 'use strict';
 // The Course is the one door for the fork's planned moves of the arrow and of the step on screen (docs/COURSE.md,
-// addon/Polestar/Core/Course/Course.lua). This test lists every place of the addon that writes the Engine's `aim` or
+// addon/HopHopQuest/Core/Course/Course.lua). This test lists every place of the addon that writes the Engine's `aim` or
 // `pin` or a copy of it (`st.pin`, `pins[..]`), calls Own.view, or sets the arrow's target with Nav.SetTarget, Nav.Hold or Nav.HoldNothing, by file and
 // function, and compares the list with tests/fixtures/course/writers.json. A write in a new place, or one more write
 // in a place, fails the test. If your change plans a move (a module that picks where the arrow or the step goes),
@@ -16,14 +16,14 @@ const ROOT = path.join(__dirname, '..');
 const ADDON = path.join(ROOT, 'addon');
 const FIXTURE = path.join(__dirname, 'fixtures', 'course', 'writers.json');
 // The addons that hold the arrow's and the guide's code. The data packs, the maps and the arcade hold none.
-const FOLDERS = ['Polestar', 'Polestar_Nav', 'Polestar_FreeMode', 'Polestar_Options'];
+const FOLDERS = ['HopHopQuest', 'HopHopQuest_Nav', 'HopHopQuest_FreeMode', 'HopHopQuest_Options'];
 
 function luaFiles(dir) {
 	const out = [];
 	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
 		const p = path.join(dir, e.name);
 		if (e.isDirectory()) {
-			if (e.name === 'Media' || e.name === 'Nav' && dir.endsWith('Polestar_Nav')) continue;
+			if (e.name === 'Media' || e.name === 'Nav' && dir.endsWith('HopHopQuest_Nav')) continue;
 			out.push(...luaFiles(p));
 		} else if (e.name.endsWith('.lua')) out.push(p);
 	}
@@ -101,7 +101,7 @@ test('the list of writers holds no place that is gone', () => {
 // A second `function Own.<name>` in Engine.lua silently replaces the first one: the later definition wins for every
 // caller, the older callers included. A new helper must have a name of its own.
 test('Engine.lua defines each Own function once', () => {
-	const src = fs.readFileSync(path.join(ADDON, 'Polestar', 'Core', 'Engine.lua'), 'utf8');
+	const src = fs.readFileSync(path.join(ADDON, 'HopHopQuest', 'Core', 'Engine.lua'), 'utf8');
 	const seen = new Map();
 	const twice = [];
 	for (const m of src.matchAll(/^function (Own[.:][A-Za-z0-9_.:]+)\s*\(/gm)) {

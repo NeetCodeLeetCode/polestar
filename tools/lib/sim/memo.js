@@ -18,8 +18,8 @@
 
 const fs = require('node:fs');
 
-const SLOT = Symbol.for('polestar.sim.memo');
-const FILES = Symbol.for('polestar.sim.files');
+const SLOT = Symbol.for('hophopquest.sim.memo');
+const FILES = Symbol.for('hophopquest.sim.files');
 
 function memo(key, make) {
 	const store = globalThis[SLOT];

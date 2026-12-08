@@ -13,7 +13,7 @@
 -- is built until the page first shows; it repaints on its settings only
 -- while shown.
 
-local ns = Polestar
+local ns = HopHopQuest
 local QoL = ns.QoL
 local Buttons = QoL and QoL.Buttons
 local Theme, W = ns.Theme, ns.Widgets
@@ -105,12 +105,12 @@ local function setContent(self, set)
 	local item, live, target = faces.item, Buttons.item, faces.target
 	item.Icon:SetTexture(itemIcon(live and live.itemID, DEMO_ITEM_ICON))
 	item.Count:SetText("3")
-	item.Hotkey:SetText(keyFor("PolestarQuestItemButton", "E"))
+	item.Hotkey:SetText(keyFor("HopHopQuestQuestItemButton", "E"))
 	-- Shown ready, so the glow setting shows.
 	item.psReady = true
 	faces.hearth.Icon:SetTexture(itemIcon(QoL.Client and QoL.Client.HEARTHSTONE, DEMO_HEARTH_ICON))
-	faces.hearth.Hotkey:SetText(keyFor("PolestarHearthButton", "H"))
-	target.Hotkey:SetText(keyFor("PolestarTargetButton", "T"))
+	faces.hearth.Hotkey:SetText(keyFor("HopHopQuestHearthButton", "H"))
+	target.Hotkey:SetText(keyFor("HopHopQuestTargetButton", "T"))
 	for _, b in ipairs(set.list) do
 		local size = Buttons.Size(b.psKind)
 		b:SetSize(size, size)
@@ -214,7 +214,7 @@ local function lineUp(items)
 	end, #labels > 0 and labels or nil
 end
 
--- The travel button (Nav/Prompts.lua's PolestarTravelButton, the
+-- The travel button (Nav/Prompts.lua's HopHopQuestTravelButton, the
 -- Hearthstone's other button), alone: a plain frame in its look (the panel,
 -- the icon, the hairline; never the secure button), holding your
 -- Hearthstone, faint while it is turned off. nil without the prompts.
@@ -483,7 +483,7 @@ local function present(...)
 end
 
 local ICON_CHOICES = {
-	{ value = "logo", label = L["Polestar logo"] },
+	{ value = "logo", label = L["HopHopQuest logo"] },
 	{ value = "accent", label = L["Emblem in the accent"] },
 	{ value = "white", label = L["White emblem"] },
 }
@@ -609,14 +609,14 @@ local SPECS = {
 	-- The floating button and the minimap button: each on/off beside its size.
 	{ page = PAGE, tab = OTHER, section = L["Floating & minimap"], preview = buildLauncherBand, controls = {
 		{ kind = "slider", key = "ui.launcherSize", label = L["Floating button"], min = 16, max = 96, step = 1, format = px, new = NEW, move = "launcher",
-			help = L["The floating button's size. The switch beside it shows it: a small Polestar button you can put anywhere on the screen. Click to hide or show Polestar, right-click for a menu, drag to move it."],
+			help = L["The floating button's size. The switch beside it shows it: a small HopHopQuest button you can put anywhere on the screen. Click to hide or show HopHopQuest, right-click for a menu, drag to move it."],
 			search = "launcher size, floating button size, bigger, smaller, huge, tiny",
 			extras = { Ref("toggle", "ui.launcher", { label = L["Floating button"] }) } },
 		{ kind = "slider", key = "ui.launcherAlpha", label = L["Opacity"], min = 0.1, max = 1, step = 0.05, format = percent, new = NEW,
 			help = L["How solid the floating button is."],
 			search = "launcher opacity, transparency, alpha, fade, faint" },
 		{ kind = "dropdown", key = "ui.launcherIcon", label = L["Icon"], new = NEW,
-			help = L["The floating button's mark: Polestar's logo, or its emblem alone in your accent colour or in white."],
+			help = L["The floating button's mark: HopHopQuest's logo, or its emblem alone in your accent colour or in white."],
 			search = "launcher icon, logo, emblem, colour, white, accent, monochrome", choices = ICON_CHOICES },
 		{ kind = "toggle", key = "ui.launcherBack", label = L["Disc"], new = NEW,
 			help = L["The round plate behind the floating button's icon. Off, the icon stands alone."],
@@ -626,7 +626,7 @@ local SPECS = {
 			search = "minimap button size, bigger, smaller, icon size",
 			extras = { Ref("toggle", "maps.minimapButton", { label = L["Minimap button"] }) } },
 		{ kind = "dropdown", key = "maps.minimapButtonIcon", label = L["Minimap icon"], new = NEW,
-			help = L["The minimap button's mark: Polestar's logo, or its emblem alone in your accent colour or in white."],
+			help = L["The minimap button's mark: HopHopQuest's logo, or its emblem alone in your accent colour or in white."],
 			search = "minimap icon, logo, emblem, colour, white, accent, monochrome", choices = ICON_CHOICES },
 	} },
 }
@@ -718,7 +718,7 @@ if O and O.PresetCards and O.Ref then
 		end)
 	end
 	local PRESETS = {
-		{ value = "polestar", label = L["Polestar"], set = {}, draw = drawSetCard },
+		{ value = "hophopquest", label = L["HopHopQuest"], set = {}, draw = drawSetCard },
 		{ value = "large", label = L["Large"], draw = drawSetCard,
 			help = L["Bigger buttons with bigger names and key bindings."],
 			set = { ["qol.buttonScale"] = 1.3, ["buttons.labelScale"] = 1.2, ["buttons.hotkeyScale"] = 1.2 } },

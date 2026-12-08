@@ -1,4 +1,4 @@
-//! Class quests (addon/Polestar/QoL/ClassQuests.lua + the UI/GuideFrame.lua banner): when one of the character's
+//! Class quests (addon/HopHopQuest/QoL/ClassQuests.lua + the UI/GuideFrame.lua banner): when one of the character's
 //! Class guides opens, the guide window offers it in a tab, once per guide; "Later" asks again at a higher level.
 //!
 //! Section 1: the banner (stub_ui, like tests/riding.rs).
@@ -11,23 +11,23 @@ const UI_FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 const UI_PRE: &str = r#"uistub.install()
 stub.login()
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 local B = GF.parts.banner
 uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
 local opened, resolved = {}, {}
-Polestar.Engine.OpenTab = function(id) opened[#opened + 1] = id; return 2 end
-Polestar.QoL = { ClassQuests = { Resolve = function(id, later) resolved[#resolved + 1] = { id = id, later = later or false } end } }
+HopHopQuest.Engine.OpenTab = function(id) opened[#opened + 1] = id; return 2 end
+HopHopQuest.QoL = { ClassQuests = { Resolve = function(id, later) resolved[#resolved + 1] = { id = id, later = later or false } end } }
 "#;
 
 fn run_ui(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", &UI_FILES)], script: format!("{UI_PRE}{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", &UI_FILES)], script: format!("{UI_PRE}{script}"), ..Default::default() })
 }
 
 #[test]
 fn class_quest_ready_shows_the_offer_the_guide_why_open_in_a_tab_and_later() {
 	let out = run_ui(
 		r#"
-		Polestar.Fire("CLASS_QUEST_READY", { guideId = "forever/class/shaman/call-of-air-horde", title = "Call of Air", why = "The Air Totem." })
+		HopHopQuest.Fire("CLASS_QUEST_READY", { guideId = "forever/class/shaman/call-of-air-horde", title = "Call of Air", why = "The Air Totem." })
 		emit({ shown = B:IsShown(), text = B.Text:GetText(), jump = B.Jump.Label:GetText(), later = B.Later:IsShown() and B.Later.Label:GetText(), close = B.Close:IsShown() })"#,
 	);
 	let out = &out[0];
@@ -42,7 +42,7 @@ fn class_quest_ready_shows_the_offer_the_guide_why_open_in_a_tab_and_later() {
 fn the_banner_shows_the_heads_up_line_between_the_title_and_the_why() {
 	let out = run_ui(
 		r#"
-		Polestar.Fire("CLASS_QUEST_READY", { guideId = "g/storm", title = "Storm", heads = "Long chain: 6 quests across 4 zones", why = "A cloak." })
+		HopHopQuest.Fire("CLASS_QUEST_READY", { guideId = "g/storm", title = "Storm", heads = "Long chain: 6 quests across 4 zones", why = "A cloak." })
 		emit(B.Text:GetText())"#,
 	);
 	assert_eq!(out[0], "Class quest ready: Storm\nLong chain: 6 quests across 4 zones\nA cloak.");
@@ -53,13 +53,13 @@ fn the_banner_opens_the_guide_in_a_tab_or_asks_again_later_or_is_dismissed_for_g
 	let out = run_ui(
 		r#"
 		local n = { guideId = "g/one", title = "One" }
-		Polestar.Fire("CLASS_QUEST_READY", n)
+		HopHopQuest.Fire("CLASS_QUEST_READY", n)
 		B.Jump:Click()
 		emit({ opened = opened, resolved = resolved[1], shown = B:IsShown() })
-		Polestar.Fire("CLASS_QUEST_READY", n)
+		HopHopQuest.Fire("CLASS_QUEST_READY", n)
 		B.Later:Click()
 		emit(resolved[2])
-		Polestar.Fire("CLASS_QUEST_READY", n)
+		HopHopQuest.Fire("CLASS_QUEST_READY", n)
 		B.Close:Click()
 		emit(resolved[3])"#,
 	);
@@ -73,15 +73,15 @@ fn the_banner_opens_the_guide_in_a_tab_or_asks_again_later_or_is_dismissed_for_g
 // ---------------------------------------------------------------------------
 
 fn qol_files() -> Addon {
-	Addon::files("Polestar", &["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml", "QoL/QoL.xml"])
+	Addon::files("HopHopQuest", &["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml", "QoL/QoL.xml"])
 }
 
 // Three Class guides: a Shaman one that is open (no gate), a Shaman one that waits on level 30, and a Rogue one.
 const PRELUDE: &str = r#"
 local q = stub.qol
-local C = Polestar.Compat
-local CQ = Polestar.QoL.ClassQuests
-Polestar.RegisterDefaults("behavior", { offerClassQuests = true })
+local C = HopHopQuest.Compat
+local CQ = HopHopQuest.QoL.ClassQuests
+HopHopQuest.RegisterDefaults("behavior", { offerClassQuests = true })
 local inLog, done = {}, {}
 C.IsOnQuest = function(id) return inLog[id] == true end
 C.IsQuestCompleted = function(id) return done[id] == true end
@@ -94,7 +94,7 @@ local guides = {
 }
 local byId = {}
 for _, g in ipairs(guides) do byId[g.id] = g end
-Polestar.Guides = {
+HopHopQuest.Guides = {
 	List = function() return guides end,
 	Get = function(id) return byId[id] end,
 	GuideMatches = function(g, p) return not g.classes or g.classes[1] == p.class end,
@@ -103,13 +103,13 @@ Polestar.Guides = {
 }
 local gates = { ["c/air"] = { level = 30 } }
 local outgrown = {}
-Polestar.Engine = {
+HopHopQuest.Engine = {
 	StartGate = function(id) return gates[id] end,
 	GetGuideState = function() return "new" end,
 	Outgrown = function(g) return outgrown[g.id] == true end,
 }
 local offers = {}
-Polestar.On("CLASS_QUEST_READY", function(n) offers[#offers + 1] = n end)
+HopHopQuest.On("CLASS_QUEST_READY", function(n) offers[#offers + 1] = n end)
 local function levelUp(n)
 	q.level = n
 	stub.fire("PLAYER_LEVEL_UP", n, 0, 0, 0, 0, 0, 0, 0, 0)
@@ -168,7 +168,7 @@ fn the_gated_guide_is_offered_once_its_gate_opens_nothing_with_the_setting_off()
 		gates["c/air"] = nil
 		levelUp(30)
 		emit(offers[#offers].guideId)
-		Polestar.Set("behavior.offerClassQuests", false)
+		HopHopQuest.Set("behavior.offerClassQuests", false)
 		CQ.Resolve("c/air", true)
 		levelUp(31)
 		emit(#offers)"#,
@@ -292,15 +292,15 @@ fn a_chain_is_offered_one_level_below_its_first_quest_s_level_not_when_the_game_
 // the class card's data (UI/ClassRewards.lua) and a client whose spell icons name the spell.
 const CARD_PRE: &str = r#"uistub.install()
 stub.login()
-local GF = Polestar.UI.GuideFrame
-local CC = Polestar.UI.ClassCard
+local GF = HopHopQuest.UI.GuideFrame
+local CC = HopHopQuest.UI.ClassCard
 GetSpellTexture = function(id) return "Interface\\Icons\\spell-" .. id end
 GetItemIcon = function(id) return "Interface\\Icons\\item-" .. id end
-Polestar.Compat.GetMapName = function(id) return ({ [1457] = "Darnassus", [1450] = "Moonglade" })[id] end
+HopHopQuest.Compat.GetMapName = function(id) return ({ [1457] = "Darnassus", [1450] = "Moonglade" })[id] end
 local function G(t, f) f.t = t; return f end
 local DRUID = { classes = { "DRUID" } }
 uistub.guides["test/darkshore"] = { id = "test/darkshore", pack = "guides", title = "Darkshore", faction = "Alliance", minLevel = 16, maxLevel = 21,
-	category = "Leveling", zone = 1439, zoneName = "Darkshore", author = "Polestar", version = 1, steps = {
+	category = "Leveling", zone = 1439, zoneName = "Darkshore", author = "HopHopQuest", version = 1, steps = {
 	{ title = "Mathrengyl Bearwalker", only = DRUID, goals = {
 		G("accept", { verb = "Accept", subject = "The Great Cat Spirit", subjectKind = "quest", quest = 98393, npc = 4217, npcName = "Mathrengyl Bearwalker", minLevel = 20, map = 1457, x = 35.4, y = 8.4, status = "active" }),
 	} },
@@ -330,7 +330,7 @@ end
 "#;
 
 fn run_card(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", &UI_FILES)], script: format!("{CARD_PRE}{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", &UI_FILES)], script: format!("{CARD_PRE}{script}"), ..Default::default() })
 }
 
 #[test]
@@ -372,7 +372,7 @@ fn report_to_danitha_s_card_is_the_forsaken_paladin_s_summon_warhorse_2898() {
 	let out = run_card(
 		r#"
 		uistub.guides["test/warhorse"] = { id = "test/warhorse", pack = "guides", title = "Paladin Warhorse (Forsaken)", minLevel = 40, maxLevel = 60,
-			category = "Class", zone = 1458, zoneName = "Undercity", author = "Polestar", version = 1, steps = {
+			category = "Class", zone = 1458, zoneName = "Undercity", author = "HopHopQuest", version = 1, steps = {
 			{ title = "Report to Danitha", goals = {
 				G("accept", { verb = "Accept", subject = "Report to Danitha", subjectKind = "quest", quest = 97022, npc = 260093, npcName = "Garen Largo", minLevel = 40, map = 1458, x = 47.12, y = 15.49, status = "active" }),
 			} },
@@ -404,7 +404,7 @@ fn the_class_card_shows_the_quest_s_level_not_a_minimum_of_1_horn_of_xelthos() {
 			local accept = { verb = "Accept", subject = "The Horn of Xelthos", subjectKind = "quest", quest = 78261, object = 410369, objName = "Dead Drop", map = 1421, x = 46.5, y = 73.5, status = "active" }
 			for k, v in pairs(fields) do accept[k] = v end
 			uistub.guides["test/horn"] = { id = "test/horn", pack = "guides", title = "The Horn of Xelthos", minLevel = 23, maxLevel = 26,
-				category = "Class", zone = 1421, zoneName = "Silverpine Forest", author = "Polestar", version = 1, steps = {
+				category = "Class", zone = 1421, zoneName = "Silverpine Forest", author = "HopHopQuest", version = 1, steps = {
 				{ title = "C's dead drop", goals = { G("accept", accept) } },
 				{ title = "Back", goals = { G("turnin", { verb = "Turn in", subject = "The Horn of Xelthos", subjectKind = "quest", quest = 78261, object = 410369, map = 1421, x = 46.5, y = 73.5, status = "pending" }) } },
 			} }
@@ -453,7 +453,7 @@ fn a_druid_only_step_of_an_open_quest_shows_no_card_a_data_limited_druid_quest_d
 	let out = run_card(
 		r#"
 		uistub.guides["test/mulgore"] = { id = "test/mulgore", pack = "guides", title = "Mulgore", faction = "Horde", minLevel = 1, maxLevel = 12,
-			category = "Leveling", zone = 1412, zoneName = "Mulgore", author = "Polestar", version = 1, steps = {
+			category = "Leveling", zone = 1412, zoneName = "Mulgore", author = "HopHopQuest", version = 1, steps = {
 			{ title = "Jahan Hawkwing", only = DRUID, goals = {
 				G("accept", { verb = "Accept", subject = "A Bundle of Hides", subjectKind = "quest", quest = 6361, npc = 3390, npcName = "Jahan Hawkwing", minLevel = 10, map = 1413, x = 44.8, y = 59.1, status = "active" }),
 			} },
@@ -477,7 +477,7 @@ fn a_druid_only_step_of_an_open_quest_shows_no_card_a_data_limited_druid_quest_d
 // or not; the accept is a row like any other.
 const ZEPHRAS: &str = r#"
 uistub.guides["test/zephras"] = { id = "test/zephras", pack = "guides", title = "Zephras Isle", faction = "Alliance", minLevel = 1, maxLevel = 10,
-	category = "Leveling", zone = 1416, zoneName = "Alterac Mountains", author = "Polestar", version = 1, steps = {
+	category = "Leveling", zone = 1416, zoneName = "Alterac Mountains", author = "HopHopQuest", version = 1, steps = {
 	{ title = "Denaaris Stargale", goals = {
 		G("accept", { verb = "Accept", subject = "Child of Nature", subjectKind = "quest", quest = 94912, npc = 270459, npcName = "Alfina Nightgaze", minLevel = 10, only = DRUID, status = "active" }),
 		G("accept", { verb = "Accept", subject = "The Skyborne Portal", subjectKind = "quest", quest = 94947, npc = 270458, npcName = "Denaaris Stargale", status = "pending" }),
@@ -517,7 +517,7 @@ fn the_card_s_tick_box_ticks_the_accept_and_shows_it_ticked_and_why_it_stays_ope
 	let out = run_card(&format!(
 		r#"{ZEPHRAS}
 		local toggled = {{}}
-		Polestar.Engine.ToggleGoal = function(s, g)
+		HopHopQuest.Engine.ToggleGoal = function(s, g)
 			toggled[#toggled + 1] = s .. ":" .. g
 			local goal = uistub.goal(s, g)
 			goal.ticked = not goal.ticked
@@ -549,7 +549,7 @@ fn a_reward_choice_reads_as_one_line_and_the_card_shines_and_chimes_once_per_cha
 		local first = #stub.sounds
 		uistub.setStep(2)
 		uistub.setStep(1)
-		emit({ first = first, again = #stub.sounds, seen = Polestar.CharState().classCardSeen ~= nil })
+		emit({ first = first, again = #stub.sounds, seen = HopHopQuest.CharState().classCardSeen ~= nil })
 		local whirl = { kind = "weapon", show = "item", items = { 6975, 6977, 6976 }, itemNames = { "Whirlwind Axe", "Whirlwind Sword", "Whirlwind Warhammer" }, choice = true }
 		emit({ line = CC.RewardLine(whirl), badge = CC.BadgeText(whirl), icon = CC.Icon(whirl, "WARRIOR") })"#,
 	);
@@ -571,7 +571,7 @@ fn the_card_s_reward_shows_the_game_s_tooltip_of_what_it_names_beside_the_guide_
 		local tips, links = {}, {}
 		GameTooltip.SetSpellByID = function(self, id) tips[#tips + 1] = "spell:" .. id end
 		GameTooltip.SetHyperlink = function(self, l) tips[#tips + 1] = l end
-		Polestar.Compat.SpellLink = function(id) return "spell-link-" .. id end
+		HopHopQuest.Compat.SpellLink = function(id) return "spell-link-" .. id end
 		ChatEdit_InsertLink = function(l) links[#links + 1] = l end
 		uistub.setGuide("test/darkshore", 1)
 		local f = CC.frame
@@ -591,7 +591,7 @@ fn the_card_s_reward_shows_the_game_s_tooltip_of_what_it_names_beside_the_guide_
 		stub.RunScript(f.RingHit, "OnClick", "LeftButton")
 		r.tips, r.links = { unpack(tips) }, { unpack(links) }
 		-- The hover area is the line's words, never wider than its column.
-		r.learnW = { f.LearnHit:GetWidth(), Polestar.Widgets.TextWidth(f.Learn), f.Learn:GetWidth() }
+		r.learnW = { f.LearnHit:GetWidth(), HopHopQuest.Widgets.TextWidth(f.Learn), f.Learn:GetWidth() }
 		-- The window keeps its hover look while the reward is under the cursor.
 		local hovers = 0
 		local hoverIn = GF.HoverIn
@@ -647,7 +647,7 @@ fn an_item_reward_shows_the_item_s_tooltip_and_a_modified_click_is_the_bag_s_and
 		local tips, clicks = {}, {}
 		GameTooltip.SetSpellByID = function(self, id) tips[#tips + 1] = "spell:" .. id end
 		GameTooltip.SetHyperlink = function(self, l) tips[#tips + 1] = l end
-		Polestar.Widgets.ItemClick = function(id) clicks[#clicks + 1] = id; return true end
+		HopHopQuest.Widgets.ItemClick = function(id) clicks[#clicks + 1] = id; return true end
 		uistub.setGuide("test/darkshore", 1)
 		local f = CC.frame
 		f.psReward = { kind = "weapon", show = "item", items = { 6975, 6977, 6976 }, choice = true }
@@ -683,7 +683,7 @@ fn the_reward_tooltip_is_of_the_spell_or_item_the_line_names() {
 // Glyphic Memorandum from Sten Stoutarm, A New Threat from Balir Frosthammer next to him, the memorandum
 // to Marryk Nurribit inside Anvilmar. `later` moves the hand-in to the next step.
 const ANVILMAR: &str = r#"
-Polestar.Compat.GetMapName = function(id) return ({ [1426] = "Dun Morogh" })[id] end
+HopHopQuest.Compat.GetMapName = function(id) return ({ [1426] = "Dun Morogh" })[id] end
 local MAGE = { classes = { "MAGE" } }
 local function anvilmar(later)
 	local memo = G("turnin", { verb = "Turn in", subject = "Glyphic Memorandum", subjectKind = "quest", quest = 3114, npc = 944, npcName = "Marryk Nurribit", only = MAGE, map = 1426, status = "active" })
@@ -693,7 +693,7 @@ local function anvilmar(later)
 	}
 	if not later then first[3] = memo end
 	uistub.guides["test/dunmorogh"] = { id = "test/dunmorogh", pack = "guides", title = "Dun Morogh", faction = "Alliance", minLevel = 1, maxLevel = 10,
-		category = "Leveling", zone = 1426, zoneName = "Dun Morogh", author = "Polestar", version = 1, steps = {
+		category = "Leveling", zone = 1426, zoneName = "Dun Morogh", author = "HopHopQuest", version = 1, steps = {
 		{ title = "Anvilmar", goals = first },
 		{ title = "The troggs", goals = { G("kill", { verb = "Kill", subject = "Rockjaw Trogg", subjectKind = "npc", npc = 707, status = "active" }), later and memo or nil } },
 	} }
@@ -782,21 +782,21 @@ fn a_hand_in_in_a_later_step_reads_later_in_this_guide() {
 // takes the Voidwalker chain at its third step. The heads-up card's place and style (ui-headsup-card.rs) too.
 pub(crate) const TOAST_PRE: &str = r#"uistub.install()
 stub.login()
-local GF = Polestar.UI.GuideFrame
-local CT = Polestar.UI.ClassToast
+local GF = HopHopQuest.UI.GuideFrame
+local CT = HopHopQuest.UI.ClassToast
 GetSpellTexture = function(id) return "Interface\\Icons\\spell-" .. id end
-Polestar.Compat.GetMapName = function(id) return ({ [1411] = "Durotar", [1454] = "Orgrimmar", [1457] = "Darnassus", [1420] = "Tirisfal Glades" })[id] end
+HopHopQuest.Compat.GetMapName = function(id) return ({ [1411] = "Durotar", [1454] = "Orgrimmar", [1457] = "Darnassus", [1420] = "Tirisfal Glades" })[id] end
 -- What the character already has, and the quests it has done or holds.
 KNOWN, OWNED, DONE, INLOG = {}, {}, {}, {}
 IsPlayerSpell = function(id) return KNOWN[id] == true end
 GetItemCount = function(id) return OWNED[id] or 0 end
-Polestar.Compat.IsQuestCompleted = function(q) return DONE[q] == true end
-Polestar.Compat.IsOnQuest = function(q) return INLOG[q] == true end
+HopHopQuest.Compat.IsQuestCompleted = function(q) return DONE[q] == true end
+HopHopQuest.Compat.IsOnQuest = function(q) return INLOG[q] == true end
 local function G(t, f) f.t = t; return f end
 local function q(t, id, title, npc, status) return G(t, { verb = t == "accept" and "Accept" or "Turn in", subject = title, subjectKind = "quest", quest = id, npcName = npc, status = status or "pending" }) end
 local function add(g) uistub.guides[g.id] = g; table.insert(uistub.order, g.id) end
 add({ id = "test/class/warlock", pack = "guides", title = "Warlock demons", category = "Class", classes = { "WARLOCK" }, minLevel = 1, maxLevel = 30,
-	zone = 1411, zoneName = "Durotar", author = "Polestar", version = 1, steps = {
+	zone = 1411, zoneName = "Durotar", author = "HopHopQuest", version = 1, steps = {
 	{ title = "Ruzan", goals = { q("accept", 1485, "Vile Familiars", "Ruzan", "active") } },
 	{ title = "Vile Familiars", goals = { q("turnin", 1485, "Vile Familiars", "Ruzan") } },
 	{ title = "Ophek", goals = { q("accept", 1506, "Gan'rul's Summons", "Ophek") } },
@@ -805,12 +805,12 @@ add({ id = "test/class/warlock", pack = "guides", title = "Warlock demons", cate
 	{ title = "Blind Cazul", goals = { q("turnin", 1507, "Devourer of Souls", "Blind Cazul") } },
 } })
 add({ id = "test/class/cat-form", pack = "guides", title = "Cat Form", category = "Class", classes = { "DRUID" }, minLevel = 20, maxLevel = 22,
-	zone = 1457, zoneName = "Darnassus", author = "Polestar", version = 1, steps = {
+	zone = 1457, zoneName = "Darnassus", author = "HopHopQuest", version = 1, steps = {
 	{ title = "Mathrengyl Bearwalker", goals = { q("accept", 98393, "The Great Cat Spirit", "Mathrengyl Bearwalker", "active") } },
 	{ title = "To Darnassus", goals = { q("turnin", 98397, "To Darnassus", "Mathrengyl Bearwalker") } },
 } })
 add({ id = "test/durotar", pack = "guides", title = "Durotar", faction = "Horde", category = "Leveling", minLevel = 1, maxLevel = 12,
-	zone = 1411, zoneName = "Durotar", author = "Polestar", version = 1, steps = {
+	zone = 1411, zoneName = "Durotar", author = "HopHopQuest", version = 1, steps = {
 	{ title = "Thunder Ridge", goals = { G("kill", { verb = "Kill", subject = "Thunder Lizard", subjectKind = "npc", npc = 3130, status = "active" }) } },
 	{ title = "Razor Hill", goals = { G("note", { text = "Step 2", status = "pending" }) } },
 	{ title = "Orgrimmar", only = { classes = { "WARLOCK" } }, goals = { q("accept", 1506, "Gan'rul's Summons", "Ophek") } },
@@ -826,7 +826,7 @@ local function who(class, race, faction, level) uistub.player.class, uistub.play
 "#;
 
 fn run_toast(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", &UI_FILES)], script: format!("{TOAST_PRE}{script}"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", &UI_FILES)], script: format!("{TOAST_PRE}{script}"), ..Default::default() })
 }
 
 #[test]
@@ -841,7 +841,7 @@ fn a_druid_reaching_20_gets_the_cat_form_heads_up_once_a_warrior_does_not() {
 		stub.fire("PLAYER_LEVEL_UP", 20)
 		emit({ again = CT.frame:IsShown(), sounds = #stub.sounds })
 		uistub.player.class, uistub.player.race, uistub.player.level = "WARRIOR", "Human", 19
-		Polestar.CharState().classToastSeen = nil
+		HopHopQuest.CharState().classToastSeen = nil
 		CT.Hide()
 		stub.fire("PLAYER_LEVEL_UP", 20)
 		emit(toast())"#,
@@ -871,13 +871,13 @@ fn a_reward_item_the_client_has_not_cached_is_asked_for_and_the_card_names_it_wh
 		C_Item = C_Item or {}
 		C_Item.GetItemNameByID = function(id) return names[id] end
 		-- What the client is asked for (Compat.RequestItem: C_Item.RequestLoadItemDataByID in the game).
-		Polestar.Compat.RequestItem = function(id) asked[#asked + 1] = id return names[id] ~= nil end
+		HopHopQuest.Compat.RequestItem = function(id) asked[#asked + 1] = id return names[id] ~= nil end
 		GetItemInfo = function(id) return names[id] end
 		who("WARLOCK", "Orc", "Horde", 10)
 		uistub.openTabs({ { "test/durotar", 1 } }, 1)
 		local m = CT.Model(1506)
 		m.reward = { kind = "weapon", show = "item", items = { 20083, 19991 }, choice = true }
-		m.title = string.format("%s ready", Polestar.UI.ClassCard.RewardName(m.reward))
+		m.title = string.format("%s ready", HopHopQuest.UI.ClassCard.RewardName(m.reward))
 		CT.ShowCard(m)
 		local before = CT.frame.Title:GetText()
 		names[20083], names[19991] = "Hunting Spear", "Devilsaur Eye"
@@ -897,15 +897,15 @@ fn open_in_a_new_tab_lands_each_chain_on_its_own_section_of_the_class_guide() {
 		r#"
 		uistub.player.class, uistub.player.race, uistub.player.faction, uistub.player.level = "WARLOCK", "Orc", "Horde", 10
 		uistub.openTabs({ { "test/durotar", 1 } }, 1)
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		CT.Show(1506)
 		emit(toast())
 		CT.Open()
 		local tabs, active = E.GetTabs()
 		emit({ tabs = #tabs, guide = E.GetGuide().id, step = E.GetStepIndex(), toast = CT.frame:IsShown(),
-			back = Polestar.CharState().classReturn and Polestar.CharState().classReturn["test/class/warlock"] })
+			back = HopHopQuest.CharState().classReturn and HopHopQuest.CharState().classReturn["test/class/warlock"] })
 		-- The card on the landing step folds the accept in: no row of its own repeats the quest.
-		local CC = Polestar.UI.ClassCard
+		local CC = HopHopQuest.UI.ClassCard
 		emit({ card = CC.frame:IsShown(), accept = CC.frame.Accept:IsShown() and CC.frame.Accept.Text:GetText() or false,
 			row = uistub.findText(GF.parts.card, "Accept \226\128\156|c") ~= nil })
 		for _, quest in ipairs({ 1485, 1507 }) do
@@ -944,7 +944,7 @@ fn a_finished_class_guide_offers_to_close_its_tab_and_go_back_to_the_leveling_ta
 		r#"
 		uistub.player.class, uistub.player.race, uistub.player.faction, uistub.player.level = "WARLOCK", "Orc", "Horde", 10
 		uistub.openTabs({ { "test/durotar", 2 } }, 1)
-		local E = Polestar.Engine
+		local E = HopHopQuest.Engine
 		CT.Show(1506)
 		CT.Open()
 		uistub.complete()
@@ -1008,7 +1008,7 @@ fn no_heads_up_for_a_reward_already_known_or_owned_or_a_chain_already_taken() {
 		OWNED[6977] = 1
 		local whirl = false
 		for _, q in ipairs(CT.Candidates(30, "any")) do
-			local r = Polestar.ClassRewards.rewards[Polestar.ClassRewards.quests[q][3]]
+			local r = HopHopQuest.ClassRewards.rewards[HopHopQuest.ClassRewards.quests[q][3]]
 			if r.items and r.items[1] == 6975 then whirl = true end
 		end
 		emit({ whirlwind = whirl, known = CT.RewardKnown({ items = { 6975, 6977, 6976 } }) })
@@ -1032,7 +1032,7 @@ fn issue_3020_a_reward_spell_known_under_another_id_counts_by_its_name() {
 	let out = run_toast(
 		r#"
 		local book = {}
-		Polestar.Compat.KnowsSpellNamed = function(name) return book[name] == true end
+		HopHopQuest.Compat.KnowsSpellNamed = function(name) return book[name] == true end
 		local tame = { kind = "pet", spell = 1515, spellName = "Tame Beast" }
 		local r = { CT.RewardKnown(tame) }
 		book["Tame Beast"] = true
@@ -1050,7 +1050,7 @@ fn login_tells_only_of_chains_opened_in_the_last_two_levels_and_never_of_level_1
 		local seen = {}
 		for _, lvl in ipairs({ 20, 22, 23 }) do
 			who("DRUID", "NightElf", "Alliance", lvl)
-			Polestar.CharState().classToastSeen = nil
+			HopHopQuest.CharState().classToastSeen = nil
 			local list = CT.Candidates(lvl, "login")
 			local has = false
 			for _, q in ipairs(list) do if q == 98393 then has = true end end
@@ -1059,7 +1059,7 @@ fn login_tells_only_of_chains_opened_in_the_last_two_levels_and_never_of_level_1
 		-- The Undead Warlock of the report: level 7 after login. The Imp (level 1) is learned at
 		-- the start; nothing else has opened.
 		who("WARLOCK", "Scourge", "Horde", 7)
-		Polestar.CharState().classToastSeen = nil
+		HopHopQuest.CharState().classToastSeen = nil
 		emit({ cat = seen, warlock7 = #CT.Candidates(7, "login"), any = #CT.Candidates(7, "any") })"#,
 	);
 	assert_eq!(out[0], json!({ "cat": [true, true, false], "warlock7": 0, "any": 0 }));
@@ -1101,7 +1101,7 @@ fn show_me_carries_the_giver_s_codex_height_so_a_giver_in_a_stacked_town_is_soug
 		stub.fire("PLAYER_LEVEL_UP", 10)
 		local m = CT.current
 		local spawns = { { map = m.map, x = m.x + 20, y = m.y, z = 99 }, { map = m.map, x = m.x + 0.5, y = m.y, z = -61.4 } }
-		Polestar.Codex = {
+		HopHopQuest.Codex = {
 			IsLoaded = function() return true end,
 			Quest = function(q) return q == m.quest and { start = { npc = { 7 } } } or nil end,
 			Npc = function(id) return id == 7 and { id = 7, spawns = spawns } or nil end,
@@ -1135,7 +1135,7 @@ fn the_class_card_title_starts_below_the_reward_badge() {
 	assert!(r["titleTop"].as_f64().unwrap() >= r["badgeBottom"].as_f64().unwrap() + 4.0, "{r}");
 }
 
-// The shipped pack (Polestar_Guides): The Eye of Bhossca's first accept carries its compiled quest level, so the
+// The shipped pack (HopHopQuest_Guides): The Eye of Bhossca's first accept carries its compiled quest level, so the
 // heads-up reads 35 from the pack itself, with no quest database or client answer needed, and a Rogue past the horn
 // job is offered it at 34, not at 30-33.
 #[test]
@@ -1150,20 +1150,20 @@ w.moveTo(1421, 47, 70)
 w.complete({ 78261, 78270, 78307 })
 "#
 		.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "QoL/QoL.xml"]), Addon::name("Polestar_Guides")],
-		saved: vec![("Polestar".into(), "PolestarCharDB = { schema = 1 }".into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "QoL/QoL.xml"]), Addon::name("HopHopQuest_Guides")],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestCharDB = { schema = 1 }".into())],
 		login: true,
 		script: r#"
-local G, CQ = Polestar.Guides, Polestar.QoL.ClassQuests
+local G, CQ = HopHopQuest.Guides, HopHopQuest.QoL.ClassQuests
 local id = "forever/class/rogue/the-eye-of-bhossca"
 -- An optional chain since #3925 (an item off the worth-it list) is never offered; the compiled quest level is what
 -- this test reads, so it lists the chain as alerted.
-Polestar.ClassQuestList.OptionalGuide = function() return false end
+HopHopQuest.ClassQuestList.OptionalGuide = function() return false end
 local function ready()
 	for _, g in ipairs(CQ.Ready()) do if g.id == id then return true end end
 	return false
 end
-local r = { first = CQ.Heads(G.Get(id), Polestar.Compat.GetPlayerInfo()).firstLevel }
+local r = { first = CQ.Heads(G.Get(id), HopHopQuest.Compat.GetPlayerInfo()).firstLevel }
 -- Each level reached as in game (PLAYER_LEVEL_UP): the engine reads the player's level then, not on every call.
 for _, n in ipairs({ 30, 33, 34 }) do stub.world.setLevel(n); stub.advance(2); r["at" .. n] = ready() end
 emit(r)"#
@@ -1199,13 +1199,13 @@ w.race, w.raceName, w.raceID, w.class, w.className, w.classID, w.faction, w.leve
 w.moveTo(1431, 50, 50)
 "#
 		.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "QoL/QoL.xml"]), Addon::name("Polestar_Guides"), Addon::name("Polestar_Guides_Alliance")],
-		saved: vec![("Polestar".into(), "PolestarCharDB = { schema = 1 }".into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "QoL/QoL.xml"]), Addon::name("HopHopQuest_Guides"), Addon::name("HopHopQuest_Guides_Alliance")],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestCharDB = { schema = 1 }".into())],
 		login: true,
 		script: r#"
-local G, E, CQ = Polestar.Guides, Polestar.Engine, Polestar.QoL.ClassQuests
+local G, E, CQ = HopHopQuest.Guides, HopHopQuest.Engine, HopHopQuest.QoL.ClassQuests
 local robe = "forever/class/mage/manaweave-robe"
-Polestar.ClassQuestList.OptionalGuide = function() return false end
+HopHopQuest.ClassQuestList.OptionalGuide = function() return false end
 local function ready(id)
 	for _, g in ipairs(CQ.Ready()) do if g.id == id then return true end end
 	return false

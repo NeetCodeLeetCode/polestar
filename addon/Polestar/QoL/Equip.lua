@@ -1,6 +1,6 @@
 -- Quest rewards worth wearing: what a turn-in gives (the reward picked, by
 -- hand, by auto-pick or by quest automation, and the items every turn-in
--- gives) is put on once it reaches the bags, when Polestar.Gear calls it an
+-- gives) is put on once it reaches the bags, when HopHopQuest.Gear calls it an
 -- upgrade (qol.rewardEquip, default off; Shift at the turn-in skips). Never in
 -- combat: wearing waits for combat to end. Only a new copy of what that
 -- turn-in gave counts (the bag count must rise within WAIT seconds). Rewards

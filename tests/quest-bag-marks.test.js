@@ -13,9 +13,9 @@ test('obsolete quest item marks require every known quest to be turned in and no
 				IsQuestFlaggedCompleted = function(id) return state.done[id] == true end,
 				IsRepeatableQuest = function(id) return state.repeatable[id] == true end,
 			}`,
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua'] }],
 		script: `
-		local Q, q = Polestar.QuestDB, state
+		local Q, q = HopHopQuest.QuestDB, state
 		dofile(${JSON.stringify(fixture.replace(/\\/g, '/'))})
 		local fields = {}
 		for i = 1, 20 do fields[i] = "" end
@@ -25,7 +25,7 @@ test('obsolete quest item marks require every known quest to be turned in and no
 		Q.IsRunning = function() return true end
 		Q.ObjectivesForItem = function() return nil end
 		Q.IsItemNeededAhead = function() return false end
-		Polestar.QoL = { Client = { CLASS_QUEST = 12, ItemClass = function(id) return q.items[id] end }, Kept = function() return nil end }
+		HopHopQuest.QoL = { Client = { CLASS_QUEST = 12, ItemClass = function(id) return q.items[id] end }, Kept = function() return nil end }
 		for _, id in ipairs({ 750, 1972, 772, 901, 999 }) do q.items[id] = 12 end
 		-- The index is built over the next frames (Q.ITEM_SLICE quests each).
 		Q.ItemQuests(750)
@@ -51,10 +51,10 @@ test('obsolete quest item marks require every known quest to be turned in and no
 		Q.ObjectivesForItem = function(id) if id == 772 then return {} end end
 		emit(Q.IsObsoleteQuestItem(772))
 		Q.ObjectivesForItem = needed
-		local kept = Polestar.QoL.Kept
-		Polestar.QoL.Kept = function(id) if id == 772 then return 1 end end
+		local kept = HopHopQuest.QoL.Kept
+		HopHopQuest.QoL.Kept = function(id) if id == 772 then return 1 end end
 		emit(Q.IsObsoleteQuestItem(772))
-		Polestar.QoL.Kept = kept
+		HopHopQuest.QoL.Kept = kept
 		emit(Q.IsObsoleteQuestItem(999))
 		C_QuestLog.IsRepeatableQuest = nil
 		emit(Q.IsObsoleteQuestItem(750))
@@ -69,7 +69,7 @@ test('obsolete quest item marks require every known quest to be turned in and no
 		frame.UpdateItems = function() end
 		frame.EnumerateValidItems = function() return ipairs({ button }) end
 		ContainerFrameContainer = { ContainerFrames = { frame } }
-		Polestar.SafeCall = function(fn, ...) return fn(...) end
+		HopHopQuest.SafeCall = function(fn, ...) return fn(...) end
 		Q.RedrawBagMarks()
 		local border = button:GetRegions()
 		emit(border and border:IsShown() or false)
@@ -77,16 +77,16 @@ test('obsolete quest item marks require every known quest to be turned in and no
 		Q.RedrawBagMarks()
 		emit(border:IsShown())
 		local hook, lines = nil, {}
-		Polestar.Hooks = {
+		HopHopQuest.Hooks = {
 			ItemLines = function(_, fn) hook = fn end,
 			AddLine = function(_, line) lines[#lines + 1] = line end,
 		}
-		Polestar.Set("qol.questTooltips", false)
+		HopHopQuest.Set("qol.questTooltips", false)
 		Q.RedrawBagMarks()
 		hook({}, nil, 750)
 		hook({}, nil, 999)
 		emit(lines)
-		Polestar.Set("qol.questBagMarks", false)
+		HopHopQuest.Set("qol.questBagMarks", false)
 		Q.RedrawBagMarks()
 		emit(hook == nil)
 	` }).emitted;
@@ -102,15 +102,15 @@ test('obsolete quest item marks require every known quest to be turned in and no
 test('the item-to-quests index is built a slice of quests a frame and the bags repaint once it is in', () => {
 	const fixture = path.join(__dirname, 'fixtures', 'questdb', 'expected', 'Quests.lua');
 	const out = runAddon({
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/LuaChunks.lua', 'Core/BagSlots.lua', 'Quests/QuestDB.lua', 'Quests/BagMarks.lua'] }],
 		script: `
-		local Q = Polestar.QuestDB
+		local Q = HopHopQuest.QuestDB
 		dofile(${JSON.stringify(fixture.replace(/\\/g, '/'))})
 		Q.SetMeta({})
 		local n = #Q.QuestIds()
 		Q.ITEM_SLICE = 1
 		local redraws = 0
-		Polestar.On("QUESTDB_ITEM_QUESTS", function() redraws = redraws + 1 end)
+		HopHopQuest.On("QUESTDB_ITEM_QUESTS", function() redraws = redraws + 1 end)
 		local first = Q.ItemQuests(772)
 		local frames = 0
 		while Q.ItemQuests(772) == nil and frames < n + 5 do stub.advance(0.05); frames = frames + 1 end

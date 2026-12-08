@@ -1,4 +1,4 @@
-//! A full quest log: a level-10 Human partway through the Elwynn Forest guide Polestar loads for it, standing in
+//! A full quest log: a level-10 Human partway through the Elwynn Forest guide HopHopQuest loads for it, standing in
 //! Goldshire with 25 quests: the guide's quests still being worked, the guide's quests ready to hand in, and
 //! finished quests the guide never names. Talking to the NPCs who end both kinds, with the default settings,
 //! auto turn-in hands in the guide's quests and never another one (#2918); nothing goes to chat; a burst of
@@ -7,15 +7,15 @@
 use crate::common::{play, release_or_skip, Play};
 use serde_json::Value;
 
-/// A character Polestar knows (its saved variables exist, Install was had), with every setting at its default.
-pub const KNOWN: &str = "PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1 }\nPolestarCharDB = { schema = 1 }";
+/// A character HopHopQuest knows (its saved variables exist, Install was had), with every setting at its default.
+pub const KNOWN: &str = "HopHopQuestDB = { schema = 1, settings = {}, welcomeSeen = 1 }\nHopHopQuestCharDB = { schema = 1 }";
 
 /// The quest stubs and the place: Goldshire, level 10, before login.
 pub fn goldshire(script: &str) -> Play {
 	Play {
 		stubs: vec!["stub_scenes_quests.lua"],
 		before: "ScenesQ.goldshire()\nScene.atLogin = Scene.snap()".into(),
-		saved: vec![("Polestar".into(), KNOWN.into())],
+		saved: vec![("HopHopQuest".into(), KNOWN.into())],
 		script: script.into(),
 		..Default::default()
 	}

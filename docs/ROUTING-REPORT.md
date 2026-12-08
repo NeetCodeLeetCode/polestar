@@ -1,12 +1,12 @@
 # Routing report
 
-The routing report explains why the arrow and the guide chose what they did. The guide menu row Copy routing report and `/polestar routing` open it in the copy window. Clear routing report and `/polestar routing clear` forget its history. Both ask first in the shared dialog (`RoutingReport.AskClear`). Only Clear in the dialog forgets anything.
+The routing report explains why the arrow and the guide chose what they did. The guide menu row Copy routing report and `/hophopquest routing` open it in the copy window. Clear routing report and `/hophopquest routing clear` forget its history. Both ask first in the shared dialog (`RoutingReport.AskClear`). Only Clear in the dialog forgets anything.
 
 Every new routing feature must show its state in the report. Follow the steps below.
 
 ## Add a report line
 
-1. Create a new file `addon/Polestar/UI/RoutingReport<Name>.lua`. Add it to `UI/UI.xml` after `RoutingReport.lua`.
+1. Create a new file `addon/HopHopQuest/UI/RoutingReport<Name>.lua`. Add it to `UI/UI.xml` after `RoutingReport.lua`.
 2. Register a section with `UI.RoutingReport.AddSection(name, fn, place)`.
    - `fn(add)` calls `add(line)` for each line.
    - `place` is `"before"` for the arrow and the guide, or `"after"` for everything else. Lines with `"after"` print above the routing settings.
@@ -23,7 +23,7 @@ If your section keeps a history, call `UI.RoutingReport.AddClearer(name, fn)` in
 
 ## Switches
 
-The report, its menu row and `/polestar routing` share the fork switch `routingReport` (docs/FORK-FLAGS.md). Clear routing report shares it. A new report line needs no switch of its own: it prints only while the report is on. A new command or menu row of your own needs its own switch.
+The report, its menu row and `/hophopquest routing` share the fork switch `routingReport` (docs/FORK-FLAGS.md). Clear routing report shares it. A new report line needs no switch of its own: it prints only while the report is on. A new command or menu row of your own needs its own switch.
 
 ## Logs that exist
 

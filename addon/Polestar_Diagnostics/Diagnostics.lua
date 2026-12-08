@@ -1,4 +1,4 @@
--- Polestar Diagnostics: records a play session to find what causes hitches, the frames of 50 ms or more. A
+-- HopHopQuest Diagnostics: records a play session to find what causes hitches, the frames of 50 ms or more. A
 -- maintainer's tool, kept out of the release zip; `forge diag report` turns what it saved into the report
 -- (addon/README.md).
 --
@@ -6,7 +6,7 @@
 -- back (collectgarbage("count") against the frame before), and the slowest frame of the minute. The game events
 -- fired since the frame before are kept in a small buffer, overwritten each frame. A hitch saves what the
 -- profiler measured for that frame (C_AddOnProfiler, LastTime): the whole client, every addon together,
--- Polestar's addons summed, this one, and the busiest addons by name; with the heap given back, the events,
+-- HopHopQuest's addons summed, this one, and the busiest addons by name; with the heap given back, the events,
 -- and what the player was doing (a loading screen, a zone change, a fight, a flight). Once a minute a row:
 -- frames, the slowest, hitches, the heap, the addons busiest over the last 60 frames. Every addon's memory
 -- (UpdateAddOnMemoryUsage, which walks the heap) a minute in, every ten minutes out of combat and at logout,
@@ -20,14 +20,14 @@
 -- /psdiag (not with the gamepad interface): how the session goes. /psdiag mark <text>: a note in the session.
 -- /psdiag clear: forget the saved sessions (this one goes on).
 --
--- PolestarDiagnosticsDB = { sessions = { session, ... } }, a session:
---   v = 1, start = time(), stop = time() at logout, client = "1.60.1 (71139)", polestar = version
+-- HopHopQuestDiagnosticsDB = { sessions = { session, ... } }, a session:
+--   v = 1, start = time(), stop = time() at logout, client = "1.60.1 (71139)", hophopquest = version
 --   hitchMs = 50, bounds = { 17, 25, 34, 50, 100, 250, 500, 1000 }, profiler = C_AddOnProfiler on
 --   frames, seconds (the frames' time), hist = { count under bounds[1], ..., count from bounds[#bounds] },
 --   allocKB, freedKB, peakKB (the Lua heap), own (ms of this addon's frame work), dropped (hitches past the
 --   kept 1000, the lightest let go)
 --   hitches = { { t = s into the session, ms, kb = heap, gc = KB given back that frame, app, all, ps, own
---     (profiler ms: the client, every addon, Polestar's, this one's), top = { [addon] = ms }, ev = { [event]
+--     (profiler ms: the client, every addon, HopHopQuest's, this one's), top = { [addon] = ms }, ev = { [event]
 --     = count }, evMore, load, zone, combat, fly (true when so), map = uiMapID }, ... }
 --   minutes = { { t, f = frames, max = ms, h = hitches, kb, a = KB allocated, fr = KB given back, map,
 --     combat, fly, top = { [addon] = ms a frame over the last 60 } }, ... }
@@ -62,7 +62,7 @@ local clock = 0 -- its seconds so far (the frames' time)
 local lastKB
 local row -- this minute's row
 local nextMemory = MEMORY_FIRST
-local polestar = {} -- Polestar's loaded addons but this one, for its share of a frame
+local hophopquest = {} -- HopHopQuest's loaded addons but this one, for its share of a frame
 local overAtStart = {} -- addon -> { [50] = count, ... } when the session started
 local loggedIn, loading, combat, flying = false, false, false, false
 local zone
@@ -133,11 +133,11 @@ local function addonVersion(name)
 	return get and get(name, "Version") or nil
 end
 
--- An addon loaded: listed in the session, Polestar's counted in its share, its frame counts taken.
+-- An addon loaded: listed in the session, HopHopQuest's counted in its share, its frame counts taken.
 local function noteAddon(name)
 	if session.addons[name] then return end
 	session.addons[name] = { version = addonVersion(name) }
-	if name ~= ADDON and name:find("^Polestar") then polestar[#polestar + 1] = name end
+	if name ~= ADDON and name:find("^HopHopQuest") then hophopquest[#hophopquest + 1] = name end
 	if profiler then
 		local at = {}
 		for ms, metric in pairs(OVER) do at[ms] = P.GetAddOnMetric(name, metric) end
@@ -157,9 +157,9 @@ end
 -- Every addon's memory: walks the heap, so a minute in, then every ten minutes while out of a fight, and at
 -- logout; what it cost is a mark.
 local function readMemory()
-	-- Polestar's one door to the count (Core/Compat.lua, Compat.AddonMemory): it leaves out Blizzard's secure addons, which the
-	-- client refuses (an error here is reported as this addon's taint). Without Polestar loaded there is no count.
-	local memory = Polestar and Polestar.Compat and Polestar.Compat.AddonMemory
+	-- HopHopQuest's one door to the count (Core/Compat.lua, Compat.AddonMemory): it leaves out Blizzard's secure addons, which the
+	-- client refuses (an error here is reported as this addon's taint). Without HopHopQuest loaded there is no count.
+	local memory = HopHopQuest and HopHopQuest.Compat and HopHopQuest.Compat.AddonMemory
 	if not memory then return end
 	local t0 = profileStop()
 	if not memory.Update() then return end
@@ -187,7 +187,7 @@ local function hitch(ms, gave, kb)
 		e.all = round(P.GetOverallMetric(LAST), 0.01)
 		e.own = round(P.GetAddOnMetric(ADDON, LAST), 0.01)
 		local ps = 0
-		for i = 1, #polestar do ps = ps + P.GetAddOnMetric(polestar[i], LAST) end
+		for i = 1, #hophopquest do ps = ps + P.GetAddOnMetric(hophopquest[i], LAST) end
 		e.ps = round(ps, 0.01)
 		e.top = busiest(LAST, 8, 0.5)
 	end
@@ -252,15 +252,15 @@ local function onUpdate(_, elapsed)
 end
 
 local function start()
-	PolestarDiagnosticsDB = type(PolestarDiagnosticsDB) == "table" and PolestarDiagnosticsDB or {}
-	local db = PolestarDiagnosticsDB
+	HopHopQuestDiagnosticsDB = type(HopHopQuestDiagnosticsDB) == "table" and HopHopQuestDiagnosticsDB or {}
+	local db = HopHopQuestDiagnosticsDB
 	db.sessions = type(db.sessions) == "table" and db.sessions or {}
 	local version, build = GetBuildInfo()
 	profiler = P ~= nil and P.IsEnabled ~= nil and P.IsEnabled() and true or false
 	local hist = {}
 	for i = 1, #BOUNDS + 1 do hist[i] = 0 end
 	session = {
-		v = FORMAT, start = time(), client = tostring(version) .. " (" .. tostring(build) .. ")", polestar = addonVersion("Polestar"),
+		v = FORMAT, start = time(), client = tostring(version) .. " (" .. tostring(build) .. ")", hophopquest = addonVersion("HopHopQuest"),
 		hitchMs = HITCH_MS, bounds = BOUNDS, profiler = profiler, frames = 0, seconds = 0, hist = hist,
 		allocKB = 0, freedKB = 0, peakKB = 0, own = 0, dropped = 0,
 		hitches = {}, minutes = {}, marks = {}, addons = {},
@@ -375,7 +375,7 @@ f:SetScript("OnUpdate", function(self, elapsed)
 end)
 
 local function say(text)
-	if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cff8fb8ffPolestar Diagnostics|r: " .. text) end
+	if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cff8fb8ffHopHopQuest Diagnostics|r: " .. text) end
 end
 
 local function status()
@@ -409,7 +409,7 @@ local function command(msg)
 		mark("note", rest)
 		say("noted: " .. rest)
 	elseif cmd == "clear" then
-		PolestarDiagnosticsDB.sessions = { session }
+		HopHopQuestDiagnosticsDB.sessions = { session }
 		say("the saved sessions are cleared; this one goes on.")
 	else
 		status()
@@ -417,6 +417,6 @@ local function command(msg)
 end
 
 if not gamepadUI() then
-	SLASH_POLESTARDIAG1 = "/psdiag"
-	SlashCmdList.POLESTARDIAG = command
+	SLASH_HOPHOPQUESTDIAG1 = "/psdiag"
+	SlashCmdList.HOPHOPQUESTDIAG = command
 end

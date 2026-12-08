@@ -17,17 +17,17 @@ AddRecords("quests", {
 	[486] = { "Timed", 5, 1, nil, nil, nil, { 2078 }, nil, nil, { 476 }, nil, nil, nil, nil, nil, nil, nil, nil, nil, 300 },
 	[487] = { "Unrelated", 5, 1, nil, nil, nil, { 2078 } },
 })
-Polestar.QuestDB.SetMeta({})
+HopHopQuest.QuestDB.SetMeta({})
 -- The accept allow list asks the shared offer rule (Lookup.OfferBlock), which reads the Codex: each follow-up has a record.
 local recs = {}
 for _, id in ipairs({ 483, 484, 485, 486, 487 }) do recs[id] = { id = id, title = "Quest " .. id, level = 5, minLevel = 1, pre = { 476 } } end
-Polestar.Codex.Quest = function(id) return recs[id] end
+HopHopQuest.Codex.Quest = function(id) return recs[id] end
 "#;
 
 fn guide() -> String {
 	// The route hands in 476 and goes on at another NPC: it never takes 483 to 487.
 	r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/follow", pack = "test", title = "Follow", minLevel = 1, maxLevel = 20,
 	steps = {
 		{ goals = { { t = "turnin", quest = 476, title = "The First Step" } } },
@@ -46,7 +46,7 @@ fn run(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("w = stub.world; w.addMap(1429, {{ name = \"Elwynn Forest\", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }}); w.moveTo(1429, 48, 42); w.level = 5\n{before}"),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: [TEST_PACK, TEST_SOURCE, ADD_RECORDS_LUA, RECORDS, &guide(), "stub.login()", script, TAIL].join("\n"),
 		..Default::default()
 	})
@@ -89,13 +89,13 @@ fn the_follow_up_of_the_quest_handed_in_is_taken_where_the_player_stands() {
 }
 
 // Route advice must not call off course a quest this file took a moment ago (Engine.AdviceHold), and the accept allow list
-// remembers the offer was Polestar's own (AcceptAllow.Offered: Autopilot's off-guide rule, Core/OffGuide.lua, leaves it be).
+// remembers the offer was HopHopQuest's own (AcceptAllow.Offered: Autopilot's off-guide rule, Core/OffGuide.lua, leaves it be).
 #[test]
 fn route_advice_says_nothing_about_a_quest_the_follow_up_took() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("w = stub.world; w.addMap(1429, {{ name = \"Elwynn Forest\", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }}); w.moveTo(1429, 48, 42); w.level = 5\n{IN_LOG}"),
-		addons: vec!["Polestar".into()],
+		addons: vec!["HopHopQuest".into()],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -107,7 +107,7 @@ fn route_advice_says_nothing_about_a_quest_the_follow_up_took() {
 				r#"
 			w.questDetail(2078, 483, { title = "The Second Step" })
 			stub.runTimers()
-			emit({ took = Polestar.FollowUps.Took(483), hold = Polestar.Engine.AdviceHold(483) or "none", other = Polestar.Engine.AdviceHold(999) or "none", offered = Polestar.AcceptAllow.Offered(483) or "none" })"#,
+			emit({ took = HopHopQuest.FollowUps.Took(483), hold = HopHopQuest.Engine.AdviceHold(483) or "none", other = HopHopQuest.Engine.AdviceHold(999) or "none", offered = HopHopQuest.AcceptAllow.Offered(483) or "none" })"#,
 			),
 		]
 		.join("\n"),
@@ -134,10 +134,10 @@ fn a_follow_up_above_the_characters_level_is_closed_as_before() {
 #[test]
 fn a_follow_up_the_quest_room_would_offer_to_abandon_is_closed_not_taken() {
 	for (name, setup) in [
-		("low", r#"Polestar.RoutePlan.Worth = function() return "low", "Low XP for the walk", 20 end"#),
-		("rare", r#"Polestar.RoutePlan.Worth = function() return "rare", "Rare drop, slow", 20 end"#),
-		("middling", r#"Polestar.RoutePlan.Worth = function() return "mid", nil, 300 end"#),
-		("dungeon", r#"Polestar.Dungeons = Polestar.Dungeons or {}; Polestar.Dungeons.QuestMark = function() return { key = "shadowfang" } end"#),
+		("low", r#"HopHopQuest.RoutePlan.Worth = function() return "low", "Low XP for the walk", 20 end"#),
+		("rare", r#"HopHopQuest.RoutePlan.Worth = function() return "rare", "Rare drop, slow", 20 end"#),
+		("middling", r#"HopHopQuest.RoutePlan.Worth = function() return "mid", nil, 300 end"#),
+		("dungeon", r#"HopHopQuest.Dungeons = HopHopQuest.Dungeons or {}; HopHopQuest.Dungeons.QuestMark = function() return { key = "shadowfang" } end"#),
 	] {
 		let out = run(
 			IN_LOG,
@@ -158,7 +158,7 @@ fn a_follow_up_that_measures_as_good_xp_is_still_taken() {
 		IN_LOG,
 		&hand_in(
 			r#"
-			Polestar.RoutePlan.Worth = function() return "good", "Good XP: worth keeping", 900 end
+			HopHopQuest.RoutePlan.Worth = function() return "good", "Good XP: worth keeping", 900 end
 			w.questDetail(2078, 483, { title = "The Second Step" })
 			stub.runTimers()"#,
 		),
@@ -215,7 +215,7 @@ fn with_auto_accept_off_the_follow_up_stays_open_for_the_player() {
 		IN_LOG,
 		&hand_in(
 			r#"
-			Polestar.Set("behavior.autoAccept", false)
+			HopHopQuest.Set("behavior.autoAccept", false)
 			w.questDetail(2078, 483, { title = "The Second Step" })
 			stub.runTimers()"#,
 		),
@@ -229,7 +229,7 @@ fn the_feature_switch_turns_it_off() {
 		IN_LOG,
 		&hand_in(
 			r#"
-			Polestar.Set("fork.followUps", false)
+			HopHopQuest.Set("fork.followUps", false)
 			w.questDetail(2078, 483, { title = "The Second Step" })
 			stub.runTimers()"#,
 		),
@@ -244,7 +244,7 @@ fn nothing_is_taken_while_free_mode_is_the_open_guide() {
 		IN_LOG,
 		&hand_in(
 			r#"
-			Polestar.Free.IsGuide = function(id) return id == "test/follow" end
+			HopHopQuest.Free.IsGuide = function(id) return id == "test/follow" end
 			w.questDetail(2078, 483, { title = "The Second Step" })
 			stub.runTimers()"#,
 		),
@@ -258,11 +258,11 @@ fn the_line_that_says_a_follow_up_was_taken_follows_the_chat_messages_switch() {
 		"",
 		r#"
 		stub.messages = {}
-		Polestar.FollowUps.Tell(483, "The Second Step")
+		HopHopQuest.FollowUps.Tell(483, "The Second Step")
 		local on = #stub.messages
-		Polestar.Set("ui.chatMessages", false)
+		HopHopQuest.Set("ui.chatMessages", false)
 		stub.messages = {}
-		Polestar.FollowUps.Tell(484, "Too High")
+		HopHopQuest.FollowUps.Tell(484, "Too High")
 		emit({ on = on, off = #stub.messages })"#,
 	);
 	assert_eq!(out, json!({ "on": 1, "off": 0 }));
@@ -276,7 +276,7 @@ fn a_follow_up_the_player_skipped_by_hand_is_closed_not_taken() {
 		IN_LOG,
 		&hand_in(
 			r#"
-			Polestar.CharState().skippedQuests = { [483] = true }
+			HopHopQuest.CharState().skippedQuests = { [483] = true }
 			w.questDetail(2078, 483, { title = "The Second Step" })
 			stub.runTimers()"#,
 		),
@@ -290,7 +290,7 @@ fn a_follow_up_the_codex_has_no_record_of_is_closed_not_taken() {
 		IN_LOG,
 		&hand_in(
 			r#"
-			Polestar.Codex.Quest = function() return nil end
+			HopHopQuest.Codex.Quest = function() return nil end
 			w.questDetail(2078, 483, { title = "The Second Step" })
 			stub.runTimers()"#,
 		),

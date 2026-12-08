@@ -12,7 +12,7 @@
 -- live arrow; it runs an OnUpdate only while shown and the arrival
 -- animates. Nothing is built until the page first shows.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Nav = ns.Nav
 local Arrow = Nav and Nav.arrow
 local Theme, W = ns.Theme, ns.Widgets
@@ -229,7 +229,7 @@ local function styleChoices()
 end
 
 local function fontChoices()
-	local list = { { value = "theme", label = L["Polestar's text font"], font = (Theme.FontSpec("number")) } }
+	local list = { { value = "theme", label = L["HopHopQuest's text font"], font = (Theme.FontSpec("number")) } }
 	if Theme.FontChoices then
 		for _, c in ipairs(Theme.FontChoices()) do list[#list + 1] = c end
 	end
@@ -265,7 +265,7 @@ local SPECS = {
 		controls = {
 		H({ kind = "cards", key = "nav.arrowStyle", label = L["Style"], wide = true,
 			search = "arrow style, arrow look, arrow type, 3d arrow, flat arrow, dart, pointer, halo, hearth, skin",
-			help = L["The skin's arrow (the default: 3D in Polestar's look, the Halo or Hearth dart in theirs), or one of your choice."],
+			help = L["The skin's arrow (the default: 3D in HopHopQuest's look, the Halo or Hearth dart in theirs), or one of your choice."],
 			choices = styleChoices }),
 		H({ kind = "slider", key = "nav.arrowScale", label = L["Size"], min = 0.5, max = 2, step = 0.05, format = percent,
 			search = "arrow scale, arrow size, bigger arrow, smaller arrow, huge, tiny, large, scale",
@@ -387,7 +387,7 @@ local SPECS = {
 			choices = { { value = "below", label = L["Below the arrow"] }, { value = "above", label = L["Above the arrow"] } } },
 		{ kind = "font", key = "nav.arrowFont", label = L["Font"], new = NEW,
 			search = "typeface, font face, family, letters, text font",
-			help = L["The arrow's text: Polestar's text font (the default), or one of its own."],
+			help = L["The arrow's text: HopHopQuest's text font (the default), or one of its own."],
 			choices = fontChoices,
 			more = {
 				{ kind = "dropdown", key = "nav.arrowOutline", label = L["Outline"], new = NEW,

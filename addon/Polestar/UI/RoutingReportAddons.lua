@@ -1,4 +1,4 @@
--- The routing report's block for other addons (Core/AddonLog.lua): which addons Polestar looked for, the latest state of
+-- The routing report's block for other addons (Core/AddonLog.lua): which addons HopHopQuest looked for, the latest state of
 -- each integration, and the lines in the order they came, so a reader sees a clash or a failed call without asking the
 -- player. A problem line comes first. The session log writes the same lines (kind "addon").
 --

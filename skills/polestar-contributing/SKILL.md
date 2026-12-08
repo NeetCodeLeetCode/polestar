@@ -1,29 +1,29 @@
 ---
-name: polestar-contributing
-description: The rules for working on the Polestar repository (the WoW Forever leveling guide addon, fitzforge/polestar) for a contributor - checking that no one else is already fixing an issue, that every pull request goes to next, linking the issue, generated files, changelog fragments, tests, what a pull request must never do, and how to post on issues. Use for any change, pull request, commit or issue comment in a Polestar clone; read polestar-triage first for a bug report and polestar-guide-fix for a guide fix.
+name: hophopquest-contributing
+description: The rules for working on the HopHopQuest repository (the WoW Forever leveling guide addon, fitzforge/polestar) for a contributor - checking that no one else is already fixing an issue, that every pull request goes to next, linking the issue, generated files, changelog fragments, tests, what a pull request must never do, and how to post on issues. Use for any change, pull request, commit or issue comment in a HopHopQuest clone; read hophopquest-triage first for a bug report and hophopquest-guide-fix for a guide fix.
 compatibility: A clone of fitzforge/polestar with Node 24 or newer. Reference data (data/forever) and Lua 5.1 are needed for the guide checks.
 ---
 
-# Contributing to Polestar
+# Contributing to HopHopQuest
 
-These rules hold for any agent working in a Polestar clone for a
+These rules hold for any agent working in a HopHopQuest clone for a
 contributor, and for the human too; `CONTRIBUTING.md` in the clone has the
 long form. The person running the agent answers for everything it opens,
 pushes or posts.
 
-Polestar is a leveling guide addon for WoW: Forever, a private server whose
+HopHopQuest is a leveling guide addon for WoW: Forever, a private server whose
 quests differ from Classic and from retail. It has a Lua 5.1 addon in
 `addon/`, guides in `guides/`, and Node tools in `tools/`; `docs/README.md`
-says where each topic is documented. `polestar` below is
-`node tools/polestar.js` in the clone.
+says where each topic is documented. `hophopquest` below is
+`node tools/hophopquest.js` in the clone.
 
 ## The other skills
 
 | Task | Skill |
 |---|---|
-| Looking at, triaging, reproducing or answering a bug report or issue | polestar-triage |
-| Fixing a step, route, giver or coordinate in `guides/` | polestar-guide-fix |
-| Writing a separate community addon (guide pack; not Polestar's own guides) | polestar-guide-pack |
+| Looking at, triaging, reproducing or answering a bug report or issue | hophopquest-triage |
+| Fixing a step, route, giver or coordinate in `guides/` | hophopquest-guide-fix |
+| Writing a separate community addon (guide pack; not HopHopQuest's own guides) | hophopquest-guide-pack |
 
 ## Bug reports are leads, not verdicts
 
@@ -31,7 +31,7 @@ Players are often wrong, and so are their agents: an old version, an
 incomplete install, a misread step, another addon's quest lines, or
 remembering Classic when Forever changed the quest. Never take a report's
 premise as given, even when it is confident, detailed or comes from a
-maintainer. Check it with the polestar-triage skill before changing
+maintainer. Check it with the hophopquest-triage skill before changing
 anything, and don't change a guide to match a report you could not verify.
 
 Don't "fix" a symptom. Special-casing one quest id, hiding an error or
@@ -57,7 +57,7 @@ requests for one bug waste both. Before you write any code for an issue:
    first). A different fix for the same bug is a review comment on theirs,
    not a second pull request.
 2. **Is it checked?** Start from issues labelled `confirmed`; triage
-   anything else first (polestar-triage).
+   anything else first (hophopquest-triage).
 3. **Claim it visibly.** Draft a short "I'm looking at this" comment for
    the person running you to post, and open the pull request early (a draft
    while unfinished).
@@ -78,7 +78,7 @@ the issue first. CONTRIBUTING.md, "Before you start", is the long form.
 **New guides are community guides.** A guide the author wrote themselves
 (a new route, a dungeon walkthrough, a collection) is published as their own
 community guide on polestar.guide (README, "Writing a community addon"), not
-added to Polestar's own `guides/`. A pull request adding a new `.guide` file
+added to HopHopQuest's own `guides/`. A pull request adding a new `.guide` file
 there needs the maintainer's request in an issue first; without it, suggest
 the community guide instead. Fixes to existing guides are unaffected.
 
@@ -108,23 +108,23 @@ else broke.
 
 | What you changed | What you run |
 |---|---|
-| A guide step (edit to an existing `.guide` file) | `forge guide lint` and `polestar playtest --filter <guide>` (need reference data; say so in PR if unavailable); for a reported-bug fix, also `node --test tests/guides-reported.test.js`; then `forge i18n guides sync` and `forge guide compile`, committed in the same pull request (below) |
+| A guide step (edit to an existing `.guide` file) | `forge guide lint` and `hophopquest playtest --filter <guide>` (need reference data; say so in PR if unavailable); for a reported-bug fix, also `node --test tests/guides-reported.test.js`; then `forge i18n guides sync` and `forge guide compile`, committed in the same pull request (below) |
 | A new or renamed guide file | Same lint, playtest, sync and compile, committed in the same pull request |
-| Addon Lua (`addon/Polestar/`) | `node --test tests/<area>.test.js` for the area you changed (find it: `grep -rl <module-name> tests/*.test.js`) |
+| Addon Lua (`addon/HopHopQuest/`) | `node --test tests/<area>.test.js` for the area you changed (find it: `grep -rl <module-name> tests/*.test.js`) |
 | A tool or its library (`tools/`) | That tool's tests (`node --test "tests/<tool>*.test.js"`) |
-| `tools/media/` (texture generators) | `polestar media` to see the textures; CI verifies the generators work |
+| `tools/media/` (texture generators) | `hophopquest media` to see the textures; CI verifies the generators work |
 | Player-facing English strings (`L["..."]`) | The area's tests (addon Lua row above); `i18n sync` is run by the maintainer — nothing extra from you |
 | `forever-db/corrections/`, `data/mechanics-public.json`, `data/route-fixes.json` | `forge data check-corrections` (and `node --test tests/data-corrections.test.js` for corrections) |
 | A changelog fragment in `changes/` | `forge changelog check` |
 
 ## Making a change
 
-- **A guide change commits its compiled guides and translation sync in the same pull request.** CI has no reference data and cannot compile guides, so a guide change merged without them leaves `next` stale for every pull request after it. After the last guide edit (and after merging `next` into the branch): `forge i18n guides sync` (`guides/locales/`), then `forge guide compile` (`addon/Polestar_Guides*/`, each language's `Texts.lua`; plus `forge guide compile experimental` for `experimental/`), and commit everything they write. Never hand-edit or splice the compiled files. No reference data: say so in the pull request; a maintainer pushes the compile to the branch before merging.
+- **A guide change commits its compiled guides and translation sync in the same pull request.** CI has no reference data and cannot compile guides, so a guide change merged without them leaves `next` stale for every pull request after it. After the last guide edit (and after merging `next` into the branch): `forge i18n guides sync` (`guides/locales/`), then `forge guide compile` (`addon/HopHopQuest_Guides*/`, each language's `Texts.lua`; plus `forge guide compile experimental` for `experimental/`), and commit everything they write. Never hand-edit or splice the compiled files. No reference data: say so in the pull request; a maintainer pushes the compile to the branch before merging.
 - **Do not commit other generated files** unless your change is to their generator:
   - After the Forge cutover: the leveling guides listed in `guides/GENERATED.json` (first line `# Generated by forge build`, under `guides/forever/alliance/` and `guides/forever/horde/`), that file itself, and `forge/seed/` — written by Polestar Forge on the maintainer's machine; CI fails a pull request that edits them. Their fixes go into `forever-db/corrections/`, `data/mechanics-public.json` or `data/route-fixes.json` (docs/FORGE.md, "Fixing a generated guide"). Before the cutover (no `GENERATED.json`) the leveling guides are hand-edited on `next` and the cutover keeps those edits.
-  - `docs/preview/*.svg` — rendered from addon Lua; maintainer runs `polestar regen` after merge
-  - `addon/Polestar/Media/*.tga` — generated from `tools/media/`; maintainer runs `polestar regen` after merge
-  - The interface translation files (`Interface.lua` in `addon/Polestar_<locale>/`) — synced from English strings; maintainer runs `forge i18n sync` after merge
+  - `docs/preview/*.svg` — rendered from addon Lua; maintainer runs `hophopquest regen` after merge
+  - `addon/HopHopQuest/Media/*.tga` — generated from `tools/media/`; maintainer runs `hophopquest regen` after merge
+  - The interface translation files (`Interface.lua` in `addon/HopHopQuest_<locale>/`) — synced from English strings; maintainer runs `forge i18n sync` after merge
   - Exception: if your change IS to the generator (`tools/preview/`, `tools/media/`, or the English string set), commit the regenerated output so reviewers can see the diff.
 - **Code**: behaviour changes come with a test that fails before the change and passes after it.
 - **Data fixes**: a quest fact goes in `forever-db/corrections/`, how a quest is done in

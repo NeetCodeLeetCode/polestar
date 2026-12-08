@@ -12,7 +12,7 @@
 -- while the cursor is over its area; it is never painted here, so a hover-only
 -- overlay stays hover-only.
 --
--- The tiles are Polestar's own: textures on one frame of its own on each map
+-- The tiles are HopHopQuest's own: textures on one frame of its own on each map
 -- frame's canvas (the world map, and the battlefield map once Blizzard loads
 -- it), at the exploration frame level, laid out in canvas units (the canvas
 -- is the art layer's size, as MapExplorationDataProvider assumes), faded

@@ -1,4 +1,4 @@
-//! behavior.fastestXp "Fastest XP" (addon/Polestar/Core/FastestXP.lua): one switch that writes the fastest value into
+//! behavior.fastestXp "Fastest XP" (addon/HopHopQuest/Core/FastestXP.lua): one switch that writes the fastest value into
 //! each real setting, keeps what it replaced, reads "customized" after a hand change, and puts back only what the
 //! player did not change since. Real Core manifest, stub world.
 
@@ -14,7 +14,7 @@ w.titles[701] = "Guile of the Raptor"
 
 // A listed slow quest (701), so the engine's reaction to the written settings shows.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/fast", pack = "test", title = "Fast", minLevel = 30, maxLevel = 40, steps = {
 		{ title = "Tor'gan", goals = {
 			{ t = "accept", quest = 701, title = "Guile of the Raptor", npc = 2561, npcName = "Tor'gan", map = 1429, x = 48.9, y = 41.6 },
@@ -24,14 +24,14 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
-FX = Polestar.FastestXP
+E = HopHopQuest.Engine
+FX = HopHopQuest.FastestXP
 function flush() stub.advance(0.25) end
 function status() return E.GetStepView(1).goals[1].status end
 -- Every value the mode writes, as the settings hold them.
 function held()
 	local out = {}
-	for key in pairs(FX.Values()) do out[key] = Polestar.Get(key) end
+	for key in pairs(FX.Values()) do out[key] = HopHopQuest.Get(key) end
 	return out
 end
 "#;
@@ -40,8 +40,8 @@ fn run(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: [("Polestar".to_string(), r#"PolestarCharDB = { schema = 1, guide = "test/fast" }"#.to_string())].into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: [("HopHopQuest".to_string(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/fast" }"#.to_string())].into_iter().collect(),
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, "flush()", script].join("\n"),
 		..Default::default()
 	})
@@ -50,7 +50,7 @@ fn run(before: &str, script: &str) -> Value {
 
 #[test]
 fn it_is_off_by_default_and_changes_nothing_until_turned_on() {
-	let out = run("", r#"emit({ on = FX.On(), state = FX.State(), reorder = Polestar.Get("behavior.stepReorder"), slow = Polestar.Get("behavior.skipSlow") })"#);
+	let out = run("", r#"emit({ on = FX.On(), state = FX.State(), reorder = HopHopQuest.Get("behavior.stepReorder"), slow = HopHopQuest.Get("behavior.skipSlow") })"#);
 	assert_eq!(out, json!({ "on": false, "state": "off", "reorder": false, "slow": false }));
 }
 
@@ -59,12 +59,12 @@ fn turning_it_on_writes_the_value_of_every_lever() {
 	let out = run(
 		"",
 		r#"
-		Polestar.Set("behavior.fastestXp", true)
+		HopHopQuest.Set("behavior.fastestXp", true)
 		local want, bad = FX.Values(), {}
-		for key, value in pairs(want) do if Polestar.Get(key) ~= value then bad[#bad + 1] = key end end
+		for key, value in pairs(want) do if HopHopQuest.Get(key) ~= value then bad[#bad + 1] = key end end
 		emit({ state = FX.State(), bad = #bad, n = (function() local n = 0 for _ in pairs(want) do n = n + 1 end return n end)(),
-			aim = Polestar.Get("behavior.whileHereAim"), reorder = Polestar.Get("behavior.stepReorder"),
-			slow = Polestar.Get("behavior.skipSlow"), rare = Polestar.Get("behavior.rareDrops"), death = Polestar.Get("behavior.deathskips") })"#,
+			aim = HopHopQuest.Get("behavior.whileHereAim"), reorder = HopHopQuest.Get("behavior.stepReorder"),
+			slow = HopHopQuest.Get("behavior.skipSlow"), rare = HopHopQuest.Get("behavior.rareDrops"), death = HopHopQuest.Get("behavior.deathskips") })"#,
 	);
 	assert_eq!(out["bad"], 0, "each setting holds the mode's value: {out}");
 	assert_eq!(out["state"], "on");
@@ -83,11 +83,11 @@ fn autopilot_answers_the_next_zone_and_the_guide_end_and_off_asks_again() {
 	let out = run(
 		"",
 		r#"
-		local before = { zone = Polestar.Get("behavior.routeChoice"), done = Polestar.Get("behavior.guideEnd") }
-		Polestar.Set("behavior.fastestXp", true)
-		local on = { zone = Polestar.Get("behavior.routeChoice"), done = Polestar.Get("behavior.guideEnd") }
-		Polestar.Set("behavior.fastestXp", false)
-		emit({ before = before, on = on, off = { zone = Polestar.Get("behavior.routeChoice"), done = Polestar.Get("behavior.guideEnd") } })"#,
+		local before = { zone = HopHopQuest.Get("behavior.routeChoice"), done = HopHopQuest.Get("behavior.guideEnd") }
+		HopHopQuest.Set("behavior.fastestXp", true)
+		local on = { zone = HopHopQuest.Get("behavior.routeChoice"), done = HopHopQuest.Get("behavior.guideEnd") }
+		HopHopQuest.Set("behavior.fastestXp", false)
+		emit({ before = before, on = on, off = { zone = HopHopQuest.Get("behavior.routeChoice"), done = HopHopQuest.Get("behavior.guideEnd") } })"#,
 	);
 	assert_eq!(out, json!({ "before": { "zone": "ask", "done": "ask" }, "on": { "zone": "recommended", "done": "continue" }, "off": { "zone": "ask", "done": "ask" } }));
 }
@@ -97,8 +97,8 @@ fn a_setting_the_player_changed_by_hand_reads_customized_and_the_mode_stays_on()
 	let out = run(
 		"",
 		r#"
-		Polestar.Set("behavior.fastestXp", true)
-		Polestar.Set("behavior.whileHereTurninSeconds", 40)
+		HopHopQuest.Set("behavior.fastestXp", true)
+		HopHopQuest.Set("behavior.whileHereTurninSeconds", 40)
 		local changed = {}
 		for _, lv in ipairs(FX.Changed()) do changed[#changed + 1] = lv.key end
 		emit({ on = FX.On(), state = FX.State(), changed = changed })"#,
@@ -111,15 +111,15 @@ fn turning_it_off_puts_back_what_it_replaced_and_keeps_a_hand_change() {
 	let out = run(
 		"",
 		r#"
-		Polestar.Set("behavior.whileHereRadius", 250)
-		Polestar.Set("behavior.skipGrey", false)
-		Polestar.Set("behavior.fastestXp", true)
-		local during = { radius = Polestar.Get("behavior.whileHereRadius"), grey = Polestar.Get("behavior.skipGrey") }
-		Polestar.Set("behavior.stepReorder", false) -- the player turns one off by hand
-		Polestar.Set("behavior.fastestXp", false)
-		emit({ during = during, radius = Polestar.Get("behavior.whileHereRadius"), grey = Polestar.Get("behavior.skipGrey"),
-			reorder = Polestar.Get("behavior.stepReorder"), aim = Polestar.Get("behavior.whileHereAim"), slow = Polestar.Get("behavior.skipSlow"),
-			rare = Polestar.Get("behavior.rareDrops"), state = FX.State(), undo = Polestar.GetStored("fastest.undo") })"#,
+		HopHopQuest.Set("behavior.whileHereRadius", 250)
+		HopHopQuest.Set("behavior.skipGrey", false)
+		HopHopQuest.Set("behavior.fastestXp", true)
+		local during = { radius = HopHopQuest.Get("behavior.whileHereRadius"), grey = HopHopQuest.Get("behavior.skipGrey") }
+		HopHopQuest.Set("behavior.stepReorder", false) -- the player turns one off by hand
+		HopHopQuest.Set("behavior.fastestXp", false)
+		emit({ during = during, radius = HopHopQuest.Get("behavior.whileHereRadius"), grey = HopHopQuest.Get("behavior.skipGrey"),
+			reorder = HopHopQuest.Get("behavior.stepReorder"), aim = HopHopQuest.Get("behavior.whileHereAim"), slow = HopHopQuest.Get("behavior.skipSlow"),
+			rare = HopHopQuest.Get("behavior.rareDrops"), state = FX.State(), undo = HopHopQuest.GetStored("fastest.undo") })"#,
 	);
 	assert_eq!(out["during"], json!({ "radius": 180, "grey": true }), "on: the mode's values");
 	assert_eq!(out["radius"], 250, "the value the player had comes back");
@@ -137,14 +137,14 @@ fn restore_writes_the_values_again_and_the_old_ones_still_come_back_at_the_end()
 	let out = run(
 		"",
 		r#"
-		Polestar.Set("behavior.whileHereRadius", 250)
-		Polestar.Set("behavior.fastestXp", true)
-		Polestar.Set("behavior.whileHereRadius", 100)
+		HopHopQuest.Set("behavior.whileHereRadius", 250)
+		HopHopQuest.Set("behavior.fastestXp", true)
+		HopHopQuest.Set("behavior.whileHereRadius", 100)
 		local custom = FX.State()
 		local done = FX.Reapply()
-		local after = { state = FX.State(), radius = Polestar.Get("behavior.whileHereRadius"), n = #done }
-		Polestar.Set("behavior.fastestXp", false)
-		emit({ custom = custom, after = after, radius = Polestar.Get("behavior.whileHereRadius") })"#,
+		local after = { state = FX.State(), radius = HopHopQuest.Get("behavior.whileHereRadius"), n = #done }
+		HopHopQuest.Set("behavior.fastestXp", false)
+		emit({ custom = custom, after = after, radius = HopHopQuest.Get("behavior.whileHereRadius") })"#,
 	);
 	assert_eq!(out["custom"], "customized");
 	assert_eq!(out["after"], json!({ "state": "on", "radius": 180, "n": 1 }));
@@ -156,10 +156,10 @@ fn a_hardcore_character_keeps_the_arrow_and_deathskips_as_they_are() {
 	let out = run(
 		"C_GameRules = { IsHardcoreActive = function() return true end }",
 		r#"
-		Polestar.Set("behavior.fastestXp", true)
+		HopHopQuest.Set("behavior.fastestXp", true)
 		local values = FX.Values()
-		emit({ aim = Polestar.Get("behavior.whileHereAim"), seconds = Polestar.Get("behavior.whileHereAimSeconds"), death = Polestar.Get("behavior.deathskips"),
-			reorder = Polestar.Get("behavior.stepReorder"), slow = Polestar.Get("behavior.skipSlow"),
+		emit({ aim = HopHopQuest.Get("behavior.whileHereAim"), seconds = HopHopQuest.Get("behavior.whileHereAimSeconds"), death = HopHopQuest.Get("behavior.deathskips"),
+			reorder = HopHopQuest.Get("behavior.stepReorder"), slow = HopHopQuest.Get("behavior.skipSlow"),
 			left = values["behavior.whileHereAim"] == nil and values["behavior.deathskips"] == nil, state = FX.State() })"#,
 	);
 	assert_eq!(out["aim"], false, "no arrow that leaves the guide by itself");
@@ -176,10 +176,10 @@ fn a_profile_switch_or_a_batch_does_not_apply_or_release_it() {
 	let out = run(
 		"",
 		r#"
-		Polestar.Fire("SETTING_CHANGED", "", nil)
-		local first = Polestar.Get("behavior.stepReorder")
-		Polestar.Fire("SETTING_CHANGED", "behavior", nil)
-		emit({ first = first, reorder = Polestar.Get("behavior.stepReorder"), on = FX.On() })"#,
+		HopHopQuest.Fire("SETTING_CHANGED", "", nil)
+		local first = HopHopQuest.Get("behavior.stepReorder")
+		HopHopQuest.Fire("SETTING_CHANGED", "behavior", nil)
+		emit({ first = first, reorder = HopHopQuest.Get("behavior.stepReorder"), on = FX.On() })"#,
 	);
 	assert_eq!(out, json!({ "first": false, "reorder": false, "on": false }));
 }
@@ -190,9 +190,9 @@ fn the_engine_follows_the_written_settings() {
 		"",
 		r#"
 		local before = status()
-		Polestar.Set("behavior.fastestXp", true); flush()
+		HopHopQuest.Set("behavior.fastestXp", true); flush()
 		local on = status()
-		Polestar.Set("behavior.fastestXp", false); flush()
+		HopHopQuest.Set("behavior.fastestXp", false); flush()
 		emit({ before = before, on = on, off = status() })"#,
 	);
 	assert_ne!(out["before"], "na", "offered: {out}");
@@ -205,17 +205,17 @@ fn the_command_turns_it_on_and_off_and_says_its_state() {
 	let out = run(
 		"",
 		r#"
-		Polestar.RunCommand("autopilot on")
+		HopHopQuest.RunCommand("autopilot on")
 		local on = FX.On()
-		Polestar.Set("behavior.whileHereRadius", 100)
-		Polestar.RunCommand("autopilot restore")
-		local radius = Polestar.Get("behavior.whileHereRadius")
-		Polestar.RunCommand("autopilot")
-		Polestar.RunCommand("autopilot off")
+		HopHopQuest.Set("behavior.whileHereRadius", 100)
+		HopHopQuest.RunCommand("autopilot restore")
+		local radius = HopHopQuest.Get("behavior.whileHereRadius")
+		HopHopQuest.RunCommand("autopilot")
+		HopHopQuest.RunCommand("autopilot off")
 		local off = FX.On()
-		Polestar.RunCommand("fast on") -- the name it had before it was Autopilot
+		HopHopQuest.RunCommand("fast on") -- the name it had before it was Autopilot
 		local old = FX.On()
-		Polestar.RunCommand("fast off")
+		HopHopQuest.RunCommand("fast off")
 		emit({ on = on, radius = radius, off = off, old = old, after = FX.On() })"#,
 	);
 	assert_eq!(out, json!({ "on": true, "radius": 180, "off": false, "old": true, "after": false }));
@@ -223,7 +223,7 @@ fn the_command_turns_it_on_and_off_and_says_its_state() {
 
 // Rare-drop quests hidden by the mode are for level-range guides only: a Class guide keeps its optional start.
 const DROPS: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/fast", pack = "test", title = "Drops", CATEGORY minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "Woods", goals = {
@@ -239,8 +239,8 @@ fn drops(category: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: [("Polestar".to_string(), r#"PolestarCharDB = { schema = 1, guide = "test/fast" }"#.to_string())].into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: [("HopHopQuest".to_string(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/fast" }"#.to_string())].into_iter().collect(),
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -248,9 +248,9 @@ fn drops(category: &str) -> Value {
 			HELPERS,
 			"stub.login()",
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
-			r#"Polestar.Set("behavior.fastestXp", true); flush()"#,
+			r#"HopHopQuest.Set("behavior.fastestXp", true); flush()"#,
 			r#"local out = {} for i, g in ipairs(E.GetStepView(1).goals) do out[i] = g.status end
-			emit({ out, E.IsLeveling(), Polestar.Get("behavior.rareDrops") })"#,
+			emit({ out, E.IsLeveling(), HopHopQuest.Get("behavior.rareDrops") })"#,
 		]
 		.join("\n"),
 		..Default::default()
@@ -277,17 +277,17 @@ fn all_off_and_defaults_put_back_what_fastest_xp_wrote() {
 	let out = run(
 		"",
 		r#"
-		Polestar.Set("behavior.whileHereRadius", 100)
-		Polestar.Set("behavior.autoAccept", false)
-		Polestar.Set("behavior.fastestXp", true)
-		local on = { radius = Polestar.Get("behavior.whileHereRadius"), accept = Polestar.Get("behavior.autoAccept") }
-		Polestar.Fork.AllOff()
-		local off = { on = FX.On(), radius = Polestar.Get("behavior.whileHereRadius"), accept = Polestar.Get("behavior.autoAccept"),
-			undo = Polestar.Get("fastest.undo") ~= nil }
-		Polestar.Set("behavior.whileHereRadius", 100)
-		Polestar.Set("behavior.fastestXp", true)
-		Polestar.Fork.Defaults()
-		emit({ on = on, off = off, radiusDefaults = Polestar.Get("behavior.whileHereRadius"), fastDefaults = FX.On(), undoDefaults = Polestar.Get("fastest.undo") ~= nil })"#,
+		HopHopQuest.Set("behavior.whileHereRadius", 100)
+		HopHopQuest.Set("behavior.autoAccept", false)
+		HopHopQuest.Set("behavior.fastestXp", true)
+		local on = { radius = HopHopQuest.Get("behavior.whileHereRadius"), accept = HopHopQuest.Get("behavior.autoAccept") }
+		HopHopQuest.Fork.AllOff()
+		local off = { on = FX.On(), radius = HopHopQuest.Get("behavior.whileHereRadius"), accept = HopHopQuest.Get("behavior.autoAccept"),
+			undo = HopHopQuest.Get("fastest.undo") ~= nil }
+		HopHopQuest.Set("behavior.whileHereRadius", 100)
+		HopHopQuest.Set("behavior.fastestXp", true)
+		HopHopQuest.Fork.Defaults()
+		emit({ on = on, off = off, radiusDefaults = HopHopQuest.Get("behavior.whileHereRadius"), fastDefaults = FX.On(), undoDefaults = HopHopQuest.Get("fastest.undo") ~= nil })"#,
 	);
 	assert_eq!(out["on"], json!({ "radius": 180, "accept": true }), "the mode writes its values: {out}");
 	assert_eq!(out["off"], json!({ "on": false, "radius": 100, "accept": false, "undo": false }), "All off puts back what the player had: {out}");
@@ -303,14 +303,14 @@ fn turning_it_on_or_off_says_one_line_and_the_command_lists_the_settings() {
 		local levers = 0
 		for _ in pairs(FX.Values()) do levers = levers + 1 end
 		stub.messages = {}
-		Polestar.Set("behavior.fastestXp", true)
+		HopHopQuest.Set("behavior.fastestXp", true)
 		local on, first = #stub.messages, stub.messages[1] or ""
 		stub.messages = {}
-		Polestar.RunCommand("autopilot")
+		HopHopQuest.RunCommand("autopilot")
 		local listed = #stub.messages
 		stub.messages = {}
-		Polestar.Set("behavior.fastestXp", false)
-		emit({ on = on, says = first:find("It changed", 1, true) ~= nil and first:find("/polestar autopilot lists them", 1, true) ~= nil,
+		HopHopQuest.Set("behavior.fastestXp", false)
+		emit({ on = on, says = first:find("It changed", 1, true) ~= nil and first:find("/hophopquest autopilot lists them", 1, true) ~= nil,
 			listedAll = listed >= levers + 1, off = #stub.messages })"#,
 	);
 	assert_eq!(out, json!({ "on": 1, "says": true, "listedAll": true, "off": 1 }));
@@ -320,13 +320,13 @@ fn turning_it_on_or_off_says_one_line_and_the_command_lists_the_settings() {
 fn the_next_stop_row_is_unavailable_while_autopilot_is_off() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: r#"stub.advance(1)
-assert(Polestar.UI.LoadOptions())
-local c = Polestar.UI.Options.HomeControl("behavior.nextStop")
+assert(HopHopQuest.UI.LoadOptions())
+local c = HopHopQuest.UI.Options.HomeControl("behavior.nextStop")
 local off = c.disabled()
-Polestar.Set("behavior.fastestXp", true)
+HopHopQuest.Set("behavior.fastestXp", true)
 emit({ off = off, on = c.disabled() })"#
 			.into(),
 		..Default::default()
@@ -343,11 +343,11 @@ fn best_settings_turns_autopilot_on_and_sets_the_mix() {
 		"",
 		r#"
 		FX.Best()
-		local function on(id) return Polestar.Fork.On(id) end
-		emit({ state = FX.State(), reorder = Polestar.Get("behavior.stepReorder"), xp = Polestar.Get("behavior.stepReorderXp"),
+		local function on(id) return HopHopQuest.Fork.On(id) end
+		emit({ state = FX.State(), reorder = HopHopQuest.Get("behavior.stepReorder"), xp = HopHopQuest.Get("behavior.stepReorderXp"),
 			live = on("liveOrder"), list = on("onTheWayList"), shared = on("sharedWork"), toast = on("onTheWayToast"),
-			worth = on("worthIt"), land = on("landSpeed"), aim = Polestar.Get("behavior.whileHereAim"),
-			slow = Polestar.Get("behavior.skipSlow") })"#,
+			worth = on("worthIt"), land = on("landSpeed"), aim = HopHopQuest.Get("behavior.whileHereAim"),
+			slow = HopHopQuest.Get("behavior.skipSlow") })"#,
 	);
 	assert_eq!(
 		out,
@@ -365,18 +365,18 @@ fn best_settings_is_the_mix_the_sims_proved_and_leaves_opinions_alone() {
 	let out = run(
 		"",
 		r#"
-		Polestar.Set("behavior.groupQuests", "skip")
-		Polestar.Set("behavior.dungeons", "run")
-		Polestar.Set("behavior.lostQuests", "skip")
-		Polestar.Set("behavior.whileHereGather", true)
-		Polestar.Set("behavior.whileHereDungeons", true)
-		Polestar.Set("nav.routeStyle", "roads")
+		HopHopQuest.Set("behavior.groupQuests", "skip")
+		HopHopQuest.Set("behavior.dungeons", "run")
+		HopHopQuest.Set("behavior.lostQuests", "skip")
+		HopHopQuest.Set("behavior.whileHereGather", true)
+		HopHopQuest.Set("behavior.whileHereDungeons", true)
+		HopHopQuest.Set("nav.routeStyle", "roads")
 		FX.Best()
 		local mix = {}
 		for _, lv in ipairs(FX.LEVERS) do mix[lv.key] = lv.value end
-		emit({ mix = mix, state = FX.State(), group = Polestar.Get("behavior.groupQuests"), dungeons = Polestar.Get("behavior.dungeons"),
-			lost = Polestar.Get("behavior.lostQuests"), gather = Polestar.Get("behavior.whileHereGather"),
-			hereDungeons = Polestar.Get("behavior.whileHereDungeons"), style = Polestar.Get("nav.routeStyle") })"#,
+		emit({ mix = mix, state = FX.State(), group = HopHopQuest.Get("behavior.groupQuests"), dungeons = HopHopQuest.Get("behavior.dungeons"),
+			lost = HopHopQuest.Get("behavior.lostQuests"), gather = HopHopQuest.Get("behavior.whileHereGather"),
+			hereDungeons = HopHopQuest.Get("behavior.whileHereDungeons"), style = HopHopQuest.Get("nav.routeStyle") })"#,
 	);
 	assert_eq!(
 		out["mix"],
@@ -414,19 +414,19 @@ fn best_settings_overwrites_a_change_by_hand_and_autopilot_off_puts_the_old_valu
 	let out = run(
 		"",
 		r#"
-		Polestar.Set("fork.liveOrder", true)
-		Polestar.Set("fork.landSpeed", false)
-		Polestar.Set("behavior.skipSlow", false)
+		HopHopQuest.Set("fork.liveOrder", true)
+		HopHopQuest.Set("fork.landSpeed", false)
+		HopHopQuest.Set("behavior.skipSlow", false)
 		FX.Best()
-		local first = { slow = Polestar.Get("behavior.skipSlow"), live = Polestar.Fork.On("liveOrder"), land = Polestar.Fork.On("landSpeed") }
-		Polestar.Set("behavior.stepReorder", false)
-		Polestar.Set("behavior.whileHereAim", false)
+		local first = { slow = HopHopQuest.Get("behavior.skipSlow"), live = HopHopQuest.Fork.On("liveOrder"), land = HopHopQuest.Fork.On("landSpeed") }
+		HopHopQuest.Set("behavior.stepReorder", false)
+		HopHopQuest.Set("behavior.whileHereAim", false)
 		local custom = FX.State()
 		FX.Best() -- on and customized: writes the mix again
-		local again = { state = FX.State(), reorder = Polestar.Get("behavior.stepReorder"), aim = Polestar.Get("behavior.whileHereAim") }
-		Polestar.Set("behavior.fastestXp", false)
-		emit({ first = first, custom = custom, again = again, slow = Polestar.Get("behavior.skipSlow"), live = Polestar.Fork.On("liveOrder"),
-			land = Polestar.Fork.On("landSpeed"), reorder = Polestar.Get("behavior.stepReorder") })"#,
+		local again = { state = FX.State(), reorder = HopHopQuest.Get("behavior.stepReorder"), aim = HopHopQuest.Get("behavior.whileHereAim") }
+		HopHopQuest.Set("behavior.fastestXp", false)
+		emit({ first = first, custom = custom, again = again, slow = HopHopQuest.Get("behavior.skipSlow"), live = HopHopQuest.Fork.On("liveOrder"),
+			land = HopHopQuest.Fork.On("landSpeed"), reorder = HopHopQuest.Get("behavior.stepReorder") })"#,
 	);
 	assert_eq!(out["first"], json!({ "slow": true, "live": false, "land": true }), "{out}");
 	assert_eq!(out["custom"], "customized");
@@ -441,20 +441,20 @@ fn best_settings_overwrites_a_change_by_hand_and_autopilot_off_puts_the_old_valu
 fn the_best_settings_row_is_first_in_routing_and_hidden_with_its_switch_off() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: r#"stub.advance(1)
-assert(Polestar.UI.LoadOptions())
+assert(HopHopQuest.UI.LoadOptions())
 local row
-for _, c in ipairs(Polestar.UI.Options.AllControls()) do
+for _, c in ipairs(HopHopQuest.UI.Options.AllControls()) do
 	if c.kind == "button" and c.label == "Best settings" then row = c end
 end
 local shown = row ~= nil and row.needs()
-Polestar.Set("fork.bestSettings", false)
+HopHopQuest.Set("fork.bestSettings", false)
 local hidden = row ~= nil and not row.needs()
-Polestar.Set("fork.bestSettings", nil)
+HopHopQuest.Set("fork.bestSettings", nil)
 row.onClick()
-emit({ found = row ~= nil, shown = shown, hidden = hidden, on = Polestar.FastestXP.On(), section = row and row.psSection and row.psSection.name })"#
+emit({ found = row ~= nil, shown = shown, hidden = hidden, on = HopHopQuest.FastestXP.On(), section = row and row.psSection and row.psSection.name })"#
 			.into(),
 		..Default::default()
 	})

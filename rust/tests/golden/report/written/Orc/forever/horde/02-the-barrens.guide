@@ -5,7 +5,7 @@ levels 12-17
 zone The Barrens
 
 # v1 improved: order from the simulator's search (Orc Horde, 20000 tries, seeded with v1's order;
-# 178.5 h -> 177.9 h to 60 in the model), written by polestar apply-route.
+# 178.5 h -> 177.9 h to 60 in the model), written by hophopquest apply-route.
 # 8 goals moved in from other guides of the chain.
 # The notes above describe v1's order; the steps below are the improved one.
 

@@ -1,9 +1,9 @@
--- Unlock mode: every movable Polestar frame at once, moved where it stands.
--- Part of the settings' addon (Polestar_Options), loaded the first time the
--- mode is asked for: core keeps its door (Polestar/UI/Movers.lua: the
+-- Unlock mode: every movable HopHopQuest frame at once, moved where it stands.
+-- Part of the settings' addon (HopHopQuest_Options), loaded the first time the
+-- mode is asked for: core keeps its door (HopHopQuest/UI/Movers.lua: the
 -- commands, the saved settings, ns.Movers until this loads).
 --
--- /polestar unlock (or Look > Guide window > Window > Position > Move frames) lays a dim box
+-- /hophopquest unlock (or Look > Guide window > Window > Position > Move frames) lays a dim box
 -- with an accent hairline, the frame's name and its size over each frame
 -- registered here, hidden ones too (at their default size). Drag a box to move
 -- its frame (Shift-drag keeps to one axis). It snaps to the screen's centre
@@ -55,7 +55,7 @@
 -- Nothing is built before the first unlock, and nothing runs per frame except
 -- while a box is being dragged.
 
-local ns = Polestar
+local ns = HopHopQuest
 local L = ns.L
 local Theme, W, Anim = ns.Theme, ns.Widgets, ns.Anim
 
@@ -976,11 +976,11 @@ end
 
 local function confirmResetAll()
 	W.Modal({ title = L["Reset all positions?"], icon = "reset", danger = true, action = L["Reset all positions"],
-		text = L["Every Polestar frame goes back to its default place."], onAccept = M.ResetAll })
+		text = L["Every HopHopQuest frame goes back to its default place."], onAccept = M.ResetAll })
 end
 
 local function buildBar()
-	bar = CreateFrame("Frame", "PolestarMoversBar", root)
+	bar = CreateFrame("Frame", "HopHopQuestMoversBar", root)
 	bar:SetFrameLevel(root:GetFrameLevel() + 400)
 	bar:SetPoint("TOP", UIParent, "TOP", 0, -12)
 	bar:SetHeight(BAR_H)
@@ -990,7 +990,7 @@ local function buildBar()
 	Theme.Skin(bar, "window")
 	bar.Title = W.Text(bar, "heading", "text")
 	bar.Title:SetPoint("TOPLEFT", bar, "TOPLEFT", PAD, -11)
-	bar.Title:SetText(L["Move Polestar's frames"])
+	bar.Title:SetText(L["Move HopHopQuest's frames"])
 	bar.Hint = W.Text(bar, "small", "textMuted")
 	bar.Hint:SetPoint("TOPLEFT", bar, "TOPLEFT", PAD, -31)
 	bar.Hint:SetText(L["Drag a box. Click one, then nudge it with the arrow keys."])
@@ -1103,7 +1103,7 @@ local function onKey(self, key)
 end
 
 local function build()
-	root = CreateFrame("Frame", "PolestarMovers", ns.UIParent)
+	root = CreateFrame("Frame", "HopHopQuestMovers", ns.UIParent)
 	root:SetAllPoints(UIParent)
 	root:SetFrameStrata("DIALOG")
 	root:EnableMouse(false)
@@ -1188,12 +1188,12 @@ local function watch(on)
 end
 
 -- The first unlock on the account says how it goes, once
--- (PolestarDB.moversHint), under the bar.
+-- (HopHopQuestDB.moversHint), under the bar.
 local function firstCallout()
 	local db = ns.DB()
 	if db.moversHint or not W.Callout then return end
 	db.moversHint = true
-	W.Callout(bar, { title = L["Moving Polestar's frames"], width = 300, point = "TOP", relPoint = "BOTTOM", y = -50,
+	W.Callout(bar, { title = L["Moving HopHopQuest's frames"], width = 300, point = "TOP", relPoint = "BOTTOM", y = -50,
 		text = L["Drag a box to move its frame, or click it and nudge it with the arrow keys. Right-click a box for more. Save and exit keeps what you moved; Exit asks first. The (i) lists every control."] })
 end
 
@@ -1269,7 +1269,7 @@ function M.Unlock(key, opts)
 	return true
 end
 
--- The session ends; what moved stays (Save and exit, /polestar lock).
+-- The session ends; what moved stays (Save and exit, /hophopquest lock).
 function M.Lock()
 	if not (unlocked or suspended) then return end
 	if unlocked then standDown() end
@@ -1320,7 +1320,7 @@ ns.On("SETTING_CHANGED", function(path)
 end)
 
 ---------------------------------------------------------------------------
--- Polestar's own frames
+-- HopHopQuest's own frames
 --
 -- Each keeps its saved key and its format, read and written here in the
 -- frame's own units (its scale): the guide window ui.pos { left, top or
@@ -1364,7 +1364,7 @@ end
 -- The guide window: ui.pos holds its top-left corner (bottom-left with Grow
 -- upward) from the screen's bottom-left; unset, UI/GuideFrame.lua pins it by
 -- its top-right (bottom-right) corner 64 in, 240 down (up).
-local guideFrame = G("PolestarGuideFrame")
+local guideFrame = G("HopHopQuestGuideFrame")
 local function guideScale() return M.Ratio(guideFrame(), ns.Get("ui.scale") or 1) end
 M.Register({
 	key = "guide", label = L["Guide window"], frame = guideFrame, settings = "ui.scale",
@@ -1392,7 +1392,7 @@ M.Register({
 -- The arrow (Nav/Arrow.lua): nav.arrowPos, unset its top 140 under the
 -- screen's top centre; it is scaled by nav.arrowScale.
 if ns.Nav then
-	local arrow = G("PolestarNavArrow")
+	local arrow = G("HopHopQuestNavArrow")
 	local function k() return M.Ratio(arrow(), ns.Get("nav.arrowScale") or 1) end
 	M.Register({
 		key = "arrow", label = L["Arrow"], frame = arrow, settings = "nav.arrowScale",
@@ -1419,7 +1419,7 @@ end
 -- The floating button (UI/Launcher.lua): ui.launcherPos, its centre from the
 -- screen's bottom-left; unset, 440 in from the right and 256 down.
 do
-	local launcher = G("PolestarLauncher")
+	local launcher = G("HopHopQuestLauncher")
 	local function k() return M.Ratio(launcher(), 1) end
 	M.Register({
 		key = "launcher", label = L["Floating button"], frame = launcher, settings = "ui.launcherSize",
@@ -1506,25 +1506,25 @@ end
 -- The compact frames (Maps.CompactFrame): saved as { "CENTER", x, y } once
 -- dragged; their modules re-place them on the setting's change.
 if ns.Maps then
-	pointFormat({ key = "flightTimer", label = L["Flight timer"], frame = G("PolestarFlightTimer"), settings = "trackers.flight.scale",
+	pointFormat({ key = "flightTimer", label = L["Flight timer"], frame = G("HopHopQuestFlightTimer"), settings = "trackers.flight.scale",
 		enabled = function() return ns.Get("maps.flightTimer") ~= false end,
 		size = function() return 220, 34 end }, "maps.timerPos", { "TOP", 0, -140 })
-	pointFormat({ key = "instances", label = L["Instance tracker"], frame = G("PolestarInstanceTracker"), settings = "trackers.instances.scale",
+	pointFormat({ key = "instances", label = L["Instance tracker"], frame = G("HopHopQuestInstanceTracker"), settings = "trackers.instances.scale",
 		enabled = function() return ns.Get("maps.instances") ~= false end,
 		size = function() return 230, 30 end }, "maps.trackerPos", { "TOPRIGHT", -220, -220 })
 	-- The dungeon tracker (UI/DungeonTracker.lua), a compact frame too.
-	pointFormat({ key = "dungeonTracker", label = L["Dungeon tracker"], frame = G("PolestarDungeonTracker"), settings = "trackers.dungeon.scale",
+	pointFormat({ key = "dungeonTracker", label = L["Dungeon tracker"], frame = G("HopHopQuestDungeonTracker"), settings = "trackers.dungeon.scale",
 		enabled = function() return ns.Get("trackers.dungeon.enabled") ~= false end,
 		size = function() return 300, 260 end }, "trackers.dungeon.pos", { "TOPRIGHT", -220, -290 })
 end
 if ns.Party then
-	pointFormat({ key = "party", label = L["Party panel"], frame = G("PolestarPartyPanel"), settings = "trackers.party.scale",
+	pointFormat({ key = "party", label = L["Party panel"], frame = G("HopHopQuestPartyPanel"), settings = "trackers.party.scale",
 		enabled = function() return ns.Get("party.panel") ~= false end,
 		size = function() return 260, 96 end }, "party.panelPos", { "TOPLEFT", 280, -220 })
 end
 
 -- The alerts: the rare alert (Rares/Toast.lua, rares.toastPoint), the
--- transport alert and Polestar's notices (Nav/Alerts.lua,
+-- transport alert and HopHopQuest's notices (Nav/Alerts.lua,
 -- toasts.transport.point) and the While you're here card (UI/WhileHere.lua,
 -- toasts.whilehere.point), and the heads-up card when it has a spot of its
 -- own (UI/ClassToast.lua, toasts.headsup.pos); each module re-places its card
@@ -1537,16 +1537,16 @@ local function own(fn) return function() return ns.Get("toasts.stack") ~= true a
 local function line() return ns.Get("toasts.stack") == true and "toastLine" or nil end
 ns.OnInit(function()
 	if ns.Rares and ns.Rares.Toast then
-		pointFormat({ key = "rareAlert", label = L["Rare alert"], frame = G("PolestarRareToast"), via = line, settings = "toasts.rare.scale",
+		pointFormat({ key = "rareAlert", label = L["Rare alert"], frame = G("HopHopQuestRareToast"), via = line, settings = "toasts.rare.scale",
 			enabled = own(function() return ns.Get("rares.alerts") ~= false end),
 			size = function() return 368, 104 end }, "rares.toastPoint", { "TOP", 0, -132 })
 	end
 	if ns.Nav and ns.Nav.alerts then
-		pointFormat({ key = "transportAlert", label = L["Transport alert"], frame = G("PolestarAlert"), via = line, settings = "toasts.transport.scale",
+		pointFormat({ key = "transportAlert", label = L["Transport alert"], frame = G("HopHopQuestAlert"), via = line, settings = "toasts.transport.scale",
 			enabled = own(function() return ns.Get("nav.alerts") ~= false and ns.Get("nav.alertBanner") ~= false end),
 			size = function() return 320, 56 end }, "toasts.transport.point", { "TOP", 0, -72 })
 	end
-	pointFormat({ key = "whileHere", label = L["While you're here"], frame = G("PolestarWhileHereToast"), via = line, settings = "toasts.whilehere.seconds",
+	pointFormat({ key = "whileHere", label = L["While you're here"], frame = G("HopHopQuestWhileHereToast"), via = line, settings = "toasts.whilehere.seconds",
 		enabled = own(function() return ns.Get("behavior.whileHere") ~= false end),
 		size = function()
 			local T = ns.UI and ns.UI.WhileHereToast
@@ -1558,7 +1558,7 @@ ns.OnInit(function()
 	-- window and follows it).
 	local CT = ns.UI and ns.UI.ClassToast
 	if CT and CT.PlaceSetting then
-		pointFormat({ key = "headsUp", label = L["Heads-up card"], frame = G("PolestarClassToast"), settings = "toasts.headsup.place",
+		pointFormat({ key = "headsUp", label = L["Heads-up card"], frame = G("HopHopQuestClassToast"), settings = "toasts.headsup.place",
 			enabled = function() return CT.PlaceSetting() == "free" end,
 			size = function() return 340, CT.Compact() and 40 or 120 end }, "toasts.headsup.pos", CT.FREE_AT)
 	end
@@ -1573,7 +1573,7 @@ do
 		page = L["Guide window"], tab = L["Window"], section = L["Position"],
 		controls = {
 			{ kind = "button", icon = "resize", button = L["Unlock"], label = L["Move frames"], new = "0.3.8",
-				help = L["A box over each of Polestar's frames (the guide window, the arrow, the buttons, the alerts and the trackers) to drag where you want it, with a grid and snapping. Also /polestar unlock."],
+				help = L["A box over each of HopHopQuest's frames (the guide window, the arrow, the buttons, the alerts and the trackers) to drag where you want it, with a grid and snapping. Also /hophopquest unlock."],
 				search = "move, unlock, drag, position, place, layout, edit mode, mover, movers, arrange, reposition, anchor, grid, snap, align, nudge",
 				onClick = function() M.Unlock() end },
 			{ kind = "toggle", key = "movers.snap", label = L["Snap while moving"], new = "0.3.8",
@@ -1587,7 +1587,7 @@ do
 				help = L["How far apart the grid's lines are."], search = "grid size, spacing, finer, coarser, pixels",
 				choices = { { value = 8, label = format(L["%d px"], 8) }, { value = 16, label = format(L["%d px"], 16) }, { value = 32, label = format(L["%d px"], 32) } } },
 			{ kind = "button", icon = "reset", button = L["Reset"], label = L["Reset all positions"], new = "0.3.8", confirm = true,
-				help = L["Every Polestar frame goes back to its default place."],
+				help = L["Every HopHopQuest frame goes back to its default place."],
 				search = "reset positions, default place, move back, restore layout",
 				onClick = function() M.ResetAll() end },
 		},
@@ -1596,7 +1596,7 @@ do
 end
 
 -- The frames other modules gave core's door before this loaded (the alert
--- line, UI/Toasts.lua), after Polestar's own, as they came.
+-- line, UI/Toasts.lua), after HopHopQuest's own, as they came.
 local pending = M.pending
 M.pending = nil
 for _, spec in ipairs(pending or {}) do M.Register(spec) end

@@ -1,4 +1,4 @@
--- Reroute: where a character that has played goes on in the guides when Polestar opens one for it (the login with no
+-- Reroute: where a character that has played goes on in the guides when HopHopQuest opens one for it (the login with no
 -- guide open, the guide window's and the welcome's Start guide: Engine.StartingGuide). A first install on a level 34,
 -- or a return after a while, has quests in its log. The leveling guide that holds the most of them, in reach of the
 -- character's level, is where it was, and it goes on there. The addon's own pick (the race's first guide, caught up

@@ -42,7 +42,7 @@ fn a_part_that_is_the_whole_of_the_objective_is_a_warning_the_goal_is_the_object
 }
 
 #[test]
-fn a_guide_with_an_upto_goal_is_written_in_format_11_read_by_polestar_0_4_1_and_later() {
+fn a_guide_with_an_upto_goal_is_written_in_format_11_read_by_hophopquest_0_4_1_and_later() {
 	assert_eq!((UPTO_FORMAT, needs(UPTO_FORMAT)), (11, Some("0.4.1")));
 	assert_eq!(format_for(&compile(&guide_text(&["step One", "  accept 7", "  kill 6 quest 7.1 upto 4"])).guides), UPTO_FORMAT);
 	assert_eq!(format_for(&compile(&guide_text(&["step One", "  accept 7", "  kill 6 quest 7.1"])).guides), FORMAT);

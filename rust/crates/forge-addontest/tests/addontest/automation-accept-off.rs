@@ -1,13 +1,13 @@
 //! "Accept guide quests" off (behavior.autoAccept false) with "Turn in guide quests" on and every other
 //! default (Skip single-option gossip, Pick what the step asks for, Close offers the guide skips): the whole
-//! Polestar addon (QoL, Dungeons and UI loaded, not Core alone) never accepts a quest, at a quest window of
-//! the guide's, a gossip or greeting offering one, the follow-up the game opens after Polestar's own turn-in
+//! HopHopQuest addon (QoL, Dungeons and UI loaded, not Core alone) never accepts a quest, at a quest window of
+//! the guide's, a gossip or greeting offering one, the follow-up the game opens after HopHopQuest's own turn-in
 //! (an auto-accept one too), with Spoken Quests' wait, or in a second tab (a dungeon's pick-up guide).
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
 
-const GUIDES: &str = r#"Polestar.RegisterGuide({
+const GUIDES: &str = r#"HopHopQuest.RegisterGuide({
 	id = "test/off", pack = "test", title = "Accept off", minLevel = 1, maxLevel = 20,
 	steps = {
 		{ goals = { { t = "accept", quest = 783, title = "Quest 783", npc = 823, npcName = "Deputy Willem" } } },
@@ -18,7 +18,7 @@ const GUIDES: &str = r#"Polestar.RegisterGuide({
 		{ goals = { { t = "accept", quest = 33, title = "Quest 33" } } },
 	},
 })
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/pickup", pack = "test", title = "Pick up the quests", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "accept", quest = 1000, title = "Quest 1000", npc = 900, npcName = "Dungeon Giver" } } } },
 })
@@ -35,11 +35,11 @@ for _, q in ipairs({ 7, 33, 783, 1000 }) do if w.log[q] then log[#log + 1] = q e
 emit({ calls = c, log = log, open = w.frame and (w.frame.kind .. " " .. tostring(w.frame.questID)) or "none" })"#;
 
 fn run_with(accept: bool, before: &str, script: &str) -> Value {
-	let set = format!("Polestar.Set(\"behavior.autoAccept\", {accept})");
+	let set = format!("HopHopQuest.Set(\"behavior.autoAccept\", {accept})");
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{MAP}\n{before}"),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: [TEST_PACK, TEST_SOURCE, GUIDES, "stub.login()", &set, "stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(0.6)", script, TAIL].join("\n"),
 		..Default::default()
 	})
@@ -63,7 +63,7 @@ fn with_the_setting_on_the_same_windows_accept() {
 		w.questDetail(197, 7)"#,
 	);
 	assert_eq!(follow_up["log"], json!([7]));
-	let pickup = run_with(true, "", r#"Polestar.Engine.OpenTab("test/pickup", true); stub.advance(0.6); w.questDetail(900, 1000)"#);
+	let pickup = run_with(true, "", r#"HopHopQuest.Engine.OpenTab("test/pickup", true); stub.advance(0.6); w.questDetail(900, 1000)"#);
 	assert_eq!(pickup["log"], json!([1000]));
 }
 
@@ -75,8 +75,8 @@ fn l(items: &[&str]) -> Vec<String> {
 fn the_settings_under_test_are_what_the_player_has() {
 	let out = run(
 		"",
-		r#"emit({ accept = Polestar.Get("behavior.autoAccept"), turnin = Polestar.Get("behavior.autoTurnin"), close = Polestar.Get("behavior.closeSkipped"),
-		skip = Polestar.QoL.On("skipGossip"), step = Polestar.QoL.On("stepGossip"), live = Polestar.Engine.GetLiveStep() })"#,
+		r#"emit({ accept = HopHopQuest.Get("behavior.autoAccept"), turnin = HopHopQuest.Get("behavior.autoTurnin"), close = HopHopQuest.Get("behavior.closeSkipped"),
+		skip = HopHopQuest.QoL.On("skipGossip"), step = HopHopQuest.QoL.On("stepGossip"), live = HopHopQuest.Engine.GetLiveStep() })"#,
 	);
 	assert_eq!(out, json!({ "accept": false, "turnin": true, "close": true, "skip": true, "step": true, "live": 1 }));
 }
@@ -101,7 +101,7 @@ fn a_gossip_or_greeting_offering_the_guides_quest_is_left_to_the_player() {
 }
 
 #[test]
-fn the_follow_up_the_game_opens_after_polestars_turn_in_is_not_accepted() {
+fn the_follow_up_the_game_opens_after_hophopquests_turn_in_is_not_accepted() {
 	let expect = [l(&["C_GossipInfo.SelectActiveQuest 783 nil", "CompleteQuest 783 nil", "GetQuestReward 783 0"])].concat();
 	for (name, before, follow_up) in [
 		("detail", "", "w.questDetail(197, 7)"),
@@ -129,7 +129,7 @@ fn the_follow_up_the_game_opens_after_polestars_turn_in_is_not_accepted() {
 fn a_second_tab_such_as_a_dungeons_pick_up_guide_accepts_nothing_either() {
 	let out = run(
 		"",
-		r#"Polestar.Engine.OpenTab("test/pickup", true); stub.advance(0.6)
+		r#"HopHopQuest.Engine.OpenTab("test/pickup", true); stub.advance(0.6)
 		w.gossip(900, { available = { { questID = 1000 } } }); stub.advance(0.25); w.close()
 		w.questDetail(900, 1000)"#,
 	);

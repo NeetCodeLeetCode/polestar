@@ -1,5 +1,5 @@
 'use strict';
-// The quest timeline (addon/Polestar/Core/QuestTimeline.lua), its report block (UI/RoutingReportQuests.lua) and the
+// The quest timeline (addon/HopHopQuest/Core/QuestTimeline.lua), its report block (UI/RoutingReportQuests.lua) and the
 // report's no-cut mode (UI.Report.Details({ full = true })): every line carries a clock time, who made the move, and
 // nothing is cut.
 
@@ -10,16 +10,16 @@ const { runAddon } = require('./helpers/lua');
 function core(script) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `stub.login()
-local PL, QT = Polestar.PlayerLog, Polestar.QuestTimeline
+local PL, QT = HopHopQuest.PlayerLog, HopHopQuest.QuestTimeline
 ${script}`,
 	}).emitted;
 }
 
 test('an accept says who took the quest; a hand accept carries the guide\'s verdict', () => {
 	const [out] = core(`
-		Polestar.RoutePlan.Planned = function() return false end -- a route that plans none of them: the verdict is "off the guide"
+		HopHopQuest.RoutePlan.Planned = function() return false end -- a route that plans none of them: the verdict is "off the guide"
 		PL.Auto(7001)
 		stub.fire("QUEST_ACCEPTED", 1, 7001)
 		stub.fire("QUEST_ACCEPTED", 2, 5386)
@@ -45,9 +45,9 @@ test('an accept says who took the quest; a hand accept carries the guide\'s verd
 test('objective progress and a quest becoming ready are one timed line each', () => {
 	const [out] = core(`
 		local have, ready = 2, false
-		Polestar.Compat.GetLogQuests = function() return { 783 } end
-		Polestar.Compat.IsQuestReadyForTurnIn = function() return ready end
-		Polestar.Compat.GetQuestObjectives = function() return { { text = "Raptor slain: " .. have .. "/3", type = "monster", numFulfilled = have, numRequired = 3 } } end
+		HopHopQuest.Compat.GetLogQuests = function() return { 783 } end
+		HopHopQuest.Compat.IsQuestReadyForTurnIn = function() return ready end
+		HopHopQuest.Compat.GetQuestObjectives = function() return { { text = "Raptor slain: " .. have .. "/3", type = "monster", numFulfilled = have, numRequired = 3 } } end
 		QT.Diff() -- the first look only sets the baseline
 		have = 3
 		QT.Diff()
@@ -66,16 +66,16 @@ test('objective progress and a quest becoming ready are one timed line each', ()
 test('the report lists the timeline with clock times, and nothing in it is cut', () => {
 	const [out] = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
 		script: `uistub.install()
 stub.login()
-local QT = Polestar.QuestTimeline
-local RR = Polestar.UI.RoutingReport
+local QT = HopHopQuest.QuestTimeline
+local RR = HopHopQuest.UI.RoutingReport
 local before = RR.Lines()[3]
 QT.Note(5386, "accepted", "quest 5386 accepted by hand, or started by an item or the game · off the guide", "off", true)
 QT.Note(783, "progress", "quest 783 · kill 3/3 · Raptor slain: 3/3")
 local long = string.rep("x", 300)
-for i = 1, 30 do Polestar.Log(i .. " " .. long) end
+for i = 1, 30 do HopHopQuest.Log(i .. " " .. long) end
 local lines = RR.Lines()
 local logHead, logN, longest = nil, 0, 0
 for i, line in ipairs(lines) do

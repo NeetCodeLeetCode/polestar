@@ -7,7 +7,7 @@
 -- (zone, hearth, gold, professions). Click a row to select it; "Forget"
 -- drops the selected character's snapshot (never the one playing).
 --
--- Registered with UI.RegisterSection; opened by SHOW_ALTS (/polestar alts).
+-- Registered with UI.RegisterSection; opened by SHOW_ALTS (/hophopquest alts).
 
 local ADDON, ns = ...
 local UI, Theme, W = ns.UI, ns.Theme, ns.Widgets
@@ -297,15 +297,15 @@ local function apartText(me)
 	if #old > 0 then
 		local name = old[1].name or me or "?"
 		if #old == 1 then
-			lines[#lines + 1] = format(L["Another character named %s was saved before Forever's client stopped giving addons the realm name. Polestar can't tell whether it is this one, so it stays listed as it was; forget it if it is."], name)
+			lines[#lines + 1] = format(L["Another character named %s was saved before Forever's client stopped giving addons the realm name. HopHopQuest can't tell whether it is this one, so it stays listed as it was; forget it if it is."], name)
 		else
-			lines[#lines + 1] = format(L["%d characters named %s were saved on different realms before Forever's client stopped giving addons the realm name. Polestar can't tell which one you are playing, so they stay listed as they were and this character has a new entry; forget the old one that was this character."], #old, name)
+			lines[#lines + 1] = format(L["%d characters named %s were saved on different realms before Forever's client stopped giving addons the realm name. HopHopQuest can't tell which one you are playing, so they stay listed as they were and this character has a new entry; forget the old one that was this character."], #old, name)
 		end
 	end
 	local R = ns.Rares
 	local realms = R and R.UnclaimedRealms and R.UnclaimedRealms() or 0
 	if realms > 0 then
-		lines[#lines + 1] = format(L["Rares met on %d realms are kept apart: Forever's client no longer gives addons the realm name, so Polestar can't tell which of them this is. Rares lists what you meet from now on."], realms)
+		lines[#lines + 1] = format(L["Rares met on %d realms are kept apart: Forever's client no longer gives addons the realm name, so HopHopQuest can't tell which of them this is. Rares lists what you meet from now on."], realms)
 	end
 	return #lines > 0 and table.concat(lines, "\n\n") or nil
 end

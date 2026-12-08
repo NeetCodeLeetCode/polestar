@@ -12,5 +12,5 @@ rm -rf "$scratch"
 mkdir -p "$scratch" "$out"
 cp "$here"/../data/expected/*.json "$scratch"/
 cd "$js"
-node tools/polestar.js dungeons build --source "$here/input/ForeverDungeonJournal" --data "$scratch"
+node tools/hophopquest.js dungeons build --source "$here/input/ForeverDungeonJournal" --data "$scratch"
 cp "$scratch/dungeons.json" "$out/dungeons.json"

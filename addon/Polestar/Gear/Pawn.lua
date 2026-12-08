@@ -9,11 +9,11 @@
 --       optional parentheses and spaces, a quoted name that may be missing,
 --       and Key=Number pairs, numbers like 1, 1.5, .5, -2.
 --   Gear.Pawn.Weights(parsed) -> weights, mapped, ignored
---       Polestar weights (PawnStats.lua), how many Pawn stats mapped, and the
+--       HopHopQuest weights (PawnStats.lua), how many Pawn stats mapped, and the
 --       names of the ones that did not.
 --
 --   Gear.Scales: the player's imported scales, kept per class in
---   PolestarDB.gearScales[CLASS] = { { id, name, weights, source (the string
+--   HopHopQuestDB.gearScales[CLASS] = { { id, name, weights, source (the string
 --   Export gives), original (the string as imported; an older scale has only
 --   source), date (time()), ignored (the Pawn stats left out), edited }, ... }. Outside the settings so that a
 --   settings reset does not wipe them. The chosen scale is the setting
@@ -30,7 +30,7 @@
 --       "class" (a class with no weights), "full".
 --   Gear.Scales.Rename(class, id, name) -> true | false, err ("name"|"gone")
 --   Gear.Scales.SetWeight(class, id, key, value) -> true | false, err
---       ("gone" | "stat" (not a Polestar stat key) | "number"): change or add
+--       ("gone" | "stat" (not a HopHopQuest stat key) | "number"): change or add
 --       one weight. An edit marks the scale `edited` and rebuilds its string,
 --       so Export matches what the window shows; the string as imported stays
 --       in `original`.
@@ -39,23 +39,23 @@
 --   Gear.Scales.CopyBuiltin(class, specKey) -> true, result | false, err: a new
 --       scale from the built-in weights of that spec at the player's level
 --   Gear.Pawn.Build(name, class, weights) -> a Pawn string for the weights
---   Gear.Pawn.NameOf(key) -> the Pawn name of a Polestar stat key
+--   Gear.Pawn.NameOf(key) -> the Pawn name of a HopHopQuest stat key
 --   Gear.Pawn.Number(text) -> number | nil: the numbers a string may hold
 --   Gear.Scales.Delete(class, id) -> true | false; back to Automatic when it
 --       was the chosen one
 --   Gear.Scales.Export(class, id) -> the original string | nil
 --   Gear.Scales.ErrorText(err) -> a sentence for the player
 --
--- Units: a Pawn string weighs a rating per rating point; Polestar per 1%
+-- Units: a Pawn string weighs a rating per rating point; HopHopQuest per 1%
 -- (PawnStats.lua). Weights and Build convert at Gear.RATING_RATE, so a
--- scale's weights are kept in Polestar's unit and its string in Pawn's.
--- Scales kept before that (PolestarDB.gearScaleUnits missing) held rating
+-- scale's weights are kept in HopHopQuest's unit and its string in Pawn's.
+-- Scales kept before that (HopHopQuestDB.gearScaleUnits missing) held rating
 -- weights per point, when an item's ratings were counted in points; they
 -- are converted once, so each scores items as it did.
 --
 -- Scale: an imported scale is used as it is, not rescaled. Upgrade
 -- percentages are ratios of two scores of the same scale, so they do not
--- depend on its size; only the absolute numbers of /polestar gear differ from
+-- depend on its size; only the absolute numbers of /hophopquest gear differ from
 -- the built-in specs (whose main stat is about 1).
 
 local ADDON, ns = ...
@@ -83,13 +83,13 @@ end
 
 -- Linear: a "%s+$" pattern retries from every space of a long gap, which takes
 -- seconds on a few thousand spaces.
--- Rating points per 1% of a Polestar key (crit 14), 1 for any other stat.
+-- Rating points per 1% of a HopHopQuest key (crit 14), 1 for any other stat.
 local function rate(key)
 	local r = Gear.RATING_RATE and Gear.RATING_RATE[key]
 	return type(r) == "number" and r > 0 and r or 1
 end
 
--- A Pawn weight in Polestar's unit: a rating's per point times its rate, to the
+-- A Pawn weight in HopHopQuest's unit: a rating's per point times its rate, to the
 -- thousandth (Build writes five decimals, so a weight goes round exactly).
 local function fromPawn(v, key)
 	local r = rate(key)
@@ -162,7 +162,7 @@ function Pawn.Parse(text)
 	return parsed
 end
 
--- Polestar stat key -> the Pawn name for it: the entry that names it alone
+-- HopHopQuest stat key -> the Pawn name for it: the entry that names it alone
 -- (MeleeDps for dps), else any.
 local nameOfKey
 function Pawn.NameOf(key)
@@ -247,7 +247,7 @@ local EMPTY = {}
 
 -- Scales kept before rating weights were per 1% held them per rating point
 -- (an item's ratings were counted in points then): converted once, so every
--- scale scores items as it did. PolestarDB.gearScaleUnits = 2 after that.
+-- scale scores items as it did. HopHopQuestDB.gearScaleUnits = 2 after that.
 local function migrate(db)
 	if db.gearScaleUnits == 2 then return end
 	db.gearScaleUnits = 2
@@ -516,13 +516,13 @@ local ERRORS = {
 	toolong = L["That text is too long for a Pawn string."],
 	notpawn = L["That is not a Pawn string. It starts with ( Pawn: v1: \"Name\": ..."],
 	version = L["Only Pawn string version 1 is supported."],
-	nostats = L["That Pawn string has no stat Polestar scores."],
-	class = L["That scale is for a class Polestar has no weights for."],
+	nostats = L["That Pawn string has no stat HopHopQuest scores."],
+	class = L["That scale is for a class HopHopQuest has no weights for."],
 	full = L["Too many custom scales for this class. Delete one first."],
 	name = L["Give the scale a name."],
 	taken = L["Another scale already has that name."],
 	gone = L["That scale no longer exists."],
-	stat = L["That is not a stat Polestar scores."],
+	stat = L["That is not a stat HopHopQuest scores."],
 	number = L["A weight is a number, like 1, 0.5 or -2."],
 }
 

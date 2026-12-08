@@ -1,4 +1,4 @@
--- Freedoom Arcade by petllama (https://github.com/petllama/FreedoomArcade), in Polestar as Polestar_Arcade.
+-- Freedoom Arcade by petllama (https://github.com/petllama/FreedoomArcade), in HopHopQuest as HopHopQuest_Arcade.
 -- Copyright (C) 2026 petllama. GPL-2.0-or-later, with petllama's permission: see LICENSE and CREDITS.md in this folder.
 -- WoW integration: window, keyboard/mouse input, 35Hz game loop, slash commands.
 local D = FreedoomArcade
@@ -483,10 +483,10 @@ local function help()
 	D.Print(UI.KEYS_HELP)
 end
 
--- A copy inside another addon leaves the commands to the standalone addon when that one has them. Inside Polestar
+-- A copy inside another addon leaves the commands to the standalone addon when that one has them. Inside HopHopQuest
 -- with the game's gamepad interface on (Tetris is played there), none: a slash command typed in the chat taints
--- it and blocks the gamepad's actions (Polestar's Core/Init.lua, ns.GamepadUI). Freedoom Arcade is not offered there.
-if not SlashCmdList.FREEDOOMARCADE and not (Polestar and Polestar.GamepadUI and Polestar.GamepadUI()) then
+-- it and blocks the gamepad's actions (HopHopQuest's Core/Init.lua, ns.GamepadUI). Freedoom Arcade is not offered there.
+if not SlashCmdList.FREEDOOMARCADE and not (HopHopQuest and HopHopQuest.GamepadUI and HopHopQuest.GamepadUI()) then
 SLASH_FREEDOOMARCADE1 = "/arcade"
 SLASH_FREEDOOMARCADE2 = "/freedoom"
 SLASH_FREEDOOMARCADE3 = "/doom"

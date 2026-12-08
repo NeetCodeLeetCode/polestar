@@ -92,7 +92,7 @@ ns.UI.GuideFrame.Part(function(GF)
 	local function tabTip(self, anchor)
 		local lines = {}
 		if self.psMeta and self.psMeta ~= "" then lines[#lines + 1] = self.psMeta end
-		-- One of Polestar's experimental guides: in the chip's purple.
+		-- One of HopHopQuest's experimental guides: in the chip's purple.
 		if self.psExperimental then lines[#lines + 1] = { L["Experimental"], Theme.Color("experimental") } end
 		local t = (tabsOf(Engine(), true) or {})[self.psIndex]
 		local total = t and (t.total or t.stepCount)

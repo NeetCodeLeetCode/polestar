@@ -1,4 +1,4 @@
-//! The rune stop (addon/Polestar/Nav/RuneStop.lua, #3547): a Mage out of runes on a route that flies is offered a nearby
+//! The rune stop (addon/HopHopQuest/Nav/RuneStop.lua, #3547): a Mage out of runes on a route that flies is offered a nearby
 //! seller only when walking there, buying and teleporting clearly saves time. Runs the real Core/Init.lua + Nav/Nav.xml
 //! against tests/lua/stub_nav.lua's travel world.
 
@@ -6,17 +6,17 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
+local N = HopHopQuest.Nav
 local R = N.runeStop
 local nav = stub.nav
 local RUNE = 17031
-Polestar.Compat.GetUnitZone = function() return 9000 end
+HopHopQuest.Compat.GetUnitZone = function() return 9000 end
 local function target(wx, wy, label)
 	local m, x, y = nav.mapPoint(wx, wy)
 	return N.SetTarget(m, x, y, label or "Target")
 end
 local function known(...)
-	local flags = Polestar.CharState().flags
+	local flags = HopHopQuest.CharState().flags
 	flags.taxi = {}
 	for _, id in ipairs({ ... }) do flags.taxi[id] = true end
 end
@@ -35,9 +35,9 @@ end
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 		login: true,
-		script: format!("{PRELUDE}\nnav.faction = \"Alliance\"\nPolestar.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\nnav.useTravelWorld()\n{script}"),
+		script: format!("{PRELUDE}\nnav.faction = \"Alliance\"\nHopHopQuest.CharState().flags.taxiSeen = {{ [0] = true, [1] = true }}\nnav.useTravelWorld()\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -51,9 +51,9 @@ fn a_near_seller_is_handed_to_the_engine_when_the_teleport_clearly_beats_the_fli
 		local missing = { mage(0, -780) }
 		local sold = { seller(20, 600) }
 		local got, sets, aimed = nil, 0, false
-		Polestar.Engine.SetRuneStop = function(o) got, sets = o, sets + 1 end
-		Polestar.Engine.RuneStopAimed = function() return aimed end
-		Polestar.Transit.MissingRunes = function() return missing end
+		HopHopQuest.Engine.SetRuneStop = function(o) got, sets = o, sets + 1 end
+		HopHopQuest.Engine.RuneStopAimed = function() return aimed end
+		HopHopQuest.Transit.MissingRunes = function() return missing end
 		N.nearby.Sellers = function() return sold end
 		nav.place(0, 600)
 		target(0, -780, "Kobolds")
@@ -92,7 +92,7 @@ fn a_seller_across_town_counts_and_the_closest_by_travel_time_is_the_one_offered
 		local far, close = seller(220, 600), seller(170, 600)
 		far.name, close.name = "Across town", "Closer"
 		local sellers = { far }
-		Polestar.Transit.MissingRunes = function() return missing end
+		HopHopQuest.Transit.MissingRunes = function() return missing end
 		N.nearby.Sellers = function() return sellers end
 		nav.place(0, 600)
 		target(0, -780, "Kobolds")
@@ -117,9 +117,9 @@ fn the_tick_plans_nothing_standing_still_or_walking_up_to_a_seller() {
 		local missing = { mage(0, -780) }
 		local sold = { seller(900, 600) }
 		local got
-		Polestar.Engine.SetRuneStop = function(o) got = o end
-		Polestar.Engine.RuneStopAimed = function() return false end
-		Polestar.Transit.MissingRunes = function() return missing end
+		HopHopQuest.Engine.SetRuneStop = function(o) got = o end
+		HopHopQuest.Engine.RuneStopAimed = function() return false end
+		HopHopQuest.Transit.MissingRunes = function() return missing end
 		N.nearby.Sellers = function() return sold end
 		local estimates, verdicts = 0, 0
 		local estimate, would = N.EstimateTravel, N.WouldCastTeleport
@@ -161,7 +161,7 @@ fn no_offer_when_the_planner_would_not_cast_the_teleport_after_buying() {
 		local missing = { mage(0, -780) }
 		local sold = { seller(20, 600) }
 		local asked
-		Polestar.Transit.MissingRunes = function() return missing end
+		HopHopQuest.Transit.MissingRunes = function() return missing end
 		N.nearby.Sellers = function() return sold end
 		N.WouldCastTeleport = function(from, to, t)
 			asked = from.name .. ":" .. t.spell
@@ -183,7 +183,7 @@ fn no_offer_without_a_near_seller_a_real_saving_a_missing_rune_or_a_flight() {
 		known(1, 2)
 		local missing = { mage(0, -780) }
 		local sellers = { seller(20, 600) }
-		Polestar.Transit.MissingRunes = function() return missing end
+		HopHopQuest.Transit.MissingRunes = function() return missing end
 		N.nearby.Sellers = function() return sellers end
 		nav.place(0, 600)
 		target(0, -780, "Kobolds")
@@ -194,9 +194,9 @@ fn no_offer_without_a_near_seller_a_real_saving_a_missing_rune_or_a_flight() {
 		sellers = { elsewhere }
 		r.otherZone = R.Find() == nil
 		sellers = { seller(20, 600) }
-		Polestar.Compat.GetUnitZone = function() return nil end
+		HopHopQuest.Compat.GetUnitZone = function() return nil end
 		r.noZone = R.Find() == nil
-		Polestar.Compat.GetUnitZone = function() return 9000 end
+		HopHopQuest.Compat.GetUnitZone = function() return 9000 end
 		missing = { mage(0, 590) }
 		r.noSaving = R.Find() == nil
 		missing = {}
@@ -216,13 +216,13 @@ fn no_offer_without_a_near_seller_a_real_saving_a_missing_rune_or_a_flight() {
 #[test]
 fn missing_runes_lists_only_a_known_teleport_without_its_reagent() {
 	let out = run(r#"
-		local X = Polestar.Transit
+		local X = HopHopQuest.Transit
 		X.Register({ teleports = {
 			{ spell = 3561, name = "Teleport: Stormwind", cast = 10, reagents = { RUNE, 1 }, to = { "Stormwind", 0, 10, 20, 9000, 50, 50, "e" } },
 			{ spell = 3562, name = "Teleport: Ironforge", cast = 10, reagents = { RUNE, 1 }, to = { "Ironforge", 0, 30, 40, 9000, 60, 60, "e" } },
 			{ spell = 18960, name = "Teleport: Moonglade", cast = 10, to = { "Moonglade", 1, 50, 60, 9001, 50, 50, "e" } },
 		} })
-		Polestar.Compat.IsSpellKnown = function(id) return id == 3561 or id == 18960 end
+		HopHopQuest.Compat.IsSpellKnown = function(id) return id == 3561 or id == 18960 end
 		local function names()
 			local out = {}
 			for _, t in ipairs(X.MissingRunes()) do out[#out + 1] = t.name .. ":" .. t.rune end
@@ -246,7 +246,7 @@ fn sellers_are_the_friendly_codex_vendors_of_that_item_on_the_continent() {
 			[2] = { name = "Theirs", faction = "H", spawns = { { map = m, x = x, y = y } } },
 			[3] = { name = "No runes", faction = "A", spawns = { { map = m, x = x, y = y } } },
 		}
-		Polestar.Codex = {
+		HopHopQuest.Codex = {
 			IsLoaded = function() return true end,
 			WithRole = function() return { 1, 2, 3 } end,
 			Npc = function(id) return npcs[id] end,

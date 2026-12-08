@@ -9,8 +9,8 @@
 --
 -- The world map's view (Core/MapCanvas.lua) tells us about map, size and
 -- zoom changes, reading the map and writing nothing into it; labels are
--- Polestar's own frames on the canvas, counter-scaled so they keep their
--- size when zooming. The info bar, Polestar's frame on the map, ticks ten
+-- HopHopQuest's own frames on the canvas, counter-scaled so they keep their
+-- size when zooming. The info bar, HopHopQuest's frame on the map, ticks ten
 -- times a second while the map is open and repaints only when a shown
 -- number changed. Its text keeps clear of the buttons in the view's bottom
 -- corners (the game's quest log toggle, other addons' buttons).
@@ -312,7 +312,7 @@ local function update(rec, force)
 end
 
 -- The bar sits on the map frame, outside the view's frame: it goes while
--- Polestar is hidden by asking.
+-- HopHopQuest is hidden by asking.
 local function barWanted()
 	return (ns.Get("maps.coords") or ns.Get("maps.zoneLevels")) and not ns.Hidden()
 end
@@ -323,7 +323,7 @@ local function buildBar(rec)
 	local owner = rec.owner
 	local host = owner.ScrollContainer or owner
 	-- The world map's bar keeps its global name; other maps' bars have none.
-	local name = owner == WorldMapFrame and "PolestarMapInfo" or nil
+	local name = owner == WorldMapFrame and "HopHopQuestMapInfo" or nil
 	local bar = ns.CreateFrameUnder("Frame", name, owner)
 	rec.bar, rec.acc = bar, 0
 	bar:SetHeight(22)
@@ -418,7 +418,7 @@ ns.On("SETTING_CHANGED", function(path)
 end)
 
 -- Hidden: the bars go now; they come back with their view's next "show".
-ns.On("POLESTAR_HIDDEN", function(hidden)
+ns.On("HOPHOPQUEST_HIDDEN", function(hidden)
 	if not hidden then return end
 	for _, rec in pairs(recs) do
 		if rec.bar then rec.bar:Hide() end

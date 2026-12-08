@@ -29,7 +29,7 @@ const ADT: f64 = 1600.0 / 3.0;
 const CELL: f64 = ADT / 256.0;
 
 /// Lift layers by their lifts.json's SHA-256, with the build config of the grid they were found on (Leffe's lift
-/// layer of 2026-10-24: the grid of `polestar-rust-fixed-70532-2026-10-23-candidate`).
+/// layer of 2026-10-24: the grid of `hophopquest-rust-fixed-70532-2026-10-23-candidate`).
 pub const LAYERS: &[(&str, &str)] = &[("1933921f004e8c2a2dfb72d6faa02570d268fd34d5b322b8b5c214f1692e1cf1", "ad1802f4455e427ed8b7769aab25b0c0")];
 
 /// A reviewed lift: its shaft and the heights of its top and bottom (Travel.lua reviewedLifts); `walks`: whether

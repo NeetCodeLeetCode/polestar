@@ -1,8 +1,8 @@
--- Polestar's settings window, in the Polestar shell (Polestar.Widgets.Shell):
+-- HopHopQuest's settings window, in the HopHopQuest shell (HopHopQuest.Widgets.Shell):
 -- big (1680 x 946 screen pixels at the default scale), resizable by its
 -- corner grip (ui.optionsSize) and scaled by the Menu scale in its header.
 -- The sidebar is a tree of groups (Guiding, Look, Setup, About), each
--- folding away (PolestarDB.optionsNav), with its pages; tabs under the
+-- folding away (HopHopQuestDB.optionsNav), with its pages; tabs under the
 -- header band; a page tab's live preview pinned between the tabs and the
 -- rows, which scroll under it; sections of setting rows in one or two
 -- columns (each row with its description, each section in a panel, a
@@ -13,18 +13,18 @@
 -- actions ask in the shared dialog (W.Modal).
 --
 -- Built-in pages come first; other modules add theirs with
--- Polestar.RegisterOptions (docs/ARCHITECTURE.md, UI -> "Options
+-- HopHopQuest.RegisterOptions (docs/ARCHITECTURE.md, UI -> "Options
 -- registry"), which may run before this file loads: the registry replays
 -- every registration to us. A control whose settings key has no registered
 -- default is left out rather than shown dead. Nothing is built before the
 -- window first opens, a page tab only when first shown.
 --
--- This file is the settings window's own addon, Polestar_Options (load on
--- demand): Polestar/UI/OptionsLoader.lua loads it on the first
+-- This file is the settings window's own addon, HopHopQuest_Options (load on
+-- demand): HopHopQuest/UI/OptionsLoader.lua loads it on the first
 -- UI.ShowOptions (and holds ui.optionsSize's default and the Blizzard
 -- Settings category), so none of this is in memory before the window opens.
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, Theme, W, Anim = ns.UI, ns.Theme, ns.Widgets, ns.Anim
 local L = ns.L
 local floor, max, min, ipairs, pairs, type = math.floor, math.max, math.min, ipairs, pairs, type
@@ -86,7 +86,7 @@ local pageOf
 do
 	local TAIL = { [L["About"]] = 1, [L["Guiding Stars"]] = 2, [L["Recorder"]] = 3 }
 
-	-- key: the page's stable key (`/polestar options <key>`, O.Select), the
+	-- key: the page's stable key (`/hophopquest options <key>`, O.Select), the
 	-- spec's own or else made from the name. Built-in pages give theirs, so a
 	-- translated title does not move them.
 	function pageOf(name, icon, order, builtin, key)
@@ -227,7 +227,7 @@ end
 -- it, not which module owns a setting: follow the guide (Guide), quest
 -- (Questing), choose what the maps show (Map), small conveniences (Quality
 -- of Life), find things now and then (Discovery: Lookup, the dungeon
--- journal, rares, your characters), other addons Polestar works with
+-- journal, rares, your characters), other addons HopHopQuest works with
 -- (Integrations); About, Guiding Stars and the author's Recorder close the
 -- list. How everything looks has a page per surface in the Look group
 -- (Theme, Guide window, Arrow, Map pins, ...), registered by the modules
@@ -239,7 +239,7 @@ end
 
 local GUIDE, MAP, QUESTING, DISCOVERY, QOL, REC, ABOUT =
 	L["Guide"], L["Map"], L["Questing"], L["Discovery"], L["Quality of Life"], L["Recorder"], L["About"]
--- Guide's first tab: what Polestar does while you play (Dynamic Questing, pause).
+-- Guide's first tab: what HopHopQuest does while you play (Dynamic Questing, pause).
 local WHILE_YOU_PLAY = L["While you play"]
 
 -- Every movable frame back in its place: the Movers' reset of all they hold
@@ -290,11 +290,11 @@ end
 local BUILTIN = {
 	-- Core/Engine.lua, Dynamic Questing (Own.hereBuild): quick objectives of later steps close by, in the guide
 	-- window's "While you're here" panel. The setting keys keep their behavior.whileHere* names.
-	-- Its switch in the section's header. While you play opens the page (following the guide: what Polestar does
+	-- Its switch in the section's header. While you play opens the page (following the guide: what HopHopQuest does
 	-- while you play, automation, the arrow and routes); everything about the guide window itself, showing and
-	-- hiding Polestar and where its frames sit among it, is on Look > Guide window, which its first row links to.
+	-- hiding HopHopQuest and where its frames sit among it, is on Look > Guide window, which its first row links to.
 	{ page = GUIDE, key = "guide", icon = "icon-note", order = 10, tab = WHILE_YOU_PLAY, section = L["Dynamic Questing"],
-		subtitle = L["The guide window, the arrow and its routes, and what Polestar does for you."],
+		subtitle = L["The guide window, the arrow and its routes, and what HopHopQuest does for you."],
 		link = { text = L["What the window shows, when it hides and where it sits:"], page = "guidewindow", tab = L["Window"],
 			to = L["Look"] .. " \226\128\186 " .. L["Guide window"] },
 		toggle = { kind = "toggle", key = "behavior.whileHere", label = L["Dynamic Questing"],
@@ -399,23 +399,23 @@ local BUILTIN = {
 	-- account settings. A section of its own, so its rows stay together.
 	{ page = GUIDE, tab = WHILE_YOU_PLAY, section = L["Pause"], controls = {
 		{ kind = "toggle", label = L["Pause"],
-			help = L["The arrow, the guide window and its nudges step aside. Polestar resumes by itself when you leave a dungeon alive. Your quest progress keeps following your log. This character only."],
+			help = L["The arrow, the guide window and its nudges step aside. HopHopQuest resumes by itself when you leave a dungeon alive. Your quest progress keeps following your log. This character only."],
 			search = "pause, pause the guide, resume, dungeon, raid, instance, run, group, step aside, hide arrow",
 			get = function() return ns.Paused() ~= nil end, set = function(on) ns.SetPaused(on, "hand") end },
 		{ kind = "toggle", key = "pause.map", label = L["Hide the step's map pins while paused"],
 			help = L["While paused, the pins of the step's goals, their areas, While you're here and the upcoming steps go from the maps as well."],
 			search = "pause the guide, paused, map pins, minimap, world map", child = true },
 		{ kind = "toggle", key = "pause.automation", label = L["No quest automation while paused"],
-			help = L["While paused, quests are not accepted or turned in for you, no reward is picked, and flight masters do not open the flight map or fly you off, until Polestar resumes."],
+			help = L["While paused, quests are not accepted or turned in for you, no reward is picked, and flight masters do not open the flight map or fly you off, until HopHopQuest resumes."],
 			search = "pause the guide, paused, automation, flight, taxi, flight master", child = true },
 		-- How long a pause outside lasts (Core/Pause.lua's pause.lasts, #4786).
 		{ kind = "dropdown", key = "pause.lasts", label = L["A pause outside a dungeon lasts"], child = true, new = "0.4.5",
-			help = L["How long a pause waits for you to go into a dungeon before Polestar resumes by itself. Inside, it lasts until you are back out alive. With \"Until I resume it\", only you end it."],
+			help = L["How long a pause waits for you to go into a dungeon before HopHopQuest resumes by itself. Inside, it lasts until you are back out alive. With \"Until I resume it\", only you end it."],
 			search = "pause the guide, paused, how long, duration, length, hours, timer, resume by itself, auto resume, never, off",
 			choices = { { value = "1h", label = L["1 hour"] }, { value = "2h", label = L["2 hours"] }, { value = "4h", label = L["4 hours"] },
 				{ value = "8h", label = L["8 hours"] }, { value = "never", label = L["Until I resume it"] } } },
-		{ kind = "binding", action = "POLESTAR_PAUSE", label = L["Pause the guide"],
-			help = L["A key or gamepad button that pauses Polestar or resumes it. It also resumes by itself when you leave a dungeon alive."] },
+		{ kind = "binding", action = "HOPHOPQUEST_PAUSE", label = L["Pause the guide"],
+			help = L["A key or gamepad button that pauses HopHopQuest or resumes it. It also resumes by itself when you leave a dungeon alive."] },
 	} },
 	{ page = GUIDE, tab = L["Automation"], section = L["Guides"], controls = {
 		{ kind = "toggle", key = "behavior.autoSelectGuide", label = L["Pick a guide for me"], help = L["Opens the suggested guide when no tab is open."], search = "auto guide, choose guide, suggested guide" },
@@ -425,13 +425,13 @@ local BUILTIN = {
 		{ kind = "toggle", key = "ui.outlevelNotice", label = L["Say when I've outlevelled a guide"], new = "0.4.3",
 			help = L["A notice in the guide window, once per guide each session, when your level is past the guide's, with a guide that fits your level. Off: no notice; the guide stays as it is."],
 			search = "outlevelled, outleveled, too high, level, notice, banner, jump to" },
-		{ kind = "dropdown", key = "behavior.routeChoice", label = L["Where to level next"], help = L["Where a guide offers more than one zone to continue in (/polestar path)."],
+		{ kind = "dropdown", key = "behavior.routeChoice", label = L["Where to level next"], help = L["Where a guide offers more than one zone to continue in (/hophopquest path)."],
 			choices = { { value = "ask", label = L["Let me choose"] }, { value = "recommended", label = L["Take the recommended zone"] } } },
-		-- Polestar's experimental guides (Polestar/Experimental/; Core/Guides.lua, Guides.OWN_EXTRA): on until switched off.
+		-- HopHopQuest's experimental guides (HopHopQuest/Experimental/; Core/Guides.lua, Guides.OWN_EXTRA): on until switched off.
 		-- Mount Hyjal is the one left there: the Riverglades and Shen'dralas are in the leveling route since 0.4.0.
 		{ kind = "toggle", key = "behavior.experimentalGuides", label = L["Show experimental guides"], new = "0.4.0",
-			help = L["Polestar's guides for Forever's new zones, still being tested: listed in the guide menu under Leveling with an Experimental chip. They are never picked for you; a route choice offers their zone where it fits either way."],
-			search = "experimental, alpha, new zones, mount hyjal, polestar experimental" },
+			help = L["HopHopQuest's guides for Forever's new zones, still being tested: listed in the guide menu under Leveling with an Experimental chip. They are never picked for you; a route choice offers their zone where it fits either way."],
+			search = "experimental, alpha, new zones, mount hyjal, hophopquest experimental" },
 		-- `die` steps (Core/Engine.lua, Own.deathskips): the player's choice, never in Hardcore.
 		{ kind = "toggle", key = "behavior.deathskips", label = L["Use deathskips"], search = "death skip, die on purpose, corpse run, spirit healer",
 			help = L["Where dying on purpose and taking the Spirit Healer's resurrection gets you there sooner, the guide shows a step for it. It costs durability and, from level 11, resurrection sickness. Always off on Hardcore characters."],
@@ -452,7 +452,7 @@ local BUILTIN = {
 			needs = function() return ns.Engine and ns.Engine.ResetProgress end },
 	} },
 	{ page = GUIDE, tab = L["Automation"], section = L["Quests"], controls = {
-		{ kind = "toggle", key = "behavior.closeSkipped", label = L["Close offers the guide skips"], help = L["After Polestar accepts or turns in a quest, closes the quest window the NPC opens next when the guide skips its quests. Hold Shift to keep it open."],
+		{ kind = "toggle", key = "behavior.closeSkipped", label = L["Close offers the guide skips"], help = L["After HopHopQuest accepts or turns in a quest, closes the quest window the NPC opens next when the guide skips its quests. Hold Shift to keep it open."],
 			search = "close quest window, auto close, skip quests" },
 		{ kind = "toggle", key = "behavior.warnClosing", label = L["Warn about missable quests"], help = L["Before you take a quest that closes another for good, says which in chat and leaves the accept to you."],
 			search = "missable, exclusive quests, breadcrumb, warning" },
@@ -537,12 +537,12 @@ local BUILTIN = {
 			gear = { tip = L["Line style"], onClick = function() UI.ShowOptions("routelines") end },
 			children = {
 				H({ kind = "dropdown", key = "nav.lineStyle", label = L["Line style"],
-					help = L["How the route lines are drawn: one solid line, Polestar's dots, or sparkles that drift along the way to the goal (dots while Reduce motion is on)."],
+					help = L["How the route lines are drawn: one solid line, HopHopQuest's dots, or sparkles that drift along the way to the goal (dots while Reduce motion is on)."],
 					search = "route style, line style, solid line, path line, dots, sparkles, breadcrumbs, look",
 					choices = ns.RouteLines and ns.RouteLines.STYLE_CHOICES or {},
 					needs = function() return ns.RouteLines end }),
 			} }),
-		H({ kind = "toggle", key = "nav.navRouting", label = L["Walk real paths"], help = L["The arrow follows paths on the ground around cliffs, water and walls, on Polestar's walking maps, with Shortest Path Forever's router by Cillian Berragan. Off: it points straight at each stop."],
+		H({ kind = "toggle", key = "nav.navRouting", label = L["Walk real paths"], help = L["The arrow follows paths on the ground around cliffs, water and walls, on HopHopQuest's walking maps, with Shortest Path Forever's router by Cillian Berragan. Off: it points straight at each stop."],
 			search = "pathfinding, pathing, router, walking, avoid cliffs, mountains, fps, frame rate, performance, lag, stutter, cpu, slow" }),
 	} },
 	-- Filled by Nav's travel button and transport alerts (Nav/Options.lua).
@@ -555,16 +555,16 @@ local BUILTIN = {
 	} },
 	{ page = GUIDE, tab = L["Arrow & routes"], section = L["Other waypoints"], controls = {
 		H({ kind = "toggle", key = "nav.blizzardWaypoint", label = L["Blizzard waypoint"], help = L["Also set the game's own map pin and tracking."], search = "map pin, waypoint, user waypoint, supertrack" }),
-		H({ kind = "toggle", key = "nav.arrowToFollower", label = L["Let a following addon show the way"], help = L["Hides Polestar's arrow while another addon shows Polestar's target itself, as Naowh Forever's Waypoint Pin does with Follow Polestar on. That addon also sets the game's map pin then."],
-			search = "naowh, waypoint pin, navigator bar, hide arrow, follow polestar" }),
+		H({ kind = "toggle", key = "nav.arrowToFollower", label = L["Let a following addon show the way"], help = L["Hides HopHopQuest's arrow while another addon shows HopHopQuest's target itself, as Naowh Forever's Waypoint Pin does with Follow HopHopQuest on. That addon also sets the game's map pin then."],
+			search = "naowh, waypoint pin, navigator bar, hide arrow, follow hophopquest" }),
 	} },
 
-	-- Everything Polestar draws on the world map and the minimap, in one
+	-- Everything HopHopQuest draws on the world map and the minimap, in one
 	-- place. The sections are declared here, in this order; the Quests,
 	-- Rares and Maps modules register their controls into them by name. The
 	-- second tab holds the rest of the map: rares, travel, services and zones.
 	{ page = MAP, key = "map", icon = "icon-explore", order = 40, tab = L["Guide & quests"], section = L["Guide"],
-		subtitle = L["What Polestar draws on the world map and the minimap. Quest, rare and travel icons start off."], controls = {
+		subtitle = L["What HopHopQuest draws on the world map and the minimap. Quest, rare and travel icons start off."], controls = {
 		{ kind = "toggle", key = "nav.worldPins", label = L["Guide pins on the world map"], search = "map pins, icons, markers, waypoint, world map, guide pins, target, on the world map",
 			help = L["The arrow's target, the stops of its travel route, the step's other goals, the areas their mobs and objects spawn in, and the route lines."] },
 		{ kind = "toggle", key = "nav.minimapPins", label = L["Guide pin on the minimap"], help = L["The arrow's target, the areas it spawns in, and the route line."], search = "map pins, icons, markers, waypoint, minimap, guide pins, target, on the minimap" },
@@ -621,7 +621,7 @@ for _, list in ipairs({
 		-- trainers and the instance cap.
 		{ L["Leveling"], { L["Experience"], L["XP tracker"], L["Trainers"], L["Instances"] } },
 		{ L["Social"], { L["Requests"], L["Blocking"] } },
-		-- The game's own options (QoL/Options.lua): image quality, no Polestar setting behind it, and second homes.
+		-- The game's own options (QoL/Options.lua): image quality, no HopHopQuest setting behind it, and second homes.
 		{ L["Game"], { L["Game options"] } },
 	}),
 }) do
@@ -643,8 +643,8 @@ add({ page = QOL, tab = L["Leveling"], section = L["Trainers"], controls = { tra
 -- installed addons show. The page stays in the list with none (`empty`:
 -- the line it shows then).
 add({ page = L["Integrations"], key = "integrations", icon = "plug", order = 65,
-	subtitle = L["Settings for other addons Polestar works with, shown when they are installed."],
-	empty = L["None of the addons Polestar works with is installed."] }, true)
+	subtitle = L["Settings for other addons HopHopQuest works with, shown when they are installed."],
+	empty = L["None of the addons HopHopQuest works with is installed."] }, true)
 -- EllesmereUI's skinning contract, or ErgoBars' under its own name
 -- (Theme.SkinProvider): the section and its two switches name the suite
 -- (EllesmereUI's strings kept as they were, so their translations stay).
@@ -679,8 +679,8 @@ do
 -- The Recorder's state from its SavedVariables (schema 2, docs/RECORDING.md):
 -- the chunks waiting for the uploader, their size, the last one it confirmed.
 local function recorderState()
-	local loaded = ns.Compat.AddOnPresent("Polestar_Recorder")
-	local db = PolestarRecorderDB
+	local loaded = ns.Compat.AddOnPresent("HopHopQuest_Recorder")
+	local db = HopHopQuestRecorderDB
 	if not loaded then return { installed = false } end
 	local out = { installed = true, enabled = false, chunks = 0, bytes = 0, acked = 0 }
 	if type(db) == "table" then
@@ -698,7 +698,7 @@ end
 O.RecorderState = recorderState
 
 local function recorderCommand(arg)
-	if PolestarRecorder_Command then PolestarRecorder_Command(arg) end
+	if HopHopQuestRecorder_Command then HopHopQuestRecorder_Command(arg) end
 end
 
 -- Two widgets side by side in the body's columns at y, sized by
@@ -718,7 +718,7 @@ end
 function buildRecorder(view)
 	local rows = {
 		status = W.InfoRow(view, L["Status"]),
-		chunks = W.InfoRow(view, L["Waiting to upload"], L["Chunks the Polestar Uploader has not sent yet."]),
+		chunks = W.InfoRow(view, L["Waiting to upload"], L["Chunks the HopHopQuest Uploader has not sent yet."]),
 		size = W.InfoRow(view, L["Stored"]),
 		acked = W.InfoRow(view, L["Last uploaded chunk"]),
 	}
@@ -747,7 +747,7 @@ function buildRecorder(view)
 		if not st.installed then
 			for _, r in pairs(rows) do r:Hide() end
 			actions:Hide(); toggle:Hide(); status:Hide(); window:Hide()
-			note:SetText(L["The Polestar Recorder addon is not loaded. Enable it in the AddOns list on the character screen to record your play for guide authoring."])
+			note:SetText(L["The HopHopQuest Recorder addon is not loaded. Enable it in the AddOns list on the character screen to record your play for guide authoring."])
 			note:SetWidth(win.BodyWidth)
 			note:ClearAllPoints()
 			note:SetPoint("TOPLEFT", view, "TOPLEFT", SH.pad, -y - 6)
@@ -781,7 +781,7 @@ end
 -- "setup", "wizard", "first run"): at home on Setup > Profiles, in the Install
 -- & updates card (UI/Profiles.lua draws it). About keeps its Install tile.
 -- Held back (ns.dungeonRoute), Install's groups page has no dungeon question, so neither text names dungeons.
-local INSTALL = { kind = "button", icon = "palette", button = L["Install"], label = L["Set Polestar up again"],
+local INSTALL = { kind = "button", icon = "palette", button = L["Install"], label = L["Set HopHopQuest up again"],
 	help = ns.dungeonRoute and L["Install's pages: questing, groups and dungeons, your route and your look, a page at a time. Each choice works at once."]
 		or L["Install's pages: questing, groups, your route and your look, a page at a time. Each choice works at once."],
 	search = "install, setup, set up, wizard, first run, first time, welcome, getting started, start again, onboarding",
@@ -789,16 +789,16 @@ local INSTALL = { kind = "button", icon = "palette", button = L["Install"], labe
 
 -- Core/Update.lua's notices (0.3.7), at home on Setup > Profiles beside Install: shown once the setting is
 -- registered.
-local UPDATE = { kind = "toggle", key = "update.card", label = L["Tell me when a newer Polestar is out"],
-	help = L["At login, a card on the guide window says a newer Polestar is out and how to update; Got it keeps it away for a day. A line in the guide window stays until you update. Two or more updates behind, both show even with this off (the card at most once a day)."],
-	search = "update, new version, outdated, old version, release, curseforge, polestar client, upgrade" }
+local UPDATE = { kind = "toggle", key = "update.card", label = L["Tell me when a newer HopHopQuest is out"],
+	help = L["At login, a card on the guide window says a newer HopHopQuest is out and how to update; Got it keeps it away for a day. A line in the guide window stays until you update. Two or more updates behind, both show even with this off (the card at most once a day)."],
+	search = "update, new version, outdated, old version, release, curseforge, hophopquest client, upgrade" }
 
 -- The Language setting (#3643; Core/Locale.lua keeps it, account-wide, in
--- PolestarLanguage): Follow the game, English, or a language Polestar ships,
+-- HopHopQuestLanguage): Follow the game, English, or a language HopHopQuest ships,
 -- each named in the language shown now. The strings are read as the files
 -- load, so a change asks for a /reload (Later keeps the choice for the next one).
 local LANGUAGE = { kind = "dropdown", label = L["Language"], new = "0.4.3",
-	help = L["The language of Polestar's windows and guides. Follow the game: your game's language. Takes effect after a /reload."],
+	help = L["The language of HopHopQuest's windows and guides. Follow the game: your game's language. Takes effect after a /reload."],
 	search = "language, languages, english, german, deutsch, french, spanish, russian, korean, chinese, portuguese, translation, translated, locale",
 	get = function() return ns.Language and ns.Language.Get() or "game" end,
 	set = function(v)
@@ -807,7 +807,7 @@ local LANGUAGE = { kind = "dropdown", label = L["Language"], new = "0.4.3",
 		v = v or "game"
 		if v == Lang.Get() or not Lang.Set(v) then return end
 		W.Modal({ title = L["Reload now?"], icon = "reload", action = L["Reload UI"], cancel = L["Later"],
-			text = L["Polestar shows the new language after a /reload."], onAccept = function() if ReloadUI then ReloadUI() end end })
+			text = L["HopHopQuest shows the new language after a /reload."], onAccept = function() if ReloadUI then ReloadUI() end end })
 	end,
 	choices = function()
 		local names = {
@@ -871,15 +871,15 @@ local function buildAbout(view)
 		return h, fs
 	end
 	local hex = "|c" .. Theme.Hex("text")
-	-- Why Polestar: the manifesto, right under the hero. Body type so it reads
-	-- as the page's lead; what Polestar does not claim stands out in text
+	-- Why HopHopQuest: the manifesto, right under the hero. Body type so it reads
+	-- as the page's lead; what HopHopQuest does not claim stands out in text
 	-- colour; the closing line apart in Title and text. The beta paragraph
 	-- goes with the release stage.
 	local whyH = W.SectionHeader(view)
-	W.SetSection(whyH, L["Why Polestar"])
+	W.SetSection(whyH, L["Why HopHopQuest"])
 	local paras = {
-		L["Leveling guides have become a business: the best routes sit behind subscriptions and paywalls. Polestar goes the other way. It is free, open source under the GPL-3.0, and built by the community that plays it."],
-		hex .. L["Polestar doesn't claim to be the fastest guide, or the smoothest. It is a free alternative, and it gets better with time."] .. "|r",
+		L["Leveling guides have become a business: the best routes sit behind subscriptions and paywalls. HopHopQuest goes the other way. It is free, open source under the GPL-3.0, and built by the community that plays it."],
+		hex .. L["HopHopQuest doesn't claim to be the fastest guide, or the smoothest. It is a free alternative, and it gets better with time."] .. "|r",
 		L["Anyone can read the code, fix a step, sharpen a route or write a new guide, and contributions are welcome. The GPL keeps it that way: every copy and every fork stays open."],
 	}
 	if ns.stage then
@@ -893,30 +893,30 @@ local function buildAbout(view)
 	whyText:SetText(table.concat(paras, "\n\n"))
 	local whyClose = W.Text(view, "title", "text")
 	whyClose:SetText(L["Open source and free is the future."])
-	local cmdH, cmdText = block(L["Commands"], hex .. "/polestar|r   " .. L["show or hide the guide window"] .. "\n"
-		.. hex .. "/polestar guides|r   " .. L["choose a guide"] .. "\n"
-		.. hex .. "/polestar next, prev, skip|r   " .. L["move through steps"] .. "\n"
-		.. hex .. "/polestar install|r   " .. L["set Polestar up again, a page at a time"] .. "\n"
-		.. hex .. "/polestar report|r   " .. L["report a problem with a step on the Polestar Discord"] .. "\n"
-		.. hex .. "/polestar arcade|r   " .. L["play Freedoom Arcade by petllama"] .. "\n"
-		.. hex .. "/polestar jewels|r   " .. L["play Sky Jewels by RikyZ90"] .. "\n"
-		.. hex .. "/polestar tetris|r   " .. L["play Tetris by beemerwt"] .. "\n"
-		.. hex .. "/polestar help|r   " .. L["every command"])
+	local cmdH, cmdText = block(L["Commands"], hex .. "/hophopquest|r   " .. L["show or hide the guide window"] .. "\n"
+		.. hex .. "/hophopquest guides|r   " .. L["choose a guide"] .. "\n"
+		.. hex .. "/hophopquest next, prev, skip|r   " .. L["move through steps"] .. "\n"
+		.. hex .. "/hophopquest install|r   " .. L["set HopHopQuest up again, a page at a time"] .. "\n"
+		.. hex .. "/hophopquest report|r   " .. L["report a problem with a step on the Polestar Discord"] .. "\n"
+		.. hex .. "/hophopquest arcade|r   " .. L["play Freedoom Arcade by petllama"] .. "\n"
+		.. hex .. "/hophopquest jewels|r   " .. L["play Sky Jewels by RikyZ90"] .. "\n"
+		.. hex .. "/hophopquest tetris|r   " .. L["play Tetris by beemerwt"] .. "\n"
+		.. hex .. "/hophopquest help|r   " .. L["every command"])
 	-- Install (UI/Welcome.lua) and what's new, first under the hero: the
 	-- setup a new character gets, again whenever the player wants it.
 	local install = W.ActionTile(view, "palette", L["Install"],
-		ns.dungeonRoute and L["Set Polestar up again, a page at a time: questing, groups and dungeons, your route, your look. Each choice works at once."]
-			or L["Set Polestar up again, a page at a time: questing, groups, your route, your look. Each choice works at once."],
+		ns.dungeonRoute and L["Set HopHopQuest up again, a page at a time: questing, groups and dungeons, your route, your look. Each choice works at once."]
+			or L["Set HopHopQuest up again, a page at a time: questing, groups, your route, your look. Each choice works at once."],
 		function() ns.Fire("SHOW_WELCOME") end)
 	view.Install = install
-	local whatsNew = W.ActionTile(view, "star", L["What's new"], L["What this version of Polestar changed for you."],
+	local whatsNew = W.ActionTile(view, "star", L["What's new"], L["What this version of HopHopQuest changed for you."],
 		function() ns.Fire("SHOW_WHATSNEW") end)
 	view.WhatsNew = whatsNew
 	local credH, credText = block(L["Credits"], L["Inter typeface by The Inter Project Authors, SIL Open Font License 1.1."] .. "\n"
 		.. L["Quest and map data includes pfQuest by shagu (MIT License)."] .. "\n"
-		.. L["Freedoom Arcade by petllama (GPL-2.0 or later) plays three levels of Freedoom by the Freedoom project (BSD License), from the Polestar_Arcade folder."] .. "\n"
+		.. L["Freedoom Arcade by petllama (GPL-2.0 or later) plays three levels of Freedoom by the Freedoom project (BSD License), from the HopHopQuest_Arcade folder."] .. "\n"
 		.. L["Discord and its logo are trademarks of Discord Inc.; the logo marks the link to the Polestar Discord."] .. "\n"
-		.. L["With EllesmereUI installed, Polestar can follow its accent, font and panel colour through its public skinning API."] .. "\n"
+		.. L["With EllesmereUI installed, HopHopQuest can follow its accent, font and panel colour through its public skinning API."] .. "\n"
 		.. L["Gear scores from Forever Leveling BiS by Timearc when it is installed, through its public API."] .. "\n"
 		.. L["Profession routes: based on the guides by Peter at WoW-Professions.com."])
 	-- Special thanks (UI/Thanks.lua), under the credits: one supporter or
@@ -924,13 +924,13 @@ local function buildAbout(view)
 	local thanksLead = W.Text(view, "note", "textDim")
 	thanksLead:SetText(L["Special thanks to:"])
 	local thanks = W.Link(view, "", function() O.Select("thanks") end, { role = "note" })
-	thanks.psTip, thanks.psTipLines = L["Guiding Stars"], { L["Everyone who supports Polestar and helps build it."] }
+	thanks.psTip, thanks.psTipLines = L["Guiding Stars"], { L["Everyone who supports HopHopQuest and helps build it."] }
 	view.ThanksLead, view.Thanks = thanksLead, thanks
 	local maintH = W.SectionHeader(view)
 	W.SetSection(maintH, L["Maintenance"])
 	-- The profile in use is what goes back: the dialog says whose it is, and
 	-- one the whole account or a class uses asks for a word first.
-	local resetAll = W.ActionTile(view, "reset", L["Reset all settings"], L["Every Polestar setting back to default. Progress is kept."],
+	local resetAll = W.ActionTile(view, "reset", L["Reset all settings"], L["Every HopHopQuest setting back to default. Progress is kept."],
 		function()
 			local P = ns.Profiles
 			local name = P and P.Active and P.Active()
@@ -1018,12 +1018,12 @@ end
 
 add({ page = L["Community guides"], key = "guidepacks", icon = "guides", order = 70, subtitle = L["Guides made by other players: switch them on or off, and choose where suggestions come from."],
 	custom = UI.Packs.Build, dot = UI.Packs.HasProblems }, true)
-add({ page = L["Guiding Stars"], key = "thanks", icon = "star", order = 80, subtitle = L["Celebrating the supporters, contributors and bug reporters behind Polestar."],
+add({ page = L["Guiding Stars"], key = "thanks", icon = "star", order = 80, subtitle = L["Celebrating the supporters, contributors and bug reporters behind HopHopQuest."],
 	custom = UI.Thanks.Build }, true)
 add({ page = REC, key = "recorder", icon = "record", order = 90, subtitle = L["The data recorder for guide authors."], custom = buildRecorder }, true)
-add({ page = ABOUT, key = "about", icon = "info", order = 100, subtitle = L["Why Polestar exists, its commands and its credits."], custom = buildAbout }, true)
+add({ page = ABOUT, key = "about", icon = "info", order = 100, subtitle = L["Why HopHopQuest exists, its commands and its credits."], custom = buildAbout }, true)
 -- Setup > General (key "language": the old key "general" still reaches Look > Guide window, ALIASES).
-add({ page = L["General"], key = "language", icon = "icon-talk", order = 63, group = "setup", subtitle = L["The language Polestar shows."],
+add({ page = L["General"], key = "language", icon = "icon-talk", order = 63, group = "setup", subtitle = L["The language HopHopQuest shows."],
 	section = L["Language"], controls = { LANGUAGE } }, true)
 -- Install and the update notices: Setup > Profiles' Install & updates card, where a first install and
 -- troubleshooting look (UI/Profiles.lua draws the card; the page's own registration there).
@@ -1041,7 +1041,7 @@ local ALIASES = {
 	lookup = { "discovery", L["Lookup"] }, dungeons = { "discovery", L["Dungeons"] }, rares = { "discovery", L["Rares"] },
 	characters = { "discovery", L["Lookup"] }, alts = { "discovery", L["Lookup"] },
 	appearance = { "theme" }, look = { "theme" }, qol = { "qualityoflife" },
-	-- The target list's Polestar mark (QoL/Buttons.lua): Questing > Buttons, where Targeting is.
+	-- The target list's HopHopQuest mark (QoL/Buttons.lua): Questing > Buttons, where Targeting is.
 	targeting = { "questing", L["Buttons"] },
 }
 
@@ -1103,7 +1103,7 @@ O.HomeOf = homeOf
 
 -- A reference for a page's spec: kind and key (what RegisterOptions checks),
 -- `ref`, and any fields given (a shorter label, other extras): W.Ref
--- (Polestar/Theme/Widgets.lua).
+-- (HopHopQuest/Theme/Widgets.lua).
 O.Ref = W.Ref
 
 local function available(c)
@@ -1200,7 +1200,7 @@ end)
 ---------------------------------------------------------------------------
 -- New settings. A control's `new` (the release it came in: "0.3.8") puts a
 -- quiet accent ring in its row's gutter, and one on its page's row in the
--- sidebar (no count) until the page is opened. PolestarDB.optionsSeen[page key] holds the newest
+-- sidebar (no count) until the page is opened. HopHopQuestDB.optionsSeen[page key] holds the newest
 -- release whose settings the player has seen on that page (account-wide,
 -- not a setting), and ["*"] the newest seen on every page: a fresh install's
 -- (core's UI/OptionsLoader.lua marks it true, the window's first opening
@@ -2376,7 +2376,7 @@ end
 local more
 
 local function buildMore()
-	more = CreateFrame("Frame", "PolestarOptionsMore", ns.UIParent)
+	more = CreateFrame("Frame", "HopHopQuestOptionsMore", ns.UIParent)
 	more:SetFrameStrata("FULLSCREEN_DIALOG")
 	more:SetFrameLevel(10)
 	more:SetClampedToScreen(true)
@@ -2405,7 +2405,7 @@ local function buildMore()
 		if W.ClosePicker then W.ClosePicker() end
 	end)
 	more:Hide()
-	ns.CloseOnEscape("PolestarOptionsMore")
+	ns.CloseOnEscape("HopHopQuestOptionsMore")
 	if ns.Gamepad and ns.Gamepad.Register then
 		ns.Gamepad.Register(more, { back = function() more:Hide() end })
 	end
@@ -2748,7 +2748,7 @@ local PHRASES = { { "\194[\161\171\183\187\191]", " " }, { "\226\128[\147\148\15
 	{ "\227\128[\129\130]", " " }, { "\239\188[\129\136\137\140\154\155\159]", " " },
 	{ "see%W*through", "seethrough" }, { "step%W*numbers?", "numbered" },
 	{ "%f[%w]get%W+rid%W+of%f[%W]", "hide" }, { "%f[%w]show%W+me%f[%W]", "me" }, { "%f[%w]turn%W*in(s?)%f[%W]", "turnin%1" } }
--- The question and request words of each client language Polestar is
+-- The question and request words of each client language HopHopQuest is
 -- translated into, folded as the matcher folds (lower case, Latin accents
 -- off: "où" is "ou", "können" "konnen"), filler on that client. Chinese
 -- writes no spaces: its question words (`split`) are taken out of the query
@@ -3077,7 +3077,7 @@ end
 
 -- The best match of the words asked about first (psCore: the score less its
 -- filler words' part, and half a point for a setting of a page for all of
--- Polestar that a module's of the same label ties: collect), then the filler
+-- HopHopQuest that a module's of the same label ties: collect), then the filler
 -- words; one its section's on/off stops after an equal one that works.
 local function byScore(a, b)
 	if a.psCore ~= b.psCore then return a.psCore > b.psCore end
@@ -3309,7 +3309,7 @@ local function collect(nw, only)
 			end end
 		end
 	end end
-	-- A setting of a page for all of Polestar (`general`: Theme's Text size) whose label a module's setting found
+	-- A setting of a page for all of HopHopQuest (`general`: Theme's Text size) whose label a module's setting found
 	-- too wears (a toast's Text size) comes before it when the words asked about match both alike: half a point.
 	local shared = {}
 	for _, g in ipairs(groups) do
@@ -3687,7 +3687,7 @@ O.GroupOf = function(key)
 	return p and groupOf(p)
 end
 
--- The groups folded away, per account (PolestarDB.optionsNav.folded).
+-- The groups folded away, per account (HopHopQuestDB.optionsNav.folded).
 local function navState()
 	local db = ns.DB()
 	if type(db.optionsNav) ~= "table" then db.optionsNav = {} end
@@ -4254,7 +4254,7 @@ function O.AskResetAll()
 		onAccept = function() Undo.offer(O.ResetAll()) end })
 end
 
--- The tab last opened on each page (PolestarDB.optionsTab, account-wide,
+-- The tab last opened on each page (HopHopQuestDB.optionsTab, account-wide,
 -- not a setting): the page opens there again. -> name | nil
 local function tabMemory()
 	local db = ns.DB()
@@ -4321,7 +4321,7 @@ end
 
 ---------------------------------------------------------------------------
 -- The first-use cue of a row's cog: the first change ever (on the account,
--- PolestarDB.optionsCogHint) of a setting whose row has a cog pulses the
+-- HopHopQuestDB.optionsCogHint) of a setting whose row has a cog pulses the
 -- cog's dot and says in a callout by it that more of that setting's
 -- settings are behind it; once, and never after a cog has been opened.
 ---------------------------------------------------------------------------
@@ -4905,7 +4905,7 @@ end
 -- place: no hub rail, the lockup with "Settings" under it, its own tree;
 -- dragged by its header (or sidebar), kept on the screen.
 local function build()
-	win = W.Shell("PolestarOptions", {
+	win = W.Shell("HopHopQuestOptions", {
 		-- The box takes a question as well as a word: the longest wording that fits shows.
 		title = GUIDE, tagline = L["Settings"], scalePath = "ui.menuScale", scaleBase = W.SETTINGS_SCALE_BASE,
 		scaleLabel = L["Settings scale"], scaleTip = L["The settings window only; applies when you let go. Right-click to reset."],
@@ -4961,7 +4961,7 @@ local function build()
 	-- mode ends (O.MoveFrame).
 	if ns.Movers and ns.Movers.Unlock then
 		local moveB = W.IconButton(win.Header, "move", 24, L["Move frames"], function() O.MoveFrame(nil) end, W.HEAD_GLYPH)
-		moveB.psTipLines = { L["Drag the guide window, the arrow, the cards and the alerts where you want them. This window steps aside until you press Save and exit. Also /polestar unlock."] }
+		moveB.psTipLines = { L["Drag the guide window, the arrow, the cards and the alerts where you want them. This window steps aside until you press Save and exit. Also /hophopquest unlock."] }
 		moveB.psHeadGap = 4
 		win.MoveButton = moveB
 		table.insert(win.psHeadTools, 3, moveB)
@@ -4988,7 +4988,7 @@ local function build()
 	nudge:Hide()
 	win.NavMore = nudge
 	win.NavScroll.psOnScroll = function(_, cur, range) nudge:SetShown(range > 0 and cur < range - 1) end
-	-- Install (UI/Welcome.lua) is on About ("Set Polestar up again") and in the
+	-- Install (UI/Welcome.lua) is on About ("Set HopHopQuest up again") and in the
 	-- search, not in the header, where it read as installing the addon.
 	-- After the shell's own scale handler: the size follows the scale's room.
 	ns.On("SETTING_CHANGED", function(path)
@@ -5040,7 +5040,7 @@ local function build()
 end
 
 -- Open the settings window (the hub, open or not, stays where it is), with
--- a question asked (`ask`, /polestar ask) in its search box.
+-- a question asked (`ask`, /hophopquest ask) in its search box.
 function UI.ShowOptions(section, ask)
 	if not win then build() end
 	applySize()
@@ -5160,10 +5160,10 @@ O.Kit = {
 	setCurrent = function(p, t) current, currentTab = p, t end,
 }
 
--- Polestar resumes by itself on the way out (Core/Pause.lua), maybe
+-- HopHopQuest resumes by itself on the way out (Core/Pause.lua), maybe
 -- with a page open: the toggles of state that is no setting repaint, as
 -- O.ResetPage repaints them.
-ns.On("POLESTAR_PAUSED", function()
+ns.On("HOPHOPQUEST_PAUSED", function()
 	for _, p in ipairs(pageList) do
 		for _, v in pairs(p.views or {}) do
 			for _, w in pairs(v.cache or {}) do

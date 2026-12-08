@@ -10,7 +10,7 @@
 --       class: the player log's class for a hand accept or abandon ("plan" | "choice" | "off"), else nil
 --   QuestTimeline.Counts() -> { accepted, progress, ready, turnin, left, byHand }
 --   QuestTimeline.Clear()
--- Each entry fires ROUTING_LOGGED("quest", entry): the session log (Polestar_SessionLog) keeps it. Ids and objective text
+-- Each entry fires ROUTING_LOGGED("quest", entry): the session log (HopHopQuest_SessionLog) keeps it. Ids and objective text
 -- the game wrote, never a character name.
 
 local ADDON, ns = ...
@@ -75,7 +75,7 @@ ns.RegisterEvent("QUEST_ACCEPTED", function(...)
 	local PL = ns.PlayerLog
 	local q = PL and PL.LastNumber(...)
 	if not q then return end
-	if PL.ByPolestar(q) then
+	if PL.ByHopHopQuest(q) then
 		note(q, "accepted", ("quest %d accepted by auto-accept"):format(q))
 		return
 	end
@@ -90,7 +90,7 @@ ns.RegisterEvent("QUEST_TURNED_IN", function(...)
 	if type(q) ~= "number" then return end
 	turned[q] = now()
 	local PL = ns.PlayerLog
-	local auto = PL and PL.ByPolestar(q)
+	local auto = PL and PL.ByHopHopQuest(q)
 	note(q, "turnin", ("quest %d handed in %s · %s XP"):format(q, auto and "by auto turn-in" or "by hand", tostring(type(xp) == "number" and xp or 0)), nil, not auto)
 end)
 

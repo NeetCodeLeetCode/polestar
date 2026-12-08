@@ -1,5 +1,5 @@
 {
-	"generator": "node tools/polestar.js nav pack",
+	"generator": "node tools/hophopquest.js nav pack",
 	"format": 2,
 	"grid": {
 		"product": null,

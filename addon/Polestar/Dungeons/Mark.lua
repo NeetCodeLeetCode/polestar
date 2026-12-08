@@ -1,4 +1,4 @@
--- Polestar.Dungeons, the dungeon mark: the Dungeons window's glyph after a
+-- HopHopQuest.Dungeons, the dungeon mark: the Dungeons window's glyph after a
 -- quest's name when the quest is one of a dungeon's quests, or one of the
 -- three nearest prerequisites before one in its chain (Fitz, 0.3.8: so a
 -- player knows what a long chain is for, A Recipe For Death before the Ruins

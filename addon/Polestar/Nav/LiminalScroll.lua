@@ -137,7 +137,7 @@ queue = function()
 	end)
 end
 
--- The tick runs only while Polestar shows, for a Mage: nobody else has a scroll to use.
+-- The tick runs only while HopHopQuest shows, for a Mage: nobody else has a scroll to use.
 local function syncTicker()
 	if ns.Hidden() or not isMage() then
 		if ticker then
@@ -153,5 +153,5 @@ end
 ns.On("ROUTE_CHANGED", queue)
 ns.On("SETTING_CHANGED", queue)
 for _, event in ipairs({ "BAG_UPDATE_DELAYED", "GROUP_ROSTER_UPDATE", "PLAYER_UPDATE_RESTING" }) do ns.RegisterEvent(event, queue) end
-ns.On("POLESTAR_HIDDEN", syncTicker)
+ns.On("HOPHOPQUEST_HIDDEN", syncTicker)
 ns.OnLogin(syncTicker)

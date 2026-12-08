@@ -1,4 +1,4 @@
-//! An update from the live release: the previous release (`$POLESTAR_PREVIOUS_ADDON_DIR`) plays the full-log
+//! An update from the live release: the previous release (`$HOPHOPQUEST_PREVIOUS_ADDON_DIR`) plays the full-log
 //! scene's character (Goldshire, partway through the Elwynn Forest guide) with three settings changed and every
 //! companion addon enabled, and logs out; the client writes every saved variable the previous release's TOCs
 //! list. The release under test then logs in with them: no Lua error, the same guide at the same step (its title
@@ -44,7 +44,7 @@ const CHANGED: &[(&str, &str, &str)] = &[("nav.routeStyle", "\"roads\"", "\"road
 /// Northshire rework put Goldshire at 50 of Elwynn Forest, 51 in 0.4.1.1), so the place is compared by this.
 const STEP_AT: &str = r#"
 local function stepAt(i)
-	local g = Polestar.Engine.GetGuide()
+	local g = HopHopQuest.Engine.GetGuide()
 	local s = g and i and g.steps[i]
 	if not s then return false end
 	local ids = {}
@@ -60,7 +60,7 @@ end
 /// test logs in with what it saved. -> (the previous release's state, the release's emit).
 fn update_scene(dir: &Path, prev: &Path, world: &str, place: &str, sets: &str) -> (Value, Value) {
 	let vars = saved_variables(prev);
-	assert!(vars.iter().any(|(a, _)| a == "Polestar"), "{}: Polestar's TOC lists no saved variables", prev.display());
+	assert!(vars.iter().any(|(a, _)| a == "HopHopQuest"), "{}: HopHopQuest's TOC lists no saved variables", prev.display());
 
 	// The previous release: mid-guide, settings changed, then logout.
 	let groups: Vec<String> = vars.iter().map(|(a, v)| format!("{{ {}, {{ {} }} }}", lua_string(a), v.iter().map(|n| lua_string(n)).collect::<Vec<_>>().join(", "))).collect();
@@ -68,13 +68,13 @@ fn update_scene(dir: &Path, prev: &Path, world: &str, place: &str, sets: &str) -
 		dir: Some(prev.to_path_buf()),
 		stubs: vec!["stub_scenes_quests.lua"],
 		before: format!("{world}\nScene.atLogin = Scene.snap()"),
-		saved: vec![("Polestar".into(), KNOWN.into())],
+		saved: vec![("HopHopQuest".into(), KNOWN.into())],
 		script: format!(
 			r#"{STEP_AT}
 {place}
 {sets}
 stub.advance(5)
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local state = {{ guide = E.GetGuide() and E.GetGuide().id or false, step = E.GetStepIndex() or false, live = E.GetLiveStep() or false }}
 state.stepAt, state.liveAt = stepAt(state.step), stepAt(state.live)
 stub.fire("PLAYER_LOGOUT")
@@ -108,7 +108,7 @@ emit({{ state = state, saved = saved, world = ScenesQ.world(), lines = Scene.sin
 		}
 	}
 	let restore = before["world"].as_str().expect("the previous run's world");
-	let checks: Vec<String> = CHANGED.iter().map(|(p, _, _)| format!("[{0}] = Polestar.Get({0})", lua_string(p))).collect();
+	let checks: Vec<String> = CHANGED.iter().map(|(p, _, _)| format!("[{0}] = HopHopQuest.Get({0})", lua_string(p))).collect();
 	let out = play(&Play {
 		dir: Some(dir.to_path_buf()),
 		stubs: vec!["stub_scenes_quests.lua"],
@@ -118,23 +118,23 @@ emit({{ state = state, saved = saved, world = ScenesQ.world(), lines = Scene.sin
 			r#"{STEP_AT}
 local loginMs = ScenesQ.loginMs()
 local settle = Scene.work(function() stub.advance(10) end)
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local off = {{}}
 for _, a in ipairs(stub.addons) do if C_AddOns.GetAddOnEnableState(a.name) ~= 2 then off[#off + 1] = a.name end end
-local P = Polestar.UI and Polestar.UI.Packs
+local P = HopHopQuest.UI and HopHopQuest.UI.Packs
 local needed = P and P.NeededOff and P.NeededOff() or {{}}
 local settings = {{ {checks} }}
-local welcome = PolestarWelcome ~= nil and PolestarWelcome:IsShown()
+local welcome = HopHopQuestWelcome ~= nil and HopHopQuestWelcome:IsShown()
 -- #3629: the 0.4.3 layout card, once per account (seen before: never again).
-local LC = Polestar.UI.LayoutCard
-local layoutCard = {{ shown = LC ~= nil and LC.IsShown(), seen = PolestarDB.layoutCardSeen or false, snaps = LC and #LC.Snapshots() or 0 }}
-SlashCmdList.POLESTAR("options")
+local LC = HopHopQuest.UI.LayoutCard
+local layoutCard = {{ shown = LC ~= nil and LC.IsShown(), seen = HopHopQuestDB.layoutCardSeen or false, snaps = LC and #LC.Snapshots() or 0 }}
+SlashCmdList.HOPHOPQUEST("options")
 stub.advance(2)
 local d = Scene.since(Scene.atLogin)
 emit({{ guide = E.GetGuide() and E.GetGuide().id or false, step = E.GetStepIndex() or false, live = E.GetLiveStep() or false,
 	stepAt = stepAt(E.GetStepIndex()), liveAt = stepAt(E.GetLiveStep()),
 	settings = settings, welcome = welcome, layoutCard = layoutCard, off = off, disabled = ScenesQ.disabled, needed = needed,
-	options = C_AddOns.IsAddOnLoaded("Polestar_Options"), lines = d.lines, sounds = d.soundIds, alerts = d.alerts, actions = d.actions,
+	options = C_AddOns.IsAddOnLoaded("HopHopQuest_Options"), lines = d.lines, sounds = d.soundIds, alerts = d.alerts, actions = d.actions,
 	loginMs = loginMs, settleMs = settle.ms }})
 "#,
 			checks = checks.join(", ")
@@ -151,10 +151,10 @@ emit({{ guide = E.GetGuide() and E.GetGuide().id or false, step = E.GetStepIndex
 fn an_update_keeps_the_guide_step_settings_and_addons_2594() {
 	let Some(dir) = release_or_skip() else { return };
 	let Some(prev) = previous() else {
-		skip("POLESTAR_PREVIOUS_ADDON_DIR is unset (the live release's unpacked AddOns folder): the update scene needs it");
+		skip("HOPHOPQUEST_PREVIOUS_ADDON_DIR is unset (the live release's unpacked AddOns folder): the update scene needs it");
 		return;
 	};
-	let sets: Vec<String> = CHANGED.iter().map(|(p, v, _)| format!("Polestar.Set({}, {v})", lua_string(p))).collect();
+	let sets: Vec<String> = CHANGED.iter().map(|(p, v, _)| format!("HopHopQuest.Set({}, {v})", lua_string(p))).collect();
 	let place = r#"local at = ScenesQ.place(240)
 if not at then error("the previous release loaded no guide, or none that hands in a quest to Marshal Dughan (240)", 0) end"#;
 	let (old, out) = update_scene(&dir, &prev, "ScenesQ.goldshire()", place, &sets.join("\n"));
@@ -169,9 +169,9 @@ if not at then error("the previous release loaded no guide, or none that hands i
 		assert_eq!(out["settings"][path], want, "the update lost the setting {path}: {}", out["settings"]);
 	}
 	assert!(empty(&out["off"]), "addons of the release left off after the update (#2594): {}", out["off"]);
-	assert!(empty(&out["disabled"]), "Polestar turned addons off: {}", out["disabled"]);
-	assert!(empty(&out["needed"]), "Polestar reads its own addons as off (#2594): {}", out["needed"]);
-	assert_eq!(out["options"], true, "the settings window (Polestar_Options) did not load after the update: {out}");
+	assert!(empty(&out["disabled"]), "HopHopQuest turned addons off: {}", out["disabled"]);
+	assert!(empty(&out["needed"]), "HopHopQuest reads its own addons as off (#2594): {}", out["needed"]);
+	assert_eq!(out["options"], true, "the settings window (HopHopQuest_Options) did not load after the update: {out}");
 	assert_eq!(out["welcome"], false, "Install opened again after the update: {out}");
 	let card = &out["layoutCard"];
 	assert!(card["shown"] == true || (card["seen"].is_string() && card["snaps"] == 0), "#3629: an update from before 0.4.3 shows the layout card once (an account that saw it: not again): {card}");
@@ -194,10 +194,10 @@ if not at then error("the previous release loaded no guide, or none that hands i
 fn an_update_mid_wetlands_keeps_the_step_whose_saved_steps_left_quests_out_3440() {
 	let Some(dir) = release_or_skip() else { return };
 	let Some(prev) = previous() else {
-		skip("POLESTAR_PREVIOUS_ADDON_DIR is unset (the live release's unpacked AddOns folder): the update scene needs it");
+		skip("HOPHOPQUEST_PREVIOUS_ADDON_DIR is unset (the live release's unpacked AddOns folder): the update scene needs it");
 		return;
 	};
-	let place = r#"Polestar.Engine.SetGuide("forever/alliance/06-wetlands")
+	let place = r#"HopHopQuest.Engine.SetGuide("forever/alliance/06-wetlands")
 stub.fire("QUEST_LOG_UPDATE")
 stub.advance(3)
 local at = ScenesQ.place(1078)
@@ -224,7 +224,7 @@ ScenesQ.walked(at)"#;
 fn an_update_unpacked_over_the_live_release_names_the_folders_it_folded_once_and_loads_none_3507() {
 	let Some(dir) = release_or_skip() else { return };
 	let Some(prev) = previous() else {
-		skip("POLESTAR_PREVIOUS_ADDON_DIR is unset (the live release's unpacked AddOns folder): the update scene needs it");
+		skip("HOPHOPQUEST_PREVIOUS_ADDON_DIR is unset (the live release's unpacked AddOns folder): the update scene needs it");
 		return;
 	};
 	let folded = forge_release::addons::folded_addons(&prev);
@@ -256,7 +256,7 @@ emit({{ lines = Scene.since(Scene.atLogin).lines, loaded = loaded }})"#,
 	let lines = out["lines"].as_array().cloned().unwrap_or_default();
 	assert_eq!(lines.len(), 1, "one line at login, naming the old folders: {lines:?}");
 	let line = lines[0].as_str().unwrap_or("");
-	assert!(line.contains("Polestar no longer uses these folders ("), "{line}");
+	assert!(line.contains("HopHopQuest no longer uses these folders ("), "{line}");
 	let mut sorted = folded.clone();
 	sorted.sort();
 	assert!(line.contains(&format!("({}): since 0.4.3", sorted.join(", "))), "every old folder named, none else: {line}");

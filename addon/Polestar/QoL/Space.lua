@@ -261,7 +261,7 @@ ns.On("SETTING_CHANGED", function(path)
 	if path == "" or path == "qol" or path == "qol.bagSpace" or path == "qol.bagsLow" or path == "qol.spareBag" then refreshSoon() end
 end)
 
--- /polestar bags: the free slots and the cheapest junk, in chat.
+-- /hophopquest bags: the free slots and the cheapest junk, in chat.
 if ns.RegisterCommand then
 	ns.RegisterCommand("bags", function()
 		local f, t = Space.Count()

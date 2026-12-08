@@ -13,7 +13,7 @@
 -- it is ready. dist(a, b) -> the straight line's seconds between two places
 -- (ns.DirectTravelCost), CROSS across continents, nil when either is unplaced.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Order = {}
 ns.FreeOrder = Order
 

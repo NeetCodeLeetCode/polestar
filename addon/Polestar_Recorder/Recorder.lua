@@ -1,5 +1,5 @@
--- Polestar Recorder: writes what the player does while leveling into
--- PolestarRecorderDB as compact records, in schema 2 of docs/RECORDING.md
+-- HopHopQuest Recorder: writes what the player does while leveling into
+-- HopHopQuestRecorderDB as compact records, in schema 2 of docs/RECORDING.md
 -- (the contract with the uploader, the ingest server and forge). Off until
 -- the player turns it on (/psrec on, or Options > Recorder): while off
 -- nothing is written.
@@ -17,7 +17,7 @@
 -- open chunk's line buffer.
 --
 -- Forever beta can restore SavedVariables as nil after a cold client restart.
--- Nothing here trusts a cached PolestarRecorderDB: DB() puts the live state
+-- Nothing here trusts a cached HopHopQuestRecorderDB: DB() puts the live state
 -- (install id, seq, the chunk table) back into whatever table the global
 -- holds, so a lost table never loses what is being recorded.
 
@@ -25,7 +25,7 @@ local ADDON, ns = ...
 
 -- ns.L[key]: the key is the English text, a missing key returns itself.
 -- Locales/<locale>.lua (after this file in the TOC) fill it on that client,
--- as Polestar's do (docs/TRANSLATING.md; `node tools/polestar.js i18n`).
+-- as HopHopQuest's do (docs/TRANSLATING.md; `node tools/hophopquest.js i18n`).
 ns.L = setmetatable({}, { __index = function(_, key) return key end })
 local L = ns.L
 
@@ -47,7 +47,7 @@ ns.CHUNK_BYTES, ns.STORE_BYTES = CHUNK_BYTES, STORE_BYTES
 -- Chat output
 ---------------------------------------------------------------------------
 
-local PREFIX = "|cff4fd1c5Polestar Recorder|r: "
+local PREFIX = "|cff4fd1c5HopHopQuest Recorder|r: "
 
 function ns.Print(...)
 	local n = select("#", ...)
@@ -225,7 +225,7 @@ end
 ---------------------------------------------------------------------------
 
 -- Recording is opt-in: nothing is written until the player turns it on, with
--- /psrec on or by sharing in Polestar Client (PolestarRecorderShare in
+-- /psrec on or by sharing in Polestar Client (HopHopQuestRecorderShare in
 -- Ack.lua). The choice lives in the DB and here, so a DB table lost
 -- mid-session keeps recording on.
 local enabled = false
@@ -235,14 +235,14 @@ local optout = false
 -- Explorer mode (Explore.lua) works by itself in Forever's new zones while
 -- recording. exploreOff: the player typed /psrec explore off (kept until
 -- /psrec explore on); explore: whether it may work now, false also while
--- Polestar Client's explorer flag (PolestarRecorderExplore) says false.
+-- Polestar Client's explorer flag (HopHopQuestRecorderExplore) says false.
 -- exploreSaid: the one-time chat note was shown (per account).
 local explore = true
 local exploreOff = false
 local exploreSaid = false
 
--- The live state, mirrored into PolestarRecorderDB by DB().
-local live -- the table PolestarRecorderDB was at the last DB()
+-- The live state, mirrored into HopHopQuestRecorderDB by DB().
+local live -- the table HopHopQuestRecorderDB was at the last DB()
 local state = { install = nil, seq = 0, acked = 0, chunks = {}, maps = {} }
 local schemaNote = false -- schema 1 data was found and removed at load
 local shareNote = false -- the client's share flag turned recording on at load
@@ -262,11 +262,11 @@ local function validId(s, n)
 end
 
 local function DB()
-	local db = PolestarRecorderDB
+	local db = HopHopQuestRecorderDB
 	if db ~= live or type(db) ~= "table" then
 		if type(db) ~= "table" then
 			db = {}
-			PolestarRecorderDB = db
+			HopHopQuestRecorderDB = db
 		end
 		live = db
 		db.schema = ns.SCHEMA
@@ -281,15 +281,15 @@ local function DB()
 end
 ns.DB = DB
 
--- PolestarRecorderCharDB: { id = <10 base-36 characters>, textSeen = { [q] = true } }.
+-- HopHopQuestRecorderCharDB: { id = <10 base-36 characters>, textSeen = { [q] = true } }.
 local charState = { id = nil, textSeen = {} }
 local charLive
 local function CharDB()
-	local c = PolestarRecorderCharDB
+	local c = HopHopQuestRecorderCharDB
 	if c ~= charLive or type(c) ~= "table" then
 		if type(c) ~= "table" then
 			c = {}
-			PolestarRecorderCharDB = c
+			HopHopQuestRecorderCharDB = c
 		end
 		charLive = c
 		c.id, c.textSeen = charState.id, charState.textSeen
@@ -307,10 +307,10 @@ function ns.TextSeen() return CharDB().textSeen end
 -- client's share flag (Ack.lua, loaded before the SavedVariables): true turns
 -- recording on unless the player typed /psrec off, false turns it off, nil
 -- (no Polestar Client) leaves the player's own choice. The client's explorer
--- flag (PolestarRecorderExplore) false keeps explorer mode off, as /psrec
+-- flag (HopHopQuestRecorderExplore) false keeps explorer mode off, as /psrec
 -- explore off does.
 local function adopt()
-	local db = PolestarRecorderDB
+	local db = HopHopQuestRecorderDB
 	if type(db) ~= "table" then db = {} end
 	if db.schema ~= ns.SCHEMA and (db.schema ~= nil or db.sessions ~= nil) then
 		db = { enabled = db.enabled == true, optout = db.optout, panel = db.panel, spots = db.spots }
@@ -318,7 +318,7 @@ local function adopt()
 	end
 	enabled = db.enabled == true
 	optout = db.optout == true
-	local share = PolestarRecorderShare
+	local share = HopHopQuestRecorderShare
 	if share == true and not optout and not enabled then
 		enabled, shareNote = true, true
 	elseif share == false then
@@ -327,7 +327,7 @@ local function adopt()
 	db.enabled = enabled
 	exploreOff = db.exploreOff == true
 	exploreSaid = db.exploreSaid == true
-	explore = not exploreOff and PolestarRecorderExplore ~= false
+	explore = not exploreOff and HopHopQuestRecorderExplore ~= false
 	state.install = validId(db.install, 12) and db.install or randomId(12)
 	state.seq = type(db.seq) == "number" and db.seq >= 0 and floor(db.seq) or 0
 	state.acked = type(db.acked) == "number" and db.acked >= 0 and floor(db.acked) or 0
@@ -337,15 +337,15 @@ local function adopt()
 		if type(seq) ~= "number" or type(text) ~= "string" then state.chunks[seq] = nil end
 		if type(seq) == "number" and seq > state.seq then state.seq = seq end
 	end
-	PolestarRecorderDB = db
+	HopHopQuestRecorderDB = db
 	live = nil
 	DB()
 
-	local c = PolestarRecorderCharDB
+	local c = HopHopQuestRecorderCharDB
 	if type(c) ~= "table" then c = {} end
 	charState.id = validId(c.id, 10) and c.id or randomId(10)
 	charState.textSeen = type(c.textSeen) == "table" and c.textSeen or {}
-	PolestarRecorderCharDB = c
+	HopHopQuestRecorderCharDB = c
 	charLive = nil
 	CharDB()
 end
@@ -354,7 +354,7 @@ end
 -- SavedVariables): { ["<install>"] = upto }, one entry per WoW account, since
 -- the accounts of one game share its AddOns folder.
 local function pruneAcked()
-	local ack = PolestarRecorderAck
+	local ack = HopHopQuestRecorderAck
 	if type(ack) ~= "table" then return end
 	local upto = ack[state.install]
 	if type(upto) ~= "number" then return end
@@ -646,11 +646,11 @@ local function loaded(addon)
 	return f and f(addon) and true or false
 end
 
--- `id:version;...` of the Polestar guide packs that run, plus
--- `guide:<id>` of the active guide (Polestar's public API: Guides.Packs,
--- Engine.GetGuide), when Polestar is loaded.
+-- `id:version;...` of the HopHopQuest guide packs that run, plus
+-- `guide:<id>` of the active guide (HopHopQuest's public API: Guides.Packs,
+-- Engine.GetGuide), when HopHopQuest is loaded.
 local function packs()
-	local P = Polestar
+	local P = HopHopQuest
 	if type(P) ~= "table" then return nil end
 	local out = {}
 	local G = P.Guides
@@ -699,7 +699,7 @@ local function sessionRecord()
 	local region = GetCurrentRegion and GetCurrentRegion() or nil
 	ns.Rec("session", charState.id, race, class, faction, UnitSex and UnitSex("player") or nil, UnitLevel("player"),
 		GetLocale and GetLocale() or nil, build, interface, region, ruleset(), meta(ADDON, "Version"),
-		loaded("Polestar") and meta("Polestar", "Version") or nil, packs())
+		loaded("HopHopQuest") and meta("HopHopQuest", "Version") or nil, packs())
 end
 
 ---------------------------------------------------------------------------

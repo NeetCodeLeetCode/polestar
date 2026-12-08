@@ -45,7 +45,7 @@ local function touches(cells,bins,radii,enemy,x,y,dx,dy,dd,lo,hi,le,ri,half)
  return false
 end
 
--- The walking engine's strict searches (Polestar_Nav's Path.lua, Safe) ask this of every segment they keep:
+-- The walking engine's strict searches (HopHopQuest_Nav's Path.lua, Safe) ask this of every segment they keep:
 -- nil, nothing on the ground vetoes a walk.
 function D.Blocked() return nil end
 

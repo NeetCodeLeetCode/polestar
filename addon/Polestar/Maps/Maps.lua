@@ -1,10 +1,10 @@
--- Polestar.Maps (docs/ARCHITECTURE.md, "Maps"): the world
+-- HopHopQuest.Maps (docs/ARCHITECTURE.md, "Maps"): the world
 -- map without fog of war, coordinates, zone level ranges, dungeon entrance and
 -- travel icons, the flight timer and the instance tracker. This file holds the
 -- namespace, the settings, and helpers the feature files share; the settings'
--- rows are the settings' addon's (Polestar_Options/Maps/Options.lua).
+-- rows are the settings' addon's (HopHopQuest_Options/Maps/Options.lua).
 --
--- Every client call goes through Polestar.Compat where Compat has it; the few
+-- Every client call goes through HopHopQuest.Compat where Compat has it; the few
 -- Maps needs that Compat lacks (taxi, saved instances, instance info) are
 -- wrapped in Maps.Client below, each checked against the Forever 1.60.1
 -- FrameXML/API documentation and guarded so a missing one degrades to nil.
@@ -21,7 +21,7 @@ ns.RegisterDefaults("maps", {
 	zoneLevels = true,      -- level ranges on the continent and zone maps
 	coords = true,          -- player and cursor coordinates on the world map
 	minimapCoords = false,  -- a small player coordinate readout on the minimap
-	-- A Polestar button on the minimap's edge, on by default for every
+	-- A HopHopQuest button on the minimap's edge, on by default for every
 	-- account: players look for one to show and hide the guide, and the
 	-- gamepad interface has no slash commands (Core/Init.lua, ns.GamepadUI).
 	-- Turning it off stores false (a value equal to the default is never
@@ -45,7 +45,7 @@ ns.RegisterDefaults("maps", {
 
 -- The 0.3.6 test builds saved the button off once for an account from
 -- before (never with the gamepad interface), flagged by
--- PolestarDB.minimapButtonKept. 0.3.6 shows the button to everyone: an
+-- HopHopQuestDB.minimapButtonKept. 0.3.6 shows the button to everyone: an
 -- account with that flag loses it and the off it saved, so the default, on,
 -- applies again. Runs once; turning the button off later stores false again.
 local function undoMinimapButtonKept()
@@ -101,7 +101,7 @@ function Maps.CharTable(key)
 	return s[key]
 end
 
--- Account-wide data (the instance cap is per account): PolestarDB[key].
+-- Account-wide data (the instance cap is per account): HopHopQuestDB[key].
 function Maps.AccountTable(key)
 	local db = ns.DB()
 	if type(db[key]) ~= "table" then db[key] = {} end
@@ -196,8 +196,8 @@ end
 -- Draggable compact frames (flight timer, instance tracker)
 ---------------------------------------------------------------------------
 
--- A small panel on Polestar's layer over UIParent (Polestar.UIParent: it
--- hides with Polestar); its position persists in setting `posKey`.
+-- A small panel on HopHopQuest's layer over UIParent (HopHopQuest.UIParent: it
+-- hides with HopHopQuest); its position persists in setting `posKey`.
 function Maps.CompactFrame(name, posKey, defaultPoint, dx, dy)
 	local f = CreateFrame("Frame", name, ns.UIParent)
 	f:SetFrameStrata("MEDIUM")

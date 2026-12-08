@@ -28,7 +28,7 @@
 -- (the table's first band), not a quest's item and not bound to a quest (C_Container.GetContainerItemQuestInfo,
 -- bindType 4), within the character's Enchanting skill (SkillFor: Classic's per-item requirement, 1 to item level 20
 -- and 25 more every 5 levels; ASSUMED for Forever, whose client table leaves the requirement to the server), and not
--- rated an upgrade by Polestar's gear advice (Gear.IsUpgrade or Gear.FillsEmptySlot: the bag arrow's "upgrade"); a
+-- rated an upgrade by HopHopQuest's gear advice (Gear.IsUpgrade or Gear.FillsEmptySlot: the bag arrow's "upgrade"); a
 -- soulbound one also not when it is better at all than what is worn (Gear.CompareToEquipped's delta above 0, under
 -- the upgrade threshold too). An answer the gear advice has not got yet (`pending`) leaves the item out until it
 -- has. Fires DISENCHANT_BAG_CHANGED when the list may have changed.
@@ -65,7 +65,7 @@ local function rankNow()
 	return G and G(DB.LINE) or nil
 end
 
--- Polestar's gear advice on a bag item: "upgrade" (Gear.IsUpgrade or Gear.FillsEmptySlot), "better" (soulbound and
+-- HopHopQuest's gear advice on a bag item: "upgrade" (Gear.IsUpgrade or Gear.FillsEmptySlot), "better" (soulbound and
 -- better than what is worn at all), "pending" (not answered yet), or nil. No gear advice: nil.
 local function gearSays(link, bound)
 	local G = ns.Gear

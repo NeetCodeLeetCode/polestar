@@ -22,7 +22,7 @@ local function steps(n)
 	for i = 1, n do out[i] = { title = "Stop " .. i, goals = { { t = "goto", map = 1429, x = 30 + i, y = 50 } } } end
 	return out
 end
-local function g(id, t) t.id = "test/" .. id; t.pack = "test"; t.faction = "Alliance"; t.steps = t.steps or steps(6); Polestar.RegisterGuide(t) end
+local function g(id, t) t.id = "test/" .. id; t.pack = "test"; t.faction = "Alliance"; t.steps = t.steps or steps(6); HopHopQuest.RegisterGuide(t) end
 g("elwynn", { title = "Elwynn Forest", minLevel = 1, maxLevel = 10, next = "test/westfall", steps = steps(3) })
 g("westfall", { title = "Westfall", minLevel = 5, maxLevel = 8, fresh = { from = "test/elwynn", share = 60, xp = 10000, needs = { 1, 2, 3, 4 } } })
 g("redridge", { title = "Redridge Mountains", minLevel = 5, maxLevel = 12, steps = steps(3),
@@ -35,7 +35,7 @@ g("hillsbrad", { title = "Hillsbrad Foothills", minLevel = 5, maxLevel = 12, fre
 "#;
 
 const HELPERS: &str = r#"
-E, G = Polestar.Engine, Polestar.Guides
+E, G = HopHopQuest.Engine, HopHopQuest.Guides
 function flush() stub.advance(0.25) end
 function ids()
 	local list, active = E.GetTabs()
@@ -60,7 +60,7 @@ fn run(addons: Vec<Addon>, script: &str) -> Value {
 #[test]
 fn the_share_left_scales_by_the_quests_done_or_held_and_suggested_ranks_such_a_guide_after_the_others() {
 	let out = run(
-		vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		r#"
 		local w = stub.world
 		local r = {}
@@ -91,11 +91,11 @@ fn the_share_left_scales_by_the_quests_done_or_held_and_suggested_ranks_such_a_g
 #[test]
 fn the_window_says_it_until_dismissed_for_that_guide_and_its_link_opens_the_earlier_guide_in_a_new_tab() {
 	let out = run(
-		vec![Addon::name("Polestar")],
+		vec![Addon::name("HopHopQuest")],
 		r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		local B = GF.parts.banner
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		stub.fire("QUEST_LOG_UPDATE"); flush()
 		local function banner()
 			return B:IsShown() and B.psKind == "fresh" and { B.Text:GetText(), B.Jump:IsShown() and B.Jump.Label:GetText() or false } or false
@@ -168,20 +168,20 @@ fn wetlands_opened_fresh_at_22_points_to_ashenvale_wetlands_and_stonetalon() {
 	let needs: Vec<i64> = header["needs"].as_array().unwrap().iter().map(|q| q.as_i64().unwrap()).collect();
 	assert!(share >= 30.0, "{header}");
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let script = format!(
 		r#"do local ns = {{}}
 {}
 end
-for id, b in pairs((Polestar.MapFrames or {{}}).era or {{}}) do stub.world.addMap(id, b) end
+for id, b in pairs((HopHopQuest.MapFrames or {{}}).era or {{}}) do stub.world.addMap(id, b) end
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.25)
-local E, GF = Polestar.Engine, Polestar.UI.GuideFrame
+local E, GF = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame
 local B = GF.parts.banner
-Polestar.Set("ui.shown", true)
+HopHopQuest.Set("ui.shown", true)
 E.SetGuide("{WETLANDS}"); stub.advance(0.25)
 local onWay = {{}}
-for _, step in ipairs(Polestar.Guides.Get("{WETLANDS}").steps) do
+for _, step in ipairs(HopHopQuest.Guides.Get("{WETLANDS}").steps) do
 	if step.feeder then for _, goal in ipairs(step.goals) do if goal.t == "accept" then onWay[#onWay + 1] = goal.quest end end end
 end
 local r = {{ note = E.FreshStart() or false, live = E.GetLiveStep() or false, onWay = onWay }}
@@ -198,7 +198,7 @@ emit(r)
 		before: r#"local w = stub.world
 w.race, w.raceName, w.class, w.className, w.faction, w.level = "Human", "Human", "WARRIOR", "Warrior", "Alliance", 22"#
 			.into(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script,
 		..Default::default()
 	})
@@ -230,10 +230,10 @@ fn barrens_fresh(level: u32) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("local w = stub.world\nw.race, w.faction, w.class, w.className, w.level = \"Orc\", \"Horde\", \"WARRIOR\", \"WARRIOR\", {level}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
 		script: r#"
-local E, G = Polestar.Engine, Polestar.Guides
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+local E, G = HopHopQuest.Engine, HopHopQuest.Guides
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
 E.SetGuide("forever/horde/04-the-barrens"); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.25)

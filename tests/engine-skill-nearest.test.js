@@ -27,7 +27,7 @@ w.skills = w.skills or {}
 
 // The fishing guide's 1-50 waters: one per starting area, Zephras Isle's for Skyborne only.
 const GUIDE = `
-Polestar.RegisterGuide({ id = "test/fishing", pack = "test", title = "Fishing", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/fishing", pack = "test", title = "Fishing", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Fishing 1-50", goals = { { t = "skill", skill = "Fishing", skillLine = 356, level = 50, candidates = {
 		{ map = 1429, x = 47.4, y = 62.2, faction = "A", races = { "Human" } },
 		{ map = 1411, x = 53.2, y = 81.5, faction = "H", races = { "Orc", "Troll" } },
@@ -36,7 +36,7 @@ Polestar.RegisterGuide({ id = "test/fishing", pack = "test", title = "Fishing", 
 	} } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/anywater", pack = "test", title = "Fishing", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/anywater", pack = "test", title = "Fishing", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Fishing 1-50", goals = { { t = "skill", skill = "Fishing", skillLine = 356, level = 50, candidates = {
 		{ map = 1429, x = 47.4, y = 62.2, faction = "A" },
 		{ map = 1411, x = 53.2, y = 81.5, faction = "H" },
@@ -51,11 +51,11 @@ function run(guide, script) {
 	const { emitted } = runAddon({
 		stubs: ['stub_world.lua'],
 		before: WORLD,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
 ${GUIDE}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 local w = stub.world
 stub.login()
 E.SetGuide("${guide}")

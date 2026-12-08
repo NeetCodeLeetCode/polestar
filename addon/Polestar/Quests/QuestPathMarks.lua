@@ -11,7 +11,7 @@
 --   * Tracker: the QuestObjectiveTracker and CampaignQuestObjectiveTracker UpdateSingle(quest), then the block's
 --     HeaderText; its hover is HookScript on the header button.
 -- The word goes after the icon when it adds no line to the title, else the icon alone, else nothing (the hover says
--- it whole). Off while Polestar is hidden and with the gamepad interface (QuestLevels.lua's reasons).
+-- it whole). Off while HopHopQuest is hidden and with the gamepad interface (QuestLevels.lua's reasons).
 --
 -- A change of the route, the level or the log redraws the icons of the titles in view once, after a short wait; a
 -- title whose answer did not change is left alone.
@@ -249,7 +249,7 @@ end
 ns.On("SETTING_CHANGED", function(path)
 	if path == "fork.questPath" or path == "fork" or path == "" or path == nil then sync() end
 end)
-ns.On("POLESTAR_HIDDEN", sync)
+ns.On("HOPHOPQUEST_HIDDEN", sync)
 QP.Watch(schedule)
 
 ns.OnInit(function()

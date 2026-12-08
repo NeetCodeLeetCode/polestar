@@ -1,4 +1,4 @@
-Polestar routing report
+HopHopQuest routing report
 Arrow source: a trip: Next stop to Sovik · started 0:12 ago
 Arrow target: Sovik · Orgrimmar (map 1454 @75.40,25.30 live) · 5 yd straight, 1 s (0:01) by the travel planner · step 14 (guide step 25) (manual)
 Arrow state: arrived · 5 yd to the next point of its route
@@ -37,9 +37,9 @@ Course decisions: the last 4, newest first (the log keeps 32)
   22:07:55 aim kept: no objective lines to weigh (759 polls in a row)
 Step reorder: off
 Autopilot: customized · changed by hand since the mode wrote them: behavior.stepReorder
-Polestar 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
+HopHopQuest 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
 Tauren Druid · level 32 (51%) · Horde
-Guide: Thousand Needles & Desolace (forever/horde/30-40/02-thousand-needles) · pack Polestar Gui...
+Guide: Thousand Needles & Desolace (forever/horde/30-40/02-thousand-needles) · pack HopHopQuest Gui...
 Step 14 of 47 (guide step 25): Mirage Raceway
 [>] Accept “Rocket Car Parts” · quest 1110 · npc 4452 · map 1441 @77.67,77.21 live
 Arrow: Sovik · 5 yd · a trip: Next stop to Sovik map 1454 @75.40,25.30 live

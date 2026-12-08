@@ -16,17 +16,17 @@ w.race, w.faction, w.class, w.className, w.level = "Human", "Alliance", "WARRIOR
 
 const HEAD = 'pack = "test", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429';
 const GUIDES = `
-Polestar.RegisterGuide({ id = "test/a", title = "A", ${HEAD}, next = "test/b", steps = {
+HopHopQuest.RegisterGuide({ id = "test/a", title = "A", ${HEAD}, next = "test/b", steps = {
 	{ title = "Spare", goals = { { t = "level", level = 11 } } },
 	{ title = "Use it", goals = { { t = "use", item = 900, itemName = "Thing 900", map = 1429, x = 30, y = 50 } } },
 } })
-Polestar.RegisterGuide({ id = "test/b", title = "B", ${HEAD}, next = "test/c", steps = {
+HopHopQuest.RegisterGuide({ id = "test/b", title = "B", ${HEAD}, next = "test/c", steps = {
 	{ goals = { { t = "buy", item = 900, itemName = "Thing 900", npc = 1, npcName = "Vendor", map = 1429, x = 30, y = 50 } } },
 	{ goals = { { t = "use", item = 901, itemName = "Thing 901", map = 1429, x = 30, y = 50 } } },
 	{ goals = { { t = "use", item = 902, itemName = "Thing 902", only = { classes = { "MAGE" } }, map = 1429, x = 30, y = 50 } } },
 	{ only = { classes = { "MAGE" } }, goals = { { t = "use", item = 903, itemName = "Thing 903", map = 1429, x = 30, y = 50 } } },
 } })
-Polestar.RegisterGuide({ id = "test/c", title = "C", ${HEAD}, next = "test/a", steps = {
+HopHopQuest.RegisterGuide({ id = "test/c", title = "C", ${HEAD}, next = "test/a", steps = {
 	{ goals = { { t = "collect", item = 900, itemName = "Thing 900", map = 1429, x = 30, y = 50 } } },
 } })
 `;
@@ -35,11 +35,11 @@ function run(script) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
 		before: WORLD,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
 ${GUIDES}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 stub.login()
 E.SetGuide("test/a")
 stub.advance(0.6)

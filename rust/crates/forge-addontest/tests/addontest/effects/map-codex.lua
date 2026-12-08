@@ -2,7 +2,7 @@
 -- codex: sample.json
 -- The Map page's rare, treasure and dungeon entrance pins (Rares/Pins.lua, Maps/Dungeons.lua) from the sample
 -- Codex (rares.rs): a level 10 character in Elwynn by Thuros Lightfingers's spawn, the world map open on Elwynn
--- (or Eastern Plaguelands, for Stratholme's entrance), read as drawn: Polestar's pins by layer on the world map
+-- (or Eastern Plaguelands, for Stratholme's entrance), read as drawn: HopHopQuest's pins by layer on the world map
 -- and the minimap.
 local w, P
 local function drawn(map, layer)
@@ -25,7 +25,7 @@ local function minimap(layer, x, y)
 end
 return {
 	setup = function()
-		w, P = stub.world, Polestar.Pins
+		w, P = stub.world, HopHopQuest.Pins
 		w.addMap(1423, { name = "Eastern Plaguelands", c = 0, left = -2185.417, right = -6056.25, top = 3800, bottom = 1218.75 })
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1535.417, right = -1935.417, top = -7939.583, bottom = -10254.166 })
 		w.moveTo(1429, 88, 78)
@@ -33,7 +33,7 @@ return {
 		-- The world map opened once, so the Codex is loaded for the world map's kinds.
 		stub.worldMapID = 1429
 		WorldMapFrame:Show()
-		Polestar.Codex.Load()
+		HopHopQuest.Codex.Load()
 		stub.advance(0.5)
 	end,
 	probes = {

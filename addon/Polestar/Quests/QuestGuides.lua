@@ -26,7 +26,7 @@
 -- Surfaces (post-hooks, as QuestLevels.lua's and KeptFor.lua's, and loaded
 -- after them so their text goes first; every write is SetText on an
 -- unprotected FontString, a line on a tooltip just shown, or a FontString
--- of Polestar's own):
+-- of HopHopQuest's own):
 --   * Quest log rows and tracker titles: a small guide mark after the title
 --     (QuestLogQuests_Update, the trackers' UpdateSingle), not where it wraps
 --     the title onto another line. In the accent when an open guide uses
@@ -38,7 +38,7 @@
 --   * Gossip and greeting quest buttons: the mark after the title and the
 --     lines on hover (GossipAvailableQuestButtonMixin / GossipActiveQuestButtonMixin
 --     Setup, QuestFrameGreetingPanel's OnShow).
--- Off while Polestar is hidden and with the gamepad interface (QuestLevels.lua's reasons).
+-- Off while HopHopQuest is hidden and with the gamepad interface (QuestLevels.lua's reasons).
 
 local ADDON, ns = ...
 
@@ -52,7 +52,7 @@ ns.QuestGuides = QG
 QG.ACCEPT, QG.WORK, QG.TURNIN = 1, 2, 4
 
 local BUDGET = 4 -- ms of index building per frame
-local MARK_PATH = "Interface\\AddOns\\Polestar\\Media\\UI\\guides"
+local MARK_PATH = "Interface\\AddOns\\HopHopQuest\\Media\\UI\\guides"
 
 ---------------------------------------------------------------------------
 -- The index
@@ -266,7 +266,7 @@ local function markTexture(r, g, b)
 	return format("|T%s:12:12:0:0:64:64:0:64:0:64:%d:%d:%d|t", MARK_PATH, r * 255, g * 255, b * 255)
 end
 
--- "Polestar guides" and a line per guide: its name and levels, what it does
+-- "HopHopQuest guides" and a line per guide: its name and levels, what it does
 -- with the quest on the right. The open guides first, marked and in the
 -- accent; the others muted, so the ones being played stand out.
 function QG.AddLines(tip, q)
@@ -278,7 +278,7 @@ function QG.AddLines(tip, q)
 	local tr, tg, tb = T.Color("text")
 	local mr, mg, mb = T.Color("textMuted")
 	tip:AddLine(" ")
-	tip:AddLine(L["Polestar guides"], ar, ag, ab)
+	tip:AddLine(L["HopHopQuest guides"], ar, ag, ab)
 	for _, e in ipairs(shown(list)) do
 		local label = e.label
 		if e.open then
@@ -370,7 +370,7 @@ end
 ---------------------------------------------------------------------------
 
 local hovered = setmetatable({}, weak) -- frame -> fn() -> quest
-local ownTip = setmetatable({}, weak) -- frame -> true when its tooltip is Polestar's own
+local ownTip = setmetatable({}, weak) -- frame -> true when its tooltip is HopHopQuest's own
 
 local function onEnter(frame)
 	local get = hovered[frame]
@@ -432,7 +432,7 @@ local function detailText(q)
 	local list = QG.For(q)
 	if not list or #list == 0 then return nil end
 	local T = ns.Theme
-	local lines = { "|c" .. T.Hex("accent") .. L["Polestar guides"] .. "|r" }
+	local lines = { "|c" .. T.Hex("accent") .. L["HopHopQuest guides"] .. "|r" }
 	for _, e in ipairs(shown(list)) do
 		local label = e.label
 		if e.open then
@@ -615,7 +615,7 @@ end
 ns.On("SETTING_CHANGED", function(path)
 	if path == "qol.questGuides" or path == "qol" or path == "" then sync() end
 end)
-ns.On("POLESTAR_HIDDEN", sync)
+ns.On("HOPHOPQUEST_HIDDEN", sync)
 
 local function stale()
 	index = nil

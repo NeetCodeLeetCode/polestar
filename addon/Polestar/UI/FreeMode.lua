@@ -1,7 +1,7 @@
 -- The Free mode section of the hub (docs/ARCHITECTURE.md, "Free mode"), right
 -- under Guides on the rail. This is its door: the pages themselves (Main page,
 -- where Free mode is turned on and off; Your quests; About Free mode) are
--- Polestar_FreeMode/Page.lua, which loads, like the mode, the first time the
+-- HopHopQuest_FreeMode/Page.lua, which loads, like the mode, the first time the
 -- section shows; they are the sidebar's three entries (Page.Nav, Page.Open).
 -- Without the folder the section says why.
 --
@@ -58,7 +58,7 @@ local function render()
 	W.ShellTitle(hub, L["Free mode"], L["Your own quests, planned for you."])
 	note:SetWidth(mainWidth() - SH.pad * 2)
 	note:SetText(why == "combat" and L["Free mode starts after combat."]
-		or L["Free mode can't start: its folder Polestar_FreeMode or the Codex is missing or turned off."])
+		or L["Free mode can't start: its folder HopHopQuest_FreeMode or the Codex is missing or turned off."])
 	note:Show()
 end
 
@@ -69,7 +69,7 @@ function UI.ShowFreeMode(page)
 		want = nil
 	end
 	local P = UI.Picker
-	local win = PolestarPicker
+	local win = HopHopQuestPicker
 	local was = win and win:IsShown()
 	if P and P.ShowSection then P.ShowSection(KEY) end
 	if not was and UI.ShowPicker then UI.ShowPicker() end

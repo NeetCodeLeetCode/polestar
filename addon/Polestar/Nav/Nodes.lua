@@ -1,4 +1,4 @@
--- Node spawn markers (Polestar 0.4.4, Fitz: "I've loaded the guide for copper ore. Copper Ore spawn locations have
+-- Node spawn markers (HopHopQuest 0.4.4, Fitz: "I've loaded the guide for copper ore. Copper Ore spawn locations have
 -- spawned on my map. I run around collecting and mine. Simple."). While a gathering guide's tab is open, active or
 -- not, every known spawn point of the node kinds its current step gathers (Engine.TabNodeWants) shows:
 --   zone maps (the world map's zone views, and the maps other addons register through MapCanvas.Add, a stitched
@@ -941,7 +941,7 @@ ns.On("MATERIALS_CHANGED", again)
 -- The player's standing in an area alone ("state": inside or out, mined out) changes no kind shown.
 ns.On("AREA_CHANGED", function(what) if what ~= "state" then again() end end)
 ns.On("STEP_CHANGED", again)
-ns.On("POLESTAR_HIDDEN", function()
+ns.On("HOPHOPQUEST_HIDDEN", function()
 	refresh()
 	redrawWorld()
 	redrawMinimap()

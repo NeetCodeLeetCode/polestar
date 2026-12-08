@@ -25,49 +25,49 @@ return {
 	-- {skill:171} Alchemy
 	["Tradeskills: {skill:171}"] = "Métiers : {skill:171}",
 	-- {skill:171} Alchemy
-	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the Polestar guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "Chaque métier d'artisanat donne 3 points, à 150, 225 et 300. Les rangs comptent une fois par métier sur tout votre compte. Suivez le guide Polestar \"{skill:171} 1-300\" (Métiers). Un métier d'artisanat à 150 débloque aussi le système d'Héritage.",
+	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the HopHopQuest guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "Chaque métier d'artisanat donne 3 points, à 150, 225 et 300. Les rangs comptent une fois par métier sur tout votre compte. Suivez le guide HopHopQuest \"{skill:171} 1-300\" (Métiers). Un métier d'artisanat à 150 débloque aussi le système d'Héritage.",
 
 	-- Step 5: Tradeskills: Blacksmithing
 	-- {skill:164} Blacksmithing
 	["Tradeskills: {skill:164}"] = "Métiers : {skill:164}",
 	-- {skill:164} Blacksmithing
-	["Follow the Polestar guide \"{skill:164} 1-300\" (Professions)."] = "Suivez le guide Polestar \"{skill:164} 1-300\" (Métiers).",
+	["Follow the HopHopQuest guide \"{skill:164} 1-300\" (Professions)."] = "Suivez le guide HopHopQuest \"{skill:164} 1-300\" (Métiers).",
 
 	-- Step 6: Tradeskills: Enchanting
 	-- {skill:333} Enchanting
 	["Tradeskills: {skill:333}"] = "Métiers : {skill:333}",
 	-- {skill:333} Enchanting
-	["Follow the Polestar guide \"{skill:333} 1-300\" (Professions)."] = "Suivez le guide Polestar \"{skill:333} 1-300\" (Métiers).",
+	["Follow the HopHopQuest guide \"{skill:333} 1-300\" (Professions)."] = "Suivez le guide HopHopQuest \"{skill:333} 1-300\" (Métiers).",
 
 	-- Step 7: Tradeskills: Engineering
 	-- {skill:202} Engineering
 	["Tradeskills: {skill:202}"] = "Métiers : {skill:202}",
 	-- {skill:202} Engineering
-	["Follow the Polestar guide \"{skill:202} 1-300\" (Professions)."] = "Suivez le guide Polestar \"{skill:202} 1-300\" (Métiers).",
+	["Follow the HopHopQuest guide \"{skill:202} 1-300\" (Professions)."] = "Suivez le guide HopHopQuest \"{skill:202} 1-300\" (Métiers).",
 
 	-- Step 8: Tradeskills: Leatherworking
 	-- {skill:165} Leatherworking
 	["Tradeskills: {skill:165}"] = "Métiers : {skill:165}",
 	-- {skill:165} Leatherworking
-	["Follow the Polestar guide \"{skill:165} 1-300\" (Professions)."] = "Suivez le guide Polestar \"{skill:165} 1-300\" (Métiers).",
+	["Follow the HopHopQuest guide \"{skill:165} 1-300\" (Professions)."] = "Suivez le guide HopHopQuest \"{skill:165} 1-300\" (Métiers).",
 
 	-- Step 9: Tradeskills: Tailoring
 	-- {skill:197} Tailoring
 	["Tradeskills: {skill:197}"] = "Métiers : {skill:197}",
 	-- {skill:197} Tailoring
-	["Follow the Polestar guide \"{skill:197} 1-300\" (Professions)."] = "Suivez le guide Polestar \"{skill:197} 1-300\" (Métiers).",
+	["Follow the HopHopQuest guide \"{skill:197} 1-300\" (Professions)."] = "Suivez le guide HopHopQuest \"{skill:197} 1-300\" (Métiers).",
 
 	-- Step 10: PvP: battleground reputations (Alliance)
 	["PvP: battleground reputations (Alliance)"] = "JcJ : réputations des champs de bataille (Alliance)",
-	-- was: ["Exalted with each of the four battleground factions is worth a point. Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "Être exalté auprès de chacune des quatre factions de champ de bataille rapporte un point. Suivez les guides de réputation de Polestar : réputation du Goulet des Chanteguerres, du bassin Arathi, de la vallée d'Alterac et des îles Sombrelance (le nouveau champ de bataille de Forever, ouvert dès le niveau 30). L'avantage d'Héritage Diplomate augmente les gains de réputation."
-	["Exalted with each of the four battleground factions is worth a point. Polestar's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "",
+	-- was: ["Exalted with each of the four battleground factions is worth a point. Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "Être exalté auprès de chacune des quatre factions de champ de bataille rapporte un point. Suivez les guides de réputation de HopHopQuest : réputation du Goulet des Chanteguerres, du bassin Arathi, de la vallée d'Alterac et des îles Sombrelance (le nouveau champ de bataille de Forever, ouvert dès le niveau 30). L'avantage d'Héritage Diplomate augmente les gains de réputation."
+	["Exalted with each of the four battleground factions is worth a point. HopHopQuest's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "",
 
 	-- Step 11: PvP: battleground reputations (Horde)
 	["PvP: battleground reputations (Horde)"] = "JcJ : réputations des champs de bataille (Horde)",
 
 	-- Step 12: PvP: honor ranks
 	["PvP: honor ranks"] = "JcJ : rangs d'honneur",
-	["Ranks 3, 7, 10, 13 and 14 are a point each. Polestar cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "Les rangs 3, 7, 10, 13 et 14 valent un point chacun. Polestar ne peut pas encore lire votre rang le plus élevé : cochez-les vous-même. Les règles d'honneur de Forever pour atteindre un rang n'ont pas été publiées en détail ; dans Classic, les rangs dépendent de votre classement d'honneur hebdomadaire, et les rangs 13-14 demandent de nombreuses semaines en tête du classement.",
+	["Ranks 3, 7, 10, 13 and 14 are a point each. HopHopQuest cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "Les rangs 3, 7, 10, 13 et 14 valent un point chacun. HopHopQuest ne peut pas encore lire votre rang le plus élevé : cochez-les vous-même. Les règles d'honneur de Forever pour atteindre un rang n'ont pas été publiées en détail ; dans Classic, les rangs dépendent de votre classement d'honneur hebdomadaire, et les rangs 13-14 demandent de nombreuses semaines en tête du classement.",
 	["enemy players for honor until PvP Rank 3"] = "des joueurs ennemis pour l'honneur jusqu'au rang JcJ 3",
 	["enemy players for honor until PvP Rank 7"] = "des joueurs ennemis pour l'honneur jusqu'au rang JcJ 7",
 	["enemy players for honor until PvP Rank 10"] = "des joueurs ennemis pour l'honneur jusqu'au rang JcJ 10",
@@ -85,7 +85,7 @@ return {
 	["Adventure: explore the world map"] = "Aventure : explorer la carte du monde",
 	-- {zone:2548} Riverglades · {zone:2652} Shen'dralas · {zone:2482} Mount Hyjal
 	["Exploring the entire world map on one character is a point, and it can also unlock the Legacy System. It must all be on the same character. Forever's new zones are part of the map: the {zone:2548}, {zone:2652} and {zone:2482}, a level 60 zone."] = "Explorer toute la carte du monde avec un personnage rapporte un point, et peut aussi débloquer le système d'Héritage. Tout doit être fait avec le même personnage. Les nouvelles zones de Forever font partie de la carte : {zone:2548}, {zone:2652} et {zone:2482}, une zone de niveau 60.",
-	["Follow the Polestar Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "Suivez les guides d'exploration de Polestar : Exploration : Royaumes de l'Est 1-30, 30-45 et 45-60, et Exploration : Kalimdor 1-30, 30-45 et 45-60. Ils suivent chaque lieu à mesure que vous le découvrez. Exploration : île de Zephras couvre l'île des Skyborne ; on ne sait pas encore si sa carte compte pour ce défi.",
+	["Follow the HopHopQuest Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "Suivez les guides d'exploration de HopHopQuest : Exploration : Royaumes de l'Est 1-30, 30-45 et 45-60, et Exploration : Kalimdor 1-30, 30-45 et 45-60. Ils suivent chaque lieu à mesure que vous le découvrez. Exploration : île de Zephras couvre l'île des Skyborne ; on ne sait pas encore si sa carte compte pour ce défi.",
 	["This step cannot check the whole map by itself yet; it becomes a tracked goal once the Legacy achievement ids are recorded."] = "Cette étape ne peut pas encore vérifier toute la carte d'elle-même ; elle deviendra un objectif suivi une fois les identifiants des hauts faits d'Héritage enregistrés.",
 
 	-- Step 15: Adventure: Lord Valthalak
@@ -192,10 +192,10 @@ return {
 	-- ["All 13 Hyjal Summit bosses are a point. Hyjal Summit is a new Forever raid; its bosses are not in our data, so tick it off once all 13 are down."] = "Les 13 boss de Hyjal Summit valent un point. Hyjal Summit est un nouveau raid de Forever ; ses boss ne sont pas dans nos données : cochez-le une fois les 13 vaincus.",
 	-- ["All 8 Barrow Deeps bosses are a point. Barrow Deeps is a new Forever raid; its bosses are not in our data, so tick it off once all 8 are down."] = "Les 8 boss de Barrow Deeps valent un point. Barrow Deeps est un nouveau raid de Forever ; ses boss ne sont pas dans nos données : cochez-le une fois les 8 vaincus.",
 	-- ["Blizzard counts four battleground reputations, but our faction data has three per side ({zone:1460}, {zone:1461}, {zone:1459}). The fourth is likely tied to Forever's new PvP content; check the in-game Legacy panel."] = "Blizzard compte quatre réputations de champ de bataille, mais nos données de factions en ont trois par camp ({zone:1460}, {zone:1461}, {zone:1459}). La quatrième est sans doute liée au nouveau contenu JcJ de Forever ; vérifiez le panneau d'Héritage en jeu.",
-	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "Exalté auprès de chaque faction de champ de bataille vaut un point (4 en tout ; cette page en montre trois, voir la note). Suivez les guides de réputation Polestar Réputation : Goulet des Chanteguerres, Réputation : Bassin Arathi et Réputation : Vallée d'Alterac. L'atout Diplomate de l'Héritage augmente les gains de réputation.",
-	-- ["Exalted with each of the four battleground factions is worth a point. Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "Être exalté auprès de chacune des quatre factions de champ de bataille rapporte un point. Suivez les guides de réputation de Polestar : réputation du Goulet des Chanteguerres, du bassin Arathi, de la vallée d'Alterac et des îles Sombrelance (le nouveau champ de bataille de Forever, ouvert dès le niveau 30). L'avantage d'Héritage Diplomate augmente les gains de réputation.",
+	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "Exalté auprès de chaque faction de champ de bataille vaut un point (4 en tout ; cette page en montre trois, voir la note). Suivez les guides de réputation HopHopQuest Réputation : Goulet des Chanteguerres, Réputation : Bassin Arathi et Réputation : Vallée d'Alterac. L'atout Diplomate de l'Héritage augmente les gains de réputation.",
+	-- ["Exalted with each of the four battleground factions is worth a point. Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "Être exalté auprès de chacune des quatre factions de champ de bataille rapporte un point. Suivez les guides de réputation de HopHopQuest : réputation du Goulet des Chanteguerres, du bassin Arathi, de la vallée d'Alterac et des îles Sombrelance (le nouveau champ de bataille de Forever, ouvert dès le niveau 30). L'avantage d'Héritage Diplomate augmente les gains de réputation.",
 	-- ["Exploring the entire world map on one character is a point, and it can also unlock the Legacy System. It must all be on the same character."] = "Explorer toute la carte du monde avec un personnage vaut un point, et peut aussi débloquer le système d'Héritage. Tout doit être fait avec le même personnage.",
-	-- ["Follow the Polestar Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it."] = "Suivez les guides d'exploration Polestar : Exploration : Royaumes de l'Est 1-30, 30-45 et 45-60, et Exploration : Kalimdor 1-30, 30-45 et 45-60. Ils suivent chaque zone à mesure que vous la découvrez.",
+	-- ["Follow the HopHopQuest Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it."] = "Suivez les guides d'exploration HopHopQuest : Exploration : Royaumes de l'Est 1-30, 30-45 et 45-60, et Exploration : Kalimdor 1-30, 30-45 et 45-60. Ils suivent chaque zone à mesure que vous la découvrez.",
 	-- ["Forever adds the dungeons {area:16919} and {area:153}; their bosses and brackets are not in our data yet."] = "Forever ajoute les donjons {area:16919} et {area:153} ; leurs boss et tranches ne sont pas encore dans nos données.",
 	-- ["Forever's new dungeons"] = "Les nouveaux donjons de Forever",
 	-- ["Killing {npc:10184} is a point. In Classic her lair needs an attunement: {item:16309} for the Alliance, {item:16663} for the Horde."] = "Tuer {npc:10184} vaut un point. Dans Classic, son repaire demande une harmonisation : {item:16309} pour l'Alliance, {item:16663} pour la Horde.",

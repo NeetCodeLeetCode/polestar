@@ -179,7 +179,7 @@ queue = function()
 	end)
 end
 
--- The tick runs only while Polestar shows: hidden, it has no line to show.
+-- The tick runs only while HopHopQuest shows: hidden, it has no line to show.
 local function syncTicker()
 	if ns.Hidden() then
 		if ticker then
@@ -194,5 +194,5 @@ end
 
 ns.On("ROUTE_CHANGED", queue)
 ns.RegisterEvent("BAG_UPDATE_DELAYED", queue)
-ns.On("POLESTAR_HIDDEN", syncTicker)
+ns.On("HOPHOPQUEST_HIDDEN", syncTicker)
 ns.OnLogin(syncTicker)

@@ -1,4 +1,4 @@
-//! Items the guide keeps for later (addon/Polestar/Core/Engine.lua, Engine.KeptItems): from the live step on, a
+//! Items the guide keeps for later (addon/HopHopQuest/Core/Engine.lua, Engine.KeptItems): from the live step on, a
 //! `use` item, a `collect`'s, a `buy`'s, a `craft`'s reagents and the item an `accept` starts from; before it, a quest
 //! `collect` whose quest is in the log, kept for the step that hands it in. Goals for another class are not this
 //! character's. Real Core manifest, stub world (a level 1 Human Warrior in Elwynn Forest).
@@ -15,7 +15,7 @@ w.titles[8] = "A Letter"
 "#;
 
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/keep", pack = "test", title = "Keep", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Candles", goals = {
@@ -44,13 +44,13 @@ fn run_guide(guide: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/keep" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/keep" }"#.into())],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {guide}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(1.1) end
 function kept() local out = {{}}; for id, s in pairs(E.KeptItems()) do out[tostring(id)] = s end; return out end
@@ -93,13 +93,13 @@ end
 steps[21] = { title = "Water", goals = {
 	{ t = "buy", item = 159, itemName = "Refreshing Spring Water", count = 5, npc = 1, map = 1429, x = 43, y = 65 },
 } }
-Polestar.RegisterGuide({ id = "test/keep", pack = "test", title = "Keep", minLevel = 1, maxLevel = 10, steps = steps })
+HopHopQuest.RegisterGuide({ id = "test/keep", pack = "test", title = "Keep", minLevel = 1, maxLevel = 10, steps = steps })
 "#;
 
 #[test]
 fn the_kept_items_ask_only_the_goals_that_can_add_an_item_whether_they_apply() {
 	let script = r#"
-		local G, n, counting = Polestar.Guides, 0, false
+		local G, n, counting = HopHopQuest.Guides, 0, false
 		local matches = G.Matches
 		G.Matches = function(...) if counting then n = n + 1 end return matches(...) end
 		E.RequestUpdate(); flush()

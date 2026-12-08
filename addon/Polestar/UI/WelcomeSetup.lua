@@ -17,8 +17,8 @@
 -- first showing of a new account, Autopilot is set when the page shows. An account that had its Install before
 -- sees the page alone once, a while after login: the mode in use is marked, so closing it changes nothing.
 -- The mode in use is read from the settings (Autopilot on, and customized or not) and the last pick, so it is never
--- out of step. Per account: PolestarDB.setupSeen (the page was shown), PolestarDB.setupChoice (the last pick; the
--- older "recommended" and "power" read as Autopilot and Custom), PolestarDB.setupHelpers (the helpers, below).
+-- out of step. Per account: HopHopQuestDB.setupSeen (the page was shown), HopHopQuestDB.setupChoice (the last pick; the
+-- older "recommended" and "power" read as Autopilot and Custom), HopHopQuestDB.setupHelpers (the helpers, below).
 --
 --   UI.WelcomeSetup.Choice() -> "autopilot" | "free" | "custom"
 --   UI.WelcomeSetup.Choose(value)      the same as a click on that card
@@ -59,7 +59,7 @@ local freeDue = false
 -- Autopilot turns on each one that still has its default. A pick of Free mode after it puts back the ones that pick
 -- turned on, as it puts back Autopilot's own settings; Custom changes nothing. An account that picked a mode before
 -- the helpers came keeps its settings as they are.
--- PolestarDB.setupHelpers: nil (a new account before its first pick), "kept" (a mode picked before the helpers came:
+-- HopHopQuestDB.setupHelpers: nil (a new account before its first pick), "kept" (a mode picked before the helpers came:
 -- never written), false (none written now), or the list of paths the last pick of Autopilot turned on.
 WS.HELPERS = {
 	"qol.questDropChance", -- how often a mob drops the quest item, on its tooltip
@@ -144,7 +144,7 @@ K.SkipBest = {
 	due = WS.SkipDue,
 	run = WS.UseBest,
 	text = L["Skip install and use best settings"],
-	tip = L["Turns Autopilot on with the best mix of settings, skips the other pages and opens your guide. Every choice stays in Settings, and Install opens again from there, or with /polestar install."],
+	tip = L["Turns Autopilot on with the best mix of settings, skips the other pages and opens your guide. Every choice stays in Settings, and Install opens again from there, or with /hophopquest install."],
 }
 
 ns.On("WELCOME_CLOSED", function()
@@ -165,9 +165,9 @@ local group
 -- One list for every read: Install repaints its option cards at each setting change.
 local CHOICES = {
 	{ value = "autopilot", name = L["Autopilot (recommended)"],
-		desc = L["For the fastest way to 60 with no decisions. Polestar picks the route, the order of your steps and the next zone, and the arrow leads. Quests are accepted and handed in for you. Nameplates show your kill counts, and tooltips show drop chances."] },
+		desc = L["For the fastest way to 60 with no decisions. HopHopQuest picks the route, the order of your steps and the next zone, and the arrow leads. Quests are accepted and handed in for you. Nameplates show your kill counts, and tooltips show drop chances."] },
 	{ value = "free", name = L["Free mode"],
-		desc = L["For players who pick up their own quests. Polestar orders the quests in your log, nearest first, and the arrow leads. A guide you open later starts from the quests in your log."] },
+		desc = L["For players who pick up their own quests. HopHopQuest orders the quests in your log, nearest first, and the arrow leads. A guide you open later starts from the quests in your log."] },
 	{ value = "custom", name = L["Custom"],
 		desc = L["For players who know what they want. Nothing changes now. The next page has the main switches, and Settings has the rest."] },
 }

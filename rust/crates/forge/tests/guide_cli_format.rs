@@ -21,7 +21,7 @@ fn context() -> String {
 	packs().join("context").to_string_lossy().into_owned()
 }
 
-const HINT: &str = "find the id with `polestar find <name>`, or give its name in quotes";
+const HINT: &str = "find the id with `hophopquest find <name>`, or give its name in quotes";
 
 struct Run {
 	status: i32,
@@ -78,7 +78,7 @@ fn format_github_prints_workflow_annotations_with_the_hint() {
 	let lines: Vec<&str> = r.stdout.trim().split('\n').collect();
 	assert_eq!(lines.len(), 2);
 	assert!(
-		re(r"^::error file=[^,]*format/guides/a\.guide,line=10::quest 999999 is not in data.* \(hint: find the id with `polestar find <name>`, or give its name in quotes\)$").is_match(lines[0]),
+		re(r"^::error file=[^,]*format/guides/a\.guide,line=10::quest 999999 is not in data.* \(hint: find the id with `hophopquest find <name>`, or give its name in quotes\)$").is_match(lines[0]),
 		"{}",
 		lines[0]
 	);
@@ -90,7 +90,7 @@ fn text_prints_the_hint_on_its_own_line() {
 	let r = cmd("lint", &[]);
 	assert_eq!(r.status, 1);
 	assert!(
-		re(r"a\.guide:10: error: quest 999999 is not in data; give its title: `accept 999999 \x22Title\x22`\n {2}hint: find the id with `polestar find <name>`, or give its name in quotes\n")
+		re(r"a\.guide:10: error: quest 999999 is not in data; give its title: `accept 999999 \x22Title\x22`\n {2}hint: find the id with `hophopquest find <name>`, or give its name in quotes\n")
 			.is_match(&r.stderr),
 		"{}",
 		r.stderr

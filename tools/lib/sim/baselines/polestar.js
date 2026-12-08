@@ -1,5 +1,5 @@
 'use strict';
-// Polestar baseline extractor (docs/legacy/SIMULATION-js.md §5): compiles the project's
+// HopHopQuest baseline extractor (docs/legacy/SIMULATION-js.md §5): compiles the project's
 // guides and turns a race's leveling routes (the default `next` chain and
 // every route choice) into normalized event sequences for the simulator.
 
@@ -128,7 +128,7 @@ function firstFor(guides, rFile, { anyRace = false } = {}) {
 }
 
 // Routes for a race: { default, variants: [{ label, choices, sequence }], graph, prefix }
-// or null when no Polestar guide starts that race. Event objects are shared
+// or null when no HopHopQuest guide starts that race. Event objects are shared
 // between the sequences; treat them as read-only.
 // With `pack` ({ dir, manifest }: another guide pack), the routes are that
 // pack's chain instead, compiled with our guides (guidesDir) as context: it
@@ -143,12 +143,12 @@ function firstFor(guides, rFile, { anyRace = false } = {}) {
 // `groups` (groupPicker): the group quests the character does; their `when
 // group` steps are played and their `when !group` steps left out (none by
 // default: a solo player skips them).
-function loadPolestarRoutes({ guidesDir, dataDir, data = null, faction = null, race, cls = null, quests = null, maxPaths = MAX_ENUMERATED, pack = null, dungeons = null, groups = null } = {}) {
+function loadHopHopQuestRoutes({ guidesDir, dataDir, data = null, faction = null, race, cls = null, quests = null, maxPaths = MAX_ENUMERATED, pack = null, dungeons = null, groups = null } = {}) {
 	const rFile = raceFile(race);
 	// A one-side race implies its faction; Skyborne (both sides) needs one given.
 	const sides = Object.keys((RACES[lower(race).replace(/[\s_-]/g, '')] || {}).sides || {});
 	const fac = faction || (sides.length === 1 ? sides[0] : null);
-	if (!fac) throw new Error(`polestar: faction needed for race ${race}`);
+	if (!fac) throw new Error(`hophopquest: faction needed for race ${race}`);
 	const compiled = compileProject({ packDir: guidesDir, dataDir, data });
 	if (!quests) quests = compiled.data && compiled.data.quests;
 	const fileOf = filesOf(guidesDir, compiled.sources);
@@ -179,7 +179,7 @@ function loadPolestarRoutes({ guidesDir, dataDir, data = null, faction = null, r
 			g = nx ? byId.get(nx) : null;
 		}
 	}
-	const name = pack ? pack.manifest.id : 'Polestar';
+	const name = pack ? pack.manifest.id : 'HopHopQuest';
 
 	const options = (g) => {
 		const list = g.nextChoices && g.nextChoices.length ? g.nextChoices : g.next ? [g.next] : [];
@@ -226,7 +226,7 @@ function loadPolestarRoutes({ guidesDir, dataDir, data = null, faction = null, r
 			qids.push(e.q);
 		}
 		return {
-			source: 'polestar',
+			source: 'hophopquest',
 			label,
 			faction: fac,
 			race,
@@ -340,4 +340,4 @@ function requiredEvents(events) {
 	return events.filter((e) => !e.optional && !(e.q != null && optQuest.has(Number(e.q))));
 }
 
-module.exports = { loadPolestarRoutes, requiredEvents };
+module.exports = { loadHopHopQuestRoutes, requiredEvents };

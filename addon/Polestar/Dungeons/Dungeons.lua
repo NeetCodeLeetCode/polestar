@@ -1,4 +1,4 @@
--- Polestar.Dungeons: a journal page per dungeon and raid:
+-- HopHopQuest.Dungeons: a journal page per dungeon and raid:
 -- every quest with where it starts and ends,
 -- its objective, chain and rewards, the bosses in kill order with the quests
 -- tied to them, their known drops, and the entrance. Scope: docs/SUITE.md,
@@ -80,7 +80,7 @@
 -- Settings: dungeons.enabled, dungeons.headsUp (the heads-up when a
 -- dungeon opens up, UI/DungeonToast.lua); per character, the dungeons run in leveling
 -- guides (Engine.ChooseDungeon; their rows, with Dungeons.ROUTE, are the settings'
--- addon's: Polestar_Options/Dungeons/Options.lua). Command: /polestar dungeons [name].
+-- addon's: HopHopQuest_Options/Dungeons/Options.lua). Command: /hophopquest dungeons [name].
 
 local ADDON, ns = ...
 local L = ns.L
@@ -140,7 +140,7 @@ local function ready()
 end
 
 -- A page's quest, NPC, object and item names in the client's language
--- (Polestar.Names), in place: quest titles, start and finish points, items
+-- (HopHopQuest.Names), in place: quest titles, start and finish points, items
 -- (rewards, starting items, keys), boss names and the quests' boss lists.
 -- English stays where the language has no name.
 local ITEM_KEYS = { item = true, startItem = true, items = true }
@@ -453,7 +453,7 @@ end
 -- A quest's objective line in the client's language, one objective a line,
 -- composed from the page's objective facts (quest.objectives = { { k, id, n,
 -- name } }): "Kill 15 <npc>", "Collect 8 <item>", "Use <object>" with the
--- names from Polestar.Names, else the data's English. Objectives without an
+-- names from HopHopQuest.Names, else the data's English. Objectives without an
 -- id (escorts, events) read the quest's objective summary from the names
 -- pack ("objective") once, else each its English text. A page built before
 -- the objective facts (an older Codex pack) keeps its English line

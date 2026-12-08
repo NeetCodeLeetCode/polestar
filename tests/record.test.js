@@ -20,7 +20,7 @@ const { Diagnostics } = require('../tools/lib/dsl/diag');
 const { checkLocation } = require('../tools/lib/dsl/places');
 const { tmpdir } = require('./helpers/tmp');
 
-const CLI = path.join(__dirname, '..', 'tools', 'polestar.js');
+const CLI = path.join(__dirname, '..', 'tools', 'hophopquest.js');
 const HUMAN = '1791000000-Testchar';
 const FIXTURE = path.join(__dirname, 'fixtures', 'recordings', `${HUMAN}.json`);
 
@@ -30,7 +30,7 @@ function readJson(file) {
 
 // A recordings folder holding the fixture session.
 function recordings() {
-	const out = path.join(tmpdir('polestar-record-'), 'recordings');
+	const out = path.join(tmpdir('hophopquest-record-'), 'recordings');
 	fs.mkdirSync(out, { recursive: true });
 	fs.copyFileSync(FIXTURE, path.join(out, `${HUMAN}.json`));
 	return out;
@@ -182,7 +182,7 @@ test('record draft inside a guide pack writes a pack-prefixed draft into <pack>/
 	assert.equal(draftGuide(session, { pack: 'joe' }).id, 'joe/draft/alliance/human/2026-10-03-0400');
 	assert.equal(draftGuide(session, { pack: 'guides' }).id, 'draft/alliance/human/2026-10-03-0400');
 
-	const pack = tmpdir('polestar-pack-');
+	const pack = tmpdir('hophopquest-pack-');
 	fs.cpSync(path.join(__dirname, 'fixtures', 'packs', 'joe'), pack, { recursive: true });
 	const r = spawnSync(process.execPath, [CLI, 'record', 'draft', HUMAN, '--recordings', out], { cwd: path.join(pack, 'guides'), encoding: 'utf8' });
 	assert.equal(r.status, 0, r.stderr);
@@ -191,7 +191,7 @@ test('record draft inside a guide pack writes a pack-prefixed draft into <pack>/
 	assert.equal(text, EXPECTED_DRAFT.replace('guide draft/', 'guide joe/draft/'));
 	assert.match(r.stdout, /joe\/draft\/alliance\/human\/2026-10-03-0400/);
 	// --pack names the pack from anywhere.
-	const other = tmpdir('polestar-pack-');
+	const other = tmpdir('hophopquest-pack-');
 	fs.cpSync(path.join(__dirname, 'fixtures', 'packs', 'mini'), other, { recursive: true });
 	const r2 = spawnSync(process.execPath, [CLI, 'record', 'draft', HUMAN, '--recordings', out, '--pack', other], { encoding: 'utf8' });
 	assert.equal(r2.status, 0, r2.stderr);
@@ -199,13 +199,13 @@ test('record draft inside a guide pack writes a pack-prefixed draft into <pack>/
 });
 
 // An hour of play recorded by the addon in the stub world (schema 2 chunks,
-// tests/fixtures/recordings/Polestar_Recorder.lua), through `forge record import`.
+// tests/fixtures/recordings/HopHopQuest_Recorder.lua), through `forge record import`.
 test('forge record import turns the addon\'s chunks into a normalized schema 2 session', (t) => {
-	const dir = tmpdir('polestar-record-');
+	const dir = tmpdir('hophopquest-record-');
 	const svDir = path.join(dir, 'WTF', 'Account', 'TESTACCOUNT', 'SavedVariables');
 	fs.mkdirSync(svDir, { recursive: true });
 	fs.mkdirSync(path.join(dir, 'WTF', 'Account', 'TESTACCOUNT', 'Test Realm', 'Testchar'), { recursive: true });
-	fs.copyFileSync(path.join(__dirname, 'fixtures', 'recordings', 'Polestar_Recorder.lua'), path.join(svDir, 'Polestar_Recorder.lua'));
+	fs.copyFileSync(path.join(__dirname, 'fixtures', 'recordings', 'HopHopQuest_Recorder.lua'), path.join(svDir, 'HopHopQuest_Recorder.lua'));
 	const out = path.join(dir, 'recordings');
 	const r = forge(['record', 'import', '--wtf', path.join(dir, 'WTF'), '--out', out]);
 	if (!r) return t.skip('no forge binary (rust/target/release/forge or $FORGE)');
@@ -233,7 +233,7 @@ test('forge record import turns the addon\'s chunks into a normalized schema 2 s
 	assert.match(again.stdout, /0 chunk\(s\) archived; .*0 new, 0 updated, 1 unchanged/);
 
 	// The same file sent in loose (not inside this PC's game folders): it needs --vouch or --anonymize.
-	const loose = path.join(svDir, 'Polestar_Recorder.lua');
+	const loose = path.join(svDir, 'HopHopQuest_Recorder.lua');
 	const refused = forge(['record', 'import', '--wtf', loose, '--out', out]);
 	assert.equal(refused.status, 2);
 	assert.match(refused.stderr, /--vouch <name>.*--anonymize/);

@@ -1,4 +1,4 @@
-//! Escorts are the player's choice (addon/Polestar/Core/Engine.lua, #3439): a required accept of an escort
+//! Escorts are the player's choice (addon/HopHopQuest/Core/Engine.lua, #3439): a required accept of an escort
 //! quest (compiled `escort`) asks at its step as a group quest does, "Escort, about 12 min; 1 in 3 runs fails.
 //! Optional: the route doesn't need it." (players' recorded time and failures, compiled `escortSecs` and
 //! `escortFail`), with Skip it and Do it. Skipped, the quest is out of the route (its accept, work and hand-in),
@@ -19,7 +19,7 @@ w.titles[309] = "Protecting the Shipment"; w.titles[7] = "Kobold Camp Cleanup"
 // Step 2 takes an escort (309) beside a plain quest (7); step 3 escorts, step 4 hands it in; step 5 goes on. A second
 // guide's step asks about the same escort itself (`when group 309`).
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({ id = "test/escort", pack = "test", title = "Escort", minLevel = 1, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/escort", pack = "test", title = "Escort", minLevel = 1, maxLevel = 30, steps = {
 	{ title = "Start", goals = { { t = "goto", map = 1429, x = 48, y = 42, text = "Start" } } },
 	{ title = "Miran", goals = {
 		{ t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 },
@@ -29,7 +29,7 @@ Polestar.RegisterGuide({ id = "test/escort", pack = "test", title = "Escort", mi
 	{ title = "Hand in", goals = { { t = "turnin", quest = 309, title = "Protecting the Shipment", npc = 1379, npcName = "Miran", map = 1429, x = 56, y = 46 } } },
 	{ title = "Kobolds", goals = { { t = "kill", npc = 6, target = "Kobold Vermin", count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 35.1 } } },
 } })
-Polestar.RegisterGuide({ id = "test/asked", pack = "test", title = "Asked", minLevel = 1, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/asked", pack = "test", title = "Asked", minLevel = 1, maxLevel = 30, steps = {
 	{ title = "Miran", when = { { k = "group", q = 309 } }, goals = {
 		{ t = "accept", quest = 309, title = "Protecting the Shipment", npc = 1379, npcName = "Miran", map = 1429, x = 49, y = 41.5, escort = true },
 	} },
@@ -37,7 +37,7 @@ Polestar.RegisterGuide({ id = "test/asked", pack = "test", title = "Asked", minL
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 function status(s) return E.GetStepView(s).goals[#E.GetStepView(s).goals].status end
 "#;
@@ -46,8 +46,8 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), r#"PolestarDB = { schema = 1, settings = { behavior = { autoAccept = false } } }; PolestarCharDB = { schema = 1, guide = "test/escort" }"#.to_string())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), r#"HopHopQuestDB = { schema = 1, settings = { behavior = { autoAccept = false } } }; HopHopQuestCharDB = { schema = 1, guide = "test/escort" }"#.to_string())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDES, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -77,7 +77,7 @@ fn skipped_the_escort_leaves_the_route_with_its_work_and_hand_in_and_the_answer_
 		local listed
 		for _, gq in ipairs(E.GroupQuests()) do if gq.quest == 309 then listed = gq end end
 		emit({{ live = E.GetLiveStep(), question = E.GroupQuestion() or false, accept = E.GetStepView(2).goals[2].status, other = E.GetStepView(2).goals[1].status,
-			walk = status(3), handin = status(4), kept = Polestar.CharState().groupQuests[309], listed = listed or false }})"#
+			walk = status(3), handin = status(4), kept = HopHopQuest.CharState().groupQuests[309], listed = listed or false }})"#
 	));
 	assert_eq!(out["question"], false, "{out}");
 	assert_eq!(out["live"], 2, "Kobold Camp Cleanup is still to take: {out}");

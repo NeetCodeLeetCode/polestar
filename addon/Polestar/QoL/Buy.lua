@@ -10,7 +10,7 @@
 -- rounded down to whole purchases, at least one while any is left. Goods for
 -- other currencies or items are left alone, and so are optional goals and a
 -- goal that would cost over MAX_SPEND, or take one visit's buying over it
--- (it says so). Only Polestar's own guides spend your money: a community or
+-- (it says so). Only HopHopQuest's own guides spend your money: a community or
 -- imported guide's buy goals are named with their cost for you to buy (its
 -- author is a stranger). Prints what was bought
 -- once it lands in the bags (a refused purchase never is), and what money
@@ -50,7 +50,7 @@ local function onTheWay(id)
 	return left
 end
 
--- Whether the current guide is one of Polestar's own (the official pack,
+-- Whether the current guide is one of HopHopQuest's own (the official pack,
 -- Core/Guides.lua): only those buy by themselves.
 local function ownGuide()
 	local E, G = ns.Engine, ns.Guides
@@ -169,7 +169,7 @@ function Buy.Run()
 				local goalCost = ceil(need / perStack) * price
 				-- And the whole visit: several dear goals at one merchant
 				-- (a guide pack may list them) stop at the same cap. A
-				-- guide not Polestar's own buys nothing: it says what to buy.
+				-- guide not HopHopQuest's own buys nothing: it says what to buy.
 				if not own or goalCost > MAX_SPEND or spent + cost > MAX_SPEND then
 					ns.Print(format(L["Left %d %s (%s) for you to buy."], need, name, QoL.Money(goalCost)))
 					items, shortItems = 0, 0

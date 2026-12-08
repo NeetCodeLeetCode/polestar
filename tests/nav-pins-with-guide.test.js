@@ -12,9 +12,9 @@ const { runAddon } = require('./helpers/lua');
 function run(script) {
 	return runAddon({
 		stubs: ['stub_nav.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Nav/Nav.xml'] }],
 		login: true,
-		script: `local N, nav, P = Polestar.Nav, stub.nav, Polestar.Pins
+		script: `local N, nav, P = HopHopQuest.Nav, stub.nav, HopHopQuest.Pins
 local m, x, y = nav.mapPoint(200, 0)
 nav.setWaypoint({ map = m, x = x, y = y, label = "Talk to Marshal Dughan", stepIndex = 1, goalIndex = 1, kind = "talk", r = 8 })
 nav.showWorldMap(9000)
@@ -30,8 +30,8 @@ ${script}`,
 
 test('Off by default: hiding the guide window leaves the target pin on both maps', () => {
 	const out = run(`
-		local r = { default = Polestar.Get("nav.hidePinsWithGuide"), world = world(), minimap = minimap() }
-		Polestar.Set("ui.shown", false)
+		local r = { default = HopHopQuest.Get("nav.hidePinsWithGuide"), world = world(), minimap = minimap() }
+		HopHopQuest.Set("ui.shown", false)
 		r.hiddenWorld, r.hiddenMinimap, r.gone = world(), minimap(), N.PinsHiddenWithGuide()
 		emit(r)`);
 	assert.equal(out.default, false);
@@ -44,14 +44,14 @@ test('Off by default: hiding the guide window leaves the target pin on both maps
 
 test('On: hiding the guide window takes the target pin off both maps, showing it brings it back', () => {
 	const out = run(`
-		Polestar.Set("nav.hidePinsWithGuide", true)
+		HopHopQuest.Set("nav.hidePinsWithGuide", true)
 		local r = { world = world(), minimap = minimap() }
-		Polestar.Set("ui.shown", false)
+		HopHopQuest.Set("ui.shown", false)
 		r.hiddenWorld, r.hiddenMinimap, r.gone = world(), minimap(), N.PinsHiddenWithGuide()
-		Polestar.Set("ui.shown", true)
+		HopHopQuest.Set("ui.shown", true)
 		r.backWorld, r.backMinimap = world(), minimap()
-		Polestar.Set("ui.shown", false)
-		Polestar.Set("nav.hidePinsWithGuide", false)
+		HopHopQuest.Set("ui.shown", false)
+		HopHopQuest.Set("nav.hidePinsWithGuide", false)
 		r.offWorld = world()
 		emit(r)`);
 	assert.equal(out.world, 1);

@@ -1,9 +1,9 @@
-# Polestar guide format (v1)
+# HopHopQuest guide format (v1)
 
 Every line of the format on one page, with an example each:
 [GUIDE_CHEATSHEET.md](GUIDE_CHEATSHEET.md). This page has the full rules.
 
-Guides are written as `.guide` text files in a pack (Polestar's own:
+Guides are written as `.guide` text files in a pack (HopHopQuest's own:
 `guides/`; a community pack: any folder holding a `pack.json`, see
 [PACKS.md](PACKS.md)) and compiled to Lua by `forge guide compile`.
 The compiler fills in names, titles and coordinates from the reference data in
@@ -58,15 +58,15 @@ Every line before the first `step`.
 
 | Key | Required | Value |
 |---|---|---|
-| `guide` | yes, first line | id: `[a-z0-9_-]+` parts joined by single `/` (none leading or trailing), unique across all guides; it starts with the pack's id and `/` (`joe-routes/elwynn`; Polestar's own guides: `forever/`) |
+| `guide` | yes, first line | id: `[a-z0-9_-]+` parts joined by single `/` (none leading or trailing), unique across all guides; it starts with the pack's id and `/` (`joe-routes/elwynn`; HopHopQuest's own guides: `forever/`) |
 | `title` | yes | rest of line |
 | `levels` | yes | `<min>-<max>`: the character levels the route brings players here at. A guide both factions play (no `faction` line) may give each side its own: `levels <min>-<max> Alliance` and `levels <min>-<max> Horde`, a line each (see "Levels per faction") |
 | `zone` | yes | default zone: map name from `data/forever/zones.json`, or `map <uiMapID>` |
 | `faction` | no | `Alliance` or `Horde` |
 | `race` | no | comma list (see Conditions) |
 | `class` | no | comma list |
-| `next` | no | id of the guide that follows, or several ids separated by commas: a **route choice**. The player picks where to level next in the "Choose your path" window; the first id is the author's default. Every option must be the guide's own faction. Repeatable: each line adds its guides in order, and `next <id> when <predicate>` offers that guide only while the predicate holds at the hand-off (see "Conditional hand-offs"). Polestar's own guides may also offer one of Polestar's experimental guides (`polestar-experimental/<id>`, never the first line): see "Route choices". |
-| `category` | no | default `Leveling`; others: `Class` (class quest chains, mounts and weapons; pair with a `class` header; Polestar's own Class guides each have a row in `data/codex/class-quests.json` saying whether the chain is alerted for or optional, then `node tools/polestar.js classquests build`), `Professions`, `Reputation`, `Legacy`, `Exploration`, `Collectibles`, `Miscellaneous` (side chains and collections that fit no other category: the Cozy Sleeping Bag), `Dungeons` |
+| `next` | no | id of the guide that follows, or several ids separated by commas: a **route choice**. The player picks where to level next in the "Choose your path" window; the first id is the author's default. Every option must be the guide's own faction. Repeatable: each line adds its guides in order, and `next <id> when <predicate>` offers that guide only while the predicate holds at the hand-off (see "Conditional hand-offs"). HopHopQuest's own guides may also offer one of HopHopQuest's experimental guides (`hophopquest-experimental/<id>`, never the first line): see "Route choices". |
+| `category` | no | default `Leveling`; others: `Class` (class quest chains, mounts and weapons; pair with a `class` header; HopHopQuest's own Class guides each have a row in `data/codex/class-quests.json` saying whether the chain is alerted for or optional, then `node tools/hophopquest.js classquests build`), `Professions`, `Reputation`, `Legacy`, `Exploration`, `Collectibles`, `Miscellaneous` (side chains and collections that fit no other category: the Cozy Sleeping Bag), `Dungeons` |
 | `kind` | no | what the guide window shows for the guide (see Guide kind): `leveling`, `profession`, `reputation`, `dungeon`, `class`, `collectible`, `exploration` or `misc`; any other value is an error. Default: the category's kind |
 | `skills` | no | comma list of the professions a profession guide levels, named as for `skill` (quoted for two words): a paired guide names both, gathering first (`skills Skinning, Leatherworking`). Compiled as `skillLines = { 393, 165 }` for the guide window's skill bars; an unknown or repeated profession is an error. Without it the window takes the skill of the guide's first section or `skill` goal |
 | `folder` | no | the guide menu folder this guide is listed under, any category (e.g. `Mounts · Level 40`, `Companion pets · Vendors`). Guides sharing a folder sort by faction (yours first), then level. Without it: the category's folder (Leveling: by faction and level band). |
@@ -96,7 +96,7 @@ faction's line is the other faction's range; beside both it is an error, as
 is a faction line on a guide with a `faction` header (it has one range) or a
 faction line with neither the other faction's nor a plain one. The compiled
 guide carries `factionLevels` with each side's range, and `minLevel` /
-`maxLevel` span both (what a Polestar older than 0.4.0 shows).
+`maxLevel` span both (what a HopHopQuest older than 0.4.0 shows).
 
 A route choice, as excerpts of two guides' headers (a pack's Tirisfal guide
 offering our Barrens or its own Silverpine):
@@ -134,7 +134,7 @@ Step directives:
 | `background` | On an `along until` step: its goals are zone-wide, slow collections worked over the whole stay, each with a finish step before its hand-in. See "Background goals". |
 | `label <name>` | Names the step, for an `along until` or `skipto` before it, or a `when done` anywhere in the guide. |
 | `skipto <label> when <predicate>` | When the route reaches the step and the predicate holds, it skips this step and the ones after it up to the labelled step; several lines may follow one another, and the first that holds decides. See "Jumps". |
-| `tip <text>` | Player-facing step note (compiled to `step.note`): the why, never the only place an action lives. Every action (use or right-click an item, click or open an object, wear something, talk to someone, an emote) is a goal row of the step (`use`, `interact`, `equip`, `talk`, `task`); in Polestar's own guides `forge guide lint` errs on a tip that orders one no goal row of the step does. A real false positive (a potion between waves, the spellbook to open) takes `# tip-ok: <why>` on the line right above the tip. |
+| `tip <text>` | Player-facing step note (compiled to `step.note`): the why, never the only place an action lives. Every action (use or right-click an item, click or open an object, wear something, talk to someone, an emote) is a goal row of the step (`use`, `interact`, `equip`, `talk`, `task`); in HopHopQuest's own guides `forge guide lint` errs on a tip that orders one no goal row of the step does. A real false positive (a potion between waves, the spellbook to open) takes `# tip-ok: <why>` on the line right above the tip. |
 | `image <path> [<w>x<h>]` | A picture shown in the guide window under the step's tip, while the tip is open, scaled to the window's width (at most 160 high): a screenshot of a spot that is hard to find, such as a cave mouth. `<path>` is the file's place in the pack folder, `/` between folders (`media/fargodeep-mine.tga`), a `.tga` or `.blp` file; without the extension the `.tga`, else the `.blp`. The file ships in the pack's addon folder at that path. `<w>x<h>` is the size it is drawn at (only the ratio counts: `512x256` is twice as wide as high); without it the compiler reads the file's own. One per step; a step with no `tip` reads "Picture of this spot" above it. See "Pictures" in the Cookbook. |
 | `loop` | The step's `goto` points, in order, are the places to search for its kill, collect, interact, skill and `use … quest Q.O` goals (or, with none of those, for the NPC of its accept, turnin and talk goals) instead of a path to walk: see "Spawn areas", Loop. |
 | `keep <kind> <reason>` | A leveling guide's step of places only stays a step of its own instead of a hidden via, for the reason given: `door`, `instance`, `boarding`, `phasing` or `safety`. See "Steps of places only". |
@@ -155,28 +155,28 @@ A step must contain at least one goal.
 | `complete` | `<questId> ["Title"]` | Finish all objectives. The guide window shows the quest's objective lines from the quest log in the game's words, each with its count ("Rabid Thistle Bear Captured 0/1"), starting with "Use Tharnariun's Hope:" while the item the quest hands over is in the bags and usable; looked at ahead, before the quest is in the log, the quest data's objectives (the compiler writes them, and the item, onto the goal); "Complete <quest>" only when neither has any. A `--` note stays the line under it. |
 | `abandon` | `<questId> ["Title"]` | Drop a quest from the log (a quest the guide takes only to turn it in elsewhere, a chain you skip). Done once the quest is out of the log, and it stays done for the rest of its step. The quest's `accept` stays done too, so abandoning on the guide's say-so does not send the route back to the giver. A character that does not have the quest has it done at once, and once the route has passed the step it stays done: taking the quest again later does not reopen it. Lint counts it as the end of the quest, like a turn-in. Pack format 5. |
 | `kill` | `<npcId>` or `"Target name"` | Pair with `quest Q.O` to track a quest objective (`talk` takes it too, for an objective that is speaking with someone). |
-| `collect` | `<itemId> ["Item name"]` | Pair with `quest Q.O` when the item is one of the quest's objectives; otherwise tracked by bag count `xN` (an item the quest only uses). A single item (no `xN`, or `x1`) that a later `turnin` of the guide asks for is also done once that quest is handed in, with the quest database loaded (a library book whose quest the librarian offers only while the book is in the bags); a `direct` or `repeatable` hand-in does not count. `npc <id>` names the NPC who hands the item over, for an item nothing drops and no data lists a source for (a quest report given in a gossip window): the target button then has someone to target, and the point is that NPC's spawn unless you place it. `collect <item> xN nearest` (no `quest`) compiles to farm spots: clusters of normal or rare mobs that drop the item at 2% or more, outside towns and guard posts, each camp counting every dropper of the item within 70 yards (every spawn), with who may farm it (the zone's safety: `A`/`H` faction zone, `AH` contested; a mob tagged for one faction is the other side's), the camp's mob level range, its mean items per looted kill (the drop chance times the item's yield from players' recordings: cloth drops one to three at a time) and spawn count, named for the kind most of the camp is; a camp of fewer than 3 mobs only where the continent has no other; each zone's best camp per safety and 5-level band, at most 32 per continent, spread over safety and 10-level bands; never Timbermaw furbolgs (their kills cost reputation). The engine picks one by the player's level (never mobs 2+ levels above them while another spot is left), faction, farm time and travel time, again on level-up, and the guide window shows the kills and minutes it takes, a second choice, and how far above the player the spot is when it is (Polestar 0.4.4). `collect <item> xN anywhere` (no `quest`, no place) is a bag count the arrow never leads to: otherwise a bag count is placed at one of the item's sources, which for cloth is one humanoid of hundreds, near wherever the guide happens to be (Polestar 0.3.7). |
+| `collect` | `<itemId> ["Item name"]` | Pair with `quest Q.O` when the item is one of the quest's objectives; otherwise tracked by bag count `xN` (an item the quest only uses). A single item (no `xN`, or `x1`) that a later `turnin` of the guide asks for is also done once that quest is handed in, with the quest database loaded (a library book whose quest the librarian offers only while the book is in the bags); a `direct` or `repeatable` hand-in does not count. `npc <id>` names the NPC who hands the item over, for an item nothing drops and no data lists a source for (a quest report given in a gossip window): the target button then has someone to target, and the point is that NPC's spawn unless you place it. `collect <item> xN nearest` (no `quest`) compiles to farm spots: clusters of normal or rare mobs that drop the item at 2% or more, outside towns and guard posts, each camp counting every dropper of the item within 70 yards (every spawn), with who may farm it (the zone's safety: `A`/`H` faction zone, `AH` contested; a mob tagged for one faction is the other side's), the camp's mob level range, its mean items per looted kill (the drop chance times the item's yield from players' recordings: cloth drops one to three at a time) and spawn count, named for the kind most of the camp is; a camp of fewer than 3 mobs only where the continent has no other; each zone's best camp per safety and 5-level band, at most 32 per continent, spread over safety and 10-level bands; never Timbermaw furbolgs (their kills cost reputation). The engine picks one by the player's level (never mobs 2+ levels above them while another spot is left), faction, farm time and travel time, again on level-up, and the guide window shows the kills and minutes it takes, a second choice, and how far above the player the spot is when it is (HopHopQuest 0.4.4). `collect <item> xN anywhere` (no `quest`, no place) is a bag count the arrow never leads to: otherwise a bag count is placed at one of the item's sources, which for cloth is one humanoid of hundreds, near wherever the guide happens to be (HopHopQuest 0.3.7). |
 | `goto` | `<x>,<y> ["Label"]` | Coordinates are mandatory here. A label that is a subzone's name as the game spells it (`"Fargodeep Mine"`, not `"Fargodeep Mine's mouth"`) gets its area ("Places by ID"); at a cave's or mine's mouth the goto then also counts as arrived once the player walks into it past the point (in that subzone and indoors). With `nearest` on two or more of a step's gotos, they are one goal: places of one kind (a profession guide's `goto 63.1,37.4 "Anvil" map 1453 nearest only Alliance`, one line per anvil), the arrow leads to the nearest the character may use, and arriving at any of them finishes it (see Smart targets). |
 | `talk` | `<npcId>` | Speak with an NPC. With `quest Q.O` it is that quest objective ("Speak with Valennia"): done once the quest log line is finished or the quest is ready to hand in, and the guide window reads "Talk to <npc>" for the quest; `quest Q` takes the index from the objective for that NPC. A line the game shows only once the one before it is done ticks when the player talks to the NPC. A `kill … quest Q.O` naming the same NPC's talk objective (older guides) still compiles. |
 | `interact` | `<objectId>` | Click a game object. |
 | `use` | `<itemId> ["Item name"]` | Use an item. With `anywhere`, it is used where the player stands (a crate to fill, a lure on the pole, a campfire kit): no place, and the arrow leads nowhere. With `optional lure` on a step with gathering areas (`use 6530 optional lure`), it is a fishing lure for the step's waters: the row shows only while the player is at one of them (the area's "you're here") and the main hand wears no temporary enchant, hides once the lure is on and comes back when it runs out; it never holds the step. Pack format 11. |
 | `destroy` | `<itemId> ["Item name"]` | Delete an item from the bags (a start-zone Hearthstone to free a slot, a quest item that is no use any more). Done once the bags hold none of it, and it stays done for the rest of its step; a character that never held it has it done at once. The guide window reads "Destroy Hearthstone". Pack format 5. |
-| `deposit` | `<itemId> ["Item name"]` | Put an item in the bank (something a later guide needs, to free the bags until then). Done once the bags hold none of it, and it stays done for the rest of its step; a character that never held it has it done at once. With `xN` it counts the bank instead: done once the bank holds N of the item. The guide window reads "Put in the bank Linen Cloth". Give it `@x,y` at a banker for the arrow. Polestar only counts: the player moves the items. Pack format 11. |
-| `equip` | `<itemId> ["Item name"]` | Wear an item (a fishing pole before the pond, a quest's disguise). Done while the item is worn, and kept once its step had it. With `off` it is done while the item is not worn. Polestar only looks: the player puts it on. On a client that cannot say what is worn the player ticks it. Pack format 11. |
-| `sethome` | `"Location"` or `nearest` | Inn location as the game names it (the bind location it reports), e.g. `"Goldshire"`. Without `npc` the compiler names the inn's innkeeper, so the arrow leads to them ("What the compiler fills in"); `npc <id>` picks one yourself. `sethome nearest` binds at the nearest own-faction inn when the step comes up. Lint warns about a location no inn has (`polestar find --kind inn`). Completes on every client language: binding at the inn's innkeeper, or a bind location the client names as the inn's area (see "Places by ID"). A player with "Set your home at the guide's inn" on (Quality of Life, Travel; off by default) has Polestar bind and confirm when they talk to that innkeeper (for `nearest`, any innkeeper the compiler listed for it), never at another inn. |
-| `hearth` | `"Location"` | Done when the zone or subzone where you land has that name: an inn's location or the zone it is in, in the client's language when the compiler finds its area ("Places by ID"). Arriving any other way counts too (a flight that lands there), but not while a flight passes over it. The Hearthstone and quest item buttons are hidden during a flight. Lint warns about any other name. A step with nothing but `hearth` is not shown: hearthing is no step of its own, the guide moves on to the next step, and the arrow's route there takes the Hearthstone when it saves a long haul (the trip without it at least 3 minutes, at least 2 saved), wherever the Hearthstone is bound. Beside other goals, while the Hearthstone is on cooldown (or not in the bags), the goal says how long until it is ready and the arrow leads to that inn on foot, so a "Hearthstone on cooldown?" note is not needed. Where Polestar knows the trip there (walks, flights and boats as the arrow plans them), it says whether to set off now (the trip takes no longer than the wait) or wait for the Hearthstone, and with the Hearthstone ready but the trip under 8 minutes or saving under 5, it suggests travelling there and keeping the Hearthstone, the arrow leading the way. Bound at another inn (as `sethome` tells, from the inns Polestar knows), the goal says where it is bound first, and the arrow leads to the step's inn the same way. None of this holds the step: arriving checks the goal off either way. |
+| `deposit` | `<itemId> ["Item name"]` | Put an item in the bank (something a later guide needs, to free the bags until then). Done once the bags hold none of it, and it stays done for the rest of its step; a character that never held it has it done at once. With `xN` it counts the bank instead: done once the bank holds N of the item. The guide window reads "Put in the bank Linen Cloth". Give it `@x,y` at a banker for the arrow. HopHopQuest only counts: the player moves the items. Pack format 11. |
+| `equip` | `<itemId> ["Item name"]` | Wear an item (a fishing pole before the pond, a quest's disguise). Done while the item is worn, and kept once its step had it. With `off` it is done while the item is not worn. HopHopQuest only looks: the player puts it on. On a client that cannot say what is worn the player ticks it. Pack format 11. |
+| `sethome` | `"Location"` or `nearest` | Inn location as the game names it (the bind location it reports), e.g. `"Goldshire"`. Without `npc` the compiler names the inn's innkeeper, so the arrow leads to them ("What the compiler fills in"); `npc <id>` picks one yourself. `sethome nearest` binds at the nearest own-faction inn when the step comes up. Lint warns about a location no inn has (`hophopquest find --kind inn`). Completes on every client language: binding at the inn's innkeeper, or a bind location the client names as the inn's area (see "Places by ID"). A player with "Set your home at the guide's inn" on (Quality of Life, Travel; off by default) has HopHopQuest bind and confirm when they talk to that innkeeper (for `nearest`, any innkeeper the compiler listed for it), never at another inn. |
+| `hearth` | `"Location"` | Done when the zone or subzone where you land has that name: an inn's location or the zone it is in, in the client's language when the compiler finds its area ("Places by ID"). Arriving any other way counts too (a flight that lands there), but not while a flight passes over it. The Hearthstone and quest item buttons are hidden during a flight. Lint warns about any other name. A step with nothing but `hearth` is not shown: hearthing is no step of its own, the guide moves on to the next step, and the arrow's route there takes the Hearthstone when it saves a long haul (the trip without it at least 3 minutes, at least 2 saved), wherever the Hearthstone is bound. Beside other goals, while the Hearthstone is on cooldown (or not in the bags), the goal says how long until it is ready and the arrow leads to that inn on foot, so a "Hearthstone on cooldown?" note is not needed. Where HopHopQuest knows the trip there (walks, flights and boats as the arrow plans them), it says whether to set off now (the trip takes no longer than the wait) or wait for the Hearthstone, and with the Hearthstone ready but the trip under 8 minutes or saving under 5, it suggests travelling there and keeping the Hearthstone, the arrow leading the way. Bound at another inn (as `sethome` tells, from the inns HopHopQuest knows), the goal says where it is bound first, and the arrow leads to the step's inn the same way. None of this holds the step: arriving checks the goal off either way. |
 | `die` | `"Graveyard"` | A deathskip: die on purpose, release and take the Spirit Healer's resurrection at that graveyard (the name is what the guide window shows). Needs `@x,y` at the graveyard's Spirit Healer, which lint checks against the healers' spawns; the arrow leads there. Done once the player is back alive within 40 yards of it, never as a ghost standing there. Only for players who turned on "Use deathskips" (Options, Automation, Guides; off by default, always off on a Hardcore character and above level 10): for everyone else the goal does not apply, its step passes and the next step's travel takes them there, so the guide must read right without it. A guide that uses it is written in pack format 5. |
-| `getfp` | `"Location"` | Discover a flight path: the flight point's name (`"Stormwind, Elwynn"`) or its part before the comma (`"Stormwind"`). The compiler adds its taxi node, so it completes on every client language ("Places by ID"), and without `npc` that node's flight master, so the arrow leads to them ("What the compiler fills in"); `npc <id>` picks one yourself. Lint warns about a name no flight point has (`polestar find --kind flight`). |
-| `fly` | `"Location"` | Take a flight: the flight point's town (`"Stormwind"`), as the flight map picks the node by it. Done when the zone or subzone where you land has that name (in the client's language when the compiler finds its area, "Places by ID"), or, with the taxi node the compiler adds, on arriving within 30 yards of that flight point's flight master off the taxi, whatever the zone text calls the place (`"Crossroads"` lands in "The Crossroads", `"Stormwind"` in "Stormwind City"; Polestar 0.3.6). Lint warns about a name that is no flight point's town, inn location or zone they are in. A step of only gotos and a flight is a way to its landing: with the arrow's route on, the arrow leads to the landing (the town's flight master for the character's side when the compiler named none), the route picks the way (the Hearthstone, a flight, a boat, the road) and the step reads it ("Hearth to Everlook"); getting there any way finishes it. A walk to a boat, zeppelin, tram or portal reads and leads the same way to the crossing's far end (Polestar 0.4.4). |
+| `getfp` | `"Location"` | Discover a flight path: the flight point's name (`"Stormwind, Elwynn"`) or its part before the comma (`"Stormwind"`). The compiler adds its taxi node, so it completes on every client language ("Places by ID"), and without `npc` that node's flight master, so the arrow leads to them ("What the compiler fills in"); `npc <id>` picks one yourself. Lint warns about a name no flight point has (`hophopquest find --kind flight`). |
+| `fly` | `"Location"` | Take a flight: the flight point's town (`"Stormwind"`), as the flight map picks the node by it. Done when the zone or subzone where you land has that name (in the client's language when the compiler finds its area, "Places by ID"), or, with the taxi node the compiler adds, on arriving within 30 yards of that flight point's flight master off the taxi, whatever the zone text calls the place (`"Crossroads"` lands in "The Crossroads", `"Stormwind"` in "Stormwind City"; HopHopQuest 0.3.6). Lint warns about a name that is no flight point's town, inn location or zone they are in. A step of only gotos and a flight is a way to its landing: with the arrow's route on, the arrow leads to the landing (the town's flight master for the character's side when the compiler named none), the route picks the way (the Hearthstone, a flight, a boat, the road) and the step reads it ("Hearth to Everlook"); getting there any way finishes it. A walk to a boat, zeppelin, tram or portal reads and leads the same way to the crossing's far end (HopHopQuest 0.4.4). |
 | `enter` | `"Location"` | Be in a zone or an area: done once the zone or subzone text reads that name (`"Darnassus"`, `"Goldshire"`; in the client's language when the compiler finds its area, "Places by ID"), on the ground (a flight passing over it doesn't count, landing there does), and kept once the step had it, so walking on does not reopen it. Coordinates (`@x,y`) only point the arrow there. Lint warns about a name that is no zone or area of the client's tables. |
 | `train` | `[npcId]`, `<Profession> [Rank]`, or `class` | `train First Aid` / `train Mining Expert`: the nearest own-faction trainer of that profession and rank (`Apprentice`, `Journeyman`, `Expert`, `Artisan`; ranks taught by a book or quest point at its vendor or quest giver). Without a rank: the highest rank whose minimum skill (0/50/125/225) the last earlier `skill` (or `craft … until`) target for that profession in the guide reaches, Apprentice when there is none, and always above a rank the guide already trained. `train class`: the nearest trainer of the player's class. Resolved at runtime from the player's faction and position. |
 | `buy` | `<itemId> ["Item name"]` | Use `xN` for quantity. Add `nearest` to send the player to the closest own-faction vendor selling it. |
-| `auction` | `<itemId> ["Item name"]` | Buy `xN` (required) at the Auction House: the arrow leads to the nearest auctioneer of the player's faction (the neutral houses are another market and are left out). A bag count like `buy`. In a profession guide it is one way to get a material, beside the item's `collect … gather` steps: see "Materials". With `either` beside a `task` it is something the Auction House may not list (a profession guide's world-drop plans: `auction 7989 x1 either` and `task "None listed, or too dear" either`). Takes no place. Polestar 0.4.0 (pack format 10). |
-| `vendor` | `[npcId]` or `nearest` | Sell junk / repair; `nearest` picks the closest own-faction vendor. Done when that merchant's window opens during the step; for `nearest`, also any merchant who repairs within 250 yards of one of its vendors (the same town: Polestar 0.3.6). A `vendor <npcId>` (a mount vendor, say) counts only at that NPC. Beside other goals of the step it is a stop on the way, not work: the step is done once those are, sold or not (Polestar 0.3.5). A step of only `vendor` goals waits for the window. |
+| `auction` | `<itemId> ["Item name"]` | Buy `xN` (required) at the Auction House: the arrow leads to the nearest auctioneer of the player's faction (the neutral houses are another market and are left out). A bag count like `buy`. In a profession guide it is one way to get a material, beside the item's `collect … gather` steps: see "Materials". With `either` beside a `task` it is something the Auction House may not list (a profession guide's world-drop plans: `auction 7989 x1 either` and `task "None listed, or too dear" either`). Takes no place. HopHopQuest 0.4.0 (pack format 10). |
+| `vendor` | `[npcId]` or `nearest` | Sell junk / repair; `nearest` picks the closest own-faction vendor. Done when that merchant's window opens during the step; for `nearest`, also any merchant who repairs within 250 yards of one of its vendors (the same town: HopHopQuest 0.3.6). A `vendor <npcId>` (a mount vendor, say) counts only at that NPC. Beside other goals of the step it is a stop on the way, not work: the step is done once those are, sold or not (HopHopQuest 0.3.5). A step of only `vendor` goals waits for the window. |
 | `level` | `<N>`, `<N>.<fraction>` or `<N>+<XP>` | Reach level N (grind if needed). `level 12.5` reaches halfway through level 12 and `level 12+2500` 2500 XP into it (converted to a share of the level with the 1.12 XP table): done at level 12 with that share of the level's XP, or at any later level, and the guide window reads "Reach level 12 (50%)" with the XP still to earn under it ("1,240 XP to go"; any `level` goal shows this). The XP bar's guide mark puts its tick at that share of the bar while the character is in that level. The share is kept to whole percent; one that rounds to 0% or 100% is an error (write `level 12` or `level 13`), as is XP past the level's total; `level 12.0` is plain level 12. A guide that uses either form is written in pack format 4 (see "Conditions checked during play"). `level 35 grind 686` names the mob the level is reached on (an npc id): the compiler places the goal at that mob's spawn areas (as a `kill`'s, without the alternatives), and the arrow leads to the nearest of them, not to a `goto` before it in the step, which only leads where the mob has no known spawns (the compiler warns). The step's text stays the author's (`-- grind on Lashtail Raptor`). |
 | `money` | `<amount>` | Hold that much money: copper (`money 350`) or `1g50s` / `7s` / `25c`. Done once the bags hold it, and it stays done for the rest of its step if the money is spent before the step's other goals are done; the guide window reads "Have at least 1s 50c". For "loot until you can afford it"; pack format 5. |
 | `wait` | `<seconds>` | A countdown in the step: `wait 30 "the boat docks"`. It starts once every goal before it in the step is done and is done when the time is up (1 to 3600 seconds); the guide window shows the time left as a draining line. For a boat, an event or a speech to sit through. |
-| `task` | `"<text>"` | Something to do that Polestar cannot see (a logout skip, a tame, an emote): it holds the step until the player ticks it in the guide window; with `optional` it never holds it. Quotes optional when nothing follows the text. A task has a place with `@x,y` for the arrow. In an `along` step it never checks off (see "Along the way"). Pack format 5. |
+| `task` | `"<text>"` | Something to do that HopHopQuest cannot see (a logout skip, a tame, an emote): it holds the step until the player ticks it in the guide window; with `optional` it never holds it. Quotes optional when nothing follows the text. A task has a place with `@x,y` for the arrow. In an `along` step it never checks off (see "Along the way"). Pack format 5. |
 | `note` | `<text...>` | Informational line; never blocks. Quotes optional. |
 | `skill` | `<Profession> <N>` | Reach skill rank N (`Alchemy`, `Blacksmithing`, `Enchanting`, `Engineering`, `Herbalism`, `Leatherworking`, `Mining`, `Skinning`, `Tailoring`, `Cooking`, `Fishing`, `First Aid`, quoted when multi-word). With `nearest`, the step's `goto` points are the places to do it and the arrow leads to the one nearest the player (see Smart targets): `skill Fishing 50 nearest` beside a `goto` on each starting area's shore. |
 | `learn` | `<spellId> ["Name"]` | Learn a recipe or spell (trainer or recipe item); name from `professions.json`, else, for a spell a skill line teaches (a class spell, a talent; a profession's recipe still needs `professions.json`), from the client's spell tables of the data's build. A trainer-taught spell points at every trainer of its rank (a smart target; `npc <id>` fixes one, `npc <id>,<id>,…` names the trainers who teach it, of either faction, and the arrow takes the nearest of the character's); `learn <spellId> nearest` for a recipe sold by vendors sends the player to the closest own-faction vendor of the recipe item. |
@@ -192,7 +192,7 @@ A step must contain at least one goal.
 the `accept` and `turnin` goals of the step the guide is at (the live step:
 never a step ahead, nor one the player is only looking at). When the
 game then opens a window of its own at the same NPC (the next quest of the
-chain, or the NPC's other quests) and none of those is a goal there, Polestar
+chain, or the NPC's other quests) and none of those is a goal there, HopHopQuest
 closes it (Options, Guide, Automation, "Close offers the guide skips", on by
 default). To keep such a follow-up in front of the player, give it an
 `accept` in the same step as the turn-in (or in the next step, when that
@@ -231,7 +231,7 @@ Modifiers, in any order after the positional arguments:
 | `@x,y` or `@ x,y` | Coordinates (0–100) in the current zone. |
 | `map <uiMapID>` | Zone for this goal's `@` coordinates only. |
 | `npc <id>` / `object <id>` / `item <id>` | Explicit entity (e.g. which quest giver). |
-| `quest <id>` / `quest <id>.<objective>` | Quest objective link (1-based objective, numbered in the order the game's quest log lists them; `polestar find <quest id>` prints them). |
+| `quest <id>` / `quest <id>.<objective>` | Quest objective link (1-based objective, numbered in the order the game's quest log lists them; `hophopquest find <quest id>` prints them). |
 | `x<N>` | Count. |
 | `upto <N>` | On a `kill`, `collect`, `talk`, `interact` or `use` goal with `quest`: the goal is done at N of the objective's count, and the guide window counts toward N. For an objective worked in several places, a step each: see "Part of an objective". Pack format 11. |
 | `"text"` | Display text override (for `goto`: the label). A quoted token directly after the entity id of `kill`, `talk`, `interact`, `train` or `vendor` (like `collect`/`use`/`buy`) names that entity instead, for new Forever content missing from the data. |
@@ -250,7 +250,7 @@ Modifiers, in any order after the positional arguments:
 | `xp <N>` | `turnin` only: the XP it pays. Shown with the rewards, and used for the route-level check when the quest has no `xp` in the data. |
 | `money <amount>` | `turnin` only: copper (`money 350`) or `1g50s` / `7s` / `25c` forms. |
 | `direct` | `turnin` only: the quest is handed in straight from the giver's window, with no `accept` (Distracting Jarven 308, the repeat cloth donations). It needs no earlier accept, and its availability, prerequisites and exclusive quests are checked as an `accept`'s are. The quest never enters the log, so it carries no objectives: get what it asks for with a plain `buy` or `collect` (without `quest`). The goal checks off on the hand-in itself and stays checked after a `/reload`, so a repeatable does not come back as undone. The guide window reads it as "Hand in", with a line saying its giver offers it and takes it back in one talk. When its giver waits on a quest this guide accepts earlier (Unbagwa's Stranglethorn Fever wants Fin Fizracket's in the log) and the player skipped or never took that accept, the goal lets go and the route goes on; taking that quest brings it back. |
-| `gossip <id>` | `talk`, `vendor` and `train`: at that NPC, on the step the guide is at, Polestar picks the gossip option with that id (the client's `gossipOptionID`) for the player (Shift suppresses; the option "Pick what the step asks for"). Without it, a `buy`, `vendor` or `train` goal still opens the NPC's goods or training by the option's icon. |
+| `gossip <id>` | `talk`, `vendor` and `train`: at that NPC, on the step the guide is at, HopHopQuest picks the gossip option with that id (the client's `gossipOptionID`) for the player (Shift suppresses; the option "Pick what the step asks for"). Without it, a `buy`, `vendor` or `train` goal still opens the NPC's goods or training by the option's icon. |
 
 ## Conditions
 
@@ -293,17 +293,17 @@ step Back to Gornek
 | `turnedin <quest>` | the quest is handed in |
 | `available <quest>` | the quest can be taken now: not in the log or done, the level reached, its prerequisites done and none of the quests that close it taken or done (the compiler copies these from the data, as for an `accept`) |
 | `has <item> [xN]` | the bags hold N (default 1) or more |
-| `upgrade <item>` | Polestar's gear advice rates the item an upgrade for the character (see "Gear upgrades" below) |
+| `upgrade <item>` | HopHopQuest's gear advice rates the item an upgrade for the character (see "Gear upgrades" below) |
 | `zone "<Name>"` | the zone text reads so (the zone as the game names it) |
 | `subzone "<Name>"` | the subzone text reads so |
 | `bound "<Location>"` | the hearthstone is bound there (a bind location, as for `sethome`) |
 | `dungeon "<Name>"` | the character runs that dungeon: its answer for it, else its answer for every dungeon (see "Dungeon steps" below) |
 | `done <label>` | the step carrying `label <label>` in this guide was completed: it applies, its goals are done, and it was not skipped by the player, a failed `when` or a `skipto` jump (see "Jumps"); not on a `next` line |
 | `skill <Profession> <N>` | the character's rank in that profession is N (1 or more) or higher, the profession named as for the `skill` goal (`when skill Cooking 50`, `when skill "First Aid" 1`); one not learned counts as rank 0, so `!skill Herbalism 1` holds while the character has no Herbalism. A weapon skill works the same, by its skill name or its trainer spell's (`when !skill "Two-Handed Axes" 1` while the character has not learned it; `Swords` or `"One-Handed Swords"`) |
-| `cooldown item <item>`, `cooldown spell <spell>` | the item or spell is on cooldown, the global cooldown aside: `when !cooldown item 6948` while the Hearthstone is ready. Polestar looks again when the cooldown runs out |
+| `cooldown item <item>`, `cooldown spell <spell>` | the item or spell is on cooldown, the global cooldown aside: `when !cooldown item 6948` while the Hearthstone is ready. HopHopQuest looks again when the cooldown runs out |
 | `knows <spell>` | the character knows the spell: in the spellbook, or a profession recipe learned. `when !knows 100` is for the step that trains Charge, so a character who has it passes on |
 | `spec <spell>` | the character knows that specialisation, or knows none of its choice and picked it (a `spec` goal's row): `when spec 9788` is for an armorsmith's steps, `when !spec 9788` for everyone else's. The spell is one the `spec` goal takes |
-| `taxi "<Flight point>"` | the character knows that flight path, named as for `getfp` (the town, or the flight point's full name). `when taxi "Ironforge"` is for the flight a character with the Ironforge flight path takes, `when !taxi "Ironforge"` for the walk the others take. Polestar counts a flight path known once it has seen it on the flight map, on the world map's flight points or learnt ("New flight path discovered"); before that the character reads as not knowing it, so make the `!taxi` way one that works for everyone |
+| `taxi "<Flight point>"` | the character knows that flight path, named as for `getfp` (the town, or the flight point's full name). `when taxi "Ironforge"` is for the flight a character with the Ironforge flight path takes, `when !taxi "Ironforge"` for the walk the others take. HopHopQuest counts a flight path known once it has seen it on the flight map, on the world map's flight points or learnt ("New flight path discovered"); before that the character reads as not knowing it, so make the `!taxi` way one that works for everyone |
 | `rep <Faction> <Standing>[+<points>]` | the standing with the faction is that or higher, the faction and standing written as for the `rep` goal (`when rep "Argent Dawn" Honored`); with points, that many points into the standing or any higher one (`when !rep "Timbermaw Hold" Neutral+1500`). A faction the character has not met is below every standing |
 | `buff <spell>` | the character has the aura of that spell id, a buff or a debuff (`when !buff 1126` while the blessing is not on) |
 | `equipped <item>` | the character wears the item (`when !equipped 6256` for the step that says to take the Fishing Pole in hand). While the client cannot say, neither `equipped` nor `!equipped` holds |
@@ -314,7 +314,7 @@ step Back to Gornek
 holds while the quest is not in the log, `!has 159 x5` while the bags hold
 fewer than five. Names can be quoted or bare.
 
-**Once the route moves past a step, its outcome stays.** Polestar stores
+**Once the route moves past a step, its outcome stays.** HopHopQuest stores
 whether the step's `when` held at that moment (once the quest log can be
 read after login), and reads that from then on: a "buy water" step passed
 because the bags were full is stored as skipped and does not come back when
@@ -349,18 +349,18 @@ A step with `when onquest Q` (or `when complete Q`) can hand in Q with no
 guide sees Q handed in (at that step, or on the way before the route gets
 there), the step's `when` is kept as holding, so what the step does after the
 hand-in (the follow-up's accept from the same NPC) stays on the route; a Q
-handed in before the guide ran leaves the step out (Polestar 0.4.2). A `turnin`
+handed in before the guide ran leaves the step out (HopHopQuest 0.4.2). A `turnin`
 whose quest is accepted earlier only in steps with `when` warns: characters
 who passed those steps never see it, so give it the same `when` or a
 `when onquest`.
 
 Zone, subzone and bind location names work on every client language: the
 compiler gives each its area ID where the data names one (see "Places by
-ID"), and Polestar compares the game's own name for it, then the name you
+ID"), and HopHopQuest compares the game's own name for it, then the name you
 wrote. A `taxi` flight point gets its flight master's taxi node, as a `getfp`
 does, for the factions the step is for.
 
-**Dungeon steps.** This version of Polestar holds dungeons in the route
+**Dungeon steps.** This version of HopHopQuest holds dungeons in the route
 back: it reads every `when dungeon` step as one of a dungeon the character
 skips (and every `when !dungeon` step as holding), whatever a player saved,
 and offers no choice, so a guide plays as its solo route. The steps still
@@ -446,7 +446,7 @@ Lint counts a `when dungeon` step's goals, and those of quests accepted only
 in such steps, as a party's work, like `when group` ("Group content",
 Validation): its elite kills are no errors. A hand-in in a step that applies
 only while the quest is carried (`when complete`, `when onquest`) asks no
-solo work either. `polestar playtest --dungeon "The Deadmines"` (names or map
+solo work either. `hophopquest playtest --dungeon "The Deadmines"` (names or map
 IDs, comma-separated, or `all`) plays the guides as a character who chose
 those dungeons; without it, as one who chose none.
 
@@ -462,7 +462,7 @@ finder." (the player's own key for it).
 
 **Gear upgrades.** `when upgrade <item>` is for a step that is worth doing
 only when the item beats what the character wears: buying a better weapon,
-picking up a piece of armour. It holds when Polestar's gear advice (the
+picking up a piece of armour. It holds when HopHopQuest's gear advice (the
 upgrade arrows and tooltips, Options, Gear) rates the item an upgrade now:
 the character can wear it at their level, and it scores at least the
 "minimum upgrade" better than what they wear in that slot, for their spec
@@ -475,7 +475,7 @@ step A better sword
   buy 2488 nearest
 ```
 
-When the gear advice cannot judge the item (it is turned off, or Polestar
+When the gear advice cannot judge the item (it is turned off, or HopHopQuest
 knows neither the item's stats nor weights for the spec) the item counts as
 an upgrade, so the step is shown and the player decides. Like any `when`,
 the outcome is stored once the route has passed the step: a sword step
@@ -488,7 +488,7 @@ grind that is over once a standing is reached. A `skipto` takes it too, to
 jump past a grind already done, and so does a `next` option. `when buff
 <spell>` is for a step that depends on an effect on the character: ask for
 the blessing only `when !buff` of it, sit a debuff out only `when buff` of
-it. Both are read live, and Polestar looks again when a standing or the
+it. Both are read live, and HopHopQuest looks again when a standing or the
 character's auras change.
 
 ```
@@ -503,7 +503,7 @@ step Wait out the sickness
 
 The faction is checked against the data as for the `rep` goal: a name the
 data does not know is an error and needs the faction's id (`when rep 576
-Unfriendly`), because Polestar reads a standing by id. A spell id is not
+Unfriendly`), because HopHopQuest reads a standing by id. A spell id is not
 checked.
 
 **Professions and cooldowns.** `when skill <Profession> <N>` is for a step
@@ -587,24 +587,24 @@ next joe-routes/barrens-early when level<12
 next forever/horde/02-the-barrens
 ```
 
-Polestar checks the condition on the character as they are when it lists the
+HopHopQuest checks the condition on the character as they are when it lists the
 options: at the end of the guide, that decides where it goes. An option whose
 `when` does not hold is left out of the "Choose your path" window, the guide
-menu's "Next" line, `/polestar path` and a route change. With one option left
-Polestar goes on to it without asking; with none the guide ends there, like a
+menu's "Next" line, `/hophopquest path` and a route change. With one option left
+HopHopQuest goes on to it without asking; with none the guide ends there, like a
 guide without `next`. Nothing is stored: the condition is checked again each
 time. A subzone is looked up in the zone where the guide ends.
 
 A pack with a `when` anywhere (on a step or a `next` option), or a `level`
 goal inside a level (`level 12.5`), is written in pack format 4, which
-Polestar 0.2.6 and later read. A `when money`, `when dungeon`, `when
+HopHopQuest 0.2.6 and later read. A `when money`, `when dungeon`, `when
 upgrade`, `when done`, `when skill`, `when cooldown`, `when group` or `when knows`
-predicate (above) writes format 5 (Polestar 0.3.0 and later), because 0.2.6 knows `when` but
+predicate (above) writes format 5 (HopHopQuest 0.3.0 and later), because 0.2.6 knows `when` but
 not those predicates; `money`, `task`, `enter`, `cast`, `abandon`, `destroy` and `die` goals also need format 5
-(docs/PACK_FORMAT.md). A `when taxi` predicate writes format 10 (Polestar
+(docs/PACK_FORMAT.md). A `when taxi` predicate writes format 10 (HopHopQuest
 0.4.0 and later); a goal marked `either` or with `upto`, a `when rep`, `when
 buff`, `when equipped` or `when indoors` predicate, a `buff`, `deposit` or
-`equip` goal and a `rep` goal with points write format 11 (Polestar 0.4.1
+`equip` goal and a `rep` goal with points write format 11 (HopHopQuest 0.4.1
 and later).
 
 ## Along the way
@@ -647,7 +647,7 @@ turn-in waits for the kills.
 Along suits goals the game counts wherever the player is: quest objectives
 (`kill`, `collect`, `interact`, `use`, `talk` with `quest`), quests taken or
 handed in, bag counts (`collect`, `buy`), `level`, `skill`, `explore`. A goal
-Polestar checks off only on the step the route is on (`goto`, `hearth`,
+HopHopQuest checks off only on the step the route is on (`goto`, `hearth`,
 `getfp`, `fly`, `vendor`, `train` but a profession's, and `kill`, `talk`,
 `interact` or `use` without `quest`) never checks off in an along step and
 warns.
@@ -710,7 +710,7 @@ kills a minute, not merely where the spawns are densest. For the generated
 guides, a `background` record in `data/guide-fixes.json` writes all of this
 (docs/FORGE.md, "Fixing a generated guide").
 
-`background` changes nothing in the compiled guide: Polestar reads the step
+`background` changes nothing in the compiled guide: HopHopQuest reads the step
 as the along step it is, so a pack with it is written in pack format 4, like
 `along`.
 
@@ -746,14 +746,14 @@ A quest taken as one of an `either` set is a choice, like an `optional`
 accept: its turn-in, objectives and `complete` goals later in the guide
 apply only while the quest is in the log or handed in, so the quests the
 player passed over never hold a step (Terenthis above asks for the one hand-in
-the player has). Polestar does not take the others for the player either:
+the player has). HopHopQuest does not take the others for the player either:
 with "accept quests" on, the first quest of the set the player takes is the
 only one. Quests the data knows to close each other are what a set is for,
 and lint does not warn that one of them "is not offered once" the other is
 taken while both are of one set.
 
-A pack with `either` is written in pack format 11 (Polestar 0.4.1 and
-later): an older Polestar would wait for every goal of the set.
+A pack with `either` is written in pack format 11 (HopHopQuest 0.4.1 and
+later): an older HopHopQuest would wait for every goal of the set.
 
 ## Specialisations
 
@@ -786,7 +786,7 @@ single and paired guides of the profession follow it, and the player can
 change it until the character learns a specialisation. From then on the
 learned spell decides: a character who already has one never sees the step
 and goes straight to that specialisation's steps. A pack with `spec` is
-written in pack format 12 (Polestar 0.4.4 and later).
+written in pack format 12 (HopHopQuest 0.4.4 and later).
 
 ## Part of an objective
 
@@ -811,7 +811,7 @@ killed seven there has it done too); the second counts the whole line,
 (`quest Q.O`, or `quest Q` where the data finds the line); on any other goal
 it is an error. A part that is the whole of the line's count is the
 objective itself, and lint says so. A pack with `upto` is written in pack
-format 11 (Polestar 0.4.1 and later): an older Polestar would hold the step
+format 11 (HopHopQuest 0.4.1 and later): an older HopHopQuest would hold the step
 until the whole objective is done.
 
 ## Guide kind
@@ -835,7 +835,7 @@ it read as before.
 
 A part's own setting (Options: the XP line, the pace, Still to do) still
 turns it off for every kind. The addon's table is `ns.GuideKinds`
-(`addon/Polestar/Core/Guides.lua`); `Engine.GuideKind()` gives the kind of
+(`addon/HopHopQuest/Core/Guides.lua`); `Engine.GuideKind()` gives the kind of
 the guide in view.
 
 A `dungeon` guide's window shows its dungeon in place of the step's person
@@ -846,7 +846,7 @@ from one short of the cap. It repeats nothing the Dungeons page and the step lis
 hold (the level range, the group, the run's quests).
 It finds the dungeon by the guide's title (a Dungeons page's name, "Wailing
 Caverns"); a pack's Lua guide may name it by `dungeon` (its Dungeons key,
-PACK_FORMAT). Polestar's own pick-up guides are this kind.
+PACK_FORMAT). HopHopQuest's own pick-up guides are this kind.
 
 ## Sections
 
@@ -890,7 +890,7 @@ The guide starts where the player is, whatever skill they load it with:
 Write a guide's sections for one profession in rising order (lint warns
 otherwise); the profession is named as for `skill` (quoted to use a name
 the data lacks). A `section` with no step under it is an error, and header
-keys go before the first `section`. An older Polestar ignores sections and
+keys go before the first `section`. An older HopHopQuest ignores sections and
 plays the steps from the start, so a pack with them needs no newer format.
 
 ## Materials
@@ -899,7 +899,7 @@ A crafting guide's materials can be gathered or bought: each "Get it" step
 shows its ways as choices ("Pick one way:") and the player picks one per
 material, any time; the pick is kept per character and guide. Nothing asks
 beforehand. A section writes both ways for each material it needs that the Auction House
-sells: the item's `collect` marked `gather` and an `auction` goal. Polestar's
+sells: the item's `collect` marked `gather` and an `auction` goal. HopHopQuest's
 profession guides write one "Get it" step per material, the farm first and
 the Auction House as its last line (#3661); what no step farms (a pattern)
 goes in one Auction House step after them:
@@ -916,7 +916,7 @@ step Get Silk Cloth
   auction 4306 x204
 ```
 
-Polestar applies one way per item, never both, and a goal of the other way
+HopHopQuest applies one way per item, never both, and a goal of the other way
 does not apply (like a goal for another class: its step passes when nothing
 else in it does):
 
@@ -945,7 +945,7 @@ purpose (a gathering guide's own ore or herbs: its get step offers no choice
 for it and the Shopping list never lists it), and an `auction` with no
 `gather` is fine (bought only). An `auction` needs `xN`; one for an item that
 binds when picked up is an error. A pack with `auction` or `gather` is written
-in pack format 10 (Polestar 0.4.0).
+in pack format 10 (HopHopQuest 0.4.0).
 
 ## Jumps
 
@@ -1000,7 +1000,7 @@ step Bonus for those who met Willem
 ```
 
 A pack with `skipto` or a `done` predicate is written in pack format 5
-(Polestar 0.3.0 and later): Polestar 0.2.6 would refuse `done` and never
+(HopHopQuest 0.3.0 and later): HopHopQuest 0.2.6 would refuse `done` and never
 take a jump.
 
 ## Steps of places only
@@ -1055,7 +1055,7 @@ A kept step passes once the step it leads to is done (a door before a hand-in
 already made). A detour for safety is better written in the walking maps (a
 wall, a dearer stretch) than as a kept step. `keep` without a known kind or a
 reason is an error; on a step with work of its own, or outside a leveling
-guide, a warning. For Polestar's own guides the `keep` comes from a
+guide, a warning. For HopHopQuest's own guides the `keep` comes from a
 `data/guide-fixes.json` record (`way.keep`), so a guide build writes it again.
 
 ## What the compiler fills in
@@ -1079,7 +1079,7 @@ guide, a warning. For Polestar's own guides the `keep` comes from a
 | spawn areas `spots` | every goal placed at an NPC or object that spawns at more than one place, hand-placed `@x,y` goals whose target the data also knows, and kill, collect and interact goals players' recordings place: see "Spawn areas" below |
 | group content `group` | elite work, dungeon and raid quests and goals on an instance map: see "Group content" below |
 | escort `escort` | the accept, `complete` and objective goals of an escort quest: see "Escort quests" below |
-| repeatable hand-in `repeatable` | a `turnin` (not `direct`) of a quest `quests.json` marks repeatable: the game never marks it completed, so Polestar stores the hand-in, one per goal, and counts the accept and work of the same quest before it, back to the previous turn-in of it, done with it (Zorbin's Ultra-Shrinker quests, #3334) |
+| repeatable hand-in `repeatable` | a `turnin` (not `direct`) of a quest `quests.json` marks repeatable: the game never marks it completed, so HopHopQuest stores the hand-in, one per goal, and counts the accept and work of the same quest before it, back to the previous turn-in of it, done with it (Zorbin's Ultra-Shrinker quests, #3334) |
 | later hand-in `carriedTo` | `complete` and objective goals of a quest only a later guide of the chain hands in: see "Quests carried to a later guide" below |
 | placeholder target `logLine` | a `kill` or `talk` on one of the game's placeholder targets (a "[DNT] Kill Credit", "PvP Graveyard Credit Marker", "Trigger Ichman", #2614): its `npc` is dropped, `target` (`npcName`) is the name the placeholder carries ("[DNT] Kill Credit: Twilight Thrall" -> "Twilight Thrall"), else the objective's own text, else the goal's note, and the guide window reads it by its quest-log line. None of the three is an error. A `complete`'s `objs` leave out a placeholder's text the same way |
 | fresh start `fresh` | a leveling guide that other leveling guides lead to: how much of its quest XP follows on from their quests: see "Fresh starts" below |
@@ -1481,7 +1481,7 @@ no route or one ending more than 30 yards above or below it.
 **Places by ID.** The game names places in the player's language
 ("Sombre-Comté" on a French client for "Darkshire") and guides name them in
 English, so the compiler gives a goal that names a place that place's ID, and
-Polestar compares IDs, or names the game gives in the same language:
+HopHopQuest compares IDs, or names the game gives in the same language:
 
 - `area`: on `sethome`, `hearth`, `fly` and `getfp` the area their location
   names, on `goto` the one its label names, from the client's AreaTable (the
@@ -1614,7 +1614,7 @@ is not loaded yet.
 A character who opens a leveling guide without the guides before it (a
 fresh start at its level, a guide skipped) cannot take the quests that
 follow on from those guides' quests, and has none of their quests to hand
-in. Polestar leaves those out of the guide for them (a cheap lead-in close
+in. HopHopQuest leaves those out of the guide for them (a cheap lead-in close
 by comes in instead), so the guide works, but it gives that much less XP.
 The compiler writes how much on each leveling guide that other leveling
 guides lead to (`next` and every route choice, up to 8 guides back), from
@@ -1633,13 +1633,13 @@ Written only from 10%; there is nothing to write in the guide.
 
 In the game the share left to a character is `share` scaled by the part of
 `needs` they have neither done, nor in the log, nor taken on the way (a
-lead-in step Polestar put in), nor grey for them. From 30% (in whole
+lead-in step HopHopQuest put in), nor grey for them. From 30% (in whole
 percent), below the guide's top level and with `from` a guide for them, the
 guide window says while the guide's live step is in its first third: "Some
 of this guide's quests follow on from <guide>. Start there for the full set,
 or carry on here; the guide fills in with nearby quests.", with "Open
 <guide>", which opens that guide in a new tab at the first step where they
-can start on the quests they lack (`/polestar prereq` does the same), not at
+can start on the quests they lack (`/hophopquest prereq` does the same), not at
 its first step. Taken or dismissed, it
 is gone for that guide until the next session. "Suggested for you" lists
 such a guide after the others of its zone and travel band.
@@ -1720,7 +1720,7 @@ Errors:
   give the objective its text in `forever-db/corrections/quests.json`, or the entity its name
   (#2614). A `kill` or `talk` on such a target is worded for you (see "What the compiler
   fills in")
-- in Polestar's own leveling guides (`lint` only): a non-`optional` `accept` whose
+- in HopHopQuest's own leveling guides (`lint` only): a non-`optional` `accept` whose
   prerequisite only an earlier guide's visit to the same map brings (the guide
   does not accept and hand it in before the accept): a character who starts the
   route after that visit never sees the quest. The guide brings the prerequisite
@@ -1728,7 +1728,7 @@ Errors:
   `data/route-fixes.json` `overrides.leftout` records why it stays out
   (docs/forge/routes.md, "Overrides"); a `leftout` record that names no such
   accept is a warning
-- in Polestar's own guides (`lint` only): a `tip` that tells the player to do
+- in HopHopQuest's own guides (`lint` only): a `tip` that tells the player to do
   something (use, right-click, read, drink, throw or place an item; click or
   open an object; wear something; talk to someone; an emote; board a ship)
   that no goal row of its step does. Give the action its own row (`use`,
@@ -1741,7 +1741,7 @@ Errors:
 - `keep` without one of its kinds (`door`, `instance`, `boarding`, `phasing`,
   `safety`) or without a reason, or twice in a step ("Steps of places only";
   on a step with work, or outside a leveling guide, it is a warning)
-- `lint` only: the play checks below on Polestar's own guides (in `compile`, and
+- `lint` only: the play checks below on HopHopQuest's own guides (in `compile`, and
   in every other pack, they are warnings, so the tools that compile a pack go on)
 
 Play checks: patterns players reported again and again, each checked over
@@ -1763,7 +1763,7 @@ reason is an error, and one that covers no step any more is a warning:
   item out of the bags (a direct hand-in of it, the accept of a quest it
   starts, unless that quest counts the item as an objective) before other
   goals of the step: once the item is gone the step's `when` no longer
-  holds and Polestar drops the rest of the step on the spot. Put that goal
+  holds and HopHopQuest drops the rest of the step on the spot. Put that goal
   last, or the goals after it in a step of their own
   (a `use` is left out: the data does not say which items are spent)
 - `talk-kill`: a `kill` on a quest-log line the data types as a talk
@@ -1785,10 +1785,10 @@ reason is an error, and one that covers no step any more is a warning:
   still in the log. An `optional` accept, or one in a step with `when
   available <quest>`, warns instead (the warnings below). An exclusive quest
   taken earlier only warns: a guide writes both ways of a choice one after
-  the other, and Polestar passes the way not taken
+  the other, and HopHopQuest passes the way not taken
 - `offer-level`: a required `accept` two levels or more above the level the
   route plausibly reaches there (when XP data exists), in a step with no
-  `when level` predicate; one level short warns (Polestar holds the accept
+  `when level` predicate; one level short warns (HopHopQuest holds the accept
   until the player gets there, and the estimate leaves out the route's kills)
 - `item-skippable`: a required `use <item>`, or an `accept` of a quest only
   an item starts, whose item every earlier goal that gets it (a `collect`,
@@ -1810,7 +1810,7 @@ Warnings:
   area; a step whose `when level` leaves none of the guide's levels, or that
   asks for one predicate both ways (`onquest 7` and `!onquest 7`): no
   character sees it
-- a goal in an `along` step that Polestar checks off only on the step the
+- a goal in an `along` step that HopHopQuest checks off only on the step the
   route is on (see "Along the way"): it never checks off there
 - an `optional` `accept` (or one in a step that waits for it with `when
   available`) whose prerequisites (`pre`, any one suffices) are none of them
@@ -1893,8 +1893,8 @@ Warnings:
 - a `|` in text the player sees (`title`, `folder`, `pitch`, `pro`, `con`,
   `author`, step titles and tips, goal texts and notes, quoted names): it
   prints literally in game
-- another pack's Era frame for a map Polestar's guides also use, with other
-  bounds: in game Polestar's wins, so coordinates on that map may be off
+- another pack's Era frame for a map HopHopQuest's guides also use, with other
+  bounds: in game HopHopQuest's wins, so coordinates on that map may be off
 - an `image` whose file the pack folder lacks (the step then shows no
   picture), a file whose size the compiler cannot read (not a TGA or BLP)
   when the line gives none, and a picture whose sides are not powers of two
@@ -1911,7 +1911,7 @@ saying how to fix them.
 
 ## Output
 
-`compile` writes the pack's addon folder (Polestar's: `addon/Polestar_Guides/`;
+`compile` writes the pack's addon folder (HopHopQuest's: `addon/HopHopQuest_Guides/`;
 another pack's: `dist/<folder>/`): the generated TOC, `Pack.lua`,
 `MapFrames.lua` (Era bounds for referenced maps), `Guides.lua` (one
 `RegisterGuide` per guide, each in its own function) and `LICENSE-DATA.txt`,
@@ -1925,7 +1925,7 @@ same inputs give byte-identical files.
 ## Cookbook
 
 Worked examples, from guides that lint clean and play to the end. Every id
-here was looked up with `polestar find`; look up yours the same way.
+here was looked up with `hophopquest find`; look up yours the same way.
 
 ### Quests: `accept`, `complete`, `collect`, `turnin`
 
@@ -1960,7 +1960,7 @@ quest with nothing more specific to track.
 A `kill` with `quest Q.O` counts from the quest log; without it the player
 ticks it ("Patterns" below). Kill, collect and interact goals get spawn areas
 from the data, so the arrow leads to the nearest camp.
-`polestar find <quest id>` lists a quest's objectives as
+`hophopquest find <quest id>` lists a quest's objectives as
 `7.1 = kill Kobold Vermin x10`: the `7.1` is the `quest 7.1` to write.
 
 ### Places: `goto`, `explore`, `enter`
@@ -1976,7 +1976,7 @@ from the data, so the arrow leads to the nearest camp.
 gets there: use it where a `goto` point would be one spot of a large place.
 
 Typed coordinates are in the Era map frame unless the guide says `coords
-live` or the goal says `live`. In game, `/polestar where` gives your own
+live` or the goal says `live`. In game, `/hophopquest where` gives your own
 position as `zone map <id>` and `goto <x>,<y> live`, ready to paste, and the
 `@x,y live` form for any other goal.
 
@@ -2044,7 +2044,7 @@ the map pin and the quest item button lead to it, and a player who reads
 only the rows does it. `use <item> quest Q.O` counts for that objective and
 puts the item on the quest item button; `use <item> anywhere` is used where
 the player stands (a campfire kit, a lure on the pole), with no place for
-the arrow. An emote or anything else Polestar cannot see is a `task`. An
+the arrow. An emote or anything else HopHopQuest cannot see is a `task`. An
 action only some players take is the same row marked `optional`: it shows,
 and never holds the step.
 
@@ -2062,7 +2062,7 @@ step Tanaris Field Sampling
 ```
 
 A tip is one short line: the why, where things are, what to watch out
-for. In Polestar's own guides lint stops on a tip that orders an action no
+for. In HopHopQuest's own guides lint stops on a tip that orders an action no
 row of its step does ("Validation"); a tip that is right as written takes a
 comment on the line above it:
 
@@ -2081,8 +2081,8 @@ comment on the line above it:
   fly "Crossroads"
 ```
 
-Locations are written as the game names them; `polestar find --kind inn` and
-`polestar find --kind flight` list the names (every inn and flight point,
+Locations are written as the game names them; `hophopquest find --kind inn` and
+`hophopquest find --kind flight` list the names (every inn and flight point,
 with coordinates). `sethome nearest` binds at the nearest inn of the
 player's faction instead.
 
@@ -2126,23 +2126,23 @@ step Shadowthread Cave
 ```
 
 `nearest` and `train class` pick the trainer or vendor at runtime, by the
-player's faction and where they stand. In Polestar's own guides `train class`
+player's faction and where they stand. In HopHopQuest's own guides `train class`
 keeps to its step's `zone` when that zone has a trainer of the player's class
-(Polestar 0.3.6): write the training step in the town the route trains in
+(HopHopQuest 0.3.6): write the training step in the town the route trains in
 (`zone Orgrimmar`, not `zone Durotar`), and a trainer within 100 yards of the
 player still counts as here. In a community pack's guide (and an imported
 one) it goes to the nearest trainer of the player's class the arrow can
-reach, since a pack's step can't know the player's race (Polestar 0.3.8). A
+reach, since a pack's step can't know the player's race (HopHopQuest 0.3.8). A
 `vendor` ticks when the merchant's window opens during its step
 (`vendor nearest`: any merchant who repairs in the same town, within 250 yards
-of one of its vendors, Polestar 0.3.6; a `vendor <npcId>` only that NPC's);
+of one of its vendors, HopHopQuest 0.3.6; a `vendor <npcId>` only that NPC's);
 beside other goals that hold the step (hand-ins,
 kills, travel) it never holds the step itself, so a player who has nothing to
-sell is not kept there once the rest is done (Polestar 0.3.5). It is listed
+sell is not kept there once the rest is done (HopHopQuest 0.3.5). It is listed
 while the step is live and the arrow leads there in its turn. A step whose
 only goals are `vendor` waits for the merchant window (or a tick or skip):
 write the stop as its own step only when the player must sell or repair
-there. A `task` is for what Polestar cannot
+there. A `task` is for what HopHopQuest cannot
 see: the player ticks it; `abandon` and `destroy` check themselves against the quest log and the bags; a `note` never holds the step at all.
 
 ### Professions: `train`, `learn`, `craft`, `skill`
@@ -2202,7 +2202,7 @@ step Craft 30 Rough Sharpening Stones until 25 · Professions tab (K by default)
 
 `goto … nearest` over two or more stations leads to the nearest one the
 character may use, and arriving at any of them finishes the step (pack
-format 12, Polestar 0.4.4). A gathering step raises the skill in gathering
+format 12, HopHopQuest 0.4.4). A gathering step raises the skill in gathering
 areas instead (`area <zone> "<name>" …` lines, one per area, see "Spawn
 areas", Gathering areas): the window lists the areas safe at the player's
 level, best first, the arrow leads into the one picked and rests inside it,
@@ -2216,7 +2216,7 @@ step Mine Copper until 65
   skill Mining 65
 ```
 
-Polestar's own profession guides are written by a builder from route files
+HopHopQuest's own profession guides are written by a builder from route files
 (`tools/lib/professions/routes/<profession>.json`, docs/forge/professions.md).
 The First Aid steps above come from this part of `first-aid.json`:
 
@@ -2350,19 +2350,19 @@ con A long ride down the lift
 next forever/horde/02-the-barrens
 ```
 
-Polestar's own guides may offer one of Polestar's experimental guides as one
+HopHopQuest's own guides may offer one of HopHopQuest's experimental guides as one
 more option, an alpha route through one of Forever's new zones:
 
 ```
 guide forever/alliance/30-40/06-badlands
 next forever/alliance/30-40/06b-desolace
-next polestar-experimental/riverglades-alliance-1
+next hophopquest-experimental/riverglades-alliance-1
 ```
 
 The first line stays the route's default: an experimental guide may never be
-it. Its pack (Polestar Experimental) loads on demand and is off until the
+it. Its pack (HopHopQuest Experimental) loads on demand and is off until the
 player wants it, so `forge guide compile` writes an index of the experimental
-guides our route choices offer after Polestar_Guides' guides (its header and
+guides our route choices offer after HopHopQuest_Guides' guides (its header and
 its route until it hands back to one of ours, docs/PACK_FORMAT.md); the choice
 shows it from there, marked experimental, and never recommends it. Choosing it
 switches the pack on, with nothing to install, and the route goes on through
@@ -2383,24 +2383,24 @@ the way. An elite in a Leveling guide belongs here, with the tip
 A quest an item starts is an `accept` with an `item` and no giver, plus the
 `collect` of that item in the same step. If its drop is rare, mark both
 `optional`. The player's setting `behavior.rareDrops` (Guide, Automation,
-Quests) decides what Polestar does with them:
+Quests) decides what HopHopQuest does with them:
 
 - `optional` (default): both goals show as written.
 - `chase`: the arrow also leads to the item's spots with the rest of the
   step. The step still never waits for the drop.
-- `hide`: Polestar leaves out the start, the item and the quest's other
+- `hide`: HopHopQuest leaves out the start, the item and the quest's other
   optional goals. If the item is in the bags or the quest is in the log, the
   goals come back.
 
 ### Handing over to our guides
 
-A pack's guide may end by handing over to any of Polestar's guides. Pick one
-its characters can follow: `polestar find --kind guide <zone>` prints each
+A pack's guide may end by handing over to any of HopHopQuest's guides. Pick one
+its characters can follow: `hophopquest find --kind guide <zone>` prints each
 guide's level range and who it is for, and `--race`/`--class` keep only the
 ones such a character can follow:
 
 ```sh
-polestar find --kind guide westfall --race Human
+hophopquest find --kind guide westfall --race Human
 #   next forever/alliance/02-westfall  # Westfall (12-17), Alliance
 #   # its next: forever/alliance/03-darkshore
 #   next forever/collectibles/pets/chicken-egg  # Chicken Egg (1-60), Alliance
@@ -2415,7 +2415,7 @@ guide near the level yours ends at, and put its id in `next`:
 next forever/alliance/02-westfall
 ```
 
-Lint and playtest load Polestar's guides beside yours, so the handover is
+Lint and playtest load HopHopQuest's guides beside yours, so the handover is
 checked and played: a hand-over that does not land on our guide with
 something to do, or lands on one that does not apply to the character
 (`no Human can follow it`), is reported as stuck at the hand-over. An option
@@ -2489,7 +2489,7 @@ step Ready for Westfall
   level 12
 ```
 
-**A bare `kill <npc>`** (no `quest`) is a check-off: Polestar does not count
+**A bare `kill <npc>`** (no `quest`) is a check-off: HopHopQuest does not count
 the kills, so the player ticks the goal in the guide window, and until they
 do it holds the step, unless it is `optional`. Tie a kill that serves a quest
 to the objective with `quest Q.O` so the quest log counts it.

@@ -358,7 +358,7 @@ test('the private overlay adds its entries and merges shared ones field by field
 });
 
 test('data build reads the overlay from data/local only when it is there, or the file it is given', () => {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'polestar-corr-'));
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hophopquest-corr-'));
 	assert.deepEqual(loadCorrections({ root }), corrections, 'no overlay: the public corrections alone');
 	fs.mkdirSync(path.join(root, 'data', 'local'), { recursive: true });
 	const file = path.join(root, 'data', 'local', 'corrections-private.json');
@@ -1271,7 +1271,7 @@ test('Right Place, Wrong Time (95285) is a talk with Sergeant Ulka before the ha
 
 // QuestieDB 1.1.5, the public data build's pin, holds these quests' race masks without the Skyborne bit of the
 // side that plays them (a Horde quest with the High Order bit, a Tauren-only mask). The release data and the shipped
-// Polestar_QuestDB pack have it, so players have the quests; a data build from the public sources did not, and the
+// HopHopQuest_QuestDB pack have it, so players have the quests; a data build from the public sources did not, and the
 // guide check called the Skyborne lines "not available to any race" (Zephras Isle, Taming the Beast). Each id:
 // the race mask a correction gives it, and the mask QuestieDB 1.1.5 holds.
 const QUESTIE_SKYBORNE_GAPS = {

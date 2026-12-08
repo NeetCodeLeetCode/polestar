@@ -1,5 +1,5 @@
 'use strict';
-// Special thanks is on About, under the credits (addon/Polestar_Options/UI/Options.lua, addon/Polestar/UI/Thanks.lua).
+// Special thanks is on About, under the credits (addon/HopHopQuest_Options/UI/Options.lua, addon/HopHopQuest/UI/Thanks.lua).
 // Against the real addon's modules and the fakes of tests/lua/stub_ui.lua.
 
 const { test } = require('node:test');
@@ -13,23 +13,23 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function run(script) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local UI, O = Polestar.UI, Polestar.UI.Options
+			local UI, O = HopHopQuest.UI, HopHopQuest.UI.Options
 			UI.ShowOptions()
 			${script}`,
 	}).emitted[0];
 }
 
 test('Special thanks is on About, under the credits, not in the footer', () => {
-	const out = run(`Polestar.Credits = { supporters = { "Ann" }, contributors = {}, bugReporters = {} }
+	const out = run(`HopHopQuest.Credits = { supporters = { "Ann" }, contributors = {}, bugReporters = {} }
 		UI.ShowOptions("about")
 		local v = O.view
 		local name = v.Thanks:IsShown() and v.Thanks.Label:GetText()
 		v.Thanks:Click()
-		emit({ footer = rawget(PolestarOptions, "ThanksLink") ~= nil, name = name, page = O.page.key })`);
+		emit({ footer = rawget(HopHopQuestOptions, "ThanksLink") ~= nil, name = name, page = O.page.key })`);
 	assert.equal(out.footer, false, 'no thanks line in the footer');
 	assert.equal(out.name, 'Ann', 'About names a supporter');
 	assert.equal(out.page, 'thanks', 'and the name opens Guiding Stars');

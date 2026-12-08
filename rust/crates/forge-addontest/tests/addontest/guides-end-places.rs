@@ -19,10 +19,10 @@ const SCRIPT: &str = r#"
 ${loads}
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
-local E, w = Polestar.Engine, stub.world
+local E, w = HopHopQuest.Engine, stub.world
 local ID = "forever/horde/30-40/01-hillsbrad-foothills"
 local ENDS = {}
-Polestar.On("GUIDE_END", function(id, i) ENDS[#ENDS + 1] = { id = id, undone = i.undone, live = i.live or false } end)
+HopHopQuest.On("GUIDE_END", function(id, i) ENDS[#ENDS + 1] = { id = id, undone = i.undone, live = i.live or false } end)
 w.setZone("Thousand Needles", "Freewind Post")
 E.SetGuide(ID)
 stub.advance(3)
@@ -30,11 +30,11 @@ local start = E.GetLiveStep()
 w.moveTo(1458, 60, 50)
 w.setZone("Undercity", "Undercity")
 stub.advance(3)
-local offer = Polestar.UI.GuideFrame.EndOffer(E, E.GetGuide())
+local offer = HopHopQuest.UI.GuideFrame.EndOffer(E, E.GetGuide())
 emit({ ends = ENDS, ended = E.GuideEnded(ID), banner = offer and offer.label or false, moved = E.GetLiveStep() ~= start })
 "#;
 
-// The guides under `prefix` compiled with data/forever and loaded as Polestar_Guides (the pack: its files live as
+// The guides under `prefix` compiled with data/forever and loaded as HopHopQuest_Guides (the pack: its files live as
 // long as it does), and the map frames of `eras` for the stub world; None without the reference data.
 fn compiled(prefix: &str, eras: &[&str]) -> Option<(TestPack, String, String)> {
 	let data_dir = root().join("data/forever");
@@ -49,7 +49,7 @@ fn compiled(prefix: &str, eras: &[&str]) -> Option<(TestPack, String, String)> {
 	let sources: Vec<(&str, &str)> = texts.iter().map(|(f, t)| (f.as_str(), t.as_str())).collect();
 	let compiled = compile_with(&sources, &data, None);
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let loads = format!("do local ns = {{}}\n{}\nend", lines.join("\n"));
 	let mut maps = String::new();
 	for era in eras {
@@ -76,7 +76,7 @@ fn hillsbrad_30_32_the_undercity_near_the_start_is_no_end_and_no_banner() {
 	let before = format!(
 		"local w = stub.world\n{maps}w.race, w.raceName = \"Orc\", \"Orc\"\nw.class, w.className = \"WARRIOR\", \"WARRIOR\"\nw.faction = \"Horde\"\nw.level = 30\nw.moveTo(1441, 45.0, 49.1)\n"
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], script: SCRIPT.replace("${loads}", &loads), ..Default::default() });
+	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script: SCRIPT.replace("${loads}", &loads), ..Default::default() });
 	assert_eq!(out[0], json!({ "ends": {}, "ended": false, "banner": false, "moved": false }));
 }
 
@@ -84,14 +84,14 @@ const SHENDRALAS: &str = r#"
 ${loads}
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
-Polestar.Set("behavior.autoAccept", false)
-Polestar.Set("behavior.autoTurnin", false)
-Polestar.Set("ui.shown", true)
-local E, w = Polestar.Engine, stub.world
-local B = Polestar.UI.GuideFrame.parts.banner
+HopHopQuest.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoTurnin", false)
+HopHopQuest.Set("ui.shown", true)
+local E, w = HopHopQuest.Engine, stub.world
+local B = HopHopQuest.UI.GuideFrame.parts.banner
 local ID = "forever/40-50/shendralas"
 local ENDS = {}
-Polestar.On("GUIDE_END", function(id, i) ENDS[#ENDS + 1] = { id = id, undone = i.undone } end)
+HopHopQuest.On("GUIDE_END", function(id, i) ENDS[#ENDS + 1] = { id = id, undone = i.undone } end)
 E.SetGuide(ID)
 stub.advance(3)
 local g = E.GetGuide()
@@ -100,7 +100,7 @@ local at
 for i, step in ipairs(g.steps) do if step.title == "Historian Biraxas" then at = i end end
 local sk = {}
 for i = 1, at - 1 do sk[i] = true end
-Polestar.CharState().skipped[ID] = sk
+HopHopQuest.CharState().skipped[ID] = sk
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(2)
 local r = { at = E.GetLiveStep() == at }
 w.turnIn(99257); stub.advance(3)
@@ -134,7 +134,7 @@ fn shendralas_played_in_order_asks_at_mana_mania_and_ends_either_way_once_answer
 			"local w = stub.world\n{maps}w.race, w.raceName = {race:?}, {race:?}\nw.class, w.className = \"WARRIOR\", \"WARRIOR\"\nw.faction = {faction:?}\nw.level = {level}\nw.complete({{ {done} }})\nw.accept(99257, {{}}); w.finish(99257)\n"
 		);
 		let script = SHENDRALAS.replace("${loads}", &loads).replace("@DO@", if group { "true" } else { "false" });
-		let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], script, ..Default::default() });
+		let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script, ..Default::default() });
 		let who = format!("{faction}, group {group}");
 		assert_eq!(out[0]["at"], true, "{who}: {}", out[0]);
 		assert_eq!(out[0]["asks"], json!(["Mana Mania", 99258, "group", 0]), "{who}: the hand-in opens Mana Mania, which asks: {}", out[0]);
@@ -147,13 +147,13 @@ const AHEAD: &str = r#"
 ${loads}
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
-Polestar.Set("behavior.autoAccept", false)
-Polestar.Set("behavior.autoTurnin", false)
-local E, w = Polestar.Engine, stub.world
+HopHopQuest.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoTurnin", false)
+local E, w = HopHopQuest.Engine, stub.world
 local ID = "forever/40-50/shendralas"
 local ENDS, LEFT = {}, {}
-Polestar.On("GUIDE_END", function(id, i) ENDS[#ENDS + 1] = { id = id, undone = i.undone } end)
-Polestar.On("GUIDE_STEPS_LEFT", function(id, i) LEFT[#LEFT + 1] = i.left end)
+HopHopQuest.On("GUIDE_END", function(id, i) ENDS[#ENDS + 1] = { id = id, undone = i.undone } end)
+HopHopQuest.On("GUIDE_STEPS_LEFT", function(id, i) LEFT[#LEFT + 1] = i.left end)
 E.SetGuide(ID)
 stub.advance(3)
 local g = E.GetGuide()
@@ -165,7 +165,7 @@ end
 -- At Mithera (the steps before passed), her quest ready to hand in, A Heart of Crystal ready too.
 local sk = {}
 for i = 1, mithera - 1 do sk[i] = true end
-Polestar.CharState().skipped[ID] = sk
+HopHopQuest.CharState().skipped[ID] = sk
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(2)
 local r = { at = E.GetLiveStep() == mithera }
 -- Biraxas's quest handed in ahead of the live step: Mana Mania opens after the guide's end.
@@ -190,7 +190,7 @@ fn shendralas_biraxas_handed_in_ahead_then_mana_mania_skipped_from_options_ends_
 	let before = format!(
 		"local w = stub.world\n{maps}w.race, w.raceName = \"Human\", \"Human\"\nw.class, w.className = \"WARRIOR\", \"WARRIOR\"\nw.faction = \"Alliance\"\nw.level = 45\nw.complete({{ {done} }})\nw.accept(93362, {{}}); w.finish(93362)\nw.accept(99257, {{}}); w.finish(99257)\n"
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], script: AHEAD.replace("${loads}", &loads), ..Default::default() });
+	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script: AHEAD.replace("${loads}", &loads), ..Default::default() });
 	assert_eq!(out[0]["at"], true, "{}", out[0]);
 	assert_eq!(out[0]["ahead"], json!([true, 0]), "handed in ahead: no end while Mithera's step is open: {}", out[0]);
 	assert_eq!(out[0]["asks"], json!(["Mana Mania", 99258]), "{}", out[0]);

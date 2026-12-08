@@ -1,16 +1,16 @@
 -- Profile strings: a profile as one line of text to share, and a pasted one
 -- read back as a preview before anything changes (P.Export, P.Import,
 -- P.Changes, P.Apply, P.Undo and their helpers; the string's format is in
--- the header of Polestar/Core/Profiles.lua), each by categories a player
+-- the header of HopHopQuest/Core/Profiles.lua), each by categories a player
 -- names ("just the skin": P.CATEGORIES, below). Part of the settings'
 -- addon, loaded with the settings window or the first time a string is
 -- asked for (core's P.Export and the others load it, then this takes their
 -- place): nothing of it is in memory at login.
 
-local ns = Polestar
+local ns = HopHopQuest
 local L = ns.L
 local P = ns.Profiles
--- Without core's profiles (a part of Polestar loaded alone) there is no
+-- Without core's profiles (a part of HopHopQuest loaded alone) there is no
 -- string to make or read.
 if not (P and P.Parts) then return end
 
@@ -158,7 +158,7 @@ local PAGES = {
 	qualityoflife = { "quests", tabs = { [L["Travel"]] = "routes", [L["Vendors"]] = "gear", [L["Leveling"]] = "hud" },
 		-- The trainers kept their part when they joined Leveling.
 		sections = { [L["Trainers"]] = "gear" } },
-	-- A section per addon Polestar works with.
+	-- A section per addon HopHopQuest works with.
 	integrations = { "quests", sections = { EllesmereUI = "skin", TomTom = "arrow", ["Shortest Path Forever"] = "routes" } },
 	gamepad = "window",
 	-- The fork's switches (Core/ForkFlags.lua) go with the guide's automation.
@@ -203,7 +203,7 @@ end
 
 -- The controls on the Options pages: key -> its control (its home), and
 -- key -> its home's category. The pages are the settings window's addon
--- (Polestar_Options), loaded here when they are not yet (not in combat:
+-- (HopHopQuest_Options), loaded here when they are not yet (not in combat:
 -- then the registrations as they came). Kept until a page registers more
 -- (a module's page, a dungeon's rows at login).
 local built
@@ -248,8 +248,8 @@ if ns.Widgets and ns.Widgets.OnOptionsRegistered then ns.Widgets.OnOptionsRegist
 
 -- -> the category's id and how it was found: "position", "own", "page",
 -- "hidden" (no page shows it), or "fallback": no rule names it (none of
--- Polestar's own, profiles.rs holds them to that), so it goes with what
--- Polestar does rather than out of the string.
+-- HopHopQuest's own, profiles.rs holds them to that), so it goes with what
+-- HopHopQuest does rather than out of the string.
 local function categoryOf(path, ix)
 	if positions[path] then return "positions", "position" end
 	local id = nearest(OWN, path)
@@ -502,7 +502,7 @@ local function unpack(s)
 	local raw
 	ok, raw = pcall(enc.DecompressString, packed, zlibMethod())
 	if not ok or type(raw) ~= "string" then return nil, damaged() end
-	if #raw > LIMITS.payload then return nil, L["This profile string holds too much to be a Polestar profile."] end
+	if #raw > LIMITS.payload then return nil, L["This profile string holds too much to be a HopHopQuest profile."] end
 	if ns.Import.Adler32(raw) ~= lower(sum) then return nil, damaged() end
 	return raw
 end
@@ -601,24 +601,24 @@ function P.Import(text)
 	if type(text) ~= "string" then return nil, L["Paste a profile string."] end
 	local s = gsub(text, "%s+", "")
 	if s == "" then return nil, L["Paste a profile string."] end
-	if #s > LIMITS.length then return nil, L["This profile string holds too much to be a Polestar profile."] end
+	if #s > LIMITS.length then return nil, L["This profile string holds too much to be a HopHopQuest profile."] end
 	local version = s:match("^!PSS(%d+)!")
 	if not version then
 		if s:match("^!PS%d+!") then return nil, L["This is a guide import string: paste it under Settings, Community guides, Import a guide."] end
-		return nil, L["This is not a Polestar profile string."]
+		return nil, L["This is not a HopHopQuest profile string."]
 	end
-	if version ~= "1" then return nil, L["This profile string needs a newer Polestar."] end
+	if version ~= "1" then return nil, L["This profile string needs a newer HopHopQuest."] end
 	local raw, why = unpack(s)
 	if not raw then return nil, why end
 	local tree = ns.Import.ParseJSON(raw)
 	if type(tree) ~= "table" or not finite(tree.format) or type(tree.settings) ~= "table" then return nil, damaged() end
-	if tree.format > FORMAT then return nil, L["This profile string needs a newer Polestar."] end
+	if tree.format > FORMAT then return nil, L["This profile string needs a newer HopHopQuest."] end
 	-- The settings as a profile table, so the migrations the string is from
 	-- before can run over it first.
 	local nested, n, dropped = {}, 0, {}
 	for path, v in pairs(tree.settings) do
 		n = n + 1
-		if n > LIMITS.settings then return nil, L["This profile string holds too much to be a Polestar profile."] end
+		if n > LIMITS.settings then return nil, L["This profile string holds too much to be a HopHopQuest profile."] end
 		local ok = type(path) == "string" and #path <= LIMITS.path and find(path, "^[%w_]+%.[%w_]+") ~= nil
 			and not find(path, "%.%.") and not find(path, "%.$")
 		local keys = {}

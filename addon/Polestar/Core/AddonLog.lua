@@ -1,6 +1,6 @@
--- The addon log (fork; switch fork.addonLog, on by default): what Polestar did beside another addon, and what went wrong
+-- The addon log (fork; switch fork.addonLog, on by default): what HopHopQuest did beside another addon, and what went wrong
 -- with one. The one door every bridge, hook and clash check writes through, so a report or a session log shows in one
--- block which addons were there, how Polestar met each, and every call or hook that failed.
+-- block which addons were there, how HopHopQuest met each, and every call or hook that failed.
 --
 -- A line is a STATE, not an event: "TomTom · waypoint · mirrors the target". A bridge calls Note each time it looks, and
 -- the log writes a line only when the text for that addon and topic changed. A bridge may call it from a frame loop.
@@ -10,7 +10,7 @@
 --       text: the state in one plain sentence; problem: true for a fault or a failed call. nil when nothing changed.
 --   AddonLog.Call(addon, topic, fn, ...) -> ok, results...
 --       pcall of fn. A failure is noted as a problem (the error's first line) and never raised: the other addon's fault
---       must not stop Polestar. Call it for every call into another addon's code that can fail.
+--       must not stop HopHopQuest. Call it for every call into another addon's code that can fail.
 --   AddonLog.Present(addon, present)    the answer of Compat.AddOnPresent, noted when it changes (Compat calls it)
 --   AddonLog.Entries() -> { entry, ... }  oldest first, the last MAX lines
 --       entry = { at (GetTime), wall (time()), addon, topic, text, problem, repeats }
@@ -18,9 +18,9 @@
 --   AddonLog.Summary() -> { n, problems, addons }
 --   AddonLog.Clear()
 --
--- Each new line fires ROUTING_LOGGED("addon", entry): the session log (Polestar_SessionLog) keeps it. A topic that
+-- Each new line fires ROUTING_LOGGED("addon", entry): the session log (HopHopQuest_SessionLog) keeps it. A topic that
 -- changes more than FLAP_MAX times in FLAP_SECS writes one line that says so, then only its state; that is the sign of a
--- fight between two addons. Addon folder names, ids and Polestar's own words only: never a character name.
+-- fight between two addons. Addon folder names, ids and HopHopQuest's own words only: never a character name.
 
 local ADDON, ns = ...
 local type, tostring, pairs, ipairs, select = type, tostring, pairs, ipairs, select
@@ -169,9 +169,9 @@ end
 -- A call the game blocked: the other addons' too
 ---------------------------------------------------------------------------
 
--- Taint is no Lua error. The game says which addon it blamed (ADDON_ACTION_BLOCKED, ADDON_ACTION_FORBIDDEN). Polestar's own
+-- Taint is no Lua error. The game says which addon it blamed (ADDON_ACTION_BLOCKED, ADDON_ACTION_FORBIDDEN). HopHopQuest's own
 -- go to the report's error lines (Core/Init.lua: ns.NoteBlocked); a call blamed on another addon shows here, so a report
--- tells a Polestar fault from the other addon's. The same addon and function again is one state, not a new line.
+-- tells a HopHopQuest fault from the other addon's. The same addon and function again is one state, not a new line.
 local function onBlocked(_, addon, fn)
 	if type(addon) ~= "string" then return end
 	local ours = ns.OwnAddon and ns.OwnAddon(addon)

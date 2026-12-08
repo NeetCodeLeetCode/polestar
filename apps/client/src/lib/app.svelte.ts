@@ -1,6 +1,6 @@
 // The window's shared state: the backend's latest snapshot, the page on
 // screen (and which way the last move went, for the page transition), a
-// clock for "4 min ago", and the polestar:// link waiting for its sheet.
+// clock for "4 min ago", and the hophopquest:// link waiting for its sheet.
 
 import { api } from './backend';
 import { fault } from './fault';
@@ -19,7 +19,7 @@ export const app = $state({
 	/** 1 when the last move went down the sidebar, -1 up. */
 	dir: 1,
 	now: Date.now(),
-	/** A polestar://install link the Community page asks about (never a silent install). */
+	/** A hophopquest://install link the Community page asks about (never a silent install). */
 	link: null as PackLink | null,
 });
 

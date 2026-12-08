@@ -1,9 +1,9 @@
 'use strict';
 // Every herb, ore and fishing pool spawn point, and every spawn of the beasts Skinning's areas hunt, for the node
-// spawn markers of the gathering guides (addon/Polestar/Nav/Nodes.lua):
+// spawn markers of the gathering guides (addon/HopHopQuest/Nav/Nodes.lua):
 //
-//   node tools/polestar.js profession gathering spawns           # rewrite addon/Polestar/Core/NodeData.lua
-//   node tools/polestar.js profession gathering spawns --check   # exit 1 when it is out of date (writes nothing)
+//   node tools/hophopquest.js profession gathering spawns           # rewrite addon/HopHopQuest/Core/NodeData.lua
+//   node tools/hophopquest.js profession gathering spawns --check   # exit 1 when it is out of date (writes nothing)
 //
 // Nodes from gathering-nodes.json (nodes.js: the world database's spawns merged with node-import.json's and players'
 // recorded gathers, points within 10 yards of one already taken left out). Each kind carries what the markers need:
@@ -46,7 +46,7 @@ function beastsOf(ctx) {
 	return out.sort((a, b) => a.id - b.id);
 }
 
-const OUT_DIR = path.join(ROOT, 'addon', 'Polestar', 'Core');
+const OUT_DIR = path.join(ROOT, 'addon', 'HopHopQuest', 'Core');
 const OUT_FILE = 'NodeData.lua';
 const LINE_ORDER = [186, 182, 356];
 const MIN_SHARE = 0.25;

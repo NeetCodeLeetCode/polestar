@@ -8,14 +8,14 @@
 			"line": 8,
 			"severity": "error",
 			"message": "`next` points to unknown guide \"forever/horde/orc-troll/02-the-barrens\"",
-			"hint": "list guide ids with `polestar find --kind guide <text>`"
+			"hint": "list guide ids with `hophopquest find --kind guide <text>`"
 		},
 		{
 			"file": "rust/crates/forge-guide/tests/fixtures/mini/forever/test/01-valley.guide",
 			"line": 18,
 			"severity": "error",
 			"message": "quest 97279 is not in data; give its title: `accept 97279 \"Title\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/crates/forge-guide/tests/fixtures/mini/forever/test/01-valley.guide",
@@ -29,7 +29,7 @@
 			"line": 21,
 			"severity": "error",
 			"message": "item 277653 is not in data; give its name: `collect 277653 \"Item name\"`",
-			"hint": "find the id with `polestar find <name>`, or give its name in quotes"
+			"hint": "find the id with `hophopquest find <name>`, or give its name in quotes"
 		},
 		{
 			"file": "rust/crates/forge-guide/tests/fixtures/mini/forever/test/01-valley.guide",

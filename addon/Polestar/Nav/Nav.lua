@@ -1,14 +1,14 @@
--- Polestar navigation core: which point we are guiding to, and where it is
+-- HopHopQuest navigation core: which point we are guiding to, and where it is
 -- relative to the player. The arrow, the map pins and the TomTom/Blizzard
 -- bridges all read from here. Contract: docs/ARCHITECTURE.md, "Nav".
 --
--- All geometry is done in world yards from Polestar.Compat: wx grows north,
+-- All geometry is done in world yards from HopHopQuest.Compat: wx grows north,
 -- wy grows west, facing 0 is north and grows counter-clockwise. A target is
 -- converted to world space once (honouring its map frame, so Era-frame guide
 -- coordinates land in the right place on reworked Forever maps) and every
 -- distance and bearing after that is plain vector maths.
 --
--- Colours: Nav.RGB(name) and Nav.Wash(role) read Polestar.Theme's tokens
+-- Colours: Nav.RGB(name) and Nav.Wash(role) read HopHopQuest.Theme's tokens
 -- (accent, success, the arrow's arrow/arrowNear and their legible *Text
 -- forms, text, textDim, place, ink, shade; the ink washes), with a
 -- fallback palette only for when Theme is not loaded; on a light palette
@@ -48,7 +48,7 @@ ns.RegisterDefaults("nav", {
 	tomtom = true,
 	useTomTomArrow = false,
 	blizzardWaypoint = false,
-	-- Hide the arrow while an addon following Polestar shows the target itself (Nav.API.Follow, `shows`).
+	-- Hide the arrow while an addon following HopHopQuest shows the target itself (Nav.API.Follow, `shows`).
 	arrowToFollower = false,
 	arrivalSound = true,
 	-- How distances read: "yards" (the game's unit) or "metres" (ns.FormatDistance).
@@ -69,7 +69,7 @@ end
 Nav.WrapAngle = wrap
 
 ---------------------------------------------------------------------------
--- Colours and fonts, from Polestar.Theme when it offers them. FALLBACK is
+-- Colours and fonts, from HopHopQuest.Theme when it offers them. FALLBACK is
 -- only read when Theme is absent (Nav loaded on its own, as in the nav
 -- tests) or its call fails; with Theme, every name below comes from the
 -- active scheme and refreshes on Theme.OnChanged.
@@ -667,7 +667,7 @@ local function playArrival(here, r)
 		chimed = { c = tC, x = tX, y = tY, z = tZ, leave = r + max(5, r * 0.5) }
 	end
 	if not ns.Get("nav.arrivalSound") or (Nav.HandedOff and Nav.HandedOff()) then return end
-	-- The arrow's own sound: it plays while hiding Polestar keeps the arrow, not while the arrow is off or hidden
+	-- The arrow's own sound: it plays while hiding HopHopQuest keeps the arrow, not while the arrow is off or hidden
 	-- with the guide (the route lines sample then, Nav/Journey.lua: #3828).
 	if not ns.Get("nav.arrow") or (Nav.HiddenWithGuide and Nav.HiddenWithGuide()) then return end
 	ns.PlaySound((SOUNDKIT and SOUNDKIT.MAP_PING) or 3175, "SFX", true)
@@ -1230,10 +1230,10 @@ ns.On("SETTING_CHANGED", function(path)
 	end
 end)
 ns.On("GUIDE_SHOWN", function() Nav.Refresh() end) -- an instance hide (ns.GuideShown)
-ns.On("POLESTAR_HIDDEN", function() Nav.Refresh() end) -- the arrow and its travel button (ns.ArrowHidden)
+ns.On("HOPHOPQUEST_HIDDEN", function() Nav.Refresh() end) -- the arrow and its travel button (ns.ArrowHidden)
 -- Paused or resumed: the Engine's waypoint goes or comes back (a hold or
 -- a picked point over it stays as it is: no second chime).
-ns.On("POLESTAR_PAUSED", function()
+ns.On("HOPHOPQUEST_PAUSED", function()
 	if not (hold or override) and engineTarget() ~= target then apply(true) end
 	Nav.Refresh()
 end)
@@ -1280,15 +1280,15 @@ end)
 ---------------------------------------------------------------------------
 
 -- While Shortest Path Forever guides (Nav/Handoff.lua: handed off, or a
--- journey of its own runs), a command that would show Polestar's own arrow
+-- journey of its own runs), a command that would show HopHopQuest's own arrow
 -- or route says so in one line instead. True if it did.
 function Nav.SayHandedOff()
 	if not (Nav.HandedOff and Nav.HandedOff()) then return false end
 	local H = Nav.handoff
 	if H and H.Yielding and H.Yielding() then
-		ns.Print(L["Shortest Path Forever is guiding a journey of its own. Polestar's arrow comes back when it ends."])
+		ns.Print(L["Shortest Path Forever is guiding a journey of its own. HopHopQuest's arrow comes back when it ends."])
 	else
-		ns.Print(L["Shortest Path Forever is guiding. Turn off \"Hand guiding to Shortest Path Forever\" (Settings, Integrations) to use Polestar's arrow."])
+		ns.Print(L["Shortest Path Forever is guiding. Turn off \"Hand guiding to Shortest Path Forever\" (Settings, Integrations) to use HopHopQuest's arrow."])
 	end
 	return true
 end
@@ -1310,7 +1310,7 @@ end
 -- nav.hideArrowWithGuide on, and never while the arrow is held (Nav.Hold: the
 -- way back to your corpse or a Spirit Healer). The travel button goes with
 -- the window either way (Nav/Prompts.lua). The window's own on/off: hiding
--- Polestar takes the arrow by ns.ArrowHidden, not by this.
+-- HopHopQuest takes the arrow by ns.ArrowHidden, not by this.
 function Nav.HiddenWithGuide()
 	if ns.GuideWindowOn() or not ns.Get("nav.hideArrowWithGuide") then return false end
 	return hold == nil
@@ -1333,17 +1333,17 @@ local function arrowOutOfSight()
 end
 function Nav.SayGuideHidden()
 	if ns.ArrowHidden() then
-		ns.Print(L["Polestar is hidden, the arrow with it: \"Keep the arrow when hidden\" in the minimap button's menu keeps it."])
+		ns.Print(L["HopHopQuest is hidden, the arrow with it: \"Keep the arrow when hidden\" in the minimap button's menu keeps it."])
 	elseif Nav.HiddenWithGuide() then
-		ns.Print(L["The guide is hidden and \"Hide the arrow with the guide\" is on, so the arrow is hidden too: /polestar show brings them back."])
+		ns.Print(L["The guide is hidden and \"Hide the arrow with the guide\" is on, so the arrow is hidden too: /hophopquest show brings them back."])
 	elseif ns.PauseHides("arrow") and not (hold or override) then
-		ns.Print(L["Polestar is paused: the arrow follows the guide again once you leave the dungeon alive, or after /polestar resume."])
+		ns.Print(L["HopHopQuest is paused: the arrow follows the guide again once you leave the dungeon alive, or after /hophopquest resume."])
 	elseif arrowOutOfSight() then
 		ns.SayOutOfSight()
 	end
 end
 
--- The arrow on or off (nav.arrow): /polestar arrow, the minimap button's menu.
+-- The arrow on or off (nav.arrow): /hophopquest arrow, the minimap button's menu.
 -- One that is on but kept out of sight stays on: the toggle says why it is
 -- not seen, as the window's does.
 function Nav.ToggleArrow()
@@ -1357,7 +1357,7 @@ function Nav.ToggleArrow()
 end
 
 -- Quiet (Init.lua's RegisterCommand): the arrow's commands set the arrow and
--- say why it does not show while Polestar is hidden.
+-- say why it does not show while HopHopQuest is hidden.
 ns.RegisterCommand("arrow", function(rest)
 	local arg = (rest or ""):lower()
 	if arg == "reset" then
@@ -1394,7 +1394,7 @@ ns.RegisterCommand("way", function(rest)
 		if (rest or ""):match("^%s*$") then
 			Nav.ClearTarget()
 		else
-			ns.Print(L["Usage: /polestar way <x> <y> [label]"])
+			ns.Print(L["Usage: /hophopquest way <x> <y> [label]"])
 		end
 		return
 	end

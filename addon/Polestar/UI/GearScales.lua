@@ -4,7 +4,7 @@
 -- is renamed), then a row per scale with Use, Rename, Export, Delete and
 -- Details: its weights, each a box to change, a menu to add a stat and a
 -- remove button, a Reset to the string as imported, and the Pawn stats it left
--- out. "Copy a built-in spec" starts a scale from Polestar's own weights.
+-- out. "Copy a built-in spec" starts a scale from HopHopQuest's own weights.
 -- Export is UI.ShowCopy (UI/Copy.lua).
 --
 --   UI.ShowScales()        open the window
@@ -12,7 +12,7 @@
 --   UI.ScalesView          what it shows, for the tests: { frame, rows }
 --
 -- Drag the grip in the bottom-right corner to resize it (never smaller than
--- MIN_W x MIN_H); the size is kept in PolestarDB.gearScalesWindow.
+-- MIN_W x MIN_H); the size is kept in HopHopQuestDB.gearScalesWindow.
 --
 -- Built on first use; colours are Theme tokens only.
 
@@ -419,7 +419,7 @@ function saveSize()
 end
 
 local function build()
-	F = CreateFrame("Frame", "PolestarScales", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestScales", ns.UIParent)
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -553,7 +553,7 @@ local function build()
 	end)
 
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.FAST, "out") end)
-	ns.CloseOnEscape("PolestarScales")
+	ns.CloseOnEscape("HopHopQuestScales")
 	if ns.Gamepad and ns.Gamepad.Register then ns.Gamepad.Register(F, {}) end
 
 	-- The list follows the scales and the chosen one, wherever they change.

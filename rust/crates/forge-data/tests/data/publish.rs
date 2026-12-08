@@ -530,7 +530,7 @@ fn build_only_publish_leaves_out_a_restriction_no_source_states() {
 		let qp = public.join("quests.json");
 		let mut q: Value = serde_json::from_str(&std::fs::read_to_string(&qp).unwrap()).unwrap();
 		q["99"] = serde_json::json!({ "id": 99, "title": "Errand", "level": 38, "minLevel": 36, "races": null, "classes": null,
-			"start": { "npc": [], "object": [], "item": [] }, "end": { "npc": [], "object": [] }, "pre": [], "objectives": [], "source": ["polestar-correction"] });
+			"start": { "npc": [], "object": [], "item": [] }, "end": { "npc": [], "object": [] }, "pre": [], "objectives": [], "source": ["hophopquest-correction"] });
 		std::fs::write(&qp, serde_json::to_string(&q).unwrap()).unwrap();
 		o.public_data = Some(public);
 		let corrections = base.join("corrections.json");

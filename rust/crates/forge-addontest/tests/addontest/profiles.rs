@@ -1,4 +1,4 @@
-//! Settings profiles (addon/Polestar/Core/Profiles.lua) and their page (UI/Profiles.lua): settings saved before
+//! Settings profiles (addon/HopHopQuest/Core/Profiles.lua) and their page (UI/Profiles.lua): settings saved before
 //! profiles become the profile Default with nothing lost; switch, copy, rename and delete; a character's own
 //! choice across a reload; migrations run once over every profile; profile strings round-trip exactly, refuse
 //! anything malformed and drop what this HopHopQuest has no setting for; every setting has a category, a string
@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 
 // Lua that writes a value back as a Lua constructor (the SavedVariables file), for a reload.
 const SER: &str = r#"
-P = Polestar.Profiles
+P = HopHopQuest.Profiles
 function ser(v)
 	local t = type(v)
 	if t == "string" then return string.format("%q", v) end
@@ -23,17 +23,17 @@ function ser(v)
 	end
 	return "{ " .. table.concat(out, ", ") .. " }"
 end
-function saved() return { db = "PolestarDB = " .. ser(PolestarDB), char = "PolestarCharDB = " .. ser(PolestarCharDB) } end
+function saved() return { db = "HopHopQuestDB = " .. ser(HopHopQuestDB), char = "HopHopQuestCharDB = " .. ser(HopHopQuestCharDB) } end
 "#;
 
 // Defaults as the modules register them, and controls on a Look page and a Guide page (the Options registry).
 const DEFAULTS: &str = r#"
-Polestar.RegisterDefaults("ui", { scale = 1, accent = false, font = "inter", compact = false, shown = true })
-Polestar.RegisterDefaults("maps", { serviceFilters = { inn = true, bank = true } })
-Polestar.RegisterDefaults("nav", { arrowColor = false, arrowScale = 1 })
-Polestar.RegisterDefaults("rares", { toastPoint = false })
-Polestar.Widgets = Polestar.Widgets or {}
-Polestar.Widgets.OptionsRegistry = {
+HopHopQuest.RegisterDefaults("ui", { scale = 1, accent = false, font = "inter", compact = false, shown = true })
+HopHopQuest.RegisterDefaults("maps", { serviceFilters = { inn = true, bank = true } })
+HopHopQuest.RegisterDefaults("nav", { arrowColor = false, arrowScale = 1 })
+HopHopQuest.RegisterDefaults("rares", { toastPoint = false })
+HopHopQuest.Widgets = HopHopQuest.Widgets or {}
+HopHopQuest.Widgets.OptionsRegistry = {
 	{ page = "Theme", order = 20, controls = {
 		{ kind = "color", key = "ui.accent", label = "Accent colour" },
 		{ kind = "slider", key = "ui.scale", label = "Window scale", min = 0.5, max = 2 },
@@ -49,9 +49,9 @@ Polestar.Widgets.OptionsRegistry = {
 fn run_with(saved: Option<String>, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_encoding.lua"],
-		// The profile strings are the settings' addon's (Polestar_Options/Core/ProfileStrings.lua).
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "../Polestar_Options/Core/ProfileStrings.lua"])],
-		saved: saved.map(|s| ("Polestar".to_string(), s)).into_iter().collect(),
+		// The profile strings are the settings' addon's (HopHopQuest_Options/Core/ProfileStrings.lua).
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "../HopHopQuest_Options/Core/ProfileStrings.lua"])],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s)).into_iter().collect(),
 		login: true,
 		script: format!("{SER}\n{DEFAULTS}\n{script}"),
 		..Default::default()
@@ -64,15 +64,15 @@ fn run(script: &str) -> Value {
 
 #[test]
 fn settings_saved_before_profiles_become_the_profile_default_with_nothing_lost() {
-	let before = r#"PolestarDB = { schema = 1, welcomeSeen = 1, settings = {
+	let before = r#"HopHopQuestDB = { schema = 1, welcomeSeen = 1, settings = {
 		ui = { scale = 1.25, pos = { 3190, 57 }, pickerCollapsed = { ["Leveling/Horde/40"] = true } },
 		nav = { arrowStyle = "3d", arrowPos = { point = "TOP", relPoint = "TOP", x = -35.21119689941406, y = -20.12544631958008 } },
 		rares = { toastPoint = { "CENTER", -520, 130 } }, qol = { markTarget = true } } }
-		PolestarCharDB = { schema = 1 }"#;
+		HopHopQuestCharDB = { schema = 1 }"#;
 	let out = run_with(
 		Some(before.into()),
-		r#"emit({ active = P.Active(), list = P.List(), account = P.AccountProfile(), source = P.Source(), settings = PolestarDB.settings,
-			profiles = PolestarDB.profiles, scale = Polestar.Get("ui.scale"), welcome = PolestarDB.welcomeSeen })"#,
+		r#"emit({ active = P.Active(), list = P.List(), account = P.AccountProfile(), source = P.Source(), settings = HopHopQuestDB.settings,
+			profiles = HopHopQuestDB.profiles, scale = HopHopQuest.Get("ui.scale"), welcome = HopHopQuestDB.welcomeSeen })"#,
 	)
 	.remove(0);
 	assert_eq!(out["active"], "Default");
@@ -100,20 +100,20 @@ fn settings_saved_before_profiles_become_the_profile_default_with_nothing_lost()
 fn switch_copy_rename_and_delete_keep_each_profile_s_own_values_and_repaint_on_a_switch() {
 	let out = run(r#"
 		local fired = {}
-		Polestar.On("SETTING_CHANGED", function(p) fired[#fired + 1] = p end)
-		Polestar.Set("ui.scale", 1.2)
+		HopHopQuest.On("SETTING_CHANGED", function(p) fired[#fired + 1] = p end)
+		HopHopQuest.Set("ui.scale", 1.2)
 		local made = P.New("Raid", "Default")
 		fired = {}
 		P.Switch("Raid")
-		local switched = { active = P.Active(), scale = Polestar.Get("ui.scale"), fired = { unpack(fired) } }
-		Polestar.Set("ui.scale", 0.8)
+		local switched = { active = P.Active(), scale = HopHopQuest.Get("ui.scale"), fired = { unpack(fired) } }
+		HopHopQuest.Set("ui.scale", 0.8)
 		P.Switch("Default")
-		local back = Polestar.Get("ui.scale")
+		local back = HopHopQuest.Get("ui.scale")
 		P.Copy("Raid", "Default")
-		local copied = Polestar.Get("ui.scale")
+		local copied = HopHopQuest.Get("ui.scale")
 		P.New("Empty")
 		P.Switch("Empty")
-		local empty = Polestar.Get("ui.scale")
+		local empty = HopHopQuest.Get("ui.scale")
 		local deleteInUse = select(2, P.Delete("Empty"))
 		local deleteDefault = select(2, P.Delete("Default"))
 		local renameDefault = select(2, P.Rename("Default", "Main"))
@@ -123,11 +123,11 @@ fn switch_copy_rename_and_delete_keep_each_profile_s_own_values_and_repaint_on_a
 		local renamed = P.Rename("Raid", "Dungeons")
 		P.Switch("Dungeons")
 		local shared = false
-		for _, t in pairs(PolestarDB.profiles) do if t == PolestarDB.settings then shared = true end end
+		for _, t in pairs(HopHopQuestDB.profiles) do if t == HopHopQuestDB.settings then shared = true end end
 		emit({ made = made, switched = switched, back = back, copied = copied, empty = empty, deleteInUse = deleteInUse,
 			deleteDefault = deleteDefault, renameDefault = renameDefault, taken = taken, deleted = deleted, renamed = renamed,
-			list = P.List(), active = P.Active(), scale = Polestar.Get("ui.scale"), account = PolestarDB.profile, shared = shared,
-			stored = PolestarDB.profiles })"#);
+			list = P.List(), active = P.Active(), scale = HopHopQuest.Get("ui.scale"), account = HopHopQuestDB.profile, shared = shared,
+			stored = HopHopQuestDB.profiles })"#);
 	assert_eq!(out["made"], "Raid");
 	assert_eq!(out["switched"], json!({ "active": "Raid", "scale": 1.2, "fired": [""] }), "a copy, then one repaint of everything");
 	assert_eq!(out["back"], 1.2, "Default kept its own value");
@@ -159,21 +159,21 @@ fn a_character_s_own_profile_survives_a_reload_others_keep_the_account_s_and_fol
 		P.UseForCharacter(true)
 		P.New("Alt")
 		P.Switch("Alt")
-		Polestar.Set("ui.scale", 1.5)
+		HopHopQuest.Set("ui.scale", 1.5)
 		emit(saved())"#);
 	// A again after /reload.
-	let again = reload(&first["db"], Some(&first["char"]), r#"emit({ active = P.Active(), source = P.Source(), scale = Polestar.Get("ui.scale") })"#);
+	let again = reload(&first["db"], Some(&first["char"]), r#"emit({ active = P.Active(), source = P.Source(), scale = HopHopQuest.Get("ui.scale") })"#);
 	assert_eq!(again[0], json!({ "active": "Alt", "source": "character", "scale": 1.5 }));
-	// Character B (no saved PolestarCharDB): the account's profile; then it renames Alt.
+	// Character B (no saved HopHopQuestCharDB): the account's profile; then it renames Alt.
 	let other = reload(
 		&again[1]["db"],
 		None,
-		r#"emit({ active = P.Active(), source = P.Source(), scale = Polestar.Get("ui.scale"), alt = PolestarDB.profiles.Alt.ui.scale })
+		r#"emit({ active = P.Active(), source = P.Source(), scale = HopHopQuest.Get("ui.scale"), alt = HopHopQuestDB.profiles.Alt.ui.scale })
 		P.Rename("Alt", "Main")"#,
 	);
 	assert_eq!(other[0], json!({ "active": "Default", "source": "account", "scale": 1, "alt": 1.5 }));
 	// A logs in again: its choice follows the rename.
-	let back = reload(&other[1]["db"], Some(&again[1]["char"]), r#"emit({ active = P.Active(), own = PolestarCharDB.profile, scale = Polestar.Get("ui.scale") })"#);
+	let back = reload(&other[1]["db"], Some(&again[1]["char"]), r#"emit({ active = P.Active(), own = HopHopQuestCharDB.profile, scale = HopHopQuest.Get("ui.scale") })"#);
 	assert_eq!(back[0], json!({ "active": "Main", "own": "Main", "scale": 1.5 }));
 }
 
@@ -186,15 +186,15 @@ fn a_class_profile_is_used_by_every_character_of_the_class_without_its_own() {
 		P.New("Warriors")
 		P.UseForClass(true)
 		P.Switch("Warriors")
-		Polestar.Set("ui.compact", true)
+		HopHopQuest.Set("ui.compact", true)
 		emit({ source = P.Source(), class = P.ClassProfile(), active = P.Active(), account = P.AccountProfile() })
 		emit(saved())"#,
 	);
 	assert_eq!(first[0], json!({ "source": "class", "class": "Warriors", "active": "Warriors", "account": "Default" }), "a switch while following the class changes the class's profile");
 	let db = text(&first[1]["db"]).to_string();
-	let mage = run_with(Some(format!("{db}\nstub.world.class = 'MAGE'")), r#"emit({ active = P.Active(), source = P.Source(), compact = Polestar.Get("ui.compact") })"#).remove(0);
+	let mage = run_with(Some(format!("{db}\nstub.world.class = 'MAGE'")), r#"emit({ active = P.Active(), source = P.Source(), compact = HopHopQuest.Get("ui.compact") })"#).remove(0);
 	assert_eq!(mage, json!({ "active": "Default", "source": "account", "compact": false }));
-	let warrior = run_with(Some(db), r#"emit({ active = P.Active(), source = P.Source(), compact = Polestar.Get("ui.compact") })"#).remove(0);
+	let warrior = run_with(Some(db), r#"emit({ active = P.Active(), source = P.Source(), compact = HopHopQuest.Get("ui.compact") })"#).remove(0);
 	assert_eq!(warrior, json!({ "active": "Warriors", "source": "class", "compact": true }));
 }
 
@@ -202,26 +202,26 @@ fn a_class_profile_is_used_by_every_character_of_the_class_without_its_own() {
 fn a_migration_runs_once_over_every_profile_before_init_and_over_a_string_from_before_it() {
 	let register = r#"
 		migrated = 0
-		Polestar.RegisterDefaults("new", { size = 1 })
-		Polestar.RegisterMigration("move-size", function(s)
+		HopHopQuest.RegisterDefaults("new", { size = 1 })
+		HopHopQuest.RegisterMigration("move-size", function(s)
 			migrated = migrated + 1
 			if type(s.old) == "table" and s.old.size ~= nil then
 				s.new = s.new or {}
 				s.new.size, s.old.size = s.old.size, nil
 			end
 		end)
-		Polestar.OnInit(function() atInit = Polestar.Get("new.size") end)"#;
-	let saved = format!("PolestarDB = {{ settings = {{ old = {{ size = 2 }} }}, profiles = {{ Raid = {{ old = {{ size = 3 }} }} }}, profileActive = 'Default' }}\n{register}");
+		HopHopQuest.OnInit(function() atInit = HopHopQuest.Get("new.size") end)"#;
+	let saved = format!("HopHopQuestDB = {{ settings = {{ old = {{ size = 2 }} }}, profiles = {{ Raid = {{ old = {{ size = 3 }} }} }}, profileActive = 'Default' }}\n{register}");
 	let out = run_with(
 		Some(saved),
 		r#"
 		local before = P.Import(P.Pack('{"format":1,"migrations":[],"settings":{"old.size":4}}'))
 		local after = P.Import(P.Pack('{"format":1,"migrations":["move-size"],"settings":{"old.size":4}}'))
 		local fired = {}
-		Polestar.On("SETTING_CHANGED", function(p) fired[#fired + 1] = p end)
+		HopHopQuest.On("SETTING_CHANGED", function(p) fired[#fired + 1] = p end)
 		local late = 0
-		Polestar.RegisterMigration("late", function() late = late + 1 end)
-		emit({ calls = migrated, atInit = atInit, now = Polestar.Get("new.size"), raid = PolestarDB.profiles.Raid, marks = PolestarDB.migrations,
+		HopHopQuest.RegisterMigration("late", function() late = late + 1 end)
+		emit({ calls = migrated, atInit = atInit, now = HopHopQuest.Get("new.size"), raid = HopHopQuestDB.profiles.Raid, marks = HopHopQuestDB.migrations,
 			before = before.settings, beforeDropped = before.dropped, after = after.settings, afterDropped = after.dropped, late = late, fired = fired })
 		emit(saved())"#,
 	);
@@ -237,21 +237,21 @@ fn a_migration_runs_once_over_every_profile_before_init_and_over_a_string_from_b
 	assert_eq!(first["afterDropped"], json!(["old.size"]));
 	assert_eq!(first["late"], 2, "registered after load: runs at once over both");
 	assert_eq!(first["fired"], json!([""]));
-	let again = run_with(Some(format!("{}\n{register}", text(&out[1]["db"]))), r#"emit({ calls = migrated, now = Polestar.Get("new.size") })"#).remove(0);
+	let again = run_with(Some(format!("{}\n{register}", text(&out[1]["db"]))), r#"emit({ calls = migrated, now = HopHopQuest.Get("new.size") })"#).remove(0);
 	assert_eq!(again, json!({ "calls": 0, "now": 2 }), "once per id, never again");
 }
 
 const SETUP: &str = r#"
-	Polestar.Set("ui.scale", 1.1)
-	Polestar.Set("ui.accent", { 0.2, 0.4, 0.6, 0.9 })
-	Polestar.Set("ui.font", "mono")
-	Polestar.Set("ui.compact", true)
-	Polestar.Set("ui.shown", false)
-	Polestar.Set("ui.pickerCollapsed", { a = true })
-	Polestar.Set("maps.serviceFilters.bank", false)
-	Polestar.Set("nav.arrowPos", { point = "TOP", relPoint = "TOP", x = -35.21119689941406, y = -20.12544631958008 })
-	Polestar.Set("ui.pos", { 3190, 57 })
-	Polestar.Set("rares.toastPoint", { "CENTER", -520, 130 })
+	HopHopQuest.Set("ui.scale", 1.1)
+	HopHopQuest.Set("ui.accent", { 0.2, 0.4, 0.6, 0.9 })
+	HopHopQuest.Set("ui.font", "mono")
+	HopHopQuest.Set("ui.compact", true)
+	HopHopQuest.Set("ui.shown", false)
+	HopHopQuest.Set("ui.pickerCollapsed", { a = true })
+	HopHopQuest.Set("maps.serviceFilters.bank", false)
+	HopHopQuest.Set("nav.arrowPos", { point = "TOP", relPoint = "TOP", x = -35.21119689941406, y = -20.12544631958008 })
+	HopHopQuest.Set("ui.pos", { 3190, 57 })
+	HopHopQuest.Set("rares.toastPoint", { "CENTER", -520, 130 })
 "#;
 
 #[test]
@@ -310,7 +310,7 @@ fn a_string_holds_the_categories_ticked_and_an_import_takes_only_the_ones_picked
 		local same = select(2, P.Apply(all, P.Active(), {{ skin = true }}))
 		emit({{ skin = skin.keys, skinOrder = skin.order, exact = skin.exact, pos = pos.keys, posOrder = pos.order, none = none,
 			allOrder = all.order, unticked = unticked, ok = ok, undoFor = undo.profile, same = same,
-			scale = Polestar.Get("ui.scale"), compact = Polestar.Get("ui.compact"), placed = Polestar.Get("ui.pos") or false }})"#
+			scale = HopHopQuest.Get("ui.scale"), compact = HopHopQuest.Get("ui.compact"), placed = HopHopQuest.Get("ui.pos") or false }})"#
 	));
 	assert_eq!(out["skin"], json!(["ui.accent", "ui.scale"]));
 	assert_eq!(out["skinOrder"], json!(["skin"]));
@@ -334,7 +334,7 @@ fn a_category_a_string_names_becomes_the_sender_s_and_a_string_from_before_categ
 		-- The sender changed Compact (the guide window) alone; its skin is at its defaults.
 		P.New("Sender")
 		P.Switch("Sender")
-		Polestar.Set("ui.compact", true)
+		HopHopQuest.Set("ui.compact", true)
 		local new = P.Export(nil, { categories = { skin = true, window = true } })
 		-- 0.3.x's string: areas and the look's scope, the scale alone.
 		local old = P.Pack('{"format":1,"name":"Old","scope":"look","areas":["look"],"screen":{"w":0,"h":0,"scale":1},"migrations":[],"settings":{"ui.scale":1.2}}')
@@ -343,19 +343,19 @@ fn a_category_a_string_names_becomes_the_sender_s_and_a_string_from_before_categ
 		local word = P.Import(P.Pack('{"format":1,"categories":"skin","settings":{"ui.compact":true}}'))
 		-- The receiver has a skin of its own.
 		P.Switch("Default")
-		Polestar.Set("ui.accent", { 0.2, 0.4, 0.6 })
-		Polestar.Set("ui.scale", 1.3)
+		HopHopQuest.Set("ui.accent", { 0.2, 0.4, 0.6 })
+		HopHopQuest.Set("ui.scale", 1.3)
 		local pv = P.Import(new)
 		local changes = {}
 		for i, ch in ipairs(P.Changes(pv)) do changes[i] = { ch.path, ch.category, ch.reset or false } end
 		local skinOnly = #P.Changes(pv, { skin = true })
 		P.Apply(pv, P.Active())
-		local afterNew = { accent = Polestar.Get("ui.accent"), scale = Polestar.Get("ui.scale"), compact = Polestar.Get("ui.compact") }
-		Polestar.Set("ui.accent", { 0.2, 0.4, 0.6 })
+		local afterNew = { accent = HopHopQuest.Get("ui.accent"), scale = HopHopQuest.Get("ui.scale"), compact = HopHopQuest.Get("ui.compact") }
+		HopHopQuest.Set("ui.accent", { 0.2, 0.4, 0.6 })
 		local opv = P.Import(old)
 		P.Apply(opv, P.Active())
 		emit({ changes = changes, skinOnly = skinOnly, afterNew = afterNew, oldOrder = opv.order, oldExact = opv.exact or false,
-			afterOld = { accent = Polestar.Get("ui.accent"), scale = Polestar.Get("ui.scale") },
+			afterOld = { accent = HopHopQuest.Get("ui.accent"), scale = HopHopQuest.Get("ui.scale") },
 			odd = { odd.order, odd.exact or false }, word = { word.order, word.exact or false } })"#);
 	assert_eq!(
 		out["changes"],
@@ -378,14 +378,14 @@ fn an_apply_s_undo_puts_the_profile_back_or_takes_the_new_profile_away() {
 		local s = P.Export()
 		P.New("Fresh")
 		P.Switch("Fresh")
-		Polestar.Set("ui.scale", 1.4)
-		Polestar.Set("ui.pos", {{ 10, 20 }})
+		HopHopQuest.Set("ui.scale", 1.4)
+		HopHopQuest.Set("ui.pos", {{ 10, 20 }})
 		local before = P.Portable("Fresh")
 		local pv = P.Import(s)
 		local ok, undo = P.Apply(pv, P.Active())
-		local applied = {{ Polestar.Get("ui.scale"), Polestar.Get("ui.pos") }}
+		local applied = {{ HopHopQuest.Get("ui.scale"), HopHopQuest.Get("ui.pos") }}
 		local undone = P.Undo(undo)
-		local back = {{ P.Same(P.Portable("Fresh"), before), Polestar.Get("ui.scale"), Polestar.Get("ui.pos"), Polestar.Get("ui.accent") }}
+		local back = {{ P.Same(P.Portable("Fresh"), before), HopHopQuest.Get("ui.scale"), HopHopQuest.Get("ui.pos"), HopHopQuest.Get("ui.accent") }}
 		-- Taken back after a switch: into the profile's own table.
 		local _, undo2 = P.Apply(pv, P.Active())
 		P.Switch("Default")
@@ -393,7 +393,7 @@ fn an_apply_s_undo_puts_the_profile_back_or_takes_the_new_profile_away() {
 		-- As a new profile: its Undo switches back and deletes it.
 		local _, undo3 = P.Apply(pv, "Made")
 		P.Switch("Made")
-		local made = {{ P.Active(), Polestar.Get("ui.scale"), undo3.from }}
+		local made = {{ P.Active(), HopHopQuest.Get("ui.scale"), undo3.from }}
 		local undoneNew = P.Undo(undo3)
 		emit({{ ok = ok, applied = applied, undone = undone, back = back, stored = stored, made = made, undoneNew = undoneNew,
 			active = P.Active(), list = P.List(), again = select(2, P.Undo(undo3)) }})"#
@@ -413,14 +413,14 @@ fn an_apply_s_undo_puts_the_profile_back_or_takes_the_new_profile_away() {
 #[test]
 fn a_malformed_or_hostile_string_is_refused_and_changes_nothing() {
 	let out = run(r#"
-		Polestar.Set("ui.scale", 1.3)
+		HopHopQuest.Set("ui.scale", 1.3)
 		local s = P.Export()
 		local sum = s:match("^!PSS1!(%x+)!")
 		local flipped = s:gsub("^!PSS1!%x%x", "!PSS1!" .. (sum:sub(1, 2) == "00" and "11" or "00"))
 		local deep = '{"format":1,"settings":{"ui.scale":' .. ("["):rep(40) .. "1" .. ("]"):rep(40) .. "}}"
 		local many = {}
 		for i = 1, P.LIMITS.settings + 1 do many[i] = '"ui.k' .. i .. '":1' end
-		local before = PolestarDB.settings.ui.scale
+		local before = HopHopQuestDB.settings.ui.scale
 		local cases = {
 			empty = "", words = "hello there", guide = "!PS1!00000000!AAAA", newer = "!PSS2!00000000!AAAA",
 			checksum = flipped, cut = s:sub(1, #s - 8), long = "!PSS1!00000000!" .. ("A"):rep(P.LIMITS.length),
@@ -433,7 +433,7 @@ fn a_malformed_or_hostile_string_is_refused_and_changes_nothing() {
 			local pv, reason = P.Import(text)
 			why[k] = pv == nil and reason or "accepted"
 		end
-		emit({ why = why, kept = PolestarDB.settings.ui.scale == before, list = P.List() })"#);
+		emit({ why = why, kept = HopHopQuestDB.settings.ui.scale == before, list = P.List() })"#);
 	let why = &out["why"];
 	assert_eq!(why["empty"], "Paste a profile string.");
 	assert_eq!(why["words"], "This is not a HopHopQuest profile string.");
@@ -477,9 +477,9 @@ fn keys_without_a_default_and_values_that_do_not_fit_are_dropped_and_named() {
 fn run_full(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_encoding.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
-		script: format!("stub.advance(1)\nassert(Polestar.UI.LoadOptions())\nP, O = Polestar.Profiles, Polestar.UI.Options\n{script}"),
+		script: format!("stub.advance(1)\nassert(HopHopQuest.UI.LoadOptions())\nP, O = HopHopQuest.Profiles, HopHopQuest.UI.Options\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -511,7 +511,7 @@ fn every_setting_has_a_category_and_every_control_takes_its_page_s() {
 			end
 		end
 		-- HopHopQuest's own defaults (GetDefault reads a layout's over them).
-		walk(nil, upvalue(Polestar.GetBaseDefault, "defaults"), 0)
+		walk(nil, upvalue(HopHopQuest.GetBaseDefault, "defaults"), 0)
 		local missing, fromNoPage, counts, ids = {}, {}, {}, {}
 		for _, c in ipairs(P.CATEGORIES) do ids[#ids + 1] = c.id end
 		for _, path in ipairs(paths) do
@@ -535,11 +535,11 @@ fn every_setting_has_a_category_and_every_control_takes_its_page_s() {
 		table.sort(fromNoPage)
 		-- A setting added to a page falls in with it; one on a page no rule names takes no page's,
 		-- and one no page shows under a start of key no rule knows goes to the fallback: each fails above.
-		Polestar.RegisterDefaults("ui", { profileTestSwitch = true, profileTestPage = true })
-		Polestar.RegisterDefaults("profileTest", { thing = true })
-		assert(Polestar.RegisterOptions({ page = Polestar.L["Guide"], tab = Polestar.L["While you play"], section = Polestar.L["Show and hide"],
+		HopHopQuest.RegisterDefaults("ui", { profileTestSwitch = true, profileTestPage = true })
+		HopHopQuest.RegisterDefaults("profileTest", { thing = true })
+		assert(HopHopQuest.RegisterOptions({ page = HopHopQuest.L["Guide"], tab = HopHopQuest.L["While you play"], section = HopHopQuest.L["Show and hide"],
 			controls = { { kind = "toggle", key = "ui.profileTestSwitch", label = "Test" } } }))
-		assert(Polestar.RegisterOptions({ page = "Profile test", key = "profiletest", controls = { { kind = "toggle", key = "ui.profileTestPage", label = "Test" } } }))
+		assert(HopHopQuest.RegisterOptions({ page = "Profile test", key = "profiletest", controls = { { kind = "toggle", key = "ui.profileTestPage", label = "Test" } } }))
 		emit({ settings = #paths, controls = controls, missing = table.concat(missing, ", "), fromNoPage = table.concat(fromNoPage, ", "),
 			counts = counts, ids = ids, added = { P.CategoryOf("ui.profileTestSwitch") }, newPage = { P.CategoryOf("ui.profileTestPage") },
 			unknown = { P.CategoryOf("profileTest.thing") } })"#,
@@ -563,7 +563,7 @@ const PICKS: &str = r#"
 	local function copy(v) if type(v) ~= "table" then return v end local t = {} for k, x in pairs(v) do t[k] = copy(x) end return t end
 	-- The sender's value and the receiver's (nil: its default), each off the default and apart.
 	local function pair(c)
-		local d = Polestar.GetDefault(c.key)
+		local d = HopHopQuest.GetDefault(c.key)
 		if c.kind == "toggle" and type(d) == "boolean" then return not d, nil end
 		if c.kind == "slider" and type(d) == "number" and type(c.min) == "number" and type(c.max) == "number" then
 			local sender = d == c.max and c.min or c.max
@@ -601,9 +601,9 @@ const PICKS: &str = r#"
 	table.insert(picks.positions, { "nav.arrowPos", { point = "TOP", relPoint = "TOP", x = 10, y = -200 }, { point = "CENTER", relPoint = "CENTER", x = -40, y = 60 } })
 	P.New("Sender")
 	P.Switch("Sender")
-	for _, list in pairs(picks) do for _, p in ipairs(list) do Polestar.Set(p[1], copy(p[2])) end end
+	for _, list in pairs(picks) do for _, p in ipairs(list) do HopHopQuest.Set(p[1], copy(p[2])) end end
 	P.Switch("Default")
-	for _, list in pairs(picks) do for _, p in ipairs(list) do if p[3] ~= nil then Polestar.Set(p[1], copy(p[3])) end end end
+	for _, list in pairs(picks) do for _, p in ipairs(list) do if p[3] ~= nil then HopHopQuest.Set(p[1], copy(p[3])) end end end
 "#;
 
 #[test]
@@ -660,11 +660,11 @@ const UI_FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 fn run_page(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua", "stub_encoding.lua"],
-		addons: vec![Addon::files("Polestar", &UI_FILES)],
+		addons: vec![Addon::files("HopHopQuest", &UI_FILES)],
 		script: format!(
 			r#"uistub.install()
 		stub.login()
-		P, UI = Polestar.Profiles, Polestar.UI
+		P, UI = HopHopQuest.Profiles, HopHopQuest.UI
 		UI.LoadOptions()
 		PV, O = UI.Profiles, UI.Options
 		UI.ShowOptions("profiles")
@@ -682,7 +682,7 @@ fn the_profiles_tab_shows_a_card_per_profile_a_click_selects_and_use_switches_ne
 	let out = run_page(
 		r#"local first = PV.Shown()
 		local tabs = {}
-		for _, b in ipairs(PolestarOptions.tabButtons) do if b:IsShown() then tabs[#tabs + 1] = b.Label:GetText() end end
+		for _, b in ipairs(HopHopQuestOptions.tabButtons) do if b:IsShown() then tabs[#tabs + 1] = b.Label:GetText() end end
 		-- Settings window v2: section cards, 36px one-line rows, help in the tooltip only.
 		local layout = { tabs = tabs, cards = { v.ListCard.Title:GetText(), v.CharCard.Title:GetText(), v.SelCard.Title:GetText() },
 			heights = { v.Profile:GetHeight(), v.ForChar:GetHeight(), v.UsedBy:GetHeight(), v.Changed:GetHeight() },
@@ -694,14 +694,14 @@ fn the_profiles_tab_shows_a_card_per_profile_a_click_selects_and_use_switches_ne
 		v.NameBox:SetText("Raid")
 		v.NameOK:Click()
 		local made = PV.Shown()
-		Polestar.Set("ui.scale", 1.2)
+		HopHopQuest.Set("ui.scale", 1.2)
 		local changed = PV.Shown().changed
 		-- Picking a card is not switching: Use is.
 		card("Default"):Click()
 		local picked = PV.Shown()
 		local stillRaid = P.Active()
 		v.Use:Click()
-		local back = { PV.Shown().inUse, Polestar.Get("ui.scale") }
+		local back = { PV.Shown().inUse, HopHopQuest.Get("ui.scale") }
 		-- Right-click on a card goes back to the profile in use.
 		card("Raid"):Click()
 		card("Raid"):GetScript("OnClick")(card("Raid"), "RightButton")
@@ -711,7 +711,7 @@ fn the_profiles_tab_shows_a_card_per_profile_a_click_selects_and_use_switches_ne
 		v.Copy:Click()
 		local copying = { PV.Shown().editing, v.NameBox:GetText() }
 		v.NameOK:Click()
-		local copied = { PV.Shown().inUse, Polestar.Get("ui.scale") }
+		local copied = { PV.Shown().inUse, HopHopQuest.Get("ui.scale") }
 		v.Rename:Click()
 		v.NameBox:SetText(" Raid ")
 		v.NameOK:Click()
@@ -774,19 +774,19 @@ fn the_profiles_tab_shows_a_card_per_profile_a_click_selects_and_use_switches_ne
 #[test]
 fn a_new_profile_starts_from_the_current_settings_unless_defaults_is_picked() {
 	let out = run_page(
-		r#"Polestar.Set("ui.scale", 1.2)
-		Polestar.Set("ui.skin", "hearth")
+		r#"HopHopQuest.Set("ui.scale", 1.2)
+		HopHopQuest.Set("ui.skin", "hearth")
 		card("\0new"):Click()
 		local asked = PV.Shown().startFrom
 		v.NameBox:SetText("Mine")
 		v.NameOK:Click()
-		local mine = { P.Active(), Polestar.Get("ui.scale"), Polestar.Get("ui.skin"), PV.Shown().startFrom or false }
+		local mine = { P.Active(), HopHopQuest.Get("ui.scale"), HopHopQuest.Get("ui.skin"), PV.Shown().startFrom or false }
 		card("\0new"):Click()
 		v.StartFrom.psSet("defaults")
 		local picked = PV.Shown().startFrom
 		v.NameBox:SetText("Fresh")
 		v.NameOK:Click()
-		local fresh = { P.Active(), Polestar.Get("ui.scale"), Polestar.Get("ui.skin") }
+		local fresh = { P.Active(), HopHopQuest.Get("ui.scale"), HopHopQuest.Get("ui.skin") }
 		card("\0new"):Click()
 		local again = PV.Shown().startFrom
 		PV.CancelEdit()
@@ -794,12 +794,12 @@ fn a_new_profile_starts_from_the_current_settings_unless_defaults_is_picked() {
 		v.Copy:Click()
 		local copying = PV.Shown().startFrom
 		emit({ asked = asked, mine = mine, picked = picked, fresh = fresh, again = again, copying = copying or false,
-			default = { P.Switch("Default") and Polestar.Get("ui.scale") } })"#,
+			default = { P.Switch("Default") and HopHopQuest.Get("ui.scale") } })"#,
 	);
 	assert_eq!(out["asked"], "Your current settings", "the current settings unless the player picks otherwise");
 	assert_eq!(out["mine"], json!(["Mine", 1.2, "hearth", false]), "the new profile in use, the setup carried, the question gone");
 	assert_eq!(out["picked"], "Defaults");
-	assert_eq!(out["fresh"], json!(["Fresh", 1, "polestar"]), "Defaults: every setting at its default");
+	assert_eq!(out["fresh"], json!(["Fresh", 1, "hophopquest"]), "Defaults: every setting at its default");
 	assert_eq!(out["again"], "Your current settings", "each new profile asks afresh");
 	assert_eq!(out["copying"], false, "Copy copies the profile it is of: no question");
 	assert_eq!(out["default"], json!([1.2]), "the profile it started from keeps its own");
@@ -809,13 +809,13 @@ fn a_new_profile_starts_from_the_current_settings_unless_defaults_is_picked() {
 fn a_card_s_picture_is_drawn_from_its_profile_s_own_values_and_says_who_else_uses_it() {
 	let out = run_page(
 		r#"local function rgb(r, g, b) return { math.floor(r * 100 + 0.5), math.floor(g * 100 + 0.5), math.floor(b * 100 + 0.5) } end
-		local live = rgb(Polestar.Theme.Accent())
+		local live = rgb(HopHopQuest.Theme.Accent())
 		P.New("Violet")
 		P.Switch("Violet")
-		Polestar.Set("ui.accent", { 0.6, 0.4, 1 })
+		HopHopQuest.Set("ui.accent", { 0.6, 0.4, 1 })
 		P.Switch("Default")
 		-- Every Mage uses Violet.
-		PolestarDB.classProfiles = { MAGE = "Violet" }
+		HopHopQuestDB.classProfiles = { MAGE = "Violet" }
 		O.Select("profiles", "Profiles")
 		-- The accent on the card's guide window: its tab's bar.
 		local function accent(name)
@@ -824,7 +824,7 @@ fn a_card_s_picture_is_drawn_from_its_profile_s_own_values_and_says_who_else_use
 		end
 		local before = { accent("Violet"), accent("Default") }
 		-- The profile in use follows its live settings.
-		Polestar.Set("ui.accent", { 0.2, 0.8, 0.4 })
+		HopHopQuest.Set("ui.accent", { 0.2, 0.8, 0.4 })
 		local after = accent("Default")
 		emit({ before = before, after = after, live = live, shown = PV.Shown(), tip = card("Violet").psTipLines })"#,
 	);
@@ -864,9 +864,9 @@ fn the_share_tab_makes_a_string_of_the_parts_ticked_and_imports_the_parts_picked
 		r#"local function tick(row) row.Box:SetChecked(not row.Box:GetChecked()) row.Box:Click() end
 		P.New("Raid")
 		P.Switch("Raid")
-		Polestar.Set("ui.scale", 1.2)
-		Polestar.Set("ui.accent", { 0.6, 0.4, 1 })
-		Polestar.Set("ui.pos", { 300, 500 })
+		HopHopQuest.Set("ui.scale", 1.2)
+		HopHopQuest.Set("ui.accent", { 0.6, 0.4, 1 })
+		HopHopQuest.Set("ui.pos", { 300, 500 })
 		P.Switch("Default")
 		O.Select("profiles", "Profiles")
 		-- The selected profile's Share opens the Share tab with that profile chosen.
@@ -899,17 +899,17 @@ fn the_share_tab_makes_a_string_of_the_parts_ticked_and_imports_the_parts_picked
 		local picked = PV.Shown().importParts
 		-- Into the profile in use, after its dialog; then its Undo.
 		s.ImportHere:Click()
-		local asked = Polestar.Widgets.ModalShown()
-		PolestarModal.Box.Action:Click()
-		local applied = { PV.Shown().done, PV.Shown().undo, Polestar.Get("ui.accent"), Polestar.Get("ui.scale"), Polestar.Get("ui.pos") or false }
+		local asked = HopHopQuest.Widgets.ModalShown()
+		HopHopQuestModal.Box.Action:Click()
+		local applied = { PV.Shown().done, PV.Shown().undo, HopHopQuest.Get("ui.accent"), HopHopQuest.Get("ui.scale"), HopHopQuest.Get("ui.pos") or false }
 		s.UndoButton:Click()
-		local undone = { PV.Shown().done, PV.Shown().undo, Polestar.Get("ui.accent") }
+		local undone = { PV.Shown().done, PV.Shown().undo, HopHopQuest.Get("ui.accent") }
 		-- As a new profile, every part it holds; then its Undo.
 		PV.Check(all)
 		local name = PV.Shown().importName
 		s.ImportName:SetText("Shared")
 		s.ImportNew:Click()
-		local imported = { PV.Shown().done, P.Active(), Polestar.Get("ui.scale"), Polestar.Get("ui.pos") }
+		local imported = { PV.Shown().done, P.Active(), HopHopQuest.Get("ui.scale"), HopHopQuest.Get("ui.pos") }
 		s.UndoButton:Click()
 		local undoneNew = { PV.Shown().done, P.Active(), P.Exists("Shared") }
 		-- Nothing ticked: nothing to take.
@@ -991,14 +991,14 @@ fn the_string_made_scrolls_whole_in_its_well_three_lines_tall_the_bar_beside_it_
 	let out = run_page(
 		r#"-- The names' colours off their defaults: a string many lines long.
 		local names = { "npc", "quest", "item", "place", "object", "area", "dungeon", "rare", "skill", "spell", "faction", "achievement", "level", "success", "warning", "danger" }
-		for i, k in ipairs(names) do Polestar.Set("ui.colors." .. k, { i / 20, 0.5, 1 - i / 20 }) end
+		for i, k in ipairs(names) do HopHopQuest.Set("ui.colors." .. k, { i / 20, 0.5, 1 - i / 20 }) end
 		O.Select("profiles", "Share")
 		local s = PV.views["Share"]
 		local before = PV.Shown().copy or false
 		s.ExportButton:Click()
 		local made = PV.Shown()
 		local sf = s.CopyScroll
-		emit({ before = before, copy = made.copy, line = s.CopyMeasure:GetLineHeight(), room = Polestar.Widgets.ScrollBarRoom(sf),
+		emit({ before = before, copy = made.copy, line = s.CopyMeasure:GetLineHeight(), room = HopHopQuest.Widgets.ScrollBarRoom(sf),
 			wheel = sf.mouseWheel, text = s.CopyBox:GetText() == made.exported, long = #made.exported, measureShown = s.CopyMeasure:IsShown() })"#,
 	);
 	assert_eq!(out["before"], false, "no well until a string is made");

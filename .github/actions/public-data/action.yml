@@ -13,7 +13,7 @@ inputs:
     description: The forge binary to build with (an absolute path)
     required: true
   root:
-    description: The Polestar checkout's folder in the workspace (empty = the workspace itself)
+    description: The HopHopQuest checkout's folder in the workspace (empty = the workspace itself)
     default: ""
   questie:
     description: >-

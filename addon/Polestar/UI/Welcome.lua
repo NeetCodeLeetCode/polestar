@@ -1,7 +1,7 @@
--- Install: a Polestar window, 600 wide and centred, that sets Polestar up
+-- Install: a HopHopQuest window, 600 wide and centred, that sets HopHopQuest up
 -- for a character it has not seen before, a page at a time. It grew out of
 -- the welcome, whose names the code and the saved flags keep (this file,
--- UI.Welcome, the frame PolestarWelcome, SHOW_WELCOME, welcomeSeen). Each
+-- UI.Welcome, the frame HopHopQuestWelcome, SHOW_WELCOME, welcomeSeen). Each
 -- page opens under its own hero (the night sky: a gradient, the faint haze,
 -- the starlit band); the page below on the 32 edge; a footer with Skip
 -- install (Back on the last page) on the left, "Step 2 of 6" over the step
@@ -15,7 +15,7 @@
 --   1. welcome: a 208px hero with the start zone's painting engraved faintly
 --      into the night, the Little Dipper leading to the emblem in its glow
 --      and beam, the wordmark and tagline centred under it; Hello, <name>,
---      one line on what Polestar does, then three cards, each a miniature
+--      one line on what HopHopQuest does, then three cards, each a miniature
 --      of the real thing: a goal row of the suggested guide with its accent
 --      bar and progress line (the guide window), the gold dart with the
 --      guide's first walk (the arrow), the library's Leveling, Professions
@@ -29,7 +29,7 @@
 --      (gear.spec.<CLASS>: Automatic or one of the class's specs) as option
 --      cards, while Gear knows the class;
 --   3. targeting (with QoL loaded): a stage with the real target list
---      centred in it (Buttons.NewListFaces with faces: the Polestar mark, a
+--      centred in it (Buttons.NewListFaces with faces: the HopHopQuest mark, a
 --      row per name with its face, count and drop) or, with Simple target
 --      button, the single button's face with its key and name plate
 --      (Buttons.NewFace), the skull beside the name while it marks, and one
@@ -59,7 +59,7 @@
 --      gamepad's focus, else the one in use, with its name and what it is
 --      beside it, over the looks (ui.skin, Theme.SkinChoices) as picture
 --      cards, the built-in ones and the concept looks apart, each drawn by
---      the settings' skin picker (Theme.DrawSkinCard: Polestar_Options, and
+--      the settings' skin picker (Theme.DrawSkinCard: HopHopQuest_Options, and
 --      the skin addons, load when the page first shows; without them the
 --      window itself is the preview); the colour scheme (ui.scheme) as
 --      preview cards in each scheme's own colours while the house look is
@@ -68,15 +68,15 @@
 --   7. finish: the guide on its painting (its level range, who it is for),
 --      its pitch; You're all set; what Start guide does, or that the guide
 --      is open; where to change it all later (Settings and its search,
---      /polestar install); the beta note while ns.routesBeta is true; the
+--      /hophopquest install); the beta note while ns.routesBeta is true; the
 --      Recorder, pointed to and never switched on; the Discord community
 --      (its invite as a link to the copy window); community guides (Browse
 --      guides opens the guide menu). Finish closes it; Start guide (Choose a
 --      guide without one), shown while that guide is not the one open, opens
 --      it and closes the window.
 --
--- Per character: PolestarCharDB.welcomeSeen, Install's version (SEEN).
--- A new character (ns.IsNewCharacter: no saved PolestarCharDB when Polestar
+-- Per character: HopHopQuestCharDB.welcomeSeen, Install's version (SEEN).
+-- A new character (ns.IsNewCharacter: no saved HopHopQuestCharDB when HopHopQuest
 -- loaded) gets 0, so Install is due; a character with saved data and no
 -- flag gets SEEN without seeing it, so nobody who already plays gets it
 -- unasked. At login it opens while the character's flag is below SEEN, and
@@ -84,7 +84,7 @@
 -- not bring it back; a due Install that never opened (a logout in combat or
 -- under the route choice) stays due for the next login.
 --
--- Per account: PolestarDB.welcomeSeen, the account has had its Install. The
+-- Per account: HopHopQuestDB.welcomeSeen, the account has had its Install. The
 -- settings are the account's (the profile in use), so a later character
 -- shown it at login gets the welcome, the choices that are its own (the
 -- stat weights, kept per class) and the last page. The page set is fixed
@@ -100,8 +100,8 @@
 -- the page it left. A new character's first login plays the intro
 -- cinematic, whose start closes every special window (CloseAllWindows) and
 -- hides the UI: an Install closed that way is not marked seen and comes
--- back on the page it left once the cinematic stops. /polestar install (and
--- /polestar welcome), About's Install, the settings window's Install button
+-- back on the page it left once the cinematic stops. /hophopquest install (and
+-- /hophopquest welcome), About's Install, the settings window's Install button
 -- and its search (SHOW_WELCOME) open it with every page.
 --
 -- Keys: Enter takes the footer's main button (Next, Finish on the last
@@ -184,7 +184,7 @@ end
 
 -- The house style draws the night's extras; the other skins keep the band.
 local function house()
-	return Theme.SkinKey() == "polestar"
+	return Theme.SkinKey() == "hophopquest"
 end
 
 local function colored(name, text)
@@ -407,14 +407,14 @@ end
 -- What the pages show of the suggested guide
 ---------------------------------------------------------------------------
 
--- The player as Polestar reads them; a field is nil when the client cannot say.
+-- The player as HopHopQuest reads them; a field is nil when the client cannot say.
 local function playerInfo()
 	local C = ns.Compat
 	local ok, info = pcall(C.GetPlayerInfo)
 	return ok and type(info) == "table" and info or {}
 end
 
--- The guide Polestar suggests, or nil.
+-- The guide HopHopQuest suggests, or nil.
 local function suggested()
 	local G = ns.Guides
 	local id = G and G.Suggest and G.Suggest()
@@ -488,7 +488,7 @@ local function sampleGoal(g)
 		if si > SCAN then break end
 		for _, goal in ipairs(step.goals or {}) do
 			if (goal.t == "collect" or goal.t == "kill") and not goal.only then
-				-- In the client's language where Polestar.Names has it.
+				-- In the client's language where HopHopQuest.Names has it.
 				local N = ns.Names
 				local name = nameOf(N and N.Item(goal.item), goal.itemName, N and N.Npc(goal.npc), goal.target, goal.subject)
 				local n = tonumber(goal.count) or (type(goal.progress) == "table" and tonumber(goal.progress.max))
@@ -797,7 +797,7 @@ PAGES[#PAGES + 1] = {
 		local p = P.Body
 		p.Title = para(p, "hero", "text", CW, 2)
 		p.Line = para(p, "body", "textDim", CW)
-		p.Line:SetText(L["Polestar guides you step by step: who to talk to, what to kill or collect, and where to go."])
+		p.Line:SetText(L["HopHopQuest guides you step by step: who to talk to, what to kill or collect, and where to go."])
 		p.Cards = {
 			card(p, L["The guide window"], L["Goals tick off as you play."]),
 			card(p, L["The arrow"], L["Points the way. The map marks each place."]),
@@ -826,7 +826,7 @@ PAGES[#PAGES + 1] = {
 		h.Dark:SetShown(painted)
 
 		local name = known(playerInfo().name)
-		p.Title:SetText(name and (L["Hello, %s"]):format(name) or L["Welcome to Polestar"])
+		p.Title:SetText(name and (L["Hello, %s"]):format(name) or L["Welcome to HopHopQuest"])
 		place(p.Title, 0, 4)
 		local y = 4 + p.Title:GetStringHeight() + 8
 		place(p.Line, 0, y)
@@ -856,7 +856,7 @@ PAGES[#PAGES + 1] = {
 		-- A later character's settings are the account's: only its own choices follow.
 		local own = #pageList() > 2
 		if full then
-			p.Ahead:SetText(L["The next pages set Polestar up for how you play. Each choice works at once, and Skip install keeps everything as it is."])
+			p.Ahead:SetText(L["The next pages set HopHopQuest up for how you play. Each choice works at once, and Skip install keeps everything as it is."])
 		elseif own then
 			p.Ahead:SetText(L["Your settings come with you from your other characters. Next, the choice that is this character's own."])
 		else
@@ -1459,7 +1459,7 @@ PAGES[#PAGES + 1] = {
 	-- A later character: its stat weights alone.
 	shown = function() return full or gearClass() ~= nil end,
 	build = function(P)
-		compactHero(P.Hero, L["Questing"], L["How Polestar helps with your quests."], true)
+		compactHero(P.Hero, L["Questing"], L["How HopHopQuest helps with your quests."], true)
 		local p = P.Body
 		F.AutoQuest = toggleRow(p, L["Accept and turn in guide quests for me"], "behavior.autoAccept",
 			L["Only quests in the next steps of your open guides. Never picks between rewards. Hold Shift to skip."],
@@ -1528,7 +1528,7 @@ do
 	local function targetKey()
 		local B = ns.QoL and ns.QoL.Buttons
 		if not (B and B.KeyText and B.BindingKey) then return nil end
-		return B.KeyText(B.BindingKey("CLICK PolestarTargetButton:LeftButton"))
+		return B.KeyText(B.BindingKey("CLICK HopHopQuestTargetButton:LeftButton"))
 	end
 
 	-- What the picture does, in one line under it.
@@ -1545,7 +1545,7 @@ do
 	-- The stage: the real target button and its list as the game shows them,
 	-- drawn by their own code on plain frames (Buttons.NewFace and
 	-- Buttons.NewListFaces: no secure template, no clicks), centred in the
-	-- stage with its caption under it. The list: the small Polestar mark in
+	-- stage with its caption under it. The list: the small HopHopQuest mark in
 	-- the button's slot (the button itself hidden, its key still working) and
 	-- a row per name with the creature's face, its count and the item it
 	-- drops. Simple target button: the one square button with its key and the
@@ -1684,7 +1684,7 @@ do
 			F.PingTarget = toggleRow(p, L["Ping it for my group"], "qol.pingTarget",
 				L["Your group sees what the target button and the step key found, even behind rocks and buildings."])
 			p.StepKey = para(p, "note", "textMuted", CW, 3)
-			p.StepKey:SetText((L["No button? The key \"%s\" (Key Bindings, Polestar) targets the same names. Move frames, in Settings, moves the button."]):format(L["Use the step button"]))
+			p.StepKey:SetText((L["No button? The key \"%s\" (Key Bindings, HopHopQuest) targets the same names. Move frames, in Settings, moves the button."]):format(L["Use the step button"]))
 			p.Keep = keepLine(p)
 		end,
 		layout = function(P, extra)
@@ -1984,7 +1984,7 @@ end
 local routeMap, paintMap, redrawRoute, restyleRoute
 do
 	-- The map: the polestar.guide front page's route demo, as the site draws it
-	-- (polestar-site: components/landing/Demo.tsx, lib/route-demo.json and the
+	-- (hophopquest-site: components/landing/Demo.tsx, lib/route-demo.json and the
 	-- route card's styles), one example for everyone: on the Elwynn Forest
 	-- painting, Northshire Abbey's front steps to the Westfall border bridge,
 	-- each route style's walk (the site's illustrations traced over the painted
@@ -2414,7 +2414,7 @@ do
 	-- addons (which it loads), as picture cards in two groups (Built in, then
 	-- the concept looks the skin addons bring), six to a row: each the look's
 	-- own guide window in miniature, drawn by the settings' skin picker
-	-- (Theme.DrawSkinCard, Polestar_Options, as the Theme page draws its
+	-- (Theme.DrawSkinCard, HopHopQuest_Options, as the Theme page draws its
 	-- cards), its name under it; the one in use in the accent outline with an
 	-- accent edge along its foot. Over them, the live preview: the look under
 	-- the pointer or the gamepad's focus, else the one in use, large (the
@@ -2422,7 +2422,7 @@ do
 	-- its name and what it is beside it. Without that addon the window itself
 	-- shows the look once picked. None of it loads before the page first
 	-- shows: the grid keeps room for three rows, so the window's height does
-	-- not wait for it. A click puts the look on, and every Polestar window,
+	-- not wait for it. A click puts the look on, and every HopHopQuest window,
 	-- this one with it, wears it at once; right-click (or the gamepad's Y)
 	-- puts the house look back.
 	local PREVIEW_W, PREVIEW_ART_H = 256, 144
@@ -2433,7 +2433,7 @@ do
 
 	-- What each built-in look is; a skin addon says it itself (its desc).
 	local LOOK_LINES = {
-		polestar = L["Polestar's own: a night sky, gold accents."],
+		hophopquest = L["HopHopQuest's own: a night sky, gold accents."],
 		halo = L["No frame, a soft dark veil."],
 		hearth = L["An inn by the fire: warm wood, ember light, parchment text."],
 		forever = L["Forever's own art: bronze metal frames."],
@@ -2561,7 +2561,7 @@ do
 		shown = function() return full end,
 		build = function(P)
 			compactHero(P.Hero, L["Your look"],
-				L["Every Polestar window wears it, this one too. Colours, fonts and each look's versions are in Settings, Theme."], true)
+				L["Every HopHopQuest window wears it, this one too. Colours, fonts and each look's versions are in Settings, Theme."], true)
 			local p = P.Body
 			F.LookPage = p
 			F.Skins = {}
@@ -2596,7 +2596,7 @@ do
 			p.MoreLooks:SetText(L["More concept looks are in Settings, Theme."])
 			buildSchemes(p)
 			F.Glyphs = optionGroup(p, { title = L["Button names"],
-				note = L["The names and shapes Polestar shows for your gamepad's buttons. Automatic reads them off the gamepad."],
+				note = L["The names and shapes HopHopQuest shows for your gamepad's buttons. Automatic reads them off the gamepad."],
 				get = function() return oneOf("gamepad.glyphs", { "auto", "xbox", "playstation" }, "auto") end,
 				set = function(v) ns.Set("gamepad.glyphs", v) end,
 				choices = function()
@@ -2606,7 +2606,7 @@ do
 						{ value = "playstation", name = L["PlayStation (shapes)"] },
 					}
 				end })
-			-- The guide window's layout: Polestar's own, or one a layout addon
+			-- The guide window's layout: HopHopQuest's own, or one a layout addon
 			-- brings (Theme.LayoutPresets; it loads when picked). Shown only
 			-- with one installed.
 			F.LayoutPick = optionGroup(p, { title = L["Guide window layout"],
@@ -2623,7 +2623,7 @@ do
 					if #list == 0 then return {} end
 					-- The fork's layout page (UI/WelcomeLayout.lua) is the one place Install picks a layout.
 					if UI.WelcomeLayout and UI.WelcomeLayout.Owns() then return {} end
-					local out = { { value = "", name = L["Polestar"], desc = L["The step card, Up next under it."] } }
+					local out = { { value = "", name = L["HopHopQuest"], desc = L["The step card, Up next under it."] } }
 					F.LayoutPick.psStage = {}
 					for _, lp in ipairs(list) do
 						local stage = lp.stage == "beta" and L["Beta"] or lp.stage == "alpha" and L["Alpha"] or nil
@@ -2648,7 +2648,7 @@ do
 			-- Beside the preview under the name: the colour scheme, the house
 			-- look's alone (a skin that brings its own ground colours leaves a
 			-- scheme nothing to change); else how the cards work.
-			local house = Theme.SkinKey() == "polestar" and not (Theme.SkinScheme and Theme.SkinScheme()) and not Theme.SkinToken("bg")
+			local house = Theme.SkinKey() == "hophopquest" and not (Theme.SkinScheme and Theme.SkinScheme()) and not Theme.SkinToken("bg")
 			p.PreviewHint:SetShown(not house)
 			place(p.PreviewHint, SIDE_X, sy)
 			sy = house and laySchemes(p, SIDE_X, sy, CW - SIDE_X, true, 3) or laySchemes(p, SIDE_X, sy, CW - SIDE_X, false, 3) + p.PreviewHint:GetStringHeight()
@@ -2883,7 +2883,7 @@ PAGES[#PAGES + 1] = {
 		else
 			h.Chip:Hide()
 		end
-		h.For:SetText(g and forWhom(g) or L["Polestar has no guide to suggest for where you are."])
+		h.For:SetText(g and forWhom(g) or L["HopHopQuest has no guide to suggest for where you are."])
 		h.For:SetWidth(min(W.TextWidth(h.For) + 1, CW - chipW))
 		local factY = START_H - 12 - W.CHIP_H
 		h.Chip:ClearAllPoints()
@@ -2917,14 +2917,14 @@ PAGES[#PAGES + 1] = {
 		p.Next:SetHeight(10 + p.Next.Head:GetStringHeight() + 3 + p.Next.Text:GetStringHeight() + 12)
 		y = y + p.Next:GetHeight() + 14
 
-		p.Later.Text:SetText((L["Every choice here is in Settings, and its search finds any setting by name. Install opens again from there, or with %s."]):format(cmd("/polestar install")))
+		p.Later.Text:SetText((L["Every choice here is in Settings, and its search finds any setting by name. Install opens again from there, or with %s."]):format(cmd("/hophopquest install")))
 		y = layNote(p, p.Later, y, true)
 
 		local beta = ns.routesBeta and true or false
 		p.Beta.Text:SetText((L["Played to the end in tests, but not yet by players. If a step is wrong, press %s in the guide window and tell us on Discord."]):format(cmd(L["Skip"])))
 		y = layNote(p, p.Beta, y, beta)
 		if beta then W.SetChip(p.Beta.Chip, ns.Upper(L["Beta"]), "warning") else p.Beta.Chip:Hide() end
-		p.Recorder.Text:SetText(L["The Polestar Recorder, an optional addon of its own, records your play without names so the routes get better. Its page in Settings says how it works."])
+		p.Recorder.Text:SetText(L["The HopHopQuest Recorder, an optional addon of its own, records your play without names so the routes get better. Its page in Settings says how it works."])
 		y = layNote(p, p.Recorder, y, true)
 		p.Discord.Text:SetText(L["Feedback, bug reports and news."])
 		y = layNote(p, p.Discord, y, true)
@@ -3002,7 +3002,7 @@ local function drag(frame)
 end
 
 local function build()
-	F = CreateFrame("Frame", "PolestarWelcome", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestWelcome", ns.UIParent)
 	F.Groups = {} -- the option cards' groups (optionGroup), repainted as settings change
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
@@ -3016,7 +3016,7 @@ local function build()
 	F:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 	F:Hide()
 	-- The title the game's looks write in the window's title bar.
-	F.psTitle = L["Polestar Install"]
+	F.psTitle = L["HopHopQuest Install"]
 	Theme.Skin(F, "window")
 	drag(F)
 
@@ -3064,7 +3064,7 @@ local function build()
 	end, { ghost = true })
 	F.Skip:SetPoint("LEFT", foot, "LEFT", FOOT_PAD, 0)
 	F.Skip.psTip = L["Skip install"]
-	F.Skip.psTipLines = { L["Keeps every setting as it is. Install opens again from Settings, or with /polestar install."], keyName("ESCAPE") }
+	F.Skip.psTipLines = { L["Keeps every setting as it is. Install opens again from Settings, or with /hophopquest install."], keyName("ESCAPE") }
 	F.Next = W.Button(foot, L["Next"], function() go(1) end, { primary = true })
 	chevron(F.Next)
 	setChevronText(F.Next, L["Next"])
@@ -3121,7 +3121,7 @@ local function build()
 	end)
 	-- Any close marks it seen, for the character and the account; stepping
 	-- aside for the route choice does not, nor does a cinematic closing it
-	-- (it comes back after the cinematic, on the same page), nor Polestar
+	-- (it comes back after the cinematic, on the same page), nor HopHopQuest
 	-- hiding (its layer hides the window still open: it comes back as it
 	-- was). A close tells the windows waiting for it (UI/WhatsNew.lua).
 	F:SetScript("OnHide", function(self)
@@ -3135,7 +3135,7 @@ local function build()
 		pending = nil
 		ns.Fire("WELCOME_CLOSED")
 	end)
-	ns.CloseOnEscape("PolestarWelcome")
+	ns.CloseOnEscape("HopHopQuestWelcome")
 	WEL.frame = F
 	-- A gamepad (UI/Gamepad.lua): LB / RB turn the pages, A on Next (Finish on
 	-- the last page) by default. Shown by itself, it waits for the player
@@ -3298,7 +3298,7 @@ function render(from)
 	local best = sb ~= nil and sb.due()
 	W.SetButtonText(F.Skip, best and sb.text or L["Skip install"])
 	F.Skip.psTipLines = best and { sb.tip }
-		or { L["Keeps every setting as it is. Install opens again from Settings, or with /polestar install."], keyName("ESCAPE") }
+		or { L["Keeps every setting as it is. Install opens again from Settings, or with /hophopquest install."], keyName("ESCAPE") }
 	paintDots(at, #list, animate)
 	F.Step:SetText((L["Install  \194\183  Step %d of %d"]):format(at, #list))
 	F.Skip:SetShown(not last)
@@ -3332,7 +3332,7 @@ end
 
 local try -- forward; defined below
 
--- Wait for the route choice to close (not for Polestar hiding it with the
+-- Wait for the route choice to close (not for HopHopQuest hiding it with the
 -- rest: it stays open then), then try again.
 local function afterRouteChoice()
 	local RC = UI.RouteChoice
@@ -3374,7 +3374,7 @@ end
 -- Open Install at `page` (a page key: "welcome", "questing", "groups",
 -- "route", "look", "finish"; or its number among the pages shown), the first
 -- by default, with every page. Opens even when already seen (About, the
--- settings window, /polestar install, the preview).
+-- settings window, /hophopquest install, the preview).
 function WEL.Show(page)
 	full = true
 	only = nil
@@ -3482,7 +3482,7 @@ do
 end
 
 -- The character's flag, set as the addon loads: due (0) for a new character,
--- seen for one Polestar already knew, so only new characters get it unasked.
+-- seen for one HopHopQuest already knew, so only new characters get it unasked.
 ns.OnInit(function()
 	local s = ns.CharState()
 	if s.welcomeSeen == nil then s.welcomeSeen = ns.IsNewCharacter() and 0 or SEEN end

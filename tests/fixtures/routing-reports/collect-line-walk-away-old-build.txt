@@ -1,4 +1,4 @@
-Polestar routing report
+HopHopQuest routing report
 Arrow source: an objective the arrow took by itself (Take nearby objectives)
 Arrow target: Collect Riptear's Heart · Tirisfal Glades (map 1420 @80.60,46.80) · 10 yd straight, 2 s (0:02) by the travel planner · step 53 (guide step -4) goal 9915601 (collect, quest 99156)
 Arrow state: arrived · 0 yd to the next point of its route

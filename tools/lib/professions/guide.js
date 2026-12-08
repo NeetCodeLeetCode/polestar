@@ -853,7 +853,7 @@ function draftGuideBare(name, data, opts = {}) {
 		line('');
 		line(`step ${P} ${p.reach}-${goal}`);
 		world();
-		line(`  tip ${last || `On Forever no recipe a trainer teaches or both factions' vendors sell gives ${P} points past ${p.reach}, so Polestar has no route for the last points.${names.length ? ` Recipes that still do: ${names.join(', ')}.` : ''}`}`);
+		line(`  tip ${last || `On Forever no recipe a trainer teaches or both factions' vendors sell gives ${P} points past ${p.reach}, so HopHopQuest has no route for the last points.${names.length ? ` Recipes that still do: ${names.join(', ')}.` : ''}`}`);
 		line(`  skill ${pq} ${goal}`);
 	};
 

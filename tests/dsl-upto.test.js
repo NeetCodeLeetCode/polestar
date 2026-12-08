@@ -39,7 +39,7 @@ test('a part that is the whole of the objective is a warning: the goal is the ob
 	assert.equal(goalsOf(r)[1].upto, 10);
 });
 
-test('format 11: a guide with an `upto` goal, read by Polestar 0.4.1 and later', () => {
+test('format 11: a guide with an `upto` goal, read by HopHopQuest 0.4.1 and later', () => {
 	assert.equal(UPTO_FORMAT, 11);
 	assert.equal(NEEDS[UPTO_FORMAT], '0.4.1');
 	assert.equal(formatFor(compile(guideText(['step One', '  accept 7', '  kill 6 quest 7.1 upto 4'])).guides), UPTO_FORMAT);

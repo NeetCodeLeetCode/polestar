@@ -10,7 +10,7 @@
 //! takes elsewhere are not a second visit (the guide's `fresh` header and the guide window's "left out"
 //! reasons cover them).
 //!
-//! [`check_second_visits`] is `forge guide lint`'s rule for Polestar's own guides: each case has either a
+//! [`check_second_visits`] is `forge guide lint`'s rule for HopHopQuest's own guides: each case has either a
 //! catch-up (G brings the prerequisite itself before the accept, in steps `when !turnedin <last quest of the
 //! chain>` so characters who did the first visit see none of it; then it is not a case) or a `leftout` record
 //! in data/route-fixes.json naming the guide and the quest with the reason it stays out (too slow, too far,

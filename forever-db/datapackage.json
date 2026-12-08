@@ -1,7 +1,7 @@
 {
   "$schema": "https://datapackage.org/profiles/2.0/datapackage.json",
-  "name": "polestar-data-forever",
-  "title": "Polestar quest data for World of Warcraft: Forever",
+  "name": "hophopquest-data-forever",
+  "title": "HopHopQuest quest data for World of Warcraft: Forever",
   "version": "2026.11.2",
   "created": "2026-11-21",
   "clientBuild": "1.60.1.70888",

@@ -140,7 +140,7 @@ end
 
 for _, event in ipairs({
 	"ON_THE_WAY_TOOK", "ON_THE_WAY_DONE", "WHILE_HERE_CHANGED", "WAYPOINT_CHANGED", "STEP_CHANGED", "GUIDE_CHANGED",
-	"POLESTAR_PAUSED",
+	"HOPHOPQUEST_PAUSED",
 }) do
 	ns.On(event, Course.LookColour)
 end

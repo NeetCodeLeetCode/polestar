@@ -1,8 +1,8 @@
-//! The guide window's tab styles (addon/Polestar/UI/GuideFrameTabStyles.lua and addon/Polestar/UI/TabStyles,
+//! The guide window's tab styles (addon/HopHopQuest/UI/GuideFrameTabStyles.lua and addon/HopHopQuest/UI/TabStyles,
 //! guideWindow.tabStyle): each of
 //! underline, switcher, edge and strip draws its own tabs and hides the others, a change of style reaches the
 //! live window at once and back, six tabs is the limit in every style, and none has a × to hide the window (nor has
-//! "…" since #3073: `/polestar show` was the only way back from a window hidden from its own menu).
+//! "…" since #3073: `/hophopquest show` was the only way back from a window hidden from its own menu).
 //! Against the real Core + Theme + UI manifests and the fake Engine (tests/lua/stub_ui.lua).
 
 use forge_addontest::{emitted, Addon, RunAddon};
@@ -13,13 +13,13 @@ const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 const HELPERS: &str = r#"
 local P = GF.parts
 local nav = P.nav
-local W = Polestar.Widgets
+local W = HopHopQuest.Widgets
 local STYLES = { "underline", "switcher", "edge", "strip" }
 local THREE = { { uistub.elwynn, 3 }, { uistub.tailoring, 2 }, { uistub.stormwindRep, 2 } }
 local SIX = { { uistub.elwynn, 3 }, { uistub.tailoring, 2 }, { uistub.stormwindRep, 2 },
 	{ uistub.elwynn, 4 }, { uistub.tailoring, 3 }, { uistub.stormwindRep, 3 } }
 local function style(s)
-	Polestar.Set("guideWindow.tabStyle", s)
+	HopHopQuest.Set("guideWindow.tabStyle", s)
 	stub.advance(1)
 end
 local function shown(f) return f and f:IsShown() and true or false end
@@ -74,8 +74,8 @@ end
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
-		script: format!("uistub.install()\nstub.login()\nPolestar.UI.LoadOptions()\nlocal GF = Polestar.UI.GuideFrame\nlocal F = PolestarGuideFrame\n{HELPERS}\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		script: format!("uistub.install()\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal GF = HopHopQuest.UI.GuideFrame\nlocal F = HopHopQuestGuideFrame\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -86,7 +86,7 @@ fn each_style_draws_its_own_tabs_and_hides_the_others() {
 	let out = run(r#"
 		uistub.openTabs(THREE, 1)
 		stub.advance(1)
-		local out = { default = Polestar.Get("guideWindow.tabStyle") }
+		local out = { default = HopHopQuest.Get("guideWindow.tabStyle") }
 		for _, s in ipairs(STYLES) do style(s); out[s] = drawn() end
 		emit(out)"#);
 	assert_eq!(out["default"], "underline", "the strip above the step bar is the default");
@@ -110,16 +110,16 @@ fn each_style_draws_its_own_tabs_and_hides_the_others() {
 #[test]
 fn a_style_s_frames_are_made_the_first_time_it_is_drawn() {
 	let out = run(r#"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		-- A skin's guideLayout sees the edge row from the first layout it shows in.
 		local seen = {}
-		T.RegisterSkin("watcher", { name = "Watcher", addon = "Test_Watcher", base = "polestar",
+		T.RegisterSkin("watcher", { name = "Watcher", addon = "Test_Watcher", base = "hophopquest",
 			hooks = { guideLayout = function(parts) if parts.tabEdge and parts.tabEdge:IsShown() == false then seen[#seen + 1] = parts.tabEdge end end } })
 		uistub.openTabs(THREE, 1)
 		stub.advance(1)
 		local function made() return { P.tabSwitch ~= nil, P.tabEdge ~= nil, P.tabSide ~= nil } end
 		local out = { login = made(), guideParts = T.GuideParts().tabEdge == nil, close = P.windowClose == nil }
-		Polestar.Set("ui.skin", "watcher")
+		HopHopQuest.Set("ui.skin", "watcher")
 		stub.advance(1)
 		style("edge")
 		out.edge = made()
@@ -129,7 +129,7 @@ fn a_style_s_frames_are_made_the_first_time_it_is_drawn() {
 		local edge = P.tabEdge
 		style("underline")
 		out.back = { made(), shown(P.tabEdge), P.tabEdge == edge, shown(P.strip) }
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		emit(out)"#);
 	assert_eq!(out["login"], json!([false, false, false]), "on underline at login, no style's frames are made");
 	assert_eq!(out["guideParts"], true, "Theme.GuideParts() has no tabEdge before the style is used");
@@ -153,10 +153,10 @@ fn a_change_of_style_reaches_the_live_window_and_back() {
 		local after = { drawn(), math.floor(F:GetHeight() + 0.5), nav.Title:GetText() }
 		-- Tabs off: no style draws, whichever is picked.
 		style("edge")
-		Polestar.Set("guideWindow.tabs", false)
+		HopHopQuest.Set("guideWindow.tabs", false)
 		stub.advance(1)
 		local off = drawn()
-		Polestar.Set("guideWindow.tabs", true)
+		HopHopQuest.Set("guideWindow.tabs", true)
 		stub.advance(1)
 		emit({ before = before, after = after, seen = seen, off = off, on = drawn(), stripH = before[2] })"#);
 	assert_eq!(out["before"], out["after"], "back on underline, the window is as it was");
@@ -205,7 +205,7 @@ fn six_tabs_is_the_limit_in_every_style() {
 }
 
 // No style has a × to hide the window, and "…" has no Hide window in any style (#3073: a window hidden from its own
-// menu had no way back but `/polestar show`). "…" sits at the bar's right inset with no gap where a × was, the
+// menu had no way back but `/hophopquest show`). "…" sits at the bar's right inset with no gap where a × was, the
 // switcher stops short of it, and the switcher's own list keeps each tab's "Close tab".
 #[test]
 fn no_style_has_a_window_close_and_the_menu_sits_at_the_bar_s_right() {
@@ -223,7 +223,7 @@ fn no_style_has_a_window_close_and_the_menu_sits_at_the_bar_s_right() {
 			uistub.openTabs(list, 1)
 			stub.advance(1)
 			for _, w in ipairs({ 300, 420 }) do
-				Polestar.Set("ui.width", w)
+				HopHopQuest.Set("ui.width", w)
 				for _, s in ipairs(STYLES) do
 					style(s)
 					local hide = false
@@ -254,7 +254,7 @@ fn no_style_has_a_window_close_and_the_menu_sits_at_the_bar_s_right() {
 	}
 }
 
-// Switcher, edge and strip are part of Polestar (their own load-on-demand addon before 0.4.3, #3507): nothing
+// Switcher, edge and strip are part of HopHopQuest (their own load-on-demand addon before 0.4.3, #3507): nothing
 // to load, their builder is there at login, the first of them picked draws, and back on underline their frames
 // hide.
 #[test]
@@ -263,7 +263,7 @@ fn the_other_styles_are_there_at_login_and_draw_when_picked() {
 		local loads = 0
 		local load = C_AddOns.LoadAddOn
 		function C_AddOns.LoadAddOn(name, ...)
-			if name == "Polestar_TabStyles" then loads = loads + 1 end
+			if name == "HopHopQuest_TabStyles" then loads = loads + 1 end
 			return load(name, ...)
 		end
 		uistub.openTabs(THREE, 1)
@@ -297,7 +297,7 @@ fn a_copy_draws_the_other_styles() {
 		stub.advance(1)
 		local content = {}
 		for _, k in ipairs(GF.CONTENT) do
-			content[k] = function(...) local E = Polestar.Engine; if E[k] then return E[k](...) end end
+			content[k] = function(...) local E = HopHopQuest.Engine; if E[k] then return E[k](...) end end
 		end
 		local copy = GF.Copy(UIParent, content)
 		local before = copy.TabStyleBuild ~= nil
@@ -316,9 +316,9 @@ fn a_copy_draws_the_other_styles() {
 fn atlas_cards_stand_above_the_edge_tabs() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES), Addon::files("Polestar_Skins", &["Layouts/Atlas/Atlas.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &FILES), Addon::files("HopHopQuest_Skins", &["Layouts/Atlas/Atlas.lua"])],
 		script: format!(
-			"uistub.install()\nstub.login()\nPolestar.UI.LoadOptions()\nlocal GF = Polestar.UI.GuideFrame\nlocal F = PolestarGuideFrame\n{HELPERS}\n{}",
+			"uistub.install()\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal GF = HopHopQuest.UI.GuideFrame\nlocal F = HopHopQuestGuideFrame\n{HELPERS}\n{}",
 			r#"
 		local step = uistub.guides[uistub.elwynn].steps[3]
 		local plain = step.goals
@@ -326,7 +326,7 @@ fn atlas_cards_stand_above_the_edge_tabs() {
 		for i, g in ipairs(plain) do withOpt[i] = g end
 		withOpt[#withOpt + 1] = { t = "goto", verb = "Use", subject = "the Dark Iron Map", subjectKind = "place", optional = true, status = "active" }
 		step.goals = withOpt
-		Polestar.Theme.SetLayout("atlas")
+		HopHopQuest.Theme.SetLayout("atlas")
 		uistub.openTabs(THREE, 1)
 		stub.advance(1)
 		local function stack()
@@ -362,7 +362,7 @@ fn atlas_cards_stand_above_the_edge_tabs() {
 		s = stack()
 		local list = tabs()
 		out.edge = { cards = #cards(s), optional = s.opt ~= nil and s.opt:IsShown(), cardBottom = bottom(cards(s)), tabsTop = top(list),
-			stackBottom = rect(s)[3], windowTop = rect(F)[4], reach = { Polestar.Theme.GuideReach(F) }, hits = hits(cards(s), list) }
+			stackBottom = rect(s)[3], windowTop = rect(F)[4], reach = { HopHopQuest.Theme.GuideReach(F) }, hits = hits(cards(s), list) }
 		-- No card on the step: the tabs overlap nothing of the window's either.
 		step.goals = plain
 		uistub.openTabs(THREE, 1)
@@ -371,7 +371,7 @@ fn atlas_cards_stand_above_the_edge_tabs() {
 		for _, k in ipairs({ "nav", "strip", "tabSwitch" }) do if P[k] and P[k]:IsShown() then others[#others + 1] = P[k] end end
 		out.empty = { cards = #cards(stack()), hits = hits(tabs(), others), tabsBottom = bottom(tabs()), windowTop = rect(F)[4] }
 		style("underline")
-		out.back = { stackBottom = rect(stack())[3], windowTop = rect(F)[4], reach = { Polestar.Theme.GuideReach(F) } }
+		out.back = { stackBottom = rect(stack())[3], windowTop = rect(F)[4], reach = { HopHopQuest.Theme.GuideReach(F) } }
 		emit(out)"#
 		),
 		..Default::default()
@@ -429,16 +429,16 @@ fn transparent_takes_every_style_s_tab_ground_away() {
 			for _, b in ipairs(s.tabs) do if b:IsShown() then icon(out.strip, b) end end
 			icon(out.strip, s.Add)
 			-- The strip is in the window's own paint: bare and its opacity are what it was handed.
-			out.side = { ground = s.psBare and 0 or (s.psBgAlpha or Polestar.Theme.GroundAlpha()), edges = not s.psBare }
+			out.side = { ground = s.psBare and 0 or (s.psBgAlpha or HopHopQuest.Theme.GroundAlpha()), edges = not s.psBare }
 			return out
 		end
-		Polestar.Set("ui.bgOpacity", 0.8)
+		HopHopQuest.Set("ui.bgOpacity", 0.8)
 		stub.advance(1)
 		local standard = grounds()
-		Polestar.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.style", "transparent")
 		stub.advance(1)
 		local clear = grounds()
-		Polestar.Set("ui.style", "standard")
+		HopHopQuest.Set("ui.style", "standard")
 		stub.advance(1)
 		emit({ standard = standard, clear = clear, back = grounds() })"#);
 	let clear = &out["clear"];
@@ -478,8 +478,8 @@ fn transparent_keeps_the_bar_while_the_cursor_is_on_tabs_outside_the_window() {
 	let out = run(r#"
 		uistub.openTabs(THREE, 1)
 		stub.advance(1)
-		Polestar.Set("ui.style", "transparent")
-		Polestar.Set("ui.barShown", false)
+		HopHopQuest.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.barShown", false)
 		stub.advance(1)
 		local no = function() return false end
 		F.IsMouseOver = no
@@ -514,7 +514,7 @@ fn transparent_keeps_the_bar_while_the_cursor_is_on_tabs_outside_the_window() {
 		stub.advance(0.5)
 		out.edgeRest = { title = nav.Title:GetAlpha(), tabs = e:GetAlpha(), hovering = GF.IsHovering() }
 		away()
-		Polestar.Set("ui.style", "standard")
+		HopHopQuest.Set("ui.style", "standard")
 		emit(out)"#);
 	let on = json!({ "title": 1, "tabs": 1, "hovering": true });
 	let off = json!({ "title": 0, "tabs": 0, "hovering": false });

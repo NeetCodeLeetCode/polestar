@@ -1,8 +1,8 @@
-//! Polestar Client: finds World of Warcraft: Forever, installs the Polestar
+//! Polestar Client: finds World of Warcraft: Forever, installs the HopHopQuest
 //! Recorder, and with the player's consent uploads what it records to the
 //! recording server (docs/RECORDING.md is the contract). It also installs and
 //! updates community guide packs from polestar.guide, and opens the site's
-//! `polestar://install?pack=<id>` links.
+//! `hophopquest://install?pack=<id>` links.
 
 mod addons;
 mod clientinfo;
@@ -61,11 +61,11 @@ impl<R: Runtime> Plugin<R> for SingleInstance<R> {
 	}
 }
 
-/// Hands the `polestar://` links among a start's arguments to the engine (Linux and Windows
+/// Hands the `hophopquest://` links among a start's arguments to the engine (Linux and Windows
 /// start the client with the link; a second start forwards its arguments to the running one).
 fn open_links(app: &AppHandle, args: &[String]) {
 	let Some(engine) = app.try_state::<Arc<Engine>>() else { return };
-	for link in args.iter().skip(1).filter(|a| a.starts_with("polestar:")) {
+	for link in args.iter().skip(1).filter(|a| a.starts_with("hophopquest:")) {
 		engine.open_link(link);
 	}
 }
@@ -97,8 +97,8 @@ fn links(app: &AppHandle) {
 	#[cfg(windows)]
 	{
 		use tauri_plugin_deep_link::DeepLinkExt;
-		if let Err(e) = app.deep_link().register("polestar") {
-			eprintln!("Could not register polestar:// links: {e}");
+		if let Err(e) = app.deep_link().register("hophopquest") {
+			eprintln!("Could not register hophopquest:// links: {e}");
 		}
 	}
 }

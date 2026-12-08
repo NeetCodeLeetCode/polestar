@@ -1,7 +1,7 @@
 'use strict';
 // The border sweep's goals (rust/crates/forge-addontest/tests/addontest/nav-e2e.rs border_sweep, #1543, #2048):
 //   node tools/lib/nav/eval/border-goals.js <repo> <out.json> [dist=250]
-// every located goal of a leveling guide (Polestar_Guides*/Guides.lua, both factions; one per faction within 20 yd),
+// every located goal of a leveling guide (HopHopQuest_Guides*/Guides.lua, both factions; one per faction within 20 yd),
 // with its guide's faction and minLevel and the 8 points dist yd round it: the test takes the first in another zone
 // on the walking maps' ground as the start.
 const fs = require('node:fs');
@@ -17,7 +17,7 @@ const starts = [];
 const seen = new Set();
 for (const d of fs.readdirSync(path.join(tree, 'addon')).sort()) {
 	const f = path.join(tree, 'addon', d, 'Guides.lua');
-	if (!d.startsWith('Polestar_Guides') || !fs.existsSync(f)) continue;
+	if (!d.startsWith('HopHopQuest_Guides') || !fs.existsSync(f)) continue;
 	for (const block of fs.readFileSync(f, 'utf8').split('\n-- Source: ').slice(1)) {
 		if (!/category = "Leveling"/.test(block)) continue;
 		const id = block.slice(0, block.indexOf('\n'));

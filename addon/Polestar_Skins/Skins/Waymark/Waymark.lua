@@ -1,5 +1,5 @@
--- Waymark: the land you're levelling in, through Polestar's Skin API
--- (docs/skins in the Polestar repository). Every window is a dark chart:
+-- Waymark: the land you're levelling in, through HopHopQuest's Skin API
+-- (docs/skins in the HopHopQuest repository). Every window is a dark chart:
 -- the skin's own map paper with a faint graticule, ruled in brass, a
 -- compass rose in its corner, the step bar underlined by a dashed route,
 -- the arrow a compass needle and the map marks brass-ringed discs. The
@@ -8,24 +8,24 @@
 -- continent the character stands on, desaturated, tinted toward the
 -- continent's colour and faded into the ground; the accent, the band's
 -- light, the arrow's glow and the map pins' rims take that colour too:
--- Eastern Kingdoms moss, Kalimdor ochre. Polestar crossfades it when the
+-- Eastern Kingdoms moss, Kalimdor ochre. HopHopQuest crossfades it when the
 -- continent changes (at once with Reduce motion). No art ships: the
 -- pictures are the game's own files, named here, never copied.
 --
 -- What this skin shows:
 --   * `resolve(ctx)`: tokens chosen from where the character is, asked
---     again by Polestar whenever that changes;
+--     again by HopHopQuest whenever that changes;
 --   * `kit.gameArt` and `kit.crossfade`: a client picture behind a frame,
 --     cropped to cover it, desaturated, tinted, faded, swapped with a fade;
 --   * the `pinRing` and `glow` tokens for the step pins' rims and the
 --     arrow's glow;
 --   * a tiled texture of the skin's own, `media.dart` / `dartEdge` /
 --     `medallion`, and the `guideTitle` hook drawing over a part (the rule).
--- Nothing here touches Polestar's own files.
+-- Nothing here touches HopHopQuest's own files.
 
-local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/Waymark/ (#3507)
+local ADDON = "HopHopQuest" -- one of HopHopQuest's own skins: HopHopQuest_Skins/Skins/Waymark/ (#3507)
 
-local Theme = Polestar and Polestar.Theme
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
 
 -- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
@@ -44,7 +44,7 @@ end
 -- The continents: by name (ctx.continentName) or uiMapID (ctx.continent),
 -- each with its colour and its loading screens, Forever's own first, the
 -- older one where the client has no Forever picture. Anywhere else (an
--- instance, a map with no continent): Polestar gold and no picture.
+-- instance, a map with no continent): HopHopQuest gold and no picture.
 ---------------------------------------------------------------------------
 
 local SCREENS = "Interface\\Glues\\LoadingScreens\\"
@@ -111,7 +111,7 @@ end
 -- The picture: behind the head of a window (over the band's sky and its
 -- stars, Theme.Band's BACKGROUND -5 and -4, under everything else) and down
 -- the settings' sidebar, tinted a little toward the region and faded into
--- the ground below it. Held under Polestar's art ceiling (alpha 0.35), so
+-- the ground below it. Held under HopHopQuest's art ceiling (alpha 0.35), so
 -- the text over it keeps its contrast.
 ---------------------------------------------------------------------------
 
@@ -144,7 +144,7 @@ end
 -- (Media/dash). All the skin's own art.
 ---------------------------------------------------------------------------
 
-local MEDIA = "Interface\\AddOns\\Polestar_Skins\\Skins\\Waymark\\Media\\"
+local MEDIA = "Interface\\AddOns\\HopHopQuest_Skins\\Skins\\Waymark\\Media\\"
 
 local function chart(frame, kit, roseSize)
 	local own = kit.store(frame)
@@ -313,8 +313,8 @@ local HOOKS = {
 		route:SetHeight(2)
 		local r, g, b = rgb(current.accent)
 		route:SetVertexColor(r, g, b, 0.75)
-		-- Where Polestar shows the rule, the route stands in for it (the part
-		-- comes back in Polestar's state for the next skin).
+		-- Where HopHopQuest shows the rule, the route stands in for it (the part
+		-- comes back in HopHopQuest's state for the next skin).
 		route:SetShown(rule:IsShown())
 		rule:Hide()
 	end,
@@ -334,15 +334,15 @@ check("skin waymark", Theme.RegisterSkin("waymark", {
 	api = 2,
 	name = "Waymark",
 	addon = ADDON,
-	author = "Polestar",
+	author = "HopHopQuest",
 	desc = "The land you're levelling in: a dark chart with a compass rose and a dashed route, the continent's loading screen behind the header, its colour on the accent, a compass-needle arrow.",
-	base = "polestar",
+	base = "hophopquest",
 	tokens = TOKENS,
 	-- The arrow as a compass needle, the map marks in brass-ringed chart
 	-- discs: the skin's own art on the skins' dart style.
 	arrow = "halo",
 	media = { dart = MEDIA .. "needle", dartEdge = MEDIA .. "needle-edge", medallion = MEDIA .. "medallion" },
-	mapIcons = "polestar",
+	mapIcons = "hophopquest",
 	paint = PAINT,
 	hooks = HOOKS,
 	preset = PRESET,

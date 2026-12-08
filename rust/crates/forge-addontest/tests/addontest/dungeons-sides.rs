@@ -1,11 +1,11 @@
-//! Every dungeon's and raid's "Pick up the quests" and "Hand in the quests" guides (addon/Polestar/Dungeons/
+//! Every dungeon's and raid's "Pick up the quests" and "Hand in the quests" guides (addon/HopHopQuest/Dungeons/
 //! Pickup.lua, Handin.lua) built on a real Codex for characters of both factions: no step may send a character
 //! to a quest or an NPC of the other faction (#1026: Blackfathom Deeps sent Horde characters to Darnassus for
 //! the Alliance's In Search of Thaelrid). The page's Horde / Alliance / All switch only changes the view; the
 //! character's own faction decides.
 //!
-//! The Codex: $POLESTAR_CODEX_DIR (a Polestar_Codex folder), else addon/Polestar_Codex (local: `forge data
-//! codex`); the quest database: $POLESTAR_QUESTDB_DIR, else addon/Polestar_QuestDB when built. The release
+//! The Codex: $HOPHOPQUEST_CODEX_DIR (a HopHopQuest_Codex folder), else addon/HopHopQuest_Codex (local: `forge data
+//! codex`); the quest database: $HOPHOPQUEST_QUESTDB_DIR, else addon/HopHopQuest_QuestDB when built. The release
 //! case is the Codex and quest database it ships (0.3.4: the 0.3.2 Codex and a quest database built from
 //! data/forever with forever-db's corrections). A quest's side is the corrections' race mask (the facts we
 //! settled), else the Codex's, else the quest database's; an NPC's is the Codex's. Skips when the Codex or
@@ -17,11 +17,11 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 fn codex_dir() -> PathBuf {
-	std::env::var_os("POLESTAR_CODEX_DIR").map_or_else(|| addons_dir().join("Polestar_Codex"), PathBuf::from)
+	std::env::var_os("HOPHOPQUEST_CODEX_DIR").map_or_else(|| addons_dir().join("HopHopQuest_Codex"), PathBuf::from)
 }
 
 fn questdb_dir() -> PathBuf {
-	std::env::var_os("POLESTAR_QUESTDB_DIR").map_or_else(|| addons_dir().join("Polestar_QuestDB"), PathBuf::from)
+	std::env::var_os("HOPHOPQUEST_QUESTDB_DIR").map_or_else(|| addons_dir().join("HopHopQuest_QuestDB"), PathBuf::from)
 }
 
 fn frames() -> PathBuf {
@@ -41,7 +41,7 @@ fn packs_lua() -> String {
 		"do
   local __files, __load = {}, C_AddOns.LoadAddOn
   function C_AddOns.LoadAddOn(name)
-    if name ~= \"Polestar_Codex\" then return __load(name) end
+    if name ~= \"HopHopQuest_Codex\" then return __load(name) end
     if not stub.addonsLoaded[name] then
       for _, f in ipairs(__files) do dofile(f) end
       stub.addonsLoaded[name] = true
@@ -50,8 +50,8 @@ fn packs_lua() -> String {
   end
 end
 stub.quests.dbFiles = {}",
-		toc_list(&codex_dir(), "Polestar_Codex.toc"),
-		toc_list(&questdb_dir(), "Polestar_QuestDB.toc"),
+		toc_list(&codex_dir(), "HopHopQuest_Codex.toc"),
+		toc_list(&questdb_dir(), "HopHopQuest_QuestDB.toc"),
 	)
 }
 
@@ -92,7 +92,7 @@ fn corrected_sides() -> Value {
 
 const SWEEP: &str = r#"
 stub.login()
-local D, C, Q = Polestar.Dungeons, Polestar.Codex, Polestar.QuestDB
+local D, C, Q = HopHopQuest.Dungeons, HopHopQuest.Codex, HopHopQuest.QuestDB
 if Q and Q.Load then Q.Load() end
 local mine = @MINE@
 local corrected = {}
@@ -158,9 +158,9 @@ const ALLIANCE: [Character; 4] =
 	[("Human", "PALADIN", "Alliance", 1453, 60, 70), ("Dwarf", "HUNTER", "Alliance", 1455, 30, 60), ("NightElf", "DRUID", "Alliance", 1457, 40, 50), ("Gnome", "MAGE", "Alliance", 1453, 60, 70)];
 
 fn skip() -> bool {
-	let s = !codex_dir().join("Polestar_Codex.toc").exists() || !frames().exists();
+	let s = !codex_dir().join("HopHopQuest_Codex.toc").exists() || !frames().exists();
 	if s {
-		eprintln!("skipped: no Codex pack at {} (forge data codex, or POLESTAR_CODEX_DIR) or no data/forever/map-frames.json", codex_dir().display());
+		eprintln!("skipped: no Codex pack at {} (forge data codex, or HOPHOPQUEST_CODEX_DIR) or no data/forever/map-frames.json", codex_dir().display());
 	}
 	s
 }
@@ -180,7 +180,7 @@ fn sweep(chars: &[Character]) {
 		let out = emitted(&RunAddon {
 			stubs: vec!["stub_world.lua", "stub_quests.lua"],
 			before,
-			addons: vec![Addon::name("Polestar")],
+			addons: vec![Addon::name("HopHopQuest")],
 			login: false,
 			script: SWEEP.replace("@MINE@", &lua_value(&json!(if *faction == "Alliance" { "A" } else { "H" }))).replace("@CORRECTED@", &lua_value(&corrected)),
 			..Default::default()
@@ -213,7 +213,7 @@ fn alliance_characters_dungeon_pick_up_and_hand_in_guides_hold_no_horde_quest_or
 
 const RAGEFIRE: &str = r#"
 stub.login()
-local D, Q = Polestar.Dungeons, Polestar.QuestDB
+local D, Q = HopHopQuest.Dungeons, HopHopQuest.QuestDB
 if Q and Q.Load then Q.Load() end
 local plan = D.PickupPlan("ragefire-chasm")
 local take, waiting = {}, {}
@@ -232,7 +232,7 @@ fn ragefire(race: &str, cls: &str, faction: &str, level: i32) -> Value {
 		packs_lua(),
 		maps_lua()
 	);
-	emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_quests.lua"], before, addons: vec![Addon::name("Polestar")], login: false, script: RAGEFIRE.into(), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_quests.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: false, script: RAGEFIRE.into(), ..Default::default() }).remove(0)
 }
 
 // Fitz, 2026-11-08 (a level 13 Horde character was offered "the 5 quests here you can take" in Ragefire Chasm,
@@ -261,7 +261,7 @@ fn ragefire_chasm_pick_up_at_13_15_and_16_for_both_factions_takes_the_five_horde
 
 const COPIES: &str = r#"
 stub.login()
-local D, C, Q = Polestar.Dungeons, Polestar.Codex, Polestar.QuestDB
+local D, C, Q = HopHopQuest.Dungeons, HopHopQuest.Codex, HopHopQuest.QuestDB
 if Q and Q.Load then Q.Load() end
 local BIT = { WARRIOR = 1, PALADIN = 2, HUNTER = 4, ROGUE = 8, PRIEST = 16, SHAMAN = 64, MAGE = 128, WARLOCK = 256, DRUID = 1024 }
 local mine = BIT[stub.world.class]
@@ -317,7 +317,7 @@ const EVERY_CLASS: [Character; 18] = [
 // #4169 (Swiftfyre, Skyborne Hunter 58, 0.4.3): the Blackrock Spire pick-up guide's first step at Deliana held
 // eight accepts of Just Compensation, one per class's Forever copy, none of them offered; the Engine never skips
 // an accept the giver doesn't list when the data gives no reason, so the step waited. On a real Codex
-// ($POLESTAR_CODEX_DIR), every dungeon's pick-up guide for each class of each side at 58 and 60: no step holds
+// ($HOPHOPQUEST_CODEX_DIR), every dungeon's pick-up guide for each class of each side at 58 and 60: no step holds
 // two accepts of one title at one giver, and none an accept of a quest locked to other classes. Fails on 0.4.3's
 // Codex (Forever's Dungeon Set 2 copies have no class and no prerequisite).
 #[test]
@@ -333,7 +333,7 @@ fn every_class_at_58_and_60_sees_each_dungeon_pick_up_quest_once_and_only_its_ow
 				packs_lua(),
 				maps_lua()
 			);
-			let out = emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_quests.lua"], before, addons: vec![Addon::name("Polestar")], login: false, script: COPIES.into(), ..Default::default() })
+			let out = emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_quests.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: false, script: COPIES.into(), ..Default::default() })
 				.remove(0);
 			assert!(out["pickups"].as_i64().unwrap_or(0) > 0, "{race} {cls} {level}: no pick-up guide built at all");
 			for b in out["bad"].as_array().into_iter().flatten() {
@@ -346,7 +346,7 @@ fn every_class_at_58_and_60_sees_each_dungeon_pick_up_quest_once_and_only_its_ow
 
 const OUTSIDE: &str = r#"
 stub.login()
-local D, C, Q = Polestar.Dungeons, Polestar.Codex, Polestar.QuestDB
+local D, C, Q = HopHopQuest.Dungeons, HopHopQuest.Codex, HopHopQuest.QuestDB
 if Q and Q.Load then Q.Load() end
 local rows, bad = {}, {}
 for _, d in ipairs(D.List()) do
@@ -388,7 +388,7 @@ fn the_work_out_in_the_world_before_each_dungeon_s_way_in_is_placed_outside_ever
 			packs_lua(),
 			maps_lua()
 		);
-		let out = emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_quests.lua"], before, addons: vec![Addon::name("Polestar")], login: false, script: OUTSIDE.into(), ..Default::default() })
+		let out = emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_quests.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: false, script: OUTSIDE.into(), ..Default::default() })
 			.remove(0);
 		for r in out["rows"].as_array().into_iter().flatten() {
 			eprintln!("{faction}\t{}", r.as_str().unwrap_or(""));

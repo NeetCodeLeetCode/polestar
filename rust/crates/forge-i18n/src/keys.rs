@@ -55,7 +55,7 @@ impl Keys {
 }
 
 /// Keys in one Lua source: (key, line) for L["text"], LC("ctx", "text") and tr("text") / Core.tr("text") (the
-/// skins' layouts look Polestar's texts up through Core.tr, Polestar_Skins/Layouts/Atlas/Atlas.lua).
+/// skins' layouts look HopHopQuest's texts up through Core.tr, HopHopQuest_Skins/Layouts/Atlas/Atlas.lua).
 pub fn keys_in_source(src: &str, file: &str) -> Result<Vec<(String, usize)>, String> {
 	let t = tokenize(src, file)?;
 	let at = |i: usize| t.get(i);
@@ -96,7 +96,7 @@ pub const DATA_KEYS: &[(&str, &[&str])] = &[
 	("Core/Engine.lua", &["Riding"]),
 	// ns.stage (Core/Init.lua), the chip beside the version (Theme/Widgets.lua).
 	("Core/Init.lua", &["Beta"]),
-	// Forever Leveling BiS's specs that Polestar folds into its own (Gear/FLB.lua SPEC_OF), shown through
+	// Forever Leveling BiS's specs that HopHopQuest folds into its own (Gear/FLB.lua SPEC_OF), shown through
 	// L[label] in "Scored by Forever Leveling BiS (%s)".
 	("Gear/FLB.lua", &["Bear", "Survival (melee)"]),
 ];
@@ -157,13 +157,13 @@ fn lua_files(dir: &Path, skip: &Path, out: &mut Vec<PathBuf>) -> Result<(), Stri
 }
 
 /// The load-on-demand folders whose interface strings are an addon's own: they share its locale files
-/// (addon/Polestar_<locale>/Interface.lua for Polestar), grouped by their paths inside their own folder.
-/// Polestar_Options is Polestar's settings window, loaded on first open; Polestar_Arcade
-/// the games to play on a flight, loaded on the first Play (Freedoom Arcade has no strings of Polestar's; the other
-/// games use Polestar's). Polestar_FreeMode holds the quest-log modes, Free mode and the finished-quest guide's
-/// planner, loaded when one of them opens. Polestar_Skins holds the looks and their layouts (Atlas), which show
-/// Polestar's texts through Core.tr.
-pub const PARTS: &[(&str, &[&str])] = &[("Polestar", &["Polestar_Options", "Polestar_Arcade", "Polestar_FreeMode", "Polestar_Skins"])];
+/// (addon/HopHopQuest_<locale>/Interface.lua for HopHopQuest), grouped by their paths inside their own folder.
+/// HopHopQuest_Options is HopHopQuest's settings window, loaded on first open; HopHopQuest_Arcade
+/// the games to play on a flight, loaded on the first Play (Freedoom Arcade has no strings of HopHopQuest's; the other
+/// games use HopHopQuest's). HopHopQuest_FreeMode holds the quest-log modes, Free mode and the finished-quest guide's
+/// planner, loaded when one of them opens. HopHopQuest_Skins holds the looks and their layouts (Atlas), which show
+/// HopHopQuest's texts through Core.tr.
+pub const PARTS: &[(&str, &[&str])] = &[("HopHopQuest", &["HopHopQuest_Options", "HopHopQuest_Arcade", "HopHopQuest_FreeMode", "HopHopQuest_Skins"])];
 
 /// The keys of the .lua files under `dir` (its `Locales` folder skipped) into `keys`, each use under its
 /// path inside `dir`, in the order the folder loads them (TOC, XML manifests; a folder without a TOC, a

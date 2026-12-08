@@ -1,4 +1,4 @@
-//! The colours of the route (addon/Polestar/Core/Course/Colour.lua, Course.Look; switches fork.onTheWayToast and
+//! The colours of the route (addon/HopHopQuest/Core/Course/Colour.lua, Course.Look; switches fork.onTheWayToast and
 //! fork.onTheWayList). The user's rule of 2026-12-03: blue is the main route, the guide's goal. Pink always means On the
 //! way work, "while you are here, knock these out as you go": its map areas, its marks, the On the way block and its row
 //! stripe, whether or not the arrow is on the line. Only the dotted line follows the arrow: pink while the arrow is on an
@@ -27,7 +27,7 @@ w.onQuest(60, { { text = "Large Candle: 1/3", type = "item", required = 3, fulfi
 
 // 1 (live) kill 8 wolves in two spawn areas · 2 kill 10 vermin (8 done) · 3 collect 3 candles (1 done) in two spawn areas.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/colours", pack = "test", title = "Colours", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60,
@@ -42,10 +42,10 @@ Polestar.RegisterGuide({
 
 const HELPERS: &str = r#"
 local w = stub.world
-local E, N, Pins, C = Polestar.Engine, Polestar.Nav, Polestar.Pins, Polestar.Course
-local H = Polestar.UI.GuideFrame.parts.here
+local E, N, Pins, C = HopHopQuest.Engine, HopHopQuest.Nav, HopHopQuest.Pins, HopHopQuest.Course
+local H = HopHopQuest.UI.GuideFrame.parts.here
 local function same(a, b) return math.abs(a[1] - b[1]) < 0.02 and math.abs(a[2] - b[2]) < 0.02 and math.abs(a[3] - b[3]) < 0.02 end
-local pink, blue = { Polestar.Theme.Color("detour") }, { N.RGB("arrow") }
+local pink, blue = { HopHopQuest.Theme.Color("detour") }, { N.RGB("arrow") }
 -- What colour the areas (the pins that are areaOnly) of a layer wear: "pink", "blue", "other", or false for none.
 function areas(layer)
 	local out
@@ -70,28 +70,28 @@ function look() return { areas = areas("nav.areas"), goalAreas = areas("nav.goal
 -- The routing report's colour lines (UI/RoutingReportColours.lua): the "Colours" head, the surfaces under it, then the rows.
 function report()
 	local out, on = {}, false
-	for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do
+	for _, l in ipairs(HopHopQuest.UI.RoutingReport.Lines()) do
 		if l:find("^Colours") or l:find("^On the way rows") then on = true elseif not l:find("^  %S") or l:find("^  %d") then on = false end
 		if on then out[#out + 1] = l end
 	end
 	return out
 end
 function listRow(q) for i, v in ipairs(E.GetWhileHereList()) do if v.quest == q then return i end end end
-function walkIsPink() return same({ Polestar.RouteLines.WalkColor() }, pink) end
+function walkIsPink() return same({ HopHopQuest.RouteLines.WalkColor() }, pink) end
 "#;
 
 fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/colours" }"#.into())],
-		script: [TEST_PACK, TEST_SOURCE, GUIDE, r#"Polestar.Set("behavior.whileHereRadius", 400)"#, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, HELPERS, script].join("\n"),
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/colours" }"#.into())],
+		script: [TEST_PACK, TEST_SOURCE, GUIDE, r#"HopHopQuest.Set("behavior.whileHereRadius", 400)"#, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, HELPERS, script].join("\n"),
 		..Default::default()
 	})
 }
 
-const AIM_OFF: &str = r#"Polestar.Set("behavior.whileHereAim", false); stub.advance(1.1)"#;
+const AIM_OFF: &str = r#"HopHopQuest.Set("behavior.whileHereAim", false); stub.advance(1.1)"#;
 
 // The report of 2026-12-03: an On the way row's area drawn like the main route. Pink for On the way work, before the arrow
 // is on it, while the arrow is on it and after; blue for the guide's goal; the dotted line pink only while the arrow is on
@@ -126,7 +126,7 @@ fn an_on_the_way_area_is_pink_whether_or_not_the_arrow_is_on_it_and_the_guides_g
 #[test]
 fn a_line_the_arrow_takes_by_itself_keeps_the_pink() {
 	let out = run(r#"
-		Polestar.Set("behavior.whileHereAim", true); stub.advance(1.5)
+		HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(1.5)
 		emit({ look = look(), walk = walkIsPink() })"#);
 	assert_eq!(out[0]["look"]["owner"], "took", "{out:?}");
 	assert_eq!(out[0]["look"]["areas"], "pink", "{out:?}");
@@ -138,7 +138,7 @@ fn a_line_the_arrow_takes_by_itself_keeps_the_pink() {
 fn with_the_switches_off_the_on_the_way_areas_keep_the_older_accent() {
 	let out = run(&format!(
 		r#"
-		Polestar.Set("fork.onTheWayToast", false); Polestar.Set("fork.onTheWayList", false)
+		HopHopQuest.Set("fork.onTheWayToast", false); HopHopQuest.Set("fork.onTheWayList", false)
 		{AIM_OFF}
 		emit(look())"#
 	));
@@ -156,8 +156,8 @@ fn the_on_the_way_block_wears_the_pink_and_gives_it_back_with_the_list_off() {
 		emit({{ bar = same({{ d.bar:GetVertexColor() }}, pink), rule = same({{ d.rule:GetVertexColor() }}, pink),
 			edge = same({{ H.Edge:GetVertexColor() }}, pink), label = same({{ H.Label:GetTextColor() }}, pink),
 			wash = same({{ d.wash:GetVertexColor() }}, pink) and d.wash:IsShown() }})
-		Polestar.Set("fork.onTheWayList", false); stub.advance(1.1); Polestar.UI.WayFx.Fill(H)
-		local accent = {{ Polestar.Nav.RGB("accent") }}
+		HopHopQuest.Set("fork.onTheWayList", false); stub.advance(1.1); HopHopQuest.UI.WayFx.Fill(H)
+		local accent = {{ HopHopQuest.Nav.RGB("accent") }}
 		emit({{ bar = d.bar:IsShown(), wash = d.wash:IsShown(), edge = same({{ H.Edge:GetVertexColor() }}, pink), label = same({{ H.Label:GetTextColor() }}, pink),
 			labelAccent = same({{ H.Label:GetTextColor() }}, accent) }})"#
 	));
@@ -177,7 +177,7 @@ fn the_report_says_each_surface_s_colour_and_why_and_why_the_arrow_did_not_take_
 		E.AimWhileHere(listRow(60)); stub.advance(1.2)
 		emit(report())
 		E.AimGoal(1, 1); stub.advance(1.2)
-		Polestar.Set("behavior.whileHereAim", true); stub.advance(1.5)
+		HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(1.5)
 		emit(report())"#
 	));
 	let text = |i: usize| out[i].as_array().unwrap().iter().map(|l| l.as_str().unwrap()).collect::<Vec<_>>().join("\n");
@@ -203,10 +203,10 @@ fn the_report_names_the_route_colour_the_player_set_for_the_dotted_line() {
 	let out = run(&format!(
 		r#"
 		{AIM_OFF}
-		Polestar.Set("nav.dotColor", "white"); stub.advance(0.6)
-		emit({{ lines = report(), white = same({{ Polestar.RouteLines.WalkColor() }}, {{ 1, 1, 1 }}) }})
+		HopHopQuest.Set("nav.dotColor", "white"); stub.advance(0.6)
+		emit({{ lines = report(), white = same({{ HopHopQuest.RouteLines.WalkColor() }}, {{ 1, 1, 1 }}) }})
 		E.AimWhileHere(listRow(60)); stub.advance(1.2)
-		emit({{ lines = report(), white = same({{ Polestar.RouteLines.WalkColor() }}, {{ 1, 1, 1 }}) }})"#
+		emit({{ lines = report(), white = same({{ HopHopQuest.RouteLines.WalkColor() }}, {{ 1, 1, 1 }}) }})"#
 	));
 	for i in 0..2 {
 		let text = out[i]["lines"].as_array().unwrap().iter().map(|l| l.as_str().unwrap()).collect::<Vec<_>>().join("\n");
@@ -224,12 +224,12 @@ fn the_block_s_header_keeps_the_pink_when_a_layout_rewrites_the_label() {
 	let out = run(&format!(
 		r#"
 		{AIM_OFF}
-		local muted = {{ Polestar.Theme.Color("textMuted") }}
+		local muted = {{ HopHopQuest.Theme.Color("textMuted") }}
 		H.Label:SetText("ON THE WAY  \194\183  \226\134\146 WITCHWING TALON"); H.Label:SetTextColor(muted[1], muted[2], muted[3], 1)
-		Polestar.UI.WayFx.Fill(H)
+		HopHopQuest.UI.WayFx.Fill(H)
 		emit({{ label = same({{ H.Label:GetTextColor() }}, pink), report = report() }})
 		H.Label:SetTextColor(muted[1], muted[2], muted[3], 1)
-		Polestar.UI.WayFx.PaintLabel(H)
+		HopHopQuest.UI.WayFx.PaintLabel(H)
 		emit(same({{ H.Label:GetTextColor() }}, pink))"#
 	));
 	assert_eq!(out[0]["label"], true, "the header is pink after the block paints: {out:?}");

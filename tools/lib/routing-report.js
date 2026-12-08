@@ -1,6 +1,6 @@
 'use strict';
-// Reads a pasted routing report (the text that /polestar routing or the guide menu's "Copy routing report" gives,
-// written by addon/Polestar/UI/RoutingReport*.lua) into plain data. Tools that score or replay a report use this
+// Reads a pasted routing report (the text that /hophopquest routing or the guide menu's "Copy routing report" gives,
+// written by addon/HopHopQuest/UI/RoutingReport*.lua) into plain data. Tools that score or replay a report use this
 // one reader, so none of them parses the text again.
 //
 //   const { parseReport } = require('./lib/routing-report');
@@ -32,7 +32,7 @@ function agoSeconds(text) {
 // Cuts the report out of a pasted message: from the title line to the end of the Log block. Words around it are dropped.
 function reportLines(text) {
 	const all = String(text).replace(/\r/g, '').split('\n');
-	let first = all.findIndex((l) => /^\s*(?:Polestar|HopHopQuest) routing report\s*$/.test(l));
+	let first = all.findIndex((l) => /^\s*(?:HopHopQuest|HopHopQuest) routing report\s*$/.test(l));
 	if (first < 0) first = 0;
 	const out = [];
 	let inLog = false;
@@ -298,7 +298,7 @@ function parseReport(text) {
 	const standing = get('Course standing: ');
 	const guideCheck = get('Next stop guide check: ');
 	const look = get('Next stop latest look: ');
-	const version = /^(?:Polestar|HopHopQuest) (\S+(?: \w+)?) · client (\S+(?: \(\d+\))?) · (\S+)$/.exec(lines.find((l) => /^(?:Polestar|HopHopQuest) \S+.* · client /.test(l)) || '');
+	const version = /^(?:HopHopQuest|HopHopQuest) (\S+(?: \w+)?) · client (\S+(?: \(\d+\))?) · (\S+)$/.exec(lines.find((l) => /^(?:HopHopQuest|HopHopQuest) \S+.* · client /.test(l)) || '');
 	const guideLine = /^(.*) \(([\w/.-]+)\)(?: · pack (.*))?$/.exec(get('Guide: ') || '');
 	const where = /^(.*?) · map (\d+) @([\d.]+),([\d.]+)/.exec(get('Where: ') || '');
 

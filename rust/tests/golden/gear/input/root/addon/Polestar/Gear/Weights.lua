@@ -1,5 +1,5 @@
 -- Leveling stat weights per class and talent spec, and what each class can
--- wear. Authored for Polestar from Classic Era's stat formulas; World of
+-- wear. Authored for HopHopQuest from Classic Era's stat formulas; World of
 -- Warcraft: Forever may have retuned some of them (verify in game and adjust
 -- here, nowhere else).
 --

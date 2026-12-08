@@ -4,7 +4,7 @@ Route advice is a card that speaks up when the quest log and the guide drift apa
 The setting is `behavior.routeAdvice` (off by default; Autopilot keeps it off).
 It only advises. It never abandons, takes or leaves a quest by itself.
 
-The judge is `ns.RouteAdvice` (`addon/Polestar/Core/RouteAdvice.lua`): plain numbers, no game calls.
+The judge is `ns.RouteAdvice` (`addon/HopHopQuest/Core/RouteAdvice.lua`): plain numbers, no game calls.
 The card is `UI/RouteAdviceCard.lua`. It gathers the entries, asks the judge and shows one card.
 
 ## What it reads
@@ -42,7 +42,7 @@ The quests told and the times of the cards in the last hour are saved too (`Char
 ## Pacing
 
 - A look happens on a level up, a new zone, Recalibrate, a log of 36 quests and once after login. There is no timer.
-- One card at a time, 10 minutes apart, 2 an hour. Never in combat or while Polestar is hidden.
+- One card at a time, 10 minutes apart, 2 an hour. Never in combat or while HopHopQuest is hidden.
 - A quest gets one card for each level, whatever the verdict. Closing the card is not an answer.
 
 ## Not built yet

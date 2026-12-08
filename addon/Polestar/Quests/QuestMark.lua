@@ -25,7 +25,7 @@ local Q = ns.QuestDB
 
 ns.RegisterDefaults("qol", { markIcon = "auto", markColour = "quest", markFrame = true, markGlow = true, markPulse = true })
 
-local MEDIA = "Interface\\AddOns\\Polestar\\Media\\"
+local MEDIA = "Interface\\AddOns\\HopHopQuest\\Media\\"
 local SHAPES = {
 	sword = MEDIA .. "UI\\icon-kill",
 	bag = MEDIA .. "UI\\icon-collect",

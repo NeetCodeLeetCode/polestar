@@ -4,7 +4,7 @@
 -- Characters page says so. Characters saved earlier are still listed until you forget them.
 -- Part of the settings' addon: nothing of it is in memory before the settings open.
 
-local ns = Polestar
+local ns = HopHopQuest
 local L = ns.L
 
 if not (ns.Alts and ns.RegisterOptions) then return end

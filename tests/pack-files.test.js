@@ -29,10 +29,10 @@ step Deputy Willem
 
 // A pack folder with one guide, and a secret file outside it.
 function pack() {
-	const dir = tmpdir('polestar-packfiles-');
+	const dir = tmpdir('hophopquest-packfiles-');
 	fs.writeFileSync(path.join(dir, 'pack.json'), JSON.stringify(MANIFEST));
 	fs.writeFileSync(path.join(dir, 'a.guide'), GUIDE);
-	const outside = tmpdir('polestar-outside-');
+	const outside = tmpdir('hophopquest-outside-');
 	fs.writeFileSync(path.join(outside, 'hosts.yml'), SECRET);
 	return { dir, secret: path.join(outside, 'hosts.yml'), outside };
 }
@@ -75,7 +75,7 @@ test('a LICENSE, retired.json or legs.json linked out of the pack folder is an e
 
 test('a pack.json that is a link is refused, and one that is no JSON is reported without its contents', () => {
 	const { dir, secret } = pack();
-	const linked = tmpdir('polestar-linked-');
+	const linked = tmpdir('hophopquest-linked-');
 	fs.symlinkSync(path.join(dir, 'pack.json'), path.join(linked, 'pack.json'));
 	const refused = readManifest(linked);
 	assert.equal(refused.manifest, null);

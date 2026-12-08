@@ -2,7 +2,7 @@
 -- nameplates of objective mobs. Both read the per-entity indexes Tracker.lua
 -- keeps for quests in the log, so a hover costs one table lookup.
 --
--- Tooltips go through Polestar.Hooks (Core/Hooks.lua, the one owner of the
+-- Tooltips go through HopHopQuest.Hooks (Core/Hooks.lua, the one owner of the
 -- client's tooltip post-calls): UnitLines, ItemLines and ObjectLines, owner
 -- "quests". The suite's quest line is two lines: "<Quest>:" in the quest
 -- colour, then "<what> 3/8" indented under it in textDim (success once
@@ -202,13 +202,13 @@ end
 
 -- The client's own quest rows. On a mob or object of a quest in the log the
 -- client names the quest itself: a title row, then its objectives. With
--- Polestar's lines under them every objective reads twice. With
--- qol.questTooltipsReplace the client's rows for a quest Polestar's lines name
+-- HopHopQuest's lines under them every objective reads twice. With
+-- qol.questTooltipsReplace the client's rows for a quest HopHopQuest's lines name
 -- there are left out (Hooks.QuestRows), by the title row's quest id (Forever's
--- title rows carry it). The rows of a quest Polestar does not name stay, and
+-- title rows carry it). The rows of a quest HopHopQuest does not name stay, and
 -- in a group all of them: they carry the party's progress.
 --
--- Polestar's own line follows in the post-call for the same unit or object,
+-- HopHopQuest's own line follows in the post-call for the same unit or object,
 -- found the same way (Hooks gives both the unit UnitLines gets), from the
 -- same index, so a row is never left out without its line.
 local hidingRows = false -- the rows under the title last seen are left out too
@@ -647,8 +647,8 @@ local function externalCount(f, plate)
 	return f._external
 end
 
--- While Polestar is hidden the plates are still tracked but carry no icon:
--- POLESTAR_HIDDEN puts the icons back on the plates shown then.
+-- While HopHopQuest is hidden the plates are still tracked but carry no icon:
+-- HOPHOPQUEST_HIDDEN puts the icons back on the plates shown then.
 local function updatePlate(unit)
 	local npc = plateUnits[unit]
 	local need, o = false, nil
@@ -860,7 +860,7 @@ ns.On("SETTING_CHANGED", function(path)
 	if path == "qol.nameplateIconSide" or path == "fork.plateLoud" or path == "qol" or path == "" then replaceIcons() end
 	if path == "qol.nameplateIcons" or path == "qol.questTooltips" or path == "qol.questDB" or path == "qol" or path == "" then refreshAll() end
 end)
-ns.On("POLESTAR_HIDDEN", refreshPlates)
+ns.On("HOPHOPQUEST_HIDDEN", refreshPlates)
 -- A new shape or colour: every plate's icon is drawn again (its look is PlateLoud's, from the same signal).
 ns.On("QUEST_MARK_CHANGED", function()
 	for unit in pairs(plateUnits) do updatePlate(unit) end

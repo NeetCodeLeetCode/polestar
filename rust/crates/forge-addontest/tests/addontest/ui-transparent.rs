@@ -1,4 +1,4 @@
-//! The guide window's Transparent style (addon/Polestar/UI/GuideFrame.lua, GF.VEIL; Theme.Scrim): the backing
+//! The guide window's Transparent style (addon/HopHopQuest/UI/GuideFrame.lua, GF.VEIL; Theme.Scrim): the backing
 //! behind the text (soft, dark or off) and where it lies, the step bar kept shown (ui.barShown, first written by
 //! Saulo, soulrocha, in #1146), the tick boxes on the world, and the Standard style left exactly as it was. Against
 //! the real Core + Theme + UI manifests and the fake Engine (tests/lua/stub_ui.lua).
@@ -80,8 +80,8 @@ local TABS = { { uistub.elwynn, 3 }, { uistub.tailoring, 2 }, { uistub.stormwind
 fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
-		script: format!("uistub.install()\nstub.login()\nlocal GF = Polestar.UI.GuideFrame\nlocal F = PolestarGuideFrame\n{HELPERS}\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		script: format!("uistub.install()\nstub.login()\nlocal GF = HopHopQuest.UI.GuideFrame\nlocal F = HopHopQuestGuideFrame\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
 }
@@ -91,16 +91,16 @@ fn soft_by_default_shades_each_line_with_no_box_dark_is_the_boxed_backing_and_of
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
 		local standard = backing()
-		Polestar.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.style", "transparent")
 		local soft = backing()
-		Polestar.Set("ui.backing", "dark")
+		HopHopQuest.Set("ui.backing", "dark")
 		local dark = backing()
-		Polestar.Set("ui.backing", "none")
+		HopHopQuest.Set("ui.backing", "none")
 		local off = backing()
-		Polestar.Set("ui.backing", "soft")
-		Polestar.Set("ui.style", "standard")
-		emit({ standard = standard, soft = soft, dark = dark, off = off, back = backing(), defaultBacking = Polestar.Get("ui.backing"),
-			scrim = { Polestar.Theme.Color("scrim") }, colour = { GF.veil.parts[9]:GetVertexColor() } })"#)
+		HopHopQuest.Set("ui.backing", "soft")
+		HopHopQuest.Set("ui.style", "standard")
+		emit({ standard = standard, soft = soft, dark = dark, off = off, back = backing(), defaultBacking = HopHopQuest.Get("ui.backing"),
+			scrim = { HopHopQuest.Theme.Color("scrim") }, colour = { GF.veil.parts[9]:GetVertexColor() } })"#)
 	.remove(0);
 	assert_eq!(out["defaultBacking"], "soft", "new and existing players get the soft backing");
 	assert_eq!(out["standard"]["body"], false, "the Standard style has its own ground");
@@ -126,9 +126,9 @@ fn soft_by_default_shades_each_line_with_no_box_dark_is_the_boxed_backing_and_of
 fn the_dark_backing_holds_every_string_of_the_step_on_its_solid_middle_and_the_step_bar_on_its_own() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.style", "transparent")
-		Polestar.Set("ui.backing", "dark")
-		Polestar.Set("ui.barShown", true)
+		HopHopQuest.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.backing", "dark")
+		HopHopQuest.Set("ui.barShown", true)
 		local function check()
 			local bar = outside(P.strip, P.band.Veil)
 			for _, s in ipairs(outside(P.nav, P.band.Veil)) do bar[#bar + 1] = s end
@@ -143,14 +143,14 @@ fn the_dark_backing_holds_every_string_of_the_step_on_its_solid_middle_and_the_s
 		local hub = check()
 		P.tip:Click()
 		local tip = check()
-		Polestar.Set("ui.width", 260)
+		HopHopQuest.Set("ui.width", 260)
 		local narrow = check()
-		Polestar.Set("ui.compact", true)
+		HopHopQuest.Set("ui.compact", true)
 		local compact = check()
-		Polestar.Set("ui.compact", false)
-		Polestar.Set("ui.width", 560)
-		Polestar.Set("ui.growUp", true)
-		Polestar.Set("ui.barsBottom", true)
+		HopHopQuest.Set("ui.compact", false)
+		HopHopQuest.Set("ui.width", 560)
+		HopHopQuest.Set("ui.growUp", true)
+		HopHopQuest.Set("ui.barsBottom", true)
 		uistub.setStep(3)
 		local flipped = check()
 		emit({ down = down, hub = hub, tip = tip, narrow = narrow, compact = compact, flipped = flipped })"#)
@@ -172,8 +172,8 @@ fn the_dark_backing_holds_every_string_of_the_step_on_its_solid_middle_and_the_s
 fn where_the_two_backings_meet_one_rises_as_the_other_falls_over_the_same_band_in_both_bar_positions() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.style", "transparent")
-		Polestar.Set("ui.backing", "dark")
+		HopHopQuest.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.backing", "dark")
 		local function seam(flip)
 			local v, b, k, c = rectOf(GF.veil), rectOf(P.band.Veil), GF.VEIL_FEATHER, GF.veil.psClear
 			local edge = flip and rectOf(P.nav).t or rectOf(P.nav).b
@@ -184,8 +184,8 @@ fn where_the_two_backings_meet_one_rises_as_the_other_falls_over_the_same_band_i
 			return { bodyClear = v.t - c, bodySolid = v.t - k, barClear = b.b + c, barSolid = b.b + k, edge = edge }
 		end
 		local down = seam(false)
-		Polestar.Set("ui.growUp", true)
-		Polestar.Set("ui.barsBottom", true)
+		HopHopQuest.Set("ui.growUp", true)
+		HopHopQuest.Set("ui.barsBottom", true)
 		emit({ down = down, up = seam(true) })"#)
 	.remove(0);
 	for case in ["down", "up"] {
@@ -201,8 +201,8 @@ fn where_the_two_backings_meet_one_rises_as_the_other_falls_over_the_same_band_i
 fn off_by_default_a_transparent_window_away_from_the_cursor_hides_its_bar_and_the_dark_bar_backing_fades_with_it() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Set("ui.style", "transparent")
-		Polestar.Set("ui.backing", "dark")
+		HopHopQuest.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.backing", "dark")
 		local rest = state()
 		F.IsMouseOver = function() return true end
 		stub.RunScript(F, "OnEnter")
@@ -210,7 +210,7 @@ fn off_by_default_a_transparent_window_away_from_the_cursor_hides_its_bar_and_th
 		local hover = state()
 		F.IsMouseOver = function() return false end
 		stub.advance(0.5)
-		emit({ rest = rest, hover = hover, left = state(), shown = Polestar.Get("ui.barShown") })"#)
+		emit({ rest = rest, hover = hover, left = state(), shown = HopHopQuest.Get("ui.barShown") })"#)
 	.remove(0);
 	assert_eq!(out["shown"], false);
 	assert_eq!(out["rest"], json!({ "title": 0, "steps": 0, "strip": 0, "grip": 0, "veil": 0, "barVeil": true }));
@@ -222,9 +222,9 @@ fn off_by_default_a_transparent_window_away_from_the_cursor_hides_its_bar_and_th
 fn keep_the_bar_shown_holds_the_tabs_the_step_bar_and_their_backing_on_screen_the_grip_still_waits_for_the_cursor() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Set("ui.style", "transparent")
-		Polestar.Set("ui.backing", "dark")
-		Polestar.Set("ui.barShown", true)
+		HopHopQuest.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.backing", "dark")
+		HopHopQuest.Set("ui.barShown", true)
 		local on = state()
 		F.IsMouseOver = function() return true end
 		stub.RunScript(F, "OnEnter")
@@ -232,7 +232,7 @@ fn keep_the_bar_shown_holds_the_tabs_the_step_bar_and_their_backing_on_screen_th
 		F.IsMouseOver = function() return false end
 		stub.advance(0.5)
 		local left = state()
-		Polestar.Set("ui.barShown", false)
+		HopHopQuest.Set("ui.barShown", false)
 		emit({ on = on, left = left, off = state() })"#)
 	.remove(0);
 	assert_eq!(out["on"], json!({ "title": 1, "steps": 1, "strip": 1, "grip": 0, "veil": 1, "barVeil": true }));
@@ -253,12 +253,12 @@ fn tick_boxes_on_the_world_get_the_scrim_inside_and_an_ink_edge_and_the_standard
 			end
 		end
 		local before = box()
-		Polestar.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.style", "transparent")
 		local clear = box()
 		uistub.setStep(4)
 		local fresh = box()
-		Polestar.Set("ui.style", "standard")
-		emit({ before = before, clear = clear, fresh = fresh, after = box(), scrim = { Polestar.Theme.Color("scrim") }, dim = { Polestar.Theme.Color("textDim") } })"#)
+		HopHopQuest.Set("ui.style", "standard")
+		emit({ before = before, clear = clear, fresh = fresh, after = box(), scrim = { HopHopQuest.Theme.Color("scrim") }, dim = { HopHopQuest.Theme.Color("textDim") } })"#)
 	.remove(0);
 	let rgb = |v: &Value| Value::Array(v.as_array().unwrap()[..3].to_vec());
 	for case in ["clear", "fresh"] {
@@ -305,14 +305,14 @@ fn the_standard_style_draws_exactly_as_before_after_a_round_trip_through_transpa
 			return true
 		end
 		local result = {}
-		for _, skin in ipairs({ "polestar", "halo", "hearth" }) do
-			Polestar.Set("ui.skin", skin)
+		for _, skin in ipairs({ "hophopquest", "halo", "hearth" }) do
+			HopHopQuest.Set("ui.skin", skin)
 			uistub.openTabs(TABS, 1)
 			local before = snapshot()
-			Polestar.Set("ui.style", "transparent")
-			Polestar.Set("ui.backing", "dark")
-			Polestar.Set("ui.barShown", true)
-			Polestar.Set("ui.style", "standard")
+			HopHopQuest.Set("ui.style", "transparent")
+			HopHopQuest.Set("ui.backing", "dark")
+			HopHopQuest.Set("ui.barShown", true)
+			HopHopQuest.Set("ui.style", "standard")
 			local after = snapshot()
 			local diffs = {}
 			for i = 1, math.max(#before, #after) do
@@ -322,7 +322,7 @@ fn the_standard_style_draws_exactly_as_before_after_a_round_trip_through_transpa
 		end
 		emit(result)"#)
 	.remove(0);
-	for skin in ["polestar", "halo", "hearth"] {
+	for skin in ["hophopquest", "halo", "hearth"] {
 		let r = &out[skin];
 		assert!(r["count"].as_u64().unwrap() > 100, "{skin}: the whole window was compared");
 		assert_eq!(r["diffs"], "", "{skin}: no region of the Standard window changed");
@@ -334,10 +334,10 @@ fn the_standard_style_draws_exactly_as_before_after_a_round_trip_through_transpa
 fn the_dark_backing_follows_the_scheme() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.style", "transparent")
-		Polestar.Set("ui.backing", "dark")
-		Polestar.Set("ui.scheme", "graphite")
-		emit({ veil = { GF.veil.parts[1]:GetVertexColor() }, bar = { P.band.Veil.parts[9]:GetVertexColor() }, scrim = { Polestar.Theme.Color("scrim") } })"#)
+		HopHopQuest.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.backing", "dark")
+		HopHopQuest.Set("ui.scheme", "graphite")
+		emit({ veil = { GF.veil.parts[1]:GetVertexColor() }, bar = { P.band.Veil.parts[9]:GetVertexColor() }, scrim = { HopHopQuest.Theme.Color("scrim") } })"#)
 	.remove(0);
 	for part in ["veil", "bar"] {
 		for i in 0..3 {
@@ -351,7 +351,7 @@ fn the_dark_backing_follows_the_scheme() {
 fn soft_shades_follow_each_string_its_size_its_text_shown_state_and_alpha_and_never_cover_empty_room() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.style", "transparent")
 		local IX, IY = GF.SHADE_INSET.x, GF.SHADE_INSET.y
 		-- Every string on screen has its shade, sized to its own text (not its box) and anchored to it;
 		-- no shade is shown for a string that is not.
@@ -403,10 +403,10 @@ fn soft_shades_follow_each_string_its_size_its_text_shown_state_and_alpha_and_ne
 		faded[2] = select(4, GF.shades[fs].parts[5]:GetVertexColor())
 		stub.advance(0.1)
 		faded[3] = select(4, GF.shades[fs].parts[1]:GetVertexColor())
-		Polestar.Set("ui.backing", "dark")
+		HopHopQuest.Set("ui.backing", "dark")
 		local dark = shownShades()
-		Polestar.Set("ui.backing", "soft")
-		Polestar.Set("ui.style", "standard")
+		HopHopQuest.Set("ui.backing", "soft")
+		HopHopQuest.Set("ui.style", "standard")
 		emit({ first = first, hub = hub, emptied = emptied, back = back, hidden = hidden, faded = faded, dark = dark, standard = shownShades() })"#)
 	.remove(0);
 	for case in ["first", "hub"] {

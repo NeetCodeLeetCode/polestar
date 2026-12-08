@@ -1,14 +1,14 @@
--- The command box: a small window of Polestar's own to type Polestar's
+-- The command box: a small window of HopHopQuest's own to type HopHopQuest's
 -- commands in, for the game's gamepad interface, where no slash command is
 -- registered (Core/Init.lua, ns.GamepadUI: the chat box calls a command and
 -- closes itself in its taint, which blocks the gamepad's actions). It runs
--- ns.RunCommand, the function /polestar runs, from a box that is no part of
+-- ns.RunCommand, the function /hophopquest runs, from a box that is no part of
 -- the game's chat: nothing here touches ChatFrame or ChatEdit.
 --
 -- What the box takes is what the player would type in chat, with or without
--- the slash: `next`, `/ps options`, `/polestar way 52 40`, `/way 52 40`
--- (/way is a /polestar command too), and the Recorder's `/psrec on`
--- (Polestar_Recorder's PolestarRecorder_Command, when it is loaded). Enter
+-- the slash: `next`, `/ps options`, `/hophopquest way 52 40`, `/way 52 40`
+-- (/way is a /hophopquest command too), and the Recorder's `/psrec on`
+-- (HopHopQuest_Recorder's HopHopQuestRecorder_Command, when it is loaded). Enter
 -- runs it and the box closes, so the window a command opens takes the
 -- gamepad; a word nothing answers to stays in the box, with the commands
 -- that begin with what was typed under it. Escape closes the box, B too
@@ -29,41 +29,41 @@ UI.CommandBox = B
 local WIDTH, PAD, HEAD_H = 420, 24, 56
 local BOX_H, MATCH_LINES, LISTED = 30, 2, 8
 
--- The words that stand for Polestar's own commands and the Recorder's.
-local POLESTAR = { polestar = true, pole = true, ps = true }
-local RECORDER = { psrec = true, polestarrec = true }
+-- The words that stand for HopHopQuest's own commands and the Recorder's.
+local HOPHOPQUEST = { hophopquest = true, pole = true, ps = true }
+local RECORDER = { psrec = true, hophopquestrec = true }
 
--- A typed line -> "polestar" | "recorder", the command and its arguments
--- ("/ps next" and "next" are both polestar, "next").
+-- A typed line -> "hophopquest" | "recorder", the command and its arguments
+-- ("/ps next" and "next" are both hophopquest, "next").
 function B.Parse(line)
 	local text = (line or ""):match("^%s*/?%s*(.-)%s*$")
 	local word, rest = text:match("^(%S*)%s*(.-)$")
 	word = word:lower()
-	if POLESTAR[word] then return "polestar", rest end
+	if HOPHOPQUEST[word] then return "hophopquest", rest end
 	if RECORDER[word] then return "recorder", rest end
-	return "polestar", text
+	return "hophopquest", text
 end
 
 -- Does the Parse's command have an answer here?
 function B.Known(kind, text)
-	if kind == "recorder" then return type(_G.PolestarRecorder_Command) == "function" end
+	if kind == "recorder" then return type(_G.HopHopQuestRecorder_Command) == "function" end
 	return ns.HasCommand((text or ""):match("^(%S*)"))
 end
 
--- Runs a typed line as /polestar (or /psrec) would. -> false when nothing
+-- Runs a typed line as /hophopquest (or /psrec) would. -> false when nothing
 -- answers to its command word (nothing ran).
 function B.Run(line)
 	local kind, text = B.Parse(line)
 	if not B.Known(kind, text) then return false end
 	if kind == "recorder" then
-		_G.PolestarRecorder_Command(text)
+		_G.HopHopQuestRecorder_Command(text)
 	else
 		ns.RunCommand(text)
 	end
 	return true
 end
 
--- The commands that begin with `word`, in /polestar help's order.
+-- The commands that begin with `word`, in /hophopquest help's order.
 function B.Matches(word)
 	local out = {}
 	word = (word or ""):lower()
@@ -87,10 +87,10 @@ local function update()
 		W.Color(fs, "danger")
 		fs:SetText((L["Unknown command '%s'."]):format(w))
 	end
-	if text == "" and kind == "polestar" and line:match("^%s*/?%s*$") then
+	if text == "" and kind == "hophopquest" and line:match("^%s*/?%s*$") then
 		W.Color(fs, "textMuted")
 		fs:SetText(L["Type help to see every command."])
-	elseif kind == "polestar" and text == word then
+	elseif kind == "hophopquest" and text == word then
 		-- Still typing the word: the commands it begins, else nothing answers to it.
 		local names = B.Matches(word)
 		if #names == 0 and not B.Known(kind, text) then return unknown(word) end
@@ -119,7 +119,7 @@ local function submit()
 end
 
 local function build()
-	F = CreateFrame("Frame", "PolestarCommandBox", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestCommandBox", ns.UIParent)
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -193,7 +193,7 @@ local function build()
 	F:SetHeight(HEAD_H + 12 + F.Hint:GetStringHeight() + 10 + BOX_H + 8 + MATCH_LINES * 14 + 12 + F.Run:GetHeight() + PAD)
 
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.FAST, "out") end)
-	ns.CloseOnEscape("PolestarCommandBox")
+	ns.CloseOnEscape("HopHopQuestCommandBox")
 	-- A gamepad (UI/Gamepad.lua) starts on the box: A puts the keyboard in it,
 	-- the D-pad goes on to Run and the ✕, B closes.
 	if ns.Gamepad and ns.Gamepad.Register then
@@ -202,7 +202,7 @@ local function build()
 end
 
 -- Opens the box with `text` in it (none: empty), the keyboard in it. A
--- hidden Polestar comes back, as for any window.
+-- hidden HopHopQuest comes back, as for any window.
 function UI.ShowCommandBox(text)
 	if not F then build() end
 	if ns.Hidden() then ns.SetHidden(false) end

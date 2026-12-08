@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Build one play zip that installs on its own: the addon folders from git, plus the two data packs git does not
-# hold (Polestar_Codex and Polestar_QuestDB), taken unchanged from the official release zip of the same version.
+# hold (HopHopQuest_Codex and HopHopQuest_QuestDB), taken unchanged from the official release zip of the same version.
 #
 #   tools/fork/build-zip.sh [git-ref] [output-dir]
 #
-# The release zip is Polestar-<version>.zip on https://github.com/fitzforge/polestar/releases, where <version> is
-# the "## Version:" line of addon/Polestar/Polestar.toc at the ref. The script stops with an error when
+# The release zip is HopHopQuest-<version>.zip on https://github.com/fitzforge/polestar/releases, where <version> is
+# the "## Version:" line of addon/HopHopQuest/HopHopQuest.toc at the ref. The script stops with an error when
 #   - the release does not exist (for example the ref is newer than the last release),
 #   - a data pack is missing from the release zip, or
 #   - a data pack's own "## Version:" differs from the addon's.
@@ -13,8 +13,8 @@
 set -euo pipefail
 
 REF="${1:-HEAD}"
-OUT="${2:-/mnt/project-files/polestar-combined-build}"
-REPO_URL="${POLESTAR_RELEASE_REPO:-https://github.com/fitzforge/polestar}"
+OUT="${2:-/mnt/project-files/hophopquest-combined-build}"
+REPO_URL="${HOPHOPQUEST_RELEASE_REPO:-https://github.com/fitzforge/polestar}"
 # The maintainer's release zip holds its packs under the maintainer's names, so these stay on purpose (rename:keep-start)
 PACKS=(Polestar_Codex Polestar_QuestDB)
 RELEASE_NAME=Polestar
@@ -35,10 +35,10 @@ trap 'rm -rf "$WORK"' EXIT
 # 1. The addon folders from git, the same recipe as before.
 mkdir "$WORK/tree"
 git archive "$REF:addon" | tar -x -C "$WORK/tree"
-rm -rf "$WORK/tree/Polestar_Skin_Example" "$WORK/tree/README.md"
-VERSION="$(version_of "$WORK/tree/Polestar/Polestar.toc")"
-[ -n "$VERSION" ] || die "no '## Version:' line in Polestar.toc at $REF"
-sed -i "s/^## X-Build: dev\$/## X-Build: $HASH/" "$WORK/tree/Polestar/Polestar.toc"
+rm -rf "$WORK/tree/HopHopQuest_Skin_Example" "$WORK/tree/README.md"
+VERSION="$(version_of "$WORK/tree/HopHopQuest/HopHopQuest.toc")"
+[ -n "$VERSION" ] || die "no '## Version:' line in HopHopQuest.toc at $REF"
+sed -i "s/^## X-Build: dev\$/## X-Build: $HASH/" "$WORK/tree/HopHopQuest/HopHopQuest.toc"
 
 # 2. The official release zip of that version.
 URL="$REPO_URL/releases/download/v$VERSION/$RELEASE_NAME-$VERSION.zip"
@@ -67,8 +67,8 @@ done
 # The packs use the maintainer's names. When the addon folders carry the new name, rename the packs with the same script,
 # so the folder, the TOC and every name inside agree with the addon.
 if [ -d "$WORK/tree/HopHopQuest" ]; then
-	node "$TOOLS_DIR/polestar.js" rename apply --root "$WORK/packs" > /dev/null || die "the rename of the data packs failed"
-	node "$TOOLS_DIR/polestar.js" rename check --root "$WORK/packs" > /dev/null || die "a data pack still holds the maintainer's name"
+	node "$TOOLS_DIR/hophopquest.js" rename apply --root "$WORK/packs" > /dev/null || die "the rename of the data packs failed"
+	node "$TOOLS_DIR/hophopquest.js" rename check --root "$WORK/packs" > /dev/null || die "a data pack still holds the maintainer's name"
 fi
 for dir in "$WORK/packs"/*/; do
 	cp -r "$dir" "$WORK/tree/$(basename "$dir")"
@@ -77,7 +77,7 @@ done
 # 4. Zip it.
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)" # the zip step below runs in another folder, so a relative output folder must become absolute
-ZIP="$OUT/Polestar-AddOns-next-$HASH.zip"
+ZIP="$OUT/HopHopQuest-AddOns-next-$HASH.zip"
 rm -f "$ZIP"
 (cd "$WORK/tree" && zip -qr "$ZIP" .)
 echo "build-zip: wrote $ZIP ($(du -h "$ZIP" | cut -f1)), with ${PACKS[*]} from release v$VERSION"

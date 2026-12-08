@@ -3,13 +3,13 @@
 use crate::run::{lua_string, root};
 use std::path::PathBuf;
 
-/// Lua for `before` that makes GetLocale() return `locale` and fills Polestar.L with `strings` when Polestar
-/// asks for the language folder (C_AddOns.LoadAddOn("Polestar_<locale>"), from Core/Locale.lua), the way the
+/// Lua for `before` that makes GetLocale() return `locale` and fills HopHopQuest.L with `strings` when HopHopQuest
+/// asks for the language folder (C_AddOns.LoadAddOn("HopHopQuest_<locale>"), from Core/Locale.lua), the way the
 /// client runs the folder's Interface.lua: a file that reads L at load before Locale.lua reads English here
-/// as in the game. The locale must be one Polestar does not ship (itIT: WoW: Forever has no Italian client).
-/// A test that loads only part of Core/Core.xml calls C_AddOns.LoadAddOn("Polestar_" .. GetLocale()) itself.
+/// as in the game. The locale must be one HopHopQuest does not ship (itIT: WoW: Forever has no Italian client).
+/// A test that loads only part of Core/Core.xml calls C_AddOns.LoadAddOn("HopHopQuest_" .. GetLocale()) itself.
 pub fn fake_locale(locale: &str, strings: &[(&str, &str)]) -> String {
-	assert!(forge_guide::locales::locale(locale).is_none(), "fake_locale: Polestar ships {locale}; fake one it does not, such as itIT");
+	assert!(forge_guide::locales::locale(locale).is_none(), "fake_locale: HopHopQuest ships {locale}; fake one it does not, such as itIT");
 	let fill = strings.iter().map(|(k, v)| format!("\t\t\tL[{}] = {}", lua_string(k), lua_string(v))).collect::<Vec<_>>().join("\n");
 	format!(
 		r#"function GetLocale() return {loc} end
@@ -18,7 +18,7 @@ do
 	function C_AddOns.LoadAddOn(name)
 		if name ~= {name} then return load(name) end
 		if not stub.addonsLoaded[name] then
-			local L = Polestar.L
+			local L = HopHopQuest.L
 {fill}
 			stub.addonLoaded(name)
 		end
@@ -32,7 +32,7 @@ end"#,
 }
 
 /// Lua for `before`: the client loads the shipped interface strings of `locale` (Interface.lua in
-/// addon/Polestar_<locale>) when Polestar asks for the language folder (C_AddOns.LoadAddOn, from
+/// addon/HopHopQuest_<locale>) when HopHopQuest asks for the language folder (C_AddOns.LoadAddOn, from
 /// Core/Locale.lua), as the game loads a load-on-demand addon. Only the strings: the folder's names and
 /// guide texts stay out (tests about those build their own, names::names_pack). GetLocale() is the
 /// caller's.

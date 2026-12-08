@@ -1,4 +1,4 @@
-//! Guiding Stars (addon/Polestar/UI/Thanks.lua, an options page): three columns, supporters, contributors and
+//! Guiding Stars (addon/HopHopQuest/UI/Thanks.lua, an options page): three columns, supporters, contributors and
 //! bug reporters, each a podium over its list, then the translators and the ideas side by side; every label fits
 //! its column in every shipped locale, and a Chinese or Korean name takes the client's font for its script (#353).
 
@@ -9,7 +9,7 @@ const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 const LOCALES: [&str; 10] = ["enUS", "deDE", "esES", "esMX", "frFR", "koKR", "ptBR", "ruRU", "zhCN", "zhTW"];
 
 const HELPERS: &str = r#"
-local UI, W = Polestar.UI, Polestar.Widgets
+local UI, W = HopHopQuest.UI, HopHopQuest.Widgets
 local function plain(s) return (tostring(s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 local function open()
 	UI.ShowOptions("thanks")
@@ -42,7 +42,7 @@ fn run(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: before.into(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!("uistub.install()\nstub.login()\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
@@ -54,7 +54,7 @@ fn three_columns_supporters_contributors_and_bug_reporters_each_a_podium_over_it
 	let out = run(
 		"",
 		r#"
-		Polestar.Credits = {
+		HopHopQuest.Credits = {
 			supporters = { "Ann", "Bo", "Cy", "Di" },
 			contributors = { { name = "dev1", prs = 40 }, { name = "dev2", prs = 3 }, { name = "dev3", prs = 1 } },
 			bugReporters = { { name = "大地瓜", reports = 22 }, { name = "Tazul | Robin", reports = 7 }, { name = "김민준", reports = 5 }, { name = "Erá", reports = 3 } },
@@ -128,7 +128,7 @@ fn translators_and_ideas_two_halves_under_the_three_columns() {
 	let out = run(
 		"",
 		r#"
-		Polestar.Credits = {
+		HopHopQuest.Credits = {
 			supporters = { "Ann" },
 			contributors = { { name = "dev1", prs = 4 } },
 			bugReporters = { { name = "Bo", reports = 2 } },
@@ -188,8 +188,8 @@ fn a_translators_language_shows_in_the_clients_language() {
 	let out = run(
 		"function GetLocale() return \"deDE\" end\n",
 		r#"
-		Polestar.L["French"] = "Französisch"
-		Polestar.Credits = { supporters = {}, contributors = {}, bugReporters = {}, translators = { { name = "Yendi", locale = "frFR", language = "French" }, { name = "julen92", locale = "esES", language = "Spanish (Spain)" } }, ideas = {} }
+		HopHopQuest.L["French"] = "Französisch"
+		HopHopQuest.Credits = { supporters = {}, contributors = {}, bugReporters = {}, translators = { { name = "Yendi", locale = "frFR", language = "French" }, { name = "julen92", locale = "esES", language = "Spanish (Spain)" } }, ideas = {} }
 		local v = open()
 		emit({ v.Translators.rows[1].Count:GetText(), v.Translators.rows[2].Count:GetText() })"#,
 	);
@@ -204,7 +204,7 @@ fn every_label_fits_its_column_in_every_locale_with_names_and_with_none() {
 			&format!("function GetLocale() return \"{locale}\" end\n"),
 			r#"
 			local full, nameRoom = labels(open())
-			Polestar.Credits = { supporters = {}, contributors = {}, bugReporters = {} }
+			HopHopQuest.Credits = { supporters = {}, contributors = {}, bugReporters = {} }
 			local empty = labels(open(), true)
 			emit({ full = full, empty = empty, nameRoom = nameRoom })"#,
 		);
@@ -229,7 +229,7 @@ fn a_podium_cut_short_shows_its_names_in_full_on_hover() {
 		"",
 		r#"
 		local long = "Sample Supporter With A Very Long Name Indeed"
-		Polestar.Credits = { supporters = { long, "Bo" }, contributors = { { name = "dev1", prs = 4 } }, bugReporters = {} }
+		HopHopQuest.Credits = { supporters = { long, "Bo" }, contributors = { { name = "dev1", prs = 4 } }, bugReporters = {} }
 		local v = open()
 		local p1, p2 = v.Podiums[1], v.Podiums[2]
 		local function tip(p)
@@ -256,12 +256,12 @@ fn the_settings_thanks_line_is_on_about_and_leads_to_guiding_stars() {
 	let out = run(
 		"",
 		r#"
-		Polestar.Credits = { supporters = { "Ann" }, contributors = {}, bugReporters = {} }
+		HopHopQuest.Credits = { supporters = { "Ann" }, contributors = {}, bugReporters = {} }
 		UI.ShowOptions("about")
-		local f, v = PolestarOptions, Polestar.UI.Options.view
+		local f, v = HopHopQuestOptions, HopHopQuest.UI.Options.view
 		local about = { lead = v.ThanksLead:GetText(), name = v.Thanks.Label:GetText(), shown = v.Thanks:IsShown() }
 		v.Thanks:Click()
-		emit({ footer = rawget(f, "ThanksLink") ~= nil, about = about, page = Polestar.UI.Options.page.key })"#,
+		emit({ footer = rawget(f, "ThanksLink") ~= nil, about = about, page = HopHopQuest.UI.Options.page.key })"#,
 	);
 	assert_eq!(out["footer"], false, "nothing in the footer");
 	assert_eq!(out["about"], json!({ "lead": "Special thanks to:", "name": "Ann", "shown": true }));

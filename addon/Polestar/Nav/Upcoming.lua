@@ -3,7 +3,7 @@
 -- a place, fading with how far ahead the step is. As many steps as
 -- nav.upcomingCount, else as the guide window's Up next shows (ui.upcoming),
 -- else UPCOMING_DEFAULT. Steps whose places lie together share one pin, its
--- number the first, its tooltip all of them. Through Polestar.Pins, layer
+-- number the first, its tooltip all of them. Through HopHopQuest.Pins, layer
 -- "nav.upcoming".
 --
 -- Their look is the player's (Options > Map pins, Nav/PinsOptions.lua;
@@ -206,7 +206,7 @@ local function soon()
 	end)
 end
 
-for _, msg in ipairs({ "STEP_CHANGED", "STEP_UPDATED", "GUIDE_CHANGED", "TABS_CHANGED", "POLESTAR_PAUSED" }) do ns.On(msg, soon) end
+for _, msg in ipairs({ "STEP_CHANGED", "STEP_UPDATED", "GUIDE_CHANGED", "TABS_CHANGED", "HOPHOPQUEST_PAUSED" }) do ns.On(msg, soon) end
 -- A later step done out of turn (While you're here hands it in, a quest
 -- accepted ahead) changes no step the guide is at, so no STEP_ message says
 -- so: its pin stayed on the map until the guide moved on (#3631). The quest

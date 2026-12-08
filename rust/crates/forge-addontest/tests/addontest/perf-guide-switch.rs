@@ -51,10 +51,10 @@ w.learnSkill(197, "Tailoring", 60, 150)
 "#;
 
 const SETUP: &str = r#"
-local E, T = Polestar.Engine, Polestar.Theme
+local E, T = HopHopQuest.Engine, HopHopQuest.Theme
 stub.advance(1)
-if PolestarWelcome and PolestarWelcome:IsShown() then PolestarWelcome:Hide() end
-Polestar.Set("ui.skin", "atlas")
+if HopHopQuestWelcome and HopHopQuestWelcome:IsShown() then HopHopQuestWelcome:Hide() end
+HopHopQuest.Set("ui.skin", "atlas")
 assert(T.SetLayout("atlas"))
 E.SetGuide("forever/horde/07-ashenvale")
 stub.advance(2)
@@ -67,8 +67,8 @@ stub.advance(3)
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua", "profile.lua"],
-		before: format!("{}{WORLD}", pack("Polestar_Guides_Horde")),
-		addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Guides"), Addon::name("Polestar_Skins")],
+		before: format!("{}{WORLD}", pack("HopHopQuest_Guides_Horde")),
+		addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Guides"), Addon::name("HopHopQuest_Skins")],
 		login: true,
 		script: format!("{SETUP}\n{script}"),
 		..Default::default()
@@ -84,13 +84,13 @@ fn num(v: &Value) -> f64 {
 fn a_tab_switch_between_a_leveling_and_a_profession_guide_is_one_quick_frame() {
 	let out = run(&format!(
 		r#"
-local P, E, gc = stub.profile, Polestar.Engine, collectgarbage
+local P, E, gc = stub.profile, HopHopQuest.Engine, collectgarbage
 local out = {{ rounds = {{}} }}
 local c0, c1 = os.clock(), os.clock()
 while c1 == c0 do c1 = os.clock() end
 out.resolution = math.min((c1 - c0) * 1000, 1)
 local refFrame = CreateFrame("Frame")
-refFrame:RegisterEvent("POLESTAR_TEST_REFERENCE")
+refFrame:RegisterEvent("HOPHOPQUEST_TEST_REFERENCE")
 local refText = {{ "Kobold Vermin slain: 3/10", "Gold Dust: 1/5", "Tough Wolf Meat: 4/8", "Plainstrider Beak: 0/7",
 	"Bring the meat to Grull Hawkwind", "Speak with Thrall in Orgrimmar", "Zhevra Hooves: 2/4", "Explore the Crossroads" }}
 refFrame:SetScript("OnEvent", function(_, _, i)
@@ -115,7 +115,7 @@ end
 for r = 1, {ROUNDS} do
 	gc("collect")
 	local t = P.total()
-	for i = 1, 5000 do stub.fire("POLESTAR_TEST_REFERENCE", i) end
+	for i = 1, 5000 do stub.fire("HOPHOPQUEST_TEST_REFERENCE", i) end
 	local reference = (P.total() - t) / 10
 	local ms, kib = {{}}, {{}}
 	for k = 1, 6 do
@@ -150,10 +150,10 @@ emit(out)
 #[test]
 fn with_the_guide_menu_open_a_tab_switch_draws_its_cards_once() {
 	let out = run(r#"
-local E, Pk = Polestar.Engine, Polestar.UI.Picker
-Polestar.Fire("SHOW_PICKER")
+local E, Pk = HopHopQuest.Engine, HopHopQuest.UI.Picker
+HopHopQuest.Fire("SHOW_PICKER")
 stub.advance(0.5)
-assert(PolestarPicker and PolestarPicker:IsShown(), "the guide menu is open")
+assert(HopHopQuestPicker and HopHopQuestPicker:IsShown(), "the guide menu is open")
 local draws = 0
 local redraw = Pk.Redraw
 Pk.Redraw = function(...) draws = draws + 1; return redraw(...) end
@@ -174,7 +174,7 @@ emit(out)
 #[test]
 fn a_tab_switch_draws_the_guide_window_once_on_the_tab_switched_to() {
 	let out = run(r#"
-local E, GF = Polestar.Engine, Polestar.UI.GuideFrame
+local E, GF = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame
 local draws = 0
 local hook = GF.Hook
 GF.Hook = function(surface, ...)

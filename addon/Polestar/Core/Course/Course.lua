@@ -241,7 +241,7 @@ end
 -- Back for one place from its own notice only, so a Back on the banner was not heard and the next look sent the arrow
 -- to another place 20 seconds later (the routing report of 2026-12-02). It holds until the player's situation changes:
 -- a new level or a new zone. Time alone never ends it, as a thermostat's manual hold lasts to the next schedule change
--- (research: polestar-research/arrow-ownership-research-2026-12-02.md). Recalibrate ends it too. It is kept for the
+-- (research: hophopquest-research/arrow-ownership-research-2026-12-02.md). Recalibrate ends it too. It is kept for the
 -- character (CharState().courseBack), so a /reload does not undo it.
 local function getBack()
 	local st = ns.CharState and ns.CharState()

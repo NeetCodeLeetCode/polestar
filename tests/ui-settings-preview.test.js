@@ -1,10 +1,10 @@
 'use strict';
-// The new settings page's Preview panel (addon/Polestar_Options/UI/Grouped.lua):
+// The new settings page's Preview panel (addon/HopHopQuest_Options/UI/Grouped.lua):
 // it stands beside the rows only on a page that registers a live preview, and
 // holds the preview alone (no description, no counts). A Preview button at
 // the folder-tab bar's right end, after the filter, hides and shows it for
-// the account (PolestarDB.optionsPreviewHidden), lit while it is open; the old
-// PolestarDB.optionsSideHidden moves into it once. Against the real addon's
+// the account (HopHopQuestDB.optionsPreviewHidden), lit while it is open; the old
+// HopHopQuestDB.optionsSideHidden moves into it once. Against the real addon's
 // modules and the fakes of tests/lua/stub_ui.lua.
 
 const { test } = require('node:test');
@@ -17,12 +17,12 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function run(script, saved) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: saved || 'PolestarDB = { settings = {}, optionsLayout = "grouped" }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: saved || 'HopHopQuestDB = { settings = {}, optionsLayout = "grouped" }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = HopHopQuest.UI.Options
 			local G = O.Grouped
 			local function panelShown()
 				local f = G._side()
@@ -38,8 +38,8 @@ function run(script, saved) {
 
 test('the Preview panel and button appear only on pages that register a preview', () => {
 	const [out] = run(`
-		Polestar.Set("ui.optionsSize", { 1500, 900 })
-		Polestar.UI.ShowOptions()
+		HopHopQuest.Set("ui.optionsSize", { 1500, 900 })
+		HopHopQuest.UI.ShowOptions()
 		local pages, has = {}, {}
 		for _, key in ipairs({ "guidewindow", "questing", "profiles" }) do
 			O.Select(key)
@@ -68,8 +68,8 @@ test('the Preview panel and button appear only on pages that register a preview'
 
 test('the Preview button hides and shows the panel for the account and is lit while open', () => {
 	const [out] = run(`
-		Polestar.Set("ui.optionsSize", { 1500, 900 })
-		Polestar.UI.ShowOptions()
+		HopHopQuest.Set("ui.optionsSize", { 1500, 900 })
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guidewindow")
 		local states = {}
 		local b = G.PreviewButton()
@@ -82,7 +82,7 @@ test('the Preview button hides and shows the panel for the account and is lit wh
 		G.Filter("changed")
 		local inChanged = buttonShown()
 		G.Back()
-		emit({ states = states, saved = PolestarDB.optionsPreviewHidden, inChanged = inChanged,
+		emit({ states = states, saved = HopHopQuestDB.optionsPreviewHidden, inChanged = inChanged,
 			back = buttonShown(), bodyHidden = bodyHidden })`);
 	assert.deepEqual(out.states, [{ on: true, shown: true }, { on: false, shown: false }]);
 	assert.equal(out.saved, true);
@@ -92,8 +92,8 @@ test('the Preview button hides and shows the panel for the account and is lit wh
 
 test('the Preview button counts in the band\'s right end, after the filter', () => {
 	const [out] = run(`
-		Polestar.Set("ui.optionsSize", { 1500, 900 })
-		Polestar.UI.ShowOptions()
+		HopHopQuest.Set("ui.optionsSize", { 1500, 900 })
+		HopHopQuest.UI.ShowOptions()
 		O.Select("questing")
 		local without = O.frame.FolderTabs.psOpts.rightWidth
 		O.Select("guidewindow")
@@ -110,28 +110,28 @@ test('the Preview button counts in the band\'s right end, after the filter', () 
 
 test('optionsSideHidden migrates to optionsPreviewHidden once', () => {
 	const [first] = run(`
-		Polestar.Set("ui.optionsSize", { 1500, 900 })
-		Polestar.UI.ShowOptions()
+		HopHopQuest.Set("ui.optionsSize", { 1500, 900 })
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guidewindow")
 		local shownAtFirst = panelShown()
-		emit({ preview = PolestarDB.optionsPreviewHidden, side = PolestarDB.optionsSideHidden == nil and null or PolestarDB.optionsSideHidden,
-			shownAtFirst = shownAtFirst })`, 'PolestarDB = { settings = {}, optionsLayout = "grouped", optionsSideHidden = true }');
+		emit({ preview = HopHopQuestDB.optionsPreviewHidden, side = HopHopQuestDB.optionsSideHidden == nil and null or HopHopQuestDB.optionsSideHidden,
+			shownAtFirst = shownAtFirst })`, 'HopHopQuestDB = { settings = {}, optionsLayout = "grouped", optionsSideHidden = true }');
 	assert.deepEqual({ preview: first.preview, side: first.side ?? null }, { preview: true, side: null });
 	assert.equal(first.shownAtFirst, false, 'the migrated choice holds from the first render');
 	// The player has chosen since (shown): a leftover optionsSideHidden does not
 	// overwrite that choice, and is dropped.
 	const [second] = run(`
-		Polestar.Set("ui.optionsSize", { 1500, 900 })
-		Polestar.UI.ShowOptions()
+		HopHopQuest.Set("ui.optionsSize", { 1500, 900 })
+		HopHopQuest.UI.ShowOptions()
 		O.Select("guidewindow")
-		emit({ preview = PolestarDB.optionsPreviewHidden, side = PolestarDB.optionsSideHidden == nil, shown = panelShown() })`,
-		'PolestarDB = { settings = {}, optionsLayout = "grouped", optionsSideHidden = true, optionsPreviewHidden = false }');
+		emit({ preview = HopHopQuestDB.optionsPreviewHidden, side = HopHopQuestDB.optionsSideHidden == nil, shown = panelShown() })`,
+		'HopHopQuestDB = { settings = {}, optionsLayout = "grouped", optionsSideHidden = true, optionsPreviewHidden = false }');
 	assert.deepEqual(second, { preview: false, side: true, shown: true }, 'the choice stays, optionsSideHidden goes');
 });
 
 test('a preview that lays nothing out leaves no empty panel: the rows take the width', () => {
 	const [out] = run(`
-		Polestar.Set("ui.optionsSize", { 1500, 900 })
+		HopHopQuest.Set("ui.optionsSize", { 1500, 900 })
 		-- Guide window's previews lay out nothing (a frame 0 tall, no line).
 		local function nothing(host)
 			host.psHotspots = 0
@@ -145,7 +145,7 @@ test('a preview that lays nothing out leaves no empty panel: the rows take the w
 				for _, t in ipairs(p.tabs) do if t.preview then t.preview = nothing end end
 			end
 		end
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("questing")
 		local full = O.frame.BodyWidth
 		O.Select("guidewindow")

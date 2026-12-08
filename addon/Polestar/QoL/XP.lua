@@ -2,7 +2,7 @@
 -- level, kills and quests to level, rested XP, and per-level splits kept in
 -- CharState().qol.xp.splits[level] = { seconds, xp, kills, quests, at, partial }.
 --
---   Polestar.QoL.GetXPStats() -> stats | nil (nil while qol.xpTracker is off)
+--   HopHopQuest.QoL.GetXPStats() -> stats | nil (nil while qol.xpTracker is off)
 --     stats = { level, xp, xpMax, remaining, percent, rested, restedPercent, maxed,
 --               sessionXP, sessionSeconds, sessionRate, rollingRate, rate, timeToLevel,
 --               sessionKills, sessionQuests, avgKillXP, avgQuestXP, killsToLevel, questsToLevel,

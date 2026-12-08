@@ -1,5 +1,5 @@
 -- Atlas's dungeon parts (docs/DESIGN.md, "The Dungeon Tracker";
--- Polestar/UI/DungeonTracker.lua): the floating dungeon tracker's loot and
+-- HopHopQuest/UI/DungeonTracker.lua): the floating dungeon tracker's loot and
 -- quests as two stacked cards, with no head of the tracker's over them
 -- (their headings say what it would; the tracker's frame shrinks to the cards'
 -- anchor and the cards move it). Loaded before Atlas.lua, which hands each part
@@ -9,7 +9,7 @@ local _, S = ...
 S.atlasParts = S.atlasParts or {}
 
 S.atlasParts[#S.atlasParts + 1] = function(on, onLeave, Core)
-	local P = Polestar
+	local P = HopHopQuest
 	local Theme = P and P.Theme
 	if not (Theme and Core.capsLabel and Core.cardDress) then return end
 	local tr = Core.tr
@@ -28,7 +28,7 @@ S.atlasParts[#S.atlasParts + 1] = function(on, onLeave, Core)
 		local h = holders[tracker]
 		if h then return h end
 		h = { cards = {}, placed = {}, tracker = tracker }
-		h.frame = CreateFrame("Frame", tracker:GetName() == "PolestarDungeonTracker" and "PolestarAtlasDungeonCards" or nil, tracker)
+		h.frame = CreateFrame("Frame", tracker:GetName() == "HopHopQuestDungeonTracker" and "HopHopQuestAtlasDungeonCards" or nil, tracker)
 		h.frame:SetHeight(1)
 		holders[tracker] = h
 		return h
@@ -71,7 +71,7 @@ S.atlasParts[#S.atlasParts + 1] = function(on, onLeave, Core)
 	-- The tracker's own frame for a section (its parent's parent chain): the floating one only.
 	local function trackerOf(part)
 		local p = part:GetParent()
-		if p and p.GetName and p:GetName() == "PolestarDungeonTracker" then return p end
+		if p and p.GetName and p:GetName() == "HopHopQuestDungeonTracker" then return p end
 		return nil
 	end
 

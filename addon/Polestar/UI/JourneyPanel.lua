@@ -43,7 +43,7 @@
 -- used with permission): its journey tracker (UI/Tracker.lua) and step
 -- wording and times (Journey/JourneySteps.lua: "Lift to %s", "leaves in
 -- about %s", the header summing the steps' whole seconds).
--- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-10-15.
+-- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for HopHopQuest, 2026-10-15.
 
 local ADDON, ns = ...
 local UI, Theme, W = ns.UI, ns.Theme, ns.Widgets
@@ -884,7 +884,7 @@ function JP.Ticking() return ticker ~= nil end
 ---------------------------------------------------------------------------
 
 local function guideShown()
-	local f = _G.PolestarGuideFrame
+	local f = _G.HopHopQuestGuideFrame
 	return f and f:IsShown() and ns.IsLoggedIn()
 end
 
@@ -892,7 +892,7 @@ local function wake() if guideShown() then JP.Refresh() end end
 
 ns.OnInit(function()
 	build()
-	local f = _G.PolestarGuideFrame
+	local f = _G.HopHopQuestGuideFrame
 	if f then f:HookScript("OnShow", function() JP.Refresh(true) end) end
 end)
 ns.OnLogin(function() JP.Refresh(true) end)

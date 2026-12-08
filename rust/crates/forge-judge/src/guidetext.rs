@@ -248,7 +248,7 @@ pub fn load_consensus(export: &std::path::Path, faction: Faction, race_key: &str
 pub struct Inputs<'a> {
 	pub data: &'a GameData,
 	pub proj: &'a Projector,
-	/// The target's source (`polestar`, `file`, a stream name), faction and race as written.
+	/// The target's source (`hophopquest`, `file`, a stream name), faction and race as written.
 	pub src: &'a str,
 	pub faction: Faction,
 	pub race: &'a str,

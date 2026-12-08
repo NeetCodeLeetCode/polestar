@@ -1,5 +1,5 @@
 //! `forge guide legacy-steps` takes an earlier release's steps from the guides it shipped (its addon
-//! folder's Polestar_Guides*/Guides.lua), not from its guide sources compiled again: a save holds the keys of
+//! folder's HopHopQuest_Guides*/Guides.lua), not from its guide sources compiled again: a save holds the keys of
 //! the steps as they shipped, and a later compiler or data could name a step differently.
 
 use std::path::{Path, PathBuf};
@@ -38,21 +38,21 @@ fn legacy_steps(olds: &[&Path], out: &Path) -> (i32, String) {
 fn an_earlier_release_s_steps_are_keyed_as_its_shipped_guides_have_them() {
 	let dir = tmp("shipped");
 	let addon = dir.join("v0.0.1/addon");
-	write(&addon.join("Polestar_Guides/Pack.lua"), "local ADDON = ...\n\nPolestar.RegisterPack({ addon = ADDON, id = \"guides\", format = 11, title = \"Polestar Guides\", version = \"0.0.1\" })\n");
+	write(&addon.join("HopHopQuest_Guides/Pack.lua"), "local ADDON = ...\n\nHopHopQuest.RegisterPack({ addon = ADDON, id = \"guides\", format = 11, title = \"HopHopQuest Guides\", version = \"0.0.1\" })\n");
 	// Not a leveling guide: left out.
 	write(
-		&addon.join("Polestar_Guides/Guides.lua"),
-		"do\n\tlocal function register()\n\t\tPolestar.RegisterGuide({ id = \"forever/class/warrior/x\", pack = \"guides\", title = \"X\", category = \"Class\", steps = { { goals = { { t = \"accept\", quest = 1 } } } } })\n\tend\n\tregister()\nend\n",
+		&addon.join("HopHopQuest_Guides/Guides.lua"),
+		"do\n\tlocal function register()\n\t\tHopHopQuest.RegisterGuide({ id = \"forever/class/warrior/x\", pack = \"guides\", title = \"X\", category = \"Class\", steps = { { goals = { { t = \"accept\", quest = 1 } } } } })\n\tend\n\tregister()\nend\n",
 	);
 	// The fixture's Northshire as an earlier release shipped it: its first step as today's (left out), then a
 	// step no compile of today's sources gives, and a title it no longer has (shipped as a token, named by the
 	// guide's `names`).
 	write(
-		&addon.join("Polestar_Guides_Alliance/Guides.lua"),
+		&addon.join("HopHopQuest_Guides_Alliance/Guides.lua"),
 		r#"-- Source: forever/alliance/human/01-northshire.guide
 do
 	local function register()
-		Polestar.RegisterGuide({
+		HopHopQuest.RegisterGuide({
 			id = "forever/alliance/human/01-northshire",
 			pack = "guides",
 			title = "{area:9}",
@@ -66,11 +66,11 @@ do
 	end
 	register()
 end
-Polestar.RetireGuides({ "forever/alliance/human/00-old" })
+HopHopQuest.RetireGuides({ "forever/alliance/human/00-old" })
 "#,
 	);
 	// A race folder's routes are not guides: never run.
-	write(&addon.join("Polestar_Guides_Human/Legs.lua"), "error(\"Legs.lua was run\")\n");
+	write(&addon.join("HopHopQuest_Guides_Human/Legs.lua"), "error(\"Legs.lua was run\")\n");
 	let out = dir.join("LegacySteps.lua");
 	let (status, stderr) = legacy_steps(&[&addon], &out);
 	assert_eq!(status, 0, "{stderr}");
@@ -88,6 +88,6 @@ fn an_old_folder_without_shipped_guides_is_refused() {
 	let out = dir.join("LegacySteps.lua");
 	let (status, stderr) = legacy_steps(&[&guides], &out);
 	assert_eq!(status, 1, "{stderr}");
-	assert!(stderr.contains("no Polestar_Guides*/Guides.lua: pass a release's addon folder (git archive <tag> addon)"), "{stderr}");
+	assert!(stderr.contains("no HopHopQuest_Guides*/Guides.lua: pass a release's addon folder (git archive <tag> addon)"), "{stderr}");
 	assert!(!out.exists());
 }

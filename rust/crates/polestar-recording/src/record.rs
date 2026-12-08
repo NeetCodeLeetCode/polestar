@@ -102,7 +102,7 @@ kinds! {
 	Session "session" [
 		"charId": F::Id, "race": F::Word, "class": F::Word, "faction": F::Word, "sex": F::OU, "level": F::OU,
 		"locale": F::Word, "build": F::OU, "interface": F::OU, "region": F::OU, "ruleset": F::Flags("hrp"),
-		"recorderVersion": F::Word, "polestarVersion": F::Word, "packs": F::L(&[Part::T, Part::T]),
+		"recorderVersion": F::Word, "hophopquestVersion": F::Word, "packs": F::L(&[Part::T, Part::T]),
 	],
 	Map "map" ["id": F::U, "type": F::OU, "parent": F::OU, "continent": F::OU, "top": F::Num, "left": F::Num, "bottom": F::Num, "right": F::Num],
 	Level "level" ["level": F::U, "P": F::P, "playedSeconds": F::OU],
@@ -818,7 +818,7 @@ mod tests {
 			assert_eq!(c.records[0].get(field), "", "{line}");
 		}
 		assert_eq!(chunk("text\t0\t364\tThe |cffff0000Damned|r\tKill them.").unwrap().records[0].get("objectiveText"), "Kill them.");
-		// What Polestar Recorder 0.3.5 writes for frFR kill objectives: the client's "%1$s :
+		// What HopHopQuest Recorder 0.3.5 writes for frFR kill objectives: the client's "%1$s :
 		// %2$d/%3$d |4personnage tué:personnages tués;" with `:` and `;` made spaces. Every frFR
 		// chunk holding one was rejected whole before #1369, and its name emptied after: the escape
 		// and the count are taken out instead, as the Recorder does since 0.3.6.

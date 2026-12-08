@@ -18,7 +18,7 @@
 --       knows more (the Next stop card)
 --   Nav.ArrowLog.Clear()         forget the log (the tests)
 -- Each new entry (not a repeat that folds into the last) fires ROUTING_LOGGED("arrow", entry): the session log
--- (Polestar_SessionLog) keeps them all.
+-- (HopHopQuest_SessionLog) keeps them all.
 --
 -- Plain tables only; a missing module (no Engine, no Nav) leaves its part out.
 

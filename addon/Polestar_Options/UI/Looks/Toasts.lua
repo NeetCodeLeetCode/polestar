@@ -1,6 +1,6 @@
--- Alerts & toasts: the options page for how each of Polestar's toasts looks
+-- Alerts & toasts: the options page for how each of HopHopQuest's toasts looks
 -- and moves (Options > Look > Alerts & toasts, key `alerts`), and its pinned
--- previews. The toasts' look itself is core (Polestar/UI/Toasts.lua,
+-- previews. The toasts' look itself is core (HopHopQuest/UI/Toasts.lua,
 -- UI.Toasts); this file is part of the settings window's addon.
 --
 --   UI.Toasts.Preview(view, tab)           the options' pinned preview, a band (UI.Preview.Band):
@@ -13,7 +13,7 @@
 -- unless the player presses Play. Nothing is built before the page shows;
 -- nothing runs while it is hidden (a change then is applied when it shows).
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, Theme, W, Anim = ns.UI, ns.Theme, ns.Widgets, ns.Anim
 local L = ns.L
 
@@ -354,10 +354,10 @@ end
 local function textRows(k, what)
 	return {
 		{ kind = "slider", key = k .. "titleSize", label = L["Title size"], min = 0.7, max = 1.6, step = 0.05, format = pct, new = NEW,
-			help = L["The size of its title against Polestar's text size."],
+			help = L["The size of its title against HopHopQuest's text size."],
 			search = "font size, title, heading, bigger text, smaller text, readability, " .. what },
 		{ kind = "slider", key = k .. "bodySize", label = L["Text size"], min = 0.7, max = 1.6, step = 0.05, format = pct, new = NEW,
-			help = L["The size of its other lines against Polestar's text size."],
+			help = L["The size of its other lines against HopHopQuest's text size."],
 			search = "font size, body, lines, bigger text, smaller text, readability, " .. what },
 	}
 end
@@ -375,7 +375,7 @@ local function cardSection(tab, kind, what, opts)
 			help = format(L["How solid the %s is, text and all."], what),
 			search = "opacity, transparency, alpha, see through, faint, fade, " .. what },
 		{ kind = "slider", key = k .. "bgAlpha", label = L["Background"], min = 0, max = 1, step = 0.05, format = pct, new = NEW,
-			help = L["Its background's opacity against every Polestar window's (Theme), and its own colour (the swatch). 0 leaves the text on the world."],
+			help = L["Its background's opacity against every HopHopQuest window's (Theme), and its own colour (the swatch). 0 leaves the text on the world."],
 			search = "background, backing, ground, transparent, see through, opacity, colour, tint, " .. what,
 			extras = {
 				{ kind = "color", key = k .. "bg", label = L["Background colour"], new = NEW,
@@ -400,7 +400,7 @@ local function cardSection(tab, kind, what, opts)
 		search = "animation, slide, fade, pop, motion, appear, entrance, " .. what,
 		choices = { { value = "slide", label = L["Slide in"] }, { value = "fade", label = L["Fade in"] }, { value = "none", label = L["Appear"] } } }
 	card[#card + 1] = { kind = "slider", key = k .. "speed", label = L["Speed"], min = 0.25, max = 3, step = 0.25, format = pct, new = NEW,
-		help = L["How fast it comes in and goes, against Polestar's own pace."],
+		help = L["How fast it comes in and goes, against HopHopQuest's own pace."],
 		search = "animation speed, slow, fast, quick, motion, " .. what,
 		disabled = function() return TS.Get(kind, "enter") == "none" end }
 	for _, c in ipairs(opts.tail or {}) do card[#card + 1] = c end
@@ -434,7 +434,7 @@ register({ tab = RARE, section = L["Rare alert"], preview = function(view) retur
 -- Where it goes: the movers (the line every alert may share is on Essentials).
 cardSection(RARE, "rare", L["rare alert"], { tail = {
 	{ kind = "button", button = L["Move"], label = L["Placement"], new = NEW,
-		help = L["Move the alerts (or their line) on the screen in unlock mode, as /polestar unlock does."],
+		help = L["Move the alerts (or their line) on the screen in unlock mode, as /hophopquest unlock does."],
 		search = "move, position, place, drag, unlock, anchor, alerts",
 		needs = function() return ns.Movers and ns.Movers.Unlock end,
 		onClick = function() UI.Options.MoveFrame("rareAlert") end },
@@ -459,7 +459,7 @@ cardSection(HEADS, "headsup", L["heads-up card"], { scaleNote = " " .. L["It sit
 		help = L["One line: its icon, its title and its button. Hover it for the rest; its other choices are in its menu."],
 		search = "compact, small, smaller, slim, one line, minimal, heads up, card, class quest, dungeon, suggestion" },
 	{ kind = "button", button = L["Move"], label = L["Its spot"], new = NEW,
-		help = L["Move the card in unlock mode, as /polestar unlock does. With Place on Its own spot."],
+		help = L["Move the card in unlock mode, as /hophopquest unlock does. With Place on Its own spot."],
 		search = "move, position, drag, unlock, own spot, heads up, card",
 		disabled = function() return TS.Get("headsup", "place") ~= "free" end,
 		needs = function() return ns.Movers and ns.Movers.Unlock end,
@@ -619,7 +619,7 @@ if O and O.PresetCards and O.Ref then
 		large["toasts." .. k .. ".scale"], large["toasts." .. k .. ".titleSize"], large["toasts." .. k .. ".bodySize"] = 1.25, 1.15, 1.15
 	end
 	local PRESETS = {
-		{ value = "polestar", label = L["Polestar"], set = {}, draw = drawAlertCard },
+		{ value = "hophopquest", label = L["HopHopQuest"], set = {}, draw = drawAlertCard },
 		{ value = "quiet", label = L["Quiet"], set = quiet, draw = drawAlertCard,
 			help = L["No sounds and no taskbar flash; the alerts fade in instead of sliding."] },
 		{ value = "large", label = L["Large"], set = large, draw = drawAlertCard,

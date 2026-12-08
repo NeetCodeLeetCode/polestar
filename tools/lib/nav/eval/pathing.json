@@ -2,7 +2,7 @@
 	"note": [
 		"0.4.5's pathing corpus (#4953): `nav eval --routes tools/lib/nav/eval/pathing.json --walls`. Slopes and long walks from players' reports (#4851 both ways, #4378, the Feralas and Thousand Needles cliffs), building walks between NPCs on different floors (in, out, up, down; ends are the NPCs' spawns in data/forever/spawnz.json), and walks from players' reports of a line through a wall or past a building's entrance, from where the player stood (the report's map point) to the target.",
 		"Ends and expectations as routes.json's. drawnWalls == 0: no drawn segment crosses a wall or changes floor without a stair, door, lift or fall on our 2.08 yd grid; doorMisses == 0: every place the line goes in or out of a building passes an opening (metrics.js, walls.js; null, so n/a, without --walls).",
-		"walk: the floor-while-walking scenarios (rust/crates/forge-addontest/tests/addontest/nav-floorwalk.rs): the player walks the route's line with no height from the game, and at every step the floor Polestar tracks and the arrow's leg are checked.",
+		"walk: the floor-while-walking scenarios (rust/crates/forge-addontest/tests/addontest/nav-floorwalk.rs): the player walks the route's line with no height from the game, and at every step the floor HopHopQuest tracks and the arrow's leg are checked.",
 		"Undercity (b-uc-zinge-norman): its way back up passes Tirisfal map 61.79,73.71 (world 1617, 241), where a 0.4.4 log said \"walked where the map says blocked\": the grid holds a blocked surface at z -48 between the -62 and -46 floors there."
 	],
 	"routes": [

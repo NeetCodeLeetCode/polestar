@@ -1,4 +1,4 @@
--- Polestar.Hooks: the one owner of the client's tooltip and item-click hooks,
+-- HopHopQuest.Hooks: the one owner of the client's tooltip and item-click hooks,
 -- so modules add lines and handle clicks instead of each hooking the client.
 -- Contract: docs/ARCHITECTURE.md, "Core services: Data, Hooks, Search" and
 -- "Lookup".
@@ -153,7 +153,7 @@ local function clearAdded(tooltip)
 	added[tooltip] = nil
 end
 
--- While Polestar is hidden (ns.Hidden) no module adds a line.
+-- While HopHopQuest is hidden (ns.Hidden) no module adds a line.
 local function decorate(kind, tooltip, key, ...)
 	if ns.Hidden() then return 0 end
 	if not clearChecked[tooltip] then
@@ -398,7 +398,7 @@ end
 -- Modified clicks on items
 ---------------------------------------------------------------------------
 
--- While Polestar is hidden a modified click opens nothing of Polestar's.
+-- While HopHopQuest is hidden a modified click opens nothing of HopHopQuest's.
 local function itemClick(link)
 	if type(link) ~= "string" or secret(link) or ns.Hidden() then return end
 	local id = idOfLink(link)

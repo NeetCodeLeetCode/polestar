@@ -1,4 +1,4 @@
-//! Travel prompts (addon/Polestar/Nav/Prompts.lua), transport alerts (Nav/Alerts.lua) and the flight map's route
+//! Travel prompts (addon/HopHopQuest/Nav/Prompts.lua), transport alerts (Nav/Alerts.lua) and the flight map's route
 //! highlight (QoL/Flight.lua). Prompts and alerts run the real Core/Init.lua + Theme + Nav/Nav.xml against
 //! tests/lua/stub_nav.lua with the route, Nav.travel and ns.Transit replaced by fakes in the script, and secure
 //! frames enforced as the client does (SetAttribute, Show, Hide, SetPoint, ClearAllPoints, SetScale, SetSize and
@@ -9,7 +9,7 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 fn nav_addon() -> Addon {
-	Addon::files("Polestar", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml"])
+	Addon::files("HopHopQuest", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml"])
 }
 
 // Secure frames: the client refuses protected changes in combat.
@@ -33,7 +33,7 @@ function FlashClientIcon() flashes = flashes + 1 end
 "#;
 
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
+local N = HopHopQuest.Nav
 local P = N.prompts
 local nav = stub.nav
 local route = { legs = nil, ci = 1 }
@@ -43,18 +43,18 @@ N.travel.Active = function() return route.legs ~= nil and #route.legs > 1 and ro
 N.travel.SkipLeg = function()
 	skipped = skipped + 1
 	route.ci = route.ci + 1
-	Polestar.Fire("ROUTE_ADVANCED", route.legs, route.ci)
+	HopHopQuest.Fire("ROUTE_ADVANCED", route.legs, route.ci)
 	return true
 end
 local function setRoute(legs, ci)
 	route.legs, route.ci = legs, ci or 1
-	Polestar.Fire("ROUTE_CHANGED", legs)
+	HopHopQuest.Fire("ROUTE_CHANGED", legs)
 end
 local function combat(on)
 	stub.inCombat = on
 	stub.fire(on and "PLAYER_REGEN_DISABLED" or "PLAYER_REGEN_ENABLED")
 end
-local function btn() return _G.PolestarTravelButton end
+local function btn() return _G.HopHopQuestTravelButton end
 -- The arrow's dial: "instruction" shows the leg's icon (Nav/Arrow.lua), and only then the travel button lies on it.
 local arrowMode = "instruction"
 N.arrow.GetMode = function() return arrowMode end
@@ -90,7 +90,7 @@ fn travel_button_a_hearth_leg_gets_a_secure_item_button_under_the_arrow_out_of_c
 		emit({ rel == UIParent, relPoint })
 		-- the leg ends: hidden and emptied
 		route.ci = 2
-		Polestar.Fire("ROUTE_ADVANCED", route.legs, 2)
+		HopHopQuest.Fire("ROUTE_ADVANCED", route.legs, 2)
 		emit(state())
 		-- no Hearthstone in the bags: no button
 		nav.items[6948] = 0
@@ -98,7 +98,7 @@ fn travel_button_a_hearth_leg_gets_a_secure_item_button_under_the_arrow_out_of_c
 		emit(state())
 		-- switched off
 		nav.items[6948] = 1
-		Polestar.Set("nav.castPrompt", false)
+		HopHopQuest.Set("nav.castPrompt", false)
 		setRoute({ HEARTH, WALK })
 		emit(state())
 	"#,
@@ -122,9 +122,9 @@ fn travel_button_turning_the_arrow_off_hides_it_and_turning_it_on_brings_it_back
 		nav.items[6948] = 1
 		setRoute({ HEARTH, WALK })
 		emit(state())
-		Polestar.Set("nav.arrow", false)
+		HopHopQuest.Set("nav.arrow", false)
 		emit(state())
-		Polestar.Set("nav.arrow", true)
+		HopHopQuest.Set("nav.arrow", true)
 		emit(state())
 	"#,
 	);
@@ -138,7 +138,7 @@ fn travel_button_2297_cast_prompts_hide_on_takeoff_and_return_only_for_the_remai
 	let out = run_nav(
 		r#"
 		nav.items[6948], nav.items[900001] = 1, 1
-		Polestar.Compat.IsSpellKnown = function(id) return id == 3565 end
+		HopHopQuest.Compat.IsSpellKnown = function(id) return id == 3565 end
 		nav.items[17031] = 1
 		for _, leg in ipairs({ HEARTH, { kind="teleport", spell=3565 }, { kind="item", item=900001 } }) do
 			leg.from, leg.to = HEARTH.from, HEARTH.to
@@ -178,7 +178,7 @@ fn travel_button_2297_landing_does_not_revive_an_advanced_or_cleared_cast_leg() 
 		nav.taxi = true
 		stub.fire("PLAYER_CONTROL_LOST")
 		route.ci = 2
-		Polestar.Fire("ROUTE_ADVANCED", route.legs, 2)
+		HopHopQuest.Fire("ROUTE_ADVANCED", route.legs, 2)
 		nav.taxi = false
 		stub.fire("PLAYER_CONTROL_GAINED")
 		emit(state())
@@ -281,11 +281,11 @@ fn travel_button_issues_6_never_changed_in_combat_the_last_request_lands_when_co
 		-- the leg ends mid-fight: the button keeps its action until the fight ends
 		combat(true)
 		route.ci = 2
-		Polestar.Fire("ROUTE_ADVANCED", route.legs, 2)
+		HopHopQuest.Fire("ROUTE_ADVANCED", route.legs, 2)
 		emit({ state(), P.Pending() })
 		-- back to the hearth, still in combat: the last request wins
 		route.ci = 1
-		Polestar.Fire("ROUTE_ADVANCED", route.legs, 1)
+		HopHopQuest.Fire("ROUTE_ADVANCED", route.legs, 1)
 		combat(false)
 		emit({ state(), P.Pending() })
 	"#,
@@ -311,7 +311,7 @@ fn travel_button_issues_c1_a_route_cleared_or_replaced_while_a_change_waits_on_c
 		combat(true)
 		setRoute({ WALK, { kind = "walk", to = {} } })
 		route.legs = nil
-		Polestar.Fire("ROUTE_CHANGED", nil)
+		HopHopQuest.Fire("ROUTE_CHANGED", nil)
 		combat(false)
 		emit(state())
 		-- ticks after the cancel stay quiet
@@ -360,7 +360,7 @@ end
 local function r(v) return math.floor(v * 1000 + 0.5) / 1000 end
 local function onIcon()
 	local k = own(arrow)
-	local above = Polestar.Get("nav.arrowTextPos") == "above"
+	local above = HopHopQuest.Get("nav.arrowTextPos") == "above"
 	local ax, ay = spot(arrow, above and "BOTTOM" or "TOP")
 	local cy = above and ay + 32 * k or ay - 32 * k
 	local bx, by = spot(btn(), "CENTER")
@@ -458,7 +458,7 @@ fn travel_button_a_teleport_leg_casts_its_spell_when_known_an_item_leg_uses_its_
 	let out = run_nav(
 		r#"
 		local known = {}
-		Polestar.Compat.IsSpellKnown = function(id) return known[id] == true end
+		HopHopQuest.Compat.IsSpellKnown = function(id) return known[id] == true end
 		function C_Spell_name(id) return "Teleport: Darnassus" end
 		GetSpellInfo = function(id) if id == 3565 then return "Teleport: Darnassus" end end
 		nav.items[17031] = 1
@@ -491,13 +491,13 @@ fn skip_leg_issues_11_the_hearth_and_the_flight_offer_a_skip_class_teleports_sti
 		items[1].onClick(items[1])
 		emit({ skipped, route.ci, state().shown })
 		emit(P.MenuItems()[1].text)
-		SlashCmdList.POLESTAR("skipleg")
+		SlashCmdList.HOPHOPQUEST("skipleg")
 		emit({ skipped, route.ci, P.MenuItems() == nil })
 		-- the final walk is the arrow's own target
-		SlashCmdList.POLESTAR("skipleg")
+		SlashCmdList.HOPHOPQUEST("skipleg")
 		emit(skipped)
 		-- a skipped Hearthstone leaves teleports alone
-		Polestar.Compat.IsSpellKnown = function(id) return id == 3565 end
+		HopHopQuest.Compat.IsSpellKnown = function(id) return id == 3565 end
 		nav.items[17031] = 1
 		setRoute({ { kind = "teleport", spell = 3565, label = "Teleport", to = { c = 1, wx = 0, wy = 0 } }, WALK })
 		emit(state().type1)
@@ -542,7 +542,7 @@ fn alerts_issues_c5_30_s_before_a_timed_boat_at_the_dock_20_s_before_the_next_st
 	let out = run_nav(
 		r#"
 		local arrive, riding = nil, nil
-		Polestar.Transit = {
+		HopHopQuest.Transit = {
 			Now = function() return 1000 end,
 			NextArrival = function(kind, id, now, side) if id == "boat-test" and side == "a" then return arrive, (arrive or 0) + 60, true end end,
 			Riding = function() return riding end,
@@ -582,12 +582,12 @@ fn alerts_issues_c5_30_s_before_a_timed_boat_at_the_dock_20_s_before_the_next_st
 		-- each part has its own switch
 		riding = nil
 		stub.advance(200)
-		Polestar.Set("nav.alertSound", false)
-		Polestar.Set("nav.alertFlash", false)
+		HopHopQuest.Set("nav.alertSound", false)
+		HopHopQuest.Set("nav.alertFlash", false)
 		local before, flashed = #stub.sounds, flashes
 		emit({ check(30), #stub.sounds - before, flashes - flashed })
 		stub.advance(200)
-		Polestar.Set("nav.alerts", false)
+		HopHopQuest.Set("nav.alerts", false)
 		emit(check(30))
 	"#,
 	);
@@ -605,21 +605,21 @@ fn alerts_issues_c5_30_s_before_a_timed_boat_at_the_dock_20_s_before_the_next_st
 	assert_eq!(out[11], false);
 }
 
-// Polestar's own notices (the window hiding in an instance) take the same banner: the emblem in the accent with its
+// HopHopQuest's own notices (the window hiding in an instance) take the same banner: the emblem in the accent with its
 // hot centre in the ring, a fixed line that wraps and grows the banner by its extra lines, no countdown; a click or
 // HideNotice takes it down, a transport's countdown after it is one line again.
 #[test]
 fn alerts_a_notice_wraps_its_line_grows_the_banner_and_goes_on_hide_a_transport_banner_after_it_is_one_line() {
 	let out = run_nav(
 		r#"
-		local A, T = N.alerts, Polestar.Theme
+		local A, T = N.alerts, HopHopQuest.Theme
 		local function same(a, b)
 			for i = 1, 3 do if math.abs(a[i] - b[i]) > 0.002 then return false end end
 			return a[4] == 1
 		end
 		local line = "Click the minimap button or press Ctrl-Shift-P to show it. It comes back when you leave."
-		A.ShowNotice("Polestar is hidden here", line, 12)
-		local b = PolestarAlert
+		A.ShowNotice("HopHopQuest is hidden here", line, 12)
+		local b = HopHopQuestAlert
 		local notice = { shown = b:IsShown(), title = b.Title:GetText(), line = b.When:GetText(), wraps = b.When:GetWordWrap(),
 			multi = b.When:GetNumLines() >= 2, grown = b:GetHeight() == 56 + (b.When:GetNumLines() - 1) * b.When:GetLineHeight(),
 			glyph = b.Glyph:GetTexture():match("emblem$") ~= nil, accent = same({ b.Glyph:GetVertexColor() }, { T.Color("accent") }),
@@ -628,7 +628,7 @@ fn alerts_a_notice_wraps_its_line_grows_the_banner_and_goes_on_hide_a_transport_
 		local still = b:IsShown() and b.When:GetText() == line
 		stub.advance(8)
 		local gone = not b:IsShown()
-		A.ShowNotice("Polestar is hidden here", line, 12)
+		A.ShowNotice("HopHopQuest is hidden here", line, 12)
 		A.HideNotice()
 		local hidden = not b:IsShown()
 		A.ShowBanner("Boat to Farland Pier", "Arrives in %s", 30)
@@ -639,7 +639,7 @@ fn alerts_a_notice_wraps_its_line_grows_the_banner_and_goes_on_hide_a_transport_
 	);
 	assert_eq!(
 		out[0]["notice"],
-		json!({ "shown": true, "title": "Polestar is hidden here", "line": "Click the minimap button or press Ctrl-Shift-P to show it. It comes back when you leave.",
+		json!({ "shown": true, "title": "HopHopQuest is hidden here", "line": "Click the minimap button or press Ctrl-Shift-P to show it. It comes back when you leave.",
 			"wraps": true, "multi": true, "grown": true, "glyph": true, "accent": true, "hot": true }),
 		"the emblem in the accent with its hot centre, not the logo tile (visual regression check)"
 	);
@@ -658,12 +658,12 @@ fn alerts_a_notice_wraps_its_line_grows_the_banner_and_goes_on_hide_a_transport_
 // ---------------------------------------------------------------------------
 
 fn qol_addon() -> Addon {
-	Addon::files("Polestar", &["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml", "QoL/QoL.xml"])
+	Addon::files("HopHopQuest", &["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xml", "QoL/QoL.xml"])
 }
 
 const TAXI: &str = r#"
 local q = stub.qol
-local QoL = Polestar.QoL
+local QoL = HopHopQuest.QoL
 -- The flight master's own map: node IDs by slot, the hops to each slot, button anchors.
 taxiIDs, taxiHops, types = {}, {}, {}
 function GetTaxiMapID() return 1415 end
@@ -764,7 +764,7 @@ fn flight_map_review_p3_12_the_chat_fallback_for_an_unmarkable_node_is_said_once
 		q.nav.ci = 1
 		openWithout({ "Stormwind, Elwynn", "Lakeshire, Redridge", "Sentinel Hill, Westfall" }, 3)
 		emit({ QoL.Flight.node, said() })
-		for _ = 1, 3 do Polestar.Fire("ROUTE_CHANGED", q.nav.route) end
+		for _ = 1, 3 do HopHopQuest.Fire("ROUTE_CHANGED", q.nav.route) end
 		emit(said())
 		stub.fire("TAXIMAP_CLOSED")
 		TaxiFrame:Hide()
@@ -783,8 +783,8 @@ fn flight_map_review_p3_12_the_chat_fallback_for_an_unmarkable_node_is_said_once
 // Teleport: Stormwind 3561 (Rune of Teleportation 17031), Astral Recall 556 (no reagent).
 const CASTS: &str = r#"
 local known, usable = {}, {}
-Polestar.Compat.IsSpellKnown = function(id) return known[id] == true end
-Polestar.Compat.IsSpellUsable = function(id) return usable[id] == true end
+HopHopQuest.Compat.IsSpellKnown = function(id) return known[id] == true end
+HopHopQuest.Compat.IsSpellUsable = function(id) return usable[id] == true end
 local NAMES = { [18960] = "Teleport: Moonglade", [3561] = "Teleport: Stormwind", [556] = "Astral Recall" }
 GetSpellInfo = function(id) return NAMES[id] end
 local function tele(spell) return { kind = "teleport", spell = spell, label = "Cast " .. NAMES[spell], from = HEARTH.from, to = { c = 1, wx = 0, wy = 0 } } end
@@ -862,12 +862,12 @@ fn travel_button_4975_the_button_bar_s_hearthstone_slot_holding_the_same_cast_le
 	let out = run_nav(
 		r#"
 		nav.items[6948] = 1
-		Polestar.QoL = Polestar.QoL or {}
-		Polestar.QoL.Buttons = Polestar.QoL.Buttons or {}
-		local slot = CreateFrame("Button", "PolestarHearthButton", UIParent)
+		HopHopQuest.QoL = HopHopQuest.QoL or {}
+		HopHopQuest.QoL.Buttons = HopHopQuest.QoL.Buttons or {}
+		local slot = CreateFrame("Button", "HopHopQuestHearthButton", UIParent)
 		slot.itemID = 6948
 		slot:Show()
-		Polestar.QoL.Buttons.hearth = slot
+		HopHopQuest.QoL.Buttons.hearth = slot
 		setRoute({ HEARTH, WALK })
 		emit(state())
 	"#,
@@ -892,7 +892,7 @@ fn travel_button_4975_it_lies_on_the_dial_while_the_dial_shows_the_leg_s_icon_el
 		dial(nil)
 		emit({ state().shown, underArrow() })
 		dial("instruction")
-		Polestar.Set("nav.arrowTextPos", "above")
+		HopHopQuest.Set("nav.arrowTextPos", "above")
 		N.arrow:OnSettings()
 		-- The stub's arrow has no target of its own, so its refresh hides it; on a cast leg the game's shows.
 		arrow:Show()

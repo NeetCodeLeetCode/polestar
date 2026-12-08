@@ -1,7 +1,7 @@
 //! Packs whose addon the client loads only on demand (Core/Guides.lua, Own.loadDemand; UI/Packs.lua), and
-//! HopHopQuest's own extra pack, the experimental guides, inside HopHopQuest since 0.4.3 (Polestar/Experimental, #3507):
+//! HopHopQuest's own extra pack, the experimental guides, inside HopHopQuest since 0.4.3 (HopHopQuest/Experimental, #3507):
 //! shown unless the player switched its guides off (Options, Guide: Show experimental guides,
-//! behavior.experimentalGuides; Guides.OWN_EXTRA), so its guides come in at every login (Polestar.DeferGuides;
+//! behavior.experimentalGuides; Guides.OWN_EXTRA), so its guides come in at every login (HopHopQuest.DeferGuides;
 //! never in a fight: once it ends) and are listed with ours; switched off, its guides hide and stay out, and that
 //! choice is kept. It is not a community pack: the Community guides page leaves it out. A community pack that
 //! loads on demand stays off until switched on there. The experimental guides are never suggested, never where
@@ -10,8 +10,8 @@
 //!
 //! The behaviour is tested on a fixture pack built as `forge guide compile experimental` builds the real one
 //! (forge-guide's build_pack_files with the extra pack's id and folder: no TOC, its guides handed to
-//! Polestar.DeferGuides), loaded with HopHopQuest's files as its TOC lists the real one's. The checkout's own build,
-//! addon/Polestar/Experimental from experimental/, is checked against its sources when the checkout has them.
+//! HopHopQuest.DeferGuides), loaded with HopHopQuest's files as its TOC lists the real one's. The checkout's own build,
+//! addon/HopHopQuest/Experimental from experimental/, is checked against its sources when the checkout has them.
 
 use forge_addontest::dsl::{self, TestPack};
 use forge_addontest::run::{addons_dir, lua_string, root, toc_entries};
@@ -19,22 +19,22 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 use std::path::Path;
 
-const ID: &str = "polestar-experimental";
+const ID: &str = "hophopquest-experimental";
 /// The experimental pack's files, in the order HopHopQuest's TOC lists them.
 const FILES: [&str; 3] = ["Pack.lua", "MapFrames.lua", "Guides.lua"];
 
 /// The fixture pack's pack.json, as experimental/pack.json gives it (the build names the folder).
-const MANIFEST: &str = r#"{ "id": "polestar-experimental", "title": "HopHopQuest Experimental", "author": "Polestar", "version": "1.0.0",
+const MANIFEST: &str = r#"{ "id": "hophopquest-experimental", "title": "HopHopQuest Experimental", "author": "HopHopQuest", "version": "1.0.0",
 	"license": "GPL-3.0-only", "notes": "Part of HopHopQuest: experimental guides for Forever's new zones (alpha). Off until you switch it on under Options, Community guides.",
-	"folder": "Polestar_Experimental" }"#;
+	"folder": "HopHopQuest_Experimental" }"#;
 
 /// Two leveling guides the fixture data knows, the first handing over to the second.
 const GUIDES: [(&str, &str); 2] = [
 	(
 		"elwynn-1.guide",
-		"guide polestar-experimental/elwynn-1\ntitle Elwynn 1 (experimental)\nfaction Alliance\nlevels 10-20\nzone Elwynn Forest\nnext polestar-experimental/elwynn-2\n\nstep Kobold camp\n  goto 47.6,35.1 \"Kobold camp\"\n",
+		"guide hophopquest-experimental/elwynn-1\ntitle Elwynn 1 (experimental)\nfaction Alliance\nlevels 10-20\nzone Elwynn Forest\nnext hophopquest-experimental/elwynn-2\n\nstep Kobold camp\n  goto 47.6,35.1 \"Kobold camp\"\n",
 	),
-	("elwynn-2.guide", "guide polestar-experimental/elwynn-2\ntitle Elwynn 2 (experimental)\nfaction Alliance\nlevels 12-20\nzone Elwynn Forest\n\nstep Goldshire\n  goto 42.9,65.6 \"Goldshire\"\n"),
+	("elwynn-2.guide", "guide hophopquest-experimental/elwynn-2\ntitle Elwynn 2 (experimental)\nfaction Alliance\nlevels 12-20\nzone Elwynn Forest\n\nstep Goldshire\n  goto 42.9,65.6 \"Goldshire\"\n"),
 ];
 
 /// The fixture pack built into a temp folder (removed with the returned value).
@@ -63,76 +63,76 @@ fn guide_ids(dir: &Path) -> Vec<String> {
 /// The AddOns list: HopHopQuest (its version the pack's, as in one release zip).
 fn addons(pack: Option<&Path>) -> String {
 	let version = lua_string(&pack.map_or_else(|| "1.0.0".to_string(), |d| field(d, "version")));
-	format!("stub.addonMeta.Polestar = {{ Version = {version} }}\nstub.addons = {{ {{ name = \"Polestar\", loaded = true }} }}\n")
+	format!("stub.addonMeta.HopHopQuest = {{ Version = {version} }}\nstub.addons = {{ {{ name = \"HopHopQuest\", loaded = true }} }}\n")
 }
 
-/// HopHopQuest's files `files` (paths in addon/Polestar), then the experimental pack's built in `pack`, as HopHopQuest's
+/// HopHopQuest's files `files` (paths in addon/HopHopQuest), then the experimental pack's built in `pack`, as HopHopQuest's
 /// TOC lists the real one's after its own.
-fn polestar(files: &[&str], pack: Option<&Path>) -> Addon {
+fn hophopquest(files: &[&str], pack: Option<&Path>) -> Addon {
 	let mut list: Vec<String> = files.iter().map(|f| f.to_string()).collect();
 	if let Some(dir) = pack {
 		list.extend(FILES.map(|f| dir.join(f).to_string_lossy().into_owned()));
 	}
-	Addon::Files("Polestar".into(), list)
+	Addon::Files("HopHopQuest".into(), list)
 }
 
 /// Lua: 1 once the experimental pack's guides came in, else 0 (no pack, or its guides still wait).
-const LOADS: &str = r#"function loads() local G = Polestar.Guides; return (G.Pack("polestar-experimental") and not G.Deferred("polestar-experimental")) and 1 or 0 end
+const LOADS: &str = r#"function loads() local G = HopHopQuest.Guides; return (G.Pack("hophopquest-experimental") and not G.Deferred("hophopquest-experimental")) and 1 or 0 end
 "#;
 
 /// The experimental guides switched off by the player (Options, Guide: Show experimental guides), saved. The
 /// account has seen the 0.4.3 layout card (UI/LayoutCard.lua): one that has not waits a few seconds after login
 /// to show it (+0.86 KiB at login, 2026-11-23, gone once it shows), which is not the folder's cost.
-const SAVED_OFF: &str = r#"PolestarDB = { schema = 1, layoutCardSeen = "0.4.3", settings = { behavior = { experimentalGuides = false } } }"#;
+const SAVED_OFF: &str = r#"HopHopQuestDB = { schema = 1, layoutCardSeen = "0.4.3", settings = { behavior = { experimentalGuides = false } } }"#;
 /// Before 0.4.0: switched on, or switched off, on the Community guides page.
-const LEGACY_ON: &str = r#"PolestarDB = { schema = 1, packs = { ["polestar-experimental"] = { on = true } } }"#;
-const LEGACY_OFF: &str = r#"PolestarDB = { schema = 1, packs = { ["polestar-experimental"] = { off = true } } }"#;
+const LEGACY_ON: &str = r#"HopHopQuestDB = { schema = 1, packs = { ["hophopquest-experimental"] = { on = true } } }"#;
+const LEGACY_OFF: &str = r#"HopHopQuestDB = { schema = 1, packs = { ["hophopquest-experimental"] = { off = true } } }"#;
 
 /// The core with the pack built in `dir` inside it, logged in unless `script` logs in itself.
 fn core(dir: &Path, saved: &[(&str, String)], login: bool, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
 		before: addons(Some(dir)),
-		addons: vec![polestar(&["Core/Core.xml"], Some(dir))],
+		addons: vec![hophopquest(&["Core/Core.xml"], Some(dir))],
 		saved: saved.iter().map(|(a, lua)| (a.to_string(), lua.clone())).collect(),
 		login,
-		script: format!("G = Polestar.Guides\nID = \"{ID}\"\n{LOADS}{script}"),
+		script: format!("G = HopHopQuest.Guides\nID = \"{ID}\"\n{LOADS}{script}"),
 	})
 	.remove(0)
 }
 
 #[test]
-fn the_extra_pack_builds_inside_polestar_and_hands_its_guides_over_on_demand() {
+fn the_extra_pack_builds_inside_hophopquest_and_hands_its_guides_over_on_demand() {
 	let p = pack();
-	assert!(!p.dir.join("Polestar_Experimental.toc").exists(), "no TOC: HopHopQuest's lists its files");
+	assert!(!p.dir.join("HopHopQuest_Experimental.toc").exists(), "no TOC: HopHopQuest's lists its files");
 	let f = |k: &str| field(&p.dir, k);
-	assert_eq!(f("title"), "HopHopQuest Experimental", "HopHopQuest's own title, no \"Polestar Community: \"");
-	assert_eq!(f("author"), "Polestar");
+	assert_eq!(f("title"), "HopHopQuest Experimental", "HopHopQuest's own title, no \"HopHopQuest Community: \"");
+	assert_eq!(f("author"), "HopHopQuest");
 	assert_eq!(f("version"), "1.0.0", "pack.json's version");
 	assert_eq!(f("id"), ID);
 	let guides = std::fs::read_to_string(p.dir.join("Guides.lua")).unwrap();
-	assert!(guides.contains("\nPolestar.DeferGuides(\"polestar-experimental\", function()\n") && guides.ends_with("\nend)\n"), "its guides come in on demand");
-	assert_eq!(guide_ids(&p.dir), ["polestar-experimental/elwynn-1", "polestar-experimental/elwynn-2"]);
+	assert!(guides.contains("\nHopHopQuest.DeferGuides(\"hophopquest-experimental\", function()\n") && guides.ends_with("\nend)\n"), "its guides come in on demand");
+	assert_eq!(guide_ids(&p.dir), ["hophopquest-experimental/elwynn-1", "hophopquest-experimental/elwynn-2"]);
 }
 
 // The checkout's own experimental pack, when it has one (experimental/ with its pack.json): its build in
-// addon/Polestar/Experimental (`forge guide compile experimental`, or `forge release pack`) is there, listed by
+// addon/HopHopQuest/Experimental (`forge guide compile experimental`, or `forge release pack`) is there, listed by
 // HopHopQuest's TOC, is HopHopQuest's, carries experimental/pack.json's version and registers exactly the guides
 // experimental/'s .guide files give. Without experimental/pack.json no build may be left behind.
 #[test]
 fn the_checkout_s_experimental_build_matches_experimental() {
 	let src = root().join("experimental");
-	let build = addons_dir().join("Polestar/Experimental");
-	let listed: Vec<String> = toc_entries(&addons_dir().join("Polestar")).unwrap().into_iter().filter(|l| l.starts_with("Experimental\\")).collect();
+	let build = addons_dir().join("HopHopQuest/Experimental");
+	let listed: Vec<String> = toc_entries(&addons_dir().join("HopHopQuest")).unwrap().into_iter().filter(|l| l.starts_with("Experimental\\")).collect();
 	if !src.join("pack.json").exists() {
-		assert!(!build.exists() && listed.is_empty(), "addon/Polestar/Experimental is left without experimental/pack.json");
+		assert!(!build.exists() && listed.is_empty(), "addon/HopHopQuest/Experimental is left without experimental/pack.json");
 		return;
 	}
 	assert_eq!(listed, FILES.map(|f| format!("Experimental\\{f}")), "HopHopQuest's TOC lists the experimental pack's files");
 	assert!(build.join("Pack.lua").exists(), "experimental/ is not built: run `forge guide compile experimental`");
 	let manifest: Value = serde_json::from_str(&std::fs::read_to_string(src.join("pack.json")).unwrap()).unwrap();
 	let f = |k: &str| field(&build, k);
-	assert_eq!((f("author"), f("id")), ("Polestar".into(), ID.into()));
+	assert_eq!((f("author"), f("id")), ("HopHopQuest".into(), ID.into()));
 	assert_eq!(f("version"), manifest["version"].as_str().unwrap(), "built from experimental/pack.json's version");
 	let mut built = guide_ids(&build);
 	built.sort();
@@ -141,7 +141,7 @@ fn the_checkout_s_experimental_build_matches_experimental() {
 		.filter_map(|rel| std::fs::read_to_string(src.join(rel)).ok()?.lines().find_map(|l| l.trim().strip_prefix("guide ").map(|id| id.trim().to_string())))
 		.collect();
 	sources.sort();
-	assert_eq!(built, sources, "addon/Polestar/Experimental registers the guides experimental/ gives: rebuild it with `forge guide compile experimental`");
+	assert_eq!(built, sources, "addon/HopHopQuest/Experimental registers the guides experimental/ gives: rebuild it with `forge guide compile experimental`");
 }
 
 #[test]
@@ -165,31 +165,31 @@ end
 local r = G.Pack(ID)
 local out = { listed = { status = r.status, addon = r.addon, title = r.title, author = r.author, tocOnly = r.tocOnly or false,
 	shown = G.PackShown(ID), guides = #mine(), count = r.guideCount, loads = loads(), rows = rows(),
-	setting = Polestar.Get("behavior.experimentalGuides") } }
+	setting = HopHopQuest.Get("behavior.experimentalGuides") } }
 local fired = {}
-Polestar.On("GUIDES_REGISTERED", function() fired[#fired + 1] = "guides" end)
-Polestar.On("PACKS_CHANGED", function(id) fired[#fired + 1] = "packs " .. tostring(id) end)
+HopHopQuest.On("GUIDES_REGISTERED", function() fired[#fired + 1] = "guides" end)
+HopHopQuest.On("PACKS_CHANGED", function(id) fired[#fired + 1] = "packs " .. tostring(id) end)
 local first = mine()[1]
 G.SetPackShown(ID, false)
-out.off = { status = G.Pack(ID).status, guides = #mine(), get = G.Get(first) ~= nil, saved = Polestar.GetStored("behavior.experimentalGuides"),
+out.off = { status = G.Pack(ID).status, guides = #mine(), get = G.Get(first) ~= nil, saved = HopHopQuest.GetStored("behavior.experimentalGuides"),
 	fired = table.concat(fired, ", ") }
 fired = {}
-Polestar.Set("behavior.experimentalGuides", true)
-out.again = { status = G.Pack(ID).status, guides = #mine(), loads = loads(), saved = Polestar.GetStored("behavior.experimentalGuides") or false,
+HopHopQuest.Set("behavior.experimentalGuides", true)
+out.again = { status = G.Pack(ID).status, guides = #mine(), loads = loads(), saved = HopHopQuest.GetStored("behavior.experimentalGuides") or false,
 	fired = table.concat(fired, ", ") }
 emit(out)"#,
 	);
 	let n = guide_ids(&p.dir).len();
 	assert_eq!(
 		out["listed"],
-		json!({ "status": "on", "addon": "Polestar", "title": "HopHopQuest Experimental", "author": "Polestar", "tocOnly": false, "shown": true,
+		json!({ "status": "on", "addon": "HopHopQuest", "title": "HopHopQuest Experimental", "author": "HopHopQuest", "tocOnly": false, "shown": true,
 			"guides": n, "count": n, "loads": 1, "rows": 0, "setting": true }),
 		"no saved choice: shown, its guides in at login; not on the Community guides page"
 	);
-	assert_eq!(out["off"], json!({ "status": "off", "guides": 0, "get": false, "saved": false, "fired": "packs polestar-experimental" }), "switched off: hidden, and the choice saved");
+	assert_eq!(out["off"], json!({ "status": "off", "guides": 0, "get": false, "saved": false, "fired": "packs hophopquest-experimental" }), "switched off: hidden, and the choice saved");
 	assert_eq!(
 		out["again"],
-		json!({ "status": "on", "guides": n, "loads": 1, "saved": false, "fired": "packs polestar-experimental" }),
+		json!({ "status": "on", "guides": n, "loads": 1, "saved": false, "fired": "packs hophopquest-experimental" }),
 		"the Options toggle on again: shown, never brought in twice, back at the default"
 	);
 }
@@ -198,11 +198,11 @@ emit(out)"#,
 fn shown_it_loads_at_login_before_the_saved_tabs_reopen_switched_off_its_tab_waits_and_the_choice_is_kept() {
 	let p = pack();
 	let first = guide_ids(&p.dir).remove(0);
-	let tabs = format!("PolestarCharDB = {{ schema = 1, tabs = {{ \"{first}\" }}, activeTab = 1 }}");
+	let tabs = format!("HopHopQuestCharDB = {{ schema = 1, tabs = {{ \"{first}\" }}, activeTab = 1 }}");
 	let script = r#"
-local function open() local g = Polestar.Engine.GetGuide(); return g and g.id or false end
+local function open() local g = HopHopQuest.Engine.GetGuide(); return g and g.id or false end
 local out = { loads = loads(), status = G.Pack(ID).status, guide = open(),
-	setting = Polestar.Get("behavior.experimentalGuides"), legacy = PolestarDB.packs and PolestarDB.packs[ID] ~= nil or false }
+	setting = HopHopQuest.Get("behavior.experimentalGuides"), legacy = HopHopQuestDB.packs and HopHopQuestDB.packs[ID] ~= nil or false }
 if out.loads == 0 then
 	G.SetPackShown(ID, true)
 	out.switched = { loads = loads(), guide = open() }
@@ -210,13 +210,13 @@ end
 emit(out)"#;
 	let shown = json!({ "loads": 1, "status": "on", "guide": first, "setting": true, "legacy": false });
 	let kept_off = json!({ "loads": 0, "status": "off", "guide": false, "setting": false, "legacy": false, "switched": { "loads": 1, "guide": first } });
-	let default = core(&p.dir, &[("Polestar", tabs.clone())], true, script);
+	let default = core(&p.dir, &[("HopHopQuest", tabs.clone())], true, script);
 	assert_eq!(default, shown, "a new install, no saved choice: its guides in at login, its saved tab back");
-	let off = core(&p.dir, &[("Polestar", format!("{SAVED_OFF}\n{tabs}"))], true, script);
+	let off = core(&p.dir, &[("HopHopQuest", format!("{SAVED_OFF}\n{tabs}"))], true, script);
 	assert_eq!(off, kept_off, "switched off: not in at login, its tab kept for when it comes back");
-	let on = core(&p.dir, &[("Polestar", format!("{LEGACY_ON}\n{tabs}"))], true, script);
+	let on = core(&p.dir, &[("HopHopQuest", format!("{LEGACY_ON}\n{tabs}"))], true, script);
 	assert_eq!(on, shown, "switched on before 0.4.0: on, the old entry gone");
-	let off = core(&p.dir, &[("Polestar", format!("{LEGACY_OFF}\n{tabs}"))], true, script);
+	let off = core(&p.dir, &[("HopHopQuest", format!("{LEGACY_OFF}\n{tabs}"))], true, script);
 	assert_eq!(off, kept_off, "an explicit off saved before 0.4.0 stays off, as the setting");
 }
 
@@ -225,21 +225,21 @@ fn switched_on_in_a_fight_its_guides_come_in_once_the_fight_ends() {
 	let p = pack();
 	let out = core(
 		&p.dir,
-		&[("Polestar", SAVED_OFF.to_string())],
+		&[("HopHopQuest", SAVED_OFF.to_string())],
 		true,
 		r#"
 stub.inCombat = true
 G.SetPackShown(ID, true)
 local during = { loads = loads(), status = G.Pack(ID).status, guides = #G.Pack(ID).guides }
 local fired = {}
-Polestar.On("PACKS_CHANGED", function(id) fired[#fired + 1] = id end)
+HopHopQuest.On("PACKS_CHANGED", function(id) fired[#fired + 1] = id end)
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
 emit({ during = during, after = { loads = loads(), status = G.Pack(ID).status,
 	guides = #G.Pack(ID).guides, fired = fired } })"#,
 	);
 	assert_eq!(out["during"], json!({ "loads": 0, "status": "on", "guides": 0 }));
-	assert_eq!(out["after"], json!({ "loads": 1, "status": "on", "guides": guide_ids(&p.dir).len(), "fired": ["polestar-experimental"] }));
+	assert_eq!(out["after"], json!({ "loads": 1, "status": "on", "guides": guide_ids(&p.dir).len(), "fired": ["hophopquest-experimental"] }));
 }
 
 // The experimental guides are never suggested: not with HopHopQuest's own guides as the source (which have
@@ -258,11 +258,11 @@ local function meta(addon, id, title) return { addon = addon, id = id, format = 
 local function guide(def)
 	def.title = def.title or def.id
 	def.steps = { { goals = { { t = "level", level = 60 } } } }
-	assert(Polestar.RegisterGuide(def))
+	assert(HopHopQuest.RegisterGuide(def))
 end
-assert(Polestar.RegisterPack(meta("Polestar_Guides", "guides", "HopHopQuest Guides")))
+assert(HopHopQuest.RegisterPack(meta("HopHopQuest_Guides", "guides", "HopHopQuest Guides")))
 guide({ id = "forever/low", pack = "guides", minLevel = 1, maxLevel = 5 })
-assert(Polestar.RegisterPack(meta("JoeAddon", "joe", "Joe's Routes")))
+assert(HopHopQuest.RegisterPack(meta("JoeAddon", "joe", "Joe's Routes")))
 stub.login()
 G.SetPackShown(ID, true)
 local exp = G.Get(G.Pack(ID).guides[1])
@@ -273,16 +273,16 @@ if exp.faction then w.faction = exp.faction end
 local lo, hi = exp.minLevel or 1, exp.maxLevel or exp.minLevel or 1
 guide({ id = "joe/fits", pack = "joe", minLevel = lo, maxLevel = hi, faction = exp.faction, nextChoices = { "forever/low", "joe/other" } })
 guide({ id = "joe/other", pack = "joe", minLevel = lo, maxLevel = hi, faction = exp.faction })
-guide({ id = "polestar-experimental/test-choice", pack = ID, minLevel = lo, maxLevel = hi, faction = exp.faction, nextChoices = { "forever/low", "joe/other" } })
-local out = { fits = G.GuideMatches(exp, Polestar.Compat.GetPlayerInfo()) }
+guide({ id = "hophopquest-experimental/test-choice", pack = ID, minLevel = lo, maxLevel = hi, faction = exp.faction, nextChoices = { "forever/low", "joe/other" } })
+local out = { fits = G.GuideMatches(exp, HopHopQuest.Compat.GetPlayerInfo()) }
 out.default = { source = G.SuggestSource(), suggestions = G.Suggestions(), first = G.FirstGuide() or false }
-Polestar.Set("behavior.suggestFrom", ID)
+HopHopQuest.Set("behavior.suggestFrom", ID)
 out.picked = { source = G.SuggestSource(), suggestions = G.Suggestions(), suggest = G.Suggest() or false, first = G.FirstGuide() or false }
 out.sources = G.SuggestSources()
 local offered = {}
 for _, g in ipairs(G.OfferedBy("forever/low")) do offered[#offered + 1] = g.id end
 out.offered = offered
-Polestar.Set("behavior.suggestFrom", "joe")
+HopHopQuest.Set("behavior.suggestFrom", "joe")
 out.joe = { source = G.SuggestSource(), suggest = G.Suggest() or false }
 emit(out)"#,
 	);
@@ -310,16 +310,16 @@ fn no_other_addon_can_take_the_experimental_pack_s_id() {
 			r#"{}
 table.insert(stub.addons, {{ name = "Impostor", loaded = true }})
 table.insert(stub.addons, {{ name = "LazyImpostor", reason = "DEMAND_LOADED" }})
-stub.addonMeta.Impostor = {{ ["X-Polestar-Pack"] = "polestar-experimental", ["X-Polestar-Format"] = "1", Title = "Polestar Community: Impostor" }}
-stub.addonMeta.LazyImpostor = {{ ["X-Polestar-Pack"] = "polestar-experimental", ["X-Polestar-Format"] = "1", Title = "Polestar Community: Lazy" }}"#,
+stub.addonMeta.Impostor = {{ ["X-HopHopQuest-Pack"] = "hophopquest-experimental", ["X-HopHopQuest-Format"] = "1", Title = "HopHopQuest Community: Impostor" }}
+stub.addonMeta.LazyImpostor = {{ ["X-HopHopQuest-Pack"] = "hophopquest-experimental", ["X-HopHopQuest-Format"] = "1", Title = "HopHopQuest Community: Lazy" }}"#,
 			addons(Some(&p.dir))
 		),
-		addons: vec![polestar(&["Core/Core.xml"], Some(&p.dir))],
+		addons: vec![hophopquest(&["Core/Core.xml"], Some(&p.dir))],
 		script: r#"
-{LOADS}local G, ID = Polestar.Guides, "polestar-experimental"
+{LOADS}local G, ID = HopHopQuest.Guides, "hophopquest-experimental"
 -- Impostor's files, loading with the game.
-local ok, err = Polestar.RegisterPack({ addon = "Impostor", id = ID, format = 1, title = "Impostor", author = "I", version = "1", license = "MIT" })
-Polestar.RegisterGuide({ id = "polestar-experimental/fake", pack = ID, title = "Fake", minLevel = 1, maxLevel = 60, steps = { { goals = { { t = "level", level = 60 } } } } })
+local ok, err = HopHopQuest.RegisterPack({ addon = "Impostor", id = ID, format = 1, title = "Impostor", author = "I", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide({ id = "hophopquest-experimental/fake", pack = ID, title = "Fake", minLevel = 1, maxLevel = 60, steps = { { goals = { { t = "level", level = 60 } } } } })
 stub.addonLoaded("Impostor")
 stub.login()
 local function row(addon)
@@ -334,12 +334,12 @@ local function row(addon)
 end
 local function ours()
 	local r = G.Pack(ID)
-	return r and r.addon == "Polestar" and { status = r.status, problems = #r.problems } or false
+	return r and r.addon == "HopHopQuest" and { status = r.status, problems = #r.problems } or false
 end
-local out = { ok = ok, err = err, impostor = row("Impostor"), lazy = row("LazyImpostor"), listed = row("Polestar"), ours = ours(),
-	loads = loads(), imported = G.OwnsId("imported", "polestar-experimental/riverglades") }
+local out = { ok = ok, err = err, impostor = row("Impostor"), lazy = row("LazyImpostor"), listed = row("HopHopQuest"), ours = ours(),
+	loads = loads(), imported = G.OwnsId("imported", "hophopquest-experimental/riverglades") }
 G.SetPackShown(ID, true)
-out.on = { ours = ours(), fake = G.Get("polestar-experimental/fake") ~= nil,
+out.on = { ours = ours(), fake = G.Get("hophopquest-experimental/fake") ~= nil,
 	loads = loads(), lazyLoaded = stub.addonsLoaded.LazyImpostor or false }
 emit(out)"#
 			.replace("{LOADS}", LOADS),
@@ -347,8 +347,8 @@ emit(out)"#
 	})
 	.remove(0);
 	assert_eq!(out["ok"], false);
-	assert_eq!(out["err"], "Pack id polestar-experimental is reserved for HopHopQuest.");
-	assert_eq!(out["impostor"], json!({ "status": "refused", "problems": "Pack id polestar-experimental is reserved for HopHopQuest. 1 guide dropped." }));
+	assert_eq!(out["err"], "Pack id hophopquest-experimental is reserved for HopHopQuest.");
+	assert_eq!(out["impostor"], json!({ "status": "refused", "problems": "Pack id hophopquest-experimental is reserved for HopHopQuest. 1 guide dropped." }));
 	assert_eq!(out["lazy"]["status"], "not-loaded", "never loaded for the reserved id");
 	assert_eq!(out["listed"], false, "ours is not on the Community guides page");
 	assert_eq!((out["ours"].clone(), out["loads"].clone()), (json!({ "status": "on", "problems": 0 }), json!(1)), "ours comes in at login, as it is on by default");
@@ -361,8 +361,8 @@ emit(out)"#
 #[test]
 fn lint_the_js_tools_and_the_runtime_reserve_the_same_pack_ids() {
 	let out = emitted(&RunAddon {
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Core/Compat.lua", "Core/Data.lua", "Core/LuaChunks.lua", "Core/Names.lua", "Core/GuideTexts.lua", "Core/Guides.lua"])],
-		script: "local out = {} for k in pairs(Polestar.Guides.RESERVED) do out[#out + 1] = k end table.sort(out) emit(out)".into(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Core/Compat.lua", "Core/Data.lua", "Core/LuaChunks.lua", "Core/Names.lua", "Core/GuideTexts.lua", "Core/Guides.lua"])],
+		script: "local out = {} for k in pairs(HopHopQuest.Guides.RESERVED) do out[#out + 1] = k end table.sort(out) emit(out)".into(),
 		..Default::default()
 	});
 	let ids = |v: &Value| -> Vec<String> { v.as_array().unwrap().iter().map(|s| s.as_str().unwrap().to_string()).collect() };
@@ -385,26 +385,26 @@ fn a_community_pack_that_loads_on_demand_is_switched_on_the_same_way_and_one_tha
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
 		before: r#"
 ADDON_MISSING = "Missing"
-stub.addons = { { name = "Polestar", loaded = true }, { name = "LodAddon", reason = "DEMAND_LOADED" }, { name = "GoneAddon", reason = "DEMAND_LOADED" } }
-stub.addonMeta.LodAddon = { ["X-Polestar-Pack"] = "lod", ["X-Polestar-Format"] = "1", Title = "Polestar Community: Lod Routes", Author = "Lod", Version = "1.0" }
-stub.addonMeta.GoneAddon = { ["X-Polestar-Pack"] = "gone", ["X-Polestar-Format"] = "1", Title = "Gone" }
+stub.addons = { { name = "HopHopQuest", loaded = true }, { name = "LodAddon", reason = "DEMAND_LOADED" }, { name = "GoneAddon", reason = "DEMAND_LOADED" } }
+stub.addonMeta.LodAddon = { ["X-HopHopQuest-Pack"] = "lod", ["X-HopHopQuest-Format"] = "1", Title = "HopHopQuest Community: Lod Routes", Author = "Lod", Version = "1.0" }
+stub.addonMeta.GoneAddon = { ["X-HopHopQuest-Pack"] = "gone", ["X-HopHopQuest-Format"] = "1", Title = "Gone" }
 loads = {}
 local load = C_AddOns.LoadAddOn
 function C_AddOns.LoadAddOn(name)
 	if name == "LodAddon" and not stub.addonsLoaded[name] then
 		loads[#loads + 1] = name
-		Polestar.RegisterPack({ addon = name, id = "lod", format = 1, title = "Lod Routes", author = "Lod", version = "1.0", license = "MIT" })
-		Polestar.RegisterGuide({ id = "lod/a", pack = "lod", title = "Lod A", minLevel = 10, maxLevel = 20, steps = { { goals = { { t = "level", level = 20 } } } } })
+		HopHopQuest.RegisterPack({ addon = name, id = "lod", format = 1, title = "Lod Routes", author = "Lod", version = "1.0", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "lod/a", pack = "lod", title = "Lod A", minLevel = 10, maxLevel = 20, steps = { { goals = { { t = "level", level = 20 } } } } })
 		stub.addonLoaded(name)
 		return true
 	end
 	return load(name)
 end"#
 			.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		login: true,
 		script: r#"
-local G = Polestar.Guides
+local G = HopHopQuest.Guides
 local out = { lod = G.Pack("lod").status, title = G.Pack("lod").title, gone = G.Pack("gone").status, loads = #loads }
 G.SetPackShown("lod", true)
 out.on = { status = G.Pack("lod").status, loads = table.concat(loads, ","), get = G.Get("lod/a") ~= nil, sources = G.SuggestSources() }
@@ -433,14 +433,14 @@ fn the_community_guides_page_leaves_it_out_and_the_guide_menu_lists_its_guides_u
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua", "stub_packs.lua"],
 		before: addons(Some(&p.dir)),
-		addons: vec![polestar(&["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"], Some(&p.dir))],
+		addons: vec![hophopquest(&["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"], Some(&p.dir))],
 		script: r#"
 {LOADS}uistub.install()
-Polestar.Guides = uistub.realGuides
+HopHopQuest.Guides = uistub.realGuides
 local G = uistub.realGuides
-local ID = "polestar-experimental"
+local ID = "hophopquest-experimental"
 stub.login()
-local UI, P, Picker = Polestar.UI, Polestar.UI.Packs, Polestar.UI.Picker
+local UI, P, Picker = HopHopQuest.UI, HopHopQuest.UI.Packs, HopHopQuest.UI.Picker
 local function rowOf(addon)
 	for _, r in ipairs(P.view.rows) do if r:IsShown() and r.psRecord.addon == addon then return r end end
 	return false
@@ -457,12 +457,12 @@ end
 UI.ShowOptions("guidepacks")
 local _, _, counts = Picker.Entries("", "All")
 local first = G.Pack(ID).guides[1]
-local out = { row = rowOf("Polestar") ~= false, loads = loads(), leveling = menu("Leveling"),
+local out = { row = rowOf("HopHopQuest") ~= false, loads = loads(), leveling = menu("Leveling"),
 	packEntry = menu("pack:" .. ID), countLeveling = counts.Leveling or 0, countPack = counts["pack:" .. ID] or 0,
 	credits = Picker.Credits(G.Get(first)) or false, packOf = Picker.PackOf(G.Get(first)) ~= nil }
-Polestar.Set("behavior.experimentalGuides", false)
+HopHopQuest.Set("behavior.experimentalGuides", false)
 out.off = menu("Leveling")
-Polestar.Set("behavior.experimentalGuides", true)
+HopHopQuest.Set("behavior.experimentalGuides", true)
 out.on = menu("Leveling")
 emit(out)"#
 			.replace("{LOADS}", LOADS),
@@ -477,7 +477,7 @@ emit(out)"#
 	assert_eq!(out["leveling"], listed, "under Leveling, in the Alliance's 1-30 band (the fixture's 10-20 guides)");
 	assert_eq!((out["packEntry"].clone(), out["countPack"].clone()), (json!(""), json!(0)), "no entry of its own");
 	assert_eq!(out["countLeveling"], json!(ids.len()), "counted in Leveling");
-	assert_eq!(out["credits"], "By Polestar  ·  Experimental");
+	assert_eq!(out["credits"], "By HopHopQuest  ·  Experimental");
 	assert_eq!(out["packOf"], false, "no pack line in the details");
 	assert_eq!(out["off"], "", "switched off: out of the menu");
 	assert_eq!(out["on"], listed, "and back");
@@ -488,13 +488,13 @@ emit(out)"#
 /// (`saved`), or without one; the whole heap after the login (the stubs' tables included); and whether its guides
 /// came in.
 fn login_kib(pack: Option<&Path>, saved: Option<&str>) -> (f64, f64, i64) {
-	let own: Vec<String> = toc_entries(&addons_dir().join("Polestar")).unwrap().into_iter().filter(|l| !l.starts_with("Experimental\\")).collect();
+	let own: Vec<String> = toc_entries(&addons_dir().join("HopHopQuest")).unwrap().into_iter().filter(|l| !l.starts_with("Experimental\\")).collect();
 	let own: Vec<&str> = own.iter().map(String::as_str).collect();
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
 		before: addons(pack),
-		addons: vec![polestar(&own, pack)],
-		saved: saved.map(|s| vec![("Polestar".into(), s.into())]).unwrap_or_default(),
+		addons: vec![hophopquest(&own, pack)],
+		saved: saved.map(|s| vec![("HopHopQuest".into(), s.into())]).unwrap_or_default(),
 		script: format!(
 			r#"{LOADS}
 local function full() collectgarbage("collect"); collectgarbage("collect"); return collectgarbage("count") end
@@ -541,11 +541,11 @@ fn switched_off_it_costs_a_login_only_its_registration_and_on_its_guides_within_
 	measure(&p.dir, "fixture pack");
 	// The checkout's own build too, when it has guides (0.4.3 ships it with none, only the retired ids): on by
 	// default, within its budget.
-	let shipped = addons_dir().join("Polestar/Experimental");
+	let shipped = addons_dir().join("HopHopQuest/Experimental");
 	if shipped.join("Pack.lua").exists() && !guide_ids(&shipped).is_empty() {
-		let cost = measure(&shipped, "addon/Polestar/Experimental");
+		let cost = measure(&shipped, "addon/HopHopQuest/Experimental");
 		assert!(cost <= ON_BUDGET_KIB, "the experimental guides add {cost:.1} KiB to a login (budget {ON_BUDGET_KIB:.1}: measured {ON_MEASURED_KIB} + 5 %)");
 	} else {
-		eprintln!("addon/Polestar/Experimental has no guides: only the fixture pack measured");
+		eprintln!("addon/HopHopQuest/Experimental has no guides: only the fixture pack measured");
 	}
 }

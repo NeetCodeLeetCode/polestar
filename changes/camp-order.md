@@ -1,7 +1,7 @@
 ---
 section: players
 ---
-- The Polestar Plus guide can now keep a goal to its best camps, the ones
+- The HopHopQuest Plus guide can now keep a goal to its best camps, the ones
   that finish the step soonest in the simulator. 108 goals in 27 guides
   change, among them Bloodscalp Ears at the troll camps and the coast
   basilisks for Singing Crystal Shards in Stranglethorn Vale. Full runs from

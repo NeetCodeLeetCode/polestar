@@ -1,4 +1,4 @@
-//! The setup page of Install (addon/Polestar/UI/WelcomeSetup.lua, fork switch fork.setupPage): "How do you want to
+//! The setup page of Install (addon/HopHopQuest/UI/WelcomeSetup.lua, fork switch fork.setupPage): "How do you want to
 //! level?", with Autopilot, Free mode and Custom. Page 2 of a new account's Install, with Autopilot set when the page
 //! first shows; Free mode puts the old settings back, keeps quests accepted and handed in, and starts Free mode when
 //! Install closes; Custom changes nothing and adds a page of the main switches, Autopilot first. An account that had
@@ -17,24 +17,24 @@ fn truthy(v: &Value) -> bool {
 // Quests/QuestDB.lua registers the quiet helpers' settings (qol.questDropChance; qol.nameplateIcons is on by default now).
 const FILES: [&str; 4] = ["Core/Core.xml", "Theme/Theme.xml", "Quests/QuestDB.lua", "UI/UI.xml"];
 
-const ACCOUNT_SEEN: &str = "PolestarDB = { schema = 1, settings = {}, welcomeSeen = 1 }";
-const CHAR_SEEN: &str = "PolestarCharDB = { schema = 1, welcomeSeen = 1 }";
+const ACCOUNT_SEEN: &str = "HopHopQuestDB = { schema = 1, settings = {}, welcomeSeen = 1 }";
+const CHAR_SEEN: &str = "HopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }";
 
-const HEAD: &str = r#"local savedSeen = PolestarDB and PolestarDB.welcomeSeen
-local savedChar = PolestarCharDB and PolestarCharDB.welcomeSeen
+const HEAD: &str = r#"local savedSeen = HopHopQuestDB and HopHopQuestDB.welcomeSeen
+local savedChar = HopHopQuestCharDB and HopHopQuestCharDB.welcomeSeen
 uistub.install()
-Polestar.DB().welcomeSeen = savedSeen
-Polestar.CharState().welcomeSeen = savedChar"#;
+HopHopQuest.DB().welcomeSeen = savedSeen
+HopHopQuest.CharState().welcomeSeen = savedChar"#;
 
 const TAIL: &str = r#"stub.login()
-local Wel = Polestar.UI.Welcome
-FX = Polestar.FastestXP
-function shown() return PolestarWelcome ~= nil and PolestarWelcome:IsShown() end
+local Wel = HopHopQuest.UI.Welcome
+FX = HopHopQuest.FastestXP
+function shown() return HopHopQuestWelcome ~= nil and HopHopQuestWelcome:IsShown() end
 function key() return (Wel.Page()) end
 function step() local _, at, n = Wel.Page(); return at .. " of " .. n end
 -- The option cards of the group titled `title`: the names shown and the one picked.
 function setup()
-	for _, g in ipairs(PolestarWelcome.Groups) do
+	for _, g in ipairs(HopHopQuestWelcome.Groups) do
 		if g.Title:GetText() == "Your mode" then return g end
 	end
 end
@@ -51,8 +51,8 @@ end"#;
 fn run_with(script: &str, saved: Option<&str>, before: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		script: format!("{HEAD}\n{before}\n{TAIL}\n{script}"),
 		..Default::default()
 	})
@@ -69,12 +69,12 @@ fn a_new_account_gets_the_page_second_with_autopilot_set_when_it_shows() {
 		r#"
 		stub.advance(3)
 		local first = { key = key(), on = FX.On() }
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		local names = {}
 		for _, c in ipairs(setup().cards) do if c:IsShown() then names[#names + 1] = c.Name:GetText() end end
-		local second = { key = key(), step = step(), on = FX.On(), state = FX.State(), picked = picked(), seen = PolestarDB.setupSeen == true }
-		local hero = PolestarWelcome.pages.setup.Hero.Title:GetText()
-		PolestarWelcome.Next:Click()
+		local second = { key = key(), step = step(), on = FX.On(), state = FX.State(), picked = picked(), seen = HopHopQuestDB.setupSeen == true }
+		local hero = HopHopQuestWelcome.pages.setup.Hero.Title:GetText()
+		HopHopQuestWelcome.Next:Click()
 		emit({ first = first, second = second, hero = hero, names = names, third = key() })"#,
 		None,
 		"",
@@ -91,18 +91,18 @@ fn custom_changes_nothing_and_adds_a_page_whose_rows_write_the_real_settings_aut
 	let out = run_with(
 		r#"
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		card("Custom"):Click()
 		local after = { picked = picked(), step = step(), on = FX.On(), state = FX.State() }
-		PolestarWelcome.Next:Click()
-		local rows = Polestar.UI.WelcomeSetup.Rows()
+		HopHopQuestWelcome.Next:Click()
+		local rows = HopHopQuest.UI.WelcomeSetup.Rows()
 		local page = key()
-		local before = { grey = Polestar.Get("behavior.skipGrey"), slow = Polestar.Get("behavior.skipSlow") }
+		local before = { grey = HopHopQuest.Get("behavior.skipGrey"), slow = HopHopQuest.Get("behavior.skipSlow") }
 		rows[3]:Click() -- Skip grey and slow quests
-		local row = { grey = Polestar.Get("behavior.skipGrey"), slow = Polestar.Get("behavior.skipSlow"), state = FX.State() }
+		local row = { grey = HopHopQuest.Get("behavior.skipGrey"), slow = HopHopQuest.Get("behavior.skipSlow"), state = FX.State() }
 		rows[1]:Click() -- Autopilot
-		local auto = { on = FX.On(), slow = Polestar.Get("behavior.skipSlow") }
-		PolestarWelcome.Back:Click()
+		local auto = { on = FX.On(), slow = HopHopQuest.Get("behavior.skipSlow") }
+		HopHopQuestWelcome.Back:Click()
 		emit({ after = after, page = page, count = #rows, before = before, row = row, auto = auto, picked = picked() })"#,
 		None,
 		"",
@@ -121,17 +121,17 @@ fn free_mode_turns_autopilot_off_keeps_quest_automation_and_starts_free_mode_whe
 	let out = run_with(
 		r#"
 		local starts = 0
-		Polestar.Free = { IsOn = function() return false end, Start = function() starts = starts + 1 end }
+		HopHopQuest.Free = { IsOn = function() return false end, Start = function() starts = starts + 1 end }
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
-		local on = { on = FX.On(), slow = Polestar.Get("behavior.skipSlow") }
-		Polestar.Set("behavior.autoAccept", false)
+		HopHopQuestWelcome.Next:Click()
+		local on = { on = FX.On(), slow = HopHopQuest.Get("behavior.skipSlow") }
+		HopHopQuest.Set("behavior.autoAccept", false)
 		card("Free mode"):Click()
-		local free = { on = FX.On(), slow = Polestar.Get("behavior.skipSlow"), accept = Polestar.Get("behavior.autoAccept"),
-			turnin = Polestar.Get("behavior.autoTurnin"), picked = picked(), step = step() }
+		local free = { on = FX.On(), slow = HopHopQuest.Get("behavior.skipSlow"), accept = HopHopQuest.Get("behavior.autoAccept"),
+			turnin = HopHopQuest.Get("behavior.autoTurnin"), picked = picked(), step = step() }
 		stub.advance(2)
 		local open = starts
-		PolestarWelcome:Hide()
+		HopHopQuestWelcome:Hide()
 		stub.advance(2)
 		emit({ on = on, free = free, open = open, closed = starts })"#,
 		None,
@@ -152,14 +152,14 @@ fn free_mode_does_not_start_when_another_mode_was_picked_after_it() {
 	let out = run_with(
 		r#"
 		local starts = 0
-		Polestar.Free = { IsOn = function() return false end, Start = function() starts = starts + 1 end }
+		HopHopQuest.Free = { IsOn = function() return false end, Start = function() starts = starts + 1 end }
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		card("Free mode"):Click()
 		card("Autopilot (recommended)"):Click()
-		PolestarWelcome:Hide()
+		HopHopQuestWelcome:Hide()
 		stub.advance(2)
-		emit({ starts = starts, on = FX.On(), picked = Polestar.UI.WelcomeSetup.Choice() })"#,
+		emit({ starts = starts, on = FX.On(), picked = HopHopQuest.UI.WelcomeSetup.Choice() })"#,
 		None,
 		"",
 	);
@@ -173,7 +173,7 @@ fn an_account_that_had_its_install_sees_the_page_alone_once_with_custom_marked_a
 		-- The settings as saved, in one line, to see that closing the page writes none.
 		local function saved()
 			local out = {}
-			for group, t in pairs(PolestarDB.settings) do
+			for group, t in pairs(HopHopQuestDB.settings) do
 				for k, v in pairs(type(t) == "table" and t or {}) do out[#out + 1] = group .. "." .. k .. "=" .. tostring(v) end
 			end
 			table.sort(out)
@@ -183,8 +183,8 @@ fn an_account_that_had_its_install_sees_the_page_alone_once_with_custom_marked_a
 		local early, before = shown(), saved()
 		stub.advance(40)
 		local up = { shown = shown(), key = key(), step = step(), picked = picked(), on = FX.On() }
-		PolestarWelcome.Finish:Click()
-		local closed = { shown = shown(), on = FX.On(), seen = PolestarDB.setupSeen == true, same = saved() == before }
+		HopHopQuestWelcome.Finish:Click()
+		local closed = { shown = shown(), on = FX.On(), seen = HopHopQuestDB.setupSeen == true, same = saved() == before }
 		stub.advance(120)
 		emit({ early = early, up = up, closed = closed, again = shown() })"#,
 		"",
@@ -199,7 +199,7 @@ fn an_account_that_had_its_install_sees_the_page_alone_once_with_custom_marked_a
 fn an_account_with_autopilot_on_sees_autopilot_marked_and_custom_adds_the_rows_page() {
 	let out = seen_account(
 		r#"
-		Polestar.Set("behavior.fastestXp", true)
+		HopHopQuest.Set("behavior.fastestXp", true)
 		stub.advance(60)
 		local up = { key = key(), picked = picked(), step = step() }
 		card("Custom"):Click()
@@ -224,9 +224,9 @@ fn the_page_waits_out_a_fight_and_never_shows_with_its_switch_off() {
 	assert_eq!(fight, json!({ "during": false, "after": true }));
 	let off = seen_account(
 		r#"
-		Polestar.Set("fork.setupPage", false)
+		HopHopQuest.Set("fork.setupPage", false)
 		stub.advance(120)
-		emit({ shown = shown(), seen = PolestarDB.setupSeen == true })"#,
+		emit({ shown = shown(), seen = HopHopQuestDB.setupSeen == true })"#,
 		"",
 	);
 	assert_eq!(off, json!({ "shown": false, "seen": false }));
@@ -234,7 +234,7 @@ fn the_page_waits_out_a_fight_and_never_shows_with_its_switch_off() {
 
 // The quiet helpers' settings, as one table to compare.
 const HELPERS: &str = r#"function helpers()
-	return { drops = Polestar.Get("qol.questDropChance") }
+	return { drops = HopHopQuest.Get("qol.questDropChance") }
 end"#;
 
 #[test]
@@ -244,7 +244,7 @@ fn the_autopilot_mode_turns_the_quiet_helpers_on_and_free_mode_puts_them_back() 
 			r#"{HELPERS}
 		stub.advance(3)
 		local before = helpers()
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		local shown = helpers()
 		card("Free mode"):Click()
 		local free = helpers()
@@ -271,9 +271,9 @@ fn a_helper_the_player_set_stays_as_it_is() {
 	let out = run_with(
 		&format!(
 			r#"{HELPERS}
-		Polestar.Set("qol.questDropChance", true)
+		HopHopQuest.Set("qol.questDropChance", true)
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		local auto = helpers()
 		card("Free mode"):Click()
 		emit({{ auto = auto, free = helpers() }})"#
@@ -291,13 +291,13 @@ fn an_account_that_picked_a_mode_before_the_helpers_keeps_its_settings() {
 		let out = run_with(
 			&format!(
 				r#"{HELPERS}
-		Polestar.Set("behavior.fastestXp", true)
+		HopHopQuest.Set("behavior.fastestXp", true)
 		stub.advance(60)
 		local up = {{ shown = shown(), picked = picked() }}
 		card("Autopilot (recommended)"):Click()
-		emit({{ up = up, after = helpers(), on = FX.On(), mark = PolestarDB.setupHelpers }})"#
+		emit({{ up = up, after = helpers(), on = FX.On(), mark = HopHopQuestDB.setupHelpers }})"#
 			),
-			Some(&format!("PolestarDB = {{ schema = 1, settings = {{}}, welcomeSeen = 1, setupChoice = \"{choice}\" }}\n{CHAR_SEEN}")),
+			Some(&format!("HopHopQuestDB = {{ schema = 1, settings = {{}}, welcomeSeen = 1, setupChoice = \"{choice}\" }}\n{CHAR_SEEN}")),
 			"",
 		);
 		assert_eq!(out["after"], json!({ "drops": false }), "{choice}: the settings stay: {out}");
@@ -309,7 +309,7 @@ fn an_account_that_picked_a_mode_before_the_helpers_keeps_its_settings() {
 // The footer's left button in the first Install of a new account, "Skip install and use best settings": the Autopilot pick
 // through the Best settings button's own function (FX.Best), the other pages skipped, and the guide for the character
 // opened. Install opened again, and the page shown alone, keep the plain "Skip install" that changes nothing.
-const BEST: &str = r#"function skip() return PolestarWelcome.Skip end
+const BEST: &str = r#"function skip() return HopHopQuestWelcome.Skip end
 function opened()
 	for _, c in ipairs(uistub.calls) do if c[1] == "OpenTab" or c[1] == "SetGuide" then return c[2] end end
 end"#;
@@ -319,17 +319,17 @@ fn the_first_installs_skip_sets_the_best_mix_closes_install_and_opens_the_guide(
 	let out = run_with(
 		&format!(
 			r#"{BEST}
-		Polestar.Set("behavior.groupQuests", "skip")
+		HopHopQuest.Set("behavior.groupQuests", "skip")
 		stub.advance(3)
 		local label = skip().Label:GetText()
 		local tip = skip().psTipLines[1]
 		skip():Click()
 		local mix = {{}}
-		for _, lv in ipairs(FX.LEVERS) do mix[lv.key] = Polestar.Get(lv.key) end
+		for _, lv in ipairs(FX.LEVERS) do mix[lv.key] = HopHopQuest.Get(lv.key) end
 		emit({{ label = label, tip = tip, closed = not shown(), on = FX.On(), state = FX.State(),
-			choice = PolestarDB.setupChoice, drops = Polestar.Get("qol.questDropChance"),
+			choice = HopHopQuestDB.setupChoice, drops = HopHopQuest.Get("qol.questDropChance"),
 			reorder = mix["behavior.stepReorder"], live = mix["fork.liveOrder"], slow = mix["behavior.skipSlow"],
-			opened = opened(), suggest = uistub.suggest, group = Polestar.Get("behavior.groupQuests") }})"#
+			opened = opened(), suggest = uistub.suggest, group = HopHopQuest.Get("behavior.groupQuests") }})"#
 		),
 		None,
 		"",
@@ -354,11 +354,11 @@ fn the_label_follows_the_first_install_on_every_page_and_skip_works_from_the_set
 			r#"{BEST}
 		stub.advance(3)
 		local labels = {{ skip().Label:GetText() }}
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		labels[2] = skip().Label:GetText()
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		labels[3] = skip().Label:GetText()
-		PolestarWelcome.Back:Click()
+		HopHopQuestWelcome.Back:Click()
 		skip():Click()
 		emit({{ labels = labels, closed = not shown(), state = FX.State() }})"#
 		),
@@ -377,13 +377,13 @@ fn skip_after_free_mode_ends_free_mode_and_does_not_start_it() {
 		&format!(
 			r#"{BEST}
 		local starts = 0
-		Polestar.Free = {{ IsOn = function() return false end, Start = function() starts = starts + 1 end }}
+		HopHopQuest.Free = {{ IsOn = function() return false end, Start = function() starts = starts + 1 end }}
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		card("Free mode"):Click()
 		skip():Click()
 		stub.advance(3)
-		emit({{ on = FX.On(), starts = starts, choice = PolestarDB.setupChoice }})"#
+		emit({{ on = FX.On(), starts = starts, choice = HopHopQuestDB.setupChoice }})"#
 		),
 		None,
 		"",
@@ -397,12 +397,12 @@ fn skip_writes_the_mix_again_over_a_change_by_hand() {
 		&format!(
 			r#"{BEST}
 		stub.advance(3)
-		PolestarWelcome.Next:Click()
+		HopHopQuestWelcome.Next:Click()
 		card("Custom"):Click()
-		Polestar.Set("behavior.skipSlow", false)
+		HopHopQuest.Set("behavior.skipSlow", false)
 		local custom = FX.State()
 		skip():Click()
-		emit({{ custom = custom, state = FX.State(), slow = Polestar.Get("behavior.skipSlow") }})"#
+		emit({{ custom = custom, state = FX.State(), slow = HopHopQuest.Get("behavior.skipSlow") }})"#
 		),
 		None,
 		"",
@@ -415,7 +415,7 @@ fn install_opened_again_and_the_page_shown_alone_keep_the_plain_skip_that_change
 	let again = seen_account(
 		&format!(
 			r#"{BEST}
-		Polestar.UI.Welcome.Show()
+		HopHopQuest.UI.Welcome.Show()
 		local label = skip().Label:GetText()
 		skip():Click()
 		emit({{ label = label, closed = not shown(), on = FX.On(), opened = opened() }})"#
@@ -437,27 +437,27 @@ fn install_opened_again_and_the_page_shown_alone_keep_the_plain_skip_that_change
 	assert_eq!(alone, json!({ "up": "setup", "label": "Skip install", "closed": true, "on": false }), "{alone}");
 }
 
-// A new account starts on the Aurora look; an account Polestar knew keeps what it has; without the skin installed nothing is written.
+// A new account starts on the Aurora look; an account HopHopQuest knew keeps what it has; without the skin installed nothing is written.
 // It runs at init, before a test script can name the skin addon, so the script marks it undone and runs it again.
-const AURORA_INSTALLED: &str = r#"Polestar.Theme.InstalledSkins = function() return { { addon = "Polestar_Skins", ids = { "aurora" } } } end
-PolestarDB.skinStarted = nil
-Polestar.UI.NewAccountSkin.Start()
-emit({ skin = Polestar.Get("ui.skin"), done = PolestarDB.skinStarted })"#;
+const AURORA_INSTALLED: &str = r#"HopHopQuest.Theme.InstalledSkins = function() return { { addon = "HopHopQuest_Skins", ids = { "aurora" } } } end
+HopHopQuestDB.skinStarted = nil
+HopHopQuest.UI.NewAccountSkin.Start()
+emit({ skin = HopHopQuest.Get("ui.skin"), done = HopHopQuestDB.skinStarted })"#;
 
 #[test]
-fn a_new_account_starts_on_aurora_and_an_account_polestar_knew_keeps_its_look() {
+fn a_new_account_starts_on_aurora_and_an_account_hophopquest_knew_keeps_its_look() {
 	let new = run_with(AURORA_INSTALLED, None, "");
 	assert_eq!(new, json!({ "skin": "aurora", "done": true }));
 	let known = seen_account(AURORA_INSTALLED, "");
-	assert_eq!(known, json!({ "skin": "polestar", "done": true }), "the house style stays");
-	let picked = run_with(AURORA_INSTALLED, Some("PolestarDB = { schema = 1, settings = { ui = { skin = \"halo\" } }, welcomeSeen = 1 }\nPolestarCharDB = { schema = 1, welcomeSeen = 1 }"), "");
+	assert_eq!(known, json!({ "skin": "hophopquest", "done": true }), "the house style stays");
+	let picked = run_with(AURORA_INSTALLED, Some("HopHopQuestDB = { schema = 1, settings = { ui = { skin = \"halo\" } }, welcomeSeen = 1 }\nHopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }"), "");
 	assert_eq!(picked, json!({ "skin": "halo", "done": true }), "a pick is never replaced");
 	let missing = run_with(
-		r#"PolestarDB.skinStarted = nil
-		Polestar.UI.NewAccountSkin.Start()
-		emit({ skin = Polestar.Get("ui.skin"), done = PolestarDB.skinStarted })"#,
+		r#"HopHopQuestDB.skinStarted = nil
+		HopHopQuest.UI.NewAccountSkin.Start()
+		emit({ skin = HopHopQuest.Get("ui.skin"), done = HopHopQuestDB.skinStarted })"#,
 		None,
 		"",
 	);
-	assert_eq!(missing, json!({ "skin": "polestar", "done": true }), "no Aurora installed, nothing written");
+	assert_eq!(missing, json!({ "skin": "hophopquest", "done": true }), "no Aurora installed, nothing written");
 }

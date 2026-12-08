@@ -11,20 +11,20 @@ const { runAddon } = require('./helpers/lua');
 const PRE = `
 uistub.install()
 stub.login()
-local GF = Polestar.UI.GuideFrame
-local CT = Polestar.UI.ClassToast
-local F = PolestarGuideFrame
+local GF = HopHopQuest.UI.GuideFrame
+local CT = HopHopQuest.UI.ClassToast
+local F = HopHopQuestGuideFrame
 GetSpellTexture = function(id) return "Interface\\\\Icons\\\\spell-" .. id end
-Polestar.Compat.GetMapName = function(id) return ({ [1411] = "Durotar", [1454] = "Orgrimmar" })[id] end
+HopHopQuest.Compat.GetMapName = function(id) return ({ [1411] = "Durotar", [1454] = "Orgrimmar" })[id] end
 IsPlayerSpell = function() return false end
 GetItemCount = function() return 0 end
-Polestar.Compat.IsQuestCompleted = function() return false end
-Polestar.Compat.IsOnQuest = function() return false end
+HopHopQuest.Compat.IsQuestCompleted = function() return false end
+HopHopQuest.Compat.IsOnQuest = function() return false end
 local function G(t, f) f.t = t; return f end
 local function q(t, id, title, npc, status) return G(t, { verb = t == "accept" and "Accept" or "Turn in", subject = title, subjectKind = "quest", quest = id, npcName = npc, status = status or "pending" }) end
 local function add(g) uistub.guides[g.id] = g; table.insert(uistub.order, g.id) end
 add({ id = "test/class/warlock", pack = "guides", title = "Warlock demons", category = "Class", classes = { "WARLOCK" }, minLevel = 1, maxLevel = 30,
-	zone = 1411, zoneName = "Durotar", author = "Polestar", version = 1, steps = {
+	zone = 1411, zoneName = "Durotar", author = "HopHopQuest", version = 1, steps = {
 	{ title = "Ophek", goals = { q("accept", 1506, "Gan'rul's Summons", "Ophek") } },
 	{ title = "Creature of the Void", goals = { q("turnin", 1506, "Gan'rul's Summons", "Gan'rul Bloodeye") } },
 } })
@@ -35,10 +35,10 @@ for i = 1, 14 do
 	busy[#busy + 1] = G("kill", { verb = "Kill", subject = subject, subjectKind = "npc", npc = 3098 + i, progress = { cur = 0, max = 8 }, status = i == 12 and "active" or "pending" })
 end
 add({ id = "test/durotar", pack = "guides", title = "Durotar", faction = "Horde", category = "Leveling", minLevel = 1, maxLevel = 12,
-	zone = 1411, zoneName = "Durotar", author = "Polestar", version = 1, steps = { { title = "Valley of Trials", goals = busy } } })
+	zone = 1411, zoneName = "Durotar", author = "HopHopQuest", version = 1, steps = { { title = "Valley of Trials", goals = busy } } })
 uistub.player.class, uistub.player.race, uistub.player.faction, uistub.player.level = "WARLOCK", "Orc", "Horde", 10
-Polestar.Set("ui.wholeStep", true)
-Polestar.Set("ui.maxHeight", 0.4)
+HopHopQuest.Set("ui.wholeStep", true)
+HopHopQuest.Set("ui.maxHeight", 0.4)
 uistub.setGuide("test/durotar", 1)
 stub.advance(1)
 local goals = GF.parts.goals
@@ -57,7 +57,7 @@ end
 function run(script) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
 		script: PRE + script,
 	}).emitted;
 }
@@ -118,17 +118,17 @@ test('under the cap the goals scroll in whole rows: every stop and the last one 
 
 test('with Grow upward the window still ends exactly at the top of the screen, not on the last whole row (#666)', () => {
 	const out = run(`
-		Polestar.Set("ui.maxHeight", 0.9)
-		Polestar.Set("ui.growUp", true)
-		Polestar.Set("ui.barsBottom", true)
-		Polestar.Set("ui.pos", { 1500, 100 })
+		HopHopQuest.Set("ui.maxHeight", 0.9)
+		HopHopQuest.Set("ui.growUp", true)
+		HopHopQuest.Set("ui.barsBottom", true)
+		HopHopQuest.Set("ui.pos", { 1500, 100 })
 		local full = F:GetHeight()
 		local top = UIParent:GetTop()
 		-- Walk the pin up so the screen's top is what limits the window, at
 		-- every offset a wrapped row could cut it short.
 		local worst = 0
 		for d = 10, 60 do
-			Polestar.Set("ui.pos", { 1500, top - full + d })
+			HopHopQuest.Set("ui.pos", { 1500, top - full + d })
 			local _, _, _, _, y = F:GetPoint(1)
 			worst = math.max(worst, math.abs(F:GetHeight() - (top - y)))
 		end
@@ -143,8 +143,8 @@ test('while the goals scroll, they take no click on the scroll bar\'s strip, so 
 			for _, f in ipairs(GF.CardItems()) do out[#out + 1] = (f.hitInsets or { 0, 0 })[2] end
 			return out
 		end
-		emit({ over = goals.psOver, room = Polestar.Widgets.ScrollBarRoom(goals), strips = strips() })
-		Polestar.Set("ui.maxHeight", 0.9)
+		emit({ over = goals.psOver, room = HopHopQuest.Widgets.ScrollBarRoom(goals), strips = strips() })
+		HopHopQuest.Set("ui.maxHeight", 0.9)
 		uistub.setGuide(uistub.elwynn, 3)
 		stub.advance(1)
 		emit({ over = goals.psOver, n = #strips(), strips = strips() })`);

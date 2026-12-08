@@ -7,9 +7,9 @@
 #      the character cannot take, a hand-in with nothing to hand in...);
 #   3. what the edited guides lose (tools/ci-route-gate.js removals): every quest that leaves the route is named in
 #      the pull request's description ($PR_BODY);
-#   4. the level model ($POLESTAR_GATES/model, one class) on both trees for the factions the chain belongs to: no
+#   4. the level model ($HOPHOPQUEST_GATES/model, one class) on both trees for the factions the chain belongs to: no
 #      guide end reached more than 0.3 level lower.
-# Needs $FORGE; the model needs $POLESTAR_GATES (the self-hosted runner's gate kit).
+# Needs $FORGE; the model needs $HOPHOPQUEST_GATES (the self-hosted runner's gate kit).
 set -u
 base=$1; changed=$2; out=$(realpath -m "$3")
 mkdir -p "$out"
@@ -23,7 +23,7 @@ md=$out/route-integrity.md
 
 # 1. The chain, played.
 : > "$out/playtest.txt"
-for id in "${chain[@]}"; do node tools/polestar.js playtest --filter "$id" >> "$out/playtest.txt" 2>&1 || rc=1; done
+for id in "${chain[@]}"; do node tools/hophopquest.js playtest --filter "$id" >> "$out/playtest.txt" 2>&1 || rc=1; done
 stuck=$(grep -E '^(stuck|fail) ' "$out/playtest.txt" || true)
 {
 	echo '### Playtest of the chain'; echo
@@ -35,8 +35,8 @@ stuck=$(grep -E '^(stuck|fail) ' "$out/playtest.txt" || true)
 mkdir -p "$base/data"
 [ -e "$base/data/forever" ] || ln -sfn "$here/data/forever" "$base/data/forever"
 [ -e "$base/data/sources" ] || ln -sfn "$here/data/sources" "$base/data/sources"
-node tools/polestar.js playtest --honest --format json > "$out/honest-head.json" 2> "$out/honest-head.err"
-(cd "$base" && node tools/polestar.js playtest --honest --format json) > "$out/honest-base.json" 2> "$out/honest-base.err"
+node tools/hophopquest.js playtest --honest --format json > "$out/honest-head.json" 2> "$out/honest-head.err"
+(cd "$base" && node tools/hophopquest.js playtest --honest --format json) > "$out/honest-base.json" 2> "$out/honest-base.err"
 if [ -s "$out/honest-head.json" ] && [ -s "$out/honest-base.json" ]; then
 	gate honest "$out/honest-base.json" "$out/honest-head.json" >> "$md" || rc=1
 else
@@ -55,7 +55,7 @@ for id in "${chain[@]}"; do
 	case "$id" in */horde/*) f=Horde ;; */alliance/*) f=Alliance ;; *) f=both ;; esac
 	for x in $([ "$f" = both ] && echo Alliance Horde || echo "$f"); do [[ " ${factions[*]} " == *" $x "* ]] || factions+=("$x"); done
 done
-model=${POLESTAR_GATES:-}/model/run-rested.sh
+model=${HOPHOPQUEST_GATES:-}/model/run-rested.sh
 if [ ! -x "$model" ]; then
 	{ echo '### Levels at guide ends (level model)'; echo; echo 'The level model is not on this runner.'; } >> "$md"
 	rc=1

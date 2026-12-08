@@ -20,15 +20,15 @@
 --   off       the action is off the guide: no open guide takes it
 --
 -- A move by the addon on its own is never an entry: a step or guide change is the player's only when GuideLog.Who says a
--- click, a command or a key made it. A quest taken by Polestar's own auto-accept is told apart by PlayerLog.Auto(q),
--- called just before Polestar accepts or hands in quest q.
+-- click, a command or a key made it. A quest taken by HopHopQuest's own auto-accept is told apart by PlayerLog.Auto(q),
+-- called just before HopHopQuest accepts or hands in quest q.
 --
 --   PlayerLog.Verdict(kind, facts) -> class, text
 --   PlayerLog.Note(kind, facts)         records one action (who must be click or command), fires ROUTING_LOGGED("player", entry)
 --   PlayerLog.Entries() -> { entry, ... }   oldest first, the last MAX
 --       entry = { at (GetTime), wall (time()), kind, class, text, who, via, guide, step (the step on screen), live }
 --   PlayerLog.Summary() -> { n, byClass = { plan, view, choice, off }, moves, netSteps, ... }
---   PlayerLog.Auto(q)                   Polestar is about to accept or hand in quest q itself
+--   PlayerLog.Auto(q)                   HopHopQuest is about to accept or hand in quest q itself
 --   PlayerLog.Clear()                   forget the log (Clear routing report; the tests)
 --
 -- Ids and file names only, never a name.
@@ -41,7 +41,7 @@ local PL = {}
 ns.PlayerLog = PL
 
 PL.MAX = 24 -- actions kept
-PL.AUTO_SECS = 3 -- an accept this soon after Polestar's own for the same quest is Polestar's
+PL.AUTO_SECS = 3 -- an accept this soon after HopHopQuest's own for the same quest is HopHopQuest's
 PL.CHURN_SECS = 60 -- Back or Next pressed within this long of each other count as one run of moves
 PL.CHURN_MIN = 3 -- moves in one run that the summary calls out
 
@@ -85,7 +85,7 @@ local PLANNED_TEXT = "the route plans it (a guide of the route takes it, works i
 local UNKNOWN_TEXT = "the route cannot say whether it plans it (no guide is open, a choice is still to make or a guide is not loaded), so it is no fault of the addon"
 
 local function acceptVerdict(f)
-	local head = ("quest %s entered the log and Polestar's auto-accept did not take it (you took it by hand, or an item or the game started it)"):format(tostring(f.quest))
+	local head = ("quest %s entered the log and HopHopQuest's auto-accept did not take it (you took it by hand, or an item or the game started it)"):format(tostring(f.quest))
 	if f.wanted then return "plan", head .. ". The guide takes this quest now." end
 	if f.listed then return "choice", ("%s. It is not due yet: %s. Taking it early is your choice, and the route keeps it."):format(head, listedText(f.listed)) end
 	local word = plannedWord(f)
@@ -196,17 +196,17 @@ function PL.Summary()
 end
 
 ---------------------------------------------------------------------------
--- What Polestar did itself
+-- What HopHopQuest did itself
 ---------------------------------------------------------------------------
 
-local auto = {} -- [quest] = GetTime() of Polestar's own accept or hand-in
+local auto = {} -- [quest] = GetTime() of HopHopQuest's own accept or hand-in
 
 function PL.Auto(q)
 	if q then auto[q] = now() end
 end
 
--- Whether Polestar's own auto-accept or hand-in of quest q happened a moment ago.
-function PL.ByPolestar(q)
+-- Whether HopHopQuest's own auto-accept or hand-in of quest q happened a moment ago.
+function PL.ByHopHopQuest(q)
 	local at = auto[q]
 	return at ~= nil and now() - at <= PL.AUTO_SECS
 end
@@ -297,7 +297,7 @@ PL.LastNumber = lastNumber -- an event's quest id (QUEST_ACCEPTED sends the id l
 
 ns.RegisterEvent("QUEST_ACCEPTED", function(...)
 	local q = lastNumber(...)
-	if not (q and PL.On()) or PL.ByPolestar(q) then return end
+	if not (q and PL.On()) or PL.ByHopHopQuest(q) then return end
 	PL.Note("accept", PL.AcceptFacts(q), { who = "click" })
 end)
 

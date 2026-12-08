@@ -1,6 +1,6 @@
-//! Leffe's navigation maps as Polestar's walking maps (`forge nav pack --leffe <dir>`, maps format 5): his surfaces,
+//! Leffe's navigation maps as HopHopQuest's walking maps (`forge nav pack --leffe <dir>`, maps format 5): his surfaces,
 //! floors, classes, zones, jumps and drops and his entrance graph, read with `crate::f4` and written in the encodings
-//! the in-game engine (addon/Polestar_Nav Routing/) reads (docs/forge/nav.md, "The walking maps"). Credit: Leffe's
+//! the in-game engine (addon/HopHopQuest_Nav Routing/) reads (docs/forge/nav.md, "The walking maps"). Credit: Leffe's
 //! navigation maps.
 //!
 //! His cell fields (grid, height, floor, class, zone) already are the in-game encodings and pass through, except the
@@ -868,7 +868,7 @@ pub fn leffe_maps(dir: &Path, map: u32, cg: &CellGrid, extras: &Extras, ways: &[
 			}
 			let rows_map: FxHashMap<u32, Vec<u32>> = keys.iter().zip(&locals).zip(&seen).map(|((&k, l), s)| (k, reach::row_map(l, s))).collect();
 			let seen: FxHashMap<u32, Vec<bool>> = keys.iter().copied().zip(seen).collect();
-			// A map with no fixed place keeps all its ground (a crop, a map Polestar has no places on yet).
+			// A map with no fixed place keeps all its ground (a crop, a map HopHopQuest has no places on yet).
 			(!mine.is_empty()).then_some((seen, rows_map))
 		}
 	};

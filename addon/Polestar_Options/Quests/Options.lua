@@ -4,7 +4,7 @@
 -- tab's Group and Party chat sections (Quests/Party.lua's settings). Part of
 -- the settings' addon: none of it is in memory before the settings open.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Q = ns.QuestDB
 local L = ns.L
 -- A reference to the setting's home row (UI.Options.Ref).
@@ -144,7 +144,7 @@ if Q then
 				{ kind = "toggle", key = "qol.questLevels", label = L["Quest levels"], search = "quest log, level numbers, show level",
 					help = L["Show quest levels, like [12], wherever the game lists quests without them."] },
 				{ kind = "toggle", key = "qol.questGuides", label = L["Guides for each quest"], search = "which guide, guides, quest log, tracker, tooltip, pre-quest, later, drop, abandon",
-					help = L["Name the Polestar guides that pick up, work or hand in a quest: on its tooltips, under its details, and as a mark after its title in the quest log, the tracker and quest givers' lists."] },
+					help = L["Name the HopHopQuest guides that pick up, work or hand in a quest: on its tooltips, under its details, and as a mark after its title in the quest log, the tracker and quest givers' lists."] },
 				{ kind = "toggle", key = "qol.questTimerAlerts", label = L["Timed quest alerts"], search = "timer, timed quest, countdown, time limit, time left, alarm",
 					help = L["A chat line and a sound when a timed quest has 5 minutes left, again at 1 minute, and if it fails. The guide window always shows the time left."] },
 			},
@@ -163,10 +163,10 @@ if ns.Free then
 		page = L["Questing"], tab = L["Quests"], section = L["Free mode"],
 		controls = {
 			{ kind = "button", icon = "icon-freemode", button = L["Open"], label = L["Free mode"], search = SEARCH,
-				help = L["Your own quests as a guide, in a tab of its own: the arrow takes them in the order that gets the most done for the walk, or nearest first, or the most XP a minute. Turn it on and off on its Main page, from the guide window's menu or with /polestar free."],
+				help = L["Your own quests as a guide, in a tab of its own: the arrow takes them in the order that gets the most done for the walk, or nearest first, or the most XP a minute. Turn it on and off on its Main page, from the guide window's menu or with /hophopquest free."],
 				onClick = function() if ns.UI.ShowFreeMode then ns.UI.ShowFreeMode("main") end end },
 			{ kind = "dropdown", key = "free.pick", label = L["Which quest first"], search = SEARCH,
-				choices = { { value = "near", label = L["Nearest first"] }, { value = "xp", label = L["Most XP a minute first"] } }, -- Balanced (Polestar_FreeMode/Order.lua) is left out of the list
+				choices = { { value = "near", label = L["Nearest first"] }, { value = "xp", label = L["Most XP a minute first"] } }, -- Balanced (HopHopQuest_FreeMode/Order.lua) is left out of the list
 				help = L["Balanced: the XP a quest pays for the walk and the work left, more for a quest already started, quests sharing a place or mobs, and hand-ins on the way. Nearest first: the quest you reach soonest, its neighbours after it. Most XP a minute first: the XP a quest pays over the walk and the work it takes."] },
 			{ kind = "toggle", key = "free.hints", label = L["Zone hints"], search = SEARCH .. ", zone, where to quest",
 				help = L["With no quest near, the zone with the most quests for your level comes first, the arrow to its givers."] },
@@ -187,11 +187,11 @@ if ns.Party then
 		page = L["Questing"], tab = L["Group"], section = L["Group"],
 		controls = {
 			{ kind = "toggle", key = "party.share", label = L["Share my quest progress with my party"], search = SEARCH,
-				help = L["Party members who run Polestar see your counts under their quest goals, your step and your level. Hidden addon messages to your party only; nothing goes to chat."] },
+				help = L["Party members who run HopHopQuest see your counts under their quest goals, your step and your level. Hidden addon messages to your party only; nothing goes to chat."] },
 			-- Core/Update.lua's version probe (0.3.7): off with sharing off too.
-			{ kind = "toggle", key = "update.probe", label = L["Check my party's Polestar version"], search = SEARCH .. ", update, version, new version",
+			{ kind = "toggle", key = "update.probe", label = L["Check my party's HopHopQuest version"], search = SEARCH .. ", update, version, new version",
 				child = true, disabled = function() return not ns.Get("party.share") end,
-				help = L["Up to 10 hidden addon whispers a session, to players of your faction you target or mouse over outside cities, combat and dungeons, and an answer to theirs: only the version number, so Polestar can tell you when a newer one is out. Off: none sent or answered."] },
+				help = L["Up to 10 hidden addon whispers a session, to players of your faction you target or mouse over outside cities, combat and dungeons, and an answer to theirs: only the version number, so HopHopQuest can tell you when a newer one is out. Off: none sent or answered."] },
 			{ kind = "toggle", key = "party.show", label = L["Show my party's progress in the guide"], search = SEARCH,
 				help = L["Their counts under your quest goals, and who lacks a quest you took, with a Share button."] },
 			-- What the party's progress in the guide does, under it.
@@ -200,24 +200,24 @@ if ns.Party then
 			{ kind = "toggle", key = "party.lootNeeds", label = L["Say who still needs quest loot"], search = SEARCH, disabled = notShown, child = true,
 				help = L["On a loot window or roll, a line under a quest item a party member still needs and you don't. Nothing is passed or said for you."] },
 			{ kind = "toggle", key = "party.panel", label = L["Party panel"], search = SEARCH .. ", members, steps", move = "party",
-				help = L["Opens by itself when someone in your party runs Polestar too: each member's level, step and what they still need of yours; click a name to point the arrow at them. Closed, it stays closed; /polestar party opens it again."] },
+				help = L["Opens by itself when someone in your party runs HopHopQuest too: each member's level, step and what they still need of yours; click a name to point the arrow at them. Closed, it stays closed; /hophopquest party opens it again."] },
 		},
 	})
-	-- What Polestar says in party chat for you, and what it shows of the others'.
+	-- What HopHopQuest says in party chat for you, and what it shows of the others'.
 	ns.RegisterOptions({
 		page = L["Questing"], tab = L["Group"], section = L["Party chat"],
 		controls = {
 			{ kind = "toggle", key = "party.chat", label = L["Tell my party about objectives and ready quests"], search = SEARCH .. ", chat, announce, objective, tell",
-				help = L["A party chat line with the quest's link when you finish its objectives, and one when the quest is ready to turn in. Everyone in the party sees it, Polestar or not. Never solo or in a raid."] },
+				help = L["A party chat line with the quest's link when you finish its objectives, and one when the quest is ready to turn in. Everyone in the party sees it, HopHopQuest or not. Never solo or in a raid."] },
 			-- How those lines are said, under the first.
 			{ kind = "toggle", key = "party.chatEcho", label = L["Show my own lines in my chat too"], search = SEARCH .. ", chat, announce", disabled = noChat, child = true,
-				help = L["Off: your party sees the lines Polestar says for you, and your chat stays clear of them."] },
-			{ kind = "toggle", key = "party.chatOnlyNeeded", label = L["Only when someone in the party doesn't have Polestar"], search = SEARCH .. ", chat, announce", disabled = noChat, child = true,
-				help = L["Nothing goes to chat while everyone in your party runs Polestar: they see your progress in their guide."] },
+				help = L["Off: your party sees the lines HopHopQuest says for you, and your chat stays clear of them."] },
+			{ kind = "toggle", key = "party.chatOnlyNeeded", label = L["Only when someone in the party doesn't have HopHopQuest"], search = SEARCH .. ", chat, announce", disabled = noChat, child = true,
+				help = L["Nothing goes to chat while everyone in your party runs HopHopQuest: they see your progress in their guide."] },
 			{ kind = "toggle", key = "party.chatLoot", label = L["Tell my party when I loot an item that starts a quest"], search = SEARCH .. ", chat, announce, loot, item, tell",
 				help = L["A party chat line with the item's link and the quest it starts."] },
-			{ kind = "toggle", key = "party.chatHideOthers", label = L["Hide other players' Polestar lines"], search = SEARCH .. ", chat, announce, hide",
-				help = L["Party members' Polestar lines leave your chat. Shown, they carry Polestar's star."] },
+			{ kind = "toggle", key = "party.chatHideOthers", label = L["Hide other players' HopHopQuest lines"], search = SEARCH .. ", chat, announce, hide",
+				help = L["Party members' HopHopQuest lines leave your chat. Shown, they carry HopHopQuest's star."] },
 		},
 	})
 end

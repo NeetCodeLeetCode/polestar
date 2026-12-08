@@ -57,7 +57,7 @@ function auditInShards(title, expected, where, options = {}) {
 
 auditInShards('every bundled look on every surface, at every UI scale', EXPECTED, 'on the bundled looks');
 
-// The same bar with a layout picked (Atlas, Polestar_Skins/Layouts/Atlas): every
+// The same bar with a layout picked (Atlas, HopHopQuest_Skins/Layouts/Atlas): every
 // look on every surface, the layout saved before login as a player's is.
 // EXPECTED_ATLAS as EXPECTED: a finding named with its owner, never a check
 // loosened.
@@ -65,7 +65,7 @@ const EXPECTED_ATLAS = [];
 
 auditInShards('every bundled look on every surface with the Atlas layout picked, at every UI scale', EXPECTED_ATLAS, 'with Atlas picked', { layout: 'atlas' });
 
-// The same bar with each of the tab styles (Polestar/UI/TabStyles) picked: every look on
+// The same bar with each of the tab styles (HopHopQuest/UI/TabStyles) picked: every look on
 // the guide window's surfaces (the only ones the tab style draws on), the
 // style saved before login as a player's is. EXPECTED_TAB_STYLES as EXPECTED:
 // a finding named with its owner, never a check loosened.
@@ -94,7 +94,7 @@ for (const style of TAB_STYLES.filter((s) => s !== 'underline')) {
 
 // Probes on the guide window, each breaking one thing the audit checks.
 const TABS = 'uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 }, { uistub.stormwindRep, 2 } }, 1)';
-const PROBE = (key, script, roots = []) => ({ key, title: `the audit's probe: ${key}`, family: 'guide', roots: ['PolestarGuideFrame', ...roots], script: `${TABS}\nlocal F, GF = PolestarGuideFrame, Polestar.UI.GuideFrame\n${script}` });
+const PROBE = (key, script, roots = []) => ({ key, title: `the audit's probe: ${key}`, family: 'guide', roots: ['HopHopQuestGuideFrame', ...roots], script: `${TABS}\nlocal F, GF = HopHopQuestGuideFrame, HopHopQuest.UI.GuideFrame\n${script}` });
 const DETECTORS = [
 	{
 		check: 'clickable', match: 'covered by',
@@ -136,19 +136,19 @@ s:SetPoint("CENTER", p, "CENTER", 0, 0)`),
 	},
 	{
 		check: 'close', match: 'units drawn',
-		surface: PROBE('close', `local b = Polestar.Widgets.IconButton(F, "close", 30, "Audit probe", function() end)
+		surface: PROBE('close', `local b = HopHopQuest.Widgets.IconButton(F, "close", 30, "Audit probe", function() end)
 b:SetFrameLevel(F:GetFrameLevel() + 400)
 b:SetPoint("CENTER", F, "CENTER", 0, -60)
-Polestar.Theme.KitIconButton(b)`),
+HopHopQuest.Theme.KitIconButton(b)`),
 	},
 	{
 		// #1802's order: painted as a window, then marked as the guide window.
 		check: 'frame', match: 'drag',
-		surface: PROBE('frame', `local p = CreateFrame("Frame", "PolestarAuditProbe", UIParent)
+		surface: PROBE('frame', `local p = CreateFrame("Frame", "HopHopQuestAuditProbe", UIParent)
 p:SetSize(320, 160)
 p:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-Polestar.Theme.Skin(p, "window")
-p.psGuide = true`, ['PolestarAuditProbe']),
+HopHopQuest.Theme.Skin(p, "window")
+p.psGuide = true`, ['HopHopQuestAuditProbe']),
 	},
 	{ check: 'error', match: 'Audit probe error', surface: PROBE('error', 'geterrorhandler()("Audit probe error")') },
 	{ check: 'shown', match: 'not on screen', surface: PROBE('shown', 'F:Hide()') },
@@ -165,9 +165,9 @@ test('long menus keep their rows clear of each game look scrollbar', async () =>
 	const surface = {
 		...PROBE('long-menu', `local items = {}
 for i = 1, 13 do items[i] = { text = "Audit option " .. i } end
-Polestar.Widgets.ShowMenu(GF.menuButton, items)
-assert(PolestarMenu.Scroll:IsShown(), "the probe must exercise a scrolling menu")`, ['PolestarMenu']),
-		targets: ['PolestarMenu'],
+HopHopQuest.Widgets.ShowMenu(GF.menuButton, items)
+assert(HopHopQuestMenu.Scroll:IsShown(), "the probe must exercise a scrolling menu")`, ['HopHopQuestMenu']),
+		targets: ['HopHopQuestMenu'],
 	};
 	const looks = LOOKS.filter((l) => ['forever', 'blizzard', 'classic'].includes(l.id));
 	const { findings } = await audit({ looks, surfaces: [surface] });
@@ -176,17 +176,17 @@ assert(PolestarMenu.Scroll:IsShown(), "the probe must exercise a scrolling menu"
 
 test('disabled menu rows are captured without disabling their enabled neighbours', async () => {
 	const surface = {
-		...PROBE('disabled-menu', `Polestar.Widgets.ShowMenu(GF.menuButton, {
+		...PROBE('disabled-menu', `HopHopQuest.Widgets.ShowMenu(GF.menuButton, {
 	{ text = "Audit disabled row", disabled = true },
 	{ text = "Audit enabled row" },
 })
 local disabled, enabled = {}, {}
-preview.entryExtra(PolestarMenu.rows[1], disabled)
-preview.entryExtra(PolestarMenu.rows[2], enabled)
+preview.entryExtra(HopHopQuestMenu.rows[1], disabled)
+preview.entryExtra(HopHopQuestMenu.rows[2], enabled)
 assert(disabled.disabled == true, "the snapshot must record the menu item's disabled state")
-assert(not enabled.disabled, "enabled neighbours must still receive the normal audit checks")`, ['PolestarMenu']),
-		targets: ['PolestarMenu'],
+assert(not enabled.disabled, "enabled neighbours must still receive the normal audit checks")`, ['HopHopQuestMenu']),
+		targets: ['HopHopQuestMenu'],
 	};
-	const { findings } = await audit({ looks: LOOKS.filter((l) => l.id === 'polestar'), surfaces: [surface], scales: [1] });
+	const { findings } = await audit({ looks: LOOKS.filter((l) => l.id === 'hophopquest'), surfaces: [surface], scales: [1] });
 	assert.deepEqual(findings.map(line), []);
 });

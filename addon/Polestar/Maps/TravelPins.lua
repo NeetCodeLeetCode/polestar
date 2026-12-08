@@ -1,11 +1,11 @@
 -- Travel icons on the world map (and optionally the minimap), through
--- Polestar.Pins, from the travel data Nav registers (TravelData.lua):
+-- HopHopQuest.Pins, from the travel data Nav registers (TravelData.lua):
 --   maps.taxi   flight masters of this faction and neutral ones; known ones
 --               green, undiscovered ones amber; the tooltip lists direct
 --               destinations with this character's learned flight time or
 --               an estimate. On a continent no flight map has opened on yet
 --               for this character, one not known is amber but never called
---               undiscovered: it may have been learnt before Polestar ran (#1795).
+--               undiscovered: it may have been learnt before HopHopQuest ran (#1795).
 --               A class's own flight master (Nighthaven's, which fly Druids
 --               from their gossip) has no flight path to learn: that class's
 --               pin is green, and no other character gets one.

@@ -846,5 +846,5 @@ end
 -- Recording is opt-in. Recorder tests record unless they restore their own
 -- DB (`saved` replaces this before ADDON_LOADED); the ids are fixed so a
 -- chunk's text is the same on every machine.
-PolestarRecorderDB = { enabled = true, install = "testinstall1" }
-PolestarRecorderCharDB = { id = "char000001" }
+HopHopQuestRecorderDB = { enabled = true, install = "testinstall1" }
+HopHopQuestRecorderCharDB = { id = "char000001" }

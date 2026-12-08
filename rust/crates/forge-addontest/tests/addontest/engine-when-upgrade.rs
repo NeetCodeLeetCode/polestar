@@ -1,4 +1,4 @@
-//! `when upgrade` during play (addon/Polestar/Core/Engine.lua, Own.isUpgrade): the step applies while Polestar's
+//! `when upgrade` during play (addon/HopHopQuest/Core/Engine.lua, Own.isUpgrade): the step applies while HopHopQuest's
 //! gear advice (Gear.IsUpgrade) rates the item an upgrade, `!upgrade` while it does not. When the advice cannot
 //! judge (turned off, not loaded, the item or the weights unknown) the item counts as an upgrade. A new verdict
 //! (GEAR_UPDATED) re-evaluates the guide; a step the route has passed keeps its stored outcome. Real Core
@@ -19,7 +19,7 @@ w.onQuest(783, {})
 // Step 2 is the conditional one, between taking and handing in A Threat Within: @WHEN@ is Lua for its
 // predicates.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/upgrade", pack = "test", title = "Upgrade", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Deputy Willem", goals = {
@@ -42,13 +42,13 @@ fn guide(when: &str) -> String {
 // GEAR = { enabled, judged, up }: the stub gear advice's answers, changed by the tests; `asked` records the
 // items it was asked about.
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 function state() local v = E.GetStepView(2); return { live = E.GetLiveStep(), status = v.status } end
 GEAR = { enabled = true, judged = true, up = true }
 asked = {}
 function stubGear()
-	Polestar.Gear = {
+	HopHopQuest.Gear = {
 		IsEnabled = function() return GEAR.enabled end,
 		CompareToEquipped = function(item) asked[#asked + 1] = item; if GEAR.judged then return { usable = true } end end,
 		IsUpgrade = function(item) return GEAR.up, GEAR.up and 5 or -5 end,
@@ -63,8 +63,8 @@ fn run(when: &str, gear: &str, login: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/upgrade" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/upgrade" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, &guide(when), HELPERS, gear, "stub.login()", login, r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -97,7 +97,7 @@ fn when_the_gear_advice_cannot_judge_the_item_counts_as_an_upgrade_turned_off_no
 fn a_new_gear_verdict_gear_updated_re_evaluates_the_guide_at_once() {
 	// Before the quest log is read nothing is stored, so step 2 is decided live: it applies while the item is an
 	// upgrade, and does not (na) once the character wears something better.
-	let out = run(UP, "stubGear()", r#"stub.advance(0.25); emit(state()); GEAR.up = false; Polestar.Fire("GEAR_UPDATED", "equipment"); stub.advance(0.25); emit(state())"#, "");
+	let out = run(UP, "stubGear()", r#"stub.advance(0.25); emit(state()); GEAR.up = false; HopHopQuest.Fire("GEAR_UPDATED", "equipment"); stub.advance(0.25); emit(state())"#, "");
 	assert_eq!(out[0], json!({ "live": 2, "status": "current" }));
 	assert_eq!(out[1], json!({ "live": 3, "status": "na" }));
 }
@@ -110,10 +110,10 @@ fn a_step_the_route_has_passed_keeps_its_stored_outcome_when_the_verdict_changes
 		"",
 		r#"
 			emit(state())
-			GEAR.up = true; Polestar.Fire("GEAR_UPDATED", "equipment"); flush()
+			GEAR.up = true; HopHopQuest.Fire("GEAR_UPDATED", "equipment"); flush()
 			emit(state())
 			stub.fire("PLAYER_LOGOUT")
-			emit(PolestarCharDB.skipped)
+			emit(HopHopQuestCharDB.skipped)
 		"#,
 	);
 	assert_eq!(out[0], json!({ "live": 3, "status": "skipped" }));
@@ -128,15 +128,15 @@ fn with_the_real_gear_advice_a_better_helm_is_an_upgrade_until_the_character_wea
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_gear.lua"],
 		before: format!("{WORLD}\nw.class, w.className, w.classID, w.level = \"WARRIOR\", \"Warrior\", 1, 30\nw.race, w.raceName, w.raceID, w.faction = \"Troll\", \"Troll\", 8, \"Horde\""),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Gear/Gear.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/upgrade" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Gear/Gear.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/upgrade" }"#.into())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			&guide(r#"{ { k = "upgrade", item = 9002 } }"#),
 			HELPERS,
 			r#"
-Polestar.ItemDB.Register({ schema = 1, build = "test" }, {
+HopHopQuest.ItemDB.Register({ schema = 1, build = "test" }, {
 	[9001] = "1 20 15 2 4 3 str5 sta3 armor150",
 	[9002] = "1 25 20 2 4 3 str10 sta4 armor170",
 })

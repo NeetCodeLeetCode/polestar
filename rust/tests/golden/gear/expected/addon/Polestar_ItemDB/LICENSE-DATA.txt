@@ -1,9 +1,9 @@
-Polestar_ItemDB: Items.lua and Forever.lua hold game data (c) Blizzard Entertainment, read from
+HopHopQuest_ItemDB: Items.lua and Forever.lua hold game data (c) Blizzard Entertainment, read from
 the Classic Era and Forever client tables and used as facts for interoperability. Forever.lua's
-quest rewards and item sources come from Polestar's Codex (`forge data codex`), built from
+quest rewards and item sources come from HopHopQuest's Codex (`forge data codex`), built from
 release-safe sources only: the client tables, QuestieDB facts (credited, used with the Questie
 maintainers' agreement), pfQuest (MIT), the web quest database's per-entity Forever facts, and
-Polestar's own recordings and guides. See THIRD_PARTY.md.
+HopHopQuest's own recordings and guides. See THIRD_PARTY.md.
 
 pfQuest:
 

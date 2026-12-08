@@ -2,7 +2,7 @@
 // .gitattributes merges some files with `merge=union` (CONTRIBUTING.md, "Merge conflicts"): a local merge keeps
 // both sides' lines instead of stopping on a conflict. That is safe only where every entry is one self-contained
 // line whose order does not matter, so this holds every such file to it: today the interface translations,
-// addon/Polestar_<locale>/Interface.lua, one `L["..."] = "..."` line a key. JSON, the compiled Texts.lua and the
+// addon/HopHopQuest_<locale>/Interface.lua, one `L["..."] = "..."` line a key. JSON, the compiled Texts.lua and the
 // changelog fragments (multi-line entries) never take it.
 
 const { test } = require('node:test');
@@ -28,10 +28,10 @@ function unionFiles() {
 
 // A locale file's lines: its fixed opening, blank lines, comments (group headings, keys still to translate,
 // retired translations) and one translation a line.
-const LOCALE_LINE = [/^$/, /^--( .*)?$/, /^L\["(?:[^"\\]|\\.)*"\] = "(?:[^"\\]|\\.)*"$/, /^local ns = Polestar$/, /^if not \(ns and ns\.Names and ns\.Names\.Language and ns\.Names\.Language\(\) == "[a-z]{2}[A-Z]{2}"\) then return end$/, /^local L = ns\.L$/];
+const LOCALE_LINE = [/^$/, /^--( .*)?$/, /^L\["(?:[^"\\]|\\.)*"\] = "(?:[^"\\]|\\.)*"$/, /^local ns = HopHopQuest$/, /^if not \(ns and ns\.Names and ns\.Names\.Language and ns\.Names\.Language\(\) == "[a-z]{2}[A-Z]{2}"\) then return end$/, /^local L = ns\.L$/];
 
 test('merge=union covers the interface translation files and nothing else', () => {
-	const locales = git(['ls-files', 'addon/']).split('\n').filter((f) => /^addon\/Polestar_[a-z]{2}[A-Z]{2}\/Interface\.lua$/.test(f)).sort();
+	const locales = git(['ls-files', 'addon/']).split('\n').filter((f) => /^addon\/HopHopQuest_[a-z]{2}[A-Z]{2}\/Interface\.lua$/.test(f)).sort();
 	assert.ok(locales.length >= 9, locales.join(', '));
 	assert.deepEqual(unionFiles(), locales);
 });

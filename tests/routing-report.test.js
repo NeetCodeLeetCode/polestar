@@ -1,5 +1,5 @@
 'use strict';
-// The routing report (addon/Polestar/UI/RoutingReport.lua): the guide window's menu row and /polestar routing
+// The routing report (addon/HopHopQuest/UI/RoutingReport.lua): the guide window's menu row and /hophopquest routing
 // open the copy window on a report of what the arrow and the step order weighed, the bug report's details
 // and the routing settings, selected for Ctrl+C, with no name that identifies the player. Against the real
 // Core, Theme and UI and the fakes of tests/lua/stub_ui.lua.
@@ -13,7 +13,7 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 // The copy window's box in view: the scrolling one for a long text, else the plain one.
 const COPY = `
 local function copyBox()
-	local C = PolestarCopy
+	local C = HopHopQuestCopy
 	if rawget(C, "ScrollWell") and C.ScrollWell:IsShown() then return C.ScrollBox, true end
 	return C.Box, false
 end
@@ -23,8 +23,8 @@ function run(script, before = '') {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
 		before,
-		addons: [{ name: 'Polestar', files: FILES }],
-		script: `uistub.install()\nstub.login()\nlocal GF, UI = Polestar.UI.GuideFrame, Polestar.UI\n${COPY}\n${script}`,
+		addons: [{ name: 'HopHopQuest', files: FILES }],
+		script: `uistub.install()\nstub.login()\nlocal GF, UI = HopHopQuest.UI.GuideFrame, HopHopQuest.UI\n${COPY}\n${script}`,
 	}).emitted;
 }
 
@@ -38,15 +38,15 @@ local state = {
 	aim = { on = false, limit = 15, trigger = 3, release = 1.5, margin = 1.3, free = 3 },
 	arrowFrom = "guide",
 }
-Polestar.Engine.RoutingState = function() return state end
+HopHopQuest.Engine.RoutingState = function() return state end
 `;
 
-test('/polestar routing opens the copy window on the report, selected, with the routing lines before the bug report\'s details', () => {
+test('/hophopquest routing opens the copy window on the report, selected, with the routing lines before the bug report\'s details', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		${STATE}
-		Polestar.RunCommand("routing")
-		local C = PolestarCopy
+		HopHopQuest.RunCommand("routing")
+		local C = HopHopQuestCopy
 		local box, scrolls = copyBox()
 		emit({ shown = C:IsShown(), title = C.Title:GetText(), scrolls = scrolls, text = box:GetText(),
 			focus = stub.focus == box, height = C:GetHeight(), width = C:GetWidth() })`);
@@ -79,8 +79,8 @@ test('/polestar routing opens the copy window on the report, selected, with the 
 test('the guide window\'s menu has a Copy routing report row that opens it', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps these rows under Tools
-		local W = Polestar.Widgets
+		HopHopQuest.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps these rows under Tools
+		local W = HopHopQuest.Widgets
 		local got
 		local show = W.ShowMenu
 		W.ShowMenu = function(_, items) got = items end
@@ -90,7 +90,7 @@ test('the guide window\'s menu has a Copy routing report row that opens it', () 
 		for _, it in ipairs(got) do if it.text == "Copy routing report" then row = it end end
 		emit({ found = row ~= nil, enabled = row and row.disabled ~= true, tip = row and row.tip ~= nil })
 		row.onClick()
-		emit({ shown = PolestarCopy:IsShown(), title = PolestarCopy.Title:GetText() })`);
+		emit({ shown = HopHopQuestCopy:IsShown(), title = HopHopQuestCopy.Title:GetText() })`);
 	assert.deepEqual(out, { found: true, enabled: true, tip: true });
 });
 
@@ -100,7 +100,7 @@ test('with the XP order on, the report gives the seconds an XP point waits, not 
 		${STATE}
 		state.reorder = { on = true, live = 3, shown = 5, why = "showing the step that walks least", rest = 0, take = 20, switch = 30, release = 5,
 			last = { ago = 2, n = 3, order = { 5, 3, 4 }, base = 800, cost = 520, saved = 56, xp = true, per = 0.2 }, window = {} }
-		Polestar.Set("behavior.stepReorder", true)
+		HopHopQuest.Set("behavior.stepReorder", true)
 		UI.ShowRoutingReport()
 		local box = copyBox()
 		emit({ text = box:GetText() })`);
@@ -120,11 +120,11 @@ test('with the reorder and the objective-taking arrow on, the report says what e
 				{ quest = 7, value = 5, score = 3.2, secs = 14 }, { quest = 783, value = 8.46, score = 12.34, secs = 9 } } } }
 		state.arrowFrom = "auto"
 		state.recalibrated = { count = 2, ago = 40 }
-		Polestar.Set("behavior.stepReorder", true)
-		Polestar.Set("behavior.whileHereAim", true)
+		HopHopQuest.Set("behavior.stepReorder", true)
+		HopHopQuest.Set("behavior.whileHereAim", true)
 		UI.ShowRoutingReport()
 		local box, scrolls = copyBox()
-		local C = PolestarCopy
+		local C = HopHopQuestCopy
 		emit({ text = box:GetText(), scrolls = scrolls, well = C.ScrollWell:GetHeight(), window = C:GetHeight(), plain = rawget(C, "Box") ~= nil and C.Box:IsShown() })
 		-- The invite after it: the plain box again, at the window's own width.
 		UI.ShowDiscord()
@@ -164,7 +164,7 @@ test('the report holds no name that identifies the player: character, realm, gui
 			if unit == "pet" then return "Fluffy" end
 		end
 		GetGuildInfo = function() return "Night Owls", "Officer", 1 end
-		Polestar.DB().alts = { chars = { ["Altone-Test Realm"] = { name = "Altone", realm = "Test Realm" } } }
+		HopHopQuest.DB().alts = { chars = { ["Altone-Test Realm"] = { name = "Altone", realm = "Test Realm" } } }
 		-- Every name the player could carry into a reason, an error or a label.
 		state.reorder.on = true
 		state.reorder.why = "testchar walked to Partyfriend with Raidbuddy, Fluffy and Altone of <Night Owls> on Test Realm and TestRealm"
@@ -178,17 +178,17 @@ test('the report holds no name that identifies the player: character, realm, gui
 
 test('Scrub swaps names for placeholders as whole words only, in any case, and clears links, tags, addresses and folders', () => {
 	const out = run(String.raw`
-		local RR = Polestar.UI.RoutingReport
+		local RR = HopHopQuest.UI.RoutingReport
 		local names = { { "Bob", "<character>" }, { "Bobby Tables", "<party member>" } }
 		emit(RR.Scrub("bob and BOB, Bobcat, Bobby Tables, (Bob), Bob-Test", names))
 		emit(RR.Scrub("|Hplayer:Someone-Realm:12|h[Someone]|h said hi; Name#12345 wrote me@example.com", {}))
-		emit(RR.Scrub("C:\\Program Files (x86)\\World of Warcraft\\_classic_\\Interface\\AddOns\\Polestar\\Core\\Engine.lua:12: oops", {}))
+		emit(RR.Scrub("C:\\Program Files (x86)\\World of Warcraft\\_classic_\\Interface\\AddOns\\HopHopQuest\\Core\\Engine.lua:12: oops", {}))
 		emit(RR.Scrub("C:\\Users\\jdoe\\Desktop\\x /home/jdoe/x /Users/jdoe/x", {}))
-		emit(RR.Scrub("WTF/Account/MYACCOUNT/Realm/Char/SavedVariables/Polestar.lua", {}))
+		emit(RR.Scrub("WTF/Account/MYACCOUNT/Realm/Char/SavedVariables/HopHopQuest.lua", {}))
 		emit(RR.Scrub("quest 783 at map 1429 @47.60,35.10 live", {}))`);
 	assert.equal(out[0], '<character> and <character>, Bobcat, <party member>, (<character>), <character>-Test', 'whole words only: Bobcat stays');
 	assert.equal(out[1], '<player> said hi; <battletag> wrote <email>');
-	assert.equal(out[2], String.raw`Interface/AddOns\Polestar\Core\Engine.lua:12: oops`, 'the drive and the install go; the addon path stays');
+	assert.equal(out[2], String.raw`Interface/AddOns\HopHopQuest\Core\Engine.lua:12: oops`, 'the drive and the install go; the addon path stays');
 	assert.equal(out[3], '<user folder>\\Desktop\\x <user folder>/x <user folder>/x');
 	assert.equal(out[4], 'WTF/Account/<account>');
 	assert.equal(out[5], 'quest 783 at map 1429 @47.60,35.10 live', 'ids and coordinates stay: they are what the report is for');

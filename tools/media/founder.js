@@ -1,11 +1,11 @@
 'use strict';
 // The founder's emblem (founder-emblem.tga): Fitz's own gold "F" crest, the
-// glyph on the card that says the Polestar founder is nearby (Rares/Toast.lua),
+// glyph on the card that says the HopHopQuest founder is nearby (Rares/Toast.lua),
 // drawn in its own colours. Source: tools/media/art/founder-emblem.png (Fitz's
 // art, 500 x 500 RGBA, transparent ground), area-averaged down to SIZE with
 // premultiplied alpha so the edges stay clean.
 //
-//   node tools/polestar.js media founder
+//   node tools/hophopquest.js media founder
 
 const fs = require('node:fs');
 const path = require('node:path');

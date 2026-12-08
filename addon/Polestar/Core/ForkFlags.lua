@@ -195,12 +195,12 @@ Fork.Add({ id = "holdWhenBusy", group = "fixes", order = 29, label = L["Hold rou
 Fork.Add({ id = "deathskipCap", group = "fixes", order = 30, label = L["Deathskips stop at level 10"],
 	help = L["Use deathskips passes a death step above level 10. Off: deathskips run at any level."],
 	search = "deathskip, death, spirit healer, level 10, resurrection sickness" })
-Fork.Add({ id = "guideOrder", group = "fixes", order = 27, label = L["Polestar Plus guide"],
+Fork.Add({ id = "guideOrder", group = "fixes", order = 27, label = L["HopHopQuest Plus guide"],
 	help = L["The leveling guides with the fork's own changes, each proven faster in the simulator. Today: runs of steps in a shorter order that keeps every quest rule. Takes effect when the guide is read in again (a reload). Off: the guides as written."],
-	search = "polestar plus, own guide, guide order, step order, reorder, back and forth, walking, route" })
+	search = "hophopquest plus, own guide, guide order, step order, reorder, back and forth, walking, route" })
 Fork.Add({ id = "campOrder", group = "fixes", order = 27, needs = "guideOrder", label = L["Pick the guide's best camps"],
-	help = L["Some kill and loot goals of the Polestar Plus guide keep only the camps that finish the step soonest in the simulator, from the mob spawns there. The arrow goes to the other camps only when you move it by hand. Takes effect when the guide is read in again (a reload). Off: every camp of the goal, nearest first."],
-	search = "camp, spot, spawn, mobs, dense, best camp, kill, drop, arrow, polestar plus, guide" })
+	help = L["Some kill and loot goals of the HopHopQuest Plus guide keep only the camps that finish the step soonest in the simulator, from the mob spawns there. The arrow goes to the other camps only when you move it by hand. Takes effect when the guide is read in again (a reload). Off: every camp of the goal, nearest first."],
+	search = "camp, spot, spawn, mobs, dense, best camp, kill, drop, arrow, hophopquest plus, guide" })
 Fork.Add({ id = "liveOrder", group = "routing", order = 14, default = false, label = L["Live order"],
 	help = L["The arrow puts the next goals of the guide in the order that pays XP soonest, built from your level, your quests and where you stand: a quest's pick-up, work and hand-in stay in order and the log stays under its room. It takes no longer in all than the guide's order. Off: the guide's order, with the step reorder if that is on."],
 	search = "live order, reorder, quest order, all over the place, back and forth, walking, route, goal, xp" })
@@ -214,7 +214,7 @@ Fork.Add({ id = "placementTools", group = "placement", order = 32, label = L["Pl
 	help = L["The window says what placement marked, with an Undo. Sync with my quests places the guide again. Off: neither shows."],
 	search = "placement, undo, redo, sync, my quests, marked" })
 Fork.Add({ id = "prereqHandoff", group = "placement", order = 33, label = L["Open the earlier guide at the right step"],
-	help = L["The link in the note about a guide that follows another, and /polestar prereq, open the earlier guide at the first step you can start. Off: at its first step."],
+	help = L["The link in the note about a guide that follows another, and /hophopquest prereq, open the earlier guide at the first step you can start. Off: at its first step."],
 	search = "prerequisite, earlier guide, hand-off, prereq, fresh start" })
 Fork.Add({ id = "firstLoginPick", group = "placement", order = 34, label = L["Start where your quest log is"],
 	help = L["With no guide open, the login and Start guide open the guide that holds the most of your log quests, and a card says why. Off: the addon's own pick, from the first guide."],
@@ -223,10 +223,10 @@ Fork.Add({ id = "resetEverything", group = "window", order = 41, label = L["Rese
 	help = L["The guide menu has a Reset everything row, and /ps reset means it. Off: /ps reset is Reset from here, as before."],
 	search = "reset, reset everything, reset from here, clear progress" })
 Fork.Add({ id = "routingReport", group = "window", order = 42, label = L["Routing report"],
-	help = L["Copy routing report in the guide menu and /polestar routing. Off: neither is there."],
+	help = L["Copy routing report in the guide menu and /hophopquest routing. Off: neither is there."],
 	search = "routing report, report, arrow log, next stop log, debug, copy" })
 Fork.Add({ id = "sessionLog", group = "window", order = 42, default = false, needs = "routingReport", label = L["Session log"],
-	help = L["Keeps a play session's routing reports and a timeline of each arrow, guide and step change in a file of its own, with no character name. The game writes the file when you log out or type /reload. /polestar mark notes a moment. Off: nothing is kept."],
+	help = L["Keeps a play session's routing reports and a timeline of each arrow, guide and step change in a file of its own, with no character name. The game writes the file when you log out or type /reload. /hophopquest mark notes a moment. Off: nothing is kept."],
 	search = "session log, record, recorder, file, saved variables, routing report, timeline, mark, long session" })
 Fork.Add({ id = "courseClaims", group = "fixes", order = 26, label = L["Only one feature moves the arrow at a time"],
 	help = L["While one feature leads the arrow (the step order or a nearby objective), another waits. Off: each moves the arrow as it did."],
@@ -253,13 +253,13 @@ Fork.Add({ id = "plateLoud", group = "window", order = 50, label = L["Loud quest
 	help = L["The marker on the nameplate of a mob a quest still needs gets bigger, glows, pulses and gets a frame round the health bar, all in the marker colour (quest gold unless you chose another in Questing), so you see it without a target or the mouse. It follows the Nameplate icons switch (Questing, Quests) and works with Plater, ElvUI, Kui, Threat Plates, EllesmereUI, FlareUI and the game's own plates. It needs enemy nameplates on in the game. Off: the small icon."],
 	search = "skull, nameplate, plate, quest mob, kill, loud, glow, pulse, big, mark, marker, count, plater, elvui, flareui" })
 Fork.Add({ id = "plateRange", group = "window", order = 51, label = L["Enemy nameplates at full range for the quest markers"],
-	help = L["Turns enemy nameplates on and raises their range to the most the game gives, so the quest marker shows on mobs farther away. A marker rides on a nameplate, and the game draws a nameplate only for a mob in that range. While it is on, a loading screen turns enemy plates on again. It puts your own two values back when you turn this off, and it waits for the end of a fight. /polestar plates says what the game holds, and /polestar plates probe asks for more and says what it kept. Needs Nameplate icons."],
+	help = L["Turns enemy nameplates on and raises their range to the most the game gives, so the quest marker shows on mobs farther away. A marker rides on a nameplate, and the game draws a nameplate only for a mob in that range. While it is on, a loading screen turns enemy plates on again. It puts your own two values back when you turn this off, and it waits for the end of a fight. /hophopquest plates says what the game holds, and /hophopquest plates probe asks for more and says what it kept. Needs Nameplate icons."],
 	search = "nameplate, plate, range, distance, enemy plates, v key, quest skull, far, longer, max distance" })
 Fork.Add({ id = "noteHover", group = "window", order = 52, label = L["Full step note on hover"],
 	help = L["When a step's note is cut short in the guide window, hovering it shows the whole note, and clicking keeps it open. A short note shows no tooltip. Off: only the click opens it."],
 	search = "note, tip, step note, hover, tooltip, truncated, cut, ellipsis, read more, guide window" })
-Fork.Add({ id = "addonLog", group = "window", order = 54, label = L["Note how Polestar meets your other addons"],
-	help = L["The routing report and the session log say which other addons Polestar found, how it works beside each (TomTom, Shortest Path Forever, Questie, Leatrix Plus and more), and every call or hook that failed with one. It keeps only addon folder names and Polestar's own words. Off: nothing is noted."],
+Fork.Add({ id = "addonLog", group = "window", order = 54, label = L["Note how HopHopQuest meets your other addons"],
+	help = L["The routing report and the session log say which other addons HopHopQuest found, how it works beside each (TomTom, Shortest Path Forever, Questie, Leatrix Plus and more), and every call or hook that failed with one. It keeps only addon folder names and HopHopQuest's own words. Off: nothing is noted."],
 	search = "addon, other addons, clash, conflict, tomtom, questie, shortest path forever, leatrix, log, report, session log, error, taint, blocked" })
 Fork.Add({ id = "dragAnywhere", group = "window", order = 53, label = L["Move the window from anywhere"],
 	help = L["Press and drag on a tab, on the blank of the window, or on a card of the Atlas layout to move the whole window, as the title area already does. A click on a tab still switches to it. A locked window says it is locked when you try. Off: only the tab strip's blank, the navigator and the foot move it."],
@@ -271,13 +271,13 @@ Fork.Add({ id = "cozyBag", group = "window", order = 46, label = L["Cozy Sleepin
 	help = L["At level 27 a Horde character gets one card that recommends the Cozy Sleeping Bag quest chain: 3% more XP from kills and quest hand-ins for the rest of your leveling. Ask me later asks again at levels 30, 33 and 36, and Never ask me again stops it. Off: no card."],
 	search = "cozy sleeping bag, sleeping bag, bag, xp, experience, buff, quest chain, offer, card, later, never ask" })
 Fork.Add({ id = "automationClash", group = "window", order = 46, label = L["Tell me when another addon takes quests too"],
-	help = L["When Leatrix Plus has Automate quests on while Polestar's auto-accept or auto-turn-in is on, one card says so, once for that addon. It takes every quest an NPC offers, and Polestar takes only your guide's. The card offers to open Leatrix Plus, to turn off Polestar's, or to keep both. Polestar never changes another addon's settings. Off: no card."],
+	help = L["When Leatrix Plus has Automate quests on while HopHopQuest's auto-accept or auto-turn-in is on, one card says so, once for that addon. It takes every quest an NPC offers, and HopHopQuest takes only your guide's. The card offers to open Leatrix Plus, to turn off HopHopQuest's, or to keep both. HopHopQuest never changes another addon's settings. Off: no card."],
 	search = "leatrix, automate quests, auto accept, auto turn in, questie, two addons, clash, conflict, quest helper, card" })
 Fork.Add({ id = "minimapGoalAreas", group = "window", order = 52, label = L["Shade the step's other goals on the minimap"],
 	help = L["The map areas of the step's other goals, the faint ones, also show on the minimap, so you see the area you stand in. Marks of exact places stay on the world map. Off: the minimap shows only the arrow's goal and the On the way work."],
 	search = "minimap, areas, shading, other goals, step, kill as you meet them, pink, faint" })
 Fork.Add({ id = "questItemCleanup", group = "window", order = 48, label = L["Clean up quest items"],
-	help = L["A list of the quest items in your bags that every quest of theirs is finished with, the ones the red border marks. The guide window's menu shows Clean up quest items (N) while there are any, and /polestar questitems opens it. Each row has its own Delete button, and deleting asks twice: press it, then press it again within a few seconds. Nothing is deleted on its own. Off: no list."],
+	help = L["A list of the quest items in your bags that every quest of theirs is finished with, the ones the red border marks. The guide window's menu shows Clean up quest items (N) while there are any, and /hophopquest questitems opens it. Each row has its own Delete button, and deleting asks twice: press it, then press it again within a few seconds. Nothing is deleted on its own. Off: no list."],
 	search = "quest items, bags, delete, leftover, clean up, cleanup, red border, junk, space, safe to delete" })
 Fork.Add({ id = "bankWarn", group = "window", order = 47, label = L["Warn about quest items left in the bank"],
 	help = L["When the current step or one of the next three needs an item that is in your bank and not in your bags, its row says so, and one notice names it. Autopilot shows the row only. Off: neither shows."],

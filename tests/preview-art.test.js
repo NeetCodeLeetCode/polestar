@@ -13,7 +13,7 @@ const PANEL = { id: 2, seq: 1, kind: 'Frame', parent: 1, points: [{ point: 'TOPL
 const art = (extra) => ({
 	id: 3, seq: 2, kind: 'Texture', parent: 2, layer: 'ARTWORK', shown: true, alpha: 1,
 	points: [{ point: 'TOPLEFT', rel: 2, relPoint: 'TOPLEFT', x: 0, y: 0 }, { point: 'BOTTOMRIGHT', rel: 2, relPoint: 'BOTTOMRIGHT', x: 0, y: 0 }],
-	texture: 'Interface\\AddOns\\Polestar\\Media\\Nav\\pin-fill',
+	texture: 'Interface\\AddOns\\HopHopQuest\\Media\\Nav\\pin-fill',
 	gradient: { orientation: 'VERTICAL', min: [1, 1, 1, 0], max: [0.5, 0.5, 0.5, 0.8] },
 	...extra,
 });

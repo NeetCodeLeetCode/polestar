@@ -1,6 +1,6 @@
 -- Lookup settings, on the Discovery options page's Lookup tab
 -- (docs/ARCHITECTURE.md, "Options registry"; the rows are the settings'
--- addon's, Polestar_Options/Lookup/Options.lua). lookup.enabled switches the
+-- addon's, HopHopQuest_Options/Lookup/Options.lua). lookup.enabled switches the
 -- whole module off: search entities, tooltip lines, Alt-click guides, the
 -- mount spotter and commands.
 

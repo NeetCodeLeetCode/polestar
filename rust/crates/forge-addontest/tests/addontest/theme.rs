@@ -1,4 +1,4 @@
-//! Polestar.Theme (colour schemes, custom colours, legibility, the EllesmereUI path), Polestar.Anim, and the
+//! HopHopQuest.Theme (colour schemes, custom colours, legibility, the EllesmereUI path), HopHopQuest.Anim, and the
 //! textures the UI shows.
 
 use forge_addontest::run::addons_dir;
@@ -6,15 +6,15 @@ use forge_addontest::{emitted, is_match, text, truthy, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const FILES: &[&str] = &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
-const OPEN_SANS_REGULAR: &str = "Interface\\AddOns\\Polestar\\Media\\Fonts\\OpenSans-Regular.ttf";
-const OPEN_SANS_BOLD: &str = "Interface\\AddOns\\Polestar\\Media\\Fonts\\OpenSans-Bold.ttf";
+const OPEN_SANS_REGULAR: &str = "Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\OpenSans-Regular.ttf";
+const OPEN_SANS_BOLD: &str = "Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\OpenSans-Bold.ttf";
 
 fn run_files(files: &[&str], script: &str, before: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: before.into(),
-		addons: vec![Addon::files("Polestar", files)],
-		script: format!("uistub.install()\nstub.login()\nlocal T, W = Polestar.Theme, Polestar.Widgets\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", files)],
+		script: format!("uistub.install()\nstub.login()\nlocal T, W = HopHopQuest.Theme, HopHopQuest.Widgets\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -81,7 +81,7 @@ fn every_colour_scheme_keeps_the_text_ladder_legible_on_every_ground_7_1_primary
 	let out = run(r#"
 		local out = {}
 		for _, key in ipairs(T.SCHEME_ORDER) do
-			Polestar.Set("ui.scheme", key)
+			HopHopQuest.Set("ui.scheme", key)
 			out[key] = T.Palette()
 		end
 		emit(out)"#);
@@ -107,8 +107,8 @@ fn item_quality_and_quest_difficulty_colours_lifted_read_at_4_5_1_on_a_selected_
 		}
 		local out = {}
 		for _, key in ipairs(T.SCHEME_ORDER) do
-			Polestar.Set("ui.scheme", key)
-			local o = { ground = T.LightestGround(), panel = T.Palette().panel, bg = T.Palette().bg, lifted = {}, epic = { Polestar.UI.Lookup.QualityColor(4) } }
+			HopHopQuest.Set("ui.scheme", key)
+			local o = { ground = T.LightestGround(), panel = T.Palette().panel, bg = T.Palette().bg, lifted = {}, epic = { HopHopQuest.UI.Lookup.QualityColor(4) } }
 			for i, c in ipairs(OUTSIDE) do o.lifted[i] = { T.Legible(c[1], c[2], c[3]) } end
 			out[key] = o
 		end
@@ -131,7 +131,7 @@ fn item_quality_and_quest_difficulty_colours_lifted_read_at_4_5_1_on_a_selected_
 fn dusk_is_the_default_and_visibly_lighter_than_night_night_keeps_the_original_palette_exactly() {
 	let out = run(r#"
 		local dusk = T.Palette()
-		Polestar.Set("ui.scheme", "night")
+		HopHopQuest.Set("ui.scheme", "night")
 		emit({ key = dusk.scheme, dusk = dusk, night = T.Palette() })"#);
 	assert_eq!(out["key"], "dusk");
 	for g in ["bg", "panel", "panelAlt", "sidebar", "footer", "sky"] {
@@ -156,18 +156,18 @@ fn custom_ground_colour_and_brightness_repaint_live_and_can_never_make_text_ille
 		local sky = T.Band(UIParent)
 		local before = { tex:GetVertexColor() }
 		local skyBefore = { sky:GetVertexColor() }
-		Polestar.Set("ui.bgColor", { 0.2, 0.05, 0.1 })
+		HopHopQuest.Set("ui.bgColor", { 0.2, 0.05, 0.1 })
 		local custom = { tex:GetVertexColor() }
 		local skyCustom = { sky:GetVertexColor() }
-		Polestar.Set("ui.brightness", 0.5)
+		HopHopQuest.Set("ui.brightness", 0.5)
 		local lifted = T.Palette()
-		Polestar.Set("ui.bgColor", { 1, 1, 1 })
-		Polestar.Set("ui.brightness", 1)
+		HopHopQuest.Set("ui.bgColor", { 1, 1, 1 })
+		HopHopQuest.Set("ui.brightness", 1)
 		local white = T.Palette()
-		Polestar.Set("ui.bgColor", nil)
-		Polestar.Set("ui.brightness", -1)
+		HopHopQuest.Set("ui.bgColor", nil)
+		HopHopQuest.Set("ui.brightness", -1)
 		local low = T.Palette()
-		Polestar.Set("ui.brightness", nil)
+		HopHopQuest.Set("ui.brightness", nil)
 		emit({ before = before, custom = custom, skyBefore = skyBefore, skyCustom = skyCustom, lifted = lifted, white = white, low = low,
 			back = { tex:GetVertexColor() }, legible = T.Legibility(white) })"#);
 	assert_ne!(out["custom"], out["before"]);
@@ -182,7 +182,7 @@ fn custom_ground_colour_and_brightness_repaint_live_and_can_never_make_text_ille
 }
 
 #[test]
-fn house_style_game_font_by_default_open_sans_and_inter_on_request_polestar_gold_a_user_accent_that_repaints_what_follows_it() {
+fn house_style_game_font_by_default_open_sans_and_inter_on_request_hophopquest_gold_a_user_accent_that_repaints_what_follows_it() {
 	let out = run(r#"
 		local fs = UIParent:CreateFontString()
 		T.Font(fs, "title")
@@ -191,23 +191,23 @@ fn house_style_game_font_by_default_open_sans_and_inter_on_request_polestar_gold
 		local fired = 0
 		T.OnChanged(function() fired = fired + 1 end)
 		local d = { T.Accent() }
-		Polestar.Set("ui.accent", { 1, 0.5, 0 })
+		HopHopQuest.Set("ui.accent", { 1, 0.5, 0 })
 		local tr, tg, tb = tex:GetVertexColor()
-		Polestar.Set("ui.font", "opensans")
+		HopHopQuest.Set("ui.font", "opensans")
 		local openSans = { fs:GetFont() }
-		Polestar.Set("ui.font", "inter")
+		HopHopQuest.Set("ui.font", "inter")
 		local inter = { fs:GetFont() }
-		Polestar.Set("ui.bgOpacity", 0.5)
-		local bgAlpha = select(4, PolestarGuideFrame.psSkin.bg:GetVertexColor())
+		HopHopQuest.Set("ui.bgOpacity", 0.5)
+		local bgAlpha = select(4, HopHopQuestGuideFrame.psSkin.bg:GetVertexColor())
 		T.SetOutline(fs, true)
 		local outlined = select(3, fs:GetFont())
 		emit({ before = before, openSans = openSans, inter = inter, default = d, tex = { tr, tg, tb }, fired = fired, eui = T.IsEllesmere(),
-			border = PolestarGuideFrame.psBorder ~= nil, shadow = PolestarGuideFrame.psShadow:IsShown(), bgAlpha = bgAlpha,
+			border = HopHopQuestGuideFrame.psBorder ~= nil, shadow = HopHopQuestGuideFrame.psShadow:IsShown(), bgAlpha = bgAlpha,
 			outlined = outlined, media = T.Media("check"), verb = T.VerbIcon("kill"),
 			band = { T.BandCoords(720, 112) }, schemes = T.SchemeChoices() })"#);
 	assert_eq!(out["before"], json!(["Fonts\\FRIZQT__.TTF", 15, ""]), "the game font for the title by default");
 	assert_eq!(out["openSans"], json!([OPEN_SANS_BOLD, 15, ""]), "ui.font = opensans gives Open Sans Bold for the title");
-	assert_eq!(out["inter"], json!(["Interface\\AddOns\\Polestar\\Media\\Fonts\\Inter-SemiBold.ttf", 15, ""]), "ui.font = inter re-fonts live");
+	assert_eq!(out["inter"], json!(["Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\Inter-SemiBold.ttf", 15, ""]), "ui.font = inter re-fonts live");
 	assert_eq!(round(&out["default"]), vec![0.9, 0.73, 0.4], "HopHopQuest gold");
 	assert_eq!(out["tex"], json!([1, 0.5, 0]));
 	assert!(out["fired"].as_f64().unwrap() >= 1.0);
@@ -216,8 +216,8 @@ fn house_style_game_font_by_default_open_sans_and_inter_on_request_polestar_gold
 	assert_eq!(out["shadow"], true);
 	assert_eq!(out["bgAlpha"], 0.5);
 	assert_eq!(out["outlined"], "OUTLINE");
-	assert_eq!(out["media"], "Interface\\AddOns\\Polestar\\Media\\UI\\check");
-	assert_eq!(out["verb"], "Interface\\AddOns\\Polestar\\Media\\UI\\icon-kill");
+	assert_eq!(out["media"], "Interface\\AddOns\\HopHopQuest\\Media\\UI\\check");
+	assert_eq!(out["verb"], "Interface\\AddOns\\HopHopQuest\\Media\\UI\\icon-kill");
 	assert_eq!(round(&out["band"]), vec![0.0, 0.703, 0.0, 0.875], "the band is cropped to the header, never stretched");
 	assert_eq!(values(&out["schemes"]), json!(["dusk", "night", "graphite"]), "EllesmereUI is offered only when installed");
 }
@@ -225,29 +225,29 @@ fn house_style_game_font_by_default_open_sans_and_inter_on_request_polestar_gold
 #[test]
 fn fonts_keep_skin_and_user_choices_with_client_fonts_for_cjk_and_fira_for_russian_game_skins() {
 	const GAME: &str = "Fonts\\FRIZQT__.TTF";
-	const FIRA: &str = "Interface\\AddOns\\Polestar\\Media\\Fonts\\FiraSans-SemiBold.ttf";
-	const INTER: &str = "Interface\\AddOns\\Polestar\\Media\\Fonts\\Inter-SemiBold.ttf";
+	const FIRA: &str = "Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\FiraSans-SemiBold.ttf";
+	const INTER: &str = "Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\Inter-SemiBold.ttf";
 	let faces = |locale: &str| {
 		run_with(
 			r#"
 		local out = {}
 		out.default = (T.FontSpec("title"))
 		for _, skin in ipairs({ "hearth", "forever", "blizzard", "classic" }) do
-			Polestar.Set("ui.skin", skin)
+			HopHopQuest.Set("ui.skin", skin)
 			out[skin] = (T.FontSpec("title"))
 		end
-		Polestar.Set("ui.skin", "polestar")
-		Polestar.Set("ui.font", "skin")
+		HopHopQuest.Set("ui.skin", "hophopquest")
+		HopHopQuest.Set("ui.font", "skin")
 		out.skinChoice = (T.FontSpec("title"))
-		Polestar.Set("ui.font", "game")
+		HopHopQuest.Set("ui.font", "game")
 		out.game = (T.FontSpec("title"))
-		Polestar.Set("ui.skin", "blizzard")
+		HopHopQuest.Set("ui.skin", "blizzard")
 		out.gameBlizzard = (T.FontSpec("title"))
-		Polestar.Set("ui.font", "opensans")
+		HopHopQuest.Set("ui.font", "opensans")
 		out.openSansOnBlizzard = (T.FontSpec("body"))
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		out.openSans = (T.FontSpec("title"))
-		Polestar.Set("ui.font", "inter")
+		HopHopQuest.Set("ui.font", "inter")
 		out.inter = (T.FontSpec("title"))
 		emit(out)"#,
 			&format!("function GetLocale() return \"{locale}\" end"),
@@ -297,20 +297,20 @@ fn font_application_keeps_size_and_outline_on_failure_and_skips_unchanged_fonts(
 		local body = { fs:GetFont() }
 		T.Font(fs, "title")
 		local title = { fs:GetFont() }
-		Polestar.Set("ui.font", "inter")
+		HopHopQuest.Set("ui.font", "inter")
 		calls = 0
 		T.Refresh()
 		emit({ body = body, title = title, inter = { fs:GetFont() }, repeated = calls })"#);
 	assert_eq!(out["body"], json!(["Fonts\\FRIZQT__.TTF", 13, "OUTLINE"]));
 	assert_eq!(out["title"], json!(["Fonts\\FRIZQT__.TTF", 15, "OUTLINE"]));
-	assert_eq!(out["inter"], json!(["Interface\\AddOns\\Polestar\\Media\\Fonts\\Inter-SemiBold.ttf", 15, "OUTLINE"]));
+	assert_eq!(out["inter"], json!(["Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\Inter-SemiBold.ttf", 15, "OUTLINE"]));
 	assert_eq!(out["repeated"], 0);
 }
 
 #[test]
 fn settings_from_before_schemes_a_stored_gold_accent_was_the_old_default_any_other_stays_the_user_s_own() {
-	let ui = |accent: &str| format!("PolestarDB = {{ schema = 1, settings = {{ ui = {{ accent = {accent} }} }} }}");
-	let script = r#"emit({ accent = Polestar.Get("ui.accent"), live = { T.Accent() } })"#;
+	let ui = |accent: &str| format!("HopHopQuestDB = {{ schema = 1, settings = {{ ui = {{ accent = {accent} }} }} }}");
+	let script = r#"emit({ accent = HopHopQuest.Get("ui.accent"), live = { T.Accent() } })"#;
 	let gold = run_with(script, &ui("{ 0.9, 0.73, 0.4 }"));
 	assert_eq!(gold["accent"], false);
 	assert_eq!(round(&gold["live"]), vec![0.9, 0.73, 0.4]);
@@ -325,7 +325,7 @@ fn ellesmereui_an_optional_scheme_and_follow_toggles_never_a_lock() {
 		r#"
 		local fs = UIParent:CreateFontString()
 		T.Font(fs, "body")
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		uistub.setGuide(uistub.elwynn, 3)
 		local function fill() local r, g, b = GF.parts.line.Fill:GetVertexColor() return { r, g, b } end
 		local before = fill()
@@ -335,46 +335,46 @@ fn ellesmereui_an_optional_scheme_and_follow_toggles_never_a_lock() {
 		local after = fill()
 		local followFont = { fs:GetFont() }
 		local schemes = T.SchemeChoices()
-		Polestar.Set("ui.scheme", "ellesmere")
+		HopHopQuest.Set("ui.scheme", "ellesmere")
 		local euiGround = { T.Color("bg") }
 		local euiPal = T.Palette()
-		Polestar.UI.ShowOptions("appearance")
-		local look = Polestar.UI.Options.Controls("appearance")
+		HopHopQuest.UI.ShowOptions("appearance")
+		local look = HopHopQuest.UI.Options.Controls("appearance")
 		local swatch = look["ui.accent"]
 		local note = swatch.Note:GetText()
 		swatch:Click("LeftButton")
 		local opened = ColorPickerFrame.info ~= nil
 		ColorPickerFrame.GetColorRGB = function() return 0.1, 0.8, 0.3 end
 		ColorPickerFrame.info.swatchFunc()
-		local picked = { accent = { T.Accent() }, match = Polestar.Get("ui.matchAccent"), fill = fill() }
+		local picked = { accent = { T.Accent() }, match = HopHopQuest.Get("ui.matchAccent"), fill = fill() }
 		ColorPickerFrame.info.cancelFunc()
-		local cancelled = { accent = Polestar.Get("ui.accent"), match = Polestar.Get("ui.matchAccent") }
-		Polestar.Set("ui.accent", { 1, 0, 0 })
-		local own = Polestar.Get("ui.matchAccent")
-		Polestar.UI.ShowOptions("integrations")
-		Polestar.UI.Options.Controls("integrations")["ui.matchAccent"]:Click()
-		local rematched = { accent = Polestar.Get("ui.accent"), live = { T.Accent() } }
-		Polestar.UI.ShowOptions("theme")
-		Polestar.UI.Options.Select("theme", "Text")
-		look = Polestar.UI.Options.Controls("theme", "Text")
+		local cancelled = { accent = HopHopQuest.Get("ui.accent"), match = HopHopQuest.Get("ui.matchAccent") }
+		HopHopQuest.Set("ui.accent", { 1, 0, 0 })
+		local own = HopHopQuest.Get("ui.matchAccent")
+		HopHopQuest.UI.ShowOptions("integrations")
+		HopHopQuest.UI.Options.Controls("integrations")["ui.matchAccent"]:Click()
+		local rematched = { accent = HopHopQuest.Get("ui.accent"), live = { T.Accent() } }
+		HopHopQuest.UI.ShowOptions("theme")
+		HopHopQuest.UI.Options.Select("theme", "Text")
+		look = HopHopQuest.UI.Options.Controls("theme", "Text")
 		local font = look["ui.font"]
 		local fontLabel = font.Button.Label:GetText()
 		font.Button:Click()
 		local items = {}
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then items[#items + 1] = r.Text:GetText() end end
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == "Inter" then r:Click() end end
-		local inter = { match = Polestar.Get("ui.matchFont"), font = { fs:GetFont() }, label = font.Button.Label:GetText() }
-		Polestar.UI.ShowOptions("integrations")
-		Polestar.UI.Options.Controls("integrations")["ui.matchFont"]:Click()
+		for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() then items[#items + 1] = r.Text:GetText() end end
+		for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() and r.Text:GetText() == "Inter" then r:Click() end end
+		local inter = { match = HopHopQuest.Get("ui.matchFont"), font = { fs:GetFont() }, label = font.Button.Label:GetText() }
+		HopHopQuest.UI.ShowOptions("integrations")
+		HopHopQuest.UI.Options.Controls("integrations")["ui.matchFont"]:Click()
 		emit({ registered = stub.skinRegistered, eui = T.IsEllesmere(), skinned = #stub.skinned,
-			shellArt = PolestarGuideFrame.euiSkin or false, houseBg = PolestarGuideFrame.psSkin.bg:IsShown(),
+			shellArt = HopHopQuestGuideFrame.euiSkin or false, houseBg = HopHopQuestGuideFrame.psSkin.bg:IsShown(),
 			band = GF.parts.band:IsShown(), followFont = followFont, before = before, after = after, fired = fired,
 			schemes = schemes, euiGround = euiGround, euiPal = euiPal, note = note, opened = opened, enabled = swatch:IsEnabled(),
 			picked = picked, cancelled = cancelled, own = own, rematched = rematched, fontLabel = fontLabel, items = items, inter = inter,
 			refollow = { fs:GetFont() } })"#,
 		"stub.withEllesmere()",
 	);
-	assert_eq!(out["registered"], "Polestar");
+	assert_eq!(out["registered"], "HopHopQuest");
 	assert_eq!(out["eui"], true);
 	assert_eq!(out["skinned"], 0, "no EllesmereUI primitive replaces HopHopQuest art");
 	assert_eq!(out["shellArt"], false);
@@ -402,7 +402,7 @@ fn ellesmereui_an_optional_scheme_and_follow_toggles_never_a_lock() {
 	assert_eq!(out["fontLabel"], "The skin's font", "the skin picks the font by default");
 	assert_eq!(out["items"], json!(["The skin's font", "Open Sans", "Game font", "Inter", "Fira Sans", "EllesmereUI"]));
 	assert_eq!(out["inter"]["match"], false, "choosing another font turns following off");
-	assert_eq!(out["inter"]["font"], json!(["Interface\\AddOns\\Polestar\\Media\\Fonts\\Inter-Medium.ttf", 13, ""]));
+	assert_eq!(out["inter"]["font"], json!(["Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\Inter-Medium.ttf", 13, ""]));
 	assert_eq!(out["inter"]["label"], "Inter");
 	assert_eq!(out["refollow"], json!(["Interface\\AddOns\\EllesmereUI\\media\\fonts\\Expressway.ttf", 13, ""]));
 }
@@ -441,17 +441,17 @@ fn ergobars_follows_its_accent_panel_and_font_through_the_same_contract_as_elles
 		local schemes = T.SchemeChoices()
 		local label
 		for _, c in ipairs(schemes) do if c.value == "ellesmere" then label = c.text end end
-		Polestar.Set("ui.scheme", "ellesmere")
+		HopHopQuest.Set("ui.scheme", "ellesmere")
 		local ground = { T.Color("bg") }
-		Polestar.Set("ui.matchFont", true)
+		HopHopQuest.Set("ui.matchFont", true)
 		local font = { fs:GetFont() }
-		Polestar.UI.ShowOptions("appearance")
-		local note = Polestar.UI.Options.Controls("appearance")["ui.accent"].Note:GetText()
+		HopHopQuest.UI.ShowOptions("appearance")
+		local note = HopHopQuest.UI.Options.Controls("appearance")["ui.accent"].Note:GetText()
 		emit({ registered = stub.ergo.registered, provider = T.SkinProvider(), follows = T.IsEllesmere(), before = before,
 			after = after, schemes = schemes, label = label, ground = ground, font = font, note = note })"#,
 		ERGOBARS,
 	);
-	assert_eq!(out["registered"], "Polestar");
+	assert_eq!(out["registered"], "HopHopQuest");
 	assert_eq!(out["provider"], "ErgoBars");
 	assert_eq!(out["follows"], true);
 	assert_eq!(round(&out["before"]), vec![0.96, 0.55, 0.73], "its accent by default, as EllesmereUI's");
@@ -471,7 +471,7 @@ fn with_ellesmereui_and_ergobars_both_on_ellesmereui_is_followed_and_ergobars_ne
 		&format!("stub.withEllesmere()\n{ERGOBARS}"),
 	);
 	assert_eq!(out["provider"], "EllesmereUI");
-	assert_eq!(out["eui"], "Polestar");
+	assert_eq!(out["eui"], "HopHopQuest");
 	assert_eq!(out["ergo"], false);
 	assert_eq!(round(&out["accent"]), vec![0.05, 0.82, 0.62]);
 }
@@ -481,7 +481,7 @@ fn ellesmereui_font_with_an_outline_a_primary_button_s_dark_label_on_the_accent_
 	let out = run_with(
 		r#"
 		stub.euiS.GetFont = function() return "Interface\\AddOns\\EllesmereUI\\media\\fonts\\Expressway.ttf", "OUTLINE" end
-		Polestar.Set("ui.matchFont", true)
+		HopHopQuest.Set("ui.matchFont", true)
 		local fs = UIParent:CreateFontString()
 		T.Font(fs, "body")
 		local load = W.Button(UIParent, "Load guide", nil, { primary = true })
@@ -509,7 +509,7 @@ fn ellesmereui_font_a_refresh_sets_the_text_again_a_frame_later_so_a_string_draw
 		stub.advance(0.1)
 		local ownFont = sets
 		sets = 0
-		Polestar.Set("ui.matchFont", true)
+		HopHopQuest.Set("ui.matchFont", true)
 		local switched = sets
 		stub.advance(0.1)
 		sets = 0
@@ -544,10 +544,10 @@ fn ellesmereui_font_a_refresh_sets_the_text_again_a_frame_later_so_a_string_draw
 fn a_face_not_loaded_at_first_paint_draws_its_strings_once_set_again_a_frame_later_whichever_the_face() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar"), Addon::Files("Polestar_Skins".into(), vec!["Skins/Aurora/Aurora.lua".into()])],
+		addons: vec![Addon::name("HopHopQuest"), Addon::Files("HopHopQuest_Skins".into(), vec!["Skins/Aurora/Aurora.lua".into()])],
 		login: true,
 		script: r#"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local first, drawn, sets = {}, {}, {}
 		-- A face is loaded once a frame has passed since a string first took it.
 		local function loaded(path) return first[path] ~= nil and stub.now > first[path] end
@@ -571,15 +571,15 @@ fn a_face_not_loaded_at_first_paint_draws_its_strings_once_set_again_a_frame_lat
 			return fs
 		end
 		-- Aurora: its Inter, through the theme.
-		Polestar.Set("ui.skin", "aurora")
+		HopHopQuest.Set("ui.skin", "aurora")
 		local aurora = watch(UIParent:CreateFontString())
 		T.Font(aurora, "body")
 		aurora:SetText("Innkeeper Heather")
-		local media = "Interface\\AddOns\\Polestar\\Media\\Fonts\\"
+		local media = "Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\"
 		local faces = {
 			media .. "FiraSans-Medium.ttf",
 			media .. "OpenSans-Regular.ttf",
-			"Interface\\AddOns\\Polestar_Skins\\Skins\\Hairline\\Fonts\\BarlowSemiCondensed-Regular.ttf",
+			"Interface\\AddOns\\HopHopQuest_Skins\\Skins\\Hairline\\Fonts\\BarlowSemiCondensed-Regular.ttf",
 			"Interface\\AddOns\\SomeSkin\\Fonts\\Own.ttf",
 		}
 		local strings = { aurora }
@@ -605,7 +605,7 @@ fn a_face_not_loaded_at_first_paint_draws_its_strings_once_set_again_a_frame_lat
 		..Default::default()
 	})
 	.remove(0);
-	assert_eq!(out["auroraFace"], "Interface\\AddOns\\Polestar\\Media\\Fonts\\Inter-Medium.ttf", "Aurora draws in the bundled Inter");
+	assert_eq!(out["auroraFace"], "Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\Inter-Medium.ttf", "Aurora draws in the bundled Inter");
 	assert_eq!(out["blank"], json!(vec![json!(""); 5]), "set before the faces had loaded, every string stood blank");
 	assert_eq!(out["drawn"], json!(vec![json!("Innkeeper Heather"); 5]), "and each drew once its text was set again a frame later");
 	assert_eq!(out["lateSets"], 1);
@@ -623,15 +623,15 @@ fn class_colour_accent_follows_the_class_lifted_to_read_and_takes_turns_with_you
 		r#"
 		UnitClass = function() return "Shaman", "SHAMAN", 7 end
 		local raw = RAID_CLASS_COLORS.SHAMAN
-		Polestar.Set("ui.classAccent", true)
+		HopHopQuest.Set("ui.classAccent", true)
 		local shaman = { T.Accent() }
 		local pal = T.Palette()
 		local panel = pal.panel
-		local follows = { class = T.FollowsClassAccent(), eui = T.FollowsEllesmereAccent(), match = Polestar.Get("ui.matchAccent") }
-		Polestar.Set("ui.accent", { 1, 0.5, 0 })
-		local own = { class = Polestar.Get("ui.classAccent"), accent = { T.Accent() } }
-		Polestar.Set("ui.classAccent", true)
-		local back = { accent = Polestar.Get("ui.accent"), live = { T.Accent() } }
+		local follows = { class = T.FollowsClassAccent(), eui = T.FollowsEllesmereAccent(), match = HopHopQuest.Get("ui.matchAccent") }
+		HopHopQuest.Set("ui.accent", { 1, 0.5, 0 })
+		local own = { class = HopHopQuest.Get("ui.classAccent"), accent = { T.Accent() } }
+		HopHopQuest.Set("ui.classAccent", true)
+		local back = { accent = HopHopQuest.Get("ui.accent"), live = { T.Accent() } }
 		emit({ raw = { raw.r, raw.g, raw.b }, shaman = shaman, panel = { panel[1], panel[2], panel[3] }, follows = follows, own = own, back = back })"#,
 		"stub.withEllesmere()",
 	);
@@ -648,7 +648,7 @@ fn class_colour_accent_follows_the_class_lifted_to_read_and_takes_turns_with_you
 #[test]
 fn anim_onupdate_exists_only_while_a_tween_runs_retargeting_reuses_the_record() {
 	let out = run(r#"
-		local A = Polestar.Anim
+		local A = HopHopQuest.Anim
 		local f = CreateFrame("Frame")
 		A.To(f, "alpha", 0, 1, 0.2, "out")
 		local running = A.Active()
@@ -660,7 +660,7 @@ fn anim_onupdate_exists_only_while_a_tween_runs_retargeting_reuses_the_record() 
 		local done = false
 		A.To(f, "width", 10, 100, 0.2, "out", function() done = true end)
 		stub.advance(0.5)
-		Polestar.Set("ui.reduceMotion", true)
+		HopHopQuest.Set("ui.reduceMotion", true)
 		A.To(f, "width", 0, 50, 0.2)
 		local snapped = f:GetWidth()
 		emit({ running = running, mid = mid, reused = reused, done = done, final = f:GetAlpha(), width = snapped, active = A.Active() })"#);
@@ -686,9 +686,9 @@ fn every_texture_the_ui_shows_and_every_goal_verb_icon_exists_as_a_valid_tga() {
 	let list = verbs.iter().map(|v| format!("\"{v}\"")).collect::<Vec<_>>().join(", ");
 	let script = String::new()
 		+ r#"
-		local GF, UI = Polestar.UI.GuideFrame, Polestar.UI
+		local GF, UI = HopHopQuest.UI.GuideFrame, HopHopQuest.UI
 		local seen, cardArt = {}, {}
-		local OWN = "Interface\\AddOns\\Polestar\\Media\\UI\\"
+		local OWN = "Interface\\AddOns\\HopHopQuest\\Media\\UI\\"
 		-- A picker card's frames: the frame a card (or a skin's window alone) is drawn on carries psSkinCard.
 		local function onCard(f)
 			while f do
@@ -711,12 +711,12 @@ fn every_texture_the_ui_shows_and_every_goal_verb_icon_exists_as_a_valid_tga() {
 		uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 }, { uistub.stormwindRep, 2 } }, 1); collect()
 		uistub.setStep(4); collect()
 		uistub.setStep(8); collect()
-		Polestar.Fire("GUIDE_OUTLEVELED", uistub.elwynn, "forever/alliance/02-westfall"); collect()
+		HopHopQuest.Fire("GUIDE_OUTLEVELED", uistub.elwynn, "forever/alliance/02-westfall"); collect()
 		GF.menuButton:Click(); collect()
-		Polestar.Set("ui.compact", true); collect()
-		Polestar.Set("ui.style", "transparent"); collect()
+		HopHopQuest.Set("ui.compact", true); collect()
+		HopHopQuest.Set("ui.style", "transparent"); collect()
 		uistub.complete(); collect()
-		Polestar.Engine.SetGuide(nil); collect()
+		HopHopQuest.Engine.SetGuide(nil); collect()
 		UI.ShowPicker(); collect()
 		UI.LoadOptions()
 		for _, p in ipairs(UI.Options.Pages()) do
@@ -736,7 +736,7 @@ fn every_texture_the_ui_shows_and_every_goal_verb_icon_exists_as_a_valid_tga() {
 	let list = |k: &str| -> Vec<String> { out[k].as_array().cloned().unwrap_or_default().iter().map(|p| p.as_str().unwrap().to_string()).collect() };
 	let (paths, card_art) = (list("seen"), list("cardArt"));
 	let paths: Vec<&str> = paths.iter().map(|p| p.as_str()).collect();
-	let prefix = "Interface\\AddOns\\Polestar\\Media\\UI\\";
+	let prefix = "Interface\\AddOns\\HopHopQuest\\Media\\UI\\";
 	let ours: Vec<&str> = paths.iter().filter_map(|p| p.strip_prefix(prefix)).collect();
 	let others: Vec<&str> = paths.iter().copied().filter(|p| !p.starts_with(prefix)).collect();
 	assert_eq!(others, Vec::<&str>::new(), "the UI only uses its own textures");
@@ -752,7 +752,7 @@ fn every_texture_the_ui_shows_and_every_goal_verb_icon_exists_as_a_valid_tga() {
 	}
 	let mut missing: Vec<&str> = Vec::new();
 	for n in &ours {
-		let file = addons_dir().join("Polestar").join("Media").join("UI").join(format!("{n}.tga"));
+		let file = addons_dir().join("HopHopQuest").join("Media").join("UI").join(format!("{n}.tga"));
 		if !file.exists() {
 			missing.push(n);
 			continue;
@@ -779,7 +779,7 @@ fn a_primary_button_label_has_no_drop_shadow_a_secondary_one_keeps_it_across_sch
 		local secondary = W.Button(parent, "Load guide")
 		local function alpha(b) local _, _, _, a = b.Label:GetShadowColor() return a end
 		local out = { primary = alpha(primary), secondary = alpha(secondary) }
-		Polestar.Set("ui.scheme", "night")
+		HopHopQuest.Set("ui.scheme", "night")
 		out.primaryAfterScheme, out.secondaryAfterScheme = alpha(primary), alpha(secondary)
 		primary.psPrimary, secondary.psPrimary = false, true
 		W.RepaintButton(primary); W.RepaintButton(secondary)
@@ -831,33 +831,33 @@ fn w_link_an_address_in_the_accent_with_no_box_under_the_cursor_the_text_colour_
 // The skins (Theme.lua, "Skins"): the handoff's tokens as given, their fonts, sizes and glyphs, and a window
 // repainted from one skin to the next and back.
 #[test]
-fn skins_polestar_by_default_halo_and_hearth_bring_their_tokens_fonts_sizes_and_glyphs_your_own_accent_still_wins() {
+fn skins_hophopquest_by_default_halo_and_hearth_bring_their_tokens_fonts_sizes_and_glyphs_your_own_accent_still_wins() {
 	let out = run(r#"
 		local function c(name) return { T.Color(name) } end
 		local out = { key = T.SkinKey(), choices = {} }
 		for i, ch in ipairs(T.SkinChoices()) do out.choices[i] = ch.value end
 		out.houseRow, out.houseHero = T.Metric("row", 40), select(2, T.FontSpec("hero"))
-		Polestar.Set("ui.skin", "halo")
+		HopHopQuest.Set("ui.skin", "halo")
 		out.halo = { key = T.SkinKey(), accent = c("accent"), text = c("text"), textDim = c("textDim"), npc = c("npc"), quest = c("quest"),
 			veil = c("veil"), veilWindow = c("veilWindow"), menuBg = c("menuBg"), accentLine = c("accentLine"), manual = c("manual"),
 			skipped = c("skipped"), success = c("success"), row = T.Metric("row", 40), font = { T.FontSpec("hero") }, icon = T.Icon("bug") }
-		Polestar.Set("ui.accent", { 0.2, 0.6, 1 })
+		HopHopQuest.Set("ui.accent", { 0.2, 0.6, 1 })
 		out.ownAccent = c("accent")
-		Polestar.Set("ui.accent", nil)
-		Polestar.Set("ui.font", "inter")
+		HopHopQuest.Set("ui.accent", nil)
+		HopHopQuest.Set("ui.font", "inter")
 		out.haloInter = (T.FontSpec("body"))
-		Polestar.Set("ui.font", nil)
-		Polestar.Set("ui.skin", "hearth")
+		HopHopQuest.Set("ui.font", nil)
+		HopHopQuest.Set("ui.skin", "hearth")
 		out.hearth = { key = T.SkinKey(), title = c("title"), text = c("text"), textMuted = c("textMuted"), accent = c("accent"), ember = c("ember"),
 			success = c("success"), selected = c("selected"), windowEdge = c("windowEdge"), npc = c("npc"), game = T.GameSkin(),
 			row = T.Metric("row", 40), font = (T.FontSpec("body")), menuRow = T.Metric("menuRow", 26), foot = T.Metric("guideFoot", 26) }
-		Polestar.Set("ui.skin", "nonsense")
+		HopHopQuest.Set("ui.skin", "nonsense")
 		out.unknown = T.SkinKey()
-		Polestar.Set("ui.skin", "forever")
+		HopHopQuest.Set("ui.skin", "forever")
 		out.savedForever = T.SkinKey()
 		emit(out)"#);
-	assert_eq!(out["key"], "polestar");
-	assert_eq!(out["choices"], json!(["polestar", "halo", "hearth", "forever", "blizzard", "classic"]));
+	assert_eq!(out["key"], "hophopquest");
+	assert_eq!(out["choices"], json!(["hophopquest", "halo", "hearth", "forever", "blizzard", "classic"]));
 	assert_eq!(out["houseRow"], 40);
 	assert_eq!(out["houseHero"], 26, "the house ladder is unchanged");
 	let h = &out["halo"];
@@ -875,10 +875,10 @@ fn skins_polestar_by_default_halo_and_hearth_bring_their_tokens_fonts_sizes_and_
 	assert_eq!(round(&h["skipped"]), vec![0.361, 0.784, 0.839, 1.0], "#5CC8D6");
 	assert_eq!(round(&h["success"]), vec![0.373, 0.816, 0.408, 1.0], "#5FD068");
 	assert_eq!(h["row"], 34);
-	assert_eq!(h["font"], json!(["Interface\\AddOns\\Polestar\\Media\\Fonts\\FiraSans-SemiBold.ttf", 24, ""]), "Fira Sans, Hero 24");
+	assert_eq!(h["font"], json!(["Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\FiraSans-SemiBold.ttf", 24, ""]), "Fira Sans, Hero 24");
 	assert_eq!(h["icon"], "flag", "the report flag");
 	assert_eq!(round(&out["ownAccent"])[..3], [0.2, 0.6, 1.0], "your own accent wins in a skin");
-	assert_eq!(out["haloInter"], "Interface\\AddOns\\Polestar\\Media\\Fonts\\Inter-Medium.ttf", "a font picked by hand wins");
+	assert_eq!(out["haloInter"], "Interface\\AddOns\\HopHopQuest\\Media\\Fonts\\Inter-Medium.ttf", "a font picked by hand wins");
 	let b = &out["hearth"];
 	assert_eq!(b["key"], "hearth");
 	assert_eq!(round(&b["title"]), vec![1.0, 0.851, 0.627, 1.0], "the firelit gold, #FFD9A0");
@@ -895,7 +895,7 @@ fn skins_polestar_by_default_halo_and_hearth_bring_their_tokens_fonts_sizes_and_
 	assert_eq!(b["menuRow"], 24);
 	assert_eq!(b["foot"], 20, "the house's slim footer, not the game's 14-high status bar");
 	assert_eq!(b["font"], "Fonts\\FRIZQT__.TTF", "the game's font");
-	assert_eq!(out["unknown"], "polestar", "an unknown skin is the house style");
+	assert_eq!(out["unknown"], "hophopquest", "an unknown skin is the house style");
 	assert_eq!(out["savedForever"], "forever", "a saved \"forever\" choice draws the WoW Forever skin again (#306)");
 }
 
@@ -903,8 +903,8 @@ fn skins_polestar_by_default_halo_and_hearth_bring_their_tokens_fonts_sizes_and_
 fn skins_a_window_repaints_from_the_house_style_to_halo_veil_no_fill_to_hearth_board_ember_light_and_back_live() {
 	let out = run(r#"
 		-- A window of HopHopQuest's own (frames a test makes stand for the game's).
-		Polestar.UI.ShowOptions()
-		local f = PolestarOptions
+		HopHopQuest.UI.ShowOptions()
+		local f = HopHopQuestOptions
 		local function state()
 			local d = f.psSkin
 			local k = d.kit or {}
@@ -913,12 +913,12 @@ fn skins_a_window_repaints_from_the_house_style_to_halo_veil_no_fill_to_hearth_b
 				border = f.psBorder ~= nil and f.psBorder[1]:IsShown(), shadow = f.psShadow ~= nil and f.psShadow:IsShown() }
 		end
 		local out = { house = state() }
-		Polestar.Set("ui.skin", "halo")
+		HopHopQuest.Set("ui.skin", "halo")
 		out.halo = state()
 		local v = f.psSkin.veil
 		local _, _, _, a = v.parts[5]:GetVertexColor()
 		out.veilAlpha = a
-		Polestar.Set("ui.skin", "hearth")
+		HopHopQuest.Set("ui.skin", "hearth")
 		out.hearth = state()
 		local k = f.psSkin.kit
 		out.emberColor = { k.ember:GetVertexColor() }
@@ -926,7 +926,7 @@ fn skins_a_window_repaints_from_the_house_style_to_halo_veil_no_fill_to_hearth_b
 		out.emberCoords = k.ember.texCoord
 		out.emberHeight = k.ember:GetHeight()
 		out.borderColor = { f.psBorder[1]:GetVertexColor() }
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		out.back = state()
 		emit(out)"#);
 	let house = json!({ "bg": true, "veil": false, "board": false, "ember": false, "border": true, "shadow": true });
@@ -955,20 +955,20 @@ fn skins_a_window_repaints_from_the_house_style_to_halo_veil_no_fill_to_hearth_b
 #[test]
 fn fonts_a_chinese_or_korean_name_takes_the_client_s_font_for_its_script_and_back_when_the_text_changes_353() {
 	let out = run(r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		local fs = W.Text(GF.parts.nav, "hero", "text")
 		local function face() return (fs:GetFont()) end
 		local out = { latin = face() }
 		fs:SetText("Hello, 张伟"); out.han = face()
 		fs:SetText("Hello, 김민준"); out.hangul = face()
 		fs:SetFormattedText("%s, %s", "Hello", "Tom — Привет"); out.back = face()
-		Polestar.Set("ui.skin", "halo"); fs:SetText("Hello, 张伟"); Polestar.Set("ui.skin", "polestar"); out.repaint = face()
+		HopHopQuest.Set("ui.skin", "halo"); fs:SetText("Hello, 张伟"); HopHopQuest.Set("ui.skin", "hophopquest"); out.repaint = face()
 		GetLocale = function() return "zhCN" end
 		fs:SetText("A"); fs:SetText("Hello, 张伟"); out.zhCN = face()
 		fs:SetText("Hello, 김민준"); out.zhCNHangul = face()
 		GetLocale = function() return "enUS" end
 		uistub.player.name = "张伟"
-		Polestar.UI.Welcome.Show("welcome")
+		HopHopQuest.UI.Welcome.Show("welcome")
 		for _, f in ipairs(stub.frames) do
 			for _, r in ipairs(f.regions) do
 				if r.text == "Hello, 张伟" or (r.GetText and r:GetText() == "Hello, 张伟" and r ~= fs) then out.welcome = (r:GetFont()) end
@@ -994,9 +994,9 @@ fn guiding_stars_a_chinese_contributor_name_is_drawn_in_a_chinese_font_on_every_
 	let faces = |locale: &str| {
 		run_with(
 			r#"
-			Polestar.Credits = { supporters = { "Xaden Ryan" }, contributors = {
+			HopHopQuest.Credits = { supporters = { "Xaden Ryan" }, contributors = {
 				{ name = "山猫", prs = 3 }, { name = "CDVolvik", prs = 2 }, { name = "Пётр", prs = 1 } } }
-			Polestar.UI.ShowOptions("thanks")
+			HopHopQuest.UI.ShowOptions("thanks")
 			local out = {}
 			for _, f in ipairs(stub.frames) do
 				for _, r in ipairs(f.regions) do
@@ -1023,7 +1023,7 @@ fn guiding_stars_a_chinese_contributor_name_is_drawn_in_a_chinese_font_on_every_
 		let drawn = out.as_array().unwrap();
 		assert!(!drawn.is_empty(), "{locale}: the name is on the page");
 		for d in drawn {
-			assert!(!is_match(text(&d["font"]), r"Polestar\\Media\\Fonts"), "{locale}: the client's own font, not a bundled Latin face: {}", d["font"]);
+			assert!(!is_match(text(&d["font"]), r"HopHopQuest\\Media\\Fonts"), "{locale}: the client's own font, not a bundled Latin face: {}", d["font"]);
 		}
 	}
 }
@@ -1035,8 +1035,8 @@ fn skins_wow_forever_draws_the_client_s_atlas_blizzard_the_retail_sheet_classic_
 	let out = run_with(
 		r#"
 		T._testShowHidden = true
-		Polestar.UI.ShowOptions()
-		local f = PolestarOptions
+		HopHopQuest.UI.ShowOptions()
+		local f = HopHopQuestOptions
 		local function state()
 			local d = f.psSkin
 			return { bg = d.bg ~= nil and d.bg:IsShown(), veil = d.veil ~= nil and d.veil:IsShown(),
@@ -1045,7 +1045,7 @@ fn skins_wow_forever_draws_the_client_s_atlas_blizzard_the_retail_sheet_classic_
 				dialog = d.kit ~= nil and d.kit.dialog ~= nil and d.kit.dialog:IsShown() or false }
 		end
 		local out = { house = state() }
-		Polestar.Set("ui.skin", "forever")
+		HopHopQuest.Set("ui.skin", "forever")
 		out.forever = state()
 		out.foreverCorner = f.psSkin.kit.metalArt[1].texture
 		out.title = f.psSkin.kit.title:GetText()
@@ -1053,14 +1053,14 @@ fn skins_wow_forever_draws_the_client_s_atlas_blizzard_the_retail_sheet_classic_
 		-- The frame's own close button and drag strip; the shell's close steps aside.
 		out.close = { frame = f.psSkin.kit.closeButton:IsShown(), shell = f.Close:IsShown() }
 		out.drag = f.psSkin.kit.drag:IsShown()
-		Polestar.Set("ui.skin", "blizzard")
+		HopHopQuest.Set("ui.skin", "blizzard")
 		out.blizzard = state()
 		out.blizzardCorner = f.psSkin.kit.metalArt[1].texture
-		Polestar.Set("ui.skin", "classic")
+		HopHopQuest.Set("ui.skin", "classic")
 		out.classic = state()
 		out.classicEdge = f.psSkin.kit.dialogArt and f.psSkin.kit.dialogArt[1]:IsShown() and f.psSkin.kit.dialogArt[1].texture
 		out.classicPlate = f.psSkin.kit.plate:IsShown() and f.psSkin.kit.plate.texture
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		out.back = state()
 		out.houseGame = T.GameSkin()
 		emit(out)"#,
@@ -1094,8 +1094,8 @@ fn skins_on_forever_the_guide_strip_s_tabs_keep_their_outline_clear_of_the_windo
 	let out = run_with(
 		r#"
 		T._testShowHidden = true
-		local GF = Polestar.UI.GuideFrame
-		Polestar.Set("ui.skin", "forever")
+		local GF = HopHopQuest.UI.GuideFrame
+		HopHopQuest.Set("ui.skin", "forever")
 		uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 } }, 1)
 		local function art(b)
 			local k = b.psSkin and b.psSkin.kit or {}
@@ -1112,9 +1112,9 @@ fn skins_on_forever_the_guide_strip_s_tabs_keep_their_outline_clear_of_the_windo
 		uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 } }, 2)
 		out.moved = { first = art(GF.tabs[1]).outline, second = art(GF.tabs[2]).outline }
 		-- the Options tabs are not on the window's edge: the tab outline as the client draws it
-		Polestar.UI.ShowOptions("guide")
+		HopHopQuest.UI.ShowOptions("guide")
 		out.options = {}
-		for _, t in ipairs(PolestarOptions.tabButtons) do
+		for _, t in ipairs(HopHopQuestOptions.tabButtons) do
 			if t:IsShown() then out.options[#out.options + 1] = art(t) end
 		end
 		emit(out)"#,
@@ -1143,8 +1143,8 @@ fn skins_forever_hover_plates_use_add_blend_306c() {
 	let out = run_with(
 		r#"
 		T._testShowHidden = true
-		local GF = Polestar.UI.GuideFrame
-		Polestar.Set("ui.skin", "forever")
+		local GF = HopHopQuest.UI.GuideFrame
+		HopHopQuest.Set("ui.skin", "forever")
 		uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
 		GF.PaintProgress(true)
 
@@ -1182,13 +1182,13 @@ fn skins_classic_draws_the_dialog_box_the_chat_frame_and_the_tooltip_from_the_va
 		&["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml", "UI/UI.xml"],
 		r#"
 		T._testShowHidden = true
-		local GF = Polestar.UI.GuideFrame
-		Polestar.Set("ui.skin", "classic")
+		local GF = HopHopQuest.UI.GuideFrame
+		HopHopQuest.Set("ui.skin", "classic")
 		local out = { pal = T.Palette(), bg = { T.Color("bg") } }
 		local function shown(t) return t ~= nil and t:IsShown() and (t.texture or true) or false end
 		-- the settings window: the dialog box, its plate, the boxed sidebar
-		Polestar.UI.ShowOptions("guide")
-		local f = PolestarOptions
+		HopHopQuest.UI.ShowOptions("guide")
+		local f = HopHopQuestOptions
 		local k = f.psSkin.kit
 		out.dialog = { edge = shown(k.dialogArt and k.dialogArt[5]), coords = k.dialogArt and #k.dialogArt[5].texCoord, tile = shown(k.dialogTile),
 			plate = shown(k.plate), title = k.title:GetText(), close = k.closeButton:IsShown(), shellClose = f.Close:IsShown() }
@@ -1200,7 +1200,7 @@ fn skins_classic_draws_the_dialog_box_the_chat_frame_and_the_tooltip_from_the_va
 		out.backdrops = backdrops
 		-- the guide window: the chat frame
 		uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 } }, 1)
-		local g = PolestarGuideFrame
+		local g = HopHopQuestGuideFrame
 		local gk = g.psSkin.kit
 		out.guide = { rim = gk.rim ~= nil and gk.rim[1]:IsShown() and gk.rim[1].texture, tipEdge = shown(gk.tipEdge and gk.tipEdge[1]),
 			tile = g.psSkin.bg.texture, tiled = g.psSkin.bg:GetHorizTile() }
@@ -1219,19 +1219,19 @@ fn skins_classic_draws_the_dialog_box_the_chat_frame_and_the_tooltip_from_the_va
 		end
 		-- a toast: the tooltip; a menu: the tooltip in the panel colour
 		uistub.realNav.alerts.ShowSample()
-		local a = PolestarAlert.psSkin.kit
+		local a = HopHopQuestAlert.psSkin.kit
 		-- the chat tab's rim is eight pieces in the kit store (a house rim, a single texture, is not it)
 		local chatRim = type(a.rim) == "table" and a.rim[1] ~= nil and a.rim[1].IsShown and a.rim[1]:IsShown() or false
 		out.toast = { tipEdge = shown(a.tipEdge and a.tipEdge[1]), rim = chatRim }
 		stub.RunScript(GF.menuButton, "OnClick", "LeftButton")
-		local m = PolestarMenu.psSkin.kit
+		local m = HopHopQuestMenu.psSkin.kit
 		out.menu = { edge = shown(m.tipEdge and m.tipEdge[1]), tile = shown(m.tipBg) }
 		-- a slider row in the settings window: its own border and tile, the round thumb
 		local slider
 		for _, fr in ipairs(stub.frames) do if rawget(fr, "Slider") and rawget(fr, "Thumb") and fr.psSkin and fr.psSkin.kit and fr.psSkin.kit.trackEdge then slider = fr end end
 		out.slider = slider and { edge = shown(slider.psSkin.kit.trackEdge[1]), tile = shown(slider.psSkin.kit.trackTile), tiled = slider.psSkin.kit.trackTile:GetHorizTile(), thumb = slider.Thumb.texture } or false
 		-- back to the house style: every piece hidden
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		local function anyShown(t)
 			if type(t) ~= "table" then return false end
 			if t.IsShown then return t:IsShown() end
@@ -1284,8 +1284,8 @@ fn skins_classic_draws_the_dialog_box_the_chat_frame_and_the_tooltip_from_the_va
 fn skins_forever_s_progress_bar_draws_its_own_fill_to_the_bar_s_value_the_frame_round_it_at_half_its_2x_margins_the_tick_boxes_fit_their_control_306() {
 	let out = run_with(
 		r#"
-		local GF = Polestar.UI.GuideFrame
-		Polestar.Set("ui.skin", "forever")
+		local GF = HopHopQuest.UI.GuideFrame
+		HopHopQuest.Set("ui.skin", "forever")
 		uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
 		local b = GF.parts.foot.Status
 		b:SetWidth(200)
@@ -1305,13 +1305,13 @@ fn skins_forever_s_progress_bar_draws_its_own_fill_to_the_bar_s_value_the_frame_
 		local corner = k.statusArt[1]
 		out.cap = { select(4, corner:GetPoint(2)) - select(4, corner:GetPoint(1)) }
 		-- a tick box of the guide window (15) and one of Options (18)
-		local small = Polestar.Widgets.Checkbox(UIParent, function() end); small:SetSize(15, 15)
+		local small = HopHopQuest.Widgets.Checkbox(UIParent, function() end); small:SetSize(15, 15)
 		T.SKIN_PAINT.forever.checkbox(small)
-		local big = Polestar.Widgets.Checkbox(UIParent, function() end); big:SetSize(18, 18)
+		local big = HopHopQuest.Widgets.Checkbox(UIParent, function() end); big:SetSize(18, 18)
 		T.SKIN_PAINT.forever.checkbox(big)
 		out.tick = { small = small.psSkin.kit.check:GetWidth(), big = big.psSkin.kit.check:GetWidth() }
 		-- the border's frame under the window's content; the rows clear of it
-		local F = PolestarGuideFrame
+		local F = HopHopQuestGuideFrame
 		out.edgeLevel = F.psSkin.kit.edge:GetFrameLevel() - F:GetFrameLevel()
 		do
 			local p, rel, rp = F.psSkin.kit.edge:GetPoint(1)
@@ -1334,7 +1334,7 @@ fn skins_forever_s_progress_bar_draws_its_own_fill_to_the_bar_s_value_the_frame_
 			out.tickAnchor = { p, rp, y }
 		end
 		-- to Hearth: the game's bar put away, the house's slim line in its place, Hearth's own sizes
-		Polestar.Set("ui.skin", "hearth")
+		HopHopQuest.Set("ui.skin", "hearth")
 		out.hearth = { bar = b:IsShown(), line = GF.parts.foot.Line:IsShown(), lineH = GF.parts.foot.Line:GetHeight(),
 			pad = T.Metric("guidePad", 14), lit = T.Metric("guideLitInset", 4) }
 		emit(out)"#,
@@ -1370,9 +1370,9 @@ fn skins_forever_s_progress_bar_draws_its_own_fill_to_the_bar_s_value_the_frame_
 fn a_skin_s_art_tint_dims_the_guide_window_s_lit_goal_and_progress_bar_in_every_game_look_and_leaves_with_it() {
 	let out = run_with(
 		r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		local DUSK = { tint = { 0.5, 0.5, 1 }, brightness = -0.5, desaturate = 0.8 }
-		T.RegisterSkin("dusk", { api = 2, name = "Dusk", addon = "Test", base = "polestar", defaultVariant = "flat", variants = {
+		T.RegisterSkin("dusk", { api = 2, name = "Dusk", addon = "Test", base = "hophopquest", defaultVariant = "flat", variants = {
 			{ id = "flat", name = "Flat" },
 			{ id = "forever", name = "WoW Forever, dusk", base = "forever", artTint = DUSK },
 			{ id = "blizzard", name = "Blizzard, dusk", base = "blizzard", artTint = DUSK },
@@ -1405,16 +1405,16 @@ fn a_skin_s_art_tint_dims_the_guide_window_s_lit_goal_and_progress_bar_in_every_
 		end
 		local out = {}
 		for _, look in ipairs({ "forever", "blizzard", "classic" }) do
-			Polestar.Set("ui.skin", look)
+			HopHopQuest.Set("ui.skin", look)
 			local plain = pieces()
-			Polestar.Set("ui.skinVariants.dusk", look)
-			Polestar.Set("ui.skin", "dusk")
+			HopHopQuest.Set("ui.skinVariants.dusk", look)
+			HopHopQuest.Set("ui.skin", "dusk")
 			local dusk = pieces()
 			GF.Render()
 			local again = pieces()
-			Polestar.Set("ui.skin", look)
+			HopHopQuest.Set("ui.skin", look)
 			out[look] = { plain = plain, dusk = dusk, again = again, back = pieces() }
-			Polestar.Set("ui.skin", "polestar")
+			HopHopQuest.Set("ui.skin", "hophopquest")
 		end
 		emit(out)"#,
 		r#"C_Texture = { GetAtlasInfo = function(name)
@@ -1452,11 +1452,11 @@ fn a_skin_s_art_tint_dims_the_guide_window_s_lit_goal_and_progress_bar_in_every_
 fn a_tab_s_close_button_is_the_same_size_in_every_game_look_on_the_middle_of_the_tab_s_art() {
 	let out = run_with(
 		r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 } }, 1)
 		local out = {}
 		for _, look in ipairs({ "forever", "blizzard", "classic" }) do
-			Polestar.Set("ui.skin", look)
+			HopHopQuest.Set("ui.skin", look)
 			local function tab(b)
 				local art = b.Close.psSkin and b.Close.psSkin.kit and b.Close.psSkin.kit.closeN
 				local ink = look == "classic" and 19 / 32 or 1
@@ -1484,10 +1484,10 @@ fn a_tab_s_close_button_is_the_same_size_in_every_game_look_on_the_middle_of_the
 #[test]
 fn blizzard_s_tab_close_glyph_stays_shown_after_a_look_that_hid_it_and_dims_with_its_button() {
 	let out = run(r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 } }, 1)
-		Polestar.Set("ui.skin", "forever")
-		Polestar.Set("ui.skin", "blizzard")
+		HopHopQuest.Set("ui.skin", "forever")
+		HopHopQuest.Set("ui.skin", "blizzard")
 		local b = GF.tabs[1].Close
 		local function drawn() return math.floor(select(4, b.Icon:GetVertexColor()) * 1000 + 0.5) / 1000 end
 		local out = { shown = drawn() }
@@ -1510,11 +1510,11 @@ fn blizzard_s_tab_close_glyph_stays_shown_after_a_look_that_hid_it_and_dims_with
 fn skins_blizzard_s_guide_window_is_the_damage_meter_apart_from_wow_forever_s() {
 	let out = run_with(
 		r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
-		local F = PolestarGuideFrame
+		local F = HopHopQuestGuideFrame
 		-- A heads-up card's close (UI/ClassToast.lua): the same 24 button.
-		local card = Polestar.Widgets.IconButton(UIParent, "close", 24)
+		local card = HopHopQuest.Widgets.IconButton(UIParent, "close", 24)
 		local function hex(t)
 			if not (t and t:IsShown()) then return false end
 			local r, g, b = t:GetVertexColor()
@@ -1535,20 +1535,20 @@ fn skins_blizzard_s_guide_window_is_the_damage_meter_apart_from_wow_forever_s() 
 			local tab = GF.tabs[1].psSkin.kit
 			local close = GF.tabs[1].Close
 			local closeArt = close.psSkin and close.psSkin.kit and close.psSkin.kit.closeN
-			local sr, sg, sb, sa = Polestar.Theme.Color("separator")
+			local sr, sg, sb, sa = HopHopQuest.Theme.Color("separator")
 			return { ground = k.meterArt ~= nil and k.meterArt[1]:IsShown() and k.meterArt[1].texture or false,
 				fill = F.psSkin.bg ~= nil and F.psSkin.bg:IsShown(), plate = plate ~= nil and plate:IsShown(),
 				glyph = prev.Icon:GetAlpha(), header = header ~= nil and header[2]:IsShown(),
-				bar = strip.stripHost ~= nil and strip.stripHost:IsShown() and hex(strip.stripFill), lit = lit and (lit.texture == Polestar.Theme.Media("white") and hex(lit) or "art") or false,
+				bar = strip.stripHost ~= nil and strip.stripHost:IsShown() and hex(strip.stripFill), lit = lit and (lit.texture == HopHopQuest.Theme.Media("white") and hex(lit) or "art") or false,
 				tab = tab.tabLit and tab.tabLit:IsShown() and hex(tab.tabLit) or false,
 				close = closeArt ~= nil and closeArt:IsShown() and "art" or close.Icon:GetAlpha(),
 				card = card.psSkin and card.psSkin.kit and card.psSkin.kit.closeN and card.psSkin.kit.closeN:IsShown() and "art" or card.Icon:GetAlpha(),
 				pct = math.floor(select(4, GF.parts.foot.Status.Pct:GetTextColor()) * 100 + 0.5),
 				separator = string.format("%02x%02x%02x%s", math.floor(sr * 255 + 0.5), math.floor(sg * 255 + 0.5), math.floor(sb * 255 + 0.5), sa == 1 and "" or "~") }
 		end
-		Polestar.Set("ui.skin", "blizzard")
+		HopHopQuest.Set("ui.skin", "blizzard")
 		local out = { blizzard = look() }
-		Polestar.Set("ui.skin", "forever")
+		HopHopQuest.Set("ui.skin", "forever")
 		out.forever = look()
 		emit(out)"#,
 		r#"C_Texture = { GetAtlasInfo = function(name)
@@ -1575,12 +1575,12 @@ fn text_size_scales_every_role_at_once_apart_from_the_window_scale_within_80_to_
 		local fs = UIParent:CreateFontString()
 		T.Font(fs, "title")
 		local _, base = fs:GetFont()
-		Polestar.Set("ui.textSize", 1.2)
+		HopHopQuest.Set("ui.textSize", 1.2)
 		local _, bigger = fs:GetFont()
 		local _, spec = T.FontSpec("title")
-		Polestar.Set("ui.textSize", 3)
+		HopHopQuest.Set("ui.textSize", 3)
 		local _, capped = T.FontSpec("title")
-		emit({ grown = bigger / base, spec = spec == bigger, capped = capped / base, scale = Polestar.Get("ui.scale") })"#);
+		emit({ grown = bigger / base, spec = spec == bigger, capped = capped / base, scale = HopHopQuest.Get("ui.scale") })"#);
 	assert!((out["grown"].as_f64().unwrap() - 1.2).abs() < 0.05, "a text already drawn grows with the setting: {}", out["grown"]);
 	assert_eq!(out["spec"], true);
 	assert!((out["capped"].as_f64().unwrap() - 1.4).abs() < 0.05, "at most 140%: {}", out["capped"]);
@@ -1596,16 +1596,16 @@ fn the_game_looks_and_hearth_are_there_at_login_and_used_only_while_picked() {
 		local loads = 0
 		local load = C_AddOns.LoadAddOn
 		function C_AddOns.LoadAddOn(name, ...)
-			if name == "Polestar_Looks" then loads = loads + 1 end
+			if name == "HopHopQuest_Looks" then loads = loads + 1 end
 			return load(name, ...)
 		end
 		local house = { kits = T.KITS ~= nil, kit = T.Kit() ~= nil, hearth = T.SKIN_PAINT.hearth ~= nil, forever = T.SKIN_PAINT.forever ~= nil,
-			art = Polestar.GameArt ~= nil }
-		Polestar.Set("ui.skin", "hearth")
+			art = HopHopQuest.GameArt ~= nil }
+		HopHopQuest.Set("ui.skin", "hearth")
 		local hearth = { key = T.SkinKey(), kit = T.Kit() ~= nil }
-		Polestar.Set("ui.skin", "classic")
+		HopHopQuest.Set("ui.skin", "classic")
 		local classic = { key = T.SkinKey(), kit = T.Kit() ~= nil and T.Kit() == T.KITS.classic }
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		emit({ house = house, hearth = hearth, classic = classic, back = { kit = T.Kit() ~= nil }, loads = loads })"#);
 	assert_eq!(out["house"], json!({ "kits": true, "kit": false, "hearth": true, "forever": true, "art": true }), "every look's parts are there, none in use");
 	assert_eq!(out["hearth"], json!({ "key": "hearth", "kit": false }), "Hearth draws with its painters, no kit");
@@ -1615,28 +1615,28 @@ fn the_game_looks_and_hearth_are_there_at_login_and_used_only_while_picked() {
 }
 
 #[test]
-fn the_guide_window_s_text_takes_its_own_size_and_the_rest_of_polestar_s_text_the_general_one() {
+fn the_guide_window_s_text_takes_its_own_size_and_the_rest_of_hophopquest_s_text_the_general_one() {
 	let out = run(r#"
-		local guide = PolestarGuideFrame:CreateFontString()
+		local guide = HopHopQuestGuideFrame:CreateFontString()
 		T.Font(guide, "title")
-		local nested = CreateFrame("Frame", nil, CreateFrame("Frame", nil, PolestarGuideFrame)):CreateFontString()
+		local nested = CreateFrame("Frame", nil, CreateFrame("Frame", nil, HopHopQuestGuideFrame)):CreateFontString()
 		T.Font(nested, "body")
 		local other = UIParent:CreateFontString()
 		T.Font(other, "title")
 		local _, base = other:GetFont()
 		local _, nestedBase = nested:GetFont()
-		Polestar.Set("ui.guideTextSize", 1.2)
+		HopHopQuest.Set("ui.guideTextSize", 1.2)
 		local _, guideGrown = guide:GetFont()
 		local _, nestedGrown = nested:GetFont()
 		local _, otherKept = other:GetFont()
-		Polestar.Set("ui.textSize", 0.8)
+		HopHopQuest.Set("ui.textSize", 0.8)
 		local _, guideKept = guide:GetFont()
 		local _, otherShrunk = other:GetFont()
-		Polestar.Set("ui.guideTextSize", 3)
+		HopHopQuest.Set("ui.guideTextSize", 3)
 		local _, guideCapped = guide:GetFont()
 		emit({ base = base, guideGrown = guideGrown / base, nestedGrown = nestedGrown / nestedBase, otherKept = otherKept / base,
 			guideKept = guideKept / base, otherShrunk = otherShrunk / base, guideCapped = guideCapped / base,
-			default = Polestar.GetDefault("ui.guideTextSize") })"#);
+			default = HopHopQuest.GetDefault("ui.guideTextSize") })"#);
 	assert_eq!(out["default"], 1);
 	assert!((out["guideGrown"].as_f64().unwrap() - 1.2).abs() < 0.05, "the guide window's text grows with its own size: {}", out["guideGrown"]);
 	assert!((out["nestedGrown"].as_f64().unwrap() - 1.2).abs() < 0.05, "deeper in the window too: {}", out["nestedGrown"]);
@@ -1650,29 +1650,29 @@ fn the_guide_window_s_text_takes_its_own_size_and_the_rest_of_polestar_s_text_th
 // and over a profile string from before it.
 #[test]
 fn settings_from_before_the_guide_text_size_keep_the_guide_window_s_text_at_the_general_size_once() {
-	let script = r#"emit({ guide = Polestar.Get("ui.guideTextSize"), general = Polestar.Get("ui.textSize"),
-		marked = PolestarDB.migrations and PolestarDB.migrations.guideTextSize,
-		raid = PolestarDB.profiles and PolestarDB.profiles.Raid and PolestarDB.profiles.Raid.ui })"#;
-	let old = run_with(script, "PolestarDB = { schema = 1, settings = { ui = { textSize = 1.2 } }, profiles = { Raid = { ui = { textSize = 0.9 } } } }");
+	let script = r#"emit({ guide = HopHopQuest.Get("ui.guideTextSize"), general = HopHopQuest.Get("ui.textSize"),
+		marked = HopHopQuestDB.migrations and HopHopQuestDB.migrations.guideTextSize,
+		raid = HopHopQuestDB.profiles and HopHopQuestDB.profiles.Raid and HopHopQuestDB.profiles.Raid.ui })"#;
+	let old = run_with(script, "HopHopQuestDB = { schema = 1, settings = { ui = { textSize = 1.2 } }, profiles = { Raid = { ui = { textSize = 0.9 } } } }");
 	assert_eq!(old["guide"], 1.2, "the size the guide window had before");
 	assert_eq!(old["general"], 1.2);
 	assert_eq!(old["marked"], true);
 	assert_eq!(old["raid"], json!({ "textSize": 0.9, "guideTextSize": 0.9 }), "a stored profile keeps its own the same way");
-	let reset = run_with(script, "PolestarDB = { schema = 1, migrations = { guideTextSize = true }, settings = { ui = { textSize = 1.2 } } }");
+	let reset = run_with(script, "HopHopQuestDB = { schema = 1, migrations = { guideTextSize = true }, settings = { ui = { textSize = 1.2 } } }");
 	assert_eq!(reset["guide"], 1, "once only: a guide size reset afterwards stays at the default");
-	let own = run_with(script, "PolestarDB = { schema = 1, settings = { ui = { textSize = 1.2, guideTextSize = 0.9 } } }");
+	let own = run_with(script, "HopHopQuestDB = { schema = 1, settings = { ui = { textSize = 1.2, guideTextSize = 0.9 } } }");
 	assert_eq!(own["guide"], 0.9, "a guide size of the player's own stays");
 	let fresh = run_with(script, "");
 	assert_eq!(fresh["guide"], 1);
 	assert_eq!(fresh["marked"], true, "a fresh install is marked too, so a general size set later is not copied");
-	// The profile strings are the settings' addon's (Polestar_Options/Core/ProfileStrings.lua), and their
+	// The profile strings are the settings' addon's (HopHopQuest_Options/Core/ProfileStrings.lua), and their
 	// envelope needs the client's encoding (stub_encoding.lua), as in profiles.rs.
 	let strings = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua", "stub_encoding.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml", "../Polestar_Options/Core/ProfileStrings.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml", "../HopHopQuest_Options/Core/ProfileStrings.lua"])],
 		script: r#"uistub.install()
 		stub.login()
-		local P = Polestar.Profiles
+		local P = HopHopQuest.Profiles
 		local before = P.Import(P.Pack('{"format":1,"migrations":[],"settings":{"ui.textSize":1.3}}'))
 		local after = P.Import(P.Pack('{"format":1,"migrations":["guideTextSize"],"settings":{"ui.textSize":1.3}}'))
 		emit({ before = before.settings, after = after.settings })"#
@@ -1688,15 +1688,15 @@ fn settings_from_before_the_guide_text_size_keep_the_guide_window_s_text_at_the_
 fn the_class_quest_card_in_the_guide_window_keeps_the_general_text_size() {
 	let out = run(r#"
 		-- The card as UI/ClassCard.lua draws it into the guide window (its parts.card, a frame of the window's).
-		local card = Polestar.UI.ClassCard.NewCard(Polestar.UI.GuideFrame.parts.card)
+		local card = HopHopQuest.UI.ClassCard.NewCard(HopHopQuest.UI.GuideFrame.parts.card)
 		local inCard = card.Title
-		local guide = PolestarGuideFrame:CreateFontString()
+		local guide = HopHopQuestGuideFrame:CreateFontString()
 		T.Font(guide, "title")
 		local _, base = inCard:GetFont()
-		Polestar.Set("ui.guideTextSize", 1.4)
+		HopHopQuest.Set("ui.guideTextSize", 1.4)
 		local _, cardGuide = inCard:GetFont()
 		local _, guideGuide = guide:GetFont()
-		Polestar.Set("ui.textSize", 0.8)
+		HopHopQuest.Set("ui.textSize", 0.8)
 		local _, cardGeneral = inCard:GetFont()
 		emit({ cardGuide = cardGuide / base, guideGuide = guideGuide / base, cardGeneral = cardGeneral / base })"#);
 	assert_eq!(out["cardGuide"], 1, "the guide size leaves the card alone");
@@ -1712,7 +1712,7 @@ fn the_class_quest_card_in_the_guide_window_keeps_the_general_text_size() {
 #[test]
 fn a_font_repaint_walks_the_scoped_windows_once_however_many_strings_live_outside_them() {
 	let out = run(r#"
-		local scoped = PolestarGuideFrame
+		local scoped = HopHopQuestGuideFrame
 		local inside = scoped:CreateFontString()
 		T.Font(inside, "title")
 		local outside = {}
@@ -1724,14 +1724,14 @@ fn a_font_repaint_walks_the_scoped_windows_once_however_many_strings_live_outsid
 		end
 		local _, base = inside:GetFont()
 		local _, baseOut = outside[1]:GetFont()
-		Polestar.Set("ui.guideTextSize", 1.4)
+		HopHopQuest.Set("ui.guideTextSize", 1.4)
 		-- A copy of the guide window built since (the settings window's previews: GuideFrame's build sets its scope),
 		-- which starts the scope lookups over.
 		local copy = CreateFrame("Frame", nil, UIParent)
 		T.TextScope(copy, "ui.guideTextSize")
 		local walks, children = 0, scoped.GetChildren
 		scoped.GetChildren = function(self, ...) walks = walks + 1 return children(self, ...) end
-		Polestar.Set("ui.textSize", 0.8)
+		HopHopQuest.Set("ui.textSize", 0.8)
 		scoped.GetChildren = nil
 		local _, inGuide = inside:GetFont()
 		local _, outGeneral = outside[60]:GetFont()

@@ -1,4 +1,4 @@
--- Polestar.Dungeons, picking up a dungeon's quests: which of a page's quests
+-- HopHopQuest.Dungeons, picking up a dungeon's quests: which of a page's quests
 -- this character can take before the run, what comes before each one, and a
 -- guide that collects them on a travel route and ends at the entrance. The
 -- guide is a Lookup planner kind ("pickup", Lookup/Guide.lua): registered as

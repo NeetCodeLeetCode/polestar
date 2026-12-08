@@ -1,8 +1,8 @@
 //! The public data pack: `forge data pack` gathers what forge build needs when the private
 //! sources are absent (src/pack-spec.json: each source's files, licence and credit), builds the
 //! knowledge base's public part, scans the result for anything private (the guard), writes
-//! `manifest.json` and archives it as `polestar-data-pack.tar.gz` with an index
-//! (`polestar-data-pack.json`: the archive's BLAKE3 and size, and the manifest).
+//! `manifest.json` and archives it as `hophopquest-data-pack.tar.gz` with an index
+//! (`hophopquest-data-pack.json`: the archive's BLAKE3 and size, and the manifest).
 //! `forge data fetch` (fetch.rs) downloads, verifies and unpacks it.
 
 use rusqlite::Connection;
@@ -14,8 +14,8 @@ type VerifyRow = (Option<i64>, String, i64, Option<String>, Option<i64>, Option<
 type SourceRow = (String, Option<f64>, Option<String>, Option<String>);
 
 pub const SPEC: &str = include_str!("pack-spec.json");
-pub const ARCHIVE: &str = "polestar-data-pack.tar.gz";
-pub const INDEX: &str = "polestar-data-pack.json";
+pub const ARCHIVE: &str = "hophopquest-data-pack.tar.gz";
+pub const INDEX: &str = "hophopquest-data-pack.json";
 pub const MANIFEST: &str = "manifest.json";
 
 /// A quest step's sources the public pack takes (kb.rs `steps.source`).
@@ -34,7 +34,7 @@ pub struct PackOpts {
 	pub walks_from: Option<PathBuf>,
 	/// The grid the walk stores were built on (their key); default <root>/data/local/nav4.
 	pub grid: Option<PathBuf>,
-	/// The walk model fingerprint the stores were built with ($POLESTAR_NAV_FP of that build).
+	/// The walk model fingerprint the stores were built with ($HOPHOPQUEST_NAV_FP of that build).
 	pub nav_fp: Option<String>,
 	pub out: PathBuf,
 }
@@ -295,7 +295,7 @@ pub fn public_kb(from: &Path, to: &Path, public: &[String], mech_public: &[Strin
 				ins.execute(rusqlite::params![name, tier, label, version]).map_err(e)?;
 			}
 		}
-		ins.execute(rusqlite::params!["kb", 9.0, "Polestar knowledge base: uncertain or disputed, value withheld from the public pack", Option::<String>::None]).map_err(e)?;
+		ins.execute(rusqlite::params!["kb", 9.0, "HopHopQuest knowledge base: uncertain or disputed, value withheld from the public pack", Option::<String>::None]).map_err(e)?;
 	}
 	tx.commit().map_err(e)?;
 	dst.execute("detach database src", []).map_err(|x| format!("{}: {x}", to.display()))?;

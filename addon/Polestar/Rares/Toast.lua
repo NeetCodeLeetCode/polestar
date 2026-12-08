@@ -1,4 +1,4 @@
--- The rare alert (PolestarRareToast): a small card in Polestar's world with
+-- The rare alert (HopHopQuestRareToast): a small card in HopHopQuest's world with
 -- the welcome's chrome, read in three steps. On top, under the gold rim
 -- (W.Rim), a compact night band (the band, and in the house style a
 -- scrim-to-ground gradient and the haze) carrying what it is: the rare's
@@ -17,7 +17,7 @@
 -- Alerts & toasts, UI/Looks/Toasts.lua).
 --
 -- Target: the card's own buttons cannot target (a protected action), so a
--- secure button (PolestarRareCardTarget, parented to UIParent) lies over the
+-- secure button (HopHopQuestRareCardTarget, parented to UIParent) lies over the
 -- card's Target button and runs QoL.Buttons.RareCardMacro: /targetexact the
 -- rare, /ping it for the group, and its mark while "Mark what they target"
 -- is on. Its macro is set, and it is anchored to the card, only out of
@@ -29,7 +29,7 @@
 --
 -- The founder's alert (alert.kind "founder", Rares.FounderSighting) has the
 -- same card: his crest alone (founder-emblem, 40 px, untinted, no ring, where
--- the others have their tinted glyph in the ring), "The Polestar founder is nearby!", his name and the
+-- the others have their tinted glyph in the ring), "The HopHopQuest founder is nearby!", his name and the
 -- zone, and in the row a nudge to wave; its Target button targets him and
 -- waves (QoL.Buttons.FounderMacro, as the rare button does). One wave and
 -- done (#4987): only a plain left click waves (`type1`), and the one that
@@ -42,7 +42,7 @@
 --   Rares.Toast.Distance(alert) "85 yd" | "In sight" | "Known spawn 120 yd" | the founder's nudge | nil
 --   Rares.Toast.TargetMacro(alert) the Target button's macro, nil: no button
 --   Rares.Toast.frame         the frame, once shown
---   Rares.Toast.secure        PolestarRareCardTarget, once shown
+--   Rares.Toast.secure        HopHopQuestRareCardTarget, once shown
 --   Rares.Toast.NewCard(parent), .FillCard(card, alert)  a sandbox card (the options' preview)
 
 local ADDON, ns = ...
@@ -141,7 +141,7 @@ local function paintTarget(shown, armed)
 		return
 	end
 	local B = ns.QoL and ns.QoL.Buttons
-	local key = B and B.BindingKey and B.BindingKey("CLICK PolestarRareButton:LeftButton")
+	local key = B and B.BindingKey and B.BindingKey("CLICK HopHopQuestRareButton:LeftButton")
 	key = key and B.KeyText(key)
 	local r, g, bl = Theme.Color("textDim")
 	b.psTip = b.Label:GetText()
@@ -180,7 +180,7 @@ local function arm()
 end
 
 local function buildSecure()
-	local s = CreateFrame("Button", "PolestarRareCardTarget", UIParent, "SecureActionButtonTemplate")
+	local s = CreateFrame("Button", "HopHopQuestRareCardTarget", UIParent, "SecureActionButtonTemplate")
 	-- The client hands an addon's secure button its clicks without saying
 	-- they are the mouse's (SecureTemplates.xml), so SecureActionButton_OnClick
 	-- acts on the press when useOnKeyDown (nil: the ActionButtonUseKeyDown
@@ -366,7 +366,7 @@ function fill(c, a)
 	end
 	c.Ring:SetShown(not founder)
 	W.Color(c.Ring, Rares.ColorName(a.kind))
-	c.Name:SetText(founder and L["The Polestar founder is nearby!"] or a.name or "")
+	c.Name:SetText(founder and L["The HopHopQuest founder is nearby!"] or a.name or "")
 	c.Facts:SetText(T.Facts(a))
 	local dist = T.Distance(a)
 	c.Distance:SetText(dist or "")
@@ -412,7 +412,7 @@ function T.NewCard(parent) return newCard(parent, nil, true) end
 function T.FillCard(c, a) fill(c, a) end
 
 local function build()
-	f = newCard(ns.UIParent, "PolestarRareToast")
+	f = newCard(ns.UIParent, "HopHopQuestRareToast")
 	f:SetFrameStrata("HIGH")
 	f:SetClampedToScreen(true)
 	f:SetMovable(true)
@@ -527,15 +527,15 @@ ns.On("RARE_NAMED", function(key, name)
 	W.SetProgress(f.Timer, max(0, left) / (f.psTotal or 1), f:GetWidth() - 2)
 end)
 
--- Not while Polestar is hidden (Rares.lua sends none then either): a
+-- Not while HopHopQuest is hidden (Rares.lua sends none then either): a
 -- sighting is news, not something to show after.
 ns.On("RARE_SPOTTED", function(a)
 	if not ns.Hidden() then T.Show(a) end
 end)
 
--- Hiding Polestar ends the alert (and lets go of the secure button, out of
+-- Hiding HopHopQuest ends the alert (and lets go of the secure button, out of
 -- combat; in a fight it was let go of as it began).
-ns.On("POLESTAR_HIDDEN", function(hidden)
+ns.On("HOPHOPQUEST_HIDDEN", function(hidden)
 	if hidden and f and f:IsShown() then T.Hide() end
 end)
 

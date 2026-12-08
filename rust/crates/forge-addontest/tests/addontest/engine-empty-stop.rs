@@ -1,4 +1,4 @@
-//! A walk to a stop that holds nothing for the character passes (#1596; addon/Polestar/Core/Engine.lua,
+//! A walk to a stop that holds nothing for the character passes (#1596; addon/HopHopQuest/Core/Engine.lua,
 //! Own.stopEmpty). 0.3.6's Ashenvale & Thousand Needles walks up into Thunder Bluff (step 40) for Zangen
 //! (`when complete 1195`), Tah (`when complete 97538`), Ansekhwa (Warriors without maces) and the flight path,
 //! then flies to Camp Taurajo for The Tear of the Moons. A Skyborne Rogue standing in Camp Taurajo, with none of
@@ -31,21 +31,21 @@ NODES = {
 	[61] = { id = 61, name = "Splintertree Post, Ashenvale", c = 1, map = 1440, x = 73.2, y = 61.6, f = "e" },
 }
 KNOWN = { [22] = true, [77] = true }
-Polestar.Nav = {
+HopHopQuest.Nav = {
 	GetTaxiNode = function(id) return id and NODES[id] end,
 	GetKnownTaxiNodes = function() return KNOWN end,
 	EstimateTravel = function() return nil end,
 	HandedOff = function() return false end,
 	UsingTomTomArrow = function() return false end,
 }
-Polestar.Set("nav.travel", true)
-Polestar.CharState().flags.taxi = { [22] = true, [77] = true }
+HopHopQuest.Set("nav.travel", true)
+HopHopQuest.CharState().flags.taxi = { [22] = true, [77] = true }
 stub.fire("QUEST_LOG_UPDATE")
 "#;
 
 // Steps 38-47 of 0.3.6's forever/horde/07-ashenvale, as the compiler writes them.
 const TB: &str = r#"
-Polestar.RegisterGuide({ id = "test/tb", pack = "test", title = "Ashenvale & Thousand Needles", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/tb", pack = "test", title = "Ashenvale & Thousand Needles", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "The Earthen Ring", goals = { { t = "turnin", quest = 96259, title = "Defending the Dead", npc = 3053, map = 1412, x = 32.7, y = 36.1 } } },
 	{ title = "Class trainer", only = { classes = { "PALADIN", "PRIEST", "SHAMAN", "MAGE", "DRUID" } }, goals = { { t = "train", class = true } } },
 	{ title = "Thunder Bluff", goals = { { t = "goto", map = 1456, x = 47.0, y = 49.8, text = "Thunder Bluff's central rise" } } },
@@ -74,8 +74,8 @@ fn run(guides: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{guides}\nE = Polestar.Engine\nfunction flush() stub.advance(0.25) end\nstub.login()\n{NAV}\nstub.world.complete({{ 96259 }})\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{guides}\nE = HopHopQuest.Engine\nfunction flush() stub.advance(0.25) end\nstub.login()\n{NAV}\nstub.world.complete({{ 96259 }})\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -112,9 +112,9 @@ fn t_1596_the_walk_to_thunder_bluff_holds_while_something_there_is_for_the_chara
 		// A Warrior with the money and no maces yet: Ansekhwa's training.
 		"warrior": at("stub.world.class, stub.world.className = \"WARRIOR\", \"Warrior\""),
 		// Thunder Bluff's flight path not known yet: Tal's flight path.
-		"noFlightPath": at("Polestar.CharState().flags.taxi[22] = nil"),
+		"noFlightPath": at("HopHopQuest.CharState().flags.taxi[22] = nil"),
 		// The planner off: the guide's steps as written.
-		"plannerOff": at("Polestar.Set(\"nav.travel\", false)"),
+		"plannerOff": at("HopHopQuest.Set(\"nav.travel\", false)"),
 	});
 	assert_eq!(
 		out,
@@ -146,7 +146,7 @@ fn t_1596_away_from_camp_taurajo_the_empty_stop_passes_to_the_flight() {
 // What is not an empty stop: open optional work (a riding trainer), and a walk followed only by other classes'
 // steps (it is the way on). Walks only here: a flight right after a stop is Own.flightOn's.
 const KEPT: &str = r#"
-Polestar.RegisterGuide({ id = "test/kept", pack = "test", title = "Kept", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/kept", pack = "test", title = "Kept", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Start", goals = { { t = "turnin", quest = 96259, title = "Defending the Dead", npc = 3053, map = 1412, x = 32.7, y = 36.1 } } },
 	{ title = "Thunder Bluff", goals = { { t = "goto", map = 1456, x = 47.0, y = 49.8, text = "Thunder Bluff's central rise" } } },
 	{ title = "Riding", goals = { { t = "train", npc = 3690, npcName = "Kar Stormsinger", optional = true, map = 1456, x = 47.5, y = 58.0 } } },
@@ -176,7 +176,7 @@ fn t_1596_optional_work_and_other_classes_steps_keep_the_walk() {
 	assert_eq!(out, json!({ "riding": 2, "otherClass": 4 }));
 }
 
-// The shipped guide (addon/Polestar_Guides_Horde) on the real addon, with Redrett's quest log from the report:
+// The shipped guide (addon/HopHopQuest_Guides_Horde) on the real addon, with Redrett's quest log from the report:
 // 2841 0/2, 567 2/4, 515 0/3, 4542 done, 6681 0/1; every quest of the guide before the walk up done, every flight
 // path in it known; standing in Camp Taurajo. Since the 0.4.0 Horde route the Tear of the Moons is left out of the
 // guide (#1333), and since the 0.4.2 route round Melor Stonehoof gives Steelsnap (1131) on the Thunder Bluff stop, so
@@ -194,10 +194,10 @@ w.onQuest(515, { { required = 3, fulfilled = 0 } })
 w.onQuest(4542, { { required = 1, fulfilled = 1 } })
 w.onQuest(6681, { { required = 1, fulfilled = 0 } })"#;
 	let script = r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
-Polestar.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoAccept", false)
 E.SetGuide("forever/horde/07-ashenvale"); stub.advance(0.25)
 local g = E.GetGuide()
 local tb, work
@@ -206,7 +206,7 @@ for i, step in ipairs(g.steps) do
 	if not tb and step.title == "Thunder Bluff" and #step.goals == 1 and goal.t == "goto" then tb = i end
 	for _, x in ipairs(step.goals) do if tb and i > tb and x.t == "accept" and x.quest == 1131 then work = work or i end end
 end
-local done, taxi = {}, Polestar.CharState().flags
+local done, taxi = {}, HopHopQuest.CharState().flags
 taxi.taxi = {}
 for i, step in ipairs(g.steps) do
 	for _, x in ipairs(step.goals) do
@@ -223,7 +223,7 @@ emit({ tb = tb, work = work, at = E.GetStepIndex() })
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before.to_string(),
-		addons: vec![Addon::name("Polestar"), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+		addons: vec![Addon::name("HopHopQuest"), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
 		script: script.to_string(),
 		..Default::default()
 	})
@@ -237,7 +237,7 @@ emit({ tb = tb, work = work, at = E.GetStepIndex() })
 // reload put the live step back on the walk. Horde Felwood 50-60 opens with walks from Tirisfal to Orgrimmar's
 // flight master, Vehena's and Rashona's Runecloth hand-ins (`when complete`), then the flight to Splintertree Post.
 const FELWOOD: &str = r#"
-Polestar.RegisterGuide({ id = "test/felwood", pack = "test", title = "Felwood", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/felwood", pack = "test", title = "Felwood", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Tirisfal Glades", goals = { { t = "goto", map = 1420, x = 63.0, y = 74.4, text = "The zeppelin towers" } } },
 	{ title = "Zeppelin to Orgrimmar", goals = { { t = "goto", map = 1420, x = 60.7, y = 58.9, text = "Zeppelin to Orgrimmar" } } },
 	{ title = "Orgrimmar", when = { { k = "complete", q = 7836, neg = true }, { k = "complete", q = 7824, neg = true } }, goals = {
@@ -254,7 +254,7 @@ Polestar.RegisterGuide({ id = "test/felwood", pack = "test", title = "Felwood", 
 } })
 "#;
 
-// A SavedVariables round trip for the test: the script's PolestarDB and PolestarCharDB as Lua source.
+// A SavedVariables round trip for the test: the script's HopHopQuestDB and HopHopQuestCharDB as Lua source.
 const SER: &str = r#"
 local function ser(v)
 	if type(v) == "table" then
@@ -282,7 +282,7 @@ fn load_and_reload(guides: &str, id: &str, place: &str) -> Value {
 			stub.fire("QUEST_LOG_UPDATE"); flush()
 			r.again = E.GetLiveStep()
 			stub.fire("PLAYER_LOGOUT")
-			r.saved = "PolestarDB = " .. ser(PolestarDB) .. "; PolestarCharDB = " .. ser(PolestarCharDB)
+			r.saved = "HopHopQuestDB = " .. ser(HopHopQuestDB) .. "; HopHopQuestCharDB = " .. ser(HopHopQuestCharDB)
 			emit(r)
 			"#
 		),
@@ -291,10 +291,10 @@ fn load_and_reload(guides: &str, id: &str, place: &str) -> Value {
 	let again = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved)],
 		script: format!(
-			"{TEST_PACK}\n{TEST_SOURCE}\n{guides}\nE = Polestar.Engine\nfunction flush() stub.advance(0.25) end\nstub.login()\n{NAV}\nstub.world.complete({{ 96259 }})\n{place}\nstub.fire(\"QUEST_LOG_UPDATE\"); flush()\nemit({{ guide = E.GetGuide() and E.GetGuide().id or false, live = E.GetLiveStep() }})"
+			"{TEST_PACK}\n{TEST_SOURCE}\n{guides}\nE = HopHopQuest.Engine\nfunction flush() stub.advance(0.25) end\nstub.login()\n{NAV}\nstub.world.complete({{ 96259 }})\n{place}\nstub.fire(\"QUEST_LOG_UPDATE\"); flush()\nemit({{ guide = E.GetGuide() and E.GetGuide().id or false, live = E.GetLiveStep() }})"
 		),
 		..Default::default()
 	})
@@ -318,7 +318,7 @@ fn t_1596_redretts_live_step_survives_a_reload() {
 // A skipped step at the stop counts as nothing to do there for the walk alone: other work at the stop still holds
 // the walk, and nothing the stop or the route after it holds is passed with it.
 const GUARD: &str = r#"
-Polestar.RegisterGuide({ id = "test/guard", pack = "test", title = "Guard", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/guard", pack = "test", title = "Guard", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Start", goals = { { t = "turnin", quest = 96259, title = "Defending the Dead", npc = 3053, map = 1412, x = 32.7, y = 36.1 } } },
 	{ title = "Thunder Bluff", goals = { { t = "goto", map = 1456, x = 47.0, y = 49.8, text = "Thunder Bluff's central rise" } } },
 	{ title = "Zangen Stonehoof", goals = { { t = "turnin", quest = 1195, title = "The Sacred Flame", npc = 4721, map = 1456, x = 54.0, y = 52.0 } } },
@@ -342,7 +342,7 @@ fn guard(log: &str) -> Value {
 			E.SetGuide("test/guard"); flush()
 			local r = {{ before = E.GetLiveStep() }}
 			-- The player skips Zangen's step (the window's skip on that step).
-			Polestar.CharState().skipped["test/guard"] = {{ [3] = true }}
+			HopHopQuest.CharState().skipped["test/guard"] = {{ [3] = true }}
 			stub.fire("QUEST_LOG_UPDATE"); flush()
 			r.after = E.GetLiveStep()
 			r.tah = E.GetStepView(4).status
@@ -376,7 +376,7 @@ fn t_1596_a_skipped_step_empties_the_stop_only_with_nothing_else_there_and_passe
 // 0.3.7.2 the same shape sent Zack to Tarren Mill and back for Baron Vardus). Work more than Own.STOP_REACH yards
 // from the walk's end is a stop of its own: the walk passes and the crater leads.
 const ALTERAC: &str = r#"
-Polestar.RegisterGuide({ id = "test/al", pack = "test", title = "Alterac Mountains & Arathi Highlands", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/al", pack = "test", title = "Alterac Mountains & Arathi Highlands", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Alterac Mountains", goals = { { t = "goto", map = 1416, x = 60.0, y = 43.7, text = "Gol'dir" } } },
 	{ title = "Gol'dir", goals = {
 		{ t = "turnin", quest = 503, title = "Gol'dir", npc = 2316, map = 1416, x = 60.0, y = 43.7 },
@@ -423,7 +423,7 @@ fn t_2154_with_goldir_to_do_the_walk_to_strahnbrad_holds() {
 // a stop made only of steps whose `when` fails (Sprite Jumpsprocket while Rig Wars isn't held) is no stop the walk
 // was for. A walk to a crossing's end is the way on whatever comes after it.
 const TRAM: &str = r#"
-Polestar.RegisterGuide({ id = "test/tram", pack = "test", title = "Ironforge", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/tram", pack = "test", title = "Ironforge", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Tram to Stormwind", goals = { { t = "goto", map = 1455, x = 78.0, y = 51.4, text = "Tram to Stormwind" } } },
 	{ title = "Sprite Jumpsprocket", when = { { k = "onquest", q = { 92748 } } }, goals = {
 		{ t = "turnin", quest = 92748, title = "Rig Wars", npc = 1, map = 1455, x = 70.0, y = 50.0 },
@@ -433,7 +433,7 @@ Polestar.RegisterGuide({ id = "test/tram", pack = "test", title = "Ironforge", m
 	{ title = "Collin Mauren", goals = { { t = "turnin", quest = 1075, title = "A Scroll from Mauren", npc = 3, map = 1453, x = 60.0, y = 60.0 } } },
 } })
 -- The same without the done stop: only Sprite's step, whose `when` fails, between the walk and Stormwind.
-Polestar.RegisterGuide({ id = "test/tram2", pack = "test", title = "Ironforge", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/tram2", pack = "test", title = "Ironforge", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Tram to Stormwind", goals = { { t = "goto", map = 1455, x = 78.0, y = 51.4, text = "Tram to Stormwind" } } },
 	{ title = "Sprite Jumpsprocket", when = { { k = "onquest", q = { 92748 } } }, goals = {
 		{ t = "turnin", quest = 92748, title = "Rig Wars", npc = 1, map = 1455, x = 70.0, y = 50.0 },
@@ -465,7 +465,7 @@ fn tram(id: &str, setup: &str) -> Value {
 fn t_2154_a_walk_to_a_crossing_or_past_steps_that_dont_apply_holds() {
 	let out = json!({
 		// An empty stop, but the walk ends at the tram.
-		"tram": tram("test/tram", "Polestar.Nav.GetTravelData = function() return { transports = TRAMS } end"),
+		"tram": tram("test/tram", "HopHopQuest.Nav.GetTravelData = function() return { transports = TRAMS } end"),
 		// No crossing data, and the only stop is a step whose `when` fails: no stop the walk was for.
 		"whenFails": tram("test/tram2", ""),
 		// Control: no crossing data and an empty stop: the walk passes, Collin Mauren leads.
@@ -480,13 +480,13 @@ fn t_2154_a_walk_to_a_crossing_or_past_steps_that_dont_apply_holds() {
 // step, so the crater's kills follow the walk straight away. A stop the plan left out is a stop the character had,
 // all done: the walk passes and the crater leads, as it does when Gol'dir is only not in the log (#2154).
 const ALTERAC_FEEDERS: &str = r#"
-Polestar.RegisterGuide({ id = "test/hb", pack = "test", title = "Hillsbrad Foothills", faction = "Horde", minLevel = 28, maxLevel = 30, next = "test/al2", steps = {
+HopHopQuest.RegisterGuide({ id = "test/hb", pack = "test", title = "Hillsbrad Foothills", faction = "Horde", minLevel = 28, maxLevel = 30, next = "test/al2", steps = {
 	{ title = "The Rescue", goals = {
 		{ t = "accept", quest = 498, title = "The Rescue", npc = 2276, map = 1420, x = 40.0, y = 40.0 },
 		{ t = "turnin", quest = 498, title = "The Rescue", npc = 2276, map = 1420, x = 40.0, y = 40.0 },
 	} },
 } })
-Polestar.RegisterGuide({ id = "test/al2", pack = "test", title = "Alterac Mountains & Arathi Highlands", faction = "Horde", minLevel = 30, maxLevel = 40, steps = {
+HopHopQuest.RegisterGuide({ id = "test/al2", pack = "test", title = "Alterac Mountains & Arathi Highlands", faction = "Horde", minLevel = 30, maxLevel = 40, steps = {
 	{ title = "Tarren Mill", goals = {
 		{ t = "accept", quest = 533, title = "Infiltration", npc = 2229, map = 1424, x = 62.0, y = 20.0, pre = { 498 } },
 		{ t = "accept", quest = 545, title = "Dalaran Patrols", npc = 2276, map = 1424, x = 62.0, y = 20.0 },
@@ -547,7 +547,7 @@ fn t_4013_with_goldir_in_the_log_the_walk_to_strahnbrad_holds() {
 	assert_eq!(out, json!(["Alterac Mountains", 1416, "goto", ""]));
 }
 
-// The shipped guide (addon/Polestar_Guides_Horde) on the real addon, as asdmasa (#4013): a Tauren Druid, 38, who
+// The shipped guide (addon/HopHopQuest_Guides_Horde) on the real addon, as asdmasa (#4013): a Tauren Druid, 38, who
 // never had The Rescue (498) from the Hillsbrad guide, with Dalaran Patrols (545) and Bracers of Binding (557) to do
 // and every other quest of the guide before the walk done; back at Tarren Mill after the first loop. The guide's
 // plan leaves Infiltration, Gol'dir and Blackmoore's Legacy out, the Gol'dir step with them, so the walk north to
@@ -563,13 +563,13 @@ w.onQuest(545, { { required = 6, fulfilled = 0 }, { required = 6, fulfilled = 0 
 w.onQuest(557, { { required = 1, fulfilled = 0 } })
 w.bind("Tarren Mill")"#;
 	let script = r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
-Polestar.Set("behavior.autoAccept", false)
-local base = Polestar.Guides.Get("forever/horde/30-40/05-arathi-highlands")
+HopHopQuest.Set("behavior.autoAccept", false)
+local base = HopHopQuest.Guides.Get("forever/horde/30-40/05-arathi-highlands")
 local CHAIN = { [498] = true, [533] = true, [535] = true, [503] = true, [506] = true, [545] = true, [557] = true }
-local done, taxi, walk = {}, Polestar.CharState().flags, nil
+local done, taxi, walk = {}, HopHopQuest.CharState().flags, nil
 taxi.taxi = {}
 for i, step in ipairs(base.steps) do
 	local goal = step.goals[1]
@@ -596,7 +596,7 @@ emit({ walk = walk ~= nil, hidden = table.concat(hidden, " "), at = at and g.ste
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before.to_string(),
-		addons: vec![Addon::name("Polestar"), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+		addons: vec![Addon::name("HopHopQuest"), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
 		script: script.to_string(),
 		..Default::default()
 	})

@@ -9,7 +9,7 @@ the whole release, step by step; this page has the commands.
 | `forge release version [<x.y.z>]` | prints the version, or sets it in `package.json`, `guides/pack.json` and every addon TOC |
 | `forge release pack [<dir>]` | the release zips and `SHA256SUMS`; given another pack, that pack's zip |
 | `forge release notes <x.y.z>` | the release notes (GitHub, CurseForge, Discord) from the version's CHANGELOG.md section |
-| `forge release credits` | rewrites `addon/Polestar/Core/Credits.lua` (the Guiding Stars page) |
+| `forge release credits` | rewrites `addon/HopHopQuest/Core/Credits.lua` (the Guiding Stars page) |
 | `forge changelog add\|check\|show\|build` | the fragments in `changes/`: write one, check them, preview the release, build CHANGELOG.md |
 
 Every command reads the checkout above the working directory (or above the forge binary); `--root
@@ -28,7 +28,7 @@ forge changelog --help
 ## The version
 
 The version lives in `package.json`, in `guides/pack.json` (the compiler writes it into
-`Polestar_Guides.toc`), in `experimental/pack.json` (into `Polestar/Experimental/Pack.lua`) and in the
+`HopHopQuest_Guides.toc`), in `experimental/pack.json` (into `HopHopQuest/Experimental/Pack.lua`) and in the
 `## Version` line of every addon TOC.
 
 ```sh
@@ -40,22 +40,22 @@ Versions are `x.y.z`, `x.y.z.hotfix` for an urgent hotfix, or `x.y.z-rc.1` for a
 
 ## The zips
 
-`forge release pack` in the checkout compiles our guides into `addon/Polestar_Guides` (with its faction
-parts, which carry each race's guides and walks, and its texts in the language folders `Polestar_<locale>`)
-and Polestar's experimental pack (`experimental/`, with our guides as context) into
-`addon/Polestar/Experimental`, then writes to `dist/`:
+`forge release pack` in the checkout compiles our guides into `addon/HopHopQuest_Guides` (with its faction
+parts, which carry each race's guides and walks, and its texts in the language folders `HopHopQuest_<locale>`)
+and HopHopQuest's experimental pack (`experimental/`, with our guides as context) into
+`addon/HopHopQuest/Experimental`, then writes to `dist/`:
 
 | File | Contents |
 |---|---|
-| `Polestar-<version>.zip` | `Polestar` (with `LICENSE` and the players' `README.txt`; inside it, `Experimental/`, Polestar's experimental pack, which `Polestar.toc` lists: off in game only when a player switches it off; left out without `experimental/pack.json`), `Polestar_Guides` and its faction parts, `Polestar_Nav` and its continent parts, `Polestar_Options`, `Polestar_Skins` (our skins and the Atlas layout), `Polestar_Arcade` (Freedoom Arcade by petllama, when there; without its `tools/` scripts, its `curseforge/` images and the standalone addon's `src/FreedoomArcade.toc`: `NOT_SHIPPED` in forge-release's `addons.rs`), `Polestar_QuestDB` and `Polestar_ItemDB` when built, `Polestar_Codex`, the language folders `Polestar_<locale>` (guide texts and names). The old `Polestar_Guides_<locale>` and `Polestar_Names_<locale>`, and the folders 0.4.3 folded into others (`FOLDED_ADDONS` in forge-release's `addons.rs`: `Polestar_Looks`, `Polestar_SkinAPI`, `Polestar_TabStyles`, `Polestar_Experimental`, `Polestar_Layout_Atlas`, our `Polestar_Skin_*`, the race parts `Polestar_Guides_<Race>`), are never shipped: `pack` names any left in `addon/` so they get deleted |
-| `Polestar_Recorder-<version>.zip` | `Polestar_Recorder` with `LICENSE` |
+| `HopHopQuest-<version>.zip` | `HopHopQuest` (with `LICENSE` and the players' `README.txt`; inside it, `Experimental/`, HopHopQuest's experimental pack, which `HopHopQuest.toc` lists: off in game only when a player switches it off; left out without `experimental/pack.json`), `HopHopQuest_Guides` and its faction parts, `HopHopQuest_Nav` and its continent parts, `HopHopQuest_Options`, `HopHopQuest_Skins` (our skins and the Atlas layout), `HopHopQuest_Arcade` (Freedoom Arcade by petllama, when there; without its `tools/` scripts, its `curseforge/` images and the standalone addon's `src/FreedoomArcade.toc`: `NOT_SHIPPED` in forge-release's `addons.rs`), `HopHopQuest_QuestDB` and `HopHopQuest_ItemDB` when built, `HopHopQuest_Codex`, the language folders `HopHopQuest_<locale>` (guide texts and names). The old `HopHopQuest_Guides_<locale>` and `HopHopQuest_Names_<locale>`, and the folders 0.4.3 folded into others (`FOLDED_ADDONS` in forge-release's `addons.rs`: `HopHopQuest_Looks`, `HopHopQuest_SkinAPI`, `HopHopQuest_TabStyles`, `HopHopQuest_Experimental`, `HopHopQuest_Layout_Atlas`, our `HopHopQuest_Skin_*`, the race parts `HopHopQuest_Guides_<Race>`), are never shipped: `pack` names any left in `addon/` so they get deleted |
+| `HopHopQuest_Recorder-<version>.zip` | `HopHopQuest_Recorder` with `LICENSE` |
 | `SHA256SUMS` | both zips' checksums, as `sha256sum -c` reads them |
 
 It stops before writing anything when the Codex is not built (`forge data codex`), was built with local
 extras, names a local-only source, or names ForeverLevelingBiS (a Codex built before it left, 2026-11);
 when an addon's TOC is missing; when our guides or the experimental guides have errors (its
-`pack.json` is checked as a community pack's: no `Polestar_` folder, and it must give the id
-`polestar-experimental` and the author Polestar); when a leveling guide changed since its
+`pack.json` is checked as a community pack's: no `HopHopQuest_` folder, and it must give the id
+`hophopquest-experimental` and the author HopHopQuest); when a leveling guide changed since its
 legs were baked, or `guides/legs.json` has no legs for it (either way it would ship without legs; each
 such guide is named); or
 without reference data (`forge data build`). A TOC or pack.json whose version is not `package.json`'s
@@ -139,7 +139,7 @@ A hotfix gets the same section from its picks. The CurseForge and Discord notes 
 
 ## The credits
 
-`forge release credits` rewrites `addon/Polestar/Core/Credits.lua` from `data/credits.json` (the
+`forge release credits` rewrites `addon/HopHopQuest/Core/Credits.lua` from `data/credits.json` (the
 supporters, highest total first; amounts are never stored) and the pull requests and issues on GitHub,
 fetched with the GitHub CLI (`gh`, logged in):
 

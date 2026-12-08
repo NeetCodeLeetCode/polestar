@@ -1,7 +1,7 @@
 'use strict';
 // A section that is only its header switch (Discovery > Lookup > Characters) draws no empty body: its card
 // carries the switch's help as one muted line, in the new grouped page and in the classic one
-// (layoutSections in addon/Polestar_Options/UI/Options.lua). Against the real addon's modules and the fakes of
+// (layoutSections in addon/HopHopQuest_Options/UI/Options.lua). Against the real addon's modules and the fakes of
 // tests/lua/stub_ui.lua.
 
 const { test } = require('node:test');
@@ -14,13 +14,13 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function run(saved) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: saved },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: saved },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
-			Polestar.UI.ShowOptions()
+			local O = HopHopQuest.UI.Options
+			HopHopQuest.UI.ShowOptions()
 			local c = O.ControlByKey("alts.enabled")
 			O.Select(c.page.key, c.tab)
 			local card
@@ -32,7 +32,7 @@ function run(saved) {
 			for ctl, w in pairs(O.view.cache) do if w:IsShown() and ctl.psSection == c.psSection and ctl ~= c then rows = rows + 1 end end
 			local before = note and note:IsShown() and note:GetText() or false
 			-- The module switched off: the folded card's own line (grouped) or the same help (classic).
-			Polestar.Set("alts.enabled", false)
+			HopHopQuest.Set("alts.enabled", false)
 			emit({ line = before, rows = rows, cardH = card and card:GetHeight() or 0, rowsTop = card and card.RowsTop or 0 })`,
 	}).emitted;
 }
@@ -40,8 +40,8 @@ function run(saved) {
 const HELP = 'Keep a note of each character you play, for the Characters page (/pole alts).';
 
 for (const [name, saved] of [
-	['grouped page', 'PolestarDB = { settings = {}, optionsLayout = "grouped" }'],
-	['classic page', 'PolestarDB = { settings = {} }'],
+	['grouped page', 'HopHopQuestDB = { settings = {}, optionsLayout = "grouped" }'],
+	['classic page', 'HopHopQuestDB = { settings = {} }'],
 ]) {
 	test(`${name}: a switch-only card holds the switch's help as one line, not an empty body`, () => {
 		const [out] = run(saved);

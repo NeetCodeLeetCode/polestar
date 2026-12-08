@@ -14,7 +14,7 @@ w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top 
 
 const HELPERS: &str = r#"
 function flush() stub.advance(0.25) end
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function at(x) w.moveTo(1429, x, 50); stub.advance(1); local wp = E.GetWaypoint(); return { wp.goalIndex, wp.x } end
 function label() local wp = E.GetWaypoint(); return wp and wp.label or "" end
@@ -24,7 +24,7 @@ fn run(guides: &str, before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: [TEST_PACK, TEST_SOURCE, guides, HELPERS, "stub.login()", script].join("\n"),
 		login: false,
 		..Default::default()
@@ -35,7 +35,7 @@ fn run(guides: &str, before: &str, script: &str) -> Value {
 // Tilman's Coldridge Valley (#3598): the Frostmane whelps spawn all over the valley, the player in the middle of
 // them; Felix's Chest and his Bucket of Bolts lie at two places.
 const COLDRIDGE: &str = r#"
-Polestar.RegisterGuide({ id = "test/coldridge", pack = "test", title = "Dun Morogh", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/coldridge", pack = "test", title = "Dun Morogh", zone = 1429, steps = {
 	{ title = "Coldridge Valley: kill these as you meet them", goals = {
 		{ t = "kill", target = "Frostmane Troll Whelp", npc = 706, count = 14, quest = 182, oi = 1, map = 1429, x = 50, y = 50, spread = true,
 			spots = { { x = 50, y = 50, r = 300, n = 10 } } },
@@ -73,7 +73,7 @@ fn coldridge_the_arrow_tours_felix_s_parts_nearest_first_and_names_the_whelps_th
 // A step of kills alone with a wide area round the player (its edge 0 yd from everywhere in it) and a small camp
 // 90 yd off: measured to each area's middle, the camp is nearer (90 yd, the wide area's middle 150 yd).
 const TWO_AREAS: &str = r#"
-Polestar.RegisterGuide({ id = "test/two", pack = "test", title = "Two", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/two", pack = "test", title = "Two", zone = 1429, steps = {
 	{ title = "Elwynn Forest: kill these as you meet them", goals = {
 		{ t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 45, y = 50, spread = true,
 			spots = { { x = 45, y = 50, r = 200, n = 10 } } },
@@ -94,7 +94,7 @@ fn a_step_of_kills_alone_measures_each_spawn_area_to_its_middle_so_the_nearest_c
 // Hillsbrad Fields (#3641): four kill goals over the farms, the player outside them all: the nearest area leads, as
 // before (edge or middle, the same order here).
 const HILLSBRAD: &str = r#"
-Polestar.RegisterGuide({ id = "test/hills", pack = "test", title = "Hills", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/hills", pack = "test", title = "Hills", zone = 1429, steps = {
 	{ title = "Hillsbrad Fields: kill these as you meet them", goals = {
 		{ t = "kill", target = "Hillsbrad Farmer", npc = 2266, count = 6, quest = 527, oi = 1, map = 1429, x = 70, y = 50, spread = true, spots = { { x = 70, y = 50, r = 20, n = 4 } } },
 		{ t = "kill", target = "Hillsbrad Peasant", npc = 2360, count = 6, quest = 527, oi = 2, map = 1429, x = 60, y = 50, spread = true, spots = { { x = 60, y = 50, r = 20, n = 4 } } },
@@ -113,7 +113,7 @@ fn hillsbrad_fields_the_nearest_farm_leads_as_before() {
 // leads to the flute as "Kill Xavaric for Flute of Xavaric"; the kills named under it leave Xavaric out (that kill is
 // the flute's own), the satyrs stay.
 const JADEFIRE: &str = r#"
-Polestar.RegisterGuide({ id = "test/jadefire", pack = "test", title = "Felwood", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/jadefire", pack = "test", title = "Felwood", zone = 1429, steps = {
 	{ title = "Jadefire Run: kill these as you meet them", goals = {
 		{ t = "kill", target = "Xavaric", npc = 10648, count = 1, quest = 4906, oi = 4, map = 1429, x = 60, y = 50 },
 		{ t = "kill", target = "Jadefire Trickster", npc = 7107, count = 8, quest = 4906, oi = 3, map = 1429, x = 50, y = 50, spread = true,

@@ -1,5 +1,5 @@
 -- Leveling stat weights per class and talent spec, and what each class can
--- wear: Polestar's own. Gear advice uses them where a spec has no level band
+-- wear: HopHopQuest's own. Gear advice uses them where a spec has no level band
 -- (Gear.WEIGHT_BANDS, SpecData.lua), and in every band for Forever's own
 -- ratings, which no simulation has (haste, expertise, armorPen; #1529). A
 -- player changes them for themselves with Adjust weights (Adjust.lua).

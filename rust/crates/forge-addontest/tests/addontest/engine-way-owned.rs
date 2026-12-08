@@ -1,4 +1,4 @@
-//! A line that is one of the guide's own next stops, with the step reorder on (addon/Polestar/Core/StopPlanner.lua,
+//! A line that is one of the guide's own next stops, with the step reorder on (addon/HopHopQuest/Core/StopPlanner.lua,
 //! Plan.Best: the stops the reorder owns never start a path the arrow takes). The On the way list, the maps and the
 //! routing report read where each line lies on the way; for such a line it said "off the route" even when its camp lay
 //! right on the walk (the Thousand Needles report of 2026-12-04: Saltstone Crystalhide 145 yd away on the way to the
@@ -26,7 +26,7 @@ w.onQuest(7, { { required = 10, fulfilled = 0 } }, "Crystalhides")
 fn guide(camp: &str) -> String {
 	format!(
 		r#"
-Polestar.RegisterGuide({{
+HopHopQuest.RegisterGuide({{
 	id = "test/way", pack = "test", title = "Way", minLevel = 1, maxLevel = 10,
 	steps = {{
 		{{ title = "Basilisks", goals = {{ {{ t = "kill", target = "Basilisk", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 30.6,
@@ -43,7 +43,7 @@ QUEST = {{ ["1:1"] = 33, ["3:1"] = 7 }}
 }
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.6) end
 function rows()
@@ -54,15 +54,15 @@ function rows()
 end
 "#;
 
-const ON: &str = r#"Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHereAim", true); Polestar.Set("behavior.whileHereRadius", 250); flush(); flush()"#;
-const ON_PLAIN: &str = r#"Polestar.Set("behavior.stepReorder", true); Polestar.Set("behavior.whileHereAim", true); Polestar.Set("behavior.whileHereRadius", 250); stub.advance(1.2)"#;
+const ON: &str = r#"HopHopQuest.Set("behavior.stepReorder", true); HopHopQuest.Set("behavior.whileHereAim", true); HopHopQuest.Set("behavior.whileHereRadius", 250); flush(); flush()"#;
+const ON_PLAIN: &str = r#"HopHopQuest.Set("behavior.stepReorder", true); HopHopQuest.Set("behavior.whileHereAim", true); HopHopQuest.Set("behavior.whileHereRadius", 250); stub.advance(1.2)"#;
 
 fn run(camp: &str, setup: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/way" }"#.to_string())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/way" }"#.to_string())],
 		script: [TEST_PACK, TEST_SOURCE, &guide(camp), HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, setup, script].join("\n"),
 		..Default::default()
 	})
@@ -81,7 +81,7 @@ fn work_on_the_way_that_is_the_guides_own_next_stop_is_on_the_way_with_the_reord
 // The arrow's own take is unchanged: with nothing clicked the arrow stays on the guide's goal, the reorder owns the stop.
 #[test]
 fn the_arrow_still_does_not_take_the_guides_own_next_stop() {
-	let out = run("37.4", ON, r#"flush(); flush(); local x = E.GetWaypoint(); emit(x.stepIndex .. ":" .. x.goalIndex); emit(Polestar.Course.Last("aim").why)"#);
+	let out = run("37.4", ON, r#"flush(); flush(); local x = E.GetWaypoint(); emit(x.stepIndex .. ":" .. x.goalIndex); emit(HopHopQuest.Course.Last("aim").why)"#);
 	assert_eq!(out[0], json!("1:1"));
 }
 
@@ -94,12 +94,12 @@ fn the_report_names_the_owner_and_the_line_is_drawn_on_the_maps() {
 		"37.4",
 		ON,
 		r#"E.AimGoal(1, 1); flush(); flush()
-		local Pins = Polestar.Pins
+		local Pins = HopHopQuest.Pins
 		local areas = 0
 		for _, p in ipairs(Pins.GetLayer("nav.hereAreas") or {}) do if p.areaOnly then areas = areas + 1 end end
 		emit(areas)
 		local seen = {}
-		for _, l in ipairs(Polestar.UI.RoutingReport.Lines()) do
+		for _, l in ipairs(HopHopQuest.UI.RoutingReport.Lines()) do
 			if l:find("quest 7 ") or l:find("^Take nearby") or l:find("^On the way list") then seen[#seen + 1] = l end
 		end
 		emit(seen)"#,
@@ -119,7 +119,7 @@ fn the_arrow_says_the_guides_own_stop_not_the_limit() {
 		r#"flush(); flush()
 		local st = E.RoutingState()
 		for _, l in ipairs(st.aim.last and st.aim.last.lines or {}) do
-			if l.quest == 7 then emit(Polestar.UI.RoutingReport.WhyObjective(1, l, st.aim.last, st.aim)) end
+			if l.quest == 7 then emit(HopHopQuest.UI.RoutingReport.WhyObjective(1, l, st.aim.last, st.aim)) end
 		end"#,
 	);
 	assert_eq!(out, vec![json!(" · lost: the guide's own next stop, which the step reorder owns")]);

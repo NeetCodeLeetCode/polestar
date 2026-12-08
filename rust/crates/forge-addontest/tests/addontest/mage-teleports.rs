@@ -34,12 +34,12 @@ pub fn maps() -> Option<String> {
 
 /// Lua helpers every trial uses (after login).
 pub const HELPERS: &str = r#"
-E, N = Polestar.Engine, Polestar.Nav
+E, N = HopHopQuest.Engine, HopHopQuest.Nav
 local w = stub.world
 local RUNE = 17031
 -- The flight masters the character knows: all of its faction's ("all"), or none.
 function flights(mode)
-	local f = Polestar.CharState().flags
+	local f = HopHopQuest.CharState().flags
 	f.taxi, f.taxiSeen = {}, { [0] = true, [1] = true, [2991] = true }
 	if mode == "all" then
 		for _, n in ipairs(N.GetTravelData().taxi) do f.taxi[n.id] = true end
@@ -71,7 +71,7 @@ function landings(spells)
 	for _, id in ipairs(spells) do w.spells[id] = true end
 	w.items[RUNE] = 9
 	local out = {}
-	for _, t in ipairs(Polestar.Transit.Teleports(0)) do out[t.spell] = { t.to.map, t.to.x, t.to.y, t.name } end
+	for _, t in ipairs(HopHopQuest.Transit.Teleports(0)) do out[t.spell] = { t.to.map, t.to.x, t.to.y, t.name } end
 	return out
 end
 
@@ -146,11 +146,11 @@ pub fn run(faction: &str, race: &str, class: &str, level: u32, script: &str) -> 
 	run_with(faction, race, class, level, script, false)
 }
 
-/// As [`run`], with the shipped walking maps (addon/Polestar_Nav and its continent parts, loaded on demand as the client
+/// As [`run`], with the shipped walking maps (addon/HopHopQuest_Nav and its continent parts, loaded on demand as the client
 /// loads them): the planner prices each walk into the target by the engine's measure, as in the game.
 fn run_walking(faction: &str, race: &str, class: &str, level: u32, script: &str) -> Option<Value> {
-	if !forge_addontest::run::addons_dir().join("Polestar_Nav/Nav/Nav.xml").exists() {
-		eprintln!("skipped: addon/Polestar_Nav has no walking maps");
+	if !forge_addontest::run::addons_dir().join("HopHopQuest_Nav/Nav/Nav.xml").exists() {
+		eprintln!("skipped: addon/HopHopQuest_Nav has no walking maps");
 		return None;
 	}
 	run_with(faction, race, class, level, script, true)
@@ -172,12 +172,12 @@ fn run_with(faction: &str, race: &str, class: &str, level: u32, script: &str, wa
 	);
 	let mut stubs = vec!["stub_world.lua"];
 	if walking {
-		let files = forge_addontest::run::toc_files("Polestar_Nav").expect("Polestar_Nav");
+		let files = forge_addontest::run::toc_files("HopHopQuest_Nav").expect("HopHopQuest_Nav");
 		let list = files.iter().map(|p| forge_addontest::lua_string(&p.to_string_lossy())).collect::<Vec<_>>().join(", ");
 		// The packed maps' client build; UnitPosition from the live map frame, as nav-e2e.rs has it.
 		before.push_str(&format!(
 			r#"stub.clientBuild = "70532"
-stub.packs.Polestar_Nav = {{ {list} }}
+stub.packs.HopHopQuest_Nav = {{ {list} }}
 function UnitPosition(unit)
 	if unit ~= "player" or not w.map or w.inInstance then return nil end
 	local c, pos = C_Map.GetWorldPosFromMapPos(w.map, CreateVector2D(w.x / 100, w.y / 100))
@@ -189,19 +189,19 @@ end
 		stubs.extend(["stub_encoding.lua", "stub_packs.lua"]);
 	}
 	let script = format!("stub.login()\nstub.fire(\"QUEST_LOG_UPDATE\")\n{HELPERS}\n{}\n{script}", if walking { WALKING } else { "" });
-	let addons = vec![Addon::name("Polestar"), Addon::files("Polestar_Guides", &["MapFrames.lua"])];
+	let addons = vec![Addon::name("HopHopQuest"), Addon::files("HopHopQuest_Guides", &["MapFrames.lua"])];
 	Some(emitted(&RunAddon { stubs, before, addons, script, ..Default::default() }).remove(0))
 }
 
 /// Lua helpers for [`run_walking`]: `walked(spec)` is `trial(spec)` once the engine's measures of the walks into the
 /// target are in (frames run, the plan made again), with spec.f (the target's map frame) and spec.z (its height);
 /// `resident(to)` plans a walk at `to` first, so its continent's walking maps are loaded, as they are for a player who
-/// has been there this session (Polestar measures walks only on loaded maps).
+/// has been there this session (HopHopQuest measures walks only on loaded maps).
 const WALKING: &str = r#"
 function frames(n) for _ = 1, n do stub.advance(0.05) end end
 -- A world point { map, c, wx, wy[, z] } -> { map, x, y } on the client's frame of that map, and its height.
 function goal(t)
-	local x, y = Polestar.Compat.WorldToMap(t[2], t[3], t[4], t[1])
+	local x, y = HopHopQuest.Compat.WorldToMap(t[2], t[3], t[4], t[1])
 	return { t[1], x, y }, t[5]
 end
 function resident(to)
@@ -330,9 +330,9 @@ fn case_2_a_rune_seller_a_short_walk_away_is_offered_when_buying_one_saves_the_t
 			r#"
 		local r = {{}}
 		local R = N.runeStop
-		Polestar.Compat.GetUnitZone = function() return 1454 end
+		HopHopQuest.Compat.GetUnitZone = function() return 1454 end
 		local function seller(map, x, y)
-			local c, wx, wy = Polestar.Compat.MapToWorld(map, x, y)
+			local c, wx, wy = HopHopQuest.Compat.MapToWorld(map, x, y)
 			return {{ id = 77, name = "Rune Seller", map = map, x = x, y = y, c = c, wx = wx, wy = wy }}
 		end
 		local sellers = {{ seller(1454, 52, 58) }}
@@ -406,8 +406,8 @@ fn case_4_a_mage_below_the_learn_level_is_never_offered_a_teleport() {
 		local r = {{}}
 		r.undercity = trial{{ from = {ORG}, to = {UNDERCITY}, spells = {spells}, runes = 5 }}
 		w.spells = {{}}
-		r.usable = #Polestar.Transit.Teleports(0)
-		r.missing = #Polestar.Transit.MissingRunes()
+		r.usable = #HopHopQuest.Transit.Teleports(0)
+		r.missing = #HopHopQuest.Transit.MissingRunes()
 		emit(r)"#
 		),
 	) else {
@@ -502,20 +502,20 @@ w.money = 500000"#
 	let script = format!(
 		r#"{TEST_PACK}
 {TEST_SOURCE}
-E, N = Polestar.Engine, Polestar.Nav
+E, N = HopHopQuest.Engine, HopHopQuest.Nav
 local w = stub.world
 {maps}
 local real = {guide}
 local via
 for _, step in ipairs(real.steps) do if step.title == "{via_title}" and step.via and not via then via = step end end
-Polestar.RegisterGuide({{ id = "test/via-real", pack = "test", title = "Via", minLevel = 1, maxLevel = 60, steps = {{
+HopHopQuest.RegisterGuide({{ id = "test/via-real", pack = "test", title = "Via", minLevel = 1, maxLevel = 60, steps = {{
 	{{ title = "Start", goals = {{ {{ t = "accept", quest = 9001, title = "Errand", npc = 1, npcName = "Giver", map = {amap}, x = {ax}, y = {ay} }} }} }},
 	via,
 	{{ title = "Hand in", goals = {{ {{ t = "turnin", quest = 9001, title = "Errand", npc = 2, npcName = "Taker", map = {dmap}, x = {dx}, y = {dy} }} }} }},
 }} }})
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
-local f = Polestar.CharState().flags
+local f = HopHopQuest.CharState().flags
 f.taxi, f.taxiSeen = {{}}, {{ [0] = true, [1] = true }}
 for _, n in ipairs(N.GetTravelData().taxi) do f.taxi[n.id] = true end
 w.moveTo({amap}, {ax}, {ay})
@@ -541,7 +541,7 @@ emit({{ via = via and via.title or false, step = s or false, title = v and v.tit
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before,
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Nav/Nav.xml"]), Addon::files("Polestar_Guides", &["MapFrames.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Nav/Nav.xml"]), Addon::files("HopHopQuest_Guides", &["MapFrames.lua"])],
 		script,
 		..Default::default()
 	})
@@ -689,7 +689,7 @@ fn case_6_a_shaman_casts_astral_recall_to_the_bind_point_when_the_hearthstone_is
 }
 
 /// #4992: a Mage's city teleports with the shipped walking maps, from far away to people across each city, the target's
-/// continent's maps loaded (as after any stop there this session: Polestar measures the walks into a target only on
+/// continent's maps loaded (as after any stop there this session: HopHopQuest measures the walks into a target only on
 /// loaded maps). `froms` = Lua { name = { at = { map, x, y }, flights = "all"|"none" }, ... }; `targets` = Lua
 /// { name = { map, c, wx, wy, z, the city whose teleport the route casts first }, ... }. Every route casts that
 /// teleport first and never rides `never`; one into Stormwind goes on up the Wizard's Sanctum's portal, from the
@@ -782,7 +782,7 @@ fn case_7_after_teleport_stormwind_the_arrow_takes_the_portal_up_out_of_the_cham
 		&format!(
 			r#"
 		local r = {{}}
-		local T, C = N.travel, Polestar.Compat
+		local T, C = N.travel, HopHopQuest.Compat
 		local to, z = goal{{ 1453, 0, -8835.8, 490.1, 109.7 }}
 		resident(to)
 		r.planned = walked{{ from = {{ 1439, 37, 44 }}, to = to, z = z, spells = {book}, runes = 1 }}
@@ -813,16 +813,16 @@ fn case_7_after_teleport_stormwind_the_arrow_takes_the_portal_up_out_of_the_cham
 	assert!(out["up"]["leg"].as_str().unwrap().starts_with("walk|"), "walking on from the tower's top: {out}");
 }
 
-/// The real addon with a shipped faction route loaded (addon/Polestar_Guides_<faction>) and a Mage in it.
+/// The real addon with a shipped faction route loaded (addon/HopHopQuest_Guides_<faction>) and a Mage in it.
 fn with_shipped(faction: &str, level: u32, script: &str) -> Option<Value> {
 	let maps = maps()?;
 	let dir = forge_addontest::run::addons_dir();
-	let (race, raceid, part) = if faction == "Horde" { ("Orc", 2, "Polestar_Guides_Horde") } else { ("Human", 1, "Polestar_Guides_Alliance") };
+	let (race, raceid, part) = if faction == "Horde" { ("Orc", 2, "HopHopQuest_Guides_Horde") } else { ("Human", 1, "HopHopQuest_Guides_Alliance") };
 	let before = format!(
 		"local w = stub.world\n{maps}w.race, w.raceName, w.raceID, w.faction = \"{race}\", \"{race}\", {raceid}, \"{faction}\"\nw.class, w.className = \"MAGE\", \"Mage\"\nw.level = {level}\nw.moveTo(1411, 51, 41)\n"
 	);
 	let script = format!("stub.login()\nstub.fire(\"QUEST_LOG_UPDATE\")\n{HELPERS}\n{script}");
-	let addons = vec![Addon::name("Polestar"), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(part, dir.join(part))];
+	let addons = vec![Addon::name("HopHopQuest"), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir(part, dir.join(part))];
 	Some(emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons, script, ..Default::default() }).remove(0))
 }
 
@@ -833,10 +833,10 @@ fn with_shipped(faction: &str, level: u32, script: &str) -> Option<Value> {
 const SWEEP: &str = r#"
 function sweep(book, flightsMode)
 	local lands = landings(book)
-	local G = Polestar.Guides
-	local player = Polestar.Compat.GetPlayerInfo()
+	local G = HopHopQuest.Guides
+	local player = HopHopQuest.Compat.GetPlayerInfo()
 	local rows, cache = {}, {}
-	local function cont(p) local c = Polestar.Compat.MapToWorld(p[1], p[2], p[3]) return c end
+	local function cont(p) local c = HopHopQuest.Compat.MapToWorld(p[1], p[2], p[3]) return c end
 	local function plan(key, spec)
 		if cache[key] == nil then cache[key] = trial(spec) end
 		return cache[key]

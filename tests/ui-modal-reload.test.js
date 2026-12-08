@@ -1,5 +1,5 @@
 'use strict';
-// The confirm dialog's choices (addon/Polestar/Theme/Widgets.lua, W.Modal)
+// The confirm dialog's choices (addon/HopHopQuest/Theme/Widgets.lua, W.Modal)
 // run while the dialog and the clicked button are still up, then the dialog
 // closes, as the game's popups do (StaticPopup_OnClick). ReloadUI needs the
 // player's hardware event; with the dialog hidden before its action ran, a
@@ -16,16 +16,16 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function run(script) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
-			local W = Polestar.Widgets
+			local O = HopHopQuest.UI.Options
+			local W = HopHopQuest.Widgets
 			local reloads = {}
 			function ReloadUI()
-				local m = rawget(_G, "PolestarModal")
+				local m = rawget(_G, "HopHopQuestModal")
 				local shown = m and m:IsShown() and m.Box.Action:IsShown() and true or false
 				reloads[#reloads + 1] = shown
 			end
@@ -38,9 +38,9 @@ test('every choice runs before the dialog closes; a choice that opens another di
 		local seen = {}
 		local function spec(extra)
 			local s = { title = "T", action = "Go", alt = "Other",
-				onAccept = function() seen[#seen + 1] = { "accept", PolestarModal:IsShown() } end,
-				onCancel = function() seen[#seen + 1] = { "cancel", PolestarModal:IsShown() } end,
-				onAlt = function() seen[#seen + 1] = { "alt", PolestarModal:IsShown() } end }
+				onAccept = function() seen[#seen + 1] = { "accept", HopHopQuestModal:IsShown() } end,
+				onCancel = function() seen[#seen + 1] = { "cancel", HopHopQuestModal:IsShown() } end,
+				onAlt = function() seen[#seen + 1] = { "alt", HopHopQuestModal:IsShown() } end }
 			for k, v in pairs(extra or {}) do s[k] = v end
 			return s
 		end

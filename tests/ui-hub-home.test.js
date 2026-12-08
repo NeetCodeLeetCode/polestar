@@ -1,5 +1,5 @@
 'use strict';
-// The hub's Home (addon/Polestar/UI/Picker.lua), "resume first": the header
+// The hub's Home (addon/HopHopQuest/UI/Picker.lua), "resume first": the header
 // says "Guides" and the character, the active tab is a wide card over its
 // zone art with its full name, its current step, a progress line, Continue
 // (one click back into the tab) and a ··· tab menu; the other tabs are rows
@@ -43,21 +43,21 @@ do
 	end
 	uistub.guides[${JSON.stringify(LONG)}] = { id = ${JSON.stringify(LONG)}, pack = "guides",
 		title = "The Long Road Through Every Kingdom Of The Eastern Continent And Back Again", faction = "Alliance",
-		minLevel = 1, maxLevel = 20, category = "Leveling", zone = 1453, zoneName = "Stormwind City", author = "Polestar", version = 1, steps = steps }
+		minLevel = 1, maxLevel = 20, category = "Leveling", zone = 1453, zoneName = "Stormwind City", author = "HopHopQuest", version = 1, steps = steps }
 	table.insert(uistub.order, ${JSON.stringify(LONG)})
 end`;
 
 function run(script, before = '') {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
+		addons: [{ name: 'HopHopQuest', files: FILES }],
 		script: `uistub.install()
 stub.login()
 ${before}
-local UI = Polestar.UI
+local UI = HopHopQuest.UI
 local P = UI.Picker
 local F
-local function open() UI.ShowPicker(); F = PolestarPicker end
+local function open() UI.ShowPicker(); F = HopHopQuestPicker end
 local function shownRows()
 	local out = {}
 	for _, f in ipairs({ F.Body:GetChildren() }) do
@@ -128,9 +128,9 @@ test('the active tab is a card over its zone art: its name, its step, its progre
 		c.Go:Click()
 		local calls = {}
 		for _, call in ipairs(uistub.calls) do calls[#calls + 1] = call[1] .. "(" .. tostring(call[2]) .. ")" end
-		emit({ card = card, menu = menu, calls = calls, hubShown = F:IsShown(), shownSetting = Polestar.Get("ui.shown") })`,
+		emit({ card = card, menu = menu, calls = calls, hubShown = F:IsShown(), shownSetting = HopHopQuest.Get("ui.shown") })`,
 		// The menu's items, as W.ShowMenu is handed them.
-		`Polestar.Widgets.ShowMenu = function(anchor, items) stub.lastMenu = items end`);
+		`HopHopQuest.Widgets.ShowMenu = function(anchor, items) stub.lastMenu = items end`);
 	assert.deepEqual(out.card, {
 		shown: true, x: 32, y: 16, w: 506 - 64, h: 114, eyebrow: 'TAB 2  ·  ACTIVE', title: 'Elwynn Forest', range: '(1–13)',
 		step: 'Step 5 of 8: Goldshire', pct: out.card.pct, go: 'Continue', more: true, line: true, art: true, primary: true,
@@ -195,8 +195,8 @@ for (const [narrow, kept] of [[900, false], [1000, true]]) test(`a suggestion wi
 		uistub.suggestions = { ${JSON.stringify(EXPLORE)} }
 		uistub.openTabs({ { ${JSON.stringify(LONG)}, 1 } }, 1)
 		-- A narrow list pane, as the menu scaled up leaves it.
-		local metric = Polestar.Theme.Metric
-		Polestar.Theme.Metric = function(k, d) if k == "pickerW" then return ${narrow} end return metric(k, d) end
+		local metric = HopHopQuest.Theme.Metric
+		HopHopQuest.Theme.Metric = function(k, d) if k == "pickerW" then return ${narrow} end return metric(k, d) end
 		open()
 		local row
 		for _, f in ipairs({ F.Body:GetChildren() }) do
@@ -309,7 +309,7 @@ test('a name cut short reads whole in its tooltip: the tab card, a row, the Pass
 		end
 		local zones, questsIn = facts["Passes through"], facts["Quests in"]
 		-- A community pack's row in the sidebar: one line, its name whole on hover.
-		local W = Polestar.Widgets
+		local W = HopHopQuest.Widgets
 		W.ShellNav(F, { { key = "pack:x", label = "A Very Long Community Pack Title" .. "  \\194\\183  " .. "Its Author", icon = "layers", count = 3, oneLine = true },
 			{ key = "pack:y", label = "Short", icon = "layers", count = 1, oneLine = true } }, nil, function() end)
 		local long, small = F.navButtons[1], F.navButtons[2]
@@ -356,7 +356,7 @@ do
 	leg(1440, 1) -- in the title: quests in
 	leg(1420, 5) -- not in the title, five steps: passes through
 	uistub.guides["test/alliance/titled"] = { id = "test/alliance/titled", pack = "guides", title = "Silverpine & Elwynn Forest, Ashenvale & Stranglethorn",
-		faction = "Alliance", minLevel = 1, maxLevel = 20, category = "Leveling", zone = 1421, zoneName = "Silverpine Forest", author = "Polestar", version = 1, steps = steps }
+		faction = "Alliance", minLevel = 1, maxLevel = 20, category = "Leveling", zone = 1421, zoneName = "Silverpine Forest", author = "HopHopQuest", version = 1, steps = steps }
 	table.insert(uistub.order, "test/alliance/titled")
 end`;
 
@@ -376,8 +376,8 @@ test('Quests in: the zones the title names and those with six quest steps; Passe
 
 test('Special thanks is in the header on Home and every page, a new name each time the window opens; the hub is built on first open, not at login', () => {
 	const [out] = run(`
-		local before = PolestarPicker ~= nil
-		Polestar.Credits = { supporters = { "Ann", "Bo", "Cy" }, contributors = {}, bugReporters = {}, translators = {}, ideas = {} }
+		local before = HopHopQuestPicker ~= nil
+		HopHopQuest.Credits = { supporters = { "Ann", "Bo", "Cy" }, contributors = {}, bugReporters = {}, translators = {}, ideas = {} }
 		${BUSY}
 		open()
 		local t = F.ThanksLink
@@ -405,11 +405,11 @@ test('Special thanks is in the header on Home and every page, a new name each ti
 test('Home reads right in the game looks, Hearth and Halo too', () => {
 	for (const skin of ['blizzard', 'hearth', 'halo']) {
 		const [out] = run(`
-			Polestar.Set("ui.skin", ${JSON.stringify(skin)})
+			HopHopQuest.Set("ui.skin", ${JSON.stringify(skin)})
 			${BUSY}
 			open()
 			local c = P.hero
-			emit({ skin = Polestar.Theme.SkinKey(), card = c:IsShown(), go = c.Go:IsShown(), rows = #shownRows() })`);
+			emit({ skin = HopHopQuest.Theme.SkinKey(), card = c:IsShown(), go = c.Go:IsShown(), rows = #shownRows() })`);
 		assert.equal(out.skin, skin);
 		assert.equal(out.card, true, skin);
 		assert.equal(out.go, true, skin);

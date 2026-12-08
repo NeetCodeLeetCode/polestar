@@ -33,29 +33,29 @@ w.race, w.raceName, w.faction = "Tauren", "Tauren", "Horde"
 w.level = 4
 w.moveTo(1412, 45, 84)
 `,
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
-Polestar.Set("nav.travel", false)
-Polestar.Nav.danger.ZoneAt = function(c, wx, wy) return wy > -5000 and 1412 or 1413 end
+HopHopQuest.Set("nav.travel", false)
+HopHopQuest.Nav.danger.ZoneAt = function(c, wx, wy) return wy > -5000 and 1412 or 1413 end
 local levels = { [1412] = { 1, 10 }, [1413] = { 10, 25 } }
-Polestar.Maps.GetZoneLevels = function(id) local l = levels[id]; if l then return l[1], l[2], l[1] end end
+HopHopQuest.Maps.GetZoneLevels = function(id) local l = levels[id]; if l then return l[1], l[2], l[1] end end
 -- A gathering guide whose live step is its sixth, and a guide of four steps.
-Polestar.RegisterGuide({ id = "test/areas", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/areas", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	${DONE}, ${DONE}, ${DONE}, ${DONE}, ${DONE},
 	{ title = "Mine 140 Copper Ore", goals = { { t = "collect", item = 2770, itemName = "Copper Ore", count = 140, gather = { rank = 1, skill = "Mining", skillLine = 186 }, candidates = { ${RED_CLOUD}, ${SKYWATCH} } } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
 local function far(n) return { title = "Far " .. n, goals = { { t = "goto", map = 1413, x = 10 * n, y = 50, text = "Far " .. n } } } end
-Polestar.RegisterGuide({ id = "test/four", pack = "test", title = "Four", minLevel = 1, maxLevel = 60, steps = { far(1), far(2), far(3), far(4) } })
-E = Polestar.Engine
+HopHopQuest.RegisterGuide({ id = "test/four", pack = "test", title = "Four", minLevel = 1, maxLevel = 60, steps = { far(1), far(2), far(3), far(4) } })
+E = HopHopQuest.Engine
 local w = stub.world
 stub.login()
 E.SetGuide("test/four")
 stub.advance(0.6)
 -- A listener as the map layers are: it reads the active guide and walks every tab.
 seen = {}
-Polestar.On("AREA_CHANGED", function()
+HopHopQuest.On("AREA_CHANGED", function()
 	seen[#seen + 1] = E.GetGuide().id .. "@" .. tostring(E.GetStepIndex())
 	E.TabNodeWants()
 end)

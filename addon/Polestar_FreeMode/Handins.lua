@@ -1,6 +1,6 @@
 -- The quest room's "Hand in your finished quests" guide (carried/log).
 -- Rebuilt in its existing tab on quest changes, without selecting that tab.
-local ns = Polestar
+local ns = HopHopQuest
 local L, Lookup = ns.L, ns.Lookup
 local Handins = ns.Handins
 
@@ -162,7 +162,7 @@ function Handins.Start()
 	elseif reason == "combat" then
 		ns.Print(L["Wait until combat ends to load the quest data."])
 	else
-		ns.Print(L["The hand-in guide could not load. Check that the Polestar_Codex addon is installed and enabled."])
+		ns.Print(L["The hand-in guide could not load. Check that the HopHopQuest_Codex addon is installed and enabled."])
 	end
 	return gid, reason
 end

@@ -1,5 +1,5 @@
 //! Returning characters for the scenario simulator (engine-scenarios.rs): a character that has played before installs
-//! Polestar for the first time, or comes back after a while. It has quests done, quests in its log, flight masters
+//! HopHopQuest for the first time, or comes back after a while. It has quests done, quests in its log, flight masters
 //! and an inn, and it stands in its capital (or where it stopped).
 //!
 //! A start grows from a character of CHARS: that character plays from level 1 with Fastest XP, and its state is taken
@@ -17,7 +17,7 @@
 //! SCENARIO_PLACE=city|left|wander, SCENARIO_ARMS=D,F, SCENARIO_OPEN=login|suggest|own|wander (login, the default: the
 //! guide the addon opens by itself at the login; suggest: its first suggestion; own: the guide the character's own run
 //! was in, as a player who goes on where they were; wander: the guide of the area it wandered into),
-//! SCENARIO_ACCOUNT=new|old (old: a profile saved before, Skip grey quests off; new, the default: Polestar's first
+//! SCENARIO_ACCOUNT=new|old (old: a profile saved before, Skip grey quests off; new, the default: HopHopQuest's first
 //! install).
 //!
 //! A wander (SCENARIO_PLACE=wander) is a character in the middle of play, not a mess: its own run's state at the level,
@@ -217,7 +217,7 @@ impl Place {
 fn wander_lua(own: &str, level: u32, seed: u64) -> String {
 	format!(
 		r#"
-	local G = Polestar.Guides
+	local G = HopHopQuest.Guides
 	local player = {{ level = {level}, faction = w.faction, race = w.race, class = w.class }}
 	local KIND = {{ kill = "monster", collect = "item", interact = "object", talk = "monster" }}
 	local function preMet(goal)
@@ -284,9 +284,9 @@ fn wander_lua(own: &str, level: u32, seed: u64) -> String {
 /// Core/Reroute.lua puts first (WANDER.heldFrom, heldTo, top). Nothing on a build without it.
 const WANDER_COUNT: &str = r#"
 do
-	local R = Polestar.Reroute
+	local R = HopHopQuest.Reroute
 	if R and WANDER and WANDER.guide then
-		local held, list = {}, R.Starts(Polestar.Compat.GetPlayerInfo(), Polestar.Engine, Polestar.Guides)
+		local held, list = {}, R.Starts(HopHopQuest.Compat.GetPlayerInfo(), HopHopQuest.Engine, HopHopQuest.Guides)
 		for _, e in ipairs(list) do held[e.id] = e.held end
 		WANDER.heldFrom, WANDER.heldTo, WANDER.top = held[WANDER.from] or 0, held[WANDER.guide] or 0, list[1] and list[1].id
 	end
@@ -452,7 +452,7 @@ fn returning() {
 	}
 }
 
-/// A level 5 character that skipped some of its quests and installs Polestar in Orgrimmar: the addon opens a guide by
+/// A level 5 character that skipped some of its quests and installs HopHopQuest in Orgrimmar: the addon opens a guide by
 /// itself at the login and the player follows the arrow to level 10, keeping the rules, near the time of its own run.
 #[test]
 fn a_returning_character_opens_the_suggested_guide_and_keeps_the_rules() {

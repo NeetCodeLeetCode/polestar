@@ -1,4 +1,4 @@
--- The Route lines page of Polestar's settings window (Look, key "routelines";
+-- The Route lines page of HopHopQuest's settings window (Look, key "routelines";
 -- docs/ARCHITECTURE.md, "Maps"): every setting of the route lines'
 -- look (Maps/RouteLines.lua) over a live preview of them. The gear beside
 -- Guide > Arrow & routes > "Route lines" opens it (UI.ShowOptions("routelines")).
@@ -24,7 +24,7 @@
 -- shows, repaints on its own settings only while shown, and runs an
 -- OnUpdate only while it shows sparkles (never under Reduce motion).
 
-local ns = Polestar
+local ns = HopHopQuest
 local R, Strokes = ns.RouteLines, ns.RouteStrokes
 -- Without the route lines (no Nav) there is nothing to set.
 if not (R and Strokes and R.Look) then return end
@@ -231,7 +231,7 @@ end
 ---------------------------------------------------------------------------
 
 local CARD_WALK = { at(0.08, 0.74), at(0.34, 0.32), at(0.62, 0.66), at(0.88, 0.30) }
-local SPARKLE_TEXTURE = "Interface\\AddOns\\Polestar\\Media\\Nav\\sparkle"
+local SPARKLE_TEXTURE = "Interface\\AddOns\\HopHopQuest\\Media\\Nav\\sparkle"
 local cardArts = {} -- every card picture drawn, for repaints
 
 local function paintCard(d)

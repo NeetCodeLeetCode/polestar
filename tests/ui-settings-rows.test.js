@@ -1,6 +1,6 @@
 'use strict';
-// The settings window's rows (addon/Polestar/Theme/Widgets.lua W.CompactRow
-// and W.LayoutCompact, laid out in pairs by addon/Polestar_Options/UI/
+// The settings window's rows (addon/HopHopQuest/Theme/Widgets.lua W.CompactRow
+// and W.LayoutCompact, laid out in pairs by addon/HopHopQuest_Options/UI/
 // Options.lua): a label too long for its half wraps to a second line before
 // it is cut, and the half beside it stands as tall, so the two hairlines
 // meet. Against the real addon's modules and the fakes of tests/lua/stub_ui.lua.
@@ -18,14 +18,14 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function onPage(controls, script, before = '') {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
 			${before}
-			assert(Polestar.RegisterOptions({ page = "Rows", key = "rows", tab = "Tab", section = "Section", controls = ${controls} }))
-			Polestar.UI.ShowOptions("rows")
-			local O = Polestar.UI.Options
+			assert(HopHopQuest.RegisterOptions({ page = "Rows", key = "rows", tab = "Tab", section = "Section", controls = ${controls} }))
+			HopHopQuest.UI.ShowOptions("rows")
+			local O = HopHopQuest.UI.Options
 			local rows = O.Controls("rows", "Tab")
 			${script}`,
 	}).emitted[0];
@@ -56,9 +56,9 @@ test('a label on two lines makes its row taller, and the half beside it as tall'
 	}`, `local a, b, c = rows["ui.compact"], rows["ui.locked"], rows["ui.growUp"]
 		local _, ay = a:GetPoint(1)
 		emit({ a = a:GetHeight(), b = b:GetHeight(), c = c:GetHeight(), lines = a.Label:GetNumLines(),
-			labelH = a.Label:GetStringHeight(), base = Polestar.Widgets.COMPACT_H })`,
+			labelH = a.Label:GetStringHeight(), base = HopHopQuest.Widgets.COMPACT_H })`,
 	// The largest text size: two lines of label no longer fit in the 36px row.
-	'Polestar.Set("ui.textSize", 1.4)');
+	'HopHopQuest.Set("ui.textSize", 1.4)');
 	assert.equal(out.lines, 2);
 	assert.ok(out.a > out.base, `the row grows past ${out.base} to hold two lines (${out.a})`);
 	assert.ok(out.a >= out.labelH, 'the row holds the whole label');
@@ -69,13 +69,13 @@ test('a label on two lines makes its row taller, and the half beside it as tall'
 test('Move is a glyph in the extras column, and the label sits beside its control', () => {
 	const out = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			Polestar.UI.ShowOptions("guide")
-			Polestar.UI.Options.Select("guide", "Arrow & routes")
-			local rows = Polestar.UI.Options.Controls("guide", "Arrow & routes")
+			HopHopQuest.UI.ShowOptions("guide")
+			HopHopQuest.UI.Options.Select("guide", "Arrow & routes")
+			local rows = HopHopQuest.UI.Options.Controls("guide", "Arrow & routes")
 			local w = rows["nav.arrow"]
 			local m = w.MoveButton
 			local inExtras = false
@@ -85,7 +85,7 @@ test('Move is a glyph in the extras column, and the label sits beside its contro
 			local mp, _, _, mx = m:GetPoint(1)
 			local wide = { width = w:GetWidth(), track = { tp, tx }, move = { mp, mx }, label = w.Label:GetWidth(), switchW = w.Track:GetWidth() }
 			-- A half too narrow for the label column: the control back on the right edge.
-			Polestar.Widgets.LayoutRow(w, 300)
+			HopHopQuest.Widgets.LayoutRow(w, 300)
 			local np, nx = at()
 			emit({ glyph = m.psMove == true, text = rawget(m, "Text") ~= nil, icon = tostring(m.Icon:GetTexture()), inExtras = inExtras,
 				wide = wide, narrow = { np, nx } })`,
@@ -108,13 +108,13 @@ test('Move is a glyph in the extras column, and the label sits beside its contro
 test('sidebar icons are unique: no two pages of the settings window share a glyph', () => {
 	const out = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			Polestar.UI.ShowOptions()
+			HopHopQuest.UI.ShowOptions()
 			local icons = {}
-			for _, b in ipairs(PolestarOptions.navButtons) do
+			for _, b in ipairs(HopHopQuestOptions.navButtons) do
 				local item = b.psItem
 				if b:IsShown() and item and not item.group and not item.heading then
 					icons[#icons + 1] = { key = item.key, icon = item.icon or "compact" }
@@ -131,8 +131,8 @@ test('sidebar icons are unique: no two pages of the settings window share a glyp
 
 test('a card title is the heading 1px larger, and the window has no first-open hint line', () => {
 	const out = onPage(`{ { kind = "toggle", key = "ui.compact", label = "One" }, { kind = "toggle", key = "ui.locked", label = "Two" } }`,
-		`local _, heading = Polestar.Theme.FontSpec("heading")
-		local _, card = Polestar.Theme.FontSpec("cardTitle")
+		`local _, heading = HopHopQuest.Theme.FontSpec("heading")
+		local _, card = HopHopQuest.Theme.FontSpec("cardTitle")
 		emit({ heading = heading, card = card, intro = rawget(O.view, "Intro") ~= nil })`);
 	assert.equal(out.card, out.heading + 1, 'the card title is one pixel above the heading');
 	assert.equal(out.intro, false, 'no hint bar over the first card');
@@ -141,14 +141,14 @@ test('a card title is the heading 1px larger, and the window has no first-open h
 test('a card title takes the skin\'s cardTitle colour: brightened text by default, Hearth\'s gold title', () => {
 	const out = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			assert(Polestar.RegisterOptions({ page = "Rows", key = "rows", tab = "Tab", section = "Section", controls = { { kind = "toggle", key = "ui.compact", label = "One" } } }))
-			Polestar.UI.ShowOptions("rows")
-			local r, g, b = Polestar.UI.Options.view.cards[1].Title:GetTextColor()
-			local pal, skins = Polestar.Theme.Palette(), Polestar.Theme.SKIN_PALETTES
+			assert(HopHopQuest.RegisterOptions({ page = "Rows", key = "rows", tab = "Tab", section = "Section", controls = { { kind = "toggle", key = "ui.compact", label = "One" } } }))
+			HopHopQuest.UI.ShowOptions("rows")
+			local r, g, b = HopHopQuest.UI.Options.view.cards[1].Title:GetTextColor()
+			local pal, skins = HopHopQuest.Theme.Palette(), HopHopQuest.Theme.SKIN_PALETTES
 			local own = {}
 			for _, id in ipairs({ "halo", "hearth", "forever", "blizzard", "classic" }) do own[id] = { skins[id].cardTitle, skins[id].title } end
 			emit({ drawn = { r, g, b }, house = pal.cardTitle, own = own })`,

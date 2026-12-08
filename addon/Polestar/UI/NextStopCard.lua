@@ -18,7 +18,7 @@
 -- giver (a dungeon) is one point that ends at the arrival.
 --
 -- Shown in a level-range guide, with Autopilot on or off (on, it goes by itself: NSC.Auto), with the guide's own arrow at least
--- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while Polestar is hidden, and once
+-- NSC.NEAR_SECS away (nearer, the guide has work here), never in combat or while HopHopQuest is hidden, and once
 -- for each place and level, and not within NSC.GAP seconds of a card for another place (unless the level or the zone
 -- changed). An answer holds longer: Go, Later or the close button for a place holds for the levels of
 -- the place's zone guide (NSC.Band), so the card does not ask again at the next level. What was shown and answered
@@ -808,9 +808,9 @@ ns.FlightHold.OnLanding(NSC.Look)
 
 ---------------------------------------------------------------------------
 -- UI.RerouteCard, in this file with the Next stop card: the first-login card of a character that has played
--- (Core/Reroute.lua's pick). When Polestar opened the guide that holds the character's log quests, or the guide
+-- (Core/Reroute.lua's pick). When HopHopQuest opened the guide that holds the character's log quests, or the guide
 -- for its level past its first zones (Engine.StartingGuide: the login with no guide open, Start guide), a card on the
--- guide window says what Polestar read and where the character goes on, with the choice of another guide. It is
+-- guide window says what HopHopQuest read and where the character goes on, with the choice of another guide. It is
 -- the Next stop card's kind of card.
 --
 --   Go on here            keeps the guide; the card goes
@@ -818,7 +818,7 @@ ns.FlightHold.OnLanding(NSC.Look)
 --   Later                 as on every card
 --
 -- Due for RC.WINDOW seconds after the pick, while the guide open is the pick, and shown once for each character
--- (CharState().rerouteCard). Never in combat, while Polestar is hidden, over the install window or over another card.
+-- (CharState().rerouteCard). Never in combat, while HopHopQuest is hidden, over the install window or over another card.
 --
 --   UI.RerouteCard.Look()                show the card when it is due
 --   UI.RerouteCard.Model(pick, facts) -> card model
@@ -847,9 +847,9 @@ function RC.Model(pick, facts)
 	m.facts = facts.zone and format(L["Level %d, %s, %s"], facts.level, facts.zone, log) or format(L["Level %d, %s"], facts.level, log)
 	m.title = format(L["Go on in %s"], facts.title)
 	if pick.level then
-		m.giver = format(L["You are past your first zones, and this guide fits level %d, so Polestar opened it for you."], facts.level)
+		m.giver = format(L["You are past your first zones, and this guide fits level %d, so HopHopQuest opened it for you."], facts.level)
 	else
-		m.giver = format(L["%d of your quests are in this guide, so Polestar opened it for you."], pick.held)
+		m.giver = format(L["%d of your quests are in this guide, so HopHopQuest opened it for you."], pick.held)
 	end
 	local done = math.floor((pick.share or 0) * 100 + 0.5)
 	local back = L["Starting from your first zone would send you back for quests you left."]
@@ -877,7 +877,7 @@ function RC.Look()
 	if not (g and g.id == pick.id) then return end
 	local T = CT()
 	if not (T and T.ShowCard) or ns.Busy.CardWaits() then return end
-	local welcome = _G.PolestarWelcome
+	local welcome = _G.HopHopQuestWelcome
 	if welcome and welcome:IsShown() then return end
 	local level = ns.Compat.GetPlayerInfo().level or 1
 	local facts = { level = level, zone = ns.Compat.GetZoneText(), log = #ns.Compat.GetLogQuests(), title = nameOf(g) }

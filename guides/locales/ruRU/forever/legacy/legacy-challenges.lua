@@ -25,48 +25,48 @@ return {
 	-- {skill:171} Alchemy
 	["Tradeskills: {skill:171}"] = "Профессии: {skill:171}",
 	-- {skill:171} Alchemy
-	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the Polestar guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "Каждая профессия производства дает 3 очка: на 150, 225 и 300. Ранги засчитываются один раз на профессию для всей учетной записи. Следуйте гайду Polestar «{skill:171} 1-300» (Профессии). Профессия производства на 150 также открывает Систему наследия.",
+	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the HopHopQuest guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "Каждая профессия производства дает 3 очка: на 150, 225 и 300. Ранги засчитываются один раз на профессию для всей учетной записи. Следуйте гайду HopHopQuest «{skill:171} 1-300» (Профессии). Профессия производства на 150 также открывает Систему наследия.",
 
 	-- Step 5: Tradeskills: Blacksmithing
 	-- {skill:164} Blacksmithing
 	["Tradeskills: {skill:164}"] = "Профессии: {skill:164}",
 	-- {skill:164} Blacksmithing
-	["Follow the Polestar guide \"{skill:164} 1-300\" (Professions)."] = "Следуйте гайду Polestar «{skill:164} 1-300» (Профессии).",
+	["Follow the HopHopQuest guide \"{skill:164} 1-300\" (Professions)."] = "Следуйте гайду HopHopQuest «{skill:164} 1-300» (Профессии).",
 
 	-- Step 6: Tradeskills: Enchanting
 	-- {skill:333} Enchanting
 	["Tradeskills: {skill:333}"] = "Профессии: {skill:333}",
 	-- {skill:333} Enchanting
-	["Follow the Polestar guide \"{skill:333} 1-300\" (Professions)."] = "Следуйте гайду Polestar «{skill:333} 1-300» (Профессии).",
+	["Follow the HopHopQuest guide \"{skill:333} 1-300\" (Professions)."] = "Следуйте гайду HopHopQuest «{skill:333} 1-300» (Профессии).",
 
 	-- Step 7: Tradeskills: Engineering
 	-- {skill:202} Engineering
 	["Tradeskills: {skill:202}"] = "Профессии: {skill:202}",
 	-- {skill:202} Engineering
-	["Follow the Polestar guide \"{skill:202} 1-300\" (Professions)."] = "Следуйте гайду Polestar «{skill:202} 1-300» (Профессии).",
+	["Follow the HopHopQuest guide \"{skill:202} 1-300\" (Professions)."] = "Следуйте гайду HopHopQuest «{skill:202} 1-300» (Профессии).",
 
 	-- Step 8: Tradeskills: Leatherworking
 	-- {skill:165} Leatherworking
 	["Tradeskills: {skill:165}"] = "Профессии: {skill:165}",
 	-- {skill:165} Leatherworking
-	["Follow the Polestar guide \"{skill:165} 1-300\" (Professions)."] = "Следуйте гайду Polestar «{skill:165} 1-300» (Профессии).",
+	["Follow the HopHopQuest guide \"{skill:165} 1-300\" (Professions)."] = "Следуйте гайду HopHopQuest «{skill:165} 1-300» (Профессии).",
 
 	-- Step 9: Tradeskills: Tailoring
 	-- {skill:197} Tailoring
 	["Tradeskills: {skill:197}"] = "Профессии: {skill:197}",
 	-- {skill:197} Tailoring
-	["Follow the Polestar guide \"{skill:197} 1-300\" (Professions)."] = "Следуйте гайду Polestar «{skill:197} 1-300» (Профессии).",
+	["Follow the HopHopQuest guide \"{skill:197} 1-300\" (Professions)."] = "Следуйте гайду HopHopQuest «{skill:197} 1-300» (Профессии).",
 
 	-- Step 10: PvP: battleground reputations (Alliance)
 	["PvP: battleground reputations (Alliance)"] = "PvP: репутация полей боя (Альянс)",
-	["Exalted with each of the four battleground factions is worth a point. Polestar's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "",
+	["Exalted with each of the four battleground factions is worth a point. HopHopQuest's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "",
 
 	-- Step 11: PvP: battleground reputations (Horde)
 	["PvP: battleground reputations (Horde)"] = "PvP: репутация полей боя (Орда)",
 
 	-- Step 12: PvP: honor ranks
 	["PvP: honor ranks"] = "PvP: звания чести",
-	["Ranks 3, 7, 10, 13 and 14 are a point each. Polestar cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "Звания 3, 7, 10, 13 и 14 дают по очку. Polestar пока не видит ваше высшее звание, так что отмечайте их сами. Правила чести Forever для получения званий подробно не опубликованы; в Classic звание зависит от еженедельного места по чести, а для 13-14 нужно много недель на вершине.",
+	["Ranks 3, 7, 10, 13 and 14 are a point each. HopHopQuest cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "Звания 3, 7, 10, 13 и 14 дают по очку. HopHopQuest пока не видит ваше высшее звание, так что отмечайте их сами. Правила чести Forever для получения званий подробно не опубликованы; в Classic звание зависит от еженедельного места по чести, а для 13-14 нужно много недель на вершине.",
 	["enemy players for honor until PvP Rank 3"] = "вражеских игроков ради чести до PvP-звания 3",
 	["enemy players for honor until PvP Rank 7"] = "вражеских игроков ради чести до PvP-звания 7",
 	["enemy players for honor until PvP Rank 10"] = "вражеских игроков ради чести до PvP-звания 10",
@@ -84,7 +84,7 @@ return {
 	["Adventure: explore the world map"] = "Приключения: исследуйте карту мира",
 	-- {zone:2548} Riverglades · {zone:2652} Shen'dralas · {zone:2482} Mount Hyjal
 	["Exploring the entire world map on one character is a point, and it can also unlock the Legacy System. It must all be on the same character. Forever's new zones are part of the map: the {zone:2548}, {zone:2652} and {zone:2482}, a level 60 zone."] = "Исследование всей карты мира одним персонажем дает очко и может открыть Систему наследия. Все должно быть сделано одним и тем же персонажем. Новые зоны Forever входят в карту: {zone:2548}, {zone:2652} и {zone:2482}, зона 60-го уровня.",
-	["Follow the Polestar Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "Следуйте гайдам Polestar по исследованию: Восточные Королевства 1-30, 30-45 и 45-60, а также Калимдор 1-30, 30-45 и 45-60. Они отмечают каждую открытую местность. Гайд «Исследование: остров Зефрис» охватывает остров небеснорожденных; засчитывается ли его карта в это испытание, пока не подтверждено.",
+	["Follow the HopHopQuest Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "Следуйте гайдам HopHopQuest по исследованию: Восточные Королевства 1-30, 30-45 и 45-60, а также Калимдор 1-30, 30-45 и 45-60. Они отмечают каждую открытую местность. Гайд «Исследование: остров Зефрис» охватывает остров небеснорожденных; засчитывается ли его карта в это испытание, пока не подтверждено.",
 	["This step cannot check the whole map by itself yet; it becomes a tracked goal once the Legacy achievement ids are recorded."] = "Этот шаг пока не может сам проверить всю карту; он станет отслеживаемой целью, когда будут записаны ID достижений наследия.",
 
 	-- Step 15: Adventure: Lord Valthalak
@@ -187,7 +187,7 @@ return {
 	-- ["Adventure: {quest:8997} (Alliance)"] = "Приключения: {quest:8997} (Альянс)",
 	-- ["Adventure: {quest:8998} (Horde)"] = "Приключения: {quest:8998} (Орда)",
 	-- ["Blizzard counts four battleground reputations, but our faction data has three per side ({zone:1460}, {zone:1461}, {zone:1459}). The fourth is likely tied to Forever's new PvP content; check the in-game Legacy panel."] = "Blizzard считает четыре репутации полей боя, но в наших данных по три на сторону ({zone:1460}, {zone:1461}, {zone:1459}). Четвертая, вероятно, связана с новым PvP-контентом Forever; проверьте панель наследия в игре.",
-	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "Превознесение у каждой фракции поля боя дает очко (всего 4; здесь показаны три, см. примечание). Следуйте гайдам Polestar по репутации: Ущелье Песни Войны, Низина Арати и Альтеракская долина. Бонус наследия «Дипломат» ускоряет рост репутации.",
+	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "Превознесение у каждой фракции поля боя дает очко (всего 4; здесь показаны три, см. примечание). Следуйте гайдам HopHopQuest по репутации: Ущелье Песни Войны, Низина Арати и Альтеракская долина. Бонус наследия «Дипломат» ускоряет рост репутации.",
 	-- ["Forever adds the dungeons {area:16919} and {area:153}; their bosses and brackets are not in our data yet."] = "Forever добавляет подземелья: {area:16919} и {area:153}; их боссов и диапазонов пока нет в наших данных.",
 	-- ["Forever's new dungeons"] = "Новые подземелья Forever",
 	-- ["Killing {npc:10184} is a point. In Classic her lair needs an attunement: {item:16309} for the Alliance, {item:16663} for the Horde."] = "Убийство босса ({npc:10184}) дает очко. В Classic для входа в логово нужен допуск: {item:16309} для Альянса, {item:16663} для Орды.",

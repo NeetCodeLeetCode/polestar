@@ -95,7 +95,7 @@ step Trenton Lighthammer
   zone Tanaris
   tip The Troll Temper: Trenton Lighthammer, a short walk from the flight master.
   turnin 3042                           -- Trenton Lighthammer
-# Route from the Polestar route simulator's Horde consensus (Tauren export),
+# Route from the HopHopQuest route simulator's Horde consensus (Tauren export),
 # visits 44-48, levels 45.9-47.6. Checked by lint, not play-tested on
 # Forever yet. Era + known Forever quests only.
 #

@@ -6,7 +6,7 @@
 -- are in, and Guides.Legs asks it for the baked legs, because a leg is the walk into a step from the step before it.
 --
 -- A run is moved only when all of these hold:
---   * the switch "Polestar Plus guide" is on (Core/ForkFlags.lua) when the steps are read in;
+--   * the switch "HopHopQuest Plus guide" is on (Core/ForkFlags.lua) when the steps are read in;
 --   * the guide still has the step count the tool saw, and every step of the run still has the goal types and ids
 --     the tool saw (the guard: a regenerated guide keeps its written order);
 --   * the character's race is one the run was checked for.

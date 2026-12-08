@@ -5,7 +5,7 @@
 -- Ported from Shortest Path Forever by Cillian Berragan (GPL-3.0-or-later,
 -- used with permission): Transport/Model.lua, Timetable.lua, Observer.lua,
 -- Sync.lua and Teleports.lua.
--- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-10-15.
+-- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for HopHopQuest, 2026-10-15.
 --
 -- Every transport runs a fixed loop (TravelData.lua: `travel build` from the
 -- CMaNGOS transport model, the client's TransportAnimation tracks and the
@@ -84,7 +84,7 @@ local routes, services, teleportData, landings = {}, {}, {}, {}
 local routeEnds, stopName = {}, {} -- [route] = service | { { name, area }, ... } (its ends); [route][stop index] = { name, area } | a landing's word
 local routeServices = {}           -- [route] = { [service id] = kind }: who a sighting retimes
 
--- Names to show, in the client's language (Polestar.Names: the AreaTable
+-- Names to show, in the client's language (HopHopQuest.Names: the AreaTable
 -- area a place, tram or lift is named by), else the data's English.
 local LIFT_OF = { north = L["%s, north lift"], south = L["%s, south lift"], east = L["%s, east lift"], west = L["%s, west lift"] }
 
@@ -192,14 +192,14 @@ function Transit.Now()
 end
 
 ---------------------------------------------------------------------------
--- Sightings: PolestarDB.transit[realm][route] = { epoch = server ms at
+-- Sightings: HopHopQuestDB.transit[realm][route] = { epoch = server ms at
 -- phase 0, seen = server s, source = "you"|"player" }; realm "?" while the
 -- client does not give it (Compat.RealmName), when the one realm's
 -- sightings held then move there once (with several, none moves: they age
 -- out in MAX_AGE).
 ---------------------------------------------------------------------------
 
-local realmName, claimed -- claimed: the PolestarDB.transit the move ran on
+local realmName, claimed -- claimed: the HopHopQuestDB.transit the move ran on
 
 -- With the realm unknown: the only realm's sightings move to "?", the newer
 -- per route kept.
@@ -276,7 +276,7 @@ local function changedBy(route, into)
 	return into
 end
 
--- Tests and /polestar tools: forget every sighting on this realm.
+-- Tests and /hophopquest tools: forget every sighting on this realm.
 function Transit.ForgetSightings()
 	local db = ns.DB()
 	if type(db.transit) == "table" then db.transit[realmName or "?"] = nil end
@@ -706,7 +706,7 @@ end
 -- "Q" asks for the sender's own sightings.
 ---------------------------------------------------------------------------
 
-local PREFIX = "PolestarT1"
+local PREFIX = "HopHopQuestT1"
 local MAX_MESSAGE = 240
 local REPLY_EVERY = 30                -- s: at most one reply per channel this often
 local REPLY_DELAY_MIN, REPLY_DELAY_MAX = 2, 12 -- s: a reply waits a random while, and is skipped if others answered

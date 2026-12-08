@@ -1,7 +1,7 @@
 // Diagnostics the player can turn on: the frame-rate overlay (Ctrl+Shift+F,
 // or Settings > About), kept across launches on this PC.
 
-const KEY = 'polestar.frameMeter';
+const KEY = 'hophopquest.frameMeter';
 
 export const diagnostics = $state({ frames: localStorage.getItem(KEY) === '1' });
 

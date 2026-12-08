@@ -1,5 +1,5 @@
--- Lanterns: a pack of moods for Polestar through its Skin API (docs/skins
--- in the Polestar repository). Ten moods, each a pair of colours: the
+-- Lanterns: a pack of moods for HopHopQuest through its Skin API (docs/skins
+-- in the HopHopQuest repository). Ten moods, each a pair of colours: the
 -- first tints every ground a little toward it and is the accent, the
 -- second answers it from the far corner. Every window is rounded and hangs
 -- two soft lights in opposite corners in the mood's pair (the "lanterns");
@@ -11,13 +11,13 @@
 --   * `variants`: one skin in ten colourings, each with its tokens;
 --   * the `accent2` token (the mood's second colour) and `kit.glow`;
 --   * a gradient across the progress line in the `guideProgress` hook;
---   * painters that replace Polestar's square frames with art of the
+--   * painters that replace HopHopQuest's square frames with art of the
 --     skin's own (a rounded nine-slice, pills), and `shadow` for the window.
--- Nothing here touches Polestar's own files.
+-- Nothing here touches HopHopQuest's own files.
 
-local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/Lanterns/ (#3507)
+local ADDON = "HopHopQuest" -- one of HopHopQuest's own skins: HopHopQuest_Skins/Skins/Lanterns/ (#3507)
 
-local Theme = Polestar and Polestar.Theme
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
 
 -- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
@@ -122,11 +122,11 @@ end
 -- Rounded frames: the window and the panels as a nine-slice of the skin's
 -- own rounded corner (Media/corner, corner-rim: a 16-unit radius), filled
 -- with the ground and edged with the window border's colour, in place of
--- Polestar's square ground. Tabs and buttons are pills (Media/cap, cap-rim):
+-- HopHopQuest's square ground. Tabs and buttons are pills (Media/cap, cap-rim):
 -- the selected tab a pool of the mood's light, its glow spilling below it.
 ---------------------------------------------------------------------------
 
-local HOME = "Interface\\AddOns\\Polestar_Skins\\Skins\\Lanterns\\Media\\"
+local HOME = "Interface\\AddOns\\HopHopQuest_Skins\\Skins\\Lanterns\\Media\\"
 local WHITE = Theme.Media("white")
 local R = 12 -- the corner's radius, in units
 
@@ -185,7 +185,7 @@ local function tintAll(set, r, g, b, a)
 	end
 end
 
--- The ground's colour and opacity as Polestar would paint this frame: a
+-- The ground's colour and opacity as HopHopQuest would paint this frame: a
 -- menu or popup over other frames (psMenu) on menuBg, never see-through; a
 -- window (token "bg") in its own colour and at the window opacity, as the
 -- house paints windows; any other panel in its token as it is, so the
@@ -255,7 +255,7 @@ local function pill(frame, kit, key, rim, layer, sub)
 	return set
 end
 
--- A button or a dropdown: Polestar paints it, then its square ground and
+-- A button or a dropdown: HopHopQuest paints it, then its square ground and
 -- border give way to a pill with a rim: the accent for a primary button
 -- (frame.psPrimary), a faint red for a danger one, else the control colour.
 local function pillButton(frame, base, kit)
@@ -309,7 +309,7 @@ local function duotone(t)
 	t:SetGradient("HORIZONTAL", CreateColor(first[1], first[2], first[3], 1), CreateColor(second[1], second[2], second[3], 1))
 end
 
--- The guide window's own tabs (the guideTab hook, where Polestar has it):
+-- The guide window's own tabs (the guideTab hook, where HopHopQuest has it):
 -- the house wash and line give way to the pill and its pool of light.
 local function guideTab(button, parts, active)
 	local kit = Theme.SkinKit
@@ -391,9 +391,9 @@ check("skin lanterns", Theme.RegisterSkin("lanterns", {
 	api = 2,
 	name = "Lanterns",
 	addon = ADDON,
-	author = "Polestar",
+	author = "HopHopQuest",
 	desc = "Ten moods, each a pair of colours: tinted grounds, two soft lights in opposite corners, a two-tone progress line.",
-	base = "polestar",
+	base = "hophopquest",
 	tokens = moodTokens(MOODS[1][3], MOODS[1][4]),
 	variants = variants,
 	defaultVariant = "forge",
@@ -402,7 +402,7 @@ check("skin lanterns", Theme.RegisterSkin("lanterns", {
 	-- The rounded window paints no square ground; its shadow is the skin's.
 	shadow = { size = 26, drop = 6 },
 	arrow = "3d",
-	mapIcons = "polestar",
+	mapIcons = "hophopquest",
 	preset = { ["ui.band"] = false, ["ui.haze"] = false, ["ui.shadow"] = true, ["guideWindow.padding"] = 4 },
 }))
 end)

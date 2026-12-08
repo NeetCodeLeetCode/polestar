@@ -1,22 +1,22 @@
 -- The quest helper heads-up (fork, switch fork.automationClash): one card that tells the player once that another addon
--- also accepts and turns in quests (Core/OtherAutomation.lua: Leatrix Plus, Automate quests) while Polestar's own
+-- also accepts and turns in quests (Core/OtherAutomation.lua: Leatrix Plus, Automate quests) while HopHopQuest's own
 -- auto-accept or auto-turn-in is on. The other addon takes every quest an NPC offers, so the quests the guide skips
 -- get taken too. The card does not decide: it names the clash and offers the three ways out.
 --
 -- The card (the heads-up card of UI/ClassToast.lua, as the Cozy Sleeping Bag offer's):
 --   Open <addon>             opens the other addon's window, where its option is unticked by hand
---   Turn off Polestar's      turns Polestar's auto-accept and auto-turn-in off (the other addon keeps working)
+--   Turn off HopHopQuest's      turns HopHopQuest's auto-accept and auto-turn-in off (the other addon keeps working)
 --   Keep both, stop asking   the card never comes back for that addon
 --   Close                    the same: it shows once for each addon
 --
--- Polestar never changes another addon's settings (its state is out of reach, and a saved value is overwritten at
+-- HopHopQuest never changes another addon's settings (its state is out of reach, and a saved value is overwritten at
 -- logout). It shows once for each addon, after the login, and waits for the cards' one rule (Busy.CardWaits).
 -- Per account: ns.DB().automationClash = { [id] = "seen" | "opened" | "off" | "keep" }.
 --
 --   UI.AutomationClash.On() -> bool
 --   UI.AutomationClash.Due() -> entry | nil   the first clash not answered yet
 --   UI.AutomationClash.Check() -> bool        show the card when one is due and the card is free
---   /polestar automation                      show the card again
+--   /hophopquest automation                      show the card again
 
 local ADDON, ns = ...
 local UI, Theme = ns.UI, ns.Theme
@@ -55,19 +55,19 @@ function AC.Model(entry)
 	local m = { kind = AC.KIND, icon = Theme.Media("icon-accept"), iconColor = "accent", titleColor = "text" }
 	m.head = L["TWO QUEST HELPERS"]
 	m.title = format(L["%s also takes quests for you"], entry.name)
-	m.giver = format(L["Its Automate quests option accepts every quest an NPC offers. Polestar accepts only the quests of your guide."], entry.name)
+	m.giver = format(L["Its Automate quests option accepts every quest an NPC offers. HopHopQuest accepts only the quests of your guide."], entry.name)
 	m.route = L["With both on, the quests your guide skips get taken as well. Keep the one you prefer."]
 	if entry.open then
 		m.act = { label = format(L["Open %s"], entry.name), run = function()
 			answer(entry, "opened")
 			if not ns.OtherAutomation.Open(entry) then ns.Print(format(L["%s did not open. Open it yourself and untick Automate quests."], entry.name)) end
-		end, tip = format(L["Opens the window of %s. Untick Automate quests there, and Polestar takes the quests alone."], entry.name) }
+		end, tip = format(L["Opens the window of %s. Untick Automate quests there, and HopHopQuest takes the quests alone."], entry.name) }
 	end
-	m.more = { label = L["Turn off Polestar's"], run = function()
+	m.more = { label = L["Turn off HopHopQuest's"], run = function()
 		answer(entry, "off")
 		ns.Set("behavior.autoAccept", false)
 		ns.Set("behavior.autoTurnin", false)
-	end, tip = format(L["Turns off auto-accept and auto-turn-in in Polestar. %s keeps taking quests."], entry.name) }
+	end, tip = format(L["Turns off auto-accept and auto-turn-in in HopHopQuest. %s keeps taking quests."], entry.name) }
 	m.off = { label = L["Keep both, stop asking"], run = function() answer(entry, "keep") end,
 		tip = format(L["The card stays away for %s."], entry.name) }
 	m.later = { label = L["Close"], run = function() end }

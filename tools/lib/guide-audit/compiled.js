@@ -1,5 +1,5 @@
 'use strict';
-// The compiled guides as the player's addon holds them (addon/Polestar_Guides*/Guides.lua, what `forge guide compile`
+// The compiled guides as the player's addon holds them (addon/HopHopQuest_Guides*/Guides.lua, what `forge guide compile`
 // writes): every step with the quest, giver, place and level the build resolved. The audit reads these, not the
 // .guide files, because they are what a player plays, and the build's data is what drifts from forever-db.
 
@@ -8,12 +8,12 @@ const path = require('node:path');
 const { ROOT } = require('../paths');
 const { luaToJson } = require('../lua');
 
-const PACKS = ['Polestar_Guides', 'Polestar_Guides_Alliance', 'Polestar_Guides_Horde'];
+const PACKS = ['HopHopQuest_Guides', 'HopHopQuest_Guides_Alliance', 'HopHopQuest_Guides_Horde'];
 
 // Collects the guides a Guides.lua registers; a guide's steps are a table or a string (`stepsSrc`) to run.
-// Any other Polestar call a pack makes (RetireGuides, ...) is ignored.
+// Any other HopHopQuest call a pack makes (RetireGuides, ...) is ignored.
 const PRELUDE = `AUDIT_GUIDES = {}
-Polestar = setmetatable({ RegisterGuide = function(g) AUDIT_GUIDES[#AUDIT_GUIDES + 1] = g end }, { __index = function() return function() end end })`;
+HopHopQuest = setmetatable({ RegisterGuide = function(g) AUDIT_GUIDES[#AUDIT_GUIDES + 1] = g end }, { __index = function() return function() end end })`;
 const EXPR = `
 local out = {}
 for _, g in ipairs(AUDIT_GUIDES) do

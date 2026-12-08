@@ -8,21 +8,21 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-const ATLAS = { name: 'Polestar_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] };
+const ATLAS = { name: 'HopHopQuest_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] };
 
 const SETUP = `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({ id = "test/quiet", pack = "test", title = "Quiet", minLevel = 1, maxLevel = 20,
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({ id = "test/quiet", pack = "test", title = "Quiet", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "goto", map = 1429, x = 0.40, y = 0.30, text = "Go to the hill" } } },
 		{ goals = { { t = "goto", map = 1429, x = 0.45, y = 0.30, text = "Go to the mill" } } } } })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local GF, E, T, UI = Polestar.UI.GuideFrame, Polestar.Engine, Polestar.Theme, Polestar.UI
+HopHopQuest.Set("ui.shown", true)
+local GF, E, T, UI = HopHopQuest.UI.GuideFrame, HopHopQuest.Engine, HopHopQuest.Theme, HopHopQuest.UI
 local BEHIND = {
 	{ quest = 100, title = "Wolves Across the Border", zone = "Elwynn Forest", yards = 410, worth = 2.1, tripSecs = 180, step = 1, goal = 1 },
 	{ quest = 101, title = "Bounty on Garrick Padfoot", zone = "Westfall", yards = 900, worth = 0.6, tripSecs = 420, step = 1, goal = 1 },
@@ -31,7 +31,7 @@ local BEHIND = {
 E.GetAlong = function() return {} end
 E.GetBehind = function() return BEHIND end
 local CARRIED = {}
-Polestar.RoutePlan.Carried = function() return CARRIED end
+HopHopQuest.RoutePlan.Carried = function() return CARRIED end
 local function draw() GF.Layout(); if GF.Render then GF.Render() end; GF.Layout(); stub.advance(1); GF.Layout() end
 local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 local function along() return GF.parts and GF.parts.along or T.GuideParts().along end
@@ -44,7 +44,7 @@ local function view()
 	return { shown = a:IsShown(), label = plain(a.Label:GetText()), rows = out }
 end`;
 
-const run = (script, addons = ['Polestar']) => runAddon({ stubs: ['stub_world.lua'], addons, script: `${SETUP}\n${script}` }).emitted[0];
+const run = (script, addons = ['HopHopQuest']) => runAddon({ stubs: ['stub_world.lua'], addons, script: `${SETUP}\n${script}` }).emitted[0];
 
 test('rows not worth the trip fold into one line, a row with no verdict stays, and a click lists and folds them', () => {
 	const out = run(`
@@ -105,7 +105,7 @@ UI.StillHush.Close(); draw()
 steps.closedAgain = view().shown
 -- A quest that was not worth it becomes worth it.
 BEHIND = { keep[1], { quest = 101, title = "Bounty on Garrick Padfoot", zone = "Westfall", yards = 900, worth = 2.4, tripSecs = 420, step = 1, goal = 1 }, BEHIND[3] }; draw()
-emit({ steps, fresh, later, up(), view().shown })`, ['Polestar', ATLAS]);
+emit({ steps, fresh, later, up(), view().shown })`, ['HopHopQuest', ATLAS]);
 	const [steps, fresh, later, worth, worthShown] = out;
 	assert.deepEqual(steps, { closed: false, nextStep: false, goneQuest: false, fell: false, closedAgain: false });
 	assert.equal(fresh, 'STILL TO DO  ·  NEW QUEST LEFT BEHIND');
@@ -123,7 +123,7 @@ UI.StillHush.Close(); draw()
 local hushed = view()
 T.SetLayout(false); draw()
 UI.StillHush.Close(); draw()
-emit({ hushed, view().shown })`, ['Polestar', ATLAS]);
+emit({ hushed, view().shown })`, ['HopHopQuest', ATLAS]);
 	const [hushed, standardShown] = out;
 	assert.equal(hushed.shown, true, 'the along rows stay');
 	assert.equal(hushed.label.toLowerCase(), 'along the way');
@@ -141,6 +141,6 @@ card.Close:Click(); draw()
 local closed = along():IsShown() and view().shown
 E.Goto(2); stub.advance(0.6); draw()
 local next = along():IsShown() and view().shown
-emit({ before, closed, next, E.GetStepIndex() })`, ['Polestar', ATLAS]);
+emit({ before, closed, next, E.GetStepIndex() })`, ['HopHopQuest', ATLAS]);
 	assert.deepEqual(out, [true, false, false, 2], 'the guide moved to step 2');
 });

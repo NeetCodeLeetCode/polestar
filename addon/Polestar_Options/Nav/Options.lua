@@ -9,11 +9,11 @@
 -- One setting has one home row; another page shows a reference to it
 -- (UI.Options.Ref).
 
-local ns = Polestar
+local ns = HopHopQuest
 local Nav = ns.Nav
 local L = ns.L
 
--- Polestar's own Nav (Nav/Nav.lua's Nav.HandoffOption): a stand-in Nav table
+-- HopHopQuest's own Nav (Nav/Nav.lua's Nav.HandoffOption): a stand-in Nav table
 -- has no rows to offer.
 if not (Nav and Nav.HandoffOption and ns.RegisterOptions) then return end
 
@@ -47,7 +47,7 @@ if Nav.journey then
 		page = L["Integrations"], section = "TomTom",
 		controls = {
 			H({ kind = "toggle", key = "nav.answerTomTom", label = L["Let other addons set waypoints"],
-				help = L["Without TomTom installed, waypoints other addons set through TomTom, and /way, point Polestar's arrow. Addons that expect TomTom's own settings may not work with it on."] }),
+				help = L["Without TomTom installed, waypoints other addons set through TomTom, and /way, point HopHopQuest's arrow. Addons that expect TomTom's own settings may not work with it on."] }),
 			{ kind = "toggle", key = "nav.followTomTom", label = L["Follow TomTom's arrow"],
 				help = L["With TomTom installed, the arrow goes wherever TomTom's arrow points, routed like any goal."],
 				disabled = function() return TomTom == nil or TomTom == Nav.tomtomShim end },
@@ -61,7 +61,7 @@ register({
 	controls = {
 		H({ kind = "toggle", key = "nav.tomtom", label = L["Mirror to TomTom"], help = L["Adds the target as a TomTom waypoint when TomTom is loaded."], search = "waypoints, tomtom",
 			children = {
-				H({ kind = "toggle", key = "nav.useTomTomArrow", label = L["Use TomTom's arrow"], help = L["Hides Polestar's arrow in favour of TomTom's, except on the way to another continent, where TomTom's arrow cannot point."] }),
+				H({ kind = "toggle", key = "nav.useTomTomArrow", label = L["Use TomTom's arrow"], help = L["Hides HopHopQuest's arrow in favour of TomTom's, except on the way to another continent, where TomTom's arrow cannot point."] }),
 			} }),
 	},
 })
@@ -73,7 +73,7 @@ if Nav.nearby then
 		return {
 			{ kind = "toggle", key = "nav.nearbyMenu", label = L["Nearby services in map menus"],
 				search = "nearest vendor, repair, trainer, mailbox, bank, inn, find npc, tracking",
-				help = L["The world map's and minimap's tracking menus find the nearest trainer, vendor, inn, bank and more (/polestar near)."] },
+				help = L["The world map's and minimap's tracking menus find the nearest trainer, vendor, inn, bank and more (/hophopquest near)."] },
 			{ kind = "toggle", key = "nav.nearbyButton", label = L["Nearby services button"],
 				search = "nearest vendor, repair, trainer, inn, flight master, find npc",
 				help = L["A button in the guide window's header, left of the menu, finds the nearest vendor, repair, inn, flight master or trainer and points the arrow there."] },
@@ -107,7 +107,7 @@ if Nav.handoff then
 		page = L["Integrations"], section = "Shortest Path Forever",
 		controls = {
 			{ kind = "toggle", key = "nav.spfHandoff", label = L["Hand guiding to Shortest Path Forever"],
-				help = L["Shortest Path Forever's arrow, route and journey take you to each goal. Polestar's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: Polestar guides, and steps aside only while a journey you started in Shortest Path Forever runs."],
+				help = L["Shortest Path Forever's arrow, route and journey take you to each goal. HopHopQuest's arrow, route lines, journey steps, travel button, transport alerts, map clicks and /way step aside; the guide window and map pins stay. Off: HopHopQuest guides, and steps aside only while a journey you started in Shortest Path Forever runs."],
 				needs = Nav.handoff.Available },
 		},
 	})

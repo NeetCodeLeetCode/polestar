@@ -126,7 +126,7 @@ end
 
 -- What the last look stood on: the player's place, the Engine's evaluation
 -- (the other tabs' steps and their places change only with one: KindAccess's
--- count of them), the setting, Polestar hidden or not, and the card put
+-- count of them), the setting, HopHopQuest hidden or not, and the card put
 -- away. The tick looks again only once one of them changed, or the card does
 -- not show what the look found yet (no window to put it on): a player
 -- standing still finds what the last look found.

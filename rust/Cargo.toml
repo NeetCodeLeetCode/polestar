@@ -17,7 +17,7 @@ default-members = [
 	"crates/forge-sim",
 	"crates/forge-world",
 	"crates/forge-writer",
-	"crates/polestar-recording",
+	"crates/hophopquest-recording",
 ]
 resolver = "2"
 

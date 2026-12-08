@@ -155,7 +155,7 @@ pub fn check_location(data: &Data, verb: &str, location: &V) -> V {
 	}
 	let (why, kind) = what(verb);
 	let near = closest(location, &places.get("names").items());
-	let look_up = format!("`polestar find --kind {kind}` lists every {}", if kind == "inn" { "inn" } else { "flight point" });
+	let look_up = format!("`hophopquest find --kind {kind}` lists every {}", if kind == "inn" { "inn" } else { "flight point" });
 	let hint = if near.is_empty() { look_up } else { format!("did you mean {}? ({look_up})", near.iter().map(|n| format!("\"{n}\"")).collect::<Vec<_>>().join(" or ")) };
 	obj! { "message" => format!("{verb} \"{location}\": {why}; the game never reports that name, so the goal never checks off by itself"), "hint" => hint }.into()
 }

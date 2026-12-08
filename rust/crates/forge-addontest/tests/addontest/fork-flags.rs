@@ -1,4 +1,4 @@
-//! The fork's switches (addon/Polestar/Core/ForkFlags.lua, the "My features" page). A feature with a setting of its
+//! The fork's switches (addon/HopHopQuest/Core/ForkFlags.lua, the "My features" page). A feature with a setting of its
 //! own is off when that setting is off. A feature that always ran has a setting fork.<id>, on by default: off, the
 //! game acts as upstream acts. One test for the registry and the two buttons, then one per hook with its switch off.
 //! Real Core manifest, stub world.
@@ -21,7 +21,7 @@ const DONE: &str = "stub.world.complete({ 101 })\n";
 // 1 accept 101 (done) · 2 a trip · 3 accept 102 (never taken) · 4 hand-ins · 5 and 6 trips on. With 101 handed in,
 // placement starts at step 5: it passes the trip and the quest 102, listed as skipped earlier.
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({ id = "test/low", pack = "test", title = "Low", faction = "Alliance", minLevel = 1, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/low", pack = "test", title = "Low", faction = "Alliance", minLevel = 1, maxLevel = 30, steps = {
 	{ goals = { { t = "accept", quest = 101, title = "Grey done", qlvl = 5 } } },
 	{ goals = { { t = "goto", map = 1429, x = 10, y = 10, label = "Farm" } } },
 	{ goals = { { t = "accept", quest = 102, title = "Grey not done", qlvl = 6 } } },
@@ -32,8 +32,8 @@ Polestar.RegisterGuide({ id = "test/low", pack = "test", title = "Low", faction 
 "#;
 
 const SETUP: &str = r#"
-E = Polestar.Engine
-Fork = Polestar.Fork
+E = HopHopQuest.Engine
+Fork = HopHopQuest.Fork
 function flush() stub.advance(0.25) end
 function snapshot()
 	local listed = #E.SkippedEarlier()
@@ -49,12 +49,12 @@ fn run(fork: &str, script: &str) -> Value {
 }
 
 fn run_in(extra: &str, fork: &str, script: &str) -> Value {
-	let saved = format!("PolestarDB = {{ schema = 1, settings = {{ behavior = {{ skipGrey = false, autoSelectGuide = false }}, fork = {{ {fork} }} }} }}; PolestarCharDB = nil");
+	let saved = format!("HopHopQuestDB = {{ schema = 1, settings = {{ behavior = {{ skipGrey = false, autoSelectGuide = false }}, fork = {{ {fork} }} }} }}; HopHopQuestCharDB = nil");
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{extra}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), saved)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), saved)],
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDES}\n{SETUP}{script}"),
 		..Default::default()
 	})
@@ -95,16 +95,16 @@ fn all_off_puts_every_feature_to_the_upstream_value_and_defaults_puts_them_back(
 	let out = run(
 		"",
 		r#"
-		Polestar.Set("behavior.stepReorder", true)
-		Polestar.Set("behavior.rareDrops", "hide")
-		Polestar.Set("qol.hideButtonsWithGuide", false)  -- a setting QoL registers: the test loads Core only
+		HopHopQuest.Set("behavior.stepReorder", true)
+		HopHopQuest.Set("behavior.rareDrops", "hide")
+		HopHopQuest.Set("qol.hideButtonsWithGuide", false)  -- a setting QoL registers: the test loads Core only
 		local before = { Fork.On("stepReorder"), Fork.On("rareDrops"), Fork.On("hideButtonsWithGuide") }
 		Fork.AllOff()
 		local on = {}
 		for _, s in ipairs(Fork.List()) do if Fork.On(s.id) then on[#on + 1] = s.id end end
-		local mid = { rare = Polestar.Get("behavior.rareDrops"), hide = Polestar.Get("qol.hideButtonsWithGuide"), picks = Polestar.Get("fork.routePicks") }
+		local mid = { rare = HopHopQuest.Get("behavior.rareDrops"), hide = HopHopQuest.Get("qol.hideButtonsWithGuide"), picks = HopHopQuest.Get("fork.routePicks") }
 		Fork.Defaults()
-		emit({ before = before, on = #on, mid = mid, rare = Polestar.Get("behavior.rareDrops"), picks = Polestar.Get("fork.routePicks") })"#,
+		emit({ before = before, on = #on, mid = mid, rare = HopHopQuest.Get("behavior.rareDrops"), picks = HopHopQuest.Get("fork.routePicks") })"#,
 	);
 	assert_eq!(out["before"], json!([true, true, true]), "{out}");
 	assert_eq!(out["on"], 0, "{out}");
@@ -145,7 +145,7 @@ fn with_place_again_while_you_play_off_a_new_zone_leaves_the_guide_where_it_was(
 
 // Reset everything (#4111): from the reset test's played-to-step-8 guide.
 const RESET_GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/reset", pack = "test", title = "Reset", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "McBride", goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, map = 1429, x = 48.9, y = 41.6 } } },
@@ -162,9 +162,9 @@ Polestar.RegisterGuide({
 
 #[test]
 fn with_reset_everything_off_the_call_with_true_is_reset_from_here() {
-	let saved = |fork: &str| format!(r#"PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; PolestarCharDB = {{ schema = 1, guide = "test/reset" }}"#);
+	let saved = |fork: &str| format!(r#"HopHopQuestDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; HopHopQuestCharDB = {{ schema = 1, guide = "test/reset" }}"#);
 	let script = r#"
-		E = Polestar.Engine
+		E = HopHopQuest.Engine
 		function flush() stub.advance(0.25) end
 		stub.login()
 		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
@@ -182,8 +182,8 @@ fn with_reset_everything_off_the_call_with_true_is_reset_from_here() {
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: WORLD.into(),
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-			saved: vec![("Polestar".into(), saved(fork))],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+			saved: vec![("HopHopQuest".into(), saved(fork))],
 			script: [TEST_PACK, TEST_SOURCE, RESET_GUIDE, script].join("\n"),
 			..Default::default()
 		})
@@ -195,9 +195,9 @@ fn with_reset_everything_off_the_call_with_true_is_reset_from_here() {
 
 #[test]
 fn with_reset_everything_off_the_reset_command_is_reset_from_here() {
-	let saved = |fork: &str| format!(r#"PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; PolestarCharDB = {{ schema = 1, guide = "test/reset" }}"#);
+	let saved = |fork: &str| format!(r#"HopHopQuestDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; HopHopQuestCharDB = {{ schema = 1, guide = "test/reset" }}"#);
 	let script = r#"
-		E = Polestar.Engine
+		E = HopHopQuest.Engine
 		function flush() stub.advance(0.25) end
 		stub.login()
 		stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
@@ -210,15 +210,15 @@ fn with_reset_everything_off_the_reset_command_is_reset_from_here() {
 		E.Skip(); flush()
 		E.ToggleGoal(7, 1); flush()
 		local said
-		Polestar.Print = function(msg) said = msg end
-		SlashCmdList.POLESTAR("reset"); flush(); stub.advance(11)
+		HopHopQuest.Print = function(msg) said = msg end
+		SlashCmdList.HOPHOPQUEST("reset"); flush(); stub.advance(11)
 		emit({ step = E.GetLiveStep(), said = said })"#;
 	let go = |fork: &str| -> Value {
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: WORLD.into(),
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-			saved: vec![("Polestar".into(), saved(fork))],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+			saved: vec![("HopHopQuest".into(), saved(fork))],
 			script: [TEST_PACK, TEST_SOURCE, RESET_GUIDE, script].join("\n"),
 			..Default::default()
 		})
@@ -236,7 +236,7 @@ fn with_reset_everything_off_the_reset_command_is_reset_from_here() {
 #[test]
 fn with_the_deathskip_cap_off_a_die_step_stays_open_above_level_10() {
 	let guide = r#"
-Polestar.RegisterGuide({ id = "test/die", pack = "test", title = "Die", minLevel = 1, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/die", pack = "test", title = "Die", minLevel = 1, maxLevel = 30, steps = {
 	{ title = "Deathskip", goals = { { t = "die", location = "Sen'jin Village", map = 1429, x = 57.2, y = 73.3, f = "e" } } },
 	{ title = "Next", goals = { { t = "goto", map = 1429, x = 20, y = 20, label = "Town" } } },
 } })
@@ -245,12 +245,12 @@ Polestar.RegisterGuide({ id = "test/die", pack = "test", title = "Die", minLevel
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: WORLD.into(),
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 			saved: vec![(
-				"Polestar".into(),
-				format!(r#"PolestarDB = {{ schema = 1, settings = {{ behavior = {{ deathskips = true }}, fork = {{ {fork} }} }} }}; PolestarCharDB = {{ schema = 1, guide = "test/die" }}"#),
+				"HopHopQuest".into(),
+				format!(r#"HopHopQuestDB = {{ schema = 1, settings = {{ behavior = {{ deathskips = true }}, fork = {{ {fork} }} }} }}; HopHopQuestCharDB = {{ schema = 1, guide = "test/die" }}"#),
 			)],
-			script: [TEST_PACK, TEST_SOURCE, guide, "E = Polestar.Engine", "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(1.1)"#, "emit(E.GetStepIndex())"].join("\n"),
+			script: [TEST_PACK, TEST_SOURCE, guide, "E = HopHopQuest.Engine", "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(1.1)"#, "emit(E.GetStepIndex())"].join("\n"),
 			..Default::default()
 		})
 		.remove(0)

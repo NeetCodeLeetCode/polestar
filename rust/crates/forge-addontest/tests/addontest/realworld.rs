@@ -113,7 +113,7 @@ pub(crate) fn run(c: &Char, script: &str) -> Vec<Value> {
 pub(crate) fn run_with(c: &Char, stubs: &[&'static str], script: &str) -> Vec<Value> {
 	let codex = codex();
 	let dir = forge_addontest::run::addons_dir();
-	let guides = if c.faction == "Horde" { "Polestar_Guides_Horde" } else { "Polestar_Guides_Alliance" };
+	let guides = if c.faction == "Horde" { "HopHopQuest_Guides_Horde" } else { "HopHopQuest_Guides_Alliance" };
 	let pack = PACK.with(|p| p.stub_lua.clone());
 	let before = format!(
 		"{pack}\nlocal w = stub.world\n{maps}\nw.level, w.race, w.raceName, w.faction = {level}, \"{race}\", \"{race}\", \"{faction}\"\nw.class, w.className = \"{class}\", \"{class}\"\nw.moveTo({m}, {x}, {y})",
@@ -129,9 +129,9 @@ pub(crate) fn run_with(c: &Char, stubs: &[&'static str], script: &str) -> Vec<Va
 	emitted(&RunAddon {
 		stubs: stubs.to_vec(),
 		before,
-		addons: vec![Addon::name("Polestar"), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(guides, dir.join(guides))],
+		addons: vec![Addon::name("HopHopQuest"), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir(guides, dir.join(guides))],
 		login: true,
-		script: format!("Polestar.Codex.Load(); stub.advance(1)\n{script}"),
+		script: format!("HopHopQuest.Codex.Load(); stub.advance(1)\n{script}"),
 		..Default::default()
 	})
 }
@@ -140,7 +140,7 @@ pub(crate) fn run_with(c: &Char, stubs: &[&'static str], script: &str) -> Vec<Va
 /// plan the player is on, the open guide's zone), for a softcore and a Hardcore character. Each place holds its
 /// quests with their level and giver.
 const PLACES: &str = r#"
-local Places, NS, NSC = Polestar.NextStop.Places, Polestar.NextStop, Polestar.UI.NextStopCard
+local Places, NS, NSC = HopHopQuest.NextStop.Places, HopHopQuest.NextStop, HopHopQuest.UI.NextStopCard
 Places.Reset()
 Places.Scan()
 for _ = 1, 400 do
@@ -160,7 +160,7 @@ for _, p in ipairs(places) do
 	out[#out + 1] = { id = tostring(p.id), map = p.map or 0, kind = p.kind, quests = qs, stops = p.stops and stops or false }
 end
 local function rank(hardcore)
-	local r = NS.Rank({ level = Polestar.Lookup.PlayerInfo().level, hardcore = hardcore, group = 1, dungeons = "skip", here = here,
+	local r = NS.Rank({ level = HopHopQuest.Lookup.PlayerInfo().level, hardcore = hardcore, group = 1, dungeons = "skip", here = here,
 		guideMap = NSC.GuideZone(), plan = Places.Plan() }, places)
 	local ranked = {}
 	for _, e in ipairs(r.ranked) do ranked[#ranked + 1] = { id = tostring(e.place.id), rate = e.rate, reason = e.reason } end
@@ -322,16 +322,16 @@ fn next_stop_counts_and_picks_only_what_the_character_can_take_on_real_data() {
 /// givers, the rate and the rate of staying. In EXTRA, which the scene's metrics carry back as `extra`.
 const PICKS: &str = r#"
 EXTRA = { picks = {}, why = {} }
-local NSC = Polestar.UI.NextStopCard
-local Log = Polestar.NextStopLog
+local NSC = HopHopQuest.UI.NextStopCard
+local Log = HopHopQuest.NextStopLog
 local look = Log.Look
 Log.Look = function(why, ctx, shown)
 	local k = (tostring(why):gsub("%d+", "N"))
 	EXTRA.why[k] = (EXTRA.why[k] or 0) + 1
 	-- A look that stopped at "the guide has work here" while the open guide is outgrown (Engine.Outgrown).
-	local E = Polestar.Engine
+	local E = HopHopQuest.Engine
 	local g = E.GetGuide()
-	if tostring(why):find("the guide has work here", 1, true) and g and E.Outgrown(g, Polestar.Compat.GetPlayerInfo()) then
+	if tostring(why):find("the guide has work here", 1, true) and g and E.Outgrown(g, HopHopQuest.Compat.GetPlayerInfo()) then
 		EXTRA.quietOutgrown = (EXTRA.quietOutgrown or 0) + 1
 		EXTRA.outgrownGuide = g.id
 	end
@@ -356,10 +356,10 @@ const FLOW: &str = r#"
 local S, frames = { closed = {}, skipped = {} }, {}
 local step, broke = SCN.checker(S)
 ARROW = ARROW or {}
-local FR = Polestar.MapFrames.era
+local FR = HopHopQuest.MapFrames.era
 -- What the arrow player's work changed since the last tick, as SCN.play records it (S.closed): a quest accepted,
 -- advanced, made ready or handed in, at its id; any progress or goal checked off, at "work".
-local C, E = Polestar.Compat, Polestar.Engine
+local C, E = HopHopQuest.Compat, HopHopQuest.Engine
 local lastSig, lastGoals = {}, nil
 local function worked(now)
 	local sig = {}
@@ -393,7 +393,7 @@ ARROW.onTick = function(now, bucket)
 	S.wander = bucket and bucket:find("^event%.") and true or nil
 	-- The player takes advice, as one who turned Autopilot on does: the Next stop card's Go a few seconds after it shows
 	-- (a Hardcore character gets the card in place of the trip by itself).
-	local CT = Polestar.UI.ClassToast
+	local CT = HopHopQuest.UI.ClassToast
 	local cur = CT.current
 	if cur and cur.kind == "nextstop" and cur.act then
 		S.cardAt = S.cardAt or now
@@ -407,7 +407,7 @@ ARROW.onTick = function(now, bucket)
 	end
 	-- The same player takes the banner's Jump to the guide for the level (an outlevelled guide), a few seconds after it
 	-- shows; a Jump that first asks about the quests left behind takes a second press.
-	local GF = Polestar.UI.GuideFrame
+	local GF = HopHopQuest.UI.GuideFrame
 	if GF.BannerNotice() == "outlevel" then
 		S.outlevelAt = S.outlevelAt or now
 		if now - S.outlevelAt >= 3 then
@@ -436,7 +436,7 @@ end
 /// same quests with that level and reward, from the open guide or any listed guide, so Next stop weighs the work the
 /// player is paid for (the Durotar guide's Tirisfal Glades, and the Silverpine Forest guide).
 const SLICE_EDGE: &str = r#"
-local Cx, E, G = Polestar.Codex, Polestar.Engine, Polestar.Guides
+local Cx, E, G = HopHopQuest.Codex, HopHopQuest.Engine, HopHopQuest.Guides
 local quest, levels = Cx.Quest, setmetatable({}, { __mode = "k" })
 local function levelIn(g, id)
 	local map = levels[g]

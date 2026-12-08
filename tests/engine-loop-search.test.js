@@ -23,19 +23,19 @@ const SPOTS = 'map = 1429, x = 30, y = 50, spread = true, spots = { { x = 30, y 
 // test/patrol: the accept of an NPC who walks the three points. test/veins: a Mining round over
 // them. test/post: the same accept at one place, no loop.
 const GUIDES = `
-Polestar.RegisterGuide({ id = "test/patrol", pack = "test", title = "patrol", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/patrol", pack = "test", title = "patrol", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
 	{ title = "Willem on his rounds", goals = { { t = "accept", quest = 783, title = "A Threat Within", npc = 823, npcName = "Deputy Willem", ${SPOTS} } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/veins", pack = "test", title = "veins", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/veins", pack = "test", title = "veins", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
 	{ title = "Copper", goals = { { t = "skill", skill = "Mining", skillLine = 186, level = 50, ${SPOTS} } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/post", pack = "test", title = "post", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/post", pack = "test", title = "post", faction = "Alliance", minLevel = 1, maxLevel = 20, zone = 1429, steps = {
 	{ title = "Willem at his post", goals = { { t = "accept", quest = 783, title = "A Threat Within", npc = 823, npcName = "Deputy Willem", map = 1429, x = 30, y = 50 } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/rifts", pack = "test", title = "Rifts", faction = "Alliance", minLevel = 1, maxLevel = 60, zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/rifts", pack = "test", title = "Rifts", faction = "Alliance", minLevel = 1, maxLevel = 60, zone = 1429, steps = {
 	{ goals = {
 		{ t = "use", item = 12627, itemName = "Temporal Displacer", quest = 4971, oi = 1, ${SPOTS} },
 		{ t = "kill", npc = 10717, target = "Temporal Parasite", quest = 4971, oi = 1, ${SPOTS} },
@@ -48,18 +48,18 @@ function run(guide, script, setup = '') {
 	const { emitted } = runAddon({
 		stubs: ['stub_world.lua'],
 		before: WORLD,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
 ${GUIDES}
-E = Polestar.Engine
+E = HopHopQuest.Engine
 local w = stub.world
 function at(x) w.moveTo(1429, x, 50) end
 function wait(s) for _ = 1, s * 2 do stub.advance(0.5) end end
 function arrow() local wp = E.GetWaypoint(); return wp and wp.x end
 ${setup}
 stub.login()
-Polestar.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoAccept", false)
 E.SetGuide("${guide}")
 stub.advance(0.6)
 ${script}`,

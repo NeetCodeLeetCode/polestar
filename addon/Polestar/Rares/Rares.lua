@@ -1,10 +1,10 @@
--- Polestar.Rares: rare NPCs and treasures. Contract: docs/ARCHITECTURE.md,
+-- HopHopQuest.Rares: rare NPCs and treasures. Contract: docs/ARCHITECTURE.md,
 -- "Rares".
 --
 -- This file holds the module's settings, the "last seen" history, and the
 -- decision every sighting goes through; Detect.lua feeds it sightings from
 -- the client, Toast.lua shows the alert, Pins.lua the map pins, View.lua the
--- hub section. The Codex (Polestar_Codex) is only read once something else
+-- hub section. The Codex (HopHopQuest_Codex) is only read once something else
 -- loaded it or a feature that needs it is used (Codex.Load never runs in
 -- combat).
 --
@@ -25,7 +25,7 @@
 --   Rares.Nearest(spawns, point) -> spawn, yards      nearest spawn on the player's continent
 --   Rares.Show(kind, id)                              open the hub section at it (SHOW_RARES)
 --   Rares.Nearby() -> { name, ... }                   rares in range now, newest sighting first (reused list)
---   Rares.FOUNDER                                     the founder's character name ("Fitz Polestar")
+--   Rares.FOUNDER                                     the founder's character name ("Fitz HopHopQuest")
 --   Rares.IsFounder(name) -> bool                     that name, exactly (a "-Realm" suffix allowed)
 --   Rares.DecideFounder(ctx) -> action, reason        pure; "alert" | "skip"
 --     ctx = { get, now (GetTime), inCombat, inInstance, self, alerted (GetTime of this session's alert), present,
@@ -76,13 +76,13 @@ ns.RegisterDefaults("rares", {
 	hideGrey = false,
 })
 
--- Polestar's founder, Fitz, plays this character on Forever's EU PvP realms
+-- HopHopQuest's founder, Fitz, plays this character on Forever's EU PvP realms
 -- (his client's GetRealmName read "CAMWOW EU5 Realm 8 PvP" until 1.60.1; the
 -- match never used the realm). Forever's
 -- names carry a surname, so this is the full name as Compat.UnitFullName
 -- gives it. When he comes into sight, one alert says so and the rare button
 -- offers to target him and wave (QoL/Buttons.lua, Buttons.FounderMacro).
-Rares.FOUNDER = "Fitz Polestar"
+Rares.FOUNDER = "Fitz HopHopQuest"
 
 local HISTORY_MAX = 400
 local CLASS_RARE = { rare = true, rareelite = true }
@@ -169,7 +169,7 @@ function Rares.Decide(s, ctx)
 end
 
 ---------------------------------------------------------------------------
--- History (account-wide, per realm: PolestarDB.rares.history[realm]; "?"
+-- History (account-wide, per realm: HopHopQuestDB.rares.history[realm]; "?"
 -- while the client does not give the realm, Compat.RealmName)
 ---------------------------------------------------------------------------
 
@@ -190,7 +190,7 @@ end
 -- "?" once (with several, none moves; Rares.UnclaimedRealms says how many).
 -- A rare in both keeps the newer entry, with both counts and the earliest
 -- `first`; the oldest go past HISTORY_MAX.
-local claimed -- the PolestarDB.rares.history the move ran on
+local claimed -- the HopHopQuestDB.rares.history the move ran on
 local function claim(all)
 	if claimed == all then return end
 	claimed = all
@@ -435,7 +435,7 @@ end
 Rares.Context = context
 
 -- One of Rares.SOUNDS by its value, through the Master channel (the
--- settings' sound list plays its choices with it). Silent while Polestar is
+-- settings' sound list plays its choices with it). Silent while HopHopQuest is
 -- hidden (ns.PlaySound).
 function Rares.PlaySoundOf(value)
 	for _, s in ipairs(Rares.SOUNDS) do
@@ -615,7 +615,7 @@ end
 ---------------------------------------------------------------------------
 
 -- At most one alert a day per account (FOUNDER_EVERY, in time() seconds,
--- kept in PolestarDB.rares.founderAt so a /reload or relog doesn't reset
+-- kept in HopHopQuestDB.rares.founderAt so a /reload or relog doesn't reset
 -- it), and none again while he stays in range; never in an instance
 -- (battlegrounds and arenas too), never in combat, never on his own client.
 local FOUNDER_EVERY = 24 * 60 * 60

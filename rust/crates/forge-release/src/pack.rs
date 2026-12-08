@@ -1,15 +1,15 @@
-//! The release archives' contents: our release's Polestar-<version>.zip and Polestar_Recorder-<version>.zip
-//! (addon folders at the top level, the GPL and the players' README.txt in Polestar/), and another
+//! The release archives' contents: our release's HopHopQuest-<version>.zip and HopHopQuest_Recorder-<version>.zip
+//! (addon folders at the top level, the GPL and the players' README.txt in HopHopQuest/), and another
 //! pack's <folder>-<version>.zip.
 
 use crate::zip::{directory_entries, Entry};
 use sha2::{Digest, Sha256};
 use std::path::Path;
 
-/// The players' install steps, Polestar/README.txt in the zip; CRLF so Notepad shows it as written.
+/// The players' install steps, HopHopQuest/README.txt in the zip; CRLF so Notepad shows it as written.
 pub fn readme(version: &str, names: &[String]) -> String {
 	let mut lines: Vec<String> = vec![
-		format!("Polestar {version}"),
+		format!("HopHopQuest {version}"),
 		"Leveling guides for World of Warcraft: Forever.".into(),
 		String::new(),
 		"Install".into(),
@@ -20,19 +20,19 @@ pub fn readme(version: &str, names: &[String]) -> String {
 	lines.extend(names.iter().map(|n| format!("     {n}")));
 	lines.extend(
 		[
-			"   They are all part of Polestar: Polestar_Codex holds what Lookup,",
-			"   Dungeons and Rares show; Polestar_FreeMode Free mode and the",
-			"   finished-quest guide (loaded when one opens); Polestar_Options the settings window",
-			"   (loaded when you open it); Polestar_Skins Polestar's skins and",
-			"   guide window layouts (loaded when you use one); Polestar_Nav",
+			"   They are all part of HopHopQuest: HopHopQuest_Codex holds what Lookup,",
+			"   Dungeons and Rares show; HopHopQuest_FreeMode Free mode and the",
+			"   finished-quest guide (loaded when one opens); HopHopQuest_Options the settings window",
+			"   (loaded when you open it); HopHopQuest_Skins HopHopQuest's skins and",
+			"   guide window layouts (loaded when you use one); HopHopQuest_Nav",
 			"   the arrow's walking routes",
 			"   (Shortest Path Forever's pathing, by Cillian Berragan, GPL-3.0 or",
 			"   later: see its LICENSE and CREDITS.md); the language folders",
-			"   (Polestar_deDE, Polestar_frFR, ...) the guide texts and the game's",
+			"   (HopHopQuest_deDE, HopHopQuest_frFR, ...) the guide texts and the game's",
 			"   quest, NPC, object and item names in each language (the game loads",
-			"   only its own). To update, delete the old Polestar folders there",
-			"   first: every Polestar and Polestar_ folder but Polestar_Recorder.",
-			"   Since 0.4.3 Polestar has fewer folders (the skins, looks and race",
+			"   only its own). To update, delete the old HopHopQuest folders there",
+			"   first: every HopHopQuest and HopHopQuest_ folder but HopHopQuest_Recorder.",
+			"   Since 0.4.3 HopHopQuest has fewer folders (the skins, looks and race",
 			"   parts are inside the others), and the old ones are not used.",
 		]
 		.iter()
@@ -41,7 +41,7 @@ pub fn readme(version: &str, names: &[String]) -> String {
 	if names.iter().any(|n| n == crate::addons::ARCADE) {
 		lines.extend(
 			[
-				"   Polestar_Arcade is Freedoom Arcade by petllama: three levels of",
+				"   HopHopQuest_Arcade is Freedoom Arcade by petllama: three levels of",
 				"   Freedoom to play on a flight, loaded when you press Play (its own",
 				"   licence, GPL-2.0 or later: see its LICENSE and CREDITS.md).",
 			]
@@ -54,17 +54,17 @@ pub fn readme(version: &str, names: &[String]) -> String {
 			"2. Quit the game completely and start it again. A /reload does not",
 			"   load new addon folders.",
 			"",
-			"Polestar_Recorder (a separate zip) is optional: it records your sessions",
+			"HopHopQuest_Recorder (a separate zip) is optional: it records your sessions",
 			"to improve the routes and stays off until you turn it on.",
 			"",
 			"Source, issues and documentation: https://github.com/fitzforge/polestar",
-			"Polestar is free software under the GNU General Public License, version 3",
+			"HopHopQuest is free software under the GNU General Public License, version 3",
 			"only (LICENSE). The data folders carry their own notices (LICENSE-DATA.txt).",
 			"Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever),",
 			"GPL-3.0 or later, adapted with his permission: the route lines, journey",
-			"panel, transit times, travel prompts and alerts in Polestar/ (LICENSE",
-			"names the files) and the walking routes in Polestar_Nav/.",
-			"Polestar_Arcade/ is a program of its own: Freedoom Arcade, Copyright",
+			"panel, transit times, travel prompts and alerts in HopHopQuest/ (LICENSE",
+			"names the files) and the walking routes in HopHopQuest_Nav/.",
+			"HopHopQuest_Arcade/ is a program of its own: Freedoom Arcade, Copyright",
 			"(C) 2026 petllama, from id Software's DOOM source, GPL-2.0 or later;",
 			"Freedoom's levels and art (C) the Freedoom project, BSD licence",
 			"(FREEDOOM-COPYING.txt).",
@@ -140,21 +140,21 @@ mod tests {
 
 	#[test]
 	fn the_readme_names_every_folder_shipped_in_crlf_lines() {
-		let names: Vec<String> = ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Codex"].iter().map(|s| s.to_string()).collect();
+		let names: Vec<String> = ["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Codex"].iter().map(|s| s.to_string()).collect();
 		let text = readme("0.2.0", &names);
-		assert!(text.starts_with("Polestar 0.2.0\r\n"));
+		assert!(text.starts_with("HopHopQuest 0.2.0\r\n"));
 		assert!(text.contains("_forever_/Interface/AddOns/"));
 		assert!(text.contains("/reload does not"));
 		for n in &names {
 			assert!(text.contains(&format!("\r\n     {n}\r\n")), "{n}");
 		}
-		assert!(!text.contains("     Polestar_Recorder\r\n"));
-		assert!(text.contains("Polestar_Nav\r\n   the arrow's walking routes\r\n   (Shortest Path Forever's pathing, by Cillian Berragan"));
-		assert!(text.contains("Polestar_Options the settings window\r\n   (loaded when you open it); Polestar_Skins Polestar's skins and\r\n   guide window layouts (loaded when you use one)"));
-		assert!(text.contains("Polestar_FreeMode Free mode and the\r\n   finished-quest guide (loaded when one opens)"));
+		assert!(!text.contains("     HopHopQuest_Recorder\r\n"));
+		assert!(text.contains("HopHopQuest_Nav\r\n   the arrow's walking routes\r\n   (Shortest Path Forever's pathing, by Cillian Berragan"));
+		assert!(text.contains("HopHopQuest_Options the settings window\r\n   (loaded when you open it); HopHopQuest_Skins HopHopQuest's skins and\r\n   guide window layouts (loaded when you use one)"));
+		assert!(text.contains("HopHopQuest_FreeMode Free mode and the\r\n   finished-quest guide (loaded when one opens)"));
 		// Updating over an older version: the folders 0.4.3 folded go (#3507).
-		assert!(text.contains("first: every Polestar and Polestar_ folder but Polestar_Recorder.\r\n   Since 0.4.3 Polestar has fewer folders"));
-		assert!(!text.contains("Polestar_Skin_") && !text.contains("Polestar_Looks") && !text.contains("Polestar_Experimental"));
+		assert!(text.contains("first: every HopHopQuest and HopHopQuest_ folder but HopHopQuest_Recorder.\r\n   Since 0.4.3 HopHopQuest has fewer folders"));
+		assert!(!text.contains("HopHopQuest_Skin_") && !text.contains("HopHopQuest_Looks") && !text.contains("HopHopQuest_Experimental"));
 		assert!(text.contains("\r\nPortions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever),\r\n"));
 		assert!(!text.replace("\r\n", "").contains('\n'), "CRLF line endings throughout");
 	}
@@ -162,13 +162,13 @@ mod tests {
 	// Freedoom Arcade's folder: what it is and its own licence, only when it ships.
 	#[test]
 	fn the_readme_names_freedoom_arcade_and_its_licence_only_when_it_ships() {
-		let with: Vec<String> = ["Polestar", "Polestar_Guides", "Polestar_Options", "Polestar_Arcade", "Polestar_Codex"].iter().map(|s| s.to_string()).collect();
+		let with: Vec<String> = ["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Options", "HopHopQuest_Arcade", "HopHopQuest_Codex"].iter().map(|s| s.to_string()).collect();
 		let text = readme("0.4.0", &with);
-		assert!(text.contains("\r\n     Polestar_Arcade\r\n"));
-		assert!(text.contains("\r\n   Polestar_Arcade is Freedoom Arcade by petllama: three levels of\r\n"));
-		assert!(text.contains("\r\nPolestar_Arcade/ is a program of its own: Freedoom Arcade, Copyright\r\n(C) 2026 petllama, from id Software's DOOM source, GPL-2.0 or later;\r\n"));
+		assert!(text.contains("\r\n     HopHopQuest_Arcade\r\n"));
+		assert!(text.contains("\r\n   HopHopQuest_Arcade is Freedoom Arcade by petllama: three levels of\r\n"));
+		assert!(text.contains("\r\nHopHopQuest_Arcade/ is a program of its own: Freedoom Arcade, Copyright\r\n(C) 2026 petllama, from id Software's DOOM source, GPL-2.0 or later;\r\n"));
 		let without = readme("0.4.0", &[with[0].clone(), with[1].clone()]);
-		assert!(!without.contains("Polestar_Arcade is Freedoom Arcade"));
+		assert!(!without.contains("HopHopQuest_Arcade is Freedoom Arcade"));
 	}
 
 	#[test]
@@ -184,9 +184,9 @@ mod tests {
 	fn the_arcade_ships_without_its_scripts_page_images_or_nested_toc() {
 		let root = std::env::temp_dir().join(format!("forge-release-pack-arcade-{}", std::process::id()));
 		let _ = std::fs::remove_dir_all(&root);
-		let a = root.join("Polestar_Arcade");
+		let a = root.join("HopHopQuest_Arcade");
 		for f in [
-			"Polestar_Arcade.toc",
+			"HopHopQuest_Arcade.toc",
 			"LICENSE",
 			"CREDITS.md",
 			"FREEDOOM-COPYING.txt",
@@ -201,21 +201,21 @@ mod tests {
 			std::fs::create_dir_all(a.join(f).parent().unwrap()).unwrap();
 			std::fs::write(a.join(f), f).unwrap();
 		}
-		let names: Vec<String> = archive_entries(&root, &["Polestar_Arcade".to_string()], &[]).unwrap().into_iter().map(|e| e.name).collect();
+		let names: Vec<String> = archive_entries(&root, &["HopHopQuest_Arcade".to_string()], &[]).unwrap().into_iter().map(|e| e.name).collect();
 		std::fs::remove_dir_all(&root).unwrap();
 		assert_eq!(
 			names,
 			[
-				"Polestar_Arcade/",
-				"Polestar_Arcade/CREDITS.md",
-				"Polestar_Arcade/FREEDOOM-COPYING.txt",
-				"Polestar_Arcade/LICENSE",
-				"Polestar_Arcade/Polestar_Arcade.toc",
-				"Polestar_Arcade/README.md",
-				"Polestar_Arcade/maps/",
-				"Polestar_Arcade/maps/E1M1.lua",
-				"Polestar_Arcade/src/",
-				"Polestar_Arcade/src/core.lua",
+				"HopHopQuest_Arcade/",
+				"HopHopQuest_Arcade/CREDITS.md",
+				"HopHopQuest_Arcade/FREEDOOM-COPYING.txt",
+				"HopHopQuest_Arcade/LICENSE",
+				"HopHopQuest_Arcade/HopHopQuest_Arcade.toc",
+				"HopHopQuest_Arcade/README.md",
+				"HopHopQuest_Arcade/maps/",
+				"HopHopQuest_Arcade/maps/E1M1.lua",
+				"HopHopQuest_Arcade/src/",
+				"HopHopQuest_Arcade/src/core.lua",
 			]
 		);
 	}

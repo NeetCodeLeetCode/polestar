@@ -96,7 +96,7 @@ test('a client that will not say: `equipped` and `indoors` hold neither way', ()
 });
 
 test('Guides.Validate reads the new verbs and predicates and refuses malformed ones', () => {
-	const [out] = playGuide(['step One', '  task "A"'], `local V = Polestar.Guides.Validate
+	const [out] = playGuide(['step One', '  task "A"'], `local V = HopHopQuest.Guides.Validate
 		local function def(goal, when)
 			return { id = "test/v", title = "V", steps = { { when = when, goals = { goal } } } }
 		end

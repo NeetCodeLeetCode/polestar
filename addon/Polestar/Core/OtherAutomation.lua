@@ -1,14 +1,14 @@
 -- Other addons that accept and turn in quests for the player: the one list, and the one answer to "does another addon
 -- do what Automation.lua does". Two helpers on one quest window take quests the guide skips (an addon that accepts
--- every quest beside Polestar's accept of the guide's own), so UI/AutomationClash.lua tells the player once.
+-- every quest beside HopHopQuest's accept of the guide's own), so UI/AutomationClash.lua tells the player once.
 --
 --   OtherAutomation.List() -> { { id, name, open = fn | nil }, ... }
 --       the known addons whose quest automation is on now (the addon is there: Compat.AddOnPresent)
---   OtherAutomation.Clashes() -> the same list, while Polestar's own accept or turn-in is on, else {}
+--   OtherAutomation.Clashes() -> the same list, while HopHopQuest's own accept or turn-in is on, else {}
 --   OtherAutomation.Open(entry) -> bool   opens that addon's window, where it has one
 --
 -- One row of KNOWN per addon: `isOn` reads the addon's saved option (the addon's local state is out of reach, so a
--- player's change since login shows after the next /reload), `open` opens its window (never with the gamepad interface). Polestar never changes
+-- player's change since login shows after the next /reload), `open` opens its window (never with the gamepad interface). HopHopQuest never changes
 -- another addon's settings.
 
 local ADDON, ns = ...
@@ -25,7 +25,7 @@ end
 
 local KNOWN = {
 	-- Leatrix Plus, Automate quests (LeaPlusDB.AutomateQuests, "On" or "Off", saved at logout; Leatrix_Plus loads
-	-- before Polestar, so at login it is the live value). /ltp opens or closes its window (SlashCmdList.Leatrix_Plus).
+	-- before HopHopQuest, so at login it is the live value). /ltp opens or closes its window (SlashCmdList.Leatrix_Plus).
 	{
 		id = "leatrix", addon = "Leatrix_Plus", name = "Leatrix Plus",
 		isOn = function()

@@ -12,7 +12,7 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 2
 
 usage() {
-	echo "usage: rust/scripts/scenes.sh <Polestar-x.y.z.zip> --previous <live release's Polestar zip> [-- <cargo test filter>]" >&2
+	echo "usage: rust/scripts/scenes.sh <HopHopQuest-x.y.z.zip> --previous <live release's HopHopQuest zip> [-- <cargo test filter>]" >&2
 	echo "       rust/scripts/scenes.sh --dir <AddOns> --previous-dir <AddOns> [-- <filter>]" >&2
 	exit 2
 }
@@ -38,7 +38,7 @@ unpack() { # <zip> <AddOns folder>: the zip and its Recorder zip beside it
 	[ -f "$z" ] || { echo "scenes: FAIL no zip at $z"; exit 1; }
 	mkdir -p "$out"
 	unzip -q "$z" -d "$out" || { echo "scenes: FAIL could not unpack $z"; exit 1; }
-	rec=$(dirname "$z")/$(basename "$z" | sed 's/^Polestar-/Polestar_Recorder-/')
+	rec=$(dirname "$z")/$(basename "$z" | sed 's/^HopHopQuest-/HopHopQuest_Recorder-/')
 	[ -f "$rec" ] && unzip -q -o "$rec" -d "$out"
 	return 0
 }
@@ -52,12 +52,12 @@ if [ -n "$prev" ]; then
 	unpack "$prev" "$prevdir"
 fi
 echo "scenes.sh ${zip:-"--dir $dir"} --previous ${prev:-"--previous-dir $prevdir"}"
-[ -f "$dir/Polestar/Polestar.toc" ] || { echo "scenes: FAIL no Polestar/Polestar.toc in $dir"; exit 1; }
-[ -f "$prevdir/Polestar/Polestar.toc" ] || { echo "scenes: FAIL no Polestar/Polestar.toc in $prevdir"; exit 1; }
+[ -f "$dir/HopHopQuest/HopHopQuest.toc" ] || { echo "scenes: FAIL no HopHopQuest/HopHopQuest.toc in $dir"; exit 1; }
+[ -f "$prevdir/HopHopQuest/HopHopQuest.toc" ] || { echo "scenes: FAIL no HopHopQuest/HopHopQuest.toc in $prevdir"; exit 1; }
 
-unset POLESTAR_TIMING_BUDGETS
+unset HOPHOPQUEST_TIMING_BUDGETS
 log=$tmp/scenes.log
-(cd rust && POLESTAR_ADDON_DIR=$(realpath "$dir") POLESTAR_PREVIOUS_ADDON_DIR=$(realpath "$prevdir") \
+(cd rust && HOPHOPQUEST_ADDON_DIR=$(realpath "$dir") HOPHOPQUEST_PREVIOUS_ADDON_DIR=$(realpath "$prevdir") \
 	cargo test --profile quick --locked -p forge-addontest --test scenes -- --test-threads 1 "${filter[@]}") 2>&1 | tee "$log"
 rc=${PIPESTATUS[0]}
 

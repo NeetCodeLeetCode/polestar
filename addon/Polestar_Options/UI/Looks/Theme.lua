@@ -1,9 +1,9 @@
 -- The settings window's Theme page (look group, key "theme"): the looks
--- every Polestar surface shares, organised per element. The skin (picture
+-- every HopHopQuest surface shares, organised per element. The skin (picture
 -- cards), the accent, the grounds, the text ladder and the colours names are
--- drawn in; the font faces, sizes, outline and shadow of all Polestar text;
+-- drawn in; the font faces, sizes, outline and shadow of all HopHopQuest text;
 -- the windows' border, hairlines, shadow, band, haze and rim; motion and
--- sound. Every setting resolves in Polestar.Theme (Theme/Theme.lua: the
+-- sound. Every setting resolves in HopHopQuest.Theme (Theme/Theme.lua: the
 -- palette, Theme.FontSpec) and repaints live through Theme.Refresh, the
 -- page's preview with it.
 --
@@ -13,7 +13,7 @@
 -- window's head and three goal rows, the heads-up card and the rare alert;
 -- the Names tab shows every subject's name in its colour instead.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Theme, W = ns.Theme, ns.Widgets
 local L = ns.L
 local floor, max, min, ipairs = math.floor, math.max, math.min, ipairs
@@ -31,7 +31,7 @@ local function px(v) return string.format(L["%d px"], floor(v + 0.5)) end
 
 -- Settings of the house style alone: every other skin brings its own grounds,
 -- no starlit band, haze or rim and no drop shadow (Theme.lua, "Skins").
-local function houseOnly() return Theme.SkinKey() ~= "polestar" end
+local function houseOnly() return Theme.SkinKey() ~= "hophopquest" end
 local function borderOff() return not ns.Get("ui.border") end
 local function bandOff() return houseOnly() or not ns.Get("ui.band") end
 local function shadowOff() return houseOnly() or not ns.Get("ui.shadow") end
@@ -41,12 +41,12 @@ local function labelIn(list, key)
 		if c.value == key then return c.text or c.label end
 	end
 end
-local function skinLabel() return labelIn(Theme.SkinChoices(), Theme.SkinId and Theme.SkinId() or Theme.SkinKey()) or L["Polestar"] end
+local function skinLabel() return labelIn(Theme.SkinChoices(), Theme.SkinId and Theme.SkinId() or Theme.SkinKey()) or L["HopHopQuest"] end
 local function schemeLabel() return labelIn(Theme.SchemeChoices(), Theme.SchemeKey()) or "" end
 -- Where a colour comes from while it is not your own: the skin's, or in the
 -- house style its scheme's.
 local function fromSkin()
-	if Theme.SkinKey() == "polestar" then return schemeLabel() end
+	if Theme.SkinKey() == "hophopquest" then return schemeLabel() end
 	return skinLabel()
 end
 
@@ -161,10 +161,10 @@ do
 		if keptView ~= view then
 			for k in pairs(seen) do seen[k] = nil end
 			for i = #kept, 1, -1 do kept[i] = nil end
-			walk(PolestarOptions, kept)
+			walk(HopHopQuestOptions, kept)
 			keptView = view
 		end
-		local ring = _G.PolestarPadRing
+		local ring = _G.HopHopQuestPadRing
 		if not (ring and ring:IsVisible()) then return kept end
 		for i = #out, 1, -1 do out[i] = nil end
 		for i = 1, #kept do out[i] = kept[i] end
@@ -182,7 +182,7 @@ end
 function lightParts(f, G, heads, toast, card)
 	local guide = rawget(f, "Guide")
 	local surfaces = { guide, heads, toast, card }
-	local win = PolestarOptions
+	local win = HopHopQuestOptions
 	-- The scene's window: its open tab, the "1 done" line, the current goal
 	-- (the kill the arrow points at), the collect under it with its mobs, the
 	-- "Then:" line naming the step's other person (in the NPC's colour, the
@@ -470,7 +470,7 @@ local function subjectControls()
 		if s then
 			out[#out + 1] = { kind = "color", key = "ui.colors." .. name, label = s[1], new = NEW,
 				search = s[2] .. ", subject colour, text colour, highlight, custom colour, change colour",
-				help = L["The colour these are drawn in, everywhere Polestar names them. A colour too dark to read is lifted until it does."],
+				help = L["The colour these are drawn in, everywhere HopHopQuest names them. A colour too dark to read is lifted until it does."],
 				shown = function() return Theme.Color(name) end, source = fromSkin }
 		end
 	end
@@ -495,11 +495,11 @@ local schemeCards = Theme.DrawSchemeCard and true or false
 -- The cards' picture: a miniature of the look's guide window (Theme/SkinPicker.lua),
 -- at least this size, the cards sharing the row (W.Cards' grid).
 local CARD_ART = { 200, 116 }
--- The skin cards' groups: Polestar's own looks, the game's, the skins from addons.
+-- The skin cards' groups: HopHopQuest's own looks, the game's, the skins from addons.
 local function skinGroup(c)
 	if c.addon then return L["More looks"] end
 	if Theme.GameSkin(c.value) then return L["Game looks"] end
-	return L["Polestar looks"]
+	return L["HopHopQuest looks"]
 end
 
 -- Four tabs, sections by element: Colour (the skin and accent, the grounds),
@@ -509,15 +509,15 @@ end
 -- knobs sit behind the row's cog (more).
 local SPECS = {
 	-- Colour
-	-- general: the settings of every Polestar window, before a module's of the same label in a search.
+	-- general: the settings of every HopHopQuest window, before a module's of the same label in a search.
 	{ page = PAGE, key = "theme", icon = "palette", order = 21, group = "look", general = true, tab = L["Colour"], section = L["Skin & accent"],
 		preview = buildPreview,
-		subtitle = L["The look every Polestar window shares: skin, colours, type, frames and motion."],
+		subtitle = L["The look every HopHopQuest window shares: skin, colours, type, frames and motion."],
 		controls = {
 		{ kind = skinCards and "cards" or "dropdown", key = "ui.skin", label = L["Skin"], wide = true, art = CARD_ART, grid = true,
 			search = "theme, look, style, frame, skin, halo, hearth, blizzard, classic, forever, inn, wood, ember, parchment",
-			help = L["Polestar's own look (the default), Halo (no frame, a soft dark veil, Fira Sans), Hearth (an inn by the fire: warm wood, ember light, parchment text), or the game's own art: WoW Forever, Blizzard and Classic. Style, compact mode and the colours you pick work in each."],
-			-- The skin drawn (a saved skin whose addon is gone draws Polestar;
+			help = L["HopHopQuest's own look (the default), Halo (no frame, a soft dark veil, Fira Sans), Hearth (an inn by the fire: warm wood, ember light, parchment text), or the game's own art: WoW Forever, Blizzard and Classic. Style, compact mode and the colours you pick work in each."],
+			-- The skin drawn (a saved skin whose addon is gone draws HopHopQuest;
 			-- the saved choice is kept for when it returns).
 			get = Theme.SkinId and function() return Theme.SkinId() end or nil,
 			-- A card shows the skin's name alone; a skin addon's folder is in its tooltip.
@@ -574,7 +574,7 @@ local SPECS = {
 			shown = function() return Theme.Accent() end,
 			source = function()
 				if Theme.FollowsClassAccent() then return (UnitClass and UnitClass("player")) or L["Class colour"] end
-				return Theme.FollowsEllesmereAccent() and (Theme.SkinProvider() or "EllesmereUI") or L["Polestar gold"]
+				return Theme.FollowsEllesmereAccent() and (Theme.SkinProvider() or "EllesmereUI") or L["HopHopQuest gold"]
 			end },
 		{ kind = "toggle", key = "ui.classAccent", label = L["Class colour"], search = "class colour, class color, accent follows class",
 			help = L["The accent follows your class: warlock purple, shaman blue, druid orange. Picking your own accent turns this off."] },
@@ -595,11 +595,11 @@ local SPECS = {
 			end },
 		{ kind = "slider", key = "ui.bgOpacity", label = L["Background"], min = 0, max = 1, step = 0.05, format = percent,
 			search = "background opacity, transparency, alpha, see through, translucent",
-			help = L["The background opacity of every Polestar window: how much of the world shows through. Right-click to reset."],
+			help = L["The background opacity of every HopHopQuest window: how much of the world shows through. Right-click to reset."],
 			extras = {
 				{ kind = "color", key = "ui.bgColor", label = L["Background colour"], disabled = houseOnly,
 					search = "background colour, ground, window colour",
-					help = L["The ground of every Polestar window. Right-click to go back to the scheme's. Text always stays legible: a colour too light for it is darkened."],
+					help = L["The ground of every HopHopQuest window. Right-click to go back to the scheme's. Text always stays legible: a colour too light for it is darkened."],
 					shown = function() return Theme.Color("bg") end, source = schemeLabel },
 			} },
 		{ kind = "slider", key = "ui.brightness", label = L["Brightness"], disabled = houseOnly, min = -1, max = 1, step = 0.05, format = signed,
@@ -635,7 +635,7 @@ local SPECS = {
 			end },
 		{ kind = "slider", key = "ui.textSize", label = L["Text size"], min = 0.8, max = 1.4, step = 0.05, format = percent,
 			search = "text size, font size, bigger text, smaller text, readability, larger, huge, tiny",
-			help = L["The size of Polestar's text, apart from the window scale. The guide window has its own, on its page. Changes at once. Right-click to reset."] },
+			help = L["The size of HopHopQuest's text, apart from the window scale. The guide window has its own, on its page. Changes at once. Right-click to reset."] },
 		{ kind = "font", key = "ui.headingFont", label = L["Heading font"], new = NEW,
 			search = "heading font, title font, titles, headline, header font, typeface",
 			help = L["Window titles, step titles and section headings: the text's font (the default), or one of their own."],
@@ -645,11 +645,11 @@ local SPECS = {
 			help = L["Titles and headings, against the text size."] },
 		{ kind = "dropdown", key = "ui.fontOutline", label = L["Outline"], new = NEW,
 			search = "text outline, border, stroke, thick, readable, contrast, legible",
-			help = L["A dark outline round every Polestar letter, for text that holds over any background."],
+			help = L["A dark outline round every HopHopQuest letter, for text that holds over any background."],
 			choices = { { value = "none", label = L["None"] }, { value = "outline", label = L["Outline"] }, { value = "thick", label = L["Thick outline"] } } },
 		{ kind = "dropdown", key = "ui.textShadow", label = L["Text shadow"], new = NEW,
 			search = "text shadow, drop shadow, glow, depth, readable, contrast",
-			help = L["The shadow under every Polestar letter: the skin's, a soft one, the game's hard one, or none."],
+			help = L["The shadow under every HopHopQuest letter: the skin's, a soft one, the game's hard one, or none."],
 			choices = { { value = "skin", label = L["The skin's"] }, { value = "soft", label = L["Soft"] }, { value = "hard", label = L["Hard"] }, { value = "none", label = L["None"] } } },
 		{ kind = "slider", key = "ui.smallSize", label = L["Small print"], min = 0.7, max = 1.6, step = 0.05, format = percent, new = NEW,
 			search = "small text size, captions, counters, chips, fine print, tiny text, bigger, readability",
@@ -678,7 +678,7 @@ local SPECS = {
 			help = L["In screen pixels; a thicker border grows outward. Right-click to reset."],
 			extras = {
 				{ kind = "toggle", key = "ui.border", label = L["Window border"], search = "window border, edge, outline, frame",
-					help = L["The line around every Polestar window."] },
+					help = L["The line around every HopHopQuest window."] },
 				{ kind = "color", key = "ui.borderColor", label = L["Border colour"], linked = { "ui.borderAccent" }, disabled = borderOff,
 					search = "border colour, edge colour",
 					help = L["Click to pick your own, right-click to go back to the scheme's hairline."],
@@ -710,12 +710,12 @@ local SPECS = {
 			help = L["How strongly the thin lines between rows and round panels show, against the skin's."] },
 		{ kind = "toggle", key = "ui.rim", label = L["Accent rim"], disabled = houseOnly, new = NEW,
 			search = "rim, glow, light, top edge, accent line, corner glow, shine",
-			help = L["The lit accent line along the top edge of Polestar's windows, and the light it throws."] },
+			help = L["The lit accent line along the top edge of HopHopQuest's windows, and the light it throws."] },
 		{ kind = "toggle", key = "ui.reduceMotion", label = L["Reduce motion"], help = L["No sliding or popping; fades stay short."],
 			search = "animations, motion sickness, fps, frame rate, performance, lag, stutter, cpu, slow" },
 		{ kind = "slider", key = "ui.animSpeed", label = L["Animation speed"], min = 0.5, max = 2, step = 0.1, format = times, new = NEW,
 			search = "animation speed, faster, slower, snappy, transitions, slide, fade, tween, motion",
-			help = L["How fast Polestar's windows slide, fade and pop: 2x takes half the time."] },
+			help = L["How fast HopHopQuest's windows slide, fade and pop: 2x takes half the time."] },
 	} },
 }
 

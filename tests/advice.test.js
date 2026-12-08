@@ -1,5 +1,5 @@
 'use strict';
-// The advisor (addon/Polestar/Core/Advice.lua, fork switch fork.betterWay): one voice for every notice that leaves
+// The advisor (addon/HopHopQuest/Core/Advice.lua, fork switch fork.betterWay): one voice for every notice that leaves
 // the guide's way. What the guide says, the better way with its next stops, and why for each reason code, in plain
 // words. The real Core on the world stub.
 const { test } = require('node:test');
@@ -9,9 +9,9 @@ const { runAddon } = require('./helpers/lua');
 function lines(script) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }],
 		script: `stub.login()
-local A = Polestar.Advice
+local A = HopHopQuest.Advice
 ${script}`,
 	}).emitted;
 }

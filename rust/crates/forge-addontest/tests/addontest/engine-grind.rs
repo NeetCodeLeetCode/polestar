@@ -17,7 +17,7 @@ w.moveTo(1434, 37.1, 28.3)
 // goal on the Lashtail Raptor (686) with its spawn areas (west by the coast, east by the road, north). The
 // second guide has the same step for a mob without spawn data: the compiler gave the goal no place.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/stv", pack = "test", title = "Stranglethorn", faction = "Horde", minLevel = 30, maxLevel = 40, zone = 1434, steps = {
+HopHopQuest.RegisterGuide({ id = "test/stv", pack = "test", title = "Stranglethorn", faction = "Horde", minLevel = 30, maxLevel = 40, zone = 1434, steps = {
 	{ title = "Level 35", goals = {
 		{ t = "goto", map = 1434, x = 30.4, y = 23.6, text = "Lashtail Raptors" },
 		{ t = "level", level = 35, grind = 686, npcName = "Lashtail Raptor", map = 1434, x = 30.6, y = 23.5, note = "grind on Lashtail Raptor",
@@ -25,7 +25,7 @@ Polestar.RegisterGuide({ id = "test/stv", pack = "test", title = "Stranglethorn"
 	} },
 	{ goals = { { t = "level", level = 60 } } },
 } })
-Polestar.RegisterGuide({ id = "test/stv-nodata", pack = "test", title = "Stranglethorn", faction = "Horde", minLevel = 30, maxLevel = 40, zone = 1434, steps = {
+HopHopQuest.RegisterGuide({ id = "test/stv-nodata", pack = "test", title = "Stranglethorn", faction = "Horde", minLevel = 30, maxLevel = 40, zone = 1434, steps = {
 	{ title = "Level 35", goals = {
 		{ t = "goto", map = 1434, x = 30.4, y = 23.6, text = "Lashtail Raptors" },
 		{ t = "level", level = 35, grind = 99999, note = "grind on a mob with no spawns" },
@@ -38,8 +38,8 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\nE = Polestar.Engine\nfunction flush() stub.advance(0.25) end\nstub.login()\nE.SetGuide(\"test/stv\")\nflush()\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\nE = HopHopQuest.Engine\nfunction flush() stub.advance(0.25) end\nstub.login()\nE.SetGuide(\"test/stv\")\nflush()\n{script}"),
 		..Default::default()
 	})
 	.remove(0)

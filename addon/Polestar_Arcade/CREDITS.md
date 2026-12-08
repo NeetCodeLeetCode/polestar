@@ -1,13 +1,13 @@
-# Polestar Arcade: credits
+# HopHopQuest Arcade: credits
 
-This folder holds the games Polestar offers on a flight. Each has its own
+This folder holds the games HopHopQuest offers on a flight. Each has its own
 credits and licence:
 
 - **Freedoom Arcade by petllama**, below.
-- **Sky Jewels by RikyZ90**, a match-three game written for Polestar:
-  `games/skyjewels/` and its `CREDITS.md` (GPL, version 3, as Polestar).
-- **Tetris by beemerwt**, a falling-block game written for Polestar:
-  `games/tetris/` and its `LICENSE` (GPL, version 3, as Polestar).
+- **Sky Jewels by RikyZ90**, a match-three game written for HopHopQuest:
+  `games/skyjewels/` and its `CREDITS.md` (GPL, version 3, as HopHopQuest).
+- **Tetris by beemerwt**, a falling-block game written for HopHopQuest:
+  `games/tetris/` and its `LICENSE` (GPL, version 3, as HopHopQuest).
 
 ## Freedoom Arcade
 
@@ -15,13 +15,13 @@ credits and licence:
 ([github.com/petllama/FreedoomArcade](https://github.com/petllama/FreedoomArcade)):
 a port of id Software's DOOM engine (linuxdoom-1.10) to plain Lua 5.1 that
 plays Freedoom in a window inside the game. petllama said yes to bringing it
-into Polestar so players can play it on a flight, and his own code may be
+into HopHopQuest so players can play it on a flight, and his own code may be
 used under the GPL, version 2 or (at your option) any later version. Thank
 you, petllama.
 
 The whole game, all 36 Freedoom levels, is his addon
 [Freedoom Arcade](https://www.curseforge.com/wow/addons/freedoom-arcade).
-When it is installed and enabled, Polestar opens that one and never loads
+When it is installed and enabled, HopHopQuest opens that one and never loads
 this folder (the two copies are one engine on the same globals), so the
 other games here wait until it is turned off.
 
@@ -43,21 +43,21 @@ other games here wait until it is turned off.
   ([freedoom.github.io](https://freedoom.github.io/)).
 - **His tools and README**, as he wrote them.
 
-### What Polestar changed
+### What HopHopQuest changed
 
 Each change is a commit of its own on top of his, under
-`addon/Polestar_Arcade/` in Polestar's repository:
+`addon/HopHopQuest_Arcade/` in HopHopQuest's repository:
 
-- Runs from its own folder (`Polestar_Arcade`), with its own saved
-  variables (`Polestar_ArcadeDB`) and window name, so it never meets the
+- Runs from its own folder (`HopHopQuest_Arcade`), with its own saved
+  variables (`HopHopQuest_ArcadeDB`) and window name, so it never meets the
   standalone addon's; it registers `/doom`, `/arcade` and `/freedoom` only
-  when nothing else has; its minimap button starts hidden (Polestar's flight
-  timer, its guide window menu and `/polestar arcade` open the game).
+  when nothing else has; its minimap button starts hidden (HopHopQuest's flight
+  timer, its guide window menu and `/hophopquest arcade` open the game).
 - Holds three levels: the menu says it is a 3-level selection of Freedoom
   Phase 1, and the game ends after the third.
 - The window's title reads "Freedoom Arcade by petllama".
 - `FreedoomArcadeAPI` (version 1: `Open()`, `Close(saveAndPause)`,
-  `IsOpen()`, `OnWindow(fn)`), which Polestar uses to put the game away
+  `IsOpen()`, `OnWindow(fn)`), which HopHopQuest uses to put the game away
   before a landing.
 - A notice at the top of every Lua file the game loads: whose work it is and its licence
   (petllama's engine and id Software's DOOM source under the GPL, Freedoom's

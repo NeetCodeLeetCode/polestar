@@ -195,7 +195,7 @@ function relist()
 	local label = specLabel(class, spec)
 	W.SetButtonText(F.Spec, n > 0 and (L["%s (adjusted)"]):format(label) or label)
 	local _, _, source = G.GetSpec()
-	local hint = L["A change is kept as a share of the default, so it carries over when Polestar's defaults change."]
+	local hint = L["A change is kept as a share of the default, so it carries over when HopHopQuest's defaults change."]
 	if source == "custom" then
 		hint = hint .. " " .. L["A custom scale is in use: these apply once you choose a built-in spec again."]
 	elseif G.UsesFLB and G.UsesFLB(2) then
@@ -243,7 +243,7 @@ end
 local function close() F:Hide() end
 
 local function build()
-	F = CreateFrame("Frame", "PolestarAdjust", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestAdjust", ns.UIParent)
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -307,7 +307,7 @@ local function build()
 	F.Scroll:SetPoint("BOTTOMRIGHT", F.Status, "TOPRIGHT", 0, 8)
 
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.FAST, "out") end)
-	ns.CloseOnEscape("PolestarAdjust")
+	ns.CloseOnEscape("HopHopQuestAdjust")
 	if ns.Gamepad and ns.Gamepad.Register then ns.Gamepad.Register(F, {}) end
 
 	-- The lines follow the weights wherever they change (a level band, an edit).

@@ -1,9 +1,9 @@
 -- Gear lines on item tooltips (bags, loot, vendors, quest rewards, chat
--- links, dungeon loot: every item tooltip Polestar.Hooks sees):
+-- links, dungeon loot: every item tooltip HopHopQuest.Hooks sees):
 --   * is it an upgrade at this level, against what it would replace
---     ("Polestar   +12.4% upgrade · Head"; with Forever Leveling BiS's gains,
+--     ("HopHopQuest   +12.4% upgrade · Head"; with Forever Leveling BiS's gains,
 --     in its score points as its own tooltip shows them, and their share of
---     what the item replaces: "Polestar   +6.1 (+8%) upgrade · Head")
+--     what the item replaces: "HopHopQuest   +6.1 (+8%) upgrade · Head")
 --   * on a quest reward choice, whether it is the one to take ("Best pick"),
 --     when that pick is an upgrade; with none, the reward panel's own mark
 --     (QoL: the choice that sells for most) decides, so nothing is said here
@@ -16,7 +16,7 @@
 -- Work happens only when a tooltip shows. The comparison is cached per link
 -- (Gear.CompareToEquipped) and the reward pick per item (Gear.ChoiceOf);
 -- both caches clear on GEAR_UPDATED (spec, level, equipment, item data).
--- Lines are added through Polestar.Hooks (Core/Hooks.lua: GameTooltip and
+-- Lines are added through HopHopQuest.Hooks (Core/Hooks.lua: GameTooltip and
 -- ItemRefTooltip, forbidden tooltips and secret links skipped, lines added
 -- once per show).
 
@@ -57,7 +57,7 @@ local function color(name, fr, fg, fb)
 	return fr, fg, fb
 end
 
-local PREFIX = L["Polestar"]
+local PREFIX = L["HopHopQuest"]
 
 local REASON = {
 	class = L["not for your class"], armor = L["armor you cannot wear"],
@@ -134,7 +134,7 @@ local function pickLine(id, out)
 end
 
 -- A Hunter fights at range, so a melee weapon counts for its stats, not its
--- damage (#2229). Said once, under Polestar's score line, where it comes up:
+-- damage (#2229). Said once, under HopHopQuest's score line, where it comes up:
 -- a quest reward choice, or a weapon whose skill is under half its cap (a
 -- staff a Hunter has just trained). Not while Forever Leveling BiS scores.
 local MELEE_INV = { [13] = true, [17] = true, [21] = true, [22] = true }

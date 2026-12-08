@@ -2,7 +2,7 @@
 
 References for the forge-sim tests: parity.rs, plus fidelity, counters, props, overrides and feedback_guards through tests/common. `tests/wasm/run.sh` uses them by default.
 
-- `params.json`: a copy of Polestar's own calibration (the main checkout's data/sim/params.json, made by JS `sim calibrate`).
+- `params.json`: a copy of HopHopQuest's own calibration (the main checkout's data/sim/params.json, made by JS `sim calibrate`).
 - `v1-{horde-orc,alliance-human}-off.json.gz`: v1's chain on the guide slice (`../guide/slice`).
   - The chain is walked by the JS judge (`tools/lib/judge/walk.js` walkChain) on the data slice (`../world/root`).
   - It is then replayed event by event on the JS v1 evaluator in the golden slice world (`../world/expected`), with walks off.

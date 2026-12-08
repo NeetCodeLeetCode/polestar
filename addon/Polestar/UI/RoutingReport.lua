@@ -1,4 +1,4 @@
--- The routing report: one button in the guide window's menu (and /polestar routing)
+-- The routing report: one button in the guide window's menu (and /hophopquest routing)
 -- that gathers why the arrow and the window chose what they did, as text to copy and
 -- hand to whoever looks into it. The game gives addons no clipboard and no files, so
 -- the report opens in the copy window (UI/Copy.lua), selected: Ctrl+C copies it.
@@ -29,7 +29,7 @@ UI.RoutingReport = RR
 RR.VIEW, RR.WIDTH, RR.LINE_MAX = 16, 520, 100
 
 -- The settings that steer the route, with their values whether or not they changed: a
--- setting a Polestar does not have (no value) is left out.
+-- setting a HopHopQuest does not have (no value) is left out.
 RR.SETTINGS = {
 	"behavior.whileHere", "behavior.whileHereRadius", "behavior.whileHereTurnins", "behavior.whileHereTurninSeconds",
 	"behavior.whileHereAim", "behavior.whileHereAimSeconds", "behavior.whileHereDungeons", "behavior.whileHereFlights",
@@ -61,7 +61,7 @@ local function runSections(place, add)
 end
 
 -- What "Clear routing report" forgets: RR.AddClearer(name, fn) with `fn()` that drops the history of one part. The
--- clearers of Polestar's own parts are added below and in the section files; a section with a history of its own adds
+-- clearers of HopHopQuest's own parts are added below and in the section files; a section with a history of its own adds
 -- one too. Settings, the held objective and the guide are never cleared: the report forgets, the arrow does not.
 RR.clearers = {}
 function RR.AddClearer(name, fn)
@@ -80,7 +80,7 @@ function RR.Clear()
 	return #done
 end
 
--- "Clear routing report" from the menu row or /polestar routing clear: the shared dialog asks first, and Clear acts.
+-- "Clear routing report" from the menu row or /hophopquest routing clear: the shared dialog asks first, and Clear acts.
 -- Without the dialog (no Widgets) nothing is cleared, so nothing goes without an answer. -> the dialog or nil
 function RR.AskClear()
 	local W = ns.Widgets
@@ -330,7 +330,7 @@ local function reportStages()
 	local st
 	return {
 		function(add)
-			add(L["Polestar routing report"])
+			add(L["HopHopQuest routing report"])
 			st = E and E.RoutingState and E.RoutingState()
 			runSections("top", add)
 			runSections("before", add)

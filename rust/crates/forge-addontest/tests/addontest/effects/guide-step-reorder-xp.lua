@@ -8,7 +8,7 @@ local w, E
 local function at(x, y) w.moveTo(1429, x, y); stub.advance(1.2) end
 return {
 	setup = function()
-		w, E = stub.world, Polestar.Engine
+		w, E = stub.world, HopHopQuest.Engine
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.setLevel(5)
 		w.setZone("Elwynn Forest", "")
@@ -19,15 +19,15 @@ return {
 		w.finish(7)
 		XP = { [33] = 100, [7] = 5000 }
 		GetQuestLogRewardXP = function(id) return XP[id] end
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/value", pack = "test", title = "Value", minLevel = 1, maxLevel = 10, steps = {
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/value", pack = "test", title = "Value", minLevel = 1, maxLevel = 10, steps = {
 			{ title = "East", goals = { { t = "turnin", quest = 33, title = "Wolves Across the Border", npc = 33, npcName = "Giver", map = 1429, x = 67.6, y = 45.1 } } },
 			{ title = "West", goals = { { t = "turnin", quest = 7, title = "Kobold Camp Cleanup", npc = 7, npcName = "Giver", map = 1429, x = 27.6, y = 45.1 } } },
 		} })
 		E.SetGuide("test/value")
 		stub.fire("QUEST_LOG_UPDATE")
 		stub.advance(0.6)
-		Polestar.Set("behavior.stepReorder", true)
+		HopHopQuest.Set("behavior.stepReorder", true)
 		stub.advance(0.6)
 	end,
 	settle = 0.3,

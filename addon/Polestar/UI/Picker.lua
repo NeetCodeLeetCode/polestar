@@ -1,4 +1,4 @@
--- The guide menu, in the Polestar shell, read in three panes on the shell's
+-- The guide menu, in the HopHopQuest shell, read in three panes on the shell's
 -- grid: the zone art and the tab row end on the one 152 line; text in the
 -- middle pane starts at x=32 (a finished guide's check sits in the gutter
 -- left of it); the sidebar and the details keep the shell's 24 inset.
@@ -150,7 +150,7 @@ local PACK = "pack:"
 P.IMPORT = "import:" -- the guide list's "+ Import a guide" row, which is no category
 
 -- The community pack a guide (header) comes from; nil for ours (`guides`),
--- Polestar's internal packs and its extra packs (Guides.OWN_EXTRA: the
+-- HopHopQuest's internal packs and its extra packs (Guides.OWN_EXTRA: the
 -- experimental guides, listed with ours under Leveling).
 local function packOf(g)
 	local id = g and g.pack
@@ -163,7 +163,7 @@ local function packOf(g)
 end
 P.PackOf = packOf
 
--- One of Polestar's experimental guides (its "Experimental" chip).
+-- One of HopHopQuest's experimental guides (its "Experimental" chip).
 local function isExperimental(g)
 	local G = ns.Guides
 	return G and G.IsExperimental and G.IsExperimental(g) or false
@@ -828,7 +828,7 @@ local function nextFact(g, byId)
 	return g.next and named(g.next) or nil
 end
 
-local LEAVE_POPUP = "POLESTAR_LEAVE_HANDINS"
+local LEAVE_POPUP = "HOPHOPQUEST_LEAVE_HANDINS"
 
 -- Loading guide `id` in place of the active leveling guide, while the route
 -- still hands in finished quests before it (RoutePlan.LeftBehind): asks once
@@ -2012,7 +2012,7 @@ local function setPrimary(b, on)
 	W.RepaintButton(b)
 end
 
--- A guide's credits: "By <author>" for ours ("By Polestar · Experimental"
+-- A guide's credits: "By <author>" for ours ("By HopHopQuest · Experimental"
 -- for one of its experimental guides); for a pack's guide "By <author> ·
 -- <pack title> <version> · <licence>" (an imported guide: "By <author> ·
 -- Imported · <its own licence>"). The author is the guide's own, else its
@@ -2936,14 +2936,14 @@ local function render()
 			if #(ns.Guides and ns.Guides.List and ns.Guides.List() or {}) == 0 then
 				local Pk = UI.Packs
 				if Pk and Pk.OwnGuidesOff() then
-					empty = L["No guides: Polestar Guides is installed but unticked in the game's AddOns list."]
+					empty = L["No guides: HopHopQuest Guides is installed but unticked in the game's AddOns list."]
 					turnOn = true
 				elseif Pk and Pk.OursSwitchedOff() then
-					empty = L["No guides shown: Polestar's own guides are switched off. Turn them on under Settings, Community guides (/polestar packs)."]
+					empty = L["No guides shown: HopHopQuest's own guides are switched off. Turn them on under Settings, Community guides (/hophopquest packs)."]
 				elseif Pk and Pk.AnySwitchedOff() then
-					empty = L["No guides shown: the community addons are switched off. Turn one on under Settings, Community guides (/polestar packs)."]
+					empty = L["No guides shown: the community addons are switched off. Turn one on under Settings, Community guides (/hophopquest packs)."]
 				else
-					empty = L["No guides installed. Enable Polestar Guides or a community addon in the AddOns list on the character screen, then reload."]
+					empty = L["No guides installed. Enable HopHopQuest Guides or a community addon in the AddOns list on the character screen, then reload."]
 				end
 			elseif query ~= "" then
 				empty = string.format(L["No guides match \226\128\156%s\226\128\157."], query)
@@ -3017,9 +3017,9 @@ local function render()
 	else
 		win.Empty:Hide()
 	end
-	-- Polestar Guides unticked in the AddOns list: one click turns it on.
+	-- HopHopQuest Guides unticked in the AddOns list: one click turns it on.
 	if turnOn then
-		W.SetButtonText(win.TurnOn, L["Turn on Polestar Guides and reload"])
+		W.SetButtonText(win.TurnOn, L["Turn on HopHopQuest Guides and reload"])
 		win.TurnOn:ClearAllPoints()
 		win.TurnOn:SetPoint("TOPLEFT", win.Body, "TOPLEFT", SH.pad, -(y + 12))
 		win.TurnOn:Show()
@@ -3126,7 +3126,7 @@ end
 
 local function build()
 	readSizes()
-	win = W.Shell("PolestarPicker", {
+	win = W.Shell("HopHopQuestPicker", {
 		width = WIN_W, height = WIN_H, sidebar = SIDE_W,
 		rail = true, title = L["Guides"], scalePath = "ui.pickerScale", scaleButton = true, scaleLabel = L["Guides scale"],
 		scaleTip = L["The guides window only. Click to pick a size; right-click to reset."], searchPlaceholder = HUB_SEARCH,

@@ -33,7 +33,7 @@ test('only Own.hereReach reads the line level limit Own.hereTop', () => {
 });
 
 test('the candidate and its nearest camp both ask Own.hereReach with the line\'s started flag', () => {
-	const src = fs.readFileSync(path.join(ADDON, 'Polestar', 'Core', 'Engine.lua'), 'utf8');
+	const src = fs.readFileSync(path.join(ADDON, 'HopHopQuest', 'Core', 'Engine.lua'), 'utf8');
 	assert.match(src, /Own\.hereLevelOk\(goal, Own\.hereReach\(started\)\)/, 'hereFits reads the one rule');
 	assert.match(src, /Own\.hereReach\(e\.started\)/, 'hereDistance reads the one rule');
 });

@@ -1,5 +1,5 @@
 'use strict';
-// The map and minimap marks (Polestar.Pins): one family of glyphs on a
+// The map and minimap marks (HopHopQuest.Pins): one family of glyphs on a
 // 24-unit grid, from the map icons design handoff (direction "1a",
 // geometric: filled silhouettes cut out by 1.5-unit gaps, a 3-unit stroke for
 // the linear parts), and the kit every mark is built from: a bevelled
@@ -353,7 +353,7 @@ function stops(list, t) {
 // a 1 px inner shadow along its top. Painted: the one piece the addon draws
 // untinted.
 const MEDALLIONS = {
-	polestar: {
+	hophopquest: {
 		edge: 0.8, ground: 25.315,
 		rim: [[0, hex('#F6DC9C')], [0.45, hex('#E6BA66')], [1, hex('#8F6A2C')]],
 		base: [[0, hex('#2D3963')], [0.58, hex('#141B36')], [1, hex('#0A0D1A')]],

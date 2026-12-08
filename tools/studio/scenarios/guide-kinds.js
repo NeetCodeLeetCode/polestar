@@ -8,7 +8,7 @@
 const TAILORING = 197; // SkillLine: Tailoring
 
 // The 75-150 Get it step of `title`: the last one of that title before the Expert bracket's.
-const OPEN = (title = 'Get Wool Cloth') => `local w, E = stub.world, Polestar.Engine
+const OPEN = (title = 'Get Wool Cloth') => `local w, E = stub.world, HopHopQuest.Engine
 w.learnSkill(${TAILORING}, "Tailoring", 87, 150)
 w.addItem(2592, 8)
 stub.fire("SKILL_LINES_CHANGED")
@@ -23,10 +23,10 @@ end
 if at then E.Goto(at) end
 stub.advance(2)
 studio.clearHeadsUps()
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)`;
 
-const MENU = `local GF = Polestar.UI.GuideFrame
+const MENU = `local GF = HopHopQuest.UI.GuideFrame
 GF.OpenMenu(GF.menuButton)
 stub.advance(0.3)`;
 
@@ -36,10 +36,10 @@ module.exports = {
 	place: { map: 1440, x: 50.0, y: 60.0, zone: 'Ashenvale', subzone: '' },
 	settings: { 'behavior.offerClassQuests': false },
 	window: [1440, 690],
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	shots: {
 		getit: { title: 'Tailoring 87/150, Get Wool Cloth (75-150): the why line, the farm line, the skill line at the foot', lua: OPEN() },
 		silk: { title: 'Get Silk Cloth (75-150) at level 27: a farm over an hour says most of it drops as you level, or the Auction House', lua: OPEN('Get Silk Cloth') },
-		menu: { title: 'The ⋯ menu of a profession guide: the nearest Tailoring trainer first', capture: ['PolestarGuideFrame', 'PolestarMenu'], lua: `${OPEN()}\n${MENU}` },
+		menu: { title: 'The ⋯ menu of a profession guide: the nearest Tailoring trainer first', capture: ['HopHopQuestGuideFrame', 'HopHopQuestMenu'], lua: `${OPEN()}\n${MENU}` },
 	},
 };

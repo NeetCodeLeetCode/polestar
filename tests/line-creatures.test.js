@@ -21,14 +21,14 @@ function luaFiles(dir, out = []) {
 // piece -> files that may call it besides QuestDB.lua, each with its reason
 const ALLOWED = {
 	'ItemExtraNpcs': {
-		'addon/Polestar/Core/Engine.lua': 2, // Own.goalCreatures and Own.objectiveGoal: the work lines add the guide's creatures to the droppers worth hunting
+		'addon/HopHopQuest/Core/Engine.lua': 2, // Own.goalCreatures and Own.objectiveGoal: the work lines add the guide's creatures to the droppers worth hunting
 	},
 	'LineNpcs': {},
 };
 
 test('only QuestDB, and the named work-line readers, call the pieces of the creature list', () => {
 	const found = {};
-	for (const file of luaFiles(path.join(ROOT, 'addon', 'Polestar'))) {
+	for (const file of luaFiles(path.join(ROOT, 'addon', 'HopHopQuest'))) {
 		const rel = path.relative(ROOT, file).replace(/\\/g, '/');
 		if (rel.endsWith('Quests/QuestDB.lua')) continue;
 		const lines = fs.readFileSync(file, 'utf8').split('\n');
@@ -46,9 +46,9 @@ test('only QuestDB, and the named work-line readers, call the pieces of the crea
 });
 
 test('the quest marks and the Engine here-planner ask QuestDB.LineCreatures or ItemCreatures', () => {
-	const tracker = fs.readFileSync(path.join(ROOT, 'addon/Polestar/Quests/Tracker.lua'), 'utf8');
+	const tracker = fs.readFileSync(path.join(ROOT, 'addon/HopHopQuest/Quests/Tracker.lua'), 'utf8');
 	assert.match(tracker, /Q\.LineCreatures\(/);
 	assert.doesNotMatch(tracker, /Q\.(?:LineNpcs|ItemExtraNpcs|ObjectiveNpcs)\(/);
-	const engine = fs.readFileSync(path.join(ROOT, 'addon/Polestar/Core/Engine.lua'), 'utf8');
+	const engine = fs.readFileSync(path.join(ROOT, 'addon/HopHopQuest/Core/Engine.lua'), 'utf8');
 	assert.match(engine, /QD\.ItemCreatures\(/);
 });

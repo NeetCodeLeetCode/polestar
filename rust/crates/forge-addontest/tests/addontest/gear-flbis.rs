@@ -1,4 +1,4 @@
-//! Forever Leveling BiS's public API (addon/Polestar/Gear/FLB.lua, Gear.lua, Bags.lua, Rewards.lua): with none
+//! Forever Leveling BiS's public API (addon/HopHopQuest/Gear/FLB.lua, Gear.lua, Bags.lua, Rewards.lua): with none
 //! installed, HopHopQuest's own advice; with version 1 (or no version), its bag arrows (its "no" included), the rest
 //! HopHopQuest's; with version 2, its gains (in its score points, as its tooltip shows them), scores, weights and the
 //! spec it scores for, said under the advice ("Scored by Forever Leveling BiS (Fury)"), an answer still loading
@@ -107,9 +107,9 @@ fn run_as(who: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_gear.lua"],
 		before: ["w = stub.world; g = stub.gear\n", who].concat(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml"])],
 		login: true,
-		script: ["G = Polestar.Gear\nPolestar.ItemDB.Register({ schema = 1, build = \"test\" }, ", ITEMS, ")\n", PRELUDE, script].concat(),
+		script: ["G = HopHopQuest.Gear\nHopHopQuest.ItemDB.Register({ schema = 1, build = \"test\" }, ", ITEMS, ")\n", PRELUDE, script].concat(),
 		..Default::default()
 	})
 }
@@ -119,7 +119,7 @@ fn run(script: &str) -> Vec<Value> {
 }
 
 #[test]
-fn without_forever_leveling_bis_gear_advice_is_polestar_s_own() {
+fn without_forever_leveling_bis_gear_advice_is_hophopquest_s_own() {
 	let out = run(r#"
 		emit({ installed = G.FLB.Installed(), version = G.FLB.Version() or false, uses = G.UsesFLB(1), arrows = arrows(),
 			tip = tip(HELM), spec = { G.GetSpec() }, flbis = G.GetWeightsInfo().source == "flbis" })
@@ -140,7 +140,7 @@ fn without_forever_leveling_bis_gear_advice_is_polestar_s_own() {
 }
 
 #[test]
-fn version_1_its_bag_arrows_decide_its_no_included_and_the_rest_stays_polestar_s() {
+fn version_1_its_bag_arrows_decide_its_no_included_and_the_rest_stays_hophopquest_s() {
 	let out = run(r#"
 		local own = tip(HELM)
 		api(1)
@@ -154,12 +154,12 @@ fn version_1_its_bag_arrows_decide_its_no_included_and_the_rest_stays_polestar_s
 		stub.advance(0.3)
 		emit({ arrows = arrows(), listeners = #listeners })
 		-- Off in Settings, or a spec chosen in Stat weights: HopHopQuest's own again.
-		Polestar.Set("gear.useFlbis", false)
+		HopHopQuest.Set("gear.useFlbis", false)
 		local off = arrows()
-		Polestar.Set("gear.useFlbis", true)
-		Polestar.Set("gear.spec.WARRIOR", "arms")
+		HopHopQuest.Set("gear.useFlbis", true)
+		HopHopQuest.Set("gear.spec.WARRIOR", "arms")
 		local chosen = arrows()
-		Polestar.Set("gear.spec.WARRIOR", "auto")
+		HopHopQuest.Set("gear.spec.WARRIOR", "auto")
 		emit({ off = off, chosen = chosen, back = arrows() })
 		-- An IsUpgrade that errors: HopHopQuest's own, and no error.
 		ForeverLevelingBiS_API.IsUpgrade = function() error("changed") end
@@ -283,7 +283,7 @@ fn version_2_its_gains_scores_weights_and_spec_decide_while_stat_weights_is_auto
 }
 
 #[test]
-fn version_2_an_answer_still_loading_waits_for_its_data_without_polestar_s_own_meanwhile() {
+fn version_2_an_answer_still_loading_waits_for_its_data_without_hophopquest_s_own_meanwhile() {
 	let out = run(r#"
 		api(2)
 		score[9001], score[9002], score[9004] = 80, 86.1, 67.5
@@ -376,7 +376,7 @@ fn version_2_its_gain_s_share_is_of_the_worn_piece_it_measures_against_and_none_
 }
 
 #[test]
-fn version_2_its_bear_is_polestar_s_feral_said_as_bear() {
+fn version_2_its_bear_is_hophopquest_s_feral_said_as_bear() {
 	let out = run_as(
 		r#"w.class, w.className, w.classID, w.level = "DRUID", "Druid", 11, 30
 w.race, w.raceName, w.raceID, w.faction = "Tauren", "Tauren", 6, "Horde""#,
@@ -397,22 +397,22 @@ w.race, w.raceName, w.raceID, w.faction = "Tauren", "Tauren", 6, "Horde""#,
 }
 
 #[test]
-fn version_2_a_spec_or_custom_weights_chosen_in_polestar_or_the_setting_off_keep_polestar_s_own() {
+fn version_2_a_spec_or_custom_weights_chosen_in_hophopquest_or_the_setting_off_keep_hophopquest_s_own() {
 	let out = run(r#"
 		local own = { tip(HELM), G.ScoreItem(HELM) }
 		api(2)
 		score[9001], score[9002], gain[9002], spec = 80, 86.1, 6.1, { "fury", "dualwield", "WARRIOR" }
 		local function now() return { tip = tip(HELM), score = G.ScoreItem(HELM), spec = (G.GetSpec()) } end
-		Polestar.Set("gear.spec.WARRIOR", "protection")
+		HopHopQuest.Set("gear.spec.WARRIOR", "protection")
 		local chosen = now()
-		Polestar.Set("gear.spec.WARRIOR", "auto")
+		HopHopQuest.Set("gear.spec.WARRIOR", "auto")
 		local _, sc = G.Scales.Import('( Pawn: v1: "Mine": Strength=1, Stamina=1 )', "WARRIOR")
-		Polestar.Set("gear.spec.WARRIOR", "custom:" .. sc.scale.id)
+		HopHopQuest.Set("gear.spec.WARRIOR", "custom:" .. sc.scale.id)
 		local custom = now()
-		Polestar.Set("gear.spec.WARRIOR", "auto")
-		Polestar.Set("gear.useFlbis", false)
+		HopHopQuest.Set("gear.spec.WARRIOR", "auto")
+		HopHopQuest.Set("gear.useFlbis", false)
 		local off = now()
-		Polestar.Set("gear.useFlbis", true)
+		HopHopQuest.Set("gear.useFlbis", true)
 		emit({ own = own, chosen = chosen, custom = custom, off = off, again = now() })
 	"#);
 	let o = &out[0];
@@ -428,7 +428,7 @@ fn version_2_a_spec_or_custom_weights_chosen_in_polestar_or_the_setting_off_keep
 }
 
 #[test]
-fn version_2_answers_that_error_or_make_no_sense_leave_polestar_s_own_and_raise_no_error() {
+fn version_2_answers_that_error_or_make_no_sense_leave_hophopquest_s_own_and_raise_no_error() {
 	let out = run(r#"
 		local own = { tip(HELM), G.ScoreItem(HELM), G.GetWeights().str }
 		local t = api(2)

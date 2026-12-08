@@ -20,9 +20,9 @@ w.class, w.className, w.level = "WARRIOR", "Warrior", 22
 // The two Warrior armor chains, one per faction, as the shipped headers have them (faction, class, Class folder),
 // in HopHopQuest's own pack (its Class category; the suggestion source Lookup reads).
 const GUIDES: &str = r#"
-assert(Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = "Polestar", version = "0.1.0", license = "GPL-3.0" }))
+assert(HopHopQuest.RegisterPack({ addon = "HopHopQuest_Guides", id = "guides", format = 1, title = "HopHopQuest Guides", author = "HopHopQuest", version = "0.1.0", license = "GPL-3.0" }))
 local function armor(id, title, faction, map, x, y, quest, item)
-	assert(Polestar.RegisterGuide({ id = id, pack = "guides", title = title, faction = faction, classes = { "WARRIOR" }, category = "Class", folder = "Warrior",
+	assert(HopHopQuest.RegisterGuide({ id = id, pack = "guides", title = title, faction = faction, classes = { "WARRIOR" }, category = "Class", folder = "Warrior",
 		minLevel = 20, maxLevel = 32, zone = map, zoneName = title, keywords = { "Warrior", "class armor" }, collects = { item }, steps = {
 		{ title = "The trainer", goals = { { t = "accept", quest = quest, title = title, npc = 3000 + quest, npcName = "Trainer", map = map, x = x, y = y } } },
 	} }))
@@ -32,10 +32,10 @@ armor("forever/class/warrior/fire-hardened-armor", "Fire Hardened Armor", "Allia
 "#;
 
 const HELPERS: &str = r#"
-E, w, GF = Polestar.Engine, stub.world, Polestar.UI.GuideFrame
+E, w, GF = HopHopQuest.Engine, stub.world, HopHopQuest.UI.GuideFrame
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
-P = Polestar.UI.Picker
+P = HopHopQuest.UI.Picker
 function titles(entries)
 	local out = {}
 	for _, e in ipairs(entries) do if e.kind == "guide" then out[#out + 1] = e.guide.title end end
@@ -47,13 +47,13 @@ function banner()
 end
 -- The class quest card on the step on screen: shown, and its "Only you see this ... just follow the guide." note.
 function card()
-	local F = Polestar.UI.ClassCard and Polestar.UI.ClassCard.frame
+	local F = HopHopQuest.UI.ClassCard and HopHopQuest.UI.ClassCard.frame
 	return { shown = F ~= nil and F:IsShown(), note = F ~= nil and F:IsShown() and F.Only:IsShown() }
 end
 "#;
 
 fn run(before: &str, script: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: format!("{WORLD}{before}"), addons: vec!["Polestar".into()], script: [GUIDES, HELPERS, script].join("\n"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before: format!("{WORLD}{before}"), addons: vec!["HopHopQuest".into()], script: [GUIDES, HELPERS, script].join("\n"), ..Default::default() })
 		.remove(0)
 }
 
@@ -64,21 +64,21 @@ fn the_guide_menu_lists_the_character_s_own_side_only_whatever_was_saved_and_has
 		"",
 		r#"
 		-- A filter saved by an older version (account-wide "All") is gone and changes nothing.
-		Polestar.Set("ui.pickerFaction", "All")
-		Polestar.UI.ShowPicker()
-		local r = { class = titles(P.Entries("", "Class")), all = titles(P.Entries("", "All")), filter = PolestarPicker.factionButtons ~= nil }
+		HopHopQuest.Set("ui.pickerFaction", "All")
+		HopHopQuest.UI.ShowPicker()
+		local r = { class = titles(P.Entries("", "Class")), all = titles(P.Entries("", "All")), filter = HopHopQuestPicker.factionButtons ~= nil }
 		-- Loaded once (an old tab), closed: Recent never offers it again.
 		E.SetGuide("forever/class/warrior/brutal-armor"); stub.advance(0.6)
 		E.SetGuide("forever/class/warrior/fire-hardened-armor"); stub.advance(0.6)
 		P.SetView("recent")
 		local recent = {}
 		for _, f in ipairs(stub.frames) do
-			if f.psGuide and rawget(f, "Range") and f:IsShown() and f:GetParent() == PolestarPicker.Scroll.Child then recent[#recent + 1] = f.psGuide.title end
+			if f.psGuide and rawget(f, "Range") and f:IsShown() and f:GetParent() == HopHopQuestPicker.Scroll.Child then recent[#recent + 1] = f.psGuide.title end
 		end
 		table.sort(recent)
 		r.recent = recent
 		-- A favourite of it (starred while it was listed) is no favourite here.
-		Polestar.CharState().ui.favoriteGuides["forever/class/warrior/brutal-armor"] = true
+		HopHopQuest.CharState().ui.favoriteGuides["forever/class/warrior/brutal-armor"] = true
 		r.favorites = #titles(P.Entries("", "Favorites"))
 		emit(r)"#,
 	);
@@ -96,16 +96,16 @@ fn a_fresh_character_opening_the_menu_on_recent_or_class_sees_no_other_faction_g
 	let out = run(
 		"",
 		r#"
-		Polestar.UI.ShowPicker()
+		HopHopQuest.UI.ShowPicker()
 		P.SetView("recent")
 		local r = { recent = #P.Recent() }
 		P.SetView("browse"); P.SetCategory("Class")
 		local rows = {}
 		for _, f in ipairs(stub.frames) do
-			if f.psGuide and rawget(f, "Range") and f:IsShown() and f:GetParent() == PolestarPicker.Scroll.Child then rows[#rows + 1] = f.psGuide.title end
+			if f.psGuide and rawget(f, "Range") and f:IsShown() and f:GetParent() == HopHopQuestPicker.Scroll.Child then rows[#rows + 1] = f.psGuide.title end
 		end
 		r.class = rows
-		r.subtitle = PolestarPicker.Subtitle:GetText()
+		r.subtitle = HopHopQuestPicker.Subtitle:GetText()
 		emit(r)"#,
 	);
 	assert_eq!(out, json!({ "recent": 0, "class": ["Fire Hardened Armor"], "subtitle": "Alliance  \u{b7}  1 guide" }));
@@ -117,10 +117,10 @@ fn search_and_lookup_s_curated_guides_never_offer_the_other_faction_s() {
 		"",
 		r#"
 		local guides = {}
-		for _, r in ipairs(Polestar.Search.Query("armor", { kinds = { guide = true }, subtitles = false })) do
+		for _, r in ipairs(HopHopQuest.Search.Query("armor", { kinds = { guide = true }, subtitles = false })) do
 			if r.kind == "guide" then guides[#guides + 1] = r.id end
 		end
-		emit({ search = guides, horde = Polestar.Lookup.CuratedGuide("item", 7133) or false, alliance = Polestar.Lookup.CuratedGuide("item", 6972) or false })"#,
+		emit({ search = guides, horde = HopHopQuest.Lookup.CuratedGuide("item", 7133) or false, alliance = HopHopQuest.Lookup.CuratedGuide("item", 6972) or false })"#,
 	);
 	assert_eq!(out, json!({ "search": ["forever/class/warrior/fire-hardened-armor"], "horde": false, "alliance": "forever/class/warrior/fire-hardened-armor" }));
 }
@@ -159,10 +159,10 @@ fn a_twin_s_own_faction_suffix_shows_only_beside_the_other_side_s_twin() {
 		local rows = {}
 		for _, e in ipairs(P.Entries("", "Class")) do if e.kind == "guide" then rows[#rows + 1] = e.title end end
 		table.sort(rows)
-		Polestar.UI.ShowPicker()
+		HopHopQuest.UI.ShowPicker()
 		P.SetCategory("Class") -- Browse: Home's details follow its own list
 		P.Select("forever/class/warrior/haggards-weapons")
-		local G = Polestar.Guides
+		local G = HopHopQuest.Guides
 		local both = P.Titles({ G.Get("forever/class/warrior/haggards-weapons"), G.Get("forever/class/warrior/heirloom-weapon") })
 		emit({ rows = rows, details = P.details.Title:GetText(),
 			both = { both[G.Get("forever/class/warrior/haggards-weapons")], both[G.Get("forever/class/warrior/heirloom-weapon")] } })"#,

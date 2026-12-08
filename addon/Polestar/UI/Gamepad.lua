@@ -1,19 +1,19 @@
 -- Adapted from Ding! by Yendi (@moust4ki), GPL-3.0: https://github.com/moust4ki/DingGuideWoWForever
 --
--- Polestar.Gamepad: playing Polestar with a gamepad (docs/ARCHITECTURE.md,
+-- HopHopQuest.Gamepad: playing HopHopQuest with a gamepad (docs/ARCHITECTURE.md,
 -- "Gamepad"). The button names and their chips, the game's key bindings and
--- Polestar's own chords (hold one gamepad button, press another), capturing
--- a button for a binding, and the navigation of every Polestar window: a
+-- HopHopQuest's own chords (hold one gamepad button, press another), capturing
+-- a button for a binding, and the navigation of every HopHopQuest window: a
 -- window that registers (G.Register) holds the D-pad, A, B, X, Y, LB, RB and
--- Start while it is the newest one open, read first by a frame of Polestar's
--- (PolestarPadInput) and, with the keyboard and mouse interface, through
+-- Start while it is the newest one open, read first by a frame of HopHopQuest's
+-- (HopHopQuestPadInput) and, with the keyboard and mouse interface, through
 -- temporary override bindings under it, set out of combat and cleared when
 -- it closes or a fight starts. With Forever's gamepad interface on
 -- (ns.GamepadUI) no override binding is set: its own bindings stay as they
 -- are, and the frame alone reads the window's buttons. A window that showed
 -- on its own (a route choice, the welcome) waits for the player to ask
 -- before it takes the gamepad. Nothing is taken from the game while no
--- Polestar window holds the gamepad. The guide window's focus mode
+-- HopHopQuest window holds the gamepad. The guide window's focus mode
 -- (UI/GamepadGuide.lua) holds it the same way.
 --
 -- Client calls (C_GamePad, the CVars, the binding API, IsKeyDown, the
@@ -32,14 +32,14 @@ local tinsert, tremove, concat = table.insert, table.remove, table.concat
 
 ns.RegisterDefaults("gamepad", {
 	glyphs = "auto", -- "auto" (the gamepad's own labels) | "xbox" | "playstation"
-	navigate = true, -- Polestar's windows hold the gamepad while open
+	navigate = true, -- HopHopQuest's windows hold the gamepad while open
 	hints = true, -- the hint bar and the B chip on a window's close button
-	withMouse = false, -- the gamepad drives Polestar with the keyboard and mouse interface too
+	withMouse = false, -- the gamepad drives HopHopQuest with the keyboard and mouse interface too
 })
 
--- Polestar's chords live outside the settings, account-wide, so "Reset all
+-- HopHopQuest's chords live outside the settings, account-wide, so "Reset all
 -- settings" keeps them like the game keeps its key bindings:
--- PolestarDB.gamepad = { chords = { [action] = "PADRSHOULDER+PADDUP" } }.
+-- HopHopQuestDB.gamepad = { chords = { [action] = "PADRSHOULDER+PADDUP" } }.
 local function store()
 	local db = ns.DB()
 	if type(db.gamepad) ~= "table" then db.gamepad = {} end
@@ -180,9 +180,9 @@ function G.IsPadKey(key)
 	return type(key) == "string" and baseKey(key):sub(1, 3) == "PAD"
 end
 
--- A chord of Polestar's: two gamepad buttons, the first held
+-- A chord of HopHopQuest's: two gamepad buttons, the first held
 -- ("PADLSHOULDER+PADDUP": LB + Up). The game binds a button with Shift, Ctrl
--- or Alt only, and its gamepad interface can go first: Polestar watches its
+-- or Alt only, and its gamepad interface can go first: HopHopQuest watches its
 -- chords itself (see "Chords in play").
 local function chordParts(key)
 	if type(key) ~= "string" then return nil end
@@ -344,28 +344,28 @@ end
 -- keyboard and mouse interface's) are left as they are.
 ---------------------------------------------------------------------------
 
--- Polestar's actions, in the order the Key bindings tab lists them. `run`:
+-- HopHopQuest's actions, in the order the Key bindings tab lists them. `run`:
 -- what the binding runs (Bindings.xml), for a chord; the secure CLICK
 -- bindings (the quest buttons) cannot run from a chord.
 G.ACTIONS = {
-	{ action = "POLESTAR_NEXT", section = "guide", label = L["Next step"], run = "Next" },
-	{ action = "POLESTAR_PREV", section = "guide", label = L["Previous step"], run = "Prev" },
-	{ action = "POLESTAR_NEXT_WAYPOINT", section = "guide", label = L["Next waypoint"], run = "NextWaypoint" },
-	{ action = "POLESTAR_PREV_WAYPOINT", section = "guide", label = L["Previous waypoint"], run = "PrevWaypoint" },
-	{ action = "POLESTAR_FOCUS", section = "guide", label = L["Browse the guide with the gamepad"], run = "Focus" },
-	{ action = "POLESTAR_TOGGLE", section = "guide", label = L["Toggle guide window"], run = "Toggle" },
-	{ action = "POLESTAR_HIDE", section = "guide", label = L["Hide/show Polestar"], run = "Hide" },
-	{ action = "POLESTAR_PAUSE", section = "guide", label = L["Pause the guide"], run = "Pause" },
-	{ action = "POLESTAR_REOPEN_TAB", section = "guide", label = L["Reopen closed tab"], run = "ReopenTab" },
-	{ action = "POLESTAR_MENU", section = "windows", label = L["Open the guide menu"], run = "Menu" },
-	{ action = "POLESTAR_OPTIONS", section = "windows", label = L["Open Polestar settings"], run = "Options" },
-	{ action = "POLESTAR_REPORT", section = "windows", label = L["Report a problem"], run = "Report" },
-	{ action = "CLICK PolestarQuestItemButton:LeftButton", section = "buttons", label = L["Use quest item"] },
-	{ action = "CLICK PolestarTargetButton:LeftButton", section = "buttons", label = L["Target quest mob"] },
-	{ action = "CLICK PolestarRareButton:LeftButton", section = "buttons", label = L["Target rare"] },
-	{ action = "CLICK PolestarHearthButton:LeftButton", section = "buttons", label = L["Use Hearthstone"] },
-	{ action = "CLICK PolestarStepButton:LeftButton", section = "buttons", label = L["Use the step button"] },
-	{ action = "CLICK PolestarTravelButton:LeftButton", section = "buttons", label = L["Use the travel button"] },
+	{ action = "HOPHOPQUEST_NEXT", section = "guide", label = L["Next step"], run = "Next" },
+	{ action = "HOPHOPQUEST_PREV", section = "guide", label = L["Previous step"], run = "Prev" },
+	{ action = "HOPHOPQUEST_NEXT_WAYPOINT", section = "guide", label = L["Next waypoint"], run = "NextWaypoint" },
+	{ action = "HOPHOPQUEST_PREV_WAYPOINT", section = "guide", label = L["Previous waypoint"], run = "PrevWaypoint" },
+	{ action = "HOPHOPQUEST_FOCUS", section = "guide", label = L["Browse the guide with the gamepad"], run = "Focus" },
+	{ action = "HOPHOPQUEST_TOGGLE", section = "guide", label = L["Toggle guide window"], run = "Toggle" },
+	{ action = "HOPHOPQUEST_HIDE", section = "guide", label = L["Hide/show HopHopQuest"], run = "Hide" },
+	{ action = "HOPHOPQUEST_PAUSE", section = "guide", label = L["Pause the guide"], run = "Pause" },
+	{ action = "HOPHOPQUEST_REOPEN_TAB", section = "guide", label = L["Reopen closed tab"], run = "ReopenTab" },
+	{ action = "HOPHOPQUEST_MENU", section = "windows", label = L["Open the guide menu"], run = "Menu" },
+	{ action = "HOPHOPQUEST_OPTIONS", section = "windows", label = L["Open HopHopQuest settings"], run = "Options" },
+	{ action = "HOPHOPQUEST_REPORT", section = "windows", label = L["Report a problem"], run = "Report" },
+	{ action = "CLICK HopHopQuestQuestItemButton:LeftButton", section = "buttons", label = L["Use quest item"] },
+	{ action = "CLICK HopHopQuestTargetButton:LeftButton", section = "buttons", label = L["Target quest mob"] },
+	{ action = "CLICK HopHopQuestRareButton:LeftButton", section = "buttons", label = L["Target rare"] },
+	{ action = "CLICK HopHopQuestHearthButton:LeftButton", section = "buttons", label = L["Use Hearthstone"] },
+	{ action = "CLICK HopHopQuestStepButton:LeftButton", section = "buttons", label = L["Use the step button"] },
+	{ action = "CLICK HopHopQuestTravelButton:LeftButton", section = "buttons", label = L["Use the travel button"] },
 }
 local RUN = {}
 for _, a in ipairs(G.ACTIONS) do RUN[a.action] = a.run end
@@ -420,7 +420,7 @@ local function saveBindings()
 	pcall(SaveBindings, ok and set or 1)
 end
 
--- A key in the game's bindings, or a chord in Polestar's (action nil:
+-- A key in the game's bindings, or a chord in HopHopQuest's (action nil:
 -- unbound). A chord belongs to one action.
 local function setKey(key, action, context)
 	if not chordParts(key) then return setBinding(key, action, context) end
@@ -539,7 +539,7 @@ local function addonOf(action)
 	return L["another addon"]
 end
 
-local function isOurs(action) return action:find("^CLICK PolestarPad") ~= nil end
+local function isOurs(action) return action:find("^CLICK HopHopQuestPad") ~= nil end
 
 -- Easy Controller's own chord (its settings' shortcut, RB + Down by
 -- default), read from its saved settings, or nil.
@@ -590,7 +590,7 @@ end
 --                               Controller...): it may win in play;
 --   { kind = "gamepad", name }  the game's gamepad interface, while it is on;
 --   { kind = "binding", name, action }  a saved binding (the game's or
---                               another of Polestar's), which binding replaces.
+--                               another of HopHopQuest's), which binding replaces.
 function G.WhoUses(action, key)
 	if chordParts(key) then return chordUsedBy(action, key) end
 	local saved = actionAt(key, false)
@@ -645,7 +645,7 @@ local navButtons = {}
 local function navButton(key)
 	local b = navButtons[key]
 	if b then return b end
-	b = CreateFrame("Button", "PolestarPad" .. key, UIParent)
+	b = CreateFrame("Button", "HopHopQuestPad" .. key, UIParent)
 	b:RegisterForClicks("AnyDown", "AnyUp")
 	b:SetScript("OnClick", function(_, _, down) G.Dispatch(key, down) end)
 	navButtons[key] = b
@@ -660,7 +660,7 @@ end
 
 local padInput, chordInput
 
--- Whether the button a frame of Polestar's just read goes on to the game
+-- Whether the button a frame of HopHopQuest's just read goes on to the game
 -- (the client reads the frame's propagation as its handler ends). Out of
 -- combat only: the client refuses the change in a fight.
 local function passOn(frame, pass)
@@ -675,13 +675,13 @@ end
 -- With the gamepad interface on, no override binding is set on its
 -- buttons: they sit over the game's own (its targeting, its menus' focus),
 -- which Forever's binding stack expects to find as it left them. The
--- window's frame (PolestarPadInput) reads its buttons first all the same.
+-- window's frame (HopHopQuestPadInput) reads its buttons first all the same.
 local useOverrides = not ns.GamepadUI()
 
 local function setOverride(owner, key, name)
 	if not useOverrides then return end
 	if not name then navButton(key) end
-	protectedCall(SetOverrideBindingClick, owner, true, key, name or ("PolestarPad" .. key))
+	protectedCall(SetOverrideBindingClick, owner, true, key, name or ("HopHopQuestPad" .. key))
 end
 
 local function clearOverrides(owner)
@@ -729,7 +729,7 @@ function G.Dispatch(key, down)
 	end
 end
 
--- The open window's buttons are read first by a frame of Polestar's
+-- The open window's buttons are read first by a frame of HopHopQuest's
 -- (OnGamePadButtonDown), before any binding: neither the game's gamepad
 -- interface nor another addon's override bindings go first. Only the
 -- window's keys are kept; any other button goes on to the game. The
@@ -746,7 +746,7 @@ local function onWindowPress(button)
 	passOn(padInput, false)
 	G.Dispatch(button, true)
 	-- The press may have opened or closed a window, which set the frame up
-	-- afresh: this press still stays Polestar's (the client reads the
+	-- afresh: this press still stays HopHopQuest's (the client reads the
 	-- propagation as the handler ends).
 	padInput.eaten[button] = true
 	passOn(padInput, false)
@@ -769,7 +769,7 @@ local function setPadInput(on)
 	if combat() then return end
 	if not padInput then
 		if not on then return end
-		padInput = CreateFrame("Frame", "PolestarPadInput", UIParent)
+		padInput = CreateFrame("Frame", "HopHopQuestPadInput", UIParent)
 		padInput:SetAllPoints(UIParent)
 		padInput:SetFrameStrata("FULLSCREEN_DIALOG")
 		padInput.eaten = {}
@@ -794,8 +794,8 @@ function G.Redirect(key, name)
 end
 
 -- Routes the navigation keys to handler(key, isRepeat) until G.Release(owner).
--- ours: keys down whose press was Polestar's (the A that opened this
--- window): their release stays Polestar's too.
+-- ours: keys down whose press was HopHopQuest's (the A that opened this
+-- window): their release stays HopHopQuest's too.
 function G.Take(owner, handler, ours)
 	if fighting or combat() then return false end
 	if G.owner and G.owner ~= owner then clearOverrides(G.owner) end
@@ -824,7 +824,7 @@ function G.Release(owner)
 	updateDriver()
 end
 
--- A Polestar window holds the gamepad's buttons (for other gamepad addons
+-- A HopHopQuest window holds the gamepad's buttons (for other gamepad addons
 -- that wish to leave it alone meanwhile).
 function G.HasWindow() return G.owner ~= nil end
 
@@ -832,9 +832,9 @@ function G.HasWindow() return G.owner ~= nil end
 -- Chords in play: watched like Easy Controller's own RB + Down, both
 -- buttons read with IsKeyDown, never bound (binding the second button while
 -- the first is held broke the game's RB combinations). While a chord's first
--- button is held, out of combat, a frame of Polestar's reads the gamepad
+-- button is held, out of combat, a frame of HopHopQuest's reads the gamepad
 -- first and keeps the chord's second button from the game; any other button
--- goes on. A chord does nothing in a fight, while a Polestar window holds
+-- goes on. A chord does nothing in a fight, while a HopHopQuest window holds
 -- the gamepad, while a binding row waits, while the chat has the keyboard
 -- or a game window the gamepad's focus, nor with another shoulder or
 -- trigger held (LB + RB + Up is not RB + Up). The buttons are looked at
@@ -928,7 +928,7 @@ local function setChordInput(on, force)
 	if combat() then return end
 	if not chordInput then
 		if not on then return end
-		chordInput = CreateFrame("Frame", "PolestarPadChords", UIParent)
+		chordInput = CreateFrame("Frame", "HopHopQuestPadChords", UIParent)
 		chordInput:SetAllPoints(UIParent)
 		chordInput:SetFrameStrata("FULLSCREEN_DIALOG")
 		chordInput.eaten = {}
@@ -1019,7 +1019,7 @@ G.UpdateDriver = updateDriver
 -- navigation released until it ends, and lets nothing through to the game.
 -- A gamepad button is taken on its release when it was pressed alone, so a
 -- held button can start a combination: a second button while it is held
--- makes a chord of Polestar's (opts.chords), or, for the quest buttons'
+-- makes a chord of HopHopQuest's (opts.chords), or, for the quest buttons'
 -- secure clicks, a combination of the game's when the first button is one
 -- the game makes a modifier (LT, RT...), refused in words otherwise. B
 -- tapped alone cancels; held HOLD_B seconds it is taken. Escape cancels, so
@@ -1189,14 +1189,14 @@ end
 
 -- opts.done(key): the key taken ("SHIFT-PADDRIGHT", "PADLSHOULDER+PADDUP",
 -- "CTRL-N"), nil when cancelled; opts.chords: two buttons make a chord of
--- Polestar's; opts.refuse(key) -> text | nil: why that key cannot be taken
+-- HopHopQuest's; opts.refuse(key) -> text | nil: why that key cannot be taken
 -- (the capture goes on); opts.say(text): a word while it goes on.
 function G.Capture(opts)
 	if combat() then return false end
 	if type(opts) == "function" then opts = { done = opts } end
 	local frame = G.captureFrame
 	if not frame then
-		frame = CreateFrame("Frame", "PolestarPadCapture", UIParent)
+		frame = CreateFrame("Frame", "HopHopQuestPadCapture", UIParent)
 		frame:SetAllPoints(UIParent)
 		frame:SetFrameStrata("FULLSCREEN_DIALOG")
 		pcall(frame.SetScript, frame, "OnGamePadButtonDown", function(_, button) return onPadDown(button) end)
@@ -1224,7 +1224,7 @@ end
 -- Window navigation (the contract: docs/ARCHITECTURE.md, "Gamepad")
 --
 -- G.Register(frame, spec): while `frame` is shown and the newest registered
--- window open, out of combat, with a gamepad active and "Navigate Polestar's
+-- window open, out of combat, with a gamepad active and "Navigate HopHopQuest's
 -- windows" on, the gamepad moves a focus through spec.rows():
 --   D-pad      the nearest widget that way (in reading order without layout);
 --              left / right adjust a slider or step a dropdown's choices
@@ -1389,11 +1389,11 @@ end
 -- the window holding the gamepad (named, so previews can draw them).
 
 -- A 2px accent ring inside the focused widget over the hover wash: the
--- mouse's hover, held, and marked as Polestar marks focus.
+-- mouse's hover, held, and marked as HopHopQuest marks focus.
 local ring
 local function theRing()
 	if ring then return ring end
-	local r = CreateFrame("Frame", "PolestarPadRing", UIParent)
+	local r = CreateFrame("Frame", "HopHopQuestPadRing", UIParent)
 	r.Wash = r:CreateTexture(nil, "BACKGROUND")
 	r.Wash:SetTexture(Theme.Media("white"))
 	r.Wash:SetAllPoints(r)
@@ -1425,7 +1425,7 @@ local HINT_LINE, HINT_PAD, HINT_MIN = 24, 12, 300
 local bar
 local function theBar()
 	if bar then return bar end
-	bar = CreateFrame("Frame", "PolestarPadHints", UIParent)
+	bar = CreateFrame("Frame", "HopHopQuestPadHints", UIParent)
 	Theme.Skin(bar, "panel")
 	bar.items = {}
 	bar:SetClampedToScreen(true)
@@ -1472,7 +1472,7 @@ end
 local badge
 local function theBadge()
 	if badge then return badge end
-	badge = G.Glyph(UIParent, "PolestarPadBadge")
+	badge = G.Glyph(UIParent, "HopHopQuestPadBadge")
 	badge:Hide()
 	return badge
 end
@@ -1751,7 +1751,7 @@ end
 local waitingShown
 local function paintWaiting(e)
 	if not ns.Get("gamepad.hints") then return false end
-	local key = G.ShownKeys("POLESTAR_FOCUS", true)[1]
+	local key = G.ShownKeys("HOPHOPQUEST_FOCUS", true)[1]
 	if not (key and G.IsPadKey(key)) then return false end
 	if ring then ring:Hide() end
 	if badge then badge:Hide() end
@@ -1763,8 +1763,8 @@ local function paintWaiting(e)
 end
 
 -- The newest open window on screen; nil when none is. A window shown under
--- a hidden parent (Polestar hidden, its layer with it) is out of sight and
--- takes no button: What's new opening by itself on a hidden Polestar held
+-- a hidden parent (HopHopQuest hidden, its layer with it) is out of sight and
+-- takes no button: What's new opening by itself on a hidden HopHopQuest held
 -- every face button and the D-pad from the game (#4240).
 local function newest()
 	for i = #stack, 1, -1 do
@@ -1811,7 +1811,7 @@ G.Refresh = refresh
 -- `frame` opens (or comes forward): it holds the gamepad. manual: the
 -- player asked for it (focus mode), even with window navigation off. A
 -- window whose spec.unasked() says it showed on its own waits instead, unless
--- a Polestar window held the gamepad as it came: a route choice or the
+-- a HopHopQuest window held the gamepad as it came: a route choice or the
 -- welcome over the game would take A, B and the D-pad from the player in
 -- the middle of play.
 function G.Open(frame, spec, manual)
@@ -1923,7 +1923,7 @@ ns.On("SETTING_CHANGED", function(path)
 	if (path == "gamepad.hints" or path == "gamepad.glyphs" or path == "gamepad") and G.entry then paint(G.entry) end
 end)
 ns.On("GAMEPAD_BINDINGS_CHANGED", function() if waitingShown then refresh() end end)
--- Polestar hidden or shown: its windows leave the screen or come back with it.
-ns.On("POLESTAR_HIDDEN", function() refresh() end)
+-- HopHopQuest hidden or shown: its windows leave the screen or come back with it.
+ns.On("HOPHOPQUEST_HIDDEN", function() refresh() end)
 
 ns.OnLogin(updateDriver)

@@ -22,13 +22,13 @@ return {
 	-- {area:16591} Riverglades
 	["Into the {area:16591}"] = "{area:16591}(으)로",
 	-- {area:16591} Riverglades · {area:340} Kargath · {area:3} Badlands · {area:16685} Twilight's Shroud · {area:16743} Rog'mar
-	["New in Forever: this guide follows what players did in the {area:16591}. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\nFrom {area:340}, ride south-east across the {area:3} to the zone's southern edge: the pass of {area:16685} leads down into the {area:16591}. {area:16743}, the Horde's fort, stands in the middle of the zone, east along the valley."] = "Forever 신규 지역: 이 가이드는 플레이어들이 {area:16591}에서 진행한 내용을 따릅니다. 잘못된 단계가 있으면 Polestar의 Discord나 GitHub에 단계 이름과 함께 알려 주세요.\n{area:340}에서 남동쪽으로 {area:3}을(를) 가로질러 지역 남쪽 끝으로 가세요. {area:16685} 고개를 따라 {area:16591}(으)로 내려갑니다. 호드 요새 {area:16743}은(는) 골짜기를 따라 동쪽, 지역 한가운데에 있습니다.",
+	["New in Forever: this guide follows what players did in the {area:16591}. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\nFrom {area:340}, ride south-east across the {area:3} to the zone's southern edge: the pass of {area:16685} leads down into the {area:16591}. {area:16743}, the Horde's fort, stands in the middle of the zone, east along the valley."] = "Forever 신규 지역: 이 가이드는 플레이어들이 {area:16591}에서 진행한 내용을 따릅니다. 잘못된 단계가 있으면 HopHopQuest의 Discord나 GitHub에 단계 이름과 함께 알려 주세요.\n{area:340}에서 남동쪽으로 {area:3}을(를) 가로질러 지역 남쪽 끝으로 가세요. {area:16685} 고개를 따라 {area:16591}(으)로 내려갑니다. 호드 요새 {area:16743}은(는) 골짜기를 따라 동쪽, 지역 한가운데에 있습니다.",
 
 	-- Step 3: Fly to Freewind Post
 	-- {area:484} Freewind Post
 	["Fly to {area:484}"] = "{area:484}(으)로 날아가기",
 	-- {zone:2548} Riverglades · {zone:1446} Tanaris · {area:977} Steamwheedle Port · {area:976} Gadgetzan · {area:16727} Powderfuse Port · {area:484} Freewind Post · {zone:1441} Thousand Needles · {area:439} Shimmering Flats · {area:340} Kargath · {area:3} Badlands · {area:16685} Twilight's Shroud
-	["New in Forever: this guide follows what players did in the {zone:2548}. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\nThe {zone:2548} lie across the sea from {zone:1446}: a goblin boat sails from {area:977}, north-east of {area:976}, to {area:16727}. Fly to {area:484} in {zone:1441} and head south-east through the {area:439} to {area:976}. (If you already know {area:340} in the {area:3}, the way in through {area:16685} works too.)"] = "Forever 신규 지역: 이 가이드는 플레이어들이 {zone:2548}에서 진행한 내용을 따릅니다. 잘못된 단계가 있으면 Polestar의 Discord나 GitHub에 단계 이름과 함께 알려 주세요.\n{zone:2548}은(는) {zone:1446}에서 바다 건너편에 있습니다. {area:976} 북동쪽 {area:977}에서 고블린 배가 {area:16727}(으)로 갑니다. {zone:1441}의 {area:484}(으)로 날아가 남동쪽으로 {area:439}을(를) 지나 {area:976}(으)로 가세요. ({area:3}의 {area:340} 비행 경로가 이미 있다면 {area:16685}(으)로 들어가는 길도 됩니다.)",
+	["New in Forever: this guide follows what players did in the {zone:2548}. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\nThe {zone:2548} lie across the sea from {zone:1446}: a goblin boat sails from {area:977}, north-east of {area:976}, to {area:16727}. Fly to {area:484} in {zone:1441} and head south-east through the {area:439} to {area:976}. (If you already know {area:340} in the {area:3}, the way in through {area:16685} works too.)"] = "Forever 신규 지역: 이 가이드는 플레이어들이 {zone:2548}에서 진행한 내용을 따릅니다. 잘못된 단계가 있으면 HopHopQuest의 Discord나 GitHub에 단계 이름과 함께 알려 주세요.\n{zone:2548}은(는) {zone:1446}에서 바다 건너편에 있습니다. {area:976} 북동쪽 {area:977}에서 고블린 배가 {area:16727}(으)로 갑니다. {zone:1441}의 {area:484}(으)로 날아가 남동쪽으로 {area:439}을(를) 지나 {area:976}(으)로 가세요. ({area:3}의 {area:340} 비행 경로가 이미 있다면 {area:16685}(으)로 들어가는 길도 됩니다.)",
 
 	-- Step 4: Gadgetzan
 	-- {area:976} Gadgetzan
@@ -42,7 +42,7 @@ return {
 
 	-- Step 6: Powderfuse Port
 	-- {npc:255897} Friz Frazzlespark
-	["New in Forever: if a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\n{npc:255897} keeps a stall at the west end of the docks. The port's other jobs are for later in this guide: this crate goes to the Horde's fort."] = "Forever 신규 지역: 잘못된 단계가 있으면 Polestar의 Discord나 GitHub에 단계 이름과 함께 알려 주세요.\n{npc:255897}은(는) 부두 서쪽 끝에서 노점을 운영합니다. 항구의 다른 일은 이 가이드 후반에 합니다. 이 상자는 호드 요새로 가져갑니다.",
+	["New in Forever: if a step is wrong, tell us on Polestar's Discord or GitHub and name the step.\n{npc:255897} keeps a stall at the west end of the docks. The port's other jobs are for later in this guide: this crate goes to the Horde's fort."] = "Forever 신규 지역: 잘못된 단계가 있으면 HopHopQuest의 Discord나 GitHub에 단계 이름과 함께 알려 주세요.\n{npc:255897}은(는) 부두 서쪽 끝에서 노점을 운영합니다. 항구의 다른 일은 이 가이드 후반에 합니다. 이 상자는 호드 요새로 가져갑니다.",
 	-- {quest:95062} Frazzlespark's Crate · {npc:256418} Krom'rosh · {area:16743} Rog'mar
 	["{quest:95062}: for {npc:256418} in {area:16743}"] = "{quest:95062}: {area:16743}의 {npc:256418}에게",
 

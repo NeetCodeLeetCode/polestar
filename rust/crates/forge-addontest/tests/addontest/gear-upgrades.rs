@@ -1,4 +1,4 @@
-//! Polestar.Gear upgrade advice (addon/Polestar/Gear): the tooltip upgrade line's decisions (usable or not,
+//! HopHopQuest.Gear upgrade advice (addon/HopHopQuest/Gear): the tooltip upgrade line's decisions (usable or not,
 //! two-hand vs one-hand, rings and trinkets against the weaker one, unique items, empty slots), the reward pick
 //! on quest choices and its tooltip line, racials, every spec's shipped weights, laziness (no ItemDB load at
 //! login) and the cost of one tooltip show.
@@ -63,16 +63,16 @@ fn run_with(script: &str, o: Opts) -> Vec<Value> {
 		o.cls, o.class_name, o.class_id, o.level, o.race, o.race, o.race_id, o.faction, o.locale
 	);
 	let register = if o.register {
-		[r#"Polestar.ItemDB.Register({ schema = 1, build = "test" }, "#, ITEMS, ")\n", r#"Polestar.ItemDB.RegisterLeveling({ source = "test" }, "#, LEVELING, ")"].concat()
+		[r#"HopHopQuest.ItemDB.Register({ schema = 1, build = "test" }, "#, ITEMS, ")\n", r#"HopHopQuest.ItemDB.RegisterLeveling({ source = "test" }, "#, LEVELING, ")"].concat()
 	} else {
 		String::new()
 	};
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_gear.lua"],
 		before,
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Gear/Gear.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Gear/Gear.xml"])],
 		login: true,
-		script: format!("G = Polestar.Gear\n{register}\nG.RefreshPlayer()\n{LINE}\n{script}"),
+		script: format!("G = HopHopQuest.Gear\n{register}\nG.RefreshPlayer()\n{LINE}\n{script}"),
 		..Default::default()
 	})
 }
@@ -127,7 +127,7 @@ fn upgrade_line_unusable_items_say_why_class_restricted_the_downgrade_in_red_equ
 	assert_eq!(worn, false);
 }
 
-// #3785 (imp, a Warrior): Vindicator's Belt, a Paladin-only item from Pix Xizzix, showed as an upgrade. Polestar.ItemDB
+// #3785 (imp, a Warrior): Vindicator's Belt, a Paladin-only item from Pix Xizzix, showed as an upgrade. HopHopQuest.ItemDB
 // has no entry for Forever's newer items, so the class list it reads was never there. An item ItemDB gives no class
 // list reads the "Classes:" line of its own tooltip (C_TooltipInfo), the class names in the client's language. Here
 // 9900 is such an item, cloth any class can wear, for Paladins only; 9901 is the same with no such line.
@@ -146,7 +146,7 @@ const CLASS_LINE_ITEMS: &str = r#"
 "#;
 
 #[test]
-fn an_item_polestar_has_no_entry_for_reads_its_classes_line_paladin_only_is_not_a_warriors_upgrade_3785() {
+fn an_item_hophopquest_has_no_entry_for_reads_its_classes_line_paladin_only_is_not_a_warriors_upgrade_3785() {
 	let script = format!("{CLASS_LINE_ITEMS}\nemit({{ line(\"item:9900\"), line(\"item:9901\") }})");
 	let warrior = run(&script).remove(0);
 	assert_eq!(warrior[0], "HopHopQuest | not for your class", "a Warrior: Paladins and Priests only");
@@ -298,7 +298,7 @@ fn reward_item_tooltips_best_pick_on_an_upgrade_pick_reward_pick_naming_it_on_th
 		emit(g.showTooltip(GameTooltip, "item:9101"))
 		g.equip(1, "item:9102")
 		G.Invalidate("equipment")
-		Polestar.Set("gear.pickTooltip", false)
+		HopHopQuest.Set("gear.pickTooltip", false)
 		emit(g.showTooltip(GameTooltip, "item:9101"))
 	"#);
 	let (best, other, none, off) = (&out[0], &out[1], &out[2], &out[3]);
@@ -332,9 +332,9 @@ fn a_hunters_melee_reward_choice_says_once_under_the_score_line_that_its_stats_c
 		r#"
 		emit(g.showTooltip(GameTooltip, "item:9140"))
 		emit(g.showTooltip(GameTooltip, "item:9110"))
-		Polestar.Set("gear.pickTooltip", false)
+		HopHopQuest.Set("gear.pickTooltip", false)
 		emit(g.showTooltip(GameTooltip, "item:9140")) -- no pick line, skill unknown: nothing to explain
-		Polestar.Set("gear.pickTooltip", true); Polestar.Set("gear.tooltip", false)
+		HopHopQuest.Set("gear.pickTooltip", true); HopHopQuest.Set("gear.tooltip", false)
 		emit(g.showTooltip(GameTooltip, "item:9140")) -- no score line to sit under
 	"#,
 		hunter(),
@@ -356,7 +356,7 @@ fn a_hunters_melee_reward_choice_says_once_under_the_score_line_that_its_stats_c
 fn a_hunters_melee_weapon_says_it_while_its_skill_is_under_half_its_cap_whatever_the_rank_the_score_stays() {
 	let out = run_with(
 		r#"
-		Polestar.Set("gear.pickTooltip", false)
+		HopHopQuest.Set("gear.pickTooltip", false)
 		for _, rank in ipairs({ 1, 54, 55, 110 }) do
 			w.learnSkill(173, "Daggers", rank, 110); w.learnSkill(172, "Two-Handed Axes", rank, 110)
 			local lines = {}
@@ -453,7 +453,7 @@ fn the_shipped_racial_traits_are_named_trait_lists() {
 }
 
 #[test]
-fn lazy_login_loads_no_item_data_and_reads_no_bags_the_first_tooltip_loads_polestar_itemdb_once() {
+fn lazy_login_loads_no_item_data_and_reads_no_bags_the_first_tooltip_loads_hophopquest_itemdb_once() {
 	let out = run_with(
 		r#"
 		local calls, bagReads = 0, 0
@@ -461,7 +461,7 @@ fn lazy_login_loads_no_item_data_and_reads_no_bags_the_first_tooltip_loads_poles
 		local slots = C_Container.GetContainerItemLink
 		C_Container.GetContainerItemLink = function(...) bagReads = bagReads + 1; return slots(...) end
 		stub.login()
-		local atLogin = { calls, bagReads, Polestar.ItemDB.IsLoaded() }
+		local atLogin = { calls, bagReads, HopHopQuest.ItemDB.IsLoaded() }
 		g.showTooltip(GameTooltip, "item:9101")
 		emit({ atLogin = atLogin, after = calls })
 	"#,

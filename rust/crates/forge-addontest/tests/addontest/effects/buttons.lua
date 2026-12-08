@@ -1,5 +1,5 @@
 -- env: qol
--- The Buttons page's action buttons (Polestar_Options/QoL/ButtonsOptions.lua; QoL/Buttons.lua): the live secure
+-- The Buttons page's action buttons (HopHopQuest_Options/QoL/ButtonsOptions.lua; QoL/Buttons.lua): the live secure
 -- buttons against tests/lua/stub_qol.lua, as ui-look-buttons.rs runs them, on a step that uses a quest item (two
 -- in the bags, its key bound), kills two kinds of mob and hearths, with a rare in range and the bags nearly full.
 local q, QoL, B
@@ -10,9 +10,9 @@ local function size(fs) return select(2, fs:GetFont()) end
 local nearby = { "Hogger" }
 return {
 	setup = function()
-		q, QoL = stub.qol, Polestar.QoL
+		q, QoL = stub.qol, HopHopQuest.QoL
 		B = QoL.Buttons
-		item, hearth, target, rare, bag = PolestarQuestItemButton, PolestarHearthButton, PolestarTargetButton, PolestarRareButton, B.bag
+		item, hearth, target, rare, bag = HopHopQuestQuestItemButton, HopHopQuestHearthButton, HopHopQuestTargetButton, HopHopQuestRareButton, B.bag
 		q.items[900] = { name = "Torch" }
 		q.items[6948] = { name = "Hearthstone" }
 		q.items[1] = { name = "Broken Fang", quality = 0, price = 7 }
@@ -21,11 +21,11 @@ return {
 		q.addItem(0, 2, 6948, 1)
 		q.addItem(0, 3, 1, 2)
 		for slot = 4, 15 do q.addItem(0, slot, 3, 1) end
-		q.bindings["CLICK PolestarQuestItemButton:LeftButton"] = { "F" }
+		q.bindings["CLICK HopHopQuestQuestItemButton:LeftButton"] = { "F" }
 		stub.fire("UPDATE_BINDINGS")
-		Polestar.Rares = { Nearby = function() return nearby end }
+		HopHopQuest.Rares = { Nearby = function() return nearby end }
 		q.step({ { t = "use", item = 900, quest = 7 }, { t = "kill", target = "Murloc" }, { t = "kill", target = "Gnoll" }, { t = "hearth", location = "Goldshire" } })
-		Polestar.Fire("RARE_NEARBY")
+		HopHopQuest.Fire("RARE_NEARBY")
 		stub.fire("BAG_UPDATE_DELAYED")
 		stub.advance(0.5)
 	end,
@@ -38,7 +38,7 @@ return {
 		["buttons.listUp"] = function() return pt(B.rows[1]) end,
 		-- The set moved away, then Reset: back in its default spot.
 		["Buttons:Position"] = { press = true,
-			prepare = function() QoL.State().buttonPos = { "CENTER", "CENTER", 0, 0 }; Polestar.Fire("SETTING_CHANGED", "buttons") end,
+			prepare = function() QoL.State().buttonPos = { "CENTER", "CENTER", 0, 0 }; HopHopQuest.Fire("SETTING_CHANGED", "buttons") end,
 			probe = function() return pt(B.Holder()) end },
 		["buttons.idleAlpha"] = function() return item:GetAlpha() end,
 		["buttons.alpha"] = function()
@@ -55,9 +55,9 @@ return {
 		["qol.itemButton"] = function() return item:IsShown() and true or false end,
 		-- The guide window hidden: the quest item button goes with it, or stays. The window shown again after: ui.shown
 		-- has no default here, so `with` alone would leave it hidden for the checks after this one.
-		["qol.hideButtonsWithGuide"] = { with = { ["ui.shown"] = false }, cleanup = function() Polestar.Set("ui.shown", nil) end,
+		["qol.hideButtonsWithGuide"] = { with = { ["ui.shown"] = false }, cleanup = function() HopHopQuest.Set("ui.shown", nil) end,
 			probe = function() return item:IsShown() and true or false end },
-		-- The target button, or beside its list the Polestar mark in its slot.
+		-- The target button, or beside its list the HopHopQuest mark in its slot.
 		["qol.targetButton"] = function() return (target:IsShown() or B.anchor:IsShown()) and true or false end,
 		-- The single button instead of the list.
 		["qol.targetSimple"] = function() return { target:IsShown() and true or false, B.anchor:IsShown() and true or false } end,

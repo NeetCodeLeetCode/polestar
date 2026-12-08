@@ -1,5 +1,5 @@
--- Sheen: glass and gloss, through Polestar's Skin API (docs/skins in the
--- Polestar repository). Every window, panel, button and tab is a bevelled
+-- Sheen: glass and gloss, through HopHopQuest's Skin API (docs/skins in the
+-- HopHopQuest repository). Every window, panel, button and tab is a bevelled
 -- pane of translucent dark glass: a light edge on top, a dark one at the
 -- foot, a gloss over its upper half, a broad band of light across each
 -- window's top, a wide soft shadow under it. The character's class colour
@@ -11,14 +11,14 @@
 --   * `resolve(ctx)` for the class colour, and a gradient across the
 --     progress line in the `guideProgress` hook;
 --   * `kit.glow` for the sheen, a texture of the skin's own for the glare
---     across each window (Media/glare); bevels and gloss from Polestar's white
+--     across each window (Media/glare); bevels and gloss from HopHopQuest's white
 --     texture on every kind of frame (painters for buttons, dropdowns,
 --     tiles and tabs too), and `Theme.SkinKit.store` from a hook.
--- Nothing here touches Polestar's own files.
+-- Nothing here touches HopHopQuest's own files.
 
-local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/Sheen/ (#3507)
+local ADDON = "HopHopQuest" -- one of HopHopQuest's own skins: HopHopQuest_Skins/Skins/Sheen/ (#3507)
 
-local Theme = Polestar and Polestar.Theme
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
 
 -- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
@@ -43,7 +43,7 @@ local TOKENS = {
 	haze = "#7fdcea33",
 }
 
--- The class colour in use (from resolve; nil until Polestar knows the
+-- The class colour in use (from resolve; nil until HopHopQuest knows the
 -- class), and the two ends of the gradients: the class colour, the accent.
 local classColor
 local function ends()
@@ -57,12 +57,12 @@ end
 -- line along its top edge and a dark one along its foot (and fainter down
 -- its sides), with a gloss over its upper half: light running from the top
 -- edge to nothing at the middle. Windows also catch a broad band of light
--- across the top (the sheen). All from Polestar's white texture and its
+-- across the top (the sheen). All from HopHopQuest's white texture and its
 -- glow, kept in the frame's store.
 ---------------------------------------------------------------------------
 
 local WHITE = Theme.Media("white")
-local GLARE = "Interface\\AddOns\\Polestar_Skins\\Skins\\Sheen\\Media\\glare"
+local GLARE = "Interface\\AddOns\\HopHopQuest_Skins\\Skins\\Sheen\\Media\\glare"
 
 local function piece(frame, own, key, layer, sub)
 	local t = own[key]
@@ -152,7 +152,7 @@ local function pane(alpha)
 	end
 end
 
--- A control: Polestar's, glossed and bevelled.
+-- A control: HopHopQuest's, glossed and bevelled.
 local function control(frame, base, kit)
 	base(frame)
 	gloss(frame, kit, 0.2)
@@ -183,7 +183,7 @@ local function duotone(t)
 	t:SetGradient("HORIZONTAL", CreateColor(from[1], from[2], from[3], 1), CreateColor(to[1], to[2], to[3], 1))
 end
 
--- The progress line's fill (foot.Line.Fill), each time Polestar paints it:
+-- The progress line's fill (foot.Line.Fill), each time HopHopQuest paints it:
 -- the class colour into the accent, and a gloss over its upper half.
 local HOOKS = {
 	guideProgress = function(foot)
@@ -247,7 +247,7 @@ if hasHooks("card", "toast") then
 	HOOKS.toast = function(frame) glazed(frame) end
 end
 
--- The guide window's own tabs (the guideTab hook, where Polestar has it):
+-- The guide window's own tabs (the guideTab hook, where HopHopQuest has it):
 -- the selected one glossed and bevelled like the panes.
 if hasHooks("guideTab") then
 	HOOKS.guideTab = function(button, parts, active)
@@ -269,13 +269,13 @@ check("skin sheen", Theme.RegisterSkin("sheen", {
 	api = 2,
 	name = "Sheen",
 	addon = ADDON,
-	author = "Polestar",
+	author = "HopHopQuest",
 	desc = "Glass and gloss: bevelled translucent panes, a gloss on every button and tab, a wide shadow, your class colour running into the accent.",
-	base = "polestar",
+	base = "hophopquest",
 	tokens = TOKENS,
 	font = "fira",
 	arrow = "flat",
-	mapIcons = "polestar",
+	mapIcons = "hophopquest",
 	paint = PAINT,
 	hooks = HOOKS,
 	shadow = { size = 32, drop = 6 },

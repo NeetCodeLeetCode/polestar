@@ -1,6 +1,6 @@
--- Polestar's walking router. Started from Shortest Path Forever v1.16.0 (b1ad5bd) by Cillian Berragan (GPL-3.0-or-later); modified for Polestar since 2026-10-16.
--- Routing/PathGrid.lua: Copyright (C) 2026 Cillian Berragan (https://github.com/cjber/shortest-path-forever); Polestar's
--- changes Copyright (c) 2026 The Polestar authors. This program is free software: you can redistribute it and/or modify
+-- HopHopQuest's walking router. Started from Shortest Path Forever v1.16.0 (b1ad5bd) by Cillian Berragan (GPL-3.0-or-later); modified for HopHopQuest since 2026-10-16.
+-- Routing/PathGrid.lua: Copyright (C) 2026 Cillian Berragan (https://github.com/cjber/shortest-path-forever); HopHopQuest's
+-- changes Copyright (c) 2026 The HopHopQuest authors. This program is free software: you can redistribute it and/or modify
 -- it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3
 -- of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see the GNU General
 -- Public License in this folder's LICENSE.
@@ -24,7 +24,7 @@ ns.Path = Path
 
 Path.budget = 3 -- milliseconds of path work a frame, whatever the frame rate (PathJobs.lua)
 Path.clusters = 64 -- secondary count ceiling per map (at least 4)
-Path.graphKB = 4096 -- decoded entrances/edges across all maps while a search runs (API.lua sets Polestar's)
+Path.graphKB = 4096 -- decoded entrances/edges across all maps while a search runs (API.lua sets HopHopQuest's)
 Path.graphRestKB = 4096 -- the same with no search queued (Idle trims to it)
 Path.cacheKB = 8192 -- decoded grids across all maps; active coroutine locals are additional
 Path.endsMax = 256  -- max cached endpoint-connection entries; raise offline to avoid repeated connect() searches
@@ -113,10 +113,10 @@ local function Expansions(count)
 end
 
 -- Compressed terrain is bundled with the main addon; decoded clusters stay lazy. A map of Leffe's (maps format 5)
--- keeps only its metadata here: its parts ship in a load-on-demand addon (D.part, Polestar_Nav_EK or
--- Polestar_Nav_Kalimdor) that State loads the first time a search needs the map.
+-- keeps only its metadata here: its parts ship in a load-on-demand addon (D.part, HopHopQuest_Nav_EK or
+-- HopHopQuest_Nav_Kalimdor) that State loads the first time a search needs the map.
 local function Data(map)
-	return PolestarPathData and PolestarPathData[map]
+	return HopHopQuestPathData and HopHopQuestPathData[map]
 end
 
 -- Every packed field holds the clusters its counts promise (API.lua drops a map that does not at load).
@@ -137,7 +137,7 @@ local function Whole(D)
 end
 
 -- A map's part addon, loaded once, never in combat (loading builds tens of MB of packed strings: Nav/Walk.lua's
--- rule for Polestar_Nav itself). -> whether the map's data is whole now; false in combat (asked again later),
+-- rule for HopHopQuest_Nav itself). -> whether the map's data is whole now; false in combat (asked again later),
 -- and for good when the part fails to load (the map is dropped: the arrow points straight there).
 local function EnsurePart(map, D)
 	if not D.part or D.partReady then
@@ -150,12 +150,12 @@ local function EnsurePart(map, D)
 		D.partTried = true
 		local load = C_AddOns and C_AddOns.LoadAddOn
 		if load then
-			-- Polestar's login times list the load (Core/Init.lua ns.LoadNoted).
-			local P = Polestar
+			-- HopHopQuest's login times list the load (Core/Init.lua ns.LoadNoted).
+			local P = HopHopQuest
 			if type(P) == "table" and type(P.LoadNoted) == "function" then P.LoadNoted(load, D.part) else pcall(load, D.part) end
 		end
 		if not Whole(D) then
-			PolestarPathData[map] = nil
+			HopHopQuestPathData[map] = nil
 			return false
 		end
 	end
@@ -163,7 +163,7 @@ local function EnsurePart(map, D)
 	return true
 end
 
--- The directory is resident; a region's pages wait as one string in the map's part (Polestar_Nav itself for map
+-- The directory is resident; a region's pages wait as one string in the map's part (HopHopQuest_Nav itself for map
 -- 2991; tools/lib/nav/import-regions.js writes it: the fields' names, "packed.floor,localWalk.ground:", then each
 -- page as its field (1 byte, from 1), key (3), block count (1; 0 for a lone string) and each block's length (3)
 -- before its bytes). The first page a walk needs from a region unpacks all of it into the map's page tables, the
@@ -1080,7 +1080,7 @@ local function grid(st, k)
 	return c
 end
 
--- The cluster Path.SurfacesAt reads (the player's, for Polestar's walking floor): never decoded by the read itself,
+-- The cluster Path.SurfacesAt reads (the player's, for HopHopQuest's walking floor): never decoded by the read itself,
 -- only by Path.Prefetch's job under the frame budget (prefetch, run from PathJobs as a search is). The reader keeps
 -- at most one cluster: the one the player stands in, read last. A read of another decoded cluster makes it the
 -- reader's at once and evicts the old one unless a search has used it since (its use stamp moved: the search's now,
@@ -1768,7 +1768,7 @@ end
 
 local INDOOR_CLASS, CITY_CLASS = Costs.CLASS.INDOOR, Costs.CLASS.CITY
 
--- Polestar's arrow beside its path (Nav/Follow.lua `sight`): can a player standing at the world point (x1, y1) at
+-- HopHopQuest's arrow beside its path (Nav/Follow.lua `sight`): can a player standing at the world point (x1, y1) at
 -- height z1 on map walk straight to (x2, y2)? Walks every cell the segment between the two cells crosses, following
 -- the surface from the node under the start (the one nearest z1, within ZTOL), as the drawn line's straightening does
 -- (sight): never through a closed step (a wall, a cliff edge, a building's side), from one floor to another or into
@@ -2095,8 +2095,8 @@ function Path.HasData(map)
 	return Data(map) ~= nil
 end
 
--- Is map's walking data in memory: Polestar_Nav's own maps, or a map whose part addon (maps format 5) has loaded? A
--- search on a map that is not loads its part first (State, EnsurePart): Polestar asks for walks only on its player's
+-- Is map's walking data in memory: HopHopQuest_Nav's own maps, or a map whose part addon (maps format 5) has loaded? A
+-- search on a map that is not loads its part first (State, EnsurePart): HopHopQuest asks for walks only on its player's
 -- continent and on resident ones, so the other continent's part loads when the player gets there.
 ---@param map number
 ---@return boolean
@@ -2291,7 +2291,7 @@ local function crossings(list,a,b)
  for v=floor(min(a,b))+1,math.ceil(max(a,b))-1 do list[#list+1]=(v-a)/(b-a) end
 end
 local function nativePage(map,x,y,warmOnly)
- local md=PolestarPathData and PolestarPathData[map];local pages=md and md.nativeTerrain
+ local md=HopHopQuestPathData and HopHopQuestPathData[map];local pages=md and md.nativeTerrain
  if not pages then return end
  local r,c=floor(512-x/chunkUnit),floor(512-y/chunkUnit)
  if r<0 or r>=1024 or c<0 or c>=1024 then return end
@@ -2322,7 +2322,7 @@ function Path.FootprintDrySight(map,x,y,z,gx,gy,gz)
  if not footprintBuild or not (C_EncodingUtil and C_EncodingUtil.DecodeBase64 and C_EncodingUtil.DecompressString and Enum and Enum.CompressionMethod) then return false end
  local r,c=floor(512-x/chunkUnit),floor(512-y/chunkUnit)
  if r<0 or r>=1024 or c<0 or c>=1024 or r~=floor(512-gx/chunkUnit) or c~=floor(512-gy/chunkUnit) then return false end
- local md=PolestarPathData and PolestarPathData[map]
+ local md=HopHopQuestPathData and HopHopQuestPathData[map]
  local key=(floor(r/16)*64+floor(c/16))*16+floor(r%16/4)*4+floor(c%16/4)
  local mask=md and blob(md.terminalGround,key)
  if not mask or #mask<32 then return false end
@@ -2448,7 +2448,7 @@ local function contact(a,b,x,y,z,X,Y,Z,e)
 end
 function ns.noNewTailVolume(map,from,asked,landing)
  if not (from.z and (not asked or asked.z) and landing.z) or (from.x-landing.x)^2+(from.y-landing.y)^2>64^2 then return false end
- local d=PolestarPathData and PolestarPathData[map];local bins=d and d.obstructionBounds;if not bins then return false end
+ local d=HopHopQuestPathData and HopHopQuestPathData[map];local bins=d and d.obstructionBounds;if not bins then return false end
  for r=floor(min(from.x,landing.x)/128),floor(max(from.x,landing.x)/128) do
   for c=floor(min(from.y,landing.y)/128),floor(max(from.y,landing.y)/128) do
    local k=(r+256)*512+c+256
@@ -2523,7 +2523,7 @@ local function detour(d,map,a,b)
  end
 end
 function ns.provenWalk(map,a,b)
- local md=PolestarPathData and PolestarPathData[map];local d=md and md.localWalk; if not d or (a.map and a.map~=map) or (b.map and b.map~=map) or (a.x-b.x)^2+(a.y-b.y)^2>256^2 then return end
+ local md=HopHopQuestPathData and HopHopQuestPathData[map];local d=md and md.localWalk; if not d or (a.map and a.map~=map) or (b.map and b.map~=map) or (a.x-b.x)^2+(a.y-b.y)^2>256^2 then return end
  local l,kind=strip(d.lines,map,a,b);if l then return l,kind end
  l,kind=terrain(d,map,a,b);if l then return l,kind end
  l,kind=detour(d,map,a,b);if l then return l,kind end
@@ -2532,7 +2532,7 @@ function ns.provenWalk(map,a,b)
  if ns.astraSurfaceWalk then return ns.astraSurfaceWalk(map,a,b) end
 end
 function ns.provenGround(map,x,y,warmOnly)
- local md=PolestarPathData and PolestarPathData[map];local d=md and md.localWalk;if not d then return end
+ local md=HopHopQuestPathData and HopHopQuestPathData[map];local d=md and md.localWalk;if not d then return end
  local ax,ay=2048-x/unit,2048-y/unit;local r,c=floor(ax),floor(ay);local h,u,v=ground(d,r,c,warmOnly);if h then return h-(ax-r)*u-(ay-c)*v end
  return ns.nativeGround(map,x,y,warmOnly)
 end
@@ -2636,7 +2636,7 @@ end
 local sheetMap,sheetX,sheetY,sheetZ,sheetGX,sheetGY,sheetGZ,sheetResult
 local function separateFloors(map,x,y,z,gx,gy,gz)
  if (x-gx)^2+(y-gy)^2<=.10^2 and abs(z-gz)<=.35 then return false end
- local md=PolestarPathData and PolestarPathData[map];local data=md and md.astraSurfaces
+ local md=HopHopQuestPathData and HopHopQuestPathData[map];local data=md and md.astraSurfaces
  if not data then return false end
  if sheetMap==data and sheetX==x and sheetY==y and sheetZ==z and sheetGX==gx and sheetGY==gy and sheetGZ==gz then return sheetResult end
  sheetMap,sheetX,sheetY,sheetZ,sheetGX,sheetGY,sheetGZ,sheetResult=data,x,y,z,gx,gy,gz,false
@@ -2667,7 +2667,7 @@ local function output(map,p) return {map=map,x=p.x,y=p.y,z=p.z,detail=true} end
 function ns.astraSurfaceWalk(map,a,b,directOnly)
  if not(a and b and a.x and a.y and b.x and b.y and a.z and b.z) or (a.map and a.map~=map) or (b.map and b.map~=map) then return end
  local dd=(b.x-a.x)^2+(b.y-a.y)^2;if dd<1e-12 or dd>128^2 then return end
- local md=PolestarPathData and PolestarPathData[map];local data=md and md.astraSurfaces;if not data then return end
+ local md=HopHopQuestPathData and HopHopQuestPathData[map];local data=md and md.astraSurfaces;if not data then return end
  local start,goal=locate(data,a),locate(data,b);if not start or not goal then return end
  local A={x=a.x,y=a.y,z=height(start,a),cell=start};local B={x=b.x,y=b.y,z=height(goal,b),cell=goal}
  local known={[start.id]=start,[goal.id]=goal};if chord(data,A,B,known,directOnly) then return {output(map,A),output(map,B),wet=0},'surface' end

@@ -1,4 +1,4 @@
-Polestar routing report
+HopHopQuest routing report
 Arrow source: a goal picked by a row, a click or a waypoint key
 Arrow target: Enter Blackfathom Deeps · Ashenvale (map 1440 @15.10,13.20 live) · 2486 yd straight, 444 s (7:24) by the travel planner · step 5 goal 1 (goto)
 Arrow state: taxi

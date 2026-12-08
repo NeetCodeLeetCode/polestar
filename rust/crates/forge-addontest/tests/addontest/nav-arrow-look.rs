@@ -6,10 +6,10 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
+local N = HopHopQuest.Nav
 local A = N.arrow
 local nav = stub.nav
-Polestar.Set("nav.navRouting", false) -- Show the goal bearing on Testshire, which has no walking map.
+HopHopQuest.Set("nav.navRouting", false) -- Show the goal bearing on Testshire, which has no walking map.
 local function target(wx, wy, label)
 	local m, x, y = nav.mapPoint(wx, wy)
 	N.SetTarget(m, x, y, label or "T")
@@ -20,13 +20,13 @@ local function size(fs) local _, s = fs:GetFont() return s end
 local function flags(fs) local _, _, f = fs:GetFont() return f end
 "#;
 
-// The arrow page is the settings window's (Polestar_Options): its file, after the arrow's own, and the
+// The arrow page is the settings window's (HopHopQuest_Options): its file, after the arrow's own, and the
 // settings window's preview stage it draws on (UI/Preview.lua).
 fn run(script: &str) -> Value {
-	let page = forge_addontest::run::addons_dir().join("Polestar_Options/Nav/ArrowOptions.lua").to_string_lossy().into_owned();
+	let page = forge_addontest::run::addons_dir().join("HopHopQuest_Options/Nav/ArrowOptions.lua").to_string_lossy().into_owned();
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", "../Polestar_Options/UI/Preview.lua", &page])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", "../HopHopQuest_Options/UI/Preview.lua", &page])],
 		login: true,
 		script: format!("{PRELUDE}{script}"),
 		..Default::default()
@@ -39,7 +39,7 @@ fn walking_arrow_repaints_its_tint_only_when_the_display_changes() {
 	let out = run(r#"
 		local result = {}
 		for _, style in ipairs({ "flat", "3d", "halo", "hearth" }) do
-			Polestar.Set("nav.arrowStyle", style)
+			HopHopQuest.Set("nav.arrowStyle", style)
 			nav.place(0, 0); target(0, 300); stub.advance(1)
 			local paints, set = 0, A.body.SetVertexColor
 			A.body.SetVertexColor = function(self, ...) paints = paints + 1; return set(self, ...) end
@@ -66,58 +66,58 @@ fn r3(v: &Value) -> Value {
 fn every_look_setting_changes_the_live_arrow_in_place_and_leaves_its_heading_and_target() {
 	let out = run(r#"
 		local out = {}
-		Polestar.Set("nav.arrowStyle", "flat")
+		HopHopQuest.Set("nav.arrowStyle", "flat")
 		target(0, 300)                       -- 300 yd west
 		stub.advance(1)
 		local angle, goal = A.GetAngle(), N.GetTarget()
 		out.default = { glow = rgba(A.glow)[4], glowShown = A.glow:IsShown(), dist = size(A.distText), label = size(A.labelText),
 			eta = size(A.etaText), outline = flags(A.distText), lines = A.labelText:GetMaxLines(), width = A.labelText:GetWidth(),
 			dialPoint = (A.dial:GetPoint(1)), backing = A.backing:IsShown() }
-		Polestar.Set("nav.arrowGlowStrength", 2)
+		HopHopQuest.Set("nav.arrowGlowStrength", 2)
 		out.glowStrong = rgba(A.glow)[4]
-		Polestar.Set("nav.arrowGlow", false)
+		HopHopQuest.Set("nav.arrowGlow", false)
 		out.glowOff = A.glow:IsShown()
-		Polestar.Set("nav.arrowDistSize", 2)
-		Polestar.Set("nav.arrowLabelSize", 1.5)
-		Polestar.Set("nav.arrowEtaSize", 0.5)
-		Polestar.Set("nav.arrowOutline", "THICKOUTLINE")
+		HopHopQuest.Set("nav.arrowDistSize", 2)
+		HopHopQuest.Set("nav.arrowLabelSize", 1.5)
+		HopHopQuest.Set("nav.arrowEtaSize", 0.5)
+		HopHopQuest.Set("nav.arrowOutline", "THICKOUTLINE")
 		out.sizes = { size(A.distText), size(A.labelText), size(A.etaText), flags(A.distText) }
-		Polestar.Set("nav.arrowDistColor", { 1, 0, 0 })
-		Polestar.Set("nav.arrowLabelColor", { 0, 1, 0 })
-		Polestar.Set("nav.arrowEtaColor", { 0, 0, 1 })
+		HopHopQuest.Set("nav.arrowDistColor", { 1, 0, 0 })
+		HopHopQuest.Set("nav.arrowLabelColor", { 0, 1, 0 })
+		HopHopQuest.Set("nav.arrowEtaColor", { 0, 0, 1 })
 		out.colours = { text(A.distText), text(A.labelText), text(A.etaText) }
-		Polestar.Set("nav.arrowLabelLines", 1)
-		Polestar.Set("nav.arrowLabelWidth", 360)
+		HopHopQuest.Set("nav.arrowLabelLines", 1)
+		HopHopQuest.Set("nav.arrowLabelWidth", 360)
 		out.label = { A.labelText:GetMaxLines(), A.labelText:GetWidth(), A.labelText:IsShown() }
-		Polestar.Set("nav.arrowLabelLines", 0)
+		HopHopQuest.Set("nav.arrowLabelLines", 0)
 		out.labelOff = A.labelText:IsShown()
-		Polestar.Set("nav.arrowDistance", false)
+		HopHopQuest.Set("nav.arrowDistance", false)
 		out.distOff = A.distText:IsShown()
-		Polestar.Set("nav.arrowTextPos", "above")
-		Polestar.Set("nav.arrowBacking", true)
-		Polestar.Set("nav.arrowBackingAlpha", 0.7)
+		HopHopQuest.Set("nav.arrowTextPos", "above")
+		HopHopQuest.Set("nav.arrowBacking", true)
+		HopHopQuest.Set("nav.arrowBackingAlpha", 0.7)
 		out.above = { (A.dial:GetPoint(1)), (A.etaText:GetPoint(1)), A.backing:IsShown(), rgba(A.backing)[4] }
 		stub.advance(0.5)
 		out.kept = { angle = math.abs(A.GetAngle() - angle) < 1e-6, target = N.GetTarget() == goal, mode = A.GetMode() }
 		-- The colour starts shifting where nav.arrowNearRange says: off, still the far colour 30 yd out.
-		Polestar.Set("nav.arrowNearRange", 0)
+		HopHopQuest.Set("nav.arrowNearRange", 0)
 		nav.place(0, 270)
 		stub.advance(0.2)
 		local br, bg, bb = A.body:GetVertexColor()
-		out.rangeOff = { body = { br, bg, bb }, arrow = { Polestar.Theme.Color("arrow") } }
+		out.rangeOff = { body = { br, bg, bb }, arrow = { HopHopQuest.Theme.Color("arrow") } }
 		-- Arrival: the ring in its own colour, still without the pulse.
-		Polestar.Set("nav.arrowRingColor", { 0, 0, 1 })
-		Polestar.Set("nav.arrowPulse", false)
+		HopHopQuest.Set("nav.arrowRingColor", { 0, 0, 1 })
+		HopHopQuest.Set("nav.arrowPulse", false)
 		nav.place(0, 299)
 		stub.advance(0.2)
 		local w0 = A.ring:GetWidth()
 		stub.advance(0.3)
 		out.arrived = { mode = A.GetMode(), ring = rgba(A.ring), still = A.ring:GetWidth() == w0 }
-		Polestar.Set("nav.arrowPulse", true)
+		HopHopQuest.Set("nav.arrowPulse", true)
 		stub.advance(0.3)
 		out.pulsing = A.ring:GetWidth() ~= 64
 		-- Combat: the arrow's opacity times nav.arrowCombatAlpha, back after.
-		Polestar.Set("nav.arrowCombatAlpha", 0.5)
+		HopHopQuest.Set("nav.arrowCombatAlpha", 0.5)
 		stub.inCombat = true
 		stub.fire("PLAYER_REGEN_DISABLED")
 		out.combat = A.frame:GetAlpha()
@@ -128,7 +128,7 @@ fn every_look_setting_changes_the_live_arrow_in_place_and_leaves_its_heading_and
 		N.ClearTarget()
 		stub.advance(0.2)
 		out.noGoal = A.frame:IsShown()
-		Polestar.Set("nav.arrowNoTarget", "dim")
+		HopHopQuest.Set("nav.arrowNoTarget", "dim")
 		stub.advance(0.2)
 		out.dim = { shown = A.frame:IsShown(), mode = A.GetMode(), ring = A.ring:IsShown(), ringA = rgba(A.ring)[4], arrow = A.body:IsShown() }
 		target(0, 0)
@@ -183,11 +183,11 @@ fn label_lines_off_hides_only_the_goal_s_text_under_the_arrow() {
 				eta = A.etaText:IsShown(), label = A.labelText:IsShown() }
 		end
 		local on = parts()
-		Polestar.Set("nav.arrowLabelLines", 0)
+		HopHopQuest.Set("nav.arrowLabelLines", 0)
 		stub.advance(0.5)
 		local off = parts()
 		local kept = { angle = math.abs(A.GetAngle() - angle) < 1e-6, target = N.GetTarget() == goal }
-		Polestar.Set("nav.arrowLabelLines", 1)
+		HopHopQuest.Set("nav.arrowLabelLines", 1)
 		emit({ on = on, off = off, kept = kept, back = A.labelText:IsShown(), text = A.labelText:GetText() })"#);
 	assert_eq!(out["on"], json!({ "arrow": true, "dial": true, "distance": true, "eta": true, "label": true }), "{out}");
 	assert_eq!(out["off"], json!({ "arrow": true, "dial": true, "distance": true, "eta": true, "label": false }), "Off hides the text alone");
@@ -211,7 +211,7 @@ fn the_preview_paints_its_own_dials_with_the_arrows_code_never_the_live_arrow_an
 		-- The window's page view stands in: the preview hangs off UIParent here.
 		local P = N.ArrowPreview(UIParent)
 		P:Show()
-		out.height, out.dial = P:Layout(1200), A.HEIGHT * Polestar.UI.Preview.TrueScale(P)
+		out.height, out.dial = P:Layout(1200), A.HEIGHT * HopHopQuest.UI.Preview.TrueScale(P)
 		local D = P.Dials
 		out.states = { D[1].dial.sheet:IsShown(), D[2].dial.sheet:IsShown(), D[3].dial.ring:IsShown(), D[3].dial.sheet:IsShown() }
 		out.texts = { D[1].dial.distText:GetText(), D[3].dial.distText:GetText() }
@@ -221,20 +221,20 @@ fn the_preview_paints_its_own_dials_with_the_arrows_code_never_the_live_arrow_an
 		stub.advance(0.6)
 		out.breathes = D[3].dial.ring:GetWidth() ~= 64
 		-- A setting repaints the preview; the live arrow keeps its heading and target.
-		Polestar.Set("nav.arrowRingColor", { 1, 0, 0 })
+		HopHopQuest.Set("nav.arrowRingColor", { 1, 0, 0 })
 		out.previewRing = rgba(D[3].dial.ring)
-		Polestar.Set("nav.arrowRingColor", nil)
+		HopHopQuest.Set("nav.arrowRingColor", nil)
 		local after = live()
 		out.liveKept = after.angle == before.angle and after.mode == before.mode and after.frame == before.frame
 			and N.GetTarget() == goal and table.concat(after.coords, ",") == table.concat(before.coords, ",")
 		P:Hide()
 		out.hiddenScript = P:GetScript("OnUpdate")
-		Polestar.Set("nav.arrowGlowStrength", 2)   -- hidden: no paint until shown
-		Polestar.Set("nav.arrowStyle", "flat")
+		HopHopQuest.Set("nav.arrowGlowStrength", 2)   -- hidden: no paint until shown
+		HopHopQuest.Set("nav.arrowStyle", "flat")
 		out.hiddenStill = D[1].dial.sheet:IsShown()
 		P:Show()
 		out.shownAgain = { D[1].dial.body:IsShown(), D[1].dial.sheet:IsShown(), rgba(D[1].dial.glow)[4] }
-		Polestar.Set("nav.arrowPulse", false)
+		HopHopQuest.Set("nav.arrowPulse", false)
 		out.noPulse = P:GetScript("OnUpdate")
 		-- The page is registered: key, order, the look group; every setting is
 		-- reachable (rows, section toggles, inline extras, cog popups), with
@@ -258,8 +258,8 @@ fn the_preview_paints_its_own_dials_with_the_arrows_code_never_the_live_arrow_an
 			if switches > 1 or swatches > 1 then out.crowded = c.key end
 			for _, x in ipairs(c.more or {}) do visit(x) end
 		end
-		for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
-			if spec.page == Polestar.L["Arrow"] then
+		for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
+			if spec.page == HopHopQuest.L["Arrow"] then
 				if spec.key then page = { key = spec.key, order = spec.order, group = spec.group } end
 				sections[#sections + 1] = spec.tab .. "/" .. spec.section .. (spec.toggle and (" [" .. spec.toggle.key .. "]") or "")
 				if spec.toggle then visit(spec.toggle) end
@@ -345,19 +345,19 @@ fn the_essentials_band_shows_the_dial_on_its_way_closing_in_and_in_combat() {
 		P:Show()
 		local h = P:Layout(900)
 		local D = P.Dials
-		local t = Polestar.UI.Preview.TrueScale(P)
+		local t = HopHopQuest.UI.Preview.TrueScale(P)
 		local function label(c) return c.label:GetText() end
 		local out = { height = h, dial = A.HEIGHT, labels = { label(D[1]), label(D[2]), label(D[3]) },
 			scale = math.abs(D[1].holder:GetScale() - t) < 1e-6, alpha = { D[1].holder:GetAlpha(), D[3].holder:GetAlpha() },
 			near = rgba(D[2].dial.sheet) ~= nil, updates = P:GetScript("OnUpdate") == nil }
-		Polestar.Set("nav.arrowCombatAlpha", 0.4)
+		HopHopQuest.Set("nav.arrowCombatAlpha", 0.4)
 		out.fight = math.floor(D[3].holder:GetAlpha() * 100 + 0.5)
 		-- Centred across the band: the three dials and their two gaps.
 		local _, _, _, x = D[1].holder:GetPoint(1)
 		local g = D[1].holder:GetScale()
-		out.centred = math.abs(x * g * 2 + 3 * A.WIDTH * g + 2 * Polestar.UI.Preview.STATE_GAP - 900) <= 2
+		out.centred = math.abs(x * g * 2 + 3 * A.WIDTH * g + 2 * HopHopQuest.UI.Preview.STATE_GAP - 900) <= 2
 		-- Bigger: on a band wide enough for the three, at the arrow's own scale.
-		Polestar.Set("nav.arrowScale", 1.5)
+		HopHopQuest.Set("nav.arrowScale", 1.5)
 		P:Layout(1600)
 		out.bigger = math.abs(D[1].holder:GetScale() - 1.5 * t) < 1e-6
 		emit(out)"#);
@@ -378,7 +378,7 @@ fn the_essentials_band_shows_the_dial_on_its_way_closing_in_and_in_combat() {
 fn the_backing_plate_is_as_wide_as_the_widest_line_it_backs_2588() {
 	let out = run(r#"
 		local out = {}
-		Polestar.Set("nav.arrowBacking", true)
+		HopHopQuest.Set("nav.arrowBacking", true)
 		local function plate()
 			local _, _, _, left = A.backing:GetPoint(1)
 			local _, _, _, right = A.backing:GetPoint(2)
@@ -392,7 +392,7 @@ fn the_backing_plate_is_as_wide_as_the_widest_line_it_backs_2588() {
 		target(0, 300, "Kebok")
 		stub.advance(1)
 		out.short = plate()
-		Polestar.Set("nav.arrowTextPos", "above")
+		HopHopQuest.Set("nav.arrowTextPos", "above")
 		target(0, 300, "Kill Giant Wetlands Crocolisk for Giant Crocolisk Skin")
 		stub.advance(1)
 		out.above = plate()

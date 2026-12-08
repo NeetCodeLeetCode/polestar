@@ -1,6 +1,6 @@
 //! A vendor, a buy, an inn or a trainer that a guide leaves to the nearest candidate (`vendor`, `buy`,
 //! `sethome nearest`, `train <profession>`, `train class`) is the one on the guide's way, not the one nearest the
-//! player (addon/Polestar/Core/Engine.lua, pickFor and Own.routeFirst). Real Core manifest, stub world.
+//! player (addon/HopHopQuest/Core/Engine.lua, pickFor and Own.routeFirst). Real Core manifest, stub world.
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
@@ -37,7 +37,7 @@ fn guide(kind: &str, candidates: &[&str], ahead: &[&str]) -> String {
 		steps.push(format!(r#"{{ title = "Ahead {i}", goals = {{ {g} }} }}"#));
 	}
 	steps.push(r#"{ goals = { { t = "level", level = 60 } } }"#.into());
-	format!(r#"Polestar.RegisterGuide({{ id = "test/pick", pack = "test", title = "Pick", minLevel = 1, maxLevel = 60, steps = {{ {} }} }})"#, steps.join(",\n"))
+	format!(r#"HopHopQuest.RegisterGuide({{ id = "test/pick", pack = "test", title = "Pick", minLevel = 1, maxLevel = 60, steps = {{ {} }} }})"#, steps.join(",\n"))
 }
 
 fn goto(y: u32) -> String {
@@ -53,9 +53,9 @@ fn run_with(g: &str, script: &str, fork: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), format!(r#"PolestarDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; PolestarCharDB = {{ schema = 1, guide = "test/pick" }}"#))],
-		script: [TEST_PACK, TEST_SOURCE, g, "E = Polestar.Engine", "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), format!(r#"HopHopQuestDB = {{ schema = 1, settings = {{ fork = {{ {fork} }} }} }}; HopHopQuestCharDB = {{ schema = 1, guide = "test/pick" }}"#))],
+		script: [TEST_PACK, TEST_SOURCE, g, "E = HopHopQuest.Engine", "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
 }
@@ -154,7 +154,7 @@ fn cycling_moves_from_the_pick_on_the_way_to_the_other() {
 #[test]
 fn the_nearest_class_trainer_stays_by_place() {
 	let trainers = r#"
-		Polestar.RegisterClassTrainers({
+		HopHopQuest.RegisterClassTrainers({
 			{ npc = 1, npcName = "North", map = 1429, x = 50, y = 12, faction = "A", classes = { "MAGE" } },
 			{ npc = 2, npcName = "South", map = 1429, x = 50, y = 32, faction = "A", classes = { "MAGE" } },
 		})
@@ -170,8 +170,8 @@ fn the_nearest_class_trainer_stays_by_place() {
 fn route_plans_are_made_only_to_choose_between_candidates() {
 	let count = r#"
 		local plans = 0
-		local cost = Polestar.TravelCost
-		Polestar.TravelCost = function(...) plans = plans + 1; return cost(...) end
+		local cost = HopHopQuest.TravelCost
+		HopHopQuest.TravelCost = function(...) plans = plans + 1; return cost(...) end
 		stub.fire("ZONE_CHANGED_NEW_AREA"); stub.advance(0.3)
 		E.GetStepView(1)
 		local first = plans

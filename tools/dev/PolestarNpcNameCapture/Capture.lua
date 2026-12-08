@@ -2,7 +2,7 @@
 local active
 
 local function message(text)
-	print("Polestar NPC name capture: " .. text)
+	print("HopHopQuest NPC name capture: " .. text)
 end
 
 local function lookup(id, english)
@@ -44,7 +44,7 @@ end
 
 local function start()
 	if active then message("already running. Use status or stop."); return end
-	local targets = PolestarNpcNameCaptureTargets
+	local targets = HopHopQuestNpcNameCaptureTargets
 	if not targets then message("generate and install Targets.lua first."); return end
 	local locale = GetLocale()
 	if locale ~= targets.locale then
@@ -57,10 +57,10 @@ local function start()
 	end
 	local version, build = GetBuildInfo()
 	local buildID = version .. "." .. build
-	local db = PolestarNpcNameCaptureDB
+	local db = HopHopQuestNpcNameCaptureDB
 	if not db or db.locale ~= locale or db.build ~= buildID then
 		db = { locale = locale, build = buildID, names = {} }
-		PolestarNpcNameCaptureDB = db
+		HopHopQuestNpcNameCaptureDB = db
 	end
 	local jobs = {}
 	for _, job in ipairs(targets.npcs) do
@@ -71,8 +71,8 @@ local function start()
 	tick(active)
 end
 
-SLASH_POLESTARNPCNAMECAPTURE1 = "/psnpcname"
-SlashCmdList.POLESTARNPCNAMECAPTURE = function(text)
+SLASH_HOPHOPQUESTNPCNAMECAPTURE1 = "/psnpcname"
+SlashCmdList.HOPHOPQUESTNPCNAMECAPTURE = function(text)
 	local command = text:match("^%s*(%S+)%s*$")
 	if command == "start" then
 		start()

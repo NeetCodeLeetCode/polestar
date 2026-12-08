@@ -1,10 +1,10 @@
 'use strict';
-// The camp model's numbers, read from addon/Polestar/Core/Course/CampModel.lua: the addon and the level sim price kills with the same file, so
+// The camp model's numbers, read from addon/HopHopQuest/Core/Course/CampModel.lua: the addon and the level sim price kills with the same file, so
 // the two sims share one respawn time, one share of camps taken by others and one camp size (cluster yards).
 const fs = require('node:fs');
 const path = require('node:path');
 
-const FILE = path.join(__dirname, '..', '..', 'addon', 'Polestar', 'Core', 'Course', 'CampModel.lua');
+const FILE = path.join(__dirname, '..', '..', 'addon', 'HopHopQuest', 'Core', 'Course', 'CampModel.lua');
 
 function read(file = FILE) {
 	const text = fs.readFileSync(file, 'utf8');

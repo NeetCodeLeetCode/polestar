@@ -236,8 +236,8 @@ function ns.Wanted()
 end
 
 ---------------------------------------------------------------------------
--- What Polestar's data says an NPC or object starts (for `offer`): an index
--- built from Polestar.QuestDB (or Polestar.Codex) when one is loaded, a
+-- What HopHopQuest's data says an NPC or object starts (for `offer`): an index
+-- built from HopHopQuest.QuestDB (or HopHopQuest.Codex) when one is loaded, a
 -- slice per step so it never stalls a frame. Never loads either.
 ---------------------------------------------------------------------------
 
@@ -254,9 +254,9 @@ local function addStart(index, key, q)
 end
 
 -- The number of quests and step(i, index) adding quest i's starters, or nil
--- when no Polestar data is loaded.
+-- when no HopHopQuest data is loaded.
 local function indexSource()
-	local P = Polestar
+	local P = HopHopQuest
 	if type(P) ~= "table" then return nil end
 	local Q = P.QuestDB
 	if type(Q) == "table" and type(Q.IsLoaded) == "function" and Q.IsLoaded() and type(Q.QuestIds) == "function"
@@ -308,7 +308,7 @@ local function buildStarts()
 	end)
 end
 
--- The quests Polestar's data says this NPC/object starts, or nil.
+-- The quests HopHopQuest's data says this NPC/object starts, or nil.
 local function startsOf(kind, id)
 	if not id or (kind ~= "c" and kind ~= "o") then return nil end
 	if not starts then

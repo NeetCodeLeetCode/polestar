@@ -1,4 +1,4 @@
-//! Forever's ratings and Polestar's own weights (addon/Polestar/Gear/Gear.lua, Weights.lua, PawnStats.lua, #1529): an
+//! Forever's ratings and HopHopQuest's own weights (addon/HopHopQuest/Gear/Gear.lua, Weights.lua, PawnStats.lua, #1529): an
 //! item's ratings read at the client's points per 1%, haste, expertise and armor penetration weighed, and a level
 //! band's weights with Forever's own ratings worked out from its crit and hit (no simulation has them).
 
@@ -12,9 +12,9 @@ fn run(script: &str) -> Vec<Value> {
 w.class, w.className, w.classID, w.level = "WARRIOR", "Warrior", 1, 30
 w.race, w.raceName, w.raceID, w.faction = "Troll", "Troll", 8, "Horde""#
 			.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Gear/Gear.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Gear/Gear.xml"])],
 		login: true,
-		script: ["G = Polestar.Gear\n", script].concat(),
+		script: ["G = HopHopQuest.Gear\n", script].concat(),
 		..Default::default()
 	})
 }
@@ -124,5 +124,5 @@ fn pawn_s_haste_expertise_and_armor_penetration_map_to_the_new_keys() {
 		local w, mapped, ignored = G.Pawn.Weights(p)
 		emit({ w = w, mapped = mapped, ignored = ignored })
 	"#);
-	assert_eq!(out[0], json!({ "w": { "haste": 30, "expertise": 20, "armorPen": 10, "crit": 56 }, "mapped": 4, "ignored": {} }), "per rating point in Pawn, per 1% in Polestar");
+	assert_eq!(out[0], json!({ "w": { "haste": 30, "expertise": 20, "armorPen": 10, "crit": 56 }, "mapped": 4, "ignored": {} }), "per rating point in Pawn, per 1% in HopHopQuest");
 }

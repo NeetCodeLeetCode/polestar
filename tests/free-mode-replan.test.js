@@ -1,5 +1,5 @@
 'use strict';
-// Free mode's plans (Polestar_FreeMode/Free.lua rebuild, Core/Engine.lua Engine.ReloadTab). A plan that holds what
+// Free mode's plans (HopHopQuest_FreeMode/Free.lua rebuild, Core/Engine.lua Engine.ReloadTab). A plan that holds what
 // the guide in the tab holds already leaves it there; one that changes it gives the tab the new guide in place (one
 // evaluation; the tab neither closes nor opens, no other tab is made active in between) instead of closing the tab
 // and opening it again (two evaluations, the window drawn for the neighbouring guide in between: up to 170 ms and
@@ -31,9 +31,9 @@ ${maps}
 w.level, w.race, w.raceName, w.faction = 20, "Human", "Human", "Alliance"
 w.class, w.className = "WARRIOR", "Warrior"
 w.moveTo(9001, 50, 50)`,
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Lookup/Lookup.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Lookup/Lookup.xml'] }],
 		login: true,
-		script: `local E, F, w = Polestar.Engine, Polestar.Free, stub.world
+		script: `local E, F, w = HopHopQuest.Engine, HopHopQuest.Free, stub.world
 local Q = {
 	[7001] = { { text = "Ridge Gnoll slain: 0/5", required = 5 } },
 	[7002] = { { text = "Boar Tusk: 0/4", required = 4, type = "item" } },
@@ -41,8 +41,8 @@ local Q = {
 	[7006] = { { text = "Field Rat slain: 0/5", required = 5 } },
 }
 local TITLE = { [7001] = "Gnoll Trouble", [7002] = "Boar Hunt", [7003] = "Lurkers in the Marsh", [7006] = "Rat Problem" }
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-assert(Polestar.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+assert(HopHopQuest.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Go west", goals = { { t = "goto", map = 9001, x = 10, y = 90, text = "West camp" } } },
 } }))
 E.SetGuide("test/route")
@@ -59,11 +59,11 @@ local function count(t, name, key, only)
 		return f(a, ...)
 	end
 end
-count(Polestar, "RegisterGuide", "register", function(def) return def and def.id == "lookup/free/log" end)
+count(HopHopQuest, "RegisterGuide", "register", function(def) return def and def.id == "lookup/free/log" end)
 count(E, "ReloadTab", "reload")
 count(E, "CloseTab", "close")
 count(E, "OpenTab", "open")
-Polestar.On("GUIDE_CHANGED", function() calls.changed = calls.changed + 1 end)
+HopHopQuest.On("GUIDE_CHANGED", function() calls.changed = calls.changed + 1 end)
 local function titles()
 	local out = {}
 	for i = 1, E.GetStepCount() do out[i] = E.GetStepView(i).title end

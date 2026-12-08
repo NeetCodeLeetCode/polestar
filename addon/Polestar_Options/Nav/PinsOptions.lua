@@ -1,5 +1,5 @@
 -- The settings window's Map pins page (look group, key "mappins"): every
--- mark Polestar draws on the world map and the minimap, on two tabs. Pins:
+-- mark HopHopQuest draws on the world map and the minimap, on two tabs. Pins:
 -- the target (its size, glow, where it shows, its spawn areas and the trail
 -- toward it), then the numbered pins of the steps ahead (a player asked for
 -- bigger ones: their size, colour, numbers, fade, count and minimap size).
@@ -23,7 +23,7 @@
 -- shown, and nothing runs while idle (the target's pulse is the client's
 -- animation, as on the maps). Nothing is built until a tab first shows.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Nav = ns.Nav
 local Pins = ns.Pins
 local Upcoming = Nav and Nav.upcoming
@@ -36,8 +36,8 @@ local floor, min, max, sqrt = math.floor, math.min, math.max, math.sqrt
 
 local PAGE = L["Map pins"]
 local NEW = "0.3.8"
-local NAV_MEDIA = "Interface\\AddOns\\Polestar\\Media\\Nav\\"
-local MAP_MEDIA = "Interface\\AddOns\\Polestar\\Media\\Map\\"
+local NAV_MEDIA = "Interface\\AddOns\\HopHopQuest\\Media\\Nav\\"
+local MAP_MEDIA = "Interface\\AddOns\\HopHopQuest\\Media\\Map\\"
 
 local function percent(v) return floor(v * 100 + 0.5) .. "%" end
 local function seconds(v) return string.format(L["%.1f s"], v) end
@@ -368,7 +368,7 @@ end
 
 local function packChoices()
 	local list = {
-		{ value = "skin", label = L["The skin's icons"] }, { value = "polestar", label = L["Polestar"] },
+		{ value = "skin", label = L["The skin's icons"] }, { value = "hophopquest", label = L["HopHopQuest"] },
 		{ value = "halo", label = L["Halo"] }, { value = "hearth", label = L["Hearth"] }, { value = "bare", label = L["Glyphs only"] },
 	}
 	for _, c in ipairs(list) do c.draw = drawPackCard end
@@ -508,16 +508,16 @@ local SPECS = {
 	{ page = PAGE, tab = L["Icons"], section = L["Icons"], preview = buildIconsPreview, controls = {
 		{ kind = "slider", key = "nav.worldIconSize", label = L["World map size"], min = 0.5, max = 2.5, step = 0.05, format = percent, new = NEW,
 			search = "bigger, larger, size, scale, huge, tiny, smaller, world map, icons, marks, pins, readable",
-			help = L["Every Polestar mark on the world map, the numbered pins too; they also grow past the usual limit on screen."] },
+			help = L["Every HopHopQuest mark on the world map, the numbered pins too; they also grow past the usual limit on screen."] },
 		{ kind = "slider", key = "nav.worldPinAlpha", label = L["World map opacity"], min = 0.2, max = 1, step = 0.05, format = percent, new = NEW,
 			search = "opacity, transparency, alpha, faint, see through, world map, icons",
-			help = L["Every Polestar mark on the world map."] },
+			help = L["Every HopHopQuest mark on the world map."] },
 		{ kind = "slider", key = "nav.minimapIconSize", label = L["Minimap size"], min = 0.5, max = 1.5, step = 0.05, format = percent,
 			search = "minimap, radar, icons, marks, bigger, smaller, size, scale",
-			help = L["Polestar's marks on the minimap; the world map keeps its own."] },
+			help = L["HopHopQuest's marks on the minimap; the world map keeps its own."] },
 		{ kind = "slider", key = "nav.minimapPinAlpha", label = L["Minimap opacity"], min = 0.2, max = 1, step = 0.05, format = percent, new = NEW,
 			search = "minimap, radar, opacity, transparency, alpha, faint, see through",
-			help = L["Every Polestar mark on the minimap."] },
+			help = L["Every HopHopQuest mark on the minimap."] },
 		{ kind = "toggle", key = "nav.minimapArrowFade", label = L["Fade over arrow"], new = NEW, info = true,
 			search = "minimap, player arrow, fade, cover, hide, see my arrow, center",
 			help = L["A mark over your arrow at the minimap's centre fades so the arrow shows through it. The game draws the arrow under every addon's marks."] },
@@ -528,7 +528,7 @@ local SPECS = {
 	{ page = PAGE, tab = L["Icons"], section = L["Medallions"], controls = {
 		{ kind = "cards", key = "nav.mapIcons", label = L["Icon pack"], wide = true,
 			search = "icon pack, medallion, icons, marks, style, halo, hearth, glyphs, bare",
-			help = L["The medallion under every mark on the world map and the minimap. The skin's: Polestar's, Halo's, or Hearth's for Hearth and the game's own looks. Glyphs only: no medallion."],
+			help = L["The medallion under every mark on the world map and the minimap. The skin's: HopHopQuest's, Halo's, or Hearth's for Hearth and the game's own looks. Glyphs only: no medallion."],
 			choices = packChoices },
 		{ kind = "color", key = "nav.medalColor", label = L["Tint"], new = NEW,
 			search = "medallion, border, backing, frame, ring, tint, colour, color",
@@ -632,7 +632,7 @@ if O and O.PresetCards and O.Ref then
 		Pins.ReadLook()
 	end
 	local PRESETS = {
-		{ value = "polestar", label = L["Polestar"], set = {}, draw = drawPreset },
+		{ value = "hophopquest", label = L["HopHopQuest"], set = {}, draw = drawPreset },
 		{ value = "large", label = L["Large"], draw = drawPreset,
 			help = L["Bigger pins and marks, easier to read and to click."],
 			set = { ["nav.stepPinSize"] = 1.5, ["nav.stepNumberSize"] = 1.2, ["nav.targetPinSize"] = 1.3, ["nav.worldIconSize"] = 1.3,

@@ -14,14 +14,14 @@ pub fn root() -> &'static Path {
 	forge_addontest::run::root()
 }
 
-/// addon/Polestar.
-pub fn polestar() -> PathBuf {
-	root().join("addon/Polestar")
+/// addon/HopHopQuest.
+pub fn hophopquest() -> PathBuf {
+	root().join("addon/HopHopQuest")
 }
 
-/// The locales whose language folder holds Polestar's interface strings (addon/Polestar_<locale>/Interface.lua).
+/// The locales whose language folder holds HopHopQuest's interface strings (addon/HopHopQuest_<locale>/Interface.lua).
 pub fn shipped() -> Vec<String> {
-	forge_guide::locales::LOCALE_CODES.iter().filter(|l| forge_guide::i18n_files::locale_file(&polestar(), l).exists()).map(|l| l.to_string()).collect()
+	forge_guide::locales::LOCALE_CODES.iter().filter(|l| forge_guide::i18n_files::locale_file(&hophopquest(), l).exists()).map(|l| l.to_string()).collect()
 }
 
 pub fn write(dir: &Path, rel: &str, text: &str) -> PathBuf {
@@ -33,9 +33,9 @@ pub fn write(dir: &Path, rel: &str, text: &str) -> PathBuf {
 
 /// A small addon: its code with keys in two files and one in a comment.
 pub fn mini_addon() -> forge_addontest::tmp::TempDir {
-	let t = forge_addontest::tmp::TempDir::new("polestar-i18n-");
+	let t = forge_addontest::tmp::TempDir::new("hophopquest-i18n-");
 	std::fs::create_dir_all(t.path().join("Locales")).unwrap();
-	write(t.path(), "Main.lua", "local L = Polestar.L\nprint(L[\"Hello %s\"], L[\"Bye\"], L[\"New in Main\"], Polestar.LC(\"slot\", \"Back\"))\n-- L[\"In a comment\"]\n");
-	write(t.path(), "UI/Window.lua", "local L = Polestar.L\nprint(L[\"Close the window\"])\n");
+	write(t.path(), "Main.lua", "local L = HopHopQuest.L\nprint(L[\"Hello %s\"], L[\"Bye\"], L[\"New in Main\"], HopHopQuest.LC(\"slot\", \"Back\"))\n-- L[\"In a comment\"]\n");
+	write(t.path(), "UI/Window.lua", "local L = HopHopQuest.L\nprint(L[\"Close the window\"])\n");
 	t
 }

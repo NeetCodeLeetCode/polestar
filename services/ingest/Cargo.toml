@@ -1,9 +1,9 @@
-# The ingest server for Polestar's recording program (docs/RECORDING.md).
+# The ingest server for HopHopQuest's recording program (docs/RECORDING.md).
 # A standalone Cargo project with its own lock file: the forge workspace
 # never builds it, and the server image builds only this and the recording
 # library it shares with the uploader and forge.
 [package]
-name = "polestar-ingest"
+name = "hophopquest-ingest"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-only"
@@ -14,7 +14,7 @@ repository = "https://github.com/fitzforge/polestar"
 [workspace]
 
 [dependencies]
-polestar-recording = { path = "../../rust/crates/polestar-recording" }
+hophopquest-recording = { path = "../../rust/crates/hophopquest-recording" }
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "query", "json"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
 rusqlite = { version = "0.37", features = ["bundled", "backup"] }

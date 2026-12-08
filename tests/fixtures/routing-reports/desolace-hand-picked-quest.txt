@@ -1,4 +1,4 @@
-Polestar routing report
+HopHopQuest routing report
 Arrow source: the guide's own next goal
 Arrow target: Turn in “Sceptre of Light” · Desolace (map 1443 @38.83,27.10 live) · 2 yd straight, 0 s (0:00) by the travel planner
 Arrow state: arrived · 2 yd to the next point of its route
@@ -42,9 +42,9 @@ Course decisions: the last 32, newest first (the log keeps 32)
       wrote: step -4, quest 5386, goal collect, line work, 164 yd away
 Autopilot: on
 Last line taken: quest 5386 (log), about 2100 XP for 42 s · no toast: Autopilot decides: the arrow and the Route now strip say where the route goes · let go 10:30 ago: went back to the guide: you walked away from the line, it rests
-Polestar 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
+HopHopQuest 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
 Tauren Druid · level 33 (63%) · Horde
-Guide: Thousand Needles & Desolace (forever/horde/30-40/02-thousand-needles) · pack Polestar Gui...
+Guide: Thousand Needles & Desolace (forever/horde/30-40/02-thousand-needles) · pack HopHopQuest Gui...
 Step 40 of 47 (guide step 54): Ethel Rethor
 Quest log 32/40: 5763 done, 97265 0/5, 5741 done, 1481 0/1, 6142 0/1, 6143 0/3, 5386 0/1, 7926 done, 96988 0/1, 96986 0/1, 93680 0/1, 95697 0/1, 2841 0/2, 532 0/4, 567 3/4, 547 0/1, 544 0/4, 1221 0...
 Errors: none

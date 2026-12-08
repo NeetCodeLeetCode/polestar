@@ -86,15 +86,15 @@ fn the_fixture_packs_match_the_expected_files() {
 	for (name, text) in &got {
 		assert_eq!(untagged(text), untagged(&want[name]), "{name}");
 	}
-	let toc = &got["Polestar_frFR/Polestar_frFR.toc"];
+	let toc = &got["HopHopQuest_frFR/HopHopQuest_frFR.toc"];
 	assert_eq!(*toc, forge_guide::toc::language_toc("frFR", &toc_line(toc, "Interface"), &toc_line(toc, "Version")), "the language folder's TOC, as `forge guide compile` writes it");
-	for line in ["## LoadOnDemand: 1", "## Dependencies: Polestar", "## Group: Polestar", "Interface.lua", "Names.lua", "Subzones.lua", "Texts.lua"] {
+	for line in ["## LoadOnDemand: 1", "## Dependencies: HopHopQuest", "## Group: HopHopQuest", "Interface.lua", "Names.lua", "Subzones.lua", "Texts.lua"] {
 		assert!(toc.lines().any(|l| l == line), "{line}");
 	}
-	let lic = &got["Polestar_frFR/LICENSE-DATA.txt"];
+	let lic = &got["HopHopQuest_frFR/LICENSE-DATA.txt"];
 	assert!(lic.contains(&"a".repeat(40)) && lic.contains(&sha(&fix().join("ding/Ding/DB/Locales/frFR.lua"))), "the DingDB pin");
 	assert!(lic.contains("GPL-3.0") && lic.contains("MIT License"));
-	assert_eq!(got["Polestar_frFR/CREDITS.md"], std::fs::read_to_string(fix().join("ding/Ding/DB/CREDITS.md")).unwrap());
+	assert_eq!(got["HopHopQuest_frFR/CREDITS.md"], std::fs::read_to_string(fix().join("ding/Ding/DB/CREDITS.md")).unwrap());
 	// A second build writes the same bytes.
 	names::run(&fixture_options(&out, &cache), &|_| {}).unwrap();
 	assert_eq!(files_of(&out), got);
@@ -114,24 +114,24 @@ fn the_ids_kept_are_the_ones_the_guides_the_quest_database_and_the_codex_name() 
 	assert!(e.contains("forge data questdb") && e.contains("--questdb"), "{e}");
 }
 
-// Polestar's own pack carries the experimental index (Polestar.RegisterExperimental) since 0.4.0, and Polestar
-// Experimental's guides sit inside Polestar's own folder (Polestar/Experimental, since 0.4.3): the index loads,
+// HopHopQuest's own pack carries the experimental index (HopHopQuest.RegisterExperimental) since 0.4.0, and HopHopQuest
+// Experimental's guides sit inside HopHopQuest's own folder (HopHopQuest/Experimental, since 0.4.3): the index loads,
 // and those guides' ids are kept too.
 #[test]
-fn the_experimental_index_loads_and_polestar_experimental_s_guides_count() {
+fn the_experimental_index_loads_and_hophopquest_experimental_s_guides_count() {
 	let f = fix();
 	let tmp = scratch("names-experimental");
-	for d in ["Polestar_Guides", "Polestar/Experimental"] {
+	for d in ["HopHopQuest_Guides", "HopHopQuest/Experimental"] {
 		std::fs::create_dir_all(tmp.join(d)).unwrap();
 	}
 	let ours = std::fs::read_to_string(f.join("Guides.lua")).unwrap();
-	std::fs::write(tmp.join("Polestar_Guides/Guides.lua"), format!("{ours}\nPolestar.RegisterExperimental({{ {{ id = \"polestar-experimental/x\", faction = \"Horde\" }} }})\n")).unwrap();
+	std::fs::write(tmp.join("HopHopQuest_Guides/Guides.lua"), format!("{ours}\nHopHopQuest.RegisterExperimental({{ {{ id = \"hophopquest-experimental/x\", faction = \"Horde\" }} }})\n")).unwrap();
 	std::fs::write(
-		tmp.join("Polestar/Experimental/Guides.lua"),
-		"Polestar.DeferGuides(\"polestar-experimental\", function()\nPolestar.RegisterGuide({ id = \"x\", steps = { { goals = { { t = \"accept\", quest = 93407, npc = 243815 } } } } })\nend)\n",
+		tmp.join("HopHopQuest/Experimental/Guides.lua"),
+		"HopHopQuest.DeferGuides(\"hophopquest-experimental\", function()\nHopHopQuest.RegisterGuide({ id = \"x\", steps = { { goals = { { t = \"accept\", quest = 93407, npc = 243815 } } } } })\nend)\n",
 	)
 	.unwrap();
-	let u = names::used_ids(&tmp.join("Polestar_Guides/Guides.lua"), &f.join("questdb"), &f.join("codex")).unwrap();
+	let u = names::used_ids(&tmp.join("HopHopQuest_Guides/Guides.lua"), &f.join("questdb"), &f.join("codex")).unwrap();
 	assert!(u.ids[0].contains(&93407) && u.ids[1].contains(&243815), "the experimental guide's quest and NPC: {:?} {:?}", u.ids[0], u.ids[1]);
 	assert_eq!(u.counts[0], ("guides", [5, 5, 1, 3]));
 }
@@ -223,22 +223,22 @@ fn no_questie_pfquest_only_and_a_language_without_names_loses_its_names_but_keep
 	assert_eq!(pairs(&out["frFR"].names[0]), [(7, "Nettoyer le camp des kobolds"), (176, "Avis de recherche (pfQuest)")]);
 	let tmp = scratch("names-noquestie");
 	let (dir, cache) = (tmp.join("out"), tmp.join("cache"));
-	for d in ["Polestar_esMX", "Polestar_frFR", "Polestar_Names_esMX", "Polestar_Names_frFR"] {
+	for d in ["HopHopQuest_esMX", "HopHopQuest_frFR", "HopHopQuest_Names_esMX", "HopHopQuest_Names_frFR"] {
 		std::fs::create_dir_all(dir.join(d)).unwrap();
 		std::fs::write(dir.join(d).join("Names.lua"), "-- stale\n").unwrap();
 	}
 	// Our guides' texts (`forge guide compile`) share the language folder.
-	std::fs::write(dir.join("Polestar_esMX/Texts.lua"), "-- texts\n").unwrap();
-	std::fs::write(dir.join("Polestar_frFR/Texts.lua"), "-- texts\n").unwrap();
+	std::fs::write(dir.join("HopHopQuest_esMX/Texts.lua"), "-- texts\n").unwrap();
+	std::fs::write(dir.join("HopHopQuest_frFR/Texts.lua"), "-- texts\n").unwrap();
 	std::fs::create_dir_all(&cache).unwrap();
 	let mut o = fixture_options(&dir, &cache);
 	o.no_questie = true;
 	let r = names::run(&o, &|_| {}).unwrap();
 	assert_eq!(r.written.iter().map(|w| w.locale.as_str()).collect::<Vec<_>>(), ["deDE", "frFR"]);
-	assert!(!dir.join("Polestar_esMX/Names.lua").exists(), "the stale names are gone");
-	assert!(dir.join("Polestar_esMX/Texts.lua").exists() && dir.join("Polestar_frFR/Texts.lua").exists(), "the texts stay");
-	assert!(!dir.join("Polestar_Names_esMX").exists() && !dir.join("Polestar_Names_frFR").exists(), "the old folders are gone");
-	assert!(!dir.join("Polestar_frFR/CREDITS.md").exists());
+	assert!(!dir.join("HopHopQuest_esMX/Names.lua").exists(), "the stale names are gone");
+	assert!(dir.join("HopHopQuest_esMX/Texts.lua").exists() && dir.join("HopHopQuest_frFR/Texts.lua").exists(), "the texts stay");
+	assert!(!dir.join("HopHopQuest_Names_esMX").exists() && !dir.join("HopHopQuest_Names_frFR").exists(), "the old folders are gone");
+	assert!(!dir.join("HopHopQuest_frFR/CREDITS.md").exists());
 	let pin = fixture_pin(&fix().join("ding"));
 	let ding_only: Vec<String> =
 		["Maréchal Dughan", "Les loups à la frontière", "Viande de loup coriace", "Alguacil Dughan"].map(String::from).into_iter().chain(pin.files.iter().map(|f| f.1.clone())).collect();
@@ -247,12 +247,12 @@ fn no_questie_pfquest_only_and_a_language_without_names_loses_its_names_but_keep
 			assert!(!text.contains(d.as_str()), "{name} holds {d}");
 		}
 	}
-	assert!(files_of(&dir)["Polestar_frFR/Names.lua"].contains("Lardeur (pfQuest)"));
+	assert!(files_of(&dir)["HopHopQuest_frFR/Names.lua"].contains("Lardeur (pfQuest)"));
 	// The interface strings (Interface.lua) keep the folder too, without the texts.
-	std::fs::remove_file(dir.join("Polestar_esMX/Texts.lua")).unwrap();
-	std::fs::write(dir.join("Polestar_esMX/Interface.lua"), "-- interface strings\n").unwrap();
+	std::fs::remove_file(dir.join("HopHopQuest_esMX/Texts.lua")).unwrap();
+	std::fs::write(dir.join("HopHopQuest_esMX/Interface.lua"), "-- interface strings\n").unwrap();
 	names::run(&o, &|_| {}).unwrap();
-	assert!(dir.join("Polestar_esMX/Interface.lua").exists(), "the interface strings stay");
+	assert!(dir.join("HopHopQuest_esMX/Interface.lua").exists(), "the interface strings stay");
 	let json: serde_json::Value = serde_json::from_str(&r.json()).unwrap();
 	assert!(json["ding"].is_null() && json["wago"].is_null() && json["web"].is_null());
 	assert_eq!(json["locales"]["frFR"]["names"]["npc"], 2);
@@ -483,11 +483,11 @@ fn a_build_takes_the_names_the_client_showed_and_credits_them_in_the_notices() {
 	write_json(&cache.join("names-observed/frFR.json"), observed("frFR", json!([{ "token": "npc:197", "name": "Maréchal McBride", "source": "client-learning", "build": null, "ref": 7 }])));
 	let r = names::run(&fixture_options(&out, &cache), &|_| {}).unwrap();
 	let files = files_of(&out);
-	assert!(files["Polestar_frFR/Names.lua"].contains("197\tMaréchal McBride"), "the NPC pfQuest names only in English");
-	assert!(files["Polestar_frFR/Names.lua"].starts_with("-- Generated by `forge data names` from the names the client showed players, "));
-	let lic = &files["Polestar_frFR/LICENSE-DATA.txt"];
+	assert!(files["HopHopQuest_frFR/Names.lua"].contains("197\tMaréchal McBride"), "the NPC pfQuest names only in English");
+	assert!(files["HopHopQuest_frFR/Names.lua"].starts_with("-- Generated by `forge data names` from the names the client showed players, "));
+	let lic = &files["HopHopQuest_frFR/LICENSE-DATA.txt"];
 	assert!(lic.contains("Names the World of Warcraft: Forever client showed players") && lic.contains("data/i18n/names-observed/frFR.json") && lic.contains("(#7).\nNames taken: 1 NPC."), "{lic}");
-	assert!(!files["Polestar_deDE/LICENSE-DATA.txt"].contains("client showed players"), "a language without such names says nothing of them");
+	assert!(!files["HopHopQuest_deDE/LICENSE-DATA.txt"].contains("client showed players"), "a language without such names says nothing of them");
 	let json: serde_json::Value = serde_json::from_str(&r.json()).unwrap();
 	assert_eq!(json["locales"]["frFR"]["from"]["npc"]["observed"], 1);
 }

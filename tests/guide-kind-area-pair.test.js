@@ -27,7 +27,7 @@ const GUIDE = `{ id = "test/hm", pack = "test", title = "Herbalism + Mining 1-30
 	} }`;
 
 const ENGINE = `
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.IsAreaGoal = function(g) local c = g and g.candidates and g.candidates[1]; return c ~= nil and c.poly ~= nil end
 AREAS = { verb = "herb", pair = true, list = {
 	{ i = 1, name = "Red Cloud Mesa", zone = "Mulgore", map = 1412, count = 30, safeFrom = 1, minutes = 0, here = true, best = true, current = true },
@@ -41,13 +41,13 @@ w = stub.world
 w.addMap(1412, { name = "Mulgore", c = 1, left = 2047.917, right = -3089.583, top = -272.917, bottom = -3697.917 })
 w.moveTo(1412, 45.5, 83.8)
 w.setLevel(9)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 PAIR = { ${CANDS.join(', ')} }
-Polestar.RegisterGuide(${GUIDE})
+HopHopQuest.RegisterGuide(${GUIDE})
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local C = Polestar.Compat
+HopHopQuest.Set("ui.shown", true)
+local C = HopHopQuest.Compat
 local ranks = { [186] = ${ranks[0]}, [182] = ${ranks[1]} }
 C.GetSkillRank = function(line)
 	if line == "Mining" then line = 186 elseif line == "Herbalism" then line = 182 end
@@ -58,8 +58,8 @@ C.GetSkillLineName = function(line) return line == 186 and "Mining" or line == 1
 ${ENGINE}
 E.SetGuide("test/hm")
 stub.advance(1)
-local GF = Polestar.UI.GuideFrame
-local function at(n) E.Goto(n); stub.advance(0.5); Polestar.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.5) end
+local GF = HopHopQuest.UI.GuideFrame
+local function at(n) E.Goto(n); stub.advance(0.5); HopHopQuest.Fire("AREA_CHANGED"); stub.advance(0.2); GF.Layout(); stub.advance(0.5) end
 local function plain(s) return s and (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\\194\\160", " ")) or s end
 local function rows(id)
 	local f, out = GF.RegionFrame(id), {}
@@ -73,15 +73,15 @@ local function rows(id)
 end
 ${body}`;
 
-const run = (ranks, body) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: script(ranks, body) }).emitted[0];
+const run = (ranks, body) => runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script: script(ranks, body) }).emitted[0];
 
 test('a paired gathering step: a row per skill, the herbs\' first, each with its own count and checkbox, the areas once with herbs and veins together', () => {
 	const out = run([23, 31], `at(1)
 local f = GF.RegionFrame("areas")
-local K = Polestar.GuideKinds
-local G = Polestar.Guides.Get("test/hm")
+local K = HopHopQuest.GuideKinds
+local G = HopHopQuest.Guides.Get("test/hm")
 emit({ rows = rows("areas"), shown = f:IsShown(), spawns = f.psSpawns and f.psSpawns:IsShown() and plain(f.psSpawns.Text:GetText()) or false,
-	only = K.GatheringOnly(G), glyph = Polestar.UI.ProfessionGlyph(G), group = select(2, Polestar.UI.ProfessionGroup(G)) })`);
+	only = K.GatheringOnly(G), glyph = HopHopQuest.UI.ProfessionGlyph(G), group = select(2, HopHopQuest.UI.ProfessionGroup(G)) })`);
 	assert.equal(out.shown, true);
 	const r = out.rows;
 	assert.deepEqual(r.slice(0, 2).map((a) => [a.text, a.count, a.check]), [
@@ -135,7 +135,7 @@ emit({ plain(GF.RegionFrame("areas").List[1].Text:GetText()), plain(GF.RegionFra
 
 test('the step list: a paired step is one line, its two actions and its target each after a dot, never a second line for the other skill', () => {
 	const out = run([23, 31], `at(1)
-local SL = Polestar.UI.StepList
+local SL = HopHopQuest.UI.StepList
 SL.Toggle(true)
 stub.advance(0.5)
 local card
@@ -149,7 +149,7 @@ emit(lines)`);
 test('the step list: a later paired step, none of whose areas are the character\'s yet, names its own kinds the same way', () => {
 	const LATER = `{ map = 1412, x = 44, y = 80, area = "Red Cloud Mesa", items = "2771,2450", nodes = "Tin Vein,Briarthorn,Bruiseweed", lvl = { min = 30, max = 30 }, lap = 300, gain = 4, count = 12, ${POLY} }`;
 	const out = run([23, 31], `LATER = { ${LATER} }
-Polestar.RegisterGuide({ id = "test/hm3", pack = "test", title = "Herbalism + Mining 1-300", minLevel = 1, maxLevel = 60,
+HopHopQuest.RegisterGuide({ id = "test/hm3", pack = "test", title = "Herbalism + Mining 1-300", minLevel = 1, maxLevel = 60,
 	category = "Professions", kind = "profession", skillLines = { 182, 186 },
 	sections = { { skill = "Herbalism", skillLine = 182, from = 1, to = 125 } },
 	steps = {
@@ -163,7 +163,7 @@ Polestar.RegisterGuide({ id = "test/hm3", pack = "test", title = "Herbalism + Mi
 E.SetGuide("test/hm3")
 stub.advance(1)
 at(1)
-local SL = Polestar.UI.StepList
+local SL = HopHopQuest.UI.StepList
 SL.Toggle(true)
 stub.advance(0.5)
 local card
@@ -175,18 +175,18 @@ emit(card and plain(card.G[1].Text:GetText()) or false)`);
 test('each row wears the first kind it names: Peacebloom\'s icon on the herbs\' row, Copper Ore\'s on the ore\'s', () => {
 	const item = (nodes) => run([23, 31], `${nodes ? `for _, c in ipairs(PAIR) do c.nodes = "${nodes}" end` : ''}
 at(1)
-local G = Polestar.Guides.Get("test/hm")
+local G = HopHopQuest.Guides.Get("test/hm")
 local v, a = { index = 1, title = G.steps[1].title }, E.AreaChoices(1, 1)
-emit({ Polestar.KindCraft.GatherItem(v, G.steps[1].goals[1], a), Polestar.KindCraft.GatherItem(v, G.steps[1].goals[2], a) })`);
+emit({ HopHopQuest.KindCraft.GatherItem(v, G.steps[1].goals[1], a), HopHopQuest.KindCraft.GatherItem(v, G.steps[1].goals[2], a) })`);
 	assert.deepEqual(item(), [2447, 2770], 'Peacebloom, though the areas list Copper Ore first; Copper Ore');
 	assert.deepEqual(item('Copper Vein,Iron Deposit,Earthroot,Briarthorn'), [2449, 2770], 'Earthroot: the one herb the rank names');
 });
 
 test('the arrow at rest in a paired area: the herbs one by one, then the veins, over the minimap line, herbs first', () => {
 	const out = run([23, 31], `at(1)
-local G = Polestar.Guides.Get("test/hm")
-local what = Polestar.KindCraft.GatherObject({ index = 1, title = G.steps[1].title }, G.steps[1].goals[1], nil, 2)
-local a, b = Polestar.Nav.arrow.RoamLines({ name = "Red Cloud Mesa", verb = "herb", pair = true, what = what })
+local G = HopHopQuest.Guides.Get("test/hm")
+local what = HopHopQuest.KindCraft.GatherObject({ index = 1, title = G.steps[1].title }, G.steps[1].goals[1], nil, 2)
+local a, b = HopHopQuest.Nav.arrow.RoamLines({ name = "Red Cloud Mesa", verb = "herb", pair = true, what = what })
 emit({ what = what or false, a = a or false, b = b or false })`);
 	assert.equal(out.what, 'Peacebloom, Silverleaf and Copper Veins', 'the arrow\'s object (Nav/Arrow.lua, `most` 2): each herb, then the veins');
 	assert.equal(out.a, 'Roam Red Cloud Mesa for Peacebloom, Silverleaf and Copper Veins');
@@ -194,7 +194,7 @@ emit({ what = what or false, a = a or false, b = b or false })`);
 });
 
 test('"Next step:" after a paired step whose next step gathers the same: "the same, until 70", never the row again', () => {
-	const out = run([23, 31], `Polestar.RegisterGuide({ id = "test/hm2", pack = "test", title = "Herbalism + Mining 1-300", minLevel = 1, maxLevel = 60,
+	const out = run([23, 31], `HopHopQuest.RegisterGuide({ id = "test/hm2", pack = "test", title = "Herbalism + Mining 1-300", minLevel = 1, maxLevel = 60,
 	category = "Professions", kind = "profession", skillLines = { 182, 186 },
 	sections = { { skill = "Herbalism", skillLine = 182, from = 1, to = 70 } },
 	steps = {
@@ -216,16 +216,16 @@ emit({ row = plain(GF.RegionFrame("areas").List[1].Text:GetText()), after = plai
 test('the Engine: one pick for both goals, the points both still need, and the section never passes the step', () => {
 	const out = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `
 w = stub.world
 w.addMap(1412, { name = "Mulgore", c = 1, left = 2047.917, right = -3089.583, top = -272.917, bottom = -3697.917 })
 w.moveTo(1412, 45.5, 83.8)
 w.setLevel(9)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 PAIR = { ${CANDS.join(', ')} }
-Polestar.RegisterGuide(${GUIDE})
-local C = Polestar.Compat
+HopHopQuest.RegisterGuide(${GUIDE})
+local C = HopHopQuest.Compat
 ranks = { [186] = 20, [182] = 60 }
 C.GetSkillRank = function(line)
 	if line == "Mining" then line = 186 elseif line == "Herbalism" then line = 182 end
@@ -233,7 +233,7 @@ C.GetSkillRank = function(line)
 	return nil
 end
 stub.login()
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.SetGuide("test/hm")
 stub.advance(1)
 local v = E.GetStepView(1)
@@ -243,7 +243,7 @@ stub.advance(0.5)
 local a, b = E.AreaChoices(1, 1), E.AreaChoices(1, 2)
 -- Away from it: the arrow's way there names both and no kind.
 stub.world.moveTo(1412, 20, 30); stub.advance(1)
-local t = Polestar.Nav.GetTarget()
+local t = HopHopQuest.Nav.GetTarget()
 emit({ current = E.GetLiveStep(), herb = v.goals[1].status, mining = v.goals[2].status,
 	pair = before and before.pair or false, verb = b and b.verb or false,
 	pickA = a and a.picked or false, pickB = b and b.picked or false, label = t and t.label or false })`,

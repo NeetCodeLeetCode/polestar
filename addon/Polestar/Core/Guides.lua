@@ -19,7 +19,7 @@ local records = {} -- every pack record, refused ones included, in registration 
 local early = {} -- pack id -> { guide id, ... } registered before their pack
 
 ns.MapFrames = ns.MapFrames or { era = {} }
-local ourFrames = {} -- uiMapID -> true: a frame from Polestar itself or our guide pack
+local ourFrames = {} -- uiMapID -> true: a frame from HopHopQuest itself or our guide pack
 
 ---------------------------------------------------------------------------
 -- Conditions (`only` on steps and goals, races/classes on guides)
@@ -369,7 +369,7 @@ local function checkImage(image)
 end
 
 ---------------------------------------------------------------------------
--- Packed spawn spots (format 8, Polestar's own pack; docs/PACK_FORMAT.md,
+-- Packed spawn spots (format 8, HopHopQuest's own pack; docs/PACK_FORMAT.md,
 -- "Format 8"). A compiled goal may carry its spots as one string,
 -- `spotsPacked`: per spot "x,y,z,r,n,alt,lvl" (an absent value empty, trailing
 -- empty values dropped, alt written 1), spots joined by ";". A table per
@@ -499,7 +499,7 @@ function Own.packedGoals(steps)
 end
 
 -- A `train class` goal keeps to its step's zone (`zone`, the Engine's pickFor)
--- only in Polestar's own packs (an id reserved for Polestar; the imported
+-- only in HopHopQuest's own packs (an id reserved for HopHopQuest; the imported
 -- guides are players'), whose guides train each race in its own town. A
 -- community pack's or an imported guide's step can't know the player's race
 -- (the Protection Paladin pack's training steps in Dun Morogh and Ironforge
@@ -785,42 +785,42 @@ end
 Guides.Validate = validate
 
 ---------------------------------------------------------------------------
--- Packs (rules: docs/PACK_FORMAT.md, "Rules Polestar enforces"; API:
+-- Packs (rules: docs/PACK_FORMAT.md, "Rules HopHopQuest enforces"; API:
 -- docs/ARCHITECTURE.md, "The guide registry"). A pack registers once, then
 -- its guides; every guide id lives under its pack's prefix. Refusals are
 -- recorded on the pack's record (problems) and printed by ns.Debug.
 ---------------------------------------------------------------------------
 
--- Every format Polestar has shipped (docs/PACK_FORMAT.md, "Versioning").
+-- Every format HopHopQuest has shipped (docs/PACK_FORMAT.md, "Versioning").
 Guides.FORMATS = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true, [7] = true, [8] = true, [9] = true, [10] = true, [11] = true, [12] = true }
--- Pack ids only Polestar's own packs may give (forge-guide's RESERVED_IDS and
+-- Pack ids only HopHopQuest's own packs may give (forge-guide's RESERVED_IDS and
 -- format.js's have the same): a pack registering one is refused, unless it
 -- comes from the addon the id belongs to (RESERVED_ADDON: ours,
--- Polestar_Guides, and our experimental guides, Polestar itself: they are
--- compiled into Polestar/Experimental/, #3507).
+-- HopHopQuest_Guides, and our experimental guides, HopHopQuest itself: they are
+-- compiled into HopHopQuest/Experimental/, #3507).
 -- Lookup's and the imported guides' packs register as their files load,
 -- before any pack can.
-Guides.RESERVED = { guides = true, forever = true, lookup = true, draft = true, polestar = true, imported = true, ["polestar-experimental"] = true }
-local OFFICIAL_ADDON = "Polestar_Guides"
-local RESERVED_ADDON = { guides = OFFICIAL_ADDON, ["polestar-experimental"] = ADDON }
--- The folder inside Polestar's own of a pack it registers itself (forge-guide's OwnExtra dir).
-local INSIDE = { ["polestar-experimental"] = "Experimental" }
+Guides.RESERVED = { guides = true, forever = true, lookup = true, draft = true, hophopquest = true, imported = true, ["hophopquest-experimental"] = true }
+local OFFICIAL_ADDON = "HopHopQuest_Guides"
+local RESERVED_ADDON = { guides = OFFICIAL_ADDON, ["hophopquest-experimental"] = ADDON }
+-- The folder inside HopHopQuest's own of a pack it registers itself (forge-guide's OwnExtra dir).
+local INSIDE = { ["hophopquest-experimental"] = "Experimental" }
 
 -- Is pack id `id` reserved, and `addon` not the addon it belongs to?
 local function reservedAgainst(id, addon)
 	return Guides.RESERVED[id] ~= nil and not (addon ~= nil and RESERVED_ADDON[id] == addon)
 end
 
--- Polestar's own extra packs that are part of its guides, not community
+-- HopHopQuest's own extra packs that are part of its guides, not community
 -- addons: pack id -> the setting that shows them (on by default). Their
 -- guides are listed with ours (UI/Picker.lua: Leveling, in their band),
 -- never on the Community guides page (Guides.Packs leaves their own record
 -- out). The experimental guides are one: they are shown unless the
 -- player switched them off (Options, Guide: Show experimental guides).
-Guides.OWN_EXTRA = { ["polestar-experimental"] = "behavior.experimentalGuides" }
+Guides.OWN_EXTRA = { ["hophopquest-experimental"] = "behavior.experimentalGuides" }
 ns.RegisterDefaults("behavior", { experimentalGuides = true })
 
--- Is record r the own record of one of Polestar's extra packs (its own
+-- Is record r the own record of one of HopHopQuest's extra packs (its own
 -- addon's, not an impostor's under the reserved id)?
 function Own.ownExtra(r)
 	return Guides.OWN_EXTRA[r.id] ~= nil and r.addon == RESERVED_ADDON[r.id]
@@ -863,10 +863,10 @@ local function accepted(r)
 	return r.status == "on" or r.status == "off"
 end
 
--- Why a pack that needs a newer Polestar does not run; needs: its escaped
--- X-Polestar-Needs, or nil.
+-- Why a pack that needs a newer HopHopQuest does not run; needs: its escaped
+-- X-HopHopQuest-Needs, or nil.
 local function tooNewReason(needs)
-	return needs and (L["Needs Polestar %s or newer."]):format(needs) or L["Needs a newer Polestar."]
+	return needs and (L["Needs HopHopQuest %s or newer."]):format(needs) or L["Needs a newer HopHopQuest."]
 end
 
 local function problem(r, kind, message, guideId)
@@ -947,7 +947,7 @@ local function dropGuide(r, id)
 end
 
 -- meta = { addon, id, format, title, author, version, license, website?,
--- source?, notes? }; Polestar's own Lookup registers { id = "lookup", title,
+-- source?, notes? }; HopHopQuest's own Lookup registers { id = "lookup", title,
 -- internal = true } as its files load (Lookup/Guide.lua), before any pack
 -- can: a later claim on it is refused and listed like any other. -> ok, err
 function ns.RegisterPack(meta)
@@ -981,14 +981,14 @@ function ns.RegisterPack(meta)
 		-- Refused for the flag, but a reserved or taken id still drops what
 		-- it registers while loading.
 		if Guides.RESERVED[id] or packs[id] then loadingRefused = r end
-		return refuse(r, L["Only Polestar's own Lookup pack may register as internal."])
+		return refuse(r, L["Only HopHopQuest's own Lookup pack may register as internal."])
 	end
 	if not validPackId(id) then
 		return refuse(r, (L["Pack id %s is not valid: 2 to 32 lower-case letters, digits or hyphens, starting with a letter or digit."]):format(escape(r.id)))
 	end
 	if reservedAgainst(id, addon) then
 		loadingRefused = r
-		return refuse(r, (L["Pack id %s is reserved for Polestar."]):format(id))
+		return refuse(r, (L["Pack id %s is reserved for HopHopQuest."]):format(id))
 	end
 	local holder = packs[id]
 	if holder then
@@ -1002,7 +1002,7 @@ function ns.RegisterPack(meta)
 	if type(meta.format) ~= "number" then return refuse(r, L["The pack is missing format."]) end
 	if not Guides.FORMATS[meta.format] then
 		local needs = type(addon) == "string" and C_AddOns and C_AddOns.GetAddOnMetadata
-			and C_AddOns.GetAddOnMetadata(addon, "X-Polestar-Needs") or nil
+			and C_AddOns.GetAddOnMetadata(addon, "X-HopHopQuest-Needs") or nil
 		r.status = "too-new"
 		r.needs = type(needs) == "string" and needs ~= "" and escape(needs) or nil
 		r.reason = tooNewReason(r.needs)
@@ -1026,8 +1026,8 @@ end
 -- def: a compiled guide (ARCHITECTURE, "Guide data"); def.pack names its
 -- registered pack, which must own def.id. A pack registering one of its own
 -- ids again replaces that guide in its first slot. -> ok, err
--- A step's picture is a file in the pack's addon folder (a pack Polestar
--- registers itself: its folder inside Polestar's, INSIDE): its texture path
+-- A step's picture is a file in the pack's addon folder (a pack HopHopQuest
+-- registers itself: its folder inside HopHopQuest's, INSIDE): its texture path
 -- from the addon that registered the pack. A pack without an addon folder
 -- (imported guides, Lookup's) has no files, so shows none.
 function Own.stepImages(steps, r)
@@ -1058,7 +1058,7 @@ Own.live = {} -- guide id -> true while its deferred steps are in
 -- (the pack's problem noted) when refused.
 function Own.readSource(def)
 	-- Pure data (local tables and `return { ... }`): run in an empty environment,
-	-- so text that slipped past escaping can't reach the game's or Polestar's globals.
+	-- so text that slipped past escaping can't reach the game's or HopHopQuest's globals.
 	local fn = loadstring(def.stepsSrc, "=" .. tostring(def.id))
 	local ok, list = false, nil
 	if fn then setfenv(fn, {}); ok, list = pcall(fn) end
@@ -1235,8 +1235,8 @@ function ns.RegisterGuide(def)
 end
 
 -- { era = { [uiMapID] = { c, left, right, top, bottom } } }; merges. packId
--- nil is Polestar itself (its data addons, class trainers). Frames of
--- Polestar and our pack (`guides`) win for a map both cover, whatever the
+-- nil is HopHopQuest itself (its data addons, class trainers). Frames of
+-- HopHopQuest and our pack (`guides`) win for a map both cover, whatever the
 -- load order; another pack only adds maps they lack.
 function ns.RegisterMapFrames(frames, packId)
 	if type(frames) ~= "table" then return end
@@ -1274,12 +1274,12 @@ function ns.RegisterMapFrames(frames, packId)
 end
 
 ---------------------------------------------------------------------------
--- Switching packs off and on (account-wide: PolestarDB.packs[id].off, and
+-- Switching packs off and on (account-wide: HopHopQuestDB.packs[id].off, and
 -- .on for a pack that loads on demand)
 ---------------------------------------------------------------------------
 
 local function packState(id)
-	local db = PolestarDB
+	local db = HopHopQuestDB
 	local all = type(db) == "table" and db.packs
 	local p = type(all) == "table" and all[id]
 	return type(p) == "table" and p or nil
@@ -1289,11 +1289,11 @@ end
 -- pack id -> its addon. Such a community pack is off until the player
 -- switches it on on the Community guides page; its addon loads then, and at
 -- every login while it stays on (Own.loadDemand), so one left off costs its
--- row and nothing more. Polestar's extra packs load with Polestar (since
+-- row and nothing more. HopHopQuest's extra packs load with HopHopQuest (since
 -- 0.4.3, #3507), shown until their setting is switched off (Guides.OWN_EXTRA).
 Own.demand = {}
 
--- Is pack `id` shown? Internal packs always are; one of Polestar's extra
+-- Is pack `id` shown? Internal packs always are; one of HopHopQuest's extra
 -- packs while its setting is on; a community one that loads on demand only
 -- once switched on.
 function Guides.PackShown(id)
@@ -1330,7 +1330,7 @@ function Guides.SetPackShown(id, shown)
 	if type(id) ~= "string" or (packs[id] and packs[id].internal) then return end
 	shown = shown and true or false
 	if packShown(id) == shown then return end
-	-- One of Polestar's extra packs: its setting (SETTING_CHANGED applies it,
+	-- One of HopHopQuest's extra packs: its setting (SETTING_CHANGED applies it,
 	-- Own.extraChanged), as the Options toggle sets it.
 	local setting = Guides.OWN_EXTRA[id]
 	if setting then
@@ -1379,7 +1379,7 @@ function Guides.Pack(id)
 end
 
 -- Every pack record but internal ones, the imported guides and the own
--- records of Polestar's extra packs (listed with our guides; an impostor's
+-- records of HopHopQuest's extra packs (listed with our guides; an impostor's
 -- refused record under their id is listed): registered and installed,
 -- refused ones too, ours first, then by title.
 function Guides.Packs()
@@ -1406,7 +1406,7 @@ function Guides.ProblemCount()
 end
 
 ---------------------------------------------------------------------------
--- Packs on disk: every addon whose TOC carries X-Polestar-Pack, loaded or
+-- Packs on disk: every addon whose TOC carries X-HopHopQuest-Pack, loaded or
 -- not, merged with the registered records (run at login; idempotent).
 ---------------------------------------------------------------------------
 
@@ -1433,8 +1433,8 @@ end
 Own.demandFailed = {} -- addon -> why it did not load (Data.Pack's reason)
 Own.demandWaiting = {} -- pack id -> true while its load waits for the fight to end
 
--- Polestar's own extra packs' guides (forge-guide's OwnExtra: compiled into
--- a folder inside Polestar's own since 0.4.3, #3507): their Guides.lua hands
+-- HopHopQuest's own extra packs' guides (forge-guide's OwnExtra: compiled into
+-- a folder inside HopHopQuest's own since 0.4.3, #3507): their Guides.lua hands
 -- them over in one function, run the first time the pack is shown (at login
 -- while it is, or when the player switches it on), as the load-on-demand
 -- folder they had loaded then.
@@ -1447,7 +1447,7 @@ function ns.DeferGuides(packId, fn)
 	Own.demand[packId] = r.addon
 end
 
--- Whether pack `id`'s guides still wait to come in (Polestar.DeferGuides).
+-- Whether pack `id`'s guides still wait to come in (HopHopQuest.DeferGuides).
 function Guides.Deferred(id)
 	return Own.deferred[id] ~= nil
 end
@@ -1456,8 +1456,8 @@ end
 -- its TOC (not in yet) and the client can load it, never in combat (Data.Pack;
 -- PLAYER_REGEN_ENABLED loads it after the fight). Its files register the pack
 -- and its guides, and the scan then lists it as registered, or says why it did
--- not load. One of Polestar's own extra packs runs its deferred guides
--- instead (Polestar.DeferGuides). -> whether guides came in
+-- not load. One of HopHopQuest's own extra packs runs its deferred guides
+-- instead (HopHopQuest.DeferGuides). -> whether guides came in
 function Own.loadDemand(id)
 	local deferred = Own.deferred[id]
 	if deferred then
@@ -1500,7 +1500,7 @@ function Own.loadDemandAll()
 	return came
 end
 
--- One of Polestar's extra packs whose setting changed (the Options toggle,
+-- One of HopHopQuest's extra packs whose setting changed (the Options toggle,
 -- Guides.SetPackShown, a reset or another profile): its record follows and
 -- the guide menu hears of it. Before login the login does that.
 Own.extraShown = {} -- pack id -> shown when last applied
@@ -1521,11 +1521,11 @@ ns.On("SETTING_CHANGED", function(path)
 end)
 
 -- Before 0.4.0 the experimental pack was a community-style switch, off until
--- switched on (PolestarDB.packs[id].on). It is on by default now: a pack
+-- switched on (HopHopQuestDB.packs[id].on). It is on by default now: a pack
 -- switched on stays on; an `off` kept from a pack switched off stays off as
 -- the setting; the old entry goes.
 ns.OnInit(function()
-	local all = PolestarDB and PolestarDB.packs
+	local all = HopHopQuestDB and HopHopQuestDB.packs
 	if type(all) ~= "table" then return end
 	for id, key in pairs(Guides.OWN_EXTRA) do
 		local p = all[id]
@@ -1563,21 +1563,21 @@ local function noGuides(r)
 end
 
 -- A pack that never registered, from its TOC and the client's state. The
--- compiler writes its Title as "Polestar Community: <title>" for the AddOns
--- list (community addons built before that say "Polestar Pack: <title>");
+-- compiler writes its Title as "HopHopQuest Community: <title>" for the AddOns
+-- list (community addons built before that say "HopHopQuest Pack: <title>");
 -- here it reads as the pack's own title, as a registered pack's does.
 -- Priority: too-new > disabled > loads on demand (`demand`: off until the
 -- player switches it on, then on until its addon is in) > not-loaded > broken.
 local function fromToc(r, name, reason, enabled, demand)
 	local title = meta(name, "Title")
-	if title then title = title:gsub("^Polestar Community: ", ""):gsub("^Polestar Pack: ", "") end
+	if title then title = title:gsub("^HopHopQuest Community: ", ""):gsub("^HopHopQuest Pack: ", "") end
 	r.title = escape(title or name)
 	for key, field in pairs({ author = "Author", version = "Version", license = "X-License", website = "X-Website" }) do
 		local v = meta(name, field)
 		r[key] = v and escape(v) or nil
 	end
-	r.format = tonumber(meta(name, "X-Polestar-Format"))
-	local needs = meta(name, "X-Polestar-Needs")
+	r.format = tonumber(meta(name, "X-HopHopQuest-Format"))
+	local needs = meta(name, "X-HopHopQuest-Needs")
 	r.needs = needs and escape(needs) or nil
 	r.reason = nil
 	local failed = Own.demandFailed[name]
@@ -1607,8 +1607,8 @@ function Guides.ScanInstalled()
 	local player = C.Readable(UnitGUID and UnitGUID("player")) or C.Readable(UnitName and UnitName("player")) or nil
 	for i = 1, A.GetNumAddOns() do
 		local name, _, _, _, reason = A.GetAddOnInfo(i)
-		-- Polestar_Experimental left installed from before 0.4.3 is no pack (Data.Folded).
-		local id = type(name) == "string" and not ns.Data.Folded(name) and meta(name, "X-Polestar-Pack") or nil
+		-- HopHopQuest_Experimental left installed from before 0.4.3 is no pack (Data.Folded).
+		local id = type(name) == "string" and not ns.Data.Folded(name) and meta(name, "X-HopHopQuest-Pack") or nil
 		if id then
 			if ns.Compat.ON_DEMAND[reason] or Own.isDemand(name) then Own.markDemand(id, name) end
 			local r = registeredBy(name)
@@ -1648,7 +1648,7 @@ local loggedIn = false
 
 local function relocalise(packId)
 	local changed = false
-	-- The experimental index ships in our pack (Polestar.RegisterExperimental).
+	-- The experimental index ships in our pack (HopHopQuest.RegisterExperimental).
 	if packId == nil or packId == "guides" then Own.refreshExperimental() end
 	for id, def in pairs(guides) do
 		if (packId == nil or def.pack == packId) and GuideTexts.Refresh(def) then
@@ -1669,7 +1669,7 @@ local function relocalise(packId)
 end
 
 -- A pack's parts (load on demand, forge-guide's build_pack_files; docs/
--- PACK_FORMAT.md, "Race parts" and "Format 8"): Polestar's own pack keeps
+-- PACK_FORMAT.md, "Race parts" and "Format 8"): HopHopQuest's own pack keeps
 -- each faction's guides in <pack addon>_Alliance and _Horde, and any pack its
 -- leveling guides for one race in <pack addon>_<race file>. Once the pack's
 -- own files are done, the player's faction's part loads, then the player's
@@ -1677,10 +1677,10 @@ end
 -- only for a saved tab of one of its guides (Own.loadForSaved): the guide
 -- menu never lists them (Guides.OtherFaction). Their guides register into the
 -- pack. A load the faction (not known yet) or combat put off is done at
--- login or after the fight. Polestar's own faction parts carry their races'
+-- login or after the fight. HopHopQuest's own faction parts carry their races'
 -- guides and legs themselves (#3507: Guides_<race>.lua, Legs_<race>.lua, each
--- starting with Polestar.IsPlayerRace): such a pack has no race part to load,
--- and a Polestar_Guides_<race> folder left from before 0.4.3 stays unloaded.
+-- starting with HopHopQuest.IsPlayerRace): such a pack has no race part to load,
+-- and a HopHopQuest_Guides_<race> folder left from before 0.4.3 stays unloaded.
 local FACTIONS = { "Alliance", "Horde" }
 local partsWaiting = {} -- pack addon -> true while its parts' load is put off
 local racesCarried = {} -- pack addon -> true once its faction part carried its races' files
@@ -1825,18 +1825,18 @@ function Guides.Replace(id, g2)
 end
 
 -- Registered guide `id` with `steps` in place of its own, for the session
--- (Engine.ReplaceSteps, from Polestar.API.ReplaceSteps): the steps are
+-- (Engine.ReplaceSteps, from HopHopQuest.API.ReplaceSteps): the steps are
 -- checked as RegisterGuide checks them and get their pictures, their texts in
 -- the client's language and their escaping as at registration; the guide's
 -- other fields are its own as registered, in a new table, so every per-guide
 -- cache starts over. Baked legs walk the old steps: the new guide has none
 -- (an empty `legs`, so none is looked up by its id either). The step tables
--- are taken, not copied. Polestar's own guides are refused.
+-- are taken, not copied. HopHopQuest's own guides are refused.
 -- -> the new guide | nil, reason
 function Guides.ReplaceSteps(id, steps)
 	local def = Guides.Get(id)
 	if not def then return nil, "unknown guide" end
-	if def.pack == "guides" then return nil, "Polestar's own guide" end
+	if def.pack == "guides" then return nil, "HopHopQuest's own guide" end
 	if type(steps) ~= "table" or #steps == 0 then return nil, "no steps" end
 	local err = Own.validateSteps(steps)
 	if err then return nil, err end
@@ -1897,13 +1897,13 @@ end
 Guides.Start = guideStart
 
 -- Packs never suggested and never part of the route, whatever Suggest
--- guides from says: Polestar's experimental guides (Polestar/Experimental/,
+-- guides from says: HopHopQuest's experimental guides (HopHopQuest/Experimental/,
 -- alpha) are listed with ours in the guide menu, with an "Experimental"
 -- chip, and followed only when the player opens one there or picks its zone
 -- where a route choice offers it.
-Guides.NEVER_SUGGESTED = { ["polestar-experimental"] = true }
+Guides.NEVER_SUGGESTED = { ["hophopquest-experimental"] = true }
 
--- Is guide (or header) g one of Polestar's experimental guides?
+-- Is guide (or header) g one of HopHopQuest's experimental guides?
 function Guides.IsExperimental(g)
 	return type(g) == "table" and g.pack ~= nil and Guides.NEVER_SUGGESTED[g.pack] == true
 end
@@ -1942,11 +1942,11 @@ function Guides.OfferedBy(id)
 end
 
 ---------------------------------------------------------------------------
--- Experimental route options (docs/PACK_FORMAT.md, "Polestar's own extra
--- packs"). A route choice of ours may offer one of Polestar's experimental
+-- Experimental route options (docs/PACK_FORMAT.md, "HopHopQuest's own extra
+-- packs"). A route choice of ours may offer one of HopHopQuest's experimental
 -- guides (an extra `next` line). Their pack loads on demand (at login while
--- it is shown, Guides.OWN_EXTRA; switched off, it stays out), so Polestar_Guides carries an index of the
--- guides our route choices offer (Polestar.RegisterExperimental, written by
+-- it is shown, Guides.OWN_EXTRA; switched off, it stays out), so HopHopQuest_Guides carries an index of the
+-- guides our route choices offer (HopHopQuest.RegisterExperimental, written by
 -- `forge guide compile`): each as a guide header without steps (title, who
 -- it is for, levels, zone, pitch, pros, cons and their name tokens), with
 -- its route until it rejoins ours: its top level (`topLevel`), the quests
@@ -1972,7 +1972,7 @@ function Own.expPoint(p)
 end
 
 -- list: { entry, ... }, each for a guide of a pack never suggested (ours:
--- Polestar_Guides' Guides.lua, after its guides). Fields of the wrong type
+-- HopHopQuest_Guides' Guides.lua, after its guides). Fields of the wrong type
 -- are left out; an entry without id, pack or title is dropped.
 function ns.RegisterExperimental(list)
 	if type(list) ~= "table" then return end
@@ -2192,7 +2192,7 @@ function Guides.DropImported(id)
 	return true
 end
 
--- Guide ids a cutover retired (Polestar.RetireGuides(packId, ids), from a
+-- Guide ids a cutover retired (HopHopQuest.RetireGuides(packId, ids), from a
 -- pack's retired.json): a saved tab of one opens its successor, the guide it
 -- became when retired.json names one (`ids["<old id>"] = "<new id>"`), else
 -- that pack's leveling guide for the player now (Guides.Successor), so a
@@ -2215,8 +2215,8 @@ function Guides.IsRetired(id)
 	return retired[id] ~= nil
 end
 
--- The guide ids each faction part of a pack registers (Polestar.PartGuides(
--- packId, { [key] = "\n<id>\n<id>\n" }), written into Polestar's own pack's
+-- The guide ids each faction part of a pack registers (HopHopQuest.PartGuides(
+-- packId, { [key] = "\n<id>\n<id>\n" }), written into HopHopQuest's own pack's
 -- Guides.lua): key "<faction>" for every race, "<faction>_<race file>" for one
 -- race. A saved tab loads the other faction's part only for an id its key for
 -- the character lists (Own.loadForSaved, #3924).
@@ -2247,7 +2247,7 @@ function Own.partHas(packId, faction, id, race)
 end
 
 -- Baked legs (pack format 7; docs/PACK_FORMAT.md, "Format 7"): a race part's
--- Legs.lua calls Polestar.RegisterLegs(packId, grid, { [guideId] = { [step]
+-- Legs.lua calls HopHopQuest.RegisterLegs(packId, grid, { [guideId] = { [step]
 -- = "<leg>", ... }, ... }) for the leveling guides a player of its race may
 -- follow. Kept per guide id while the pack is registered, owns the id and has
 -- registered that guide, of the player's faction (a race of both factions,
@@ -2425,8 +2425,8 @@ GuideKinds.BY_CATEGORY = {
 }
 
 -- The kind of guide `def` (a guide table or its id): its own `kind` when
--- Polestar knows it, else its category's; "leveling" with no category, "misc"
--- for a category Polestar does not know.
+-- HopHopQuest knows it, else its category's; "leveling" with no category, "misc"
+-- for a category HopHopQuest does not know.
 function GuideKinds.Of(def)
 	if type(def) == "string" then def = Guides.Get(def) end
 	if type(def) ~= "table" then return "leveling" end
@@ -2500,7 +2500,7 @@ ns.OnLogin(function()
 	for name in pairs(partsWaiting) do loadParts(name) end
 	Own.loadForSaved()
 	Guides.ScanInstalled()
-	-- The packs that load on demand and are switched on (Polestar's extra
+	-- The packs that load on demand and are switched on (HopHopQuest's extra
 	-- packs unless switched off): their addons load now, before the Engine
 	-- reopens the saved tabs.
 	Own.loadDemandAll()

@@ -1,4 +1,4 @@
-//! Gathering spots in While you're here (addon/Polestar/Core/Gather.lua; Core/Engine.lua, Own.hereGather*; option
+//! Gathering spots in While you're here (addon/HopHopQuest/Core/Gather.lua; Core/Engine.lua, Own.hereGather*; option
 //! behavior.whileHereGather, off by default): within the radius, a spot where a herb, ore vein or fishing pool the
 //! character gathers can spawn is a line after the quest lines, one at a time. Its kind must be one the character
 //! gathers at its skill; it says the node can grow or spawn there, "is up here" only while the Interact Key picks one
@@ -20,7 +20,7 @@ w.moveTo(1429, 70, 80)
 
 // One step far away (the guide's live step: no quest line comes near the spots).
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/gather", pack = "test", title = "Gather", minLevel = 1, maxLevel = 10,
 	steps = { { title = "Far away", goals = { { t = "goto", map = 1429, x = 90, y = 90 } } } },
 })
@@ -28,7 +28,7 @@ Polestar.RegisterGuide({
 
 // Peacebloom (Herbalism 1) at 40,50; a Copper Vein (Mining 1) at 40,50.5; Mageroyal (Herbalism 50) at 39.9,50.
 const HELPERS: &str = r#"
-E, w = Polestar.Engine, stub.world
+E, w = HopHopQuest.Engine, stub.world
 function flush() stub.advance(0.25) end
 function at(x, y) w.moveTo(1429, x, y); stub.advance(0.6) end
 local B = "0123456789ABCDEFGHIJKLMNOPQRSTUVWYabcdefghijklmnopqrstuvwy+/"
@@ -38,8 +38,8 @@ local function enc(v)
 	return B:sub(a + 1, a + 1) .. B:sub(b + 1, b + 1)
 end
 local function spot(x, y) return enc(x) .. enc(y) end
-Polestar.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
-Polestar.Gather.Register({
+HopHopQuest.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
+HopHopQuest.Gather.Register({
 	kinds = { { "Peacebloom", 182, 1, 1618, 3724 }, { "Copper Vein", 186, 1, 1731 }, { "Mageroyal", 182, 50, 1620 } },
 	maps = { [1429] = "e;1:" .. spot(40, 50) .. ";2:" .. spot(40, 50.5) .. ";3:" .. spot(39.9, 50) },
 })
@@ -58,8 +58,8 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/gather" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/gather" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, HELPERS, script, "emit(r)"].join("\n"),
 		..Default::default()
 	})
@@ -72,7 +72,7 @@ fn a_spot_of_a_kind_the_character_gathers_is_a_line_once_the_option_is_on_and_a_
 		w.learnSkill(182, "Herbalism", 1, 75); flush()
 		at(40.2, 50)
 		r.off = gathers()
-		Polestar.Set("behavior.whileHereGather", true); flush(); at(40.2, 50)
+		HopHopQuest.Set("behavior.whileHereGather", true); flush(); at(40.2, 50)
 		r.on = gathers()
 		r.aim = E.AimWhileHere(1)
 		local wp = E.GetWaypoint()
@@ -84,7 +84,7 @@ fn a_spot_of_a_kind_the_character_gathers_is_a_line_once_the_option_is_on_and_a_
 		-- Out of reach: the line goes.
 		at(70, 80)
 		r.gone = gathers()
-		Polestar.Set("behavior.whileHereGather", false); flush(); at(40.3, 50)
+		HopHopQuest.Set("behavior.whileHereGather", false); flush(); at(40.3, 50)
 		r.offAgain = gathers()
 		"#);
 	assert_eq!(out["off"], json!({}), "off by default");
@@ -109,7 +109,7 @@ fn up_here_while_the_interact_key_picks_one_and_tracking_while_the_minimap_track
 			return { name = "Track Humanoids", active = true, spellID = 5225 }
 		end
 		w.learnSkill(182, "Herbalism", 1, 75); flush()
-		Polestar.Set("behavior.whileHereGather", true); flush(); at(40.2, 50)
+		HopHopQuest.Set("behavior.whileHereGather", true); flush(); at(40.2, 50)
 		r.plain = gathers()
 		tracking = true
 		stub.fire("MINIMAP_UPDATE_TRACKING"); flush()
@@ -129,12 +129,12 @@ fn up_here_while_the_interact_key_picks_one_and_tracking_while_the_minimap_track
 fn the_gathering_spot_poll_allocates_nothing_per_tick() {
 	let out = run(r#"
 		local function ticks(n)
-			local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
+			local c, px, py = HopHopQuest.Compat.GetPlayerWorldPosition()
 			for _ = 1, 20 do E.WhileHereTick(c, px, py) end
 			return stub.leftBy(function(i) E.WhileHereTick(c, px + (i % 2) * 0.4, py) end, n)
 		end
 		w.learnSkill(182, "Herbalism", 1, 75); flush()
-		Polestar.Set("behavior.whileHereGather", true); flush()
+		HopHopQuest.Set("behavior.whileHereGather", true); flush()
 		at(40.2, 50)
 		r.line = gathers()
 		r.shown = ticks(2000)

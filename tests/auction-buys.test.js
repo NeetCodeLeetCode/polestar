@@ -7,7 +7,7 @@ const { runAddon } = require('./helpers/lua');
 test('quest buying keeps the farming gate and prices only what is still needed', () => {
 	const { emitted } = runAddon({
 		stubs: ['stub_world.lua', 'stub_quests.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		before: `
 			local w = stub.world
 			w.itemInfo[3712] = { name = "Turtle Meat", classID = 7, subclassID = 8 }
@@ -17,18 +17,18 @@ test('quest buying keeps the farming gate and prices only what is still needed',
 			quotes = { [769] = 35, [3713] = 165, [9998] = 100 }
 			Auctionator = { API = { v1 = {
 				GetAuctionPriceByItemID = function(caller, id)
-					assert(caller == "Polestar")
+					assert(caller == "HopHopQuest")
 					return quotes[id]
 				end,
 				RegisterForDBUpdate = function(caller, callback)
-					assert(caller == "Polestar")
+					assert(caller == "HopHopQuest")
 					updatePrices = callback
 				end,
 			} } }
 		`,
 		login: true,
 		script: `
-			local ns, w = Polestar, stub.world
+			local ns, w = HopHopQuest, stub.world
 			local AB, AU, E, Q = ns.AuctionBuys, ns.UI.AuctionBuys, ns.Engine, ns.QuestDB
 			local goals = {
 				{ t = "collect", quest = 555, item = 3712, count = 10, status = "active" },
@@ -54,7 +54,7 @@ test('quest buying keeps the farming gate and prices only what is still needed',
 			end
 			local function capture()
 				AU.Show()
-				local f = PolestarAuctionBuys
+				local f = HopHopQuestAuctionBuys
 				local rows = {}
 				for i, e in ipairs(AB.List("guide")) do
 					rows[i] = { e.item, e.need, e.why, f.rows[i].Price:GetText() }
@@ -87,10 +87,10 @@ test('quest buying keeps the farming gate and prices only what is still needed',
 test('complete and turn-in goals surface item requirements in the guide and legacy auction UI', () => {
 	const { emitted } = runAddon({
 		stubs: ['stub_world.lua', 'stub_quests.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
-			local ns, w = Polestar, stub.world
+			local ns, w = HopHopQuest, stub.world
 			local E, Q, U = ns.Engine, ns.QuestDB, ns.UI
 			local AB, GF, AU = ns.AuctionBuys, U.GuideFrame, U.AuctionBuys
 			local function records(kind, first, last, lines)
@@ -125,7 +125,7 @@ test('complete and turn-in goals surface item requirements in the guide and lega
 				GetAuctionPriceByItemID = function(_, id) return quotes[id] end,
 				MultiSearchAdvanced = function(caller, terms) emit({ caller = caller, search = terms[1] }) end,
 			} } }
-			ns.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+			ns.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 			ns.RegisterGuide({
 				id = "test/auction-objectives", pack = "test", title = "Auction Objectives", minLevel = 1, maxLevel = 60,
 				steps = {
@@ -149,10 +149,10 @@ test('complete and turn-in goals surface item requirements in the guide and lega
 			emit(AU.CanBuyGoal({ t = "kill", quest = 9011, status = "active" }))
 
 			guideRow:Click("RightButton")
-			for _, row in ipairs(PolestarMenu.rows) do
+			for _, row in ipairs(HopHopQuestMenu.rows) do
 				if row:IsShown() and row.Text:GetText() == "Auction house buys" then row:Click(); break end
 			end
-			local f = assert(PolestarAuctionBuys)
+			local f = assert(HopHopQuestAuctionBuys)
 			local function visibleRows()
 				local out = {}
 				for i, r in ipairs(f.rows) do if r:IsVisible() then out[#out + 1] = r.Title:GetText() end end
@@ -202,12 +202,12 @@ test('complete and turn-in goals surface item requirements in the guide and lega
 
 	assert.deepEqual(emitted, [
 		[[3712, 7], [4306, 3]],
-		'Optional: buy at the auction house (/polestar ah)',
+		'Optional: buy at the auction house (/hophopquest ah)',
 		true,
 		false,
 		{ shown: true, rows: ['7 Turtle Meat', '3 Silk Cloth'], total: 'Estimated total for remaining quest items: 20s 55c' },
 		{ docked: true, search: true, go: false },
-		{ caller: 'Polestar', search: { searchString: 'Turtle Meat', isExact: true, quantity: 7 } },
+		{ caller: 'HopHopQuest', search: { searchString: 'Turtle Meat', isExact: true, quantity: 7 } },
 		{ shown: true, search: false },
 		false,
 		{ docked: true, search: true },
@@ -220,9 +220,9 @@ test('complete and turn-in goals surface item requirements in the guide and lega
 
 test('optional goals and optional-only quests stay out across collect, complete, turn-in and log paths', () => {
 	const { emitted } = runAddon({
-		stubs: ['stub_world.lua', 'stub_quests.lua'], addons: ['Polestar'], login: true,
+		stubs: ['stub_world.lua', 'stub_quests.lua'], addons: ['HopHopQuest'], login: true,
 		script: `
-			local ns, w = Polestar, stub.world
+			local ns, w = HopHopQuest, stub.world
 			local AB, AU, E, Q = ns.AuctionBuys, ns.UI.AuctionBuys, ns.Engine, ns.QuestDB
 			w.itemInfo[4306] = { name = "Silk Cloth", classID = 7 }
 			w.onQuest(9021, { { type = "item", required = 10, text = "Silk Cloth" } })
@@ -269,9 +269,9 @@ test('optional goals and optional-only quests stay out across collect, complete,
 // doubled in 0.4.4). Only a change to what a list says is announced.
 test('a bag update that changes nothing the lists say announces nothing; a count that changes still does', () => {
 	const { emitted } = runAddon({
-		stubs: ['stub_world.lua', 'stub_quests.lua'], addons: ['Polestar'], login: true,
+		stubs: ['stub_world.lua', 'stub_quests.lua'], addons: ['HopHopQuest'], login: true,
 		script: `
-			local ns, w = Polestar, stub.world
+			local ns, w = HopHopQuest, stub.world
 			local AB, AU, E, Q = ns.AuctionBuys, ns.UI.AuctionBuys, ns.Engine, ns.QuestDB
 			w.itemInfo[3712] = { name = "Turtle Meat", classID = 7, subclassID = 8 }
 			w.itemInfo[2589] = { name = "Linen Cloth", classID = 7 }

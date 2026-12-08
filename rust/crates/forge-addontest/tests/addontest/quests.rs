@@ -1,4 +1,4 @@
-//! Polestar.QuestDB at runtime (addon/Polestar/Quests) on a database built by
+//! HopHopQuest.QuestDB at runtime (addon/HopHopQuest/Quests) on a database built by
 //! `forge data questdb` from tests/fixtures/questdb: load-on-demand, lookups,
 //! available-quest filtering (prerequisites, level, race, class, faction,
 //! exclusive groups, holidays), objective and turn-in markers through the
@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 
 // The map marker layers are off by default; these tests exercise them, so the
 // default saved profile turns them on.
-const MARKERS_ON: &str = "PolestarDB = { schema = 1, settings = { qol = { mapObjectives = true, minimapObjectives = true, turnInMarkers = true, availableQuests = true } } }";
+const MARKERS_ON: &str = "HopHopQuestDB = { schema = 1, settings = { qol = { mapObjectives = true, minimapObjectives = true, turnInMarkers = true, availableQuests = true } } }";
 
 const BEFORE: &str = r#"
 local w = stub.world
@@ -22,7 +22,7 @@ for q, t in pairs({ [7] = "Kobold Camp Cleanup", [18] = "Gathering Wood", [33] =
 "#;
 
 const PRELUDE: &str = r#"
-local w, sq, Q = stub.world, stub.quests, Polestar.QuestDB
+local w, sq, Q = stub.world, stub.quests, HopHopQuest.QuestDB
 sq.installPins()
 stub.login()
 stub.advance(0.3)
@@ -44,8 +44,8 @@ fn run_saved(db: &QuestDb, script: &str, setup: &str, saved: &str) -> Vec<Value>
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_quests.lua"],
 		before: format!("stub.quests.dbFiles = {}\n{BEFORE}{setup}", db.lua_files()),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), saved.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), saved.into())],
 		script: format!("{PRELUDE}{script}"),
 		..Default::default()
 	})
@@ -95,7 +95,7 @@ emit(Q.GetNpc(6))
 emit(Q.GetObjectiveMobs(60, 1))
 emit(Q.GetItemDroppers(772))
 emit(Q.GetItem(772))
-emit(Polestar.MapFrames.era[1429])
+emit(HopHopQuest.MapFrames.era[1429])
 "#,
 		"",
 	);
@@ -166,7 +166,7 @@ fn does_not_load_the_database_when_qol_questdb_is_off() {
 		&db,
 		r#"local c = {}; for _, call in ipairs(sq.pins.calls) do if call[2]:find("^quests%.") then c[#c + 1] = call end end; emit({ Q.IsLoaded(), sq.loadCalls, Q.IsRunning(), #c })"#,
 		"",
-		"PolestarDB = { schema = 1, settings = { qol = { questDB = false } } }",
+		"HopHopQuestDB = { schema = 1, settings = { qol = { questDB = false } } }",
 	);
 	assert_eq!(out[0], json!([false, 0, false, 0]));
 }
@@ -184,7 +184,7 @@ emit(Q.GetAvailableQuests())
 w.setLevel(10)                      -- 10 opens up; level <= 4 quests turn grey
 stub.advance(0.3)
 emit(Q.GetAvailableQuests())
-Polestar.Set("qol.lowLevelQuests", true)
+HopHopQuest.Set("qol.lowLevelQuests", true)
 stub.advance(0.3)
 emit(Q.GetAvailableQuests())
 emit({ Q.WhyUnavailable(5), Q.WhyUnavailable(9), Q.WhyUnavailable(13), Q.WhyUnavailable(12), Q.WhyUnavailable(14), Q.WhyUnavailable(19) })
@@ -672,9 +672,9 @@ GameTooltip.AddLine = add
 local function same(c, name) local t = Q.Color(name); return c[1] == t.r and c[2] == t.g and c[3] == t.b end
 -- seen[1] is the client's own name line.
 emit({ same(seen[2], "quest"), same(seen[3], "success"), same(seen[4], "quest"), same(seen[5], "textDim") })
-Polestar.Set("qol.questTooltips", false)
+HopHopQuest.Set("qol.questTooltips", false)
 emit(sq.hoverUnit(6))
-Polestar.Set("qol.questTooltips", true)
+HopHopQuest.Set("qol.questTooltips", true)
 stub.advance(0.3)
 emit(sq.hoverUnit(6, true))         -- GUID is a secret value (combat): no lines, no error
 "#,
@@ -697,7 +697,7 @@ fn a_quest_s_progress_sits_under_its_name_so_the_tooltip_is_no_wider_than_the_lo
 	let out = run(
 		&db,
 		r#"
-Polestar.Set("qol.questTooltipsNpc", true)
+HopHopQuest.Set("qol.questTooltipsNpc", true)
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 w.accept(60, { { text = "Large Candle: 0/8", type = "item", required = 8 } })
 w.progress(7, 1, 3)
@@ -723,7 +723,7 @@ emit(mob)
 }
 
 // qol.questDropChance (off by default): on a mob that drops a quest item still needed, or an object it comes out
-// of, the line says how often, from Polestar.QuestDB.GetDropChance and GetObjectDropChance, written as the
+// of, the line says how often, from HopHopQuest.QuestDB.GetDropChance and GetObjectDropChance, written as the
 // Lookup window writes a chance. The fixture's Large Candle (772) drops from Kobold Vermin (6) at 40% and from
 // Kobold Miner (40) at 20.456%, stored as 20.5, and comes out of the Candle Crate (object 77) every time.
 #[test]
@@ -737,9 +737,9 @@ w.accept(60, { { text = "Large Candle: 0/8", type = "item", required = 8 } })
 w.progress(60, 1, 3)
 stub.advance(0.3)
 emit({ Q.GetDropChance(772, 6), Q.GetDropChance(772, 40), Q.GetDropChance(772, 99) == nil, Q.GetDropChance(99999, 6) == nil })
-emit(Polestar.Get("qol.questDropChance"))
+emit(HopHopQuest.Get("qol.questDropChance"))
 emit(sq.hoverUnit(6))
-Polestar.Set("qol.questDropChance", true)
+HopHopQuest.Set("qol.questDropChance", true)
 emit(sq.hoverUnit(6))
 emit(sq.hoverUnit(40))
 emit(sq.hoverItem(772))
@@ -765,12 +765,12 @@ emit(sq.hoverUnit(6))
 }
 
 // qol.questTooltipsReplace (off by default): the client names a mob's quests itself (a title row, then its
-// objectives), so with Polestar's lines each objective reads twice. On, the client's rows for a quest Polestar's
-// lines name are left out, by the title row's quest id; the rows of a quest Polestar does not name stay, as do
+// objectives), so with HopHopQuest's lines each objective reads twice. On, the client's rows for a quest HopHopQuest's
+// lines name are left out, by the title row's quest id; the rows of a quest HopHopQuest does not name stay, as do
 // all of them in a group, on a tooltip whose data is secret, and while quest tooltips are off. A title hidden on
 // one tooltip never hides rows on the next.
 #[test]
-fn the_client_s_own_quest_rows_step_aside_for_the_quests_polestar_s_lines_name_once_asked_to() {
+fn the_client_s_own_quest_rows_step_aside_for_the_quests_hophopquest_s_lines_name_once_asked_to() {
 	let db = fixture();
 	let out = run(
 		&db,
@@ -786,9 +786,9 @@ local function rows()
 		{ type = "QuestObjective", leftText = "0/1 Something" },
 	}
 end
-emit(Polestar.Get("qol.questTooltipsReplace"))
+emit(HopHopQuest.Get("qol.questTooltipsReplace"))
 emit(sq.hoverUnit(6, nil, rows()))
-Polestar.Set("qol.questTooltipsReplace", true)
+HopHopQuest.Set("qol.questTooltipsReplace", true)
 emit(sq.hoverUnit(6, nil, rows()))
 -- A party member's row under a hidden title goes with it.
 emit(sq.hoverUnit(6, nil, { { type = "QuestTitle", id = 7, leftText = "Kobold Camp Cleanup" }, { type = "QuestPlayer", leftText = "Friend" }, { type = "QuestObjective", leftText = "0/10 Kobold Vermin slain" } }))
@@ -801,14 +801,14 @@ emit(sq.hoverUnit(99, nil, { { type = "QuestObjective", leftText = "0/1 Untitled
 hidden()
 emit(sq.hoverUnit(6, nil, { { type = "QuestObjective", leftText = "0/1 Untitled" } }))
 emit(sq.hoverObject(55, "Bundle of Wood", { { type = "QuestTitle", id = 18, leftText = "Gathering Wood" }, { type = "QuestObjective", leftText = "0/1 Bundle of Wood" } }))
-emit(sq.hoverUnit(99, nil, rows()))                                  -- a mob Polestar names no quest on
+emit(sq.hoverUnit(99, nil, rows()))                                  -- a mob HopHopQuest names no quest on
 local grouped = true
 IsInGroup = function() return grouped end
 emit(#sq.hoverUnit(6, nil, rows()))
 grouped = false
-Polestar.Set("qol.questTooltips", false)
+HopHopQuest.Set("qol.questTooltips", false)
 emit(#sq.hoverUnit(6, nil, rows()))
-Polestar.Set("qol.questTooltips", true)
+HopHopQuest.Set("qol.questTooltips", true)
 stub.advance(0.3)
 emit(sq.hoverUnit(6, true, rows()))                                  -- secret GUID (combat): the client's rows stay
 "#,
@@ -816,21 +816,21 @@ emit(sq.hoverUnit(6, true, rows()))                                  -- secret G
 	);
 	let both = json!(["?", "Kobold Camp Cleanup", "0/10 Kobold Vermin slain", "Someone Else's Quest", "0/1 Something", "Kobold Camp Cleanup:", "  Kill Kobold Vermin 0/10"]);
 	assert_eq!(out[0], false);
-	assert_eq!(out[1], both, "off: the client's rows and Polestar's line");
+	assert_eq!(out[1], both, "off: the client's rows and HopHopQuest's line");
 	assert_eq!(
 		out[2],
 		json!(["?", "Someone Else's Quest", "0/1 Something", "Kobold Camp Cleanup:", "  Kill Kobold Vermin 0/10"]),
-		"the quest Polestar names shows once; the other keeps the client's rows"
+		"the quest HopHopQuest names shows once; the other keeps the client's rows"
 	);
 	assert_eq!(out[3], json!(["?", "Kobold Camp Cleanup:", "  Kill Kobold Vermin 0/10"]), "the rows under a hidden title go with it");
 	assert_eq!(out[4], json!(["?", "Kobold Camp Cleanup", "0/10 Kobold Vermin slain", "Kobold Camp Cleanup:", "  Kill Kobold Vermin 0/10"]), "no quest id on the title: its rows stay");
-	assert_eq!(out[5], json!(["?", "0/1 Untitled", "Friend"]), "untitled rows on the next tooltip stay, on a mob Polestar names nothing on");
+	assert_eq!(out[5], json!(["?", "0/1 Untitled", "Friend"]), "untitled rows on the next tooltip stay, on a mob HopHopQuest names nothing on");
 	assert_eq!(out[6], json!(["?", "0/1 Untitled", "Kobold Camp Cleanup:", "  Kill Kobold Vermin 0/10"]), "and on one it does name a quest on");
 	assert_eq!(out[7], json!(["?", "Gathering Wood:", "  Not done"]), "objects too");
-	assert_eq!(out[8], json!(["?", "Kobold Camp Cleanup", "0/10 Kobold Vermin slain", "Someone Else's Quest", "0/1 Something"]), "nothing of Polestar's to show: nothing left out");
+	assert_eq!(out[8], json!(["?", "Kobold Camp Cleanup", "0/10 Kobold Vermin slain", "Someone Else's Quest", "0/1 Something"]), "nothing of HopHopQuest's to show: nothing left out");
 	assert_eq!(out[9], 7, "in a group the client's rows carry the party's progress: all stay");
 	assert_eq!(out[10], 5, "quest tooltips off: the client's rows alone");
-	assert_eq!(out[11], json!(["?", "Kobold Camp Cleanup", "0/10 Kobold Vermin slain", "Someone Else's Quest", "0/1 Something"]), "unreadable data: the client's rows stay and Polestar adds none");
+	assert_eq!(out[11], json!(["?", "Kobold Camp Cleanup", "0/10 Kobold Vermin slain", "Someone Else's Quest", "0/1 Something"]), "unreadable data: the client's rows stay and HopHopQuest adds none");
 }
 
 // qol.questTooltipsNpc (off by default): an NPC's tooltip names the finished quests it takes, "<Quest>: Turn in",
@@ -847,9 +847,9 @@ fn an_npc_s_tooltip_names_the_quests_it_has_for_you_and_the_finished_ones_it_tak
 		r#"
 w.accept(783, { { text = "Speak with Gryan: 0/1", type = "event", required = 1 } }, "A Threat Within")
 stub.advance(0.3)
-emit(Polestar.Get("qol.questTooltipsNpc"))
+emit(HopHopQuest.Get("qol.questTooltipsNpc"))
 emit(sq.hoverUnit(196))
-Polestar.Set("qol.questTooltipsNpc", true)
+HopHopQuest.Set("qol.questTooltipsNpc", true)
 emit({ Q.StartedByNpc(197), Q.StartedByNpc(196), Q.StartedByNpc(6) == nil })
 emit(sq.hoverUnit(196))
 emit(sq.hoverUnit(197))             -- 783 is in the log, not finished: nothing to hand in, nothing to take yet
@@ -862,11 +862,11 @@ emit(sq.hoverUnit(197))
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 stub.advance(0.3)
 emit(sq.hoverUnit(197))             -- taken: no longer offered
-Polestar.Set("qol.questTooltips", false)
+HopHopQuest.Set("qol.questTooltips", false)
 emit(sq.hoverUnit(196))
 "#,
 		"",
-		"PolestarDB = { schema = 1 }",
+		"HopHopQuestDB = { schema = 1 }",
 	);
 	assert_eq!(out[0], false);
 	assert_eq!(out[1], json!(["?"]), "off: an NPC's tooltip as it was");
@@ -893,18 +893,18 @@ fn a_forever_quest_s_tooltip_lines_carry_the_new_in_forever_mark() {
 		&db,
 		r#"
 local note = Q.StartedBy(1972)[1]
-Polestar.NewQuests.Register(6, string.format("%06d%06d", math.min(7, note), math.max(7, note)))
+HopHopQuest.NewQuests.Register(6, string.format("%06d%06d", math.min(7, note), math.max(7, note)))
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 w.accept(60, { { text = "Large Candle: 0/8", type = "item", required = 8 } })
 stub.advance(0.3)
 emit(sq.hoverUnit(6))
 emit(sq.hoverItem(1972))
-Polestar.Set("ui.newInForever", false)
+HopHopQuest.Set("ui.newInForever", false)
 emit(sq.hoverUnit(6))
 "#,
 		"w.complete({ 783 })",
 	);
-	let mark = " |TInterface\\AddOns\\Polestar\\Media\\UI\\icon-forever:8:16:0:0|t";
+	let mark = " |TInterface\\AddOns\\HopHopQuest\\Media\\UI\\icon-forever:8:16:0:0|t";
 	assert_eq!(out[0], json!(["?", format!("Kobold Camp Cleanup{mark}:"), "  Kill Kobold Vermin 0/10", "Kobold Candles:", "  Large Candle 0/8"]));
 	assert_eq!(out[1], json!(["?", "Starts a quest:", format!("  A Strange Note{mark}")]));
 	assert_eq!(out[2], json!(["?", "Kobold Camp Cleanup:", "  Kill Kobold Vermin 0/10", "Kobold Candles:", "  Large Candle 0/8"]));
@@ -919,12 +919,12 @@ fn an_item_a_quest_needs_is_flagged_while_the_quest_is_in_the_log_or_ahead_in_th
 	let out = run(
 		&db,
 		r#"
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local function guideAhead() E.GetGuide = function() return { id = "test", steps = { { goals = { { t = "accept", quest = 60 } } } } } end end
 guideAhead()
 E.GetLiveStep = function() return 1 end
 E.Applies = function() return true end
-Polestar.Fire("GUIDE_CHANGED", nil); stub.advance(0.3)
+HopHopQuest.Fire("GUIDE_CHANGED", nil); stub.advance(0.3)
 emit({ Q.IsItemNeeded(772), sq.hoverItem(772) })
 w.accept(60, { { text = "Large Candle: 0/8", type = "item", required = 8 } })
 stub.advance(0.3)
@@ -932,7 +932,7 @@ emit({ Q.IsItemNeeded(772), sq.hoverItem(772) })
 w.turnIn(60); stub.advance(0.3)
 emit({ Q.IsItemNeeded(772), sq.hoverItem(772) })
 E.GetGuide = function() return nil end
-Polestar.Fire("GUIDE_CHANGED", nil); stub.advance(0.3)
+HopHopQuest.Fire("GUIDE_CHANGED", nil); stub.advance(0.3)
 emit({ Q.IsItemNeeded(772) })
 "#,
 		"w.complete({ 783 })",
@@ -952,12 +952,12 @@ fn quest_items_ahead_from_the_live_step_only_steps_for_you_with_the_count_you_ca
 	let out = run(
 		&db,
 		r#"
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local steps = { { goals = { { t = "goto" } } }, { goals = { { t = "accept", quest = 60 } } }, { goals = { { t = "goto" } } } }
 local applies = { true, true, true }
 E.GetGuide = function() return { id = "test", steps = steps } end
 E.Applies = function(i) return applies[i] == true end
-local function again() Polestar.Fire("GUIDE_CHANGED", nil); stub.advance(0.3) end
+local function again() HopHopQuest.Fire("GUIDE_CHANGED", nil); stub.advance(0.3) end
 E.GetStepIndex = function() return 2 end   -- looking back at the accept
 E.GetLiveStep = function() return 3 end    -- the guide has moved past it
 again()
@@ -971,7 +971,7 @@ applies[2] = true
 w.items[772] = 3
 again()
 emit(sq.hoverItem(772))
-Polestar.Set("qol.questBagMarks", false)
+HopHopQuest.Set("qol.questBagMarks", false)
 again()
 emit({ Q.IsItemNeeded(772) })
 "#,
@@ -996,7 +996,7 @@ fn the_applejack_still_s_apples_are_protected_from_the_guide_until_it_is_past_th
 	let out = run(
 		&db,
 		r#"
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local steps = {
 	{ title = "The Stonefield Farm", goals = { { t = "turnin", quest = 88 }, { t = "turnin", quest = 87 }, { t = "buy", item = 4536, count = 4 } } },
 	{ title = "The Applejack Still", goals = { { t = "accept", quest = 91736 }, { t = "turnin", quest = 91736 }, { t = "collect", item = 247824, count = 1 } } },
@@ -1006,7 +1006,7 @@ local live = 1
 E.GetGuide = function() return { id = "forever/alliance/human/01-elwynn-forest", steps = steps } end
 E.GetLiveStep = function() return live end
 E.Applies = function() return true end
-local function at(i) live = i; Polestar.Fire("STEP_CHANGED"); stub.advance(0.3) end
+local function at(i) live = i; HopHopQuest.Fire("STEP_CHANGED"); stub.advance(0.3) end
 GetCursorInfo = function() return "item", 4536 end
 local function deleteText()
 	local text = { s = "Do you want to destroy Shiny Red Apple?" }
@@ -1031,7 +1031,7 @@ emit({ Q.IsItemNeeded(4536), sq.hoverItem(4536), deleteText() })
 		"",
 	);
 	// Applejack Still (91736) is a quest Forever added: its tooltip line carries the "New in Forever" mark.
-	let mark = " |TInterface\\AddOns\\Polestar\\Media\\UI\\icon-forever:8:16:0:0|t";
+	let mark = " |TInterface\\AddOns\\HopHopQuest\\Media\\UI\\icon-forever:8:16:0:0|t";
 	// The apples' count is the data's: 4 in a build that has it (Forever's quest data), else the objective reads 1/1.
 	let quests: Value = serde_json::from_str(&std::fs::read_to_string(root().join("data/forever/quests.json")).unwrap()).unwrap();
 	let n = quests["91736"]["objectives"][0]["count"].as_u64().unwrap_or(1).min(4);
@@ -1096,7 +1096,7 @@ fn selling_an_item_a_quest_needs_offers_the_buyback_and_buys_it_back_only_when_a
 		&db,
 		r#"
 local bag = { { itemID = 772, stackCount = 8 }, { itemID = 5, stackCount = 3 } }
-Polestar.QoL = { Client = {
+HopHopQuest.QoL = { Client = {
 	NumBags = function() return 0 end,
 	NumSlots = function() return #bag end,
 	SlotInfo = function(_, slot) return bag[slot] end,
@@ -1121,11 +1121,11 @@ Q.CheckSold()
 emit(shown)
 local data = shown[1] and shown[1][3]
 emit(#bought)                        -- asked, not bought
-StaticPopupDialogs.POLESTAR_QUEST_BUYBACK.OnAccept(nil, data)
+StaticPopupDialogs.HOPHOPQUEST_QUEST_BUYBACK.OnAccept(nil, data)
 emit(bought)
 money = 5
 shown[1] = nil
-StaticPopupDialogs.POLESTAR_QUEST_BUYBACK.OnAccept(nil, data)
+StaticPopupDialogs.HOPHOPQUEST_QUEST_BUYBACK.OnAccept(nil, data)
 emit(bought)
 "#,
 		"w.complete({ 783 })",
@@ -1133,7 +1133,7 @@ emit(bought)
 	assert_eq!(out[0], 0, "nothing asked while the bags are unchanged");
 	let shown = arr(&out[1]);
 	assert_eq!(shown.len(), 1);
-	assert_eq!(shown[0][0], "POLESTAR_QUEST_BUYBACK");
+	assert_eq!(shown[0][0], "HOPHOPQUEST_QUEST_BUYBACK");
 	assert_eq!(shown[0][2], 772);
 	let text = shown[0][1].as_str().unwrap();
 	for want in ["Large Candle", "Kobold Candles", "24c"] {
@@ -1267,7 +1267,7 @@ fn a_progress_count_alone_rebuilds_no_marker_and_calls_no_pins_tooltips_read_it_
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 stub.advance(0.3)
 local updates = 0
-Polestar.On("QUESTDB_UPDATED", function() updates = updates + 1 end)
+HopHopQuest.On("QUESTDB_UPDATED", function() updates = updates + 1 end)
 local function snap() return { rebuilds = Q.stats.rebuilds, calls = #sq.pins.calls, pins = #layer("quests.objectives"), updates = updates } end
 emit(snap())
 w.progress(7, 1, 4)
@@ -1314,13 +1314,13 @@ fn marker_settings_reach_the_pins_layers() {
 		r#"
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 stub.advance(0.3)
-Polestar.Set("qol.minimapObjectives", false)
+HopHopQuest.Set("qol.minimapObjectives", false)
 stub.advance(0.3)
 emit({ sq.pins.layers["quests.objectives"].opts, sq.pins.layers["quests.available"].opts })
-Polestar.Set("qol.mapObjectives", false)
+HopHopQuest.Set("qol.mapObjectives", false)
 stub.advance(0.3)
 emit(sq.pins.layers["quests.objectives"] == nil)
-Polestar.Set("qol.availableQuests", false)
+HopHopQuest.Set("qol.availableQuests", false)
 stub.advance(0.3)
 emit({ sq.pins.layers["quests.available"] == nil, #Q.GetAvailableQuests() })
 "#,
@@ -1339,7 +1339,7 @@ fn nameplate_icons_mark_objective_mobs_until_the_objective_is_done() {
 	let out = run(
 		&db,
 		r#"
-Polestar.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("qol.nameplateIcons", true)
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 stub.advance(0.3)
 sq.addPlate("nameplate1", 6)
@@ -1364,7 +1364,7 @@ fn nameplate_icons_do_not_show_a_progress_count_the_client_shows_it_in_the_namep
 	let out = run(
 		&db,
 		r#"
-Polestar.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("qol.nameplateIcons", true)
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 w.progress(7, 1, 3)
 stub.advance(0.3)
@@ -1392,8 +1392,8 @@ fn nameplate_icons_sit_beside_the_health_bar_the_player_sees_above_the_frame_tha
 	let out = run(
 		&db,
 		r#"
-Polestar.Set("qol.nameplateIcons", true)
-Polestar.Set("fork.plateLoud", false) -- the plain icon's size; the loud look has its own test
+HopHopQuest.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("fork.plateLoud", false) -- the plain icon's size; the loud look has its own test
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 stub.advance(0.3)
 local function frame(kind, parent, label, level, wd, ht)
@@ -1484,10 +1484,10 @@ end
 sq.addPlate("nameplate1", 6, false, blizzard)
 local function look() local f = Q.NameplateIcon("nameplate1"); return { state = Q.PlateLoudState(f), size = f:GetWidth(), strata = f:GetFrameStrata() } end
 local loud = look()
-Polestar.Set("fork.plateLoud", false)
+HopHopQuest.Set("fork.plateLoud", false)
 local small = look()
-Polestar.Set("fork.plateLoud", true)
-emit({ default = Polestar.GetDefault("qol.nameplateIcons"), loud = loud, small = small, again = look() })
+HopHopQuest.Set("fork.plateLoud", true)
+emit({ default = HopHopQuest.GetDefault("qol.nameplateIcons"), loud = loud, small = small, again = look() })
 "#,
 		"w.complete({ 783 })",
 	);
@@ -1522,24 +1522,24 @@ local function look()
 	return { tex = f.tex:GetTexture():match("[^\\]+\\[^\\]+$"), rgb = { r, g, b }, edges = st.edges, glow = st.glow, pulsing = st.pulsing }
 end
 local seen = { default = look(), kind = Q.MarkKind(6), loot = Q.MarkTexture("loot"):match("[^\\]+$"), bag = Q.MarkIsBag("loot"), sword = Q.MarkIsBag("kill") }
-Polestar.Set("qol.markIcon", "skull")
+HopHopQuest.Set("qol.markIcon", "skull")
 seen.skull = look()
 seen.skullLoot = Q.MarkTexture("loot"):match("[^\\]+\\[^\\]+$")
-Polestar.Set("qol.markIcon", "bang")
+HopHopQuest.Set("qol.markIcon", "bang")
 seen.bang = look().tex
-Polestar.Set("qol.markIcon", "auto")
-Polestar.Set("qol.markColour", "red")
+HopHopQuest.Set("qol.markIcon", "auto")
+HopHopQuest.Set("qol.markColour", "red")
 seen.red = look().rgb
-Polestar.Set("qol.markColour", "white")
+HopHopQuest.Set("qol.markColour", "white")
 seen.white = look().rgb
-Polestar.Set("qol.markColour", "nonsense")
+HopHopQuest.Set("qol.markColour", "nonsense")
 seen.fallback = look().rgb
-Polestar.Set("qol.markColour", "quest")
-Polestar.Set("qol.markFrame", false)
+HopHopQuest.Set("qol.markColour", "quest")
+HopHopQuest.Set("qol.markFrame", false)
 seen.noFrame = look()
-Polestar.Set("qol.markFrame", true)
-Polestar.Set("qol.markGlow", false)
-Polestar.Set("qol.markPulse", false)
+HopHopQuest.Set("qol.markFrame", true)
+HopHopQuest.Set("qol.markGlow", false)
+HopHopQuest.Set("qol.markPulse", false)
 seen.noGlowPulse = look()
 emit(seen)
 "#,
@@ -1574,20 +1574,20 @@ fn autopilot_leaves_the_quest_marker_look_alone_and_best_settings_resets_it_once
 	let out = run(
 		&db,
 		r#"
-		local FX = Polestar.FastestXP
-		Polestar.Set("qol.markIcon", "skull")
-		Polestar.Set("qol.markColour", "red")
-		Polestar.Set("qol.markPulse", false)
-		Polestar.Set("behavior.fastestXp", true)
+		local FX = HopHopQuest.FastestXP
+		HopHopQuest.Set("qol.markIcon", "skull")
+		HopHopQuest.Set("qol.markColour", "red")
+		HopHopQuest.Set("qol.markPulse", false)
+		HopHopQuest.Set("behavior.fastestXp", true)
 		FX.Reapply()
-		local kept = { Polestar.Get("qol.markIcon"), Polestar.Get("qol.markColour"), Polestar.Get("qol.markPulse") }
+		local kept = { HopHopQuest.Get("qol.markIcon"), HopHopQuest.Get("qol.markColour"), HopHopQuest.Get("qol.markPulse") }
 		local lever = false
 		for _, lv in ipairs(FX.LEVERS) do if lv.key:find("^qol%.mark") then lever = true end end
 		FX.Best()
-		local after = { Polestar.Get("qol.markIcon"), Polestar.Get("qol.markColour"), Polestar.Get("qol.markPulse") }
-		Polestar.Set("qol.markIcon", "bang")
+		local after = { HopHopQuest.Get("qol.markIcon"), HopHopQuest.Get("qol.markColour"), HopHopQuest.Get("qol.markPulse") }
+		HopHopQuest.Set("qol.markIcon", "bang")
 		FX.Reapply()
-		emit({ kept = kept, lever = lever, after = after, later = Polestar.Get("qol.markIcon") })"#,
+		emit({ kept = kept, lever = lever, after = after, later = HopHopQuest.Get("qol.markIcon") })"#,
 		"w.complete({ 783 })",
 	);
 	let out = &out[0];
@@ -1619,9 +1619,9 @@ local function look()
 	local r, g, b, a = f.tex:GetVertexColor()
 	return { tex = f.tex:GetTexture(), rgba = { r, g, b, a }, size = f:GetWidth(), edges = st.edges, glow = st.glow, pulsing = st.pulsing }
 end
-Polestar.Set("qol.markIcon", "immersive")
+HopHopQuest.Set("qol.markIcon", "immersive")
 local seen = { plate = look(), loot = Q.MarkTexture("loot"), map = Q.MarkTexture("kill", "map"), mapBag = Q.MarkIsBag("loot", "map"), bag = Q.MarkIsBag("loot"), immersive = Q.MarkImmersive() }
-Polestar.Set("qol.markIcon", "auto")
+HopHopQuest.Set("qol.markIcon", "auto")
 seen.back = look()
 emit(seen)
 "#,
@@ -1635,10 +1635,10 @@ emit(seen)
 	assert_eq!(s["plate"]["edges"], json!(0), "{s}");
 	assert_eq!(s["plate"]["glow"], json!(false), "{s}");
 	assert_eq!(s["plate"]["pulsing"], json!(false), "{s}");
-	assert_eq!(s["map"], json!("Interface\\AddOns\\Polestar\\Media\\UI\\icon-kill"), "the map keeps the usual sword: {s}");
+	assert_eq!(s["map"], json!("Interface\\AddOns\\HopHopQuest\\Media\\UI\\icon-kill"), "the map keeps the usual sword: {s}");
 	assert_eq!(s["mapBag"], json!(true), "{s}");
 	assert_eq!(s["bag"], json!(false), "{s}");
-	assert_eq!(s["back"]["tex"], json!("Interface\\AddOns\\Polestar\\Media\\UI\\icon-kill"), "{s}");
+	assert_eq!(s["back"]["tex"], json!("Interface\\AddOns\\HopHopQuest\\Media\\UI\\icon-kill"), "{s}");
 	assert_eq!(s["back"]["edges"], json!(4), "the loud look is back: {s}");
 }
 
@@ -1657,14 +1657,14 @@ function SetCVar(n, v)
 	cv[n] = tostring(v)
 end
 local function line()
-	for _, l in ipairs(Polestar.UI.Report.Details().lines) do if l:find("^Plates: ") then return l end end
+	for _, l in ipairs(HopHopQuest.UI.Report.Details().lines) do if l:find("^Plates: ") then return l end end
 end
-Polestar.Set("fork.plateRange", false)
+HopHopQuest.Set("fork.plateRange", false)
 local seen = { off = line() }
-Polestar.Set("fork.plateRange", true)
+HopHopQuest.Set("fork.plateRange", true)
 seen.capped = line()
-Polestar.Set("qol.markIcon", "skull")
-Polestar.Set("qol.markPulse", false)
+HopHopQuest.Set("qol.markIcon", "skull")
+HopHopQuest.Set("qol.markPulse", false)
 seen.look = line()
 emit(seen)
 "#,
@@ -1687,11 +1687,11 @@ fn plates_up_before_the_icons_switch_on_get_one_and_a_corpse_and_an_unread_id_ar
 		r#"
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 stub.advance(0.3)
-Polestar.Set("qol.nameplateIcons", false)
+HopHopQuest.Set("qol.nameplateIcons", false)
 sq.silentPlate("nameplate1", 6)
 sq.silentPlate("nameplate2", 197)
 local seeded = { before = Q.NameplateIcons() }
-Polestar.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("qol.nameplateIcons", true)
 seeded.after = Q.NameplateIcons()
 -- a corpse
 local dead = {}
@@ -1729,7 +1729,7 @@ fn an_icon_placed_before_the_plate_addon_built_its_bar_finds_the_bar_within_a_se
 	let out = run(
 		&db,
 		r#"
-Polestar.Set("fork.plateLoud", false)
+HopHopQuest.Set("fork.plateLoud", false)
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 stub.advance(0.3)
 local host
@@ -1840,15 +1840,15 @@ function SetCVar(n, v)
 end
 local R = Q.PlateRange
 local function now() return { cv.nameplateShowEnemies, cv.nameplateMaxDistance } end
-local seen = { start = now(), default = Polestar.Fork.On("plateRange") }
-Polestar.Set("fork.plateRange", false)
-Polestar.Set("fork.plateRange", true)
+local seen = { start = now(), default = HopHopQuest.Fork.On("plateRange") }
+HopHopQuest.Set("fork.plateRange", false)
+HopHopQuest.Set("fork.plateRange", true)
 seen.on = now()
-Polestar.Set("fork.plateRange", false)
+HopHopQuest.Set("fork.plateRange", false)
 seen.off = now()
 -- in a fight nothing is written until it ends
 stub.inCombat = true
-Polestar.Set("fork.plateRange", true)
+HopHopQuest.Set("fork.plateRange", true)
 seen.fight = now()
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
@@ -1857,27 +1857,27 @@ seen.after = now()
 cv.nameplateShowEnemies = "0"
 stub.fire("PLAYER_ENTERING_WORLD")
 R.Apply()
-Polestar.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("qol.nameplateIcons", true)
 seen.vOff = now()
 cv.nameplateShowEnemies = "1"
 -- a value the player changed since is theirs
 cv.nameplateMaxDistance = "30"
-Polestar.Set("fork.plateRange", false)
+HopHopQuest.Set("fork.plateRange", false)
 seen.theirs = now()
 -- needs the plate icons
-Polestar.Set("qol.nameplateIcons", false)
+HopHopQuest.Set("qol.nameplateIcons", false)
 cv.nameplateShowEnemies = "0"
-Polestar.Set("fork.plateRange", true)
+HopHopQuest.Set("fork.plateRange", true)
 seen.noIcons = now()
 -- the report
-Polestar.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("qol.nameplateIcons", true)
 local rows = R.Report()
 seen.probe = R.Probe()
 seen.afterProbe = now()
 stub.inCombat = true
 seen.probeFight = R.Probe() == nil
 stub.inCombat = false
-seen.report = { rows[1].cvar, rows[1].value, rows[2].cvar, rows[2].value, Polestar.FastestXP.Values()["fork.plateRange"] }
+seen.report = { rows[1].cvar, rows[1].value, rows[2].cvar, rows[2].value, HopHopQuest.FastestXP.Values()["fork.plateRange"] }
 emit(seen)
 "#,
 		"w.complete({ 783 })",
@@ -1917,11 +1917,11 @@ function SetCVar(n, v)
 end
 local R = Q.PlateRange
 local function line()
-	for _, l in ipairs(Polestar.UI.Report.Details().lines) do if l:find("^Plates: ") then return l:match("^Plates: enemies %a+, (%d+ yd %b())") end end
+	for _, l in ipairs(HopHopQuest.UI.Report.Details().lines) do if l:find("^Plates: ") then return l:match("^Plates: enemies %a+, (%d+ yd %b())") end end
 end
 local seen = {}
 -- a record an older build left: the distance was lent at 41 and the client keeps 60
-Polestar.DB().plateRange = { nameplateMaxDistance = { from = "41", left = "41" } }
+HopHopQuest.DB().plateRange = { nameplateMaxDistance = { from = "41", left = "41" } }
 R.Apply()
 seen.again = cv.nameplateMaxDistance
 seen.againLine = line()
@@ -1939,18 +1939,18 @@ cv.nameplateShowEnemies = "0"
 R.Apply()
 seen.vOff = cv.nameplateShowEnemies
 -- a client that really caps at 41 says so
-Polestar.Set("fork.plateRange", false)
+HopHopQuest.Set("fork.plateRange", false)
 cap = 41
 cv.nameplateMaxDistance = "20"
-Polestar.Set("fork.plateRange", true)
+HopHopQuest.Set("fork.plateRange", true)
 seen.cap = cv.nameplateMaxDistance
 seen.capLine = line()
 -- a fight holds the write: the report says the value was not applied, not that the client caps it
-Polestar.Set("fork.plateRange", false)
+HopHopQuest.Set("fork.plateRange", false)
 cap = 60
 cv.nameplateMaxDistance = "41"
 stub.inCombat = true
-Polestar.Set("fork.plateRange", true)
+HopHopQuest.Set("fork.plateRange", true)
 seen.fightLine = line()
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
@@ -1981,7 +1981,7 @@ fn nameplate_icons_find_the_health_bar_of_flareui_four_frames_down() {
 	let out = run(
 		&db,
 		r#"
-Polestar.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("qol.nameplateIcons", true)
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 stub.advance(0.3)
 local function frame(kind, parent, label, level, wd, ht)
@@ -2038,7 +2038,7 @@ fn nameplate_icon_position_moves_the_icon_and_its_count_right_or_above() {
 	let out = run(
 		&db,
 		r#"
-Polestar.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("qol.nameplateIcons", true)
 w.accept(7, { { text = "Kobold Vermin slain: 3/10", type = "monster", required = 10 } })
 w.progress(7, 1, 3)
 stub.advance(0.3)
@@ -2066,20 +2066,20 @@ local function where(unit)
 	return { icon = point .. " " .. rel(r) .. " " .. relPoint .. " " .. x .. "," .. y,
 		count = cp .. " " .. (cr == f and "icon" or rel(cr)) .. " " .. crp .. " " .. cx }
 end
-emit(Polestar.GetDefault("qol.nameplateIconSide"))
+emit(HopHopQuest.GetDefault("qol.nameplateIconSide"))
 sq.addPlate("nameplate1", 6, false, blizzard)
 stub.advance(0.1) -- the count shows with the plate's look a frame or two after the icon
 local seen = { left = where("nameplate1") }
-Polestar.Set("qol.nameplateIconSide", "right")
+HopHopQuest.Set("qol.nameplateIconSide", "right")
 seen.right = where("nameplate1")
-Polestar.Set("qol.nameplateIconSide", "above")
+HopHopQuest.Set("qol.nameplateIconSide", "above")
 seen.above = where("nameplate1")
 -- a new plate takes the side too; with no level badge, the bar's end
 sq.addPlate("nameplate2", 6, false, function(plate) blizzard(plate); plate.UnitFrame.PlayerLevelDiffFrame:Hide() end)
 seen.newAbove = where("nameplate2")
-Polestar.Set("qol.nameplateIconSide", "right")
+HopHopQuest.Set("qol.nameplateIconSide", "right")
 seen.noBadge = where("nameplate2")
-Polestar.Set("qol.nameplateIconSide", "nonsense")
+HopHopQuest.Set("qol.nameplateIconSide", "nonsense")
 seen.unknown = where("nameplate2")
 emit(seen)
 emit(Q.NameplateCount("nameplate1"))
@@ -2109,7 +2109,7 @@ fn turning_the_database_off_clears_every_layer() {
 		r#"
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 stub.advance(0.3)
-Polestar.Set("qol.questDB", false)
+HopHopQuest.Set("qol.questDB", false)
 local n = 0
 for name in pairs(sq.pins.layers) do if name:find("^quests%.") then n = n + 1 end end
 emit({ n, Q.IsRunning(), Q.ObjectivesForNpc(6) == nil })
@@ -2131,10 +2131,10 @@ fn registers_its_settings_on_the_questing_page_and_its_markers_on_the_map_page()
 local keys = { "questDB", "mapObjectives", "minimapObjectives", "objectiveSpots", "objectiveAreaAlpha", "questMarkerSize", "turnInMarkers", "availableQuests",
 	"lowLevelQuests", "questLevelWindow", "questTooltips", "nameplateIcons", "nameplateIconSide", "questLevels", "guideHighlight", "guideDim" }
 local d, mine = {}, {}
-for _, k in ipairs(keys) do d[k] = Polestar.GetDefault("qol." .. k); mine["qol." .. k] = true end
+for _, k in ipairs(keys) do d[k] = HopHopQuest.GetDefault("qol." .. k); mine["qol." .. k] = true end
 emit(d)
 local out, other = { Questing = {}, Map = {} }, {}
-local reg = Polestar.Widgets and Polestar.Widgets.OptionsRegistry or {}
+local reg = HopHopQuest.Widgets and HopHopQuest.Widgets.OptionsRegistry or {}
 if #reg == 0 then reg = Q.OPTIONS end
 for _, spec in ipairs(reg) do
 	-- Quest data's switch is its section's header (the module switch, its rows under it); the Map page's header
@@ -2187,7 +2187,7 @@ emit(other)
 
 #[test]
 fn with_the_shipped_database_and_the_real_pins_service_quest_7_gets_objective_markers() {
-	let shipped = root().join("addon/Polestar_QuestDB");
+	let shipped = root().join("addon/HopHopQuest_QuestDB");
 	if !shipped.join("Quests.lua").exists() {
 		eprintln!("skipped: not generated");
 		return;
@@ -2203,17 +2203,17 @@ w.moveTo(1429, 48, 40)
 w.complete({{ 783 }})"#,
 			files.join(", ")
 		),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), MARKERS_ON.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), MARKERS_ON.into())],
 		login: true,
 		script: r#"
-local w, Q = stub.world, Polestar.QuestDB
+local w, Q = stub.world, HopHopQuest.QuestDB
 stub.advance(0.3)
 local avail = #Q.GetAvailableQuests()
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } }, "Kobold Camp Cleanup")
 stub.advance(0.3)
-local pins = Polestar.Pins.GetLayer("quests.objectives") or {}
-emit({ avail = avail, pins = #pins, header = pins[1] and pins[1].header, era = Polestar.MapFrames.era[1429] ~= nil, avail7 = Q.IsAvailable(7) })"#
+local pins = HopHopQuest.Pins.GetLayer("quests.objectives") or {}
+emit({ avail = avail, pins = #pins, header = pins[1] and pins[1].header, era = HopHopQuest.MapFrames.era[1429] ~= nil, avail7 = Q.IsAvailable(7) })"#
 			.into(),
 	})
 	.remove(0);
@@ -2259,11 +2259,11 @@ fn level_window_quests_more_than_n_levels_above_yours_are_hidden_high_10_shows_a
 		&format!(
 			r#"
 {why}
-Polestar.Set("qol.questLevelWindow", 1); stub.advance(0.3)
+HopHopQuest.Set("qol.questLevelWindow", 1); stub.advance(0.3)
 {why}
-Polestar.Set("qol.questLevelWindow", 0); stub.advance(0.3)
+HopHopQuest.Set("qol.questLevelWindow", 0); stub.advance(0.3)
 {why}
-Polestar.Set("qol.questLevelWindow", 10); stub.advance(0.3)
+HopHopQuest.Set("qol.questLevelWindow", 10); stub.advance(0.3)
 {why}
 local n = 0
 for _, p in ipairs(layer("quests.available")) do for _, q in ipairs(p.refs) do if q == 9420 then n = n + 1 end end end
@@ -2318,17 +2318,17 @@ local function look(name)
 end
 emit(look("quests.objectives"))
 -- a guide whose current step kills for quest 7
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.GetGuide = function() return { id = "test", steps = { { goals = { { t = "kill", quest = 7, target = "Kobold Vermin" } } } } } end
 E.GetStepIndex = function() return 1 end
-Polestar.Fire("STEP_CHANGED", 1); stub.advance(0.3)
+HopHopQuest.Fire("STEP_CHANGED", 1); stub.advance(0.3)
 emit({ look("quests.objectives"), look("quests.turnin"), look("quests.available") })
-Polestar.Set("qol.guideDim", true); stub.advance(0.3)
+HopHopQuest.Set("qol.guideDim", true); stub.advance(0.3)
 emit({ look("quests.objectives"), look("quests.turnin"), look("quests.available") })
 E.GetGuide = function() return nil end
-Polestar.Fire("GUIDE_CHANGED", nil); stub.advance(0.3)
+HopHopQuest.Fire("GUIDE_CHANGED", nil); stub.advance(0.3)
 emit({ look("quests.objectives"), look("quests.available") })
-Polestar.Set("qol.turnInMarkers", false); stub.advance(0.3)
+HopHopQuest.Set("qol.turnInMarkers", false); stub.advance(0.3)
 emit(sq.pins.layers["quests.turnin"] == nil)
 "#,
 		"w.complete({ 783 })",
@@ -2371,12 +2371,12 @@ fn the_database_loads_on_demand_not_while_every_quest_feature_is_off_at_once_whe
 		&db,
 		r#"
 emit({ Q.IsLoaded(), sq.loadCalls, Q.IsRunning() })
-Polestar.Set("qol.questTooltips", true)
+HopHopQuest.Set("qol.questTooltips", true)
 stub.advance(0.3)
 emit({ Q.IsLoaded(), sq.loadCalls, Q.IsRunning() })
 "#,
 		"",
-		&format!("PolestarDB = {{ schema = 1, settings = {{ qol = {all_off} }} }}"),
+		&format!("HopHopQuestDB = {{ schema = 1, settings = {{ qol = {all_off} }} }}"),
 	);
 	assert_eq!(out[0], json!([false, 0, false]));
 	assert_eq!(out[1], json!([true, 1, true]));
@@ -2439,15 +2439,15 @@ w.accept(9600, {{ {{ text = "Murloc Forager slain: 0/5", type = "monster", requi
 stub.advance(0.3)
 emit(look())
 emit(sq.pinTooltip(centre()))
-Polestar.Set("qol.objectiveAreaAlpha", 0.3); stub.advance(0.3)
+HopHopQuest.Set("qol.objectiveAreaAlpha", 0.3); stub.advance(0.3)
 emit(look())
-Polestar.Set("qol.questMarkerSize", 1.5); stub.advance(0.3)
+HopHopQuest.Set("qol.questMarkerSize", 1.5); stub.advance(0.3)
 emit(look())
-Polestar.Set("qol.objectiveSpots", "icons"); stub.advance(0.3)
+HopHopQuest.Set("qol.objectiveSpots", "icons"); stub.advance(0.3)
 emit(look())
-Polestar.Set("qol.objectiveSpots", "areas"); stub.advance(0.3)
+HopHopQuest.Set("qol.objectiveSpots", "areas"); stub.advance(0.3)
 emit(look())
-Polestar.Set("qol.minimapObjectives", false); stub.advance(0.3)
+HopHopQuest.Set("qol.minimapObjectives", false); stub.advance(0.3)
 emit(look().opts)
 "#
 		),
@@ -2496,12 +2496,12 @@ w.accept(9600, { { text = "Murloc Forager slain: 0/5", type = "monster", require
 stub.advance(0.3)
 local function area() for _, p in ipairs(layer("quests.objectives")) do if p.hull then return p end end end
 local first = area()
-local calls, of = 0, Polestar.Regions.Of
-Polestar.Regions.Of = function(...) calls = calls + 1; return of(...) end
-for _, mode in ipairs({ "icons", "areas", "groups" }) do Polestar.Set("qol.objectiveSpots", mode); stub.advance(0.3) end
-Polestar.Set("qol.objectiveAreaAlpha", 0.4); stub.advance(0.3)
-Polestar.Set("qol.questMarkerSize", 0.8); stub.advance(0.3)
-Polestar.Fire("STEP_CHANGED", 1); stub.advance(0.3)
+local calls, of = 0, HopHopQuest.Regions.Of
+HopHopQuest.Regions.Of = function(...) calls = calls + 1; return of(...) end
+for _, mode in ipairs({ "icons", "areas", "groups" }) do HopHopQuest.Set("qol.objectiveSpots", mode); stub.advance(0.3) end
+HopHopQuest.Set("qol.objectiveAreaAlpha", 0.4); stub.advance(0.3)
+HopHopQuest.Set("qol.questMarkerSize", 0.8); stub.advance(0.3)
+HopHopQuest.Fire("STEP_CHANGED", 1); stub.advance(0.3)
 emit(calls)
 w.progress(9600, 1, 2); stub.advance(0.3)
 emit(calls)
@@ -2525,18 +2525,18 @@ fn with_the_objective_and_turn_in_markers_off_a_quest_log_change_builds_no_marke
 	let out = run_saved(
 		&db,
 		r#"
-local calls, of = 0, Polestar.Regions.Of
-Polestar.Regions.Of = function(...) calls = calls + 1; return of(...) end
+local calls, of = 0, HopHopQuest.Regions.Of
+HopHopQuest.Regions.Of = function(...) calls = calls + 1; return of(...) end
 local rebuilds = Q.stats.rebuilds
 w.accept(9600, { { text = "Murloc Forager slain: 0/5", type = "monster", required = 5 } })
 stub.advance(0.3)
-Polestar.Fire("STEP_CHANGED", 1); stub.advance(0.3)
+HopHopQuest.Fire("STEP_CHANGED", 1); stub.advance(0.3)
 emit({ Q.stats.rebuilds - rebuilds, calls, sq.pins.layers["quests.objectives"] == nil, Q.ObjectivesForNpc(9600) ~= nil })
-Polestar.Set("qol.mapObjectives", true); stub.advance(0.3)
+HopHopQuest.Set("qol.mapObjectives", true); stub.advance(0.3)
 emit({ Q.stats.rebuilds - rebuilds, calls, #layer("quests.objectives") > 0 })
 "#,
 		"",
-		"PolestarDB = { schema = 1, settings = { qol = { mapObjectives = false, minimapObjectives = false, turnInMarkers = false, questTooltips = true } } }",
+		"HopHopQuestDB = { schema = 1, settings = { qol = { mapObjectives = false, minimapObjectives = false, turnInMarkers = false, questTooltips = true } } }",
 	);
 	assert_eq!(out[0], json!([0, 0, true, true]), "no markers or regions; the tooltip index still knows the forager");
 	assert_eq!(out[1], json!([1, 1, true]), "turned on: built and grouped once");
@@ -2550,14 +2550,14 @@ fn objective_areas_fade_with_their_marker_under_guide_dim_and_a_step_quest_s_sta
 		&format!(
 			r#"{SPOTS_LOOK}
 w.accept(9600, {{ {{ text = "Murloc Forager slain: 0/5", type = "monster", required = 5 }} }})
-Polestar.Set("qol.guideDim", true)
-local E = Polestar.Engine
+HopHopQuest.Set("qol.guideDim", true)
+local E = HopHopQuest.Engine
 E.GetGuide = function() return {{ id = "test", steps = {{ {{ goals = {{ {{ t = "kill", quest = 7, target = "Kobold Vermin" }} }} }} }} }} end
 E.GetStepIndex = function() return 1 end
-Polestar.Fire("STEP_CHANGED", 1); stub.advance(0.3)
+HopHopQuest.Fire("STEP_CHANGED", 1); stub.advance(0.3)
 emit({{ look(), centre().focus }})
 E.GetGuide = function() return {{ id = "test", steps = {{ {{ goals = {{ {{ t = "kill", quest = 9600, target = "Murloc Forager" }} }} }} }} }} end
-Polestar.Fire("STEP_CHANGED", 1); stub.advance(0.3)
+HopHopQuest.Fire("STEP_CHANGED", 1); stub.advance(0.3)
 emit({{ look(), centre().focus }})
 "#
 		),
@@ -2615,7 +2615,7 @@ fn a_talk_objective_keeps_its_line_says_talk_to_on_the_npc_and_puts_no_skull_on_
 	let out = run(
 		&db,
 		r#"
-Polestar.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("qol.nameplateIcons", true)
 local q = Q.GetQuest(91)
 emit({ q.objectives[1].kind, q.objectives[1].id, q.objectives[2].kind, q.objectives[2].id })
 emit({ Q.GetObjectiveMobs(91, 1) == nil, (Q.GetObjectiveMobs(91, 2) or {})[1] })
@@ -2661,10 +2661,10 @@ fn a_pinned_quest_s_talk_line_is_built_as_a_talk_to_its_npc_2543() {
 	let out = run(
 		&db,
 		r#"
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide({ id = "test/talkpin", pack = "test", title = "Pin", minLevel = 1, maxLevel = 6,
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide({ id = "test/talkpin", pack = "test", title = "Pin", minLevel = 1, maxLevel = 6,
 	steps = { { title = "Wait", goals = { { t = "goto", map = 1429, x = 40, y = 40 } } } } })
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 E.SetGuide("test/talkpin")
 stub.advance(0.3)
 w.accept(91, { { text = "Marshal McBride's Story: 0/1", type = "monster", required = 1 } })
@@ -2698,7 +2698,7 @@ fn the_kill_mark_skull_follows_the_mouse_over_a_needed_mob_and_never_calls_set_r
 		r#"
 local calls = 0
 function SetRaidTarget() calls = calls + 1 end
-Polestar.Set("fork.killPing", false)
+HopHopQuest.Set("fork.killPing", false)
 local exists, dead, attack = true, false, true
 function UnitExists(u) return u == "player" or (u == "mouseover" and exists) end
 function UnitIsDead() return dead end
@@ -2714,10 +2714,10 @@ local function shown() local s, t = Q.KillMarkShown() return { s, t or "" } end
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 w.progress(7, 1, 3)
 stub.advance(0.3)
-Polestar.Set("fork.killMark", false)
+HopHopQuest.Set("fork.killMark", false)
 over(6)
 emit(shown()) -- the switch off
-Polestar.Set("fork.killMark", true)
+HopHopQuest.Set("fork.killMark", true)
 over(6)
 emit(shown())
 over(197)
@@ -2763,7 +2763,7 @@ function UnitIsDead() return false end
 function UnitCanAttack() return true end
 function UnitIsPlayer() return false end
 function GetCursorPosition() return 400, 300 end
-Polestar.Set("fork.killPing", false)
+HopHopQuest.Set("fork.killPing", false)
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 w.progress(7, 1, 3)
 stub.advance(0.3)
@@ -2811,7 +2811,7 @@ function GetCursorPosition() return cursor and cursor[1], cursor and cursor[2] e
 local centred = "0.8"
 local realGet = GetCVar
 function GetCVar(n) if n == "CursorCenteredYPos" then return centred end return realGet and realGet(n) end
-Polestar.Set("fork.killPing", false)
+HopHopQuest.Set("fork.killPing", false)
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 w.progress(7, 1, 3)
 stub.advance(0.3)
@@ -2887,7 +2887,7 @@ stub.advance(0.3)
 local r = {}
 over(6); r.offByDefault = sounds
 over(nil)
-Polestar.Set("fork.killPing", true)
+HopHopQuest.Set("fork.killPing", true)
 stub.advance(1.2)
 over(6); r.first = sounds
 stub.fire("UPDATE_MOUSEOVER_UNIT"); r.same = sounds -- the same mob again: nothing
@@ -2898,10 +2898,10 @@ stub.advance(1.2)
 fight = true; over(nil); over(6); r.fight = sounds
 fight = false
 stub.advance(1.2)
-Polestar.Set("fork.killMark", false)
+HopHopQuest.Set("fork.killMark", false)
 over(nil); over(6); r.noSkull = sounds; r.skullShown = Q.KillMarkShown()
 stub.advance(1.2)
-Polestar.Set("fork.killPing", false)
+HopHopQuest.Set("fork.killPing", false)
 over(nil); over(6); r.off = sounds
 emit(r)
 "#,
@@ -2929,7 +2929,7 @@ fn every_creature_a_kill_line_counts_is_marked_on_nameplates_the_skull_and_the_m
 	let out = run(
 		&db,
 		r#"
-Polestar.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("qol.nameplateIcons", true)
 emit(Q.ObjectiveNpcs(5561, 1))
 emit(Q.ObjectiveNpcs(7, 1))
 local q = Q.GetQuest(5561)
@@ -2986,7 +2986,7 @@ fn every_creature_that_drops_a_quest_item_at_the_best_chance_gets_the_loot_mark_
 	let out = run(
 		&db,
 		r#"
-Polestar.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("qol.nameplateIcons", true)
 w.accept(1366, { { text = "Centaur Ear: 0/15", type = "item", required = 15 } })
 stub.advance(0.3)
 emit({ Q.MarkKind(7000), Q.MarkKind(7007), Q.MarkKind(7011) })

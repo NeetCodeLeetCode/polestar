@@ -37,7 +37,7 @@ pub(crate) struct Scene {
 	pub world: String,
 	/// More options of ARROW.run, as Lua table fields: "snapAt = 34, known = { 1, 2 },".
 	pub opts: String,
-	/// No saved variables: Polestar's first install on the account, with today's defaults (Skip grey quests on).
+	/// No saved variables: HopHopQuest's first install on the account, with today's defaults (Skip grey quests on).
 	pub first_install: bool,
 	/// A Codex pack's Lua (CodexPack.stub_lua): the whole addon plays with it, Next stop and the Codex lookups
 	/// included, in place of Core.xml alone (realworld.rs). The Lua global EXTRA, when set, comes back as `extra`,
@@ -94,8 +94,8 @@ function UnitIsDeadOrGhost(unit) return unit == "player" and DEAD end
 /// Plays the scene and returns the metrics table of ARROW.run.
 pub(crate) fn play(s: &Scene) -> Value {
 	let dir = forge_addontest::run::addons_dir();
-	let guides = if s.faction == "Horde" { "Polestar_Guides_Horde" } else { "Polestar_Guides_Alliance" };
-	let set: String = s.settings.iter().map(|(k, v)| format!("Polestar.Set(\"{k}\", {v}); stub.advance(0.3)\n")).collect();
+	let guides = if s.faction == "Horde" { "HopHopQuest_Guides_Horde" } else { "HopHopQuest_Guides_Alliance" };
+	let set: String = s.settings.iter().map(|(k, v)| format!("HopHopQuest.Set(\"{k}\", {v}); stub.advance(0.3)\n")).collect();
 	// A fork switch is also in the saved settings, for a feature that reads it as its guide registers (guide order).
 	let fork: String = s.settings.iter().filter_map(|(k, v)| k.strip_prefix("fork.").map(|id| format!("{id} = {v}, "))).collect();
 	let stop = if s.stop_level > 0 { format!("level = {},", s.stop_level) } else { String::new() };
@@ -118,19 +118,19 @@ C_GameRules = {{ IsHardcoreActive = function() return hardcoreOn end }}
 			s.codex.as_deref().unwrap_or("")
 		),
 		addons: vec![
-			if s.codex.is_some() { Addon::name("Polestar") } else { Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"]) },
-			Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")),
+			if s.codex.is_some() { Addon::name("HopHopQuest") } else { Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"]) },
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
 			Addon::dir(guides, dir.join(guides)),
 		],
 		saved: if s.first_install {
 			vec![]
 		} else {
-			vec![("Polestar".into(), format!("PolestarDB = {{ schema = 1, settings = {{ behavior = {{ suggestFrom = \"guides\" }}, fork = {{ {fork} }} }} }}"))]
+			vec![("HopHopQuest".into(), format!("HopHopQuestDB = {{ schema = 1, settings = {{ behavior = {{ suggestFrom = \"guides\" }}, fork = {{ {fork} }} }} }}"))]
 		},
 		script: format!(
 			r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 do
 	local w, move = stub.world, stub.world.moveTo
 	w.moveTo = function(map, x, y, z)
@@ -144,7 +144,7 @@ end
 {early}
 stub.login(); stub.advance(0.25)
 {codex}
-Polestar.Set("behavior.guideEnd", "continue")
+HopHopQuest.Set("behavior.guideEnd", "continue")
 {set}
 {lua}
 {open}
@@ -164,7 +164,7 @@ m.extra = EXTRA
 emit(m)
 "#,
 			open = if s.guide == SUGGEST {
-				"E.SetGuide(Polestar.Guides.Suggest()); stub.advance(0.25)".to_string()
+				"E.SetGuide(HopHopQuest.Guides.Suggest()); stub.advance(0.25)".to_string()
 			} else if s.guide == LOGIN {
 				String::new()
 			} else if s.guide == WANDER {
@@ -173,7 +173,7 @@ emit(m)
 				format!("E.SetGuide(\"{}\"); stub.advance(0.25)", s.guide)
 			},
 			returning = s.returning,
-			codex = if s.codex.is_some() { "Polestar.Codex.Load(); stub.advance(1)" } else { "" },
+			codex = if s.codex.is_some() { "HopHopQuest.Codex.Load(); stub.advance(1)" } else { "" },
 			// A returning character's state is in place before the login, as the game has it for an addon new to it.
 			early = if s.returning { format!("{}\n{}", SIM_TRAVEL.as_str(), s.world) } else { String::new() },
 			player = ARROW_PLAYER.as_str(),
@@ -445,11 +445,11 @@ fn probe_ablation() {
 		}
 		for key in ["behavior.skipGrey", "behavior.skipSlow", "behavior.rareDrops"] {
 			let mut s = base.clone();
-			s.lua = format!("Polestar.Set(\"behavior.fastestXp\", true); stub.advance(0.6)\nPolestar.Set(\"{key}\", Polestar.GetDefault(\"{key}\")); stub.advance(0.6)\n");
+			s.lua = format!("HopHopQuest.Set(\"behavior.fastestXp\", true); stub.advance(0.6)\nHopHopQuest.Set(\"{key}\", HopHopQuest.GetDefault(\"{key}\")); stub.advance(0.6)\n");
 			arms.push((format!("mode minus {}", key.trim_start_matches("behavior.")), s));
 		}
 		let mut xp = base.clone().with(FASTEST);
-		xp.lua = "Polestar.Set(\"behavior.stepReorderXp\", true); stub.advance(0.6)\n".into();
+		xp.lua = "HopHopQuest.Set(\"behavior.stepReorderXp\", true); stub.advance(0.6)\n".into();
 		arms.push(("mode plus XP order".into(), xp));
 		// SCENARIO_ARMS=defaults,mode,XP order: only the arms whose name holds one of these words (a name that is one of them, for "mode").
 		let want: Vec<String> = std::env::var("SCENARIO_ARMS").map(|v| v.split(',').map(String::from).collect()).unwrap_or_default();
@@ -553,7 +553,7 @@ fn campaign() {
 			if let Ok(group) = std::env::var("SCENARIO_WITHOUT") {
 				fs.lua = super::engine_live_ablation::without(&group);
 			}
-			// SCENARIO_F_LUA: Lua run after the F arm's settings (a sweep: Polestar.Set(key, value); stub.advance(0.6)).
+			// SCENARIO_F_LUA: Lua run after the F arm's settings (a sweep: HopHopQuest.Set(key, value); stub.advance(0.6)).
 			if let Ok(lua) = std::env::var("SCENARIO_F_LUA") {
 				fs.lua = format!("{}\n{lua}\n", fs.lua);
 			}

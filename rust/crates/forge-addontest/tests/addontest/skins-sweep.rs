@@ -1,4 +1,4 @@
-//! #1390: every Polestar frame follows Appearance > Windows > Skin, live. The whole addon is loaded, its frames
+//! #1390: every HopHopQuest frame follows Appearance > Windows > Skin, live. The whole addon is loaded, its frames
 //! are built (the flight timer, the instance tracker, the dungeon tracker, the party panel, the confirm dialog,
 //! the toasts, the welcome and copy windows), and the skin is switched through every choice: each
 //! skinned frame is painted in the skin in use (one hidden by a closed window above it as that window shows), the
@@ -6,7 +6,7 @@
 //! travel buttons' hover wash follows the skin's. A dungeon guide's regions outside the dungeon (the picture, the
 //! level, the pick-ups, the way in with its button) follow it too.
 //! A profession guide's regions (UI/GuideFrameKindCraft.lua) are swept too: the craft row's Open button and a way's
-//! button, each on its own step, in every built-in look and every look of Polestar_Skins, and a paired
+//! button, each on its own step, in every built-in look and every look of HopHopQuest_Skins, and a paired
 //! profession guide's two skill lines (a line each: the name's skill colour, the bar's track wash).
 
 use forge_addontest::codex::{fixture, write_codex_pack, CodexOpts};
@@ -14,26 +14,26 @@ use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const SCRIPT: &str = r#"
-local T, W = Polestar.Theme, Polestar.Widgets
+local T, W = HopHopQuest.Theme, HopHopQuest.Widgets
 T._testShowHidden = true
--- Build what is built on demand. The party panel shows only with someone in the party heard running Polestar.
-Polestar.Party.IsLive = function() return true end
-Polestar.Party.Roster = function() return { { name = "Ana", unit = "party1", level = 12 } } end
-Polestar.Set("party.panel", true)
+-- Build what is built on demand. The party panel shows only with someone in the party heard running HopHopQuest.
+HopHopQuest.Party.IsLive = function() return true end
+HopHopQuest.Party.Roster = function() return { { name = "Ana", unit = "party1", level = 12 } } end
+HopHopQuest.Set("party.panel", true)
 W.Modal({ title = "Reset?", text = "Sure?", action = "Reset" })
-Polestar.Nav.alerts.ShowSample()
-Polestar.Rares.Toast.Show({ kind = "rare", name = "Mother Fang", map = 1429, x = 50, y = 50 })
-Polestar.UI.ShowCopy("Copy", "text")
-Polestar.UI.ShowCommandBox()
+HopHopQuest.Nav.alerts.ShowSample()
+HopHopQuest.Rares.Toast.Show({ kind = "rare", name = "Mother Fang", map = 1429, x = 50, y = 50 })
+HopHopQuest.UI.ShowCopy("Copy", "text")
+HopHopQuest.UI.ShowCommandBox()
 -- The dungeon tracker on its sample run (UI/DungeonTracker.lua), floating: the guide window is not shown.
-Polestar.UI.DungeonTracker.ShowSample()
+HopHopQuest.UI.DungeonTracker.ShowSample()
 -- A profession guide in the guide window (its kind's regions, UI/GuideFrameKindCraft.lua): Tailoring 87, the craft
 -- step's Open Tailoring, the get step's ways with their buttons, the shopping list's Buy the whole list.
 local w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide({ id = "test/craft", pack = "test", title = "Tailoring 1-300", minLevel = 5, maxLevel = 60, category = "Professions",
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide({ id = "test/craft", pack = "test", title = "Tailoring 1-300", minLevel = 5, maxLevel = 60, category = "Professions",
 	sections = { { skill = "Tailoring", skillLine = 197, from = 75, to = 150 } },
 	steps = {
 		{ title = "Get Wool Cloth", section = 1, goals = {
@@ -42,25 +42,25 @@ Polestar.RegisterGuide({ id = "test/craft", pack = "test", title = "Tailoring 1-
 		{ title = "Woolen Cape to 100", section = 1, goals = { { t = "craft", spell = 2402, spellName = "Woolen Cape", item = 2584, itemName = "Woolen Cape",
 			skillLine = 197, untilSkill = 100, yellow = 80, grey = 115, reagents = { { item = 2592, itemName = "Wool Cloth", count = 3 } } } } },
 	} })
-Polestar.Compat.GetSkillRank = function(line) if line == 197 or line == "Tailoring" then return 87, 150 end return nil end
+HopHopQuest.Compat.GetSkillRank = function(line) if line == 197 or line == "Tailoring" then return 87, 150 end return nil end
 w.items[2592] = 9
-Polestar.Set("ui.shown", true)
-Polestar.Engine.SetGuide("test/craft")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Engine.SetGuide("test/craft")
 stub.advance(1)
-local GF = Polestar.UI.GuideFrame
-Polestar.Engine.Goto(2); stub.advance(0.5)
+local GF = HopHopQuest.UI.GuideFrame
+HopHopQuest.Engine.Goto(2); stub.advance(0.5)
 GF.Render(); GF.Layout()
-Polestar.Engine.Goto(1); stub.advance(0.5)
+HopHopQuest.Engine.Goto(1); stub.advance(0.5)
 GF.Render(); GF.Layout()
 -- Each part as it shows on its own step: the craft step's Open Tailoring, the get step's first way button shown (the
 -- Auction House's Buy list: the farm here has no spot to lead to).
 local function shownSkin(f) return f and f:IsVisible() and f.psSkin and f.psSkin.skin or false end
 local function kindSkins()
 	local k = {}
-	Polestar.Engine.Goto(2); stub.advance(0.2); GF.Render(); GF.Layout()
+	HopHopQuest.Engine.Goto(2); stub.advance(0.2); GF.Render(); GF.Layout()
 	local stretch = GF.RegionFrame("stretch")
 	k.open = shownSkin(stretch and stretch.Row.psOpen)
-	Polestar.Engine.Goto(1); stub.advance(0.2); GF.Render(); GF.Layout()
+	HopHopQuest.Engine.Goto(1); stub.advance(0.2); GF.Render(); GF.Layout()
 	local get = GF.RegionFrame("get")
 	local way = false
 	for _, r in ipairs(get and get.Ways or {}) do
@@ -71,9 +71,9 @@ local function kindSkins()
 end
 -- The swept frames by global name: a name that is gone (a renamed frame) is reported missing, not skipped.
 local NAMES = {
-	timer = "PolestarFlightTimer", tracker = "PolestarInstanceTracker", party = "PolestarPartyPanel",
-	modal = "PolestarModal", transit = "PolestarAlert", rare = "PolestarRareToast", copy = "PolestarCopy",
-	commandBox = "PolestarCommandBox", dungeon = "PolestarDungeonTracker",
+	timer = "HopHopQuestFlightTimer", tracker = "HopHopQuestInstanceTracker", party = "HopHopQuestPartyPanel",
+	modal = "HopHopQuestModal", transit = "HopHopQuestAlert", rare = "HopHopQuestRareToast", copy = "HopHopQuestCopy",
+	commandBox = "HopHopQuestCommandBox", dungeon = "HopHopQuestDungeonTracker",
 }
 local named, missing = {}, {}
 for k, name in pairs(NAMES) do
@@ -89,7 +89,7 @@ for _, f in ipairs(stub.frames) do if rawget(f, "psSkin") and f.psSkin.skin then
 local function hover(b) local hl = b and rawget(b, "Hl"); return hl and { hl:GetVertexColor() } or false end
 local out = { missing = table.concat(missing, ","), painted = #painted, skins = {} }
 for _, key in ipairs(T.SKIN_ORDER) do
-	Polestar.Set("ui.skin", key)
+	HopHopQuest.Set("ui.skin", key)
 	-- Every skinned frame in the skin in use: one that shows at once, one hidden by a frame above it (a
 	-- closed window's part) as that frame shows (each hidden frame above it shown, then hidden again).
 	local stale = 0
@@ -118,22 +118,22 @@ for _, key in ipairs(T.SKIN_ORDER) do
 			shadow = f.psShadow ~= nil and f.psShadow:IsShown() or false,
 		}
 	end
-	s.item = hover(PolestarQuestItemButton)
-	s.travel = hover(PolestarTravelButton)
+	s.item = hover(HopHopQuestQuestItemButton)
+	s.travel = hover(HopHopQuestTravelButton)
 	s.wash = { T.Wash("hover") }
 	s.kind = kindSkins()
 	out.skins[key] = s
 end
--- Our skins (Polestar_Skins): the guide kinds' parts painted in each.
+-- Our skins (HopHopQuest_Skins): the guide kinds' parts painted in each.
 out.own = {}
 for _, key in ipairs({ "vellum", "lumen", "beacon", "aurora", "hairline", "umbra", "waymark", "lanterns", "sheen", "tokyonight", "atlas" }) do
-	Polestar.Set("ui.skin", key)
+	HopHopQuest.Set("ui.skin", key)
 	out.own[key] = { registered = T.SkinInfo(key) ~= nil, kind = kindSkins() }
 end
 -- A paired profession guide (Skinning + Leatherworking) open after them: its two skill meters, a row each
 -- (UI/GuideFrameKindCraft.lua): the name in the skill colour and the bar's track wash, repainted with the skin like
 -- every other part, in every look.
-Polestar.RegisterGuide({ id = "test/pair", pack = "test", title = "Skinning + Leatherworking 1-300", minLevel = 5, maxLevel = 60, category = "Professions",
+HopHopQuest.RegisterGuide({ id = "test/pair", pack = "test", title = "Skinning + Leatherworking 1-300", minLevel = 5, maxLevel = 60, category = "Professions",
 	kind = "profession", skillLines = { 393, 165 },
 	sections = { { skill = "Leatherworking", skillLine = 165, from = 20, to = 75 } },
 	steps = {
@@ -142,13 +142,13 @@ Polestar.RegisterGuide({ id = "test/pair", pack = "test", title = "Skinning + Le
 		{ title = "Light Armor Kit to 51", section = 1, goals = { { t = "craft", spell = 2152, spellName = "Light Armor Kit", item = 2304, itemName = "Light Armor Kit",
 			skillLine = 165, untilSkill = 51, yellow = 30, grey = 60, reagents = { { item = 2318, itemName = "Light Leather", count = 1 } } } } },
 	} })
-local rank0 = Polestar.Compat.GetSkillRank
-Polestar.Compat.GetSkillRank = function(line)
+local rank0 = HopHopQuest.Compat.GetSkillRank
+HopHopQuest.Compat.GetSkillRank = function(line)
 	if line == 393 or line == "Skinning" then return 55, 75 end
 	if line == 165 or line == "Leatherworking" then return 32, 75 end
 	return rank0(line)
 end
-Polestar.Engine.SetGuide("test/pair")
+HopHopQuest.Engine.SetGuide("test/pair")
 stub.advance(1)
 GF.Render(); GF.Layout()
 local pairRows = GF.RegionFrame("meter").PairRows
@@ -163,22 +163,22 @@ local function pairSkins()
 end
 out.pair = {}
 for _, key in ipairs(T.SKIN_ORDER) do
-	Polestar.Set("ui.skin", key)
+	HopHopQuest.Set("ui.skin", key)
 	out.pair[key] = pairSkins()
 end
 for _, key in ipairs({ "vellum", "lumen", "beacon", "aurora", "hairline", "umbra", "waymark", "lanterns", "sheen", "tokyonight", "atlas" }) do
-	Polestar.Set("ui.skin", key)
+	HopHopQuest.Set("ui.skin", key)
 	out.pair[key] = pairSkins()
 end
 emit(out)
 "#;
 
 fn run() -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Skins")], login: true, script: SCRIPT.into(), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Skins")], login: true, script: SCRIPT.into(), ..Default::default() }).remove(0)
 }
 
 #[test]
-fn switching_the_skin_restyles_the_flight_timer_and_every_polestar_frame_live_1390() {
+fn switching_the_skin_restyles_the_flight_timer_and_every_hophopquest_frame_live_1390() {
 	let out = run();
 	assert_eq!(out["missing"], "", "every swept frame was built");
 	assert!(out["painted"].as_u64().unwrap() > 10, "the sweep saw the skinned frames: {}", out["painted"]);
@@ -192,7 +192,7 @@ fn switching_the_skin_restyles_the_flight_timer_and_every_polestar_frame_live_13
 			assert_eq!(f["skin"], json!(key), "{key}: {name} painted in it");
 			// The window skin: Halo's soft veil (a panel would take the menu fill), the house drop shadow.
 			assert_eq!(f["veil"], json!(key == "halo"), "{key}: {name} on the window skin");
-			if key == "polestar" {
+			if key == "hophopquest" {
 				assert_eq!(f["shadow"], true, "{name}: the house window's shadow");
 			}
 		}
@@ -216,14 +216,14 @@ fn switching_the_skin_restyles_the_flight_timer_and_every_polestar_frame_live_13
 	for (key, p) in pair {
 		assert_eq!(p, &json!({ "shown": true, "name": [true, true], "track": [true, true] }), "{key}: the paired guide's meters painted in it");
 	}
-	assert_ne!(skins["polestar"]["wash"], skins["hearth"]["wash"], "the skins' hover washes differ");
-	assert!(skins["polestar"]["item"] != json!(false), "the quest item button was built");
+	assert_ne!(skins["hophopquest"]["wash"], skins["hearth"]["wash"], "the skins' hover washes differ");
+	assert!(skins["hophopquest"]["item"] != json!(false), "the quest item button was built");
 	let own = out["own"].as_object().unwrap();
-	assert_eq!(own.len(), 11, "every skin of Polestar_Skins swept");
+	assert_eq!(own.len(), 11, "every skin of HopHopQuest_Skins swept");
 	for (key, s) in own {
 		assert_eq!(s["registered"], true, "{key}: registered");
 		for (name, skin) in s["kind"].as_object().unwrap() {
-			// A skin drawn over another's painters names both ("atlas/polestar").
+			// A skin drawn over another's painters names both ("atlas/hophopquest").
 			let skin = skin.as_str().unwrap_or("");
 			assert!(skin == key || skin.starts_with(&format!("{key}/")), "{key}: the profession guide's {name} painted in it: {skin}");
 		}
@@ -237,7 +237,7 @@ fn switching_the_skin_restyles_the_flight_timer_and_every_polestar_frame_live_13
 // restyles all of it without a part of its own. The Codex is tests/fixtures/codex/free-mode.json; Marshal Hale takes
 // the two finished quests.
 const FREE: &str = r#"
-local T, F, UI = Polestar.Theme, Polestar.Free, Polestar.UI
+local T, F, UI = HopHopQuest.Theme, HopHopQuest.Free, HopHopQuest.UI
 w.accept(7001, { { text = "Ridge Gnoll slain: 0/5", required = 5 } }, "Gnoll Trouble")
 w.accept(7007, { { text = "Ridge Gnoll slain: 0/3", required = 3 } }, "Gnoll Bounty")
 w.accept(7002, { { text = "Boar Tusk: 0/4", required = 4, type = "item" } }, "Boar Hunt")
@@ -268,7 +268,7 @@ local function same(a, b)
 end
 local out = { built = { cur = cur ~= nil, out = outRow ~= nil, group = P.groups[1] ~= nil and P.groups[1]:IsShown() }, skins = {} }
 for _, key in ipairs(T.SKIN_ORDER) do
-	Polestar.Set("ui.skin", key)
+	HopHopQuest.Set("ui.skin", key)
 	stub.advance(0.1)
 	local function skin(f) return f and f.psSkin and f.psSkin.skin or false end
 	out.skins[key] = {
@@ -316,7 +316,7 @@ fn the_free_mode_page_and_its_step_line_follow_every_skin_live_through_skin_part
 		pack.stub_lua,
 		free_maps()
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], login: true, script: format!("local w = stub.world\n{FREE}"), ..Default::default() })
+	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: true, script: format!("local w = stub.world\n{FREE}"), ..Default::default() })
 		.remove(0);
 	assert_eq!(out["built"], json!({ "cur": true, "out": true, "group": true }), "the route, a left-out row and an NPC line were drawn");
 	let skins = out["skins"].as_object().unwrap();
@@ -331,12 +331,12 @@ fn the_free_mode_page_and_its_step_line_follow_every_skin_live_through_skin_part
 	}
 }
 
-// The Free mode page's hero (off: Polestar_FreeMode/Hero.lua), through every skin, live, in each of its
+// The Free mode page's hero (off: HopHopQuest_FreeMode/Hero.lua), through every skin, live, in each of its
 // compositions: Activate is the skin's button (`button`), and the art and text paint from the skin's tokens (the
 // emblem and its glow in the accent, the quests' stars' names in the quest colour, the tagline in text, the lead in
 // textDim, the line under the button in textMuted), so a skin or scheme restyles the hero without a part of its own.
 const HERO: &str = r#"
-local T, F, UI = Polestar.Theme, Polestar.Free, Polestar.UI
+local T, F, UI = HopHopQuest.Theme, HopHopQuest.Free, HopHopQuest.UI
 w.accept(7001, { { text = "Ridge Gnoll slain: 0/5", required = 5 } }, "Gnoll Trouble")
 w.accept(7002, { { text = "Boar Tusk: 0/4", required = 4, type = "item" } }, "Boar Hunt")
 w.accept(7003, { { text = "Marsh Lurker slain: 0/6", required = 6 } }, "Lurkers in the Marsh")
@@ -351,9 +351,9 @@ local function same(a, b)
 end
 local out = {}
 for _, d in ipairs({ "sky", "polaris", "seal" }) do
-	Polestar.DB().devFreeHero = d
+	HopHopQuest.DB().devFreeHero = d
 	for _, key in ipairs(T.SKIN_ORDER) do
-		Polestar.Set("ui.skin", key)
+		HopHopQuest.Set("ui.skin", key)
 		stub.advance(0.1)
 		local accent = rgb(T.Color("accent"))
 		out[d .. ":" .. key] = {
@@ -378,7 +378,7 @@ fn the_free_mode_hero_follows_every_skin_live_in_each_composition_through_the_sk
 		pack.stub_lua,
 		free_maps()
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], login: true, script: format!("local w = stub.world\n{HERO}"), ..Default::default() })
+	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: true, script: format!("local w = stub.world\n{HERO}"), ..Default::default() })
 		.remove(0);
 	let all = out.as_object().unwrap();
 	assert_eq!(all.len(), 18, "three compositions in six skins");
@@ -395,7 +395,7 @@ fn the_free_mode_hero_follows_every_skin_live_in_each_composition_through_the_sk
 // titles and lines, the cases' glyphs), through every skin, live: Turn off is the skin's button, and the rest paints
 // from the skin's tokens (the emblem and the state glyph in the accent, the text in text, the lines in textDim).
 const ON_ABOUT: &str = r#"
-local T, F, UI = Polestar.Theme, Polestar.Free, Polestar.UI
+local T, F, UI = HopHopQuest.Theme, HopHopQuest.Free, HopHopQuest.UI
 w.accept(7001, { { text = "Ridge Gnoll slain: 0/5", required = 5 } }, "Gnoll Trouble")
 w.accept(7002, { { text = "Boar Tusk: 0/4", required = 4, type = "item" } }, "Boar Hunt")
 stub.advance(1)
@@ -408,7 +408,7 @@ local function same(a, b)
 end
 local out = {}
 for _, key in ipairs(T.SKIN_ORDER) do
-	Polestar.Set("ui.skin", key)
+	HopHopQuest.Set("ui.skin", key)
 	stub.advance(0.1)
 	UI.ShowFreeMode("main")
 	stub.advance(0.1)
@@ -445,7 +445,7 @@ fn the_free_mode_main_page_on_and_its_about_page_follow_every_skin_live_through_
 		free_maps()
 	);
 	let out =
-		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], login: true, script: format!("local w = stub.world\n{ON_ABOUT}"), ..Default::default() })
+		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], login: true, script: format!("local w = stub.world\n{ON_ABOUT}"), ..Default::default() })
 			.remove(0);
 	let skins = out.as_object().unwrap();
 	assert_eq!(skins.len(), 6);
@@ -467,25 +467,25 @@ w.level = 20
 w.moveTo(1413, 52, 30)
 local PAGE = { key = "wailing-caverns", name = "Wailing Caverns", map = 43, minLevel = 17, maxLevel = 24, floor = 17, players = 5,
 	zoneName = "The Barrens", entrance = { map = 1413, x = 46, y = 36 } }
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load = function() return true end
 D.Get = function(key) return key == PAGE.key and PAGE or nil end
 D.BestAt = function() return 20 end
 D.Entrance = function() return 1413, 46, 36 end
 D.Attunements = function() return {} end
 D.PickupPlan = function() return { dungeon = PAGE, take = {}, carried = { { id = 914 } }, later = 0 } end
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide({ id = "test/wc", pack = "test", title = "Wailing Caverns", kind = "dungeon", dungeon = "wailing-caverns",
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide({ id = "test/wc", pack = "test", title = "Wailing Caverns", kind = "dungeon", dungeon = "wailing-caverns",
 	minLevel = 17, maxLevel = 24, steps = { { title = "Wailing Caverns", goals = { { t = "goto", text = "Wailing Caverns", map = 1413, x = 46, y = 36, entrance = true } } } } })
-Polestar.Set("ui.shown", true)
-Polestar.Engine.SetGuide("test/wc")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Engine.SetGuide("test/wc")
 stub.advance(1)
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 GF.Render()
 local out = { regions = {}, skins = {} }
 for _, id in ipairs({ "brief", "ready", "pickups", "entrance" }) do out.regions[id] = GF.RegionShown(id) end
-for _, key in ipairs(Polestar.Theme.SKIN_ORDER) do
-	Polestar.Set("ui.skin", key)
+for _, key in ipairs(HopHopQuest.Theme.SKIN_ORDER) do
+	HopHopQuest.Set("ui.skin", key)
 	GF.Render()
 	out.skins[key] = {}
 	for _, id in ipairs({ "brief", "ready", "pickups", "entrance" }) do out.skins[key][id] = GF.RegionShown(id) end
@@ -495,7 +495,7 @@ emit(out)
 
 #[test]
 fn a_dungeon_guides_regions_follow_the_skin() {
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::name("Polestar")], login: true, script: DUNGEON_GUIDE.into(), ..Default::default() }).remove(0);
+	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::name("HopHopQuest")], login: true, script: DUNGEON_GUIDE.into(), ..Default::default() }).remove(0);
 	assert_eq!(out["regions"], json!({ "brief": true, "ready": false, "pickups": false, "entrance": false }), "no ready line at 20 over the floor of 17, no pick-ups or entrance region");
 	for (key, s) in out["skins"].as_object().unwrap() {
 		assert_eq!(s, &out["regions"], "{key}: the same regions in every skin");
@@ -505,13 +505,13 @@ fn a_dungeon_guides_regions_follow_the_skin() {
 // Atlas puts a guide's extra cards (While you're here, a class card) above the window. A dungeon guide's regions are
 // rows in the window: no card of theirs, empty or not, stands above it (an empty "Quests for the run" card did, once).
 const ATLAS_TAIL: &str = r#"
-Polestar.Set("ui.skin", "atlas")
-Polestar.Theme.SetLayout("atlas")
+HopHopQuest.Set("ui.skin", "atlas")
+HopHopQuest.Theme.SetLayout("atlas")
 local function cards()
 	stub.advance(0.5)
 	GF.Render() GF.Layout()
 	stub.advance(0.5)
-	local c = _G.PolestarGuideFrameCards
+	local c = _G.HopHopQuestGuideFrameCards
 	local n = 0
 	for _, ch in ipairs({ c and c:GetChildren() }) do if ch:IsShown() then n = n + 1 end end
 	local way = false
@@ -519,14 +519,14 @@ local function cards()
 	return { stack = c ~= nil and c:IsShown() or false, shown = n, brief = GF.RegionShown("brief"), entrance = GF.RegionShown("entrance") or GF.RegionFrame("entrance") ~= nil, way = way, pickups = GF.RegionShown("pickups"), skipped = GF.RegionShown("skipped") }
 end
 local standard = cards()
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("ui.compact", true)
 emit({ standard = standard, compact = cards() })
 "#;
 
 #[test]
 fn atlas_shows_no_card_above_a_dungeon_guides_window() {
 	let script = DUNGEON_GUIDE.replace("emit(out)", ATLAS_TAIL);
-	let addons = vec![Addon::name("Polestar"), Addon::name("Polestar_Skins")];
+	let addons = vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Skins")];
 	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons, login: true, script, ..Default::default() }).remove(0);
 	for mode in ["standard", "compact"] {
 		let m = &out[mode];
@@ -545,9 +545,9 @@ fn atlas_shows_no_card_above_a_dungeon_guides_window() {
 fn atlas_keeps_the_skipped_line_in_the_window() {
 	let script = DUNGEON_GUIDE
 		.replace("later = 0 } end", "later = 0, skipped = { { quest = { id = 914, title = \"Leaders of the Fang\" }, by = 914 } } } end")
-		.replace("Polestar.Set(\"ui.shown\", true)", "Polestar.CharState().skippedQuests = { [914] = true }\nPolestar.Set(\"ui.shown\", true)")
+		.replace("HopHopQuest.Set(\"ui.shown\", true)", "HopHopQuest.CharState().skippedQuests = { [914] = true }\nHopHopQuest.Set(\"ui.shown\", true)")
 		.replace("emit(out)", ATLAS_TAIL);
-	let addons = vec![Addon::name("Polestar"), Addon::name("Polestar_Skins")];
+	let addons = vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Skins")];
 	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons, login: true, script, ..Default::default() }).remove(0);
 	for mode in ["standard", "compact"] {
 		let m = &out[mode];

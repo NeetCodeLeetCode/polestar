@@ -4,7 +4,7 @@
 --     continent (Nav.TomTomArrowGuides). While TomTom's arrow guides and a
 --     route is followed, the waypoint is the current leg's stop (a flight
 --     master, a dock, a portal: Travel.Stop), moved on as the legs change, so
---     TomTom's arrow leads the way Polestar's would: to Booty Bay's flight
+--     TomTom's arrow leads the way HopHopQuest's would: to Booty Bay's flight
 --     master for a flight to Grom'gol, not up the coast (#1834).
 --   Blizzard's user waypoint (nav.blizzardWaypoint, off by default):
 --     C_Map.SetUserWaypoint plus C_SuperTrack, cleared only while it is still
@@ -16,12 +16,12 @@
 --     at one spot, whose quest is in the log tracks the quest itself, so
 --     Waypoint UI shows its own quest marker (an objective over an area, a kill
 --     or collect among spawns, is not: the game points nowhere while you are in
---     it, where Polestar's target is a spot); any other target is a pin named
---     after the target, set through Waypoint UI (flag "Polestar"), which sets
+--     it, where HopHopQuest's target is a spot); any other target is a pin named
+--     after the target, set through Waypoint UI (flag "HopHopQuest"), which sets
 --     the game's pin and tracking itself. While a route is followed, the pin
 --     is the current leg's stop instead (a flight master, a dock, a portal,
 --     a crossing: Travel.Stop), moved on as the legs change, so Waypoint UI's
---     beacon leads the way the arrow does (#1741). Only what Polestar set is
+--     beacon leads the way the arrow does (#1741). Only what HopHopQuest set is
 --     cleared: a pin flagged as ours, the quest we tracked while still tracked.
 -- Both take live-frame map percent, so Era-frame targets are converted first.
 -- Neither mirrors while the target is handed to Shortest Path Forever
@@ -43,7 +43,7 @@ local wuiSet = false   -- a Waypoint UI pin of ours
 local wuiLast         -- the pin last set: label, map, x, y (an unchanged target is not sent again)
 local questSet         -- the quest we super-tracked
 
-local FLAG = "Polestar"
+local FLAG = "HopHopQuest"
 
 -- Waypoint UI's public navigation API, when the addon is loaded.
 local function waypointUI()
@@ -64,10 +64,10 @@ end
 -- another addon's stand-in for it. Nav/Journey.lua's answers other addons'
 -- calls by setting our target, so mirroring into it would loop. Shortest Path
 -- Forever's would loop too: our waypoint starts a journey of its own,
--- Polestar steps aside for it, the mirror goes, the journey ends and Polestar
+-- HopHopQuest steps aside for it, the mirror goes, the journey ends and HopHopQuest
 -- takes it back, every frame (#306). A waypoint addon's makes our waypoint its
 -- own arrow's when it has none, whatever `crazy` says: a second arrow on
--- Polestar's target, and its pins over Polestar's.
+-- HopHopQuest's target, and its pins over HopHopQuest's.
 local function tomtom()
 	local T = TomTom
 	if T == Nav.tomtomShim then
@@ -118,10 +118,10 @@ local function syncTomTom(T, target, wantsArrow, guide, stop, map, x, y)
 	local added
 	added, tomtomUid = ns.AddonLog.Call("TomTom", "waypoint", T.AddWaypoint, T, map, x / 100, y / 100, {
 		title = label,
-		from = "Polestar",
+		from = "HopHopQuest",
 		persistent = false,
 		silent = true,
-		-- TomTom draws its own pins only where Polestar's are switched off.
+		-- TomTom draws its own pins only where HopHopQuest's are switched off.
 		minimap = not ns.Get("nav.minimapPins"),
 		world = not ns.Get("nav.worldPins"),
 		crazy = guide,
@@ -129,7 +129,7 @@ local function syncTomTom(T, target, wantsArrow, guide, stop, map, x, y)
 		arrivaldistance = r,
 	})
 	-- AddWaypoint can return someone else's existing waypoint with the same key.
-	if type(tomtomUid) == "table" and tomtomUid.from and tomtomUid.from ~= "Polestar" then
+	if type(tomtomUid) == "table" and tomtomUid.from and tomtomUid.from ~= "HopHopQuest" then
 		ns.AddonLog.Note("TomTom", "waypoint", ("AddWaypoint gave back a waypoint from %s with the same key: ours is not set"):format(tostring(tomtomUid.from)), true)
 		tomtomUid = nil
 	elseif tomtomUid then
@@ -146,7 +146,7 @@ local function makePoint(map, x, y)
 	if CreateVector2D then return { uiMapID = map, position = CreateVector2D(x, y) } end
 end
 
--- Clears what Polestar set through Waypoint UI or as a tracked quest, never the player's own.
+-- Clears what HopHopQuest set through Waypoint UI or as a tracked quest, never the player's own.
 local function clearWaypointUI(W)
 	wuiLast = nil
 	if wuiSet then
@@ -328,7 +328,7 @@ local function syncBlizzard(target, W, on, stop, map, x, y, q, refresh)
 		-- it. Stepping aside for Shortest Path Forever (Nav.HandedOff) it stays:
 		-- its guide keeps the pin it found, to put back when its journey ends,
 		-- and reads that pin cleared under it as the player taking over: it
-		-- stopped guiding the moment Polestar handed it the target.
+		-- stopped guiding the moment HopHopQuest handed it the target.
 		if not Nav.HandedOff() and ourPin() and C_Map and C_Map.ClearUserWaypoint then C_Map.ClearUserWaypoint() end
 	end
 end
@@ -396,7 +396,7 @@ function Bridges:OnSettings()
 end
 
 Nav.RegisterModule(Bridges)
-ns.On("POLESTAR_HIDDEN", function() Bridges:OnTarget(Nav.GetTarget()) end)
+ns.On("HOPHOPQUEST_HIDDEN", function() Bridges:OnTarget(Nav.GetTarget()) end)
 
 -- A new plan or the next leg: Waypoint UI's pin moves to the new stop (#1741),
 -- and so does TomTom's waypoint while TomTom's arrow guides (#1834). The

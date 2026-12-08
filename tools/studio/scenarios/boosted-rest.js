@@ -9,8 +9,8 @@
 const REST = 1229451; // Boosted Rest
 const BAG = 211527; // Cozy Sleeping Bag
 
-const PARTY = `local P, p = Polestar.Party, stub.party
-Polestar.version = "0.3.7"
+const PARTY = `local P, p = HopHopQuest.Party, stub.party
+HopHopQuest.version = "0.3.7"
 p.join("Ana"); p.join("Dee")
 p.set("Ana", { level = 17, class = "HUNTER", classID = 3, race = "Tauren", raceID = 6 })
 p.set("Dee", { level = 18, class = "SHAMAN", classID = 7, race = "Troll", raceID = 8 })
@@ -34,17 +34,17 @@ module.exports = {
 	bags: [[BAG, 1]],
 	settings: { 'behavior.offerClassQuests': false, 'party.panel': true },
 	window: [1440, 690],
-	capture: ['PolestarGuideFrame', 'PolestarPartyPanel'],
+	capture: ['HopHopQuestGuideFrame', 'HopHopQuestPartyPanel'],
 	shots: {
 		resting: {
 			title: 'Boosted Rest (42m) and the sleeping bag (12m) on their own line under the XP line, a "Behind by" note on the line above',
-			capture: ['PolestarGuideFrame'],
+			capture: ['HopHopQuestGuideFrame'],
 			lua: `studio.aura(${REST}, 42 * 60)
 studio.cooldown(${BAG}, 12 * 60, 3600)`,
 		},
 		'resting-on-pace': {
 			title: 'The same at level 20, on the guide\'s pace ("On pace for level 21.5")',
-			capture: ['PolestarGuideFrame'],
+			capture: ['HopHopQuestGuideFrame'],
 			lua: `studio.ding(20)
 studio.clearHeadsUps()
 studio.aura(${REST}, 42 * 60)
@@ -52,17 +52,17 @@ studio.cooldown(${BAG}, 12 * 60, 3600)`,
 		},
 		'resting-wide': {
 			title: 'The same on a window widened to 820',
-			capture: ['PolestarGuideFrame'],
+			capture: ['HopHopQuestGuideFrame'],
 			lua: `studio.ding(20)
 studio.clearHeadsUps()
-Polestar.Set("ui.width", 820)
-Polestar.Set("ui.pos", { 1060, 690 })
+HopHopQuest.Set("ui.width", 820)
+HopHopQuest.Set("ui.pos", { 1060, 690 })
 studio.aura(${REST}, 42 * 60)
 studio.cooldown(${BAG}, 12 * 60, 3600)`,
 		},
 		'bag-ready': {
 			title: 'At level 20, Boosted Rest over and the sleeping bag ready: "Boosted Rest: off · Sleeping bag ready"',
-			capture: ['PolestarGuideFrame'],
+			capture: ['HopHopQuestGuideFrame'],
 			lua: `studio.ding(20)
 studio.clearHeadsUps()
 studio.aura(${REST}, nil)
@@ -70,7 +70,7 @@ stub.advance(1)`,
 		},
 		party: {
 			title: 'The party panel: Ana\'s Boosted Rest ("Boosted Rest 25m"), Dee without',
-			capture: ['PolestarPartyPanel'],
+			capture: ['HopHopQuestPartyPanel'],
 			lua: PARTY,
 		},
 	},

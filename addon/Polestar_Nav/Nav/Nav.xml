@@ -1,5 +1,5 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<!-- Written by forge nav pack: Polestar's walking maps (PACK.json), then the chokepoints. -->
+	<!-- Written by forge nav pack: HopHopQuest's walking maps (PACK.json), then the chokepoints. -->
 	<Script file="Nav0.lua"/>
 	<Script file="Nav1.lua"/>
 	<Script file="Nav2991.lua"/>

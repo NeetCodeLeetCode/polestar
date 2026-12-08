@@ -1,5 +1,5 @@
--- Beacon: a high-contrast skin for Polestar through its Skin API
--- (docs/skins in the Polestar repository). For players who read the
+-- Beacon: a high-contrast skin for HopHopQuest through its Skin API
+-- (docs/skins in the HopHopQuest repository). For players who read the
 -- guide at a distance, on a bright screen, or with low vision: solid black
 -- grounds, a pure white ladder in Open Sans one size up, a yellow accent
 -- (14:1 on black), hairlines and edges at half strength instead of a tenth,
@@ -8,19 +8,19 @@
 -- Its layout preset thickens the window border, grows the arrow, pins,
 -- route line and tick boxes, and turns the drop shadow off.
 --
--- What this example shows, beyond Moonlit (addon/Polestar_Skin_Example):
+-- What this example shows, beyond Moonlit (addon/HopHopQuest_Skin_Example):
 --   * a scheme AND a skin from one addon: Beacon's grounds and ladder are
---     a scheme too, so a player can wear them with Polestar's own skin;
+--     a scheme too, so a player can wear them with HopHopQuest's own skin;
 --   * a skin that adjusts WASHES (border, divider, hover, selected...) and
 --     fontSizes for the whole ladder, with painters only where the house's
 --     own are too fine (a 2-unit focus ring on fields);
 --   * a layout preset that reaches the arrow, the map pins and the route
 --     line as well as the windows.
--- Nothing here touches Polestar's own files.
+-- Nothing here touches HopHopQuest's own files.
 
-local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/Beacon/ (#3507)
+local ADDON = "HopHopQuest" -- one of HopHopQuest's own skins: HopHopQuest_Skins/Skins/Beacon/ (#3507)
 
-local Theme = Polestar and Polestar.Theme
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
 
 -- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
@@ -52,7 +52,7 @@ local WASHES = { border = 0.5, divider = 0.4, hover = 0.2, selected = 0.16, prog
 	thumb = 0.7, swatch = 0.6, chip = 0.2, watermark = 0.06, mover = 0.2 }
 
 check("scheme beacon", Theme.RegisterScheme("beacon", {
-	api = 2, name = "Beacon", addon = ADDON, author = "Polestar",
+	api = 2, name = "Beacon", addon = ADDON, author = "HopHopQuest",
 	desc = "High contrast: black grounds, white text, strong edges.",
 	tokens = GROUNDS, accent = ACCENT, washes = WASHES,
 }))
@@ -91,7 +91,7 @@ local PAINT = {
 }
 
 ---------------------------------------------------------------------------
--- The layout, offered on the Theme page where this Polestar has presets
+-- The layout, offered on the Theme page where this HopHopQuest has presets
 -- (capability "preset"): bigger and bolder wherever a size is a setting.
 ---------------------------------------------------------------------------
 
@@ -110,9 +110,9 @@ check("skin beacon", Theme.RegisterSkin("beacon", {
 	api = 2,
 	name = "Beacon",
 	addon = ADDON,
-	author = "Polestar",
+	author = "HopHopQuest",
 	desc = "High contrast: black grounds, white Open Sans a size up, a yellow accent, strong edges, bigger pins and arrow.",
-	base = "polestar",
+	base = "hophopquest",
 	scheme = "beacon",
 	tokens = TOKENS,
 	font = "opensans",
@@ -121,7 +121,7 @@ check("skin beacon", Theme.RegisterSkin("beacon", {
 	-- Shadows soften edges: none.
 	textShadow = false,
 	arrow = "flat",
-	mapIcons = "polestar",
+	mapIcons = "hophopquest",
 	paint = PAINT,
 	preset = PRESET,
 }))

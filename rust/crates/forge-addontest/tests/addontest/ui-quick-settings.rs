@@ -1,4 +1,4 @@
-//! Quick settings (addon/Polestar/UI/QuickSettings.lua): the guide window menu's entry before Options opens a small popover
+//! Quick settings (addon/HopHopQuest/UI/QuickSettings.lua): the guide window menu's entry before Options opens a small popover
 //! by the menu button with the settings changed mid-play (lock, opacity, arrow, auto-accept, auto turn-in, route
 //! lines), each writing its setting; "All settings…" opens the settings window; Escape's list, a click outside and
 //! the gamepad's B close it. Core only: against the real Core + Theme + UI manifests and the fake Engine
@@ -12,22 +12,22 @@ const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!(
 			r#"uistub.install()
 stub.login()
-local GF, UI, W = Polestar.UI.GuideFrame, Polestar.UI, Polestar.Widgets
+local GF, UI, W = HopHopQuest.UI.GuideFrame, HopHopQuest.UI, HopHopQuest.Widgets
 local QS = UI.QuickSettings
 -- Maps/RouteLines.lua registers nav.routeLines in the game; these manifests leave Maps out.
-Polestar.RegisterDefaults("nav", {{ routeLines = true }})
+HopHopQuest.RegisterDefaults("nav", {{ routeLines = true }})
 local function menuItems()
 	local out = {{}}
-	for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() then out[#out + 1] = r.Text:GetText() end end
+	for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() and r.Text:GetText() then out[#out + 1] = r.Text:GetText() end end
 	return out
 end
 local function menuPick(text)
 	GF.menuButton:Click()
-	for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == text then r:Click() return r end end
+	for _, r in ipairs(HopHopQuestMenu.rows) do if r:IsShown() and r.Text:GetText() == text then r:Click() return r end end
 end
 {script}"#
 		),
@@ -40,18 +40,18 @@ end
 fn the_menu_s_entry_before_options_opens_the_popover_by_the_button_with_the_mid_play_settings() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
-		local built = PolestarQuickSettings ~= nil
+		local built = HopHopQuestQuickSettings ~= nil
 		GF.menuButton:Click()
 		local items, first = menuItems(), nil
 		for i, t in ipairs(items) do if t == "Settings" then first = items[i - 1] end end
 		W.HideMenu()
 		menuPick("Quick settings")
-		local P = PolestarQuickSettings
+		local P = HopHopQuestQuickSettings
 		local _, rel, relPoint = P:GetPoint(1)
 		local keys = {}
 		for _, c in ipairs(QS.ROWS) do if QS.Rows()[c.key] then keys[#keys + 1] = c.key end end
 		local rows = QS.Rows()
-		emit({ built = built, first = first, shown = P:IsShown(), menu = PolestarMenu:IsShown(), anchored = rel == GF.menuButton,
+		emit({ built = built, first = first, shown = P:IsShown(), menu = HopHopQuestMenu:IsShown(), anchored = rel == GF.menuButton,
 			relPoint = relPoint, width = P:GetWidth(), keys = keys, rowH = rows["ui.locked"]:GetHeight(),
 			labels = { rows["ui.locked"].Label:GetText(), rows["ui.opacity"].Label:GetText(), rows["behavior.autoTurnin"].Label:GetText() },
 			all = P.All.Label and P.All.Label:GetText() or P.All:GetText() })"#);
@@ -78,9 +78,9 @@ fn its_rows_write_their_settings_and_the_window_follows() {
 		rows["behavior.autoAccept"]:Click()
 		rows["nav.routeLines"]:Click()
 		stub.RunScript(rows["ui.opacity"].Slider, "OnValueChanged", 0.6, true)
-		emit({ locked = Polestar.Get("ui.locked"), grip = GF.grip:IsShown(), accept = Polestar.Get("behavior.autoAccept"),
-			lines = Polestar.Get("nav.routeLines"), opacity = Polestar.Get("ui.opacity"), alpha = PolestarGuideFrame:GetAlpha(),
-			turnin = Polestar.Get("behavior.autoTurnin"), arrow = Polestar.Get("nav.arrow") })"#);
+		emit({ locked = HopHopQuest.Get("ui.locked"), grip = GF.grip:IsShown(), accept = HopHopQuest.Get("behavior.autoAccept"),
+			lines = HopHopQuest.Get("nav.routeLines"), opacity = HopHopQuest.Get("ui.opacity"), alpha = HopHopQuestGuideFrame:GetAlpha(),
+			turnin = HopHopQuest.Get("behavior.autoTurnin"), arrow = HopHopQuest.Get("nav.arrow") })"#);
 	assert_eq!(out["locked"], true);
 	assert_eq!(out["grip"], false, "the lock takes the resize grip away at once");
 	assert_eq!(out["accept"], false);
@@ -96,13 +96,13 @@ fn all_settings_opens_the_settings_window_and_escape_or_a_click_outside_closes_i
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
 		local asked = {}
-		Polestar.On("SHOW_OPTIONS", function(key) asked[#asked + 1] = key or "" end)
+		HopHopQuest.On("SHOW_OPTIONS", function(key) asked[#asked + 1] = key or "" end)
 		local P = QS.Show(GF.menuButton)
 		P.All:Click()
 		local afterAll = P:IsShown()
 		QS.Show(GF.menuButton)
 		local escape = false
-		for _, name in ipairs(UISpecialFrames or {}) do if name == "PolestarQuickSettings" then escape = true end end
+		for _, name in ipairs(UISpecialFrames or {}) do if name == "HopHopQuestQuickSettings" then escape = true end end
 		P.Catcher:Click()
 		local afterOutside = P:IsShown()
 		QS.Toggle(GF.menuButton)

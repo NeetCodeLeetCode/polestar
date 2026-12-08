@@ -2,7 +2,7 @@
 -- the red border and its tooltip read: every quest tied to the item is handed in), each with its own Delete
 -- button. Deleting takes two presses of that button within QuestDB.LEFTOVER_ARM seconds (the first arms the row
 -- and its button says so, the second deletes); nothing is ever deleted without both. Opened by the guide window's
--- menu ("Clean up quest items (N)") and /polestar questitems; off with the fork.questItemCleanup switch.
+-- menu ("Clean up quest items (N)") and /hophopquest questitems; off with the fork.questItemCleanup switch.
 -- UI.ShowQuestItemRoom(), UI.QuestItemCount() -> number of leftovers (0 with the switch off).
 -- Built on first use; colours are Theme tokens only, rows as the quest log cleanup's (UI/QuestRoom.lua).
 
@@ -42,7 +42,7 @@ local function press(self)
 end
 
 local function build()
-	F = CreateFrame("Frame", "PolestarQuestItemRoom", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestQuestItemRoom", ns.UIParent)
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -82,7 +82,7 @@ local function build()
 	F.List.Child:SetWidth(WIDTH - PAD * 2)
 	F.rows = {}
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.FAST, "out") end)
-	ns.CloseOnEscape("PolestarQuestItemRoom")
+	ns.CloseOnEscape("HopHopQuestQuestItemRoom")
 	if ns.Gamepad and ns.Gamepad.Register then ns.Gamepad.Register(F, {}) end
 end
 

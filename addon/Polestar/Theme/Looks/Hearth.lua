@@ -1,5 +1,5 @@
 -- Theme/Looks/Hearth.lua: Hearth's painters (docs/ARCHITECTURE.md,
--- "Skins"), an inn by the fire in Polestar's own art: every window a walnut
+-- "Skins"), an inn by the fire in HopHopQuest's own art: every window a walnut
 -- board lit from above by an ember light, copper hairlines, planks for the
 -- controls. Hearth's palette, sizes and fonts stay in the core (Theme.lua:
 -- the picker draws its card from them); its painters are here, with the
@@ -10,7 +10,7 @@
 -- texture and leave the house fill (psSkin.bg) flat for the skins that use
 -- it so.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Theme = ns and ns.Theme
 local I = ns and ns.ThemeInternal
 if not (Theme and I and Theme.SKIN_PAINT) or Theme.SKIN_PAINT.hearth then return end

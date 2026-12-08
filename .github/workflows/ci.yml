@@ -35,7 +35,7 @@ jobs:
     env:
       # Timing budgets only warn on GitHub's shared runners; the release gate
       # enforces them on a quiet machine (docs/RELEASING.md, step 3).
-      POLESTAR_TIMING_BUDGETS: warn
+      HOPHOPQUEST_TIMING_BUDGETS: warn
     steps:
       # Two commits: a pull request's merge commit and the base it merges into,
       # whose difference is what the pull request changes. A merge group's base
@@ -231,8 +231,8 @@ jobs:
       # The UI renders are generated from the addon's Lua and frozen fixtures
       # (no reference data, no shipped guides). CI renders them to verify the
       # renderer works. Committed SVGs are kept fresh by the maintainer after
-      # merging UI PRs (polestar regen). A UI change never requires a guide
+      # merging UI PRs (hophopquest regen). A UI change never requires a guide
       # recompile; a guide change never affects these renders.
       - name: Previews build clean
         if: steps.lane.outputs.lane == 'full' || contains(steps.lane.outputs.areas, 'lua')
-        run: node tools/polestar.js preview
+        run: node tools/hophopquest.js preview

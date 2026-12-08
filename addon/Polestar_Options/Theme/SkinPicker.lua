@@ -2,10 +2,10 @@
 -- settings window: the picture cards of the skins and schemes (the Theme
 -- page's picker, UI/Looks/Theme.lua) and a skin's preset, applied and undone
 -- on the player's word. Registration, the palettes and the hooks stay in
--- Polestar itself (Theme/SkinApi.lua, Theme/Theme.lua), whose internals this
--- reads through Polestar.ThemeInternal.
+-- HopHopQuest itself (Theme/SkinApi.lua, Theme/Theme.lua), whose internals this
+-- reads through HopHopQuest.ThemeInternal.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Theme = ns.Theme
 local I = ns.ThemeInternal
 if not (Theme and I) then return end
@@ -334,7 +334,7 @@ local function paintButton(b, h)
 	if b.psBorder then for i = 1, 4 do b.psBorder[i]:SetVertexColor(r, g, bb, 1) end end
 	b.Label:SetTextColor(Theme.Color("onAccent"))
 	local hi = b.psTopHi
-	if Theme.SkinKey() == "polestar" then
+	if Theme.SkinKey() == "hophopquest" then
 		if not hi then
 			hi = tex(b, "ARTWORK", 7)
 			hi:SetPoint("TOPLEFT", b, "TOPLEFT", 1, -1)
@@ -388,8 +388,8 @@ local function paintMini(p, w, h, alone, fit)
 		local er, eg, eb = Theme.Color("frameEdge")
 		for _, t in ipairs(p.hintEdge) do t:SetVertexColor(er, eg, eb, 1) end
 	end
-	-- The band: Polestar's own look's, its media the skin's.
-	local band = look == "polestar" and Theme.ShowsBand()
+	-- The band: HopHopQuest's own look's, its media the skin's.
+	local band = look == "hophopquest" and Theme.ShowsBand()
 	p.sky:SetTexture(Theme.SkinMedia("band") or Theme.Media("band"))
 	p.stars:SetTexture(Theme.SkinMedia("bandStars") or Theme.Media("band-stars"))
 	p.sky:SetHeight(tabH)
@@ -567,7 +567,7 @@ local function paletteOf(id, scheme)
 end
 
 local function paintCard(art, id, scheme, alone)
-	-- The palette: a scheme's card wears it on Polestar's own look.
+	-- The palette: a scheme's card wears it on HopHopQuest's own look.
 	drawing.pal = (not alone and ns.Get == realGet) and paletteOf(id, scheme) or resolve(id, scheme)
 	local p = art.psSkinCard or build(art)
 	local W = ns.Widgets
@@ -577,7 +577,7 @@ local function paintCard(art, id, scheme, alone)
 	paintMini(p, w, h, alone, art.psCardFit)
 end
 
--- Draw skin `id` (its `variant`; Polestar's own look in `scheme`) on `art`:
+-- Draw skin `id` (its `variant`; HopHopQuest's own look in `scheme`) on `art`:
 -- a card, drawn again after every live repaint, or (`alone`) the miniature
 -- alone, filling `art`, drawn once (its caller draws it again).
 local function draw(art, id, variant, scheme, alone)
@@ -639,11 +639,11 @@ function Theme.DrawSkinCard(card, id, variant, fit)
 	draw(card, id, variant, nil)
 end
 
--- A scheme's card: Polestar's own look in that scheme, the player's own
+-- A scheme's card: HopHopQuest's own look in that scheme, the player's own
 -- colours over it.
 function Theme.DrawSchemeCard(card, id)
 	if not (SCHEMES[id] or id == "ellesmere") then return end
-	draw(card, "polestar", nil, id)
+	draw(card, "hophopquest", nil, id)
 end
 
 -- The settings' own pictures of a look (the Profiles page's cards, drawn

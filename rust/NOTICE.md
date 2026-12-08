@@ -1,8 +1,8 @@
 # Notices
 
-Polestar Forge is part of Polestar and is GPL-3.0 (see `LICENSE`). This file credits the work it
+Polestar Forge is part of HopHopQuest and is GPL-3.0 (see `LICENSE`). This file credits the work it
 builds on. It ships in every Forge release archive, together with `THIRD_PARTY.md` (every
-third-party input of Polestar as a whole) and the licence list of the Rust crates Forge is built
+third-party input of HopHopQuest as a whole) and the licence list of the Rust crates Forge is built
 from. The data pack's `manifest.json` names the source, licence and credit of each file in it.
 
 ## Shortest Path Forever

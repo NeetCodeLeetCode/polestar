@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ADDON = path.join(__dirname, '..', 'addon');
-const ENGINE = path.join(ADDON, 'Polestar', 'Core', 'Engine.lua');
+const ENGINE = path.join(ADDON, 'HopHopQuest', 'Core', 'Engine.lua');
 
 function luaFiles(dir, out = []) {
 	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -24,19 +24,19 @@ function luaFiles(dir, out = []) {
 // the goal's own copy of its spots, the map draws an alternative dimmer. Other `.alt` fields (a dungeon tally, a
 // tooltip count, a button spec) are no spot's.
 const OTHER = new Set([
-	'Polestar/Core/Guides.lua',
-	'Polestar/Core/CampOrder.lua',
-	'Polestar/Nav/Layers.lua',
-	'Polestar/Dungeons/XP.lua',
-	'Polestar/UI/LevelTip.lua',
-	'Polestar/Theme/Widgets.lua',
+	'HopHopQuest/Core/Guides.lua',
+	'HopHopQuest/Core/CampOrder.lua',
+	'HopHopQuest/Nav/Layers.lua',
+	'HopHopQuest/Dungeons/XP.lua',
+	'HopHopQuest/UI/LevelTip.lua',
+	'HopHopQuest/Theme/Widgets.lua',
 ]);
 
 test('only Spots.takes reads whether a spot is an alternative', () => {
 	const reads = [];
 	for (const file of luaFiles(ADDON)) {
 		const rel = path.relative(ADDON, file).split(path.sep).join('/');
-		if (rel.startsWith('Polestar_Guides') || OTHER.has(rel)) continue;
+		if (rel.startsWith('HopHopQuest_Guides') || OTHER.has(rel)) continue;
 		fs.readFileSync(file, 'utf8').split('\n').forEach((text, i) => {
 			if (!/\.alt\b/.test(text) || /^\s*--/.test(text)) return;
 			if (/^\tif s\.alt and not ground then return false end$/.test(text)) return; // the rule itself
@@ -67,7 +67,7 @@ test('every planner that picks or measures a camp asks Spots.takes, with the que
 		assert.ok(c.length > 0, `${name} asks Spots.takes`);
 		for (const x of c) assert.match(x, /, true\)$/, `${name} measures the work's ground, alternatives too: ${x}`);
 	}
-	const free = fs.readFileSync(path.join(ADDON, 'Polestar_FreeMode', 'Free.lua'), 'utf8');
+	const free = fs.readFileSync(path.join(ADDON, 'HopHopQuest_FreeMode', 'Free.lua'), 'utf8');
 	assert.match(free, /SpotTakes\(g, s\)/, "Free mode's places ask the rule");
 });
 

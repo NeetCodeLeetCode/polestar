@@ -1,13 +1,13 @@
 'use strict';
-// `node tools/polestar.js nav`: terrain navigation from the Forever client's
+// `node tools/hophopquest.js nav`: terrain navigation from the Forever client's
 // own geometry (docs/ARCHITECTURE.md, "Navigation grid").
 // `nav build` builds the grid under data/local/nav (tools/lib/nav/grid);
 // `nav path` routes between two map points on it (tools/lib/nav/path.js);
 // `nav aids` generates the arrow's crossings, open borders and approach
 // chains from it and measures them (tools/lib/nav/aids.js, arrow.js).
-// Polestar's walking maps (addon/Polestar_Nav), their check and the ground
+// HopHopQuest's walking maps (addon/HopHopQuest_Nav), their check and the ground
 // layers are Forge's: forge nav pack, forge nav check, forge nav layers
-// (docs/forge/nav.md); the walking router (Routing/) is Polestar's, started
+// (docs/forge/nav.md); the walking router (Routing/) is HopHopQuest's, started
 // from Shortest Path Forever's.
 // `nav eval` runs that router standalone on a folder's
 // maps over a route corpus and a per-zone goal sweep, and judges two folders
@@ -19,22 +19,22 @@ const { parseArgs } = require('../lib/cli');
 const { ROOT, DATA, SOURCES } = require('../lib/paths');
 
 const DEFAULT_DIR = path.join(ROOT, 'data', 'local', 'nav');
-const NAV_ADDON = path.join(ROOT, 'addon', 'Polestar_Nav');
+const NAV_ADDON = path.join(ROOT, 'addon', 'HopHopQuest_Nav');
 
-const usage = `usage: node tools/polestar.js nav build [--continents 0,1] [--force] [--offline] [--workers N] [--out <dir>] [--product <p>]
-       node tools/polestar.js nav path <map> <x>,<y> <map> <x>,<y> [--class C] [--level N] [--frame era|forever] [--json] [--dir <dir>]
-       node tools/polestar.js nav aids [--out <file>] [--lua <file>] [--report] [--continents 0,1] [--workers N] [--reference <file>] [--dir <dir>]
-       node tools/polestar.js nav eval [--nav <Polestar_Nav dir>] [--baseline <dir or eval .json>] [--routes <file>] [--sweep] [--walls] [--walked <dir>] [--style fastest|balanced|roads] [--out <file.json>]
-       node tools/polestar.js nav walked joins --walked <dir> --out <file.json> [--nav <Polestar_Nav dir>] [--maps 0,1] [--people 5] [--grid <dir>]
-       node tools/polestar.js nav walked cuts --walked <dir> --report <eval.json>[,...] --out <file.json> [--grid <dir>]
-       node tools/polestar.js nav prepare [--dir <grid dir>] [--continents 0,1,2991] [--workers N]
-       node tools/polestar.js nav city extract --recordings <archive> --private <dir> [--maps 1453,...]
-       node tools/polestar.js nav city match --private <dir> [--maps ...] [--grid <dir>]
-       node tools/polestar.js nav city freeze --private <dir> [--maps ...] [--max 200] [--force]
-       node tools/polestar.js nav city trails --private <dir> [--maps ...] [--train] [--out <trails.json>] [--lua addon/Polestar_Nav/Trails/Trails.lua]
-       node tools/polestar.js nav city gate --private <dir> [--nav <Polestar_Nav dir>] [--ground <Polestar_Nav dir>] [--spf <dir>] [--maps ...] [--arms GAME,WALK,E0,E2,G1,SPF,P3,P4,P5] [--policy legacy|a2] [--spawnz <file>] [--remeasure <report.json>] [--baseline <report.json>] [--out <report.json>] [--md <file>] [--grid <dir>]
-       node tools/polestar.js nav city world-sample|world-match|world-gate --private <dir> [--set world|boundary|reported] [--maps world|...] [--per N] [--seed N] [--strata ...] [--npc-floors <file>] (world-gate: as gate)
-       node tools/polestar.js nav city npc-floors --private <dir> [--maps ...] [--people train|all] [--out data/npc-floors.json] [--grid <dir>]
+const usage = `usage: node tools/hophopquest.js nav build [--continents 0,1] [--force] [--offline] [--workers N] [--out <dir>] [--product <p>]
+       node tools/hophopquest.js nav path <map> <x>,<y> <map> <x>,<y> [--class C] [--level N] [--frame era|forever] [--json] [--dir <dir>]
+       node tools/hophopquest.js nav aids [--out <file>] [--lua <file>] [--report] [--continents 0,1] [--workers N] [--reference <file>] [--dir <dir>]
+       node tools/hophopquest.js nav eval [--nav <HopHopQuest_Nav dir>] [--baseline <dir or eval .json>] [--routes <file>] [--sweep] [--walls] [--walked <dir>] [--style fastest|balanced|roads] [--out <file.json>]
+       node tools/hophopquest.js nav walked joins --walked <dir> --out <file.json> [--nav <HopHopQuest_Nav dir>] [--maps 0,1] [--people 5] [--grid <dir>]
+       node tools/hophopquest.js nav walked cuts --walked <dir> --report <eval.json>[,...] --out <file.json> [--grid <dir>]
+       node tools/hophopquest.js nav prepare [--dir <grid dir>] [--continents 0,1,2991] [--workers N]
+       node tools/hophopquest.js nav city extract --recordings <archive> --private <dir> [--maps 1453,...]
+       node tools/hophopquest.js nav city match --private <dir> [--maps ...] [--grid <dir>]
+       node tools/hophopquest.js nav city freeze --private <dir> [--maps ...] [--max 200] [--force]
+       node tools/hophopquest.js nav city trails --private <dir> [--maps ...] [--train] [--out <trails.json>] [--lua addon/HopHopQuest_Nav/Trails/Trails.lua]
+       node tools/hophopquest.js nav city gate --private <dir> [--nav <HopHopQuest_Nav dir>] [--ground <HopHopQuest_Nav dir>] [--spf <dir>] [--maps ...] [--arms GAME,WALK,E0,E2,G1,SPF,P3,P4,P5] [--policy legacy|a2] [--spawnz <file>] [--remeasure <report.json>] [--baseline <report.json>] [--out <report.json>] [--md <file>] [--grid <dir>]
+       node tools/hophopquest.js nav city world-sample|world-match|world-gate --private <dir> [--set world|boundary|reported] [--maps world|...] [--per N] [--seed N] [--strata ...] [--npc-floors <file>] (world-gate: as gate)
+       node tools/hophopquest.js nav city npc-floors --private <dir> [--maps ...] [--people train|all] [--out data/npc-floors.json] [--grid <dir>]
 
 build   the navigation grid of every continent map-frames.json names (or
         --continents): client geometry per ADT tile through the CASC cache
@@ -52,8 +52,8 @@ aids    the arrow's aids from the grid (--dir, default data/local/nav;
         chains in the crossings schema, validated, written to aids.json in
         the grid's folder (--out: another file). --lua writes
         them as a Crossings.lua for a local test (never into
-        addon/Polestar_Travel); to build a test copy of the data addon:
-        node tools/polestar.js travel build --offline --crossings data/local/nav/aids.json --travel-addon <test folder> --json <test folder>/travel.json --lua <test folder>/TravelData.lua
+        addon/HopHopQuest_Travel); to build a test copy of the data addon:
+        node tools/hophopquest.js travel build --offline --crossings data/local/nav/aids.json --travel-addon <test folder> --json <test folder>/travel.json --lua <test folder>/TravelData.lua
         Pockets are tested in --workers threads (default: up to 6).
         --report also plans every consecutive pair of located goals in our
         guides with the addon's planner without and with the aids and writes
@@ -62,7 +62,7 @@ aids    the arrow's aids from the grid (--dir, default data/local/nav;
         data/local/crossings.json; read only).
 eval    the walking router run standalone (LuaJIT, else Lua 5.1; a folder
         without its own Routing takes the repository's) on a folder's maps
-        (--nav, default addon/Polestar_Nav): the route corpus (--routes,
+        (--nav, default addon/HopHopQuest_Nav): the route corpus (--routes,
         default tools/lib/nav/eval/routes.json) with each route's metrics
         (yards, seconds, the share of the drawn line our grid at
         data/local/nav3 cannot walk, off-road share, yards in hostile hubs,
@@ -83,7 +83,7 @@ eval    the walking router run standalone (LuaJIT, else Lua 5.1; a folder
         whether it passes an opening (doorMisses; exitMisses of those on the
         way out; tools/lib/nav/eval/walls.js).
         Slow: a few minutes for the whole corpus.
-        --walked <dir> (or $POLESTAR_WALKED) reads the walked ground
+        --walked <dir> (or $HOPHOPQUEST_WALKED) reads the walked ground
         (\`forge record walked\`, a PRIVATE folder outside the checkout):
         the share of each drawn line within 10 yd of ground 3+ established
         players walked (walkedShare) and the yards of its 60+ yd stretches
@@ -96,7 +96,7 @@ eval    the walking router run standalone (LuaJIT, else Lua 5.1; a folder
         The corpora: routes.json (the default), acceptance.json and
         pathing.json (0.4.5's buildings, wall and entrance reports, slopes).
 prepare what the node router (tools/lib/nav/router.js) routes on beside a grid
-        (--dir, default data/local/nav4 or $POLESTAR_GRID): per continent the
+        (--dir, default data/local/nav4 or $HOPHOPQUEST_GRID): per continent the
         road mask and, for the cost model (edgecost.js), one walk graph per
         faction and the zone mix, into <dir>/walk/; what is there is kept.
         The sim's walks are routed by \`forge walks walks\` once this is done.
@@ -118,8 +118,8 @@ city    the capitals' walks against players' recordings (tools/lib/nav/city).
 
 walked  where players walk against the walking maps (the walked ground of
         \`forge record walked\`, a PRIVATE folder: --walked or
-        $POLESTAR_WALKED). joins: every map cell 3+ established players walk
-        that --nav's maps (default addon/Polestar_Nav) have no floor in, and
+        $HOPHOPQUEST_WALKED). joins: every map cell 3+ established players walk
+        that --nav's maps (default addon/HopHopQuest_Nav) have no floor in, and
         every step between neighbouring such cells they take that the maps
         make no move for (nav eval's harness: walkcheck), grouped by place
         (24 yd); where 5+ (--people) took the step both ways on short
@@ -194,7 +194,7 @@ async function route(argv) {
 	const { openNav } = require('../lib/nav/path');
 	const { profileFor } = require('../lib/nav/move');
 	const nav = openNav({ dir: o.dir ? path.resolve(o.dir) : DEFAULT_DIR });
-	if (!nav.available) throw Object.assign(new Error('no navigation grid: run `node tools/polestar.js nav build`'), { exit: 1 });
+	if (!nav.available) throw Object.assign(new Error('no navigation grid: run `node tools/hophopquest.js nav build`'), { exit: 1 });
 	const profile = profileFor({ cls: o.class || null, level });
 	const t0 = process.hrtime.bigint();
 	const r = nav.route(wa, wb, profile);
@@ -224,7 +224,7 @@ async function route(argv) {
 	return 0;
 }
 
-// The aids as a Crossings.lua (Polestar_Travel's format) for a local test.
+// The aids as a Crossings.lua (HopHopQuest_Travel's format) for a local test.
 function aidsLua(set, frames, build) {
 	const { crossingsLua } = require('../lib/travel/crossings');
 	const { header } = require('../lib/generated');
@@ -232,7 +232,7 @@ function aidsLua(set, frames, build) {
 		header('lua', 'nav aids --lua <file>', `the navigation grid (data/local/nav, client build ${build})`),
 		`-- ${set.crossings.length} crossing(s), ${set.open.length} open-ground pair(s), ${set.chains.length} approach chain(s). Local test only: never committed or packaged.`,
 		'',
-		'local N = Polestar and Polestar.Nav',
+		'local N = HopHopQuest and HopHopQuest.Nav',
 		'if not (N and N.RegisterCrossings) then return end',
 		'',
 		...crossingsLua(set, frames, { complete: true }),
@@ -265,7 +265,7 @@ async function aids(argv) {
 	const log = (m) => console.error(`[${((Date.now() - t0) / 1000).toFixed(0)} s] ${m}`);
 	const { openNav } = require('../lib/nav/path');
 	const nav = openNav({ dir: o.dir ? path.resolve(o.dir) : DEFAULT_DIR, cacheTiles: 160 });
-	if (!nav.available) throw Object.assign(new Error('no navigation grid: run `node tools/polestar.js nav build`'), { exit: 1 });
+	if (!nav.available) throw Object.assign(new Error('no navigation grid: run `node tools/hophopquest.js nav build`'), { exit: 1 });
 	const { Frames } = require('../lib/travel/geo');
 	const { Geo } = require('../lib/planner/geo');
 	const mapFrames = readJson(path.join(DATA, 'map-frames.json'));
@@ -302,7 +302,7 @@ async function aids(argv) {
 	}
 	if (!o.report) return 0;
 	const os = require('node:os');
-	const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'polestar-aids-'));
+	const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hophopquest-aids-'));
 	try {
 		const crossingsLuaFile = luaOut || path.join(tmp, 'Crossings.lua');
 		if (!luaOut) fs.writeFileSync(crossingsLuaFile, lua);
@@ -390,11 +390,11 @@ async function evalCmd(argv) {
 	const taxi = o.sweep ? readJson(path.join(DATA, 'travel.json')).taxi.nodes : null;
 	// Our guides and their faction parts (format 8), read as one text.
 	const guides = o.sweep
-		? ['Polestar_Guides', 'Polestar_Guides_Alliance', 'Polestar_Guides_Horde'].map((n) => path.join(ROOT, 'addon', n, 'Guides.lua')).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n')
+		? ['HopHopQuest_Guides', 'HopHopQuest_Guides_Alliance', 'HopHopQuest_Guides_Horde'].map((n) => path.join(ROOT, 'addon', n, 'Guides.lua')).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n')
 		: null;
 	// Routes with a level are priced with zone danger from each zone's lowest level (the addon's ZoneLevels.lua source).
 	const zoneLevels = corpus.routes.some((r) => r.level !== undefined && r.level !== null) ? require('../lib/maps/zonelevels').buildZoneLevels().levels : null;
-	const walkedDir = o.walked || process.env.POLESTAR_WALKED || null;
+	const walkedDir = o.walked || process.env.HOPHOPQUEST_WALKED || null;
 	const walked = walkedDir ? require('../lib/nav/walked').openWalked(path.resolve(walkedDir)) : null;
 	if (walkedDir && !walked) throw Object.assign(new Error(`nav eval --walked: no walked ground at ${walkedDir} (forge record walked --out <dir>)`), { exit: 1 });
 	const common = { corpus, sweep: !!o.sweep, style, geo, taxi, guides, grid, layers: loadLayers(undefined, { indoorGrid, city }), walls: o.walls ? indoorDir : null, walked, lua: findInterpreter(), zoneLevels, log: (m) => console.error(m) };
@@ -463,7 +463,7 @@ async function cityCmd(argv) {
 	const { worldZones } = require('../lib/nav/city/world');
 	// --maps world: every zone but the capitals (the world gate's zones); all: those and the capitals
 	const maps = o.maps === 'world' ? worldZones(zonesData, framesData) : o.maps === 'all' ? [...worldZones(zonesData, framesData), ...Object.keys(CITIES).map(Number)] : o.maps ? String(o.maps).split(',').map(Number) : Object.keys(CITIES).map(Number);
-	const grid = path.resolve(o.grid || process.env.POLESTAR_GRID || path.join(ROOT, 'data', 'local', 'nav4'));
+	const grid = path.resolve(o.grid || process.env.HOPHOPQUEST_GRID || path.join(ROOT, 'data', 'local', 'nav4'));
 	const readData = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'forever', f), 'utf8'));
 	const log = (m) => console.error(m);
 	// --spawnz <file>: another data build's spawnz.json (spawn heights) for the gate's NPC heights; --npc-floors <file>:
@@ -565,12 +565,12 @@ async function walkedCmd(argv) {
 	const { opts: o, positional, error } = parseArgs(rest, { options: ['--walked', '--out', '--nav', '--maps', '--people', '--grid', '--report'] });
 	if (error || positional.length) throw usageError(error || `unexpected argument "${positional[0]}"`);
 	if (step !== 'joins' && step !== 'cuts') throw usageError(`unknown nav walked step "${step}" (joins, cuts)`);
-	const dir = o.walked || process.env.POLESTAR_WALKED;
+	const dir = o.walked || process.env.HOPHOPQUEST_WALKED;
 	if (step === 'cuts') {
 		if (!dir || !o.report || !o.out) throw usageError('nav walked cuts: --walked <dir>, --report <eval.json>[,<eval.json>...] and --out <file.json> are required');
 		const walked = require('../lib/nav/walked').openWalked(path.resolve(dir));
 		if (!walked) throw Object.assign(new Error(`nav walked: no walked ground at ${dir}`), { exit: 1 });
-		const gridDir = path.resolve(o.grid || process.env.POLESTAR_GRID || path.join(ROOT, 'data', 'local', 'nav4'));
+		const gridDir = path.resolve(o.grid || process.env.HOPHOPQUEST_GRID || path.join(ROOT, 'data', 'local', 'nav4'));
 		const reports = String(o.report).split(',').map((f) => JSON.parse(fs.readFileSync(path.resolve(f), 'utf8')));
 		const res = require('../lib/nav/walked-cuts').faceCuts({ walked, gridDir, reports });
 		fs.writeFileSync(o.out, JSON.stringify(res, null, '\t') + '\n');
@@ -591,7 +591,7 @@ async function walkedCmd(argv) {
 	const { Frames } = require('../lib/travel/geo');
 	const { Geo } = require('../lib/planner/geo');
 	const { loadZoneResolver } = require('../lib/nav/aids');
-	const grid = path.resolve(o.grid || process.env.POLESTAR_GRID || path.join(ROOT, 'data', 'local', 'nav4'));
+	const grid = path.resolve(o.grid || process.env.HOPHOPQUEST_GRID || path.join(ROOT, 'data', 'local', 'nav4'));
 	const mapFrames = JSON.parse(fs.readFileSync(path.join(DATA, 'map-frames.json'), 'utf8'));
 	const zonesJson = JSON.parse(fs.readFileSync(path.join(DATA, 'zones.json'), 'utf8'));
 	const geo = new Geo(mapFrames, zonesJson);
@@ -645,7 +645,7 @@ async function run(argv) {
 			return sub ? 0 : 2;
 		}
 		if (Object.hasOwn(RETIRED, sub)) {
-			console.error(`polestar nav ${sub} was retired: ${RETIRED[sub]}`);
+			console.error(`hophopquest nav ${sub} was retired: ${RETIRED[sub]}`);
 			return 2;
 		}
 		const fn = SUBCOMMANDS[sub];
@@ -664,4 +664,4 @@ async function run(argv) {
 	}
 }
 
-module.exports = { name: 'nav', summary: "Terrain navigation from the client geometry (build the grid, route between map points) and Polestar's walking router with its maps (Polestar_Nav)", usage, run, aidsOut };
+module.exports = { name: 'nav', summary: "Terrain navigation from the client geometry (build the grid, route between map points) and HopHopQuest's walking router with its maps (HopHopQuest_Nav)", usage, run, aidsOut };

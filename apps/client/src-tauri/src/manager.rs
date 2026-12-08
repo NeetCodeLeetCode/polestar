@@ -1,4 +1,4 @@
-//! The Addons page's backend: checking GitHub for Polestar's addons,
+//! The Addons page's backend: checking GitHub for HopHopQuest's addons,
 //! installing, updating, repairing and removing them, announcing updates in
 //! the tray and (when the player asked for it) installing them unattended.
 //! Every change lands in the Activity log.
@@ -127,7 +127,7 @@ impl Engine {
 			updates.iter().map(|(_, name, v)| format!("{name} {v}")).filter(|key| state.notified.insert(key.clone())).collect()
 		};
 		if !fresh.is_empty() {
-			let _ = self.app().notification().builder().title("Polestar addon updates").body(format!("{} ready to install. Open Polestar Client to update.", fresh.join(", "))).show();
+			let _ = self.app().notification().builder().title("HopHopQuest addon updates").body(format!("{} ready to install. Open Polestar Client to update.", fresh.join(", "))).show();
 		}
 	}
 
@@ -245,7 +245,7 @@ impl Engine {
 			// The release ships an empty Ack.lua; put back what the server confirmed.
 			self.rewrite_ack();
 		}
-		if product.id == "polestar" && action != "uninstall" && result.is_ok() {
+		if product.id == "hophopquest" && action != "uninstall" && result.is_ok() {
 			// The release ships an empty ClientInfo.lua; put back what the last check found.
 			self.sync_client_info();
 		}
@@ -340,16 +340,16 @@ mod tests {
 
 	#[test]
 	fn one_install_keeps_its_message() {
-		assert_eq!(installed(&names(&["Polestar 0.4.2.2"])), "Polestar 0.4.2.2 installed. Restart the game (or /reload) to load it.");
+		assert_eq!(installed(&names(&["HopHopQuest 0.4.2.2"])), "HopHopQuest 0.4.2.2 installed. Restart the game (or /reload) to load it.");
 	}
 
 	#[test]
 	fn several_installs_say_restart_once_3638() {
-		let two = installed(&names(&["Polestar 0.4.2.2", "Polestar Recorder 0.4.2.2"]));
-		assert_eq!(two, "Polestar 0.4.2.2 and Polestar Recorder 0.4.2.2 installed. Restart the game (or /reload) to load them.");
+		let two = installed(&names(&["HopHopQuest 0.4.2.2", "HopHopQuest Recorder 0.4.2.2"]));
+		assert_eq!(two, "HopHopQuest 0.4.2.2 and HopHopQuest Recorder 0.4.2.2 installed. Restart the game (or /reload) to load them.");
 		// Two addons and a community guide.
-		let three = installed(&names(&["Polestar 0.4.2.2", "Polestar Recorder 0.4.2.2", "Forever Dungeon Quests 2.28.2"]));
-		assert_eq!(three, "Polestar 0.4.2.2, Polestar Recorder 0.4.2.2 and Forever Dungeon Quests 2.28.2 installed. Restart the game (or /reload) to load them.");
+		let three = installed(&names(&["HopHopQuest 0.4.2.2", "HopHopQuest Recorder 0.4.2.2", "Forever Dungeon Quests 2.28.2"]));
+		assert_eq!(three, "HopHopQuest 0.4.2.2, HopHopQuest Recorder 0.4.2.2 and Forever Dungeon Quests 2.28.2 installed. Restart the game (or /reload) to load them.");
 		assert_eq!(three.matches("Restart the game").count(), 1);
 	}
 }

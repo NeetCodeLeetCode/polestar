@@ -1,4 +1,4 @@
--- French (frFR): Polestar Recorder's interface strings.
+-- French (frFR): HopHopQuest Recorder's interface strings.
 -- Keys are the English strings exactly as the code writes them; a key
 -- missing here, or commented out, shows in English. Grouped by the file that
 -- first uses each key. docs/TRANSLATING.md explains the rest.
@@ -40,7 +40,7 @@ L["trail stopped after %d min: %s, %d points"] = "trace arrêtée après %d min 
 -- Panel.lua
 L["spot done: %s"] = "lieu terminé : %s"
 L["Close"] = "Fermer"
-L["Polestar Recorder"] = "Polestar : enregistreur"
+L["HopHopQuest Recorder"] = "HopHopQuest : enregistreur"
 L["Start recording"] = "Démarrer l'enregistrement"
 L["Trail"] = "Trace"
 L["Start trail"] = "Démarrer la trace"

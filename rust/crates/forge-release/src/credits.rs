@@ -1,4 +1,4 @@
-//! The Guiding Stars page's names (addon/Polestar/Core/Credits.lua): the supporters, kept by hand in
+//! The Guiding Stars page's names (addon/HopHopQuest/Core/Credits.lua): the supporters, kept by hand in
 //! data/credits.json in rank order (highest Ko-fi total first; amounts are never stored), the
 //! contributors, counted from the repository's pull requests on GitHub: the merged ones, the closed
 //! ones whose commits were folded into the release (cherry-picked with their authorship kept), and the
@@ -12,7 +12,7 @@ use std::path::Path;
 use unicode_normalization::UnicodeNormalization;
 
 pub const SOURCE: &str = "data/credits.json";
-pub const OUT: &str = "addon/Polestar/Core/Credits.lua";
+pub const OUT: &str = "addon/HopHopQuest/Core/Credits.lua";
 pub const REPO: &str = "fitzforge/polestar";
 /// How many bug reporters the page lists, so the three columns stay a readable length.
 pub const REPORTERS_SHOWN: usize = 40;
@@ -559,7 +559,7 @@ mod tests {
 	#[test]
 	fn gh_open_output_parses_with_drafts_excluded_authors_and_the_issues_they_close() {
 		let got = parse_open(
-			r#"[{"number":2146,"author":{"login":"Ann"},"headRefOid":"ABCD","closingIssuesReferences":[{"number":1905,"repository":{"name":"polestar"}}]},
+			r#"[{"number":2146,"author":{"login":"Ann"},"headRefOid":"ABCD","closingIssuesReferences":[{"number":1905,"repository":{"name":"hophopquest"}}]},
 			{"number":2150,"author":{"login":"fitzforge"},"headRefOid":"ef01","closingIssuesReferences":[]},
 			{"number":2151,"author":null,"headRefOid":"ef02"},
 			{"author":{"login":"x"},"headRefOid":"ef03"}]"#,
@@ -849,18 +849,18 @@ mod tests {
 			discord("Most", "2026-10-08T03:00:00Z", &["bug", "needs-info"]),
 			discord("Lone", "2026-10-02T00:00:00Z", &["bug", "triage"]), // never confirmed: not listed
 			github("dependabot[bot]", "2026-10-01T00:00:00Z", ok),
-			github("app/polestar-bot", "2026-10-01T00:00:00Z", ok),
+			github("app/hophopquest-bot", "2026-10-01T00:00:00Z", ok),
 			github("fitzforge", "2026-10-01T00:00:00Z", ok),          // the maintainer's own issue
-			discord("Fitz \\| Polestar", "2026-10-01T00:00:00Z", ok), // the maintainer on Discord
+			discord("Fitz \\| HopHopQuest", "2026-10-01T00:00:00Z", ok), // the maintainer on Discord
 			discord("Private", "2026-10-01T00:00:00Z", ok),           // asked to be left out
 			discord("᲼", "2026-10-01T00:00:00Z", ok),                 // a blank-looking name
 			discord("Once", "2026-10-03T00:00:00Z", ok),
 		];
-		let s = src(&["FitzForge", "fitz | polestar", "private"], &[("Aka", "Most"), ("Once", "Once Upon")]);
+		let s = src(&["FitzForge", "fitz | hophopquest", "private"], &[("Aka", "Most"), ("Once", "Once Upon")]);
 		assert_eq!(rank_reporters(&issues, &s, 40), [("Most".to_string(), 3), ("early".into(), 2), ("Late".into(), 2), ("Once Upon".into(), 1)]);
 		assert_eq!(rank_reporters(&issues, &s, 2), [("Most".to_string(), 3), ("early".into(), 2)], "capped");
 		// An exclude entry can name the shown name too.
-		let by_shown = src(&["fitzforge", "fitz | polestar", "private", "once upon"], &[("Once", "Once Upon")]);
+		let by_shown = src(&["fitzforge", "fitz | hophopquest", "private", "once upon"], &[("Once", "Once Upon")]);
 		assert!(!rank_reporters(&issues, &by_shown, 40).iter().any(|(n, _)| n == "Once Upon"));
 	}
 

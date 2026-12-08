@@ -1,7 +1,7 @@
 //! The guide window's party line (Quests/Party.lua, Party.StepLine; UI/GuideFrameStatus.lua) with a real guide
 //! compiled from DSL and the whole addon, against the fake client and party (tests/lua/stub_party.lua).
 //!
-//! Under the Atlas layout the line is a card above the window (Polestar_Skins/Layouts/Atlas). Closed with its x it
+//! Under the Atlas layout the line is a card above the window (HopHopQuest_Skins/Layouts/Atlas). Closed with its x it
 //! stays closed through any number of steps while the group is the same and the line holds nothing new: only a
 //! change of members, or a state it did not have when closed (Waiting on someone, a member ahead, behind or on
 //! another guide), brings it back; "With Ana" and "Everyone's ready" never do. While the party panel is open the
@@ -62,24 +62,24 @@ w.addMap(1429, { name = "Elwynn Forest", c = 1415, left = 1535.4166, right = -19
 w.moveTo(1429, 48.5, 42.5)"#;
 
 // Logged in with quest 7 taken, the layout picked, the party panel open or not; `join(name, step)` brings a
-// member who runs Polestar to a step, `go(step, names...)` moves you there and the members after you,
+// member who runs HopHopQuest to a step, `go(step, names...)` moves you there and the members after you,
 // `place(name, step)` moves one member, `card()` what the window shows of the party line now.
 const SETUP: &str = r#"
 stub.login()
 stub.advance(0.5)
-local w, p, P, E, GF = stub.world, stub.party, Polestar.Party, Polestar.Engine, Polestar.UI.GuideFrame
-local PP = Polestar.UI.PartyPanel
+local w, p, P, E, GF = stub.world, stub.party, HopHopQuest.Party, HopHopQuest.Engine, HopHopQuest.UI.GuideFrame
+local PP = HopHopQuest.UI.PartyPanel
 local G = "forever/alliance/human/01-northshire"
 E.SetGuide(G)
 stub.advance(0.5)
 LAYOUT
-Polestar.Set("party.panel", PANEL)
+HopHopQuest.Set("party.panel", PANEL)
 w.accept(783, {}, "A Threat Within")
 stub.advance(0.5)
 w.turnIn(783)
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", required = 10 } }, "Kobold Camp Cleanup")
 stub.advance(1)
-local function at(i) return P.StepKey(Polestar.Guides.Get(G), i) .. "|" .. G end
+local function at(i) return P.StepKey(HopHopQuest.Guides.Get(G), i) .. "|" .. G end
 local function place(name, i)
 	local m = P.MyPos()
 	p.receive(name .. "-TestRealm", "1P|" .. i .. "|0.3.5|" .. m.pack .. "|" .. m.packVersion .. "|" .. G)
@@ -116,13 +116,13 @@ fn run(layout: &str, panel: bool, script: &str) -> Vec<Value> {
 	let errors: Vec<String> = r.diag.errors().into_iter().map(forge_guide::diag::format).collect();
 	assert_eq!(errors, Vec::<String>::new());
 	let pack = write_our_test_pack(&r.guides);
-	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let loads = format!("do local ns = {{}}\n{}\nend", lines.join("\n"));
-	let pick = if layout == "atlas" { "Polestar.Theme.SetLayout(\"atlas\")\nstub.advance(0.5)" } else { "" };
+	let pick = if layout == "atlas" { "HopHopQuest.Theme.SetLayout(\"atlas\")\nstub.advance(0.5)" } else { "" };
 	let setup = SETUP.replace("LAYOUT", pick).replace("PANEL", if panel { "true" } else { "false" });
-	let mut addons = vec![Addon::name("Polestar")];
+	let mut addons = vec![Addon::name("HopHopQuest")];
 	if layout == "atlas" {
-		addons.push(Addon::name("Polestar_Skins"));
+		addons.push(Addon::name("HopHopQuest_Skins"));
 	}
 	emitted(&RunAddon { stubs: vec!["stub_world.lua", "stub_party.lua"], before: WORLD.into(), addons, script: format!("{loads}\n{setup}\n{script}"), ..Default::default() })
 }

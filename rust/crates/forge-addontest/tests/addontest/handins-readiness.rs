@@ -15,13 +15,13 @@ local turnedAt = GetTime()
 w.onQuest(7110,{}) -- The client's old ready entry lags QUEST_TURNED_IN.
 local immediate = H.Ready()
 settle()
-local route = ids(Polestar.Guides.Get(id))
+local route = ids(HopHopQuest.Guides.Get(id))
 stub.now = turnedAt + 9.999
 local held = H.Ready()
 stub.now = turnedAt + 10
 local expired = H.Ready()
 stub.fire('QUEST_LOG_UPDATE'); settle()
-emit({immediate=immediate, route=route, held=held, expired=expired, refreshed=ids(Polestar.Guides.Get(id))})
+emit({immediate=immediate, route=route, held=held, expired=expired, refreshed=ids(HopHopQuest.Guides.Get(id))})
 "#,
 	);
 	for stage in ["immediate", "route", "held"] {
@@ -48,7 +48,7 @@ local unfinished = H.Ready()
 w.progress(7110,1,1)
 local ready, acceptedAfter = H.Ready(), GetTime() - turnedAt
 settle()
-local route, actionable = ids(Polestar.Guides.Get(id)), E.WantsQuest('turnin',7110)
+local route, actionable = ids(HopHopQuest.Guides.Get(id)), E.WantsQuest('turnin',7110)
 w.turnIn(7110)
 w.onQuest(7110,{{}})
 local nextHold = H.Ready()
@@ -81,10 +81,10 @@ fn codex_live_and_era_recipient_frames_build_valid_goals_at_the_same_world_point
 			None,
 			r#"
 local id = assert(H.Start()); settle()
-local raw = Polestar.Codex.Npc(5001).spawns[1]
-local at = Polestar.RoutePlan.Ender(7101)
-local goal = Polestar.Guides.Get(id).steps[1].goals[1]
-local C = Polestar.Compat
+local raw = HopHopQuest.Codex.Npc(5001).spawns[1]
+local at = HopHopQuest.RoutePlan.Ender(7101)
+local goal = HopHopQuest.Guides.Get(id).steps[1].goals[1]
+local C = HopHopQuest.Compat
 emit({rawFrame=raw.f, enderFrame=at.f or false, goalFrame=goal.f or false,
 	place={goal.map,goal.x,goal.y,goal.z}, currentLog=goal.currentLog,
 	rawWorld={C.MapToWorld(raw.map,raw.x,raw.y,raw.f)}, goalWorld={C.MapToWorld(goal.map,goal.x,goal.y,goal.f)}})
@@ -111,14 +111,14 @@ fn dungeon_recipients_keep_the_entrance_and_inside_note_through_travel_refinemen
 		"w.onQuest(7101,{})",
 		None,
 		r#"
-Polestar.Dungeons.Get = function(key)
+HopHopQuest.Dungeons.Get = function(key)
 	if key == 'test-dungeon' then
 		return {name='Synthetic Dungeon',entrance={map=9001,x=40,y=60,f='e'}}
 	end
 end
-Polestar.Nav = {EstimateTravelCooperative=function() return nil,'unknown' end}
+HopHopQuest.Nav = {EstimateTravelCooperative=function() return nil,'unknown' end}
 local id = assert(H.Start())
-local initial = Polestar.Guides.Get(id).steps[1].note or ''
+local initial = HopHopQuest.Guides.Get(id).steps[1].note or ''
 settle()
 local step = E.GetGuide().steps[1]
 local goal = step.goals[1]
@@ -191,7 +191,7 @@ fn unflagged_deliveries_need_no_client_or_codex_objectives_and_must_not_be_faile
 		r#"
 local ready = H.Ready()
 local id = H.Start(); settle()
-emit({ready=ready, quests=ids(Polestar.Guides.Get(id)), wants=E.WantsQuest('turnin',7101)})
+emit({ready=ready, quests=ids(HopHopQuest.Guides.Get(id)), wants=E.WantsQuest('turnin',7101)})
 "#,
 	);
 	assert_eq!(out["ready"], json!([7101]), "only the known delivery with no remaining work is eligible");
@@ -207,7 +207,7 @@ fn an_empty_or_unfinished_log_does_not_load_codex_to_inspect_readiness() {
 			None,
 			r#"
 local loads, load = 0, C_AddOns.LoadAddOn
-C_AddOns.LoadAddOn = function(name) if name == 'Polestar_Codex' then loads = loads + 1 end; return load(name) end
+C_AddOns.LoadAddOn = function(name) if name == 'HopHopQuest_Codex' then loads = loads + 1 end; return load(name) end
 emit({ready=H.Ready(), loads=loads})
 "#,
 		);
@@ -222,10 +222,10 @@ fn ordinary_progress_without_a_new_ready_quest_does_not_republish_the_guide() {
 		None,
 		r#"
 local id = H.Start(); settle()
-local initial, publishes = Polestar.Guides.Get(id), 0
-Polestar.On('PACKS_CHANGED', function() publishes = publishes + 1 end)
+local initial, publishes = HopHopQuest.Guides.Get(id), 0
+HopHopQuest.On('PACKS_CHANGED', function() publishes = publishes + 1 end)
 for progress=1,4 do w.progress(7108,1,progress); settle() end
-emit({publishes=publishes, same=initial==Polestar.Guides.Get(id), quests=ids(E.GetGuide())})
+emit({publishes=publishes, same=initial==HopHopQuest.Guides.Get(id), quests=ids(E.GetGuide())})
 "#,
 	);
 	assert_eq!(out, json!({"publishes":0, "same":true, "quests":[7101]}));

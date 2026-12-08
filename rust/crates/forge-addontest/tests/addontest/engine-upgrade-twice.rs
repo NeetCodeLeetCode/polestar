@@ -33,13 +33,13 @@ const V2: &[&str] = &[START, NEW_BEHIND, HAND_IN_100, TAKE_103, HAND_IN_103, LAS
 
 fn pack(version: &str, steps: &[&str]) -> String {
 	format!(
-		r#"Polestar.RegisterPack({{ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "{version}", license = "MIT" }})
+		r#"HopHopQuest.RegisterPack({{ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "{version}", license = "MIT" }})
 local M = 1429
 local function a(q, x) return {{ t = "accept", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 }} end
 local function t(q, x) return {{ t = "turnin", quest = q, title = "Quest " .. q, map = M, x = x or 50, y = 50 }} end
 local function fp(npc) return {{ t = "getfp", location = "Testpost", node = 1, npc = npc, map = M, x = 41, y = 50 }} end
 local function home(npc) return {{ t = "sethome", location = "Testpost", npc = npc, map = M, x = 41, y = 50 }} end
-Polestar.RegisterGuide({{ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {{
+HopHopQuest.RegisterGuide({{ id = "test/up", pack = "test", title = "Upgraded", faction = "Alliance", minLevel = 1, maxLevel = 20, steps = {{
 	{}
 }} }})"#,
 		steps.join("\n\t")
@@ -48,16 +48,16 @@ Polestar.RegisterGuide({{ id = "test/up", pack = "test", title = "Upgraded", fac
 
 // The 0.3.5 save: the guide's shape and step keys (djb2 as Own.hash), no pack version.
 const FIRST_SAVE: &str = r#"local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
-PolestarCharDB = { schema = 1, tabs = { "test/up" }, activeTab = 1, shapes = { ["test/up"] = "5-1" },
+HopHopQuestCharDB = { schema = 1, tabs = { "test/up" }, activeTab = 1, shapes = { ["test/up"] = "5-1" },
 	stepKeys = { ["test/up"] = { h("accept:100"), h("turnin:100"), h("accept:103"), h("turnin:103"), h("accept:110") } } }"#;
 
 // Login with `saved`, the quest log in, then where the player is; logout, and the save as Lua for the next run.
 // LEGACY: the earlier releases' changed steps (Core/LegacySteps.lua) the run gives the Engine, if any.
 const SCRIPT: &str = r#"
-E = Polestar.Engine
-Polestar.LegacyStepsLoad = function() return LEGACY or {} end
+E = HopHopQuest.Engine
+HopHopQuest.LegacyStepsLoad = function() return LEGACY or {} end
 stub.login(); stub.advance(0.25)
-local db = PolestarCharDB
+local db = HopHopQuestCharDB
 local noted = type(db.added) == "table" and db.added["test/up"] ~= nil
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 local g = E.GetGuide()
@@ -74,7 +74,7 @@ local function ser(v)
 	end
 	return "{" .. table.concat(parts, ",") .. "}"
 end
-emit({ save = "PolestarCharDB = " .. ser(PolestarCharDB) })
+emit({ save = "HopHopQuestCharDB = " .. ser(HopHopQuestCharDB) })
 "#;
 
 /// One login of pack `version` with `steps` on `saved` -> (where the player is, the save after logout).
@@ -87,8 +87,8 @@ fn login_with(version: &str, steps: &[&str], saved: String, legacy: &str) -> (Va
 	let mut out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved)],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved)],
 		login: false,
 		script: format!("{}\n{TEST_SOURCE}\n{legacy}\n{SCRIPT}", pack(version, steps)),
 	});
@@ -120,7 +120,7 @@ fn a_guide_a_pack_update_left_as_it_was_keeps_everything_as_is() {
 	// 0.3.7 with the same guide. The save's shape is the guide as planned for the character (a leveling guide's
 	// feeders in, steps waiting on earlier guides left out), so it differs from the guide as registered at login:
 	// still no update of it, nothing noted; the place and 0.3.6's pass stay.
-	let planned = format!("{save}\nPolestarCharDB.shapes[\"test/up\"] = \"6-planned\"");
+	let planned = format!("{save}\nHopHopQuestCharDB.shapes[\"test/up\"] = \"6-planned\"");
 	let (at, _) = login("0.3.7", V2, planned);
 	assert_eq!(at["noted"], false, "not an update of this guide: {at}");
 	assert_eq!(at["live"], "Hand in 103", "{at}");
@@ -157,16 +157,16 @@ fn a_pack_update_keeps_a_loch_modan_save_where_it_was() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: LOCH_WORLD.to_string(),
-		addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Guides"), Addon::name("Polestar_Guides_Alliance")],
-		saved: vec![("Polestar".to_string(), LOCH_SAVE.to_string())],
+		addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Guides"), Addon::name("HopHopQuest_Guides_Alliance")],
+		saved: vec![("HopHopQuest".to_string(), LOCH_SAVE.to_string())],
 		login: false,
 		script: r#"
-Polestar.Guides.Pack("guides").version = "0.3.7"
+HopHopQuest.Guides.Pack("guides").version = "0.3.7"
 -- The recorded player played with Skip grey quests off, the default before 0.4.3 (the save is their character's alone).
-Polestar.Set("behavior.skipGrey", false)
+HopHopQuest.Set("behavior.skipGrey", false)
 stub.login(); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local g = E.GetGuide()
 emit({ guide = g.id, live = E.GetLiveStep(), title = g.steps[E.GetLiveStep()].title })"#
 			.to_string(),

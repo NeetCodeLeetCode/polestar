@@ -6,7 +6,7 @@
 --   FollowUps.Took(q) -> bool   this file took quest q for the character (Engine.AdviceHold reads it)
 --
 -- Read by Core/Automation.lua (Automation's accept of a quest the guide takes, and its close of a window the
--- guide skips). Reads the quest database (Polestar.QuestDB), when it is loaded; without it nothing is taken.
+-- guide skips). Reads the quest database (HopHopQuest.QuestDB), when it is loaded; without it nothing is taken.
 --
 -- A follow-up is taken when all of these hold:
 --   * a quest was handed in at most WINDOW seconds ago and the quest lists it among its prerequisites;
@@ -113,6 +113,6 @@ function FollowUps.Tell(q, title)
 	ns.Notice(L["Took %s: it follows the quest you just handed in, and the guide does not take it."]:format(ns.Quoted(title)))
 end
 
--- A follow-up is Polestar's own offer: the accept allow list takes it only where the shared offer rule (Lookup.OfferBlock)
+-- A follow-up is HopHopQuest's own offer: the accept allow list takes it only where the shared offer rule (Lookup.OfferBlock)
 -- agrees too, and with its gate (a quest skipped by hand, a full log).
 ns.AcceptAllow.Feed("followUp", function(q) return FollowUps.Wants(q) end, { offer = true })

@@ -1,5 +1,5 @@
 'use strict';
-// polestar find: the reference data and our guides searched by id or name,
+// hophopquest find: the reference data and our guides searched by id or name,
 // each result with a guide line ready to paste.
 
 const { test } = require('node:test');

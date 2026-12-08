@@ -3,7 +3,7 @@
 -- in. So a new maintainer release still reaches the player, and a change whose guard no longer matches is left out.
 --
 -- Core/Guides.lua calls only OwnGuide.Apply (RegisterGuide, Guides.Steps) and OwnGuide.Legs (Guides.Legs).
--- The switch is "Polestar Plus guide" (fork.guideOrder, Core/ForkFlags.lua); each kind reads it when it applies.
+-- The switch is "HopHopQuest Plus guide" (fork.guideOrder, Core/ForkFlags.lua); each kind reads it when it applies.
 --
 -- A kind is a table { id, Apply = function(def, steps) -> changes, Legs = function(id, legs) -> legs }:
 --   Apply changes `steps` (the guide's step list) in place and returns how many changes it made;

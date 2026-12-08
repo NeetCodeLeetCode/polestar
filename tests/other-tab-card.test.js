@@ -14,16 +14,16 @@ w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 local function at(yd) w.moveTo(1429, 50 + yd / 30, 50) end
 at(400)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({ id = "test/main", pack = "test", title = "Main", minLevel = 1, maxLevel = 20,
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({ id = "test/main", pack = "test", title = "Main", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "goto", map = 1429, x = 10, y = 90, r = 5 } } } } })
-Polestar.RegisterGuide({ id = "test/side", pack = "test", title = "Side Trip", minLevel = 1, maxLevel = 20,
+HopHopQuest.RegisterGuide({ id = "test/side", pack = "test", title = "Side Trip", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "goto", map = 1429, x = 50, y = 50, r = 5 } } } } })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local E, GF, OT = Polestar.Engine, Polestar.UI.GuideFrame, Polestar.UI.OtherTabCard
+HopHopQuest.Set("ui.shown", true)
+local E, GF, OT = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame, HopHopQuest.UI.OtherTabCard
 E.OpenTab("test/main", true)
 E.OpenTab("test/side", false)
 local function active() local _, a = E.GetTabs() return E.GetTabs()[a].guideId end
@@ -35,7 +35,7 @@ end
 draw()
 `;
 
-const run = (script, addons = ['Polestar']) => runAddon({ stubs: ['stub_world.lua'], addons, script: `${SCRIPT}\n${script}` }).emitted[0];
+const run = (script, addons = ['HopHopQuest']) => runAddon({ stubs: ['stub_world.lua'], addons, script: `${SCRIPT}\n${script}` }).emitted[0];
 
 test('shown within 30 yd, kept to 300 yd, hidden past it', () => {
 	const out = run(`
@@ -74,9 +74,9 @@ test('the setting off hides it', () => {
 	const out = run(`
 at(25) draw()
 local before = shown()
-Polestar.Set("guideWindow.otherTabNear", false) draw()
+HopHopQuest.Set("guideWindow.otherTabNear", false) draw()
 local off = shown()
-Polestar.Set("guideWindow.otherTabNear", true) draw()
+HopHopQuest.Set("guideWindow.otherTabNear", true) draw()
 emit({ before = before, off = off, on = shown() })`);
 	assert.deepEqual(out, { before: true, off: false, on: true });
 });
@@ -120,21 +120,21 @@ emit(r)`);
 test('in every bundled look the card is sky blue and its title reads on the window', () => {
 	const out = run(`
 at(10); draw()
-local looks = { "polestar", "halo", "hearth", "forever", "blizzard", "classic" }
+local looks = { "hophopquest", "halo", "hearth", "forever", "blizzard", "classic" }
 local res = {}
 local function lum(r, g, b)
 	local function ch(c) return c <= 0.03928 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4 end
 	return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
 end
 for _, id in ipairs(looks) do
-	Polestar.Set("ui.skin", id); stub.advance(0.5); draw()
+	HopHopQuest.Set("ui.skin", id); stub.advance(0.5); draw()
 	local f = OT.Frame()
 	local r, g, b = f.Head:GetTextColor()
-	local br, bg, bb = Polestar.Theme.Color("bg")
+	local br, bg, bb = HopHopQuest.Theme.Color("bg")
 	local a, z = lum(r, g, b), lum(br, bg, bb)
-	res[id] = { blue = b > r and b > g, contrast = (math.max(a, z) + 0.05) / (math.min(a, z) + 0.05), skin = Polestar.Theme.SkinKey() }
+	res[id] = { blue = b > r and b > g, contrast = (math.max(a, z) + 0.05) / (math.min(a, z) + 0.05), skin = HopHopQuest.Theme.SkinKey() }
 end
-emit(res)`, ['Polestar']);
+emit(res)`, ['HopHopQuest']);
 	for (const [id, r] of Object.entries(out)) {
 		assert.equal(r.blue, true, `${id}: the title is blue ${JSON.stringify(r)}`);
 		assert.ok(r.contrast >= 3, `${id}: the title reads on the window ${JSON.stringify(r)}`);
@@ -167,11 +167,11 @@ emit(r)`);
 // Under Atlas the card stands above the window with its other cards
 // (guidePlace "otherTab"): on the window's ground, without its own wash,
 // stripe or border, its × putting it away; back in the window under
-// Polestar's own layout, in its own look again.
+// HopHopQuest's own layout, in its own look again.
 test('Atlas stacks it above the window with its cards; the default layout keeps it in the window', () => {
 	const out = run(`
 at(25)
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 T.SetLayout("atlas")
 draw()
 local f = OT.Frame()
@@ -194,12 +194,12 @@ local b = f:GetParent()
 if b and b.Close then b.Close:GetScript("OnClick")(b.Close) end
 draw()
 r.closed = f:IsVisible()
-emit(r)`, ['Polestar', { name: 'Polestar_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] }]);
+emit(r)`, ['HopHopQuest', { name: 'HopHopQuest_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] }]);
 	assert.equal(out.shown, true, JSON.stringify(out));
 	assert.equal(out.inStack, true, 'above the window, in the cards\' stack: ' + JSON.stringify(out));
 	assert.equal(out.inCard, false);
 	assert.deepEqual([out.wash, out.stripe, out.border, out.washHover], [false, false, false, false], 'the window\'s ground, none of its own');
 	assert.ok(out.h > 30, 'heading and a wrapped row: ' + out.h);
-	assert.deepEqual(out.back, { shown: true, inCard: true, wash: true, stripe: true }, 'Polestar\'s own layout: in the window, its own look');
+	assert.deepEqual(out.back, { shown: true, inCard: true, wash: true, stripe: true }, 'HopHopQuest\'s own layout: in the window, its own look');
 	assert.equal(out.closed, false, 'its × puts it away');
 });

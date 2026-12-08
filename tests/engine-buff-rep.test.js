@@ -106,7 +106,7 @@ test('a `rep` goal without points is done at the start of its standing, as befor
 });
 
 test('Guides.Validate reads the new keys and refuses malformed ones', () => {
-	const [out] = playGuide(['step One', '  task "A"'], `local V = Polestar.Guides.Validate
+	const [out] = playGuide(['step One', '  task "A"'], `local V = HopHopQuest.Guides.Validate
 		local function def(goal, when)
 			return { id = "test/v", title = "V", steps = { { when = when, goals = { goal } } } }
 		end

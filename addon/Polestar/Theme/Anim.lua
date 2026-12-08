@@ -1,4 +1,4 @@
--- Polestar.Anim: short property tweens for the UI (fade, slide, pop, fill).
+-- HopHopQuest.Anim: short property tweens for the UI (fade, slide, pop, fill).
 --
 -- One hidden driver frame owns the only OnUpdate, and it is attached only
 -- while something is moving. A tween record lives on its object per property

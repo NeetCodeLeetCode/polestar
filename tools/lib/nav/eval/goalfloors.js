@@ -1,7 +1,7 @@
 'use strict';
 // Guide goals at an NPC's or object's floor that the walking maps don't reach (#4146, #4133): one walk per goal, from
 // the flight master of its map open to its side (else a portal's end on its map, as Darnassus' from Rut'theran, else
-// the nearest flight master on its continent within NEAR_FM yards), to the goal at its height, on a Polestar_Nav folder's maps through the eval harness (run.js). A goal is listed when
+// the nearest flight master on its continent within NEAR_FM yards), to the goal at its height, on a HopHopQuest_Nav folder's maps through the eval harness (run.js). A goal is listed when
 //   none              the router finds no walk at all;
 //   reached-elsewhere the walk ends on another floor than the goal's (Path.lua's reach: its own floor is cut off from
 //                     the flight master's, as Gretta Finespindle's shop from the Great Forge's walkway, #4133);

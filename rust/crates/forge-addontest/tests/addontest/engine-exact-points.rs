@@ -15,7 +15,7 @@ w.moveTo(1429, 30, 50)
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 -- Stand at map x (y 50) for a second of arrival polls: the waypoint's x.
 function at(x) w.moveTo(1429, x, 50); stub.advance(1); return E.GetWaypoint().x end
@@ -24,7 +24,7 @@ function at(x) w.moveTo(1429, x, 50); stub.advance(1); return E.GetWaypoint().x 
 // Four Sprung Traps along a road (x 40, 46 and 52, 180 yd apart, and 70), and one far off it, another place
 // they spawn; packed as the compiler writes them.
 const TRAPS: &str = r#"
-Polestar.RegisterGuide({ id = "test/traps", pack = "test", title = "Traps", zone = 1429, steps = {
+HopHopQuest.RegisterGuide({ id = "test/traps", pack = "test", title = "Traps", zone = 1429, steps = {
 	{ title = "The Dry Hills", goals = {
 		{ t = "collect", item = 269719, itemName = "Trapped Game", count = 8, map = 1429, x = 40, y = 50,
 			spotsPacked = "40,50,,0;46,50,,0;52,50,,0;70,50,,0;90,10,,0,,1", from = "Sprung Trap", fromKind = "object", fromId = 640104 },
@@ -37,7 +37,7 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: [TEST_PACK, TEST_SOURCE, TRAPS, HELPERS, "stub.login()", script].join("\n"),
 		login: false,
 		..Default::default()
@@ -49,7 +49,7 @@ fn run(script: &str) -> Value {
 fn the_arrow_leads_to_the_nearest_unchecked_point_and_moves_on_once_the_player_has_been_there_1944() {
 	let out = run(r#"
 		E.SetGuide("test/traps"); stub.advance(0.25)
-		local goal = Polestar.Guides.Get("test/traps").steps[1].goals[1]
+		local goal = HopHopQuest.Guides.Get("test/traps").steps[1].goals[1]
 		local r = { start = at(30) }
 		r.reached = at(39.9)     -- 3 yd from the first trap: checked, on to the next at once
 		r.road = at(43)          -- between the first two: the unchecked one

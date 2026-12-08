@@ -1,8 +1,8 @@
 -- Import a guide, a section of Settings > Community guides (Packs.lua builds it
 -- into that page: IV.Build(parent) once, IV.Layout(x, y, width) with each
--- layout of the page; `/polestar import` and the "+ Import a guide" row at the
+-- layout of the page; `/hophopquest import` and the "+ Import a guide" row at the
 -- end of the guide menu's Community guides open the page at it, IV.Show).
--- It brings someone else's small guide into Polestar as an import string
+-- It brings someone else's small guide into HopHopQuest as an import string
 -- (a community addon is the way for a route or a set: the page's own
 -- "About community guides"):
 --

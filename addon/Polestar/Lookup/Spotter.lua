@@ -1,9 +1,9 @@
--- Polestar.Lookup spotter and tooltip lines: what mount another player
+-- HopHopQuest.Lookup spotter and tooltip lines: what mount another player
 -- rides and where it comes from, and where an item comes from.
 --
 --   Lookup.UnitMount(unit) -> { spell, item|nil, name, icon|nil, class|nil } | nil
---   /polestar mount            -- the target's mount (else the mouseover's) in Lookup
---   /polestar lookup [text]    -- open Lookup, searching text
+--   /hophopquest mount            -- the target's mount (else the mouseover's) in Lookup
+--   /hophopquest lookup [text]    -- open Lookup, searching text
 --   MOUNT_SPOTTED(unit, info)  -- on target change and mouseover of a mounted player
 --
 -- Reading another player's auras on Forever (Blizzard_APIDocumentationGenerated):

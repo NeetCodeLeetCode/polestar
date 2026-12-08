@@ -1,5 +1,5 @@
 -- env: world
--- The Trackers page's Dungeon tracker tab (Polestar_Options/UI/Looks/Trackers.lua; UI/Trackers.lua,
+-- The Trackers page's Dungeon tracker tab (HopHopQuest_Options/UI/Looks/Trackers.lua; UI/Trackers.lua,
 -- UI/DungeonTracker.lua, Dungeons/Run.lua) on the whole addon: inside a Wailing Caverns of our own with Leaders
 -- of the Fang in the log, the guide window waiting out the dungeon; the live tracker read as drawn: its size,
 -- ground, border and type, its list, and whether it stays in a fight or inside.
@@ -7,13 +7,13 @@ local w
 local function rgba(t) local r, g, b, a = t:GetVertexColor(); return { r, g, b, a } end
 local function size(fs) return (select(2, fs:GetFont())) end
 local function flags(fs) return select(3, fs:GetFont()) or "" end
-local function tracker() return PolestarDungeonTracker end
+local function tracker() return HopHopQuestDungeonTracker end
 local function ground(f) return { f.psBgAlpha or false, rgba(f.psSkin.bg) } end
 local function border(f)
 	local e = f.psBorder
 	return { e ~= nil and e[1]:IsShown(), e ~= nil and rgba(e[1]) or false, e ~= nil and e[1]:GetHeight() or false }
 end
-local function shown() return PolestarDungeonTracker ~= nil and PolestarDungeonTracker:IsShown() end
+local function shown() return HopHopQuestDungeonTracker ~= nil and HopHopQuestDungeonTracker:IsShown() end
 local GEMS = { { text = "Gem of Cobrahn: 0/1", type = "item", required = 1 }, { text = "Gem of Anacondra: 0/1", type = "item", required = 1 } }
 local function refresh() stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.3) end
 return {
@@ -29,17 +29,17 @@ return {
 			{ order = 2, name = "Lord Cobrahn", npc = 3669, encounter = 586, quests = { { id = 914, how = "item", item = 9738 } } },
 			{ order = 3, name = "Kresh", npc = 3653, encounter = 587 },
 		}
-		local D = Polestar.Dungeons
+		local D = HopHopQuest.Dungeons
 		D.Load = function() return true end
 		D.Get = function(key) return key == PAGE.key and PAGE or nil end
 		D.ForMap = function(map) return map == 43 and PAGE.key or nil end
 		D.Quests = function(key) return key == PAGE.key and PAGE.quests or {} end
 		D.Quest = function(key, id) return key == PAGE.key and id == 914 and PAGE.quests[1] or nil end
 		D.Bosses = function(key) return key == PAGE.key and BOSSES or {} end
-		Polestar.Compat.GetInstanceMapID = function() return w.inInstance and 43 or nil end
+		HopHopQuest.Compat.GetInstanceMapID = function() return w.inInstance and 43 or nil end
 		w.onQuest(914, GEMS, "Leaders of the Fang")
-		Polestar.Set("ui.shown", true)
-		Polestar.Set("ui.instance", "hide")
+		HopHopQuest.Set("ui.shown", true)
+		HopHopQuest.Set("ui.instance", "hide")
 		w.inInstance = true
 		stub.fire("PLAYER_ENTERING_WORLD", false, false)
 		stub.advance(0.5)

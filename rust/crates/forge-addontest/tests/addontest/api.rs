@@ -1,5 +1,5 @@
-//! Polestar's API for other addons (docs/API.md, Core/API.lua): every call the doc lists is there, takes the
-//! arguments it says and answers and fires what it says; Polestar.API.ReplaceSteps gives a guide new steps in
+//! HopHopQuest's API for other addons (docs/API.md, Core/API.lua): every call the doc lists is there, takes the
+//! arguments it says and answers and fires what it says; HopHopQuest.API.ReplaceSteps gives a guide new steps in
 //! its own tab, keeping the player's place, done steps, ticks and skips by the steps' goals. Only Core and
 //! Lookup load: none of these calls may need the guide window.
 
@@ -17,7 +17,7 @@ fn run(login: bool, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Lookup/Lookup.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Lookup/Lookup.xml"])],
 		login,
 		script: script.into(),
 		..Default::default()
@@ -25,11 +25,11 @@ fn run(login: bool, script: &str) -> Value {
 	.remove(0)
 }
 
-// The calls docs/API.md lists: each line of its code block that starts with `Polestar.` and calls something.
+// The calls docs/API.md lists: each line of its code block that starts with `HopHopQuest.` and calls something.
 fn documented() -> Vec<String> {
 	let doc = std::fs::read_to_string(root().join("docs/API.md")).unwrap();
 	doc.lines()
-		.filter_map(|l| l.strip_prefix("Polestar."))
+		.filter_map(|l| l.strip_prefix("HopHopQuest."))
 		.filter_map(|l| l.split_once('(').map(|(name, _)| name.to_string()))
 		.filter(|n| n.chars().all(|c| c.is_ascii_alphanumeric() || c == '.'))
 		.collect()
@@ -37,20 +37,20 @@ fn documented() -> Vec<String> {
 
 const LISTED: &str = r#"
 local function at(path)
-	local t = Polestar
+	local t = HopHopQuest
 	for part in path:gmatch("[^.]+") do t = type(t) == "table" and t[part] or nil end
 	return t
 end
 local kinds = {}
 for _, name in ipairs({ @LIST@ }) do kinds[name] = type(at(name)) end
 local api = {}
-for k, v in pairs(Polestar.API) do if type(v) == "function" then api[#api + 1] = "API." .. k end end
+for k, v in pairs(HopHopQuest.API) do if type(v) == "function" then api[#api + 1] = "API." .. k end end
 table.sort(api)
-emit({ kinds = kinds, api = api, version = Polestar.API.version })
+emit({ kinds = kinds, api = api, version = HopHopQuest.API.version })
 "#;
 
 #[test]
-fn docs_api_md_lists_every_call_of_polestar_api_and_every_call_it_lists_is_a_function() {
+fn docs_api_md_lists_every_call_of_hophopquest_api_and_every_call_it_lists_is_a_function() {
 	let calls = documented();
 	assert!(calls.len() >= 10, "docs/API.md's call list: {calls:?}");
 	let list = calls.iter().map(|c| format!("\"{c}\"")).collect::<Vec<_>>().join(", ");
@@ -60,7 +60,7 @@ fn docs_api_md_lists_every_call_of_polestar_api_and_every_call_it_lists_is_a_fun
 	}
 	for f in out["api"].as_array().unwrap() {
 		let f = f.as_str().unwrap();
-		assert!(calls.iter().any(|c| c == f), "docs/API.md lists Polestar.{f}");
+		assert!(calls.iter().any(|c| c == f), "docs/API.md lists HopHopQuest.{f}");
 	}
 	assert_eq!(out["version"], 1);
 }
@@ -70,7 +70,7 @@ local w = stub.world
 w.onQuest(201, { 1 })
 w.onQuest(202, { { required = 1, fulfilled = 1 } })
 w.complete({ 203 })
-local P = Polestar
+local P = HopHopQuest
 local API, Lk, E, C = P.API, P.Lookup, P.Engine, P.Compat
 local r = { version = API.version, integer = API.version == math.floor(API.version) }
 local function story(id)
@@ -109,7 +109,7 @@ emit(r)
 fn the_documented_calls_take_their_arguments_and_answer_and_fire_as_docs_api_md_says() {
 	let out = run(true, CALLS);
 	assert_eq!(out["version"], 1);
-	assert_eq!(out["integer"], true, "Polestar.API.version is an integer");
+	assert_eq!(out["integer"], true, "HopHopQuest.API.version is an integer");
 	assert_eq!(out["planner"], 0, "RegisterPlanner returns nothing");
 	assert_eq!(out["def"], json!({ "id": "lookup/story/7", "pack": "lookup", "category": "Lookup", "title": "Chapter 7", "steps": 1, "lookup": { "kind": "story", "id": 7 } }));
 	assert_eq!(out["refused"], json!([true, "nostory"]), "build's own reason");
@@ -129,7 +129,7 @@ fn the_documented_calls_take_their_arguments_and_answer_and_fire_as_docs_api_md_
 // A story guide built by a Lookup planner: the player is on quest A (Take A done), has ticked Bob off and
 // skipped Take B, so the live step is Take C. Each S.<name>() is a fresh step table, as a planner makes them.
 const STORY: &str = r#"
-API, Lk, E = Polestar.API, Polestar.Lookup, Polestar.Engine
+API, Lk, E = HopHopQuest.API, HopHopQuest.Lookup, HopHopQuest.Engine
 local function step(title, goal) return { title = title, goals = { goal } } end
 local function A(q, x) return { t = "accept", quest = q, title = "Q" .. q, npc = 500 + q, map = 1429, x = x, y = 40 } end
 local function T(q, x) return { t = "turnin", quest = q, title = "Q" .. q, npc = 500 + q, map = 1429, x = x, y = 50 } end
@@ -159,14 +159,14 @@ function tabs()
 end
 HEARD = {}
 for _, m in ipairs({ "GUIDE_CHANGED", "STEP_CHANGED", "TABS_CHANGED" }) do
-	Polestar.On(m, function() HEARD[m] = (HEARD[m] or 0) + 1 end)
+	HopHopQuest.On(m, function() HEARD[m] = (HEARD[m] or 0) + 1 end)
 end
 function heard() local h = HEARD; HEARD = {}; return h end
 stub.world.onQuest(101, { 1 })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
 DEF = Lk.BuildGuide("story", 1)
-Polestar.RegisterGuide(DEF)
+HopHopQuest.RegisterGuide(DEF)
 E.SetGuide(DEF.id)
 flush()
 "#;
@@ -239,7 +239,7 @@ fn replace_steps_keeps_the_player_on_their_step_where_placing_the_guide_afresh_w
 		-- The way it was done before: a new guide id, put into the tab, is placed from the quest log.
 		PLAN = { S.takeA, S.bob, S.takeB, S.takeC, S.takeX }
 		local again = Lk.BuildGuide("story", 2)
-		Polestar.RegisterGuide(again)
+		HopHopQuest.RegisterGuide(again)
 		E.SetGuide(again.id)
 		stub.advance(11)
 		r.newId = E.GetLiveStep()
@@ -286,7 +286,7 @@ fn replace_steps_fires_guide_changed_once_in_the_same_tab_and_none_for_a_guide_i
 		flush()
 		r.after, r.id = tabs(), E.GetGuide().id
 		-- In a tab not the active one: the tab bar hears of it, the guide shown did not change.
-		Polestar.RegisterGuide(Lk.BuildGuide("story", 2))
+		HopHopQuest.RegisterGuide(Lk.BuildGuide("story", 2))
 		E.OpenTab("lookup/story/2")
 		flush()
 		heard()
@@ -305,27 +305,27 @@ fn replace_steps_fires_guide_changed_once_in_the_same_tab_and_none_for_a_guide_i
 }
 
 #[test]
-fn replace_steps_refuses_an_unknown_guide_polestar_s_own_guides_bad_steps_and_calls_from_a_message_handler() {
+fn replace_steps_refuses_an_unknown_guide_hophopquest_s_own_guides_bad_steps_and_calls_from_a_message_handler() {
 	let out = story(
 		true,
 		r#"
-		Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "Polestar", author = "Polestar", version = "1", license = "GPL-3.0" })
-		Polestar.RegisterGuide({ id = "forever/test", pack = "guides", title = "T", steps = steps({ S.takeA }) })
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Guides", id = "guides", format = 1, title = "HopHopQuest", author = "HopHopQuest", version = "1", license = "GPL-3.0" })
+		HopHopQuest.RegisterGuide({ id = "forever/test", pack = "guides", title = "T", steps = steps({ S.takeA }) })
 		heard()
 		local r = {}
 		r.unknown = { API.ReplaceSteps("lookup/story/404", steps({ S.takeA })) }
 		r.own = { API.ReplaceSteps("forever/test", steps({ S.takeA })) }
 		r.bad = { API.ReplaceSteps(DEF.id, { { title = "No goals", goals = {} } }) }
 		r.empty = { API.ReplaceSteps(DEF.id, {}) }
-		local h = Polestar.On("STEP_UPDATED", function() r.busy = { API.ReplaceSteps(DEF.id, steps({ S.takeA })) } end)
-		Polestar.Fire("STEP_UPDATED", 4)
-		Polestar.Off(h)
+		local h = HopHopQuest.On("STEP_UPDATED", function() r.busy = { API.ReplaceSteps(DEF.id, steps({ S.takeA })) } end)
+		HopHopQuest.Fire("STEP_UPDATED", 4)
+		HopHopQuest.Off(h)
 		r.heard, r.views = heard(), views()
 		emit(r)
 	"#,
 	);
 	assert_eq!(out["unknown"], json!([false, "unknown guide"]));
-	assert_eq!(out["own"], json!([false, "Polestar's own guide"]));
+	assert_eq!(out["own"], json!([false, "HopHopQuest's own guide"]));
 	assert_eq!(out["bad"], json!([false, "step 1 has no goals"]));
 	assert_eq!(out["empty"], json!([false, "no steps"]));
 	assert_eq!(out["busy"], json!([false, "busy"]));

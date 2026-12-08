@@ -1,10 +1,10 @@
 //! Every setting a player could have saved before the settings window keeps its value. The fixture
-//! (settings-0.3.6.lua) is every setting Polestar 0.3.6 registered (next before the settings window: 267
+//! (settings-0.3.6.lua) is every setting HopHopQuest 0.3.6 registered (next before the settings window: 267
 //! defaults; nav.minimapRouteSize is left out, 0.3.6 itself moves it into the per-style sizes at every
 //! login) plus the four positions and states it saved with no default, each with a value its own controls
 //! could have written (another choice, the far end of a slider, the other state of a switch, a colour, a
-//! dragged position). Loaded into PolestarDB.settings as 0.3.6 left it, every one must read
-//! back the same after login, still be a setting this Polestar knows, survive a round trip through a
+//! dragged position). Loaded into HopHopQuestDB.settings as 0.3.6 left it, every one must read
+//! back the same after login, still be a setting this HopHopQuest knows, survive a round trip through a
 //! second profile, and nothing may be rewritten under the player.
 
 use forge_addontest::{emitted, Addon, RunAddon};
@@ -28,9 +28,9 @@ fn run(script: &str) -> Value {
 	let saved = format!(
 		r#"
 local F = (function() {FIXTURE} end)()
-PolestarDB = {{ schema = 1, settings = {{}} }}
+HopHopQuestDB = {{ schema = 1, settings = {{}} }}
 for path, e in pairs(F) do
-	local node, keys = PolestarDB.settings, {{}}
+	local node, keys = HopHopQuestDB.settings, {{}}
 	for k in path:gmatch("[^.]+") do keys[#keys + 1] = k end
 	for i = 1, #keys - 1 do
 		node[keys[i]] = node[keys[i]] or {{}}
@@ -43,8 +43,8 @@ __FIXTURE = F
 	);
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), saved)],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), saved)],
 		login: true,
 		script: format!(
 			r#"
@@ -67,7 +67,7 @@ end
 local function check(label)
 	local wrong = {{}}
 	for path, e in pairs(__FIXTURE) do
-		local v, want = Polestar.Get(path), movedTo(path, e.value)
+		local v, want = HopHopQuest.Get(path), movedTo(path, e.value)
 		if not same(v, want) then wrong[#wrong + 1] = path .. " " .. label .. ": " .. show(v) .. " (saved " .. show(e.value) .. ")" end
 	end
 	table.sort(wrong)
@@ -94,20 +94,20 @@ fn every_setting_saved_before_the_settings_window_reads_back_the_same_after_logi
 	let out = run(r#"
 local unknown = {}
 for path, e in pairs(__FIXTURE) do
-	-- Still a setting of this Polestar: a default of its own (false counts), unless it never had one.
-	if e.kind ~= "saved" and Polestar.GetDefault(path) == nil then unknown[#unknown + 1] = path end
+	-- Still a setting of this HopHopQuest: a default of its own (false counts), unless it never had one.
+	if e.kind ~= "saved" and HopHopQuest.GetDefault(path) == nil then unknown[#unknown + 1] = path end
 end
 table.sort(unknown)
 local n = 0
 for _ in pairs(__FIXTURE) do n = n + 1 end
-emit({ count = n, wrong = check("after login"), unknown = unknown, profile = Polestar.Profiles and Polestar.Profiles.Active() or "none",
-	moved = PolestarDB.profiles ~= nil and next(PolestarDB.profiles) ~= nil })"#);
+emit({ count = n, wrong = check("after login"), unknown = unknown, profile = HopHopQuest.Profiles and HopHopQuest.Profiles.Active() or "none",
+	moved = HopHopQuestDB.profiles ~= nil and next(HopHopQuestDB.profiles) ~= nil })"#);
 	assert_eq!(out["count"], 271, "the fixture: 267 settings and 4 saved positions or states");
 	let wrong = list(&out["wrong"]);
 	assert!(wrong.is_empty(), "{} settings lost their saved value:\n{}", wrong.len(), wrong.join("\n"));
 	let retired = crate::settings_coverage::retired();
 	let unknown: Vec<String> = list(&out["unknown"]).into_iter().filter(|k| !retired.contains(k)).collect();
-	assert!(unknown.is_empty(), "{} settings are no longer settings of this Polestar (retired without a migration):\n{}", unknown.len(), unknown.join("\n"));
+	assert!(unknown.is_empty(), "{} settings are no longer settings of this HopHopQuest (retired without a migration):\n{}", unknown.len(), unknown.join("\n"));
 	assert_eq!(out["profile"], "Default", "the settings saved before profiles are the profile Default, where they are");
 	assert_eq!(out["moved"], false, "nothing moved into another profile");
 }
@@ -115,10 +115,10 @@ emit({ count = n, wrong = check("after login"), unknown = unknown, profile = Pol
 #[test]
 fn the_saved_settings_survive_a_round_trip_through_another_profile() {
 	let out = run(r#"
-local P = Polestar.Profiles
+local P = HopHopQuest.Profiles
 assert(P.New("Second"))
 assert(P.Switch("Second"))
-local fresh = Polestar.Get("ui.scale")
+local fresh = HopHopQuest.Get("ui.scale")
 assert(P.Switch("Default"))
 emit({ wrong = check("after a round trip"), fresh = fresh, active = P.Active() })"#);
 	assert_eq!(out["active"], "Default");
@@ -129,7 +129,7 @@ emit({ wrong = check("after a round trip"), fresh = fresh, active = P.Active() }
 
 // ---------------------------------------------------------------------------------------------------------------
 // A player's real SavedVariables (settings-real-1..3.lua: three days of one account with two characters on 0.3.6,
-// cut down to the settings and the per-character settings state). Each character logs in on this Polestar: every
+// cut down to the settings and the per-character settings state). Each character logs in on this HopHopQuest: every
 // saved setting reads back the same (0.3.6's one move aside: the minimap route size, already split per style at
 // every login), the saved positions place the guide window, the arrow and the action buttons where they were, the
 // settings window shows each saved value on its control, and the profiles keep characters apart.
@@ -168,15 +168,15 @@ fn session(real: &str, account: &str, char: &str, who: usize, script: &str) -> V
 local F = (function() {real} end)()
 local function copy(v) if type(v) ~= "table" then return v end local t = {{}} for k, x in pairs(v) do t[k] = copy(x) end return t end
 __F = F
-PolestarDB = copy({account})
-PolestarCharDB = copy({char})
+HopHopQuestDB = copy({account})
+HopHopQuestCharDB = copy({char})
 "#
 	);
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WHO[who - 1].into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), saved)],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), saved)],
 		login: true,
 		script: format!(
 			r#"
@@ -231,25 +231,25 @@ fn real_players_saved_settings_read_back_the_same_for_each_character_and_place_t
 					if not moved[path] then
 						n = n + 1
 						v = movedTo(path, v)
-						if not same(Polestar.Get(path), v) then wrong[#wrong + 1] = path .. " = " .. ser(Polestar.Get(path)) .. " (saved " .. ser(v) .. ")" end
+						if not same(HopHopQuest.Get(path), v) then wrong[#wrong + 1] = path .. " = " .. ser(HopHopQuest.Get(path)) .. " (saved " .. ser(v) .. ")" end
 					end
 				end
 				table.sort(wrong)
 				local s = F.account.settings
 				local route = s.nav and s.nav.minimapRouteSize
-				local split = route == nil or (Polestar.Get("nav.minimapLineSize") == route and Polestar.Get("nav.minimapDotsSize") == route
-					and Polestar.Get("nav.minimapSparkleSize") == route and Polestar.Get("nav.minimapRouteSize") == 1)
+				local split = route == nil or (HopHopQuest.Get("nav.minimapLineSize") == route and HopHopQuest.Get("nav.minimapDotsSize") == route
+					and HopHopQuest.Get("nav.minimapSparkleSize") == route and HopHopQuest.Get("nav.minimapRouteSize") == 1)
 				-- The frames the saved positions place.
 				local pos = s.ui and s.ui.pos
-				local gp = { PolestarGuideFrame:GetPoint(1) }
+				local gp = { HopHopQuestGuideFrame:GetPoint(1) }
 				local guide = pos == nil or (gp[1] == (s.ui.growUp and "BOTTOMLEFT" or "TOPLEFT") and gp[3] == "BOTTOMLEFT" and gp[4] == pos[1] and gp[5] == pos[2])
 				local ap = s.nav and s.nav.arrowPos
-				local a = { PolestarNavArrow:GetPoint(1) }
+				local a = { HopHopQuestNavArrow:GetPoint(1) }
 				local arrow = ap == nil or (a[1] == ap.point and a[3] == (ap.relPoint or ap.point) and same(a[4], ap.x) and same(a[5], ap.y))
-				local bp = PolestarCharDB.qol and PolestarCharDB.qol.buttonPos
+				local bp = HopHopQuestCharDB.qol and HopHopQuestCharDB.qol.buttonPos
 				local mine = F.chars[CHAR].qol and F.chars[CHAR].qol.buttonPos
 				emit({ n = n, wrong = wrong, split = split, guide = guide, arrow = arrow, buttons = same(bp, mine),
-					profile = Polestar.Profiles.Active(), profiles = PolestarDB.profiles == nil or next(PolestarDB.profiles) == nil })"#
+					profile = HopHopQuest.Profiles.Active(), profiles = HopHopQuestDB.profiles == nil or next(HopHopQuestDB.profiles) == nil })"#
 					.replace("CHAR", &char.to_string())
 					.as_str(),
 			);
@@ -278,9 +278,9 @@ fn real_players_saved_settings_show_on_their_controls_in_the_settings_window() {
 			"F.chars[1]",
 			1,
 			r#"
-			assert(Polestar.UI.LoadOptions())
-			Polestar.UI.ShowOptions("guide")
-			local O = Polestar.UI.Options
+			assert(HopHopQuest.UI.LoadOptions())
+			HopHopQuest.UI.ShowOptions("guide")
+			local O = HopHopQuest.UI.Options
 			local wrong, shown = {}, 0
 			local homes = O.AllControls()
 			local function textOf(c, v)
@@ -306,7 +306,7 @@ fn real_players_saved_settings_show_on_their_controls_in_the_settings_window() {
 				end
 			end
 			local menu = F.account.settings.ui and F.account.settings.ui.menuScale
-			local header = PolestarOptions.HeaderTools.Value:GetText()
+			local header = HopHopQuestOptions.HeaderTools.Value:GetText()
 			emit({ wrong = wrong, shown = shown, menu = menu == nil or header == (math.floor(movedTo("ui.menuScale", menu) * 100 + 0.5) .. "%") })"#,
 		);
 		let what = format!("snapshot {}", n + 1);
@@ -327,14 +327,14 @@ fn two_characters_keep_their_own_profile_apart_and_share_the_account_s() {
 		"F.chars[1]",
 		1,
 		r#"
-		local P = Polestar.Profiles
+		local P = HopHopQuest.Profiles
 		assert(P.New("Mine", "Default"))
 		assert(P.UseForCharacter(true))
 		assert(P.Switch("Mine"))
-		Polestar.Set("ui.width", 300)
-		Polestar.Set("nav.arrowScale", 1.5)
+		HopHopQuest.Set("ui.width", 300)
+		HopHopQuest.Set("nav.arrowScale", 1.5)
 		stub.fire("PLAYER_LOGOUT")
-		emit({ db = ser(PolestarDB), char = ser(PolestarCharDB), active = P.Active(), source = P.Source() })"#,
+		emit({ db = ser(HopHopQuestDB), char = ser(HopHopQuestCharDB), active = P.Active(), source = P.Source() })"#,
 	);
 	assert_eq!(first["active"], "Mine");
 	assert_eq!(first["source"], "character");
@@ -347,8 +347,8 @@ fn two_characters_keep_their_own_profile_apart_and_share_the_account_s() {
 		2,
 		r#"
 		stub.fire("PLAYER_LOGOUT")
-		emit({ width = Polestar.Get("ui.width"), arrow = Polestar.Get("nav.arrowScale"), active = Polestar.Profiles.Active(),
-			source = Polestar.Profiles.Source(), db = ser(PolestarDB) })"#,
+		emit({ width = HopHopQuest.Get("ui.width"), arrow = HopHopQuest.Get("nav.arrowScale"), active = HopHopQuest.Profiles.Active(),
+			source = HopHopQuest.Profiles.Source(), db = ser(HopHopQuestDB) })"#,
 	);
 	assert_eq!(second["active"], "Default", "the second character follows the account's profile");
 	assert_eq!(second["source"], "account");
@@ -361,14 +361,14 @@ fn two_characters_keep_their_own_profile_apart_and_share_the_account_s() {
 		&mine,
 		1,
 		r#"
-		emit({ width = Polestar.Get("ui.width"), arrow = Polestar.Get("nav.arrowScale"), active = Polestar.Profiles.Active() })"#,
+		emit({ width = HopHopQuest.Get("ui.width"), arrow = HopHopQuest.Get("nav.arrowScale"), active = HopHopQuest.Profiles.Active() })"#,
 	);
 	assert_eq!(again, serde_json::json!({ "width": 300, "arrow": 1.5, "active": "Mine" }), "the first character's own profile");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // "Skip grey quests" (behavior.skipGrey) is on by default since 0.4.3: a fresh install and a profile made later
-// start on it. An account Polestar saw before keeps what it had in every profile: off where nothing was stored (a
+// start on it. An account HopHopQuest saw before keeps what it had in every profile: off where nothing was stored (a
 // setting at its default never is), whatever the player stored where they did. Once per account, so turning it on
 // afterwards (back at the default, stored as nothing) stays on. A profile string from before leaves it at today's
 // default instead of carrying it into the category it is in.
@@ -378,8 +378,8 @@ fn two_characters_keep_their_own_profile_apart_and_share_the_account_s() {
 fn grey_session(saved: Option<&str>, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_encoding.lua"],
-		addons: vec![Addon::name("Polestar")],
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		login: true,
 		script: format!("stub.advance(1)\n{script}"),
 		..Default::default()
@@ -387,14 +387,14 @@ fn grey_session(saved: Option<&str>, script: &str) -> Value {
 	.remove(0)
 }
 
-const GREY: &str = r#"local P = Polestar.Profiles
+const GREY: &str = r#"local P = HopHopQuest.Profiles
 local function stored(t) if type(t) == "table" and type(t.behavior) == "table" then return t.behavior.skipGrey end end
 local function report(extra)
-	local out = { on = Polestar.Get("behavior.skipGrey"), default = Polestar.GetDefault("behavior.skipGrey"),
-		newAccount = Polestar.IsNewAccount(), newCharacter = Polestar.IsNewCharacter(),
-		marked = PolestarDB.migrations and PolestarDB.migrations.skipGreyOn or false,
-		stored = stored(PolestarDB.settings) == nil and "none" or stored(PolestarDB.settings), profiles = {} }
-	for name, t in pairs(PolestarDB.profiles or {}) do
+	local out = { on = HopHopQuest.Get("behavior.skipGrey"), default = HopHopQuest.GetDefault("behavior.skipGrey"),
+		newAccount = HopHopQuest.IsNewAccount(), newCharacter = HopHopQuest.IsNewCharacter(),
+		marked = HopHopQuestDB.migrations and HopHopQuestDB.migrations.skipGreyOn or false,
+		stored = stored(HopHopQuestDB.settings) == nil and "none" or stored(HopHopQuestDB.settings), profiles = {} }
+	for name, t in pairs(HopHopQuestDB.profiles or {}) do
 		local v = stored(t)
 		out.profiles[name] = v == nil and "none" or v
 	end
@@ -411,7 +411,7 @@ fn skip_grey_quests_is_on_for_a_fresh_install_and_its_new_profiles() {
 			r#"{GREY}
 			assert(P.New("Second"))
 			assert(P.Switch("Second"))
-			local second = Polestar.Get("behavior.skipGrey")
+			local second = HopHopQuest.Get("behavior.skipGrey")
 			assert(P.Switch("Default"))
 			report({{ second = second }})"#
 		),
@@ -430,7 +430,7 @@ fn skip_grey_quests_is_on_for_a_fresh_install_and_its_new_profiles() {
 fn an_account_saved_before_0_4_3_keeps_skip_grey_quests_as_it_had_it_in_every_profile() {
 	// 0.4.2's SavedVariables: the profile in use and Raid never touched it (off then, nothing stored), Mine turned it
 	// on, Odd holds an explicit off. A character logging in for the first time on that account follows its profile.
-	let saved = r#"PolestarDB = { schema = 1, welcomeSeen = 1, profileActive = "Default", profile = "Default",
+	let saved = r#"HopHopQuestDB = { schema = 1, welcomeSeen = 1, profileActive = "Default", profile = "Default",
 		migrations = { guideTextSize = true },
 		settings = { behavior = { autoAccept = false } },
 		profiles = { Raid = { ui = { scale = 1.2 } }, Mine = { behavior = { skipGrey = true } }, Odd = { behavior = { skipGrey = false } } } }"#;
@@ -438,18 +438,18 @@ fn an_account_saved_before_0_4_3_keeps_skip_grey_quests_as_it_had_it_in_every_pr
 		Some(saved),
 		&format!(
 			r#"{GREY}
-			local kept = {{ autoAccept = Polestar.Get("behavior.autoAccept") }}
-			assert(P.Switch("Mine")); kept.Mine = Polestar.Get("behavior.skipGrey")
-			assert(P.Switch("Odd")); kept.Odd = Polestar.Get("behavior.skipGrey")
-			assert(P.Switch("Raid")); kept.Raid = Polestar.Get("behavior.skipGrey")
-			assert(P.New("Fresh")); assert(P.Switch("Fresh")); kept.Fresh = Polestar.Get("behavior.skipGrey")
+			local kept = {{ autoAccept = HopHopQuest.Get("behavior.autoAccept") }}
+			assert(P.Switch("Mine")); kept.Mine = HopHopQuest.Get("behavior.skipGrey")
+			assert(P.Switch("Odd")); kept.Odd = HopHopQuest.Get("behavior.skipGrey")
+			assert(P.Switch("Raid")); kept.Raid = HopHopQuest.Get("behavior.skipGrey")
+			assert(P.New("Fresh")); assert(P.Switch("Fresh")); kept.Fresh = HopHopQuest.Get("behavior.skipGrey")
 			assert(P.Switch("Default"))
 			report({{ kept = kept }})"#
 		),
 	);
 	assert_eq!(out["default"], true);
 	assert_eq!(out["newAccount"], false);
-	assert_eq!(out["newCharacter"], true, "a character Polestar had not seen, on an account it had");
+	assert_eq!(out["newCharacter"], true, "a character HopHopQuest had not seen, on an account it had");
 	assert_eq!(out["on"], false, "the profile in use keeps it off");
 	assert_eq!(out["stored"], false, "now stored, since off is no longer the default");
 	assert_eq!(out["marked"], true);
@@ -460,15 +460,15 @@ fn an_account_saved_before_0_4_3_keeps_skip_grey_quests_as_it_had_it_in_every_pr
 #[test]
 fn skip_grey_quests_turned_on_after_the_update_stays_on() {
 	// Once per account: the player turned it on after the update (the default: nothing stored), then relogged.
-	let saved = r#"PolestarDB = { schema = 1, welcomeSeen = 1, migrations = { guideTextSize = true, skipGreyOn = true }, settings = {} }
-		PolestarCharDB = { schema = 1, welcomeSeen = 1 }"#;
+	let saved = r#"HopHopQuestDB = { schema = 1, welcomeSeen = 1, migrations = { guideTextSize = true, skipGreyOn = true }, settings = {} }
+		HopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }"#;
 	let out = grey_session(Some(saved), &format!("{GREY}\nreport()"));
 	assert_eq!(out["on"], true);
 	assert_eq!(out["stored"], "none", "nothing written under the player");
 	assert_eq!(out["newCharacter"], false);
 	// And it turns off as any setting does, kept off after a relog.
 	let off = grey_session(
-		Some(r#"PolestarDB = { schema = 1, welcomeSeen = 1, migrations = { guideTextSize = true, skipGreyOn = true }, settings = { behavior = { skipGrey = false } } }"#),
+		Some(r#"HopHopQuestDB = { schema = 1, welcomeSeen = 1, migrations = { guideTextSize = true, skipGreyOn = true }, settings = { behavior = { skipGrey = false } } }"#),
 		&format!("{GREY}\nreport()"),
 	);
 	assert_eq!(off["on"], false);
@@ -479,13 +479,13 @@ fn a_profile_string_from_before_0_4_3_leaves_skip_grey_quests_at_today_s_default
 	// On an account from before 0.4.3 (its own profile kept off), a string from 0.4.2 holding only a text size: the
 	// import carries no Skip grey quests and so no "Quests & automation" category that would put the rest of yours
 	// back to the defaults; one from 0.4.3 carries an off it holds.
-	let saved = r#"PolestarDB = { schema = 1, welcomeSeen = 1, settings = {} }"#;
+	let saved = r#"HopHopQuestDB = { schema = 1, welcomeSeen = 1, settings = {} }"#;
 	let out = grey_session(
 		Some(saved),
-		r#"local P = Polestar.Profiles
+		r#"local P = HopHopQuest.Profiles
 		local old = assert(P.Import(P.Pack('{"format":1,"categories":["fonts"],"migrations":["guideTextSize"],"settings":{"ui.textSize":1.3}}')))
 		local new = assert(P.Import(P.Pack('{"format":1,"categories":["quests"],"migrations":["guideTextSize","skipGreyOn"],"settings":{"behavior.skipGrey":false}}')))
-		emit({ mine = Polestar.Get("behavior.skipGrey"), old = old.settings, oldQuests = old.holds.quests or false, new = new.settings })"#,
+		emit({ mine = HopHopQuest.Get("behavior.skipGrey"), old = old.settings, oldQuests = old.holds.quests or false, new = new.settings })"#,
 	);
 	assert_eq!(out["mine"], false, "this account's own profile kept it off");
 	assert_eq!(out["old"], json!({ "ui.textSize": 1.3 }), "nothing added to the string");
@@ -498,17 +498,17 @@ fn a_profile_string_from_before_0_4_3_leaves_skip_grey_quests_at_today_s_default
 // settings as they were.
 #[test]
 fn the_hand_in_rows_saved_switch_is_dropped_from_every_profile_and_the_rest_stays() {
-	let saved = r#"PolestarDB = { schema = 1, welcomeSeen = 1, migrations = { guideTextSize = true, skipGreyOn = true },
+	let saved = r#"HopHopQuestDB = { schema = 1, welcomeSeen = 1, migrations = { guideTextSize = true, skipGreyOn = true },
 		settings = { guideWindow = { handinRow = false, pace = false } },
 		profiles = { Mine = { guideWindow = { handinRow = true, xpLine = false } }, Plain = { ui = { scale = 1.2 } } } }
-		PolestarCharDB = { schema = 1, welcomeSeen = 1 }"#;
+		HopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }"#;
 	let out = grey_session(
 		Some(saved),
 		r#"local function g(t) return type(t) == "table" and type(t.guideWindow) == "table" and t.guideWindow or {} end
-		local S, M = g(PolestarDB.settings), g(PolestarDB.profiles.Mine)
+		local S, M = g(HopHopQuestDB.settings), g(HopHopQuestDB.profiles.Mine)
 		emit({ accountRow = S.handinRow == nil, accountPace = S.pace, mineRow = M.handinRow == nil, mineXpLine = M.xpLine,
-			plain = PolestarDB.profiles.Plain.ui.scale, marked = PolestarDB.migrations.handinRowGone or false,
-			registered = Polestar.GetDefault("guideWindow.handinRow") ~= nil })"#,
+			plain = HopHopQuestDB.profiles.Plain.ui.scale, marked = HopHopQuestDB.migrations.handinRowGone or false,
+			registered = HopHopQuest.GetDefault("guideWindow.handinRow") ~= nil })"#,
 	);
 	assert_eq!(out["accountRow"], true, "the settings in use lose the switch");
 	assert_eq!(out["accountPace"], false, "and keep the others");

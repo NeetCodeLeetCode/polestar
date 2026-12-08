@@ -15,7 +15,7 @@ w.titles[871] = "Disrupt the Attacks"; w.titles[872] = "Supplies for the Crossro
 // Quest 872 needs 871 done (pre), 880 needs level 14, 870 is simply not offered (another chain), all from Thork
 // (3429) at the Crossroads.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Crossroads", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Crossroads", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
 	{ title = "Thork", goals = {
 		{ t = "accept", quest = 872, title = "Supplies for the Crossroads", npc = 3429, npcName = "Thork", pre = { 871 }, map = 1413, x = 51, y = 30 },
 		{ t = "accept", quest = 880, title = "Altered Beings", npc = 3429, npcName = "Thork", minLevel = 14 },
@@ -34,7 +34,7 @@ Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Crossroads", fa
 } })
 "#;
 
-const HELPERS: &str = r#"			E = Polestar.Engine
+const HELPERS: &str = r#"			E = HopHopQuest.Engine
 			function flush() stub.advance(0.25) end
 			function brief(i)
 				local out = {}
@@ -43,14 +43,14 @@ const HELPERS: &str = r#"			E = Polestar.Engine
 			end
 			stub.login()
 			E.SetGuide("test/xr")
-			Polestar.Set("behavior.autoAccept", false) -- the tests take quests themselves
+			HopHopQuest.Set("behavior.autoAccept", false) -- the tests take quests themselves
 			"#;
 
 fn run(before: &str, guides: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{guides}\n{HELPERS}{script}"),
 		..Default::default()
 	})
@@ -79,7 +79,7 @@ fn accepts_their_giver_does_not_offer_for_a_reason_the_data_gives_are_skipped_wi
 	);
 	// 870 is simply not offered: never a skip (Fitz, #741); the line asks for a report and the guide stays.
 	assert_eq!(out["step1"], json!(["skipped:pre:Requires “Disrupt the Attacks” first", "na:nil:nil", "active:nil:nil", "done:nil:nil",]));
-	assert_eq!(out["notice"], "Not offered by Thork? Report it with /polestar");
+	assert_eq!(out["notice"], "Not offered by Thork? Report it with /hophopquest");
 	assert_eq!(out["at"], 1); // Gazrog's accept still open
 	assert_eq!(out["atAfter"], 1, "the guide stays at Thork");
 	assert_eq!(out["wp"], 3, "the arrow on Thork's accept");
@@ -208,7 +208,7 @@ fn t_161_a_level_up_or_a_turn_in_clears_the_marks_of_the_step_at_hand_so_its_giv
 fn t_161_741_a_quest_the_giver_refused_although_the_data_allows_it_holds_the_guide_at_that_giver_until_offered() {
 	// Dalar (1938) at the Sepulcher: 98299's data says level 9, the server wants more.
 	let guides = r#"
-	Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Silverpine", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Silverpine", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
 		{ title = "The Sepulcher", goals = {
 			{ t = "accept", quest = 98299, title = "Stop the Spread", npc = 1938, npcName = "Dalar Dawnweaver", minLevel = 9 },
 		} },
@@ -230,7 +230,7 @@ fn t_161_741_a_quest_the_giver_refused_although_the_data_allows_it_holds_the_gui
 			emit(r)
 		"#,
 	);
-	assert_eq!(out["refused"], json!([1, "active:nil:nil", "Not offered by Dalar Dawnweaver? Report it with /polestar"]), "the guide stays at Dalar");
+	assert_eq!(out["refused"], json!([1, "active:nil:nil", "Not offered by Dalar Dawnweaver? Report it with /hophopquest"]), "the guide stays at Dalar");
 	assert_eq!(out["levelUp"], 1);
 	assert_eq!(out["offered"], false, "his window listing it ends the notice");
 	assert_eq!(out["taken"], 2);
@@ -262,7 +262,7 @@ fn t_127_a_quest_the_giver_s_window_lists_as_active_is_taken_not_refused_before_
 	);
 	assert_eq!(out["refresh"], json!(["active:nil:nil", false]));
 	assert_eq!(out["abandoned"], json!(["active:nil:nil", false]));
-	assert_eq!(out["marked"], json!(["active:nil:nil", "Not offered by Thork? Report it with /polestar"]));
+	assert_eq!(out["marked"], json!(["active:nil:nil", "Not offered by Thork? Report it with /hophopquest"]));
 	assert_eq!(out["reaccepted"], json!(["active:nil:nil", false]));
 }
 
@@ -270,9 +270,9 @@ fn t_127_a_quest_the_giver_s_window_lists_as_active_is_taken_not_refused_before_
 fn t_1762_a_giver_whose_window_lists_no_quest_but_has_a_chat_option_says_to_try_it_its_detail_window_clears_the_line() {
 	// #1762 (0.3.6): Sovik's window lists no quest. Chief Engineer Scooty (2842) sits behind his chat option
 	// (gossip option 95758; 11 people in the recordings took it that way, none from the list). The line said
-	// "Not offered by Sovik? Report it with /polestar".
+	// "Not offered by Sovik? Report it with /hophopquest".
 	let guide = r#"
-	Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Gnomeregan", faction = "Horde", minLevel = 10, maxLevel = 40, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Gnomeregan", faction = "Horde", minLevel = 10, maxLevel = 40, steps = {
 		{ title = "Sovik", goals = { { t = "accept", quest = 2842, title = "Chief Engineer Scooty", npc = 3413, npcName = "Sovik" } } },
 		{ goals = { { t = "level", level = 40 } } },
 	} })"#;
@@ -300,10 +300,10 @@ fn t_1762_a_giver_whose_window_lists_no_quest_but_has_a_chat_option_says_to_try_
 			emit(r)
 		"#,
 	);
-	let chat = "Not in Sovik's quest list: try a chat option, or report it with /polestar if none offers it";
+	let chat = "Not in Sovik's quest list: try a chat option, or report it with /hophopquest if none offers it";
 	assert_eq!(out["list"], json!(["active:nil:nil", chat]), "never a skip; the chat option comes first");
 	assert_eq!(out["detail"], json!(["active:nil:nil", false]), "the quest's window from his chat option ends the line");
-	assert_eq!(out["goods"], json!(["active:nil:nil", "Not offered by Sovik? Report it with /polestar"]));
+	assert_eq!(out["goods"], json!(["active:nil:nil", "Not offered by Sovik? Report it with /hophopquest"]));
 	assert_eq!(out["override"], json!(["active:nil:nil", chat]));
 }
 
@@ -311,7 +311,7 @@ fn t_1762_a_giver_whose_window_lists_no_quest_but_has_a_chat_option_says_to_try_
 // (2861), a lead-in to Tabetha's (6546) Tiara of the Deep (2846); her window listed nothing. Players' recordings:
 // Tabetha offered Tiara of the Deep to 14 people who never had Tabetha's Task. ${tiara} is Tabetha's step's accept.
 const ANASTASIA: &str = r#"
-	Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Zul'Farrak: pick up the quests", faction = "Horde", minLevel = 40, maxLevel = 50, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Zul'Farrak: pick up the quests", faction = "Horde", minLevel = 40, maxLevel = 50, steps = {
 		{ title = "Anastasia Hartwell", goals = { { t = "accept", quest = 2861, title = "Tabetha's Task", npc = 4568, npcName = "Anastasia Hartwell", closedBy = { 2846 }, map = 1413, x = 51, y = 30 } } },
 		{ title = "Tabetha", goals = {
 			{ t = "turnin", quest = 2861, title = "Tabetha's Task", npc = 6546, npcName = "Tabetha", map = 1413, x = 45, y = 20 },
@@ -340,7 +340,7 @@ fn t_2475_a_lead_in_its_giver_does_not_offer_is_passed_with_its_hand_in_for_the_
 	assert_eq!(out["refused"], json!([2, [leadin], [leadin, "active:nil:nil"], false]), "the guide goes on to Tabetha");
 	assert_eq!(out["levelUp"], 2, "a level-up does not bring the lead-in back");
 	// The quest it leads to keeps #741: Tabetha's refusal holds the guide at her.
-	assert_eq!(out["tabetha"], json!([2, "active:nil:nil", "Not offered by Tabetha? Report it with /polestar"]));
+	assert_eq!(out["tabetha"], json!([2, "active:nil:nil", "Not offered by Tabetha? Report it with /hophopquest"]));
 	assert_eq!(out["taken"], json!([3, ["skipped:closed:No longer offered: you took “Tiara of the Deep”"]]));
 	// Anastasia listing it after all clears the mark: the guide goes back for it.
 	let listed = run(
@@ -355,7 +355,7 @@ fn t_2475_a_lead_in_its_giver_does_not_offer_is_passed_with_its_hand_in_for_the_
 	);
 	assert_eq!(listed, json!({ "at": 1, "step1": ["active:nil:nil"] }));
 	// Not a lead-in of this guide: the quest it leads to is not taken here, or its accept needs it. #741 holds.
-	let report = json!([1, ["active:nil:nil"], "Not offered by Anastasia Hartwell? Report it with /polestar"]);
+	let report = json!([1, ["active:nil:nil"], "Not offered by Anastasia Hartwell? Report it with /hophopquest"]);
 	let stays = r#"
 			local w = stub.world
 			w.setLevel(45)
@@ -371,7 +371,7 @@ fn t_2475_a_lead_in_its_giver_does_not_offer_is_passed_with_its_hand_in_for_the_
 fn prerequisites_every_preall_must_be_done_one_pre_suffices_the_text_names_the_missing_one() {
 	// 890 needs 871 and 873 (preAll); 891 needs 871 or 873 (pre). Only 871 is done.
 	let guide = r#"
-	Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Crossroads", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Crossroads", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
 		{ title = "Thork", goals = {
 			{ t = "accept", quest = 890, title = "Both First", npc = 3429, npcName = "Thork", preAll = { 871, 873 }, preTitles = { [873] = "The Other Errand" } },
 			{ t = "accept", quest = 891, title = "Either First", npc = 3429, npcName = "Thork", pre = { 871, 873 } },
@@ -394,7 +394,7 @@ fn prerequisites_every_preall_must_be_done_one_pre_suffices_the_text_names_the_m
 // Issue #70 (The Barrens 19-24, step 9): Sergra Darkthorn's Jorn Skyseer (3261) needs The Angry Scytheclaws
 // (905), the end of her chain in the earlier Barrens guide. Jorn's Ishamuhale (882) follows Jorn Skyseer.
 const CROSSROADS: &str = r#"
-Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "The Barrens", faction = "Horde", minLevel = 19, maxLevel = 24, steps = {
+HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "The Barrens", faction = "Horde", minLevel = 19, maxLevel = 24, steps = {
 	{ title = "The Crossroads", goals = {
 		{ t = "accept", quest = 899, title = "Consumed by Hatred", npc = 3432, npcName = "Mankrik", map = 1413, x = 51.95, y = 31.58 },
 		{ t = "accept", quest = 3261, title = "Jorn Skyseer", npc = 3338, npcName = "Sergra Darkthorn", pre = { 905 }, preTitles = { [905] = "The Angry Scytheclaws" }, map = 1413, x = 52.23, y = 31.01 },
@@ -457,7 +457,7 @@ fn a_missing_prerequisite_the_guide_still_turns_in_before_the_accept_or_after_it
 	// Thork's 872 needs 871 (pre). Taken before 871 is handed in (against lint's order: a data error or a
 	// guide's), then 5041 after it, by the rule.
 	let guide = r#"
-	Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Crossroads", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Crossroads", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
 		{ title = "Thork", goals = {
 			{ t = "accept", quest = 871, title = "Disrupt the Attacks", npc = 3429, npcName = "Thork", map = 1413, x = 51, y = 30 },
 			{ t = "accept", quest = 872, title = "Supplies for the Crossroads", npc = 3429, npcName = "Thork", pre = { 871 }, map = 1413, x = 51, y = 30 },
@@ -496,7 +496,7 @@ fn a_prerequisite_the_guide_has_only_for_other_characters_is_another_version_of_
 	// the Dwarf's (7670) is missing from the data. Here the character is an Orc, and 7670 stands for their own
 	// version.
 	let guide = r#"
-	Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Charger", minLevel = 10, maxLevel = 60, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Charger", minLevel = 10, maxLevel = 60, steps = {
 		{ title = "Grayson", goals = {
 			{ t = "accept", quest = 7638, title = "Lord Grayson Shadowbreaker", npc = 1, npcName = "Duthorian Rall", only = { races = { "Human" } }, map = 1413, x = 51, y = 30 },
 			{ t = "turnin", quest = 7638, title = "Lord Grayson Shadowbreaker", npc = 2, npcName = "Lord Grayson", only = { races = { "Human" } }, map = 1413, x = 51, y = 30 },
@@ -513,7 +513,7 @@ fn a_prerequisite_the_guide_has_only_for_other_characters_is_another_version_of_
 fn an_accept_closed_for_good_its_breadcrumb_target_or_an_exclusive_quest_taken_or_done_is_skipped_before_any_visit_with_the_quest_s_later_goals() {
 	// 1483 leads to 1093 (a breadcrumb); 1507 is exclusive with 1472 (the Undercity version of the chain).
 	let guide = r#"
-	Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Ratchet", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Ratchet", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
 		{ title = "Givers", goals = {
 			{ t = "accept", quest = 1483, title = "Ziz Fizziks", npc = 3442, npcName = "Sputtervalve", closedBy = { 1093 }, preTitles = { [1093] = "Super Reaper 6000" }, map = 1413, x = 62, y = 37 },
 			{ t = "accept", quest = 1507, title = "Devourer of Souls", npc = 5875, npcName = "Gan'rul Bloodeye", closedBy = { 1472 }, preTitles = { [1472] = "Devourer of Souls" } },
@@ -540,7 +540,7 @@ fn an_accept_closed_for_good_its_breadcrumb_target_or_an_exclusive_quest_taken_o
 // #1661: Valik (535) is a child of Infiltration (533): Henchman Valik offers it only while 533 is in the log. Step 2
 // is the Hillsbrad guide's Valik step (`when onquest 533`). ${valik} is step 2's `when`.
 const VALIK: &str = r#"
-Polestar.RegisterGuide({ id = "test/valik", pack = "test", title = "Hillsbrad", faction = "Horde", minLevel = 10, maxLevel = 40, steps = {
+HopHopQuest.RegisterGuide({ id = "test/valik", pack = "test", title = "Hillsbrad", faction = "Horde", minLevel = 10, maxLevel = 40, steps = {
 	{ title = "Krusk", goals = { { t = "accept", quest = 533, title = "Infiltration", npc = 2229, npcName = "Krusk", pre = { 498 }, preTitles = { [498] = "The Rescue" }, map = 1413, x = 50, y = 30 } } },
 	{ title = "Henchman Valik", when = ${valik}, goals = {
 		{ t = "accept", quest = 535, title = "Valik", npc = 2333, npcName = "Henchman Valik", parent = 533, preTitles = { [533] = "Infiltration" }, map = 1413, x = 57, y = 69 },
@@ -555,13 +555,13 @@ fn valik(when: &str, before: &str, saved: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), format!(r#"PolestarCharDB = {{ schema = 1, guide = "test/valik"{saved} }}"#))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), format!(r#"HopHopQuestCharDB = {{ schema = 1, guide = "test/valik"{saved} }}"#))],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			&VALIK.replace("${valik}", when),
-			r#"E = Polestar.Engine
+			r#"E = HopHopQuest.Engine
 			function brief(i)
 				local out = {}
 				for g, v in ipairs(E.GetStepView(i).goals) do out[g] = v.status .. ":" .. tostring(v.unavailable) .. ":" .. tostring(v.unavailableText) end
@@ -613,7 +613,7 @@ fn an_accept_whose_prerequisite_a_passed_when_step_no_longer_hands_in_is_passed_
 	// prerequisite. The route goes past it at once, never holding the player at an accept nothing can open (the
 	// persona playtest's fresh players were held there until some event came).
 	let guide = r#"
-	Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Brine", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Brine", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
 		{ title = "Crossroads", goals = { { t = "goto", map = 1413, x = 51.5, y = 30.3 } } },
 		{ title = "Brine", when = { { k = "complete", q = 1536 } }, goals = {
 			{ t = "turnin", quest = 1536, title = "Call of Water", npc = 5899, npcName = "Brine", map = 1413, x = 43.41, y = 77.46 },
@@ -639,7 +639,7 @@ fn an_accept_whose_prerequisite_a_passed_when_step_no_longer_hands_in_is_passed_
 #[test]
 fn when_a_mark_moves_the_guide_on_the_guide_window_says_which_quest_was_skipped_and_why_a_normal_completion_says_nothing() {
 	let guide = r#"
-	Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Crossroads", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Crossroads", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
 		{ title = "Thork", goals = { { t = "accept", quest = 870, title = "The Forgotten Pools", npc = 3429, npcName = "Thork", closedBy = { 871 }, preTitles = { [871] = "Disrupt the Attacks" }, map = 1413, x = 51.5, y = 30.3 } } },
 		{ title = "Gazrog", goals = { { t = "accept", quest = 869, title = "Raptor Thieves", npc = 3464, npcName = "Gazrog", map = 1413, x = 51.9, y = 30.8 } } },
 		{ goals = { { t = "level", level = 30 } } },
@@ -647,18 +647,18 @@ fn when_a_mark_moves_the_guide_on_the_guide_window_says_which_quest_was_skipped_
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			guide,
-			r#"			local E, w = Polestar.Engine, stub.world
-			local B = Polestar.UI.GuideFrame.parts.banner
+			r#"			local E, w = HopHopQuest.Engine, stub.world
+			local B = HopHopQuest.UI.GuideFrame.parts.banner
 			local function banner() return B:IsShown() and B.Text:GetText() or false end
 			stub.login()
 			E.SetGuide("test/xr")
 			stub.fire("QUEST_LOG_UPDATE") -- the client fills the quest log after login
-			Polestar.Set("behavior.autoAccept", false)
+			HopHopQuest.Set("behavior.autoAccept", false)
 			stub.advance(0.5)
 			local r = { before = banner() }
 			w.accept(871, {}); stub.advance(0.5) -- taken elsewhere: Thork never offers 870 again
@@ -687,7 +687,7 @@ fn when_a_mark_moves_the_guide_on_the_guide_window_says_which_quest_was_skipped_
 #[test]
 fn t_1950_a_prerequisite_never_taken_is_closed_once_the_quest_that_needs_it_is_taken() {
 	let guide = r#"
-	Polestar.RegisterGuide({ id = "test/tel", pack = "test", title = "Teldrassil", faction = "Horde", minLevel = 5, maxLevel = 30, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/tel", pack = "test", title = "Teldrassil", faction = "Horde", minLevel = 5, maxLevel = 30, steps = {
 		{ title = "Tenaron Stormgrip", goals = { { t = "accept", quest = 96630, title = "The Adventurer", object = 654846, objectName = "Lost Journal", map = 1413, x = 51, y = 30 } } },
 		{ title = "Lyreena", goals = {
 			{ t = "turnin", quest = 96630, title = "The Adventurer", npc = 265811, npcName = "Lyreena Duskblade", map = 1413, x = 52, y = 31 },
@@ -699,16 +699,16 @@ fn t_1950_a_prerequisite_never_taken_is_closed_once_the_quest_that_needs_it_is_t
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua"],
 			before: format!("{WORLD}stub.world.titles[96606] = \"The Great Outdoors\"\n{before}"),
-			addons: vec![Addon::name("Polestar")],
+			addons: vec![Addon::name("HopHopQuest")],
 			script: [
 				TEST_PACK,
 				TEST_SOURCE,
 				guide,
-				r#"			local E = Polestar.Engine
+				r#"			local E = HopHopQuest.Engine
 			stub.login()
 			E.SetGuide("test/tel")
 			stub.fire("QUEST_LOG_UPDATE")
-			Polestar.Set("behavior.autoAccept", false)
+			HopHopQuest.Set("behavior.autoAccept", false)
 			stub.advance(0.5)
 			local function brief(i)
 				local out = {}
@@ -735,13 +735,13 @@ fn t_1950_a_prerequisite_never_taken_is_closed_once_the_quest_that_needs_it_is_t
 
 // Farm spots for `collect 2589 x20 nearest` (Linen Cloth).
 const FARM: &str = r#"
-	Polestar.RegisterGuide({ id = "test/farm", pack = "test", title = "Linen", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/farm", pack = "test", title = "Linen", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 		{ goals = { { t = "collect", item = 2589, itemName = "Linen Cloth", count = 20, candidates = { SPOTS } } } },
 		{ goals = { { t = "level", level = 60 } } },
 	} })
 "#;
 
-const FARM_SCRIPT: &str = r#"			E = Polestar.Engine
+const FARM_SCRIPT: &str = r#"			E = HopHopQuest.Engine
 			stub.login()
 			E.SetGuide("test/farm")
 			local v = E.GetStepView(1).goals[1]
@@ -752,7 +752,7 @@ fn farm_pick(spots: &str, before: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: [TEST_PACK, TEST_SOURCE, &farm, FARM_SCRIPT].join("\n"),
 		..Default::default()
 	})
@@ -795,7 +795,7 @@ fn farm_spots_drop_rate_spawn_density_and_grey_mobs_weigh_against_distance() {
 // passes it, its objectives and turn-in wait with it, and the level-up brings the guide back to it. With nothing else
 // left a leveling guide finishes (its end is its last step); a guide that is no leveling guide waits at the accept.
 const DUN_MODR: &str = r#"
-Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Wetlands", faction = "Horde", minLevel = 20, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Wetlands", faction = "Horde", minLevel = 20, maxLevel = 30, steps = {
 	{ title = "Gazrog", goals = { { t = "accept", quest = 869, title = "Raptor Thieves", npc = 3464, npcName = "Gazrog", map = 1413, x = 52, y = 31 } } },
 	{ title = "Dun Modr", goals = {
 		{ t = "accept", quest = 90600, title = "Fall of Dun Modr", npc = 3429, npcName = "Thork", minLevel = 25, map = 1413, x = 51, y = 30 },
@@ -810,7 +810,7 @@ fn an_accept_above_the_character_s_level_is_passed_with_requires_level_its_work_
 	let script = r#"
 			local w = stub.world
 			local done = 0
-			Polestar.On("GUIDE_COMPLETED", function() done = done + 1 end)
+			HopHopQuest.On("GUIDE_COMPLETED", function() done = done + 1 end)
 			local function wp() local p = E.GetWaypoint(); return p and (p.stepIndex .. ":" .. p.goalIndex) or false end
 			local function at() return { E.GetStepIndex(), wp(), brief(2), brief(4), brief(5) } end
 			-- The quest log read: placed (placement passes gated accepts before the start on its own), then played on.
@@ -849,7 +849,7 @@ fn an_accept_above_the_character_s_level_is_passed_with_requires_level_its_work_
 		"w.level = 24; w.complete({ 869 })",
 		&DUN_MODR.replace(r#"title = "Wetlands","#, r#"title = "Wetlands", category = "Lookup","#),
 		r#"local done = 0
-			Polestar.On("GUIDE_COMPLETED", function() done = done + 1 end)
+			HopHopQuest.On("GUIDE_COMPLETED", function() done = done + 1 end)
 			flush()
 			emit({ E.GetStepIndex(), brief(2), done })"#,
 	);
@@ -864,7 +864,7 @@ fn an_accept_above_the_character_s_level_is_passed_with_requires_level_its_work_
 // A leveling guide's dungeon run (`when dungeon`) is no step to move on to past an accept waiting for a level: the
 // guide waits at the accept. Without the dungeon chosen the route passes it as above.
 const RUN: &str = r#"
-Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Orgrimmar", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Orgrimmar", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
 	{ title = "Gazrog", goals = { { t = "accept", quest = 869, title = "Raptor Thieves", npc = 3464, npcName = "Gazrog", map = 1413, x = 52, y = 31 } } },
 	{ title = "Thork", goals = {
 		{ t = "accept", quest = 90601, title = "Searching for the Lost Satchel", npc = 3429, npcName = "Thork", minLevel = 25, map = 1413, x = 51, y = 30 },
@@ -888,7 +888,7 @@ fn a_dungeon_run_is_not_moved_on_to_past_an_accept_waiting_for_a_level_the_guide
 		)
 	};
 	// Dungeons in the route are held back while Core/Init.lua's switch is off: turned on for the run chosen.
-	let run_chosen = run("w.level = 24", RUN, &script("Polestar.dungeonRoute = true; E.ChooseDungeon(389, true)"));
+	let run_chosen = run("w.level = 24", RUN, &script("HopHopQuest.dungeonRoute = true; E.ChooseDungeon(389, true)"));
 	assert_eq!(run_chosen, json!([2, ["skipped:level:Requires level 25"]]), "the run chosen: the guide waits at Thork, saying why");
 	let solo = run("w.level = 24", RUN, &script(""));
 	assert_eq!(solo, json!([4, ["na:nil:nil"]]), "no run: on to the raptors");
@@ -899,7 +899,7 @@ fn a_dungeon_run_is_not_moved_on_to_past_an_accept_waiting_for_a_level_the_guide
 // a `pre` list none of which is done as "A or B". Nothing once the quest is taken; nil for a goal that is no
 // accept or an accept with nothing known.
 const GATE_GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/gate", pack = "test", title = "Gate", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/gate", pack = "test", title = "Gate", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
 	{ title = "Thork", goals = {
 		{ t = "accept", quest = 872, title = "Supplies for the Crossroads", npc = 3429, npcName = "Thork", pre = { 871 } },
 		{ t = "accept", quest = 880, title = "Altered Beings", npc = 3429, npcName = "Thork", minLevel = 14 },
@@ -914,7 +914,7 @@ Polestar.RegisterGuide({ id = "test/gate", pack = "test", title = "Gate", factio
 "#;
 
 const GATE_HELPERS: &str = r#"
-	E = Polestar.Engine
+	E = HopHopQuest.Engine
 	function flush() stub.advance(0.25) end
 	function gate(s, g)
 		local x = E.AcceptGate(s, g)
@@ -922,7 +922,7 @@ const GATE_HELPERS: &str = r#"
 		return tostring(x.level) .. ":" .. tostring(x.short) .. ":" .. table.concat(x.needs, " | ")
 	end
 	stub.login()
-	Polestar.Set("behavior.autoAccept", false)
+	HopHopQuest.Set("behavior.autoAccept", false)
 	E.SetGuide("test/gate")
 	flush()
 "#;
@@ -932,7 +932,7 @@ fn an_accept_s_gate_is_its_minimum_level_and_the_prerequisites_not_handed_in_yet
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}w.titles[875] = \"Bloodshot\"; w.titles[876] = \"Wharfmaster Dizzywig\"; w.titles[877] = \"Ziz Fizziks\""),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
 			"{TEST_PACK}\n{TEST_SOURCE}\n{GATE_GUIDE}\n{GATE_HELPERS}{}",
 			r#"
@@ -961,7 +961,7 @@ fn an_accept_s_gate_is_its_minimum_level_and_the_prerequisites_not_handed_in_yet
 #[test]
 fn an_accept_the_guide_knows_nothing_about_takes_its_level_and_prerequisites_from_the_loaded_quest_database() {
 	let guide = r#"
-Polestar.RegisterGuide({ id = "test/gate", pack = "test", title = "Wetlands", faction = "Horde", minLevel = 26, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/gate", pack = "test", title = "Wetlands", faction = "Horde", minLevel = 26, maxLevel = 30, steps = {
 	{ title = "Halloran", goals = {
 		{ t = "accept", quest = 98240, title = "Crimson Crate Delivery", npc = 1, npcName = "James Halloran" },
 	} },
@@ -975,7 +975,7 @@ Polestar.RegisterGuide({ id = "test/gate", pack = "test", title = "Wetlands", fa
 				[98240] = { "Crimson Crate Delivery", 30, 29, nil, nil, nil, nil, nil, nil, { 98072 } },
 				[98072] = { "Crocs of the Sky", 30, 26 },
 			})
-			Polestar.QuestDB.SetMeta({})
+			HopHopQuest.QuestDB.SetMeta({})
 			r.loaded = gate(1, 1)
 			w.complete({ 98072 })
 			r.done = gate(1, 1)
@@ -984,7 +984,7 @@ Polestar.RegisterGuide({ id = "test/gate", pack = "test", title = "Wetlands", fa
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}w.level = 28"),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: format!("{}\n{TEST_PACK}\n{TEST_SOURCE}\n{guide}\n{GATE_HELPERS}{script}", forge_addontest::questdb::ADD_RECORDS_LUA),
 		..Default::default()
 	})
@@ -1001,7 +1001,7 @@ Polestar.RegisterGuide({ id = "test/gate", pack = "test", title = "Wetlands", fa
 #[test]
 fn a_quest_s_starting_item_waits_with_a_quest_that_cannot_be_taken_1531() {
 	let guide = r#"
-Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Ashenvale", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Ashenvale", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
 	{ title = "Ursangous", goals = {
 		{ t = "collect", item = 16303, itemName = "Ursangous's Paw", map = 1413, x = 40, y = 40 },
 		{ t = "accept", quest = 23, title = "Ursangous's Paw", item = 16303, pre = { 6383 }, preAll = { 6383 } },
@@ -1028,7 +1028,7 @@ Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Ashenvale", fac
 #[test]
 fn moving_past_a_quest_s_starting_item_names_the_quest_it_starts_no_nil_index_1724() {
 	let guide = r#"
-Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Arathi", faction = "Alliance", minLevel = 30, maxLevel = 40, steps = {
+HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Arathi", faction = "Alliance", minLevel = 30, maxLevel = 40, steps = {
 	{ title = "Syndicate", goals = {
 		{ t = "collect", item = 3668, itemName = "Assassin's Contract", map = 1413, x = 40, y = 40 },
 		{ t = "accept", quest = 522, title = "Assassin's Plot", item = 3668, closedBy = { 95 }, preTitles = { [95] = "Sven's Revenge" } },
@@ -1042,7 +1042,7 @@ Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Arathi", factio
 		r#"
 		local w = stub.world
 		local events = {}
-		Polestar.On("STEP_SKIPPED", function(from, to, skips)
+		HopHopQuest.On("STEP_SKIPPED", function(from, to, skips)
 			local quests = {}
 			for i, k in ipairs(skips) do quests[i] = tostring(k.quest) .. ":" .. tostring(k.title) .. ":" .. tostring(k.reason) end
 			events[#events + 1] = { from = from, to = to, quests = quests }
@@ -1068,7 +1068,7 @@ Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Arathi", factio
 #[test]
 fn an_item_a_quest_works_with_waits_with_a_quest_the_character_cannot_take_yet_2670() {
 	let guide = r#"
-Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Darkshore", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
+HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Darkshore", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
 	{ title = "Trial of the Lake", goals = {
 		{ t = "accept", quest = 29, title = "Trial of the Lake", npc = 11802, npcName = "Dendrite Starblaze", minLevel = 16, map = 1413, x = 56, y = 30 },
 		{ t = "collect", item = 15877, itemName = "Shrine Bauble", count = 1, map = 1413, x = 54, y = 55 },
@@ -1084,7 +1084,7 @@ Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Darkshore", fac
 			AddRecords("quests", {
 				[29] = { "Trial of the Lake", 16, 16, nil, nil, nil, { 11802 }, { 11799 }, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, 15877 },
 			})
-			Polestar.QuestDB.SetMeta({})
+			HopHopQuest.QuestDB.SetMeta({})
 			stub.fire("QUEST_LOG_UPDATE"); flush()
 			local r = { live = E.GetLiveStep(), lake = brief(1) }
 			w.setLevel(16); flush()
@@ -1094,7 +1094,7 @@ Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Darkshore", fac
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: format!("{}\n{TEST_PACK}\n{TEST_SOURCE}\n{guide}\n{HELPERS}{script}", forge_addontest::questdb::ADD_RECORDS_LUA),
 		..Default::default()
 	})
@@ -1116,7 +1116,7 @@ Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Darkshore", fac
 #[test]
 fn an_accept_whose_breadcrumb_is_in_the_log_says_to_hand_the_breadcrumb_in_first() {
 	let guide = r#"
-	Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Crossroads", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Crossroads", faction = "Horde", minLevel = 10, maxLevel = 20, steps = {
 		{ title = "Tonga", goals = {
 			{ t = "accept", quest = 886, title = "The Barrens Oases", npc = 3448, npcName = "Tonga Runetotem", map = 1413, x = 51, y = 30 },
 			{ t = "accept", quest = 870, title = "The Forgotten Pools", npc = 3448, npcName = "Tonga Runetotem", crumbs = { 886 }, preTitles = { [886] = "The Barrens Oases" }, map = 1413, x = 51, y = 30 },
@@ -1153,7 +1153,7 @@ fn an_accept_whose_breadcrumb_is_in_the_log_says_to_hand_the_breadcrumb_in_first
 // log", with the accept's later goals, and the accept's tooltip names it. A giver's refusal while the guide still
 // brings it marks it the same way, a mark that goes once Infiltration is taken.
 const KRUSK_VALIK: &str = r#"
-Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Hillsbrad", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Hillsbrad", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
 	{ title = "Krusk", goals = { { t = "accept", quest = 533, title = "Infiltration", npc = 2229, npcName = "Krusk", map = 1413, x = 51, y = 30 } } },
 	{ title = "Valik", goals = {
 		{ t = "accept", quest = 535, title = "Valik", npc = 2333, npcName = "Henchman Valik", parent = 533, preTitles = { [533] = "Infiltration" }, map = 1413, x = 45, y = 20 },
@@ -1215,7 +1215,7 @@ w.moveTo(1453, 50, 80)
 "#;
 
 const DIRECT_LEVEL_GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Donation", category = "Lookup", faction = "Alliance", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Donation", category = "Lookup", faction = "Alliance", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = {
 		{ t = "turnin", quest = 7791, title = "A Donation of Wool", direct = true, minLevel = 12, qlvl = 60, npc = 14722, npcName = "Clavicus Knavingham", map = 1453, x = 53.93, y = 81.69 },
 	} },
@@ -1243,7 +1243,7 @@ fn direct_hand_in_waits_for_its_minimum_in_non_leveling_guides_and_reopens_on_le
 				"{DIRECT_LEVEL_SNAPSHOT}{}",
 				r#"
 				local completed = 0
-				Polestar.On("GUIDE_COMPLETED", function() completed = completed + 1 end)
+				HopHopQuest.On("GUIDE_COMPLETED", function() completed = completed + 1 end)
 				flush()
 				local r = { low = state() }
 				w.setLevel(12); flush()
@@ -1418,7 +1418,7 @@ fn a_direct_progress_window_does_not_complete_missing_items_or_unlock_quests_wit
 #[test]
 fn a_purchase_for_a_quest_left_out_goes_with_it_3458() {
 	let guide = r#"
-Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Riverglades", faction = "Horde", minLevel = 40, maxLevel = 50, steps = {
+HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Riverglades", faction = "Horde", minLevel = 40, maxLevel = 50, steps = {
 	{ title = "The cathedral", goals = {
 		{ t = "accept", quest = 95613, title = "Keeping the Light On", qlvl = 38, npc = 262031, npcName = "Sister Rowland", map = 1413, x = 51, y = 30 },
 		{ t = "buy", item = 17028, itemName = "Holy Candle", count = 5, npc = 272437, npcName = "Marla Bell", map = 1413, x = 52, y = 30 },
@@ -1432,19 +1432,19 @@ Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Riverglades", f
 			local w = stub.world
 			-- field 12: the objectives (kind, id, count; kind 2 an item).
 			AddRecords("quests", { [95613] = { "Keeping the Light On", 38, 36, nil, nil, nil, { 262031 }, { 262031 }, nil, nil, nil, { 2, 17028, 5 } } })
-			Polestar.QuestDB.SetMeta({})
+			HopHopQuest.QuestDB.SetMeta({})
 			stub.fire("QUEST_LOG_UPDATE"); flush()
 			local function kept() return { candles = E.KeptItems()[17028] ~= nil, water = E.KeptItems()[159] ~= nil } end
 			local r = { on = brief(1), keptOn = kept() }
-			Polestar.Set("behavior.skipGrey", false); stub.fire("QUEST_LOG_UPDATE"); flush()
+			HopHopQuest.Set("behavior.skipGrey", false); stub.fire("QUEST_LOG_UPDATE"); flush()
 			r.off, r.keptOff = brief(1), kept()
 			emit(r)
 		"#;
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nw.level = 50"),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, settings = { behavior = { skipGrey = true } } }".into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), "HopHopQuestDB = { schema = 1, settings = { behavior = { skipGrey = true } } }".into())],
 		script: format!("{}\n{TEST_PACK}\n{TEST_SOURCE}\n{guide}\n{HELPERS}{script}", forge_addontest::questdb::ADD_RECORDS_LUA),
 		..Default::default()
 	})
@@ -1464,7 +1464,7 @@ Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Riverglades", f
 #[test]
 fn a_quest_s_reward_waits_with_a_quest_that_cannot_be_taken_4505() {
 	let guide = r#"
-Polestar.RegisterGuide({ id = "test/xr", pack = "test", title = "Curio-Adorned Necklace", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/xr", pack = "test", title = "Curio-Adorned Necklace", faction = "Horde", minLevel = 10, maxLevel = 30, steps = {
 	{ title = "Trainer", goals = { { t = "train", npc = 3353, npcName = "Trainer", map = 1413, x = 52, y = 31 } } },
 	{ title = "Curios of Curiosity", goals = {
 		{ t = "accept", quest = 94998, title = "Curios of Curiosity", npc = 3429, npcName = "Thork", pre = { 94997 }, preAll = { 94997 }, map = 1413, x = 51, y = 30 },

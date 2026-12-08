@@ -1,7 +1,7 @@
 'use strict';
 // The words of the routing report and the My features help, kept in step with what the window and the arrow
 // say now (second UI sweep, 2026-12-03): the arrow is pink at any distance, the guide switch is called
-// Polestar Plus guide, a guide change reads "from X to Y", and a missing distance says why.
+// HopHopQuest Plus guide, a guide change reads "from X to Y", and a missing distance says why.
 // Against the real Core, Theme, Nav and UI and the fakes of tests/lua/stub_ui.lua.
 
 const { test } = require('node:test');
@@ -13,11 +13,11 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'UI/UI.xml'];
 function run(script) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: FILES }],
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: FILES }],
 		script: `uistub.install({ noNav = true })
 stub.login()
-local UI, N = Polestar.UI, Polestar.Nav
+local UI, N = HopHopQuest.UI, HopHopQuest.Nav
 local function report() return table.concat(UI.RoutingReport.Lines(), "\\n") end
 ${script}`,
 	}).emitted;
@@ -26,8 +26,8 @@ ${script}`,
 const lineWith = (text, needle) => text.split('\n').find((l) => l.includes(needle));
 
 test('the help of "Say on screen why the arrow leaves the guide" matches the arrow: pink at any distance', () => {
-	const [out] = run(`emit({ help = Polestar.Fork.List()[1] and (function()
-		for _, s in ipairs(Polestar.Fork.List()) do if s.id == "onTheWayToast" then return s.help end end
+	const [out] = run(`emit({ help = HopHopQuest.Fork.List()[1] and (function()
+		for _, s in ipairs(HopHopQuest.Fork.List()) do if s.id == "onTheWayToast" then return s.help end end
 	end)() })`);
 	assert.ok(out.help, 'the switch is registered');
 	assert.ok(!/far colou?r/i.test(out.help), out.help);
@@ -39,7 +39,7 @@ test('the guide switch is named as the My features page names it, HopHopQuest Pl
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
 		local label
-		for _, s in ipairs(Polestar.Fork.List()) do if s.id == "guideOrder" then label = s.label end end
+		for _, s in ipairs(HopHopQuest.Fork.List()) do if s.id == "guideOrder" then label = s.label end end
 		emit({ label = label, text = report() })`);
 	assert.equal(out.label, 'HopHopQuest Plus guide');
 	assert.ok(lineWith(out.text, 'HopHopQuest Plus guide: '), out.text);
@@ -49,8 +49,8 @@ test('the guide switch is named as the My features page names it, HopHopQuest Pl
 test('a guide change reads "from X to Y", also when there was no guide before', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Fire("GUIDE_CHANGED", "lookup/pickup/ruins-of-lordaeron")
-		emit({ text = report(), describe = Polestar.GuideLog.Describe(Polestar.GuideLog.Entries()[1]) })`);
+		HopHopQuest.Fire("GUIDE_CHANGED", "lookup/pickup/ruins-of-lordaeron")
+		emit({ text = report(), describe = HopHopQuest.GuideLog.Describe(HopHopQuest.GuideLog.Entries()[1]) })`);
 	assert.ok(/from no guide to forever\/alliance\/human\/01-elwynn-forest/.test(out.text), out.text);
 	assert.ok(/from forever\/alliance\/human\/01-elwynn-forest to lookup\/pickup\/ruins-of-lordaeron/.test(out.text), out.text);
 	assert.ok(/^from /.test(out.describe), out.describe);
@@ -59,7 +59,7 @@ test('a guide change reads "from X to Y", also when there was no guide before', 
 test('a target with no straight distance says why: no position, or another continent', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		local F = UI.ReportFormat
 		C.GetPlayerWorldPosition = function() return nil end
 		local noPos = F.away(1429, 50, 50)
@@ -84,7 +84,7 @@ test('the Course line says what its two switches mean', () => {
 test('chain 4 and the arrow log name a line the arrow took as On the way, and the report tool reads both names', () => {
 	const [out] = run(`
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Engine.RoutingState = function()
+		HopHopQuest.Engine.RoutingState = function()
 			return { reorder = { on = false, live = 3, take = 20, switch = 30, release = 5 },
 				aim = { on = true, limit = 15, trigger = 3, release = 1.5, margin = 1.3, free = 3 }, arrowFrom = "auto" }
 		end

@@ -32,20 +32,20 @@ fn a_lua_error_is_err_with_its_place_and_the_output_so_far() {
 fn an_addon_loads_by_its_toc_with_its_name_and_namespace_and_is_marked_as_addon_code() {
 	let out = run_addon(&RunAddon {
 		stubs: vec!["stub_recorder.lua"],
-		addons: vec![Addon::name("Polestar_Recorder")],
-		script: r#"local n = 0; for src, name in pairs(stub.addonSources) do if name == "Polestar_Recorder" and src:find("/addon/Polestar_Recorder/", 1, true) then n = n + 1 end end; emit(n > 0)"#
+		addons: vec![Addon::name("HopHopQuest_Recorder")],
+		script: r#"local n = 0; for src, name in pairs(stub.addonSources) do if name == "HopHopQuest_Recorder" and src:find("/addon/HopHopQuest_Recorder/", 1, true) then n = n + 1 end end; emit(n > 0)"#
 			.into(),
 		..Default::default()
 	})
 	.unwrap();
 	assert_eq!(out, vec![json!(true)]);
-	let missing = run_addon(&RunAddon { addons: vec![Addon::files("Polestar", &["Nope.lua"])], ..Default::default() }).unwrap_err();
+	let missing = run_addon(&RunAddon { addons: vec![Addon::files("HopHopQuest", &["Nope.lua"])], ..Default::default() }).unwrap_err();
 	assert!(missing.contains("missing Nope.lua"), "{missing}");
 }
 
 #[test]
 fn the_bytecode_reader_lists_global_writes_in_every_function_and_reports_compile_errors() {
-	let tmp = forge_addontest::tmp::TempDir::new("polestar-luac-");
+	let tmp = forge_addontest::tmp::TempDir::new("hophopquest-luac-");
 	let ok = tmp.path().join("ok.lua");
 	std::fs::write(&ok, "local x = 1\nFoo = x\nlocal function f() local t = {}; t.y = 2; Bar = 3.5; return function() Baz = 'a' end end\nprint(Qux)").unwrap();
 	assert_eq!(forge_addontest::luac::globals_written(&ok).unwrap(), vec!["Foo", "Bar", "Baz"]);

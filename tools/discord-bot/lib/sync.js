@@ -399,7 +399,7 @@ function createSync({ discord, github, media, config, log = console, sleep = (ms
 		await discord.send(threadId, text);
 	}
 
-	// A report from an older Polestar than the latest full release: told at
+	// A report from an older HopHopQuest than the latest full release: told at
 	// once, in the thread and on the issue. Runs only as the post is filed, so
 	// once per issue. A failure is logged; the filing stands.
 	async function updateReply(threadId, n, report) {

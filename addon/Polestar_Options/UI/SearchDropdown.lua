@@ -21,7 +21,7 @@
 -- window's moves carry it), over the page, on the panel skin as the menus
 -- are, in the look's colours, opaque: every look draws it.
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, Theme, W, Anim = ns.UI, ns.Theme, ns.Widgets, ns.Anim
 local L = ns.L
 local O = UI.Options
@@ -108,7 +108,7 @@ local function onMouseDown()
 end
 
 local function build()
-	list = CreateFrame("Frame", "PolestarOptionsMatches", win)
+	list = CreateFrame("Frame", "HopHopQuestOptionsMatches", win)
 	list:SetFrameStrata("DIALOG")
 	list:SetClampedToScreen(true)
 	list:EnableMouse(true)

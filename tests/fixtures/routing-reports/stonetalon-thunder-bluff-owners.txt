@@ -1,4 +1,4 @@
-Polestar routing report
+HopHopQuest routing report
 Arrow source: the guide's own next goal
 Arrow target: Click Gaea Dirt Mound · kill Bloodfury Harpy, Bloodfury Roguefeather, Bloodfury Slayer, Bloodfury Ambusher as you meet them · Stonetalon Mountains (map 1442 @37.80,66.20) · 520 yd straight, 71 s (1:11) by the travel planner
 Arrow state: travel · 108 yd to the next point of its route
@@ -274,9 +274,9 @@ Routing settings: behavior.whileHere=on behavior.whileHereRadius=180 behavior.wh
   behavior.whileHereVendors=on behavior.stepReorder=on behavior.skipSlow=on behavior.skipGrey=on
   behavior.dungeons=skip behavior.groupQuests=ask behavior.rareDrops=hide behavior.lostQuests=ask
   behavior.routeChoice=recommended nav.routeStyle=balanced nav.navRouting=on nav.travel=on
-Polestar 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
+HopHopQuest 0.4.4.2 Beta · client 1.60.1 (71139) · enUS
 Tauren Druid · level 29 (37%) · Horde
-Guide: The Barrens & Stonetalon Mountains (forever/horde/04-the-barrens) · pack Polestar Guides ...
+Guide: The Barrens & Stonetalon Mountains (forever/horde/04-the-barrens) · pack HopHopQuest Guides ...
 [planned: 0 feeder steps, ~0 min]
 Isha Awak [hidden: needs Cry of the Thunderhawk from The Barrens]
 Mahren Skyseer [hidden: needs Cry of the Thunderhawk from The Barrens]

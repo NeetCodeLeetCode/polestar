@@ -22,12 +22,12 @@ w.setXP(1000, 3000)
 w.complete({ 6541 })
 w.moveTo(1413, 51.8, 30.5)"#
 			.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"]), Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")), Addon::dir("HopHopQuest_Guides_Horde", dir.join("HopHopQuest_Guides_Horde"))],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		script: format!(
 			r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = HopHopQuest.Engine
+for id, b in pairs(HopHopQuest.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
 function settle() stub.fire("QUEST_LOG_UPDATE"); stub.advance(11) end
 function at(id) for i, t in ipairs(E.GetTabs()) do if t.guideId == id then return i end end end
@@ -52,10 +52,10 @@ fn a_guide_opened_fresh_is_on_the_live_step() {
 #[test]
 fn a_saved_view_of_a_finished_step_is_not_restored_on_a_reload() {
 	let saved = format!(
-		r#"PolestarCharDB = {{ schema = 1, tabs = {{ "{GUIDE}" }}, activeTab = 1, flags = {{ started = {{ ["{GUIDE}"] = true }} }},
+		r#"HopHopQuestCharDB = {{ schema = 1, tabs = {{ "{GUIDE}" }}, activeTab = 1, flags = {{ started = {{ ["{GUIDE}"] = true }} }},
 		pins = {{ ["{GUIDE}"] = {{ step = {KADRAK}, done = true }} }} }}"#
 	);
-	let out = run(Some(&saved), "settle(); emit({ view = view(), pin = PolestarCharDB.pins[E.GetGuide().id] or false })");
+	let out = run(Some(&saved), "settle(); emit({ view = view(), pin = HopHopQuestCharDB.pins[E.GetGuide().id] or false })");
 	assert_eq!(out["view"], on(LIVE, LIVE));
 	assert_eq!(out["pin"], false);
 }
@@ -63,7 +63,7 @@ fn a_saved_view_of_a_finished_step_is_not_restored_on_a_reload() {
 #[test]
 fn a_saved_view_of_a_finished_step_is_not_restored_when_a_closed_guide_opens_again() {
 	let saved = format!(
-		r#"PolestarCharDB = {{ schema = 1, tabs = {{ }}, closedTabs = {{ {{ id = "{GUIDE}", at = 1 }} }},
+		r#"HopHopQuestCharDB = {{ schema = 1, tabs = {{ }}, closedTabs = {{ {{ id = "{GUIDE}", at = 1 }} }},
 		pins = {{ ["{GUIDE}"] = {{ step = {KADRAK}, done = true }} }} }}"#
 	);
 	let out = run(Some(&saved), &format!(r#"E.OpenTab("{GUIDE}"); stub.advance(0.25); settle(); emit(view())"#));
@@ -74,7 +74,7 @@ fn a_saved_view_of_a_finished_step_is_not_restored_when_a_closed_guide_opens_aga
 fn a_saved_view_of_an_open_step_is_still_restored() {
 	// Step 7 is open and ahead of the live step: a look the player left on purpose.
 	let saved = format!(
-		r#"PolestarCharDB = {{ schema = 1, tabs = {{ "{GUIDE}" }}, activeTab = 1, flags = {{ started = {{ ["{GUIDE}"] = true }} }},
+		r#"HopHopQuestCharDB = {{ schema = 1, tabs = {{ "{GUIDE}" }}, activeTab = 1, flags = {{ started = {{ ["{GUIDE}"] = true }} }},
 		pins = {{ ["{GUIDE}"] = {{ step = 7, done = false }} }} }}"#
 	);
 	let out = run(Some(&saved), "settle(); emit(view())");

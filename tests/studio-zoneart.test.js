@@ -52,12 +52,12 @@ test('the studio\'s zone art is every painting the client\'s map tables list, wi
 });
 
 test('a cache without the zone gains it in maps.json; the maps it held stay', async (t) => {
-	const dir = tmpdir('polestar-studio-zoneart-');
-	const before = process.env.POLESTAR_STUDIO_ART;
-	process.env.POLESTAR_STUDIO_ART = dir;
+	const dir = tmpdir('hophopquest-studio-zoneart-');
+	const before = process.env.HOPHOPQUEST_STUDIO_ART;
+	process.env.HOPHOPQUEST_STUDIO_ART = dir;
 	t.after(() => {
-		if (before === undefined) delete process.env.POLESTAR_STUDIO_ART;
-		else process.env.POLESTAR_STUDIO_ART = before;
+		if (before === undefined) delete process.env.HOPHOPQUEST_STUDIO_ART;
+		else process.env.HOPHOPQUEST_STUDIO_ART = before;
 	});
 	const other = { artID: 1, layer: { layerWidth: 1, layerHeight: 1, tileWidth: 1, tileHeight: 1 }, textures: [5] };
 	fs.writeFileSync(path.join(dir, 'maps.json'), JSON.stringify({ 1429: other }));

@@ -11,10 +11,10 @@ const { TEST_PACK } = require('./helpers/packs');
 function run(first, q = 7, click = false) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_packs.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		script: `
 ${TEST_PACK}
-Polestar.RegisterGuide({ id = "test/list-skip", pack = "test", title = "Test guide", minLevel = 1, maxLevel = 60,
+HopHopQuest.RegisterGuide({ id = "test/list-skip", pack = "test", title = "Test guide", minLevel = 1, maxLevel = 60,
 	steps = {
 		{ goals = { { t = "note", text = "First" } } },
 		-- Quest 8 shares the steps, so skipping 7 moves neither the live step
@@ -30,10 +30,10 @@ Polestar.RegisterGuide({ id = "test/list-skip", pack = "test", title = "Test gui
 })
 stub.login()
 stub.advance(0.5)
-local E, SL = Polestar.Engine, Polestar.UI.StepList
+local E, SL = HopHopQuest.Engine, HopHopQuest.UI.StepList
 E.SetGuide("test/list-skip")
 stub.advance(0.5)
-Polestar.Set("ui.shown", true)
+HopHopQuest.Set("ui.shown", true)
 SL.Toggle(true)
 stub.advance(0.5)
 local function unskips()

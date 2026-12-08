@@ -1,6 +1,6 @@
 # Repacking the walking maps
 
-The walking maps the arrow uses (`addon/Polestar_Nav`, `addon/Polestar_Nav_EK`, `addon/Polestar_Nav_Kalimdor`) are
+The walking maps the arrow uses (`addon/HopHopQuest_Nav`, `addon/HopHopQuest_Nav_EK`, `addon/HopHopQuest_Nav_Kalimdor`) are
 more than one `forge nav pack`. One command makes them from their inputs, and checks that it still does:
 
 ```sh
@@ -27,7 +27,7 @@ Both take a few minutes and as much memory as `forge nav pack --leffe` (run them
 3. **The Ironforge cluster rebuild** (`rust/crates/forge-nav/examples/occupied_floor.rs`): takes out the occupied
    floor at the city's centre and the obstructed signpost, ramp and street steps. Its `SOURCE` pins the sha256 of
    step 2's `PACK.json`.
-4. **The regional import** (`tools/lib/nav/import-regions.js`; `addon/Polestar_Nav/CREDITS.md`, "Reproducing the
+4. **The regional import** (`tools/lib/nav/import-regions.js`; `addon/HopHopQuest_Nav/CREDITS.md`, "Reproducing the
    regional 70532 import"): the pages as regions in each continent's part. Its `inputManifest` pins the sha256 of
    step 3's `PACK.json`, and its `terminal` the sidecars'.
 5. **The record** (`tools/lib/nav/repack.js record`): `PACK.json`'s `repack` holds the sha256 of each step's
@@ -43,8 +43,8 @@ that `PACK.json` does not (a region a new pack no longer writes: remove it with 
 ## The inputs
 
 The paths are private (Leffe's map files never go into the repository, and the rest are local builds). The script
-reads them from an env file outside the checkout: `$POLESTAR_REPACK_ENV`, else
-`~/.config/polestar/nav-repack.env`. The maintainer's notes (the local `AGENTS.md`, its "Walking-maps repack"
+reads them from an env file outside the checkout: `$HOPHOPQUEST_REPACK_ENV`, else
+`~/.config/hophopquest/nav-repack.env`. The maintainer's notes (the local `AGENTS.md`, its "Walking-maps repack"
 line) say where each one is kept.
 
 | Variable | What |
@@ -53,7 +53,7 @@ line) say where each one is kept.
 | `NAV_LEFFE` | Leffe's navigation maps (his format-4 `Nav` folder or the folder holding it): the maps of the legs bake |
 | `NAV_LAYERS` | The ground layers (`forge nav layers`: `roads/` and `hubs.json`) |
 | `NAV_DATA` | The data build the maps are packed with: `forever/` (zones, map frames, travel, spawns) and `sources/wago/<build>/AreaTable.csv` |
-| `NAV_GRAFT_BASE` | 0.4.2's shipped maps with their layers and ground sidecars (`Polestar_Nav`, `Polestar_Nav_EK`, `Polestar_Nav_Kalimdor`) |
+| `NAV_GRAFT_BASE` | 0.4.2's shipped maps with their layers and ground sidecars (`HopHopQuest_Nav`, `HopHopQuest_Nav_EK`, `HopHopQuest_Nav_Kalimdor`) |
 | `NAV_GRAFT_PLAIN` | The plain `forge nav pack` those were made from (the same three folders) |
 
 ```sh
@@ -83,5 +83,5 @@ folders `PACK.json` does not list, fails it (exit 1, the files named). With `--w
 for a look; `--pack <dir>` starts from a plain pack already made from the same inputs.
 
 `tests/nav-repack.test.js` tests the graft and the check on small packs everywhere, and runs `--check` on the
-checkout when `POLESTAR_REPACK_ENV` names the inputs file. It is skipped otherwise, so a test run that does not ask
+checkout when `HOPHOPQUEST_REPACK_ENV` names the inputs file. It is skipped otherwise, so a test run that does not ask
 for it (CI included) never starts the pack.

@@ -1,5 +1,5 @@
 -- env: ui
--- The Alerts & toasts page's Class quest card tab (Polestar_Options/UI/Looks/Toasts.lua; UI/ClassCard.lua) on the
+-- The Alerts & toasts page's Class quest card tab (HopHopQuest_Options/UI/Looks/Toasts.lua; UI/ClassCard.lua) on the
 -- live guide window, as class-quests.rs has it: a level 20 Night Elf Druid on Darkshore's step with the Cat Form
 -- chain's accept (The Great Cat Spirit), whose card shows over the step's goals; the first time a chain's card shows
 -- (its record cleared, the step drawn again), its shine and its chime. The client's gradient on a texture, which the
@@ -12,7 +12,7 @@ local DRUID = { classes = { "DRUID" } }
 -- The card shown for the first time on this character (its record cleared, the step drawn again): the shine crossing
 -- it, the sounds it played.
 local function firstTime()
-	Polestar.CharState().classCardSeen = nil
+	HopHopQuest.CharState().classCardSeen = nil
 	local sounds = #stub.sounds
 	uistub.setStep(1)
 	local out = { shine = F().Shine:IsShown(), sounds = #stub.sounds - sounds }
@@ -21,13 +21,13 @@ local function firstTime()
 end
 return {
 	setup = function()
-		CC = Polestar.UI.ClassCard
+		CC = HopHopQuest.UI.ClassCard
 		local M = stub.Methods
 		if not rawget(M, "SetGradient") then
 			M.SetGradient = function(self, orient, a, b) self.gradient = { orient, { a:GetRGBA() }, { b:GetRGBA() } } end
 		end
 		uistub.guides["test/darkshore"] = { id = "test/darkshore", pack = "guides", title = "Darkshore", faction = "Alliance", minLevel = 16, maxLevel = 21,
-			category = "Leveling", zone = 1439, zoneName = "Darkshore", author = "Polestar", version = 1, steps = {
+			category = "Leveling", zone = 1439, zoneName = "Darkshore", author = "HopHopQuest", version = 1, steps = {
 			{ title = "Mathrengyl Bearwalker", only = DRUID, goals = {
 				G("accept", { verb = "Accept", subject = "The Great Cat Spirit", subjectKind = "quest", quest = 98393, npc = 4217, npcName = "Mathrengyl Bearwalker", minLevel = 20, map = 1457, x = 35.4, y = 8.4, status = "active" }),
 			} },

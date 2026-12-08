@@ -49,7 +49,7 @@ function repoFiles() {
 // rust/tests is generated game data, not anyone's words; the Nav packs are
 // random-looking packed data.
 const SKIP = [RULES_FILE, path.join(ROOT, 'rust', 'tests', 'golden') + path.sep];
-const NAV = /[/\\]addon[/\\]Polestar_Nav/;
+const NAV = /[/\\]addon[/\\]HopHopQuest_Nav/;
 const skipped = (f) => SKIP.some((s) => f === s || f.startsWith(s)) || NAV.test(f);
 
 function scan() {
@@ -60,9 +60,9 @@ function scan() {
 const rel = (file) => path.relative(ROOT, file).split(path.sep).join('/');
 const lineAt = (text, index) => text.slice(0, index).split('\n').length;
 
-// The language folders' Names.lua hold the game's own names in each language, not Polestar's
+// The language folders' Names.lua hold the game's own names in each language, not HopHopQuest's
 // words: a Portuguese NPC may share a first name with a product.
-const GAME_NAMES = /[/\\]addon[/\\]Polestar_[a-z]{2}[A-Z]{2}[/\\]Names\.lua$/;
+const GAME_NAMES = /[/\\]addon[/\\]HopHopQuest_[a-z]{2}[A-Z]{2}[/\\]Names\.lua$/;
 
 test('no other guide product is named', () => {
 	const files = scan();

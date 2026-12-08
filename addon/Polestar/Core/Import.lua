@@ -1,13 +1,13 @@
 -- Import strings: a small guide shared as one line of text, pasted on the
--- Import a guide section of Settings (UI/Import.lua, `/polestar import`) instead of installed as a
+-- Import a guide section of Settings (UI/Import.lua, `/hophopquest import`) instead of installed as a
 -- community addon. Contract: docs/PACK_FORMAT.md, "Import strings"; the
--- writer is tools/lib/pack/importstring.js (`polestar export`).
+-- writer is tools/lib/pack/importstring.js (`hophopquest export`).
 --
 --   !PS1!<Adler-32 of the payload, 8 hex digits>!<base64 of zlib of the payload>
 --
 -- The payload is JSON: { format, license, guide, frames? }, the guide as the
 -- compiler writes it into a community addon's Guides.lua. A string is data,
--- never code: the client's own decoders (C_EncodingUtil, as Polestar_Nav's
+-- never code: the client's own decoders (C_EncodingUtil, as HopHopQuest_Nav's
 -- walking maps use them) unpack it, the JSON is read here by hand, and the
 -- guide is built field by field from a fixed set of keys (SCHEMA below, the
 -- compiler's own key lists: a test holds them equal) before the registry's
@@ -16,7 +16,7 @@
 -- Imported guides belong to the pack `imported` (Core/Guides.lua: reserved,
 -- registered here as this file loads; its guides keep their authors' ids,
 -- `yendi/cozy-sleeping-bag`) and are kept account-wide, as decoded, in
--- PolestarDB.imports[guideId] = { format, license, guide, frames }. They
+-- HopHopQuestDB.imports[guideId] = { format, license, guide, frames }. They
 -- register at login (Import.Load, from Guides.lua's login handler) through
 -- the same checks as a pasted string, so a store edited by hand cannot carry
 -- anything a string could not.
@@ -241,7 +241,7 @@ local GOAL = rec({
 	spread = B, lvl = N, optional = B, only = ONLY, profLine = N, profName = S, profRank = N, note = S,
 	from = S, fromKind = S, fromRank = N, fromFaction = S, fromAlso = S, fromId = N, fromAlsoId = N,
 	fromNpcs = list(rec({ npc = N, npcName = S })), fromNpcsAt = S,
-	-- A gathering area (`area <zone> "<name>" …`, Polestar 0.4.4): its respawn, starter flag, name (`area`, `aid`, `near`),
+	-- A gathering area (`area <zone> "<name>" …`, HopHopQuest 0.4.4): its respawn, starter flag, name (`area`, `aid`, `near`),
 	-- nodes up (`count`), beasts' `levels`, `items`, the rank it asks (`skill`), the node kinds gathered there (`nodes`),
 	-- the creatures skinned there (`beasts`), outline (`poly`) and a water's fishing `stands`, as the compiler writes them.
 	candidates = list(rec({ npc = N, npcName = S, map = N, x = N, y = N, z = N, f = S, faction = S, races = LS, classes = LS,
@@ -360,7 +360,7 @@ end
 -- The store
 ---------------------------------------------------------------------------
 
--- PolestarDB.imports, made on demand when `make`; else nil without one.
+-- HopHopQuestDB.imports, made on demand when `make`; else nil without one.
 local function store(make)
 	local db = ns.DB()
 	local t = db.imports
@@ -537,7 +537,7 @@ end
 -- and a stored guide are refused for, after the shape (build).
 local function check(entry)
 	local g = entry.guide
-	if not Guides.FORMATS[entry.format] then return L["This import string needs a newer Polestar."] end
+	if not Guides.FORMATS[entry.format] then return L["This import string needs a newer HopHopQuest."] end
 	if type(entry.license) ~= "string" or entry.license == "" or type(g) ~= "table" then return L["This import string holds no guide."] end
 	local id = g.id
 	if type(id) ~= "string" or not Guides.OwnsId(PACK, id) then
@@ -563,7 +563,7 @@ local function check(entry)
 	for _, t in ipairs(g.nextChoices or {}) do ahead[#ahead + 1] = t end
 	for _, t in ipairs(ahead) do
 		if not (Guides.OwnsId("guides", t) or t == id or stored(t)) then
-			return (L["It leads on to %s, which is neither one of Polestar's guides nor an imported one: import that guide first."]):format(escape(t))
+			return (L["It leads on to %s, which is neither one of HopHopQuest's guides nor an imported one: import that guide first."]):format(escape(t))
 		end
 	end
 	-- Import-specific structural caps: goals per step, candidates per goal,
@@ -619,15 +619,15 @@ end
 -- A parsed payload (or a stored entry) -> entry | nil, reason.
 local function fromTree(tree)
 	if type(tree) ~= "table" then return nil, L["This import string holds no guide."] end
-	-- A newer format is expected to hold keys this Polestar does not know.
-	if finite(tree.format) and not Guides.FORMATS[tree.format] then return nil, L["This import string needs a newer Polestar."] end
+	-- A newer format is expected to hold keys this HopHopQuest does not know.
+	if finite(tree.format) and not Guides.FORMATS[tree.format] then return nil, L["This import string needs a newer HopHopQuest."] end
 	local ok, entry = pcall(build, tree, PAYLOAD, "")
 	if not ok then
 		if type(entry) == "table" and entry.long then
-			return nil, (L["This import string holds a text longer than Polestar reads (%s): %d characters at most."]):format(escape(entry.field), entry.long)
+			return nil, (L["This import string holds a text longer than HopHopQuest reads (%s): %d characters at most."]):format(escape(entry.field), entry.long)
 		end
 		if type(entry) == "table" and entry.field then
-			return nil, (L["This import string holds a field Polestar does not read (%s). It may need a newer Polestar."]):format(escape(entry.field))
+			return nil, (L["This import string holds a field HopHopQuest does not read (%s). It may need a newer HopHopQuest."]):format(escape(entry.field))
 		end
 		return nil, damaged()
 	end
@@ -640,10 +640,10 @@ function Import.Decode(text)
 	if type(text) ~= "string" then return nil, L["Paste an import string."] end
 	local s = gsub(text, "%s+", "")
 	if s == "" then return nil, L["Paste an import string."] end
-	if #s > LIMITS.length then return nil, (L["This import string is too long: Polestar reads up to %d characters."]):format(LIMITS.length) end
+	if #s > LIMITS.length then return nil, (L["This import string is too long: HopHopQuest reads up to %d characters."]):format(LIMITS.length) end
 	local version = s:match("^!PS(%d+)!")
-	if not version then return nil, L["This is not a Polestar import string."] end
-	if version ~= "1" then return nil, L["This import string needs a newer Polestar."] end
+	if not version then return nil, L["This is not a HopHopQuest import string."] end
+	if version ~= "1" then return nil, L["This import string needs a newer HopHopQuest."] end
 	local sum, body = s:match("^!PS1!(%x%x%x%x%x%x%x%x)!([A-Za-z0-9+/]+=?=?)$")
 	if not sum or #body % 4 ~= 0 then return nil, damaged() end
 	local enc = C_EncodingUtil
@@ -656,7 +656,7 @@ function Import.Decode(text)
 	local raw
 	ok, raw = pcall(enc.DecompressString, packed, method)
 	if not ok or type(raw) ~= "string" then return nil, damaged() end
-	if #raw > LIMITS.payload then return nil, (L["This import string holds too much: Polestar reads up to %d KB of guide data."]):format(LIMITS.payload / 1024) end
+	if #raw > LIMITS.payload then return nil, (L["This import string holds too much: HopHopQuest reads up to %d KB of guide data."]):format(LIMITS.payload / 1024) end
 	if adler32(raw) ~= lower(sum) then return nil, damaged() end
 	local tree = parseJSON(raw)
 	if tree == nil then return nil, damaged() end
@@ -708,7 +708,7 @@ local problems = {} -- guide id -> why its stored guide did not register (login)
 
 -- The Era frames of entry for the maps its guide's goals and their smart
 -- targets stand on, and only where no one has registered a frame: a string
--- never moves another pack's (or Polestar's) map. -> { [map] = frame } | nil
+-- never moves another pack's (or HopHopQuest's) map. -> { [map] = frame } | nil
 local function newFrames(entry)
 	if type(entry.frames) ~= "table" then return nil end
 	local used = {}
@@ -834,7 +834,7 @@ ns.RegisterCommand("import", function(rest)
 	elseif sub == "delete" then
 		local id = rest:match("^%s*%S+%s+(.-)%s*$")
 		if not id or id == "" then
-			ns.Print(L["Usage: /polestar import delete <guide-id>"])
+			ns.Print(L["Usage: /hophopquest import delete <guide-id>"])
 			return
 		end
 		if Import.Delete(id) then

@@ -1,7 +1,7 @@
 -- Baked legs: the walk into a guide step, routed offline (forge build's legs
 -- stage, rust/crates/forge-nav/src/bake.rs: Leffe's navigation maps, our grid
 -- where his have no way or a detour) and carried as one string per step: in
--- a race part's Legs.lua (pack format 7, Polestar.RegisterLegs, Core/Guides.lua
+-- a race part's Legs.lua (pack format 7, HopHopQuest.RegisterLegs, Core/Guides.lua
 -- Guides.Legs) or on the guide itself (`legs = { [step] = "..." }`, format 6).
 -- Nav.BakedLeg(step) decodes the current guide's leg into reused arrays; the
 -- arrow follows it (Nav/Walk.lua) and searches as before without one.

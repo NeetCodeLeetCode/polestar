@@ -76,13 +76,13 @@ function dataIds(dir = DATA) {
 }
 
 // A data file's ids (its keys, as numbers, in its order), kept by the file's content: in the
-// temp dir's polestar-ids/<sha1>.json (parsing items.json, 24 MB, for its keys took 0.3 s on
+// temp dir's hophopquest-ids/<sha1>.json (parsing items.json, 24 MB, for its keys took 0.3 s on
 // every compile) and, in a sim server, in memory (memo.js).
 function idsOf(file) {
 	const { fileHash } = require('../requires');
 	const hash = fileHash(file);
 	return require('./memo').memo(`ids:${file}|${hash}`, () => {
-		const cache = path.join(require('node:os').tmpdir(), 'polestar-ids', `${hash}.json`);
+		const cache = path.join(require('node:os').tmpdir(), 'hophopquest-ids', `${hash}.json`);
 		try {
 			return new Set(JSON.parse(fs.readFileSync(cache, 'utf8')));
 		} catch {

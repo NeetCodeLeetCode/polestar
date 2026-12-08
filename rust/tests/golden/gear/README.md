@@ -20,12 +20,12 @@ Inputs (all under `input/root`):
   ForeverLevelingBiS) cut to those items, the quests their quest sources name and the NPCs their drop
   sources name; `data/forever/zones.json` (the UiMaps used) and `data/forever/meta.json` (pfQuest's
   source record, for the notice).
-- `addon/Polestar_ItemDB/Items.lua`: `forge data itemdb`'s file (Classic Era client tables), cut to 15
+- `addon/HopHopQuest_ItemDB/Items.lua`: `forge data itemdb`'s file (Classic Era client tables), cut to 15
   items (the count in its header says so).
-- `addon/Polestar/Gear/Weights.lua`: Polestar's own.
+- `addon/HopHopQuest/Gear/Weights.lua`: HopHopQuest's own.
 - `package.json`: the version that goes into the TOC.
 - `data/sources/wowsims/`: the wowsims cache (MIT; LICENSE kept), with the warrior, mage and rogue
-  files of every cached commit; the other specs' bands are Polestar's own weights.
+  files of every cached commit; the other specs' bands are HopHopQuest's own weights.
 
 The 19 items cover: items as in Era, retuned (a hotfix, a new item level), Forever-only items (pushed
 by hotfix), a caster staff (Flags_4 0x300: lower damage, spell power), a caster healing mace

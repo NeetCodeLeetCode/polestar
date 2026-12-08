@@ -1,4 +1,4 @@
-//! The player's own changes to the built-in stat weights (addon/Polestar/Gear/Adjust.lua, UI/GearAdjust.lua, #1529):
+//! The player's own changes to the built-in stat weights (addon/HopHopQuest/Gear/Adjust.lua, UI/GearAdjust.lua, #1529):
 //! a change kept as a share of the default so it follows the level bands, the spec marked "(adjusted)", one stat or
 //! every stat back to its default.
 
@@ -15,9 +15,9 @@ fn run(script: &str) -> Vec<Value> {
 		before: r#"w = stub.world; w.class, w.className, w.classID, w.level = "WARRIOR", "Warrior", 1, 30
 w.race, w.raceName, w.raceID, w.faction = "Troll", "Troll", 8, "Horde""#
 			.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "UI/UI.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Gear/Gear.xml", "UI/UI.xml"])],
 		login: true,
-		script: ["G = Polestar.Gear\nA = G.Adjust\nPolestar.ItemDB.Register({ schema = 1, build = \"test\" }, ", FIXTURE, ")\nPolestar.Set(\"gear.spec.WARRIOR\", \"arms\")\n", script].concat(),
+		script: ["G = HopHopQuest.Gear\nA = G.Adjust\nHopHopQuest.ItemDB.Register({ schema = 1, build = \"test\" }, ", FIXTURE, ")\nHopHopQuest.Set(\"gear.spec.WARRIOR\", \"arms\")\n", script].concat(),
 		..Default::default()
 	})
 }
@@ -30,7 +30,7 @@ fn a_change_applies_at_once_marks_the_spec_adjusted_and_follows_a_new_default() 
 		emit({ A.Set("WARRIOR", "arms", "sta", base.sta * 1.5) })
 		local key, label, source = G.GetSpec()
 		emit({ label = label, source = source, adjusted = G.GetWeightsInfo().adjusted, sta = G.GetWeights().sta, want = base.sta * 1.5,
-			str = G.GetWeights().str == base.str, scored = G.ScoreItem("item:9001") > before, stored = Polestar.DB().gearAdjust.WARRIOR.arms.sta })
+			str = G.GetWeights().str == base.str, scored = G.ScoreItem("item:9001") > before, stored = HopHopQuest.DB().gearAdjust.WARRIOR.arms.sta })
 		-- The band in use changes the default (an update, or the next band at a level up): the change is half
 		-- again of the new one.
 		for _, b in ipairs(G.WEIGHT_BANDS.WARRIOR.arms) do
@@ -86,7 +86,7 @@ fn a_value_equal_to_the_default_clears_the_change_clear_puts_one_stat_back_rever
 fn a_stat_the_spec_does_not_weigh_is_kept_as_the_value_typed_and_bad_input_is_refused() {
 	let out = run(r#"
 		emit({ A.Set("WARRIOR", "arms", "spFire", 0.4) })
-		emit({ stored = Polestar.DB().gearAdjust.WARRIOR.arms.spFire, w = G.GetWeights().spFire })
+		emit({ stored = HopHopQuest.DB().gearAdjust.WARRIOR.arms.spFire, w = G.GetWeights().spFire })
 		emit({ A.Set("WARRIOR", "arms", "nonsense", 1) })
 		emit({ A.Set("WARRIOR", "arms", "str", "lots") })
 		emit({ A.Set("WARRIOR", "arms", "str", 1 / 0) })
@@ -112,12 +112,12 @@ fn a_custom_scale_in_use_is_not_touched_and_the_dropdown_marks_the_adjusted_spec
 		A.Set("WARRIOR", "fury", "sta", 4)
 		local _, r = G.Scales.Import('( Pawn: v1: "Mine": Strength=10, Stamina=1 )', "WARRIOR")
 		local labels = {}
-		for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
+		for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 			for _, c in ipairs(spec.controls or {}) do
 				if c.key == "gear.spec.WARRIOR" then for _, ch in ipairs(c.choices()) do labels[#labels + 1] = ch.label end end
 			end
 		end
-		Polestar.Set("gear.spec.WARRIOR", "custom:" .. r.scale.id)
+		HopHopQuest.Set("gear.spec.WARRIOR", "custom:" .. r.scale.id)
 		A.Set("WARRIOR", "arms", "sta", 9)
 		emit({ labels = labels, sta = G.GetWeights().sta, label = select(2, G.GetSpec()) })
 	"#);
@@ -128,7 +128,7 @@ fn a_custom_scale_in_use_is_not_touched_and_the_dropdown_marks_the_adjusted_spec
 
 // What the adjust window shows, as plain data.
 const VIEW: &str = r#"
-local UI = Polestar.UI
+local UI = HopHopQuest.UI
 local V = UI.AdjustView
 local function shown()
 	local out = {}
@@ -199,7 +199,7 @@ fn revert_to_default_asks_for_a_second_click_then_puts_every_weight_back_add_a_s
 		type_(line("Stamina"), "3")
 		type_(line("Strength"), "4")
 		local items
-		Polestar.Widgets.ShowMenu = function(anchor, list) items = list end
+		HopHopQuest.Widgets.ShowMenu = function(anchor, list) items = list end
 		V.frame.Add:Click()
 		local fire
 		for _, it in ipairs(items) do if it.text == "Fire spell damage" then fire = it end end
@@ -229,10 +229,10 @@ fn the_spec_menu_switches_spec_and_names_the_adjusted_ones_and_the_command_opens
 	let out = run_view(
 		r#"
 		A.Set("WARRIOR", "protection", "sta", 5)
-		SlashCmdList.POLESTAR("gear adjust")
+		SlashCmdList.HOPHOPQUEST("gear adjust")
 		local opened = V.frame:IsShown() and V.spec
 		local items
-		Polestar.Widgets.ShowMenu = function(anchor, list) items = list end
+		HopHopQuest.Widgets.ShowMenu = function(anchor, list) items = list end
 		V.frame.Spec:Click()
 		local names = {}
 		for _, it in ipairs(items) do names[#names + 1] = it.text end
@@ -253,7 +253,7 @@ fn a_number_being_typed_goes_to_its_own_stat_when_the_spec_menu_or_add_a_stat_ch
 		r#"
 		UI.ShowAdjust("arms")
 		local items
-		Polestar.Widgets.ShowMenu = function(anchor, list) items = list end
+		HopHopQuest.Widgets.ShowMenu = function(anchor, list) items = list end
 		-- Arms' Stamina, still being typed in, when Fury is picked in the spec menu.
 		typing(line("Stamina"), "9")
 		V.frame.Spec:Click()
@@ -296,7 +296,7 @@ fn revert_s_second_click_still_reverts_after_the_gear_changes_in_between() {
 		UI.ShowAdjust("arms")
 		type_(line("Stamina"), "3")
 		V.frame.Revert:Click()
-		Polestar.Fire("GEAR_UPDATED")
+		HopHopQuest.Fire("GEAR_UPDATED")
 		local armed = V.frame.Revert.Label:GetText()
 		V.frame.Revert:Click()
 		emit({ armed = armed, count = A.Count("WARRIOR", "arms"), status = V.frame.Status:GetText() })

@@ -1,7 +1,7 @@
-Polestar guide data: third-party notices
+HopHopQuest guide data: third-party notices
 ========================================
 
-The guides in this folder were written for Polestar. Quest titles, names and
+The guides in this folder were written for HopHopQuest. Quest titles, names and
 coordinates in them were filled in from the reference data sources below.
 
 CMaNGOS classic-db: creature and gameobject spawn heights
@@ -30,7 +30,7 @@ EG Link output: World of Warcraft: Forever
 URL: https://github.com/JIVESCORP/eg-link-output-wowf
 Revision: 164bd1e2d89579ada4ee5e2de7e5fd4db684a9f1
 License: CC BY 4.0; facts used: quest levels, XP, objectives and counts, next quests, givers and enders, races, quest-tied drop rates
-EG Link output: World of Warcraft: Forever (https://github.com/JIVESCORP/eg-link-output-wowf), data from Efficient Games (https://efficient.games), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); reduced to quest facts for Polestar.
+EG Link output: World of Warcraft: Forever (https://github.com/JIVESCORP/eg-link-output-wowf), data from Efficient Games (https://efficient.games), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); reduced to quest facts for HopHopQuest.
 
 Forever TrinityCore world database (sniffed spawns, quest objectives, timers, loot, class and profession trainers)
 ------------------------------------------------------------------------------------------------------------------
@@ -67,15 +67,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Polestar quest mechanics: kinds, parameters and steps (facts in our own words), checked against the Forever TrinityCore world DB
+HopHopQuest quest mechanics: kinds, parameters and steps (facts in our own words), checked against the Forever TrinityCore world DB
 --------------------------------------------------------------------------------------------------------------------------------
-License: Polestar original work; structured facts from CMaNGOS classic-db (GPL-3.0) and the Forever TrinityCore world DB (GPL-2.0) used as facts
+License: HopHopQuest original work; structured facts from CMaNGOS classic-db (GPL-3.0) and the Forever TrinityCore world DB (GPL-2.0) used as facts
 TrinityCore and the advocaite/TrinityCore `forever` branch; CMaNGOS (https://github.com/cmangos/classic-db)
 
-Polestar recordings
+HopHopQuest recordings
 -------------------
 Revision: 6d7e0731b046937b
-License: Polestar original work
+License: HopHopQuest original work
 
 Quest XP for quests QuestieDB lacks: two Forever web quest databases (one from the beta client's quest cache)
 -------------------------------------------------------------------------------------------------------------
@@ -86,7 +86,7 @@ QuestieDB (Questie-Forever), baked Forever store and support data
 -----------------------------------------------------------------
 URL: https://github.com/Questie/QuestieDB
 Revision: 1.1.5 47a4756b775e8c73687fd3066d6c13f0bc43a55e
-License: No license file in Questie/Questie or Questie/QuestieDB; CurseForge lists GPL-3.0, and the maintainers ask that it be treated as all rights reserved (https://github.com/Questie/Questie/issues/4447). Read from the local install; facts only (quest, NPC, object and item facts, no code or text) ship in Polestar's packs, credited here, and come out if the maintainers ask (data build --no-questie).
+License: No license file in Questie/Questie or Questie/QuestieDB; CurseForge lists GPL-3.0, and the maintainers ask that it be treated as all rights reserved (https://github.com/Questie/Questie/issues/4447). Read from the local install; facts only (quest, NPC, object and item facts, no code or text) ship in HopHopQuest's packs, credited here, and come out if the maintainers ask (data build --no-questie).
 Code: Logonz Data: Muehe/TheCrux(BreakBB)/Drejjmit/Dyaxler/Cheeq/TechnoHunter/Yttrium/Everyone else
 
 the web quest database: zone quest lists (XP, levels, Forever change notes)
@@ -110,8 +110,8 @@ World of Warcraft (c) Blizzard Entertainment, Inc.
 
 Guide pack permission
 ---------------------
-This folder was produced by Polestar's compiler. Polestar's LICENSE-EXCEPTION.md
+This folder was produced by HopHopQuest's compiler. HopHopQuest's LICENSE-EXCEPTION.md
 gives permission to distribute guide packs produced by the compiler, including
-the parts of Polestar's reference data placed in them, under terms of your
-choice. It does not cover guide text copied from Polestar's own guides, or
-Polestar's code.
+the parts of HopHopQuest's reference data placed in them, under terms of your
+choice. It does not cover guide text copied from HopHopQuest's own guides, or
+HopHopQuest's code.

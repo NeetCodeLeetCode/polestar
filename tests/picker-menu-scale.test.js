@@ -9,18 +9,18 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-const SKIN = `local W, Theme = Polestar.Widgets, Polestar.Theme
+const SKIN = `local W, Theme = HopHopQuest.Widgets, HopHopQuest.Theme
 local sw, sh = Theme.Metric("pickerW", 1120) + W.SHELL.rail, Theme.Metric("pickerH", W.SHELL.height)`;
 
 const run = (scale) => runAddon({
 	stubs: ['stub_world.lua'],
-	addons: ['Polestar'],
+	addons: ['HopHopQuest'],
 	login: true,
 	script: `
 ${SKIN}
-Polestar.Set("ui.pickerScale", ${scale})
-Polestar.UI.ShowPicker()
-local f = PolestarPicker
+HopHopQuest.Set("ui.pickerScale", ${scale})
+HopHopQuest.UI.ShowPicker()
+local f = HopHopQuestPicker
 emit({ w = f:GetWidth(), h = f:GetHeight(), scale = f:GetScale(), sw = sw, sh = sh })`,
 }).emitted[0];
 
@@ -50,14 +50,14 @@ test('a Guides scale outside the slider (an imported 0.1 or 9) draws at its near
 // UIParent: half the units).
 const both = (physical) => runAddon({
 	stubs: ['stub_world.lua'],
-	addons: ['Polestar'],
+	addons: ['HopHopQuest'],
 	login: true,
 	before: physical ? `function GetPhysicalScreenSize() return ${physical}, ${physical * 9 / 16} end` : '',
 	script: `
 ${SKIN}
-Polestar.UI.ShowPicker()
-Polestar.UI.ShowOptions()
-local p, o = PolestarPicker, PolestarOptions
+HopHopQuest.UI.ShowPicker()
+HopHopQuest.UI.ShowOptions()
+local p, o = HopHopQuestPicker, HopHopQuestOptions
 local dw, dh = W.ShellDefaultSize()
 emit({ pw = p:GetWidth(), ph = p:GetHeight(), sw = sw, sh = sh, ow = o:GetWidth(), oh = o:GetHeight(), dw = dw, dh = dh })`,
 }).emitted[0];
@@ -72,15 +72,15 @@ test('the guides window keeps the skin\'s size on any screen; the settings windo
 
 const scales = (script, saved) => runAddon({
 	stubs: ['stub_world.lua'],
-	addons: ['Polestar'],
+	addons: ['HopHopQuest'],
 	login: true,
-	saved: saved ? { Polestar: saved } : undefined,
+	saved: saved ? { HopHopQuest: saved } : undefined,
 	script: `
-Polestar.UI.ShowPicker()
-Polestar.UI.ShowOptions()
-local p, o = PolestarPicker, PolestarOptions
+HopHopQuest.UI.ShowPicker()
+HopHopQuest.UI.ShowOptions()
+local p, o = HopHopQuestPicker, HopHopQuestOptions
 ${script}
-emit({ p = p:GetScale(), o = o:GetScale(), pk = Polestar.Get("ui.pickerScale"), mk = Polestar.Get("ui.menuScale") })`,
+emit({ p = p:GetScale(), o = o:GetScale(), pk = HopHopQuest.Get("ui.pickerScale"), mk = HopHopQuest.Get("ui.menuScale") })`,
 }).emitted[0];
 
 test('at menu scale 1 the settings window is 0.92 and the guides window 1.0', () => {
@@ -90,23 +90,23 @@ test('at menu scale 1 the settings window is 0.92 and the guides window 1.0', ()
 });
 
 test('each scale setting rescales only its own window, live', () => {
-	const a = scales('Polestar.Set("ui.menuScale", 1.2)');
+	const a = scales('HopHopQuest.Set("ui.menuScale", 1.2)');
 	assert.ok(Math.abs(a.o - 1.2 * 0.92) < 1e-9, JSON.stringify(a));
 	assert.equal(a.p, 1);
-	const b = scales('Polestar.Set("ui.pickerScale", 0.75)');
+	const b = scales('HopHopQuest.Set("ui.pickerScale", 0.75)');
 	assert.equal(b.p, 0.75);
 	assert.equal(b.o, 0.92);
-	const c = scales('Polestar.Set("ui.menuScale", 9)');
+	const c = scales('HopHopQuest.Set("ui.menuScale", 9)');
 	assert.ok(Math.abs(c.o - 1.4 * 0.92) < 1e-9, JSON.stringify(c));
 });
 
 test('a saved menu scale is copied to the guides scale once, as it was saved', () => {
-	const a = scales('', 'PolestarDB = { schema = 1, settings = { ui = { menuScale = 0.9 } } }');
+	const a = scales('', 'HopHopQuestDB = { schema = 1, settings = { ui = { menuScale = 0.9 } } }');
 	assert.equal(a.pk, 0.9);
 	assert.equal(a.p, 0.9);
-	const b = scales('', 'PolestarDB = { schema = 1, settings = { ui = { menuScale = 1 } } }');
+	const b = scales('', 'HopHopQuestDB = { schema = 1, settings = { ui = { menuScale = 1 } } }');
 	assert.equal(b.p, 1);
-	const c = scales('', 'PolestarDB = { schema = 1, settings = { ui = { menuScale = 0.75, pickerScale = 1.1 } } }');
+	const c = scales('', 'HopHopQuestDB = { schema = 1, settings = { ui = { menuScale = 0.75, pickerScale = 1.1 } } }');
 	assert.equal(c.pk, 1.1);
 });
 
@@ -118,65 +118,65 @@ test('a saved menu scale is copied to the guides scale once, as it was saved', (
 // release drew 1300 x 946). The guides window keeps its own scale.
 const drawn = (saved) => runAddon({
 	stubs: ['stub_world.lua'],
-	addons: ['Polestar'],
+	addons: ['HopHopQuest'],
 	login: true,
-	saved: saved ? { Polestar: saved } : undefined,
+	saved: saved ? { HopHopQuest: saved } : undefined,
 	before: 'function GetPhysicalScreenSize() return 1920, 1080 end',
 	script: `
-Polestar.UI.ShowOptions()
-local o = PolestarOptions
+HopHopQuest.UI.ShowOptions()
+local o = HopHopQuestOptions
 local per = 1080 / UIParent:GetHeight()
-emit({ w = o:GetWidth() * o:GetScale() * per, h = o:GetHeight() * o:GetScale() * per, o = o:GetScale(), mk = Polestar.Get("ui.menuScale"),
-	stored = PolestarDB.settings.ui and PolestarDB.settings.ui.menuScale, pk = Polestar.Get("ui.pickerScale"), ran = PolestarDB.migrations.menuScale092 })`,
+emit({ w = o:GetWidth() * o:GetScale() * per, h = o:GetHeight() * o:GetScale() * per, o = o:GetScale(), mk = HopHopQuest.Get("ui.menuScale"),
+	stored = HopHopQuestDB.settings.ui and HopHopQuestDB.settings.ui.menuScale, pk = HopHopQuest.Get("ui.pickerScale"), ran = HopHopQuestDB.migrations.menuScale092 })`,
 }).emitted[0];
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6, `${what}: ${a} is not ${b}`);
 
 test('a release save\'s settings scale draws the settings window at the scale it drew in 0.4.2', () => {
 	for (const s of [1.2, 1, 0.8]) {
-		const r = drawn(`PolestarDB = { schema = 1, settings = { ui = { menuScale = ${s} } } }`);
+		const r = drawn(`HopHopQuestDB = { schema = 1, settings = { ui = { menuScale = ${s} } } }`);
 		near(r.o, s, `saved ${s}: the window's scale`);
 		near(r.mk, s / 0.92, `saved ${s}: the setting`);
 		assert.equal(r.pk, s === 1 ? 1 : s, `saved ${s}: the guides window keeps the number it had`);
 		assert.equal(r.ran, true);
 	}
-	const r100 = drawn('PolestarDB = { schema = 1, settings = { ui = { menuScale = 1 } } }');
+	const r100 = drawn('HopHopQuestDB = { schema = 1, settings = { ui = { menuScale = 1 } } }');
 	near(r100.w, 1680, 'saved 1: 16:9 at the scale 0.4.2 drew');
 	near(r100.h, 946, 'saved 1: as tall as 0.4.2 drew it');
-	const r80 = drawn('PolestarDB = { schema = 1, settings = { ui = { menuScale = 0.8 } } }');
+	const r80 = drawn('HopHopQuestDB = { schema = 1, settings = { ui = { menuScale = 0.8 } } }');
 	near(r80.w, 1680 * 0.8, 'saved 0.8: width');
 	near(r80.h, 946 * 0.8, 'saved 0.8: height');
 	// 0.4.2's 130 % and 140 % are past the slider's 140 % x 0.92: they draw at the most there is.
-	const top = drawn('PolestarDB = { schema = 1, settings = { ui = { menuScale = 1.4 } } }');
+	const top = drawn('HopHopQuestDB = { schema = 1, settings = { ui = { menuScale = 1.4 } } }');
 	assert.equal(top.mk, 1.4);
 	near(top.o, 1.4 * 0.92, 'saved 1.4: the window\'s scale');
 });
 
 test('a 0.4.3 preview save (0.8 x its setting) keeps its size; a fresh install draws at 0.92', () => {
-	const preview = drawn('PolestarDB = { schema = 1, migrations = { pickerScale = true }, settings = { ui = { menuScale = 1, pickerScale = 1.1 } } }');
+	const preview = drawn('HopHopQuestDB = { schema = 1, migrations = { pickerScale = true }, settings = { ui = { menuScale = 1, pickerScale = 1.1 } } }');
 	near(preview.o, 0.8, 'the preview drew 100 % at 0.8');
 	near(preview.mk, 1 / 1.15, 'the setting');
 	assert.equal(preview.pk, 1.1, 'the guides scale untouched');
-	const was115 = drawn('PolestarDB = { schema = 1, migrations = { pickerScale = true }, settings = { ui = { menuScale = 1.15 } } }');
+	const was115 = drawn('HopHopQuestDB = { schema = 1, migrations = { pickerScale = true }, settings = { ui = { menuScale = 1.15 } } }');
 	assert.equal(was115.mk, 1, 'the preview\'s 115 % reads 100 %');
 	assert.equal(was115.stored, undefined, 'the default, nothing stored');
-	const low = drawn('PolestarDB = { schema = 1, migrations = { pickerScale = true }, settings = { ui = { menuScale = 0.75 } } }');
+	const low = drawn('HopHopQuestDB = { schema = 1, migrations = { pickerScale = true }, settings = { ui = { menuScale = 0.75 } } }');
 	assert.equal(low.mk, 0.7, 'within the slider: 65 % is 70 %');
 	const fresh = drawn();
 	assert.equal(fresh.o, 0.92);
 	assert.equal(fresh.stored, undefined);
 	near(fresh.w, 1680 * 0.92, 'the default window\'s width');
 	near(fresh.h, 946 * 0.92, 'the default window\'s height');
-	const once = drawn('PolestarDB = { schema = 1, migrations = { pickerScale = true, menuScale092 = true }, settings = { ui = { menuScale = 1.15 } } }');
+	const once = drawn('HopHopQuestDB = { schema = 1, migrations = { pickerScale = true, menuScale092 = true }, settings = { ui = { menuScale = 1.15 } } }');
 	assert.equal(once.mk, 1.15, 'once: a scale saved after the move stays as it is');
 });
 
 test('a profile string moves its settings scale by the version it is from', () => {
 	const [r] = runAddon({
 		stubs: ['stub_world.lua', 'stub_encoding.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
-local P = Polestar.Profiles
+local P = HopHopQuest.Profiles
 local release = assert(P.Import(P.Pack('{"format":1,"migrations":["guideTextSize"],"settings":{"ui.menuScale":1.2}}')))
 local preview = assert(P.Import(P.Pack('{"format":1,"migrations":["guideTextSize","pickerScale"],"settings":{"ui.menuScale":1.2}}')))
 emit({ release = release.settings["ui.menuScale"], preview = preview.settings["ui.menuScale"] })`,
@@ -190,15 +190,15 @@ emit({ release = release.settings["ui.menuScale"], preview = preview.settings["u
 test('the settings window opens at 16:9; the guides window\'s panes keep the skin\'s widths', () => {
 	const a = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
 ${SKIN}
 local dw, dh = W.ShellDefaultSize()
-Polestar.UI.ShowPicker()
-local p = PolestarPicker
-Polestar.UI.ShowOptions()
-local o = PolestarOptions
+HopHopQuest.UI.ShowPicker()
+local p = HopHopQuestPicker
+HopHopQuest.UI.ShowOptions()
+local o = HopHopQuestOptions
 emit({ dw = dw, dh = dh, pw = p:GetWidth(), sw = sw, side = p.Sidebar:GetWidth(), oside = o.Sidebar:GetWidth(), ow = o:GetWidth() })`,
 	}).emitted[0];
 	assert.ok(Math.abs(a.dw / a.dh - 16 / 9) < 0.02, JSON.stringify(a));
@@ -214,12 +214,12 @@ emit({ dw = dw, dh = dh, pw = p:GetWidth(), sw = sw, side = p.Sidebar:GetWidth()
 test('the Guides scale is a button beside the close button on every page: on the details art on Guides, in the header elsewhere', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
-local UI = Polestar.UI
+local UI = HopHopQuest.UI
 UI.ShowPicker()
-local f, d = PolestarPicker, UI.Picker.details
+local f, d = HopHopQuestPicker, UI.Picker.details
 local t = f.HeaderTools
 local function at()
 	local p, rel, rp, x = t:GetPoint(1)
@@ -232,7 +232,7 @@ UI.Picker.ShowSection("Lookup")
 local lookup = at()
 UI.Picker.ShowSection(nil)
 local back = at()
-Polestar.Set("ui.skin", "blizzard")
+HopHopQuest.Set("ui.skin", "blizzard")
 UI.Picker.ShowSection("Lookup")
 local gameLookup = at()
 UI.Picker.ShowSection(nil)
@@ -255,13 +255,13 @@ emit({ guides = guides, lookup = lookup, back = back, gameLookup = gameLookup, g
 test('the Guides scale button opens the sizes, the current one ticked; a pick, right-click and the wheel set it', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
-local W = Polestar.Widgets
-Polestar.Set("ui.pickerScale", 0.75)
-Polestar.UI.ShowPicker()
-local f = PolestarPicker
+local W = HopHopQuest.Widgets
+HopHopQuest.Set("ui.pickerScale", 0.75)
+HopHopQuest.UI.ShowPicker()
+local f = HopHopQuestPicker
 local t = f.HeaderTools
 local items
 local show = W.ShowMenu
@@ -274,17 +274,17 @@ local function sizes()
 end
 local r = { first = sizes() }
 items[6].onClick()
-r.picked = { Polestar.Get("ui.pickerScale"), f:GetScale(), sizes() }
+r.picked = { HopHopQuest.Get("ui.pickerScale"), f:GetScale(), sizes() }
 for _, it in ipairs(items) do if it.text == "100%" then it.onClick() end end
-r.default = { Polestar.Get("ui.pickerScale"), PolestarDB.settings.ui and PolestarDB.settings.ui.pickerScale }
-Polestar.Set("ui.pickerScale", 1.3)
+r.default = { HopHopQuest.Get("ui.pickerScale"), HopHopQuestDB.settings.ui and HopHopQuestDB.settings.ui.pickerScale }
+HopHopQuest.Set("ui.pickerScale", 1.3)
 t:Click("RightButton")
-r.reset = Polestar.Get("ui.pickerScale")
-Polestar.Set("ui.pickerScale", 1.4)
+r.reset = HopHopQuest.Get("ui.pickerScale")
+HopHopQuest.Set("ui.pickerScale", 1.4)
 stub.RunScript(t, "OnMouseWheel", 1)
-r.top = Polestar.Get("ui.pickerScale")
+r.top = HopHopQuest.Get("ui.pickerScale")
 stub.RunScript(t, "OnMouseWheel", -1)
-r.down = Polestar.Get("ui.pickerScale")
+r.down = HopHopQuest.Get("ui.pickerScale")
 emit(r)`,
 	}).emitted;
 	assert.deepEqual(out.first, ['70%', '*75%', '80%', '90%', '100%', '110%', '120%', '130%', '140%']);

@@ -1,5 +1,5 @@
 'use strict';
-// i18n: Polestar's translations (docs/TRANSLATING.md). `i18n fit` (it needs
+// i18n: HopHopQuest's translations (docs/TRANSLATING.md). `i18n fit` (it needs
 // the preview renderer, tools/preview) runs here; every other subcommand is
 // `forge i18n` (rust/crates/forge-i18n), and `names` is `forge data names`.
 // Adapted from Ding! by Yendi (@moust4ki), GPL-3.0:
@@ -13,9 +13,9 @@ const { LOCALE_CODES, checkLocale } = require('../lib/i18n/locales');
 // The subcommands Forge runs now.
 const RETIRED = ['status', 'check', 'sync', 'keys', 'import', 'leaks', 'guides'];
 
-const usage = `usage: node tools/polestar.js i18n fit [options]
+const usage = `usage: node tools/hophopquest.js i18n fit [options]
 
-Polestar's translations (docs/TRANSLATING.md). status, check, sync, keys,
+HopHopQuest's translations (docs/TRANSLATING.md). status, check, sync, keys,
 import, leaks and guides are forge i18n (forge i18n --help); names
 is forge data names. Locales:
 ${LOCALE_CODES.join(', ')}.
@@ -77,11 +77,11 @@ async function run(argv) {
 	});
 	const [sub, ...rest] = positional;
 	if (sub === 'names') {
-		console.error('polestar i18n names was retired: forge data names [<locale>...] (docs/forge/data.md)');
+		console.error('hophopquest i18n names was retired: forge data names [<locale>...] (docs/forge/data.md)');
 		return 2;
 	}
 	if (RETIRED.includes(sub)) {
-		console.error(`polestar i18n ${sub} was retired: forge i18n ${sub} (forge i18n --help)`);
+		console.error(`hophopquest i18n ${sub} was retired: forge i18n ${sub} (forge i18n --help)`);
 		return 2;
 	}
 	if (error || !sub) {

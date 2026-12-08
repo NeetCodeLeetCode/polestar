@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { polestar } = require('./helpers/cli');
+const { hophopquest } = require('./helpers/cli');
 const { GRID_DIR } = require('../tools/lib/nav/router');
 
 const ROOT = path.join(__dirname, '..');
@@ -19,12 +19,12 @@ test('gathering --only: a name that is no generated guide, or with another subco
 	const names = guideNames();
 	for (const n of ['mining', 'fishing', 'fishing-cooking', 'herbalism-mining', 'lockpicking', 'cooking', 'first-aid']) assert.ok(names.includes(n), `${n}: ${names}`);
 	assert.equal(new Set(names).size, names.length);
-	let r = polestar(['profession', 'gathering', 'build', '--only', 'fishing,tailoring']);
+	let r = hophopquest(['profession', 'gathering', 'build', '--only', 'fishing,tailoring']);
 	assert.equal(r.status, 2, r.stderr);
 	assert.match(r.stderr, /--only: no generated guide named tailoring \(the names: .*fishing-cooking/);
-	r = polestar(['profession', 'gathering', 'build', '--only', ' , ']);
+	r = hophopquest(['profession', 'gathering', 'build', '--only', ' , ']);
 	assert.equal(r.status, 2, r.stderr);
-	r = polestar(['profession', 'gathering', 'spots', '--only', 'fishing']);
+	r = hophopquest(['profession', 'gathering', 'spots', '--only', 'fishing']);
 	assert.equal(r.status, 2, r.stderr);
 	assert.match(r.stderr, /--only goes with gathering build or check/);
 });
@@ -41,10 +41,10 @@ test('gathering --only builds just the named guides, each byte for byte as the w
 		assert.deepEqual(Object.keys(part).sort(), pick.map((n) => `${n}.guide`).sort());
 		for (const [name, text] of Object.entries(part)) assert.ok(text === committed(name), `${name}: differs from the whole build's`);
 	}
-	const r = polestar(['profession', 'gathering', 'build', '--only', 'cooking.guide', '--stdout']);
+	const r = hophopquest(['profession', 'gathering', 'build', '--only', 'cooking.guide', '--stdout']);
 	assert.equal(r.status, 0, r.stderr);
 	assert.equal(r.stdout, `==> cooking.guide\n${committed('cooking.guide')}\n`);
-	const check = polestar(['profession', 'gathering', 'check', '--only', 'cooking,first-aid']);
+	const check = hophopquest(['profession', 'gathering', 'check', '--only', 'cooking,first-aid']);
 	assert.equal(check.status, 0, check.stderr);
 	assert.match(check.stdout, /^2 files up to date$/m);
 });

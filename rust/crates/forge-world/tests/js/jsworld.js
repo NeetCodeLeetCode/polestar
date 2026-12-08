@@ -1,10 +1,10 @@
-// JS reference world: node jsworld.js <faction>  (the JS reference checkout, scratch sim dir $POLESTAR_JSREF/simdir, CAS off)
-process.env.POLESTAR_CAS = 'off';
-process.env.POLESTAR_CAS_SKIP = 'walks';
-const ROOT = process.env.POLESTAR_JS;
-const REF = process.env.POLESTAR_JSREF;
+// JS reference world: node jsworld.js <faction>  (the JS reference checkout, scratch sim dir $HOPHOPQUEST_JSREF/simdir, CAS off)
+process.env.HOPHOPQUEST_CAS = 'off';
+process.env.HOPHOPQUEST_CAS_SKIP = 'walks';
+const ROOT = process.env.HOPHOPQUEST_JS;
+const REF = process.env.HOPHOPQUEST_JSREF;
 if (!ROOT || !REF || !process.argv[2]) {
-	console.error('usage: POLESTAR_JS=<checkout whose tools/ and data/ are the JS reference> POLESTAR_JSREF=<scratch dir> node jsworld.js <faction>');
+	console.error('usage: HOPHOPQUEST_JS=<checkout whose tools/ and data/ are the JS reference> HOPHOPQUEST_JSREF=<scratch dir> node jsworld.js <faction>');
 	process.exit(2);
 }
 process.chdir(ROOT);

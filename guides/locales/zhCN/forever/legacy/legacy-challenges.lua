@@ -25,48 +25,48 @@ return {
 	-- {skill:171} Alchemy
 	["Tradeskills: {skill:171}"] = "专业技能：{skill:171}",
 	-- {skill:171} Alchemy
-	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the Polestar guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "每个制造专业可获得3点，分别在150、225和300。每个等级在整个账号中每个专业只计一次。按照 Polestar 指南“{skill:171} 1-300”（专业）进行。制造专业达到150也会解锁传承系统。",
+	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the HopHopQuest guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "每个制造专业可获得3点，分别在150、225和300。每个等级在整个账号中每个专业只计一次。按照 HopHopQuest 指南“{skill:171} 1-300”（专业）进行。制造专业达到150也会解锁传承系统。",
 
 	-- Step 5: Tradeskills: Blacksmithing
 	-- {skill:164} Blacksmithing
 	["Tradeskills: {skill:164}"] = "专业技能：{skill:164}",
 	-- {skill:164} Blacksmithing
-	["Follow the Polestar guide \"{skill:164} 1-300\" (Professions)."] = "按照 Polestar 指南“{skill:164} 1-300”（专业）进行。",
+	["Follow the HopHopQuest guide \"{skill:164} 1-300\" (Professions)."] = "按照 HopHopQuest 指南“{skill:164} 1-300”（专业）进行。",
 
 	-- Step 6: Tradeskills: Enchanting
 	-- {skill:333} Enchanting
 	["Tradeskills: {skill:333}"] = "专业技能：{skill:333}",
 	-- {skill:333} Enchanting
-	["Follow the Polestar guide \"{skill:333} 1-300\" (Professions)."] = "按照 Polestar 指南“{skill:333} 1-300”（专业）进行。",
+	["Follow the HopHopQuest guide \"{skill:333} 1-300\" (Professions)."] = "按照 HopHopQuest 指南“{skill:333} 1-300”（专业）进行。",
 
 	-- Step 7: Tradeskills: Engineering
 	-- {skill:202} Engineering
 	["Tradeskills: {skill:202}"] = "专业技能：{skill:202}",
 	-- {skill:202} Engineering
-	["Follow the Polestar guide \"{skill:202} 1-300\" (Professions)."] = "按照 Polestar 指南“{skill:202} 1-300”（专业）进行。",
+	["Follow the HopHopQuest guide \"{skill:202} 1-300\" (Professions)."] = "按照 HopHopQuest 指南“{skill:202} 1-300”（专业）进行。",
 
 	-- Step 8: Tradeskills: Leatherworking
 	-- {skill:165} Leatherworking
 	["Tradeskills: {skill:165}"] = "专业技能：{skill:165}",
 	-- {skill:165} Leatherworking
-	["Follow the Polestar guide \"{skill:165} 1-300\" (Professions)."] = "按照 Polestar 指南“{skill:165} 1-300”（专业）进行。",
+	["Follow the HopHopQuest guide \"{skill:165} 1-300\" (Professions)."] = "按照 HopHopQuest 指南“{skill:165} 1-300”（专业）进行。",
 
 	-- Step 9: Tradeskills: Tailoring
 	-- {skill:197} Tailoring
 	["Tradeskills: {skill:197}"] = "专业技能：{skill:197}",
 	-- {skill:197} Tailoring
-	["Follow the Polestar guide \"{skill:197} 1-300\" (Professions)."] = "按照 Polestar 指南“{skill:197} 1-300”（专业）进行。",
+	["Follow the HopHopQuest guide \"{skill:197} 1-300\" (Professions)."] = "按照 HopHopQuest 指南“{skill:197} 1-300”（专业）进行。",
 
 	-- Step 10: PvP: battleground reputations (Alliance)
 	["PvP: battleground reputations (Alliance)"] = "PvP：战场声望（联盟）",
-	["Exalted with each of the four battleground factions is worth a point. Polestar's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "四个战场阵营中，每有一个声望达到崇拜，就能获得一个传承点。Polestar 声望分类下的《战歌峡谷声望》《阿拉希盆地声望》《奥特兰克山谷声望》和《暗矛群岛声望》指南介绍了这些声望。暗矛群岛是无限服新增的战场，30级起开放。传承天赋“外交家”可以提高声望获取量。",
+	["Exalted with each of the four battleground factions is worth a point. HopHopQuest's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "四个战场阵营中，每有一个声望达到崇拜，就能获得一个传承点。HopHopQuest 声望分类下的《战歌峡谷声望》《阿拉希盆地声望》《奥特兰克山谷声望》和《暗矛群岛声望》指南介绍了这些声望。暗矛群岛是无限服新增的战场，30级起开放。传承天赋“外交家”可以提高声望获取量。",
 
 	-- Step 11: PvP: battleground reputations (Horde)
 	["PvP: battleground reputations (Horde)"] = "PvP：战场声望（部落）",
 
 	-- Step 12: PvP: honor ranks
 	["PvP: honor ranks"] = "PvP：荣誉军衔",
-	["Ranks 3, 7, 10, 13 and 14 are a point each. Polestar cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "军衔3、7、10、13和14各计1点。Polestar 目前还无法读取你的最高军衔，所以请自行勾选每一项。无限 达到军衔的荣誉规则尚未详细公布；在经典版中，军衔来自你每周的荣誉排名，13-14级需要连续许多周的顶尖排名。",
+	["Ranks 3, 7, 10, 13 and 14 are a point each. HopHopQuest cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "军衔3、7、10、13和14各计1点。HopHopQuest 目前还无法读取你的最高军衔，所以请自行勾选每一项。无限 达到军衔的荣誉规则尚未详细公布；在经典版中，军衔来自你每周的荣誉排名，13-14级需要连续许多周的顶尖排名。",
 	["enemy players for honor until PvP Rank 3"] = "敌对玩家以获取荣誉，直到PvP军衔3级",
 	["enemy players for honor until PvP Rank 7"] = "敌对玩家以获取荣誉，直到PvP军衔7级",
 	["enemy players for honor until PvP Rank 10"] = "敌对玩家以获取荣誉，直到PvP军衔10级",
@@ -84,7 +84,7 @@ return {
 	["Adventure: explore the world map"] = "冒险：探索世界地图",
 	-- {zone:2548} Riverglades · {zone:2652} Shen'dralas · {zone:2482} Mount Hyjal
 	["Exploring the entire world map on one character is a point, and it can also unlock the Legacy System. It must all be on the same character. Forever's new zones are part of the map: the {zone:2548}, {zone:2652} and {zone:2482}, a level 60 zone."] = "用同一个角色探索整张世界地图可获得一点，还能解锁传承系统。全部探索必须由同一角色完成。无限服新增地区也属于地图的一部分：{zone:2548}、{zone:2652}，以及60级地区 {zone:2482}。",
-	["Follow the Polestar Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "按照 Polestar 探索指南进行：“探索：东部王国1—30、30—45和45—60”，以及“探索：卡利姆多1—30、30—45和45—60”。这些指南会在你发现各区域时记录进度。“探索：泽风岛”涵盖天裔的岛屿；该地图是否计入这项挑战，尚未确认。",
+	["Follow the HopHopQuest Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "按照 HopHopQuest 探索指南进行：“探索：东部王国1—30、30—45和45—60”，以及“探索：卡利姆多1—30、30—45和45—60”。这些指南会在你发现各区域时记录进度。“探索：泽风岛”涵盖天裔的岛屿；该地图是否计入这项挑战，尚未确认。",
 	["This step cannot check the whole map by itself yet; it becomes a tracked goal once the Legacy achievement ids are recorded."] = "此步骤目前还无法自行检查整张地图；记录下传承成就的ID后，它会变成可追踪的目标。",
 
 	-- Step 15: Adventure: Lord Valthalak
@@ -191,10 +191,10 @@ return {
 	-- ["All 13 Hyjal Summit bosses are a point. Hyjal Summit is a new Forever raid; its bosses are not in our data, so tick it off once all 13 are down."] = "击败 Hyjal Summit 全部13个首领计1点。Hyjal Summit 是 Forever 新增的团队副本；它的首领不在我们的数据中，所以全部13个都击败后请自行勾选。",
 	-- ["All 8 Barrow Deeps bosses are a point. Barrow Deeps is a new Forever raid; its bosses are not in our data, so tick it off once all 8 are down."] = "击败 Barrow Deeps 全部8个首领计1点。Barrow Deeps 是 Forever 新增的团队副本；它的首领不在我们的数据中，所以全部8个都击败后请自行勾选。",
 	-- ["Blizzard counts four battleground reputations, but our faction data has three per side ({zone:1460}, {zone:1461}, {zone:1459}). The fourth is likely tied to Forever's new PvP content; check the in-game Legacy panel."] = "暴雪计算了四个战场声望，但我们的阵营数据中每方只有三个（{zone:1460}、{zone:1461}、{zone:1459}）。第四个可能与 Forever 新的PvP内容有关；请查看游戏内的传承面板。",
-	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "每个战场阵营达到崇拜可获得1点（共4点；本页显示三个，见备注）。按照 Polestar 声望指南：战歌峡谷声望、阿拉希盆地声望和奥特兰克山谷声望。传承外交官特权可提高声望获取。",
-	-- ["Exalted with each of the four battleground factions is worth a point. Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "四个战场阵营的声望每达到一个崇拜，就能获得一点。按照 Polestar 的“战歌峡谷声望”“阿拉希盆地声望”“奥特兰克山谷声望”和“暗矛群岛声望”指南进行（暗矛群岛是无限新增战场，30 级起开放）。传承天赋“外交家”可以提高声望获取量。",
+	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "每个战场阵营达到崇拜可获得1点（共4点；本页显示三个，见备注）。按照 HopHopQuest 声望指南：战歌峡谷声望、阿拉希盆地声望和奥特兰克山谷声望。传承外交官特权可提高声望获取。",
+	-- ["Exalted with each of the four battleground factions is worth a point. Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "四个战场阵营的声望每达到一个崇拜，就能获得一点。按照 HopHopQuest 的“战歌峡谷声望”“阿拉希盆地声望”“奥特兰克山谷声望”和“暗矛群岛声望”指南进行（暗矛群岛是无限新增战场，30 级起开放）。传承天赋“外交家”可以提高声望获取量。",
 	-- ["Exploring the entire world map on one character is a point, and it can also unlock the Legacy System. It must all be on the same character."] = "在一个角色上探索整张世界地图计1点，也可能解锁传承系统。必须全部在同一个角色上完成。",
-	-- ["Follow the Polestar Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it."] = "按照 Polestar 探索指南：探索：东部王国 1-30、30-45和45-60，以及探索：卡利姆多 1-30、30-45和45-60。它们会在你发现每个区域时进行追踪。",
+	-- ["Follow the HopHopQuest Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it."] = "按照 HopHopQuest 探索指南：探索：东部王国 1-30、30-45和45-60，以及探索：卡利姆多 1-30、30-45和45-60。它们会在你发现每个区域时进行追踪。",
 	-- ["Forever adds the dungeons {area:16919} and {area:153}; their bosses and brackets are not in our data yet."] = "Forever 新增了地下城{area:16919}和{area:153}；它们的首领和等级段还不在我们的数据中。",
 	-- ["Forever's new dungeons"] = "Forever 的新地下城",
 	-- ["Killing {npc:10184} is a point. In Classic her lair needs an attunement: {item:16309} for the Alliance, {item:16663} for the Horde."] = "击杀{npc:10184}计1点。在经典版中，她的巢穴需要进入资格：联盟需要{item:16309}，部落需要{item:16663}。",

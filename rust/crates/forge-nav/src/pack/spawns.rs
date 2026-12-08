@@ -10,7 +10,7 @@
 //! height of the surface they stand on in whole yards, per walking-map cluster), here a packed field of the walking
 //! maps instead of a file of its own, and the spawns from data/forever's spawnz.json (classic-db's and Forever's own
 //! world database's heights).
-//! Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-11-13.
+//! Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for HopHopQuest, 2026-11-13.
 //!
 //! The field: per cluster one string, "x y z x y z ..." (world yards, whole), each spawn once, in the order read.
 //! Routing/Path.lua reads it (spawnHeight) for a goal without a height within REACH yards of a listed spawn.

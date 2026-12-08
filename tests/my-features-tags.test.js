@@ -11,22 +11,22 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 	'QoL/QoL.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml', 'UI/UI.xml', 'Rares/Rares.xml', 'Alts/Alts.xml'];
 
 // The page's rows: for each switch, whether it starts off and the tag its row wears.
-const SCRIPT = `Polestar.UI.LoadOptions()
+const SCRIPT = `HopHopQuest.UI.LoadOptions()
 	uistub.install()
 	stub.login()
-	local O = Polestar.UI.Options
+	local O = HopHopQuest.UI.Options
 	local K = O.Kit
 	%PRE%
-	Polestar.UI.ShowOptions("myfeatures")
+	HopHopQuest.UI.ShowOptions("myfeatures")
 	local byKey = {}
 	for c, w in pairs(O.view.cache) do
 		if c.key then byKey[c.key] = w end
 	end
 	local rows = {}
-	for _, s in ipairs(Polestar.Fork.List()) do
+	for _, s in ipairs(HopHopQuest.Fork.List()) do
 		local w = byKey[s.path]
 		local tag = w and rawget(w, "psAfter")
-		rows[#rows + 1] = { id = s.id, startsOff = Polestar.Fork.StartsOff(s.id), on = Polestar.Fork.On(s.id),
+		rows[#rows + 1] = { id = s.id, startsOff = HopHopQuest.Fork.StartsOff(s.id), on = HopHopQuest.Fork.On(s.id),
 			row = w ~= nil, tag = tag and tag.Text:GetText() or false }
 	end
 	emit({ rows = rows })`;
@@ -34,8 +34,8 @@ const SCRIPT = `Polestar.UI.LoadOptions()
 function page(pre = '') {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ALL }],
+		saved: { HopHopQuest: 'HopHopQuestDB = { settings = {} }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
 		script: SCRIPT.replace('%PRE%', pre),
 	}).emitted[0].rows;
 }
@@ -54,7 +54,7 @@ test('a row wears the tag exactly when its switch starts off', () => {
 });
 
 test('turning a switch on keeps its tag: the tag names the default, not the state', () => {
-	const rows = page('Polestar.Set("fork.liveOrder", true); Polestar.Set("fork.killMark", false)');
+	const rows = page('HopHopQuest.Set("fork.liveOrder", true); HopHopQuest.Set("fork.killMark", false)');
 	const by = Object.fromEntries(rows.map((r) => [r.id, r]));
 	assert.equal(by.liveOrder.on, true);
 	assert.equal(by.liveOrder.tag, 'Off by default');

@@ -1,4 +1,4 @@
-Polestar's node spawn points (Core/NodeData.lua) include herb, ore and fishing pool
+HopHopQuest's node spawn points (Core/NodeData.lua) include herb, ore and fishing pool
 coordinates from Forever Nodes by Lvcid, which took them from GatherLite by Wuild.
 Both are under the MIT License:
 

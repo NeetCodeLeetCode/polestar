@@ -1,4 +1,4 @@
--- A world for Polestar Diagnostics (addon/Polestar_Diagnostics): the client's addon profiler
+-- A world for HopHopQuest Diagnostics (addon/HopHopQuest_Diagnostics): the client's addon profiler
 -- (C_AddOnProfiler, as Blizzard_APIDocumentationGenerated/AddOnProfilerDocumentation.lua describes it), the
 -- player's map and taxi, and frames of a given length.
 --

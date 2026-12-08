@@ -2,7 +2,7 @@
 -- blocks), 600 wide and centred, that tells a player who updated what the
 -- release changed for them. One page: a compact night hero (the band, the
 -- haze, the Dipper and the emblem on the right) with "What's new in
--- Polestar <version>" in Hero; the release's notes under hairlines, each a
+-- HopHopQuest <version>" in Hero; the release's notes under hairlines, each a
 -- glyph, a heading and its line, in a list that scrolls once it would make
 -- the window taller than MAX_H; a footer with "Full notes: polestar.guide"
 -- (text only) on the left, "Open the guide list" and "Got it" on the right.
@@ -10,7 +10,7 @@
 -- NOTES holds the releases' notes, newest first: a release with something to
 -- tell adds an entry, and the window shows the newest.
 --
--- Per account: PolestarDB.whatsNewSeen, the version of the notes last shown.
+-- Per account: HopHopQuestDB.whatsNewSeen, the version of the notes last shown.
 -- The notes are about the addon, not one character, so a player with alts
 -- reads them once. A fresh install (ns.IsNewAccount) gets Install, and
 -- the newest notes are marked seen without showing; an account from before
@@ -22,7 +22,7 @@
 -- in an instance or battleground, over the route choice, or while the
 -- welcome is up or due: it waits for each to end (WELCOME_CLOSED,
 -- PLAYER_REGEN_ENABLED, CINEMATIC_STOP, PLAYER_ENTERING_WORLD, the route
--- choice's close). /polestar whatsnew (SHOW_WHATSNEW) and About open it
+-- choice's close). /hophopquest whatsnew (SHOW_WHATSNEW) and About open it
 -- again at any time out of combat.
 
 local ADDON, ns = ...
@@ -38,7 +38,7 @@ local function cmd(text)
 end
 
 -- A zone by its map ID in the client's language (Forever's new zones have
--- no name of Polestar's own to translate).
+-- no name of HopHopQuest's own to translate).
 local function zone(id, english)
 	return ns.Compat.GetMapName(id) or english
 end
@@ -58,7 +58,7 @@ local NOTES = {
 				return L["Spawn points on your map and minimap; the arrow leads into areas safe at your level, or to the water's edge."]
 			end },
 			{ glyph = "icon-freemode", color = "accent", head = L["Free mode"], text = function()
-				return L["Take any quests and Polestar orders them and leads you. Type %s; turn it off to go back to your guide."]:format(cmd("/polestar free"))
+				return L["Take any quests and HopHopQuest orders them and leads you. Type %s; turn it off to go back to your guide."]:format(cmd("/hophopquest free"))
 			end },
 			{ glyph = "icon-dungeon", color = "accent", head = L["Dungeons, inside and out"], text = function()
 				return L["Inside, a tracker shows what your quests need and which boss drops it; pick-up guides lead the work outside."]
@@ -76,7 +76,7 @@ local NOTES = {
 				return L["Turn off the \"quests aren't part of your route\" line and the guide window's other quest log notices."]
 			end },
 			{ glyph = "check", color = "success", head = L["Fixes from your reports"], text = function()
-				return L["Steps, floors, cave mouths and flights fixed. Found something off? Type %s."]:format(cmd("/polestar report"))
+				return L["Steps, floors, cave mouths and flights fixed. Found something off? Type %s."]:format(cmd("/hophopquest report"))
 			end },
 		},
 	},
@@ -98,14 +98,14 @@ local NOTES = {
 			{ glyph = "key", color = "accent", head = L["Attunements"], text = function()
 				return L["Every attunement and key for your faction in the guide menu, with a progress bar and %s."]:format(L["Guide me"])
 			end },
-			{ glyph = "icon-talk", color = "accent", head = L["Polestar in your language"], text = function()
-				return L["Settings > General > Language shows Polestar in another language than the game's."]
+			{ glyph = "icon-talk", color = "accent", head = L["HopHopQuest in your language"], text = function()
+				return L["Settings > General > Language shows HopHopQuest in another language than the game's."]
 			end },
 			{ glyph = "reload", color = "accent", head = L["Fewer folders"], text = function()
-				return L["Quit the game fully and start it again: Polestar is 22 folders now, not 45."]
+				return L["Quit the game fully and start it again: HopHopQuest is 22 folders now, not 45."]
 			end },
 			{ glyph = "check", color = "success", head = L["Fixes from your reports"], text = function()
-				return L["Steps fixed in dozens of zones. Found something off? Type %s."]:format(cmd("/polestar report"))
+				return L["Steps fixed in dozens of zones. Found something off? Type %s."]:format(cmd("/hophopquest report"))
 			end },
 		},
 	},
@@ -140,7 +140,7 @@ local NOTES = {
 				return L["In 9 languages, now with German and Latin American Spanish guides. Thanks, translators!"]
 			end },
 			{ glyph = "check", color = "success", head = L["Fixes from your reports"], text = function()
-				return L["Caves, cities, flights and more. Found something off? Type %s."]:format(cmd("/polestar report"))
+				return L["Caves, cities, flights and more. Found something off? Type %s."]:format(cmd("/hophopquest report"))
 			end },
 		},
 	},
@@ -154,7 +154,7 @@ local NOTES = {
 				return L["No more stutter in the Undercity, buildings and caves; less work in the background."]
 			end },
 			{ glyph = "reload", color = "accent", head = L["Update notice"], setting = "update.card", text = function()
-				return L["At login, a card says when a newer Polestar is out and how to update."]
+				return L["At login, a card says when a newer HopHopQuest is out and how to update."]
 			end },
 			{ glyph = "icon-train", color = "accent", head = L["New spells"], setting = "qol.levelUpSpells", text = function()
 				return L["A level-up card lists what to train; %s updates your bars."]:format(cmd(L["Upgrade"]))
@@ -163,7 +163,7 @@ local NOTES = {
 				return L["Loot that starts a quest glows on the quest item button; timed quests count down."]
 			end },
 			{ glyph = "emblem", color = "accent", head = L["Hide it all"], setting = "maps.minimapButton", text = function()
-				return L["A click on the minimap button hides all of Polestar; another brings it back."]
+				return L["A click on the minimap button hides all of HopHopQuest; another brings it back."]
 			end },
 			{ glyph = "menu", color = "accent", head = L["Browse all steps"], text = function()
 				return L["Click the step number to see every step of the guide (thanks TTik3r and aalejandrofer)."]
@@ -175,7 +175,7 @@ local NOTES = {
 				return L["All of 0.3.7 in 9 languages, with thanks to our translators."]
 			end },
 			{ glyph = "check", color = "success", head = L["Fixes from your reports"], text = function()
-				return L["Routes, trainers, dungeons and more. Found something off? Type %s."]:format(cmd("/polestar report"))
+				return L["Routes, trainers, dungeons and more. Found something off? Type %s."]:format(cmd("/hophopquest report"))
 			end },
 		},
 	},
@@ -210,7 +210,7 @@ local NOTES = {
 				return L["In 9 languages, with thanks to our translators."]
 			end },
 			{ glyph = "check", color = "success", head = L["Fixes from your reports"], text = function()
-				return L["Gear spec, trainers, map spots and more. Found something off? Type %s."]:format(cmd("/polestar report"))
+				return L["Gear spec, trainers, map spots and more. Found something off? Type %s."]:format(cmd("/hophopquest report"))
 			end },
 		},
 	},
@@ -270,7 +270,7 @@ end
 
 local function build()
 	local K = UI.Welcome.Kit
-	F = CreateFrame("Frame", "PolestarWhatsNew", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestWhatsNew", ns.UIParent)
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -339,8 +339,8 @@ local function build()
 		Anim.To(h, "alpha", 0, 1, Anim.BASE, "out")
 		Anim.To(h, "offset", -8, 0, Anim.BASE, "out")
 	end)
-	ns.CloseOnEscape("PolestarWhatsNew")
-	-- Closed (not hidden with the rest of Polestar): the layout section's
+	ns.CloseOnEscape("HopHopQuestWhatsNew")
+	-- Closed (not hidden with the rest of HopHopQuest): the layout section's
 	-- setup goes back unless a footer button closed it (LC.End), and what
 	-- waits on What's new may open.
 	F:HookScript("OnHide", function(self)
@@ -400,7 +400,7 @@ local function render()
 	local K = UI.Welcome.Kit
 	local entry = NOTES[1]
 	local h, p = F.Hero, F.Body
-	h.Title:SetText(L["What's new in Polestar %s"]:format(entry.version))
+	h.Title:SetText(L["What's new in HopHopQuest %s"]:format(entry.version))
 	K.place(h.Title, K.EDGE, 40)
 	local heroH = max(112, 40 + h.Title:GetStringHeight() + 28)
 	h:SetHeight(heroH)
@@ -462,7 +462,7 @@ end
 
 local try -- forward
 
--- Wait for the route choice to close (not for Polestar hiding it with the
+-- Wait for the route choice to close (not for HopHopQuest hiding it with the
 -- rest: it stays open then), then try again.
 local function afterRouteChoice()
 	local RC = UI.RouteChoice

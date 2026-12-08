@@ -1,7 +1,7 @@
 //! Forever's dungeons, their quests as players take them (#2560 and its sweep over every dungeon): the Codex's
 //! Dungeons journal (forge_data::codex::journal) built with the committed data/codex/journal-quests.json and the
-//! facts forever-db/corrections sets, then the Dungeons page (addon/Polestar/UI/Dungeons.lua) and its pick-up plan
-//! (addon/Polestar/Dungeons/Pickup.lua) reading the pack, the way the client loads it.
+//! facts forever-db/corrections sets, then the Dungeons page (addon/HopHopQuest/UI/Dungeons.lua) and its pick-up plan
+//! (addon/HopHopQuest/Dungeons/Pickup.lua) reading the pack, the way the client loads it.
 
 use forge_addontest::codex::{fixture, write_codex_pack, CodexOpts, CodexPack};
 use forge_addontest::{emitted, is_match, Addon, RunAddon};
@@ -196,16 +196,16 @@ fn run(pack: &CodexPack, setup: &str, script: &str) -> Value {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: pack.stub_lua.clone(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!(
 			r#"uistub.install()
 stub.login()
 {setup}
 local done, log = {{}}, {{}}
-Polestar.Compat.IsQuestCompleted = function(id) return done[id] or false end
-Polestar.Compat.IsOnQuest = function(id) return log[id] or false end
-Polestar.Compat.IsQuestReadyForTurnIn = function() return false end
-local DS = Polestar.UI.DungeonsSection
+HopHopQuest.Compat.IsQuestCompleted = function(id) return done[id] or false end
+HopHopQuest.Compat.IsOnQuest = function(id) return log[id] or false end
+HopHopQuest.Compat.IsQuestReadyForTurnIn = function() return false end
+local DS = HopHopQuest.UI.DungeonsSection
 local function block(id)
 	for _, b in ipairs(DS.blocks) do if b:IsShown() and b.psQuest == id then return b end end
 end
@@ -283,14 +283,14 @@ fn the_alcaz_prison_page_says_picked_up_inside_and_names_each_sides_state_secret
 		&pack,
 		r#"uistub.player.level, uistub.player.race, uistub.player.class, uistub.player.faction = 52, "Orc", "WARRIOR", "Horde""#,
 		r#"
-		Polestar.Dungeons.Open("alcaz-prison")
+		HopHopQuest.Dungeons.Open("alcaz-prison")
 		local h = { chains = card(96335), gold = card(96337), honor = card(95454), thrall = card(95483), secrets = card(96376), renzik = card(96377) }
-		local plan = Polestar.Dungeons.PickupPlan("alcaz-prison")
+		local plan = HopHopQuest.Dungeons.PickupPlan("alcaz-prison")
 		local take = {}
 		for _, t in ipairs(plan and plan.take or {}) do take[#take + 1] = t.quest.id end
 		table.sort(take)
 		DS.SetFaction("Alliance")
-		Polestar.Dungeons.Open("alcaz-prison")
+		HopHopQuest.Dungeons.Open("alcaz-prison")
 		emit({ h = h, take = take, a = { somber = card(95263), renzik = card(96377), nazgrel = card(96376) } })"#,
 	);
 	let h = &out["h"];
@@ -354,8 +354,8 @@ fn krol_dok_moulding_from_tunk_inside_is_on_krol_dok_strongholds_page_picked_up_
 		&pack,
 		r#"uistub.player.level, uistub.player.race, uistub.player.class, uistub.player.faction = 42, "Orc", "WARRIOR", "Horde""#,
 		r#"
-		Polestar.Dungeons.Open("kroldok-stronghold")
-		local plan = Polestar.Dungeons.PickupPlan("kroldok-stronghold")
+		HopHopQuest.Dungeons.Open("kroldok-stronghold")
+		local plan = HopHopQuest.Dungeons.PickupPlan("kroldok-stronghold")
 		emit({ moulding = card(94973), take = plan and #plan.take or 0 })"#,
 	);
 	assert!(is_match(out["moulding"]["meta"].as_str().unwrap(), "Picked up inside the dungeon"), "{}", out["moulding"]["meta"]);

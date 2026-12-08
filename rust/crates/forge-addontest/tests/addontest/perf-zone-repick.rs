@@ -35,10 +35,10 @@ w.moveTo(1454, 47, 60)
 "#;
 
 const PRELUDE: &str = r#"
-E, N, w = Polestar.Engine, Polestar.Nav, stub.world
+E, N, w = HopHopQuest.Engine, HopHopQuest.Nav, stub.world
 TAILORING = "forever/professions/tailoring"
 stub.advance(1)
-if PolestarWelcome and PolestarWelcome:IsShown() then PolestarWelcome:Hide() end
+if HopHopQuestWelcome and HopHopQuestWelcome:IsShown() then HopHopQuestWelcome:Hide() end
 plans = 0
 local plan = N.PlanRoute
 N.PlanRoute = function(...)
@@ -89,8 +89,8 @@ end
 fn run(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
-		before: format!("{}{WORLD}{before}", pack("Polestar_Guides_Horde")),
-		addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Guides")],
+		before: format!("{}{WORLD}{before}", pack("HopHopQuest_Guides_Horde")),
+		addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Guides")],
 		login: true,
 		script: format!("{TEST_PACK}\n{PRELUDE}\n{script}"),
 		..Default::default()
@@ -133,7 +133,7 @@ fn a_background_tab_ranks_nothing_in_the_air_by_distance_on_landing_and_in_full_
 	let out = run(
 		"",
 		r#"
-		Polestar.RegisterGuide({ id = "test/walk", pack = "test", title = "Walk", minLevel = 1, maxLevel = 60, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/walk", pack = "test", title = "Walk", minLevel = 1, maxLevel = 60, steps = {
 			{ title = "Far", goals = { { t = "goto", map = 1413, x = 45, y = 60, text = "Camp" } } },
 		} })
 		E.SetGuide("test/walk")
@@ -166,7 +166,7 @@ fn a_flight_s_own_goals_are_done_in_the_air_and_on_landing() {
 	let out = run(
 		"",
 		r#"
-		Polestar.RegisterGuide({ id = "test/flight", pack = "test", title = "Flight", minLevel = 1, maxLevel = 60, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/flight", pack = "test", title = "Flight", minLevel = 1, maxLevel = 60, steps = {
 			{ title = "The Dry Hills", goals = { { t = "explore", map = 1413, x = 51.5, y = 24, text = "The Dry Hills" } } },
 			{ title = "Fly to the Crossroads", goals = { { t = "fly", location = "The Crossroads", node = 25 } } },
 			{ title = "Camp", goals = { { t = "goto", map = 1413, x = 45, y = 60, text = "Camp" } } },
@@ -219,7 +219,7 @@ fn a_reload_in_the_air_ranks_once_then_nothing_until_landing() {
 		w.onTaxi = true
 		w.moveTo(1413, 51.5, 36)
 		w.zone, w.subzone = "The Barrens", ""
-		PolestarCharDB = { tabs = { "forever/professions/tailoring" }, activeTab = 1, guide = "forever/professions/tailoring" }
+		HopHopQuestCharDB = { tabs = { "forever/professions/tailoring" }, activeTab = 1, guide = "forever/professions/tailoring" }
 		"#,
 		r#"
 		local out = { guide = E.GetGuide() and E.GetGuide().id, onTaxi = UnitOnTaxi("player") }

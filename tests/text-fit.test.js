@@ -1,6 +1,6 @@
 'use strict';
-// Text stays inside its window. Every scene of `node tools/polestar.js
-// preview` that shows one of Polestar's windows (the guide window, the hub on
+// Text stays inside its window. Every scene of `node tools/hophopquest.js
+// preview` that shows one of HopHopQuest's windows (the guide window, the hub on
 // each section, Options on every page and tab, the welcome, What's new, the
 // route choice, the rare alert, the alert banner's notice, the report window
 // and the copy window) is laid out through the preview's frame dump, in Open
@@ -25,7 +25,7 @@ const { resolve, wrap } = require('../tools/preview/render');
 const { LOCALES } = require('../tools/lib/i18n/locales');
 
 const SLACK = 1.15;
-const WINDOWS = new Set(['PolestarGuideFrame', 'PolestarOptions', 'PolestarPicker', 'PolestarWelcome', 'PolestarWhatsNew', 'PolestarRouteChoice', 'PolestarMenu', 'PolestarRareToast', 'PolestarAlert', 'PolestarReport', 'PolestarCopy', 'PolestarTetrisFrame']);
+const WINDOWS = new Set(['HopHopQuestGuideFrame', 'HopHopQuestOptions', 'HopHopQuestPicker', 'HopHopQuestWelcome', 'HopHopQuestWhatsNew', 'HopHopQuestRouteChoice', 'HopHopQuestMenu', 'HopHopQuestRareToast', 'HopHopQuestAlert', 'HopHopQuestReport', 'HopHopQuestCopy', 'HopHopQuestTetrisFrame']);
 
 // The preview's fonts, every advance SLACK times wider.
 const fonts = fontsFor(SLACK);
@@ -50,10 +50,10 @@ const windowed = P.SCENES.filter((s) => s.panels.every((p) => p.roots.every((r) 
 
 test('the audit covers the hub, Options, the guide window, the welcome and Tetris', () => {
 	const roots = new Set(windowed.flatMap((s) => s.panels.flatMap((p) => p.roots)));
-	for (const r of ['PolestarGuideFrame', 'PolestarOptions', 'PolestarPicker', 'PolestarWelcome', 'PolestarTetrisFrame']) assert.ok(roots.has(r), r);
+	for (const r of ['HopHopQuestGuideFrame', 'HopHopQuestOptions', 'HopHopQuestPicker', 'HopHopQuestWelcome', 'HopHopQuestTetrisFrame']) assert.ok(roots.has(r), r);
 	assert.equal(P.SCENES.find((s) => s.file === 'tetris.svg').panels.length, 3, 'active, paused and game over');
 	const scripts = windowed.flatMap((s) => s.panels.map((p) => p.script)).join('\n');
-	for (const section of ['Polestar.Lookup.Show', 'Polestar.Dungeons.Open', 'Polestar.Rares.Show', 'Polestar.UI.ShowPicker', '"guidepacks"']) {
+	for (const section of ['HopHopQuest.Lookup.Show', 'HopHopQuest.Dungeons.Open', 'HopHopQuest.Rares.Show', 'HopHopQuest.UI.ShowPicker', '"guidepacks"']) {
 		assert.ok(scripts.includes(section), section);
 	}
 });
@@ -113,16 +113,16 @@ test('text fits: every Options page and tab', () => {
 	const pages = runAddon({
 		stubs: ['stub_ui.lua'],
 		before: recorder,
-		addons: [{ name: 'Polestar', files: P.MODULE_FILES }],
-		script: 'uistub.install()\nstub.login()\nPolestar.UI.LoadOptions()\nemit(Polestar.UI.Options.Pages())',
+		addons: [{ name: 'HopHopQuest', files: P.MODULE_FILES }],
+		script: 'uistub.install()\nstub.login()\nHopHopQuest.UI.LoadOptions()\nemit(HopHopQuest.UI.Options.Pages())',
 	}).emitted[0];
 	assert.ok(pages.length >= 8, `${pages.length} pages`);
 	const panels = [];
 	for (const p of pages) {
 		const tabs = Array.isArray(p.tabs) && p.tabs.length ? p.tabs : [null];
 		for (const t of tabs) {
-			const select = t ? `; Polestar.UI.Options.Select(${JSON.stringify(p.key)}, ${JSON.stringify(t)})` : '';
-			panels.push({ files: P.MODULE_FILES, before: recorder, roots: ['PolestarOptions'], name: `${p.key}${t ? ' > ' + t : ''}`, script: `Polestar.UI.ShowOptions(${JSON.stringify(p.key)})${select}` });
+			const select = t ? `; HopHopQuest.UI.Options.Select(${JSON.stringify(p.key)}, ${JSON.stringify(t)})` : '';
+			panels.push({ files: P.MODULE_FILES, before: recorder, roots: ['HopHopQuestOptions'], name: `${p.key}${t ? ' > ' + t : ''}`, script: `HopHopQuest.UI.ShowOptions(${JSON.stringify(p.key)})${select}` });
 		}
 	}
 	const found = [];
@@ -139,14 +139,14 @@ test('fit: a word wider than its line is found, unless the string breaks between
 	const word = 'eAEBfgGBnsiZm9ybWF0IjoxLCJuYW1lIjoiRGVmYXVsdCIs'.repeat(8);
 	const dump = (nonSpace) => ({
 		objects: [
-			{ id: 1, kind: 'Frame', name: 'PolestarCopy', shown: true, points: [{ point: 'TOPLEFT', relPoint: 'TOPLEFT', x: 100, y: -100 }], w: 400, h: 300 },
+			{ id: 1, kind: 'Frame', name: 'HopHopQuestCopy', shown: true, points: [{ point: 'TOPLEFT', relPoint: 'TOPLEFT', x: 100, y: -100 }], w: 400, h: 300 },
 			{
 				id: 2, kind: 'FontString', parent: 1, shown: true, text: word, font: ['label', 12, ''], wrap: true, nonSpace, justifyH: 'LEFT', justifyV: 'TOP',
 				points: [{ point: 'TOPLEFT', rel: 1, relPoint: 'TOPLEFT', x: 10, y: -8 }, { point: 'BOTTOMRIGHT', rel: 1, relPoint: 'BOTTOMRIGHT', x: -10, y: 8 }],
 			},
 		],
 	});
-	const words = (d) => audit(d, ['PolestarCopy'], fonts, ['word']).map(describe);
+	const words = (d) => audit(d, ['HopHopQuestCopy'], fonts, ['word']).map(describe);
 	assert.deepEqual(words(dump(true)), [], 'broken between characters: no word wider than its line');
 	assert.equal(words(dump(false)).length, 1, 'broken at spaces only: the word is wider than its line');
 });

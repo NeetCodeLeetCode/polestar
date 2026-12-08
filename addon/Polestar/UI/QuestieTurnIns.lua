@@ -1,6 +1,6 @@
 -- Optional Questie tracker captions (Options > Integrations, off by default).
 -- Post-hooks only (hooksecurefunc on Questie's tracker pool and its rows,
--- never on a Blizzard secure function). Polestar reads Questie's rows,
+-- never on a Blizzard secure function). HopHopQuest reads Questie's rows,
 -- appends its own caption to a completed quest's title, sizes a captioned
 -- row to fit and asks Questie's tracker to lay out again, out of combat.
 -- Questie still owns its pooled rows, clicks, sorting and layout; no Questie
@@ -16,7 +16,7 @@ local function combat() return InCombatLockdown and InCombatLockdown() end
 
 local function readyQuest(id, completed)
 	if completed and completed[id] ~= nil then return completed[id] end
-	-- Use Polestar's existing client adapter, not another UI's snapshot or
+	-- Use HopHopQuest's existing client adapter, not another UI's snapshot or
 	-- Questie's cached completion flag. Removed/turned-in quests stay unmarked.
 	local ok, ready = pcall(ns.Compat.IsQuestReadyForTurnIn, id)
 	ready = ok and ready == true
@@ -24,7 +24,7 @@ local function readyQuest(id, completed)
 	return ready
 end
 
--- No caption while Polestar is hidden (POLESTAR_HIDDEN rebuilds the tracker's rows).
+-- No caption while HopHopQuest is hidden (HOPHOPQUEST_HIDDEN rebuilds the tracker's rows).
 local function captionFor(line, completed)
 	if ns.Get("routePlan.questie") ~= true or ns.Hidden() or line.mode ~= "quest" or type(line.Quest) ~= "table"
 		or not ns.Engine.GetGuide() then return nil end
@@ -32,7 +32,7 @@ local function captionFor(line, completed)
 	if type(id) ~= "number" or not readyQuest(id, completed) then return nil end
 	local plan = ns.RoutePlan.GetTurnIn(id)
 	local color = (plan.status == "missed" or plan.status == "skipped" or plan.status == "unplanned" or plan.pickupOnly) and "ffffbb55" or "ffb4bdcf"
-	return "\n|c" .. color .. L["Polestar: %s"]:format(ns.RoutePlan.Describe(plan)) .. "|r"
+	return "\n|c" .. color .. L["HopHopQuest: %s"]:format(ns.RoutePlan.Describe(plan)) .. "|r"
 end
 
 local function measure(label, state)
@@ -117,7 +117,7 @@ function Integration.Connect()
 	return true
 end
 
--- True when a Questie row's text is not the caption Polestar expects.
+-- True when a Questie row's text is not the caption HopHopQuest expects.
 local function stale()
 	local completed, changed = {}, false
 	pool.UpdateQuestTitleLines(function(line)
@@ -160,7 +160,7 @@ function Integration.Refresh()
 	ns.After(0.2, function() rebuild(false) end)
 end
 
-for _, event in ipairs({ "GUIDE_CHANGED", "STEP_CHANGED", "STEP_UPDATED", "GUIDE_COMPLETED", "GUIDES_REGISTERED", "PACKS_CHANGED", "ROUTE_CHOSEN", "STEP_SKIPPED", "POLESTAR_HIDDEN" }) do
+for _, event in ipairs({ "GUIDE_CHANGED", "STEP_CHANGED", "STEP_UPDATED", "GUIDE_COMPLETED", "GUIDES_REGISTERED", "PACKS_CHANGED", "ROUTE_CHOSEN", "STEP_SKIPPED", "HOPHOPQUEST_HIDDEN" }) do
 	ns.On(event, Integration.Refresh)
 end
 ns.On("SETTING_CHANGED", function(path)

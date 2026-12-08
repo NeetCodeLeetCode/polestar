@@ -1336,7 +1336,7 @@ async function pocketsOf({ gen, nav, c, frames, zoneOfArea, scan, mine, workers,
 // continent of the nav index); workers: threads testing pockets (0: here).
 // -> Promise<{ doc, stats, set }> (set: validateCrossings of doc)
 async function generateAids({ nav, frames, zoneOfArea, targets = [], continents = null, log = () => {}, source = null, workers = 0 }) {
-	if (!nav.available) throw new Error('no navigation grid (node tools/polestar.js nav build)');
+	if (!nav.available) throw new Error('no navigation grid (node tools/hophopquest.js nav build)');
 	const list = (continents || Object.keys(nav.index.continents).map(Number)).filter((c) => nav.index.continents[c]);
 	const doc = {
 		schema: 1,

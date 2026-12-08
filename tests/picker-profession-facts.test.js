@@ -1,5 +1,5 @@
 'use strict';
-// The Professions list's details (addon/Polestar/UI/Picker.lua): a profession guide's facts are about the profession,
+// The Professions list's details (addon/HopHopQuest/UI/Picker.lua): a profession guide's facts are about the profession,
 // its skill range and the tools it has you get (item tiles), never the steps, quests or the zones of the loops it
 // visits, which for a both-faction guide name the other side's zones too. Against the real Core, Theme and UI and the
 // fakes of tests/lua/stub_ui.lua.
@@ -14,7 +14,7 @@ const ID = 'test/professions/mining';
 // Both factions' trainers and loops (Durotar, Elwynn Forest), the Mining Pick bought once, a lure bought too.
 const GUIDE = `
 uistub.guides[${JSON.stringify(ID)}] = { id = ${JSON.stringify(ID)}, pack = "guides", title = "Mining 1-300",
-	minLevel = 5, maxLevel = 60, category = "Professions", zone = 1411, zoneName = "Durotar", author = "Polestar", version = 1,
+	minLevel = 5, maxLevel = 60, category = "Professions", zone = 1411, zoneName = "Durotar", author = "HopHopQuest", version = 1,
 	steps = {
 		{ title = "Learn Mining", goals = { { t = "train", map = 1411, status = "pending", text = "Learn Mining" } } },
 		{ title = "Buy a Mining Pick", goals = { { t = "buy", item = 2901, itemName = "Mining Pick", count = 1, map = 1411, status = "pending", text = "Buy" } } },
@@ -27,11 +27,11 @@ table.insert(uistub.order, ${JSON.stringify(ID)})`;
 test('a profession guide\'s details: its skill range and its tools, no steps, quests or zones', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
+		addons: [{ name: 'HopHopQuest', files: FILES }],
 		script: `uistub.install()
 stub.login()
 ${GUIDE}
-local UI = Polestar.UI
+local UI = HopHopQuest.UI
 local P = UI.Picker
 UI.ShowPicker()
 P.SetView("browse")

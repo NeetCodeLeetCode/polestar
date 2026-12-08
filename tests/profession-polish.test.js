@@ -34,24 +34,24 @@ const MINING = `{ id = "test/mining", pack = "test", title = "Mining 1-300", min
 const LEVELING = `{ id = "test/level", pack = "test", title = "Elwynn Forest", minLevel = 1, maxLevel = 10, zone = 1429, zoneName = "Elwynn Forest",
 	steps = { { title = "Cast it", goals = { { t = "cast", spell = 2580, spellName = "Find Minerals" } } } } }`;
 
-const run = (body) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: `
+const run = (body) => runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
 w.setLevel(24)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide(${MINING})
-Polestar.RegisterGuide(${LEVELING})
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide(${MINING})
+HopHopQuest.RegisterGuide(${LEVELING})
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local C = Polestar.Compat
+HopHopQuest.Set("ui.shown", true)
+local C = HopHopQuest.Compat
 C.GetSkillRank = function(line) if line == 186 or line == "Mining" then return 20, 75 end return nil end
 C.GetSkillLineName = function(line) return line == 186 and "Mining" or nil end
 C.SpellIcon = function(id) return "spell" .. tostring(id) end
 C.ItemIcon = function(id) return "item" .. tostring(id) end
 GameTooltip.SetSpellByID = function(self, id) self.lines = { "spell tooltip " .. id } end
-local E, GF, UI, Theme = Polestar.Engine, Polestar.UI.GuideFrame, Polestar.UI, Polestar.Theme
+local E, GF, UI, Theme = HopHopQuest.Engine, HopHopQuest.UI.GuideFrame, HopHopQuest.UI, HopHopQuest.Theme
 E.SetGuide("test/mining")
 stub.advance(1)
 local function at(n) E.Goto(n); stub.advance(0.5); GF.Render(); GF.Layout(); stub.advance(0.5) end
@@ -99,7 +99,7 @@ E.SetGuide("test/level"); stub.advance(1); at(1)
 local level = rows()[1] and rows()[1].icon
 emit({ icons = icons, meter = tostring(meter), level = level })`);
 	const has = (s) => assert.ok(out.icons.includes(s), `${s} in ${out.icons.join(' | ')}`);
-	has('1 train Interface\\AddOns\\Polestar\\Media\\UI\\icon-train'); // Learn Mining: the trainer glyph (the profession's icon is the skill line's alone)
+	has('1 train Interface\\AddOns\\HopHopQuest\\Media\\UI\\icon-train'); // Learn Mining: the trainer glyph (the profession's icon is the skill line's alone)
 	has('2 cast spell2580'); // Find Minerals' icon
 	has('3 use item6057'); // the recipe scroll
 	has('3 equip item6256'); // the Fishing Pole
@@ -172,7 +172,7 @@ emit({ cast = card(2), forge = card(4), two = card(3), smelt = card(8) })`);
 
 test('a train step\'s row says the level it needs beside the place, and nothing once trained; the tip does not say it again', () => {
 	const [out] = run(`
-Polestar.RegisterGuide({ id = "test/train", pack = "test", title = "Blacksmithing 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
+HopHopQuest.RegisterGuide({ id = "test/train", pack = "test", title = "Blacksmithing 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
 	zone = 947, zoneName = "Azeroth", sections = { { skill = "Blacksmithing", skillLine = 164, from = 75, to = 150 } },
 	steps = {
 		{ title = "Train Journeyman Blacksmithing", section = 1, note = "Needs level 30.", goals = { { t = "level", level = 30 },
@@ -221,7 +221,7 @@ emit(rs)`);
 test('the step list: a gathering step is one line, its action with the count and what it yields; no "Raise Mining" line under a title saying it', () => {
 	const [out] = run(`
 at(1)
-local SL = Polestar.UI.StepList
+local SL = HopHopQuest.UI.StepList
 SL.Toggle(true)
 stub.advance(0.5)
 local card
@@ -252,7 +252,7 @@ emit({ gather = gather, craft = plain(GF.parts.after.Text:GetText()) })`);
 
 test('"Next step:" never says the row again: a next gathering step in the same words is "the same, until N"', () => {
 	const [out] = run(`
-Polestar.RegisterGuide({ id = "test/sweep", pack = "test", title = "Mining 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
+HopHopQuest.RegisterGuide({ id = "test/sweep", pack = "test", title = "Mining 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
 	zone = 947, zoneName = "Azeroth", sections = { { skill = "Mining", skillLine = 186, from = 1, to = 125 } },
 	steps = {
 		{ title = "Mine Copper Veins until 50", section = 1, goals = { { t = "skill", skill = "Mining", skillLine = 186, level = 50 } } },
@@ -297,7 +297,7 @@ emit({ shown = f:IsShown(), right = f.Head.Right:GetText(), success = same(f.Hea
 
 test('the navigator counts a profession step in its skill band ("Mining 65-125 · 2 of 5", compact "65-125 · 2/5"), the guide\'s count on hover; a leveling guide keeps "1 / 1"', () => {
 	const [out] = run(`
-local g = Polestar.Guides.Get("test/mining")
+local g = HopHopQuest.Guides.Get("test/mining")
 g.sections[2] = { skill = "Mining", skillLine = 186, from = 65, to = 125 }
 for i = 7, 11 do g.steps[i].section = 2 end
 g.steps[1].section, g.steps[2].section = nil, nil
@@ -305,8 +305,8 @@ local nav = GF.parts.nav
 local function count() return plain(nav.Steps.Count:GetText()) end
 at(8); local band, guideCount = count(), nav.psCountPlain
 at(2); local before = count()
-Polestar.Set("ui.compact", true); at(8); local short = count()
-Polestar.Set("ui.compact", false)
+HopHopQuest.Set("ui.compact", true); at(8); local short = count()
+HopHopQuest.Set("ui.compact", false)
 E.SetGuide("test/level"); stub.advance(1); GF.Render(); GF.Layout()
 emit({ band = band, guideCount = guideCount, before = before, short = short, level = count() })`);
 	assert.equal(out.band, 'Mining 65-125 · 2 of 5');
@@ -326,9 +326,9 @@ local pair = { category = "Professions", skillLines = { 186, 164 } }
 local pg = UI.ProfessionGlyph(pair)
 local pa, pa2 = UI.GuideArt(pair)
 local sub
-for _, r in ipairs(Polestar.Search.Query("Mining", {}) or {}) do if r.kind == "guide" and r.id == "test/mining" then sub = r.subtitle end end
+for _, r in ipairs(HopHopQuest.Search.Query("Mining", {}) or {}) do if r.kind == "guide" and r.id == "test/mining" then sub = r.subtitle end end
 emit({ range = b.psRange or false, icon = b.psIcon, levelRange = l.psRange or false, levelIcon = l.psIcon,
-	listArt = UI.GuideArt(Polestar.Guides.Get("test/mining")) or false, pair = { pg, pa, pa2 }, sub = sub or false })`);
+	listArt = UI.GuideArt(HopHopQuest.Guides.Get("test/mining")) or false, pair = { pg, pa, pa2 }, sub = sub or false })`);
 	assert.equal(out.range, false);
 	assert.equal(out.icon, 'prof-mining', 'chrome: the house glyph, never a client file id');
 	assert.equal(out.levelRange, '(1–10)');
@@ -343,27 +343,27 @@ test('every profession glyph a tab can ask for is drawn and shipped (tools/media
 	const path = require('node:path');
 	const ROOT = path.join(__dirname, '..');
 	const ui = require('../tools/media/ui.js');
-	const lua = fs.readFileSync(path.join(ROOT, 'addon/Polestar/UI/UI.lua'), 'utf8');
+	const lua = fs.readFileSync(path.join(ROOT, 'addon/HopHopQuest/UI/UI.lua'), 'utf8');
 	const block = /UI\.PROFESSION_GLYPH = \{([^}]*)\}/.exec(lua)[1];
 	const map = Object.fromEntries([...block.matchAll(/\[(\d+)\] = "([a-z-]+)"/g)].map(([, l, n]) => [l, n]));
 	assert.equal(Object.keys(map).length, 13, 'every profession and Lockpicking');
 	const names = ['prof-camping', ...Object.values(map).map((n) => `prof-${n}`)];
 	for (const [l, n] of Object.entries(map)) assert.ok(ui.GLYPHS[`prof-${n}`], `skill line ${l}: prof-${n} drawn`);
-	for (const n of names) assert.ok(fs.existsSync(path.join(ROOT, 'addon/Polestar/Media/UI', `${n}.tga`)), `${n}.tga shipped`);
+	for (const n of names) assert.ok(fs.existsSync(path.join(ROOT, 'addon/HopHopQuest/Media/UI', `${n}.tga`)), `${n}.tga shipped`);
 	for (const n of names) {
-		const tga = fs.readFileSync(path.join(ROOT, 'addon/Polestar/Media/UI', `${n}.tga`));
+		const tga = fs.readFileSync(path.join(ROOT, 'addon/HopHopQuest/Media/UI', `${n}.tga`));
 		assert.deepEqual([tga.readUInt16LE(12), tga.readUInt16LE(14)], [32, 32], `${n}.tga is 32 x 32`);
 	}
 	// A paired guide wears its crafting profession's glyph: no two-profession texture is drawn or shipped.
-	const pairs = fs.readdirSync(path.join(ROOT, 'addon/Polestar/Media/UI')).filter((f) => /^prof-[a-z]+-[a-z]+\.tga$/.test(f) && f !== 'prof-first-aid.tga');
+	const pairs = fs.readdirSync(path.join(ROOT, 'addon/HopHopQuest/Media/UI')).filter((f) => /^prof-[a-z]+-[a-z]+\.tga$/.test(f) && f !== 'prof-first-aid.tga');
 	assert.deepEqual(pairs, []);
 });
 
 test('Browse lists profession guides under Gathering, Crafting, Secondary, then Paired guides, by title within each; one naming no profession stays in the Professions folder, first', () => {
-	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: `
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script: `
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 local function reg(id, title, sec, pair)
-	Polestar.RegisterGuide({ id = "test/" .. id, pack = "test", title = title, minLevel = id == "lockpicking" and 16 or 1, maxLevel = 60, category = "Professions",
+	HopHopQuest.RegisterGuide({ id = "test/" .. id, pack = "test", title = title, minLevel = id == "lockpicking" and 16 or 1, maxLevel = 60, category = "Professions",
 		zone = 947, zoneName = "Azeroth", skillLines = pair, sections = sec and { { skill = title, skillLine = sec, from = 1, to = 300 } } or nil,
 		steps = { { title = "Do it", goals = { { t = "note", text = "x" } } } } })
 end
@@ -373,11 +373,11 @@ reg("cooking", "Cooking 1-300", 185); reg("lockpicking", "Lockpicking 1-300", 63
 reg("mb", "Mining + Blacksmithing 1-300", 186, { 186, 164 }); reg("fc", "Fishing + Cooking 1-300", 356, { 356, 185 })
 -- A guide pack's profession guide with no skill line, and Camping (none either, known by what it makes).
 reg("packs", "Joe's Tailoring")
-Polestar.RegisterGuide({ id = "test/camping", pack = "test", title = "Camping 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
+HopHopQuest.RegisterGuide({ id = "test/camping", pack = "test", title = "Camping 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
 	zone = 947, zoneName = "Azeroth", collects = { 279981 }, steps = { { title = "Do it", goals = { { t = "note", text = "x" } } } } })
 stub.login()
 local out = {}
-for _, e in ipairs((Polestar.UI.Picker.Entries("", "All"))) do
+for _, e in ipairs((HopHopQuest.UI.Picker.Entries("", "All"))) do
 	out[#out + 1] = e.kind == "folder" and ("# " .. e.text) or e.guide.title
 end
 emit(out)` }).emitted[0];
@@ -394,9 +394,9 @@ emit(out)` }).emitted[0];
 test('an English plural of "Chunk of Amber" is "Chunks of Amber"; a plain name takes its ending', () => {
 	const [out] = run(`
 E.StepNodeWants = function() return { { beasts = { { npc = 1, count = 9 }, { npc = 2, count = 3 } } } } end
-Polestar.Names = Polestar.Names or {}
-Polestar.Names.Npc = function(id) return id == 1 and "Chunk of Amber" or "Durotar Tiger" end
-emit(Polestar.KindCraft.Beasts({ index = 7 }))`);
+HopHopQuest.Names = HopHopQuest.Names or {}
+HopHopQuest.Names.Npc = function(id) return id == 1 and "Chunk of Amber" or "Durotar Tiger" end
+emit(HopHopQuest.KindCraft.Beasts({ index = 7 }))`);
 	assert.deepEqual(out, ['Chunks of Amber', 'Durotar Tigers']);
 });
 
@@ -404,14 +404,14 @@ emit(Polestar.KindCraft.Beasts({ index = 7 }))`);
 // reached, a rank trained) the route passes over when it gets there (Engine.StepPasses), in every kind of guide.
 test('"Next step:" passes over a step the character already meets (a level reached), in a profession guide and a leveling one', () => {
 	const [out] = run(`
-Polestar.RegisterGuide({ id = "test/fish", pack = "test", title = "Fishing 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
+HopHopQuest.RegisterGuide({ id = "test/fish", pack = "test", title = "Fishing 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
 	zone = 947, zoneName = "Azeroth", sections = { { skill = "Fishing", skillLine = 356, from = 75, to = 150 } },
 	steps = {
 		{ title = "Turn on Find Minerals", section = 1, goals = { { t = "cast", spell = 2580, spellName = "Find Minerals" } } },
 		{ title = "Reach level 20", section = 1, goals = { { t = "level", level = 20 } } },
 		{ title = "Learn Smelt Tin", section = 1, goals = { { t = "learn", spell = 3304, spellName = "Smelt Tin", skillLine = 186 } } },
 	} })
-Polestar.RegisterGuide({ id = "test/lvl", pack = "test", title = "Elwynn Forest", minLevel = 1, maxLevel = 30, zone = 1429, zoneName = "Elwynn Forest",
+HopHopQuest.RegisterGuide({ id = "test/lvl", pack = "test", title = "Elwynn Forest", minLevel = 1, maxLevel = 30, zone = 1429, zoneName = "Elwynn Forest",
 	steps = {
 		{ title = "Cast it", goals = { { t = "cast", spell = 2580, spellName = "Find Minerals" } } },
 		{ title = "Reach level 20", goals = { { t = "level", level = 20 } } },
@@ -434,7 +434,7 @@ emit({ prof = nextLine("test/fish"), level = nextLine("test/lvl") })`);
 test('a skill row wears its profession\'s tool where the step names nothing it yields: the Fishing Pole, a campfire, a bandage', () => {
 	const [out] = run(`
 local function guide(id, skill, line)
-	Polestar.RegisterGuide({ id = "test/" .. id, pack = "test", title = skill .. " 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
+	HopHopQuest.RegisterGuide({ id = "test/" .. id, pack = "test", title = skill .. " 1-300", minLevel = 1, maxLevel = 60, category = "Professions",
 		zone = 947, zoneName = "Azeroth", sections = { { skill = skill, skillLine = line, from = 75, to = 150 } },
 		steps = { { title = "Raise it until 150", section = 1, goals = { { t = "skill", skill = skill, skillLine = line, level = 150 } } },
 			{ title = "Do it", section = 1, goals = { { t = "note", text = "x" } } } } })

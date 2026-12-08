@@ -604,7 +604,7 @@ fn header_from(r: &Record, h: &mut Map<String, Value>) {
 	h.insert("locale".into(), s("locale"));
 	h.insert("region".into(), n("region"));
 	h.insert("ruleset".into(), Value::from(r.get("ruleset")));
-	h.insert("versions".into(), json!({ "recorder": s("recorderVersion"), "polestar": s("polestarVersion") }));
+	h.insert("versions".into(), json!({ "recorder": s("recorderVersion"), "hophopquest": s("hophopquestVersion") }));
 	h.insert("packs".into(), Value::from(packs));
 	h.insert("guide".into(), guide);
 	h.insert("char".into(), json!({ "id": r.get("charId"), "race": s("race"), "class": s("class"), "faction": s("faction"), "sex": n("sex"), "level": n("level") }));

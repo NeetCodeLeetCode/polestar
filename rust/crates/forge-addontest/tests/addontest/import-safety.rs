@@ -83,11 +83,11 @@ end
 fn run(script: &str, saved: Option<&str>) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_encoding.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		before: WORLD.into(),
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		login: true,
-		script: format!("I = Polestar.Import\nG = Polestar.Guides\n{SAVE}\n{script}"),
+		script: format!("I = HopHopQuest.Import\nG = HopHopQuest.Guides\n{SAVE}\n{script}"),
 	})
 	.remove(0)
 }
@@ -394,7 +394,7 @@ fn finding_5_import_list_returns_a_title_for_a_failed_entry_without_calling_prep
 	bad["id"] = json!("yendi/broken");
 	bad["steps"] = json!("oops");
 	let saved = format!(
-		r#"PolestarDB = {{ schema = 1, settings = {{}}, imports = {{ [{}] = {}, ["yendi/broken"] = {{ format = 3, license = "CC-BY-4.0", guide = {} }} }} }}"#,
+		r#"HopHopQuestDB = {{ schema = 1, settings = {{}}, imports = {{ [{}] = {}, ["yendi/broken"] = {{ format = 3, license = "CC-BY-4.0", guide = {} }} }} }}"#,
 		str(ID),
 		lua_value(&good),
 		lua_value(&bad)
@@ -422,8 +422,8 @@ fn finding_5_import_clear_removes_all_imported_guides() {
 			r#"
 		save({})
 		assert(#I.List() == 1)
-		Polestar.RunCommand("import clear")
-		emit({{ count = #I.List(), stored = PolestarDB.imports[{}] == nil }})
+		HopHopQuest.RunCommand("import clear")
+		emit({{ count = #I.List(), stored = HopHopQuestDB.imports[{}] == nil }})
 	"#,
 			str(&string()),
 			str(ID)
@@ -440,8 +440,8 @@ fn finding_5_import_delete_removes_one_guide_by_id() {
 		&format!(
 			r#"
 		save({})
-		Polestar.RunCommand("import delete {}")
-		emit({{ count = #I.List(), stored = PolestarDB.imports[{}] == nil }})
+		HopHopQuest.RunCommand("import delete {}")
+		emit({{ count = #I.List(), stored = HopHopQuestDB.imports[{}] == nil }})
 	"#,
 			str(&string()),
 			ID,

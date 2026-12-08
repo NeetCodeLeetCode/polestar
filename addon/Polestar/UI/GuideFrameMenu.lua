@@ -19,10 +19,10 @@ ns.UI.GuideFrame.Part(function(GF)
 	-- The window's toggles as the menu's top bar (W.ShowMenu's bar): Compact,
 	-- Transparent, Lock and Pause. No Hide: a window hidden from its own menu
 	-- left no way back but a slash command. Its caption names the toggle under
-	-- the pointer, else it is blank, or says Polestar is paused while it is.
+	-- the pointer, else it is blank, or says HopHopQuest is paused while it is.
 	local function windowBar(clear)
 		local paused = ns.Paused() ~= nil
-		return { caption = paused and L["Polestar is paused"] or nil, captionColor = paused and "warning" or nil, bar = {
+		return { caption = paused and L["HopHopQuest is paused"] or nil, captionColor = paused and "warning" or nil, bar = {
 			{ text = L["Compact mode"], icon = "compact", checked = compact(), onClick = function() ns.Set("ui.compact", not compact()) end },
 			{ text = L["Transparent"], icon = "layers", checked = clear, onClick = function() ns.Set("ui.style", clear and "standard" or "transparent") end },
 			{ text = L["Lock window"], icon = "lock", checked = ns.Get("ui.locked") and true or false, onClick = function() ns.Set("ui.locked", not ns.Get("ui.locked")) end },
@@ -201,8 +201,8 @@ ns.UI.GuideFrame.Part(function(GF)
 			add({ text = game.play, icon = "gamepad", onClick = function() ns.Arcade.Open(game.id) end })
 		end
 		-- The Recorder's window, while the Recorder addon is loaded.
-		if type(PolestarRecorder_Command) == "function" then
-			add({ text = L["Recorder window"], icon = "record", onClick = function() PolestarRecorder_Command("ui") end })
+		if type(HopHopQuestRecorder_Command) == "function" then
+			add({ text = L["Recorder window"], icon = "record", onClick = function() HopHopQuestRecorder_Command("ui") end })
 		end
 		group("reset")
 		-- Two resets (#4111): from the last quest progress on, and everything.
@@ -258,7 +258,7 @@ ns.UI.GuideFrame.Part(function(GF)
 
 	-- The quest log's menu on a quest (right-click its title): pin it as along
 	-- the way, or unpin it (#644). Not with the gamepad interface (ns.GamepadUI),
-	-- as Nav/Nearby.lua's map menus, nor while Polestar is hidden.
+	-- as Nav/Nearby.lua's map menus, nor while HopHopQuest is hidden.
 	if GF.live then
 		ns.OnLogin(function()
 			if ns.GamepadUI() or not (Menu and Menu.ModifyMenu) then return end

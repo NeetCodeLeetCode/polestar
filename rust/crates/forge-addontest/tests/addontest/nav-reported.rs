@@ -1,5 +1,5 @@
 //! Walking paths players reported as impossible, each on the real engine and the shipped maps
-//! (addon/Polestar_Nav): the player's spot and the target as the bug report gave them (Era map coordinates),
+//! (addon/HopHopQuest_Nav): the player's spot and the target as the bug report gave them (Era map coordinates),
 //! the path the engine draws, and the ground it must not cross. A report stays here once fixed, so the next
 //! re-pack cannot bring it back.
 
@@ -29,7 +29,7 @@ fn world(map: i64, x: f64, y: f64) -> Pt {
 }
 
 const WALK: &str = r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local got = false
@@ -54,7 +54,7 @@ fn walk(from: Pt, to: Pt, profile: Option<&str>) -> Value {
 	};
 	let profile = profile.map(|p| format!(", {{ profile = \"{p}\" }}")).unwrap_or_default();
 	let script = WALK.replace("@C", &from.c.to_string()).replace("@FROM", &pt(from)).replace("@TO", &pt(to)).replace("@PROFILE", &profile);
-	emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("Polestar_Nav")], script, ..Default::default() }).into_iter().next().unwrap_or(Value::Null)
+	emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("HopHopQuest_Nav")], script, ..Default::default() }).into_iter().next().unwrap_or(Value::Null)
 }
 
 /// The points of a walk the engine found.
@@ -156,7 +156,7 @@ fn undercity_the_walk_from_the_apothecarium_to_varimathras_stays_in_the_city_420
 // The surfaces at (c, x, y) on the shipped maps: { height, the row's English name, its name in the client's language
 // from the language folder's Subzones.lua, loaded as Core/Locale.lua loads the folder } each.
 const SUBZONES_AT: &str = r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local z, areas = {}, {}
@@ -165,7 +165,7 @@ while #frames > 0 do table.remove(frames, 1)() end
 local n = Path.SurfacesAt(@C, @X, @Y, z, areas)
 local out = {}
 for i = 1, n do
-	out[i] = { z[i], Path.AreaName(@C, areas[i]) or false, Polestar.Names.Get("subzone", areas[i]) or false }
+	out[i] = { z[i], Path.AreaName(@C, areas[i]) or false, HopHopQuest.Names.Get("subzone", areas[i]) or false }
 end
 emit(out)"#;
 
@@ -184,7 +184,7 @@ fn undercity_subzones_name_the_english_floors(locale: &str, apothecarium: &str) 
 		let got = emitted(&RunAddon {
 			stubs: vec!["stub_encoding.lua"],
 			before: format!("function GetLocale() return \"{locale}\" end"),
-			addons: vec![Addon::name("Polestar_Nav"), Addon::files("Polestar", &["Core/Init.lua", "Core/LuaChunks.lua", "Core/Names.lua"]), Addon::files(&folder, &["Subzones.lua"])],
+			addons: vec![Addon::name("HopHopQuest_Nav"), Addon::files("HopHopQuest", &["Core/Init.lua", "Core/LuaChunks.lua", "Core/Names.lua"]), Addon::files(&folder, &["Subzones.lua"])],
 			script,
 			..Default::default()
 		})
@@ -271,9 +271,9 @@ fn stormwind_the_walk_to_the_deeprun_tram_ends_at_its_entrance_not_on_the_roof_a
 	forge_addontest::needs!("map-frames.json");
 	let tram = emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 		script: r#"
-			for _, t in ipairs(Polestar.Nav.GetTravelData().transports) do
+			for _, t in ipairs(HopHopQuest.Nav.GetTravelData().transports) do
 				if t.id == "tram-stormwind-ironforge" then emit({ c = t.a.c, x = t.a.wx, y = t.a.wy, z = t.a.z or false }) end
 			end"#
 			.into(),
@@ -572,7 +572,7 @@ fn stranglethorn_the_walk_to_the_holy_spring_goes_up_the_hill_from_the_beach_and
 		};
 		let to = format!("{{ x = {}, y = {}, z = 93.7, reach = 10 }}", spring.x, spring.y);
 		let script = WALK.replace("@C", "0").replace("@FROM", &pt(from)).replace("@TO", &to).replace("@PROFILE", ", { profile = \"Horde\" }");
-		let got = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("Polestar_Nav")], script, ..Default::default() }).into_iter().next().unwrap_or(Value::Null);
+		let got = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("HopHopQuest_Nav")], script, ..Default::default() }).into_iter().next().unwrap_or(Value::Null);
 		assert!(truthy(&got), "the engine finds a walk from {what} to the Holy Spring");
 		let pts = points(&got);
 		let last = pts[pts.len() - 1];
@@ -635,7 +635,7 @@ fn stormwind_orgrimmar_and_ironforge_npcs_on_floors_joined_from_the_flight_maste
 }
 
 const FIND_AND_MANY: &str = r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local _, cost = Path.FindSync(@C, @FROM, @TO, { profile = "Alliance" })
 local costs = Path.FindManySync(@C, @FROM, { @TO }, { profile = "Alliance" })
 emit({ find = cost or false, many = costs and costs[1] or false })"#;
@@ -650,7 +650,7 @@ fn the_abstract_search_never_settles_on_a_dearer_walk_than_the_cheapest_2723() {
 	let (from, to) = (Pt { c: 0, x: 2894.9, y: -2879.0, z: None }, Pt { c: 0, x: 2679.7, y: -5343.9, z: None });
 	let pt = |p: Pt| format!("{{ x = {}, y = {} }}", p.x, p.y);
 	let script = FIND_AND_MANY.replace("@C", &from.c.to_string()).replace("@FROM", &pt(from)).replace("@TO", &pt(to));
-	let got = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("Polestar_Nav")], script, ..Default::default() }).into_iter().next().unwrap_or(Value::Null);
+	let got = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("HopHopQuest_Nav")], script, ..Default::default() }).into_iter().next().unwrap_or(Value::Null);
 	let (find, many) = (got["find"].as_f64().expect("Find finds a walk"), got["many"].as_f64().expect("FindMany finds one"));
 	assert!(find <= many + 0.01, "Find's walk costs {find:.3}, the cheapest {many:.3}");
 }
@@ -674,7 +674,7 @@ fn orgrimmar_the_walk_down_from_the_wind_rider_tower_drops_off_its_edge_as_playe
 }
 
 const REACH: &str = r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local got = { walk = false }
@@ -700,7 +700,7 @@ fn ironforge_the_walk_to_the_cooking_trainer_at_his_height_with_the_reach_ends_a
 	let from = "{ x = -4919.94, y = -964.85, z = 501 }";
 	let to = "{ x = -4763.35, y = -1189.94, z = 509.5, reach = 10 }";
 	let script = REACH.replace("@FROM", from).replace("@TO", to);
-	let got = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("Polestar_Nav")], script, ..Default::default() }).into_iter().next().unwrap_or(Value::Null);
+	let got = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("HopHopQuest_Nav")], script, ..Default::default() }).into_iter().next().unwrap_or(Value::Null);
 	assert!(truthy(&got["walk"]), "the engine finds a walk with the reach");
 	let pts = points(&got["walk"]);
 	let yards = yards_of(&pts);
@@ -942,7 +942,7 @@ fn orgrimmar_the_walk_to_zilzibin_drumlore_goes_into_his_house_by_the_door_4146(
 }
 
 const SURFACES: &str = r#"
-local Path = Polestar_NavEngine
+local Path = HopHopQuest_NavEngine
 local frames = {}
 Path.after = function(fn) frames[#frames + 1] = fn end
 local s, n = {}, nil
@@ -958,7 +958,7 @@ emit(zs)"#;
 // The heights of the walkable surfaces in a point's cell on the shipped maps (Path.SurfacesAt).
 fn surfaces(p: Pt) -> Vec<f64> {
 	let script = SURFACES.replace("@C", &p.c.to_string()).replace("@X", &p.x.to_string()).replace("@Y", &p.y.to_string());
-	let got = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("Polestar_Nav")], script, ..Default::default() }).into_iter().next().unwrap_or(Value::Null);
+	let got = emitted(&RunAddon { stubs: vec!["stub_encoding.lua"], addons: vec![Addon::name("HopHopQuest_Nav")], script, ..Default::default() }).into_iter().next().unwrap_or(Value::Null);
 	got.as_array().map(|a| a.iter().filter_map(Value::as_f64).collect()).unwrap_or_default()
 }
 

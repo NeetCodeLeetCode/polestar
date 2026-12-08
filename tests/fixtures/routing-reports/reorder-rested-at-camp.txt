@@ -1,4 +1,4 @@
-Polestar routing report
+HopHopQuest routing report
 Arrow source: an objective the arrow took by itself (Take nearby objectives)
 Arrow target: Kill Kuz for Kuz's Skull · The Barrens (map 1413 @45.12,80.07) · 68 yd straight, 9 s (0:09) by the travel planner · step 10 (guide step 15) goal 9 (collect, quest 879)
 Arrow state: travel · 68 yd to the next point of its route

@@ -1,4 +1,4 @@
-//! Money and tasks (addon/Polestar/Core/Engine.lua): a `money` goal is done once the character holds that much
+//! Money and tasks (addon/HopHopQuest/Core/Engine.lua): a `money` goal is done once the character holds that much
 //! and stays done for the rest of its step; a `when money` step applies by the money held when the route
 //! reaches it; a `task` goal is done only when the player ticks it, and holds its step until then unless it is
 //! optional. Real Core manifest, stub world (a level 1 Human Warrior in Elwynn Forest, with no money).
@@ -15,7 +15,7 @@ w.titles[783] = "A Threat Within"
 
 // Step 2 holds GOALS (Lua) and, when given, WHEN; steps 1 and 3 are plain.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/money", pack = "test", title = "Money", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Deputy Willem", goals = {
@@ -30,7 +30,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 -- The live step and step 2's goals as status:text.
 function state()
@@ -42,7 +42,7 @@ end
 "#;
 
 fn core() -> Addon {
-	Addon::files("Polestar", &["Core/Core.xml"])
+	Addon::files("HopHopQuest", &["Core/Core.xml"])
 }
 
 fn run(goals: &str, when: Option<&str>, before: &str, script: &str) -> Vec<Value> {
@@ -51,7 +51,7 @@ fn run(goals: &str, when: Option<&str>, before: &str, script: &str) -> Vec<Value
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}w.onQuest(783, {{}})\n{before}"),
 		addons: vec![core()],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/money" }"#.into())],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/money" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, &guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -138,18 +138,18 @@ fn placement_never_answers_a_labelled_task_for_the_player() {
 			stubs: vec!["stub_world.lua"],
 			before: format!("{WORLD}w.onQuest(783, {{ {{ required = 3, fulfilled = 1 }} }})"),
 			addons: vec![core()],
-			saved: vec![("Polestar".into(), format!(r#"PolestarCharDB = {{ schema = 1, guide = "test/choice", manual = {{ ["test/choice"] = {{ ["1:1"] = {stored} }} }} }}"#))],
+			saved: vec![("HopHopQuest".into(), format!(r#"HopHopQuestCharDB = {{ schema = 1, guide = "test/choice", manual = {{ ["test/choice"] = {{ ["1:1"] = {stored} }} }} }}"#))],
 			script: [
 				TEST_PACK,
 				TEST_SOURCE,
 				r#"
-Polestar.RegisterGuide({ id = "test/choice", pack = "test", title = "Choice", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/choice", pack = "test", title = "Choice", minLevel = 1, maxLevel = 10, steps = {
 	{ label = "field", goals = { { t = "task", text = "I am at the field" } } },
 	{ goals = { { t = "accept", quest = 783, title = "A Threat Within" } } },
 	{ when = { { k = "done", label = "field" } }, goals = { { t = "kill", quest = 783, oi = 1, target = "Wolf", map = 1429, x = 50, y = 50 } } },
 } })
 stub.login(); stub.fire("QUEST_LOG_UPDATE"); stub.advance(.7)
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local function state() return { live = E.GetLiveStep(), task = E.GoalDone(1, 1), arrow = E.GetWaypoint() ~= nil } end
 emit(state()); E.ToggleGoal(1, 1); stub.advance(.3); emit(state())
 "#,
@@ -175,7 +175,7 @@ fn a_guide_whose_money_or_task_goal_lacks_its_field_is_refused() {
 		before: WORLD.into(),
 		addons: vec![core()],
 		script: r#"
-local V = Polestar.Guides.Validate
+local V = HopHopQuest.Guides.Validate
 local function with(goal) return { id = "test/x", title = "X", steps = { { goals = { goal } } } } end
 emit({
 	ok = V(with({ t = "money", money = 100 })) or V(with({ t = "task", text = "Do it" })) or false,

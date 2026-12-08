@@ -25,49 +25,49 @@ return {
 	-- {skill:171} Alchemy
 	["Tradeskills: {skill:171}"] = "專業技能：{skill:171}",
 	-- {skill:171} Alchemy
-	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the Polestar guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "每個製造專業可提供3點，分別在150、225和300。每個專業的等級在整個帳號只計算一次。請參照Polestar指南「{skill:171} 1-300」（專業）。製造專業達到150也會解鎖傳承系統。",
+	["Each crafting profession gives 3 points, at 150, 225 and 300. Ranks count once per profession across your account. Follow the HopHopQuest guide \"{skill:171} 1-300\" (Professions). A crafting profession at 150 also unlocks the Legacy System."] = "每個製造專業可提供3點，分別在150、225和300。每個專業的等級在整個帳號只計算一次。請參照HopHopQuest指南「{skill:171} 1-300」（專業）。製造專業達到150也會解鎖傳承系統。",
 
 	-- Step 5: Tradeskills: Blacksmithing
 	-- {skill:164} Blacksmithing
 	["Tradeskills: {skill:164}"] = "專業技能：{skill:164}",
 	-- {skill:164} Blacksmithing
-	["Follow the Polestar guide \"{skill:164} 1-300\" (Professions)."] = "請參照Polestar指南「{skill:164} 1-300」（專業）。",
+	["Follow the HopHopQuest guide \"{skill:164} 1-300\" (Professions)."] = "請參照HopHopQuest指南「{skill:164} 1-300」（專業）。",
 
 	-- Step 6: Tradeskills: Enchanting
 	-- {skill:333} Enchanting
 	["Tradeskills: {skill:333}"] = "專業技能：{skill:333}",
 	-- {skill:333} Enchanting
-	["Follow the Polestar guide \"{skill:333} 1-300\" (Professions)."] = "請參照Polestar指南「{skill:333} 1-300」（專業）。",
+	["Follow the HopHopQuest guide \"{skill:333} 1-300\" (Professions)."] = "請參照HopHopQuest指南「{skill:333} 1-300」（專業）。",
 
 	-- Step 7: Tradeskills: Engineering
 	-- {skill:202} Engineering
 	["Tradeskills: {skill:202}"] = "專業技能：{skill:202}",
 	-- {skill:202} Engineering
-	["Follow the Polestar guide \"{skill:202} 1-300\" (Professions)."] = "請參照Polestar指南「{skill:202} 1-300」（專業）。",
+	["Follow the HopHopQuest guide \"{skill:202} 1-300\" (Professions)."] = "請參照HopHopQuest指南「{skill:202} 1-300」（專業）。",
 
 	-- Step 8: Tradeskills: Leatherworking
 	-- {skill:165} Leatherworking
 	["Tradeskills: {skill:165}"] = "專業技能：{skill:165}",
 	-- {skill:165} Leatherworking
-	["Follow the Polestar guide \"{skill:165} 1-300\" (Professions)."] = "請參照Polestar指南「{skill:165} 1-300」（專業）。",
+	["Follow the HopHopQuest guide \"{skill:165} 1-300\" (Professions)."] = "請參照HopHopQuest指南「{skill:165} 1-300」（專業）。",
 
 	-- Step 9: Tradeskills: Tailoring
 	-- {skill:197} Tailoring
 	["Tradeskills: {skill:197}"] = "專業技能：{skill:197}",
 	-- {skill:197} Tailoring
-	["Follow the Polestar guide \"{skill:197} 1-300\" (Professions)."] = "請參照Polestar指南「{skill:197} 1-300」（專業）。",
+	["Follow the HopHopQuest guide \"{skill:197} 1-300\" (Professions)."] = "請參照HopHopQuest指南「{skill:197} 1-300」（專業）。",
 
 	-- Step 10: PvP: battleground reputations (Alliance)
 	["PvP: battleground reputations (Alliance)"] = "PvP：戰場聲望（聯盟）",
-	-- was: ["Exalted with each of the four battleground factions is worth a point. Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "與四個戰場陣營的聲望都達到崇拜，各算一分。請參照 Polestar 聲望指南《戰歌峽谷聲望》《阿拉希盆地聲望》《奧特蘭克山谷聲望》和《暗矛群島聲望》（Forever 新增戰場，30級開放）。傳承特長“外交家”會提高聲望獲取。"
-	["Exalted with each of the four battleground factions is worth a point. Polestar's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "",
+	-- was: ["Exalted with each of the four battleground factions is worth a point. Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "與四個戰場陣營的聲望都達到崇拜，各算一分。請參照 HopHopQuest 聲望指南《戰歌峽谷聲望》《阿拉希盆地聲望》《奧特蘭克山谷聲望》和《暗矛群島聲望》（Forever 新增戰場，30級開放）。傳承特長“外交家”會提高聲望獲取。"
+	["Exalted with each of the four battleground factions is worth a point. HopHopQuest's Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, from level 30) cover them, and the Diplomat Legacy perk increases reputation gains."] = "",
 
 	-- Step 11: PvP: battleground reputations (Horde)
 	["PvP: battleground reputations (Horde)"] = "PvP：戰場聲望（部落）",
 
 	-- Step 12: PvP: honor ranks
 	["PvP: honor ranks"] = "PvP：榮譽等級",
-	["Ranks 3, 7, 10, 13 and 14 are a point each. Polestar cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "等級3、7、10、13和14各值1點。Polestar目前還無法讀取你的最高等級，所以請自行逐一勾選。Forever達到各等級的榮譽規則尚未詳細公布；在經典版中，等級取決於你每週的榮譽排名，13-14級需要好幾週的頂尖排名。",
+	["Ranks 3, 7, 10, 13 and 14 are a point each. HopHopQuest cannot read your highest rank yet, so tick each one off yourself. Forever's honor rules for reaching a rank have not been published in detail; in Classic, ranks come from your weekly honor standing, and 13-14 take many weeks of top standing."] = "等級3、7、10、13和14各值1點。HopHopQuest目前還無法讀取你的最高等級，所以請自行逐一勾選。Forever達到各等級的榮譽規則尚未詳細公布；在經典版中，等級取決於你每週的榮譽排名，13-14級需要好幾週的頂尖排名。",
 	["enemy players for honor until PvP Rank 3"] = "敵對玩家以獲取榮譽，直到PvP軍階3級",
 	["enemy players for honor until PvP Rank 7"] = "敵對玩家以獲取榮譽，直到PvP軍階7級",
 	["enemy players for honor until PvP Rank 10"] = "敵對玩家以獲取榮譽，直到PvP軍階10級",
@@ -85,7 +85,7 @@ return {
 	["Adventure: explore the world map"] = "冒險：探索世界地圖",
 	-- {zone:2548} Riverglades · {zone:2652} Shen'dralas · {zone:2482} Mount Hyjal
 	["Exploring the entire world map on one character is a point, and it can also unlock the Legacy System. It must all be on the same character. Forever's new zones are part of the map: the {zone:2548}, {zone:2652} and {zone:2482}, a level 60 zone."] = "用一個角色探索整個世界地圖值1點，也可能解鎖傳承系統。全部必須在同一個角色上完成。Forever的新地區也是地圖的一部分：{zone:2548}、{zone:2652}，以及60級地區{zone:2482}。",
-	["Follow the Polestar Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "請參照Polestar探索指南：「探索：東部王國 1-30」、「30-45」和「45-60」，以及「探索：卡林多 1-30」、「30-45」和「45-60」。它們會在你發現每個區域時進行追蹤。「探索：微風島」涵蓋天裔精靈的島嶼；它的地圖是否計入這項挑戰尚未確認。",
+	["Follow the HopHopQuest Exploration guides: Exploration: Eastern Kingdoms 1-30, 30-45 and 45-60, and Exploration: Kalimdor 1-30, 30-45 and 45-60. They track every area as you discover it. Exploration: Zephras Isle covers the Skyborne island; whether its map counts towards this challenge is not confirmed yet."] = "請參照HopHopQuest探索指南：「探索：東部王國 1-30」、「30-45」和「45-60」，以及「探索：卡林多 1-30」、「30-45」和「45-60」。它們會在你發現每個區域時進行追蹤。「探索：微風島」涵蓋天裔精靈的島嶼；它的地圖是否計入這項挑戰尚未確認。",
 	["This step cannot check the whole map by itself yet; it becomes a tracked goal once the Legacy achievement ids are recorded."] = "此步驟目前還無法自行檢查整張地圖；記錄傳承成就ID後，它就會成為可追蹤的目標。",
 
 	-- Step 15: Adventure: Lord Valthalak
@@ -190,8 +190,8 @@ return {
 	-- ["Adventure: {quest:8999} (Alliance)"] = "冒險：{quest:8999}（聯盟）",
 	-- ["Adventure: {quest:9007} (Horde)"] = "冒險：{quest:9007}（部落）",
 	-- ["Blizzard counts four battleground reputations, but our faction data has three per side ({zone:1460}, {zone:1461}, {zone:1459}). The fourth is likely tied to Forever's new PvP content; check the in-game Legacy panel."] = "暴雪計算四個戰場聲望，但我們的陣營資料每方只有三個（{zone:1460}、{zone:1461}、{zone:1459}）。第四個可能與Forever新的PvP內容有關；請查看遊戲內的傳承面板。",
-	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "每個戰場陣營達到崇拜各值1點（共4點；此頁顯示三個，請見備註）。請參照Polestar聲望指南「戰歌峽谷聲望」、「阿拉希盆地聲望」和「奧特蘭克山谷聲望」。傳承外交官天賦可提高聲望獲得量。",
-	-- ["Exalted with each of the four battleground factions is worth a point. Follow the Polestar Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "與四個戰場陣營的聲望都達到崇拜，各算一分。請參照 Polestar 聲望指南《戰歌峽谷聲望》《阿拉希盆地聲望》《奧特蘭克山谷聲望》和《暗矛群島聲望》（Forever 新增戰場，30級開放）。傳承特長“外交家”會提高聲望獲取。",
+	-- ["Exalted with each battleground faction is worth a point (4 in all; this page shows three, see the note). Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation and Alterac Valley Reputation. The Diplomat Legacy perk increases reputation gains."] = "每個戰場陣營達到崇拜各值1點（共4點；此頁顯示三個，請見備註）。請參照HopHopQuest聲望指南「戰歌峽谷聲望」、「阿拉希盆地聲望」和「奧特蘭克山谷聲望」。傳承外交官天賦可提高聲望獲得量。",
+	-- ["Exalted with each of the four battleground factions is worth a point. Follow the HopHopQuest Reputation guides Warsong Gulch Reputation, Arathi Basin Reputation, Alterac Valley Reputation and Darkspear Islands Reputation (Forever's new battleground, open from level 30). The Diplomat Legacy perk increases reputation gains."] = "與四個戰場陣營的聲望都達到崇拜，各算一分。請參照 HopHopQuest 聲望指南《戰歌峽谷聲望》《阿拉希盆地聲望》《奧特蘭克山谷聲望》和《暗矛群島聲望》（Forever 新增戰場，30級開放）。傳承特長“外交家”會提高聲望獲取。",
 	-- ["Forever adds the dungeons {area:16919} and {area:153}; their bosses and brackets are not in our data yet."] = "Forever新增了地城{area:16919}和{area:153}；它們的首領和等級分組尚未收錄在我們的資料中。",
 	-- ["Forever's new dungeons"] = "Forever的新地城",
 	-- ["Killing {npc:10184} is a point. In Classic her lair needs an attunement: {item:16309} for the Alliance, {item:16663} for the Horde."] = "擊殺{npc:10184}值1點。在經典版中，進入她的巢穴需要完成前置任務：聯盟需要{item:16309}，部落需要{item:16663}。",

@@ -1,4 +1,4 @@
--- Polestar.Dungeons, dungeon quests to take on the way: Dynamic Questing's
+-- HopHopQuest.Dungeons, dungeon quests to take on the way: Dynamic Questing's
 -- "While you're here" offers the giver of one when the player walks by
 -- (behavior.whileHereDungeons, Engine Own.hereDungeons), so a dungeon's
 -- quests and the start of their chains are picked up during the normal

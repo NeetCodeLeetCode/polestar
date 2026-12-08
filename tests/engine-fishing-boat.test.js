@@ -12,7 +12,7 @@ const { navParts } = require('../tools/lib/nav/parts');
 const { DATA, needs } = require('./helpers/data');
 const { TEST_PACK, TEST_SOURCE } = require('./helpers/packs');
 
-const skip = needs('map-frames.json', 'zones.json') || (!fs.existsSync(path.join(ADDONS, 'Polestar_Nav', 'Routing')) && 'no walking maps in addon/Polestar_Nav');
+const skip = needs('map-frames.json', 'zones.json') || (!fs.existsSync(path.join(ADDONS, 'HopHopQuest_Nav', 'Routing')) && 'no walking maps in addon/HopHopQuest_Nav');
 
 // The stub world's maps (the live frame where it differs, else Era's) and the walking maps' packs.
 function world() {
@@ -24,7 +24,7 @@ function world() {
 			return `w.addMap(${id}, { name = ${JSON.stringify(z.name || '')}, c = ${f.c}, left = ${f.left}, right = ${f.right}, top = ${f.top}, bottom = ${f.bottom}, parent = ${z.parent || 0}, mapType = ${z.type || 3} })`;
 		})
 		.join('\n');
-	const packs = ['Polestar_Nav', ...navParts(path.join(ADDONS, 'Polestar_Nav'))]
+	const packs = ['HopHopQuest_Nav', ...navParts(path.join(ADDONS, 'HopHopQuest_Nav'))]
 		.map((n) => `stub.packs[${JSON.stringify(n)}] = { ${tocFiles(n).map((p) => JSON.stringify(p)).join(', ')} }`)
 		.join('\n');
 	return `${maps}\n${packs}`;
@@ -52,13 +52,13 @@ w.items[6256] = 1
 w.moveTo(1439, 36.4, 45.62) -- Auberdine's flight master
 w.setZone("Darkshore", "Auberdine")`,
 		// The guides' Era map frames (MapFrames.lua): the builder's waters are in Era percent (f = "e").
-		addons: ['Polestar', { name: 'Polestar_Guides', files: ['Pack.lua', 'MapFrames.lua'] }],
+		addons: ['HopHopQuest', { name: 'HopHopQuest_Guides', files: ['Pack.lua', 'MapFrames.lua'] }],
 		login: true,
 		script: `
 ${TEST_PACK}
 ${TEST_SOURCE}
-local E, N = Polestar.Engine, Polestar.Nav
-Polestar.RegisterGuide({ id = "test/boat", pack = "test", title = "Fishing 75-150", category = "Professions", minLevel = 1, maxLevel = 60,
+local E, N = HopHopQuest.Engine, HopHopQuest.Nav
+HopHopQuest.RegisterGuide({ id = "test/boat", pack = "test", title = "Fishing 75-150", category = "Professions", minLevel = 1, maxLevel = 60,
 	sections = { { skill = "Fishing", skillLine = 356, from = 75, to = 150 } }, steps = {
 	{ title = "Fish lakes and coasts until 150", section = 1, goals = {
 		{ t = "skill", skill = "Fishing", skillLine = 356, level = 150, candidates = { ${MARSH} } },

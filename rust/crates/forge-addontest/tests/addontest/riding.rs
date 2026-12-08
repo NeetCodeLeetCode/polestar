@@ -1,4 +1,4 @@
-//! Riding reminder (addon/Polestar/QoL/Riding.lua + UI/GuideFrame.lua banner): fires a banner at levels 40 and
+//! Riding reminder (addon/HopHopQuest/QoL/Riding.lua + UI/GuideFrame.lua banner): fires a banner at levels 40 and
 //! 60 when riding has not been learned, once per tier per character; gold-gated "Take me there" button; class
 //! routing for Warlocks and Alliance Paladins.
 //!
@@ -17,10 +17,10 @@ use serde_json::{json, Value};
 
 const UI_FILES: &[&str] = &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
-const UI_PRELUDE: &str = "uistub.install()\nstub.login()\nlocal GF = Polestar.UI.GuideFrame\nlocal B = GF.parts.banner\nlocal TABS = { { uistub.elwynn, 3 } }\n";
+const UI_PRELUDE: &str = "uistub.install()\nstub.login()\nlocal GF = HopHopQuest.UI.GuideFrame\nlocal B = GF.parts.banner\nlocal TABS = { { uistub.elwynn, 3 } }\n";
 
 fn run_ui(script: &str) -> Vec<Value> {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", UI_FILES)], script: UI_PRELUDE.to_string() + script, ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("HopHopQuest", UI_FILES)], script: UI_PRELUDE.to_string() + script, ..Default::default() })
 }
 
 // ---- RIDING_DUE fires banner --------------------------------------------------
@@ -34,7 +34,7 @@ fn riding_due_shows_a_riding_banner_icon_mount_title_body_dismiss_button() {
 		local notice = { tier = 1, cost = 1000000,
 			trainer = { map = 1429, x = 84.3, y = 64.9, npcName = "Randal Hunter" }, factionID = 72 }
 		function GetMoney() return 1120000 end
-		Polestar.Fire("RIDING_DUE", notice)
+		HopHopQuest.Fire("RIDING_DUE", notice)
 		emit({ shown = B:IsShown(),
 			text  = B.Text:GetText(),
 			close = B.Close:IsShown(),
@@ -62,7 +62,7 @@ fn riding_due_hides_take_me_there_when_player_cannot_afford() {
 		r#"
 		uistub.openTabs(TABS, 1)
 		function GetMoney() return 430000 end   -- 43g < 100g
-		Polestar.Fire("RIDING_DUE", { tier = 1, cost = 1000000,
+		HopHopQuest.Fire("RIDING_DUE", { tier = 1, cost = 1000000,
 			trainer = { map = 1429, x = 84.3, y = 64.9, npcName = "Randal Hunter" }, factionID = 72 })
 		emit({ jump = B.Jump:IsShown(), close = B.Close:IsShown() })
 	"#,
@@ -78,7 +78,7 @@ fn riding_due_with_classkind_warlock_shows_class_mount_text_and_always_shows_tak
 		r#"
 		uistub.openTabs(TABS, 1)
 		function GetMoney() return 0 end   -- 0g, but free for Warlock
-		Polestar.Fire("RIDING_DUE", { tier = 1, cost = 0,
+		HopHopQuest.Fire("RIDING_DUE", { tier = 1, cost = 0,
 			trainer = { map = 1413, x = 62.6, y = 35.5, npcName = "Strahad Farsan" }, classKind = "WARLOCK" })
 		emit({ text = B.Text:GetText(), jump = B.Jump:IsShown() })
 	"#,
@@ -95,7 +95,7 @@ fn riding_due_with_classkind_paladin_shows_tome_of_nobility_text() {
 		r#"
 		uistub.openTabs(TABS, 1)
 		function GetMoney() return 0 end
-		Polestar.Fire("RIDING_DUE", { tier = 1, cost = 0,
+		HopHopQuest.Fire("RIDING_DUE", { tier = 1, cost = 0,
 			trainer = { map = 1453, x = 48.43, y = 50.22, npcName = "Lord Grayson Shadowbreaker" }, classKind = "PALADIN" })
 		emit({ text = B.Text:GetText(), jump = B.Jump:IsShown() })
 	"#,
@@ -112,7 +112,7 @@ fn tier_2_banner_shows_journeyman_riding_title_and_1_000_g_cost() {
 		r#"
 		uistub.openTabs(TABS, 1)
 		function GetMoney() return 15000000 end
-		Polestar.Fire("RIDING_DUE", { tier = 2, cost = 10000000,
+		HopHopQuest.Fire("RIDING_DUE", { tier = 2, cost = 10000000,
 			trainer = { map = 1429, x = 84.3, y = 64.9, npcName = "Randal Hunter" }, factionID = 72 })
 		emit(B.Text:GetText())
 	"#,
@@ -130,8 +130,8 @@ fn banner_shows_honored_90_g_when_player_is_honored_with_home_faction() {
 		uistub.openTabs(TABS, 1)
 		function GetMoney() return 1120000 end
 		-- Override GetFactionStanding to return Honored (5) for Stormwind (72).
-		Polestar.Compat.GetFactionStanding = function(id) if id == 72 then return 5 end end
-		Polestar.Fire("RIDING_DUE", { tier = 1, cost = 900000, factionID = 72,
+		HopHopQuest.Compat.GetFactionStanding = function(id) if id == 72 then return 5 end end
+		HopHopQuest.Fire("RIDING_DUE", { tier = 1, cost = 900000, factionID = 72,
 			trainer = { map = 1429, x = 84.3, y = 64.9, npcName = "Randal Hunter" } })
 		emit(B.Text:GetText())
 	"#,
@@ -149,8 +149,8 @@ fn banner_shows_10_off_at_honored_when_faction_standing_is_unknown() {
 		uistub.openTabs(TABS, 1)
 		function GetMoney() return 1120000 end
 		-- Compat.GetFactionStanding returns nil (no faction data yet).
-		Polestar.Compat.GetFactionStanding = function() return nil end
-		Polestar.Fire("RIDING_DUE", { tier = 1, cost = 1000000, factionID = 72,
+		HopHopQuest.Compat.GetFactionStanding = function() return nil end
+		HopHopQuest.Fire("RIDING_DUE", { tier = 1, cost = 1000000, factionID = 72,
 			trainer = { map = 1429, x = 84.3, y = 64.9, npcName = "Randal Hunter" } })
 		emit(B.Text:GetText())
 	"#,
@@ -165,7 +165,7 @@ fn free_class_riding_banner_names_the_class_npc_and_shows_no_price() {
 	let out = run_ui(
 		r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Fire("RIDING_DUE", { tier = 2, cost = 0, classKind = "RIDING_FREE",
+		HopHopQuest.Fire("RIDING_DUE", { tier = 2, cost = 0, classKind = "RIDING_FREE",
 			trainer = { map = 1454, x = 48.35, y = 45.64, npcName = "Zevrost" } })
 		emit(B.Text:GetText())
 	"#,
@@ -182,7 +182,7 @@ fn skyborne_banner_shows_the_honored_price_when_the_notice_says_honored() {
 		r#"
 		uistub.openTabs(TABS, 1)
 		function GetMoney() return 15000000 end
-		Polestar.Fire("RIDING_DUE", { tier = 1, cost = 900000, factionID = 2778, honored = true,
+		HopHopQuest.Fire("RIDING_DUE", { tier = 1, cost = 900000, factionID = 2778, honored = true,
 			trainer = { map = 2521, x = 53.5, y = 80.5, npcName = "Genn Fairweather" } })
 		emit(B.Text:GetText())
 	"#,
@@ -197,7 +197,7 @@ fn riding_banner_says_the_class_quest_is_free_when_the_notice_names_it() {
 		r#"
 		uistub.openTabs(TABS, 1)
 		function GetMoney() return 15000000 end
-		Polestar.Fire("RIDING_DUE", { tier = 2, cost = 10000000, freeVia = "Dreadsteed of Xoroth",
+		HopHopQuest.Fire("RIDING_DUE", { tier = 2, cost = 10000000, freeVia = "Dreadsteed of Xoroth",
 			trainer = { map = 1454, x = 69.4, y = 13.1, npcName = "Kildar" }, factionID = 76 })
 		emit(B.Text:GetText())
 	"#,
@@ -211,7 +211,7 @@ fn clicking_dismiss_hides_the_banner() {
 		r#"
 		uistub.openTabs(TABS, 1)
 		function GetMoney() return 1120000 end
-		Polestar.Fire("RIDING_DUE", { tier = 1, cost = 1000000,
+		HopHopQuest.Fire("RIDING_DUE", { tier = 1, cost = 1000000,
 			trainer = { map = 1429, x = 84.3, y = 64.9, npcName = "Randal Hunter" } })
 		B.Close:Click()
 		emit(B:IsShown())
@@ -229,7 +229,7 @@ fn clicking_take_me_there_sets_nav_arrow_to_trainer_and_the_trip_banner_replaces
 		r#"
 		uistub.openTabs(TABS, 1)
 		function GetMoney() return 1120000 end
-		Polestar.Fire("RIDING_DUE", { tier = 1, cost = 1000000,
+		HopHopQuest.Fire("RIDING_DUE", { tier = 1, cost = 1000000,
 			trainer = { map = 1429, x = 84.3, y = 64.9, npcName = "Randal Hunter" } })
 		B.Jump:Click()
 		local t = uistub.target
@@ -257,19 +257,19 @@ fn the_forsaken_paladin_s_notice_opens_the_warhorse_guide_in_a_tab_2898() {
 		function GetMoney() return 0 end
 		local ID = "forever/collectibles/mounts/horde/paladin-warhorse"
 		local opened, resolved, has = {}, {}, true
-		local get = Polestar.Guides.Get
-		Polestar.Guides.Get = function(id) if id == ID and has then return { id = ID } end return get(id) end
-		Polestar.Engine.OpenTab = function(id) opened[#opened + 1] = id; return 2 end
-		Polestar.QoL = { ClassQuests = { Resolve = function(id) resolved[#resolved + 1] = id end } }
+		local get = HopHopQuest.Guides.Get
+		HopHopQuest.Guides.Get = function(id) if id == ID and has then return { id = ID } end return get(id) end
+		HopHopQuest.Engine.OpenTab = function(id) opened[#opened + 1] = id; return 2 end
+		HopHopQuest.QoL = { ClassQuests = { Resolve = function(id) resolved[#resolved + 1] = id end } }
 		local function notice() return { tier = 1, cost = 0, classKind = "PALADIN_FORSAKEN", guide = ID,
 			trainer = { map = 1458, x = 47.12, y = 15.49, npcName = "Garen Largo" } } end
-		Polestar.Fire("CLASS_QUEST_READY", { guideId = ID, title = "Paladin Warhorse (Forsaken)" })
-		Polestar.Fire("RIDING_DUE", notice())
+		HopHopQuest.Fire("CLASS_QUEST_READY", { guideId = ID, title = "Paladin Warhorse (Forsaken)" })
+		HopHopQuest.Fire("RIDING_DUE", notice())
 		local label = B.Jump.Label:GetText()
 		B.Jump:Click()
 		emit({ label = label, opened = opened, resolved = resolved, trip = uistub.target ~= nil, shown = B:IsShown() })
 		has = false
-		Polestar.Fire("RIDING_DUE", notice())
+		HopHopQuest.Fire("RIDING_DUE", notice())
 		label = B.Jump.Label:GetText()
 		B.Jump:Click()
 		local t = uistub.target
@@ -294,11 +294,11 @@ fn riding_money_re_renders_banner_adds_take_me_there_once_gold_crosses_threshold
 		uistub.openTabs(TABS, 1)
 		local copper = 430000   -- start broke
 		function GetMoney() return copper end
-		Polestar.Fire("RIDING_DUE", { tier = 1, cost = 1000000,
+		HopHopQuest.Fire("RIDING_DUE", { tier = 1, cost = 1000000,
 			trainer = { map = 1429, x = 84.3, y = 64.9, npcName = "Randal Hunter" } })
 		emit(B.Jump:IsShown())       -- (1) broke: no button
 		copper = 1120000             -- now can afford
-		Polestar.Fire("RIDING_MONEY")
+		HopHopQuest.Fire("RIDING_MONEY")
 		emit(B.Jump:IsShown())       -- (2) rich: button appears
 	"#,
 	);
@@ -314,8 +314,8 @@ fn training_banner_shows_first_riding_banner_shows_after_it_is_dismissed() {
 		r#"
 		uistub.openTabs(TABS, 1)
 		function GetMoney() return 1120000 end
-		Polestar.Fire("TRAIN_DUE", 12, { npc = 914, npcName = "Ander Germaine", map = 1453, x = 79.6, y = 70.2 })
-		Polestar.Fire("RIDING_DUE", { tier = 1, cost = 1000000,
+		HopHopQuest.Fire("TRAIN_DUE", 12, { npc = 914, npcName = "Ander Germaine", map = 1453, x = 79.6, y = 70.2 })
+		HopHopQuest.Fire("RIDING_DUE", { tier = 1, cost = 1000000,
 			trainer = { map = 1429, x = 84.3, y = 64.9, npcName = "Randal Hunter" } })
 		emit(B.Text:GetText())         -- train has priority
 		B.Later:Click()                -- dismiss train via Later
@@ -335,8 +335,8 @@ const QOL_FILES: &[&str] = &["Core/Init.lua", "Core/Compat.lua", "Theme/Theme.xm
 
 const PRELUDE: &str = r#"
 local q  = stub.qol
-local R  = Polestar.QoL.Riding
-local C  = Polestar.Compat
+local R  = HopHopQuest.QoL.Riding
+local C  = HopHopQuest.Compat
 local _ridingRank, _ridingMaxRank = nil, nil
 local _spells = {}
 local _quests = {}
@@ -360,7 +360,7 @@ local function setRep(fid, standing) _factions[fid] = standing end
 C.GetPlayerInfo = function() return { name="T", level=q.level, race="Human", class="WARRIOR", faction="Alliance" } end
 
 local ridings = {}   -- captures from RIDING_DUE
-Polestar.On("RIDING_DUE", function(n) ridings[#ridings + 1] = n end)
+HopHopQuest.On("RIDING_DUE", function(n) ridings[#ridings + 1] = n end)
 
 local function levelUp(n)
     q.level = n
@@ -377,8 +377,8 @@ end
 fn run_qol_with(script: &str, saved: Option<&str>) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_qol.lua"],
-		addons: vec![Addon::files("Polestar", QOL_FILES)],
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", QOL_FILES)],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		login: true,
 		script: PRELUDE.to_string() + script,
 		..Default::default()
@@ -389,7 +389,7 @@ fn run_qol(script: &str) -> Vec<Value> {
 	run_qol_with(script, None)
 }
 
-const SEEN_40: Option<&str> = Some("PolestarCharDB = { schema = 1, flags = { ridingReminder40 = true } }");
+const SEEN_40: Option<&str> = Some("HopHopQuestCharDB = { schema = 1, flags = { ridingReminder40 = true } }");
 
 // ---- RIDING_DUE event fires instead of Print ---------------------------------
 
@@ -501,7 +501,7 @@ fn riding_money_fires_when_gold_changes_and_tier_is_pending() {
 	let out = run_qol(
 		r#"
 		local moneyFired = 0
-		Polestar.On("RIDING_MONEY", function() moneyFired = moneyFired + 1 end)
+		HopHopQuest.On("RIDING_MONEY", function() moneyFired = moneyFired + 1 end)
 		levelUp(40)                           -- note fires, watcher registers
 		stub.fire("PLAYER_MONEY")
 		stub.runTimers()
@@ -516,7 +516,7 @@ fn riding_money_stops_firing_after_onresolve_is_called() {
 	let out = run_qol(
 		r#"
 		local count = 0
-		Polestar.On("RIDING_MONEY", function() count = count + 1 end)
+		HopHopQuest.On("RIDING_MONEY", function() count = count + 1 end)
 		levelUp(40)
 		stub.fire("PLAYER_MONEY"); stub.runTimers()
 		emit(count)
@@ -538,7 +538,7 @@ fn riding_money_fires_only_when_the_gold_figure_changes() {
 	let out = run_qol(
 		r#"
 		local count = 0
-		Polestar.On("RIDING_MONEY", function() count = count + 1 end)
+		HopHopQuest.On("RIDING_MONEY", function() count = count + 1 end)
 		q.money = 512345
 		levelUp(40)
 		stub.fire("PLAYER_MONEY"); stub.runTimers()
@@ -747,7 +747,7 @@ fn effectivecost_returns_full_1000000_when_not_honored() {
 fn option_off_no_riding_due_fires() {
 	let out = run_qol(
 		r#"
-		Polestar.Set("qol.ridingReminder", false)
+		HopHopQuest.Set("qol.ridingReminder", false)
 		levelUp(40); emit(#ridings)
 	"#,
 	);

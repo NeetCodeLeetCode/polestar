@@ -1,9 +1,9 @@
-//! Auction house buys (addon/Polestar/Quests/AuctionBuys.lua, UI/AuctionBuys.lua): the quest items a guide or the
+//! Auction house buys (addon/HopHopQuest/Quests/AuctionBuys.lua, UI/AuctionBuys.lua): the quest items a guide or the
 //! quest log needs that an auction house can sell (tradeable, sold by no merchant, a long farm or dropped by
 //! nothing), the guide's card when it opens, the reminder in a town with an auction house, the list window, the
 //! guide window's menu entry and the setting. The whole addon on the stub world, a quest database built from
 //! tests/fixtures/questdb with this file's quests and items, and a Codex with Orgrimmar's and Stormwind's
-//! auctioneers standing in for Polestar_Codex.
+//! auctioneers standing in for HopHopQuest_Codex.
 
 use forge_addontest::questdb::{build_db, data_with, QuestDb};
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK};
@@ -99,7 +99,7 @@ const GUIDE: &str = r#"
 local function accept(q, title) return { t = "accept", quest = q, title = title, npc = 100, npcName = "Test Giver", map = 1411, x = 50, y = 50 } end
 local function turnin(q, title) return { t = "turnin", quest = q, title = title, npc = 100, npcName = "Test Giver", map = 1411, x = 50, y = 50 } end
 local boar = { { npc = 113, npcName = "Boar" } }
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/ah", pack = "test", title = "Errands", minLevel = 30, maxLevel = 45, zone = 1411,
 	steps = {
 		{ title = "The quests", goals = {
@@ -131,7 +131,7 @@ Polestar.RegisterGuide({
 // a profession makes; not loaded until something loads it), and helpers.
 const PRELUDE: &str = r#"
 local w = stub.world
-local X = Polestar.Codex
+local X = HopHopQuest.Codex
 local codexLoaded = false
 local NPCS = {
 	[8673] = { id = 8673, name = "Auctioneer Thathung", faction = "H", roles = { "auctioneer" }, spawns = { { map = 1454, x = 55.9, y = 62.7 } } },
@@ -151,7 +151,7 @@ X.WithRole = function(role)
 end
 X.Npc = function(id) return NPCS[id] end
 X.Item = function(id) return ITEMS[id] end
-E, AB, AU, CT = Polestar.Engine, Polestar.AuctionBuys, Polestar.UI.AuctionBuys, Polestar.UI.ClassToast
+E, AB, AU, CT = HopHopQuest.Engine, HopHopQuest.AuctionBuys, HopHopQuest.UI.AuctionBuys, HopHopQuest.UI.ClassToast
 function card()
 	local m = CT.current
 	if not m then return false end
@@ -188,8 +188,8 @@ fn run_with(db: &QuestDb, before: &str, saved: &str, script: &str) -> Vec<Value>
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_quests.lua"],
 		before: format!("stub.quests.dbFiles = {}\n{WORLD}\n{before}", db.lua_files()),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), saved.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), saved.into())],
 		script: format!("{TEST_PACK}\n{GUIDE}\nstub.login()\nstub.advance(0.5)\n{PRELUDE}\n{script}"),
 		..Default::default()
 	})
@@ -430,7 +430,7 @@ enterTown(1454, 54, 66, "Orgrimmar", "The Drag")
 emit(card())
 CT.Act()
 stub.advance(0.5)
-local t = Polestar.Nav.GetTarget and Polestar.Nav.GetTarget()
+local t = HopHopQuest.Nav.GetTarget and HopHopQuest.Nav.GetTarget()
 emit({ target = t and t.label or false, card = card() })
 enterTown(1454, 50, 70, "Orgrimmar", "Valley of Strength")
 emit(card())
@@ -552,7 +552,7 @@ local item = AU.MenuItem()
 emit(item and item.text or false)
 item.onClick()
 stub.advance(0.5)
-local F = PolestarAuctionBuys
+local F = HopHopQuestAuctionBuys
 local rows = {}
 for i, r in ipairs(F.rows) do if r:IsShown() then rows[i] = r.Title:GetText() .. " | " .. r.Why:GetText() end end
 emit({ shown = F:IsShown(), title = F.Title:GetText(), rows = rows, go = F.Go:IsShown() })
@@ -576,7 +576,7 @@ fn with_the_setting_off_nothing_shows() {
 	let out = run_with(
 		&db,
 		"",
-		"PolestarDB = { schema = 1, settings = { qol = { auctionBuys = false } } }",
+		"HopHopQuestDB = { schema = 1, settings = { qol = { auctionBuys = false } } }",
 		r#"
 E.SetGuide("test/ah")
 stub.advance(5)
@@ -598,12 +598,12 @@ fn the_card_waits_for_the_focus_binding_and_the_list_takes_the_gamepad() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_quests.lua", "stub_gamepad.lua"],
 		before: format!("stub.quests.dbFiles = {}\n{WORLD}", db.lua_files()),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: format!(
 			"{TEST_PACK}\n{GUIDE}\nstub.login()\nstub.advance(0.5)\n{PRELUDE}\n{}",
 			r#"
-local G = Polestar.Gamepad
-Polestar.Set("gamepad.withMouse", true)
+local G = HopHopQuest.Gamepad
+HopHopQuest.Set("gamepad.withMouse", true)
 E.SetGuide("test/ah")
 stub.advance(5)
 local shown = card() and card().kind or false
@@ -616,7 +616,7 @@ stub.advance(0.6)
 emit({ shown = shown, before = before, took = took, after = card() })
 AU.MenuItem().onClick()
 stub.advance(0.5)
-local F = PolestarAuctionBuys
+local F = HopHopQuestAuctionBuys
 local holds = G.entry ~= nil and G.entry.frame == F
 local seen = {}
 for _ = 1, 4 do

@@ -1,5 +1,5 @@
 'use strict';
-// Which class quest chains Polestar alerts for (#3925; Fitz, 24 Nov 2026: "a
+// Which class quest chains HopHopQuest alerts for (#3925; Fitz, 24 Nov 2026: "a
 // rule on what is worth alerting for and what's not", a hand-written list, no
 // gear scoring). data/codex/class-quests.json names, for every Class guide,
 // why the class quest banner (QoL/ClassQuests.lua), the level-up heads-up
@@ -72,7 +72,7 @@ const WORTH = [
 
 test('the committed list is the one data/codex/class-quests.json and the guides build (classquests check)', () => {
 	const lua = CQ.toLua(CQ.buildClassQuestList(LIST, GUIDES));
-	assert.equal(fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Core', 'ClassQuestList.lua'), 'utf8'), lua, 'run node tools/polestar.js classquests build');
+	assert.equal(fs.readFileSync(path.join(ROOT, 'addon', 'HopHopQuest', 'Core', 'ClassQuestList.lua'), 'utf8'), lua, 'run node tools/hophopquest.js classquests build');
 });
 
 test('per class: the chains alerted for and the optional ones, every Class guide in one of them', () => {
@@ -148,8 +148,8 @@ function shipped(faction, script) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
 		before: `local w = stub.world\nw.race, w.raceName, w.class, w.className, w.faction, w.level = "${r}", "${r}", "${c}", "${c}", "${faction}", 60`,
-		addons: ['Polestar', 'Polestar_Guides', `Polestar_Guides_${faction}`],
-		saved: { Polestar: 'PolestarCharDB = { schema = 1 }' },
+		addons: ['HopHopQuest', 'HopHopQuest_Guides', `HopHopQuest_Guides_${faction}`],
+		saved: { HopHopQuest: 'HopHopQuestCharDB = { schema = 1 }' },
 		login: true,
 		script,
 	}).emitted[0];
@@ -159,10 +159,10 @@ function shipped(faction, script) {
 // nothing learned or done yet), by Class guide; then the same with no list, which adds the optional chains back.
 function headsUp(faction) {
 	return shipped(faction, `
-local CT, w = Polestar.UI.ClassToast, stub.world
+local CT, w = HopHopQuest.UI.ClassToast, stub.world
 local function scene(class, race)
 	w.class, w.race, w.raceName = class, race, race
-	Polestar.CharState().classToastSeen = nil
+	HopHopQuest.CharState().classToastSeen = nil
 	local ids, seen = {}, {}
 	for _, q in ipairs(CT.Candidates(60, "any")) do
 		local id = CT.ClassGuide(q) or ("quest " .. q)
@@ -173,11 +173,11 @@ local function scene(class, race)
 end
 local out = {}
 for _, cr in ipairs(${lua(SIDES[faction])}) do
-	local list = Polestar.ClassQuestList
+	local list = HopHopQuest.ClassQuestList
 	local on = scene(cr[1], cr[2])
-	Polestar.ClassQuestList = nil
+	HopHopQuest.ClassQuestList = nil
 	local off = scene(cr[1], cr[2])
-	Polestar.ClassQuestList = list
+	HopHopQuest.ClassQuestList = list
 	out[cr[1]] = { on = on, off = off }
 end
 emit(out)`);
@@ -231,7 +231,7 @@ for (const faction of Object.keys(SIDES)) {
 
 test('the class quest banner never offers the robe; it offers the Whirlwind chain; the #3845 cap still holds', () => {
 	const out = shipped('Horde', `
-local CQ, w = Polestar.QoL.ClassQuests, stub.world
+local CQ, w = HopHopQuest.QoL.ClassQuests, stub.world
 local function ready(id)
 	for _, g in ipairs(CQ.Ready()) do if g.id == id then return true end end
 	return false
@@ -243,10 +243,10 @@ stub.world.setLevel(39); stub.advance(2)
 r.robe = ready("${ROBE}")
 r.robePrompted = CQ.Prompted("${ROBE}")
 -- The same chain were it on the list: offered, so the list is what holds it back.
-local optionalGuide = Polestar.ClassQuestList.OptionalGuide
-Polestar.ClassQuestList.OptionalGuide = function(id) return id ~= "${ROBE}" and optionalGuide(id) end
+local optionalGuide = HopHopQuest.ClassQuestList.OptionalGuide
+HopHopQuest.ClassQuestList.OptionalGuide = function(id) return id ~= "${ROBE}" and optionalGuide(id) end
 r.robeIfWorth = ready("${ROBE}")
-Polestar.ClassQuestList.OptionalGuide = optionalGuide
+HopHopQuest.ClassQuestList.OptionalGuide = optionalGuide
 -- An Orc Warrior: the Whirlwind chain (30-40) at 38, two below its level-40 elites (ELITE_MARGIN); at 46, past
 -- 40 + 5 with Berserker Stance known, the cap.
 w.class, w.race, w.raceName = "WARRIOR", "Orc", "Orc"
@@ -262,15 +262,15 @@ emit(r)`);
 test('the class card: none over an optional chain\'s accept in a leveling guide, its line a row; in its own Class guide, the card', () => {
 	const out = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
 		script: `uistub.install()
 stub.login()
-local CC = Polestar.UI.ClassCard
+local CC = HopHopQuest.UI.ClassCard
 local function G(t, f) f.t = t; return f end
 local function accept(q, title, npc) return G("accept", { verb = "Accept", subject = title, subjectKind = "quest", quest = q, npcName = npc, map = 1413, x = 50, y = 50, status = "active" }) end
 local function guide(id, category, q, title, npc)
 	uistub.guides[id] = { id = id, pack = "guides", title = title, category = category, faction = "Horde", minLevel = 20, maxLevel = 40,
-		zone = 1413, zoneName = "The Barrens", author = "Polestar", version = 1, steps = { { title = npc, goals = { accept(q, title, npc) } } } }
+		zone = 1413, zoneName = "The Barrens", author = "HopHopQuest", version = 1, steps = { { title = npc, goals = { accept(q, title, npc) } } } }
 end
 -- The Barrens' Warrior steps: Brutal Armor's first quest (1823, optional) and The Islander (1718, Whirlwind).
 guide("test/barrens-brutal", "Leveling", 1823, "Speak with Ruga", "Sorek")
@@ -296,13 +296,13 @@ emit(r)`,
 test('the guide menu lists a class\'s optional chains in a folder after its own, each naming its reward', () => {
 	const out = runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
 		script: `uistub.install()
 stub.login()
-local P = Polestar.UI.Picker
+local P = HopHopQuest.UI.Picker
 local function class(id, title, reward)
 	uistub.guides[id] = { id = id, pack = "guides", title = title, category = "Class", folder = "Mage", classes = { "MAGE" }, minLevel = 26, maxLevel = 40,
-		zone = 1413, zoneName = "The Barrens", author = "Polestar", version = 1, reward = reward, steps = { { title = "A", goals = { { t = "note", text = "x" } } } } }
+		zone = 1413, zoneName = "The Barrens", author = "HopHopQuest", version = 1, reward = reward, steps = { { title = "A", goals = { { t = "note", text = "x" } } } } }
 	table.insert(uistub.order, id)
 end
 class("forever/class/mage/celestial-orb", "Celestial Orb", { { item = 7515, itemName = "Celestial Orb", choice = true }, { item = 9517, itemName = "Celestial Stave", choice = true } })
@@ -313,7 +313,7 @@ local out = {}
 for _, e in ipairs(P.Entries("", "Class")) do
 	out[#out + 1] = e.kind == "folder" and ("[" .. e.text .. " " .. e.count .. "]") or e.guide.title
 end
-local G = Polestar.Guides
+local G = HopHopQuest.Guides
 emit({ list = out, reward = { garment = P.OptionalReward(G.Get("forever/class/mage/astral-knot-garment")), morphaz = P.OptionalReward(G.Get("forever/class/mage/destroy-morphaz")),
 	orb = P.OptionalReward(G.Get("forever/class/mage/celestial-orb")) or false } })`,
 	}).emitted[0];

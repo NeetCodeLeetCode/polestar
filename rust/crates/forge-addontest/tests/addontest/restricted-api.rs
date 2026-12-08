@@ -521,7 +521,7 @@ fn check(files: &[(&str, &str)]) -> Vec<String> {
 }
 
 // Freedoom Arcade's build and test tools (its asset builder's mock of the game): never loaded by the client.
-const NOT_ADDON_CODE: &[&str] = &["Polestar_Arcade/tools"];
+const NOT_ADDON_CODE: &[&str] = &["HopHopQuest_Arcade/tools"];
 
 fn lua_files(dir: &Path, out: &mut Vec<PathBuf>) {
 	let mut entries: Vec<_> = fs::read_dir(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display())).map(|e| e.unwrap().path()).collect();
@@ -555,7 +555,7 @@ fn no_addon_registers_a_forbidden_event_or_calls_a_refused_function_or_a_combat_
 #[test]
 fn registering_the_combat_log_fails_the_check_also_through_a_variable_or_a_table() {
 	let found = check(&[(
-		"addon/Polestar/Dungeons/Run.lua",
+		"addon/HopHopQuest/Dungeons/Run.lua",
 		r#"local f = CreateFrame("Frame")
 -- COMBAT_LOG_EVENT_UNFILTERED in a comment is no registration
 f:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
@@ -564,14 +564,14 @@ for _, e in ipairs({ "PLAYER_ENTERING_WORLD", [[MINIMAP_PING]] }) do f:RegisterE
 f:RegisterEvent("PLAYER_REGEN_ENABLED")"#,
 	)]);
 	let lines: Vec<&str> = found.iter().map(|p| p.split(": ").next().unwrap()).collect();
-	assert_eq!(lines, ["addon/Polestar/Dungeons/Run.lua:3", "addon/Polestar/Dungeons/Run.lua:4", "addon/Polestar/Dungeons/Run.lua:5"], "{found:#?}");
+	assert_eq!(lines, ["addon/HopHopQuest/Dungeons/Run.lua:3", "addon/HopHopQuest/Dungeons/Run.lua:4", "addon/HopHopQuest/Dungeons/Run.lua:5"], "{found:#?}");
 	assert!(found[0].contains("COMBAT_LOG_EVENT_UNFILTERED"), "{}", found[0]);
 }
 
 #[test]
 fn set_raid_target_fails_the_check_with_a_combat_check_too() {
 	let found = check(&[(
-		"addon/Polestar/QoL/Buttons.lua",
+		"addon/HopHopQuest/QoL/Buttons.lua",
 		r#"local function undo(b)
 	if InCombatLockdown() then return end
 	SetRaidTarget("target", 0)
@@ -580,14 +580,14 @@ local function later() pcall(SetRaidTarget, "target", 8) end
 local function fine() return GetRaidTargetIndex("target") end"#,
 	)]);
 	assert_eq!(found.len(), 2, "{found:#?}");
-	assert!(found[0].starts_with("addon/Polestar/QoL/Buttons.lua:3: calls SetRaidTarget"), "{}", found[0]);
-	assert!(found[1].starts_with("addon/Polestar/QoL/Buttons.lua:5: calls SetRaidTarget"), "{}", found[1]);
+	assert!(found[0].starts_with("addon/HopHopQuest/QoL/Buttons.lua:3: calls SetRaidTarget"), "{}", found[0]);
+	assert!(found[1].starts_with("addon/HopHopQuest/QoL/Buttons.lua:5: calls SetRaidTarget"), "{}", found[1]);
 }
 
 #[test]
 fn set_pass_through_buttons_without_a_combat_check_fails_the_check_and_with_one_passes() {
 	let found = check(&[(
-		"addon/Polestar/Maps/MobMarkers.lua",
+		"addon/HopHopQuest/Maps/MobMarkers.lua",
 		r#"local pending = {}
 -- unchecked: a marker made in a fight
 local function newDot(parent)
@@ -615,7 +615,7 @@ end"#,
 	let lines: Vec<&str> = found.iter().map(|p| p.split(": ").next().unwrap()).collect();
 	assert_eq!(
 		lines,
-		["addon/Polestar/Maps/MobMarkers.lua:5", "addon/Polestar/Maps/MobMarkers.lua:10", "addon/Polestar/Maps/MobMarkers.lua:21", "addon/Polestar/Maps/MobMarkers.lua:22"],
+		["addon/HopHopQuest/Maps/MobMarkers.lua:5", "addon/HopHopQuest/Maps/MobMarkers.lua:10", "addon/HopHopQuest/Maps/MobMarkers.lua:21", "addon/HopHopQuest/Maps/MobMarkers.lua:22"],
 		"{found:#?}"
 	);
 	assert!(found[0].contains("SetPassThroughButtons with no combat check"), "{}", found[0]);
@@ -625,15 +625,15 @@ end"#,
 fn a_combat_check_through_another_file_s_function_or_a_wrapper_counts() {
 	let found = check(&[
 		(
-			"addon/Polestar/Core/Compat.lua",
+			"addon/HopHopQuest/Core/Compat.lua",
 			"function Compat.InCombat()\n\treturn InCombatLockdown and InCombatLockdown() or false\nend\nlocal function inLockdown() return Compat.InCombat() end\nQoL.InLockdown = inLockdown\nfunction QoL.Secure(key, fn)\n\tif inLockdown() then return false end\n\tfn()\nend",
 		),
 		(
-			"addon/Polestar/QoL/Keys.lua",
+			"addon/HopHopQuest/QoL/Keys.lua",
 			r#"local Compat = ns.Compat
 local function bind(owner, key)
 	if ns.Compat.InCombat() then return end
-	SetOverrideBindingClick(owner, true, key, "PolestarStep")
+	SetOverrideBindingClick(owner, true, key, "HopHopQuestStep")
 end
 local function rebind(owner)
 	QoL.Secure("keys", function() ClearOverrideBindings(owner) end)
@@ -650,13 +650,13 @@ end"#,
 		),
 	]);
 	assert_eq!(found.len(), 1, "{found:#?}");
-	assert!(found[0].starts_with("addon/Polestar/QoL/Keys.lua:13: calls ClearOverrideBindings"), "{}", found[0]);
+	assert!(found[0].starts_with("addon/HopHopQuest/QoL/Keys.lua:13: calls ClearOverrideBindings"), "{}", found[0]);
 }
 
 #[test]
 fn a_local_helper_is_checked_when_every_call_of_it_is() {
 	let found = check(&[(
-		"addon/Polestar/QoL/QuickBind.lua",
+		"addon/HopHopQuest/QoL/QuickBind.lua",
 		r#"local function lockdown() return InCombatLockdown() end
 local function setBinding(key, command) return SetBinding(key, command) ~= false end
 local function takeKey(key, command)
@@ -667,7 +667,7 @@ local function clearKey(key)
 	if lockdown() then return end
 	return setBinding(key, nil)
 end
-local function setOverride(owner, key) SetOverrideBindingClick(owner, true, key, "PolestarStep") end
+local function setOverride(owner, key) SetOverrideBindingClick(owner, true, key, "HopHopQuestStep") end
 local function bindStep(owner, key)
 	if lockdown() then return end
 	setOverride(owner, key)
@@ -678,7 +678,7 @@ C_Timer.After(1, clearAll)"#,
 	)]);
 	let lines: Vec<&str> = found.iter().map(|p| p.split(": ").next().unwrap()).collect();
 	// setBinding: both callers check. setOverride: rebind does not. clearAll: handed to a timer.
-	assert_eq!(lines, ["addon/Polestar/QoL/QuickBind.lua:11", "addon/Polestar/QoL/QuickBind.lua:17"], "{found:#?}");
+	assert_eq!(lines, ["addon/HopHopQuest/QoL/QuickBind.lua:11", "addon/HopHopQuest/QoL/QuickBind.lua:17"], "{found:#?}");
 }
 
 // The client stub fakes the same events as closed (tests/lua/wow_stub.lua), so a test that registers one at run

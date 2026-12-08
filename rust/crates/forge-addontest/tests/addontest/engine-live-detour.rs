@@ -1,4 +1,4 @@
-//! behavior.whileHereAim (addon/Polestar/Core/Engine.lua, Own.hereAutoAim): the arrow leads to a "While you're here"
+//! behavior.whileHereAim (addon/HopHopQuest/Core/Engine.lua, Own.hereAutoAim): the arrow leads to a "While you're here"
 //! objective by itself, as if the player had clicked the line, when the walk is worth it: its quest's XP for each
 //! minute of extra walking off the way the guide leads, through the guide's next stops (Core/StopPlanner.lua scores
 //! the orders of the lines shown). Off by default. The tests walk a simulated player that follows only the arrow, at
@@ -23,7 +23,7 @@ w.onQuest(60, { { text = "Large Candle: 1/3", type = "item", required = 3, fulfi
 // The arrow's stops in order (the quest steps only), the yards walked and the seconds, for a player who only follows
 // the arrow. QUEST (set by the guide) maps a step's "step:goal" to the quest whose work is done there.
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.6) end
 function at(x, y) w.moveTo(1429, x, y); stub.advance(1.2) end
@@ -65,7 +65,7 @@ fn guide_with(pad: usize, wolves_extra: &str, vermin: &str, extra: &str) -> Stri
 	let on = r#"{ title = "Stay", goals = { { t = "goto", map = 1429, x = 47.6, y = 85, r = 10 } } },"#.repeat(pad);
 	format!(
 		r#"
-Polestar.RegisterGuide({{
+HopHopQuest.RegisterGuide({{
 	id = "test/detour", pack = "test", title = "Detour", minLevel = 1, maxLevel = 10,
 	steps = {{
 		{{ title = "Wolves", goals = {{ {{ t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 85{wolves_extra} }} }} }},
@@ -103,18 +103,18 @@ fn run(guide: &str, setup: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/detour" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/detour" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, setup, script].join("\n"),
 		..Default::default()
 	})
 }
 
-const ON: &str = r#"Polestar.Set("behavior.whileHereAim", true); flush()"#;
+const ON: &str = r#"HopHopQuest.Set("behavior.whileHereAim", true); flush()"#;
 
 #[test]
 fn off_by_default_the_arrow_walks_the_guide_and_comes_back_for_the_vermin() {
-	let out = run(&guide("", ON_THE_WAY, ""), "", r#"emit(Polestar.Get("behavior.whileHereAim")); emit(follow(300))"#);
+	let out = run(&guide("", ON_THE_WAY, ""), "", r#"emit(HopHopQuest.Get("behavior.whileHereAim")); emit(follow(300))"#);
 	// 800 yd south to the wolves, then 300 yd back north to the vermin passed on the way (each stop is reached
 	// 5 yd short of its point).
 	assert_eq!(out, vec![json!(false), json!(["1:1 5:1", 1090])]);
@@ -178,12 +178,12 @@ fn the_report_says_the_guide_when_the_arrow_follows_the_guide_while_the_planner_
 		ON,
 		r#"
 		w.moveTo(1429, 47.6, 62); stub.advance(0.6); stub.advance(0.6)
-		local before = Polestar.Engine.RoutingState().arrowFrom
+		local before = HopHopQuest.Engine.RoutingState().arrowFrom
 		w.finish(7)
 		local out = { before }
 		for _, dt in ipairs({ 0.05, 0.1, 0.2, 0.3 }) do
 			stub.advance(dt)
-			out[#out + 1] = Polestar.Engine.RoutingState().arrowFrom .. "@" .. wp()
+			out[#out + 1] = HopHopQuest.Engine.RoutingState().arrowFrom .. "@" .. wp()
 		end
 		emit(out)"#,
 	);
@@ -220,8 +220,8 @@ local function q7(list)
 	return false
 end
 local plain = q7(E.GetWhileHereList())
-Polestar.FastestXP.On = function() return true end
-Polestar.Set("behavior.whileHereAim", true); flush(); flush()
+HopHopQuest.FastestXP.On = function() return true end
+HopHopQuest.Set("behavior.whileHereAim", true); flush(); flush()
 emit({ plain, q7(E.GetWhileHereList()), q7(E.GetWhileHereList(true)) })"#;
 
 #[test]
@@ -239,7 +239,7 @@ fn a_detour_over_the_seconds_limit_stays_with_the_guide_and_a_higher_limit_takes
 	let g = guide("", OFF_THE_WAY, "");
 	let out = run(&g, ON, r#"emit(follow(300))"#);
 	assert_eq!(out[0][0], json!("1:1 5:1"), "15 s is under the detour");
-	let out = run(&g, &format!("{ON}\nPolestar.Set(\"behavior.whileHereAimSeconds\", 60); flush()"), r#"emit(follow(300))"#);
+	let out = run(&g, &format!("{ON}\nHopHopQuest.Set(\"behavior.whileHereAimSeconds\", 60); flush()"), r#"emit(follow(300))"#);
 	assert_eq!(out[0][0], json!("1:1 5:1 1:1"), "60 s covers it");
 }
 
@@ -272,7 +272,7 @@ fn a_line_the_player_clicked_is_not_replaced() {
 		for i, v in ipairs(E.GetWhileHereList()) do if v.step == 6 then E.AimWhileHere(i) end end
 		flush()
 		emit(wp())
-		Polestar.Set("behavior.whileHereAim", true); stub.advance(3)
+		HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(3)
 		emit(wp())"#,
 	);
 	assert_eq!(clicked, vec![json!("6:1"), json!("6:1")]);
@@ -379,7 +379,7 @@ fn a_hand_in_with_several_spawn_spots_is_measured_to_the_spot_the_arrow_leads_to
 // line first shows; the wolves' hunt is 800 yd south. The client's XP for a quest is set with GetQuestLogRewardXP; the
 // level bar is 400 XP, so 4 XP is 1 percent of a level.
 const XP: &str = r#"XP = {}; GetQuestLogRewardXP = function(id) return XP[id] end"#;
-const WIDE: &str = "Polestar.Set(\"behavior.whileHereAimSeconds\", 60); flush()";
+const WIDE: &str = "HopHopQuest.Set(\"behavior.whileHereAimSeconds\", 60); flush()";
 
 fn planner(script: &str) -> Vec<Value> {
 	run(&guide("", ON_THE_WAY, ""), "", script)
@@ -391,7 +391,7 @@ fn the_planner_orders_stops_along_the_way_and_gives_each_first_stop_its_best_pat
 	// first and then the other costs nothing, the farther one first walks back 400 yd.
 	let out = planner(
 		r#"
-		local P = Polestar.StopPlanner
+		local P = HopHopQuest.StopPlanner
 		P.x[1], P.y[1], P.value[1] = 0, 800, 5
 		P.x[2], P.y[2], P.value[2] = 0, 400, 5
 		P.gx[1], P.gy[1], P.gown[1] = 0, 1000, 0
@@ -407,7 +407,7 @@ fn the_planner_weighs_value_against_walking_and_drops_what_passes_the_limit() {
 	// Stop 1 is 14 s out of the way and worth a little, stop 2 is 50 s out and worth a lot. Visiting both is 68 s.
 	let out = planner(
 		r#"
-		local P = Polestar.StopPlanner
+		local P = HopHopQuest.StopPlanner
 		P.x[1], P.y[1], P.value[1] = 200, 500, 0.25
 		P.x[2], P.y[2], P.value[2] = 400, 500, 10
 		P.gx[1], P.gy[1], P.gown[1] = 0, 1000, 0
@@ -426,7 +426,7 @@ fn a_line_that_scores_as_the_first_stop_of_a_path_is_on_the_way_now() {
 	// (58 s) fits: stop 2 scores as its first stop, and the On the way list must not call it off the route.
 	let out = planner(
 		r#"
-		local P = Polestar.StopPlanner
+		local P = HopHopQuest.StopPlanner
 		P.x[1], P.y[1], P.value[1], P.allow[1] = 400, 500, 5, 60
 		P.x[2], P.y[2], P.value[2] = 300, 500, 5
 		P.gx[1], P.gy[1], P.gown[1] = 0, 1000, 0
@@ -442,7 +442,7 @@ fn the_planner_lets_a_stop_with_its_own_seconds_pass_the_limit() {
 	// The stop is 50 s out of the way: over a 20 s limit, unless it allows 60 s of its own (a hand-in's seconds).
 	let out = planner(
 		r#"
-		local P = Polestar.StopPlanner
+		local P = HopHopQuest.StopPlanner
 		P.x[1], P.y[1], P.value[1] = 400, 500, 10
 		P.gx[1], P.gy[1], P.gown[1] = 0, 1000, 0
 		local a = P.Best(1, 1, 0, 0, 1.25 / 7, 10, 20)
@@ -460,7 +460,7 @@ fn the_planner_sees_a_stop_that_costs_less_after_the_guides_next_stop() {
 	// walking; after the first stop it is free.
 	let out = planner(
 		r#"
-		local P = Polestar.StopPlanner
+		local P = HopHopQuest.StopPlanner
 		P.x[1], P.y[1], P.value[1] = 200, 300, 5
 		P.gx[1], P.gy[1], P.gown[1] = 0, 300, 0
 		P.gx[2], P.gy[2], P.gown[2] = 400, 300, 0
@@ -476,7 +476,7 @@ fn the_planner_gives_each_stop_its_cheapest_leg_of_its_own() {
 	// (0, 150) is right on the first leg; stop 3 at (1000, 1000) fits no leg in 60 s.
 	let out = planner(
 		r#"
-		local P = Polestar.StopPlanner
+		local P = HopHopQuest.StopPlanner
 		P.x[1], P.y[1], P.value[1] = 200, 300, 5
 		P.x[2], P.y[2], P.value[2] = 0, 150, 5
 		P.x[3], P.y[3], P.value[3] = 1000, 1000, 5
@@ -494,7 +494,7 @@ fn the_planner_leaves_out_the_guides_stop_that_a_visited_stop_does_the_work_of()
 	// to (0, 800) is shorter than the guide's own way (800 yd, then 500 back): no extra walking.
 	let out = planner(
 		r#"
-		local P = Polestar.StopPlanner
+		local P = HopHopQuest.StopPlanner
 		P.x[1], P.y[1], P.value[1] = 0, 300, 5
 		P.gx[1], P.gy[1], P.gown[1] = 0, 800, 0
 		P.gx[2], P.gy[2], P.gown[2] = 0, 300, 1
@@ -599,7 +599,7 @@ fn lowering_the_seconds_limit_hands_the_line_back() {
 			r#"
 		{ABREAST}
 		emit(wp())
-		Polestar.Set("behavior.whileHereAimSeconds", 20); stub.advance(3)
+		HopHopQuest.Set("behavior.whileHereAimSeconds", 20); stub.advance(3)
 		emit(wp())"#
 		),
 	);
@@ -611,7 +611,7 @@ fn lowering_the_seconds_limit_hands_the_line_back() {
 fn walk_away(fork_claims: &str) -> Vec<Value> {
 	run(
 		&guide("", OFF_THE_WAY, ""),
-		&format!("{ON}\n{WIDE}\nPolestar.Set(\"behavior.whileHereRadius\", 400); Polestar.Set(\"fork.courseClaims\", {fork_claims}); flush()\n{XP}; XP[7] = 400"),
+		&format!("{ON}\n{WIDE}\nHopHopQuest.Set(\"behavior.whileHereRadius\", 400); HopHopQuest.Set(\"fork.courseClaims\", {fork_claims}); flush()\n{XP}; XP[7] = 400"),
 		&format!(
 			r#"
 		{ABREAST}
@@ -643,7 +643,7 @@ fn with_one_planner_holding_the_arrow_off_the_line_rests_for_30_s_only() {
 fn work_the_camp(spots: &str, moves: &str) -> Vec<Value> {
 	run(
 		&guide("", &format!("x = 52.6, y = 70, spots = {{ {spots} }}"), ""),
-		&format!("{ON}\n{WIDE}\nPolestar.Set(\"behavior.whileHereRadius\", 400); Polestar.Set(\"fork.courseClaims\", true); flush()\n{XP}; XP[7] = 400"),
+		&format!("{ON}\n{WIDE}\nHopHopQuest.Set(\"behavior.whileHereRadius\", 400); HopHopQuest.Set(\"fork.courseClaims\", true); flush()\n{XP}; XP[7] = 400"),
 		&format!(
 			r#"
 		{ABREAST}
@@ -681,12 +681,12 @@ fn recalibrate_makes_the_arrow_choose_again_at_once() {
 		{ABREAST}
 		emit(wp())
 		-- The limit drops under the detour: Recalibrate lets the line go in the same call, with no poll between.
-		Polestar.Set("behavior.whileHereAimSeconds", 5)
+		HopHopQuest.Set("behavior.whileHereAimSeconds", 5)
 		local line = E.Recalibrate()
 		emit(wp())
 		emit(type(line))
 		-- It picks again from scratch: with the limit back up, the same call takes the line.
-		Polestar.Set("behavior.whileHereAimSeconds", 60)
+		HopHopQuest.Set("behavior.whileHereAimSeconds", 60)
 		E.Recalibrate()
 		emit(wp())"#
 		),
@@ -719,16 +719,16 @@ fn a_warrior_objective_is_a_detour_for_a_warrior_and_never_for_a_druid() {
 fn fastest_xp_takes_the_stop_in_a_leveling_guide_and_leaves_a_class_guide_as_written() {
 	let g = near("", OFF_THE_WAY, "");
 	let class = g.replacen("pack = \"test\",", "pack = \"test\", category = \"Class\",", 1);
-	let set = format!("{XP}; XP[7] = 1\nPolestar.Set(\"behavior.fastestXp\", true); flush()");
+	let set = format!("{XP}; XP[7] = 1\nHopHopQuest.Set(\"behavior.fastestXp\", true); flush()");
 	let leveling = run(&g, &set, r#"emit(follow(300))"#);
-	let task = run(&class, &set, r#"emit({ follow(300), Polestar.Get("behavior.whileHereAim") })"#);
+	let task = run(&class, &set, r#"emit({ follow(300), HopHopQuest.Get("behavior.whileHereAim") })"#);
 	assert_eq!(leveling[0][0], json!("2:1 1:1"), "the stop the guide comes back for is taken first");
 	assert_eq!(task[0][0][0], json!("1:1 2:1"), "a Class guide is walked as written");
 	assert_eq!(task[0][1], json!(true), "the setting itself is still written");
 }
 
 // The vermin 150 yd east of the way; going south, the detour is about 22 s at y 66, 27 s at y 68 and 41 s at y 72.
-const LIMIT_25: &str = "Polestar.Set(\"behavior.whileHereAimSeconds\", 25); flush()";
+const LIMIT_25: &str = "HopHopQuest.Set(\"behavior.whileHereAimSeconds\", 25); flush()";
 
 #[test]
 fn a_held_line_stays_a_little_past_the_seconds_limit_that_took_it_and_a_new_one_does_not_get_that() {
@@ -752,7 +752,7 @@ fn a_pick_up_on_the_way_to_the_guide_stays_in_the_list_while_the_arrow_holds_a_l
 	let step = format!(r#"{{ title = "Maybell", goals = {{ {{ {take}, npc = 251, npcName = "Maybell Maclure", qlvl = 5, map = 1429, x = 47.6, y = 72 }} }} }}"#);
 	let out = run(
 		&guide("", "x = 47.6, y = 64", &step),
-		&format!("{ON}\n{XP}; XP[7] = 400; XP[106] = 0\nPolestar.Set(\"behavior.whileHereTurninSeconds\", 5); flush()"),
+		&format!("{ON}\n{XP}; XP[7] = 400; XP[106] = 0\nHopHopQuest.Set(\"behavior.whileHereTurninSeconds\", 5); flush()"),
 		r#"
 		local function listed()
 			for _, v in ipairs(E.GetWhileHereList(true)) do if v.quest == 106 then return true end end
@@ -786,19 +786,19 @@ fn the_guides_own_goal_is_not_the_line_the_arrow_took() {
 
 // Autopilot's hands off (Core/Hands.lua, Own.handsRestId): a walk away from the line the arrow took puts off that
 // objective only, until the live step changes, never for the zone. The mode is stood in by its answer alone.
-const HANDS: &str = "Polestar.FastestXP.On = function() return true end; flush()";
+const HANDS: &str = "HopHopQuest.FastestXP.On = function() return true end; flush()";
 // The step's quiet aside line shows with the One On the way list off; with it on, the list's row says the same.
-const LIST_OFF: &str = "Polestar.Set(\"fork.onTheWayList\", false); flush()";
+const LIST_OFF: &str = "HopHopQuest.Set(\"fork.onTheWayList\", false); flush()";
 
 fn rests() -> &'static str {
-	r#"local t = {}; for _, r in ipairs(Polestar.Course.Rests()) do t[#t + 1] = r.id .. "=" .. r.scope end; emit(table.concat(t, " "))"#
+	r#"local t = {}; for _, r in ipairs(HopHopQuest.Course.Rests()) do t[#t + 1] = r.id .. "=" .. r.scope end; emit(table.concat(t, " "))"#
 }
 
 #[test]
 fn with_autopilot_a_walk_away_puts_off_the_objective_only_until_the_step_changes() {
 	let out = run(
 		&guide("", OFF_THE_WAY, ""),
-		&format!("{ON}\n{WIDE}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400\n{HANDS}"),
+		&format!("{ON}\n{WIDE}\nHopHopQuest.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400\n{HANDS}"),
 		&format!(
 			r#"
 		{ABREAST}
@@ -833,7 +833,7 @@ fn with_autopilot_a_second_walk_away_in_the_zone_still_rests_until_the_step_chan
 		{}"#,
 		rests()
 	);
-	let setup = format!("{ON}\n{WIDE}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400");
+	let setup = format!("{ON}\n{WIDE}\nHopHopQuest.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400");
 	let hands = run(&guide("", OFF_THE_WAY, ""), &format!("{setup}\n{HANDS}"), &script);
 	let plain = run(&guide("", OFF_THE_WAY, ""), &setup, &script);
 	assert_eq!(hands[0], json!(V), "taken again on the new leg: {hands:?}");
@@ -852,7 +852,7 @@ fn with_autopilot_three_turned_down_lines_do_not_keep_the_arrow_from_weighing_a_
 	let extra = [low(61, 44), low(62, 45), low(63, 46)].concat();
 	let g = guide("", ON_THE_WAY, &extra);
 	let setup = format!(
-		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400; XP[61] = 1; XP[62] = 1; XP[63] = 1\n\
+		"{ON}\nHopHopQuest.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 400; XP[61] = 1; XP[62] = 1; XP[63] = 1\n\
 		w.onQuest(61, {{ 1 }}, \"Low 61\"); w.onQuest(62, {{ 1 }}, \"Low 62\"); w.onQuest(63, {{ 1 }}, \"Low 63\")\n\
 		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)"
 	);
@@ -870,7 +870,7 @@ const SPREAD: &str = "x = 52.6, y = 70, spread = true, spots = { { x = 52.6, y =
 
 fn aside_run(hands: bool, xp: u32, extra: &str) -> Vec<Value> {
 	let setup = format!(
-		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = {xp}\n\
+		"{ON}\nHopHopQuest.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = {xp}\n\
 		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
 		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{extra}\n{}\n{LIST_OFF}",
 		if hands { HANDS } else { "" }
@@ -895,7 +895,7 @@ fn aside_run(hands: bool, xp: u32, extra: &str) -> Vec<Value> {
 #[test]
 fn with_the_list_on_a_spread_objective_is_a_row_worked_as_you_meet_them_and_no_aside() {
 	let setup = format!(
-		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1\n\
+		"{ON}\nHopHopQuest.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1\n\
 		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
 		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}"
 	);
@@ -943,9 +943,9 @@ fn turning_autopilot_off_with_more_lines_kept_leaves_at_most_three_rows() {
 	let extra = [low(61, 44), low(62, 45), low(63, 46), low(64, 47)].concat();
 	let g = guide("", "x = 50, y = 48", &extra);
 	let setup = format!(
-		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1; XP[61] = 1; XP[62] = 1; XP[63] = 1; XP[64] = 1\n\
+		"{ON}\nHopHopQuest.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1; XP[61] = 1; XP[62] = 1; XP[63] = 1; XP[64] = 1\n\
 		w.onQuest(61, {{ 1 }}, \"Low 61\"); w.onQuest(62, {{ 1 }}, \"Low 62\"); w.onQuest(63, {{ 1 }}, \"Low 63\"); w.onQuest(64, {{ 1 }}, \"Low 64\")\n\
-		local on = true\nPolestar.FastestXP.On = function() return on end\n\
+		local on = true\nHopHopQuest.FastestXP.On = function() return on end\n\
 		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)"
 	);
 	let out = run(
@@ -954,7 +954,7 @@ fn turning_autopilot_off_with_more_lines_kept_leaves_at_most_three_rows() {
 		r#"
 		stub.advance(2)
 		local kept = #E.GetWhileHereList(true)
-		on = false; Polestar.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.2)
+		on = false; HopHopQuest.Fire("SETTING_CHANGED", "behavior.fastestXp"); stub.advance(1.2)
 		emit({ kept = kept, rows = #E.GetWhileHereList() })"#,
 	);
 	assert!(out[0]["kept"].as_i64().unwrap() > 3, "with Autopilot more lines are kept: {out:?}");
@@ -966,7 +966,7 @@ fn turning_autopilot_off_with_more_lines_kept_leaves_at_most_three_rows() {
 #[test]
 fn with_autopilot_a_kill_on_the_way_updates_the_aside_in_the_window() {
 	let setup = format!(
-		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1\n\
+		"{ON}\nHopHopQuest.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1\n\
 		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
 		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}\n{LIST_OFF}"
 	);
@@ -976,7 +976,7 @@ fn with_autopilot_a_kill_on_the_way_updates_the_aside_in_the_window() {
 		r#"
 		at(47.6, 62); at(47.6, 62)
 		local n = 0
-		Polestar.On("STEP_UPDATED", function() n = n + 1 end)
+		HopHopQuest.On("STEP_UPDATED", function() n = n + 1 end)
 		UnitAffectingCombat = function() return true end
 		w.log[7].objectives[1].text = "Kobold Vermin slain: 9/10"; w.progress(7, 1, 9); stub.advance(1.2)
 		emit(n)"#,
@@ -989,7 +989,7 @@ fn with_autopilot_a_kill_on_the_way_updates_the_aside_in_the_window() {
 #[test]
 fn with_autopilot_the_aside_goes_when_the_step_becomes_the_objectives_own() {
 	let setup = format!(
-		"{ON}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1\n\
+		"{ON}\nHopHopQuest.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1\n\
 		w.onQuest(7, {{ {{ text = \"Kobold Vermin slain: 8/10\", required = 10, fulfilled = 8 }} }}, \"Kobold Camp Cleanup\")\n\
 		stub.fire(\"QUEST_LOG_UPDATE\"); stub.advance(1.2)\n{HANDS}\n{LIST_OFF}"
 	);
@@ -1022,7 +1022,7 @@ fn with_autopilot_a_line_ahead_on_the_route_is_weighed_when_nearer_lines_fill_th
 	let mut extra = [low(61, "49.6", 56), low(62, "49.6", 57), low(63, "49.6", 58), low(64, "49.6", 59), low(65, "49.6", 60)].concat();
 	extra.push_str(&low(66, "47.6", 75));
 	let g = guide("", OFF_THE_WAY, &extra);
-	let mut setup = format!("{ON}\n{HANDS}\nPolestar.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1; XP[66] = 400\n");
+	let mut setup = format!("{ON}\n{HANDS}\nHopHopQuest.Set(\"behavior.whileHereRadius\", 400); flush()\n{XP}; XP[7] = 1; XP[66] = 400\n");
 	for q in 61..=66 {
 		if q < 66 {
 			setup.push_str(&format!("XP[{q}] = 1\n"));
@@ -1051,12 +1051,12 @@ fn with_autopilot_a_line_ahead_on_the_route_is_weighed_when_nearer_lines_fill_th
 // vermin 150 yd east of the way to the wolves are off the guide's route, and right on the way to a point east of them.
 #[test]
 fn while_a_point_of_the_players_holds_the_arrow_the_list_measures_the_way_to_that_point() {
-	let script = format!("at(47.6, 68)\nPolestar.Nav.SetTarget(1429, 60, 70, \"East\"); flush()\n{WAY}\nPolestar.Nav.ReleaseTarget(); flush()\n{WAY}");
+	let script = format!("at(47.6, 68)\nHopHopQuest.Nav.SetTarget(1429, 60, 70, \"East\"); flush()\n{WAY}\nHopHopQuest.Nav.ReleaseTarget(); flush()\n{WAY}");
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/detour" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/detour" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, &guide("", OFF_THE_WAY, ""), HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, &script].join("\n"),
 		..Default::default()
 	});
@@ -1067,11 +1067,11 @@ fn while_a_point_of_the_players_holds_the_arrow_the_list_measures_the_way_to_tha
 // The Tauren Hardcore evening of 2026-12-02 (seed 3): Autopilot leaves "Take nearby objectives" as the player has it on a
 // Hardcore character, so the arrow took nothing and the hand-ins of step 39 were left behind after the trip (176 XP a minute
 // against 240). A hand-in or a pick-up has no risk, so the arrow still takes them. A kill near mobs stays the player's own.
-const HARDCORE: &str = "C_GameRules = { IsHardcoreActive = function() return true end }; Polestar.Set(\"behavior.fastestXp\", true); Polestar.Set(\"behavior.stepReorder\", false); flush()";
+const HARDCORE: &str = "C_GameRules = { IsHardcoreActive = function() return true end }; HopHopQuest.Set(\"behavior.fastestXp\", true); HopHopQuest.Set(\"behavior.stepReorder\", false); flush()";
 
 fn hardcore_stop(x: &str, goal: &str, script: &str) -> Vec<Value> {
 	let step = format!(r#"{{ title = "Maybell", goals = {{ {{ {goal}, npc = 251, npcName = "Maybell Maclure", qlvl = 5, map = 1429, x = {x}, y = 70 }} }} }}"#);
-	run(&guide("", "x = 47.6, y = 20", &step), HARDCORE, &format!("emit(Polestar.Get(\"behavior.whileHereAim\"))\n{script}\nat(47.6, 62); at(47.6, 62); stub.advance(2); emit(wp())"))
+	run(&guide("", "x = 47.6, y = 20", &step), HARDCORE, &format!("emit(HopHopQuest.Get(\"behavior.whileHereAim\"))\n{script}\nat(47.6, 62); at(47.6, 62); stub.advance(2); emit(wp())"))
 }
 
 #[test]
@@ -1136,7 +1136,7 @@ for _ = 1, 4 do flush() end
 local n = 0
 for _, v in ipairs(E.GetWhileHereList()) do if v.quest == 7 then n = n + 1 end end
 emit({ n, wp() })"#;
-	let setup = format!("{LIMIT_25}\n{HANDS}\n{XP}; XP[7] = 1\nPolestar.Set(\"behavior.whileHereAim\", true); flush()");
+	let setup = format!("{LIMIT_25}\n{HANDS}\n{XP}; XP[7] = 1\nHopHopQuest.Set(\"behavior.whileHereAim\", true); flush()");
 	let out = run(&g, &setup, &format!("at(47.6, 66)\n{shown}\nat(47.6, 68)\n{shown}\nat(47.6, 66)\n{shown}\nat(47.6, 68)\n{shown}"));
 	let row = json!([1, "1:1"]);
 	assert_eq!(out, vec![row.clone(), row.clone(), row.clone(), row]);
@@ -1175,12 +1175,12 @@ fn the_on_the_way_card_names_the_guides_goal_and_nothing_while_the_arrow_is_else
 		r#"
 		local function to() return E.WayTo() or "none" end
 		local a = to()
-		Polestar.Set("behavior.whileHereAim", true); flush(); at(47.6, 65); at(47.6, 65)
+		HopHopQuest.Set("behavior.whileHereAim", true); flush(); at(47.6, 65); at(47.6, 65)
 		local b = { wp(), to() }
-		Polestar.Set("behavior.whileHereAim", false); flush(); flush()
+		HopHopQuest.Set("behavior.whileHereAim", false); flush(); flush()
 		-- A point set by hand holds the heading (Own.headingHeld reads these two of Nav).
-		Polestar.Nav = Polestar.Nav or {}
-		local N = Polestar.Nav
+		HopHopQuest.Nav = HopHopQuest.Nav or {}
+		local N = HopHopQuest.Nav
 		N.IsOverride, N.GetTargetWorld = function() return true end, N.GetTargetWorld or function() return 0, 0, 0 end
 		emit({ a, b, to() })"#,
 	);
@@ -1192,7 +1192,7 @@ fn the_on_the_way_card_names_the_guides_goal_and_nothing_while_the_arrow_is_else
 // the guide's next steps hand in over the minutes of their walk and work). Here the route hands in two quests at the
 // wolves, and the vermin of quest 7, left behind, are about 520 yd away.
 const HAND_INS: &str = r#"{ title = "Hand in", goals = { { t = "turnin", quest = 33, title = "Q33", npc = 533, map = 1429, x = 47.6, y = 85 }, { t = "turnin", quest = 60, title = "Q60", npc = 560, map = 1429, x = 47.6, y = 85 } } },"#;
-const BEHIND: &str = r#"Polestar.CharState().behind = { ["test/detour"] = { [7] = true } }
+const BEHIND: &str = r#"HopHopQuest.CharState().behind = { ["test/detour"] = { [7] = true } }
 local out = {}
 for _, b in ipairs(E.GetBehind()) do out[#out + 1] = { b.quest, b.worth and math.floor(b.worth * 10 + 0.5) / 10 or false } end
 emit(out)"#;
@@ -1208,7 +1208,7 @@ fn a_still_to_do_row_says_if_the_trip_back_pays_more_than_the_route() {
 	let poor = run(&g, &format!("{xp}; XP[7] = 1"), BEHIND);
 	assert!(poor[0][0][1].as_f64().is_some_and(|r| r < 1.5), "{poor:?}");
 	// With the switch off, the row says only where the quest is.
-	let off = run(&g, &format!("{xp}; XP[7] = 40\nPolestar.Set(\"fork.worthIt\", false)"), BEHIND);
+	let off = run(&g, &format!("{xp}; XP[7] = 40\nHopHopQuest.Set(\"fork.worthIt\", false)"), BEHIND);
 	assert_eq!(off[0], json!([[7, false]]), "{off:?}");
 }
 
@@ -1224,14 +1224,14 @@ fn a_still_to_do_row_gives_no_verdict_while_the_routes_hand_in_xp_is_not_known()
 // (WHILE_HERE_SECS): the row never keeps the number it drew with while the report and the planner say another.
 #[test]
 fn a_row_that_says_seconds_is_drawn_again_when_the_seconds_move() {
-	let setup = format!("{ON}\nPolestar.Set(\"behavior.whileHereAimSeconds\", 90); flush()");
+	let setup = format!("{ON}\nHopHopQuest.Set(\"behavior.whileHereAimSeconds\", 90); flush()");
 	let out = run(
 		&guide("", OFF_THE_WAY, ""),
 		&setup,
 		r#"
 		local n = { changed = 0, secs = 0 }
-		Polestar.On("WHILE_HERE_CHANGED", function() n.changed = n.changed + 1 end)
-		Polestar.On("WHILE_HERE_SECS", function() n.secs = n.secs + 1 end)
+		HopHopQuest.On("WHILE_HERE_CHANGED", function() n.changed = n.changed + 1 end)
+		HopHopQuest.On("WHILE_HERE_SECS", function() n.secs = n.secs + 1 end)
 		local function sub()
 			for _, r in ipairs(E.GetWhileHereList()) do if r.quest == 7 then return (r.waySub or "none") end end
 			return "no row"

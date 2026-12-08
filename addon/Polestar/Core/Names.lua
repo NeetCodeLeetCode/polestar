@@ -1,5 +1,5 @@
--- Polestar.Names: quest, NPC, object and item names in the language
--- Polestar shows (the Language setting, Core/Locale.lua: the client's unless
+-- HopHopQuest.Names: quest, NPC, object and item names in the language
+-- HopHopQuest shows (the Language setting, Core/Locale.lua: the client's unless
 -- the player chose another). Contract: docs/ARCHITECTURE.md, "Names".
 --
 -- The guides and data packs name things in English. In another language
@@ -11,12 +11,12 @@
 --     The client's own name first (a quest's title, C_QuestLog; an item's,
 --     C_Item; an NPC's or object's as the client named it in play, below),
 --     then the names pack of its language, Names.lua in the language folder
---     Polestar_<locale> (built by `forge data names`; our guides' texts and
+--     HopHopQuest_<locale> (built by `forge data names`; our guides' texts and
 --     the interface strings share the folder), already in through
 --     Core/Locale.lua (when that failed, loaded on demand on the first ask),
 --     else nil. Always nil in English (an enUS or enGB client following
 --     the game, or English chosen), which loads nothing. The client's own
---     names count only while Polestar shows the client's language (Native):
+--     names count only while HopHopQuest shows the client's language (Native):
 --     with another language chosen the pack's alone. A quest or item the
 --     client has not cached is asked for,
 --     once a session; when the asked names arrive (QUEST_DATA_LOAD_RESULT,
@@ -36,25 +36,25 @@
 --     server; an item's name from the pack only (Lookup indexes thousands)
 --   Names.Learn(unit) -> name | nil   -- remembers the name the client shows
 --     for an NPC or a quest-giving object (by its GUID's id), per client
---     language, in PolestarDB.names; done on target, mouseover, nameplates
+--     language, in HopHopQuestDB.names; done on target, mouseover, nameplates
 --     and NPC windows, while Native. A learned name comes before the pack's; one equal to
 --     the pack's is not kept; at most 2,000 per language, oldest dropped
 --     first. A change fires NAME_LEARNED(kind, id) and redraws the guide
 --     window when its current or next step names that id.
---   Names.Localised() -> bool   -- Polestar shows a language other than English
---   Names.Native() -> bool      -- Polestar shows the client's language
---   Names.Language() -> locale  -- the language Polestar shows ("deDE"; an
+--   Names.Localised() -> bool   -- HopHopQuest shows a language other than English
+--   Names.Native() -> bool      -- HopHopQuest shows the client's language
+--   Names.Language() -> locale  -- the language HopHopQuest shows ("deDE"; an
 --     English one as "enUS" or "enGB")
 --   Names.ClientLanguage() -> locale   -- the client's, GetLocale()
 --   Names.SetLanguage(locale)   -- Core/Locale.lua, at ADDON_LOADED, when the
 --     Language setting asks for another than the client's: drops the names
 --     the client's folder brought; that language's folder brings its own
 --   Names.Ready() -> bool       -- the pack is in, or will not load this session
---   Names.PackName() -> "Polestar_<locale>" | nil (English)
+--   Names.PackName() -> "HopHopQuest_<locale>" | nil (English)
 --   Names.AddChunk(locale, kind, lo, hi, text)   -- the pack's files: one
 --     LuaChunks chunk (Core/LuaChunks.lua) of "<id>\t<name>" lines of kind
 --     quest npc object item, or another a pack adds; ignored unless locale is
---     the one Polestar shows. A name stays text in its chunk and is cut out when asked.
+--     the one HopHopQuest shows. A name stays text in its chunk and is cut out when asked.
 
 local ADDON, ns = ...
 
@@ -70,11 +70,11 @@ local client = (GetLocale and GetLocale()) or "enUS"
 local shown = client
 local localised = not ENGLISH[shown]
 local native = true
-local PACK = localised and ("Polestar_" .. shown) or nil
+local PACK = localised and ("HopHopQuest_" .. shown) or nil
 
 local LuaChunks = ns.LuaChunks
 local chunks = LuaChunks.New()
--- Names the client showed in play live in PolestarDB.names[<client locale>]
+-- Names the client showed in play live in HopHopQuestDB.names[<client locale>]
 -- ({ npc = { [id] = name }, object = {...}, order = { "n<id>"|"o<id>", ... } },
 -- oldest first), read through ns.DB() each time once saved variables are in
 -- (ADDON_LOADED); at most LEARN_CAP ids, the oldest dropped first.
@@ -283,7 +283,7 @@ function Names.Get(kind, id)
 end
 
 -- A game name in the client's language (Names.Get), else `english` through
--- Polestar's own strings: the names the settings' previews show ("Kobold
+-- HopHopQuest's own strings: the names the settings' previews show ("Kobold
 -- Vermin" read "Kobold Vermin" in every language).
 function Names.Or(kind, id, english)
 	return Names.Get(kind, id) or ns.L[english]
@@ -380,7 +380,7 @@ local function arrived(kind, id, success)
 	scheduleRedraw()
 end
 
--- The events a translated Polestar listens to: from the first files when the
+-- The events a translated HopHopQuest listens to: from the first files when the
 -- client's language is one, else once SetLanguage turns another on.
 local listening = false
 local function listen()
@@ -406,7 +406,7 @@ function Names.SetLanguage(loc)
 	shown = loc
 	localised = not ENGLISH[loc]
 	native = loc == client
-	PACK = localised and ("Polestar_" .. loc) or nil
+	PACK = localised and ("HopHopQuest_" .. loc) or nil
 	chunks = LuaChunks.New()
 	ready = not localised
 	deferred = false

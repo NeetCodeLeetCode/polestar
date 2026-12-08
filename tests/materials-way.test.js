@@ -1,5 +1,5 @@
 'use strict';
-// The way a material takes (addon/Polestar/Core/Materials.lua, Materials.Way): with no pick, a paired guide gathers
+// The way a material takes (addon/HopHopQuest/Core/Materials.lua, Materials.Way): with no pick, a paired guide gathers
 // what its gathering skill gathers whenever the character has that skill, even where a single guide would buy it
 // (past its levels, a long farm) (docs/forge/professions.md, "The Materials way"); the player's own pick still buys
 // it, and a material the guide's gathering skill does not gather (cloth from mobs) takes the automatic way.
@@ -18,7 +18,7 @@ local function guide(id, skillLines)
 end
 local player = { level = 30 }
 stub.world.learnSkill(356, "Fishing", 120, 150)
-local M = Polestar.Materials
+local M = HopHopQuest.Materials
 -- A farm of 90 minutes for anything: past Materials.LONG.
 local long = function() return 90 end
 local function ways(g)
@@ -31,7 +31,7 @@ local single = guide("test/cooking", { 185 })
 `;
 
 function run(script) {
-	return runAddon({ stubs: ['stub_world.lua'], addons: [{ name: 'Polestar', files: ['Core/Core.xml'] }], login: true, script: `${GUIDE}\n${script}` }).emitted;
+	return runAddon({ stubs: ['stub_world.lua'], addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml'] }], login: true, script: `${GUIDE}\n${script}` }).emitted;
 }
 
 test('a paired guide gathers what its gathering skill gathers even on a long farm; a single guide buys it', () => {

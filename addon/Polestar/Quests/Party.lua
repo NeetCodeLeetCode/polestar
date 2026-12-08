@@ -1,12 +1,12 @@
 -- Party sync: your quest progress, shared with the people in your party who
--- run Polestar, and theirs shown under the guide's quest goals ("Ana 5/8").
+-- run HopHopQuest, and theirs shown under the guide's quest goals ("Ana 5/8").
 -- Quest IDs and counts only, never text, so players on other guides, classes
 -- or client languages agree on what they share.
 --
 -- Rules: hidden addon messages to the party only (never chat, never a raid),
--- and only once a member has shown they run Polestar. Joining a party,
+-- and only once a member has shown they run HopHopQuest. Joining a party,
 -- logging in or reloading in one, and someone joining who has not spoken
--- Polestar yet send one hello, "1H|<version>"; a member
+-- HopHopQuest yet send one hello, "1H|<version>"; a member
 -- who answers (their snapshot, a bare "1Y|<version>", or any valid message)
 -- gets the full sync, members who never answer get nothing more, and
 -- everything the guide shows of the party is of members who answered.
@@ -26,11 +26,11 @@
 -- that left the log; "33:" one without objectives. Split by whole quests
 -- under 255 bytes.
 --
--- Where you are: "1P|<live step>|<Polestar version>|<pack id>|<pack
+-- Where you are: "1P|<live step>|<HopHopQuest version>|<pack id>|<pack
 -- version>|<guide id>" (step 0: none), sent with sharing on when the live
 -- step or guide changes (debounced) and with every snapshot. Clients that
 -- predate it drop it as malformed. It gives a once-a-session notice when a
--- member runs another Polestar version or a newer guide pack. Right after it goes
+-- member runs another HopHopQuest version or a newer guide pack. Right after it goes
 -- "2P|<step key>|<guide id>" (Party.StepKey: the step by what it holds, not
 -- its number), which version-1 decoders drop: the "N steps ahead/behind"
 -- line matches the step in your own copy of the guide and counts only the
@@ -45,15 +45,15 @@
 -- (another tab when needed) and skips the steps up to it (Engine.SkipUpTo);
 -- ticks and skips the member had stay. Once per SYNC_GAP seconds each way.
 --
--- Who you are: "2U|<level>|<XP %>|<class id>|<race id>|<Polestar
+-- Who you are: "2U|<level>|<XP %>|<class id>|<race id>|<HopHopQuest
 -- version>", version 2, which every version-1 decoder (Decode, DecodePos)
 -- drops as malformed; sent with every snapshot and when the level or the
 -- whole XP percent changes (debounced). Fields after the race are ignored by
--- 0.3.6 and older (the Polestar version came in 0.3.7), and after the
+-- 0.3.6 and older (the HopHopQuest version came in 0.3.7), and after the
 -- version by this one, so a later version can add more. It gives the party
 -- panel's level and XP, the reason a member cannot take a quest you would
 -- share, and, with the hello's and "1P|"'s version, the once-a-session
--- note that a member on another Polestar version may see other guides.
+-- note that a member on another HopHopQuest version may see other guides.
 --
 -- What you did: "2D|<quest>,<quest>,..." the quests of the steps around
 -- your live step (DONE_BACK before it, DONE_AHEAD after) that you handed
@@ -66,7 +66,7 @@
 -- ended), version 2, which version-1 decoders and 0.3.6's version-2 ones
 -- (DecodeUnit, DecodeAt, DecodeAnswer) drop. A separate message rather
 -- than a field on "2U|", so it adds nothing to clients that ignore it and
--- leaves "2U|"'s later fields to the Polestar version. Sent when Boosted
+-- leaves "2U|"'s later fields to the HopHopQuest version. Sent when Boosted
 -- Rest starts, ends or is renewed (QoL/Rest.lua's QOL_REST_UPDATED,
 -- debounced) and with every snapshot while it is on; never while it was
 -- never on. Fields after the first are ignored. The party panel shows it.
@@ -85,7 +85,7 @@ local concat = table.concat
 local Party = {}
 ns.Party = Party
 
-Party.PREFIX = "Polestar"
+Party.PREFIX = "HopHopQuest"
 Party.MAX_BYTES = 255
 local VERSION = "1"
 -- Forever's log holds 40 quests (QuestLogConstsMainlineCamelot.
@@ -171,7 +171,7 @@ end
 -- The request for the party's snapshots that shares nothing of ours.
 Party.ASK = VERSION .. "Q|"
 
--- The handshake: "1H|<Polestar version>" asks the party who runs Polestar
+-- The handshake: "1H|<HopHopQuest version>" asks the party who runs HopHopQuest
 -- (sent once on joining a party, at login or reload in one, or with the
 -- settings back on); "1Y|<version>" answers it from a player who shares
 -- nothing (a sharer answers with its snapshot). Version-1 decoders before
@@ -219,9 +219,9 @@ function Party.Newer(a, b)
 end
 
 -- u = { level, xp (whole percent), class (class id), race (race id),
--- version (Polestar's) } -> the "2U|" message; nil without a level.
+-- version (HopHopQuest's) } -> the "2U|" message; nil without a level.
 local UNIT_VERSION = "2"
-local VERSION_MAX = 32 -- characters of a Polestar version a message carries
+local VERSION_MAX = 32 -- characters of a HopHopQuest version a message carries
 function Party.EncodeUnit(u)
 	local level = type(u) == "table" and tonumber(u.level)
 	if not level or level < 1 then return nil end
@@ -455,13 +455,13 @@ end
 -- (the once-per-account notice says so); from now on Set stores a `false`,
 -- so turning it off stays off.
 -- panel: the party panel (UI/PartyPanel.lua), which opens by itself once a
--- member's Polestar is heard; false once the player closes it (0.3.3 had it
+-- member's HopHopQuest is heard; false once the player closes it (0.3.3 had it
 -- off by default and stored nothing for an untouched one, so those players
 -- get it too). panelPos: its place once dragged.
 -- chat: party chat lines for finished objectives and ready quests; chatLoot:
 -- for a looted item that starts a quest; chatEcho: your own lines shown to
--- you too; chatHideOthers: other players' Polestar lines hidden;
--- chatOnlyNeeded: nothing said while every member runs Polestar
+-- you too; chatHideOthers: other players' HopHopQuest lines hidden;
+-- chatOnlyNeeded: nothing said while every member runs HopHopQuest
 -- (Quests/PartyChat.lua).
 ns.RegisterDefaults("party", { share = true, show = true, waitForGroup = true, lootNeeds = true, panel = true, panelPos = false, chat = true,
 	chatLoot = true, chatEcho = false, chatHideOthers = false, chatOnlyNeeded = false })
@@ -479,7 +479,7 @@ local owed -- a snapshot the client refused (throttle, instance lockdown): { ask
 local askOwed = false -- a bare request the client refused: asked again when a member's log changes
 local lastSnapshotAt -- GetTime() of our last snapshot
 local roster = {} -- "Name" or "Name-Realm" -> short name: the party but you, online
--- Members who have spoken Polestar (a hello, its answer or any valid
+-- Members who have spoken HopHopQuest (a hello, its answer or any valid
 -- message), by roster key: nothing of ours goes out, and nothing of group
 -- play shows, before one has, and only theirs count.
 local spoken = {}
@@ -497,7 +497,7 @@ local function countsOf(s)
 	return out
 end
 
--- What `/polestar party debug` reports (Party.Debug): the prefix's
+-- What `/hophopquest party debug` reports (Party.Debug): the prefix's
 -- registration, the last send and its result, the messages heard.
 local diag = { sends = 0, heard = 0, matched = 0 }
 
@@ -620,7 +620,7 @@ local function onStep()
 end
 
 -- Who you are (Party.EncodeUnit takes it): level, whole XP percent, class
--- and race ids, and your Polestar version.
+-- and race ids, and your HopHopQuest version.
 function Party.MyUnit()
 	local level = UnitLevel and UnitLevel("player")
 	local xp, top = UnitXP and UnitXP("player"), UnitXPMax and UnitXPMax("player")
@@ -679,7 +679,7 @@ ns.On("QOL_REST_UPDATED", onRest)
 -- for theirs.
 local function snapshot(asks)
 	snapPending, pendingAsks = false, false
-	-- Nobody in the party has spoken Polestar: nothing of ours goes out.
+	-- Nobody in the party has spoken HopHopQuest: nothing of ours goes out.
 	if not grouped() or next(spoken) == nil then return end
 	if not ns.Get("party.share") then
 		-- Showing without sharing: ask for theirs, send nothing of ours.
@@ -708,7 +708,7 @@ local function scheduleSnapshot(asks)
 end
 
 -- The hello: on joining a party, at login or reload in one, and when
--- someone joins who has not spoken Polestar yet, JOIN_MIN-6 s later so the
+-- someone joins who has not spoken HopHopQuest yet, JOIN_MIN-6 s later so the
 -- others' clients listen by then. A refused one is owed: tried again
 -- HELLO_RETRY seconds later (up to HELLO_TRIES times) and when a member's
 -- quest log changes.
@@ -800,7 +800,7 @@ end
 -- for ANSWER_WINDOW seconds), when each member last asked us, and the
 -- request on our prompt ({ key, name, at }).
 local sync = { asked = {}, heardAt = {} }
-local SYNC_POPUP = "POLESTAR_PARTY_SYNC"
+local SYNC_POPUP = "HOPHOPQUEST_PARTY_SYNC"
 
 local function forgetAll()
 	local had = next(members) ~= nil or next(roster) ~= nil or next(gone) ~= nil
@@ -823,7 +823,7 @@ local function memberKey(unit) return ns.Compat.UnitFullName(unit) end
 
 -- Offline members are left out: they drop off the line and count as new
 -- when back (what they sent is kept GONE_GRACE seconds for the group's
--- wait). A roster read that finds someone who has not spoken Polestar yet
+-- wait). A roster read that finds someone who has not spoken HopHopQuest yet
 -- (login, reload, joining, a new member, the settings back on) says hello;
 -- the members who answer are synced, the others get nothing more. Members
 -- who leave are forgotten at once, holds and all.
@@ -885,7 +885,7 @@ local function onConnection(_, unit)
 end
 
 -- A party member's log changed: the "Not on this quest" nudge may be stale
--- (their client tells ours even without Polestar).
+-- (their client tells ours even without HopHopQuest).
 local function onUnitQuestLog(_, unit)
 	if type(unit) == "string" and unit:match("^party%d$") then
 		if askOwed then scheduleSnapshot(true) end
@@ -918,7 +918,7 @@ local function release(v)
 end
 
 -- Once a session per member and version, with showing on: a member on
--- another Polestar release than yours (both known), whose guides can
+-- another HopHopQuest release than yours (both known), whose guides can
 -- differ from yours; theirs newer, also that a newer version is out. From
 -- their hello, "1P|" or "2U|".
 local toldVersion = {} -- roster key -> the version said
@@ -932,9 +932,9 @@ local function noticeVersion(key, name, version)
 	-- when it has shown, or will this session, for that one (Update.Covers).
 	local U = ns.Update
 	if newer and not (U and U.Covers(version)) then
-		ns.Print(L["%s is on Polestar %s: your guides can differ. A newer version is out."]:format(name, version))
+		ns.Print(L["%s is on HopHopQuest %s: your guides can differ. A newer version is out."]:format(name, version))
 	else
-		ns.Print(L["%s is on Polestar %s: your guides can differ."]:format(name, version))
+		ns.Print(L["%s is on HopHopQuest %s: your guides can differ."]:format(name, version))
 	end
 end
 
@@ -973,7 +973,7 @@ local function memberFor(key, short)
 	return m
 end
 
--- A member spoke Polestar (any valid message). One new to us gets our
+-- A member spoke HopHopQuest (any valid message). One new to us gets our
 -- snapshot unless their message already asks for it. True when they are
 -- new.
 local function heard(key, asks)
@@ -1214,16 +1214,16 @@ local function onSyncAnswer(key, name, code)
 	end
 end
 
--- "Sync to my guide" (the party panel's button, /polestar party sync): asks
--- every member who runs Polestar to move to your live step. Once per
+-- "Sync to my guide" (the party panel's button, /hophopquest party sync): asks
+-- every member who runs HopHopQuest to move to your live step. Once per
 -- SYNC_GAP; says in chat what happened. True when it went out. A guide
--- Polestar builds for your character ("lookup/<kind>/<id>": a dungeon's
+-- HopHopQuest builds for your character ("lookup/<kind>/<id>": a dungeon's
 -- pick-up run, a Lookup guide, Free mode) is not asked for: the others'
 -- copies lack it, and theirs would hold other steps (#4787).
 function Party.RequestSync()
 	local L = ns.L
 	if not grouped() or next(spoken) == nil then
-		ns.Print(L["No one else in your party has been heard running Polestar yet."])
+		ns.Print(L["No one else in your party has been heard running HopHopQuest yet."])
 		return false
 	end
 	local pos = Party.MyPos()
@@ -1277,7 +1277,7 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 	end
 	diag.matched = diag.matched + 1
 	local mark, version = Party.DecodeHello(text)
-	-- Every member's Polestar version tells the update notices (Core/Update.lua).
+	-- Every member's HopHopQuest version tells the update notices (Core/Update.lua).
 	if mark and ns.Update then ns.Update.NotePeer(version) end
 	if mark == "H" then
 		-- A hello (they joined, logged in or reloaded): a sharer answers with
@@ -1370,14 +1370,14 @@ local function onAddonMessage(_, prefix, text, channel, sender)
 	progressChanged()
 end
 
--- Whether the member under roster key `key` has spoken Polestar.
+-- Whether the member under roster key `key` has spoken HopHopQuest.
 function Party.Spoke(key) return spoken[key] == true end
 
--- Whether every party member online runs Polestar (each has spoken it):
+-- Whether every party member online runs HopHopQuest (each has spoken it):
 -- Quests/PartyChat.lua stays quiet then with party.chatOnlyNeeded on. False
 -- solo, in a raid, and while a member's name is unknown or secret; with
 -- sharing and showing both off nobody is heard, so false.
-function Party.AllRunPolestar()
+function Party.AllRunHopHopQuest()
 	if not grouped() then return false end
 	local n = GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
 	if n == 0 then return false end
@@ -1687,10 +1687,10 @@ local function whyNot(unit, key, name, q)
 	return nil, false
 end
 
--- Party members (connected) who have spoken Polestar and lack quest `q`:
+-- Party members (connected) who have spoken HopHopQuest and lack quest `q`:
 -- what they sent first, else the client's own party check (which may not
 -- know about members far away); nothing is said of members without
--- Polestar. { { name, unit, key, why (text or nil), blocked, kind (whyNot's)
+-- HopHopQuest. { { name, unit, key, why (text or nil), blocked, kind (whyNot's)
 -- }, ... } by name.
 function Party.Lacking(q)
 	local out = {}
@@ -1700,7 +1700,7 @@ function Party.Lacking(q)
 		local unit = "party" .. i
 		local key, name = memberKey(unit)
 		if key and spoken[key] and not (UnitIsConnected and not UnitIsConnected(unit)) then
-			-- What a member running Polestar sent outranks the client's check,
+			-- What a member running HopHopQuest sent outranks the client's check,
 			-- which may not know about members far away.
 			local m = members[key]
 			local on = (m and m.quests[q] ~= nil) or nil
@@ -1785,7 +1785,7 @@ end
 -- Whether party sync is listening: a party, and sharing or showing on.
 function Party.IsLive() return liveOn end
 
--- `/polestar party debug`: the lines that say whether the party's messages
+-- `/hophopquest party debug`: the lines that say whether the party's messages
 -- go out and come in, for a player to paste into a report: the last
 -- sender's name as it arrived beside each member's as the roster keys it.
 function Party.Debug()
@@ -1802,7 +1802,7 @@ function Party.Debug()
 	local n = GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
 	for i = 1, n do
 		local key = memberKey("party" .. i)
-		add(("party%d %s: in roster %s, spoke Polestar %s"):format(i, key == false and "(secret)" or tostring(key),
+		add(("party%d %s: in roster %s, spoke HopHopQuest %s"):format(i, key == false and "(secret)" or tostring(key),
 			tostring(key and roster[key] ~= nil or false), tostring(key and spoken[key] or false)))
 	end
 	return out
@@ -2071,8 +2071,8 @@ local function stepNeeds(m, view)
 	return out
 end
 
--- One row per party member who has spoken Polestar, in party order: { name,
--- unit, class (file), level, xp (percent), polestar (true), offline, dead,
+-- One row per party member who has spoken HopHopQuest, in party order: { name,
+-- unit, class (file), level, xp (percent), hophopquest (true), offline, dead,
 -- far, step (their step's title on your guide), otherGuide, needs
 -- (stepNeeds of your live step), rest (Boosted Rest: seconds left, true on
 -- without an end, nil off or not sent) }. Empty without one.
@@ -2092,7 +2092,7 @@ function Party.Roster()
 			local m = ns.Get("party.show") and (members[key] or (gone[key] and gone[key].m)) or nil
 			local info = Party.UnitInfo(unit, key)
 			local row = {
-				name = name, unit = unit, class = info.class, level = info.level, xp = info.xp, polestar = true,
+				name = name, unit = unit, class = info.class, level = info.level, xp = info.xp, hophopquest = true,
 				offline = (UnitIsConnected and not UnitIsConnected(unit)) and true or false,
 				dead = (UnitIsDeadOrGhost and UnitIsDeadOrGhost(unit)) and true or false,
 				far = farAway(unit),

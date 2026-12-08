@@ -12,7 +12,7 @@
 --     from: the player's point; last: the quest that was first in the last plan (it keeps its place unless
 --     another saves more than HOLD seconds); handSeconds: the work of a hand-in.
 
-local ns = Polestar
+local ns = HopHopQuest
 
 local Tour = {}
 ns.FreeTour = Tour

@@ -1,6 +1,6 @@
 //! Walking maps for the addon router's tests: hand-made maps written as `forge nav pack` writes a map
 //! (forge-nav's fixture writer, `forge_nav::pack::fixture`), in a temp folder the test loads with
-//! `dofile` before Polestar_Nav's Routing files.
+//! `dofile` before HopHopQuest_Nav's Routing files.
 //!
 //! ```ignore
 //! let cells = [(20 * 128 + 64, FixtureCell { val: 1, cls: 1 })];
@@ -30,7 +30,7 @@ impl MapDir {
 
 /// Writes the fixture map's files into a fresh temp folder.
 pub fn write_map(f: &FixtureMap) -> MapDir {
-	let dir = TempDir::new("polestar-router-");
+	let dir = TempDir::new("hophopquest-router-");
 	let files = map_files(f)
 		.unwrap_or_else(|e| panic!("{e}"))
 		.into_iter()

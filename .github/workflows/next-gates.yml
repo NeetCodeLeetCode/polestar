@@ -29,7 +29,7 @@ jobs:
     runs-on: [self-hosted, polestar-gates]
     timeout-minutes: 180
     env:
-      POLESTAR_TIMING_BUDGETS: warn
+      HOPHOPQUEST_TIMING_BUDGETS: warn
       # One test file at a time, as ci-release-data.yml: the runner's 6 GB.
       CI_TEST_CONCURRENCY: "1"
       GATE_JOBS: "3"
@@ -43,10 +43,10 @@ jobs:
 
       - name: Release data
         run: |
-          test -f "$POLESTAR_DATA/forever/meta.json"
-          rm -rf data/forever && cp -r "$POLESTAR_DATA/forever" data/forever
+          test -f "$HOPHOPQUEST_DATA/forever/meta.json"
+          rm -rf data/forever && cp -r "$HOPHOPQUEST_DATA/forever" data/forever
           mkdir -p data/sources "$RUNNER_TEMP/gates"
-          for s in "$POLESTAR_DATA"/sources/*; do ln -sfn "$s" "data/sources/$(basename "$s")"; done
+          for s in "$HOPHOPQUEST_DATA"/sources/*; do ln -sfn "$s" "data/sources/$(basename "$s")"; done
 
       - name: Forge cache key
         id: forgekey
@@ -80,13 +80,13 @@ jobs:
 
       # perf.test.js with its budgets enforced (docs/CI.md, "Timing budgets"), alone after the suite: in warn mode its
       # step change, guide open and catch-up stood 3x over budget here for two days (#3730, fixed by #4065).
-      # POLESTAR_PERF_WARN names a figure known to be over with its issue open; it only warns until that is fixed.
+      # HOPHOPQUEST_PERF_WARN names a figure known to be over with its issue open; it only warns until that is fixed.
       - name: Perf budgets
         id: perf
         continue-on-error: true
         env:
-          POLESTAR_TIMING_BUDGETS: enforce
-          POLESTAR_PERF_WARN: burst # #4066
+          HOPHOPQUEST_TIMING_BUDGETS: enforce
+          HOPHOPQUEST_PERF_WARN: burst # #4066
         run: node --test --test-timeout=900000 tests/perf.test.js 2>&1 | tee "$RUNNER_TEMP/gates/perf.log"
 
       - name: Guide texts
@@ -140,35 +140,35 @@ jobs:
         continue-on-error: true
         # The experimental pack is played when it has guides (none since Mount Hyjal joined the route in 0.4.3).
         run: |
-          node tools/polestar.js playtest 2>&1 | tee "$RUNNER_TEMP/gates/playtest.log"
+          node tools/hophopquest.js playtest 2>&1 | tee "$RUNNER_TEMP/gates/playtest.log"
           if find experimental -name '*.guide' -print -quit | grep -q .; then
-            node tools/polestar.js playtest experimental 2>&1 | tee -a "$RUNNER_TEMP/gates/playtest.log"
+            node tools/hophopquest.js playtest experimental 2>&1 | tee -a "$RUNNER_TEMP/gates/playtest.log"
           else
             echo "experimental: no guides, nothing to play" | tee -a "$RUNNER_TEMP/gates/playtest.log"
           fi
 
       # The release gates whose harness and baselines are not in the repository, from the runner's gate kit
-      # ($POLESTAR_GATES/run.sh <gate> <tree> <out>: exit 0 = pass, <out>/<gate>.md its table).
+      # ($HOPHOPQUEST_GATES/run.sh <gate> <tree> <out>: exit 0 = pass, <out>/<gate>.md its table).
       - name: Route speed
         id: routespeed
         continue-on-error: true
         run: |
-          test -x "$POLESTAR_GATES/run.sh"
-          "$POLESTAR_GATES/run.sh" routespeed . "$RUNNER_TEMP/gates"
+          test -x "$HOPHOPQUEST_GATES/run.sh"
+          "$HOPHOPQUEST_GATES/run.sh" routespeed . "$RUNNER_TEMP/gates"
 
       - name: Arrow corner cadence
         id: cadence
         continue-on-error: true
         run: |
-          test -x "$POLESTAR_GATES/run.sh"
-          "$POLESTAR_GATES/run.sh" cadence . "$RUNNER_TEMP/gates"
+          test -x "$HOPHOPQUEST_GATES/run.sh"
+          "$HOPHOPQUEST_GATES/run.sh" cadence . "$RUNNER_TEMP/gates"
 
       - name: Arrow stretches
         id: arrow
         continue-on-error: true
         run: |
-          test -x "$POLESTAR_GATES/run.sh"
-          "$POLESTAR_GATES/run.sh" arrow . "$RUNNER_TEMP/gates"
+          test -x "$HOPHOPQUEST_GATES/run.sh"
+          "$HOPHOPQUEST_GATES/run.sh" arrow . "$RUNNER_TEMP/gates"
 
       - name: Summary
         if: always()

@@ -8,7 +8,7 @@
 -- them (UI/GearAdjust.lua). Part of the settings' addon: none of it is in
 -- memory before the settings open.
 
-local ns = Polestar
+local ns = HopHopQuest
 
 local Gear = ns.Gear
 local L = ns.L
@@ -77,7 +77,7 @@ local function register()
 				help = L["With Stat weights on Automatic, gear advice takes Forever Leveling BiS's gains, scores and spec from its version 1.2.9, and its upgrade arrows in your bags from the versions before."] },
 			{ kind = "button", icon = "sliders", button = L["Adjust"], label = L["Adjust weights"], disabled = disabled,
 				search = "stat weights, change weights, tweak, revert, default",
-				help = L["Weigh a stat more or less than Polestar does for your spec. Revert to default puts Polestar's weights back."],
+				help = L["Weigh a stat more or less than HopHopQuest does for your spec. Revert to default puts HopHopQuest's weights back."],
 				onClick = function() if UI() and UI().ShowAdjust then UI().ShowAdjust() end end },
 			{ kind = "button", icon = "bolt", button = L["Manage"], label = L["Manage custom weights"], disabled = disabled,
 				help = L["Import a Pawn scale string, and use, rename, export or delete the scales you have."],
@@ -91,7 +91,7 @@ local function register()
 				help = L["A green arrow on each item in your bags that is an upgrade for your spec, in the game's bags and in Baganator."] },
 			{ kind = "toggle", key = "gear.hideForPawn", label = L["Leave bag arrows to Pawn"], disabled = disabled,
 				needs = function() return ns.Compat.AddOnPresent("Pawn") end,
-				help = L["Pawn is installed and draws its own upgrade arrows in your bags. Turn this on to hide Polestar's, so an item does not carry two."] },
+				help = L["Pawn is installed and draws its own upgrade arrows in your bags. Turn this on to hide HopHopQuest's, so an item does not carry two."] },
 			{ kind = "toggle", key = "gear.useBags", label = L["Pair with bag items"], disabled = disabled,
 				help = L["Against a worn two-hander, weigh a one-hander together with the best off-hand piece in your bags."] },
 			{ kind = "toggle", key = "gear.rewards", label = L["Reward pick in the guide"], disabled = disabled,

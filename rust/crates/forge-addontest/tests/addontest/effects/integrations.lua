@@ -1,8 +1,8 @@
 -- env: eui
--- The Integrations page (Polestar_Options/UI/Options.lua: EllesmereUI, Spoken; Nav/Journey.lua: TomTom;
+-- The Integrations page (HopHopQuest_Options/UI/Options.lua: EllesmereUI, Spoken; Nav/Journey.lua: TomTom;
 -- Nav/Handoff.lua: Shortest Path Forever; UI/QuestieTurnIns.lua: Questie), each with the addon it works with:
--- EllesmereUI installed before Polestar loads (theme.rs), Spoken Quests loaded, TomTom, Shortest Path Forever and
--- Questie's tracker faked from the APIs Polestar calls (nav-journey.rs, nav-handoff.rs, route-plan.rs), and a
+-- EllesmereUI installed before HopHopQuest loads (theme.rs), Spoken Quests loaded, TomTom, Shortest Path Forever and
+-- Questie's tracker faked from the APIs HopHopQuest calls (nav-journey.rs, nav-handoff.rs, route-plan.rs), and a
 -- guide loaded at an accept step with a quest ready to hand in.
 local w, T, N, GF
 local body, row, spf
@@ -41,25 +41,25 @@ local function fakeQuestie()
 	end }
 	QuestieLoader = { ImportModule = function(_, name) if name == "TrackerLinePool" then return pool else return tracker end end }
 	-- It hooks Questie's rows only while on: on for the hook, then back to what it was.
-	local was = Polestar.GetStored("routePlan.questie")
-	Polestar.Set("routePlan.questie", true)
-	assert(Polestar.QuestieTurnIns.Connect())
+	local was = HopHopQuest.GetStored("routePlan.questie")
+	HopHopQuest.Set("routePlan.questie", true)
+	assert(HopHopQuest.QuestieTurnIns.Connect())
 	tracker:Update()
-	Polestar.Set("routePlan.questie", was)
+	HopHopQuest.Set("routePlan.questie", was)
 end
 return {
 	setup = function()
-		w, T, N, GF = stub.world, Polestar.Theme, Polestar.Nav, Polestar.UI.GuideFrame
+		w, T, N, GF = stub.world, HopHopQuest.Theme, HopHopQuest.Nav, HopHopQuest.UI.GuideFrame
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.moveTo(1429, 40, 50)
 		w.onQuest(3, { { required = 1, fulfilled = 1 } })
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/integrations", pack = "test", title = "Integrations", minLevel = 1, maxLevel = 10, steps = {
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/integrations", pack = "test", title = "Integrations", minLevel = 1, maxLevel = 10, steps = {
 			{ goals = { { t = "accept", quest = 783, title = "A Threat Within", npc = 823, npcName = "Deputy Willem", map = 1429, x = 48.2, y = 42.0 } } },
 			{ goals = { { t = "turnin", quest = 3, title = "Quest 3", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 } } },
 		} })
-		Polestar.Engine.SetGuide("test/integrations")
-		body = Polestar.Widgets.Text(UIParent, "body", "text")
+		HopHopQuest.Engine.SetGuide("test/integrations")
+		body = HopHopQuest.Widgets.Text(UIParent, "body", "text")
 		body:SetText("Hello")
 		stub.addonsLoaded.Spoken_Quests = true
 		fakeSpf()
@@ -67,7 +67,7 @@ return {
 	end,
 	settle = 0.3,
 	probes = {
-		-- EllesmereUI's accent (0.05, 0.82, 0.62) on Polestar's accent-coloured elements: the progress line.
+		-- EllesmereUI's accent (0.05, 0.82, 0.62) on HopHopQuest's accent-coloured elements: the progress line.
 		["ui.matchAccent"] = function() return { accent = { T.Accent() }, fill = rgb(GF.parts.line.Fill) } end,
 		["ui.matchFont"] = function() return { body:GetFont() } end,
 		-- A quest window the guide wants: accepted at once, or after Spoken Quests has read it (the accept is
@@ -82,7 +82,7 @@ return {
 			AcceptQuest = accept
 			return { atOnce = atOnce, afterTheWait = n - atOnce }
 		end,
-		-- Another addon sets a waypoint through TomTom's API: Polestar's arrow takes it.
+		-- Another addon sets a waypoint through TomTom's API: HopHopQuest's arrow takes it.
 		["nav.answerTomTom"] = function()
 			local tt = rawget(_G, "TomTom")
 			local uid = type(tt) == "table" and tt:AddWaypoint(1429, 0.3, 0.6, { title = "Another addon's" }) or nil
@@ -91,7 +91,7 @@ return {
 			if uid then tt:RemoveWaypoint(uid) end
 			return out
 		end,
-		-- TomTom installed, its arrow pointed somewhere: Polestar's arrow goes there too.
+		-- TomTom installed, its arrow pointed somewhere: HopHopQuest's arrow goes there too.
 		["nav.followTomTom"] = {
 			prepare = function()
 				TomTom = { SetCrazyArrow = function() end, RemoveWaypoint = function() end, ClearWaypoint = function() end }
@@ -107,7 +107,7 @@ return {
 			end,
 			cleanup = function() TomTom = nil end,
 		},
-		-- The guide's target handed to Shortest Path Forever: Polestar's arrow steps aside. Its API is faked here after
+		-- The guide's target handed to Shortest Path Forever: HopHopQuest's arrow steps aside. Its API is faked here after
 		-- the login (setup), which a reload with the hand-off on cannot have before it (nav-handoff.rs plays the
 		-- reloads with its API there from the start).
 		["nav.spfHandoff"] = { reload = false, probe = function()

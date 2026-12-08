@@ -1,9 +1,9 @@
--- Tetris by beemerwt, a falling-block game in Polestar's Arcade (Polestar_Arcade/games/tetris).
--- GPL-3.0-only, as Polestar: see LICENSE in this folder and in the Polestar folder.
--- The window and its keys; Maps/Arcade.lua opens it (the flight card, /polestar tetris, the guide
+-- Tetris by beemerwt, a falling-block game in HopHopQuest's Arcade (HopHopQuest_Arcade/games/tetris).
+-- GPL-3.0-only, as HopHopQuest: see LICENSE in this folder and in the HopHopQuest folder.
+-- The window and its keys; Maps/Arcade.lua opens it (the flight card, /hophopquest tetris, the guide
 -- menu), puts it away before a landing, and keeps one game open at a time.
-local T = PolestarTetris
-local L = Polestar.L
+local T = HopHopQuestTetris
+local L = HopHopQuest.L
 local tile = 20
 local frame, blocks, ghost, status, score, nextPreview, holdPreview, pauseButton
 local held, repeatAt = {}, {}
@@ -89,7 +89,7 @@ local function action(key)
  elseif key == "Z" or key == "PAD2" then T.Rotate(-1)
  elseif key == "SPACE" or key == "PAD3" or key == "PADDUP" then T.HardDrop()
  elseif key == "C" or key == "LSHIFT" or key == "PAD4" or key == "PADLSHOULDER" then T.Hold()
- elseif key == "ESCAPE" or key == "PADRSHOULDER" then PolestarTetrisAPI.Close(true) end
+ elseif key == "ESCAPE" or key == "PADRSHOULDER" then HopHopQuestTetrisAPI.Close(true) end
  render()
 end
 
@@ -103,7 +103,7 @@ local function makeButton(parent, text, x, y, width, click)
 end
 
 local function make()
- local f = CreateFrame("Frame", "PolestarTetrisFrame", UIParent, "BackdropTemplate")
+ local f = CreateFrame("Frame", "HopHopQuestTetrisFrame", UIParent, "BackdropTemplate")
  frame = f
  f:SetSize(420, 478)
  f:SetPoint("CENTER")
@@ -114,7 +114,7 @@ local function make()
  if f.EnableGamePadButton then f:EnableGamePadButton(true) end
  f:SetBackdrop({bgFile = "Interface/Buttons/WHITE8X8", edgeFile = "Interface/Tooltips/UI-Tooltip-Border", edgeSize = 14})
  f:SetBackdropColor(0.04, 0.05, 0.09, 0.96)
- label(f, L["Polestar Tetris"], 14, -12)
+ label(f, L["HopHopQuest Tetris"], 14, -12)
  score = label(f, "", 222, -45)
  nextPreview = makePreview(f, L["Next"], 222)
  holdPreview = makePreview(f, L["Hold"], 320)
@@ -128,7 +128,7 @@ local function make()
   render()
  end)
  makeButton(f, L["New game"], 220, -388, 185, function() T.New(); render() end)
- makeButton(f, L["Close"], 220, -416, 185, function() PolestarTetrisAPI.Close(true) end)
+ makeButton(f, L["Close"], 220, -416, 185, function() HopHopQuestTetrisAPI.Close(true) end)
  blocks, ghost = {}, {}
  for y = 1, 20 do
   blocks[y], ghost[y] = {}, {}
@@ -167,17 +167,17 @@ local function make()
   if T.Tick(dt) then render() end
  end)
  f:Hide()
- if Polestar.Gamepad and Polestar.Gamepad.Register then
-  Polestar.Gamepad.Register(f, {
+ if HopHopQuest.Gamepad and HopHopQuest.Gamepad.Register then
+  HopHopQuest.Gamepad.Register(f, {
    rows = function() return {} end,
    key = function(key) action(key); return true end,
-   back = function() PolestarTetrisAPI.Close(true) end,
+   back = function() HopHopQuestTetrisAPI.Close(true) end,
   })
  end
  return f
 end
 
-PolestarTetrisAPI = {
+HopHopQuestTetrisAPI = {
  version = 1,
  Open = function()
   if InCombatLockdown and InCombatLockdown() then return false end
@@ -198,10 +198,10 @@ PolestarTetrisAPI = {
 
 -- A fight with the window open (on the ground as on a flight): the run is saved and paused and the
 -- keys are the character's again.
-Polestar.RegisterEvent("PLAYER_REGEN_DISABLED", function()
- if not PolestarTetrisAPI.IsOpen() then return end
- PolestarTetrisAPI.Close(true)
- Polestar.Print(L["Tetris is saved and paused for the fight: type %s to continue."]:format("/polestar tetris"))
+HopHopQuest.RegisterEvent("PLAYER_REGEN_DISABLED", function()
+ if not HopHopQuestTetrisAPI.IsOpen() then return end
+ HopHopQuestTetrisAPI.Close(true)
+ HopHopQuest.Print(L["Tetris is saved and paused for the fight: type %s to continue."]:format("/hophopquest tetris"))
 end)
 
-Polestar.Arcade.Register("tetris", PolestarTetrisAPI)
+HopHopQuest.Arcade.Register("tetris", HopHopQuestTetrisAPI)

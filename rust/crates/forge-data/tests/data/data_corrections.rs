@@ -27,7 +27,7 @@ fn corrections_apply_without_questie() {
 	// The rules, stated directly.
 	assert_eq!(quests.get("15").get("minLevel").num(), 2.0);
 	assert_eq!(quests.get("990001").get("title").as_str(), Some("A Quest Only We Know"));
-	assert!(quests.get("990001").get("source").items().iter().any(|s| s.as_str() == Some("polestar-correction")));
+	assert!(quests.get("990001").get("source").items().iter().any(|s| s.as_str() == Some("hophopquest-correction")));
 	assert!(quests.get("990002").is_undef());
 	assert_eq!(npcs.get("990101").get("name").as_str(), Some("Test Quartermaster"));
 	assert!(npcs.get("990102").is_undef());

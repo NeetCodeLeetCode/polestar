@@ -33,25 +33,25 @@ w.onQuest(45, {}, "Carried On")
 // guide that isn't loaded (`carriedTo`).
 const GUIDES: &str = r#"
 local E1 = 1429
-Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "A", faction = "Alliance", minLevel = 1, maxLevel = 10, next = "test/b", steps = {
+HopHopQuest.RegisterGuide({ id = "test/a", pack = "test", title = "A", faction = "Alliance", minLevel = 1, maxLevel = 10, next = "test/b", steps = {
 	{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = E1, x = 60, y = 60 } } },
 	{ title = "Far", goals = { { t = "goto", map = E1, x = 70, y = 70 } } },
 	{ title = "Later", goals = { { t = "turnin", quest = 41, title = "Handed In Later", npc = 998, npcName = "Someone", map = E1, x = 70, y = 70 },
 		{ t = "kill", target = "Bandit", npc = 116, count = 1, quest = 45, oi = 1, carriedTo = "test/z", map = E1, x = 70, y = 70 } } },
 } })
-Polestar.RegisterGuide({ id = "test/b", pack = "test", title = "B", faction = "Alliance", minLevel = 8, maxLevel = 11, next = "test/c", steps = {
+HopHopQuest.RegisterGuide({ id = "test/b", pack = "test", title = "B", faction = "Alliance", minLevel = 8, maxLevel = 11, next = "test/c", steps = {
 	{ title = "Next", goals = { { t = "turnin", quest = 44, title = "Next Guide's", npc = 997, npcName = "Other", map = E1, x = 80, y = 80 } } },
 } })
-Polestar.RegisterGuide({ id = "test/c", pack = "test", title = "C", faction = "Alliance", minLevel = 11, maxLevel = 15, steps = {
+HopHopQuest.RegisterGuide({ id = "test/c", pack = "test", title = "C", faction = "Alliance", minLevel = 11, maxLevel = 15, steps = {
 	{ title = "Far", goals = { { t = "goto", map = E1, x = 10, y = 10 } } },
 } })
 "#;
 
 const STUBS: &str = r#"
-E, UI, w = Polestar.Engine, Polestar.UI, stub.world
+E, UI, w = HopHopQuest.Engine, HopHopQuest.UI, stub.world
 function flush() stub.advance(0.6) end
 function plain(t) return t and (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) or nil end
-local X = Polestar.Codex
+local X = HopHopQuest.Codex
 X.Load = function() return true end
 X.IsLoaded = function() return true end
 -- AT_DUGHAN (set in `before`): more quests Marshal Dughan takes in.
@@ -67,7 +67,7 @@ X.Npc = function(id)
 	if id == 240 then return { id = 240, name = "Marshal Dughan", faction = "A", roles = {}, spawns = { { map = 1429, x = 42.0, y = 35.1 } } } end
 	return nil
 end
-Polestar.Lookup.QuestEnd = function(ends)
+HopHopQuest.Lookup.QuestEnd = function(ends)
 	if ends and ends.npc and ends.npc[1] == 240 then return { npc = 240, name = "Marshal Dughan", spawn = { map = 1429, x = 42.0, y = 35.1 } } end
 	-- Her spawn nearest the player.
 	if ends and ends.npc and ends.npc[1] == 241 then return { npc = 241, name = "Nikova", spawn = WALK[1] } end
@@ -87,14 +87,14 @@ fn run_before(before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: before.into(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			GUIDES,
 			STUBS,
 			"stub.login()",
-			r#"Polestar.Set("behavior.autoAccept", false); Polestar.Set("behavior.whileHereTurnins", true); Polestar.Set("ui.shown", true)"#,
+			r#"HopHopQuest.Set("behavior.autoAccept", false); HopHopQuest.Set("behavior.whileHereTurnins", true); HopHopQuest.Set("ui.shown", true)"#,
 			r#"stub.fire("QUEST_LOG_UPDATE"); flush()"#,
 			r#"E.SetGuide("test/a"); flush(); flush()"#,
 			script,
@@ -110,22 +110,22 @@ fn the_finished_list_can_include_every_ready_quest_without_a_selected_route() {
 	let out = run(r#"
 		local function quests(all)
 			local out = {}
-			for _, c in ipairs(Polestar.RoutePlan.Carried(all) or {}) do out[#out + 1] = c.quest end
+			for _, c in ipairs(HopHopQuest.RoutePlan.Carried(all) or {}) do out[#out + 1] = c.quest end
 			return out
 		end
 		local advisory, all = quests(false), quests(true)
 		local changes = 0
-		Polestar.On("CARRIED_CHANGED", function() changes = changes + 1 end)
-		Polestar.RoutePlan.CheckCarried()
+		HopHopQuest.On("CARRIED_CHANGED", function() changes = changes + 1 end)
+		HopHopQuest.RoutePlan.CheckCarried()
 		local stable = changes
 		-- A live-log change before the row redraws: reading the all-ready list
 		-- must neither overwrite nor acknowledge the off-route row's answer.
 		local held = w.log[40]
 		w.log[40] = nil
-		quests(true); Polestar.RoutePlan.CheckCarried()
+		quests(true); HopHopQuest.RoutePlan.CheckCarried()
 		local removed = changes
 		w.log[40] = held
-		quests(true); Polestar.RoutePlan.CheckCarried()
+		quests(true); HopHopQuest.RoutePlan.CheckCarried()
 		local restored = changes
 		while #E.GetTabs() > 0 do E.CloseTab(1) end
 		emit({ advisory = advisory, all = all, withoutGuide = quests(true), changes = { stable, removed, restored } })
@@ -142,13 +142,13 @@ fn a_finished_quest_no_route_hands_in_is_listed_with_its_ender_and_handed_in_whi
 		local r = {}
 		-- RoutePlan.Carried: only 40 (41 and 44 are handed in ahead, 45 by a later guide, 42 is not finished).
 		r.carried = {}
-		for _, c in ipairs(Polestar.RoutePlan.Carried()) do r.carried[#r.carried + 1] = { c.quest, c.status, c.grey, c.xp } end
+		for _, c in ipairs(HopHopQuest.RoutePlan.Carried()) do r.carried[#r.carried + 1] = { c.quest, c.status, c.grey, c.xp } end
 		-- While-here: the hand-in at Marshal Dughan, 25 yd off.
 		r.here = {}
 		for _, v in ipairs(E.GetWhileHereList()) do r.here[#r.here + 1] = { v.step, v.index, v.hereText, v.hereSub or false } end
 		-- Make room's switch to the carried list.
 		UI.ShowQuestRoom()
-		local F = PolestarQuestRoom
+		local F = HopHopQuestQuestRoom
 		r.switch = { F.Switch:IsShown(), plain(F.Switch.Label:GetText()) }
 		F.Switch:Click()
 		r.room = { plain(F.Title:GetText()), plain(F.rows[1].Title:GetText()), plain(F.rows[1].Why:GetText()), F.rows[1].Abandon:IsShown(), F.GuideMe:IsShown(),
@@ -189,10 +189,10 @@ fn a_stranded_hand_in_to_an_npc_who_walks_about_circles_her_walk_and_says_so_301
 		local d = E.AlongGoal(-2, 40)
 		r.dughan = { d.x, d.y, d.spots == nil }
 		-- The maps' circle: one area at her walk's middle, in the While-here layer, then in the arrow's once it leads there.
-		local _, cx, cy = Polestar.Compat.MapToWorld(1429, 44.8, 39.2)
+		local _, cx, cy = HopHopQuest.Compat.MapToWorld(1429, 44.8, 39.2)
 		local function circles(layer)
 			local out = {}
-			for _, p in ipairs(Polestar.Pins.GetLayer(layer) or {}) do
+			for _, p in ipairs(HopHopQuest.Pins.GetLayer(layer) or {}) do
 				if p.areaOnly then out[#out + 1] = { math.floor(p.wx - cx + 0.5), math.floor(p.wy - cy + 0.5) } end
 			end
 			return out
@@ -248,7 +248,7 @@ fn auto_turn_in_leaves_a_finished_quest_no_open_guide_hands_in_and_still_hands_i
 	let out = run_before(
 		&format!("{WORLD}w.onQuest(46, {{}}, \"Other Tab's\")\n"),
 		r#"
-		Polestar.RegisterGuide({ id = "test/d", pack = "test", title = "D", faction = "Alliance", minLevel = 1, maxLevel = 15, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/d", pack = "test", title = "D", faction = "Alliance", minLevel = 1, maxLevel = 15, steps = {
 			{ title = "Far", goals = { { t = "goto", map = 1429, x = 10, y = 10 } } },
 			{ title = "Dughan", goals = { { t = "turnin", quest = 46, title = "Other Tab's", npc = 240, npcName = "Marshal Dughan", map = 1429, x = 42.0, y = 35.1 } } },
 		} })
@@ -271,8 +271,8 @@ fn auto_turn_in_leaves_a_finished_quest_no_open_guide_hands_in_and_still_hands_i
 fn outlevelled_the_engine_suggests_the_next_guide_while_the_guides_between_hand_in_finished_quests() {
 	let out = run(r#"
 		local r, fired = {}, {}
-		Polestar.On("GUIDE_OUTLEVELED", function(id, s) fired[#fired + 1] = id .. ">" .. tostring(s) end)
-		local P = Polestar.RoutePlan
+		HopHopQuest.On("GUIDE_OUTLEVELED", function(id, s) fired[#fired + 1] = id .. ">" .. tostring(s) end)
+		local P = HopHopQuest.RoutePlan
 		local c = P.LeftBehind("test/c")
 		r.leftC, r.leftB = {}, P.LeftBehind("test/b").n
 		for i, q in ipairs(c.quests) do r.leftC[i] = q.quest end
@@ -295,7 +295,7 @@ fn outlevelled_the_engine_suggests_the_next_guide_while_the_guides_between_hand_
 #[test]
 fn the_guide_menu_s_load_over_a_leveling_guide_asks_once_while_the_route_still_hands_in_finished_quests_before_it() {
 	let out = run(r#"
-		local Pk = Polestar.UI.Picker
+		local Pk = HopHopQuest.UI.Picker
 		Pk.Load("test/c"); flush()
 		local asked = stub.popups[#stub.popups]
 		local r = { which = asked and asked.which or false, text = asked and asked.args[1] or false, stayed = E.GetGuide().id }
@@ -303,7 +303,7 @@ fn the_guide_menu_s_load_over_a_leveling_guide_asks_once_while_the_route_still_h
 		r.loaded = E.GetGuide().id
 		emit(r)
 	"#);
-	assert_eq!(out["which"], "POLESTAR_LEAVE_HANDINS", "{out}");
+	assert_eq!(out["which"], "HOPHOPQUEST_LEAVE_HANDINS", "{out}");
 	assert!(is_match(text(&out["text"]), r"^2 finished quests in your log are handed in on the route before C \(\d{1,3}(,\d{3})* XP\)\. Load it anyway\?"), "{out}");
 	assert_eq!(out["stayed"], "test/a", "{out}");
 	assert_eq!(out["loaded"], "test/c", "{out}");
@@ -317,8 +317,8 @@ fn with_the_gamepad_interface_the_guide_menu_s_load_says_in_chat_what_it_leaves_
 		&[WORLD, GAMEPAD].concat(),
 		r#"
 		local before = #stub.popups
-		Polestar.UI.Picker.Load("test/c"); flush()
-		emit({ gamepad = Polestar.GamepadUI(), popups = #stub.popups - before, loaded = E.GetGuide().id,
+		HopHopQuest.UI.Picker.Load("test/c"); flush()
+		emit({ gamepad = HopHopQuest.GamepadUI(), popups = #stub.popups - before, loaded = E.GetGuide().id,
 			chat = plain(stub.messages[#stub.messages]) or false })
 	"#,
 	);
@@ -336,7 +336,7 @@ fn with_the_gamepad_interface_the_guide_menu_s_load_says_in_chat_what_it_leaves_
 #[test]
 fn the_guide_window_lists_the_finished_quests_no_route_hands_in_in_one_row_that_opens_the_carried_list() {
 	let out = run(r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		GF.Render(); flush()
 		local r, row = { rows = {} }, nil
 		for _, x in ipairs(GF.alongRows) do
@@ -344,7 +344,7 @@ fn the_guide_window_lists_the_finished_quests_no_route_hands_in_in_one_row_that_
 		end
 		r.header = plain(GF.parts.along.Label:GetText())
 		row:GetScript("OnClick")(row, "LeftButton"); flush()
-		local F = PolestarQuestRoom
+		local F = HopHopQuestQuestRoom
 		r.room = { F:IsShown(), plain(F.Title:GetText()), plain(F.rows[1].Title:GetText()) }
 		local function shownQuests()
 			local out = {}
@@ -378,7 +378,7 @@ fn the_guide_window_lists_the_finished_quests_no_route_hands_in_in_one_row_that_
 #[test]
 fn the_still_to_do_rows_turn_off_with_their_switch_and_come_back_on() {
 	let out = run(r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		E.GetBehind = function() return { { quest = 33, title = "Wolves Across the Border", zone = "Elwynn Forest", yards = 240 } } end
 		local function card()
 			GF.Render(); flush()
@@ -388,11 +388,11 @@ fn the_still_to_do_rows_turn_off_with_their_switch_and_come_back_on() {
 			end
 			return { rows = rows, n = #rows, shown = GF.parts.along:IsShown(), header = plain(GF.parts.along.Label:GetText()) }
 		end
-		local r = { default = Polestar.Get("guideWindow.stillToDo"), on = card() }
-		Polestar.Set("guideWindow.stillToDo", false)
+		local r = { default = HopHopQuest.Get("guideWindow.stillToDo"), on = card() }
+		HopHopQuest.Set("guideWindow.stillToDo", false)
 		r.off = card()
-		r.carried = #Polestar.RoutePlan.Carried()
-		Polestar.Set("guideWindow.stillToDo", true)
+		r.carried = #HopHopQuest.RoutePlan.Carried()
+		HopHopQuest.Set("guideWindow.stillToDo", true)
 		r.back = card()
 		emit(r)
 	"#);
@@ -421,7 +421,7 @@ fn the_quest_log_notices_switch_hides_the_cleanup_line_and_the_finished_quests_r
 	let out = run_before(
 		&[WORLD, "w.onQuest(50, { 1 }, \"Stray Errand\")\n"].concat(),
 		r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		E.GetBehind = function() return { { quest = 33, step = 1, goal = 1, title = "Wolves Across the Border", zone = "Elwynn Forest" } } end
 		GF.Render(); flush()
 		local function shown()
@@ -438,23 +438,23 @@ fn the_quest_log_notices_switch_hides_the_cleanup_line_and_the_finished_quests_r
 		local function menu()
 			GF.menuButton:Click()
 			local out = {}
-			for _, m in ipairs(PolestarMenu.rows) do
+			for _, m in ipairs(HopHopQuestMenu.rows) do
 				if m:IsShown() and m.psItem and not m.psItem.disabled then out[#out + 1] = plain(m.Text:GetText()) end
 			end
 			GF.menuButton:Click()
 			return out
 		end
-		Polestar.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps Clean up quest log under a header
-		local r = { default = Polestar.Get("guideWindow.questLogNotices"), on = shown(), menuOn = menu() }
-		Polestar.Set("guideWindow.questLogNotices", false); flush()
+		HopHopQuest.Set("fork.menuGroups", false) -- the flat list: the folded menu keeps Clean up quest log under a header
+		local r = { default = HopHopQuest.Get("guideWindow.questLogNotices"), on = shown(), menuOn = menu() }
+		HopHopQuest.Set("guideWindow.questLogNotices", false); flush()
 		r.off = shown()
 		r.menuOff = menu()
-		Polestar.Set("guideWindow.questLogNotices", true); flush()
+		HopHopQuest.Set("guideWindow.questLogNotices", true); flush()
 		r.back = shown()
-		Polestar.Set("guideWindow.questLogNotices", false); flush()
+		HopHopQuest.Set("guideWindow.questLogNotices", false); flush()
 		w.onQuest(51, { 1 }, "Second Stray")
 		stub.fire("QUEST_LOG_UPDATE"); flush()
-		Polestar.Set("guideWindow.questLogNotices", true); flush()
+		HopHopQuest.Set("guideWindow.questLogNotices", true); flush()
 		r.taken = shown()
 		emit(r)
 	"#,
@@ -478,7 +478,7 @@ fn the_quest_log_notices_switch_hides_the_cleanup_line_and_the_finished_quests_r
 #[test]
 fn the_carried_row_follows_a_quest_handed_in_off_the_step_and_agrees_with_its_list_3568() {
 	let out = run(r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		GF.Render(); flush()
 		local function row()
 			for _, x in ipairs(GF.alongRows) do
@@ -488,7 +488,7 @@ fn the_carried_row_follows_a_quest_handed_in_off_the_step_and_agrees_with_its_li
 		end
 		local r = { before = row() }
 		w.turnIn(40); stub.fire("QUEST_LOG_UPDATE"); flush(); stub.advance(1.2)
-		r.after, r.list = row(), #Polestar.RoutePlan.Carried()
+		r.after, r.list = row(), #HopHopQuest.RoutePlan.Carried()
 		emit(r)
 	"#);
 	assert_eq!(out, json!({ "before": "1 finished quest to hand in elsewhere (800 XP)", "after": false, "list": 0 }));
@@ -501,7 +501,7 @@ fn the_carried_row_follows_a_quest_handed_in_off_the_step_and_agrees_with_its_li
 #[test]
 fn a_kill_burst_repaints_the_carried_row_without_rebuilding_the_route_plan() {
 	let out = run(r#"
-		local GF, G = Polestar.UI.GuideFrame, Polestar.Guides
+		local GF, G = HopHopQuest.UI.GuideFrame, HopHopQuest.Guides
 		GF.Render(); flush()
 		local count = { plan = 0, STEP_UPDATED = 0, STEP_CHANGED = 0, TABS_CHANGED = 0 }
 		local list = G.List
@@ -510,7 +510,7 @@ fn a_kill_burst_repaints_the_carried_row_without_rebuilding_the_route_plan() {
 			return list(...)
 		end
 		for _, msg in ipairs({ "STEP_UPDATED", "STEP_CHANGED", "TABS_CHANGED" }) do
-			Polestar.On(msg, function() count[msg] = count[msg] + 1 end)
+			HopHopQuest.On(msg, function() count[msg] = count[msg] + 1 end)
 		end
 		local function kill(finish)
 			stub.fire("PLAYER_REGEN_DISABLED")
@@ -542,7 +542,7 @@ fn a_kill_burst_repaints_the_carried_row_without_rebuilding_the_route_plan() {
 		end
 		count.plan = 0
 		E.OpenTab("test/c", false); flush()
-		local carried = #Polestar.RoutePlan.Carried()
+		local carried = #HopHopQuest.RoutePlan.Carried()
 		r.tab = { E.GetGuide().id, E.TabIds()["test/c"] == true, count.plan > 0, carried }
 		G.List = list
 		emit(r)
@@ -561,7 +561,7 @@ fn a_kill_burst_repaints_the_carried_row_without_rebuilding_the_route_plan() {
 #[test]
 fn outlevelled_the_banner_says_the_finished_quests_left_here_and_its_jump_asks_once() {
 	let out = run(r#"
-		local GF = Polestar.UI.GuideFrame
+		local GF = HopHopQuest.UI.GuideFrame
 		w.setLevel(13); flush(); flush()
 		GF.Render(); flush()
 		local B = GF.parts.banner
@@ -604,7 +604,7 @@ fn a_held_quest_the_route_does_not_work_shows_its_work_while_here_from_the_quest
 			return out
 		end
 		r.unloaded = rows()
-		local QDB = Polestar.QuestDB
+		local QDB = HopHopQuest.QuestDB
 		QDB.IsLoaded = function() return true end
 		QDB.GetQuest = function(q) if q == 42 then return { title = "Not Done Yet", objectives = { { kind = "kill", id = 300 } } } end end
 		QDB.GetNpc = function(id)
@@ -637,7 +637,7 @@ fn a_held_quest_s_kill_done_with_an_item_reads_as_its_use_while_here_4408() {
 			end
 			return out
 		end
-		local QDB = Polestar.QuestDB
+		local QDB = HopHopQuest.QuestDB
 		QDB.IsLoaded = function() return true end
 		QDB.GetQuest = function(q) if q == 42 then return { title = "Not Done Yet", objectives = { { kind = "kill", id = 300 } } } end end
 		QDB.GetNpc = function(id)
@@ -649,7 +649,7 @@ fn a_held_quest_s_kill_done_with_an_item_reads_as_its_use_while_here_4408() {
 			if id == 42 then rec.objectives = { { type = "kill", id = 300, count = 1, text = "Legacki", useItem = 12928 } } end
 			return rec
 		end
-		Polestar.Names.Item = function(id) if id == 12928 then return "Umi's Mechanical Yeti" end end
+		HopHopQuest.Names.Item = function(id) if id == 12928 then return "Umi's Mechanical Yeti" end end
 		stub.fire("QUEST_LOG_UPDATE"); flush(); flush()
 		r.use = rows()
 		emit(r)

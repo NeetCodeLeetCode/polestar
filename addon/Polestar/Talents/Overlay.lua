@@ -104,7 +104,7 @@ function O.Draw()
 	end
 	pending = false
 	local c = T.Current()
-	-- Nothing while Polestar is hidden (POLESTAR_HIDDEN draws again).
+	-- Nothing while HopHopQuest is hidden (HOPHOPQUEST_HIDDEN draws again).
 	if ns.Hidden() or not (c and c.staged and T.Get("overlay") and f:IsShown() and ownActive(f, c)) then return hideAll() end
 	if not f.EnumerateAllTalentButtons then return hideAll() end
 	local seen = {}
@@ -154,10 +154,10 @@ function O.TooltipLine(liveID)
 	local id, pick, off, isNext = planFor(c, liveID)
 	if not id then return nil end
 	local spec = c.build.specName
-	if off then return format(L["Polestar: not in your %s plan"], spec), "danger" end
-	if not pick then return format(L["Polestar: done for your %s plan"], spec), "textMuted" end
+	if off then return format(L["HopHopQuest: not in your %s plan"], spec), "danger" end
+	if not pick then return format(L["HopHopQuest: done for your %s plan"], spec), "textMuted" end
 	local n = c.data.nodes[id]
-	local text = format(L["Polestar: pick #%d, rank %d/%d (%s plan)"], pick.order, pick.rank, n.max, spec)
+	local text = format(L["HopHopQuest: pick #%d, rank %d/%d (%s plan)"], pick.order, pick.rank, n.max, spec)
 	if isNext then return text .. "  " .. L["next"], "accent" end
 	return text, "text"
 end
@@ -190,7 +190,7 @@ function O.Attach()
 end
 
 ns.On("TALENTS_UPDATED", function() if attached then O.Queue() end end)
-ns.On("POLESTAR_HIDDEN", function() if attached then O.Queue() end end)
+ns.On("HOPHOPQUEST_HIDDEN", function() if attached then O.Queue() end end)
 ns.RegisterEvent("PLAYER_REGEN_ENABLED", function() if pending then O.Queue() end end)
 ns.RegisterEvent("ADDON_LOADED", function(_, name) if name == "Blizzard_PlayerSpells" then O.Attach() end end)
 ns.OnLogin(O.Attach)

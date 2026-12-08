@@ -34,9 +34,9 @@ const enemy = (name, faction) => {
 test("the addon's rule is the one these cases check: each side's enemy city dungeons by instance map", () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
-		script: `local E, out = Polestar.Engine, {}
+		script: `local E, out = HopHopQuest.Engine, {}
 for _, map in ipairs({ ${CITY.map((c) => c.map).join(', ')}, 36, 43 }) do
 	out[tostring(map)] = { A = E.EnemyCityDungeon(map, "A") and true or false, H = E.EnemyCityDungeon(map, "H") and true or false }
 end

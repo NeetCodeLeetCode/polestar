@@ -1,6 +1,6 @@
-//! Scenarios of Free mode (addon/Polestar_FreeMode; forge_addontest::scenario): the character's own quest log as a
+//! Scenarios of Free mode (addon/HopHopQuest_FreeMode; forge_addontest::scenario): the character's own quest log as a
 //! guide, in the nearest, the most XP a minute or the balanced order (Free.SetPick; the balanced order is not in the
-//! settings list, /polestar free balanced sets it). A simulated player does the work of the quest the arrow names
+//! settings list, /hophopquest free balanced sets it). A simulated player does the work of the quest the arrow names
 //! and turns it in, while the player pins a quest, leaves one out, takes another or walks off, and the rules of
 //! tests/lua/scenario_rules.lua check every frame.
 
@@ -9,10 +9,10 @@ use serde_json::json;
 
 // The simulated player stays on one map, and with a far quest left Free mode's zone hint (free.hints) leads to another
 // zone: the tests that count every hand-in switch the hint off. The random evenings leave it on.
-const ONE_MAP: &str = r#"Polestar.Set("free.hints", false)"#;
+const ONE_MAP: &str = r#"HopHopQuest.Set("free.hints", false)"#;
 
 fn setup(pick: &str, quests: &str, extra: &str) -> String {
-	format!("Polestar.Set(\"free.pick\", \"{pick}\")\ntake({quests})\nassert(F.Start())\nstub.advance(1)\n{extra}")
+	format!("HopHopQuest.Set(\"free.pick\", \"{pick}\")\ntake({quests})\nassert(F.Start())\nstub.advance(1)\n{extra}")
 }
 
 #[test]
@@ -60,7 +60,7 @@ fn a_pin_on_a_quest_at_the_same_place_moves_the_arrows_quest_and_the_arrow_log()
 		{ at = 2, kind = "call", name = "take 7007", acts = true, fn = function() take(7007) end },
 		{ at = 4, kind = "call", name = "pin 7007", acts = true, fn = function() F.Pin(7007, true) end },
 		{ at = 12, kind = "call", name = "look at the log", fn = function()
-			local wp, entries = E.GetWaypoint(), Polestar.Nav.ArrowLog.Entries()
+			local wp, entries = E.GetWaypoint(), HopHopQuest.Nav.ArrowLog.Entries()
 			assert(wp.quest == 7007, "the arrow names quest " .. tostring(wp.quest))
 			assert(entries[#entries].quest == 7007, "the arrow log names quest " .. tostring(entries[#entries].quest))
 		end },

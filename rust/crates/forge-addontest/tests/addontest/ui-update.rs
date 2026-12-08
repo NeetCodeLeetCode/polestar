@@ -1,4 +1,4 @@
-//! The update notices (addon/Polestar/Core/Update.lua, UI/UpdateCard.lua) against the real Core + Theme + UI
+//! The update notices (addon/HopHopQuest/Core/Update.lua, UI/UpdateCard.lua) against the real Core + Theme + UI
 //! manifests and the fake Engine of tests/lua/stub_ui.lua: the card on the guide window at every login while a
 //! newer release is known (from Polestar Client's ClientInfo.lua or another player), "Got it" for a day, the
 //! stronger words and no way out two or more releases behind, never in combat, in an instance or the first two
@@ -16,8 +16,8 @@ const DAY: i64 = 86_400;
 // The class quest heads-up stays out of these (its own tests cover it). This build is 0.3.6, from its TOC
 // (`before`), so the version first seen at load is 0.3.6 too.
 const HEAD: &str = r#"uistub.install()
-Polestar.UI.ClassToast.Check = function() return false end
-local U, UC, CT, GF = Polestar.Update, Polestar.UI.UpdateCard, Polestar.UI.ClassToast, Polestar.UI.GuideFrame
+HopHopQuest.UI.ClassToast.Check = function() return false end
+local U, UC, CT, GF = HopHopQuest.Update, HopHopQuest.UI.UpdateCard, HopHopQuest.UI.ClassToast, HopHopQuest.UI.GuideFrame
 local function card()
 	local f = CT.frame
 	if not (f and f:IsShown() and CT.current and CT.current.update) then return false end
@@ -31,12 +31,12 @@ local function banner()
 end
 -- What Polestar Client wrote (ClientInfo.lua), checked `ago` seconds before now.
 local function client(latest, releases, ago)
-	PolestarClientInfo = { latest = latest, released = time() - 3 * 86400, checked = time() - (ago or 0), releases = releases }
+	HopHopQuestClientInfo = { latest = latest, released = time() - 3 * 86400, checked = time() - (ago or 0), releases = releases }
 end"#;
 
-/// An account from before (no fresh install), with `settings` and `extra` fields in PolestarDB.
+/// An account from before (no fresh install), with `settings` and `extra` fields in HopHopQuestDB.
 fn account(settings: &str, extra: &str) -> Option<String> {
-	Some(format!("PolestarDB = {{ schema = 1, settings = {{ {settings} }}, welcomeSeen = 1, {extra} }}"))
+	Some(format!("HopHopQuestDB = {{ schema = 1, settings = {{ {settings} }}, welcomeSeen = 1, {extra} }}"))
 }
 
 fn run(script: &str, saved: Option<String>) -> Vec<Value> {
@@ -44,8 +44,8 @@ fn run(script: &str, saved: Option<String>) -> Vec<Value> {
 		stubs: vec!["stub_ui.lua"],
 		// Every folder of ours says 0.3.6, so the install check finds no mixed versions.
 		before: r#"setmetatable(stub.addonMeta, { __index = function() return { Version = "0.3.6" } end })"#.into(),
-		addons: vec![Addon::files("Polestar", &FILES)],
-		saved: saved.map(|s| ("Polestar".to_string(), s)).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s)).into_iter().collect(),
 		script: format!("{HEAD}\n{script}"),
 		..Default::default()
 	})
@@ -55,7 +55,7 @@ const CLIENT_HOW: &str = "Polestar Client can update it for you: open it, press 
 const PLAIN_HOW: &str = "Update it with the CurseForge app or Polestar Client (or the zip from GitHub), then restart the game or /reload.";
 
 #[test]
-fn polestar_client_knows_a_newer_release_the_card_shows_10_seconds_after_login_and_the_line_stays() {
+fn hophopquest_client_knows_a_newer_release_the_card_shows_10_seconds_after_login_and_the_line_stays() {
 	let out = run(
 		r#"
 		client("0.3.7", { "0.3.7", "0.3.6", "0.3.5" })
@@ -65,7 +65,7 @@ fn polestar_client_knows_a_newer_release_the_card_shows_10_seconds_after_login_a
 		stub.advance(2)
 		emit(card())
 		emit(banner())
-		emit({ shown = PolestarDB.update.shown, ago = time() - PolestarDB.update.shownAt })
+		emit({ shown = HopHopQuestDB.update.shown, ago = time() - HopHopQuestDB.update.shownAt })
 		-- The close button: gone until the next login; the line stays.
 		CT.frame.Close:Click()
 		stub.advance(60)
@@ -98,7 +98,7 @@ fn got_it_keeps_the_card_away_for_a_day_and_the_line_stays() {
 		stub.login()
 		stub.advance(11)
 		CT.frame.Later:Click()
-		emit({ card = card(), snooze = PolestarDB.update.snooze - time(), line = banner() ~= false })"#,
+		emit({ card = card(), snooze = HopHopQuestDB.update.snooze - time(), line = banner() ~= false })"#,
 		account("", ""),
 	);
 	assert_eq!(out[0], json!({ "card": false, "snooze": DAY, "line": true }));
@@ -146,7 +146,7 @@ fn a_peers_newer_release_shows_the_card_dev_builds_pre_releases_and_made_up_vers
 		emit({ still = card(), line = banner() })
 		local ok = U.NotePeer("0.3.7")
 		stub.advance(2)
-		emit({ ok = ok, card = card(), line = banner(), peer = PolestarDB.update.peer })"#,
+		emit({ ok = ok, card = card(), line = banner(), peer = HopHopQuestDB.update.peer })"#,
 		account("", ""),
 	);
 	assert_eq!(out[0], json!({ "before": false }));
@@ -199,7 +199,7 @@ fn two_releases_behind_says_so_cannot_be_closed_and_still_shows_with_the_option_
 	let one = run(r#"client("0.3.7", { "0.3.7", "0.3.6" }); stub.login(); stub.advance(11); emit({ card = card(), line = banner() })"#, account(off, ""));
 	assert_eq!(one[0], json!({ "card": false, "line": false }));
 	// Without the Client's list, the numbers say how far: 0.3.4 to 0.3.6 is 2.
-	let numbers = run(r#"Polestar.version = "0.3.4"; stub.login(); U.NotePeer("0.3.6"); stub.advance(11); emit({ behind = select(2, U.Latest()), line = banner() })"#, account("", ""));
+	let numbers = run(r#"HopHopQuest.version = "0.3.4"; stub.login(); U.NotePeer("0.3.6"); stub.advance(11); emit({ behind = select(2, U.Latest()), line = banner() })"#, account("", ""));
 	assert_eq!(numbers[0]["behind"], 2);
 	assert_eq!(numbers[0]["line"]["close"], false);
 }
@@ -234,7 +234,7 @@ fn it_waits_out_combat_an_instance_and_a_fresh_installs_first_two_minutes() {
 		account("", ""),
 	);
 	assert_eq!(instance, vec![json!({ "during": false }), json!({ "after": true })]);
-	// A fresh install (no saved PolestarDB): nothing for two minutes, then the card.
+	// A fresh install (no saved HopHopQuestDB): nothing for two minutes, then the card.
 	let fresh = run(
 		r#"
 		client("0.3.7", { "0.3.7", "0.3.6" })
@@ -254,9 +254,9 @@ fn it_waits_out_combat_an_instance_and_a_fresh_installs_first_two_minutes() {
 #[test]
 fn the_login_check_lays_the_guide_window_out_only_when_the_line_changes() {
 	let script = r#"
-		local GF2, layouts = Polestar.UI.GuideFrame, 0
+		local GF2, layouts = HopHopQuest.UI.GuideFrame, 0
 		-- A window with room to spare for the update card above it: the card takes no room from the goals (#1066).
-		Polestar.Set("ui.maxHeight", 0.9)
+		HopHopQuest.Set("ui.maxHeight", 0.9)
 		local layout = GF2.Layout
 		GF2.Layout = function(...) layouts = layouts + 1; return layout(...) end
 		stub.login()
@@ -280,13 +280,13 @@ fn whats_new_copies_the_release_notes_link_and_the_lines_update_brings_the_card_
 		stub.login()
 		stub.advance(11)
 		CT.frame.Act:Click()
-		emit({ title = PolestarCopy.Title:GetText(), link = PolestarCopy.Box:GetText(), card = card() ~= false })
+		emit({ title = HopHopQuestCopy.Title:GetText(), link = HopHopQuestCopy.Box:GetText(), card = card() ~= false })
 		CT.frame.Close:Click()
 		GF.parts.banner.Jump:Click()
 		emit({ back = card() ~= false })
-		-- /polestar update does the same.
+		-- /hophopquest update does the same.
 		CT.Hide()
-		Polestar.RunCommand("update")
+		HopHopQuest.RunCommand("update")
 		emit({ command = card() ~= false })"#,
 		account("", ""),
 	);
@@ -296,16 +296,16 @@ fn whats_new_copies_the_release_notes_link_and_the_lines_update_brings_the_card_
 }
 
 #[test]
-fn the_report_window_asks_an_old_polestar_to_update_first_and_its_version_says_outdated() {
+fn the_report_window_asks_an_old_hophopquest_to_update_first_and_its_version_says_outdated() {
 	let out = run(
 		r#"
 		stub.login()
-		Polestar.UI.ShowReport()
-		emit({ note = PolestarReport.Outdated:IsShown(), first = Polestar.UI.Report.Details().lines[1] })
-		PolestarReport:Hide()
+		HopHopQuest.UI.ShowReport()
+		emit({ note = HopHopQuestReport.Outdated:IsShown(), first = HopHopQuest.UI.Report.Details().lines[1] })
+		HopHopQuestReport:Hide()
 		client("0.3.7", { "0.3.7", "0.3.6" })
-		Polestar.UI.ShowReport()
-		emit({ note = PolestarReport.Outdated:IsShown() and PolestarReport.Outdated:GetText(), first = Polestar.UI.Report.Details().lines[1] })"#,
+		HopHopQuest.UI.ShowReport()
+		emit({ note = HopHopQuestReport.Outdated:IsShown() and HopHopQuestReport.Outdated:GetText(), first = HopHopQuest.UI.Report.Details().lines[1] })"#,
 		account("", ""),
 	);
 	assert_eq!(out[0]["note"], false);
@@ -318,14 +318,14 @@ fn the_report_window_asks_an_old_polestar_to_update_first_and_its_version_says_o
 fn guild(script: &str, share: bool) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_party.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), format!("PolestarDB = {{ schema = 1, settings = {{ party = {{ share = {share} }} }} }}"))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), format!("HopHopQuestDB = {{ schema = 1, settings = {{ party = {{ share = {share} }} }} }}"))],
 		login: true,
 		script: format!(
 			r#"IsInGuild = function() return true end
-Polestar.version = "0.3.7"
-Polestar.Update.ReplyDelay = function() return 5 end
-local p, U = stub.party, Polestar.Update
+HopHopQuest.version = "0.3.7"
+HopHopQuest.Update.ReplyDelay = function() return 5 end
+local p, U = stub.party, HopHopQuest.Update
 local function guildSent()
 	local out = {{}}
 	for _, m in ipairs(p.sent) do if m.chatType == "GUILD" then out[#out + 1] = m.prefix .. " " .. m.text end end
@@ -360,11 +360,11 @@ fn the_guild_hello_says_the_version_once_a_newer_member_answers_once_and_a_newer
 		emit(guildSent())
 		-- A newer member's answer is a peer's version; a party message on the guild channel is not ours to read.
 		p.receive("Eve-TestRealm", "1Y|0.3.8", "GUILD")
-		emit({ latest = U.Latest() or false, helloAt = PolestarDB.update.helloAt ~= nil })"#,
+		emit({ latest = U.Latest() or false, helloAt = HopHopQuestDB.update.helloAt ~= nil })"#,
 		true,
 	);
-	assert_eq!(out[0], json!(["Polestar 1H|0.3.7"]), "once, HELLO_DELAY seconds after login");
-	assert_eq!(out[1], json!(["Polestar 1Y|0.3.7"]));
+	assert_eq!(out[0], json!(["HopHopQuest 1H|0.3.7"]), "once, HELLO_DELAY seconds after login");
+	assert_eq!(out[1], json!(["HopHopQuest 1Y|0.3.7"]));
 	// An empty Lua table is emitted as {}.
 	assert_eq!(out[2], json!({}), "at most one answer per REPLY_GAP");
 	assert_eq!(out[3], json!({}), "Dee already answered with 0.3.7");
@@ -388,8 +388,8 @@ fn probe_run(script: &str, share: bool, extra: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_party.lua"],
 		before: r#"setmetatable(stub.addonMeta, { __index = function() return { Version = "0.3.6" } end })"#.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), format!("PolestarDB = {{ schema = 1, settings = {{ party = {{ share = {share} }} }}, {extra} }}"))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), format!("HopHopQuestDB = {{ schema = 1, settings = {{ party = {{ share = {share} }} }}, {extra} }}"))],
 		login: true,
 		script: format!("{PROBE_HEAD}\n{script}"),
 	})
@@ -399,7 +399,7 @@ fn probe(script: &str) -> Vec<Value> {
 	probe_run(script, true, "")
 }
 
-const PROBE_HEAD: &str = r#"local p, U, w = stub.party, Polestar.Update, stub.world
+const PROBE_HEAD: &str = r#"local p, U, w = stub.party, HopHopQuest.Update, stub.world
 local baseName = UnitName
 function UnitName(unit) if unit == "player" then return "Testchar", "Brightwood" end return baseName(unit) end
 local function whispers()
@@ -429,7 +429,7 @@ fn a_player_of_your_faction_you_target_gets_one_tagged_whisper_probe_after_the_c
 	let out = probe(
 		r#"
 		local a = meet("target", { name = "Ana" })
-		emit({ checks = p.checks, sent = whispers(), probed = PolestarDB.update.probed["Ana Smith"] ~= nil })
+		emit({ checks = p.checks, sent = whispers(), probed = HopHopQuestDB.update.probed["Ana Smith"] ~= nil })
 		stub.advance(31)
 		meet("target", a)
 		meet("mouseover", a)
@@ -458,7 +458,7 @@ fn probes_go_one_per_10_seconds_up_to_the_sessions_limit_and_the_saved_players_a
 		U.PROBE_SESSION = 3
 		stub.advance(31); meet("target"); local third = #whispers()
 		local kept = {}
-		for k in pairs(PolestarDB.update.probed) do kept[#kept + 1] = k end
+		for k in pairs(HopHopQuestDB.update.probed) do kept[#kept + 1] = k end
 		table.sort(kept)
 		stub.advance(31); meet("target"); local fourth = #whispers()
 		emit({ first = first, gap = gap, later = later, third = third, fourth = fourth, kept = kept })"#,
@@ -562,19 +562,19 @@ fn only_answers_to_our_own_probes_count_and_a_newer_release_needs_two_players() 
 		local ana = meet("target", { name = "Ana" })
 		whispers()
 		hear("Ana Smith-TestRealm", "PSV1=0.3.7")
-		local one = { latest = U.Latest() or false, heard = PolestarDB.update.heard["Ana Smith"] and PolestarDB.update.heard["Ana Smith"].v }
+		local one = { latest = U.Latest() or false, heard = HopHopQuestDB.update.heard["Ana Smith"] and HopHopQuestDB.update.heard["Ana Smith"].v }
 		hear("Ana Smith-TestRealm", "PSV1=0.3.8")
 		hear("Zed Fox-TestRealm", "PSV1=0.3.8")
-		local spoof = { latest = U.Latest() or false, ana = PolestarDB.update.heard["Ana Smith"].v, zed = PolestarDB.update.heard["Zed Fox"] or false }
+		local spoof = { latest = U.Latest() or false, ana = HopHopQuestDB.update.heard["Ana Smith"].v, zed = HopHopQuestDB.update.heard["Zed Fox"] or false }
 		stub.advance(31)
 		meet("target", { name = "Bob" })
 		stub.advance(61)
 		hear("Bob Smith-TestRealm", "PSV1=0.3.8")
-		local late = { latest = U.Latest() or false, bob = PolestarDB.update.heard["Bob Smith"] or false }
+		local late = { latest = U.Latest() or false, bob = HopHopQuestDB.update.heard["Bob Smith"] or false }
 		meet("target", { name = "Cy" })
 		whispers()
 		hear("Cy Smith-TestRealm", "PSV1=0.3.8")
-		local two = { latest = U.Latest() or false, peer = PolestarDB.update.peer }
+		local two = { latest = U.Latest() or false, peer = HopHopQuestDB.update.peer }
 		stub.advance(31)
 		meet("target")
 		emit({ one = one, spoof = spoof, late = late, two = two, probes = whispers() })"#,
@@ -592,7 +592,7 @@ fn only_answers_to_our_own_probes_count_and_a_newer_release_needs_two_players() 
 		stub.advance(31)
 		meet("target", { name = "Bob" })
 		hear("Bob Smith-TestRealm", "PSV1=0.3.6")
-		emit({ latest = U.Latest() or false, heard = PolestarDB.update.heard and PolestarDB.update.heard["Ana Smith"] and PolestarDB.update.heard["Ana Smith"].v or false, bob = PolestarDB.update.heard["Bob Smith"] or false })"#,
+		emit({ latest = U.Latest() or false, heard = HopHopQuestDB.update.heard and HopHopQuestDB.update.heard["Ana Smith"] and HopHopQuestDB.update.heard["Ana Smith"].v or false, bob = HopHopQuestDB.update.heard["Bob Smith"] or false })"#,
 	);
 	assert_eq!(single[0], json!({ "latest": false, "heard": "0.4.0", "bob": false }), "a single spoofed answer raises nothing; ours is no news");
 }
@@ -604,7 +604,7 @@ fn a_refused_probe_or_answer_is_skipped_quietly_and_not_tried_again() {
 		stub.messages = {}
 		p.result = 12
 		meet("target", { name = "Ana" })
-		local a = { sent = #whispers(), probed = PolestarDB.update.probed["Ana Smith"] ~= nil }
+		local a = { sent = #whispers(), probed = HopHopQuestDB.update.probed["Ana Smith"] ~= nil }
 		p.result = 3
 		stub.advance(31)
 		meet("target")
@@ -629,23 +629,23 @@ fn no_probe_in_cities_or_inns_and_the_clients_kill_switch_or_the_setting_stops_p
 		meet("target")
 		out.away = #whispers()
 		-- Polestar Client's kill switch: no probes, no answers, the events gone.
-		PolestarClientInfo = { latest = "0.3.6", checked = time(), releases = { "0.3.6" }, probe = false }
+		HopHopQuestClientInfo = { latest = "0.3.6", checked = time(), releases = { "0.3.6" }, probe = false }
 		U.Listen()
 		stub.advance(31)
 		meet("target")
 		hear("Bob Stone-TestRealm", "PSV1?0.3.5")
 		stub.advance(3)
 		out.kill = { sent = #whispers(), probing = U.Probing() }
-		PolestarClientInfo = nil
+		HopHopQuestClientInfo = nil
 		U.Listen()
 		-- The setting.
-		Polestar.Set("update.probe", false)
+		HopHopQuest.Set("update.probe", false)
 		stub.advance(31)
 		meet("target")
 		hear("Cy Hill-TestRealm", "PSV1?0.3.5")
 		stub.advance(3)
 		out.setting = { sent = #whispers(), probing = U.Probing() }
-		Polestar.Set("update.probe", true)
+		HopHopQuest.Set("update.probe", true)
 		out.back = U.Probing()
 		emit(out)"#,
 	);
@@ -675,9 +675,9 @@ fn a_thousand_mouseovers_at_the_limit_cost_one_comparison_each_and_allocate_noth
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_party.lua"],
 		before: r#"setmetatable(stub.addonMeta, { __index = function() return { Version = "0.3.6" } end })"#.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Core/Compat.lua", "Core/Update.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Core/Compat.lua", "Core/Update.lua"])],
 		// Party.lua (and its defaults) isn't loaded: sharing is on as saved.
-		saved: vec![("Polestar".to_string(), "PolestarDB = { schema = 1, settings = { party = { share = true } } }".to_string())],
+		saved: vec![("HopHopQuest".to_string(), "HopHopQuestDB = { schema = 1, settings = { party = { share = true } } }".to_string())],
 		login: true,
 		script: format!(
 			"{PROBE_HEAD}\n{}",

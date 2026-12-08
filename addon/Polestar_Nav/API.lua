@@ -1,13 +1,13 @@
--- Polestar_Nav's handoff to Polestar: the global Polestar_NavEngine is the
--- walking router's Path table (Routing/, Polestar's router, started from
--- Shortest Path Forever v1.16.0 by Cillian Berragan), which Polestar's Nav
+-- HopHopQuest_Nav's handoff to HopHopQuest: the global HopHopQuest_NavEngine is the
+-- walking router's Path table (Routing/, HopHopQuest's router, started from
+-- Shortest Path Forever v1.16.0 by Cillian Berragan), which HopHopQuest's Nav
 -- keeps as ns.Nav.Path. Its calls are Shortest Path Forever's: Find(map, from,
 -- to, callback, opts), FindCost, FindMany, Cancel(job), Busy(), where opts is
 -- the waterWalking flag or { waterWalking, profile } (Routing/Path.lua), with
 -- points in UnitPosition's frame (x north, y west, z optional) and map the
 -- instance map ID (0 Eastern Kingdoms, 1 Kalimdor, 2991 Zephras Isle). The
--- maps are Polestar's own (`nav pack`, PACK.json: maps format 2, 128 cells a
--- tile, 4.17 yd). The engine reads only PolestarPathData, our own copy
+-- maps are HopHopQuest's own (`nav pack`, PACK.json: maps format 2, 128 cells a
+-- tile, 4.17 yd). The engine reads only HopHopQuestPathData, our own copy
 -- of the maps, never an installed Shortest Path Forever's tables (its engine
 -- evicts decoded entries while ours may be searching them). Added here:
 --
@@ -42,13 +42,13 @@ end
 -- that failed to load) is dropped, and so is every map when the client lacks
 -- C_EncodingUtil's DecodeBase64 or DecompressString (the engine would raise
 -- a Lua error decoding the first cluster). Path.HasData is then false for
--- that map and Polestar's arrow points straight. A part's bytes are not
+-- that map and HopHopQuest's arrow points straight. A part's bytes are not
 -- checked here: the shipped files are pinned by sha256. A map whose parts ship in
 -- their own load-on-demand addon (D.part, maps format 5) is checked the same
 -- way once that addon loads (Routing/PathGrid.lua EnsurePart).
 local enc = C_EncodingUtil
 local decodes = type(enc) == "table" and type(enc.DecodeBase64) == "function" and type(enc.DecompressString) == "function"
-for map, D in pairs(type(PolestarPathData) == "table" and PolestarPathData or {}) do
+for map, D in pairs(type(HopHopQuestPathData) == "table" and HopHopQuestPathData or {}) do
 	local whole = decodes and type(D) == "table"
 	if whole and not D.part and type(D.packed) == "table" and type(D.counts) == "table" then
 		for field, want in pairs(D.counts) do
@@ -63,8 +63,8 @@ for map, D in pairs(type(PolestarPathData) == "table" and PolestarPathData or {}
 		end
 	end
 	if not whole then
-		PolestarPathData[map] = nil
+		HopHopQuestPathData[map] = nil
 	end
 end
 
-Polestar_NavEngine = Path
+HopHopQuest_NavEngine = Path

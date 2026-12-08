@@ -16,7 +16,7 @@
 --   lit, the words dim (cut where a language's do not fit; the tooltip has
 --   them whole);
 -- - the chips: the state ("Recommended", "Your current route",
---   "Experimental" for one of Polestar's experimental guides, "Outlevelled")
+--   "Experimental" for one of HopHopQuest's experimental guides, "Outlevelled")
 --   and "New in Forever" with the mark;
 -- - the author's pitch, one short sentence (two lines at most);
 -- - a rule, then 3 pros (a check) and 1 con (a cross), a short phrase each
@@ -135,7 +135,7 @@ local function consOf(o)
 end
 
 -- The state chip's text and kind: the route open now, the recommended one,
--- one of Polestar's experimental guides, one the character outlevelled.
+-- one of HopHopQuest's experimental guides, one the character outlevelled.
 local function stateOf(o)
 	if o.open then return L["Your current route"], "success" end
 	if o.recommended then return L["Recommended"], "accent" end
@@ -153,7 +153,7 @@ local function goText(o)
 end
 
 -- Whether the Forever mark shows: the zone's quests are mostly Forever's own
--- and the player shows the mark (ui.newInForever, Polestar.NewQuests).
+-- and the player shows the mark (ui.newInForever, HopHopQuest.NewQuests).
 local function markShown(o)
 	if not o.newInForever then return false end
 	local N = ns.NewQuests
@@ -458,7 +458,7 @@ end
 ---------------------------------------------------------------------------
 
 local function build()
-	F = CreateFrame("Frame", "PolestarRouteChoice", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestRouteChoice", ns.UIParent)
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -489,7 +489,7 @@ local function build()
 	W.Painter(F.Glow, function(t)
 		local r, g, b = Theme.Accent()
 		t:SetVertexColor(r, g, b, 0.3)
-		t:SetShown(Theme.SkinKey() == "polestar")
+		t:SetShown(Theme.SkinKey() == "hophopquest")
 	end)
 	F.Title = W.Text(head, "hero", "text")
 	F.Title:SetPoint("TOPLEFT", F.Emblem, "TOPRIGHT", 14, 4)
@@ -523,13 +523,13 @@ local function build()
 	F.AlwaysLabel:SetText(L["From now on, take the recommended zone"])
 	F.Hint = W.Text(foot, "small", "textMuted")
 	F.Hint:SetPoint("LEFT", F.Always, "RIGHT", 10, -17)
-	F.Hint:SetText(L["Change your mind any time with /polestar path"])
+	F.Hint:SetText(L["Change your mind any time with /hophopquest path"])
 	F.Later = W.Button(foot, L["Decide later"], function() RC.Hide() end, { ghost = true })
 	F.Later:SetPoint("RIGHT", foot, "RIGHT", -PAD + 8, 0)
-	F.Later.psTip = L["The guide window keeps offering the choice; /polestar path opens it again."]
+	F.Later.psTip = L["The guide window keeps offering the choice; /hophopquest path opens it again."]
 
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.BASE, "out") end)
-	ns.CloseOnEscape("PolestarRouteChoice")
+	ns.CloseOnEscape("HopHopQuestRouteChoice")
 	-- A gamepad (UI/Gamepad.lua) starts on the recommended route. Offered by
 	-- itself, the window waits for the player before it takes the gamepad.
 	if ns.Gamepad and ns.Gamepad.Register then
@@ -607,7 +607,7 @@ local function layout(choice)
 	-- Taller than the screen (a large UI scale): the whole window shrinks to
 	-- fit, so nothing runs off its top or bottom, and sits in the screen's
 	-- middle (its usual place, a little above, would push its top off). (Its
-	-- layer, Polestar.UIParent, is the screen's size at UIParent's scale.)
+	-- layer, HopHopQuest.UIParent, is the screen's size at UIParent's scale.)
 	local room = UIParent:GetHeight() or 0
 	local fit = room > 0 and min(1, (room - FIT_MARGIN * 2) / height) or 1
 	F:SetScale(fit)

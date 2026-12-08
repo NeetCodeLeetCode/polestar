@@ -1,4 +1,4 @@
-//! The first-login card of a character that has played (UI.RerouteCard in addon/Polestar/UI/NextStopCard.lua, its
+//! The first-login card of a character that has played (UI.RerouteCard in addon/HopHopQuest/UI/NextStopCard.lua, its
 //! pick Core/Reroute.lua): a level 34 with three of a guide's quests in its log logs in with no guide open, HopHopQuest opens
 //! that guide, and a card says what it read and where the character goes on, with Go on here and Choose another
 //! guide. Once for each character, never over the install window. The whole addon on the stub world.
@@ -23,14 +23,14 @@ local function guide(id, title, lo, hi, quests)
 		steps[#steps + 1] = { goals = { { t = "accept", quest = q, title = "Quest " .. q, qlvl = lo } } }
 		steps[#steps + 1] = { goals = { { t = "turnin", quest = q, title = "Quest " .. q } } }
 	end
-	Polestar.RegisterGuide({ id = id, pack = "test", title = title, faction = "Alliance", minLevel = lo, maxLevel = hi, steps = steps })
+	HopHopQuest.RegisterGuide({ id = id, pack = "test", title = title, faction = "Alliance", minLevel = lo, maxLevel = hi, steps = steps })
 end
 guide("test/hills", "Hillsbrad Foothills", 30, 33, { 301, 302, 303, 304, 305 })
 guide("test/thorn", "Stranglethorn Vale", 33, 36, { 401, 402, 403 })
 "#;
 
 // The install window seen on this account and character, so only the card can show.
-const SEEN: &str = "PolestarDB = { schema = 1, welcomeSeen = 1 }; PolestarCharDB = { schema = 1, welcomeSeen = 1 }";
+const SEEN: &str = "HopHopQuestDB = { schema = 1, welcomeSeen = 1 }; HopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }";
 
 fn run(log: &[u32], script: &str) -> Value {
 	run_with("", log, script)
@@ -42,14 +42,14 @@ fn run_with(more: &str, log: &[u32], script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{held}"),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), SEEN.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), SEEN.into())],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {GUIDES}
 {more}
-E, CT, RC = Polestar.Engine, Polestar.UI.ClassToast, Polestar.UI.RerouteCard
+E, CT, RC = HopHopQuest.Engine, HopHopQuest.UI.ClassToast, HopHopQuest.UI.RerouteCard
 function card()
 	local m = CT.current
 	if not m then return false end
@@ -87,7 +87,7 @@ fn a_first_login_that_picked_the_guide_of_the_log_quests_says_what_it_read_and_w
 fn past_its_first_zones_with_few_log_quests_it_opens_the_guide_for_the_level_and_says_so() {
 	// The race's first guide (1-10) is outgrown at 34 and one of its quests is still in the log (the catch-up from it would
 	// stop there), and no guide holds three of the log's quests.
-	let first = r#"Polestar.RegisterGuide({ id = "test/first", pack = "test", title = "Elwynn Forest", faction = "Alliance", minLevel = 1, maxLevel = 10,
+	let first = r#"HopHopQuest.RegisterGuide({ id = "test/first", pack = "test", title = "Elwynn Forest", faction = "Alliance", minLevel = 1, maxLevel = 10,
 		steps = { { goals = { { t = "accept", quest = 101, title = "Quest 101", qlvl = 1 } } }, { goals = { { t = "accept", quest = 102, title = "Quest 102", qlvl = 1 } } } } })"#;
 	let out = run_with(first, &[302, 401, 102], "RC.Look(); emit({ guide = E.GetGuide().id, card = card() })");
 	assert_eq!(out["guide"], "test/thorn");
@@ -115,7 +115,7 @@ fn it_shows_once_for_a_character_and_go_on_here_keeps_the_guide() {
 		CT.Act()
 		local after = { card = card(), guide = E.GetGuide().id }
 		RC.Look()
-		emit({ first = first, after = after, again = card(), seen = Polestar.CharState().rerouteCard or false })"#,
+		emit({ first = first, after = after, again = card(), seen = HopHopQuest.CharState().rerouteCard or false })"#,
 	);
 	assert_eq!(out, json!({ "first": "reroute", "after": { "card": false, "guide": "test/hills" }, "again": false, "seen": true }));
 }
@@ -124,7 +124,7 @@ fn it_shows_once_for_a_character_and_go_on_here_keeps_the_guide() {
 fn with_too_few_log_quests_or_after_the_window_there_is_no_card() {
 	let few = run(&[302, 303], "RC.Look(); emit({ guide = E.GetGuide().id, card = card() })");
 	assert_eq!(few["card"], false);
-	let late = run(&[302, 303, 304], "local p = Polestar.Reroute.Last(); p.at = p.at - RC.WINDOW - 1; RC.Look(); emit({ card = card() })");
+	let late = run(&[302, 303, 304], "local p = HopHopQuest.Reroute.Last(); p.at = p.at - RC.WINDOW - 1; RC.Look(); emit({ card = card() })");
 	assert_eq!(late["card"], false);
 }
 
@@ -133,11 +133,11 @@ fn it_waits_while_the_install_window_is_up() {
 	let out = run(
 		&[302, 303, 304],
 		r#"
-		PolestarWelcome = { IsShown = function() return true end }
+		HopHopQuestWelcome = { IsShown = function() return true end }
 		CT.Hide()
 		RC.Look()
 		local during = card()
-		PolestarWelcome = nil
+		HopHopQuestWelcome = nil
 		RC.Look()
 		emit({ during = during, after = card() and card().kind })"#,
 	);
@@ -175,7 +175,7 @@ fn with_the_busy_switch_off_the_card_shows_while_dead() {
 		&[302, 303, 304],
 		r#"
 		UnitIsDeadOrGhost = function(unit) return unit == "player" end
-		Polestar.Set("fork.holdWhenBusy", false)
+		HopHopQuest.Set("fork.holdWhenBusy", false)
 		CT.Hide()
 		RC.Look()
 		emit({ card = card() and card().kind })"#,

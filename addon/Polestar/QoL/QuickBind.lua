@@ -1,6 +1,6 @@
 -- Quick Keybind Mode: the game's window that binds a key to the button under
 -- the cursor (Options > Keybindings > Quick Keybind Mode, or an action bar
--- addon's /kb). While it is open, Polestar's on-screen buttons with a CLICK
+-- addon's /kb). While it is open, HopHopQuest's on-screen buttons with a CLICK
 -- binding (QoL/Buttons.lua's set, the travel button) take part the way the
 -- game's action buttons do:
 --   * each wears the mode's highlight, brighter under the cursor, and its
@@ -11,16 +11,16 @@
 --     of its first key, its second kept, the key taken from whatever it ran
 --     (the window says so when that leaves the other action unbound); Escape
 --     unbinds its first key. A bare modifier waits for the key it goes with.
---     The key used for screenshots still takes one. Polestar never saves: the
+--     The key used for screenshots still takes one. HopHopQuest never saves: the
 --     window's Okay saves into the set its character-specific box picks, its
 --     Cancel throws the changes away;
 --   * a button hidden now (no target, quest item or rare, bags not full)
 --     shows in its slot, dimmed, with its binding's name as its label, and
 --     goes again when the window closes. One turned off in the options stays
---     hidden, and so do all of them while Polestar is hidden (ns.Hidden;
---     docs/ARCHITECTURE.md, "Hiding Polestar"). A button the guide needs
+--     hidden, and so do all of them while HopHopQuest is hidden (ns.Hidden;
+--     docs/ARCHITECTURE.md, "Hiding HopHopQuest"). A button the guide needs
 --     while the window is open gets its own look back.
--- Keys are read by a plain frame of Polestar's own laid over the hovered
+-- Keys are read by a plain frame of HopHopQuest's own laid over the hovered
 -- button, never by the window's listener: the key goes no further, and
 -- nothing of the game's secure binding code runs from addon code. A click
 -- lands on that frame too, so it never fires the button. Nothing binds,
@@ -261,7 +261,7 @@ local function wanted(e)
 	return e.button:GetAttribute("type") ~= nil
 end
 
--- Not while Polestar is hidden: its buttons stay out of the mode then too.
+-- Not while HopHopQuest is hidden: its buttons stay out of the mode then too.
 local function mayForce(e)
 	local o = e.opts
 	return o.force and not ns.Hidden() and (not o.enabled or o.enabled()) and true or false
@@ -436,7 +436,7 @@ end
 -- if given, says it is on); `opts.wanted(b)` says the guide shows it now
 -- (default: it has a secure action); `opts.icon()` stands in for its icon
 -- while it is shown for binding; `opts.command` binds another binding than
--- its own click (the target list's Polestar mark stands in for the hidden
+-- its own click (the target list's HopHopQuest mark stands in for the hidden
 -- target button).
 function QB.Add(b, opts)
 	if byButton[b] or not (b and b.GetName and b:GetName()) then return end

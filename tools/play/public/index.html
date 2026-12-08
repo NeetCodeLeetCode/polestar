@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Polestar playground</title>
+<title>HopHopQuest playground</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,7 +19,7 @@
 		</div>
 		<form id="slash" class="slash" autocomplete="off">
 			<label for="slash-input">Chat</label>
-			<input id="slash-input" name="text" placeholder="/polestar options, /polestar guides, /run Polestar.Set(&quot;ui.scale&quot;, 1.1)" spellcheck="false">
+			<input id="slash-input" name="text" placeholder="/hophopquest options, /hophopquest guides, /run HopHopQuest.Set(&quot;ui.scale&quot;, 1.1)" spellcheck="false">
 		</form>
 		<p id="timing" class="timing">Starting the Lua session</p>
 		<section id="errors" class="errors" hidden aria-live="polite">
@@ -32,7 +32,7 @@
 		<header class="band">
 			<img id="emblem" alt="" width="34" height="34">
 			<div>
-				<h1>Polestar playground</h1>
+				<h1>HopHopQuest playground</h1>
 				<p id="who">Loading the character</p>
 			</div>
 		</header>
@@ -86,7 +86,7 @@
 				<label class="label" for="step-pick">Step</label>
 				<div class="row"><button type="button" id="step-prev" aria-label="Previous step">&lsaquo;</button><select id="step-pick"></select><button type="button" id="step-next" aria-label="Next step">&rsaquo;</button></div>
 				<label class="label" for="guide-pick">Load guide</label>
-				<div class="row"><select id="guide-pick"></select><button type="button" id="guide-load">Load</button><button type="button" id="guide-export" title="The import string of the guide picked: a line a player pastes on the Import page (/polestar import). Community packs only.">Copy import string</button></div>
+				<div class="row"><select id="guide-pick"></select><button type="button" id="guide-load">Load</button><button type="button" id="guide-export" title="The import string of the guide picked: a line a player pastes on the Import page (/hophopquest import). Community packs only.">Copy import string</button></div>
 			</div>
 			<ul id="goals" class="goals"></ul>
 			<div class="actions">
@@ -175,7 +175,7 @@
 <dialog id="copy-dialog">
 	<form method="dialog">
 		<h2 id="copy-title">Changed settings</h2>
-		<p id="copy-lede">Paste the /run lines into chat in game, or set the values in PolestarDB.</p>
+		<p id="copy-lede">Paste the /run lines into chat in game, or set the values in HopHopQuestDB.</p>
 		<textarea id="copy-text" rows="14" readonly></textarea>
 		<menu><button value="close" class="primary">Done</button></menu>
 	</form>

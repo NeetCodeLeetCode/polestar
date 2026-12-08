@@ -1,4 +1,4 @@
-//! The guide menu (addon/Polestar/UI/Picker.lua): three panes in the Polestar shell, against the fake Engine and
+//! The guide menu (addon/HopHopQuest/UI/Picker.lua): three panes in the HopHopQuest shell, against the fake Engine and
 //! sample guides of tests/lua/stub_ui.lua. Rows mark a finished guide with a check and an open one with a muted
 //! "Tab N" note; the tab row always has an active tab (Browse for a category or a search); the details end in a
 //! facts block.
@@ -20,7 +20,7 @@ local function rows()
 	local out = {}
 	for _, f in ipairs(stub.frames) do
 		-- A list row (its tick), not Home's tab card.
-		if f.psGuide and rawget(f, "Range") and rawget(f, "Check") and f:IsShown() and f:GetParent() == PolestarPicker.Scroll.Child then out[#out + 1] = f end
+		if f.psGuide and rawget(f, "Range") and rawget(f, "Check") and f:IsShown() and f:GetParent() == HopHopQuestPicker.Scroll.Child then out[#out + 1] = f end
 	end
 	table.sort(out, function(a, b) return select(5, a:GetPoint(1)) > select(5, b:GetPoint(1)) end)
 	return out
@@ -44,7 +44,7 @@ end
 local function folders()
 	local out = {}
 	for _, f in ipairs(stub.frames) do
-		if rawget(f, "Count") and rawget(f, "Rule") and not rawget(f, "Range") and f:IsShown() and f:GetParent() == PolestarPicker.Scroll.Child then out[#out + 1] = f end
+		if rawget(f, "Count") and rawget(f, "Rule") and not rawget(f, "Range") and f:IsShown() and f:GetParent() == HopHopQuestPicker.Scroll.Child then out[#out + 1] = f end
 	end
 	table.sort(out, function(a, b) return select(5, a:GetPoint(1)) > select(5, b:GetPoint(1)) end)
 	for i, f in ipairs(out) do out[i] = f.Text:GetText() .. " " .. f.Count:GetText() end
@@ -57,10 +57,10 @@ local function lastCall(name)
 	for i = #uistub.calls, 1, -1 do if uistub.calls[i][1] == name then return uistub.calls[i] end end
 end
 local function tab(key)
-	for _, t in ipairs(PolestarPicker.tabButtons) do if t.psKey == key and t:IsShown() then return t end end
+	for _, t in ipairs(HopHopQuestPicker.tabButtons) do if t.psKey == key and t:IsShown() then return t end end
 end
 local function nav(key)
-	for _, b in ipairs(PolestarPicker.navButtons) do if b.psKey == key and b:IsShown() then return b end end
+	for _, b in ipairs(HopHopQuestPicker.navButtons) do if b.psKey == key and b:IsShown() then return b end end
 end
 local D = function() return P.details end
 local TABS = { { uistub.elwynn, 3 }, { uistub.tailoring, 2 }, { uistub.stormwindRep, 2 } }
@@ -82,8 +82,8 @@ westfall.pitch, westfall.pros, westfall.cons = "Farms and bandits.", { "Compact"
 fn run_all(script: &str, install: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
-		script: format!("uistub.install({install})\nstub.login()\nlocal UI, P = Polestar.UI, Polestar.UI.Picker\n{HELPERS}\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		script: format!("uistub.install({install})\nstub.login()\nlocal UI, P = HopHopQuest.UI, HopHopQuest.UI.Picker\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
 }
@@ -235,7 +235,7 @@ fn every_guide_in_forever_s_new_zones_carries_the_forever_mark_on_its_row_and_a_
 		UI.ShowPicker()
 		P.SetCategory("Leveling")
 		local tip
-		local W = Polestar.Widgets
+		local W = HopHopQuest.Widgets
 		local realTip = W.Tooltip
 		W.Tooltip = function(_, _, title, lines) tip = {{ title, lines[1] }} end
 		local marks = {{}}
@@ -268,8 +268,8 @@ fn search_covers_titles_zones_categories_and_player_facing_race_names_typing_sel
 		end
 		P.SetView("current")
 		P.SetQuery("elwynn")
-		local r = { view = P.View(), shown = lines(), selected = P.Selected(), title = PolestarPicker.Title:GetText(),
-			subtitle = PolestarPicker.Subtitle:GetText(), browseOn = tab("browse").psSelected }
+		local r = { view = P.View(), shown = lines(), selected = P.Selected(), title = HopHopQuestPicker.Title:GetText(),
+			subtitle = HopHopQuestPicker.Subtitle:GetText(), browseOn = tab("browse").psSelected }
 		local r2 = { multi = guides("elwynn riding"), reputation = guides("reputation"), upper = guides("PROFESSIONS"),
 			nightelf = guides("night elf"), profInLeveling = #guides("tailoring", "Leveling") }
 		uistub.player.race, uistub.player.faction = "Scourge", "Horde"
@@ -295,26 +295,26 @@ fn left_pane_the_rail_holds_the_sections_and_options_the_sidebar_holds_the_categ
 	let out = run(r#"
 		UI.ShowPicker()
 		local labels, rail = {}, {}
-		for _, b in ipairs(PolestarPicker.navButtons) do
+		for _, b in ipairs(HopHopQuestPicker.navButtons) do
 			if b:IsShown() then labels[#labels + 1] = b.Label:GetText() .. " " .. b.Count:GetText() end
 		end
-		for _, b in ipairs(PolestarPicker.railButtons) do
+		for _, b in ipairs(HopHopQuestPicker.railButtons) do
 			if b:IsShown() then rail[#rail + 1] = b.Label:GetText() .. (b.Bar:IsShown() and "*" or "") end
 		end
 		local icon = nav("Favorites").Icon:GetTexture()
 		nav("Professions"):Click()
-		local r = { view = P.View(), category = P.Category(), title = PolestarPicker.Title:GetText(), folders = folders(), lines = lines(),
+		local r = { view = P.View(), category = P.Category(), title = HopHopQuestPicker.Title:GetText(), folders = folders(), lines = lines(),
 			navOn = nav("Professions").Bar:IsShown(), tabOn = tab("home").psSelected or false, browseOn = tab("browse").psSelected,
-			tabs = {}, footer = PolestarPicker.Footer:IsShown(), subtitle = PolestarPicker.Subtitle:GetText() }
-		for _, t in ipairs(PolestarPicker.tabButtons) do if t:IsShown() then r.tabs[#r.tabs + 1] = t.Label:GetText() end end
+			tabs = {}, footer = HopHopQuestPicker.Footer:IsShown(), subtitle = HopHopQuestPicker.Subtitle:GetText() }
+		for _, t in ipairs(HopHopQuestPicker.tabButtons) do if t:IsShown() then r.tabs[#r.tabs + 1] = t.Label:GetText() end end
 		tab("home"):Click()
 		r.home = { view = P.View(), homeOn = tab("home").psSelected }
 		tab("browse"):Click()
 		r.back = { view = P.View(), category = P.Category(), browseOn = tab("browse").psSelected }
-		for _, b in ipairs(PolestarPicker.railButtons) do if b:IsShown() and b.psKey == "Options" then b:Click() end end
+		for _, b in ipairs(HopHopQuestPicker.railButtons) do if b:IsShown() and b.psKey == "Options" then b:Click() end end
 		local sections = {}
 		for i, s in ipairs(P.Sections()) do sections[i] = s.label or s.key end
-		emit({ cats = P.categories, labels = labels, rail = rail, sections = sections, icon = icon, r = r, options = PolestarOptions:IsShown(), picker = PolestarPicker:IsShown() })"#);
+		emit({ cats = P.categories, labels = labels, rail = rail, sections = sections, icon = icon, r = r, options = HopHopQuestOptions:IsShown(), picker = HopHopQuestPicker:IsShown() })"#);
 	assert_eq!(out["cats"], json!(["All", "Leveling", "Professions", "Reputation", "Exploration", "Legacy", "Collectibles", "Favorites"]), "dungeons have their own section, not a category");
 	// Sections (Guides built in, then the registered ones by order) are on the rail, Settings at its foot.
 	assert_eq!(out["sections"][0], "Guides");
@@ -350,7 +350,7 @@ fn is_match_icon(s: &str) -> bool {
 fn the_sidebar_is_one_compact_block_on_one_edge_the_lockup_wordmark_tagline_under_it_the_search_with_its_foot_on_the_band_line_navigation_12px_under_that_the_version_on_the_rail_s_foot_line() {
 	let out = run(r#"
 		UI.ShowPicker()
-		local F = PolestarPicker
+		local F = HopHopQuestPicker
 		local function pt(r, i) local p, _, _, x, y = r:GetPoint(i or 1); return { p, x, y } end
 		local opt
 		for _, b in ipairs(F.railButtons) do if b:IsShown() and b.psKey == "Options" then opt = b end end
@@ -378,7 +378,7 @@ fn the_sidebar_is_one_compact_block_on_one_edge_the_lockup_wordmark_tagline_unde
 fn the_search_placeholder_is_the_first_wording_that_fits_the_box_refitted_on_resize_the_last_is_cut_when_none_fits() {
 	let out = run(r#"
 		UI.ShowPicker()
-		local box = PolestarPicker.Search
+		local box = HopHopQuestPicker.Search
 		local ph = box.Placeholder
 		local function at(w)
 			box:SetWidth(w)
@@ -411,13 +411,13 @@ fn the_hub_fits_every_section_on_the_rail_above_the_foot_import_options_every_ca
 		for k, s in ipairs(P.RailItems()) do all[k] = s.key end
 		UI.ShowPicker()
 		P.SetCategory("All")
-		local H = PolestarPicker:GetHeight()
+		local H = HopHopQuestPicker:GetHeight()
 		local function bottomOf(b) local _, _, _, _, y = b:GetPoint(1); return -y + b:GetHeight() end
 		local function topOfFoot(b) local _, _, _, _, y = b:GetPoint(1); return H - 2 - (y + b:GetHeight()) end
 		local foot = {}
 		for _, item in ipairs(P.FootItems()) do foot[item.key] = true end
 		local railBottom, options, keys = 0, nil, {}
-		for _, b in ipairs(PolestarPicker.railButtons) do
+		for _, b in ipairs(HopHopQuestPicker.railButtons) do
 			if b:IsShown() then
 				if foot[b.psKey] then options = math.min(options or math.huge, topOfFoot(b)) else
 					railBottom = math.max(railBottom, bottomOf(b))
@@ -425,17 +425,17 @@ fn the_hub_fits_every_section_on_the_rail_above_the_foot_import_options_every_ca
 				end
 			end
 		end
-		local navBottom, navTop = 0, PolestarPicker.psNavTop
-		for _, b in ipairs(PolestarPicker.navButtons) do
+		local navBottom, navTop = 0, HopHopQuestPicker.psNavTop
+		for _, b in ipairs(HopHopQuestPicker.navButtons) do
 			if b:IsShown() then local _, _, _, _, y = b:GetPoint(1); navBottom = math.max(navBottom, navTop - y + b:GetHeight()) end
 		end
-		local _, _, _, _, statusY = PolestarPicker.Status:GetPoint(1)
+		local _, _, _, _, statusY = HopHopQuestPicker.Status:GetPoint(1)
 		P.ShowSection("Rares")
 		local sectionNav = {}
-		for _, b in ipairs(PolestarPicker.navButtons) do if b:IsShown() then sectionNav[#sectionNav + 1] = b.psKey end end
+		for _, b in ipairs(HopHopQuestPicker.navButtons) do if b:IsShown() then sectionNav[#sectionNav + 1] = b.psKey end end
 		emit({ keys = keys, all = all, railBottom = railBottom, options = options, navBottom = navBottom, statusTop = H - 2 - statusY - 14,
-			sectionNav = sectionNav, railOn = (function() for _, b in ipairs(PolestarPicker.railButtons) do if b:IsShown() and b.Bar:IsShown() then return b.psKey end end end)(),
-			details = P.details:IsShown(), list = PolestarPicker.Content:IsShown() })"#);
+			sectionNav = sectionNav, railOn = (function() for _, b in ipairs(HopHopQuestPicker.railButtons) do if b:IsShown() and b.Bar:IsShown() then return b.psKey end end end)(),
+			details = P.details:IsShown(), list = HopHopQuestPicker.Content:IsShown() })"#);
 	assert_eq!(out["all"].as_array().unwrap().len(), 7);
 	assert_eq!(out["keys"], out["all"], "seven sections fit the rail above its foot of two");
 	assert!(out["railBottom"].as_f64().unwrap() <= out["options"].as_f64().unwrap(), "rail ends at {}, Options starts at {}", out["railBottom"], out["options"]);
@@ -464,7 +464,7 @@ fn categories_left_out_without_a_guide_of_the_character_s_side_muted_when_none_i
 		local class = nav("Class")
 		-- Empty: the muted text colour alone marks it (no fade on top).
 		local r, g, b = class.Label:GetTextColor()
-		local mr, mg, mb = Polestar.Theme.Color("textMuted")
+		local mr, mg, mb = HopHopQuest.Theme.Color("textMuted")
 		local muted = math.abs(r - mr) < 1e-6 and math.abs(g - mg) < 1e-6 and math.abs(b - mb) < 1e-6
 		emit({ cats = P.categories, legacy = nav("Legacy") ~= nil, class = { class.psTip or false, class:GetAlpha(), class.Count:IsShown(), muted } })"#);
 	assert_eq!(out["cats"], json!(["All", "Leveling", "Class", "Professions", "Reputation", "Exploration", "Favorites"]), "no Collectibles: its one guide is the Alliance's");
@@ -488,7 +488,7 @@ fn a_lookup_made_guide_s_category_has_its_sidebar_entry_and_lists_it() {
 		local entry = nav("Lookup")
 		P.SetCategory("Lookup")
 		emit({ cats = cats, label = entry and entry.Label:GetText() or false, count = entry and entry.Count:GetText() or false,
-			listed = kinds((P.Entries("", "Lookup"))), title = PolestarPicker.Title:GetText() })"#);
+			listed = kinds((P.Entries("", "Lookup"))), title = HopHopQuestPicker.Title:GetText() })"#);
 	let cats = out["cats"].as_array().unwrap();
 	assert_eq!(cats[cats.len() - 2], "Lookup", "{cats:?}");
 	assert_eq!(cats[cats.len() - 1], "Favorites");
@@ -514,7 +514,7 @@ fn selecting_a_guide_shows_its_details_and_loads_nothing_the_selection_is_rememb
 		local r = { title = d.Title:GetText(), eyebrow = rawget(d, "Category") ~= nil, track = d.Prog:IsShown(), chips = chips, facts = P.detail.facts,
 			progress = d.ProgLabel:GetText(), pitch = d.Pitch:GetText(), pros = pros, cons = d.Cons[1].Text:GetText(),
 			load = d.Load.Label:GetText(), newTab = d.NewTab:IsShown() and d.NewTab:IsEnabled(), selectedRow = rowFor("Westfall").Selected:IsShown(),
-			calls = #uistub.calls - before, open = PolestarPicker:IsShown(), tip = rowFor("Westfall").psTip }
+			calls = #uistub.calls - before, open = HopHopQuestPicker:IsShown(), tip = rowFor("Westfall").psTip }
 		-- A route choice next.
 		westfall.nextChoices = { "forever/alliance/30-40/02-desolace", "forever/alliance/40-50/03-feralas" }
 		P.Render()
@@ -524,8 +524,8 @@ fn selecting_a_guide_shows_its_details_and_loads_nothing_the_selection_is_rememb
 		rowFor("Elwynn Forest"):Click()
 		r.open1 = { progress = d.ProgLabel:GetText(), pct = d.ProgPct:GetText(), track = d.Prog:IsShown(), load = d.Load.Label:GetText(), newTab = d.NewTab:IsShown(),
 			loadWidth = d.Load.psFixedWidth, facts = P.detail.facts }
-		PolestarPicker:Hide()
-		r.saved = Polestar.CharState().ui.pickerSelected
+		HopHopQuestPicker:Hide()
+		r.saved = HopHopQuest.CharState().ui.pickerSelected
 		UI.ShowPicker()
 		r.again = d.Title:GetText()
 		emit(r)"#);
@@ -555,8 +555,8 @@ fn a_class_guide_s_details_carry_the_class_quest_heads_up_after_why() {
 			steps = { { title = "One", goals = { { t = "note", text = "One", status = "pending" } } } } }
 		table.insert(uistub.order, id)
 		local asked
-		Polestar.QoL = Polestar.QoL or {}
-		Polestar.QoL.ClassQuests = {
+		HopHopQuest.QoL = HopHopQuest.QoL or {}
+		HopHopQuest.QoL.ClassQuests = {
 			Heads = function(g) asked = g.id; return { quests = 6 } end,
 			HeadsLine = function(h) return h.quests == 6 and "Long chain: 6 quests across 4 zones" or nil end,
 		}
@@ -585,8 +585,8 @@ fn a_class_guide_s_details_lead_with_its_reward_item_and_spell_icons_quality_col
 			steps = { { title = "One", goals = { { t = "note", text = "One", status = "pending" } } } } }
 		table.insert(uistub.order, id)
 		ITEM_QUALITY_COLORS = { [3] = { r = 0, g = 0.44, b = 0.87 } }
-		Polestar.Compat.ItemIcon = function(item) return item == 20536 and 135139 or nil end
-		Polestar.Compat.SpellIcon = function(spell) return spell == 23161 and 132238 or nil end
+		HopHopQuest.Compat.ItemIcon = function(item) return item == 20536 and 135139 or nil end
+		HopHopQuest.Compat.SpellIcon = function(spell) return spell == 23161 and 132238 or nil end
 		local tips = {}
 		GameTooltip.SetHyperlink = function(_, link) tips[#tips + 1] = link end
 		GameTooltip.SetSpellByID = function(_, spell) tips[#tips + 1] = "spell:" .. spell end
@@ -640,7 +640,7 @@ fn reward_tiles_an_uncached_item_s_tooltip_fills_in_when_the_item_arrives_the_pa
 		local cached, requested, spellsRequested = {}, {}, {}
 		local names = { [20536] = "Soul Harvester", [20534] = "Abyss Shard" }
 		local function link(item) return "|cff0070dd|Hitem:" .. item .. "::::::::50:::::|h[" .. names[item] .. "]|h|r" end
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		C.RequestItem = function(item) if cached[item] then return true end requested[#requested + 1] = item; return false end
 		C.ItemLink = function(item) return cached[item] and link(item) or nil end
 		C.RequestSpell = function(spell) spellsRequested[#spellsRequested + 1] = spell; return false end
@@ -665,7 +665,7 @@ fn reward_tiles_an_uncached_item_s_tooltip_fills_in_when_the_item_arrives_the_pa
 			if IsModifiedClick("DRESSUP") then return DressUpItemLink(l) end
 			return false
 		end
-		Polestar.Hooks.ItemClick("test", function(_, item) if IsAltKeyDown() then calls[#calls + 1] = "guide " .. item end end)
+		HopHopQuest.Hooks.ItemClick("test", function(_, item) if IsAltKeyDown() then calls[#calls + 1] = "guide " .. item end end)
 		UI.ShowPicker()
 		P.SetCategory("All") -- Browse: Home's details follow its own list
 		P.Select(id)
@@ -718,20 +718,20 @@ fn reward_tiles_an_uncached_item_s_tooltip_fills_in_when_the_item_arrives_the_pa
 fn load_guide_replaces_the_current_tab_open_in_new_tab_adds_one_double_click_and_enter_load() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.shown", false)
+		HopHopQuest.Set("ui.shown", false)
 		local r = {}
 		UI.ShowPicker(); P.SetCategory("Leveling"); P.Select("forever/alliance/02-westfall")
 		D().Load:Click()
-		r.load = { lastCall("SetGuide"), Polestar.Get("ui.shown"), PolestarPicker:IsShown() }
+		r.load = { lastCall("SetGuide"), HopHopQuest.Get("ui.shown"), HopHopQuestPicker:IsShown() }
 		UI.ShowPicker(); P.Select("forever/alliance/dwarf-gnome/01-dun-morogh")
 		D().NewTab:Click()
-		r.newTab = { lastCall("OpenTab"), PolestarPicker:IsShown() }
+		r.newTab = { lastCall("OpenTab"), HopHopQuestPicker:IsShown() }
 		UI.ShowPicker(); P.SetCategory("Professions")
 		stub.RunScript(rowFor("Cooking 1-300"), "OnDoubleClick", "LeftButton")
-		r.double = { lastCall("SetGuide"), PolestarPicker:IsShown() }
+		r.double = { lastCall("SetGuide"), HopHopQuestPicker:IsShown() }
 		UI.ShowPicker(); P.SetQuery("darkshore")
-		stub.RunScript(PolestarPicker.Search, "OnEnterPressed")
-		r.enter = { lastCall("SetGuide"), PolestarPicker:IsShown() }
+		stub.RunScript(HopHopQuestPicker.Search, "OnEnterPressed")
+		r.enter = { lastCall("SetGuide"), HopHopQuestPicker:IsShown() }
 		emit(r)"#);
 	assert_eq!(out["load"], json!([["SetGuide", "forever/alliance/02-westfall"], true, false]));
 	assert_eq!(out["newTab"], json!([["OpenTab", "forever/alliance/dwarf-gnome/01-dun-morogh"], false]));
@@ -744,14 +744,14 @@ fn from_the_guide_window_s_loading_opens_a_new_tab_no_faction_filter_no_tabs_api
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
 		UI.ShowPicker({ newTab = true })
-		local r = { subtitle = PolestarPicker.Subtitle:GetText(), newTabMode = P.IsNewTabMode(), filter = PolestarPicker.factionButtons ~= nil }
+		local r = { subtitle = HopHopQuestPicker.Subtitle:GetText(), newTabMode = P.IsNewTabMode(), filter = HopHopQuestPicker.factionButtons ~= nil }
 		P.SetCategory("Leveling")
 		P.Select("forever/alliance/dwarf-gnome/01-dun-morogh")
 		r.primary = { load = D().Load.psPrimary or false, newTab = D().NewTab.psPrimary or false }
 		r.tip = rowFor("Dun Morogh").psTip
 		stub.RunScript(rowFor("Dun Morogh"), "OnDoubleClick", "LeftButton")
 		r.call = lastCall("OpenTab")
-		r.tabs = #select(1, Polestar.Engine.GetTabs())
+		r.tabs = #select(1, HopHopQuest.Engine.GetTabs())
 		emit(r)"#);
 	assert_eq!(
 		out,
@@ -785,9 +785,9 @@ fn home_puts_the_active_tab_first_as_a_card_the_other_tabs_as_rows_then_the_sugg
 		local r = { view = P.View(), homeOn = tab("home").psSelected, folders = folders(), suggested = suggested(), info = info, shown = P.shown.cards,
 			hero = { hero.Step:GetText(), hero.Go.Label:GetText() } }
 		cards()[2]:Click()
-		r.selected = { P.Selected(), D().Title:GetText(), PolestarPicker:IsShown() }
+		r.selected = { P.Selected(), D().Title:GetText(), HopHopQuestPicker:IsShown() }
 		stub.RunScript(cards()[2], "OnDoubleClick", "LeftButton")
-		r.continued = { lastCall("SelectTab"), select(2, Polestar.Engine.GetTabs()), PolestarPicker:IsShown() }
+		r.continued = { lastCall("SelectTab"), select(2, HopHopQuest.Engine.GetTabs()), HopHopQuestPicker:IsShown() }
 		emit(r)"#
 	));
 	assert_eq!(out["view"], "home");
@@ -825,7 +825,7 @@ const CARDS: &str = r#"
 local function cards()
 	local out = {}
 	for _, f in ipairs(stub.frames) do
-		if rawget(f, "psIndex") and f.psGuide and f:IsShown() and f:GetParent() == PolestarPicker.Scroll.Child then out[#out + 1] = f end
+		if rawget(f, "psIndex") and f.psGuide and f:IsShown() and f:GetParent() == HopHopQuestPicker.Scroll.Child then out[#out + 1] = f end
 	end
 	table.sort(out, function(a, b) return select(5, a:GetPoint(1)) > select(5, b:GetPoint(1)) end)
 	return out
@@ -837,13 +837,13 @@ local function cardTitles()
 end
 local function menuItems()
 	local out = {}
-	for _, m in ipairs(PolestarMenu.rows) do if m:IsShown() then out[#out + 1] = m.Text:GetText() end end
+	for _, m in ipairs(HopHopQuestMenu.rows) do if m:IsShown() then out[#out + 1] = m.Text:GetText() end end
 	return out
 end
 local function menuPick(text)
-	for _, m in ipairs(PolestarMenu.rows) do if m:IsShown() and m.Text:GetText() == text then m:Click() return end end
+	for _, m in ipairs(HopHopQuestMenu.rows) do if m:IsShown() and m.Text:GetText() == text then m:Click() return end end
 end
-local function more() return PolestarPicker.CardsMore:IsShown() and PolestarPicker.CardsMore.Label:GetText() or false end
+local function more() return HopHopQuestPicker.CardsMore:IsShown() and HopHopQuestPicker.CardsMore.Label:GetText() or false end
 local SIX = {}
 for i = 1, 6 do SIX[i] = { uistub.order[i], 1 } end
 "#;
@@ -897,18 +897,18 @@ fn other_tabs_follow_the_active_tab_most_recent_first_three_until_show_all_which
 		"{CARDS}{}",
 		r#"
 		uistub.openTabs(SIX, 1)
-		Polestar.Fire("GUIDE_CHANGED", SIX[5][1])
-		Polestar.Fire("GUIDE_CHANGED", SIX[3][1])
-		Polestar.Fire("GUIDE_CHANGED", SIX[1][1])
+		HopHopQuest.Fire("GUIDE_CHANGED", SIX[5][1])
+		HopHopQuest.Fire("GUIDE_CHANGED", SIX[3][1])
+		HopHopQuest.Fire("GUIDE_CHANGED", SIX[1][1])
 		UI.ShowPicker()
 		local r = { folder = folders()[1], row = cardTitles(), more = more() }
-		PolestarPicker.CardsMore:Click()
+		HopHopQuestPicker.CardsMore:Click()
 		r.all = cardTitles()
 		r.less = more()
-		PolestarPicker:Hide()
+		HopHopQuestPicker:Hide()
 		UI.ShowPicker()
 		r.again = #cards()
-		PolestarPicker.CardsMore:Click()
+		HopHopQuestPicker.CardsMore:Click()
 		r.back = { #cards(), more() }
 		emit(r)"#
 	));
@@ -928,8 +928,8 @@ fn a_wider_guide_menu_still_lists_three_other_tabs_before_show_all() {
 	let out = run(&format!(
 		"{CARDS}{}",
 		r#"
-		local metric = Polestar.Theme.Metric
-		Polestar.Theme.Metric = function(key, default, ...)
+		local metric = HopHopQuest.Theme.Metric
+		HopHopQuest.Theme.Metric = function(key, default, ...)
 			if key == "pickerW" then return 1500 end
 			return metric(key, default, ...)
 		end
@@ -963,14 +963,14 @@ fn current_lists_the_open_tabs_tab_and_progress_check_when_finished_recent_keeps
 		local r = { view = P.View(), current = lines() }
 		tab("recent"):Click()
 		r.recent = lines()
-		r.stored = Polestar.CharState().ui.recentGuides[1]
+		r.stored = HopHopQuest.CharState().ui.recentGuides[1]
 		-- Every guide that becomes the loaded one goes to the front, once.
 		local ids = {}
 		for _, id in ipairs(uistub.order) do ids[#ids + 1] = id end
-		for i = 1, 12 do Polestar.Fire("GUIDE_CHANGED", ids[i]) end
-		Polestar.Fire("GUIDE_CHANGED", ids[5])
-		Polestar.Fire("GUIDE_CHANGED", nil)
-		local list = Polestar.CharState().ui.recentGuides
+		for i = 1, 12 do HopHopQuest.Fire("GUIDE_CHANGED", ids[i]) end
+		HopHopQuest.Fire("GUIDE_CHANGED", ids[5])
+		HopHopQuest.Fire("GUIDE_CHANGED", nil)
+		local list = HopHopQuest.CharState().ui.recentGuides
 		r.count, r.first, r.second, r.unique = #list, list[1], list[2], true
 		local seen = {}
 		for _, id in ipairs(list) do if seen[id] then r.unique = false end; seen[id] = true end
@@ -1001,12 +1001,12 @@ fn favorites_the_star_in_the_details_toggles_a_guide_in_charstate_ui_favoritegui
 		local star = D().Star
 		local r = { before = star.psActive or false }
 		star:Click()
-		r.after = { star.psActive, star.psTip, Polestar.CharState().ui.favoriteGuides["forever/alliance/02-westfall"], nav("Favorites").Count:GetText() }
+		r.after = { star.psActive, star.psTip, HopHopQuest.CharState().ui.favoriteGuides["forever/alliance/02-westfall"], nav("Favorites").Count:GetText() }
 		nav("Favorites"):Click()
 		r.list = lines()
 		r.folders = folders()
 		star:Click()
-		r.removed = { Polestar.CharState().ui.favoriteGuides["forever/alliance/02-westfall"] or false, #rows(), PolestarPicker.Empty:IsShown() }
+		r.removed = { HopHopQuest.CharState().ui.favoriteGuides["forever/alliance/02-westfall"] or false, #rows(), HopHopQuestPicker.Empty:IsShown() }
 		emit(r)"#);
 	assert_eq!(
 		out,
@@ -1029,7 +1029,7 @@ fn the_details_art_the_zone_s_painting_from_the_client_around_the_guide_s_focus_
 		end
 		C_Map.GetMapArtLayerTextures = function() local t = {}; for i = 1, 12 do t[i] = 200000 + i end; return t end
 		uistub.guides["forever/alliance/02-westfall"].zone = 1436
-		Polestar.Engine.GuideFocus = function(id) if id == "forever/alliance/02-westfall" then return 56, 47 end end
+		HopHopQuest.Engine.GuideFocus = function(id) if id == "forever/alliance/02-westfall" then return 56, 47 end end
 		UI.ShowPicker()
 		P.SetCategory("All") -- Browse: Home's details follow its own list
 		P.Select("forever/alliance/02-westfall")
@@ -1042,9 +1042,9 @@ fn the_details_art_the_zone_s_painting_from_the_client_around_the_guide_s_focus_
 		local shown = 0
 		for _, t in ipairs(a.Tiles) do if t:IsShown() then shown = shown + 1 end end
 		r.other = { painted = P.detail.art, band = a.Band:IsShown(), tiles = shown }
-		Polestar.CharState().ui.pickerSelected = "gone"
-		PolestarPicker:Hide()
-		Polestar.Engine.SetGuide(nil)
+		HopHopQuest.CharState().ui.pickerSelected = "gone"
+		HopHopQuestPicker:Hide()
+		HopHopQuest.Engine.SetGuide(nil)
 		uistub.suggest = nil
 		UI.ShowPicker()
 		r.none = { P.detail == nil, D().EmptyTitle:IsShown(), a.Band:IsShown(), D().Load:IsShown() }
@@ -1071,7 +1071,7 @@ fn the_next_fact_and_the_suggested_follow_ups_list_only_the_options_offered_now(
 		uistub.openTabs(TABS, 1)
 		local desolace, feralas = "forever/alliance/30-40/02-desolace", "forever/alliance/40-50/03-feralas"
 		local offered = {}
-		Polestar.Engine.RouteOffered = function(from, id) return offered[id] ~= false end
+		HopHopQuest.Engine.RouteOffered = function(from, id) return offered[id] ~= false end
 		UI.ShowPicker()
 		local r = { suggested = suggested() }
 		offered["forever/alliance/02-westfall"] = false
@@ -1106,9 +1106,9 @@ fn rail_labels(before: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: before.into(),
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
 		script: format!(
-			"uistub.install()\nstub.login()\nlocal UI, P = Polestar.UI, Polestar.UI.Picker\n{}",
+			"uistub.install()\nstub.login()\nlocal UI, P = HopHopQuest.UI, HopHopQuest.UI.Picker\n{}",
 			r#"
 		local hooked = {}
 		local function shown(f)
@@ -1135,26 +1135,26 @@ fn rail_labels(before: &str) -> Value {
 		local out = {}
 		for _, scale in ipairs({ 0.8, 0.9, 1 }) do
 			-- The hub's own scale (the settings window has ui.menuScale).
-			Polestar.Set("ui.pickerScale", scale)
-			if PolestarPicker then PolestarPicker:Hide() end
-			if PolestarOptions then PolestarOptions:Hide() end
+			HopHopQuest.Set("ui.pickerScale", scale)
+			if HopHopQuestPicker then HopHopQuestPicker:Hide() end
+			if HopHopQuestOptions then HopHopQuestOptions:Hide() end
 			UI.ShowPicker()
-			shown(PolestarPicker)
+			shown(HopHopQuestPicker)
 			stub.advance(0.1)
-			local first = labels(PolestarPicker)
+			local first = labels(HopHopQuestPicker)
 			UI.ShowOptions()
-			shown(PolestarOptions)
+			shown(HopHopQuestOptions)
 			stub.advance(0.1)
-			local options = #labels(PolestarOptions)
+			local options = #labels(HopHopQuestOptions)
 			-- The settings are a window of their own (no rail): the hub closed and opened again.
-			PolestarPicker:Hide()
+			HopHopQuestPicker:Hide()
 			UI.ShowPicker()
-			shown(PolestarPicker)
+			shown(HopHopQuestPicker)
 			stub.advance(0.1)
 			local want = {}
 			for _, item in ipairs(P.FootItems()) do want[#want + 1] = item.label end
 			for _, item in ipairs(P.RailItems()) do want[#want + 1] = item.label end
-			out[#out + 1] = { scale = PolestarPicker:GetScale(), want = want, first = first, options = options, back = labels(PolestarPicker) }
+			out[#out + 1] = { scale = HopHopQuestPicker:GetScale(), want = want, first = first, options = options, back = labels(HopHopQuestPicker) }
 		end
 		emit(out)"#
 		),
@@ -1192,17 +1192,17 @@ fn loading_a_guide_from_the_menu_into_a_new_tab_closes_it_without_drawing_it_aga
 		local before = P.shown
 		P.Load("forever/alliance/02-westfall", true)
 		local call = lastCall("OpenTab")
-		local r = { drew = P.shown ~= before, open = PolestarPicker:IsShown(), opened = call and call[2] }
+		local r = { drew = P.shown ~= before, open = HopHopQuestPicker:IsShown(), opened = call and call[2] }
 		for _, id in ipairs({ "forever/alliance/03-darkshore", "forever/alliance/dwarf-gnome/01-dun-morogh", "forever/professions/cooking",
 			"forever/professions/first-aid", "forever/alliance/nightelf/01-teldrassil", "forever/exploration/eastern-kingdoms-1-30" }) do
-			if #Polestar.Engine.GetTabs() < 6 then Polestar.Engine.OpenTab(id, false) end
+			if #HopHopQuest.Engine.GetTabs() < 6 then HopHopQuest.Engine.OpenTab(id, false) end
 		end
-		r.tabs = #Polestar.Engine.GetTabs()
+		r.tabs = #HopHopQuest.Engine.GetTabs()
 		UI.ShowPicker({ newTab = true })
 		stub.advance(0.1)
 		before = P.shown
 		P.Load("forever/legacy/legacy-challenges", true)
-		r.full = { open = PolestarPicker:IsShown(), drew = P.shown ~= before }
+		r.full = { open = HopHopQuestPicker:IsShown(), drew = P.shown ~= before }
 		emit(r)"#);
 	assert_eq!(out["opened"], "forever/alliance/02-westfall", "the guide opens in a new tab: {out}");
 	assert_eq!(out["open"], false, "the menu closes: {out}");

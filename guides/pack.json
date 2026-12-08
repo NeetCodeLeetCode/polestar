@@ -1,9 +1,9 @@
 {
 	"id": "guides",
-	"title": "Polestar Guides",
-	"author": "Polestar",
+	"title": "HopHopQuest Guides",
+	"author": "HopHopQuest",
 	"version": "0.4.4.2",
 	"license": "GPL-3.0-only",
-	"notes": "Leveling, profession, reputation and collectible guides for Polestar.",
-	"folder": "Polestar_Guides"
+	"notes": "Leveling, profession, reputation and collectible guides for HopHopQuest.",
+	"folder": "HopHopQuest_Guides"
 }

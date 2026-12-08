@@ -1,4 +1,4 @@
--- Polestar.Data: load-on-demand data packs (Polestar_Codex and friends).
+-- HopHopQuest.Data: load-on-demand data packs (HopHopQuest_Codex and friends).
 -- Contract: docs/ARCHITECTURE.md, "Core services: Data, Hooks, Search".
 --
 --   Data.Pack(name) -> loaded, reason|nil
@@ -12,24 +12,24 @@
 --     memoryKB from UpdateAddOnMemoryUsage/GetAddOnMemoryUsage (nil when the
 --     client hides it).
 --   Data.CheckInstall() -> missing, stale, retired, regions, folded
---     The release zip's folders beside Polestar: names of the required ones
---     (Polestar_Guides, Polestar_Codex, Polestar_FreeMode, Polestar_Options, the player's faction part) that are
---     not installed, and "name version" for every Polestar_* folder in the
---     AddOns list, loaded or not, whose TOC version differs from Polestar's
---     (Polestar_Recorder, released on its own, left out; a folder or a
---     Polestar without a version is unknown, never a mismatch).
---     retired: the locale codes whose old folders, Polestar_Guides_<locale>
---     or Polestar_Names_<locale> (before 0.3.0; the language folder
---     Polestar_<locale> replaced both), are still installed. Polestar never
+--     The release zip's folders beside HopHopQuest: names of the required ones
+--     (HopHopQuest_Guides, HopHopQuest_Codex, HopHopQuest_FreeMode, HopHopQuest_Options, the player's faction part) that are
+--     not installed, and "name version" for every HopHopQuest_* folder in the
+--     AddOns list, loaded or not, whose TOC version differs from HopHopQuest's
+--     (HopHopQuest_Recorder, released on its own, left out; a folder or a
+--     HopHopQuest without a version is unknown, never a mismatch).
+--     retired: the locale codes whose old folders, HopHopQuest_Guides_<locale>
+--     or HopHopQuest_Names_<locale> (before 0.3.0; the language folder
+--     HopHopQuest_<locale> replaced both), are still installed. HopHopQuest never
 --     loads them.
 --     regions: how many of 0.4.2's walking-map region folders
---     (Polestar_Nav_R<map>_<row>_<col>) are still installed; their maps are
---     inside Polestar_Nav_EK and Polestar_Nav_Kalimdor since 0.4.2.1, and
+--     (HopHopQuest_Nav_R<map>_<row>_<col>) are still installed; their maps are
+--     inside HopHopQuest_Nav_EK and HopHopQuest_Nav_Kalimdor since 0.4.2.1, and
 --     nothing loads them.
 --     folded: the names of the folders 0.4.3 folded into others (#3507:
---     Polestar_Looks, Polestar_SkinAPI, Polestar_TabStyles,
---     Polestar_Experimental, our Polestar_Skin_* and Polestar_Layout_Atlas,
---     the Polestar_Guides_<race> parts) still installed; nothing loads them.
+--     HopHopQuest_Looks, HopHopQuest_SkinAPI, HopHopQuest_TabStyles,
+--     HopHopQuest_Experimental, our HopHopQuest_Skin_* and HopHopQuest_Layout_Atlas,
+--     the HopHopQuest_Guides_<race> parts) still installed; nothing loads them.
 --     At login a non-empty result prints one line saying to reinstall: a
 --     player who copied only some folders, or an old zip over a new one,
 --     finds out; the old folders get a line of their own saying to delete
@@ -109,28 +109,28 @@ function Data.Info(name)
 	return info
 end
 
--- Folders the release zip puts beside Polestar. The first four must be
--- there (Polestar_FreeMode, the quest-log modes, and Polestar_Options load on demand but are part
--- of every release); our skins and layouts (Polestar_Skins: a player on none
--- of them never loads it), the walking routes (Polestar_Nav), Freedoom Arcade
--- (Polestar_Arcade: without it there is no game to offer), quest and item
+-- Folders the release zip puts beside HopHopQuest. The first four must be
+-- there (HopHopQuest_FreeMode, the quest-log modes, and HopHopQuest_Options load on demand but are part
+-- of every release); our skins and layouts (HopHopQuest_Skins: a player on none
+-- of them never loads it), the walking routes (HopHopQuest_Nav), Freedoom Arcade
+-- (HopHopQuest_Arcade: without it there is no game to offer), quest and item
 -- packs and the language folder of the client's language (Names.PackName(),
 -- none in English) are optional (the arrow falls back to straight lines, the
 -- interface, names and guide texts to English; a
 -- source install may not build the packs), but when present they must be the
 -- same version.
-local COMPANIONS = { "Polestar_Guides", "Polestar_Codex", "Polestar_FreeMode", "Polestar_Options", "Polestar_Skins", "Polestar_Nav", "Polestar_Arcade", "Polestar_QuestDB", "Polestar_ItemDB" }
-local REQUIRED = { Polestar_Guides = true, Polestar_Codex = true, Polestar_FreeMode = true, Polestar_Options = true }
+local COMPANIONS = { "HopHopQuest_Guides", "HopHopQuest_Codex", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Skins", "HopHopQuest_Nav", "HopHopQuest_Arcade", "HopHopQuest_QuestDB", "HopHopQuest_ItemDB" }
+local REQUIRED = { HopHopQuest_Guides = true, HopHopQuest_Codex = true, HopHopQuest_FreeMode = true, HopHopQuest_Options = true }
 
 -- The folders 0.4.3 folded into others (#3507): the game's looks, the Skin
--- API's checks, the tab styles and the experimental guides into Polestar;
--- the race parts into their faction's Polestar_Guides_Alliance and _Horde;
--- our skins and the Atlas layout into Polestar_Skins. Polestar never
+-- API's checks, the tab styles and the experimental guides into HopHopQuest;
+-- the race parts into their faction's HopHopQuest_Guides_Alliance and _Horde;
+-- our skins and the Atlas layout into HopHopQuest_Skins. HopHopQuest never
 -- loads them; one still installed gets a line saying to delete it.
 local FOLDED = {}
-for _, name in ipairs({ "Polestar_Looks", "Polestar_SkinAPI", "Polestar_TabStyles", "Polestar_Experimental", "Polestar_Layout_Atlas" }) do FOLDED[name] = true end
-for _, skin in ipairs({ "Vellum", "Lumen", "Beacon", "Aurora", "Hairline", "Umbra", "Waymark", "Lanterns", "Sheen", "Atlas" }) do FOLDED["Polestar_Skin_" .. skin] = true end
-for _, race in ipairs({ "Human", "Orc", "Dwarf", "NightElf", "Scourge", "Tauren", "Gnome", "Troll", "Skyborne" }) do FOLDED["Polestar_Guides_" .. race] = true end
+for _, name in ipairs({ "HopHopQuest_Looks", "HopHopQuest_SkinAPI", "HopHopQuest_TabStyles", "HopHopQuest_Experimental", "HopHopQuest_Layout_Atlas" }) do FOLDED[name] = true end
+for _, skin in ipairs({ "Vellum", "Lumen", "Beacon", "Aurora", "Hairline", "Umbra", "Waymark", "Lanterns", "Sheen", "Atlas" }) do FOLDED["HopHopQuest_Skin_" .. skin] = true end
+for _, race in ipairs({ "Human", "Orc", "Dwarf", "NightElf", "Scourge", "Tauren", "Gnome", "Troll", "Skyborne" }) do FOLDED["HopHopQuest_Guides_" .. race] = true end
 
 -- Is `name` one of the folders 0.4.3 folded into others?
 function Data.Folded(name)
@@ -159,14 +159,14 @@ local function versionOf(name)
 	return type(v) == "string" and v ~= "" and v or nil
 end
 
--- A version Polestar can compare: a TOC without one, or a source checkout's
+-- A version HopHopQuest can compare: a TOC without one, or a source checkout's
 -- "dev", is unknown.
 local function known(v)
 	return type(v) == "string" and v ~= "" and v ~= "dev"
 end
 
 -- One folder of ours: not installed (and required) goes to missing; a known
--- version other than Polestar's to stale as "name version". Each folder once.
+-- version other than HopHopQuest's to stale as "name version". Each folder once.
 local function check(name, s)
 	if s.seen[name] then return end
 	s.seen[name] = true
@@ -179,29 +179,29 @@ local function check(name, s)
 end
 
 -- Every client language's folder before 0.3.0 had two: its guide texts and
--- its names. Polestar_<locale> holds both now.
+-- its names. HopHopQuest_<locale> holds both now.
 local LOCALES = { "deDE", "esES", "esMX", "frFR", "koKR", "ptBR", "ruRU", "zhCN", "zhTW" }
 
 local function retiredLocales()
 	local out = {}
 	if not (C_AddOns and (C_AddOns.DoesAddOnExist or C_AddOns.GetAddOnInfo)) then return out end
 	for _, l in ipairs(LOCALES) do
-		if installed("Polestar_Guides_" .. l) or installed("Polestar_Names_" .. l) then out[#out + 1] = l end
+		if installed("HopHopQuest_Guides_" .. l) or installed("HopHopQuest_Names_" .. l) then out[#out + 1] = l end
 	end
 	return out
 end
 
 -- Not ours to compare: the Recorder ships in a zip of its own and is updated
--- on its own, and so does a skin or layout addon (Polestar_Skin_*,
--- Polestar_Layout_*, docs/SKINS-API.md: the repository's example and any
+-- on its own, and so does a skin or layout addon (HopHopQuest_Skin_*,
+-- HopHopQuest_Layout_*, docs/SKINS-API.md: the repository's example and any
 -- skin or layout named after it).
-local SEPARATE = { Polestar_Recorder = true }
+local SEPARATE = { HopHopQuest_Recorder = true }
 
--- Every other Polestar_* folder in the AddOns list, loaded or not: the other
+-- Every other HopHopQuest_* folder in the AddOns list, loaded or not: the other
 -- faction's part, the other languages, the walking maps' continents.
--- Community addons are never named Polestar_* (pack.json refuses the prefix)
+-- Community addons are never named HopHopQuest_* (pack.json refuses the prefix)
 -- but a skin or a layout may be; the old language folders, 0.4.2's
--- walking-map regions (Polestar_Nav_R<map>_<row>_<col>, inside the continent
+-- walking-map regions (HopHopQuest_Nav_R<map>_<row>_<col>, inside the continent
 -- folders since 0.4.2.1) and the folders 0.4.3 folded (FOLDED) have a line of
 -- their own. -> the names, the number of region folders, the folded ones.
 local function listed()
@@ -214,17 +214,17 @@ local function listed()
 	if type(n) ~= "number" then return out, regions, folded end
 	local retired = {}
 	for _, l in ipairs(LOCALES) do
-		retired["Polestar_Guides_" .. l], retired["Polestar_Names_" .. l] = true, true
+		retired["HopHopQuest_Guides_" .. l], retired["HopHopQuest_Names_" .. l] = true, true
 	end
 	for i = 1, n do
 		local got, name = pcall(info, i)
 		name = got and readable(name) or nil
 		if type(name) ~= "string" then
-		elseif name:find("^Polestar_Nav_R%d+_%d+_%d+$") then
+		elseif name:find("^HopHopQuest_Nav_R%d+_%d+_%d+$") then
 			regions = regions + 1
 		elseif FOLDED[name] then
 			folded[#folded + 1] = name
-		elseif name:find("^Polestar_") and not name:find("^Polestar_Skin_") and not name:find("^Polestar_Layout_") and not SEPARATE[name] and not retired[name] then
+		elseif name:find("^HopHopQuest_") and not name:find("^HopHopQuest_Skin_") and not name:find("^HopHopQuest_Layout_") and not SEPARATE[name] and not retired[name] then
 			out[#out + 1] = name
 		end
 	end
@@ -244,8 +244,8 @@ function Data.CheckInstall()
 	-- loads it): every release has it, and without it the player has no
 	-- leveling guides.
 	local faction = ns.Compat.GetPlayerFaction and ns.Compat.GetPlayerFaction()
-	if faction and installed("Polestar_Guides") then
-		local part = "Polestar_Guides_" .. faction
+	if faction and installed("HopHopQuest_Guides") then
+		local part = "HopHopQuest_Guides_" .. faction
 		if installed(part) then
 			check(part, s)
 		else
@@ -259,31 +259,31 @@ function Data.CheckInstall()
 end
 
 -- A mixed install in one English line for the report (UI/Report.lua), or nil
--- when every folder is Polestar's version: "mixed: Polestar 0.3.5,
--- Polestar_Guides 0.3.4".
+-- when every folder is HopHopQuest's version: "mixed: HopHopQuest 0.3.5,
+-- HopHopQuest_Guides 0.3.4".
 function Data.InstallLine()
 	local _, stale = Data.CheckInstall()
 	if #stale == 0 then return nil end
-	return "mixed: Polestar " .. tostring(ns.version) .. ", " .. table.concat(stale, ", ")
+	return "mixed: HopHopQuest " .. tostring(ns.version) .. ", " .. table.concat(stale, ", ")
 end
 
 ns.OnLogin(function()
 	local missing, stale, retired, regions, folded = Data.CheckInstall()
 	if #retired > 0 then
-		ns.Print(string.format(ns.L["Polestar no longer uses the old folders Polestar_Guides_<language> and Polestar_Names_<language> (%s): Polestar_<language> holds both now. Close the game and delete them from Interface/AddOns."],
+		ns.Print(string.format(ns.L["HopHopQuest no longer uses the old folders HopHopQuest_Guides_<language> and HopHopQuest_Names_<language> (%s): HopHopQuest_<language> holds both now. Close the game and delete them from Interface/AddOns."],
 			table.concat(retired, ", ")))
 	end
 	if regions > 0 then
-		ns.Print(string.format(ns.L["Polestar no longer uses its %d walking map folders named Polestar_Nav_R (Polestar_Nav_R0_6_6 and the like): Polestar_Nav_EK and Polestar_Nav_Kalimdor hold those maps now. Close the game and delete the Polestar_Nav_R folders from Interface/AddOns."], regions))
+		ns.Print(string.format(ns.L["HopHopQuest no longer uses its %d walking map folders named HopHopQuest_Nav_R (HopHopQuest_Nav_R0_6_6 and the like): HopHopQuest_Nav_EK and HopHopQuest_Nav_Kalimdor hold those maps now. Close the game and delete the HopHopQuest_Nav_R folders from Interface/AddOns."], regions))
 	end
 	if #folded > 0 then
-		ns.Print(string.format(ns.L["Polestar no longer uses these folders (%s): since 0.4.3 they are inside Polestar, Polestar_Guides_Alliance, Polestar_Guides_Horde and Polestar_Skins. Close the game and delete them from Interface/AddOns."],
+		ns.Print(string.format(ns.L["HopHopQuest no longer uses these folders (%s): since 0.4.3 they are inside HopHopQuest, HopHopQuest_Guides_Alliance, HopHopQuest_Guides_Horde and HopHopQuest_Skins. Close the game and delete them from Interface/AddOns."],
 			table.concat(folded, ", ")))
 	end
 	if #missing == 0 and #stale == 0 then return end
-	local list = { "Polestar " .. tostring(ns.version) }
+	local list = { "HopHopQuest " .. tostring(ns.version) }
 	for _, v in ipairs(stale) do list[#list + 1] = v end
 	if #missing > 0 then list[#list + 1] = string.format(ns.L["%s not installed"], table.concat(missing, ", ")) end
-	ns.Print(string.format(ns.L["Your install is mixed or incomplete (%s). Close the game, delete every Polestar folder in Interface/AddOns and install Polestar again: with the Polestar Client, the CurseForge app, or the latest zip from GitHub Releases (not \"Source code\")."],
+	ns.Print(string.format(ns.L["Your install is mixed or incomplete (%s). Close the game, delete every HopHopQuest folder in Interface/AddOns and install HopHopQuest again: with the Polestar Client, the CurseForge app, or the latest zip from GitHub Releases (not \"Source code\")."],
 		table.concat(list, ", ")))
 end)

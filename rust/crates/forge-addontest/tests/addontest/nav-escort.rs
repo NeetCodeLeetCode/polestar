@@ -1,5 +1,5 @@
-//! The arrow during an escort (#5009; addon/Polestar/Core/Engine.lua Own.escortAim, addon/Polestar/Nav/Escort.lua,
-//! addon/Polestar/Nav/Arrow.lua mode "escort"). Seen in game on Free at Last (Ashenvale & Thousand Needles, Horde):
+//! The arrow during an escort (#5009; addon/HopHopQuest/Core/Engine.lua Own.escortAim, addon/HopHopQuest/Nav/Escort.lua,
+//! addon/HopHopQuest/Nav/Arrow.lua mode "escort"). Seen in game on Free at Last (Ashenvale & Thousand Needles, Horde):
 //! with Lakota Windsong walking, the arrow read "Cross the bridge to Darkcloud Pinnacle", a travel leg, and said
 //! nothing of the escort. Now the arrow says "Escort Lakota Windsong" with the follow glyph and points at where the
 //! walk ends (the quest's event objective in the quest database), the route's leg under it; while she is in sight
@@ -23,7 +23,7 @@ function C_QuestLog.IsFailed(q) return FAILED[q] == true end
 "#;
 
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/lakota", pack = "test", title = "Lakota", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/lakota", pack = "test", title = "Lakota", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Escort Lakota Windsong", goals = {
 		{ t = "accept", quest = 4904, title = "Free at Last", npc = 10646, npcName = "Lakota Windsong", map = 1441, x = 37.95, y = 26.45, escort = true },
 		{ t = "complete", quest = 4904, title = "Free at Last", escort = true, objs = { { text = "Escort Lakota Windsong from the Darkcloud Pinnacle.", count = 1 } } },
@@ -38,11 +38,11 @@ Polestar.RegisterGuide({ id = "test/lakota", pack = "test", title = "Lakota", mi
 // The quest database's Free at Last: one event objective, its place (live frame) where the walk ends.
 const QUESTDB: &str = r#"
 AddRecords("quests", { [4904] = { "Free at Last", 29, 25, nil, nil, nil, nil, nil, nil, nil, nil, { 4, 1 }, nil, { 1441, 1, 45.5, 50 } } })
-Polestar.QuestDB.SetMeta({})
+HopHopQuest.QuestDB.SetMeta({})
 "#;
 
 const HELPERS: &str = r#"
-E, Nav, w = Polestar.Engine, Polestar.Nav, stub.world
+E, Nav, w = HopHopQuest.Engine, HopHopQuest.Nav, stub.world
 A = Nav.arrow
 LAKOTA = w.npcGUID(10646)
 function UnitIsVisible(u) return w.units[u] ~= nil end
@@ -59,15 +59,15 @@ function arrow()
 end
 function take() w.accept(4904, { { type = "event", required = 1, fulfilled = 0, text = "Escort Lakota Windsong from the Darkcloud Pinnacle." } }); flush() end
 stub.login(); flush()
-Polestar.Set("nav.navRouting", false)
+HopHopQuest.Set("nav.navRouting", false)
 "#;
 
 fn run(questdb: bool, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarDB = { schema = 1, settings = { behavior = { autoAccept = false } } }; PolestarCharDB = { schema = 1, guide = "test/lakota" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestDB = { schema = 1, settings = { behavior = { autoAccept = false } } }; HopHopQuestCharDB = { schema = 1, guide = "test/lakota" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, ADD_RECORDS_LUA, GUIDE, if questdb { QUESTDB } else { "" }, HELPERS, script].join("\n"),
 		..Default::default()
 	})

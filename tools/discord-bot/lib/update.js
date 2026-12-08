@@ -1,14 +1,14 @@
 'use strict';
-// The update reply: a report from an older Polestar than the latest full
+// The update reply: a report from an older HopHopQuest than the latest full
 // release is told at once to update and say whether it still happens. The
 // bot tells a #bugs post as it files it (in the thread and on the issue);
 // the issue workflow tells an issue opened on GitHub with the bug forms'
-// "Polestar version" field (on the issue). Once per issue: the bot files a
+// "HopHopQuest version" field (on the issue). Once per issue: the bot files a
 // post once, and the issue comment carries UPDATE_MARK, so a re-run finds it.
 
 const I = require('./issue');
 
-const UPDATE_MARK = '<!-- polestar-bot:update -->';
+const UPDATE_MARK = '<!-- hophopquest-bot:update -->';
 const DOWNLOAD_URL = 'https://www.curseforge.com/wow/addons/polestar';
 // How long the latest release is kept before GitHub is asked again.
 const LATEST_TTL = 10 * 60 * 1000;
@@ -90,11 +90,11 @@ function updateText(version, latest) {
 const discordUpdate = (text) => `${text} Download it from CurseForge: <${DOWNLOAD_URL}>`;
 const githubUpdate = (text) => `${text}\n\nDownload it from CurseForge: ${DOWNLOAD_URL}\n\n${UPDATE_MARK}`;
 
-// The "Polestar version" field of an issue opened with a bug form (GitHub
-// writes it as a `### Polestar version` heading, the answer below), as a
+// The "HopHopQuest version" field of an issue opened with a bug form (GitHub
+// writes it as a `### HopHopQuest version` heading, the answer below), as a
 // version or null ("0.3.6 Beta" gives 0.3.6; "dev" or no answer, null).
 function formVersion(body) {
-	const field = /^###[ \t]+Polestar version[ \t]*\r?\n(?:[ \t]*\r?\n)*[ \t]*(\S[^\r\n]*)/m.exec(String(body || ''));
+	const field = /^###[ \t]+HopHopQuest version[ \t]*\r?\n(?:[ \t]*\r?\n)*[ \t]*(\S[^\r\n]*)/m.exec(String(body || ''));
 	if (!field) return null;
 	const v = /(?:^|[^\w.])(v?\d{1,3}\.\d{1,3}\.\d{1,3}(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?)(?![\w.])/.exec(field[1]);
 	return v && parseVersion(v[1]) ? v[1] : null;

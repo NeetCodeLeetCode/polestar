@@ -1,4 +1,4 @@
-//! Stutter budgets from a StutterAlert report (2026-12-04, 40 hours of play): Polestar was named for 2667 hitches, the
+//! Stutter budgets from a StutterAlert report (2026-12-04, 40 hours of play): HopHopQuest was named for 2667 hitches, the
 //! longest 562 ms. Each test here holds one cause the report points at to a count of Lua VM instructions on the
 //! instruction clock of tests/lua/profile.lua (the same on every run and every machine) and to a count of the game
 //! calls the cause makes, so none flakes.
@@ -52,7 +52,7 @@ fn maps(codex: &Value) -> String {
 }
 
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({ id = "test/far", pack = "test", title = "Far", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/far", pack = "test", title = "Far", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Far away", goals = { { t = "goto", map = 9020, x = 50, y = 50, text = "Far camp" } } },
 } })
 "#;
@@ -68,7 +68,7 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "profile.lua"],
 		before,
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: format!("{TEST_PACK}\n{GUIDES}\nstub.advance(0.5)\n{script}"),
 		..Default::default()
@@ -86,16 +86,16 @@ const LOOK_PLANS_A_MINUTE: f64 = 16.0;
 #[test]
 fn the_next_stop_look_plans_a_few_trips_a_frame_and_a_minute_of_looks_from_one_spot_plans_each_trip_once() {
 	let out = run(r#"
-local E, NSC, P, w = Polestar.Engine, Polestar.UI.NextStopCard, stub.profile, stub.world
-Polestar.Hands.On = function() return false end
-Polestar.Set("fork.betterWay", false)
+local E, NSC, P, w = HopHopQuest.Engine, HopHopQuest.UI.NextStopCard, stub.profile, stub.world
+HopHopQuest.Hands.On = function() return false end
+HopHopQuest.Set("fork.betterWay", false)
 E.SetGuide("test/far"); stub.advance(1)
-Polestar.Set("behavior.fastestXp", true); stub.advance(1)
+HopHopQuest.Set("behavior.fastestXp", true); stub.advance(1)
 NSC.Look(); stub.advance(1); NSC.Look(); stub.advance(1) -- the scan of the Codex, a slice a frame
 stub.advance(30)
 local plans = 0
-local est = Polestar.Nav.EstimateTravel
-Polestar.Nav.EstimateTravel = function(...) plans = plans + 1 return est(...) end
+local est = HopHopQuest.Nav.EstimateTravel
+HopHopQuest.Nav.EstimateTravel = function(...) plans = plans + 1 return est(...) end
 P.reset()
 P.start({ instructions = true })
 local worst = 0
@@ -105,7 +105,7 @@ for i = 1, 1200 do -- 60 seconds of frames of 0.05 s
 	local d = P.total() - f
 	if d > worst then worst = d end
 end
-emit({ worst = worst, plans = plans, why = Polestar.NextStopLog.Last().why })
+emit({ worst = worst, plans = plans, why = HopHopQuest.NextStopLog.Last().why })
 "#);
 	let report = format!("{out}");
 	let worst = out["worst"].as_f64().unwrap();
@@ -129,10 +129,10 @@ fn run_plates(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_quests.lua", "profile.lua"],
 		before: format!("stub.quests.dbFiles = {}\n{PLATE_BEFORE}", db.lua_files()),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		// The install window does not open in the middle of the figures.
-		saved: vec![("Polestar".into(), "PolestarDB = { schema = 1, welcomeSeen = 1 }; PolestarCharDB = { schema = 1, welcomeSeen = 1 }".into())],
-		script: format!("local w, sq, Q = stub.world, stub.quests, Polestar.QuestDB\nsq.installPins()\nstub.login()\nstub.advance(0.3)\n{script}"),
+		saved: vec![("HopHopQuest".into(), "HopHopQuestDB = { schema = 1, welcomeSeen = 1 }; HopHopQuestCharDB = { schema = 1, welcomeSeen = 1 }".into())],
+		script: format!("local w, sq, Q = stub.world, stub.quests, HopHopQuest.QuestDB\nsq.installPins()\nstub.login()\nstub.advance(0.3)\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -153,7 +153,7 @@ fn five_quest_mobs_on_busy_plates_walk_the_frames_once_and_a_kill_does_not_walk_
 	let out = run_plates(
 		r#"
 local P = stub.profile
-Polestar.Set("qol.nameplateIcons", true)
+HopHopQuest.Set("qol.nameplateIcons", true)
 w.accept(7, { { text = "Kobold Vermin slain: 0/10", type = "monster", required = 10 } })
 w.progress(7, 1, 3)
 stub.advance(0.3)
@@ -217,22 +217,22 @@ emit(r)
 fn plan_spread_makes_the_plans_a_frame_apiece_and_gives_the_answer_a_plain_pass_gives() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: [
 			TEST_PACK,
 			r##"
-local S = Polestar.PlanSpread
+local S = HopHopQuest.PlanSpread
 local r = {}
 -- No Nav: the pass runs at once.
-Polestar.TravelCost = function() return 7 end
+HopHopQuest.TravelCost = function() return 7 end
 S.Run("a", function() return 1, nil, 3 end, function(...) r.sync = select("#", ...) .. ":" .. tostring((select(3, ...))) end)
 -- Nav with nothing cached: every trip is a plan.
 local plans, per = 0, {}
-Polestar.Nav = { EstimateKnown = function() return false end, EstimateTravel = function(_, to) plans = plans + 1 return to.x * 10 end }
-Polestar.TravelCost = function(from, to) return Polestar.Nav.EstimateTravel(from, to) end
+HopHopQuest.Nav = { EstimateKnown = function() return false end, EstimateTravel = function(_, to) plans = plans + 1 return to.x * 10 end }
+HopHopQuest.TravelCost = function(from, to) return HopHopQuest.Nav.EstimateTravel(from, to) end
 local function pass()
 	local sum = 0
-	for x = 1, 6 do sum = sum + (Polestar.TravelCost(nil, { map = 1, x = x, y = 1 }) or 0) end
+	for x = 1, 6 do sum = sum + (HopHopQuest.TravelCost(nil, { map = 1, x = x, y = 1 }) or 0) end
 	return sum, "ok"
 end
 local frames = 0

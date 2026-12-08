@@ -20,18 +20,18 @@ function GetQuestLogRewardXP(id) q.rewardReads = q.rewardReads + 1; return q.rew
 function GetAppropriateTooltip() return GameTooltip end
 `;
 
-// options: the settings window's QoL rows too (Polestar_Options/QoL/Options.lua: the rows load with the
+// options: the settings window's QoL rows too (HopHopQuest_Options/QoL/Options.lua: the rows load with the
 // settings window, not at login).
 function run(script, options) {
-	const addons = [{ name: 'Polestar', files: ['Core/Init.lua', 'Core/Compat.lua', 'Theme/Theme.xml', 'QoL/QoL.xml'] }];
-	if (options) addons.push({ name: 'Polestar_Options', files: ['UI/Kit.lua', 'QoL/Options.lua'] });
+	const addons = [{ name: 'HopHopQuest', files: ['Core/Init.lua', 'Core/Compat.lua', 'Theme/Theme.xml', 'QoL/QoL.xml'] }];
+	if (options) addons.push({ name: 'HopHopQuest_Options', files: ['UI/Kit.lua', 'QoL/Options.lua'] });
 	return runAddon({
 		stubs: ['stub_qol.lua'],
 		before,
 		addons,
 		login: true,
 		script: String.raw`
-local q, P = stub.qol, Polestar.QoL.QuestXP
+local q, P = stub.qol, HopHopQuest.QoL.QuestXP
 local bar = q.xpBar()
 bar.ExhaustionTick = CreateFrame("Button", nil, bar)
 bar.StatusBar:SetValue(0.5)
@@ -57,7 +57,7 @@ local f = P.frame
 local _, _, _, left, bottom = f.Tint:GetPoint(1)
 q.engine.levelTarget = 11
 q.step({ { t = "level", level = 11 } })
-local mark = Polestar.QoL.XPMark.frame
+local mark = HopHopQuest.QoL.XPMark.frame
 emit({ total = P.total, count = P.count, left = left, bottom = bottom, width = f.Tint:GetWidth(),
 	fillHeight = f.Tint:GetHeight(), mask = f.Tint.mask:GetAtlas(),
 	alpha = f:GetAlpha(), nativeValue = bar.StatusBar:GetValue(), nativeRested = q.rested,
@@ -92,12 +92,12 @@ stub.fire("QUEST_TURNED_IN", 11, 250, 0); stub.runTimers()
 emit({ total = P.total, count = P.count })
 stub.fire("QUEST_REMOVED", 14); stub.runTimers()
 emit({ total = P.total, shown = f:IsShown() })
-Polestar.Set("qol.questXPOverlay", false); stub.runTimers()
+HopHopQuest.Set("qol.questXPOverlay", false); stub.runTimers()
 q.ready[12] = true -- newly ready, its reward has not been read
 reads = q.rewardReads
 stub.fire("QUEST_LOG_UPDATE"); stub.runTimers()
 emit({ shown = f:IsShown(), rewardReads = q.rewardReads - reads })
-Polestar.Set("qol.questXPOverlay", true); stub.runTimers()
+HopHopQuest.Set("qol.questXPOverlay", true); stub.runTimers()
 q.level, q.rested = q.maxLevel, nil
 stub.fire("PLAYER_LEVEL_UP", q.level); stub.runTimers()
 emit({ total = P.total, shown = f:IsShown(), rested = q.rested or 0 })
@@ -117,13 +117,13 @@ q.ready = {}
 stub.fire("QUEST_LOG_UPDATE"); stub.runTimers()
 stub.RunScript(bar, "OnEnter")
 emit({ total = P.total, shown = P.frame:IsShown(), lines = GameTooltip.lines })
-Polestar.Set("qol.questXPOverlay", false); stub.runTimers()
+HopHopQuest.Set("qol.questXPOverlay", false); stub.runTimers()
 q.ready[11] = true
 stub.fire("QUEST_LOG_UPDATE"); stub.runTimers()
 P.frame:SetSize(450, 11); stub.RunScript(P.frame, "OnSizeChanged")
 stub.RunScript(bar, "OnEnter")
 emit({ shown = P.frame:IsShown(), lines = GameTooltip.lines })
-Polestar.Set("qol.questXPOverlay", true); stub.runTimers()
+HopHopQuest.Set("qol.questXPOverlay", true); stub.runTimers()
 stub.RunScript(bar, "OnEnter")
 emit({ total = P.total, shown = P.frame:IsShown(), lines = GameTooltip.lines })
 `);
@@ -150,7 +150,7 @@ tick:Hide(); stub.runTimers()
 emit(not marker:IsVisible())
 tick:Show(); stub.runTimers()
 emit(marker:IsVisible())
-Polestar.Set("qol.questXPOverlay", false); stub.runTimers()
+HopHopQuest.Set("qol.questXPOverlay", false); stub.runTimers()
 emit({ marker = marker:IsVisible(), native = tick:IsShown() })
 `);
 	assert.deepEqual(active, { shown: true, followsTick: true, blue: true, above: true, mouse: false });
@@ -220,9 +220,9 @@ emit({ total = P.total, moved = P.frame:GetParent() == nextBar, shown = P.frame:
 	assert.deepEqual(moved, { total: 250, moved: true, shown: true });
 });
 
-test('Hide All suppresses the projection and quest tooltip lines until Polestar is shown', () => {
+test('Hide All suppresses the projection and quest tooltip lines until HopHopQuest is shown', () => {
 	const [hidden, barTip, tickTip, restored] = run(String.raw`
-Polestar.SetHidden(true)
+HopHopQuest.SetHidden(true)
 assert(not f:IsShown(), "Hide All must hide the overlay immediately")
 stub.RunScript(f, "OnSizeChanged")
 q.ready[14] = false
@@ -232,7 +232,7 @@ stub.RunScript(bar, "OnEnter")
 emit(GameTooltip.lines)
 stub.RunScript(bar.ExhaustionTick, "OnEnter")
 emit(GameTooltip.lines)
-Polestar.SetHidden(false); stub.runTimers()
+HopHopQuest.SetHidden(false); stub.runTimers()
 stub.RunScript(bar, "OnEnter")
 emit({ total = P.total, shown = f:IsShown(), marker = f.Rested:IsVisible(), lines = GameTooltip.lines })
 `);
@@ -246,13 +246,13 @@ emit({ total = P.total, shown = f:IsShown(), marker = f.Rested:IsVisible(), line
 });
 test('registers only one quest XP toggle in Leveling / Experience', () => {
 	const [settings] = run(String.raw`
-dofile("addon/Polestar_Options/QoL/Options.lua")
+dofile("addon/HopHopQuest_Options/QoL/Options.lua")
 local found = {}
-for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
+for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 	for _, control in ipairs(spec.controls) do
 		if control.key and control.key:find("^qol.questXP") then
 			found[control.key] = { tab = spec.tab, section = spec.section, kind = control.kind, help = type(control.help) == "string" and control.help ~= "",
-				default = Polestar.GetDefault(control.key) }
+				default = HopHopQuest.GetDefault(control.key) }
 		end
 	end
 end
@@ -266,11 +266,11 @@ emit(found)
 test('a repeatable quest can be turned in and accepted again while quest XP is off', () => {
 	const [ready] = run(String.raw`
 stub.fire("QUEST_TURNED_IN", 11, 250, 0); stub.runTimers()
-Polestar.Set("qol.questXPOverlay", false)
+HopHopQuest.Set("qol.questXPOverlay", false)
 stub.runTimers()
 q.log[11] = nil
 q.log[11], q.ready[11] = true, true
-Polestar.Set("qol.questXPOverlay", true); stub.runTimers()
+HopHopQuest.Set("qol.questXPOverlay", true); stub.runTimers()
 emit({ total = P.total, count = P.count, shown = P.frame:IsShown() })
 `);
 	assert.deepEqual(ready, { total: 350, count: 2, shown: true });

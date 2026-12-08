@@ -9,14 +9,14 @@ const { runAddon } = require('./helpers/lua');
 // Step 3 of the sample Elwynn guide gets a Use row (the Toxin Extractor, item 900); the client knows the items'
 // icons and counts what the test puts in the bags (q.have).
 const HELPERS = `
-local GF, RI, q, C = Polestar.UI.GuideFrame, Polestar.UI.RowItems, stub.qol, Polestar.Compat
-local F = PolestarGuideFrame
+local GF, RI, q, C = HopHopQuest.UI.GuideFrame, HopHopQuest.UI.RowItems, stub.qol, HopHopQuest.Compat
+local F = HopHopQuestGuideFrame
 q.have = {}
 C.ItemIcon = function(id) return "item" .. id end
 C.GetItemCount = function(id) return q.have[id] or 0 end
 function IsModifiedClick(kind) return stub.keys.shift and (kind == nil or kind == "CHATLINK") or false end
 local linked = {}
-Polestar.Widgets.ItemClick = function(id) linked[#linked + 1] = id; return true end
+HopHopQuest.Widgets.ItemClick = function(id) linked[#linked + 1] = id; return true end
 local step = uistub.guides[uistub.elwynn].steps[3]
 table.insert(step.goals, 4, { t = "use", verb = "Use", subject = "Toxin Extractor", subjectKind = "item", item = 900, quest = 7,
 	text = "Use Toxin Extractor", progress = { cur = 0, max = 5 }, map = 1429, x = 47.0, y = 36.0, status = "active" })
@@ -45,7 +45,7 @@ local function postClick(b, mouse) stub.RunScript(b, "PostClick", mouse, false) 
 function run(script, { stubs = [] } = {}) {
 	return runAddon({
 		stubs: ['stub_ui.lua', 'stub_qol.lua', ...stubs],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
 		script: `uistub.install()\nstub.login()\n${HELPERS}\n${script}`,
 	}).emitted;
 }
@@ -114,7 +114,7 @@ test('with the item in the bags the icon\'s secure button uses it; right-click, 
 		row:GetScript("OnClick")(row, "LeftButton")
 		stub.keys.shift = false
 		postClick(b, "RightButton")
-		local menu = PolestarMenu and PolestarMenu:IsShown() or false
+		local menu = HopHopQuestMenu and HopHopQuestMenu:IsShown() or false
 		stub.RunScript(b, "OnLeave")
 		local left = #shown()
 		row:GetScript("OnClick")(row, "LeftButton")
@@ -194,7 +194,7 @@ test('a fight already locked down, or a window that hides in combat, makes no bu
 		q.mouseClick(row.ItemHit)
 		local aims = callCount("AimGoal") - aimed
 		q.combat(false)
-		Polestar.Set("ui.combat", "hide")
+		HopHopQuest.Set("ui.combat", "hide")
 		fightStarts()
 		local hidden = #shown()
 		fightEnds()
@@ -230,7 +230,7 @@ test('the accept of a quest an item starts uses the item from its icon; the coll
 test('the compact window\'s rows use the item the same way', () => {
 	const [out] = run(`
 		q.have[900] = 1
-		Polestar.Set("ui.compact", true)
+		HopHopQuest.Set("ui.compact", true)
 		uistub.setGuide(uistub.elwynn, 3)
 		settle()
 		local row = rowFor("Toxin Extractor")
@@ -243,9 +243,9 @@ test('the compact window\'s rows use the item the same way', () => {
 test('gamepad focus mode: A on a Use row clicks that row\'s own item button; with the item gone, A points the arrow', () => {
 	const [out] = run(`
 		q.have[900] = 2
-		Polestar.Set("gamepad.withMouse", true)
+		HopHopQuest.Set("gamepad.withMouse", true)
 		uistub.setGuide(uistub.elwynn, 3)
-		local G = Polestar.Gamepad
+		local G = HopHopQuest.Gamepad
 		G.StartFocus()
 		local line
 		for _ = 1, 6 do
@@ -254,42 +254,42 @@ test('gamepad focus mode: A on a Use row clicks that row\'s own item button; wit
 			stub.press("PADDDOWN")
 		end
 		local with = stub.overrides().PAD1
-		local pad = _G.PolestarRowItemPad
+		local pad = _G.HopHopQuestRowItemPad
 		local item = pad and pad:GetAttribute("item1")
 		stub.press("PADDUP")
 		q.have[900] = nil
 		uistub.update()
 		stub.press("PADDDOWN")
 		emit({ line = line ~= nil, with = with, item = item, without = stub.overrides().PAD1 or false })`, { stubs: ['stub_gamepad.lua'] });
-	assert.deepEqual({ line: out.line, with: out.with, item: out.item }, { line: true, with: 'PolestarRowItemPad', item: 'item:900' });
-	assert.notEqual(out.without, 'PolestarRowItemPad', 'no item: A is the line\'s own again');
+	assert.deepEqual({ line: out.line, with: out.with, item: out.item }, { line: true, with: 'HopHopQuestRowItemPad', item: 'item:900' });
+	assert.notEqual(out.without, 'HopHopQuestRowItemPad', 'no item: A is the line\'s own again');
 });
 
 // Atlas's Optional card draws its own rows: an optional Use goal there wears the item the same way.
-const ATLAS = { name: 'Polestar_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] };
+const ATLAS = { name: 'HopHopQuest_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] };
 
 test('Atlas: an optional Use row on the Optional card wears the item\'s icon and uses it from there; its other clicks stay the card\'s', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', ATLAS],
+		addons: ['HopHopQuest', ATLAS],
 		script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({ id = "test/use", pack = "test", title = "Use", minLevel = 1, maxLevel = 20,
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({ id = "test/use", pack = "test", title = "Use", minLevel = 1, maxLevel = 20,
 	steps = { { goals = {
 		{ t = "goto", map = 1429, x = 0.40, y = 0.30, text = "Go to the hill" },
 		{ t = "use", item = 900, itemName = "Toxin Extractor", optional = true, map = 1429, x = 0.497, y = 0.394 },
 	} }, { goals = { { t = "goto", map = 1429, x = 0.2, y = 0.2 } } } } })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-local T, GF, RI = Polestar.Theme, Polestar.UI.GuideFrame, Polestar.UI.RowItems
+local T, GF, RI = HopHopQuest.Theme, HopHopQuest.UI.GuideFrame, HopHopQuest.UI.RowItems
 local have = 0
-Polestar.Compat.ItemIcon = function(id) return "item" .. id end
-Polestar.Compat.GetItemCount = function(id) return id == 900 and have or 0 end
-Polestar.Set("ui.shown", true)
+HopHopQuest.Compat.ItemIcon = function(id) return "item" .. id end
+HopHopQuest.Compat.GetItemCount = function(id) return id == 900 and have or 0 end
+HopHopQuest.Set("ui.shown", true)
 T.SetLayout("atlas")
 local function draw() GF.Layout(); GF.Render(); GF.Layout(); stub.advance(1); GF.Layout() end
 draw()
@@ -299,14 +299,14 @@ local r = stack.opt.Rows[1]
 local hit = rawget(r, "ItemHit")
 local missing = { icon = r.Icon:GetTexture(), grey = r.Icon.desaturated }
 have = 2
-Polestar.Fire("STEP_UPDATED"); draw()
+HopHopQuest.Fire("STEP_UPDATED"); draw()
 stub.RunScript(hit, "OnEnter")
 local b
 for _, f in ipairs(RI.buttons) do if f:IsShown() then b = f end end
-local target = Polestar.Nav.GetTarget()
+local target = HopHopQuest.Nav.GetTarget()
 stub.RunScript(hit, "OnClick", "RightButton")
 emit({ missing = missing, grey = r.Icon.desaturated, item = b and b:GetAttribute("item1") or false,
-	rightAims = Polestar.Nav.GetTarget() ~= target })`,
+	rightAims = HopHopQuest.Nav.GetTarget() ~= target })`,
 	}).emitted;
 	assert.deepEqual(out.missing, { icon: 'item900', grey: true });
 	assert.equal(out.grey, false);

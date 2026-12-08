@@ -2,7 +2,7 @@
 // Choose your path (UI/RouteChoice.lua) in every look at the game's UI scales
 // 0.64, 1.0 and 1.5. A level 46 Orc Hunter who finished Feralas picks Tanaris
 // (recommended) or the detour through Desolace into Shen'dralas, one of
-// Polestar's experimental guides in a zone whose quests are mostly Forever's
+// HopHopQuest's experimental guides in a zone whose quests are mostly Forever's
 // own (the Forever mark after its name, its "New in Forever" chip), which
 // comes back to Tanaris: the header says so. At 1.0 also the Badlands at
 // level 40: Stranglethorn Vale or the experimental Riverglades, both meeting
@@ -20,7 +20,7 @@
 
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null], ...skins.SKINS };
+const LOOKS = { hophopquest: ['hophopquest', null], halo: ['halo', null], ...skins.SKINS };
 
 const SCALES = ['0.64', '1.0', '1.5'];
 
@@ -46,7 +46,7 @@ const FERALAS = {
 			pitch: "Gadgetzan's camps, Tooga's escort, then Thorium Point.",
 			pros: ['Thorium Point on the way', 'Then on to the Hinterlands', 'Stays on the main route'], cons: ['Long runs across the desert'],
 			thenId: 'forever/horde/40-50/05-the-hinterlands', thenGuideTitle: 'The Hinterlands & Swamp of Sorrows', thenLevel: 48 },
-		{ id: 'polestar-experimental/shendralas', title: "Shen'dralas", zoneName: "Shen'dralas", minLevel: 42, maxLevel: 44,
+		{ id: 'hophopquest-experimental/shendralas', title: "Shen'dralas", zoneName: "Shen'dralas", minLevel: 42, maxLevel: 44,
 			seconds: 780, quests: 11, zone: 2652, focusX: 21.2, focusY: 22.4, experimental: true, newInForever: true, outleveled: true, detour: 'Desolace',
 			pitch: 'A fallen Highborne temple south of Desolace.',
 			pros: ['About 27,500 quest experience', 'Then back to the main route', 'Less grinding before level 50'],
@@ -63,7 +63,7 @@ const BADLANDS = {
 			pros: ['Riding and level 40 training first', 'Stonard flight path for later', 'Stays on the main route'],
 			cons: ['Spread over two zones, lots of travel'],
 			thenId: 'forever/horde/40-50/02-feralas', thenGuideTitle: 'Stranglethorn Vale, Swamp of Sorrows, Tanaris & Feralas', thenLevel: 43 },
-		{ id: 'polestar-experimental/riverglades-horde-1', title: 'Riverglades', zoneName: 'Riverglades',
+		{ id: 'hophopquest-experimental/riverglades-horde-1', title: 'Riverglades', zoneName: 'Riverglades',
 			minLevel: 40, maxLevel: 43, seconds: 1500, quests: 70, zone: 2548, focusX: 77.1, focusY: 52.9, experimental: true, newInForever: true,
 			pitch: 'A new Forever zone south of the Badlands.',
 			pros: ['One zone instead of two', 'Ride straight in from Kargath', "Rog'mar: flight path and inn"],
@@ -73,14 +73,14 @@ const BADLANDS = {
 };
 
 // Choice `c` shown alone (the arrow and the guide window stay out of its frame).
-const SHOW = (c) => `local E = Polestar.Engine
+const SHOW = (c) => `local E = HopHopQuest.Engine
 E.GetRouteChoice = function() return ${lua(c)} end
 E.PendingRouteChoice = function() return ${JSON.stringify(c.from)} end
-if PolestarNavArrow then PolestarNavArrow:Hide() end
-if PolestarGuideFrame then PolestarGuideFrame:Hide() end
-Polestar.UI.ShowRouteChoice(${JSON.stringify(c.from)})
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
+if HopHopQuestGuideFrame then HopHopQuestGuideFrame:Hide() end
+HopHopQuest.UI.ShowRouteChoice(${JSON.stringify(c.from)})
 stub.advance(0.5)
-return PolestarRouteChoice and PolestarRouteChoice:IsShown() and PolestarRouteChoice.Subtitle:GetText()`;
+return HopHopQuestRouteChoice and HopHopQuestRouteChoice:IsShown() and HopHopQuestRouteChoice.Subtitle:GetText()`;
 
 const shots = {};
 for (const [name, [id, folder, variant]] of Object.entries(LOOKS)) {
@@ -99,7 +99,7 @@ module.exports = {
 	window: [1440, 690],
 	// skins.js's: the client's map tree (a skin may read the continent) and Waymark's pictures.
 	art: skins.art,
-	capture: ['PolestarRouteChoice'],
+	capture: ['HopHopQuestRouteChoice'],
 	LOOKS,
 	shots,
 };

@@ -11,7 +11,7 @@ const { Data } = require('../tools/lib/dsl/data');
 const { parseGuide } = require('../tools/lib/dsl/parse');
 const { Diagnostics } = require('../tools/lib/dsl/diag');
 const { checkLocation } = require('../tools/lib/dsl/places');
-const { polestar, forge } = require('./helpers/cli');
+const { hophopquest, forge } = require('./helpers/cli');
 const { tmpdir } = require('./helpers/tmp');
 
 const FIX = path.join(__dirname, 'fixtures');
@@ -156,36 +156,36 @@ test('an unresolved flight separates nearby hub goals and retains their position
 });
 
 test('record draft --data reads a travel-only directory and emits named travel goals', () => {
-	const dir = tmpdir('polestar-draft-travel-');
+	const dir = tmpdir('hophopquest-draft-travel-');
 	const data = path.join(dir, 'data');
 	fs.mkdirSync(data);
 	fs.writeFileSync(path.join(data, 'travel.json'), JSON.stringify(travel));
 	const file = path.join(dir, 'session.json');
 	const out = path.join(dir, 'draft.guide');
 	fs.writeFileSync(file, JSON.stringify(session(travelEvents())));
-	const r = polestar(['record', 'draft', file, '--data', data, '--out', out]);
+	const r = hophopquest(['record', 'draft', file, '--data', data, '--out', out]);
 	assert.equal(r.status, 0, r.stderr);
 	assertTravel(fs.readFileSync(out, 'utf8'));
 });
 
 test('record draft without optional travel.json still writes useful goals and unresolved comments', () => {
-	const dir = tmpdir('polestar-draft-travel-');
+	const dir = tmpdir('hophopquest-draft-travel-');
 	const file = path.join(dir, 'session.json');
 	const out = path.join(dir, 'draft.guide');
 	fs.writeFileSync(file, JSON.stringify(unresolvedSession()));
-	const r = polestar(['record', 'draft', file, '--data', dir, '--out', out]);
+	const r = hophopquest(['record', 'draft', file, '--data', dir, '--out', out]);
 	assert.equal(r.status, 0, r.stderr);
 	assertUnresolved(fs.readFileSync(out, 'utf8'));
 });
 
 test('the real imported Recorder fixture keeps its flight-master visit and flight in the draft', (t) => {
-	const dir = tmpdir('polestar-draft-import-');
+	const dir = tmpdir('hophopquest-draft-import-');
 	const wtf = path.join(dir, 'WTF');
 	const account = path.join(wtf, 'Account', 'TESTACCOUNT');
 	const saved = path.join(account, 'SavedVariables');
 	fs.mkdirSync(saved, { recursive: true });
 	fs.mkdirSync(path.join(account, 'Test Realm', 'Testchar'), { recursive: true });
-	fs.copyFileSync(path.join(FIX, 'recordings', 'Polestar_Recorder.lua'), path.join(saved, 'Polestar_Recorder.lua'));
+	fs.copyFileSync(path.join(FIX, 'recordings', 'HopHopQuest_Recorder.lua'), path.join(saved, 'HopHopQuest_Recorder.lua'));
 	const out = path.join(dir, 'recordings');
 	const r = forge(['record', 'import', '--wtf', wtf, '--out', out]);
 	if (!r) return t.skip('no forge binary (rust/target/release/forge or $FORGE)');

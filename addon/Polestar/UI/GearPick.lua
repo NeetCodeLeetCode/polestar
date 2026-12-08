@@ -1,5 +1,5 @@
 -- The reward pick under a turn-in goal in the guide window: which of the
--- quest's reward choices to take, from Polestar.Gear.
+-- quest's reward choices to take, from HopHopQuest.Gear.
 --
 --   ^ Thornroot Club  +12%        an upgrade: the chevron and gain in success
 --   Take Doomcaller's Pants · best vendor value

@@ -1,4 +1,4 @@
--- Chinese (simplified) (zhCN): Polestar Recorder's interface strings.
+-- Chinese (simplified) (zhCN): HopHopQuest Recorder's interface strings.
 -- Keys are the English strings exactly as the code writes them; a key
 -- missing here, or commented out, shows in English. Grouped by the file that
 -- first uses each key. docs/TRANSLATING.md explains the rest.
@@ -40,7 +40,7 @@ L["trail stopped after %d min: %s, %d points"] = "轨迹在 %d 分钟后停止�
 -- Panel.lua
 L["spot done: %s"] = "地点完成：%s"
 L["Close"] = "关闭"
-L["Polestar Recorder"] = "Polestar 记录器"
+L["HopHopQuest Recorder"] = "HopHopQuest 记录器"
 L["Start recording"] = "开始记录"
 L["Trail"] = "轨迹"
 L["Start trail"] = "开始轨迹"

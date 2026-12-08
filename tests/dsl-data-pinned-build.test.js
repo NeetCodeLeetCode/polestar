@@ -22,7 +22,7 @@ const ALL = ['AreaTable', 'SpellName', 'SkillLineAbility'];
 // read with the tables `listed` (null: a source name without the list), and
 // in <root>/sources/wago/<build> the tables `cached` gives each build.
 function pinned(build, listed, cached) {
-	const root = tmpdir('polestar-pinned-');
+	const root = tmpdir('hophopquest-pinned-');
 	const dir = path.join(root, 'forever');
 	fs.cpSync(DATA_DIR, dir, { recursive: true });
 	const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));

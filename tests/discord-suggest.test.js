@@ -262,7 +262,7 @@ test('closed as completed: "This idea is planned", pinging the poster, tagged Fi
 	const issue = { ...s.github.issues[0], state: 'closed', state_reason: 'completed' };
 	await onIssue({ ...notify(s), event: { action: 'closed', issue } });
 	const last = told(s.discord, s.id);
-	assert.match(last.content, /^<@op> This idea is planned and will ship in the next Polestar update\. Thanks for the idea! \(\[fitzforge\/polestar#1\]/);
+	assert.match(last.content, /^<@op> This idea is planned and will ship in the next HopHopQuest update\. Thanks for the idea! \(\[fitzforge\/polestar#1\]/);
 	assert.deepEqual(last.users, ['op']);
 	assert.deepEqual(s.discord.channels.get(s.id).applied_tags, ['s-ui', 's-fixed']);
 	assert.equal(s.discord.channels.get(s.id).thread_metadata.locked, true);
@@ -293,14 +293,14 @@ test('a first pull request, a question and a reopening are told as an idea\'s', 
 	assert.match(told(s.discord, s.id).content, /^We've reopened this idea and are looking at it again\./);
 });
 
-test('a release tells the poster "This idea has shipped in Polestar X", once', async () => {
+test('a release tells the poster "This idea has shipped in HopHopQuest X", once', async () => {
 	const s = await filed();
 	Object.assign(s.github.issues[0], { state: 'closed', state_reason: 'completed', closed_at: '2026-11-20T00:00:00Z' });
 	s.github.releasesList.push({ id: 1, tag_name: 'v0.4.3', published_at: '2026-11-10T00:00:00Z' });
-	const release = { id: 2, tag_name: 'v0.4.4', name: 'Polestar 0.4.4', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.4.4', published_at: '2026-11-21T00:00:00Z' };
+	const release = { id: 2, tag_name: 'v0.4.4', name: 'HopHopQuest 0.4.4', html_url: 'https://github.com/fitzforge/polestar/releases/tag/v0.4.4', published_at: '2026-11-21T00:00:00Z' };
 	s.github.releasesList.push(release);
 	assert.deepEqual(await onRelease({ ...notify(s), event: { release } }), { told: 1, failed: 0 });
-	assert.match(told(s.discord, s.id).content, /^<@op> This idea has shipped in \*\*Polestar 0\.4\.4\*\*: update Polestar to get it\. \(\[release notes\]/);
+	assert.match(told(s.discord, s.id).content, /^<@op> This idea has shipped in \*\*HopHopQuest 0\.4\.4\*\*: update HopHopQuest to get it\. \(\[release notes\]/);
 	assert.deepEqual(await onRelease({ ...notify(s), event: { release } }), { told: 0, failed: 0 });
 });
 
@@ -333,7 +333,7 @@ test('without SUGGESTIONS_FORUM_ID the Actions leave a suggestions post alone; a
 	await s.sync.newPost('1001');
 	const bug = { ...s.github.issues[1], state: 'closed', state_reason: 'completed' };
 	await onIssue({ ...notify(s), event: { action: 'closed', issue: bug } });
-	assert.match(told(s.discord, '1001').content, /^<@u1> This is fixed and will ship in the next Polestar update\. Thanks for the report!/);
+	assert.match(told(s.discord, '1001').content, /^<@u1> This is fixed and will ship in the next HopHopQuest update\. Thanks for the report!/);
 });
 
 test('!report in a suggestions post files the whole post as a bug: Reported by, bug labels, every author\'s media, thanked, tracked there, no extra post', async () => {
@@ -407,13 +407,13 @@ test('a suggestions post filed as a bug is followed and told as a bug, its first
 
 	const issue = { ...github.issues[0], state: 'closed', state_reason: 'completed' };
 	await onIssue({ discord, github, forumId: FORUM, suggestionsForumId: SUGGESTIONS, log: quietLog, event: { action: 'closed', issue } });
-	assert.match(told(discord, id).content, /^<@op> This is fixed and will ship in the next Polestar update\. Thanks for the report!/);
+	assert.match(told(discord, id).content, /^<@op> This is fixed and will ship in the next HopHopQuest update\. Thanks for the report!/);
 });
 
 test('the start-up index reads every issue the bot filed, past the first thousand, and warns at its bound', async () => {
 	const { github, discord } = setup();
 	for (let i = 1; i <= 1500; i++) {
-		await github.createIssue({ title: `t${i}`, body: `<!-- polestar-bot ${JSON.stringify({ thread: String(9000 + i), guild: 'g' })} -->`, labels: ['discord'] });
+		await github.createIssue({ title: `t${i}`, body: `<!-- hophopquest-bot ${JSON.stringify({ thread: String(9000 + i), guild: 'g' })} -->`, labels: ['discord'] });
 	}
 	const lines = [];
 	const again = createSync({ discord, github, media: fakeMedia(), config: { forumId: FORUM, suggestionsForumId: SUGGESTIONS, botId: BOT, maintainerIds: ['fitz'] }, log: { info: (m) => lines.push(m), warn: (m) => lines.push(m), error() {} }, sleep: async () => {} });

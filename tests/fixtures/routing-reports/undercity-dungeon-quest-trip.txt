@@ -1,4 +1,4 @@
-Polestar routing report
+HopHopQuest routing report
 Player actions vs plan: 2 in the last 24 · 2 your choice
   Each line below is the player's own action. None is an addon fault; the addon's own moves are under Who moved things.
 Last player actions, oldest first (the last 2 shown):
@@ -48,7 +48,7 @@ Next stop weighed in the latest look (5 s ago) · level 13 · standing at no hub
 Course: log on, claims on (one planner at a time holds the arrow)
 Course head: trip (trip), 119 s ago, Next stop went by itself (Autopilot, hands off)
 Autopilot: on
-Polestar 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
+HopHopQuest 0.4.4.2 Beta · client 1.60.1 (71309) · enUS
 Orc Hunter · level 13 (9%) · Horde
-Guide: Silverpine Forest (forever/horde/03-silverpine-forest) · pack Polestar Guides 0.4.4.2
+Guide: Silverpine Forest (forever/horde/03-silverpine-forest) · pack HopHopQuest Guides 0.4.4.2
 Errors: none

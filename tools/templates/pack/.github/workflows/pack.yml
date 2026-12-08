@@ -19,18 +19,18 @@ jobs:
           node-version: 24
       - name: Install Lua 5.1
         run: sudo apt-get update && sudo apt-get install -y lua5.1
-      - name: Install Polestar
+      - name: Install HopHopQuest
         run: |
-          git clone --depth 1 "{{repo}}" "$RUNNER_TEMP/polestar"
-          cd "$RUNNER_TEMP/polestar"
+          git clone --depth 1 "{{repo}}" "$RUNNER_TEMP/hophopquest"
+          cd "$RUNNER_TEMP/hophopquest"
           npm link
           cargo build --release --locked --manifest-path rust/Cargo.toml -p forge
           rust/target/release/forge data build --no-web-xp --no-web-zones
-          echo "$RUNNER_TEMP/polestar/rust/target/release" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/hophopquest/rust/target/release" >> "$GITHUB_PATH"
       - name: Lint
         run: forge guide lint --format github
       - name: Playtest
-        run: polestar playtest
+        run: hophopquest playtest
       - name: Pack
         if: startsWith(github.ref, 'refs/tags/v')
         run: forge release pack

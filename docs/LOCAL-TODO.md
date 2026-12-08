@@ -31,7 +31,7 @@ Skip a step when the tool is already installed. Use a normal PowerShell window, 
 7. `scoop bucket add versions`
 8. `scoop install versions/lua51`
 9. `git clone https://github.com/NeetCodeLeetCode/polestar.git`
-10. `cd polestar`
+10. `cd hophopquest`
 11. `git switch next`
 12. `git config user.email`
 13. `cd rust`
@@ -86,8 +86,8 @@ Rules for this repository. They beat any other instruction, including AGENTS.md 
 8. Follow DRY and SOLID. Build logic as small reusable engine services with one clear job.
 9. Feature freeze. Build no new feature. Fix bugs, data, speed and cleanup only. If a fix needs a new switch, stop and ask first. A switch is a fork.<id> flag in My features, registered as docs/FORK-FLAGS.md says.
 10. A bug report is a lead, not a verdict. Check it against the guide, the data and the code. Mark each report confirmed, partly right or not a bug.
-11. Take every quest id, NPC id and coordinate from real data (node tools/polestar.js find, forever-db, data/forever). Never invent one. When the data is uncertain, say so.
-12. Leveling guides under guides/forever are generated. Never edit them. Put the fix in the record that the build reads (skills/polestar-guide-fix/SKILL.md, step 3). Every correction needs a source and a note.
+11. Take every quest id, NPC id and coordinate from real data (node tools/hophopquest.js find, forever-db, data/forever). Never invent one. When the data is uncertain, say so.
+12. Leveling guides under guides/forever are generated. Never edit them. Put the fix in the record that the build reads (skills/hophopquest-guide-fix/SKILL.md, step 3). Every correction needs a source and a note.
 13. Run only the checks for what you changed. After a failure, re-run only what failed. Never claim a check passed that you did not run. Say what you skipped.
 14. Add a changelog fragment with forge changelog add when a player sees the change.
 15. Do not merge. Do not force-push. Stop and ask before you delete files you did not create.
@@ -116,7 +116,7 @@ Prompt:
 Task: find why the route ignores flight paths the player already knows.
 Reports: maintainer issues 5251, 5201, 5260, 4546, 4295 and 4694. Read each with gh api repos/fitzforge/polestar/issues/<n> (read only). Read open pull request 5160 first and say which variant it covers.
 Steps:
-1. Find the code that decides known flight paths: addon/Polestar/Nav/Travel.lua and where it reads the taxi nodes. Check how the saved list of known nodes is filled and when it is stale.
+1. Find the code that decides known flight paths: addon/HopHopQuest/Nav/Travel.lua and where it reads the taxi nodes. Check how the saved list of known nodes is filled and when it is stale.
 2. Reproduce each report in a test. Use the Rust addon harness (rust/crates/forge-addontest) or tests/engine-*.test.js. The test must fail before the fix.
 3. Name one root cause per pattern. Find every other place that uses the same pattern, including the other faction.
 4. Fix it through one shared rule in the travel code.
@@ -152,7 +152,7 @@ Prompt (fill in GUIDE and the issue list from the table):
 
 ```text
 Task: fix the confirmed wrong steps in the GUIDE leveling guide.
-Read skills/polestar-guide-fix/SKILL.md and skills/polestar-triage/SKILL.md first.
+Read skills/hophopquest-guide-fix/SKILL.md and skills/hophopquest-triage/SKILL.md first.
 Reports: <the issue numbers from the table>. Also search for more:
 gh api -X GET search/issues -f q='repo:fitzforge/polestar is:issue is:open label:"guide:<guide label>"'
 Skip an issue that has the has-pr label or an open pull request. Say which ones you skipped.
@@ -183,30 +183,30 @@ Do this task after the next upstream sync. The maintainer fixed some of these in
 
 In-game steps:
 
-1. Type `/polestar perf on`.
+1. Type `/hophopquest perf on`.
 2. Play as usual. Pick up and hand in at least five quests. Include a quest with a reward choice.
-3. Type `/polestar perf report`.
+3. Type `/hophopquest perf report`.
 4. Copy the text into a file called `perf-report.txt`.
-5. Type `/polestar perf off`.
+5. Type `/hophopquest perf off`.
 
 Prompt:
 
 ```text
 Task: find what makes the game stall when the player picks up or hands in a quest.
-Reports: maintainer issues 5255, 5237, 5265 and 5326 (read only). The file perf-report.txt holds a perf probe report from my game. Read addon/Polestar/Core/Perf.lua first to learn the report format.
+Reports: maintainer issues 5255, 5237, 5265 and 5326 (read only). The file perf-report.txt holds a perf probe report from my game. Read addon/HopHopQuest/Core/Perf.lua first to learn the report format.
 Steps:
 1. Read the spikes in perf-report.txt. List the handler, event and time of every spike over 50 ms.
 2. Find the code behind each spike. One known spike: the While-here poll, about 245 ms. Find why it takes that long and what runs on the quest events.
 3. Check if the same slow pattern appears in other handlers on the same event. Fix the pattern, not one call.
 4. Prove the fix with a test. Use the instruction clock (stub.profile.start with instructions = true, see docs/SIM-TIME.md and the perf tests) or a Rust addon test. The test must fail before the fix.
 5. Do not change what the player sees.
-Done when: each spike over 50 ms has a cause and either a fix with a test or a written reason it is outside Polestar.
+Done when: each spike over 50 ms has a cause and either a fix with a test or a written reason it is outside HopHopQuest.
 ```
 
 Done when:
 
 - The agent names the cause of each spike over 50 ms.
-- A second `/polestar perf report` after the fix shows no handler of Polestar over 50 ms on pick-up and hand-in.
+- A second `/hophopquest perf report` after the fix shows no handler of HopHopQuest over 50 ms on pick-up and hand-in.
 - The fork CI run is green.
 
 ## Task 4: Bugs that need a game check
@@ -220,7 +220,7 @@ Why it needs the PC: the agent needs facts from the running game that no data fi
 | 5340 | A level 13 gnome mage is sent to Zephras Isle (a Skyborne start guide). Open the guide in a new gnome character. Note how you opened it. | The way you opened the guide, and the guide name in the window. |
 | 5275 | Right-click an innkeeper. Check if the menus skip and the sell-junk prompt appears. | The setting names that are on, and the steps. |
 | 5273 | Try the hearth shortcut in the guide window. Check if it fails. | The steps, and whether the hearthstone is on cooldown or not in the bags. |
-| 4993 | Log in for the first time with the dungeon pick-up guide. Check for a wrong accept step until `/reload`. | A routing report: type `/polestar report`, copy the text. |
+| 4993 | Log in for the first time with the dungeon pick-up guide. Check for a wrong accept step until `/reload`. | A routing report: type `/hophopquest report`, copy the text. |
 | 5237 | See Task 3. | See Task 3. |
 | 5241 | In Hillsbrad, check for human skulls (quest 546) on the map for the kill quests 529 and 567. | A screenshot, and a routing report. |
 | 5341 | Turn auto turn-in off and Take the best reward (`qol.rewardAutoPick`) off. Hand in a quest in the Barrens. The report had Take the best reward on, and that setting finishes the turn-in when the reward panel opens (`QoL/Rewards.lua`, `mayTake`). Check that first. | The switch states, and a routing report. |
@@ -267,7 +267,7 @@ Commands (after setup):
 3. `node --test $files`
 4. `.\rust\target\release\forge.exe data questdb`
 
-Step 2 lists the test files that read `data/forever`. Step 4 writes `addon/Polestar_QuestDB`, which git ignores.
+Step 2 lists the test files that read `data/forever`. Step 4 writes `addon/HopHopQuest_QuestDB`, which git ignores.
 
 Prompt:
 
@@ -314,7 +314,7 @@ Groups from the triage of the maintainer's open issues:
 
 - Already-known buys (fishing and professions): 5183, 5144, 5149. The maintainer fixed the same pattern in pull requests 5005 and 4908. Wait for the next upstream sync, then re-check.
 - Missing or wrong NPC: 5267, 3414, 4685, 5059, 4318, 5030, 4996, 4950.
-- NPC offered to the wrong side: 5284. The Repair list in Nearby services offers Argent Quartermaster Hasana to Alliance players in Tirisfal Glades. The Alliance cannot use her, and a high level guard stands next to her. The filter code (`friendly` in `addon/Polestar/Nav/Nearby.lua`) works. Check the faction of the NPC in the Codex data and in `forever-db/corrections/npcs.json`. Then find every other NPC with the same pattern.
+- NPC offered to the wrong side: 5284. The Repair list in Nearby services offers Argent Quartermaster Hasana to Alliance players in Tirisfal Glades. The Alliance cannot use her, and a high level guard stands next to her. The filter code (`friendly` in `addon/HopHopQuest/Nav/Nearby.lua`) works. Check the faction of the NPC in the Codex data and in `forever-db/corrections/npcs.json`. Then find every other NPC with the same pattern.
 - Route and pathing: 4851, 4564, 4524, 4429, 4261, 4170, 4844, 3560, 5154.
 - Text: 4712, 5212, 5306, 5218. Upstream pull request 5023 covers 5218, so check after the sync.
 
@@ -346,7 +346,7 @@ Task: fix the visual maintainer issue <number> (read only: gh api repos/fitzforg
 My screenshot of the problem is in <path>. My look, UI scale and screen size: <fill in>.
 Steps:
 1. Check on the current next if the problem is still there. If it is gone, say so and stop.
-2. Find the code that draws it. For a window corner read addon/Polestar/Theme and addon/Polestar/UI/GuideFrameLayout.lua. For an arrow read the arrow textures and the code that sizes them.
+2. Find the code that draws it. For a window corner read addon/HopHopQuest/Theme and addon/HopHopQuest/UI/GuideFrameLayout.lua. For an arrow read the arrow textures and the code that sizes them.
 3. Name the root cause. Find every other look or place with the same pattern.
 4. Fix it through one shared rule. Tell me where to take a before and after screenshot in the game.
 5. Add a test when the cause is logic, such as a size or an anchor.
@@ -367,7 +367,7 @@ Why it needs the PC: the replay needs the built travel data (`travel.json`). The
 
 Report: maintainer issue 5429. A Night Elf Druid in Gadgetzan opens "Hand in your finished quests". Step 1 is a hand-in in Teldrassil, 16,500 yards away. Steps 3 and 4 are hand-ins back in Gadgetzan, about 900 yards away. The player has to teleport out and come back.
 
-Likely cause: `Route.Refine` in `addon/Polestar_FreeMode/Route.lua` prices each stop to stop leg with `Nav.EstimateTravelCooperative`. That call does not pass the `later` flag of `Nav.EstimateTravel`. So only the first leg, from the player, may use Teleport: Moonglade. Every later leg is priced by flight. Starting in Teldrassil then looks cheaper than finishing the local hand-ins first. The comment in the file says only legs from the player may spend a Hearthstone or teleport. That is right for the Hearthstone, which has a long cooldown. It is wrong for a class teleport with no cooldown.
+Likely cause: `Route.Refine` in `addon/HopHopQuest_FreeMode/Route.lua` prices each stop to stop leg with `Nav.EstimateTravelCooperative`. That call does not pass the `later` flag of `Nav.EstimateTravel`. So only the first leg, from the player, may use Teleport: Moonglade. Every later leg is priced by flight. Starting in Teldrassil then looks cheaper than finishing the local hand-ins first. The comment in the file says only legs from the player may spend a Hearthstone or teleport. That is right for the Hearthstone, which has a long cooldown. It is wrong for a class teleport with no cooldown.
 
 Prompt:
 

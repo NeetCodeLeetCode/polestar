@@ -4,7 +4,7 @@
 -- right), item.marked (the accent bar at the row's left: the one in use) and
 -- item.onRemove (a close glyph, with item.removeTip).
 
-local ns = Polestar
+local ns = HopHopQuest
 local W, Theme, floor = ns.Widgets, ns.Theme, math.floor
 
 -- A row's close glyph: the menu closes, then the item's onRemove runs (the

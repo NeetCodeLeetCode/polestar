@@ -19,7 +19,7 @@
 --     frames' UpdateSingle(quest), then self:GetExistingBlock(questID).HeaderText.
 --   * Quest log tooltip: global QuestMapLogTitleButton_OnEnter(button)
 --     (Mainline/QuestMapFrame.lua: GameTooltip, owned by the button).
--- Off while Polestar is hidden (the text it changed put back) and with the
+-- Off while HopHopQuest is hidden (the text it changed put back) and with the
 -- gamepad interface (as QuestLevels.lua: its windows' navigation).
 
 local ADDON, ns = ...
@@ -30,8 +30,8 @@ local type, pairs, format = type, pairs, string.format
 
 local weak = { __mode = "k" }
 local questOf = setmetatable({}, weak) -- obj -> questID of the title Blizzard drew last
-local origText = setmetatable({}, weak) -- obj -> text before Polestar's label
-local ourText = setmetatable({}, weak) -- obj -> text Polestar set
+local origText = setmetatable({}, weak) -- obj -> text before HopHopQuest's label
+local ourText = setmetatable({}, weak) -- obj -> text HopHopQuest set
 
 local enabled = false
 
@@ -170,7 +170,7 @@ local function sync()
 	end
 end
 
-ns.On("POLESTAR_HIDDEN", sync)
+ns.On("HOPHOPQUEST_HIDDEN", sync)
 
 ns.OnInit(function()
 	enabled = not ns.Hidden()

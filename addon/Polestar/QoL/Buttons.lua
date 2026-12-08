@@ -9,7 +9,7 @@
 --   Quest item: the active tab's current `use` goal item; else the quest log
 --     item of a quest in the current step; else a usable quest item in the
 --     bags that one of the step's open quests handed over when taken
---     (Polestar.QuestDB; none without it), never one left from another quest.
+--     (HopHopQuest.QuestDB; none without it), never one left from another quest.
 --     Never during a flight. Else, on an Enchanting guide's disenchanting
 --     step while its way is Disenchant greens you have, the first green item
 --     in the bags (QoL/DisenchantBag.lua, DisenchantBag.Offer): a macro,
@@ -33,7 +33,7 @@
 --     items: the ones the guide sends you to for that goal (`fromNpcs`; where
 --     the goal's spots hold other mobs, `fromNpcsAt`, those at the spot the
 --     arrow takes alone, #1616), then the item's own droppers
---     (Polestar.QuestDB when loaded), passing over corpses; on a step with no
+--     (HopHopQuest.QuestDB when loaded), passing over corpses; on a step with no
 --     such mob, its NPC goals' NPCs (talk, accept, turn in, train...). The
 --     arrow's goal comes first. After the step's own mobs (or with none), the
 --     mobs of the While you're here rows, nearest row first (#1441). After the
@@ -53,7 +53,7 @@
 --     it; an elite's or an NPC's face once one of them has been seen (the
 --     target, the mouseover or a nameplate: SetPortraitTexture, kept for the
 --     session), with the action as a badge.
---   Rare: /targetexact for the rares in range (Polestar.Rares.Nearby): the
+--   Rare: /targetexact for the rares in range (HopHopQuest.Rares.Nearby): the
 --     button comes up when the addon spots one and goes when it dies or is
 --     out of sight; every click moves the next name to the front. When the
 --     name in front is the founder's (Rares.IsFounder), its macro targets him
@@ -69,7 +69,7 @@
 --     for the step; a click on a row targets that one, with the target
 --     button's mark for its kind (a right-click pings it too). The button then keeps the list's
 --     order instead of moving the next name to the front, and a small
---     Polestar mark stands in its slot. There is no setting of its own: it
+--     HopHopQuest mark stands in its slot. There is no setting of its own: it
 --     shows with qol.targetButton. The rows sit beside the target button in a
 --     column, under it in a row (buttons.layout), and the rare button moves
 --     along the set to clear them (Buttons.Offsets, Buttons.ListRect); they
@@ -101,8 +101,8 @@
 --     one each press (Buttons.MarkLine). The rare card's Target button
 --     (Rares/Toast.lua, Buttons.RareCardMacro) marks its rare the same way.
 --   Ping: a right-click on the target button, on a target list row and on
---     the step key's right-click binding (CLICK PolestarStepButton:RightButton,
---     CLICK PolestarTargetButton:RightButton) runs the same macro as the left
+--     the step key's right-click binding (CLICK HopHopQuestStepButton:RightButton,
+--     CLICK HopHopQuestTargetButton:RightButton) runs the same macro as the left
 --     click plus /ping [@target] (Buttons.PingLine) between the names and the
 --     mark, so the group sees the mob or NPC behind rocks and buildings. The
 --     left click (and the step key) pings too only with "Ping what they
@@ -124,7 +124,7 @@
 -- The quest item, Hearthstone, target and rare buttons hang off one holder:
 -- the hearth above the item, target and rare below (or in a row:
 -- buttons.layout). A left-drag on any of them (or on the target list and its
--- Polestar mark) moves the set (with ui.lockHud on, only a Shift-drag).
+-- HopHopQuest mark) moves the set (with ui.lockHud on, only a Shift-drag).
 -- In combat the mark drags an outline and the set moves when combat ends.
 -- The position is per character, so the Hearthstone button,
 -- shown only for hearth goals, appears in its slot of the moved set (the
@@ -160,7 +160,7 @@ local PORTRAIT_CAP = 16
 -- The target list (TL: one table, as this file is at Lua's limit of 200
 -- locals): up to TL.MAX rows, qol.targetRows of them (default MAX_NAMES);
 -- a row's size, the gap between rows and the portrait's size; the small
--- Polestar mark that stands in for the target button beside the list; a
+-- HopHopQuest mark that stands in for the target button beside the list; a
 -- row's green wash while one is close (alpha over the panel) and the brighter
 -- flash it starts with, so a row turning green is seen from the corner of
 -- the eye. TL.rows: the rows (one per name, made as a list first needs them:
@@ -200,7 +200,7 @@ QoL.Buttons = Buttons
 -- Whether the action buttons show now: with the guide window (ns.GuideShown),
 -- or, with "Hide the buttons with the guide" (qol.hideButtonsWithGuide) off,
 -- while only the window's own on/off or its instance wait (ns.GuideWindowOn)
--- hides it. Hiding Polestar and the pause take them either way.
+-- hides it. Hiding HopHopQuest and the pause take them either way.
 function Buttons.Shown()
 	if ns.GuideShown() then return true end
 	return not QoL.On("hideButtonsWithGuide") and not ns.Hidden() and not ns.PauseHides("window")
@@ -424,7 +424,7 @@ function Buttons.ListRect(n, side)
 	return h - w, h, y0, y1
 end
 
--- The Polestar mark and the rows on target button t (the live one, hidden,
+-- The HopHopQuest mark and the rows on target button t (the live one, hidden,
 -- or a preview's face): the mark in t's corner on the rows' side, the first
 -- row where Buttons.ListRect puts it, each next one under the last. scale:
 -- theirs (the live set's), else left as it is; side: TL.side()'s.
@@ -736,7 +736,7 @@ function Buttons.KeyText(key)
 end
 
 -- The first key that runs `action` in play: with the gamepad interface on, a
--- button bound in its own binding context first (Polestar.Gamepad.BindingKeys).
+-- button bound in its own binding context first (HopHopQuest.Gamepad.BindingKeys).
 function Buttons.BindingKey(action)
 	local G = ns.Gamepad
 	if G and G.BindingKeys then
@@ -982,7 +982,7 @@ local function skinParts(b)
 	return p
 end
 
--- The skin in use's own touch over Polestar's face, under the mouse or not.
+-- The skin in use's own touch over HopHopQuest's face, under the mouse or not.
 local function skinHook(b)
 	local T = Theme()
 	if T and T.SkinHooks and T.SkinHooks("actionButton") then
@@ -1345,7 +1345,7 @@ local openQuests, openCount = {}, 0
 -- First usable item in the bags that one of the step's open quests handed
 -- over or needs (Bethor's Potion, Thule Ravenclaw's reward, is none of them;
 -- the Untested Samples Tanaris Field Sampling's beasts drop are); nil without
--- Polestar.QuestDB, which knows what each quest hands over. Any item class:
+-- HopHopQuest.QuestDB, which knows what each quest hands over. Any item class:
 -- Seeping Corruption's empty vials, out of the box it hands over, are
 -- consumables (#4109).
 local function bagQuestItem()
@@ -1607,7 +1607,7 @@ local function arrowFirst(from)
 end
 
 -- The mobs of one open kill, collect or use goal (view gv, raw rg) into the
--- goal newGoal started last. qdb: Polestar.QuestDB when it is loaded.
+-- goal newGoal started last. qdb: HopHopQuest.QuestDB when it is loaded.
 local function addGoalNames(gv, rg, qdb)
 	local N = ns.Names
 	local src = rg.fromNpcs or gv.fromNpcs
@@ -1632,7 +1632,7 @@ local function addGoalNames(gv, rg, qdb)
 		for i = 1, type(src) == "table" and #src or 0 do addSource(src[i], rg) end
 		return
 	end
-	-- The item a row shows, in the client's language where Polestar.Names has it.
+	-- The item a row shows, in the client's language where HopHopQuest.Names has it.
 	TL.item = (N and N.Item and N.Item(gv.item or rg.item)) or gv.itemName or rg.itemName
 	-- The mobs the arrow leads to come first: the farm spot the engine
 	-- chose (`collect … nearest`), then the guide's own sources for this
@@ -1911,7 +1911,7 @@ function Buttons.TargetNames(view, raw, npcs, here, cap, info)
 		end
 	end
 	-- No mob to name: the NPCs of the step's own talk, accept, turn-in...
-	-- goals, in the client's language by their ids where Polestar.Names has
+	-- goals, in the client's language by their ids where HopHopQuest.Names has
 	-- them.
 	local npcNamed = false
 	if npcs and not named then
@@ -2432,7 +2432,7 @@ local applyTarget
 -- The target list's rows and mark, in a block of their own: this file is at
 -- Lua's limit of 200 locals. What the rest of the file uses of them is on TL.
 do
-	-- The list folded to one row (the Polestar mark's left-click), per character.
+	-- The list folded to one row (the HopHopQuest mark's left-click), per character.
 	local function folded() return QoL.State().targetFolded and true or false end
 
 	-- Defined with the rows below; the faces repaint a folded row's text.
@@ -3121,7 +3121,7 @@ do
 		if note and count then note = L["%s · %s"]:format(note, count) end
 		if note or count then tip:AddLine(note or count, 1, 1, 1) end
 		if r.all and #r.all > 1 then
-			tip:AddLine(L["Folded: targets the first of %d names that is close. Left-click the Polestar mark to show them all."]:format(#r.all), 1, 1, 1, true)
+			tip:AddLine(L["Folded: targets the first of %d names that is close. Left-click the HopHopQuest mark to show them all."]:format(#r.all), 1, 1, 1, true)
 		end
 		if Buttons.PingLine() then tip:AddLine(L["Right-click: target and ping for your group."], 1, 1, 1, true) end
 		tip:AddLine(ns.Get("ui.lockHud") and L["Click to target it. Shift-drag to move."]
@@ -3268,7 +3268,7 @@ do
 			crosshair = mark, wash = near, flash = flash, bar = bar, badge = badge }
 	end
 
-	-- The Polestar mark's face: ground, the logo, the hover wash, and the key
+	-- The HopHopQuest mark's face: ground, the logo, the hover wash, and the key
 	-- name Quick Keybind Mode writes. Regions only, as buildRow's.
 	local function buildMark(a)
 		a.psKind = "targetMark"
@@ -3328,7 +3328,7 @@ do
 	end
 
 	newRow = function(i)
-		local r = CreateFrame("Button", "PolestarTargetRow" .. i, UIParent, "SecureActionButtonTemplate")
+		local r = CreateFrame("Button", "HopHopQuestTargetRow" .. i, UIParent, "SecureActionButtonTemplate")
 		r.psLive = true
 		r:SetFrameStrata("MEDIUM")
 		r:RegisterForClicks("LeftButtonUp", "LeftButtonDown", "RightButtonUp", "RightButtonDown")
@@ -3371,7 +3371,7 @@ do
 		if key then
 			tip:AddLine(L["%s targets the first name in the list that is close."]:format(key), 1, 1, 1, true)
 		else
-			tip:AddLine(L["Bind a key to the target button (Options > Keybindings > Polestar, or hover this mark in Quick Keybind Mode) to target the first name in the list that is close."], 1, 1, 1, true)
+			tip:AddLine(L["Bind a key to the target button (Options > Keybindings > HopHopQuest, or hover this mark in Quick Keybind Mode) to target the first name in the list that is close."], 1, 1, 1, true)
 		end
 		if folded() ~= (target.rowsFolded or false) then
 			-- Clicked in a fight: the rows follow when it ends.
@@ -3382,13 +3382,13 @@ do
 		tip:AddLine(ns.Get("ui.lockHud") and L["Right-click for its settings. Shift-drag to move."]
 			or L["Right-click for its settings. Drag to move."], 0.6, 0.6, 0.6)
 		if QoL.InLockdown() then
-			tip:AddLine(L["Dragging the Polestar mark in combat places the buttons after the fight."], 1, 1, 1, true)
+			tip:AddLine(L["Dragging the HopHopQuest mark in combat places the buttons after the fight."], 1, 1, 1, true)
 		end
 	end
 
 	-- Not secure: it only moves the set and opens the settings.
 	local function newAnchor()
-		local a = CreateFrame("Button", "PolestarTargetAnchor", UIParent)
+		local a = CreateFrame("Button", "HopHopQuestTargetAnchor", UIParent)
 		a.psLive = true
 		a:SetSize(TL.ANCHOR, TL.ANCHOR)
 		a:SetFrameStrata("MEDIUM")
@@ -3429,7 +3429,7 @@ do
 	end
 
 	-- The target list on plain frames for the settings' previews (the Buttons
-	-- page, Install's Targeting page): the Polestar mark and n rows, drawn by
+	-- page, Install's Targeting page): the HopHopQuest mark and n rows, drawn by
 	-- the live list's own code (buildRow, buildMark, paintLook); never a
 	-- secure template, no scripts, nothing the clicks or the bindings see.
 	-- faces: each row with the live row's creature model too, so a row whose
@@ -3481,7 +3481,7 @@ do
 	end
 
 	applyTarget = function(b)
-		-- The Polestar mark is not secure: hidden with Polestar (or the guide) at
+		-- The HopHopQuest mark is not secure: hidden with HopHopQuest (or the guide) at
 		-- once, in a fight too; the rows follow once it ends.
 		if TL.anchor and not Buttons.Shown() then TL.anchor:Hide() end
 		QoL.Secure("target", function()
@@ -3499,7 +3499,7 @@ do
 			b.applied = list[cycle]
 			b.aList, b.aVerbs, b.aIds, b.aMarks, b.aCycle = list, target.verbs, target.ids, target.marks, cycle
 			paintTarget(b)
-			-- Beside the list the small Polestar mark takes the button's place;
+			-- Beside the list the small HopHopQuest mark takes the button's place;
 			-- hidden, the button still answers its key binding, like the step key.
 			if text and simple() then b:Show() else b:Hide() end
 			if TL.anchor then
@@ -3918,7 +3918,7 @@ local itemButton, hearthButton, targetButton, rareButton, stepButton, bagButton
 local questWin, questWinQuest
 -- The quest frame's button each stage presses (Blizzard's QuestFrame).
 local QUEST_BUTTONS = { accept = "QuestFrameAcceptButton", continue = "QuestFrameCompleteButton", complete = "QuestFrameCompleteQuestButton" }
-local STEP_BINDING = "CLICK PolestarStepButton:LeftButton"
+local STEP_BINDING = "CLICK HopHopQuestStepButton:LeftButton"
 
 -- An open goal of the step for which test(view goal, raw goal) holds.
 local function openGoal(view, raw, test)
@@ -4186,8 +4186,8 @@ local function create()
 	holder:SetSize(SIZE, SIZE)
 	holder:SetMovable(true)
 	holder:SetClampedToScreen(true)
-	itemButton = newItemButton("PolestarQuestItemButton", "item")
-	hearthButton = newItemButton("PolestarHearthButton", "hearth")
+	itemButton = newItemButton("HopHopQuestQuestItemButton", "item")
+	hearthButton = newItemButton("HopHopQuestHearthButton", "hearth")
 	-- A starter clicked on the button has been read: the next one takes its place.
 	itemButton:HookScript("PostClick", function(self, _, down)
 		if down or self.dragging then return end
@@ -4195,7 +4195,7 @@ local function create()
 		if id and id == self.glowID and QoL.QuestLoot then QoL.QuestLoot.Used(id) end
 	end)
 	itemButton:HookScript("PreClick", Buttons.CheckDisenchant)
-	targetButton = newButton("PolestarTargetButton", "target", targetTooltip)
+	targetButton = newButton("HopHopQuestTargetButton", "target", targetTooltip)
 	targetButton:HookScript("PostClick", function(self, _, down)
 		if down or self.dragging then return end
 		-- Only the single button moves to the next name; the list keeps its order.
@@ -4207,7 +4207,7 @@ local function create()
 		if n > 1 and not marked then applyTarget(targetButton) end
 	end)
 	Buttons.WireCycle(targetButton)
-	rareButton = newButton("PolestarRareButton", "rare", rareTooltip)
+	rareButton = newButton("HopHopQuestRareButton", "rare", rareTooltip)
 	rareButton:HookScript("PostClick", function(self, button, down)
 		-- A wave's mark lasts from its press to that press's release only.
 		if down then self.psWaved = nil end
@@ -4242,7 +4242,7 @@ local function create()
 		end
 	end)
 	TL.anchor = TL.newAnchor()
-	bagButton = newButton("PolestarBagButton", "bag", bagTooltip)
+	bagButton = newButton("HopHopQuestBagButton", "bag", bagTooltip)
 	bagButton:HookScript("PostClick", function(self, _, down)
 		if down or self.dragging then return end
 		local Space = QoL.Space
@@ -4259,9 +4259,9 @@ local function create()
 	-- The step key: a binding only, never shown. Press and release both
 	-- reach it and useOnKeyDown stays nil, so the player's key-down setting
 	-- (ActionButtonUseKeyDown) picks which one acts: once, either way.
-	stepButton = CreateFrame("Button", "PolestarStepButton", UIParent, "SecureActionButtonTemplate")
+	stepButton = CreateFrame("Button", "HopHopQuestStepButton", UIParent, "SecureActionButtonTemplate")
 	stepButton:RegisterForClicks("LeftButtonUp", "LeftButtonDown", "RightButtonUp", "RightButtonDown")
-	QoL.Secure("init:PolestarStepButton", function() stepButton:Hide() end)
+	QoL.Secure("init:HopHopQuestStepButton", function() stepButton:Hide() end)
 	stepButton:HookScript("PreClick", Buttons.CheckDisenchant)
 	stepButton:HookScript("PostClick", function(self, _, down)
 		if down then return end
@@ -4289,11 +4289,11 @@ local function create()
 	QB.Add(itemButton, { force = true, enabled = function() return QoL.On("itemButton") end, icon = useIcon })
 	QB.Add(hearthButton, { force = true, enabled = function() return QoL.On("hearthButton") end,
 		icon = function() return Client.ItemIcon(Client.HEARTHSTONE) or media("icon-hearth") end })
-	-- Beside the list the button is hidden and the Polestar mark in its slot
+	-- Beside the list the button is hidden and the HopHopQuest mark in its slot
 	-- binds the button's key (the first name in the list that is close).
 	QB.Add(targetButton, { force = true, enabled = function() return QoL.On("targetButton") and simple() end })
 	QB.Add(TL.anchor, { force = true, enabled = function() return QoL.On("targetButton") and not simple() end,
-		command = "CLICK PolestarTargetButton:LeftButton", wanted = function(a) return a.wanted == true end })
+		command = "CLICK HopHopQuestTargetButton:LeftButton", wanted = function(a) return a.wanted == true end })
 	QB.Add(rareButton, { force = true, enabled = function() return QoL.On("rareButton") end })
 	QB.Add(bagButton, { force = true, enabled = function() return QoL.On("bagSpace") end,
 		wanted = function(b) return b.junk ~= nil end, icon = useIcon })
@@ -4415,9 +4415,9 @@ ns.On("SETTING_CHANGED", function(path)
 end)
 ns.On("GUIDE_SHOWN", function() if itemButton then refreshSoon() end end) -- an instance hide (ns.GuideShown)
 -- With the window already hidden and the buttons kept (Buttons.Shown), hiding
--- Polestar or the pause changes no GUIDE_SHOWN: they take the buttons too.
-ns.On("POLESTAR_HIDDEN", function() if itemButton then refreshSoon() end end)
-ns.On("POLESTAR_PAUSED", function() if itemButton then refreshSoon() end end)
+-- HopHopQuest or the pause changes no GUIDE_SHOWN: they take the buttons too.
+ns.On("HOPHOPQUEST_HIDDEN", function() if itemButton then refreshSoon() end end)
+ns.On("HOPHOPQUEST_PAUSED", function() if itemButton then refreshSoon() end end)
 
 -- Back to the default spots (options button): the set's and the bag button's.
 function Buttons.ResetPositions()

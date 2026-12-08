@@ -20,7 +20,7 @@ local L = ns.L
 
 local type, pairs, tonumber = type, pairs, tonumber
 
-local WHICH = "POLESTAR_QUEST_BUYBACK"
+local WHICH = "HOPHOPQUEST_QUEST_BUYBACK"
 local DELAY = 0.3 -- seconds: the buyback list follows the bag update
 
 local open = false

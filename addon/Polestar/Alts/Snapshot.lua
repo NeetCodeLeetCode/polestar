@@ -1,6 +1,6 @@
 -- The Characters page's data: one small snapshot per character on the
 -- account, written as each one plays and read back by the others. Stored in
--- PolestarDB.alts.chars["Name-Realm"], the same key Maps/Instances.lua files
+-- HopHopQuestDB.alts.chars["Name-Realm"], the same key Maps/Instances.lua files
 -- its instance entries under; the name alone while the client does not give
 -- the realm (Forever since 1.60.1), when the character's "Name-Realm" entry
 -- moves to that key once (see claim below).

@@ -24,9 +24,9 @@ fn pack(name: &str) -> String {
 }
 
 const SCRIPT: &str = r#"
-local E, N, G = Polestar.Engine, Polestar.Nav, Polestar.Guides
+local E, N, G = HopHopQuest.Engine, HopHopQuest.Nav, HopHopQuest.Guides
 stub.advance(1)
-if PolestarWelcome and PolestarWelcome:IsShown() then PolestarWelcome:Hide() end
+if HopHopQuestWelcome and HopHopQuestWelcome:IsShown() then HopHopQuestWelcome:Hide() end
 local plans = 0
 local plan = N.PlanRoute
 N.PlanRoute = function(...) plans = plans + 1; return plan(...) end
@@ -120,11 +120,11 @@ fn run(faction: &str, race: &str, map: &str, x: f64, y: f64) -> Value {
 		map = map,
 		id = if faction == "Horde" { 1454 } else { 1453 },
 	);
-	let part = if faction == "Horde" { "Polestar_Guides_Horde" } else { "Polestar_Guides_Alliance" };
+	let part = if faction == "Horde" { "HopHopQuest_Guides_Horde" } else { "HopHopQuest_Guides_Alliance" };
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
 		before: format!("{}{world}", pack(part)),
-		addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Guides")],
+		addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Guides")],
 		login: true,
 		script: SCRIPT.into(),
 		..Default::default()

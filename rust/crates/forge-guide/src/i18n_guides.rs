@@ -403,8 +403,8 @@ pub fn pack_locales(pack_dir: &str) -> Vec<String> {
 	out
 }
 
-/// The object ids Polestar's names addon of `locale` in the checkout `root`
-/// (addon/Polestar_<locale>/Names.lua, `forge data names`) names, or None
+/// The object ids HopHopQuest's names addon of `locale` in the checkout `root`
+/// (addon/HopHopQuest_<locale>/Names.lua, `forge data names`) names, or None
 /// when it has none. `root` is the checkout the command works on (its
 /// `--root`), not the one forge was built in: the post-merge gates' runner
 /// runs a forge built on another machine, whose build folder it does not
@@ -473,7 +473,7 @@ pub struct LocaleState {
 }
 
 /// guides: the pack's compiled guides with `_ast.source`. -> per locale (in
-/// `locales` order) its files and orphan files. `root`: the Polestar checkout
+/// `locales` order) its files and orphan files. `root`: the HopHopQuest checkout
 /// whose names addons say which objects have a name (named_objects).
 #[cfg(feature = "native")]
 pub fn guide_state(root: &std::path::Path, pack_dir: &str, manifest: &V, guides: &[V], locales: &[String]) -> Result<Vec<(String, LocaleState)>, String> {
@@ -573,7 +573,7 @@ fn json_str(s: &str) -> String {
 /// guides: { [id]: {} } } }, warnings: [{ file, message }] } with only
 /// well-formed translations of texts the pack has, and a warning for every
 /// problem, stale entry and orphan file. Err: Lua could not run (the JS throws).
-/// `root`: the Polestar checkout (guide_state).
+/// `root`: the HopHopQuest checkout (guide_state).
 #[cfg(feature = "native")]
 pub fn pack_translations(root: &std::path::Path, pack_dir: &std::path::Path, manifest: &V, guides: &[V]) -> Result<V, String> {
 	let pack_dir = &pack_dir.to_string_lossy().into_owned();

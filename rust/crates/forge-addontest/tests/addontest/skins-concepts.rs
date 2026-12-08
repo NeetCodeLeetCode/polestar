@@ -1,6 +1,6 @@
 //! The five concept skins in the download (Hairline, Umbra, Waymark, Lanterns, Sheen), one load test each:
-//! the folder that holds them (Polestar_Skins/Skins/<skin>, since 0.4.3) names each skin in its TOC
-//! to load on demand, loads after Polestar on its own, each registers
+//! the folder that holds them (HopHopQuest_Skins/Skins/<skin>, since 0.4.3) names each skin in its TOC
+//! to load on demand, loads after HopHopQuest on its own, each registers
 //! through the Skin API with nothing refused and nothing corrected, and in every variant it has paints every surface it covers (the guide window and its
 //! progress, the arrow, a step pin and a map mark, the alert toast, the settings window on its Theme page)
 //! without a painter or hook raising; then what makes each skin itself is checked: Hairline's own art and
@@ -21,12 +21,12 @@ use serde_json::Value;
 // toast's sample, the settings window on the Theme page, a step pin and a map mark (the pin hook and the
 // skin's pin art), the arrow (repainted on each theme change).
 const PAINT_ALL: &str = r#"
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 local function paintAll()
-	Polestar.UI.GuideFrame.Layout()
-	if Polestar.Nav and Polestar.Nav.alerts and Polestar.Nav.alerts.ShowSample then Polestar.Nav.alerts.ShowSample() end
-	Polestar.UI.ShowOptions("theme")
-	local P = Polestar.Pins
+	HopHopQuest.UI.GuideFrame.Layout()
+	if HopHopQuest.Nav and HopHopQuest.Nav.alerts and HopHopQuest.Nav.alerts.ShowSample then HopHopQuest.Nav.alerts.ShowSample() end
+	HopHopQuest.UI.ShowOptions("theme")
+	local P = HopHopQuest.Pins
 	if P and P.BuildLook then
 		stepPin = stepPin or CreateFrame("Frame", nil, UIParent)
 		if not stepPin.fill then P.BuildLook(stepPin) end
@@ -41,8 +41,8 @@ end
 local function eachVariant(id, variants, fn)
 	local runs = #variants > 0 and variants or { false }
 	for _, v in ipairs(runs) do
-		if v then Polestar.Set("ui.skinVariants." .. id, v) end
-		Polestar.Set("ui.skin", id)
+		if v then HopHopQuest.Set("ui.skinVariants." .. id, v) end
+		HopHopQuest.Set("ui.skin", id)
 		paintAll()
 		fn(v)
 	end
@@ -51,7 +51,7 @@ local function hexOf(c) return c and ("%02x%02x%02x"):format(math.floor(c[1] * 2
 -- What the skin in use keeps on the guide window (its kit store): each key
 -- -> how many of its textures are shown (a texture: 1 or 0).
 local function kept()
-	local own = T.SkinKit.store(PolestarGuideFrame)
+	local own = T.SkinKit.store(HopHopQuestGuideFrame)
 	local out = {}
 	for k, v in pairs(own) do
 		if type(v) == "table" then
@@ -68,21 +68,21 @@ local function kept()
 end
 "#;
 
-/// Polestar and our skins' folder, the player a level-18 Tauren Hunter, `script` after
-/// PAINT_ALL; the registration notes (refused, corrected: Polestar's own skins name the addon Polestar) and the
+/// HopHopQuest and our skins' folder, the player a level-18 Tauren Hunter, `script` after
+/// PAINT_ALL; the registration notes (refused, corrected: HopHopQuest's own skins name the addon HopHopQuest) and the
 /// checks of every variant are added to its output.
 fn run(id: &str, variants: &[&str], before: &str, script: &str) -> Value {
 	let v = variants.iter().map(|v| format!("{v:?}")).collect::<Vec<_>>().join(", ");
 	let script = format!(
 		r#"{PAINT_ALL}
 local out = {{ id = {id:?}, notes = {{}}, runs = {{}} }}
-for _, l in ipairs(Polestar.DebugLog(800)) do
-	if tostring(l):find("(Polestar)", 1, true) then out.notes[#out.notes + 1] = tostring(l) end
+for _, l in ipairs(HopHopQuest.DebugLog(800)) do
+	if tostring(l):find("(HopHopQuest)", 1, true) then out.notes[#out.notes + 1] = tostring(l) end
 end
 local listed
 for _, c in ipairs(T.SkinChoices()) do if c.value == {id:?} then listed = c.addon end end
 out.listed = listed or false
-Polestar.Set("ui.shown", true)
+HopHopQuest.Set("ui.shown", true)
 eachVariant({id:?}, {{ {v} }}, function(variant)
 	local info = T.SkinInfo({id:?})
 	out.runs[#out.runs + 1] = {{ variant = variant or false, inUse = T.SkinId() == {id:?},
@@ -96,22 +96,22 @@ emit(out)
 		"stub.world.race, stub.world.raceName, stub.world.class, stub.world.className, stub.world.faction = \
 		 'Tauren', 'Tauren', 'HUNTER', 'Hunter', 'Horde'\nstub.world.level = 18\n{before}"
 	);
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Skins")], login: true, script, ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Skins")], login: true, script, ..Default::default() }).remove(0)
 }
 
 fn loads_and_paints(out: &Value, skin: &str, variants: &[&str]) {
-	// Loaded on demand: only a player who picks a skin of ours, or opens the settings, pays for it (Polestar
+	// Loaded on demand: only a player who picks a skin of ours, or opens the settings, pays for it (HopHopQuest
 	// loads our skins' folder for the saved skin, on a pick and when the settings list the skins, by the ids
 	// its TOC names).
-	let toc = std::fs::read_to_string(root().join("addon/Polestar_Skins/Polestar_Skins.toc")).unwrap();
+	let toc = std::fs::read_to_string(root().join("addon/HopHopQuest_Skins/HopHopQuest_Skins.toc")).unwrap();
 	let id = out["id"].as_str().unwrap();
 	assert!(toc.lines().any(|l| l.trim() == "## LoadOnDemand: 1"), "our skins' folder loads on demand");
-	let named = toc.lines().find_map(|l| l.trim().strip_prefix("## X-Polestar-Skin:")).unwrap_or_default();
+	let named = toc.lines().find_map(|l| l.trim().strip_prefix("## X-HopHopQuest-Skin:")).unwrap_or_default();
 	assert!(named.split(',').any(|s| s.trim() == id), "{skin}: our skins' folder names its skin {id} in its TOC");
 	// An empty Lua table is emitted as {} (no array to tell it by).
 	let notes = &out["notes"];
 	assert!(notes.as_array().is_some_and(Vec::is_empty) || notes.as_object().is_some_and(serde_json::Map::is_empty), "{skin}: refused or corrected: {notes}");
-	assert_eq!(out["listed"], "Polestar", "{skin}: in the skin picker as Polestar's");
+	assert_eq!(out["listed"], "HopHopQuest", "{skin}: in the skin picker as HopHopQuest's");
 	let runs = out["runs"].as_array().unwrap();
 	assert_eq!(runs.len(), variants.len().max(1), "{skin}: every variant painted");
 	for r in runs {
@@ -140,10 +140,10 @@ out.accent, out.hunter = hexOf({ T.Accent() }), hexOf({ r, g, b })
 	);
 	loads_and_paints(&out, addon, &[]);
 	assert_eq!(out["arrow"], "halo", "the skins' dart style, with Hairline's own dart");
-	let dir = root().join("addon/Polestar_Skins/Skins").join(addon);
+	let dir = root().join("addon/HopHopQuest_Skins/Skins").join(addon);
 	for key in ["dart", "dartEdge", "medallion"] {
 		let p = out["media"][key].as_str().unwrap_or_else(|| panic!("media.{key} given"));
-		let rel = p.strip_prefix(&format!("Interface\\AddOns\\Polestar_Skins\\Skins\\{addon}\\")).unwrap_or_else(|| panic!("media.{key} in its own folder: {p}"));
+		let rel = p.strip_prefix(&format!("Interface\\AddOns\\HopHopQuest_Skins\\Skins\\{addon}\\")).unwrap_or_else(|| panic!("media.{key} in its own folder: {p}"));
 		let file = dir.join(format!("{}.tga", rel.replace('\\', "/")));
 		assert!(file.is_file(), "media.{key}: {} is in the addon", file.display());
 	}
@@ -170,7 +170,7 @@ out.scheme = T.SchemeInfo("umbra") ~= nil
 	);
 	loads_and_paints(&out, addon, &variants);
 	assert_eq!(out["scheme"], true, "the Umbra scheme registers beside the skin");
-	assert_eq!(out["keys"], serde_json::json!({ "flat": "polestar", "forever": "forever", "blizzard": "blizzard", "classic": "classic" }), "each variant draws on its own base look");
+	assert_eq!(out["keys"], serde_json::json!({ "flat": "hophopquest", "forever": "forever", "blizzard": "blizzard", "classic": "classic" }), "each variant draws on its own base look");
 	let (flat, forever) = (&out["kept"]["flat"], &out["kept"]["forever"]);
 	assert_eq!((flat["vignette"].as_i64(), flat["edge"].as_i64(), flat["glow"].as_i64()), (Some(4), Some(4), Some(4)), "Flat: the vignette and the steel edge on all four sides: {flat}");
 	assert_eq!((forever["vignette"].as_i64(), forever["edge"].as_i64()), (Some(4), Some(0)), "the game looks keep the vignette alone: {forever}");
@@ -179,7 +179,7 @@ out.scheme = T.SchemeInfo("umbra") ~= nil
 // Umbra's dimmed variants: its dim (the cool grey 0.82, 0.84, 0.88 at 55 %, 85 % grey) lies over the game look's
 // lit goal and every piece of the guide window's progress bar (the fill, the art round it, the ground under it) as
 // over its frames: drawn dimmed, dimmed again on a repaint. Flat, picked while Umbra is in use, puts the game look's
-// bar and lit goal away and draws Polestar's own progress line as it did before any game look, nothing grey.
+// bar and lit goal away and draws HopHopQuest's own progress line as it did before any game look, nothing grey.
 // Each piece: its colour and alpha, and its grey (the client's desaturation).
 #[test]
 fn umbra_s_dimmed_variants_dim_the_guide_window_s_lit_goal_and_progress_bar_and_flat_puts_them_away() {
@@ -189,10 +189,10 @@ fn umbra_s_dimmed_variants_dim_the_guide_window_s_lit_goal_and_progress_bar_and_
 	return { file = "atlas:" .. name, leftTexCoord = 0, rightTexCoord = 1, topTexCoord = 0, bottomTexCoord = 1, width = 234, height = 24 }
 end }"#
 			.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"]), Addon::files("Polestar_Skins", &["Skins/Umbra/Umbra.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"]), Addon::files("HopHopQuest_Skins", &["Skins/Umbra/Umbra.lua"])],
 		script: r#"uistub.install()
 stub.login()
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
 local function piece(t)
 	if not (t and t:IsShown()) then return false end
@@ -225,22 +225,22 @@ local function pieces()
 	end
 	return out
 end
--- Flat: Polestar's own progress line; the game look's bar (made the first time a game look shows) and lit goal.
+-- Flat: HopHopQuest's own progress line; the game look's bar (made the first time a game look shows) and lit goal.
 local function flat()
 	local bar = rawget(GF.parts.foot, "Status")
 	return { line = piece(GF.parts.foot.Line.Fill), bar = bar and bar:IsShown() or false, lit = litGoal() ~= nil }
 end
-Polestar.Set("ui.skin", "umbra")
+HopHopQuest.Set("ui.skin", "umbra")
 local out = { flat = flat(), looks = {} }
 for _, look in ipairs({ "forever", "blizzard", "classic" }) do
-	Polestar.Set("ui.skin", look)
+	HopHopQuest.Set("ui.skin", look)
 	local plain = pieces()
-	Polestar.Set("ui.skinVariants.umbra", look)
-	Polestar.Set("ui.skin", "umbra")
+	HopHopQuest.Set("ui.skinVariants.umbra", look)
+	HopHopQuest.Set("ui.skin", "umbra")
 	local dim = pieces()
 	GF.Render()
 	local again = pieces()
-	Polestar.Set("ui.skinVariants.umbra", "flat")
+	HopHopQuest.Set("ui.skinVariants.umbra", "flat")
 	out.looks[look] = { plain = plain, dim = dim, again = again, flat = flat() }
 end
 emit(out)"#
@@ -272,7 +272,7 @@ emit(out)"#
 		assert_eq!(o["flat"], out["flat"], "{look}: Flat, picked while Umbra is in use, puts the game look away and draws its line as before");
 	}
 	let flat = &out["flat"];
-	assert!(flat["line"].is_array() && near(&flat["line"][4], 0.0), "Flat: Polestar's own progress line, not grey: {flat}");
+	assert!(flat["line"].is_array() && near(&flat["line"][4], 0.0), "Flat: HopHopQuest's own progress line, not grey: {flat}");
 	assert_eq!((&flat["bar"], &flat["lit"]), (&Value::Bool(false), &Value::Bool(false)), "Flat: no game bar, no lit goal of a game look's: {flat}");
 }
 
@@ -306,11 +306,11 @@ out.elsewhere = at(9999, "Somewhere")
 out.back = at(1411, "Durotar")
 -- A heads-up card over the guide window: its card hook's small rose at the foot, none of the window's in the
 -- corner (under the card's badge and close box).
-local CT = Polestar.UI.ClassToast
+local CT = HopHopQuest.UI.ClassToast
 local q = CT.Candidates(stub.world.level, "any")
 out.card = q[1] and CT.Show(q[1]) and true or false
 stub.advance(1)
-local own = T.SkinKit.store(PolestarClassToast)
+local own = T.SkinKit.store(HopHopQuestClassToast)
 local foot = own.overlay and T.SkinKit.store(own.overlay).rose
 out.cardRose = { corner = own.rose and own.rose:IsShown() or false, foot = foot and foot:IsShown() or false }
 "#,
@@ -320,7 +320,7 @@ out.cardRose = { corner = own.rose and own.rose:IsShown() or false, foot = foot 
 	assert_eq!((out["kept"]["paper"].as_i64(), out["kept"]["rose"].as_i64()), (Some(1), Some(1)), "the chart paper and the compass rose: {}", out["kept"]);
 	assert_eq!(out["kept"]["gameArt:waymark"].as_i64(), Some(1), "the continent's picture behind the header");
 	assert_eq!(out["eastern"], "9bb35a", "Eastern Kingdoms moss");
-	assert_eq!(out["elsewhere"], "e6ba66", "off a continent: Polestar gold");
+	assert_eq!(out["elsewhere"], "e6ba66", "off a continent: HopHopQuest gold");
 	assert_eq!(out["back"], "d9a441", "and back again");
 	assert_eq!(out["card"], true, "a heads-up card shows");
 	assert_eq!(out["cardRose"], serde_json::json!({ "corner": false, "foot": true }), "the card's rose: its hook's at the foot, not the window's in the corner");
@@ -367,9 +367,9 @@ fn lanterns_takes_the_window_opacity_on_windows_alone() {
 		&[],
 		"",
 		r#"
-Polestar.Set("ui.bgOpacity", 0.5)
--- The guide window (a window, its own opacity unset: the window opacity) and a panel of Polestar's.
-local win, panel = PolestarGuideFrame, Polestar.Widgets.RowPanel(UIParent)
+HopHopQuest.Set("ui.bgOpacity", 0.5)
+-- The guide window (a window, its own opacity unset: the window opacity) and a panel of HopHopQuest's.
+local win, panel = HopHopQuestGuideFrame, HopHopQuest.Widgets.RowPanel(UIParent)
 panel:SetSize(200, 80)
 panel:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 T.Repaint(win)

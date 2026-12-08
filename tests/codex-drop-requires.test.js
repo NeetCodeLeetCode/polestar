@@ -48,9 +48,9 @@ test('Codex Lua reads old and extended loot sources with provenance and source b
 	] } } };
 	const pack = writeCodexPack(codex);
 	try {
-		const [sources] = runAddon({ stubs: ['stub_world.lua'], before: pack.stubLua, addons: ['Polestar'], script: `
-assert(Polestar.Codex.Load())
-emit(Polestar.Codex.Item(16790).sources)
+		const [sources] = runAddon({ stubs: ['stub_world.lua'], before: pack.stubLua, addons: ['HopHopQuest'], script: `
+assert(HopHopQuest.Codex.Load())
+emit(HopHopQuest.Codex.Item(16790).sources)
 ` }).emitted;
 		assert.deepEqual(sources[0], { type: 'drop', npc: 4802, chance: 33, from: ['pfquest'], requiresQuests: [6563] });
 		assert.deepEqual(sources[1], { type: 'object', object: 30, chance: 50, from: ['questie'], requiresQuests: [6563, 6564] });

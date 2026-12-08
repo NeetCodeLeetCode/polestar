@@ -1,7 +1,7 @@
 -- Hearthstone state for the UI: cooldown and bind location. The button that
 -- casts it lives in Buttons.lua (shown while a `hearth` goal is active).
 --
---   Polestar.QoL.GetHearth() -> { item, have, bind, ready, remaining, start, duration }
+--   HopHopQuest.QoL.GetHearth() -> { item, have, bind, ready, remaining, start, duration }
 --     (one reused table: read it, do not keep it)
 --   message QOL_HEARTH_CHANGED (fired on bind and cooldown changes)
 

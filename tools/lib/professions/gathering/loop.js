@@ -4,7 +4,7 @@
 //
 // pointLevels(ctx, map, points, faction) -> [level or null], one per point ({ pt }: a world point, route.js
 // projector). The rule (levelAt): a place asks the lowest character level at which no hostile creature that can
-// reach it is more than ABOVE levels above the player (Polestar's level bar: never a solo player at mobs 2+
+// reach it is more than ABOVE levels above the player (HopHopQuest's level bar: never a solo player at mobs 2+
 // levels above). Within MOB_YARDS every creature can; out to FAR_YARDS one far above the player still can, as a
 // creature's aggro reach grows a yard for every level it is above the player (AGGRO_YARDS at the player's level):
 // it asks the level that puts the place out of its reach. A hostile elite within MOB_YARDS, or a town of the other

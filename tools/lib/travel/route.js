@@ -8,8 +8,8 @@ const { luaToJson } = require('../lua');
 const { Frames } = require('./geo');
 
 const { ROOT, DATA } = require('../paths');
-const NAV = path.join(ROOT, 'addon', 'Polestar', 'Nav');
-const { grid } = require('../../../addon/Polestar_Nav/PACK.json');
+const NAV = path.join(ROOT, 'addon', 'HopHopQuest', 'Nav');
+const { grid } = require('../../../addon/HopHopQuest_Nav/PACK.json');
 
 function luaLiteral(v) {
 	if (v === null || v === undefined) return 'nil';
@@ -58,7 +58,7 @@ function resolveKnown(travel, known, faction) {
 }
 
 // The Lua that loads the addon planner into `ns` (Nav/Travel.lua, a
-// TravelData.lua and optionally Polestar_Travel's Crossings.lua), stubbing
+// TravelData.lua and optionally HopHopQuest_Travel's Crossings.lua), stubbing
 // the addon core; ns.Nav.PlanRoute is ready after it. Shared with batched
 // runs (tools/lib/nav/arrow.js).
 function plannerLua({ travelLua = path.join(NAV, 'TravelData.lua'), crossingsLua } = {}) {
@@ -68,16 +68,16 @@ local ns = { L = setmetatable({}, { __index = function(_, k) return k end }), Na
 ns.RegisterDefaults, ns.On, ns.Fire, ns.RegisterEvent, ns.OnInit, ns.OnLogin, ns.RegisterCommand, ns.Print = noop, noop, noop, noop, noop, noop, noop, noop
 ns.Get = function() return true end
 ns.CharState = function() return { flags = {} } end
-Polestar = ns
+HopHopQuest = ns
 -- An offline trip uses the build of its walking pack, not a live player's build.
 GetBuildInfo = function() return ${luaLiteral(grid.build.slice(0, split))}, ${luaLiteral(grid.build.slice(split + 1))} end
-${['Danger.lua', 'DangerAreas.lua', 'DangerHubs.lua', 'GroundSafety.lua'].map(file => `assert(loadfile(${luaLiteral(path.join(NAV, file))}))("Polestar", ns)`).join('\n')}
-assert(loadfile(${luaLiteral(path.join(NAV, 'Travel.lua'))}))("Polestar", ns)
-assert(loadfile(${luaLiteral(travelLua)}))("Polestar", ns)
-${crossingsLua ? `assert(loadfile(${luaLiteral(crossingsLua)}))("Polestar_Travel", {})` : ''}`;
+${['Danger.lua', 'DangerAreas.lua', 'DangerHubs.lua', 'GroundSafety.lua'].map(file => `assert(loadfile(${luaLiteral(path.join(NAV, file))}))("HopHopQuest", ns)`).join('\n')}
+assert(loadfile(${luaLiteral(path.join(NAV, 'Travel.lua'))}))("HopHopQuest", ns)
+assert(loadfile(${luaLiteral(travelLua)}))("HopHopQuest", ns)
+${crossingsLua ? `assert(loadfile(${luaLiteral(crossingsLua)}))("HopHopQuest_Travel", {})` : ''}`;
 }
 
-// crossingsLua: Polestar_Travel's Crossings.lua (the local crossings), loaded after TravelData.lua.
+// crossingsLua: HopHopQuest_Travel's Crossings.lua (the local crossings), loaded after TravelData.lua.
 // cls: the character's class file name ("DRUID"), for a class's own flights (Nighthaven's); teleports: its class
 // teleports as Transit.Teleports gives them ({ spell, name, cast, ready, to = { name, c, wx, wy, map, x, y, f } }).
 function planRoute({ from, to, faction = 'Alliance', known = [], speed, hearth, dataDir = DATA, travelLua = path.join(NAV, 'TravelData.lua'), crossingsLua, cls, teleports }) {

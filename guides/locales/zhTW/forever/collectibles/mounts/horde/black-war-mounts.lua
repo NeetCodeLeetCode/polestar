@@ -12,7 +12,7 @@ return {
 	-- Step 1: PvP rank 11
 	["PvP rank 11"] = "PvP軍階11",
 	-- {spell:1299382} Rank Points · {spell:436438} Lieutenant General · {skill:762} Riding
-	["{spell:1299382} come from battlegrounds, PvP quests and the season's weekly tasks, with a weekly cap; {spell:436438} (rank 11) unlocks the Black War mounts. The Player vs. Player tab of your character pane shows your rank and what you may buy. {skill:762} one at full speed needs Journeyman {skill:762} (level 60). Polestar cannot read your rank, so this step waits for level 60 and Journeyman {skill:762}."] = "{spell:1299382}來自戰場、PvP任務和當季的每週任務，有每週上限；{spell:436438}（11級軍銜）解鎖黑色戰爭坐騎。角色面板的“玩家對戰”標籤頁會顯示你的軍銜和可購買內容。要讓{skill:762}達到全速需要中級{skill:762}（60級）。Polestar 無法讀取你的軍銜，因此這一步要等到60級和中級{skill:762}。",
+	["{spell:1299382} come from battlegrounds, PvP quests and the season's weekly tasks, with a weekly cap; {spell:436438} (rank 11) unlocks the Black War mounts. The Player vs. Player tab of your character pane shows your rank and what you may buy. {skill:762} one at full speed needs Journeyman {skill:762} (level 60). HopHopQuest cannot read your rank, so this step waits for level 60 and Journeyman {skill:762}."] = "{spell:1299382}來自戰場、PvP任務和當季的每週任務，有每週上限；{spell:436438}（11級軍銜）解鎖黑色戰爭坐騎。角色面板的“玩家對戰”標籤頁會顯示你的軍銜和可購買內容。要讓{skill:762}達到全速需要中級{skill:762}（60級）。HopHopQuest 無法讀取你的軍銜，因此這一步要等到60級和中級{skill:762}。",
 
 	-- Step 2: Raider Bork
 	-- {npc:12796} Raider Bork · {area:2917} Hall of Legends · {zone:1454} Orgrimmar · {object:172958} Valley of Honor
@@ -28,6 +28,6 @@ return {
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["100g"] = "100金",
-	-- ["Forever's PvP ranks come from {spell:1299382} earned in battlegrounds and world PvP, with a weekly cap; {spell:436438} (rank 11) unlocks the Black War mounts. Polestar cannot read your rank, so this step waits for level 40 and the riding skill."] = "Forever的PvP軍階來自在戰場和世界PvP中獲得的{spell:1299382}，每週有上限；{spell:436438}（軍階11）可解鎖黑色戰鬥坐騎。Polestar無法讀取你的軍階，所以此步驟會等到40級並學會騎術。",
+	-- ["Forever's PvP ranks come from {spell:1299382} earned in battlegrounds and world PvP, with a weekly cap; {spell:436438} (rank 11) unlocks the Black War mounts. HopHopQuest cannot read your rank, so this step waits for level 40 and the riding skill."] = "Forever的PvP軍階來自在戰場和世界PvP中獲得的{spell:1299382}，每週有上限；{spell:436438}（軍階11）可解鎖黑色戰鬥坐騎。HopHopQuest無法讀取你的軍階，所以此步驟會等到40級並學會騎術。",
 	-- ["{npc:12796} sells the mounts in the {area:2917} in {zone:1454}'s {object:172958}, beside the other honor quartermasters such as {npc:12799}. The Forever client lists each at 100g; choose one."] = "{npc:12796}在{zone:1454}{object:172958}的{area:2917}出售這些坐騎，旁邊是{npc:12799}等其他榮譽軍需官。Forever用戶端標價每隻100金；選一隻。",
 }

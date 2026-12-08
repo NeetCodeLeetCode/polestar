@@ -67,7 +67,7 @@ fn a_trailing_run_of_steps_of_places_only_stays_as_written_the_guide_ends_there(
 	));
 	assert!(r.errors.is_empty(), "{}", r.text);
 	assert_eq!(vias(&r), vec![json!(true), Value::Null, Value::Null, Value::Null]);
-	// A pack made only of places (the `polestar new` template's kind) keeps every step.
+	// A pack made only of places (the `hophopquest new` template's kind) keeps every step.
 	let places = compile(&text(&["step A", "  goto 42.1,65.9", "step B", "  goto 41.7,65.5"], None));
 	assert_eq!(vias(&places), vec![Value::Null, Value::Null]);
 }

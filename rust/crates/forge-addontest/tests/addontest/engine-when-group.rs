@@ -1,4 +1,4 @@
-//! `when group <quest>` during play (addon/Polestar/Core/Engine.lua): the player answers "do this group quest?"
+//! `when group <quest>` during play (addon/HopHopQuest/Core/Engine.lua): the player answers "do this group quest?"
 //! once per quest, per character (CharState().groupQuests, Engine.AnswerGroup). Unanswered, the step applies but
 //! is not done, so the route waits there and automation leaves the quest alone; "skip" makes `when group` fail
 //! (its turn-in goes with it, orphaned) and `when !group` hold, "do" the other way round. The answer is never
@@ -20,7 +20,7 @@ w.onQuest(783, {})
 // Step 1 offers group quest 7 (Kobold Camp Cleanup, standing in for a group quest), step 2 hands it in, step 3
 // hands in A Threat Within.
 const GROUP_GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/group", pack = "test", title = "Group", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Group quest", when = { { k = "group", q = 7 } }, goals = {
@@ -39,7 +39,7 @@ Polestar.RegisterGuide({
 // A solo and a group way to the same objective of A Threat Within, already in the log: step 1 for those who
 // skip, step 2 for those who group.
 const PAIR_GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/group", pack = "test", title = "Group", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "The solo way", when = { { k = "group", q = 783, neg = true } }, goals = { { t = "task", text = "Pull one at a time" } } },
@@ -54,7 +54,7 @@ Polestar.RegisterGuide({
 // #1547: A Threat Within (783, in the log) first, then group quest 7's accept and turn-in, then one more step: the
 // route passes the group quest's steps when the player hands 783 in.
 const LATER_GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/group", pack = "test", title = "Group", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Marshal McBride", goals = {
@@ -75,7 +75,7 @@ Polestar.RegisterGuide({
 // quests = { "quest:reason:text" } } } }.
 const HAND_IN_783: &str = r#"
 local events = {}
-Polestar.On("STEP_SKIPPED", function(from, to, skips)
+HopHopQuest.On("STEP_SKIPPED", function(from, to, skips)
 	local quests = {}
 	for i, k in ipairs(skips) do quests[i] = k.quest .. ":" .. k.reason .. ":" .. tostring(k.text) end
 	events[#events + 1] = { from = from, to = to, quests = quests }
@@ -86,13 +86,13 @@ emit({ before = before, at = at(), events = events })
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 function at() return E.GetLiveStep() end
 "#;
 
 fn core() -> Addon {
-	Addon::files("Polestar", &["Core/Core.xml"])
+	Addon::files("HopHopQuest", &["Core/Core.xml"])
 }
 
 struct Opts<'a> {
@@ -112,7 +112,7 @@ fn run(o: Opts) -> Vec<Value> {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{}", o.before),
 		addons: vec![core()],
-		saved: vec![("Polestar".into(), format!("{}PolestarCharDB = {}", o.db, lua_value(&o.saved)))],
+		saved: vec![("HopHopQuest".into(), format!("{}HopHopQuestCharDB = {}", o.db, lua_value(&o.saved)))],
 		script: [TEST_PACK, TEST_SOURCE, o.guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, o.script].join("\n"),
 		..Default::default()
 	})
@@ -156,7 +156,7 @@ fn a_step_whose_goals_are_done_still_waits_for_the_answer() {
 // Fraxinus step), which kept the question at the accept. A finished quest's group work is behind the player: the
 // accept and kill steps pass unanswered and the route goes on to the hand-in.
 const READY_GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/group", pack = "test", title = "Group", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "The Dying Ancients", when = { { k = "group", q = 783 } }, goals = {
@@ -189,7 +189,7 @@ fn a_group_quest_ready_to_hand_in_is_not_asked_about_the_route_goes_on_to_its_ha
 // accept is done (Raptor Horns, here 7 in the log too); the question waits at the first step that needs the answer.
 // A later step without the question (a_step_whose_goals_are_done_still_waits_for_the_answer) still holds it.
 const TAKEN_BY_HAND_GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/group", pack = "test", title = "Group", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "WANTED poster", when = { { k = "group", q = 783 } }, goals = {
@@ -229,7 +229,7 @@ fn a_group_quest_taken_by_hand_passes_its_done_accept_step_unanswered_when_every
 #[test]
 fn skip_passes_the_step_and_its_turn_in_goes_with_it_do_keeps_the_quest_on_the_route() {
 	let out = run(opts(
-		r#"E.AnswerGroup(7, "skip"); flush(); emit({ at = at(), s1 = E.GetStepView(1).status, q = E.GroupQuestion() or false }); stub.fire("PLAYER_LOGOUT"); emit(PolestarCharDB.groupQuests)"#,
+		r#"E.AnswerGroup(7, "skip"); flush(); emit({ at = at(), s1 = E.GetStepView(1).status, q = E.GroupQuestion() or false }); stub.fire("PLAYER_LOGOUT"); emit(HopHopQuestCharDB.groupQuests)"#,
 	));
 	assert_eq!(out[0], json!({ "at": 3, "s1": "skipped", "q": false }));
 	assert_eq!(out[1], json!({ "7": "skip" }));
@@ -284,7 +284,7 @@ fn an_unknown_answer_is_ignored_once_the_route_has_passed_the_step_a_new_answer_
 #[test]
 fn a_group_quest_the_answer_skips_is_said_when_the_route_passes_its_steps_once_and_where_the_answer_comes_from_1547() {
 	// Every group quest set to skip (Options, Automation).
-	let all = run(Opts { guide: LATER_GUIDE, db: r#"PolestarDB = { schema = 1, settings = { behavior = { groupQuests = "skip" } } }; "#, ..opts(HAND_IN_783) });
+	let all = run(Opts { guide: LATER_GUIDE, db: r#"HopHopQuestDB = { schema = 1, settings = { behavior = { groupQuests = "skip" } } }; "#, ..opts(HAND_IN_783) });
 	assert_eq!(
 		all[0],
 		json!({ "before": 1, "at": 4, "events": [{ "from": 2, "to": 4, "quests": ["7:group:Group quest: Settings, Automation, Group quests skips them all"] }] }),
@@ -304,7 +304,7 @@ fn a_group_quest_the_answer_skips_is_said_when_the_route_passes_its_steps_once_a
 #[test]
 fn a_group_quest_skipped_at_the_guide_windows_question_passes_without_a_notice_1547() {
 	// The live step asks about quest 7 (GROUP_GUIDE); the player's Skip it passes it and its turn-in at once.
-	let out = run(opts(r#"local n = 0; Polestar.On("STEP_SKIPPED", function() n = n + 1 end); E.AnswerGroup(7, "skip"); flush(); flush(); emit({ at = at(), notices = n })"#));
+	let out = run(opts(r#"local n = 0; HopHopQuest.On("STEP_SKIPPED", function() n = n + 1 end); E.AnswerGroup(7, "skip"); flush(); flush(); emit({ at = at(), notices = n })"#));
 	assert_eq!(out[0], json!({ "at": 3, "notices": 0 }));
 }
 
@@ -326,7 +326,7 @@ fn a_group_quest_with_nothing_to_do_now_does_not_hold_the_route_one_not_open_yet
 	assert_eq!(skipped[0], json!({ "at": 3, "q": false }));
 	// Grey, left out by the catch-up ("Skip grey quests").
 	let grey = GROUP_GUIDE.replacen(r#"{ t = "accept", quest = 7,"#, r#"{ t = "accept", quest = 7, qlvl = 2,"#, 1).replacen("maxLevel = 10", "maxLevel = 30", 1);
-	let left = run(Opts { guide: &grey, before: "w.setLevel(20)", db: "PolestarDB = { schema = 1, settings = { behavior = { skipGrey = true } } }; ", ..opts(ask) });
+	let left = run(Opts { guide: &grey, before: "w.setLevel(20)", db: "HopHopQuestDB = { schema = 1, settings = { behavior = { skipGrey = true } } }; ", ..opts(ask) });
 	assert_eq!(left[0], json!({ "at": 3, "q": false }));
 	// Above the character's level: passed for now, asked about at that level.
 	let high = GROUP_GUIDE.replacen(r#"{ t = "accept", quest = 7,"#, r#"{ t = "accept", quest = 7, minLevel = 5,"#, 1);
@@ -342,7 +342,7 @@ fn guides_validate_takes_group_with_one_quest_id_on_a_step_and_refuses_it_on_a_n
 		stubs: vec!["stub_world.lua"],
 		addons: vec![core()],
 		script: r#"
-			local V = Polestar.Guides.Validate
+			local V = HopHopQuest.Guides.Validate
 			local function g(step, extra) local d = { id = "t/v", pack = "test", title = "V", minLevel = 1, maxLevel = 10, steps = { step, { label = "end", goals = { { t = "note", text = "y" } } } } }; for k, v in pairs(extra or {}) do d[k] = v end; return d end
 			local note = { { t = "note", text = "x" } }
 			emit({
@@ -366,35 +366,35 @@ fn guides_validate_takes_group_with_one_quest_id_on_a_step_and_refuses_it_on_a_n
 fn groupquests_lists_the_group_quests_of_this_character_s_guides_once_each_the_options_tab_answers_them() {
 	// An Alliance Warrior: the Horde guide's quest and the Mage-only step's are not listed.
 	let guides = r#"
-Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "A", faction = "Alliance", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/a", pack = "test", title = "A", faction = "Alliance", minLevel = 1, maxLevel = 10, steps = {
 	{ when = { { k = "group", q = 7 } }, goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, map = 1429, x = 48.9, y = 41.6 } } },
 	{ when = { { k = "group", q = 7, neg = true } }, goals = { { t = "note", text = "Solo" } } },
 	{ only = { classes = { "MAGE" } }, when = { { k = "group", q = 9 } }, goals = { { t = "note", text = "Mages" } } },
 } })
-Polestar.RegisterGuide({ id = "test/h", pack = "test", title = "H", faction = "Horde", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/h", pack = "test", title = "H", faction = "Horde", minLevel = 1, maxLevel = 10, steps = {
 	{ when = { { k = "group", q = 8 } }, goals = { { t = "note", text = "Horde" } } },
 } })
 "#;
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Dungeons/Dungeons.xml", "../Polestar_Options/Dungeons/Options.lua"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Dungeons/Dungeons.xml", "../HopHopQuest_Options/Dungeons/Options.lua"])],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			guides,
 			r#"stub.login()
-			emit(Polestar.Engine.GroupQuests())
+			emit(HopHopQuest.Engine.GroupQuests())
 			local out = {}
-			for _, spec in ipairs(Polestar.Widgets.OptionsRegistry) do
+			for _, spec in ipairs(HopHopQuest.Widgets.OptionsRegistry) do
 				if spec.page == "Discovery" and spec.tab == "Group quests" then
 					for _, c in ipairs(spec.controls) do
 						-- Not answered (Group quests asks): nil.
 						local before = c.get()
 						c.set(true)
-						out[#out + 1] = { label = c.label(), before = before == nil and "not answered" or before, after = Polestar.Engine.GroupAnswer(7) }
+						out[#out + 1] = { label = c.label(), before = before == nil and "not answered" or before, after = HopHopQuest.Engine.GroupAnswer(7) }
 						c.set(false)
-						out[#out].off = Polestar.Engine.GroupAnswer(7)
+						out[#out].off = HopHopQuest.Engine.GroupAnswer(7)
 					end
 				end
 			end

@@ -21,7 +21,7 @@ fn levels_per_faction_compile_to_faction_levels_with_min_and_max_level_spanning_
 	assert!(r.errors.is_empty(), "{}", r.text);
 	let g = plain(&r.guides[0]);
 	assert_eq!(g["factionLevels"], json!({ "Alliance": { "min": 45, "max": 46 }, "Horde": { "min": 47, "max": 48 } }));
-	assert_eq!((g["minLevel"].clone(), g["maxLevel"].clone()), (json!(45), json!(48)), "an older Polestar shows the span");
+	assert_eq!((g["minLevel"].clone(), g["maxLevel"].clone()), (json!(45), json!(48)), "an older HopHopQuest shows the span");
 	assert_match(&emit(&r.guides), r"\n\t\t\tminLevel = 45,\n\t\t\tmaxLevel = 48,\n\t\t\tfactionLevels = \{ Alliance = \{ min = 45, max = 46 \}, Horde = \{ min = 47, max = 48 \} \},\n");
 	// An import string carries the same (Core/Import.lua reads it).
 	assert_eq!(plain(&forge_guide::emit::guide_data(&r.guides[0]))["factionLevels"], json!({ "Alliance": { "max": 46, "min": 45 }, "Horde": { "max": 48, "min": 47 } }));

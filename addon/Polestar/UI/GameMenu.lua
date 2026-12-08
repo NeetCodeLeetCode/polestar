@@ -1,4 +1,4 @@
--- A "Polestar" button in the game menu (Esc), setting ui.gameMenuButton (on
+-- A "HopHopQuest" button in the game menu (Esc), setting ui.gameMenuButton (on
 -- by default, under Settings > Theme > Frames > Menus): it closes the menu and
 -- opens the guide menu (SHOW_PICKER). It works in combat too.
 --
@@ -60,7 +60,7 @@ local GAP = 4 -- under EllesmereUI's last button, as its two buttons are apart
 local button, spacer, ref -- ref: the menu's button ours follows this opening
 local look -- our flat inset for a skinned menu: { frame, bg, edges, hl }
 
--- A way in that stays while Polestar is hidden: it brings Polestar back,
+-- A way in that stays while HopHopQuest is hidden: it brings HopHopQuest back,
 -- then opens the guide menu (or `event`'s window: SHOW_OPTIONS for the
 -- settings).
 function GameMenu.Open(event)
@@ -76,7 +76,7 @@ local function wanted() return ns.Get("ui.gameMenuButton") and not ns.GamepadUI(
 
 local function build(menu, template)
 	if button then return button end
-	button = CreateFrame("Button", "PolestarGameMenuButton", UIParent, template)
+	button = CreateFrame("Button", "HopHopQuestGameMenuButton", UIParent, template)
 	button:SetParent(menu)
 	button:SetSize(144, 21)
 	button:SetText(ns.Brand.NAME)

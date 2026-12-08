@@ -1,5 +1,5 @@
 'use strict';
-// Dungeon pick-up breadcrumb filtering (addon/Polestar/Dungeons/Pickup.lua, dropDetours):
+// Dungeon pick-up breadcrumb filtering (addon/HopHopQuest/Dungeons/Pickup.lua, dropDetours):
 // #2795 (Ashwarden, 38labadmin): a cross-continent breadcrumb without a prerequisite of its
 // own is judged from where the player stands, never from other stops on the route.
 
@@ -22,7 +22,7 @@ function runPickup(opts) {
 	const { map, x, y, extraQuests = '', extraPageQuests = '' } = opts;
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['HopHopQuest'],
 		login: true,
 		script: `
 local w = stub.world
@@ -31,7 +31,7 @@ w.class, w.className = "PALADIN", "PALADIN"
 w.moveTo(${map}, ${x}, ${y})
 
 local CONT = { [1443] = 1, [1453] = 0, [1455] = 0, [1420] = 0, [1424] = 0 }
-Polestar.Compat.MapToWorld = function(m, px, py)
+HopHopQuest.Compat.MapToWorld = function(m, px, py)
 	if not CONT[m] then return nil end
 	return CONT[m], (px or 0) * 10, (py or 0) * 10
 end
@@ -49,7 +49,7 @@ local COST = {
 	["tg-hb"] = 350,
 	["hb-des"] = 1100,
 }
-Polestar.TravelCost = function(a, b)
+HopHopQuest.TravelCost = function(a, b)
 	local za, zb = Z[a.map], Z[b.map]
 	if not (za and zb) then return nil end
 	if za == zb then return 10 + math.abs(a.x - b.x) + math.abs(a.y - b.y) end
@@ -103,7 +103,7 @@ local PAGE = {
 	},
 }
 
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 C.Ready = function() return true end
 C.Quest = function(id) return QUESTS[id] end
 C.Npc = function(id) return NPCS[id] end
@@ -112,7 +112,7 @@ C.Item = function() return nil end
 
 local BY_ID = {}
 for _, q in ipairs(PAGE.quests) do BY_ID[q.id] = q end
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Get = function(key) return key == PAGE.key and PAGE or nil end
 D.Quests = function(key) return key == PAGE.key and PAGE.quests or {} end
 D.Quest = function(key, id) return key == PAGE.key and BY_ID[id] or nil end

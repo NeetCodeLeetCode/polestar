@@ -2,14 +2,14 @@
  "_about": "Every control of the settings window in a release (its setting key, its binding's action, or the English label of a control without either), with where that release showed it. tests/addontest/settings-coverage.rs fails when one is no longer reachable in the settings window. A release's list is checked once this build is that release or later. Written from each release's own window (every page, tab and section it registered): `_recorded` is the last release written, by the coverage test with SETTINGS_CONTROLS_RECORD=1 (docs/RELEASING.md). `_retired`: the controls a release took out on purpose, each with that release, why, and `to`, the control that took its place: from 0.4.5 on, a settings search for the old label finds that control first and the release's notes name the old label.",
  "_recorded": "0.4.4.2",
  "_retired": {
-  "qol.trainAll": { "release": "0.3.7.1", "why": "0.3.7.1 removed trainer bulk purchases (Train All); a saved value is ignored and Polestar never buys at a trainer", "to": null },
+  "qol.trainAll": { "release": "0.3.7.1", "why": "0.3.7.1 removed trainer bulk purchases (Train All); a saved value is ignored and HopHopQuest never buys at a trainer", "to": null },
   "qol.trainAllButton": { "release": "0.3.7.1", "why": "0.3.7.1 removed trainer bulk purchases (Train All button)", "to": null },
   "maps.flightArcade": { "release": "0.4.3", "why": "0.4.3 replaced Freedoom Arcade's offer on flights with the flight game picker (arcade.game); a profile that had the offer off offers no game", "to": "arcade.game" },
   "ui.pickerFaction": { "release": "0.4.0", "why": "0.4.0 removed the guide menu's faction filter (#2462): the menu lists the character's own side only; a saved value is ignored", "to": null }
  },
  "0.3.6": [
   {
-   "id": "action:CLICK PolestarHearthButton:LeftButton",
+   "id": "action:CLICK HopHopQuestHearthButton:LeftButton",
    "kind": "binding",
    "label": "Use Hearthstone",
    "at": [
@@ -17,7 +17,7 @@
    ]
   },
   {
-   "id": "action:CLICK PolestarQuestItemButton:LeftButton",
+   "id": "action:CLICK HopHopQuestQuestItemButton:LeftButton",
    "kind": "binding",
    "label": "Use quest item",
    "at": [
@@ -25,7 +25,7 @@
    ]
   },
   {
-   "id": "action:CLICK PolestarRareButton:LeftButton",
+   "id": "action:CLICK HopHopQuestRareButton:LeftButton",
    "kind": "binding",
    "label": "Target rare",
    "at": [
@@ -33,7 +33,7 @@
    ]
   },
   {
-   "id": "action:CLICK PolestarStepButton:LeftButton",
+   "id": "action:CLICK HopHopQuestStepButton:LeftButton",
    "kind": "binding",
    "label": "Use the step button",
    "at": [
@@ -41,7 +41,7 @@
    ]
   },
   {
-   "id": "action:CLICK PolestarTargetButton:LeftButton",
+   "id": "action:CLICK HopHopQuestTargetButton:LeftButton",
    "kind": "binding",
    "label": "Target quest mob",
    "at": [
@@ -49,7 +49,7 @@
    ]
   },
   {
-   "id": "action:CLICK PolestarTravelButton:LeftButton",
+   "id": "action:CLICK HopHopQuestTravelButton:LeftButton",
    "kind": "binding",
    "label": "Use the travel button",
    "at": [
@@ -57,7 +57,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_FOCUS",
+   "id": "action:HOPHOPQUEST_FOCUS",
    "kind": "binding",
    "label": "Browse the guide with the gamepad",
    "at": [
@@ -65,7 +65,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_MENU",
+   "id": "action:HOPHOPQUEST_MENU",
    "kind": "binding",
    "label": "Open the guide menu",
    "at": [
@@ -73,7 +73,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_NEXT",
+   "id": "action:HOPHOPQUEST_NEXT",
    "kind": "binding",
    "label": "Next step",
    "at": [
@@ -81,7 +81,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_NEXT_WAYPOINT",
+   "id": "action:HOPHOPQUEST_NEXT_WAYPOINT",
    "kind": "binding",
    "label": "Next waypoint",
    "at": [
@@ -89,7 +89,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_OPTIONS",
+   "id": "action:HOPHOPQUEST_OPTIONS",
    "kind": "binding",
    "label": "Open HopHopQuest settings",
    "at": [
@@ -97,7 +97,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_PREV",
+   "id": "action:HOPHOPQUEST_PREV",
    "kind": "binding",
    "label": "Previous step",
    "at": [
@@ -105,7 +105,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_PREV_WAYPOINT",
+   "id": "action:HOPHOPQUEST_PREV_WAYPOINT",
    "kind": "binding",
    "label": "Previous waypoint",
    "at": [
@@ -113,7 +113,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_REOPEN_TAB",
+   "id": "action:HOPHOPQUEST_REOPEN_TAB",
    "kind": "binding",
    "label": "Reopen closed tab",
    "at": [
@@ -121,7 +121,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_REPORT",
+   "id": "action:HOPHOPQUEST_REPORT",
    "kind": "binding",
    "label": "Report a problem",
    "at": [
@@ -129,7 +129,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_TOGGLE",
+   "id": "action:HOPHOPQUEST_TOGGLE",
    "kind": "binding",
    "label": "Toggle guide window",
    "at": [
@@ -2305,7 +2305,7 @@
  ],
  "0.3.7": [
   {
-   "id": "action:POLESTAR_HIDE",
+   "id": "action:HOPHOPQUEST_HIDE",
    "kind": "binding",
    "label": "Hide/show HopHopQuest",
    "at": [
@@ -2748,7 +2748,7 @@
   {
    "id": "fork.addonLog",
    "kind": "toggle",
-   "label": "Note how Polestar meets your other addons",
+   "label": "Note how HopHopQuest meets your other addons",
    "at": [
     "My features > Guide window and tools"
    ]
@@ -2876,7 +2876,7 @@
  ],
  "0.4.4.2": [
   {
-   "id": "action:CLICK PolestarStepButton:RightButton",
+   "id": "action:CLICK HopHopQuestStepButton:RightButton",
    "kind": "binding",
    "label": "Step button and ping",
    "at": [
@@ -2884,7 +2884,7 @@
    ]
   },
   {
-   "id": "action:CLICK PolestarTargetButton:RightButton",
+   "id": "action:CLICK HopHopQuestTargetButton:RightButton",
    "kind": "binding",
    "label": "Target and ping",
    "at": [
@@ -2892,7 +2892,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_PAUSE",
+   "id": "action:HOPHOPQUEST_PAUSE",
    "kind": "binding",
    "label": "Pause the guide",
    "at": [

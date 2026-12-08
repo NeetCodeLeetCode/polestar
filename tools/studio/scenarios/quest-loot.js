@@ -5,7 +5,7 @@
 // item of its own: it goes on the quest item button, glowing.
 //
 // The quest database answers who may take a quest (QuestDB.CheckAvailable).
-// When the checkout's Polestar_QuestDB is not loaded (none built, or an
+// When the checkout's HopHopQuest_QuestDB is not loaded (none built, or an
 // older build), a stand-in answers for quest 883 alone from
 // data/forever/quests.json's facts (level 22, from level 10, either faction):
 // the button's choice and look are the real code's.
@@ -13,7 +13,7 @@
 const HOOF = 5099;
 const QUEST = 883;
 
-const QUESTDB = `local Q = Polestar.QuestDB
+const QUESTDB = `local Q = HopHopQuest.QuestDB
 if not Q.IsLoaded() then
 	Q.IsLoaded = function() return true end
 	local ctxOf = Q.PlayerContext
@@ -40,7 +40,7 @@ module.exports = {
 	settings: { 'behavior.offerClassQuests': false },
 	setup: QUESTDB,
 	window: [1440, 690],
-	capture: ['PolestarQuestItemButton', 'PolestarTargetButton', 'GameTooltip'],
+	capture: ['HopHopQuestQuestItemButton', 'HopHopQuestTargetButton', 'GameTooltip'],
 	pad: 48,
 	shots: {
 		glow: {
@@ -53,7 +53,7 @@ stub.advance(1)`,
 			lua: `studio.bag(${HOOF}, 1, { quest = ${QUEST} })
 stub.advance(1)
 studio.installTips(GameTooltip)
-studio.hover(PolestarQuestItemButton)`,
+studio.hover(HopHopQuestQuestItemButton)`,
 		},
 	},
 };

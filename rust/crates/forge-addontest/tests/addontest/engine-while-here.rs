@@ -1,4 +1,4 @@
-//! "While you're here" (addon/Polestar/Core/Engine.lua, Own.hereBuild / Own.hereTick, Engine.GetWhileHere): while
+//! "While you're here" (addon/HopHopQuest/Core/Engine.lua, Own.hereBuild / Own.hereTick, Engine.GetWhileHere): while
 //! the player works the live step, an open objective of any later step of the guide on the player's map whose
 //! quest is already in the log, close by, becomes one line under the step, whatever is left (the player is there
 //! already); with the option on, so does a quest ready to hand in whose NPC is little out of the way. Real Core manifest,
@@ -30,7 +30,7 @@ w.onQuest(52, { 1 }, "Spiders")
 // >= 10`: a murloc for 50 · 7 an ogre for 51, level 9 · 8 turn in 40 (ready) to Marshal Dughan at 42,35.1 · 9 hearth
 // · 10 a spider for 52 at 20,60, far from the rest.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/here", pack = "test", title = "Here", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 ESCORT } } },
@@ -49,7 +49,7 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.25) end
 -- Move, then let the arrival poll (every 0.5 s) measure.
@@ -83,15 +83,15 @@ fn run_edit(script: &str, from: &str, to: &str) -> Vec<Value> {
 // Guide source `guide` (registering guide `id`) in the world above, the player on it, the line's radius at 60 yd
 // (the distances below are measured against it; the default is 250).
 fn run_guide(guide: &str, id: &str, script: &str) -> Vec<Value> {
-	run_guide_with(guide, id, r#"Polestar.Set("behavior.whileHereRadius", 60); stub.advance(0.6)"#, script)
+	run_guide_with(guide, id, r#"HopHopQuest.Set("behavior.whileHereRadius", 60); stub.advance(0.6)"#, script)
 }
 
 fn run_guide_with(guide: &str, id: &str, setup: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), format!("PolestarCharDB = {{ schema = 1, guide = {id:?} }}"))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), format!("HopHopQuestCharDB = {{ schema = 1, guide = {id:?} }}"))],
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, setup, script].join("\n"),
 		..Default::default()
 	})
@@ -140,11 +140,11 @@ fn carried_group_work_waits_for_consent_and_rebuilds_when_the_answer_changes() {
 			end
 			emit({ combat, ordinary })
 		end
-		Polestar.Set("behavior.groupQuests", "ask"); flush(); sample()
+		HopHopQuest.Set("behavior.groupQuests", "ask"); flush(); sample()
 		E.AnswerGroup(7, "do"); flush(); sample()
 		E.AnswerGroup(7, "skip"); flush(); sample()
-		E.AnswerGroup(7, nil); Polestar.Set("behavior.groupQuests", "do"); flush(); sample()
-		Polestar.Set("behavior.groupQuests", "ask"); flush(); sample()
+		E.AnswerGroup(7, nil); HopHopQuest.Set("behavior.groupQuests", "do"); flush(); sample()
+		HopHopQuest.Set("behavior.groupQuests", "ask"); flush(); sample()
 		w.finish(33); flush(); emit(E.GroupQuestion())
 	"#,
 		"title = \"Vermin\", goals",
@@ -223,7 +223,7 @@ fn a_camp_two_levels_up_is_no_line_until_the_player_kills_there_then_the_started
 // stands in Elwynn · 5 hearth · 6 the vermin, back in Elwynn · 7 accept 106 · 8 bandits for 88 (not in the log) ·
 // 9 a murloc fisher for 40 (ready to hand in).
 const AWAY: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/away", pack = "test", title = "Away", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
@@ -292,7 +292,7 @@ for i = 1, 12 do
 	steps[#steps + 1] = { title = "Mob " .. i, goals = { { t = "kill", target = "Mob " .. i, npc = 500 + i, count = 1, quest = q, oi = 1, map = 1429,
 		x = i < 12 and 10 + i * 2 or 47.6, y = i < 12 and 80 or 35.1 } } }
 end
-Polestar.RegisterGuide({ id = "test/many", pack = "test", title = "Many", minLevel = 1, maxLevel = 10, steps = steps })
+HopHopQuest.RegisterGuide({ id = "test/many", pack = "test", title = "Many", minLevel = 1, maxLevel = 10, steps = steps })
 "#;
 
 #[test]
@@ -310,7 +310,7 @@ fn with_more_candidates_than_the_poll_measures_the_nearest_are_measured() {
 		at(12.0, 78.0); at(12.0, 78.0); emit(here())   -- the line goes past 100 yd, then mob 1 is the nearest
 		E.DismissWhileHere()
 		at(47.6, 60.0)                                  -- nothing in reach
-		local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
+		local c, px, py = HopHopQuest.Compat.GetPlayerWorldPosition()
 		for i = 1, 20 do E.WhileHereTick(c, px + (i % 2) * 40, py) end
 		local kib = stub.leftBy(function(i) E.WhileHereTick(c, px + (i % 2) * 40, py) end, 2000)   -- 40 yd each poll: picked again every time
 		emit({ kib = kib, line = here() })
@@ -333,7 +333,7 @@ for _, p in ipairs({ { 47.6, 37.6 }, { 30, 70 }, { 20, 20 }, { 70, 20 }, { 10, 5
 	camps[#camps + 1] = { x = p[1], y = p[2], r = 20, n = 2 }
 end
 stub.world.onQuest(401, { 1 }, "Kobolds"); stub.world.onQuest(402, { 1 }, "Gnolls")
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/spread", pack = "test", title = "Spread", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
@@ -361,7 +361,7 @@ fn the_ranking_picks_which_lines_show_the_rows_read_nearest_first() {
 
 // Fitz: rows nearest first, but no jumping: two shown swap only once the lower is 30 yd nearer (HERE_ORDER).
 const PAIR: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/pair", pack = "test", title = "Pair", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
@@ -407,7 +407,7 @@ fn barrens_chasing_slow_drops_to_the_stagnant_oasis_the_fungal_spores_line_shows
 	let text = std::fs::read_to_string(root().join(file)).unwrap();
 	let compiled = compile_with(&[(file, &text)], &data, None);
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let f = data.map_frames.get("forever").get("1413");
 	let before = format!(
 		r#"local w = stub.world
@@ -445,10 +445,10 @@ E.SetGuide("forever/horde/02-the-barrens"); flush()
 for _ = 1, 3 do if E.GetLiveStep() < 23 then E.Skip(); flush() end end
 w.moveTo(1413, 55.08, 41.61); stub.advance(0.6); stub.advance(0.6)
 local v, x = E.GetWhileHere(), E.GetWaypoint()
-local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
-local wc, wx, wy = Polestar.Compat.MapToWorld(x.map, x.x, x.y, x.f)
+local c, px, py = HopHopQuest.Compat.GetPlayerWorldPosition()
+local wc, wx, wy = HopHopQuest.Compat.MapToWorld(x.map, x.x, x.y, x.f)
 local function report()
-	for _, l in ipairs(Polestar.UI.Report.Details().lines) do if l:find("^While here: ") then return l end end
+	for _, l in ipairs(HopHopQuest.UI.Report.Details().lines) do if l:find("^While here: ") then return l end end
 	return false
 end
 emit({{ live = E.GetLiveStep(), arrow = x.stepIndex, arrowYards = wc == c and math.floor(((wx - px) ^ 2 + (wy - py) ^ 2) ^ 0.5) or false,
@@ -477,7 +477,7 @@ w.moveTo(1413, 55.0, 40.5); stub.advance(0.6); stub.advance(0.6)
 emit({{ gone = gone, back = rowOf(37) ~= nil, chimed = chimes() > before }})
 -- Fitz on 0.3.5 at 60 yd: among four Zhevra Runners just north of the oasis, no line. Their camp there is an
 -- alternative spot (54.5,38, 59 yd across) 33 yd off; the nearest of the guide's picked spots is 94 yd off.
-Polestar.Set("behavior.whileHereRadius", 60); flush()
+HopHopQuest.Set("behavior.whileHereRadius", 60); flush()
 w.moveTo(1413, 54.30, 38.38); stub.advance(0.6); stub.advance(0.6)
 emit(here())
 -- A Zhevra Runner camp on the road south of the Crossroads, the spores 600 yd off.
@@ -488,17 +488,17 @@ w.progress(848, 1, 1); flush(); stub.advance(0.6)
 emit({{ here(), report() }})
 -- Fitz at the Razormane camp, 180 yd: "Collect Zhevra Hooves · 180 yd" with no runner near, and the arrow then said
 -- 393 yd: the row measured to a zone-wide area's edge. Now the row, the reach and the arrow use the spot's centre.
-Polestar.Set("behavior.whileHereRadius", 180); flush()
+HopHopQuest.Set("behavior.whileHereRadius", 180); flush()
 local function zhevra()
 	for i, v in ipairs(E.GetWhileHereList()) do if v.step == 29 then return i, v end end
 	return nil
 end
 local function nearest()
 	local goal = E.AlongGoal(29, 1)
-	local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
+	local c, px, py = HopHopQuest.Compat.GetPlayerWorldPosition()
 	local best
 	for _, s in ipairs(goal.spots) do
-		local sc, sx, sy = Polestar.Compat.MapToWorld(goal.map, s.x, s.y, goal.f)
+		local sc, sx, sy = HopHopQuest.Compat.MapToWorld(goal.map, s.x, s.y, goal.f)
 		if sc == c then
 			local d = ((sx - px) ^ 2 + (sy - py) ^ 2) ^ 0.5
 			if not best or d < best then best = d end
@@ -514,14 +514,14 @@ local i, v = zhevra()
 local row = v and v.yards or false
 if i then E.AimWhileHere(i); flush(); stub.advance(0.6) end
 local x = E.GetWaypoint()
-local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
-local wc, wx, wy = Polestar.Compat.MapToWorld(x.map, x.x, x.y, x.f)
+local c, px, py = HopHopQuest.Compat.GetPlayerWorldPosition()
+local wc, wx, wy = HopHopQuest.Compat.MapToWorld(x.map, x.x, x.y, x.f)
 local _, after = zhevra()
 emit({{ nearest = math.floor(nearest()), row = row, after = after and after.yards or false, arrow = wc == c and math.floor(((wx - px) ^ 2 + (wy - py) ^ 2) ^ 0.5 + 0.5) or false, step = x.stepIndex }})
 "#,
 		loads.join("\n")
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], script, ..Default::default() });
+	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script, ..Default::default() });
 	assert_eq!(out[0]["live"], 23, "the Razormane camp step is live");
 	assert_eq!(out[0]["arrow"], 23, "the arrow stays on the live step");
 	assert!(out[0]["arrowYards"].as_f64().unwrap() > 500.0, "the camp is far off: {}", out[0]);
@@ -672,7 +672,7 @@ fn turnins(wolves: f64, between: &[&str], dughan: &str) -> String {
 			{{ t = "turnin", quest = 7, title = "Kobold Camp Cleanup", npc = 240, npcName = "Marshal Dughan", map = 1429, x = 42.0, y = 35.1 }} }} }}"#
 	));
 	format!(
-		r#"Polestar.RegisterGuide({{ id = "test/turnins", pack = "test", title = "Turnins", minLevel = 1, maxLevel = 10, steps = {{
+		r#"HopHopQuest.RegisterGuide({{ id = "test/turnins", pack = "test", title = "Turnins", minLevel = 1, maxLevel = 10, steps = {{
 {}
 }} }})"#,
 		steps.join(",\n")
@@ -721,15 +721,15 @@ fn the_setting_sets_how_far_out_of_the_way_a_hand_in_may_be() {
 	let out = run_turnins(
 		&turnins(20.0, &[ELSEWHERE, ELSEWHERE], ""),
 		r#"
-		emit(Polestar.Get("behavior.whileHereTurninSeconds"))
+		emit(HopHopQuest.Get("behavior.whileHereTurninSeconds"))
 		at(40.0, 35.1); emit(here())
-		Polestar.Set("behavior.whileHereTurninSeconds", 25); flush()
+		HopHopQuest.Set("behavior.whileHereTurninSeconds", 25); flush()
 		at(40.0, 35.1); emit(here())
-		Polestar.Set("behavior.whileHereTurninSeconds", 0); flush()
+		HopHopQuest.Set("behavior.whileHereTurninSeconds", 0); flush()
 		at(40.0, 35.1); emit(here())                     -- 21 s: past 0 and 10 more, it goes
 		at(41.7, 35.1); emit(here())                     -- 9 yd behind him, 3 s: not at 0
 		w.resting = true; at(41.7, 35.1); emit(here())   -- in town: it shows at 0 too
-		Polestar.Set("behavior.whileHereTurnins", false); flush()
+		HopHopQuest.Set("behavior.whileHereTurnins", false); flush()
 		emit({ cands(), here() })
 	"#,
 	);
@@ -752,9 +752,9 @@ fn the_setting_sets_how_far_out_of_the_way_a_hand_in_may_be() {
 // over the river and on is 256 s more than going straight on: no line, and the walk is not asked again until the
 // player has moved. Over the bridge, 15 yd from him, the way east crosses the river anyway: 5 s, it shows.
 const RIVER: &str = r#"
-Polestar.Nav = { EstimateTravel = function(from, to)
+HopHopQuest.Nav = { EstimateTravel = function(from, to)
 	local ax, ay
-	if from then ax, ay = from.x, from.y else local _; _, ax, ay = Polestar.Compat.GetPlayerMapPosition() end
+	if from then ax, ay = from.x, from.y else local _; _, ax, ay = HopHopQuest.Compat.GetPlayerMapPosition() end
 	ASKED = (ASKED or 0) + 1
 	local s = (((to.x - ax) * 30) ^ 2 + ((to.y - ay) * 20) ^ 2) ^ 0.5 * 1.25 / 7
 	if (ax < 43) ~= (to.x < 43) then s = s + 120 end
@@ -787,7 +787,7 @@ fn never_a_hand_in_on_another_floor() {
 		&turnins(20.0, &[ELSEWHERE, ELSEWHERE], ", z = 40"),
 		r#"
 		FLOOR = 0
-		Polestar.Nav = { walk = { Floor = function() return FLOOR end } }
+		HopHopQuest.Nav = { walk = { Floor = function() return FLOOR end } }
 		at(42.0, 35.6); emit({ here(), E.WhileHereState().why })
 		FLOOR = 38; stub.advance(15); at(42.0, 35.6); emit(here())
 	"#,
@@ -807,7 +807,7 @@ fn a_hand_in_upstairs_a_short_walk_away_shows_another_floor_round_the_hill_does_
 		format!(
 			r#"
 		ASKED_Z = false
-		Polestar.Nav = {{ walk = {{ Floor = function() return 0 end }}, EstimateTravel = function(from, to)
+		HopHopQuest.Nav = {{ walk = {{ Floor = function() return 0 end }}, EstimateTravel = function(from, to)
 			if to.z then ASKED_Z = to.z end
 			return {walk}
 		end }}
@@ -890,7 +890,7 @@ fn the_follow_up_of_an_early_hand_in_is_offered_however_far_on_the_route_takes_i
 	let off = run_turnins(
 		&follow_up_guide(),
 		r#"
-		Polestar.Set("behavior.autoAccept", false); flush()
+		HopHopQuest.Set("behavior.autoAccept", false); flush()
 		at(42.0, 35.3)
 		w.turnIn(40); flush(); at(42.0, 35.3)
 		local v = E.GetWhileHere()
@@ -915,7 +915,7 @@ fn the_follow_up_of_an_early_hand_in_is_offered_however_far_on_the_route_takes_i
 	assert_eq!(on[0][2], true, "Dughan's accept reads done: {on:?}");
 }
 
-// Fitz on 0.3.6 (build f5fbd242a), his /polestar report: a level 3 Tauren Warrior on Mulgore's Grull Hawkwind step
+// Fitz on 0.3.6 (build f5fbd242a), his /hophopquest report: a level 3 Tauren Warrior on Mulgore's Grull Hawkwind step
 // (hand in The Hunt Continues, 750; the arrow 411 yd north at 44.47,77.50), standing at 42.79,87.19 on Red Cloud Mesa,
 // 121 yd from Seer Graytongue (2982, 42.54,90.13), with Rites of the Earthmother (755), 750 and 1656 ready: "While
 // here: none" while the route went to Grull first and came back south ("I'm here and you'd expect it to send me
@@ -943,7 +943,7 @@ fn mulgore_fitz_walking_past_seer_graytongue_with_rites_of_the_earthmother_ready
 	let text = std::fs::read_to_string(root().join(file)).unwrap();
 	let compiled = compile_with(&[(file, &text)], &data, None);
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let f = data.map_frames.get("forever").get("1412");
 	// pelts: 750's count (10: ready, the hunt done); limit: Grace's seconds (the data's 600 once rebuilt with its
 	// correction; set here so the test does not wait for the data build).
@@ -1004,7 +1004,7 @@ emit({{ seer = seer, camp = camp, report = report, calls = table.concat(calls, "
 "#,
 			loads.join("\n")
 		);
-		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], script, ..Default::default() }).remove(0)
+		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script, ..Default::default() }).remove(0)
 	};
 	let fitz = run(10, 600, false);
 	let seer = fitz["seer"].as_u64().expect("a step hands 755 in");
@@ -1064,7 +1064,7 @@ fn barrens_thungrim_firegaze_a_quest_named_after_its_npc_is_handed_in_to_them() 
 	let text = std::fs::read_to_string(root().join(file)).unwrap();
 	let compiled = compile_with(&[(file, &text)], &data, None);
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let f = data.map_frames.get("forever").get("1413");
 	let before = format!(
 		r#"local w = stub.world
@@ -1106,7 +1106,7 @@ emit({{ live = live, rows = rows, row4 = row4, calls = table.concat(calls, ", ")
 "#,
 		loads.join("\n")
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], script, ..Default::default() }).remove(0);
+	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script, ..Default::default() }).remove(0);
 	assert_eq!(out["live"], 8, "the Crossroads step is live: {out}");
 	let visit = "10:1 Hand in “Thun'grim Firegaze” to them, then take “Forged Steel”: saves a trip back";
 	assert!(out["rows"].as_array().unwrap().iter().any(|r| r == visit), "{out}");
@@ -1138,7 +1138,7 @@ fn barrens_thork_after_handing_in_disrupt_the_attacks_the_follow_up_is_taken_the
 	let text = std::fs::read_to_string(root().join(file)).unwrap();
 	let compiled = compile_with(&[(file, &text)], &data, None);
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let f = data.map_frames.get("forever").get("1413");
 	let run = |auto: bool| {
 		let before = format!(
@@ -1171,7 +1171,7 @@ end
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
 {HELPERS}
-Polestar.Set("behavior.autoAccept", {auto})
+HopHopQuest.Set("behavior.autoAccept", {auto})
 E.AnswerGroup(5041, "do"); E.AnswerGroup(872, "do")
 E.SetGuide("forever/horde/02-the-barrens"); flush()
 local G = E.GetGuide()
@@ -1206,7 +1206,7 @@ emit({{ live = live, liveTitle = liveTitle, shown = shown, calls = table.concat(
 "#,
 			loads.join("\n")
 		);
-		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], script, ..Default::default() }).remove(0)
+		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script, ..Default::default() }).remove(0)
 	};
 	let on = run(true);
 	assert_eq!(on["liveTitle"], "Thork's supply crates", "{on}");
@@ -1251,7 +1251,7 @@ fn thork(completed: &str, extra: &str, script: &str) -> Option<Value> {
 	let text = std::fs::read_to_string(root().join(file)).unwrap();
 	let compiled = compile_with(&[(file, &text)], &data, None);
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let f = data.map_frames.get("forever").get("1413");
 	let before = format!(
 		r#"local w = stub.world
@@ -1312,11 +1312,11 @@ OBJ872 = {{ {{ text = "Razormane Geomancer slain: 0/8", type = "monster", requir
 "#,
 		loads.join("\n")
 	);
-	Some(emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], script, ..Default::default() }).remove(0))
+	Some(emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script, ..Default::default() }).remove(0))
 }
 
 const THORK_TAKE: &str = r#"
-Polestar.Set("behavior.autoAccept", AUTO)
+HopHopQuest.Set("behavior.autoAccept", AUTO)
 local live = E.GetLiveStep()
 local far = rows()
 go(51.75, 30.95)
@@ -1374,7 +1374,7 @@ fn barrens_walking_up_to_thork_the_disruption_ends_is_a_pick_up_line_with_auto_a
 fn barrens_the_disruption_ends_comes_with_its_prerequisite_and_never_when_left_out_too_high_or_the_log_full() {
 	let ready = "w.onQuest(871, { { required = 8, fulfilled = 8 }, { required = 8, fulfilled = 8 }, { required = 3, fulfilled = 3 } })";
 	let script = r#"
-Polestar.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoAccept", false)
 go(51.75, 30.95)
 local before = rows()
 w.turnIn(871); stub.advance(0.6); stub.advance(0.6)
@@ -1392,7 +1392,7 @@ emit({ cross = cross[1], before = before, handed = handed, away = away, back = r
 	assert!(!has("away"), "450 yd off: gone: {out}");
 	assert!(has("back"), "back at Thork: again: {out}");
 	let near = r#"
-Polestar.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoAccept", false)
 PRE
 go(51.75, 30.95)
 emit({ cross = cross[1], rows = rows() })
@@ -1414,7 +1414,7 @@ emit({ cross = cross[1], rows = rows() })
 #[test]
 fn old_habits_is_offered_only_while_its_steps_gate_holds() {
 	let guide = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/here", pack = "test", title = "Angerfang Encampment", minLevel = 1, maxLevel = 40,
 	steps = {
 		{ title = "To Deepwater Tavern", goals = { { t = "goto", map = 1429, x = 10.7, y = 61 } } },
@@ -1431,7 +1431,7 @@ Polestar.RegisterGuide({
 		r#"
 w.accept(465, {})
 w.setLevel(31)
-Polestar.Set("behavior.whileHereRadius", 180)
+HopHopQuest.Set("behavior.whileHereRadius", 180)
 flush()
 "#,
 		r#"
@@ -1451,7 +1451,7 @@ emit({ step = E.GetLiveStep(), book = book(), wants = E.WantsQuest("accept", 982
 #[test]
 fn early_pickups_respect_active_parents_and_the_footlockers_hand_in_order() {
 	let guide = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/here", pack = "test", title = "Pickup prerequisites", minLevel = 1, maxLevel = 40,
 	steps = {
 		{ title = "Live", goals = { { t = "kill", quest = 7, oi = 1, target = "Kobold Vermin", npc = 6, count = 10, map = 1429, x = 60, y = 60 } } },
@@ -1492,7 +1492,7 @@ local steps = { { title = "Wolves", goals = { { t = "kill", target = "Young Wolf
 for i = 1, 20 do steps[#steps + 1] = { title = "Walk " .. i, goals = { { t = "goto", map = 1436, x = 20 + i, y = 70 } } } end
 steps[#steps + 1] = { title = "Saldean", goals = { { t = "accept", quest = 9, title = "The Killing Fields", npc = 233, npcName = "Farmer Saldean", map = 1436, x = 50, y = 50 } } }
 steps[#steps + 1] = { title = "Border", goals = { { t = "accept", quest = 12, title = "The People's Militia", npc = 234, npcName = "Gryan Stoutmantle", map = 1436, x = 0.2, y = 0.5 } } }
-Polestar.RegisterGuide({ id = "test/zones", pack = "test", title = "Zones", minLevel = 1, maxLevel = 10, steps = steps })
+HopHopQuest.RegisterGuide({ id = "test/zones", pack = "test", title = "Zones", minLevel = 1, maxLevel = 10, steps = steps })
 "#;
 
 #[test]
@@ -1544,7 +1544,7 @@ fn a_shown_hand_in_is_handed_in_at_its_npc_as_the_guide_steps_are() {
 			return table.concat(c, ", ")
 		end
 	"#;
-	// The progress window; Polestar's CompleteQuest opens the reward window (the stub's), where it takes the reward.
+	// The progress window; HopHopQuest's CompleteQuest opens the reward window (the stub's), where it takes the reward.
 	let talk = r#"w.calls = {}; w.questProgress(240, 40); flush()"#;
 	let shown = run(&format!("{calls}at(42.0, 36.1); emit(here()); {talk}; emit({{ calls(), w.log[40] == nil }})"));
 	assert_eq!(shown, vec![json!("8:1 Hand in “A Fishy Peril” to Marshal Dughan 20"), json!(["CompleteQuest 40 nil, GetQuestReward 40 0", true])]);
@@ -1552,7 +1552,7 @@ fn a_shown_hand_in_is_handed_in_at_its_npc_as_the_guide_steps_are() {
 	assert_eq!(choose, vec![json!(["CompleteQuest 40 nil", true])], "several rewards: the player chooses");
 	let one = run(&format!("{calls}w.choices[40] = 1; at(42.0, 36.1); {talk}; emit(calls())"));
 	assert_eq!(one, vec![json!("CompleteQuest 40 nil, GetQuestReward 40 1")], "the only reward is taken");
-	let off = run(&format!(r#"{calls}Polestar.Set("behavior.autoTurnin", false); at(42.0, 36.1); {talk}; emit(calls())"#));
+	let off = run(&format!(r#"{calls}HopHopQuest.Set("behavior.autoTurnin", false); at(42.0, 36.1); {talk}; emit(calls())"#));
 	assert_eq!(off, vec![json!("")], "auto turn-in off: the player hands it in");
 	// Far enough out of the way that #1393's detour rule leaves it out (the start, ~200 yd south-east).
 	let away = run(&format!("{calls}at(47.6, 45.1); emit(here()); {talk}; emit(calls())"));
@@ -1648,17 +1648,17 @@ fn a_running_timer_keeps_its_own_quests_lines_and_parks_the_rest_until_it_stops(
 #[test]
 fn the_options_turn_it_off_and_set_how_close() {
 	let out = run(r#"
-		Polestar.Set("behavior.whileHere", false); flush()
+		HopHopQuest.Set("behavior.whileHere", false); flush()
 		at(47.6, 37.6); emit({ cands(), here() })
-		Polestar.Set("behavior.whileHere", true); Polestar.Set("behavior.whileHereRadius", 40); flush()
+		HopHopQuest.Set("behavior.whileHere", true); HopHopQuest.Set("behavior.whileHereRadius", 40); flush()
 		at(47.6, 37.6); emit(here())    -- 50 yd: past 40
 		at(47.6, 37.0); emit(here())    -- 38 yd
 		E.DismissWhileHere()
-		Polestar.Set("behavior.whileHereRadius", 120); flush()
+		HopHopQuest.Set("behavior.whileHereRadius", 120); flush()
 		at(47.6, 40.1); emit(here())    -- 100 yd, within 120 (the vermin stay quiet: the candles are 150 yd off)
 	"#);
 	assert_eq!(out, vec![json!(["", "none"]), json!("none"), json!("2:1 Kill Kobold Vermin, 2 more 40"), json!("none")]);
-	let wide = run(r#"Polestar.Set("behavior.whileHereRadius", 120); flush(); at(47.6, 40.1); emit(here())"#);
+	let wide = run(r#"HopHopQuest.Set("behavior.whileHereRadius", 120); flush(); at(47.6, 40.1); emit(here())"#);
 	assert_eq!(wide, vec![json!("2:1 Kill Kobold Vermin, 2 more 100")]);
 }
 
@@ -1671,12 +1671,12 @@ fn by_default_the_line_shows_within_180_yards_and_never_holds_past_600() {
 		"test/here",
 		"",
 		r#"
-		emit({ Polestar.Get("behavior.whileHere"), Polestar.Get("behavior.whileHereRadius"), Polestar.Get("behavior.whileHereTurnins") })
+		emit({ HopHopQuest.Get("behavior.whileHere"), HopHopQuest.Get("behavior.whileHereRadius"), HopHopQuest.Get("behavior.whileHereTurnins") })
 		at(47.6, 70.0); at(47.6, 44.6); emit(here())    -- from 700 yd off to 190
 		at(47.6, 44.1); emit(here())    -- 180 yd
 		at(47.6, 49.6); emit(here())    -- 290 yd: it holds
 		at(47.6, 50.6); emit(here())    -- 310 yd: gone
-		Polestar.Set("behavior.whileHereRadius", 400); flush()
+		HopHopQuest.Set("behavior.whileHereRadius", 400); flush()
 		at(47.6, 55.1); emit(here())    -- 400 yd
 		at(47.6, 64.6); emit(here())    -- 590 yd: it holds
 		at(47.6, 65.6); emit(here())    -- 610 yd: gone, though 100/60 of 400 is 667
@@ -1704,12 +1704,12 @@ fn at_400_yards_many_candidates_in_reach_cost_nothing_per_poll() {
 	let out = run_guide_with(
 		MANY,
 		"test/many",
-		r#"Polestar.Set("behavior.whileHereRadius", 400); stub.advance(0.6)"#,
+		r#"HopHopQuest.Set("behavior.whileHereRadius", 400); stub.advance(0.6)"#,
 		r#"
 		at(22.0, 80.0)
 		local n, all = 0, E.GetWhileHereCandidates()
 		for _, c in ipairs(all) do if c.measured then n = n + 1 end end
-		local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
+		local c, px, py = HopHopQuest.Compat.GetPlayerWorldPosition()
 		for i = 1, 20 do E.WhileHereTick(c, px + (i % 2) * 40, py) end
 		local kib = stub.leftBy(function(i) E.WhileHereTick(c, px + (i % 2) * 40, py) end, 2000)
 		emit({ all = #all, measured = n, shown = #E.GetWhileHereList(), kib = kib })
@@ -1750,7 +1750,7 @@ for i = 1, 5 do
 	steps[#steps + 1] = { title = "Row " .. i, goals = { { t = "kill", target = "Row " .. i, npc = 600 + i, count = 1, quest = q, oi = 1, map = 1429,
 		x = 47.6, y = 37.6 - i * 0.5 } } }
 end
-Polestar.RegisterGuide({ id = "test/row", pack = "test", title = "Row", minLevel = 1, maxLevel = 10, steps = steps })
+HopHopQuest.RegisterGuide({ id = "test/row", pack = "test", title = "Row", minLevel = 1, maxLevel = 10, steps = steps })
 "#;
 
 #[test]
@@ -1820,7 +1820,7 @@ fn out_of_reach_for_three_minutes_a_line_expires_and_comes_again_in_reach() {
 fn the_position_poll_allocates_nothing_per_tick() {
 	let out = run(r#"
 		local function ticks(n)
-			local c, px, py = Polestar.Compat.GetPlayerWorldPosition()
+			local c, px, py = HopHopQuest.Compat.GetPlayerWorldPosition()
 			for _ = 1, 20 do E.WhileHereTick(c, px, py) end
 			return stub.leftBy(function(i) E.WhileHereTick(c, px + (i % 2) * 0.4, py) end, n)
 		end
@@ -1848,8 +1848,8 @@ fn the_step_key_targets_a_line_s_mobs_after_the_live_step_s_own_1316() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/here" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/here" }"#.into())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -1858,13 +1858,13 @@ fn the_step_key_targets_a_line_s_mobs_after_the_live_step_s_own_1316() {
 			"stub.login()",
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
 			// The macro lines without Mark target's (on by default) icon line.
-			r#"Polestar.Set("behavior.whileHereRadius", 60); Polestar.Set("qol.markTarget", false); stub.advance(0.6)"#,
+			r#"HopHopQuest.Set("behavior.whileHereRadius", 60); HopHopQuest.Set("qol.markTarget", false); stub.advance(0.6)"#,
 			r#"
-			local function key() return PolestarStepButton:GetAttribute("macrotext") or "nil" end
-			emit({ Polestar.GetDefault("behavior.whileHereStepKey"), lines(), key() })
+			local function key() return HopHopQuestStepButton:GetAttribute("macrotext") or "nil" end
+			emit({ HopHopQuest.GetDefault("behavior.whileHereStepKey"), lines(), key() })
 			at(47.6, 37.6); flush()
 			emit({ lines(), key() })
-			Polestar.Set("behavior.whileHereStepKey", false); flush()
+			HopHopQuest.Set("behavior.whileHereStepKey", false); flush()
 			emit(key())
 			"#,
 		]
@@ -1887,7 +1887,7 @@ local function candles(title, x, y)
 	return { title = title, goals = { { t = "collect", item = 772, itemName = "Large Candle", count = 3, quest = 60, oi = 1, npc = 476, map = 1429, x = x, y = y } } }
 end
 local dughan = { t = "turnin", quest = 40, title = "A Fishy Peril", npc = 240, npcName = "Marshal Dughan", map = 1429, x = 20.0, y = 20.0 }
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/dupes", pack = "test", title = "Dupes", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
@@ -1923,7 +1923,7 @@ fn an_objective_several_steps_hold_is_one_line_naming_the_earliest_step_two_obje
 		"test/dupes",
 		r#"
 		-- The maintainer's order (nearest first, with its hold). The On the way list's walking order: engine-live-detour.rs.
-		Polestar.Set("fork.onTheWayList", false)
+		HopHopQuest.Set("fork.onTheWayList", false)
 		emit(dupes())
 		at(47.6, 35.6); emit(named())
 		local before = E.GetWhileHereList()[3].appeared
@@ -1942,7 +1942,7 @@ fn dismissing_an_objective_several_steps_hold_hides_every_copy() {
 		"test/dupes",
 		r#"
 		-- The maintainer's order (nearest first): which row is third. The list's walking order: engine-live-detour.rs.
-		Polestar.Set("fork.onTheWayList", false)
+		HopHopQuest.Set("fork.onTheWayList", false)
 		at(47.6, 35.6); emit(named())
 		emit(E.DismissWhileHere(3)); emit(named())
 		at(47.6, 38.6); emit(named())
@@ -1961,7 +1961,7 @@ fn dismissing_an_objective_several_steps_hold_hides_every_copy() {
 // test opens a flight map). The character has opened a flight map on this continent before (SEEN), unless a test
 // says otherwise (#1795).
 const FLY_GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/fly", pack = "test", title = "Fly", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/fly", pack = "test", title = "Fly", minLevel = 1, maxLevel = 10, steps = {
 	{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
 	{ title = "Goldshire flight path", goals = { { t = "getfp", location = "Goldshire", node = 2, npc = 352, npcName = "Dungar Longdrink", map = 1429, x = 50, y = 40 } } },
 } })
@@ -1969,19 +1969,19 @@ Polestar.RegisterGuide({ id = "test/fly", pack = "test", title = "Fly", minLevel
 
 const FLY_NODES: &str = r#"
 ERR_NEWTAXIPATH = "New flight path discovered!"
-Polestar.Nav.RegisterTravelData({ build = "test", taxi = {
+HopHopQuest.Nav.RegisterTravelData({ build = "test", taxi = {
 	{ 2, 0, -300, 0, 1429, 50, 40, 1, "Goldshire, Elwynn Forest" },
 	{ 3, 0, -320, 30, 1429, 49, 41, 2, "Horde Camp, Elwynn Forest" },
 	{ 4, 0, -1100, 900, 1429, 20, 80, 3, "Neutral Post, Elwynn Forest" },
 	{ 5, 0, -300, 60, 1429, 48, 40, 3, "Grove, Elwynn Forest", "DRUID" },
 	{ 6, 0, 300, -1200, 1429, 90, 10, 1, "Stormwind, Elwynn Forest" },
 } }, true)
-Polestar.Set("behavior.whileHereRadius", 60)
+HopHopQuest.Set("behavior.whileHereRadius", 60)
 -- Flight masters at most 20 s out of the way (60 by default): Goldshire's, 26 s off where the player logs in, shows
 -- only where a test puts the player.
-Polestar.Set("behavior.whileHereFlightSeconds", 20)
+HopHopQuest.Set("behavior.whileHereFlightSeconds", 20)
 -- The travel data's points are on the game's frame ("e"): this world's Elwynn is that frame too.
-Polestar.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
+HopHopQuest.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 -- The flight path lines shown: { row, step, index, t, text, sub } each, or "none".
 function fly()
@@ -1994,8 +1994,8 @@ end
 "#;
 
 // Saved character data: a flight map opened on Elwynn's continent before (SEEN), or none ever (UNSEEN).
-const SEEN: &str = r#"PolestarCharDB = { schema = 1, guide = "test/fly", flags = { taxiSeen = { [0] = true } } }"#;
-const UNSEEN: &str = r#"PolestarCharDB = { schema = 1, guide = "test/fly" }"#;
+const SEEN: &str = r#"HopHopQuestCharDB = { schema = 1, guide = "test/fly", flags = { taxiSeen = { [0] = true } } }"#;
+const UNSEEN: &str = r#"HopHopQuestCharDB = { schema = 1, guide = "test/fly" }"#;
 
 fn run_fly(script: &str) -> Vec<Value> {
 	run_fly_as(SEEN, script)
@@ -2009,8 +2009,8 @@ fn run_fly_guide(guide: &str, saved: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
-		saved: vec![("Polestar".into(), saved.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		saved: vec![("HopHopQuest".into(), saved.into())],
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, FLY_NODES, script].join("\n"),
 		..Default::default()
 	})
@@ -2028,7 +2028,7 @@ fn a_flight_master_passed_whose_flight_path_is_not_learned_is_a_line_and_learnin
 		emit({ rows = fly(), done = E.GoalDone(2, 1), live = E.GetLiveStep(), wp = wp() })
 		at(20.4, 80.4)                                  -- the Neutral Post: no later step learns it
 		emit(fly())
-		Polestar.Set("behavior.whileHereFlights", false); flush(); at(20.4, 80.6)
+		HopHopQuest.Set("behavior.whileHereFlights", false); flush(); at(20.4, 80.6)
 		emit(fly())
 	"#,
 	);
@@ -2054,7 +2054,7 @@ fn a_flight_master_passed_whose_flight_path_is_not_learned_is_a_line_and_learnin
 // with the straight lines 1.25 times longer. The spiders of the next step are 225 yd east (57.5,50), past the 180 yd
 // radius. Far Post is 420 yd west (36,50): 94 s out of the way, and further than 250 yd.
 const FLY_OUT: &str = r#"
-Polestar.RegisterGuide({ id = "test/fly", pack = "test", title = "Fly", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/fly", pack = "test", title = "Fly", minLevel = 1, maxLevel = 10, steps = {
 	{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 50, y = 90 } } },
 	{ title = "Spiders", goals = { { t = "kill", target = "Spider", npc = 42, count = 1, quest = 52, oi = 1, map = 1429, x = 57.5, y = 50 } } },
 } })
@@ -2068,9 +2068,9 @@ fn run_fly_out(node: &str, setup: &str, script: &str) -> Vec<Value> {
 		FLY_OUT,
 		SEEN,
 		&format!(
-			r#"Polestar.Nav.RegisterTravelData({{ build = "test", taxi = {{ {node} }} }}, true)
-Polestar.Set("behavior.whileHereRadius", nil)
-Polestar.Set("behavior.whileHereFlightSeconds", nil)
+			r#"HopHopQuest.Nav.RegisterTravelData({{ build = "test", taxi = {{ {node} }} }}, true)
+HopHopQuest.Set("behavior.whileHereRadius", nil)
+HopHopQuest.Set("behavior.whileHereFlightSeconds", nil)
 w.moveTo(1429, 50, 50)
 {setup}
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
@@ -2085,18 +2085,18 @@ const FAR_POST: &str = r#"{ 8, 0, -500, 420, 1429, 36, 50, 1, "Far Post, Elwynn 
 #[test]
 fn t_4965_a_flight_master_a_minute_out_of_the_way_shows_where_a_kill_as_far_off_does_not() {
 	let row = json!([[1, -2, 7, "getfp", "Learn the flight path at Lakeshore Post", "Flight path"]]);
-	let out = run_fly_out(LAKESHORE, "", "at(50, 50)\nemit({ Polestar.Get(\"behavior.whileHereFlightSeconds\"), fly(), lines() })");
+	let out = run_fly_out(LAKESHORE, "", "at(50, 50)\nemit({ HopHopQuest.Get(\"behavior.whileHereFlightSeconds\"), fly(), lines() })");
 	assert_eq!(out[0], json!([60, row, "-2:7:225"]), "the flight master 46 s out of the way; the spiders 225 yd off, past 180");
 	// The spiders are a candidate: a wider radius shows them.
-	let out = run_fly_out(LAKESHORE, r#"Polestar.Set("behavior.whileHereRadius", 240)"#, "at(50, 50)\nemit(lines())");
+	let out = run_fly_out(LAKESHORE, r#"HopHopQuest.Set("behavior.whileHereRadius", 240)"#, "at(50, 50)\nemit(lines())");
 	assert_eq!(out[0], json!("2:1:225 -2:7:225"));
 	// Its own seconds decide: under the 46 s, none.
-	let out = run_fly_out(LAKESHORE, r#"Polestar.Set("behavior.whileHereFlightSeconds", 40)"#, "at(50, 50)\nemit(fly())");
+	let out = run_fly_out(LAKESHORE, r#"HopHopQuest.Set("behavior.whileHereFlightSeconds", 40)"#, "at(50, 50)\nemit(fly())");
 	assert_eq!(out[0], json!("none"), "40 s");
 	// 180 s reaches further than a hand-in's 250 yd: Far Post, 420 yd off and 94 s out of the way.
 	let out = run_fly_out(FAR_POST, "", "at(50, 50)\nemit(fly())");
 	assert_eq!(out[0], json!("none"), "Far Post at the default 60 s");
-	let out = run_fly_out(FAR_POST, r#"Polestar.Set("behavior.whileHereFlightSeconds", 180)"#, "at(50, 50)\nemit(fly())");
+	let out = run_fly_out(FAR_POST, r#"HopHopQuest.Set("behavior.whileHereFlightSeconds", 180)"#, "at(50, 50)\nemit(fly())");
 	assert_eq!(out[0], json!([[1, -2, 8, "getfp", "Learn the flight path at Far Post", "Flight path"]]), "Far Post at 180 s");
 }
 
@@ -2107,7 +2107,7 @@ fn t_4965_a_flight_master_a_minute_out_of_the_way_shows_where_a_kill_as_far_off_
 fn t_4965_at_0_seconds_only_a_flight_master_in_the_town_you_rest_in_shows() {
 	let out = run_fly_out(
 		LAKESHORE,
-		r#"Polestar.Set("behavior.whileHereFlightSeconds", 0)"#,
+		r#"HopHopQuest.Set("behavior.whileHereFlightSeconds", 0)"#,
 		r#"
 		at(45.1667, 50); emit(fly())
 		w.resting = true; at(47.5, 50); emit(fly())
@@ -2125,7 +2125,7 @@ fn a_known_flight_path_never_shows_nor_one_in_a_fight() {
 		r#"
 		stub.inCombat = true; at(49.6, 40.6); emit(fly())
 		stub.inCombat = false; at(49.6, 40.6); emit(fly())
-		Polestar.CharState().flags.taxi[2] = true
+		HopHopQuest.CharState().flags.taxi[2] = true
 		stub.fire("TAXIMAP_OPENED"); flush(); at(49.6, 40.6)
 		emit(fly())
 	"#,
@@ -2133,8 +2133,8 @@ fn a_known_flight_path_never_shows_nor_one_in_a_fight() {
 	assert_eq!(out, vec![json!("none"), json!([[1, -2, 2, "getfp", "Learn the flight path at Goldshire", "Step 2"]]), json!("none")]);
 }
 
-// #1795: Polestar knows a flight path only from a flight map (on Forever the world map's flight points mark none
-// undiscovered), so one learnt before Polestar ran is unknown to it until a flight map opens on that continent. Until
+// #1795: HopHopQuest knows a flight path only from a flight map (on Forever the world map's flight points mark none
+// undiscovered), so one learnt before HopHopQuest ran is unknown to it until a flight map opens on that continent. Until
 // then no line asks for one there: at Goldshire's flight master, no flight map opened yet, nothing. Stormwind's flight
 // map, without Goldshire on it, shows the character lacks Goldshire's: the line comes. Once a flight map lists
 // Goldshire, it goes and the guide's getfp step for it is done.
@@ -2147,7 +2147,7 @@ fn no_flight_path_line_on_a_continent_until_a_flight_map_opens_there_1795() {
 		emit(fly())
 		w.taxi(352, "Stormwind, Elwynn Forest"); flush()
 		w.close(); flush(); at(49.6, 40.6)
-		emit({ rows = fly(), seen = Polestar.Nav.GetTaxiSeen()[0] == true })
+		emit({ rows = fly(), seen = HopHopQuest.Nav.GetTaxiSeen()[0] == true })
 		w.taxi(352, "Stormwind, Elwynn Forest", { "Goldshire, Elwynn Forest" }); flush()
 		w.close(); flush(); at(49.6, 40.6)
 		emit({ rows = fly(), done = E.GoalDone(2, 1) })
@@ -2164,7 +2164,7 @@ fn no_flight_path_line_on_a_continent_until_a_flight_map_opens_there_1795() {
 fn t_2003_the_live_step_s_own_flight_path_is_no_while_you_re_here_line() {
 	let out = run_fly(
 		r#"
-		Polestar.RegisterGuide({ id = "test/flynow", pack = "test", title = "Fly now", minLevel = 1, maxLevel = 10, steps = {
+		HopHopQuest.RegisterGuide({ id = "test/flynow", pack = "test", title = "Fly now", minLevel = 1, maxLevel = 10, steps = {
 			{ title = "Goldshire flight path", goals = { { t = "getfp", location = "Goldshire", node = 2, npc = 352, npcName = "Dungar Longdrink", map = 1429, x = 50, y = 40 } } },
 			{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
 		} })
@@ -2183,14 +2183,14 @@ fn t_2003_the_live_step_s_own_flight_path_is_no_while_you_re_here_line() {
 // Nighthaven, where Bunthen Plainswind flies Druids to Thunder Bluff from his gossip: a class's own flight master has
 // no flight path to learn, so the line never went. A Druid beside the Druids' grove sees no line for it;
 // Goldshire's, 49 yd off, still shows. The character has opened a flight map on this continent before (SEEN): before
-// that no flight path line shows at all, as a flight master not known may be one learnt before Polestar ran (#1795).
+// that no flight path line shows at all, as a flight master not known may be one learnt before HopHopQuest ran (#1795).
 #[test]
 fn t_2079_a_class_s_own_flight_master_is_never_a_flight_path_to_learn_even_for_that_class() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}w.class, w.className, w.classID = \"DRUID\", \"Druid\", 11\n"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
-		saved: vec![("Polestar".into(), SEEN.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		saved: vec![("HopHopQuest".into(), SEEN.into())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -2222,7 +2222,7 @@ w.moveTo({map}, {x}, {y})
 "#
 	);
 	let guide = format!(
-		r#"Polestar.RegisterGuide({{ id = "test/real", pack = "test", title = "Real", minLevel = 1, maxLevel = 60, steps = {{
+		r#"HopHopQuest.RegisterGuide({{ id = "test/real", pack = "test", title = "Real", minLevel = 1, maxLevel = 60, steps = {{
 	{{ title = "Wolves", goals = {{ {{ t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 }} }} }},
 	{{ title = "{place}", goals = {{ {{ t = "getfp", location = "{place}", node = {node}, map = {map}, x = {x}, y = {y} }} }} }},
 }} }})"#
@@ -2231,8 +2231,8 @@ w.moveTo({map}, {x}, {y})
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before,
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
-		saved: vec![("Polestar".into(), format!(r#"PolestarCharDB = {{ schema = 1, guide = "test/real"{flags} }}"#))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "Nav/Nav.xml"])],
+		saved: vec![("HopHopQuest".into(), format!(r#"HopHopQuestCharDB = {{ schema = 1, guide = "test/real"{flags} }}"#))],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -2276,7 +2276,7 @@ w.onQuest(9101, { 1 }, "Another Grave")
 w.onQuest(9102, { 1 }, "A Clam")
 "#;
 const REMAINS: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/remains", pack = "test", title = "Remains", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
@@ -2291,7 +2291,7 @@ Polestar.RegisterGuide({
 })
 "#;
 const REMAINS_DB: &str = r#"
-Polestar.QuestDB.SetMeta({ schema = 2 })
+HopHopQuest.QuestDB.SetMeta({ schema = 2 })
 AddRecords("quests", {
 	[9100] = { "A Last Wish", 5, 3, nil, nil, 2, 9200, 9200, nil, nil, nil, { 3, 90002, nil }, 1429, nil, nil, nil, nil, nil, 90001 },
 	[9101] = { "Another Grave", 5, 3, nil, nil, 2, 9200, 9200, nil, nil, nil, { 3, 90003, nil }, 1429 },
@@ -2311,8 +2311,8 @@ fn run_remains(db: bool) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{REMAINS_WORLD}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Quests/QuestDB.lua"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/remains" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Quests/QuestDB.lua"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/remains" }"#.into())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -2321,7 +2321,7 @@ fn run_remains(db: bool) -> Vec<Value> {
 			&db,
 			"stub.login()",
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
-			r#"Polestar.Set("behavior.whileHereRadius", 60); stub.advance(0.6)"#,
+			r#"HopHopQuest.Set("behavior.whileHereRadius", 60); stub.advance(0.6)"#,
 			REMAINS_SCRIPT,
 		]
 		.join("\n"),
@@ -2348,7 +2348,7 @@ w.onQuest(9103, { { required = 1, type = "item" } }, "Goblin Sponsorship")
 w.onQuest(9104, { 1 }, "Tricksters")
 "#;
 const KEY_GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/footlocker", pack = "test", title = "Footlocker", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
@@ -2364,7 +2364,7 @@ Polestar.RegisterGuide({
 })
 "#;
 const KEY_DB: &str = r#"
-Polestar.QuestDB.SetMeta({ schema = 2 })
+HopHopQuest.QuestDB.SetMeta({ schema = 2 })
 AddRecords("quests", {
 	[9103] = { "Goblin Sponsorship", 5, 3, nil, nil, 2, 9200, 9200, nil, nil, nil, { 2, 90007, 1 }, 1429, nil, nil, nil, nil, nil, 90006 },
 	[9104] = { "Tricksters", 5, 3, nil, nil, 2, 9200, 9200, nil, nil, nil, { 1, 90010, 1 }, 1429 },
@@ -2376,8 +2376,8 @@ fn a_chest_s_loot_whose_quest_needs_a_key_the_bags_lack_is_no_line_until_the_key
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{KEY_WORLD}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Quests/QuestDB.lua"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/footlocker" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Quests/QuestDB.lua"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/footlocker" }"#.into())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -2386,7 +2386,7 @@ fn a_chest_s_loot_whose_quest_needs_a_key_the_bags_lack_is_no_line_until_the_key
 			&format!("{}{KEY_DB}", forge_addontest::questdb::ADD_RECORDS_LUA),
 			"stub.login()",
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
-			r#"Polestar.Set("behavior.whileHereRadius", 60); stub.advance(0.6)"#,
+			r#"HopHopQuest.Set("behavior.whileHereRadius", 60); stub.advance(0.6)"#,
 			"emit(cands())\nw.addItem(90006, 1); flush()\nemit(cands())",
 		]
 		.join("\n"),
@@ -2401,8 +2401,8 @@ fn a_chest_s_loot_whose_quest_needs_a_key_the_bags_lack_is_no_line_until_the_key
 fn the_candidates_are_worked_out_the_frame_after_the_evaluation() {
 	let out = run(r#"
 		local evaluatedAt
-		local real = Polestar.Compat.GetPlayerInfo
-		Polestar.Compat.GetPlayerInfo = function() evaluatedAt = evaluatedAt or stub.now; return real() end
+		local real = HopHopQuest.Compat.GetPlayerInfo
+		HopHopQuest.Compat.GetPlayerInfo = function() evaluatedAt = evaluatedAt or stub.now; return real() end
 		local before = cands()
 		w.progress(7, 1, 9)
 		local seenAt
@@ -2428,7 +2428,7 @@ fn the_candidates_are_worked_out_the_frame_after_the_evaluation() {
 fn a_placed_complete_of_a_quest_in_the_log_is_a_row_with_its_note_unless_the_quest_has_work_goals_2484() {
 	let guide = r#"
 stub.world.onQuest(61, { 1, 1 }, "The Great Outdoors"); stub.world.onQuest(62, { 1 }, "The Escort")
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/fire", pack = "test", title = "Fire", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
@@ -2462,7 +2462,7 @@ fn t_3101_a_shared_drop_waits_for_the_imminent_partner_pickup() {
 		local function drop(q, item, npc, oi, x)
 			return { t = "collect", quest = q, item = item, itemName = tostring(item), fromKind = "npc", fromId = npc, oi = oi, map = 1429, x = x or 48, y = 45 }
 		end
-		assert(Polestar.RegisterGuide({ id = "test/cougars", pack = "test", title = "Cougars", minLevel = 1, maxLevel = 10, steps = {
+		assert(HopHopQuest.RegisterGuide({ id = "test/cougars", pack = "test", title = "Cougars", minLevel = 1, maxLevel = 10, steps = {
 			{ goals = { { t = "kill", quest = 33, target = "Wolf", oi = 1, npc = 299, map = 1429, x = 60, y = 60 } } },
 			{ goals = {
 				{ t = "turnin", quest = 754, title = "Winterhoof Cleansing", npc = 2948, map = 1429, x = 50, y = 50 },
@@ -2497,7 +2497,7 @@ fn t_3101_a_shared_drop_waits_for_the_imminent_partner_pickup() {
 #[test]
 fn shared_drop_waits_at_the_shared_camp_but_not_at_another_source() {
 	let guide = r#"
-assert(Polestar.RegisterGuide({
+assert(HopHopQuest.RegisterGuide({
 	id = "test/shared-camps", pack = "test", title = "Shared camps", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Maybell", goals = {
@@ -2555,7 +2555,7 @@ local shared = { x = 47.6, y = 45.1, r = 15 }
 local other = { x = 42.6, y = 45.1, r = 15 }
 local carried = HELD(60, 47.6, { shared, other })
 local upcoming = PARTNER(106, 47.6, { shared })
-assert(Polestar.RegisterGuide({
+assert(HopHopQuest.RegisterGuide({
 	id = "test/shared-hunt", pack = "test", title = "Shared hunt", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ goals = {
@@ -2601,7 +2601,7 @@ emit({ E.GetLiveStep(), E.GoalDone(2, 1), E.GoalDone(2, 2) })
 #[test]
 fn mixed_drop_at_a_point_waits_for_a_nearby_shared_creature() {
 	let guide = r#"
-assert(Polestar.RegisterGuide({
+assert(HopHopQuest.RegisterGuide({
 	id = "test/shared-point", pack = "test", title = "Shared point", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ goals = { { t = "accept", quest = 106, title = "Young Lovers", npc = 251,
@@ -2636,7 +2636,7 @@ emit({ quests, wp() })
 #[test]
 fn a_skipped_step_of_two_quests_keeps_the_other_quests_work_for_while_here_3385() {
 	let guide = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/skip-mixed", pack = "test", title = "Skip", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ title = "Graveyard", goals = {
@@ -2678,7 +2678,7 @@ Polestar.RegisterGuide({
 // walk, where an inn's rest area stops at 250 yd (HERE_FAR). The arrow leads north to the gate, away from both.
 // The capital is a map of its own at the same bounds as Elwynn here (30 yd per map percent on x).
 const CAPITAL_GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/capital", pack = "test", title = "Capital", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/capital", pack = "test", title = "Capital", minLevel = 1, maxLevel = 10, steps = {
 	{ title = "Gate", goals = { { t = "goto", map = MAP, x = 50, y = 20 } } },
 	{ title = "Elsewhere", goals = { { t = "goto", map = MAP, x = 50, y = 5 } } },
 	{ title = "Far", goals = { { t = "goto", map = MAP, x = 50, y = 2 } } },
@@ -2725,7 +2725,7 @@ fn in_a_capital_a_hand_in_and_a_pick_up_across_the_city_show() {
 // The fork's switch (Core/ForkFlags.lua, "Hand-ins across a capital"): off, the 250 yd limit holds in a capital too.
 #[test]
 fn with_hand_ins_across_a_capital_off_the_city_is_no_town_and_the_limit_holds() {
-	let far = capital_lines_with(1453, 73.3, 60.0, true, r#"Polestar.Set("fork.capitalHandins", false); stub.advance(0.6)"#);
+	let far = capital_lines_with(1453, 73.3, 60.0, true, r#"HopHopQuest.Set("fork.capitalHandins", false); stub.advance(0.6)"#);
 	assert!(far.is_empty(), "{far:?}");
 }
 
@@ -2785,7 +2785,7 @@ fn hyjal_final_death_is_taken_ahead_at_zet_gan_though_a_later_step_abandons_it_i
 	let text = std::fs::read_to_string(root().join(file)).unwrap();
 	let compiled = compile_with(&[(file, &text)], &data, None);
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let loads: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let f = data.map_frames.get("forever").get("2482");
 	// The paladin at `level` and half of the next, at Zet'gan (13.9, 54.8), with the Elderwild quests `taken` or not.
 	let run = |level: u32, taken: bool| {
@@ -2823,7 +2823,7 @@ emit({{ lines = lines, calls = table.concat(calls, ", "), refusal = E.AcceptRefu
 "#,
 			loads.join("\n")
 		);
-		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], script, ..Default::default() }).remove(0)
+		emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest")], script, ..Default::default() }).remove(0)
 	};
 	let has_take = |out: &Value| out["lines"].as_array().is_some_and(|a| a.iter().any(|l| l.as_str().is_some_and(|l| l.contains("Take “Final Death” from Zet'gan"))));
 	let line_58 = run(58, true);

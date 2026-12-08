@@ -3,7 +3,7 @@
 --
 -- A route plan costs milliseconds, and a ranking prices a dozen places. In one frame that is a hitch the player feels
 -- (the Next stop look made 12 plans every 20 seconds: 100 ms or more in the report of 2026-12-04, and the pattern
--- the StutterAlert showed for Polestar in every capital city). Here a pass runs again and again on the answers kept
+-- the StutterAlert showed for HopHopQuest in every capital city). Here a pass runs again and again on the answers kept
 -- so far, with at most PER_FRAME new plans a frame; the plans it had to refuse queue and are made on the next frames.
 -- A pass that needs no new plan is the last: its result goes to `done`.
 --

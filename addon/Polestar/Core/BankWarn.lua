@@ -4,7 +4,7 @@
 -- second farm. This says so, quietly, for the live step and the three steps after it that apply to the character.
 --
 --   Row line   a goal row of the guide window ends with "2 in your bank: take it out first" (UI.GoalSubline).
---   Notice     once per item, a notice at the top of the screen (Nav/Alerts.lua ShowNotice, the one Polestar's own
+--   Notice     once per item, a notice at the top of the screen (Nav/Alerts.lua ShowNotice, the one HopHopQuest's own
 --              heads-ups use) names the first item and counts the rest. It waits while the player is in combat,
 --              dead, in an instance, on a flight or has another card up (Busy.CardWaits), and with Autopilot on it
 --              stays quiet (Hands.On: the row line is all that shows). It never repeats for an item until the item

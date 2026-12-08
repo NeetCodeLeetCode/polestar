@@ -1,9 +1,9 @@
 //! `forge data codex` (the port of the JS `codex build`), offline: data/forever/*.json + the Forever
 //! client's cached wago.tools tables + the cached web facts + the recorded item sources
 //! (data/codex/recorded.json) + what players' recordings teach about Forever-new quests
-//! (data/recorded/quests.json: prerequisites and objective spots, `crate::learn`) + Polestar's guides
+//! (data/recorded/quests.json: prerequisites and objective spots, `crate::learn`) + HopHopQuest's guides
 //! and curated tables -> data/forever/codex/*.json and the pack
-//! addon/Polestar_Codex. Byte for byte the JS build's output. `--local-extras` (`Options::local_extras`)
+//! addon/HopHopQuest_Codex. Byte for byte the JS build's output. `--local-extras` (`Options::local_extras`)
 //! also merges the installed AtlasLoot and RareScanner and dungeons.json, skips the web facts, and
 //! marks the build local (this machine only).
 //!
@@ -41,7 +41,7 @@ use util::{kstr, sort_keys_deep};
 
 #[derive(Clone)]
 pub struct Options {
-	/// The checkout: data/codex/*.json, guides/, package.json, addon/Polestar/Lookup/Codex.lua.
+	/// The checkout: data/codex/*.json, guides/, package.json, addon/HopHopQuest/Lookup/Codex.lua.
 	pub root: PathBuf,
 	/// data/forever (default <root>/data/forever).
 	pub data_dir: PathBuf,
@@ -555,7 +555,7 @@ fn sources_meta(inputs: &Inputs) -> V {
 	}
 	if !inputs.store_xp.is_empty() {
 		out.push(source(
-			"Polestar's open Forever database (forever-db): quest XP",
+			"HopHopQuest's open Forever database (forever-db): quest XP",
 			V::from(format!("{} quests; forever-db/data/quest.jsonl", inputs.store_xp.len())),
 			V::from("See forever-db/NOTICE.md and datapackage.json"),
 		));
@@ -580,7 +580,7 @@ fn sources_meta(inputs: &Inputs) -> V {
 	let ne = inputs.entrance_table.len();
 	if ne > 0 && inputs.atlasloot.is_none() {
 		out.push(source(
-			"Curated instance entrances (data/codex/entrances.json): QuestieDB Forever dungeon table, warcraft.wiki.gg, the web quest database (Forever pages), Polestar Recorder sessions",
+			"Curated instance entrances (data/codex/entrances.json): QuestieDB Forever dungeon table, warcraft.wiki.gg, the web quest database (Forever pages), HopHopQuest Recorder sessions",
 			V::str(&format!("{ne} entrances")),
 			V::str("Facts only (coordinates), each entry with its source"),
 		));
@@ -611,7 +611,7 @@ fn sources_meta(inputs: &Inputs) -> V {
 	let nl = inputs.learned.quests.len();
 	if nl > 0 {
 		out.push(source(
-			"Polestar Recorder sessions (data/recorded/quests.json): Forever-new quests' prerequisites and objective spots",
+			"HopHopQuest Recorder sessions (data/recorded/quests.json): Forever-new quests' prerequisites and objective spots",
 			V::str(&format!("{nl} quests")),
 			V::str("Facts only (quest ids, levels, positions); counts of players, no player data"),
 		));
@@ -619,7 +619,7 @@ fn sources_meta(inputs: &Inputs) -> V {
 	let nj = inputs.journal_quests.len();
 	if nj > 0 {
 		out.push(source(
-			"Curated Dungeons journal quests (data/codex/journal-quests.json): the web quest database (Forever pages), Polestar Recorder sessions",
+			"Curated Dungeons journal quests (data/codex/journal-quests.json): the web quest database (Forever pages), HopHopQuest Recorder sessions",
 			V::str(&format!("{nj} quests")),
 			V::str("Facts only (quest ids and instances), each row with its source"),
 		));
@@ -816,7 +816,7 @@ fn build_from(opts: &Options, inputs: &Inputs, t0: Instant, log: &dyn Fn(&str)) 
 	let mem = if opts.measure {
 		log("measuring pack memory");
 		let order = pack::pack_order(&pack_files);
-		Some(memory::measure(&opts.root.join("addon").join("Polestar").join("Lookup").join("Codex.lua"), &order, &pack_files)?)
+		Some(memory::measure(&opts.root.join("addon").join("HopHopQuest").join("Lookup").join("Codex.lua"), &order, &pack_files)?)
 	} else {
 		None
 	};

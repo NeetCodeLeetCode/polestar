@@ -1,12 +1,12 @@
 -- Spawn markers for your quests: a marker on the world map's zone views and the minimap (never on a continent
 -- or the world: they are dense, see draw) for every spawn point of the mobs and objects your quests need, in
--- Polestar's look: its skull on its medallion (the guide's pickup bag for an
+-- HopHopQuest's look: its skull on its medallion (the guide's pickup bag for an
 -- object). Skull colour = quest; for a quest with several mobs, a ring round
 -- the medallion in each mob's colour; a legend on the world map lists the
 -- quests and mobs there (hover a row to light its markers, click it to turn
 -- them off or on, open a quest's chevron for its mobs). By default only the
 -- quests of the guide step you're on; the whole log with no guide running.
--- Contributed by rohkin as Mob Markers (#1129), folded into Polestar: the
+-- Contributed by rohkin as Mob Markers (#1129), folded into HopHopQuest: the
 -- quests and their finished objectives are the quest log's (Compat), the
 -- step's quests the Engine's, the mobs, objects and every spawn the Codex's
 -- (a quest's objectives; an item's drops and the objects that give it), and the items a quest works with
@@ -17,7 +17,7 @@
 -- nav.minimapIconSize, nav.worldPinAlpha, nav.minimapPinAlpha).
 --
 -- Taint: Forever's gamepad UI reads the world map from secure code, so (as
--- everything Polestar draws there) the markers are frames under the world
+-- everything HopHopQuest draws there) the markers are frames under the world
 -- map's MapCanvas view (Nav/MapCanvas.lua): nothing written into the map, no
 -- data provider, no AcquirePin, no OnMouseDown/Up scripts (the legend's
 -- clicks come from GLOBAL_MOUSE_DOWN/UP while it shows); frames are made
@@ -28,8 +28,8 @@
 -- objectives or the step's open collects for them change), drawn on the world map's view as it changes and on
 -- Nav/Pins' minimap view. The Codex is never loaded for them, not even by
 -- opening the world map: they build once something else has loaded it (the
--- guide's engine, Lookup; CODEX_LOADED) or on /polestar spawns, which says
--- what it found; /polestar spawns preview marks 20 of this zone's quests
+-- guide's engine, Lookup; CODEX_LOADED) or on /hophopquest spawns, which says
+-- what it found; /hophopquest spawns preview marks 20 of this zone's quests
 -- instead of your log (a test view, never saved).
 
 local ADDON, ns = ...
@@ -40,7 +40,7 @@ local type, pairs, ipairs, pcall, tonumber, tostring = type, pairs, ipairs, pcal
 local floor, max, min = math.floor, math.max, math.min
 local wipe = wipe or function(t) for k in pairs(t) do t[k] = nil end return t end
 
--- Polestar's colours by name, as { r, g, b }.
+-- HopHopQuest's colours by name, as { r, g, b }.
 local function themed(names)
 	local out = {}
 	for i, n in ipairs(names) do
@@ -50,12 +50,12 @@ local function themed(names)
 	return out
 end
 
--- Colour palettes, picked in the settings: one for quests (the skull), one for mobs (the ring). "polestar" is
+-- Colour palettes, picked in the settings: one for quests (the skull), one for mobs (the ring). "hophopquest" is
 -- the theme's subject colours, soft pastels that read on night grounds; "rings" its accent, status and ground
 -- colours.
 local PALETTES = {
-	polestar = themed({ "quest", "npc", "item", "success", "faction", "spell", "rare", "place" }),
-	rings = { label = L["Polestar rings"],
+	hophopquest = themed({ "quest", "npc", "item", "success", "faction", "spell", "rare", "place" }),
+	rings = { label = L["HopHopQuest rings"],
 		{ 0.97, 0.97, 0.99 }, { 0.02, 0.03, 0.06 }, { 0.9, 0.73, 0.4 }, { 0.96, 0.45, 0.45 },
 		{ 0.6, 0.88, 0.46 }, { 0.64, 0.52, 1 } },
 	vivid = { label = L["Vivid"],
@@ -71,8 +71,8 @@ local PALETTES = {
 	mono = { label = L["Light & night"],
 		{ 0.97, 0.97, 0.99 }, { 0.02, 0.03, 0.06 }, { 0.6, 0.64, 0.73 }, { 0.9, 0.73, 0.4 } },
 }
-PALETTES.polestar.label = L["Polestar pastels"]
-local PALETTE_ORDER = { "polestar", "rings", "vivid", "muted", "safe", "mono" }
+PALETTES.hophopquest.label = L["HopHopQuest pastels"]
+local PALETTE_ORDER = { "hophopquest", "rings", "vivid", "muted", "safe", "mono" }
 
 local MobMarkers = {}
 ns.MobMarkers = MobMarkers
@@ -84,10 +84,10 @@ function MobMarkers.Palettes()
 	return out
 end
 
-local DEFAULTS = { enabled = true, showMinimap = true, showLegend = true, stepOnly = true, questPalette = "polestar", mobPalette = "polestar" }
+local DEFAULTS = { enabled = true, showMinimap = true, showLegend = true, stepOnly = true, questPalette = "hophopquest", mobPalette = "hophopquest" }
 ns.RegisterDefaults("mobMarkers", DEFAULTS)
 
--- On for a new install; a profile Polestar had before the markers keeps its maps as they were (off), until the
+-- On for a new install; a profile HopHopQuest had before the markers keeps its maps as they were (off), until the
 -- player turns them on. Saved profiles only: a profile string from before leaves the markers at today's default
 -- instead of carrying an off (and the Map pins category with it) into the importer's settings.
 ns.RegisterMigration("mobMarkersOff", function(s)
@@ -104,11 +104,11 @@ end
 local function on() return opt("enabled") and true or false end
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local MAP_MEDIA = "Interface\\AddOns\\Polestar\\Media\\Map\\"
+local MAP_MEDIA = "Interface\\AddOns\\HopHopQuest\\Media\\Map\\"
 local RINGS = { [16] = MAP_MEDIA .. "mob-ring16", [32] = MAP_MEDIA .. "mob-ring32", [64] = MAP_MEDIA .. "mob-ring64" }
 local HOLE = 1 / 1.3 -- the rings' hole is this fraction of their size (tools/media/map.js mobRing)
 local LEVEL = "PIN_FRAME_LEVEL_SUPER_TRACKED_QUEST"
-local LOOT = "Interface\\AddOns\\Polestar\\Media\\UI\\icon-collect" -- an object's mark in place of the skull: the guide's pickup bag
+local LOOT = "Interface\\AddOns\\HopHopQuest\\Media\\UI\\icon-collect" -- an object's mark in place of the skull: the guide's pickup bag
 -- The marker sizes before the Map pins Icons settings scale them (px on screen), and the opacities.
 local WORLD_SIZE, MINIMAP_SIZE, FILL_ALPHA, BORDER_ALPHA = 10, 9, 0.5, 0.75
 
@@ -178,7 +178,7 @@ local function pruneHidden(only)
 end
 
 -- Whether the quest log shows the quest's oi-th Codex objective, named name, finished. Matched on the
--- line's name as Polestar does (Engine Own.objectiveLine): the Codex's order is not the log's; the
+-- line's name as HopHopQuest does (Engine Own.objectiveLine): the Codex's order is not the log's; the
 -- oi-th line when no name matches (another locale).
 local function objectiveDone(objs, oi, name)
 	for _, o in ipairs(objs) do
@@ -294,8 +294,8 @@ local function spawnsOf(kind, id)
 	return c
 end
 
--- The quests Polestar's current guide step works on: its open goals that name a quest, accepts and
--- hand-ins aside, in a set kept between calls. nil when Polestar runs no guide, so the whole log shows.
+-- The quests HopHopQuest's current guide step works on: its open goals that name a quest, accepts and
+-- hand-ins aside, in a set kept between calls. nil when HopHopQuest runs no guide, so the whole log shows.
 local stepSet = {}
 local function currentView()
 	local E = ns.Engine
@@ -466,10 +466,10 @@ local map, canvas, view -- set by install(): Blizzard_WorldMap can load after th
 local dots = {}
 local placed = 0 -- world map markers in use (dots[1..placed])
 
--- Polestar's own map mark for mobs (its quest tracker's kill pins): the skull on its medallion.
+-- HopHopQuest's own map mark for mobs (its quest tracker's kill pins): the skull on its medallion.
 local SKULL = MAP_MEDIA .. "icon-kill"
-local MEDAL = MAP_MEDIA .. "medallion-polestar"
--- The medallion at MEDAL_SCALE times the marker size; the skull at Polestar's proportion of it (27/24
+local MEDAL = MAP_MEDIA .. "medallion-hophopquest"
+-- The medallion at MEDAL_SCALE times the marker size; the skull at HopHopQuest's proportion of it (27/24
 -- of a mark that is 1/1.4 of its medallion); the mob ring's hole (HOLE of its size) is the medallion's
 -- edge, so none of it shows through a see-through medallion, and the ring is 1.3 times its width.
 local MEDAL_SCALE, SKULL_SCALE, RING_SCALE = 1.6, 27 / 24 / 1.4, 1 / HOLE
@@ -692,8 +692,8 @@ local function draw(relayout)
 end
 
 ---------------------------------------------------------------------------
--- Legend: the quests and mobs on the shown map, in Polestar's look (night panel, hairline, accent title).
--- Rows are plain Frames, and clicks come from GLOBAL_MOUSE_DOWN/UP as Polestar's pins do: a Button or an
+-- Legend: the quests and mobs on the shown map, in HopHopQuest's look (night panel, hairline, accent title).
+-- Rows are plain Frames, and clicks come from GLOBAL_MOUSE_DOWN/UP as HopHopQuest's pins do: a Button or an
 -- OnMouseDown/Up script on the map is taken up by the gamepad UI's navigation and taints it.
 ---------------------------------------------------------------------------
 
@@ -703,8 +703,8 @@ local C = {}
 -- drawn 1.6 times that, filling the slot).
 local ROW, PAD, SWATCH, LEGEND_MARK, INDENT, MIN_W, MAX_W = 16, 8, 14, 9, 12, 150, 280
 local CHEV = 16 -- a quest row's expand chevron: its slot at the row's right end
-local CHEV_CLOSED = "Interface\\AddOns\\Polestar\\Media\\UI\\chevron-right"
-local CHEV_OPEN = "Interface\\AddOns\\Polestar\\Media\\UI\\chevron-down"
+local CHEV_CLOSED = "Interface\\AddOns\\HopHopQuest\\Media\\UI\\chevron-right"
+local CHEV_OPEN = "Interface\\AddOns\\HopHopQuest\\Media\\UI\\chevron-down"
 local legend
 local rows = {}
 local hoverRow, pressedRow
@@ -720,9 +720,9 @@ end
 
 local function buildLegend()
 	for _, n in ipairs({ "bg", "ink", "accent", "text", "textDim", "textMuted" }) do C[n] = themed({ n })[1] end
-	legend = ns.CreateFrameUnder("Frame", "PolestarMobMarkersLegend", map)
+	legend = ns.CreateFrameUnder("Frame", "HopHopQuestMobMarkersLegend", map)
 	local host = map.ScrollContainer or map
-	legend:SetPoint("BOTTOMLEFT", host, "BOTTOMLEFT", 8, 30) -- above Polestar's coordinates bar
+	legend:SetPoint("BOTTOMLEFT", host, "BOTTOMLEFT", 8, 30) -- above HopHopQuest's coordinates bar
 	legend:SetFrameLevel((host:GetFrameLevel() or 1) + 25)
 	legend:EnableMouse(true) -- clicks on the panel stay off the map under it
 	tex(legend, "BACKGROUND", C.bg, 0.88):SetAllPoints() -- the map shows through a little
@@ -901,7 +901,7 @@ local function toggle(r)
 end
 
 -- The world map's view (MapCanvas): another map or the map opened redraws with the legend; a zoom (the scale
--- changes every frame of it) at most every ZOOM_STEP seconds, and once more when it settles; closed, or Polestar
+-- changes every frame of it) at most every ZOOM_STEP seconds, and once more when it settles; closed, or HopHopQuest
 -- hidden, the markers and the legend go.
 local ZOOM_STEP = 0.1
 local zooming, zoomed, lastDraw = false, false, 0
@@ -963,7 +963,7 @@ local function drawMinimap()
 		local half = Minimap:GetWidth() / 2
 		local look = currentStyle()
 		local size = MINIMAP_SIZE * look.minimap
-		local lim = half - size / 2 -- a marker past the rim is not drawn (Polestar's pins clamp to it)
+		local lim = half - size / 2 -- a marker past the rim is not drawn (HopHopQuest's pins clamp to it)
 		-- Only the grid squares the view can reach.
 		for cx = floor((px - radius) / CELL), floor((px + radius) / CELL) do
 			for cy = floor((py - radius) / CELL), floor((py + radius) / CELL) do
@@ -1077,22 +1077,22 @@ ns.OnLogin(function()
 end)
 ns.RegisterEvent("QUEST_TURNED_IN", function(_, qid) pruneHidden(qid) end)
 ns.RegisterEvent("QUEST_LOG_UPDATE", queue)
--- The Codex loaded (by the guide's engine, Lookup or /polestar spawns): the marks build.
+-- The Codex loaded (by the guide's engine, Lookup or /hophopquest spawns): the marks build.
 ns.On("CODEX_LOADED", function() if on() then rebuild(true) end end)
 -- The quest database loaded: it ties the step's collects to the quests that use them (stepUses).
 ns.On("QUESTDB_LOADED", function() if on() then queue() end end)
--- Polestar hidden or shown again: the minimap's markers and Pins' view watch go or come back (the world map's go
+-- HopHopQuest hidden or shown again: the minimap's markers and Pins' view watch go or come back (the world map's go
 -- with its view), so nothing of theirs runs while hidden.
-ns.On("POLESTAR_HIDDEN", function(hidden) minimapOn(not hidden and on() and opt("showMinimap") and true or false) end)
+ns.On("HOPHOPQUEST_HIDDEN", function(hidden) minimapOn(not hidden and on() and opt("showMinimap") and true or false) end)
 ns.RegisterEvent("ADDON_LOADED", function(_, name)
 	if name == "Blizzard_WorldMap" and on() then apply() end
 end)
--- Polestar's guide moving on changes which quests stepOnly shows, and which items the step still collects for
+-- HopHopQuest's guide moving on changes which quests stepOnly shows, and which items the step still collects for
 -- them (stepUses), whatever stepOnly says.
 local function stepMoved() queue() end
 for _, msg in ipairs({ "STEP_CHANGED", "STEP_UPDATED", "GUIDE_CHANGED" }) do ns.On(msg, stepMoved) end
 
--- /polestar spawns: what the markers see, for when nothing shows; "preview": 20 of this zone's quests.
+-- /hophopquest spawns: what the markers see, for when nothing shows; "preview": 20 of this zone's quests.
 local function command(msg)
 	-- Asked for: the Codex loads now if nothing has loaded it yet (CODEX_LOADED builds the marks).
 	local C = ns.Codex
@@ -1118,7 +1118,7 @@ local function command(msg)
 end
 ns.RegisterCommand("spawns", command, L["Spawn markers for your quests: what they found here (preview: 20 of this zone's quests)"])
 
--- For the tests and /polestar spawns: what is marked now (ids: the quests, in the legend's order).
+-- For the tests and /hophopquest spawns: what is marked now (ids: the quests, in the legend's order).
 function MobMarkers.State()
 	local spawns, ids = 0, {}
 	for _, list in pairs(world) do spawns = spawns + #list end

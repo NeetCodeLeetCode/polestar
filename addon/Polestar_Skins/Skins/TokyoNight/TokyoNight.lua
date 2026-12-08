@@ -1,9 +1,9 @@
 -- Tokyo Night: the public Tokyo Night colour scheme (the "night" variant of folke's tokyonight palette) through the
--- Skin API (docs/skins in the Polestar repository). Deep blue-black grounds, a lavender-blue text ladder, and the
--- palette's own hues for the subjects. Colours only: Polestar's own frames, fonts and arrow, so it wears the Standard
+-- Skin API (docs/skins in the HopHopQuest repository). Deep blue-black grounds, a lavender-blue text ladder, and the
+-- palette's own hues for the subjects. Colours only: HopHopQuest's own frames, fonts and arrow, so it wears the Standard
 -- layout and the Atlas layout alike.
 --
--- Where the palette gives a hue, Polestar's colour meanings keep their hue:
+-- Where the palette gives a hue, HopHopQuest's colour meanings keep their hue:
 --   * pink    everything On the way: the arrow's line, the block, the map areas (token `faction`, which `detour`
 --             follows; the shared On the way colour rule reads it): magenta2 #ff007c lifted until it reads on
 --             every ground;
@@ -17,9 +17,9 @@
 -- #bb9af7, purple #9d7cd8, orange #ff9e64, yellow #e0af68, green1 #73daca). The muted step of the text ladder and the
 -- lifted hues are the only values off the palette: the palette's own comment grey is under the 4.5:1 floor for hints.
 
-local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/TokyoNight/
+local ADDON = "HopHopQuest" -- one of HopHopQuest's own skins: HopHopQuest_Skins/Skins/TokyoNight/
 
-local Theme = Polestar and Polestar.Theme
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
 
 -- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
@@ -38,7 +38,7 @@ end
 local ACCENT = "#7aa2f7"
 
 check("scheme tokyonight", Theme.RegisterScheme("tokyonight", {
-	api = 2, name = "Tokyo Night", addon = ADDON, author = "Polestar",
+	api = 2, name = "Tokyo Night", addon = ADDON, author = "HopHopQuest",
 	desc = "The Tokyo Night colours: blue-black grounds, lavender text, a blue accent.",
 	tokens = {
 		bg = "#1a1b26f7", panel = "#16161efa", panelAlt = "#292e42", sidebar = "#16161e", footer = "#16161e", sky = "#1f2335",
@@ -52,9 +52,9 @@ check("skin tokyonight", Theme.RegisterSkin("tokyonight", {
 	api = 2,
 	name = "Tokyo Night",
 	addon = ADDON,
-	author = "Polestar",
-	desc = "The Tokyo Night colours on Polestar's own frames: blue-black grounds, a blue accent, pink for On the way, green gains.",
-	base = "polestar",
+	author = "HopHopQuest",
+	desc = "The Tokyo Night colours on HopHopQuest's own frames: blue-black grounds, a blue accent, pink for On the way, green gains.",
+	base = "hophopquest",
 	scheme = "tokyonight",
 	tokens = {
 		accent = ACCENT,
@@ -70,7 +70,7 @@ check("skin tokyonight", Theme.RegisterSkin("tokyonight", {
 		accent2 = "#7dcfff",
 	},
 	arrow = "3d",
-	mapIcons = "polestar",
+	mapIcons = "hophopquest",
 	preset = { ["ui.style"] = "standard" },
 }))
 end)

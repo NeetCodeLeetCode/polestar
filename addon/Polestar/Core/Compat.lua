@@ -9,7 +9,7 @@ local ADDON, ns = ...
 local Compat = {}
 ns.Compat = Compat
 
--- Era map frames, filled by Polestar.RegisterMapFrames (Core/Guides.lua).
+-- Era map frames, filled by HopHopQuest.RegisterMapFrames (Core/Guides.lua).
 ns.MapFrames = ns.MapFrames or { era = {} }
 
 local type, tonumber = type, tonumber
@@ -294,7 +294,7 @@ end
 
 -- The player's run speed in yd/s (GetUnitSpeed's second value), or nil while
 -- the client keeps it secret or does not say: the travel planner's arithmetic
--- on a secret speed was blocked and logged as Polestar's taint (#2533).
+-- on a secret speed was blocked and logged as HopHopQuest's taint (#2533).
 function Compat.GetRunSpeed()
 	if not GetUnitSpeed then return nil end
 	local ok, _, run = pcall(GetUnitSpeed, "player")
@@ -426,7 +426,7 @@ end
 Compat.ON_DEMAND = { DEMAND_LOADED = true, DEP_DEMAND_LOADED = true }
 
 -- Another addon installed and enabled: loaded, loadable when it loads after
--- Polestar, or loadable on demand (Compat.ON_DEMAND). C_AddOns.IsAddOnLoaded /
+-- HopHopQuest, or loadable on demand (Compat.ON_DEMAND). C_AddOns.IsAddOnLoaded /
 -- DoesAddOnExist / GetAddOnInfo (AddOnsDocumentation.lua). The one answer to
 -- "is that addon there": a feature that asks about another addon (TomTom, Pawn,
 -- Spoken Quests, Freedoom Arcade) calls this, never IsAddOnLoaded or GetAddOnInfo
@@ -550,7 +550,7 @@ function Compat.Placeholder(name)
 end
 
 -- A quest's lines, read once per moment (ns.Moment, Core/Init.lua: the same
--- number in the same frame means nothing Polestar knows of has changed, so
+-- number in the same frame means nothing HopHopQuest knows of has changed, so
 -- neither has the log): a step's view, an evaluation or the arrival poll asks
 -- for the same quest once per goal on its line. The lines are read-only for
 -- every caller (one table per quest per moment, no longer one per call).
@@ -928,9 +928,9 @@ local function itemCount(itemID, includeBank)
 	return n + keys
 end
 
--- What Polestar has read of the bags: each item's count (in the bags; with
+-- What HopHopQuest has read of the bags: each item's count (in the bags; with
 -- the bank) and whether it is worn, as first read, or as Compat.ItemsChanged
--- last found it. Whatever Polestar worked out from the bags stands on these
+-- last found it. Whatever HopHopQuest worked out from the bags stands on these
 -- answers alone, so a bag change that leaves every one of them as it was
 -- changes none of it (the Engine weighs the guide again only after a change
 -- that does: a looted item no step asks about costs no evaluation).
@@ -1208,7 +1208,7 @@ end
 -- docs/NAV_QA.md C3); it is only the
 -- fallback on a client without C_Map.OpenWorldMap. Never in combat, and
 -- never with the gamepad interface (ns.GamepadUI): the map opened from
--- addon code joins the gamepad's focus in Polestar's name, and its close
+-- addon code joins the gamepad's focus in HopHopQuest's name, and its close
 -- is blocked. The button that would open it is not shown then.
 --   Compat.CanOpenWorldMap() -> bool ; Compat.OpenWorldMap(uiMapID) -> opened
 local function worldMapOpener()
@@ -1234,7 +1234,7 @@ end
 -- player's click on it in the log. Never the client's Lua openers
 -- (QuestMapFrame_OpenToQuestDetails, OpenQuestLog, the global OpenWorldMap):
 -- called from addon code they write the quest's page into the map's tables
--- in Polestar's name, and while that page stays open every quest pin the map
+-- in HopHopQuest's name, and while that page stays open every quest pin the map
 -- lays out in combat is blocked (#2924: 62 blocked SetPassThroughButtons
 -- calls). So there is no fallback on a client without C_Map.OpenWorldMap.
 -- Never in combat, never with the gamepad interface (as Compat.OpenWorldMap).
@@ -1298,7 +1298,7 @@ end
 -- A unit's position on its best map (map, x and y in 0-100); nil where the
 -- client does not say or keeps the map or the position secret (#2533: the
 -- percent was worked out on a secret value, which the client blocks and logs
--- as Polestar's taint).
+-- as HopHopQuest's taint).
 local function mapPosition(unit)
 	if not (C_Map and C_Map.GetBestMapForUnit and C_Map.GetPlayerMapPosition) then return nil end
 	local map = readable(C_Map.GetBestMapForUnit(unit))
@@ -1339,7 +1339,7 @@ end
 
 -- The six capitals' maps (Stormwind City, Orgrimmar, Ironforge, Thunder Bluff,
 -- Darnassus, the Undercity). Nav/Walk.lua keeps the same six as zone ids for
--- its floor rules: Polestar_Nav loads on demand and cannot be read from here.
+-- its floor rules: HopHopQuest_Nav loads on demand and cannot be read from here.
 local CAPITAL_MAPS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
 
 -- The capital's map the player stands in (its best map is one of the six), or
@@ -1354,7 +1354,7 @@ end
 -- like the compiler writes), then `x,y live` for the hint; nil where the
 -- game gives no position. The client reports live-frame coordinates, and
 -- typed coordinates are read in the Era frame unless marked, so the goal
--- modifier `live` goes with them (Forever moved some zones). /polestar where
+-- modifier `live` goes with them (Forever moved some zones). /hophopquest where
 -- and the report window's right spot (UI/Report.lua).
 -- Not in the Compat table: it reads ns.Compat at the call, so a test's fake
 -- Compat gives it the position.
@@ -1716,7 +1716,7 @@ function Compat.GetAchievement(id)
 end
 
 -- AddonMemory: the one door to the client's per-addon memory count. Every reader of an addon's memory goes through
--- here (/polestar memory, Data.Info, the About page, Polestar_Diagnostics); tests/addon-memory.test.js fails on a raw
+-- here (/hophopquest memory, Data.Info, the About page, HopHopQuest_Diagnostics); tests/addon-memory.test.js fails on a raw
 -- GetAddOnMemoryUsage call anywhere else.
 --
 -- The client refuses a secure addon's count: GetAddOnMemoryUsage("Blizzard_PlayerChoice") raises "Cannot get memory

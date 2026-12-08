@@ -111,9 +111,9 @@ test('the walk reads the character state the guides gate on: a taxi pair plays o
 });
 
 test('a route choice is taken where a guide offers it, and nextWhen picks the option that holds at the level', () => {
-	const g = { next: 'x/a', nextChoices: ['x/a', 'polestar-experimental/riverglades-horde-1'] };
+	const g = { next: 'x/a', nextChoices: ['x/a', 'hophopquest-experimental/riverglades-horde-1'] };
 	assert.equal(new Router('g', []).nextOf(g, 40), 'x/a');
-	assert.equal(new Router('g', ['riverglades']).nextOf(g, 40), 'polestar-experimental/riverglades-horde-1');
+	assert.equal(new Router('g', ['riverglades']).nextOf(g, 40), 'hophopquest-experimental/riverglades-horde-1');
 	const byLevel = { next: 'x/high', nextChoices: ['x/high', 'x/low'], nextWhen: { 'x/high': [{ k: 'level', op: '>=', n: 43 }], 'x/low': [{ k: 'level', op: '<', n: 43 }] } };
 	assert.equal(new Router('g').nextOf(byLevel, 42), 'x/low');
 	assert.equal(new Router('g').nextOf(byLevel, 43), 'x/high');
@@ -334,11 +334,11 @@ test('the gate refuses two audits of different While-here versions', (t) => {
 });
 
 test('the modes cover the default route, each route choice the compiled guides hold and all of them; with dungeons, both dungeon styles too', () => {
-	const exp = (id) => ({ id: `polestar-experimental/${id}`, category: 'Leveling', faction: 'Horde' });
+	const exp = (id) => ({ id: `hophopquest-experimental/${id}`, category: 'Leveling', faction: 'Horde' });
 	const compiled = { guides: [
-		{ id: 'forever/horde/a', category: 'Leveling', faction: 'Horde', nextChoices: ['forever/horde/b', 'polestar-experimental/riverglades-horde-1'] },
-		{ id: 'forever/horde/c', category: 'Leveling', faction: 'Horde', nextChoices: ['forever/horde/d', 'polestar-experimental/shendralas'] },
-		{ id: 'forever/horde/e', category: 'Leveling', faction: 'Horde', nextChoices: ['forever/horde/f', 'polestar-experimental/not-compiled'] },
+		{ id: 'forever/horde/a', category: 'Leveling', faction: 'Horde', nextChoices: ['forever/horde/b', 'hophopquest-experimental/riverglades-horde-1'] },
+		{ id: 'forever/horde/c', category: 'Leveling', faction: 'Horde', nextChoices: ['forever/horde/d', 'hophopquest-experimental/shendralas'] },
+		{ id: 'forever/horde/e', category: 'Leveling', faction: 'Horde', nextChoices: ['forever/horde/f', 'hophopquest-experimental/not-compiled'] },
 		exp('riverglades-horde-1'), exp('shendralas'),
 	] };
 	assert.deepEqual(modesOf(compiled, 'Horde').map((m) => m.mode), ['skip', 'riverglades', 'shendralas', 'riverglades+shendralas']);

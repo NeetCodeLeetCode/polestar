@@ -1,13 +1,13 @@
--- Atlas: the colours of Polestar's Atlas look, through the Skin API (docs/skins
--- in the Polestar repository). Tokens only: a warm gold accent and no section
+-- Atlas: the colours of HopHopQuest's Atlas look, through the Skin API (docs/skins
+-- in the HopHopQuest repository). Tokens only: a warm gold accent and no section
 -- lines in the guide window. The shape of the
 -- look (the step on a rail, the cards above the window) is the Atlas layout
--- (Polestar_Skins/Layouts/Atlas), which any skin colours; this skin keeps the
+-- (HopHopQuest_Skins/Layouts/Atlas), which any skin colours; this skin keeps the
 -- look's own colours pickable, and wears any layout.
 
-local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/Atlas/ (#3507)
+local ADDON = "HopHopQuest" -- one of HopHopQuest's own skins: HopHopQuest_Skins/Skins/Atlas/ (#3507)
 
-local Theme = Polestar and Polestar.Theme
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
 
 -- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
@@ -30,7 +30,7 @@ check("skin atlas", Theme.RegisterSkin("atlas", {
 	addon = ADDON,
 	author = "TTik3r",
 	desc = "One calm surface: a warm gold accent, no section lines.",
-	base = "polestar",
+	base = "hophopquest",
 	tokens = {
 		accent = "#e6ba66",
 		-- One surface from the title to the foot: no section lines.

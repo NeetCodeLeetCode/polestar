@@ -33,7 +33,7 @@ async function table(name) {
 	if (fs.existsSync(local)) text = fs.readFileSync(local, 'utf8');
 	else if (fs.existsSync(cached)) text = fs.readFileSync(cached, 'utf8');
 	else {
-		const res = await fetch(tableUrl(name, art.BUILD), { headers: { 'user-agent': 'polestar-studio' } });
+		const res = await fetch(tableUrl(name, art.BUILD), { headers: { 'user-agent': 'hophopquest-studio' } });
 		if (!res.ok) throw new Error(`studio: ${name}.csv: HTTP ${res.status}`);
 		text = await res.text();
 		fs.mkdirSync(path.dirname(cached), { recursive: true });
@@ -142,7 +142,7 @@ async function luaData({ spells = [], items = [] }) {
 }
 
 function classSpells(addonDir, cls) {
-	const file = path.join(addonDir, 'Polestar', 'QoL', 'ClassSpells.lua');
+	const file = path.join(addonDir, 'HopHopQuest', 'QoL', 'ClassSpells.lua');
 	if (!fs.existsSync(file)) return {};
 	const text = fs.readFileSync(file, 'utf8');
 	const m = text.match(new RegExp(`${cls} = "([^"]+)"`));

@@ -625,7 +625,7 @@ local function itemList(items)
 end
 
 -- The window is read at LOOT_READY, before any auto-loot takes its slots:
--- fast loot (Polestar's own, or another addon's) calls LootSlot on every slot
+-- fast loot (HopHopQuest's own, or another addon's) calls LootSlot on every slot
 -- at LOOT_READY, and by LOOT_OPENED the slots the server already cleared
 -- read as empty, so a window read then lost its first items (a boar's liver
 -- gone, its snout kept, and the liver's quest tick tied to the snout).

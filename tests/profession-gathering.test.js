@@ -467,11 +467,11 @@ test('the spawn merge: on a map whose two frames differ, each import point is in
 	assert.deepEqual(stats[1412]['Copper Vein'], { import: 4, matched: 3 });
 });
 
-// The spawn markers' points (addon/Polestar/Core/NodeData.lua) in world yards, as the addon draws them: Era-frame maps
+// The spawn markers' points (addon/HopHopQuest/Core/NodeData.lua) in world yards, as the addon draws them: Era-frame maps
 // through their Era bounds, the rest through Forever's (the client's own).
 function markerPoints(frames, map, name) {
 	const { DIGITS } = require('../tools/lib/professions/gathering/spots');
-	const text = fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Core', 'NodeData.lua'), 'utf8');
+	const text = fs.readFileSync(path.join(ROOT, 'addon', 'HopHopQuest', 'Core', 'NodeData.lua'), 'utf8');
 	const kinds = [...text.slice(text.indexOf('kinds = {'), text.indexOf('maps = {')).matchAll(/^\t\t\{ "([^"]+)", /gm)].map((m) => m[1]);
 	const index = new Set(kinds.map((k, i) => (k === name || k.replace(/^(Poor|Wilted|Stunted|Large|Ooze Covered) /, '') === name ? i + 1 : 0)).filter(Boolean));
 	const line = text.match(new RegExp(`^\\t\\t\\[${map}\\] = "([el]);([^"]*)",$`, 'm'));
@@ -677,7 +677,7 @@ test('generated profession guides are up to date and compile', { skip: hasData ?
 	const stale = Object.entries(files)
 		.filter(([name, text]) => !fs.existsSync(path.join(OUT_DIR, name)) || fs.readFileSync(path.join(OUT_DIR, name), 'utf8') !== text)
 		.map(([name]) => name);
-	assert.deepEqual(stale, [], 'run node tools/polestar.js profession gathering build');
+	assert.deepEqual(stale, [], 'run node tools/hophopquest.js profession gathering build');
 	const sources = Object.entries(files).map(([name, text]) => ({ file: `guides/forever/professions/${name}`, source: `forever/professions/${name}`, text }));
 	const { diag, guides } = compileSources(sources, ctx.data);
 	assert.deepEqual(diag.errors.map(format), []);

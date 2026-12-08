@@ -4,8 +4,8 @@ use serde_json::{json, Value};
 
 const SCRIPT: &str = r#"
 local calls = 0
-Polestar.Nav = Polestar.Nav or {}
-Polestar.Nav.EstimateTravel = function(a, b)
+HopHopQuest.Nav = HopHopQuest.Nav or {}
+HopHopQuest.Nav.EstimateTravel = function(a, b)
 	calls = calls + 1
 	local mapGap = math.abs((a.map or 0) - (b.map or 0)) * 1000
 	return mapGap + math.abs((a.x or 0) - (b.x or 0)) + math.abs((a.y or 0) - (b.y or 0))
@@ -22,19 +22,19 @@ local itemLines = showItem(8000)
 local itemTooltipCalls = calls - before
 
 before = calls
-Polestar.Lookup.Sources("mount", 8000)
+HopHopQuest.Lookup.Sources("mount", 8000)
 local itemLookupCalls = calls - before
 
 lookuprt.units.target = { guid = "Player-1-0000BEEF", player = true }
 lookuprt.auras.target = { { spellId = 9502, name = "Ember Wolf", icon = 132226 } }
 GameTooltip:SetOwner(UIParent)
 before = calls
-Polestar.Lookup.UnitTooltip(GameTooltip, "target")
+HopHopQuest.Lookup.UnitTooltip(GameTooltip, "target")
 local unitTooltipCalls = calls - before
 local unitLines = GameTooltip.lines
 
 before = calls
-Polestar.Lookup.Sources("mount", 8012)
+HopHopQuest.Lookup.Sources("mount", 8012)
 local unitLookupCalls = calls - before
 
 emit({
@@ -72,7 +72,7 @@ fn run(script: &str) -> Value {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_lookup_runtime.lua"],
 		before,
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Lookup/Lookup.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Lookup/Lookup.xml"])],
 		login: true,
 		script: script.into(),
 		..Default::default()
@@ -97,7 +97,7 @@ fn source_tooltips_never_invoke_route_planning_and_do_not_fill_the_routed_cache(
 #[test]
 fn a_recent_lookup_stays_hot_across_cleanup_and_idle_results_can_be_collected() {
 	let out = run(r#"
-		local lookup = Polestar.Lookup.Sources
+		local lookup = HopHopQuest.Lookup.Sources
 		local function tick(s) stub.now = stub.now + s; stub.runTimers() end
 		local weak = setmetatable({}, { __mode = "v" })
 		weak[1] = lookup("mount", 8000, true)

@@ -4,7 +4,7 @@
 -- Entry: "<inventoryType> <itemLevel> <requiredLevel> <quality> <classID> <subclassID>
 -- [<stat><n> ...] [dmin<n> dmax<n> speed<ms>] [cls<classMask>] [uniq1]"; mpr = mp5, hpr = hp5.
 
-local DB = Polestar and Polestar.ItemDB
+local DB = HopHopQuest and HopHopQuest.ItemDB
 if not (DB and DB.Register) then return end
 
 DB.Register({ schema = 1, build = "1.15.9.70576", count = 9483 }, {

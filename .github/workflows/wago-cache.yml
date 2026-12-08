@@ -1,7 +1,7 @@
 name: wago.tools cache
 
 # The client tables CI reads from wago.tools (data/sources/wago/<build>/<Table>.csv): the public
-# data build's (forge data sources --only wago) and GameArt.lua's atlas tables (polestar media
+# data build's (forge data sources --only wago) and GameArt.lua's atlas tables (hophopquest media
 # game-art). wago.tools is a free community site, so CI asks it once per client build: this
 # workflow fills the Actions cache, and Textures and Data corrections restore the newest copy and
 # read it offline. Their pull requests then make no request to wago.tools, and a wago.tools outage
@@ -84,7 +84,7 @@ jobs:
         run: rust/target/release/forge data sources --root . --only wago --forever-tables wago
 
       - name: Atlas tables
-        run: node tools/polestar.js media game-art
+        run: node tools/hophopquest.js media game-art
 
       - name: Cached builds
         run: du -sh data/sources/wago/* | tee -a "$GITHUB_STEP_SUMMARY"

@@ -7,7 +7,7 @@
 -- GF.TabTip, GF.TabMenu) and the limit of six tabs. A part of the window
 -- (GF.Part): it joins the live window and every copy.
 
-local ns = Polestar
+local ns = HopHopQuest
 ns.UI.GuideFrame.Part(function(GF)
 	local UI, Theme, W, Anim, L, floor, max, min = ns.UI, ns.Theme, ns.Widgets, ns.Anim, ns.L, math.floor, math.max, math.min
 	local Engine, T = GF.Engine, GF.Text

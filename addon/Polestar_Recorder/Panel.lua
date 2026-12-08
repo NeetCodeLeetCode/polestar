@@ -1,13 +1,13 @@
--- The Recorder window (/psrec ui, Polestar's Options > Recorder and its
+-- The Recorder window (/psrec ui, HopHopQuest's Options > Recorder and its
 -- guide menu): recording on/off, the position trail (label, Start/Stop,
 -- elapsed time, points, distance, the auto-stop countdown), a mark at the
 -- player's position, the spots still to walk for the navigation checks
 -- (Spots.lua, ticked when a trail with a spot's label stops; the ticks live
--- in PolestarRecorderDB.spots), this session's trails, and Save now (a
+-- in HopHopQuestRecorderDB.spots), this session's trails, and Save now (a
 -- /reload, which makes the game write the recording to disk).
 --
--- Drawn with Polestar's own theme and widgets when Polestar is loaded (its
--- `Polestar` global: Theme, Widgets), else with the game's templates.
+-- Drawn with HopHopQuest's own theme and widgets when HopHopQuest is loaded (its
+-- `HopHopQuest` global: Theme, Widgets), else with the game's templates.
 
 local _, ns = ...
 local L = ns.L
@@ -97,11 +97,11 @@ ns.OnTrailStop(function(summary)
 end)
 
 ---------------------------------------------------------------------------
--- Looks: Polestar's theme when it is there, else the game's templates
+-- Looks: HopHopQuest's theme when it is there, else the game's templates
 ---------------------------------------------------------------------------
 
-local function polestar()
-	local P = Polestar
+local function hophopquest()
+	local P = HopHopQuest
 	if type(P) == "table" and type(P.Theme) == "table" and type(P.Widgets) == "table"
 		and P.Theme.Skin and P.Theme.Band and P.Widgets.Button and P.Widgets.Text then
 		return P
@@ -115,7 +115,7 @@ local PLAIN = {
 }
 local PLAIN_FONT = { title = "GameFontNormalLarge", label = "GameFontNormal", body = "GameFontHighlight", note = "GameFontHighlightSmall", small = "GameFontHighlightSmall" }
 
-local P -- Polestar, when it styles the window
+local P -- HopHopQuest, when it styles the window
 
 local function color(fs, name)
 	if P then return P.Widgets.Color(fs, name) end
@@ -235,7 +235,7 @@ end
 
 local function restorePosition()
 	F:ClearAllPoints()
-	local pos = PolestarRecorderDB and PolestarRecorderDB.panel
+	local pos = HopHopQuestRecorderDB and HopHopQuestRecorderDB.panel
 	if type(pos) == "table" and type(pos[1]) == "string" then
 		F:SetPoint(pos[1], UIParent, pos[2] or pos[1], pos[3] or 0, pos[4] or 0)
 	else
@@ -254,8 +254,8 @@ local function selectSpot(spot)
 end
 
 local function build()
-	P = polestar()
-	F = CreateFrame("Frame", "PolestarRecorderPanel", UIParent, not P and "BackdropTemplate" or nil)
+	P = hophopquest()
+	F = CreateFrame("Frame", "HopHopQuestRecorderPanel", UIParent, not P and "BackdropTemplate" or nil)
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -298,7 +298,7 @@ local function build()
 	end
 	local title = text(head, "title", "text")
 	title:SetPoint("LEFT", head, "LEFT", PAD, 0)
-	title:SetText(L["Polestar Recorder"])
+	title:SetText(L["HopHopQuest Recorder"])
 
 	local y = HEAD_H + 10
 	local function place(region, x, h)
@@ -309,7 +309,7 @@ local function build()
 	-- Recording on/off.
 	F.Status = text(F, "body", "text")
 	F.Toggle = button(F, L["Start recording"], function()
-		PolestarRecorder_Command(ns.IsEnabled() and "off" or "on")
+		HopHopQuestRecorder_Command(ns.IsEnabled() and "off" or "on")
 	end, 140, 26)
 	F.Toggle:SetPoint("TOPRIGHT", F, "TOPRIGHT", -PAD, -y)
 	place(F.Status, 0, 0)
@@ -319,12 +319,12 @@ local function build()
 
 	-- Trail.
 	place(heading(F, L["Trail"]), 0, 20)
-	F.Label = editBox(F, inner, function() PolestarRecorder_Command("trail toggle") end)
+	F.Label = editBox(F, inner, function() HopHopQuestRecorder_Command("trail toggle") end)
 	F.Label:SetScript("OnTextChanged", function(_, user) if user then state.autoLabel = false end end)
 	place(F.Label, 0, 32)
 	F.Start = button(F, L["Start trail"], function()
 		F.Label:ClearFocus()
-		PolestarRecorder_Command("trail toggle")
+		HopHopQuestRecorder_Command("trail toggle")
 	end, inner, 34, true)
 	place(F.Start, 0, 40)
 	F.Info = text(F, "note", "textDim")
@@ -336,7 +336,7 @@ local function build()
 	local function mark()
 		local t = trimmed(F.MarkText:GetText())
 		if t == "" then t = L["here"] end
-		PolestarRecorder_Command("mark " .. t)
+		HopHopQuestRecorder_Command("mark " .. t)
 		F.MarkText:SetText("")
 	end
 	F.MarkText = editBox(F, inner - 118, mark)
@@ -408,12 +408,12 @@ local function build()
 	end)
 	F:SetScript("OnShow", function() refresh() end)
 	-- Escape closes it; not with the gamepad interface (its focus owns the
-	-- window list), as Polestar's own windows.
+	-- window list), as HopHopQuest's own windows.
 	if P and P.CloseOnEscape then
-		P.CloseOnEscape("PolestarRecorderPanel")
+		P.CloseOnEscape("HopHopQuestRecorderPanel")
 	elseif not ns.GamepadUI() then
 		local list = UISpecialFrames
-		if list then list[#list + 1] = "PolestarRecorderPanel" end
+		if list then list[#list + 1] = "HopHopQuestRecorderPanel" end
 	end
 	restorePosition()
 end
@@ -499,8 +499,8 @@ function ns.TogglePanel()
 	if F:IsShown() then F:Hide() else F:Show() end
 end
 
--- Key bindings (Bindings.xml), in the "Polestar" section after Polestar's
--- own, without search tags (Polestar/Core/Commands.lua says why). Short
+-- Key bindings (Bindings.xml), in the "HopHopQuest" section after HopHopQuest's
+-- own, without search tags (HopHopQuest/Core/Commands.lua says why). Short
 -- names: the rows are ~22 characters.
-BINDING_NAME_POLESTAR_RECORDER_TRAIL = L["Recorder: trail on/off"]
-BINDING_NAME_POLESTAR_RECORDER_WINDOW = L["Recorder window"]
+BINDING_NAME_HOPHOPQUEST_RECORDER_TRAIL = L["Recorder: trail on/off"]
+BINDING_NAME_HOPHOPQUEST_RECORDER_WINDOW = L["Recorder window"]

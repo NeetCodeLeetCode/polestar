@@ -1,11 +1,11 @@
 -- Report a problem: the window behind the guide window's bug button (in the
--- navigator, beside Skip and the menu), its menu entry and /polestar report.
+-- navigator, beside Skip and the menu), its menu entry and /hophopquest report.
 -- The player says what went wrong; the report sets that above everything a
 -- fix needs, taken when the window opens: the guide and the step on screen
 -- with every goal's state, ids and position, the arrow, where the player
 -- stands, the versions, other packs and addons, the settings the player
--- changed from their defaults and the errors Polestar caught. On an old
--- Polestar (Core/Update.lua knows a newer release) a line
+-- changed from their defaults and the errors HopHopQuest caught. On an old
+-- HopHopQuest (Core/Update.lua knows a newer release) a line
 -- at the top asks to update first, and the version says "(outdated: latest
 -- 0.3.7)". "Mark the right spot" adds where the step should have sent the
 -- player, marked from a bar while the window steps aside. Then the way to
@@ -16,7 +16,7 @@
 -- link that opens a new issue with the report, its title, the version and
 -- the addons filled in (R.IssueURL). UI.ShowDiscord: the invite alone
 -- (ns.DiscordURL), in the copy window with Discord's mark (that button, the
--- sidebars' Discord mark, /polestar discord).
+-- sidebars' Discord mark, /hophopquest discord).
 --
 -- The game gives addons no clipboard and opens no links (LaunchURL is
 -- Blizzard's alone): everything to take away sits in a read-only copy box,
@@ -125,7 +125,7 @@ end
 
 -- The version, its stage, and " (outdated: latest 0.3.7)" when a newer
 -- release is known (Core/Update.lua), so triage sees it.
-local function polestarVersion()
+local function hophopquestVersion()
 	local U = ns.Update
 	return tostring(ns.version or "dev") .. (ns.stage and (" " .. ns.stage) or "") .. (U and U.Outdated() or "")
 end
@@ -136,7 +136,7 @@ local function versions()
 		local a, b = GetBuildInfo()
 		v, build = tostring(a or "?"), tostring(b or "?")
 	end
-	return cut((L["Polestar %s"]):format(polestarVersion()) .. SEP .. (L["client %s (%s)"]):format(v, build) .. SEP .. (GetLocale and GetLocale() or "?"))
+	return cut((L["HopHopQuest %s"]):format(hophopquestVersion()) .. SEP .. (L["client %s (%s)"]):format(v, build) .. SEP .. (GetLocale and GetLocale() or "?"))
 end
 
 local function character()
@@ -282,7 +282,7 @@ local function arrowLine()
 	return cut(line)
 end
 
--- Where the player is, and the height of the floor Polestar takes them to stand on (Nav/Walk.lua Walk.Floor: the
+-- Where the player is, and the height of the floor HopHopQuest takes them to stand on (Nav/Walk.lua Walk.Floor: the
 -- client gives no height on Forever; the floor Walk follows while the arrow walks), "z 16": a walk searched from
 -- another floor than the player's goes round (#2215: beside an NPC on his upper floor, the route out of the building
 -- and back up). Then what the client gives for the player's height (Compat.PlayerHeight), "height none": without a
@@ -343,7 +343,7 @@ local function travelLine()
 		local s = floor((leg.seconds or 0) + 0.5)
 		parts[#parts + 1] = ("%s %d:%02d%s"):format(plain(leg.label or leg.kind or "?"), floor(s / 60), s % 60, leg.maybe and " (assumed)" or "")
 	end
-	-- A walk a flight would beat with a flight path Polestar doesn't know of (Nav.FlightHint).
+	-- A walk a flight would beat with a flight path HopHopQuest doesn't know of (Nav.FlightHint).
 	local hint = N.FlightHint and N.FlightHint()
 	if hint then parts[#parts + 1] = ("faster with the flight path at %s"):format(plain(hint.name or "?")) end
 	return cut((L["Travel: %s"]):format(table.concat(parts, SEP)), 300)
@@ -367,13 +367,13 @@ local function walkedLine()
 	return cut("Walked where the map says blocked: " .. table.concat(parts, SEP))
 end
 
--- The flight paths Polestar takes this character to know on the continent
+-- The flight paths HopHopQuest takes this character to know on the continent
 -- they stand on (Nav.GetKnownTaxiNodes: from the flight maps opened, plus
 -- flight masters met by name), by name, and whether a flight map has been
 -- opened there yet (Nav.GetTaxiSeen: until then a path learnt before
--- Polestar ran may be missing). A report of a "Fly to" the character can't
+-- HopHopQuest ran may be missing). A report of a "Fly to" the character can't
 -- take (#3290: Theramore and Ratchet not on the map, the route flying there)
--- then says what Polestar thought. The words stay English like Routes; after
+-- then says what HopHopQuest thought. The words stay English like Routes; after
 -- Travel. Nothing without the travel data or a position.
 local function flightsLine()
 	local N, C = ns.Nav, ns.Compat
@@ -442,7 +442,7 @@ local function packsLine()
 	return cut((L["Packs: %s"]):format(table.concat(list, ", ")))
 end
 
--- Polestar folders from different versions (Core/Data.lua): a mixed install
+-- HopHopQuest folders from different versions (Core/Data.lua): a mixed install
 -- explains reports a clean reinstall fixes. Nil when every folder matches.
 -- The quest skulls on nameplates, one line: enemy plates on or off, the range the game keeps and why (the switch off,
 -- held back, or the client's cap, so 41 yards reads apart from a switch that is off), the plate addon found, the icons
@@ -467,7 +467,7 @@ local function installLine()
 end
 
 -- Words in an addon's folder name that mark one whose arrows, quest lines or
--- map pins can look like Polestar's (Questie, TomTom, other guides).
+-- map pins can look like HopHopQuest's (Questie, TomTom, other guides).
 local SUSPECT = { "quest", "guide", "map", "tomtom", "arrow", "waypoint", "nav", "route" }
 
 local function suspect(name)
@@ -491,7 +491,7 @@ local function otherAddons(withVersions)
 	if not (count and info and loaded) then return list end
 	for i = 1, count() do
 		local name = info(i)
-		if type(name) == "string" and not name:find("^Polestar") and loaded(name) then
+		if type(name) == "string" and not name:find("^HopHopQuest") and loaded(name) then
 			local v = withVersions and meta and meta(name, "Version")
 			list[#list + 1] = { name = name, first = suspect(name),
 				text = (type(v) == "string" and v ~= "") and (name .. " " .. plain(v)) or name }
@@ -505,12 +505,12 @@ local function otherAddons(withVersions)
 	return list
 end
 
--- The errors Polestar caught (ns.Errors), then with !BugGrabber installed the
--- ones it grabbed this session in Polestar's files, and the protected calls
--- the game blocked from Polestar (ns.Blocked; taint is no Lua error): the
+-- The errors HopHopQuest caught (ns.Errors), then with !BugGrabber installed the
+-- ones it grabbed this session in HopHopQuest's files, and the protected calls
+-- the game blocked from HopHopQuest (ns.Blocked; taint is no Lua error): the
 -- newest few of them all, each with how often it came, an error by its path
--- from the AddOns folder, a blocked call by the Polestar addon blamed and
--- when it last came. Polestar's own say which came last (seq); !BugGrabber's,
+-- from the AddOns folder, a blocked call by the HopHopQuest addon blamed and
+-- when it last came. HopHopQuest's own say which came last (seq); !BugGrabber's,
 -- whose order against them is unknown, count as the newest.
 local function errorLines(d)
 	local list, seen = {}, {}
@@ -531,7 +531,7 @@ local function errorLines(d)
 		local session = type(BG.GetSessionId) == "function" and BG:GetSessionId() or nil
 		if ok and type(db) == "table" then
 			for _, e in ipairs(db) do
-				if type(e) == "table" and type(e.message) == "string" and e.message:find("AddOns[/\\]Polestar")
+				if type(e) == "table" and type(e.message) == "string" and e.message:find("AddOns[/\\]HopHopQuest")
 					and (session == nil or e.session == session) then
 					caught(e.message, e.counter)
 				end
@@ -591,7 +591,7 @@ end
 -- A switch reads on or off (its default is the other one); anything else
 -- reads its default, "->" and its value: a number to two places, a
 -- choice's id, a place's numbers, a colour as #rrggbb. What most often
--- changes what Polestar does comes first (the guide and its automation,
+-- changes what HopHopQuest does comes first (the guide and its automation,
 -- navigation, quests and dungeons, targeting and the quest buttons, gear,
 -- quality of life, then the rest); pure looks (where frames sit, sizes,
 -- colours, fonts, the skin's picks) make the one looks line. Past
@@ -754,7 +754,7 @@ end
 -- Every setting of the profile in use off its default: { path, v, d }. A
 -- table default that is no colour (a record such as maps.serviceFilters)
 -- is walked into; a colour or a place is one value. A setting with no
--- default is left out (one this Polestar no longer reads, or a window's own
+-- default is left out (one this HopHopQuest no longer reads, or a window's own
 -- state) unless it is a look.
 local function changedSettings()
 	local out = {}
@@ -1223,7 +1223,7 @@ local function bodyField(description, details, spot, room)
 	return encode(report)
 end
 
--- A link that opens a new issue on Polestar's GitHub with the report in
+-- A link that opens a new issue on HopHopQuest's GitHub with the report in
 -- it: GitHub fills the title and the issue form's fields (by their ids in
 -- .github/ISSUE_TEMPLATE) from the link's query. A "Wrong step" issue when
 -- the player marked the right spot on a step (`spot`, ns.WhereLines, for
@@ -1242,7 +1242,7 @@ function R.IssueURL(description, details, spot)
 	local fields = {
 		{ "template", issue and "wrong-step.yml" or "bug-report.yml" },
 		{ "title", title },
-		{ "version", polestarVersion() },
+		{ "version", hophopquestVersion() },
 	}
 	local body, bodySpot = "steps", spot
 	if issue then
@@ -1514,7 +1514,7 @@ local function markHere()
 end
 
 local function buildMark()
-	M = CreateFrame("Frame", "PolestarMark", ns.UIParent)
+	M = CreateFrame("Frame", "HopHopQuestMark", ns.UIParent)
 	M:SetFrameStrata("DIALOG")
 	M:SetToplevel(true)
 	M:SetClampedToScreen(true)
@@ -1640,7 +1640,7 @@ local function textArea()
 end
 
 local function build()
-	F = CreateFrame("Frame", "PolestarReport", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestReport", ns.UIParent)
 	F:SetFrameStrata("DIALOG")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -1676,7 +1676,7 @@ local function build()
 	F.Context:SetWidth(BOX_W)
 	F.Context:SetJustifyH("LEFT")
 	F.Context:SetWordWrap(false)
-	-- An old Polestar: update first, the problem may be fixed already.
+	-- An old HopHopQuest: update first, the problem may be fixed already.
 	F.Outdated = W.Text(F, "note", "warning")
 	F.Outdated:SetWidth(BOX_W)
 	F.Outdated:SetJustifyH("LEFT")
@@ -1769,7 +1769,7 @@ local function build()
 	end
 
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.FAST, "out") end)
-	ns.CloseOnEscape("PolestarReport")
+	ns.CloseOnEscape("HopHopQuestReport")
 	-- A gamepad (UI/Gamepad.lua) starts on "Copy report".
 	if ns.Gamepad and ns.Gamepad.Register then
 		ns.Gamepad.Register(F, {
@@ -1788,7 +1788,7 @@ end
 -- the player typed stays while it is the same step.
 function UI.ShowReport()
 	-- Opened again while the player walks to mark the right spot (the bug
-	-- button, the menu, /polestar report): back to the report they started,
+	-- button, the menu, /hophopquest report): back to the report they started,
 	-- not a new one about wherever the guide is now.
 	if M and M:IsShown() then
 		backToReport()

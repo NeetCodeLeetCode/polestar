@@ -48,7 +48,7 @@
 --       mode "levelup" | "login" | "turnin" (questId handed in) | "any"
 --   UI.DungeonToast.Check(level, mode, questId)  show the first candidate
 --   UI.DungeonToast.Show(candidate), .Model(candidate), .PickUp(key), .SeePage(key)
---   /polestar dungeontoast [dungeon]         show it again
+--   /hophopquest dungeontoast [dungeon]         show it again
 --
 -- Under the same settings, the guide window's dungeon line under a step that
 -- grinds to a level ("Or run Wailing Caverns (17–24) with a group: 4 quests

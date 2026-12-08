@@ -1,6 +1,6 @@
-//! Walking paths (addon/Polestar/Nav/Walk.lua): the arrow follows the walking router started from Shortest Path
-//! Forever's (addon/Polestar_Nav) instead of a straight line. A fake engine with deterministic callbacks stands
-//! in for Polestar_NavEngine: the arrow follows the path's points, straying asks again, a new target cancels
+//! Walking paths (addon/HopHopQuest/Nav/Walk.lua): the arrow follows the walking router started from Shortest Path
+//! Forever's (addon/HopHopQuest_Nav) instead of a straight line. A fake engine with deterministic callbacks stands
+//! in for HopHopQuest_NavEngine: the arrow follows the path's points, straying asks again, a new target cancels
 //! the stale search, nothing is searched in combat, and hand-made crossings and guide `goto`s win.
 //! A missing or pending walking route has no bearing; opting out keeps the direct compass. Runs the
 //! real Core/Init.lua + Nav/Nav.xml against tests/lua/stub_nav.lua.
@@ -10,7 +10,7 @@ use forge_addontest::run::addons_dir;
 use forge_addontest::{emitted, is_match, lua_string, truthy, Addon, RunAddon};
 use serde_json::{json, Value};
 
-// The fake engine, installed before the addon loads (Polestar_Nav's API.lua sets the same global).
+// The fake engine, installed before the addon loads (HopHopQuest_Nav's API.lua sets the same global).
 // The fifth argument is the waterWalking flag or opts { waterWalking, profile, style }
 // (Routing/Path.lua); a job keeps both. Answers carry job.yards (the drawn
 // line's length) and job.hubs (fake.hubs: the hostile towns it enters).
@@ -24,7 +24,7 @@ local function opts(job, o)
 		job.waterWalking = o
 	end
 end
-Polestar_NavEngine = {
+HopHopQuest_NavEngine = {
 	Find = function(map, from, to, callback, o)
 		if fake.throw then error("boom") end
 		local job = { map = map, from = from, to = to, callback = callback }
@@ -88,7 +88,7 @@ end
 "#;
 
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
+local N = HopHopQuest.Nav
 local nav = stub.nav
 local floor = math.floor
 local function target(wx, wy, label)
@@ -110,7 +110,7 @@ local function calls() return #fake.calls end
 // and the yards along that walk (job.yards[i]; the cost when fn gives none,
 // as on a format 1 map).
 const MANY: &str = r#"
-Polestar_NavEngine.FindMany = function(map, from, targets, callback, o, reverse, progress)
+HopHopQuest_NavEngine.FindMany = function(map, from, targets, callback, o, reverse, progress)
 	local job = { many = true, map = map, from = from, targets = targets, callback = callback, reverse = reverse, progress = progress }
 	fake.opts(job, o)
 	fake.calls[#fake.calls + 1] = job
@@ -130,7 +130,7 @@ function fake.settle(job, fn)
 		-- answer remains usable for neither faction, even if it carries a cost.
 		if c and not job.unchecked then
 			local o = job.opts
-			if Polestar.Nav.danger.Blocked(job.map, job.from.x, job.from.y, p.x, p.y, o.profile, o.walkLevel) then
+			if HopHopQuest.Nav.danger.Blocked(job.map, job.from.x, job.from.y, p.x, p.y, o.profile, o.walkLevel) then
 				c, y = false, false
 			else
 				job.walkChecked = true
@@ -159,7 +159,7 @@ function fake.answerWalk(...)
 	local j = fake.walk(xy[1], xy[2], xy[#xy - 1], xy[#xy])
 	assert(j.from.z == nil and j.to.z == nil, "this fixture supplies no floor evidence")
 	for i = 3, #xy, 2 do
-		assert(not Polestar.Nav.danger.Blocked(j.map, xy[i - 2], xy[i - 1], xy[i], xy[i + 1], j.profile), "blocked test segment")
+		assert(not HopHopQuest.Nav.danger.Blocked(j.map, xy[i - 2], xy[i - 1], xy[i], xy[i + 1], j.profile), "blocked test segment")
 	end
 	j.answered = true
 	fake.answerXY(j, xy)
@@ -171,7 +171,7 @@ fn run_with(script: &str, engine: bool, many: bool) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
 		before,
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"])],
 		login: true,
 		script: format!("{PRELUDE}\n{script}"),
 		..Default::default()
@@ -191,7 +191,7 @@ fn run_many(script: &str) -> Value {
 // isolated tiles have known floors and no inter-tile links. Missing ground,
 // including a different deck at the same XY, is not a successful transfer.
 const PRICED: &str = r#"
-local solver = Polestar_NavEngine
+local solver = HopHopQuest_NavEngine
 N.Path = fake.pending
 local frames = {}
 solver.after = function(fn) frames[#frames + 1] = fn end
@@ -219,15 +219,15 @@ fn run_priced(script: &str) -> Value {
 		r#"local function continent(cy0)
 			return {{ cells = {SIDE}, nx = 4, ny = 3, cx0 = -2, cy0 = cy0, swim = 2, zstep = .1, grid = {{}}, height = {{}} }}
 		end
-		PolestarPathData = {{ [1] = continent(-.75) }}
+		HopHopQuestPathData = {{ [1] = continent(-.75) }}
 		local function tile(c, wx, wy, h)
-			local d = PolestarPathData[c]
+			local d = HopHopQuestPathData[c]
 			local side = 1600 / 3
 			local k = math.floor(wx / side - d.cx0) * d.ny + math.floor(wy / side - d.cy0) + 1
 			d.grid[k], d.height[k] = {}, h
 		end
 		function fake.testshire(cy0)
-			PolestarPathData[0] = continent(cy0)
+			HopHopQuestPathData[0] = continent(cy0)
 			tile(0, -890, 10, {}); tile(0, 900, 900, {}); tile(0, 0, 0, {})
 		end
 		fake.testshire(-.75)
@@ -242,10 +242,10 @@ fn run_priced(script: &str) -> Value {
 	);
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua", "stub_encoding.lua"],
-		before: format!("{ENGINE}{MANY}\nfake.pending = Polestar_NavEngine\n{world}"),
+		before: format!("{ENGINE}{MANY}\nfake.pending = HopHopQuest_NavEngine\n{world}"),
 		addons: vec![
-			Addon::files("Polestar_Nav", &["Routing/Costs.lua", "Routing/PathGrid.lua", "Routing/Path.lua", "Routing/PathJobs.lua", "API.lua"]),
-			Addon::files("Polestar", &["Core/Init.lua", "Nav/Nav.xml"]),
+			Addon::files("HopHopQuest_Nav", &["Routing/Costs.lua", "Routing/PathGrid.lua", "Routing/Path.lua", "Routing/PathJobs.lua", "API.lua"]),
+			Addon::files("HopHopQuest", &["Core/Init.lua", "Nav/Nav.xml"]),
 		],
 		login: true,
 		script: format!("{PRELUDE}{PRICED}\n{script}"),
@@ -578,7 +578,7 @@ fn a_split_walk_s_piece_aims_on_to_its_chokepoint_far_along_a_piece_of_a_sparse_
 		LOOK,
 		r#"
 		nav.useTravelWorld()
-		PolestarNavChokepoints = { [0] = { { wx = 5, wy = -160, r = 10, kind = "pass", name = "Hollow Pass", zone = "Testshire" } } }
+		HopHopQuestNavChokepoints = { [0] = { { wx = 5, wy = -160, r = 10, kind = "pass", name = "Hollow Pass", zone = "Testshire" } } }
 		nav.place(0, 0)
 		target(0, -300)
 		N.Sample()
@@ -610,7 +610,7 @@ fn a_split_walk_s_piece_stops_at_the_point_before_its_chokepoint_until_the_playe
 		r#"
 		nav.useTravelWorld()
 		local function walk(px, py)
-			PolestarNavChokepoints = { [0] = { { wx = px, wy = py, r = 10, kind = "pass", name = "Hollow Pass", zone = "Testshire" } } }
+			HopHopQuestNavChokepoints = { [0] = { { wx = px, wy = py, r = 10, kind = "pass", name = "Hollow Pass", zone = "Testshire" } } }
 			N.ClearTarget()
 			nav.place(0, 0)
 			target(20, -300)
@@ -696,7 +696,7 @@ fn a_pass_the_walk_has_passed_stays_passed_when_the_walk_is_searched_again_besid
 		LOOK,
 		r#"
 		nav.useTravelWorld()
-		PolestarNavChokepoints = { [0] = { { wx = 5, wy = -160, r = 10, kind = "pass", name = "Hollow Pass", zone = "Testshire" } } }
+		HopHopQuestNavChokepoints = { [0] = { { wx = 5, wy = -160, r = 10, kind = "pass", name = "Hollow Pass", zone = "Testshire" } } }
 		nav.place(0, 0)
 		target(0, -300)
 		N.Sample()
@@ -1058,7 +1058,7 @@ fn on_a_walk_of_more_than_2000_yards_a_stray_asks_again_at_most_every_10_seconds
 	let out = run(r#"
 		local r = {}
 		-- The arrow's own searches only (the planner, whose later walks are searched too, is off).
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		nav.place(0, 0)
 		target(0, -3000)
 		N.Sample()
@@ -1091,7 +1091,7 @@ fn on_a_walk_of_more_than_2000_yards_a_stray_asks_again_at_most_every_10_seconds
 // so every 25 yd on they stray from it again. `go(seconds, dx, dy)` runs on in half-second steps, `dx, dy` yards a step,
 // answering each search at once with a walk from where it was asked to the goal; it returns the GetTime of each ask.
 const AWAY: &str = r#"
-Polestar.Set("nav.travel", false)
+HopHopQuest.Set("nav.travel", false)
 local px, py = 0, 0
 local asks, answered = {}, {}
 local function settle()
@@ -1205,9 +1205,9 @@ fn carried_by_a_ship_the_game_gives_no_taxi_for_nothing_is_searched_or_read_one_
 	let out = run(r#"
 		local r = {}
 		-- The arrow's own searches only (the planner, whose later walks are searched too, is off).
-		Polestar.Set("nav.travel", false)
+		HopHopQuest.Set("nav.travel", false)
 		-- UnitPosition as Compat reads it (Transit samples it each second), and the player's own speed.
-		Polestar.Compat.GetPlayerUnitPosition = function() local p = nav.player return p.wx, p.wy, nil, p.c end
+		HopHopQuest.Compat.GetPlayerUnitPosition = function() local p = nav.player return p.wx, p.wy, nil, p.c end
 		OWN = 0
 		function GetUnitSpeed(unit) if unit == "player" then return OWN, 7, 0, 0 end end
 		fake.surfaces = function() return { 0 } end
@@ -1227,7 +1227,7 @@ fn carried_by_a_ship_the_game_gives_no_taxi_for_nothing_is_searched_or_read_one_
 		end
 		r.riding = calls() - before
 		r.reads = (fake.reads or 0) - reads
-		r.carried = Polestar.Transit.Carried()
+		r.carried = HopHopQuest.Transit.Carried()
 		-- Off the ship, walking on.
 		OWN = 7
 		nav.place(507, -200)
@@ -1250,8 +1250,8 @@ fn carried_by_a_ship_the_game_gives_no_taxi_for_nothing_is_searched_or_read_one_
 fn carried_a_search_under_way_when_the_ride_is_seen_is_dropped_and_asked_again_once_off() {
 	let out = run(r#"
 		local r = {}
-		Polestar.Set("nav.travel", false)
-		Polestar.Compat.GetPlayerUnitPosition = function() local p = nav.player return p.wx, p.wy, nil, p.c end
+		HopHopQuest.Set("nav.travel", false)
+		HopHopQuest.Compat.GetPlayerUnitPosition = function() local p = nav.player return p.wx, p.wy, nil, p.c end
 		OWN = 0
 		function GetUnitSpeed(unit) if unit == "player" then return OWN, 7, 0, 0 end end
 		fake.surfaces = function() return { 0 } end
@@ -1308,7 +1308,7 @@ fn hand_made_crossings_win_the_engine_walks_to_the_gate_the_crossing_itself_is_t
 		r.crossingAfter = aim()
 		local legs = N.GetRouteGeometry().legs
 		r.drawn = #legs[1].pts
-		local leg = Polestar.Nav.travel.CurrentLeg()
+		local leg = HopHopQuest.Nav.travel.CurrentLeg()
 		r.handmade = leg.handmade == true
 		emit(r)"#);
 	assert_eq!(out["toGate"], json!([1, 600, 20]), "searched only up to the gate");
@@ -1335,8 +1335,8 @@ fn a_guide_goal_after_a_reached_guide_goto_keeps_the_straight_arrow_from_the_mou
 			{ goals = { { t = "talk", map = m, x = ox, y = oy }, { t = "kill", map = m, x = ix, y = iy } } },
 		} }
 		local reached = false
-		Polestar.Engine.GetGuide = function() return guide end
-		Polestar.Engine.GoalDone = function(s, g) return reached and s == 1 and g == 1 end
+		HopHopQuest.Engine.GetGuide = function() return guide end
+		HopHopQuest.Engine.GoalDone = function(s, g) return reached and s == 1 and g == 1 end
 		nav.place(0, 0)
 		nav.setWaypoint({ map = m, x = mx, y = my, label = "Mouth", stepIndex = 1, goalIndex = 1, kind = "goto", r = 5 })
 		aim()
@@ -1367,7 +1367,7 @@ fn unavailable_and_failed_walks_point_straight_and_are_asked_again_later() {
 		r#"
 		nav.place(0, 0)
 		target(0, -600)
-		emit({ aim(), Polestar.Nav.Path == nil })"#,
+		emit({ aim(), HopHopQuest.Nav.Path == nil })"#,
 		false,
 		false,
 	);
@@ -1510,12 +1510,12 @@ fn a_goal_floor_no_walk_reaches_is_walked_to_without_its_height_a_policy_refusal
 fn nav_navrouting_off_the_straight_arrow_the_search_in_flight_cancelled() {
 	let out = run(r#"
 		local r = {}
-		r.default = Polestar.Get("nav.navRouting")
+		r.default = HopHopQuest.Get("nav.navRouting")
 		nav.place(0, 0)
 		target(0, -600)
 		N.Sample()
 		local job = fake.last()
-		Polestar.Set("nav.navRouting", false)
+		HopHopQuest.Set("nav.navRouting", false)
 		r.aim = aim()
 		r.cancelled = job.cancelled == true
 		target(0, -500)
@@ -1543,7 +1543,7 @@ fn a_ghost_s_walk_is_searched_with_water_walking() {
 fn route_geometry_has_no_current_chord_before_the_path_arrives() {
 	let out = run(r#"
 		local r, fired = {}, 0
-		Polestar.On("NAV_ROUTE_GEOMETRY", function() fired = fired + 1 end)
+		HopHopQuest.On("NAV_ROUTE_GEOMETRY", function() fired = fired + 1 end)
 		r.none = N.GetRouteGeometry() == nil
 		nav.place(0, 0)
 		target(0, -600)
@@ -1575,7 +1575,7 @@ fn route_geometry_has_no_current_chord_before_the_path_arrives() {
 // a nameless cave mouth, a lift (bottom then top landing) along it, and
 // chokepoints the split must leave out.
 const CHOKES: &str = r#"
-PolestarNavChokepoints = { [0] = {
+HopHopQuestNavChokepoints = { [0] = {
 	{ wx = 8, wy = -150, r = 10, kind = "bridge", name = "Bridge Hollow", zone = "Testshire",
 		sides = { { wx = 0, wy = -100, area = "Westbrook" }, { wx = 0, wy = -200, area = "Lakeshire" } } },
 	{ wx = 0, wy = -400, r = 10, kind = "cave", name = "", zone = "Testshire" },
@@ -1625,7 +1625,7 @@ fn k1_k5_a_walk_is_split_at_the_chokepoints_on_its_path_each_step_named_snapped_
 }
 
 // A character with the riding skill (line 762), set before the split names its steps.
-const RIDER: &str = "\nPolestar.Compat.GetSkillRank = function(line) if line == 762 then return 75, 75 end end\n";
+const RIDER: &str = "\nHopHopQuest.Compat.GetSkillRank = function(line) if line == 762 then return 75, 75 end end\n";
 
 #[test]
 fn a_character_who_can_ride_rides_to_a_cave_mouth_the_walk_to_a_lift_s_landing_still_says_walk() {
@@ -1663,7 +1663,7 @@ fn a_ghost_who_can_ride_still_walks_to_a_cave_mouth() {
 fn a_chokepoint_more_than_30_yd_above_or_below_the_path_is_no_stop_one_on_the_paths_floor_is() {
 	let out = run(r#"
 		nav.useTravelWorld()
-		PolestarNavChokepoints = { [0] = {
+		HopHopQuestNavChokepoints = { [0] = {
 			{ wx = 0, wy = -200, z = -52, r = 10, kind = "cave", name = "Canal Below", zone = "Testshire" },
 			{ wx = 0, wy = -400, z = 58, r = 10, kind = "cave", name = "Ruins Door", zone = "Testshire" },
 		} }
@@ -1690,7 +1690,7 @@ fn issue_3734_a_walk_up_a_ramp_from_a_lifts_top_landing_rides_nothing_from_the_b
 		format!(
 			r#"
 		nav.useTravelWorld()
-		PolestarNavChokepoints = {{ [0] = {{
+		HopHopQuestNavChokepoints = {{ [0] = {{
 			{{ wx = 0, wy = 6, z = 247.6, r = 6, kind = "lift", name = "Vator", liftEnd = "bottom", lift = "Vator", pair = 2 }},
 			{{ wx = 0, wy = 0, z = 348.3, r = 6, kind = "lift", name = "Vator", liftEnd = "top", lift = "Vator", pair = 1 }},
 		}} }}
@@ -1717,7 +1717,7 @@ fn issue_3734_a_walk_up_a_ramp_from_a_lifts_top_landing_rides_nothing_from_the_b
 fn a_mouth_named_the_something_gets_one_article_walking_or_riding() {
 	let script = r#"
 		nav.useTravelWorld()
-		PolestarNavChokepoints = { [0] = {
+		HopHopQuestNavChokepoints = { [0] = {
 			{ wx = 0, wy = -200, r = 10, kind = "cave", name = "The Screeching Canyon", zone = "Testshire" },
 			{ wx = 0, wy = -400, r = 10, kind = "building", name = "The Great Hall", zone = "Testshire" },
 		} }
@@ -1739,8 +1739,8 @@ fn a_mouth_named_the_something_gets_one_article_walking_or_riding() {
 fn a_building_mouth_beside_an_inn_s_innkeeper_is_the_inn_s_entrance() {
 	let out = run(r#"
 		nav.useTravelWorld()
-		Polestar.Nav.RegisterTravelData({ inns = { { names = { "Gallows' End Tavern", "Testshire" }, npc = 901, c = 0, wx = 20, wy = -310, map = 9000, x = 50, y = 50, f = "e" } } })
-		PolestarNavChokepoints = { [0] = {
+		HopHopQuest.Nav.RegisterTravelData({ inns = { { names = { "Gallows' End Tavern", "Testshire" }, npc = 901, c = 0, wx = 20, wy = -310, map = 9000, x = 50, y = 50, f = "e" } } })
+		HopHopQuestNavChokepoints = { [0] = {
 			{ wx = 0, wy = -300, r = 10, kind = "building", name = "Testshire", zone = "Testshire" },
 			{ wx = 0, wy = -450, r = 10, kind = "building", name = "Westbrook Keep", zone = "Testshire" },
 		} }
@@ -1767,7 +1767,7 @@ fn a_building_or_cave_mouth_named_after_the_subzone_the_player_is_in_is_just_the
 	let out = run(r#"
 		nav.useTravelWorld()
 		nav.Compat.GetZoneText = function() return "Testshire", "Ruins of Testshire" end
-		PolestarNavChokepoints = { [0] = {
+		HopHopQuestNavChokepoints = { [0] = {
 			{ wx = 0, wy = -200, r = 10, kind = "building", name = "Ruins of Testshire", zone = "Testshire" },
 			{ wx = 0, wy = -300, r = 10, kind = "cave", name = "Ruins of Testshire", zone = "Testshire" },
 			{ wx = 0, wy = -450, r = 10, kind = "building", name = "Westbrook Keep", zone = "Testshire" },
@@ -1804,7 +1804,7 @@ fn k2_the_steps_stay_the_same_over_10_position_updates_along_a_leg_and_advance_a
 		end
 		nav.place(0, -148)
 		N.Sample()
-		emit({ same = same, calls = calls(), next = Polestar.Nav.travel.CurrentLabel() })"#
+		emit({ same = same, calls = calls(), next = HopHopQuest.Nav.travel.CurrentLabel() })"#
 	));
 	assert_eq!(out["same"], true);
 	assert_eq!(out["calls"], 1, "no new search on the way");
@@ -1818,7 +1818,7 @@ fn k3_k6_walk_steps_carry_no_wait_and_their_times_sum_exactly_to_the_walk_a_lift
 		CHOKES,
 		r#"
 		local asked
-		Polestar.Transit = {
+		HopHopQuest.Transit = {
 			Now = function() return 100 end,
 			LiftNear = function() return 7, "The Great Lift" end,
 			NextDeparture = function(kind, id, now, side) asked = { kind, id, side } return 40, 20 end,
@@ -1839,7 +1839,7 @@ fn k3_k6_walk_steps_carry_no_wait_and_their_times_sum_exactly_to_the_walk_a_lift
 			N.Sample()
 		end
 		emit({ walkSecs = walkSecs, walkYards = walkYards, lift = { lift.seconds, lift.lift }, asked = asked,
-			total = legs[1].seconds + legs[1].rest, caption = Polestar.Nav.travel.CurrentLabel() })"#,
+			total = legs[1].seconds + legs[1].rest, caption = HopHopQuest.Nav.travel.CurrentLabel() })"#,
 	]
 	.concat());
 	assert_eq!(out["walkSecs"], round(600.0 / 7.0), "the pieces add up to the path at run speed");
@@ -1875,7 +1875,7 @@ fn a_lift_ride_says_which_way_up_from_the_bottom_down_from_the_top_within_30_yd_
 		"\n\t\tnav.useTravelWorld()\n\t\t",
 		CHOKES,
 		r#"
-		local T = Polestar.Nav.travel
+		local T = HopHopQuest.Nav.travel
 		local function ride()
 			for _, l in ipairs(N.GetRoute()) do if l.kind == "lift" then return l.label end end
 		end
@@ -1918,7 +1918,7 @@ fn k7_legs_under_a_few_yards_are_dropped_and_every_eta_stays_finite() {
 		"{}{}",
 		split(),
 		r#"
-		local T = Polestar.Nav.travel
+		local T = HopHopQuest.Nav.travel
 		local finite = true
 		local legs = N.GetRoute()
 		for i = 1, #legs do
@@ -1939,14 +1939,14 @@ fn k7_legs_under_a_few_yards_are_dropped_and_every_eta_stays_finite() {
 fn second_review_a_walk_leg_takes_the_engine_path_s_length_once_it_arrives() {
 	let out = run(r#"
 		nav.useTravelWorld()
-		local T = Polestar.Nav.travel
+		local T = HopHopQuest.Nav.travel
 		local function walk()
 			local legs, ci = N.GetRoute()
 			local l = legs[ci]
 			return { l.kind, l.yards, l.seconds, l.seconds + l.rest, #legs }
 		end
 		local r, changes = {}, 0
-		Polestar.On("ROUTE_CHANGED", function() changes = changes + 1 end)
+		HopHopQuest.On("ROUTE_CHANGED", function() changes = changes + 1 end)
 		nav.place(0, 0)
 		target(0, -600)
 		N.Sample()
@@ -1970,7 +1970,7 @@ fn second_review_a_walk_leg_takes_the_engine_path_s_length_once_it_arrives() {
 		N.Sample()
 		fake.resolve(0, -40, 300, -300, 0, -650)
 		r.again = walk()
-		Polestar.Set("nav.navRouting", false)
+		HopHopQuest.Set("nav.navRouting", false)
 		r.cleared = walk()
 		emit(r)"#);
 	assert_eq!(out["straight"], json!(["walk", 750, 107, 107, 1]), "straight x1.25 at 7 yd/s before the path");
@@ -1988,7 +1988,7 @@ fn second_review_a_walk_leg_takes_the_engine_path_s_length_once_it_arrives() {
 fn k8_a_hand_made_crossing_chain_node_or_guide_goto_at_the_same_spot_keeps_its_own_caption() {
 	let out = run(r#"
 		nav.useTravelWorld()
-		PolestarNavChokepoints = { [0] = {
+		HopHopQuestNavChokepoints = { [0] = {
 			{ wx = 0, wy = -575, r = 10, kind = "cave", name = "Goto Cave", zone = "Testshire" },
 			{ wx = 0, wy = -300, r = 10, kind = "gate", name = "Chain Gate", zone = "Testshire" },
 			{ wx = 0, wy = -150, r = 10, kind = "bridge", name = "Kept Bridge", zone = "Testshire" },
@@ -2011,7 +2011,7 @@ fn k8_a_hand_made_crossing_chain_node_or_guide_goto_at_the_same_spot_keeps_its_o
 fn k4_a_packed_lift_s_landings_a_few_yards_apart_the_side_boarded_comes_from_the_path_s_height_the_ride_goes_to_the_other_landing() {
 	let out = run(r#"
 		nav.useTravelWorld()
-		PolestarNavChokepoints = { [0] = {
+		HopHopQuestNavChokepoints = { [0] = {
 			{ wx = 0, wy = -300, z = 0, r = 6, kind = "lift", name = "Ruins", zone = "Testshire", lift = "Undervator", liftEnd = "bottom", pair = 2 },
 			{ wx = 0, wy = -308, z = 90, r = 6, kind = "lift", name = "Ruins", zone = "Testshire", lift = "Undervator", liftEnd = "top", pair = 1 },
 		} }
@@ -2185,7 +2185,7 @@ N.RegisterTravelData({ build = "test",
 	},
 	flights = { 1, 2, 1700, 2, 1, 1700, 1, 3, 1700, 3, 1, 1700 },
 }, true)
-Polestar.CharState().flags.taxi = { [1] = true, [2] = true, [3] = true }
+HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true, [3] = true }
 local function at(x, y, ax, ay) return math.abs(x - ax) < 0.01 and math.abs(y - ay) < 0.01 end
 -- The engine's walks into (0, 0): the ridge from Ridge Roost.
 local function terrain(x, y)
@@ -2205,7 +2205,7 @@ local function route()
 	return { lands = fly and fly.to.name, yards = walk and walk.yards, seconds = walk and walk.seconds, engine = walk and walk.engine or false }
 end
 local changes = 0
-Polestar.On("ROUTE_CHANGED", function() changes = changes + 1 end)
+HopHopQuest.On("ROUTE_CHANGED", function() changes = changes + 1 end)
 "#;
 
 #[test]
@@ -2293,7 +2293,7 @@ fn terrain_a_measure_that_keeps_the_way_keeps_the_route_and_its_progress_its_lat
 			r#"
 		-- Only Ridge is known on the first visit. Its checked walk can be used
 		-- again while learning Road's flight path adds an origin to the batch.
-		local flags = Polestar.CharState().flags
+		local flags = HopHopQuest.CharState().flags
 		flags.taxi[3], flags.taxiSeen = nil, { [0] = true }
 		nav.place(900, 900)
 		target(0, 0)
@@ -2458,7 +2458,7 @@ N.RegisterCrossings({ complete = true,
 	},
 	crossings = { { id = "gate", a = { map = 9002, c = 0, wx = 600, wy = 20, r = 15 }, b = { map = 9003, c = 0, wx = 600, wy = -20, r = 15 },
 		ab = "Through the gate to East Vale" } } })
-Polestar.CharState().flags.taxi = { [1] = true, [2] = true }
+HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true }
 -- A paid route appears when its final walk is measured. Only the following
 -- arrow frame requests the walk to the flight master; later legs wait for it.
 local function releaseCrossing(batch)
@@ -2743,7 +2743,7 @@ fn carried_nothing_is_measured_from_the_player_the_batch_under_way_is_dropped_th
 			TERRAIN,
 			r#"
 		local r = {}
-		Polestar.Compat.GetPlayerUnitPosition = function() local p = nav.player return p.wx, p.wy, nil, p.c end
+		HopHopQuest.Compat.GetPlayerUnitPosition = function() local p = nav.player return p.wx, p.wy, nil, p.c end
 		OWN = 0
 		function GetUnitSpeed(unit) if unit == "player" then return OWN, 7, 0, 0 end end
 		nav.place(0, 600)
@@ -2758,7 +2758,7 @@ fn carried_nothing_is_measured_from_the_player_the_batch_under_way_is_dropped_th
 			T.Replan()
 		end
 		r.dropped = first.cancelled == true
-		r.carried = Polestar.Transit.Carried()
+		r.carried = HopHopQuest.Transit.Carried()
 		r.riding = #fake.of(true)
 		OWN = 7
 		nav.place(305, 400)
@@ -2837,8 +2837,8 @@ fn review_3_the_last_walk_to_a_target_after_a_guide_goto_is_never_searched_drawn
 			{ goals = { { t = "goto", map = m, x = mx, y = my } } },
 			{ goals = { { t = "collect", map = m, x = ix, y = iy } } },
 		} }
-		Polestar.Engine.GetGuide = function() return guide end
-		Polestar.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end -- the mouth reached (checked off)
+		HopHopQuest.Engine.GetGuide = function() return guide end
+		HopHopQuest.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end -- the mouth reached (checked off)
 		nav.place(900, 800)
 		nav.setWaypoint({ map = m, x = ix, y = iy, label = "Inside", stepIndex = 2, goalIndex = 1, kind = "collect", r = 5 })
 		N.Sample()
@@ -2872,8 +2872,8 @@ fn a_reached_goto_is_a_way_in_only_on_the_target_s_continent_and_near_it_1128_th
 				{ goals = { goto } },
 				{ goals = { { t = "goto", map = m, x = tx, y = ty } } },
 			} }
-			Polestar.Engine.GetGuide = function() return guide end
-			Polestar.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end -- the earlier goto reached
+			HopHopQuest.Engine.GetGuide = function() return guide end
+			HopHopQuest.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end -- the earlier goto reached
 			return N.walk.FollowsGoto({ map = m, x = tx, y = ty, stepIndex = 2, goalIndex = 1, kind = "goto" })
 		end
 		local _, nx, ny = nav.mapPoint(0, 280)         -- a cave's mouth, 280 yd off
@@ -2902,8 +2902,8 @@ fn a_way_in_reaches_past_goals_at_the_target_s_own_spot_1338_the_optional_turn_i
 				{ goals = { { t = "goto", map = m, x = dx, y = dy } } },
 				{ goals = { between, { t = "accept", map = m, x = tx, y = ty } } },
 			} }
-			Polestar.Engine.GetGuide = function() return guide end
-			Polestar.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end -- the door reached
+			HopHopQuest.Engine.GetGuide = function() return guide end
+			HopHopQuest.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end -- the door reached
 			return N.walk.FollowsGoto({ map = m, x = tx, y = ty, stepIndex = 2, goalIndex = 2, kind = "accept" })
 		end
 		emit({
@@ -2929,11 +2929,11 @@ fn a_reached_way_in_keeps_the_straight_line_only_while_nothing_blocks_it_3488() 
 			{ goals = { { t = "goto", map = m, x = dx, y = dy } } },
 			{ goals = { { t = "accept", map = m, x = tx, y = ty } } },
 		} }
-		Polestar.Engine.GetGuide = function() return guide end
-		Polestar.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end -- the way in reached
+		HopHopQuest.Engine.GetGuide = function() return guide end
+		HopHopQuest.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end -- the way in reached
 		local function target() return { map = m, x = tx, y = ty, stepIndex = 2, goalIndex = 1, kind = "accept" } end
 		nav.place(0, 25)
-		local C = Polestar.Compat
+		local C = HopHopQuest.Compat
 		local world = C.GetPlayerWorldPosition
 		C.GetPlayerUnitPosition = function() local c, x, y = world(); return x, y, 40, c end -- the client's height
 		local r = {}
@@ -2971,8 +2971,8 @@ fn a_reached_way_in_no_longer_holds_the_straight_line_once_the_player_has_left_i
 			{ goals = { { t = "goto", map = m, x = dx, y = dy } } },
 			{ goals = { { t = "collect", map = m, x = tx, y = ty } } },
 		} }
-		Polestar.Engine.GetGuide = function() return guide end
-		Polestar.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end
+		HopHopQuest.Engine.GetGuide = function() return guide end
+		HopHopQuest.Engine.GoalDone = function(s, g) return s == 1 and g == 1 end
 		local t = { map = m, x = tx, y = ty, stepIndex = 2, goalIndex = 1, kind = "collect" }
 		local r = {}
 		nav.place(0, 80); r.atMouth = N.walk.FollowsGoto(t)
@@ -2999,7 +2999,7 @@ N.RegisterTravelData({ build = "test",
 			a = { "Testshire Docks", 0, -900, 0, 9000, 50, 95 }, b = { "Farland Pier", 1, 400, 0, 9001, 50, 10 } },
 	},
 }, true)
-Polestar.CharState().flags.taxi = { [1] = true, [2] = true }
+HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true }
 local function kinds()
 	local legs, ci = N.GetRoute()
 	local out = {}
@@ -3055,7 +3055,7 @@ fn a_walk_to_a_boat_whose_end_has_a_board_point_is_searched_to_the_deck_with_the
 					b = { "Farland Pier", 1, 400, 0, 9001, 50, 10, "e", nil, { wx = 410, wy = 5, z = 4.5 } } },
 			},
 		}, true)
-		Polestar.CharState().flags.taxi = { [1] = true, [2] = true }
+		HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true }
 		local r = {}
 		nav.place(-600, 0)
 		N.SetTarget(9001, 80, 90, "Target")
@@ -3110,7 +3110,7 @@ fn the_walk_off_a_boat_whose_end_has_a_board_point_is_searched_and_measured_from
 					b = { "Farland Pier", 1, 400, 0, 9001, 50, 10, "e", nil, { wx = 410, wy = 5, z = 4.5 } } },
 			},
 		}, true)
-		Polestar.CharState().flags.taxi = { [1] = true, [2] = true }
+		HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true }
 		local r = {}
 		nav.place(-600, 0)
 		N.SetTarget(9001, 80, 90, "Target")
@@ -3241,7 +3241,7 @@ fn review_10_a_later_walk_priced_by_its_path_times_the_boat_after_it_again_by_th
 	let out = run_priced(
 		r#"
 		-- The only connection on this tile is a narrow dogleg from the flight master to the pier.
-		local d = PolestarPathData[0]
+		local d = HopHopQuestPathData[0]
 		d.grid[1], d.height[1] = nil, nil
 		local bucket = floor((17067 + 700) / 64) * 1024 + floor(17067 / 64)
 		local line = "0.1:-700,0,5.9;-800,100,5.9;-800,-100,5.9;-900,0,5.9;"
@@ -3258,10 +3258,10 @@ fn review_10_a_later_walk_priced_by_its_path_times_the_boat_after_it_again_by_th
 					a = { "Testshire Docks", 0, -900, 0, 9000, 50, 95, "e", nil, 5.9 }, b = { "Farland Pier", 1, 400, 0, 9001, 50, 10 } },
 			},
 		}, true)
-		Polestar.CharState().flags.taxi = { [1] = true, [2] = true }
+		HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true }
 		-- The boat leaves at 1000 s and sails 60 s.
-		Polestar.Transit.Now = function() return 0 end
-		Polestar.Transit.NextDeparture = function(kind, id, at) if kind == "boat" then return 1000 - at, 60 end end
+		HopHopQuest.Transit.Now = function() return 0 end
+		HopHopQuest.Transit.NextDeparture = function(kind, id, at) if kind == "boat" then return 1000 - at, 60 end end
 		local function legsNow()
 			local legs, ci = N.GetRoute()
 			local out = {}
@@ -3307,7 +3307,7 @@ fn a_held_flight_route_is_offered_once_its_landing_is_priced_and_the_arrow_never
 			taxiZ = { [2] = 5.9 },
 			flights = { 1, 2, 1700, 2, 1, 1700 },
 		}, true)
-		Polestar.CharState().flags.taxi = { [1] = true, [2] = true }
+		HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true }
 		local function kinds()
 			local legs, ci = N.GetRoute()
 			if not legs then return false end
@@ -3365,7 +3365,7 @@ fn a_held_flight_route_is_offered_after_2_s_while_its_landing_is_still_being_mea
 			taxiZ = { [2] = 5.9 },
 			flights = { 1, 2, 1700, 2, 1, 1700 },
 		}, true)
-		Polestar.CharState().flags.taxi = { [1] = true, [2] = true }
+		HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true }
 		local function kinds()
 			local legs, ci = N.GetRoute()
 			if not legs then return false end
@@ -3414,7 +3414,7 @@ fn a_measure_that_gave_up_on_a_refused_landing_holds_no_route_again_and_plans_on
 			taxiZ = { [2] = 5.9 },
 			flights = { 1, 2, 1700, 2, 1, 1700 },
 		}, true)
-		Polestar.CharState().flags.taxi = { [1] = true, [2] = true }
+		HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true }
 		local plans, plan = 0, N.PlanRoute
 		N.PlanRoute = function(...) plans = plans + 1; return plan(...) end
 		local r = {}
@@ -3450,7 +3450,7 @@ fn a_measure_that_gave_up_on_a_refused_landing_holds_no_route_again_and_plans_on
 fn a_strict_batch_from_a_floor_no_walk_joins_leaves_its_places_unpriced_not_refused() {
 	let out = run_priced(
 		r#"
-		local o = { profile = Polestar.Compat.GetPlayerFaction(), walkLevel = N.danger.Level() or 1 }
+		local o = { profile = HopHopQuest.Compat.GetPlayerFaction(), walkLevel = N.danger.Level() or 1 }
 		local pts = { { x = -700, y = 0 }, { x = -800, y = 60 }, { x = -760, y = -40 } }
 		local function many(z)
 			local costs, reason = solver.FindManySync(0, { x = -890, y = 10, z = z, reach = z and 10 or nil }, pts, o, true)
@@ -3471,7 +3471,7 @@ fn a_strict_batch_from_a_floor_no_walk_joins_leaves_its_places_unpriced_not_refu
 fn a_strict_batch_past_its_expansion_cap_leaves_the_rest_of_its_places_unpriced_not_refused() {
 	let out = run_priced(
 		r#"
-		local o = { profile = Polestar.Compat.GetPlayerFaction(), walkLevel = N.danger.Level() or 1 }
+		local o = { profile = HopHopQuest.Compat.GetPlayerFaction(), walkLevel = N.danger.Level() or 1 }
 		local pts = { { x = -700, y = 0 }, { x = -800, y = 60 }, { x = -760, y = -40 } }
 		local function many()
 			local costs, reason = solver.FindManySync(0, { x = -890, y = 10, z = 5.9, reach = 10 }, pts, o, true)
@@ -3499,7 +3499,7 @@ fn a_strict_batch_past_its_expansion_cap_leaves_the_rest_of_its_places_unpriced_
 fn a_place_no_walk_joins_is_remembered_so_a_later_batch_prices_it_false_until_the_caches_clear() {
 	let out = run_priced(
 		r#"
-		local o = { profile = Polestar.Compat.GetPlayerFaction(), walkLevel = N.danger.Level() or 1 }
+		local o = { profile = HopHopQuest.Compat.GetPlayerFaction(), walkLevel = N.danger.Level() or 1 }
 		local far, near = { x = 100, y = 100 }, { x = -800, y = 60 }
 		local function many(pts)
 			local costs, reason = solver.FindManySync(0, { x = -890, y = 10, z = 5.9, reach = 10 }, pts, o, true)
@@ -3532,7 +3532,7 @@ fn a_place_no_walk_joins_is_remembered_so_a_later_batch_prices_it_false_until_th
 fn a_batch_leaves_unpriced_every_place_whose_walk_cannot_beat_its_bound_place_and_searches_a_repeated_place_once() {
 	let out = run_priced(
 		r#"
-		local o = { profile = Polestar.Compat.GetPlayerFaction(), walkLevel = N.danger.Level() or 1 }
+		local o = { profile = HopHopQuest.Compat.GetPlayerFaction(), walkLevel = N.danger.Level() or 1 }
 		local function many(pts)
 			local costs, reason, expansions = solver.FindManySync(0, { x = -890, y = 10, z = 5.9, reach = 10 }, pts, o, true)
 			local c = {}
@@ -3575,7 +3575,7 @@ fn the_planner_s_measure_is_bounded_by_the_player_s_walk_and_measured_whole_agai
 			taxiZ = { [2] = 5.9 },
 			flights = { 1, 2, 1700, 2, 1, 1700 },
 		}, true)
-		Polestar.CharState().flags.taxi = { [1] = true, [2] = true }
+		HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true }
 		local r = {}
 		nav.place(900, 800)
 		local m, x, y = nav.mapPoint(-890, 10)
@@ -3635,7 +3635,7 @@ fn a_held_flight_route_is_offered_as_soon_as_its_batch_lands_with_estimates_only
 			taxiZ = { [2] = 5.9 },
 			flights = { 1, 2, 1700, 2, 1, 1700 },
 		}, true)
-		Polestar.CharState().flags.taxi = { [1] = true, [2] = true }
+		HopHopQuest.CharState().flags.taxi = { [1] = true, [2] = true }
 		local function kinds()
 			local legs, ci = N.GetRoute()
 			if not legs then return false end
@@ -3832,9 +3832,9 @@ fn the_arrow_shows_no_hourglass_while_it_finds_a_walking_route_only_for_the_catc
 		end
 		local r = {}
 		r.routing = look()
-		Polestar.Fire("CATCH_UP", true)
+		HopHopQuest.Fire("CATCH_UP", true)
 		r.catchUp = look()
-		Polestar.Fire("CATCH_UP", false)
+		HopHopQuest.Fire("CATCH_UP", false)
 		r.after = look()
 		assert(finish(fake.of(false)[1]).job.walkChecked)
 		r.route = look()
@@ -4069,7 +4069,7 @@ fn hostile_towns_a_fresh_search_of_the_same_walk_with_the_same_towns_changes_not
 		fake.hubs = { { id = 12, name = "Southshore" } }
 		fake.answerWalk(900, 800, 900, 900)
 		local changes = 0
-		Polestar.On("ROUTE_CHANGED", function() changes = changes + 1 end)
+		HopHopQuest.On("ROUTE_CHANGED", function() changes = changes + 1 end)
 		-- Stray, so the arrow searches again; back on the spot when the answer comes.
 		nav.place(950, 850)
 		N.Sample()
@@ -4156,7 +4156,7 @@ fn hostile_towns_two_towns_of_the_same_name_are_named_once() {
 fn hostile_towns_each_is_named_in_the_client_s_language_by_its_area_compat_getareaname_else_by_the_packed_name_a_shown_name_once() {
 	let out = run(r#"
 		local de = { [271] = "S\195\188derstade", [272] = "Tarrens M\195\188hle" }
-		Polestar.Compat.GetAreaName = function(id) return de[id] end
+		HopHopQuest.Compat.GetAreaName = function(id) return de[id] end
 		local hubs = {
 			{ id = "a", name = "Southshore", areaId = 271 },
 			{ id = "b", name = "Hammerfall", areaId = 999 },
@@ -4169,11 +4169,11 @@ fn hostile_towns_each_is_named_in_the_client_s_language_by_its_area_compat_getar
 }
 
 // Route styles (nav.routeStyle): the saved style goes to every search as
-// opts.style; Routing/Costs.lua (Polestar_Nav, loaded here beside the fake
+// opts.style; Routing/Costs.lua (HopHopQuest_Nav, loaded here beside the fake
 // engine) reads anything but the three as Balanced.
 const COSTS_TAIL: &str = r#"
-chunk("Polestar_Nav", {})
-local Costs = Polestar_NavCosts
+chunk("HopHopQuest_Nav", {})
+local Costs = HopHopQuest_NavCosts
 local function styles(jobs)
 	local out = {}
 	for i, job in ipairs(jobs) do out[i] = { job.opts.style or false, Costs.Style(job.opts.style) } end
@@ -4182,7 +4182,7 @@ end
 "#;
 
 fn costs() -> String {
-	let file = serde_json::to_string(&addons_dir().join("Polestar_Nav").join("Routing").join("Costs.lua")).unwrap();
+	let file = serde_json::to_string(&addons_dir().join("HopHopQuest_Nav").join("Routing").join("Costs.lua")).unwrap();
 	format!("\nlocal chunk = assert(loadfile({file})){COSTS_TAIL}")
 }
 
@@ -4193,7 +4193,7 @@ fn a_saved_route_style_that_is_none_of_the_three_walks_as_balanced_without_an_er
 		costs(),
 		r#"
 		local r = {}
-		Polestar.Set("nav.routeStyle", "Sideways")
+		HopHopQuest.Set("nav.routeStyle", "Sideways")
 		nav.place(900, 800)
 		target(600, -300)
 		N.Sample()
@@ -4218,7 +4218,7 @@ fn changing_the_route_style_mid_walk_drops_the_old_lines_re_plans_at_once_and_me
 		r#"
 		local r = {}
 		local changes = 0
-		Polestar.On("ROUTE_CHANGED", function() changes = changes + 1 end)
+		HopHopQuest.On("ROUTE_CHANGED", function() changes = changes + 1 end)
 		nav.place(900, 800)
 		target(600, -300)
 		N.Sample()
@@ -4229,7 +4229,7 @@ fn changing_the_route_style_mid_walk_drops_the_old_lines_re_plans_at_once_and_me
 		r.before = { lines = lines(), calls = #fake.calls }
 		local seen, version = changes, T.version
 		local calls = #fake.calls
-		Polestar.Set("nav.routeStyle", "roads")
+		HopHopQuest.Set("nav.routeStyle", "roads")
 		r.replanned = { changed = changes > seen, version = T.version > version }
 		r.pending = { N.GetRoute() == nil, #lines(), stale.cancelled == true }
 		N.Sample()
@@ -4244,7 +4244,7 @@ fn changing_the_route_style_mid_walk_drops_the_old_lines_re_plans_at_once_and_me
 		fake.answerWalk(400, 300, 450, 250, 600, 20)
 		r.after = lines()
 		local before = #fake.calls
-		Polestar.Set("nav.routeStyle", "roads")
+		HopHopQuest.Set("nav.routeStyle", "roads")
 		r.same = #fake.calls - before
 		emit(r)"#
 	));
@@ -4268,11 +4268,11 @@ fn changing_the_route_style_mid_walk_drops_the_old_lines_re_plans_at_once_and_me
 const DANGER: &str = r#"
 local D = N.danger
 nav.level = 20
-Polestar.Compat.GetPlayerInfo = function() return { name = "Testchar", level = nav.level, faction = nav.faction } end
+HopHopQuest.Compat.GetPlayerInfo = function() return { name = "Testchar", level = nav.level, faction = nav.faction } end
 local zoneLevels = { [1422] = { 51, 57 }, [1421] = { 10, 19 }, [1424] = { 20, 33 }, [1416] = { 30, 39 } }
-Polestar.Maps = Polestar.Maps or {}
-Polestar.Maps.GetZoneLevels = function(id) local v = id and zoneLevels[id] if v then return v[1], v[2] end end
-Polestar.Maps.EachZoneLevels = function()
+HopHopQuest.Maps = HopHopQuest.Maps or {}
+HopHopQuest.Maps.GetZoneLevels = function(id) local v = id and zoneLevels[id] if v then return v[1], v[2] end end
+HopHopQuest.Maps.EachZoneLevels = function()
 	local id
 	return function()
 		local v
@@ -4281,7 +4281,7 @@ Polestar.Maps.EachZoneLevels = function()
 	end
 end
 fake.zones = { home = 1421, target = 1424, between = 1497 }
-Polestar_NavEngine.ZoneAt = function(map, x, y)
+HopHopQuest_NavEngine.ZoneAt = function(map, x, y)
 	if y >= 500 then return fake.zones.home elseif y < 0 then return fake.zones.target end
 	return fake.zones.between
 end
@@ -4330,7 +4330,7 @@ fn zone_danger_a_zone_s_danger_floor_prices_it_alterac_at_24_with_floor_30_is_da
 			DANGER,
 			r#"
 		local levels = { [9001] = { 24, 39, 30 }, [9002] = { 24, 39 } }
-		Polestar.Maps.GetZoneLevels = function(id) local v = id and levels[id] if v then return v[1], v[2], v[3] or v[1] end end
+		HopHopQuest.Maps.GetZoneLevels = function(id) local v = id and levels[id] if v then return v[1], v[2], v[3] or v[1] end end
 		emit({
 			floor = { D.Mult(27, 9001), D.Mult(26, 9001), D.Mult(21, 9001), D.Mult(20, 9001), D.Mult(19, 9001) },
 			plain = { D.Mult(21, 9002), D.Mult(20, 9002), D.Mult(13, 9002) },
@@ -4396,7 +4396,7 @@ fn zone_danger_a_level_up_drops_the_walks_re_plans_at_once_and_measures_and_sear
 			r#"
 		local r = {}
 		local changes = 0
-		Polestar.On("ROUTE_CHANGED", function() changes = changes + 1 end)
+		HopHopQuest.On("ROUTE_CHANGED", function() changes = changes + 1 end)
 		nav.place(900, 800)
 		target(600, -300)
 		N.Sample()
@@ -4452,7 +4452,7 @@ fn zone_danger_danger_along_samples_a_straight_line_every_100_yd_its_ends_zones_
 		-- for one Path.ZoneAt (the maps' zones never change).
 		local asked = 0
 		local function layout(zb)
-			Polestar_NavEngine.ZoneAt = function(map, x, y)
+			HopHopQuest_NavEngine.ZoneAt = function(map, x, y)
 				asked = asked + 1
 				if x < 100 then return 1421 elseif x < 700 then return zb end
 				return 1424
@@ -4474,7 +4474,7 @@ fn zone_danger_danger_along_samples_a_straight_line_every_100_yd_its_ends_zones_
 		r.level = D.Level()
 		stub.fire("PLAYER_LEVEL_UP", 23)
 		r.levelUp = D.Level()
-		Polestar_NavEngine.ZoneAt = nil
+		HopHopQuest_NavEngine.ZoneAt = nil
 		r.noZoneAt = D.Along(far, 0, 0, 0, 1200, 0)
 		emit(r)"#,
 		]
@@ -4500,13 +4500,13 @@ fn zone_danger_the_planner_s_straight_walk_1200_yd_through_a_zone_far_above_cost
 			DANGER,
 			r#"
 		local r = {}
-		Polestar.CharState().flags.taxi = {}
+		HopHopQuest.CharState().flags.taxi = {}
 		-- Along the walk from (0, 1200) to (0, 0): the start's zone from y = 1100,
 		-- another to y = 500 (half the walk's 12 samples), the target's below.
 		-- A new Path.ZoneAt per layout (Danger keeps the zones per chunk for one).
 		nav.addGround(0, 1, -1, 1201, -1)
 		local function layout(home, between, there)
-			Polestar_NavEngine.ZoneAt = function(map, x, y)
+			HopHopQuest_NavEngine.ZoneAt = function(map, x, y)
 				if y >= 1100 then return home elseif y > 500 then return between end
 				return there
 			end
@@ -4535,11 +4535,11 @@ fn zone_danger_the_planner_s_straight_walk_1200_yd_through_a_zone_far_above_cost
 		r.ends = ratio()
 		-- Routing turned off after the engine loaded (Nav.Path stays): today's estimate at once.
 		layout(1421, 1422, 1424)
-		Polestar.Set("nav.navRouting", false)
+		HopHopQuest.Set("nav.navRouting", false)
 		r.routingOff = ratio()
-		Polestar.Set("nav.navRouting", true)
+		HopHopQuest.Set("nav.navRouting", true)
 		r.routingOn = ratio()
-		Polestar_NavEngine.ZoneAt = nil
+		HopHopQuest_NavEngine.ZoneAt = nil
 		r.noZoneAt = ratio()
 		emit(r)"#,
 		]
@@ -4565,7 +4565,7 @@ fn zone_danger_on_a_continent_with_crossing_data_the_straight_walk_from_a_flight
 		local at = function(x, y, ax, ay) return math.abs(x - ax) < 0.01 and math.abs(y - ay) < 0.01 end
 		-- A far-above band 450 < x < 550 north of y = 0: Gate Roost (400, 300) to
 		-- the gate (600, 20) is 344 yd, its 4 samples at x 425, 475, 525, 575.
-		Polestar_NavEngine.ZoneAt = function(map, x, y)
+		HopHopQuest_NavEngine.ZoneAt = function(map, x, y)
 			if x > 450 and x < 550 and y > 0 then return 1422 end
 			return 1497
 		end
@@ -4594,7 +4594,7 @@ fn zone_danger_on_a_continent_with_crossing_data_the_straight_walk_from_a_flight
 // lay a rock top at 72 over x -10..10, y -40..-15.
 const FLOORS: &str = r#"
 -- The arrow searches player to target (the planner, which re-plans on its own time, is off).
-if not KEEP_PLAN then Polestar.Set("nav.travel", false) end
+if not KEEP_PLAN then HopHopQuest.Set("nav.travel", false) end
 -- Walk from the player's spot to (x1, y1) in 2 yd steps 0.3 s apart, the arrow sampling each.
 local function walk(x1, y1)
 	local p = nav.player
@@ -4732,7 +4732,7 @@ fn the_walked_trail_carries_the_followed_floor_of_each_place_none_where_it_is_no
 			return { 40 }
 		end
 		local trails = {}
-		Polestar_NavEngine.SetTrail = function(map, samples)
+		HopHopQuest_NavEngine.SetTrail = function(map, samples)
 			trails[#trails + 1] = samples
 			return 0
 		end
@@ -4859,8 +4859,8 @@ fn t_234_floor_a_lift_resets_it_off_the_lift_indoors_it_seeds_on_the_one_indoor_
 		-- A lift at (0, 0): the shaft holds the top (62, indoor) and the bottom (-41, indoor); the city
 		-- (-62, indoor) runs under Tirisfal's outdoor ground (64) for y < -20, and the city past y -40
 		-- under a second indoor level (6) as well.
-		local lift = Polestar.Transit.LiftNear
-		Polestar.Transit.LiftNear = function(c, x, y, yards)
+		local lift = HopHopQuest.Transit.LiftNear
+		HopHopQuest.Transit.LiftNear = function(c, x, y, yards)
 			if x * x + y * y <= (yards or 8) ^ 2 then return "lift-test", "Test lift" end
 		end
 		fake.surfaces = function(map, x, y)
@@ -4891,7 +4891,7 @@ fn t_234_floor_a_lift_resets_it_off_the_lift_indoors_it_seeds_on_the_one_indoor_
 		nav.place(0, -60)
 		stub.advance(3)
 		r.two = startZ()
-		Polestar.Transit.LiftNear = lift
+		HopHopQuest.Transit.LiftNear = lift
 		emit(r)"#,
 	]
 	.concat());
@@ -4990,7 +4990,7 @@ fn t_234_floor_on_a_map_with_areas_the_floor_is_the_surface_the_client_s_subzone
 		r#"
 		nav.indoors = true
 		SUB = ""
-		Polestar.Compat.GetZoneText = function() return "Undercity", SUB ~= "" and SUB or nil end -- the names come from the pack (Path.AreaName)
+		HopHopQuest.Compat.GetZoneText = function() return "Undercity", SUB ~= "" and SUB or nil end -- the names come from the pack (Path.AreaName)
 		local stack = function() return { 62, -45, -62, [-1] = 2, [-2] = 2, [-3] = 2, area = { 153, 1600, 1601 } } end -- WMOAreaTable rows
 		fake.surfaces = stack
 		local r = {}
@@ -5005,7 +5005,7 @@ fn t_234_floor_on_a_map_with_areas_the_floor_is_the_surface_the_client_s_subzone
 			return startZ()
 		end
 		r.noAreas = fresh("Ruins of Lordaeron")
-		Polestar.Compat.GetAreaName = function() return "An AreaTable name" end -- never asked: the ids are WMOAreaTable rows
+		HopHopQuest.Compat.GetAreaName = function() return "An AreaTable name" end -- never asked: the ids are WMOAreaTable rows
 		fake.areaNames = { [153] = "Ruins of Lordaeron", [1600] = "The Trade Quarter", [1601] = "Canals" }
 		r.hall = fresh("Ruins of Lordaeron")
 		r.ring = fresh("The Trade Quarter")
@@ -5045,7 +5045,7 @@ fn t_234_floor_on_a_map_with_areas_the_floor_is_the_surface_the_client_s_subzone
 const UNDERCITY: &str = r#"
 nav.indoors = true
 SUB = ""
-Polestar.Compat.GetZoneText = function() return "Undercity", SUB ~= "" and SUB or nil end
+HopHopQuest.Compat.GetZoneText = function() return "Undercity", SUB ~= "" and SUB or nil end
 -- The Apothecarium's floor, the canal ring's walkway over it, the Ruins' hall, and a row the language folder does
 -- not name (its name in that language is the English one).
 fake.areaNames = { [141154] = "The Apothecarium", [141153] = "Canals", [141070] = "Ruins of Lordaeron", [9001] = "Bandit Hideout" }
@@ -5069,7 +5069,7 @@ fn run_in(locale: &str, names: [&str; 3], script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_nav.lua"],
 		before: format!("{ENGINE}\nfunction GetLocale() return {} end\n{}", lua_string(locale), pack.stub_lua),
-		addons: vec![Addon::files("Polestar", &["Core/Init.lua", "Core/LuaChunks.lua", "Core/Names.lua", "Nav/Nav.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Init.lua", "Core/LuaChunks.lua", "Core/Names.lua", "Nav/Nav.xml"])],
 		login: true,
 		script: format!("{PRELUDE}\n{FLOORS}\n{UNDERCITY}\n{script}"),
 		..Default::default()
@@ -5086,7 +5086,7 @@ fn floors_named_in(locale: &str, names: [&str; 3]) {
 		names,
 		&format!(
 			r#"
-			C_AddOns.LoadAddOn(Polestar.Names.PackName())
+			C_AddOns.LoadAddOn(HopHopQuest.Names.PackName())
 			local r = {{}}
 			r.apothecarium = fresh({})
 			r.canal = fresh({})
@@ -5134,10 +5134,10 @@ fn t_2244_floor_the_language_folder_refused_in_combat_leaves_the_floor_to_moveme
 		"esMX",
 		["El Apothecarium", "Canales", "Ruinas de Lordaeron"],
 		r#"
-		Polestar.Data = { Pack = function() return false, "combat" end }
+		HopHopQuest.Data = { Pack = function() return false, "combat" end }
 		local r = {}
 		r.pending = fresh("El Apothecarium")
-		Polestar.Data.Pack = function(name) return C_AddOns.LoadAddOn(name) end
+		HopHopQuest.Data.Pack = function(name) return C_AddOns.LoadAddOn(name) end
 		stub.fire("PLAYER_REGEN_ENABLED")
 		r.loaded = fresh("El Apothecarium")
 		emit(r)"#,
@@ -5159,10 +5159,10 @@ fn t_234_floor_the_router_may_drop_the_floor_s_cluster_when_the_target_is_cleare
 		-- In an instance the arrow samples nothing (no Walk.Aim); the 1 s ticker refreshes.
 		nav.instance = true
 		stub.advance(1.5)
-		Polestar.Nav.Refresh()
+		HopHopQuest.Nav.Refresh()
 		r.fresh = fake.releases
 		stub.advance(1.6)
-		Polestar.Nav.Refresh()
+		HopHopQuest.Nav.Refresh()
 		r.stale = fake.releases
 		nav.instance = false
 		N.Sample()
@@ -5185,7 +5185,7 @@ fn t_234_floor_a_style_change_or_a_level_up_clears_the_walk_but_keeps_the_floor_
 		nav.place(0, 50)
 		startZ()
 		fake.releases = 0
-		Polestar.Set("nav.routeStyle", "roads")
+		HopHopQuest.Set("nav.routeStyle", "roads")
 		N.Sample()
 		stub.fire("PLAYER_LEVEL_UP", 11)
 		N.Sample()
@@ -5829,7 +5829,7 @@ fn a_dropped_near_walk_leaves_the_plan_byte_identical_to_the_one_without_it_1543
 const CITY: &str = r#"
 N.RegisterCrossings({ zones = { [1455] = { name = "Ironforge", c = 0, top = 300, bottom = -300, left = 300, right = -700 } } })
 fake.trailAsks = {}
-Polestar_NavEngine.TrailFloor = function(map, x, y, reach, near)
+HopHopQuest_NavEngine.TrailFloor = function(map, x, y, reach, near)
 	fake.trailAsks[#fake.trailAsks + 1] = { reach = reach, near = near or false }
 	if fake.trail then return fake.trail(map, x, y, reach, near) end
 	return nil
@@ -5840,7 +5840,7 @@ UnitGUID = function(unit)
 	local id = UNIT[unit]
 	return id and ("Creature-0-1-0-1-" .. id .. "-0000000001") or nil
 end
-Polestar.Codex = {
+HopHopQuest.Codex = {
 	IsLoaded = function() return true end,
 	Npc = function(id)
 		local list = SPAWNS[id]
@@ -5965,7 +5965,7 @@ fn city_a2_a_capital_s_goal_keeps_its_height_with_the_reach_and_says_the_last_st
 		r.failed = { aim()[1], (N.walk.Unmapped()), said(), r.unreachable or false }
 		-- The fact is kept for the report: one line in the debug log.
 		r.logged = 0
-		for _, line in ipairs(Polestar.DebugLog()) do if line:find("the last steps here aren't mapped", 1, true) then r.logged = r.logged + 1 end end
+		for _, line in ipairs(HopHopQuest.DebugLog()) do if line:find("the last steps here aren't mapped", 1, true) then r.logged = r.logged + 1 end end
 		-- Found through the reach (job.reached): its walk is the arrow's, said.
 		N.SetTarget(m, x, y, "Daryl Riknussun", nil, "trainer", 65)
 		N.Sample()
@@ -6303,7 +6303,7 @@ fn city_the_undercity_under_tirisfal_s_ground_is_a_capital_by_its_own_map_frame(
 		local r = {}
 		nav.maps[1458] = { c = 0, top = 300, bottom = -300, left = 300, right = -700, name = "Undercity" }
 		N.RegisterCrossings({ zones = { [1420] = { name = "Tirisfal Glades", c = 0, top = 900, bottom = -900, left = 900, right = -900 } } })
-		Polestar_NavEngine.TrailFloor = function(map, x, y, reach, near) return 72.5, 3 end
+		HopHopQuest_NavEngine.TrailFloor = function(map, x, y, reach, near) return 72.5, 3 end
 		fake.surfaces = function() return { 40, 72 } end
 		nav.place(0, 50)
 		r.inside = startZ()
@@ -6412,7 +6412,7 @@ fn world_outside_the_capitals_the_npc_talked_to_seeds_an_unknown_floor_a_namepla
 fn a_search_or_batch_past_its_whole_budget_gives_up_a_batch_keeping_what_it_priced() {
 	let out = run_priced(
 		r#"
-		local o = { profile = Polestar.Compat.GetPlayerFaction(), walkLevel = N.danger.Level() or 1 }
+		local o = { profile = HopHopQuest.Compat.GetPlayerFaction(), walkLevel = N.danger.Level() or 1 }
 		-- Corner to corner of the tile: a search of many slices at the smallest slice.
 		local from, to = { x = -1060, y = -390, z = 5.9 }, { x = -540, y = 120 }
 		local function run(fn)
@@ -6467,7 +6467,7 @@ fn a_walk_past_its_budget_points_straight_and_is_not_asked_again_for_a_minute() 
 		stub.advance(20); aim(); r.at20 = calls()
 		stub.advance(30); aim(); r.at50 = calls()
 		stub.advance(15); aim(); r.at65 = calls()
-		r.hold = Polestar.Nav.walk.budgetHold
+		r.hold = HopHopQuest.Nav.walk.budgetHold
 		emit(r)"#);
 	assert_eq!(out["straight"], json!(["travel", 500, 0, -500]), "the straight arrow: {out}");
 	assert_eq!(out["hold"], 60);

@@ -1,40 +1,40 @@
--- The perf probe, /polestar perf: which of Polestar's own handlers make the
+-- The perf probe, /hophopquest perf: which of HopHopQuest's own handlers make the
 -- game stutter, measured on the player's machine, for a report they paste.
 -- Off by default and off again after a reload; while off none of it runs
 -- (Core/Init.lua, ns.SetProbe: the plain dispatchers stay in place), but for
 -- the dozen QoL.Coalesce refreshes noting where they were made as they load.
 --
--- On, every handler Polestar runs through its event frame, its message bus,
+-- On, every handler HopHopQuest runs through its event frame, its message bus,
 -- ns.Safe (OnUpdate scripts, ns.After/NewTicker/NewTimer) and ns.SafeCall
 -- (QoL.Coalesce's refreshes among them), and the walking router's search
--- slices (Polestar_Nav's Path.after), is timed with debugprofilestop, and
+-- slices (HopHopQuest_Nav's Path.after), is timed with debugprofilestop, and
 -- kept:
 --   - per handler: calls, total and own milliseconds (own: without the
 --     handlers it ran inside it), the slowest call;
 --   - spikes, the last RING of them: a call of SPIKE_MS or more, with the
 --     handler, its event or message, and the guide step, the number of
---     quests in the log, combat and the map then; a frame where Polestar's
---     handlers together, or the game's profiler's figure for Polestar and
---     Polestar_Nav, came to FRAME_MS or more, with its three slowest calls
+--     quests in the log, combat and the map then; a frame where HopHopQuest's
+--     handlers together, or the game's profiler's figure for HopHopQuest and
+--     HopHopQuest_Nav, came to FRAME_MS or more, with its three slowest calls
 --     (many small handlers on one event stutter as much as one slow one);
 --   - the game frames of HITCH_MS or more, and how many of them were
---     Polestar's;
+--     HopHopQuest's;
 --   - every SAMPLE_EVERY seconds the game's own addon profiler
---     (C_AddOnProfiler): each of Polestar's addons' recent average and peak
+--     (C_AddOnProfiler): each of HopHopQuest's addons' recent average and peak
 --     and the frames it took over 5, 10, 50 and 100 ms since the probe
 --     started, all addons together, the whole game, and the TOP_K addons
---     by peak and by frames over 10 ms, by name, to set Polestar's against.
+--     by peak and by frames over 10 ms, by name, to set HopHopQuest's against.
 -- A handler is named by where it was made when that happened while the probe
 -- was on ("Nav/Nav.lua:259") or it was noted then (ns.NoteMadeAt: each
--- QoL.Coalesce's "QoL/Buttons.lua:3580"), else by its name in Polestar's
+-- QoL.Coalesce's "QoL/Buttons.lua:3580"), else by its name in HopHopQuest's
 -- tables ("Nav.Refresh"), else by its place among its event's handlers
--- ("#3/14"). The game's profiler's figures count every Polestar frame's
+-- ("#3/14"). The game's profiler's figures count every HopHopQuest frame's
 -- scripts, so far above what the handlers add up to, the time is in code the
 -- probe does not wrap (a bare OnUpdate or C_Timer: UI/NameTargets.lua's
 -- watcher, Nav/Journey.lua's tell, a hooksecurefunc hook). An OnUpdate made
 -- after login goes by its frame's name ("OnUpdate under Minimap").
 --
--- /polestar perf report shows it all to copy; /polestar report carries a
+-- /hophopquest perf report shows it all to copy; /hophopquest report carries a
 -- compact section (Perf.ReportLines). Nothing personal: no names, realms or
 -- positions, only the map's number.
 
@@ -68,8 +68,8 @@ local clock
 local startedAt, stoppedAt
 local cost -- the probe's own cost per call, ms
 local stats, sites, calls
--- bigFrames: the BIG largest frames of HITCH_MS or more (Polestar's handlers, or the profiler's figure for Polestar
--- and Polestar_Nav), largest first, kept whatever the ring drops (#3881: a 27-minute session's 826 ms frame had
+-- bigFrames: the BIG largest frames of HITCH_MS or more (HopHopQuest's handlers, or the profiler's figure for HopHopQuest
+-- and HopHopQuest_Nav), largest first, kept whatever the ring drops (#3881: a 27-minute session's 826 ms frame had
 -- left the ring of the last RING spikes long before the report, so the report named none).
 local ring, ringHead, ringCount, spikes, slowFrames, bigFrames
 local hitches
@@ -203,7 +203,7 @@ local function clearFrame()
 	for i = 1, 3 do fKey[i], fKind[i], fWhere[i], fMs[i] = nil, nil, nil, 0 end
 end
 
-local NAV = "Polestar_Nav"
+local NAV = "HopHopQuest_Nav"
 local navLoaded
 
 -- What happened in a frame outside the handlers the probe wraps, for a slow
@@ -261,7 +261,7 @@ local function onFrame()
 	clearFrame()
 end
 
--- Polestar's addons that are loaded.
+-- HopHopQuest's addons that are loaded.
 local function ownAddons()
 	local A = C_AddOns or {}
 	local count, info, loaded = A.GetNumAddOns or GetNumAddOns, A.GetAddOnInfo or GetAddOnInfo, A.IsAddOnLoaded or IsAddOnLoaded
@@ -269,7 +269,7 @@ local function ownAddons()
 	if not (count and info and loaded) then return out end
 	for i = 1, count() or 0 do
 		local name = info(i)
-		if type(name) == "string" and name ~= ADDON and name:find("^Polestar_") and loaded(name) and ns.OwnAddon(name) then
+		if type(name) == "string" and name ~= ADDON and name:find("^HopHopQuest_") and loaded(name) and ns.OwnAddon(name) then
 			out[#out + 1] = name
 		end
 	end
@@ -344,8 +344,8 @@ local function wrapMaking()
 		return plain.Safe(fn)
 	end
 	-- The walking router's searches: a slice every frame while one runs
-	-- (Polestar_Nav's PathJobs, scheduled with Path.after, bare C_Timer).
-	local Path = Polestar_NavEngine
+	-- (HopHopQuest_Nav's PathJobs, scheduled with Path.after, bare C_Timer).
+	local Path = HopHopQuest_NavEngine
 	if type(Path) == "table" and type(Path.after) == "function" then
 		plain.navPath, plain.navAfter = Path, Path.after
 		Path.after = function(fn)
@@ -446,7 +446,7 @@ end
 -- The report
 ---------------------------------------------------------------------------
 
--- Polestar's functions by their names in its tables ("Nav.Refresh"), two
+-- HopHopQuest's functions by their names in its tables ("Nav.Refresh"), two
 -- tables deep; built for each report.
 local function nameMap()
 	local names = {}
@@ -513,7 +513,7 @@ local function spikeText(e)
 		for i, t in ipairs(e.top) do tops[i] = handler(t.key, t.kind, t.where, nil, t.at, t.of) .. " " .. ms1(t.ms) end
 		s = fmt("frame %s ms in %d calls", ms1(e.ms), e.calls)
 		if e.mine then
-			s = s .. fmt(" (profiler: Polestar %s%s, addons %s, game %s)", ms1(e.mine), e.nav and (", Polestar_Nav " .. ms1(e.nav)) or "", ms1(e.all), ms1(e.app))
+			s = s .. fmt(" (profiler: HopHopQuest %s%s, addons %s, game %s)", ms1(e.mine), e.nav and (", HopHopQuest_Nav " .. ms1(e.nav)) or "", ms1(e.all), ms1(e.app))
 		end
 		if #tops > 0 then s = s .. ": " .. concat(tops, ", ") end
 		if e.outside then s = s .. fmt("; %s ms outside the handlers", ms1(e.outside)) end
@@ -555,7 +555,7 @@ end
 
 local function headLine()
 	local span = (stoppedAt or GetTime() or 0) - (startedAt or 0)
-	return fmt("Perf: %s %s · %d calls · %d over %d ms · %d frames over %d ms · %d game hitches over %d ms (Polestar in %d) · probe %s us a call",
+	return fmt("Perf: %s %s · %d calls · %d over %d ms · %d frames over %d ms · %d game hitches over %d ms (HopHopQuest in %d) · probe %s us a call",
 		on and "on" or "off", duration(span), calls, spikes, SPIKE_MS, slowFrames, FRAME_MS, hitches.n, HITCH_MS, hitches.ours, fmt("%.1f", (cost or 0) * 1000))
 end
 
@@ -582,7 +582,7 @@ end
 -- Whether the probe ran this session (its figures stay after it is off).
 function Perf.Ran() return ran end
 
--- The compact section for /polestar report: nil when the probe has not run
+-- The compact section for /hophopquest report: nil when the probe has not run
 -- this session.
 function Perf.ReportLines()
 	if not ran then return nil end
@@ -602,18 +602,18 @@ function Perf.ReportLines()
 	if #parts > 0 then out[#out + 1] = "  most time: " .. concat(parts, " · ") end
 	local mine = last[ADDON]
 	if mine then
-		out[#out + 1] = "  profiler: Polestar " .. figuresText(mine, base[ADDON]) .. (topSlow and #topSlow > 0 and (" · most >10ms: " .. topCount(topSlow)) or "")
+		out[#out + 1] = "  profiler: HopHopQuest " .. figuresText(mine, base[ADDON]) .. (topSlow and #topSlow > 0 and (" · most >10ms: " .. topCount(topSlow)) or "")
 	end
 	names = nil
 	return out
 end
 
--- Everything, for /polestar perf report.
+-- Everything, for /hophopquest perf report.
 function Perf.ReportText()
 	if not ran then return nil end
 	if on then call(sample) end
 	names = nameMap()
-	local out = { "Polestar " .. tostring(ns.version or "dev") .. " perf probe", headLine() }
+	local out = { "HopHopQuest " .. tostring(ns.version or "dev") .. " perf probe", headLine() }
 	if next(last) then
 		out[#out + 1] = "Profiler (avg and peak in ms; frames over 5/10/50/100 ms since the probe started):"
 		local own = {}
@@ -668,19 +668,19 @@ ns.RegisterCommand("perf", function(rest)
 	if arg == "" then arg = on and "off" or "on" end
 	if arg == "on" then
 		if Perf.Start() then
-			ns.Print(L["Perf probe on: Polestar now times its own work. Play as usual, then type /polestar report and paste it."])
+			ns.Print(L["Perf probe on: HopHopQuest now times its own work. Play as usual, then type /hophopquest report and paste it."])
 		else
 			ns.Print(L["The perf probe needs debugprofilestop, which this client does not have."])
 		end
 	elseif arg == "off" then
 		Perf.Stop()
-		ns.Print(L["Perf probe off. What it measured stays in /polestar report until you reload."])
+		ns.Print(L["Perf probe off. What it measured stays in /hophopquest report until you reload."])
 	elseif arg == "report" then
 		local text = Perf.ReportText()
 		if text then
-			ns.Fire("SHOW_COPY", L["Polestar perf report"], text)
+			ns.Fire("SHOW_COPY", L["HopHopQuest perf report"], text)
 		else
-			ns.Print(L["The perf probe has not run yet: type /polestar perf to start it."])
+			ns.Print(L["The perf probe has not run yet: type /hophopquest perf to start it."])
 		end
 	elseif arg == "reset" then
 		Perf.Reset()
@@ -688,35 +688,35 @@ ns.RegisterCommand("perf", function(rest)
 	elseif arg == "login" then
 		-- What this session's login cost (Core/Perf.lua's login times), measured whether the probe ran or not.
 		local text = ns.LoginTimes and ns.LoginTimes.Text()
-		if text then ns.Fire("SHOW_COPY", L["Polestar login times"], text) end
+		if text then ns.Fire("SHOW_COPY", L["HopHopQuest login times"], text) end
 	else
-		ns.Print(L["/polestar perf: on, off, report or reset"])
-		ns.Print(L["/polestar perf login: what this login or /reload cost Polestar"])
+		ns.Print(L["/hophopquest perf: on, off, report or reset"])
+		ns.Print(L["/hophopquest perf login: what this login or /reload cost HopHopQuest"])
 	end
-end, L["Find what makes your game stutter: times Polestar's own work (on, off, report, reset)"], true)
+end, L["Find what makes your game stutter: times HopHopQuest's own work (on, off, report, reset)"], true)
 
 ---------------------------------------------------------------------------
 -- Login times
 ---------------------------------------------------------------------------
 
--- What a login or /reload cost Polestar, taken every session without asking
--- (a clock read around each lifecycle callback and each addon Polestar loads,
+-- What a login or /reload cost HopHopQuest, taken every session without asking
+-- (a clock read around each lifecycle callback and each addon HopHopQuest loads,
 -- Core/Init.lua's ns.LoginStamps, and one OnUpdate for the first WINDOW
 -- seconds in the world), so a player who finds logging in slow can send real
--- numbers: /polestar perf login shows them to copy, and /polestar report
+-- numbers: /hophopquest perf login shows them to copy, and /hophopquest report
 -- carries them when the login was slow (UI/Report.lua; LoginTimes.Slow).
 --
---   LoginTimes.Lines() -> { line, ... } | nil before Polestar's files are done
---     Polestar's files (and saved variables) and the Lua memory they grew by;
+--   LoginTimes.Lines() -> { line, ... } | nil before HopHopQuest's files are done
+--     HopHopQuest's files (and saved variables) and the Lua memory they grew by;
 --     the setup (ADDON_LOADED) and login (PLAYER_LOGIN) stages and their
---     slowest callbacks by file and line; the addons Polestar loaded, each
+--     slowest callbacks by file and line; the addons HopHopQuest loaded, each
 --     with its time and memory, and when for one loaded after the first
 --     WINDOW seconds in the world (a walking map loaded on the first walk);
 --     the first WINDOW seconds in the world: frames, the slowest, those over
 --     50 and 100 ms, the Lua memory then and after, and the game's addon
---     profiler's figures for Polestar when the client has it.
+--     profiler's figures for HopHopQuest when the client has it.
 --   LoginTimes.Text() -> the lines as one text, with a heading
---   LoginTimes.Slow() -> whether Polestar's files, setup and login took
+--   LoginTimes.Slow() -> whether HopHopQuest's files, setup and login took
 --     SLOW_MS or more together, an addon it loaded took LOAD_MS or more, or a
 --     frame of the first WINDOW seconds in the world went over 100 ms
 --
@@ -780,8 +780,8 @@ do
 		return { peak = peak, over50 = over }
 	end
 
-	-- The watch ends after WINDOW seconds, or sooner when Polestar is hidden
-	-- (nothing of Polestar's runs an OnUpdate while hidden): `hidden` then.
+	-- The watch ends after WINDOW seconds, or sooner when HopHopQuest is hidden
+	-- (nothing of HopHopQuest's runs an OnUpdate while hidden): `hidden` then.
 	local function finish(hidden)
 		local w = times.world
 		if not w or w.done then return end
@@ -809,12 +809,12 @@ do
 		watch = watch or CreateFrame("Frame")
 		watch:SetScript("OnUpdate", onUpdate)
 	end)
-	ns.On("POLESTAR_HIDDEN", function(hidden) if hidden then finish(true) end end)
+	ns.On("HOPHOPQUEST_HIDDEN", function(hidden) if hidden then finish(true) end end)
 
 	function LoginTimes.Lines()
 		if not times.files then return nil end
 		local out = {}
-		local head = fmt("Login: Polestar's files %s %s", ms(times.files), mb(times.filesKB, true))
+		local head = fmt("Login: HopHopQuest's files %s %s", ms(times.files), mb(times.filesKB, true))
 		if times.init then head = head .. " · setup " .. ms(times.init.ms) end
 		if times.login then head = head .. " · login " .. ms(times.login.ms) end
 		local w = times.world
@@ -836,9 +836,9 @@ do
 			local line = fmt("  first %d s in the world: %d frames, slowest %s at %.1f s, %d over 50 ms, %d over 100 ms · Lua %s",
 				WINDOW, w.frames, ms(w.worst), w.worstAt, w.over50, w.over100, mb(w.kb))
 			if w.afterKB then line = line .. " -> " .. mb(w.afterKB) end
-			if w.profiler then line = line .. fmt(" · profiler: Polestar peak %s, %d frame%s over 50 ms", ms(w.profiler.peak), w.profiler.over50, w.profiler.over50 == 1 and "" or "s") end
+			if w.profiler then line = line .. fmt(" · profiler: HopHopQuest peak %s, %d frame%s over 50 ms", ms(w.profiler.peak), w.profiler.over50, w.profiler.over50 == 1 and "" or "s") end
 			if w.hidden then
-				line = line .. fmt(" (watched %.1f s: Polestar was hidden)", w.seconds)
+				line = line .. fmt(" (watched %.1f s: HopHopQuest was hidden)", w.seconds)
 			elseif not w.done then
 				line = line .. " (still watching)"
 			end
@@ -860,6 +860,6 @@ do
 	function LoginTimes.Text()
 		local lines = LoginTimes.Lines()
 		if not lines then return nil end
-		return "Polestar " .. tostring(ns.version or "dev") .. " login times\n" .. concat(lines, "\n")
+		return "HopHopQuest " .. tostring(ns.version or "dev") .. " login times\n" .. concat(lines, "\n")
 	end
 end

@@ -4,16 +4,16 @@
 -- used with permission): Journey/JourneyInput.lua (Shift- and Alt-click
 -- planning), Core/API.lua (the public API), Core/TomTom.lua (the TomTom
 -- stand-in) and Core/Way.lua (/way).
--- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for Polestar, 2026-10-15.
+-- Portions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever, GPL-3.0-or-later); adapted for HopHopQuest, 2026-10-15.
 --
 --   * Plan to anywhere (nav.mapPlan): Shift-click empty space on the world
 --     map or the minimap and the arrow points there, routed like any target
 --     (Nav.SetTarget, labelled with the zone and its coordinates). Alt-click
 --     does the same on the world map over its icons too, named after the
---     icon (a flight master, a dungeon entrance), except Polestar's own
+--     icon (a flight master, a dungeon entrance), except HopHopQuest's own
 --     clickable pins, which keep their clicks. Shift- or Alt-clicking the
 --     planned spot again lets it go: the arrow returns to the guide.
---   * Polestar.Nav.API, for other addons (docs/ARCHITECTURE.md, "Nav API").
+--   * HopHopQuest.Nav.API, for other addons (docs/ARCHITECTURE.md, "Nav API").
 --     Points are a uiMapID and x, y as 0-1 fractions, as TomTom and C_Map take them.
 --       API.Estimate(fromMap, fromX, fromY, toMap, toX, toY) -> seconds | nil, reason
 --           travel time by the route planner (cached there); fromMap nil: from the
@@ -34,7 +34,7 @@
 --     off by default: an addon reading TomTom's settings would find none):
 --     the global TomTom answers AddWaypoint, AddMFWaypoint, AddZWaypoint,
 --     AddWaypointToCurrentZone, RemoveWaypoint, ClearWaypoint and
---     ClearAllWaypoints (and a few read-only helpers) by pointing Polestar's
+--     ClearAllWaypoints (and a few read-only helpers) by pointing HopHopQuest's
 --     arrow, one waypoint at a time; corpse waypoints are left to the death
 --     helper. Any other TomTom method is a harmless no-op returning nil;
 --     fields (TomTom.db, profiles) are not provided. The global is taken at
@@ -44,9 +44,9 @@
 --     goes off. Nav/Bridges.lua never mirrors to it. /way is claimed at login
 --     when no addon has it: `/way [#mapID | zone] x y [title]`, `/way reset`.
 --   * While the target is handed to Shortest Path Forever (Nav/Handoff.lua),
---     map clicks, the TomTom stand-in and /way are its own: Polestar's stay out.
+--     map clicks, the TomTom stand-in and /way are its own: HopHopQuest's stay out.
 --     With it installed, a Shift- or Alt-click it plans a journey for is its
---     own too: Polestar's plan waits a frame and goes only when it planned none.
+--     own too: HopHopQuest's plan waits a frame and goes only when it planned none.
 --   * With TomTom installed, nav.followTomTom (off by default) points the
 --     arrow wherever TomTom's arrow points (see "Following TomTom's arrow").
 --
@@ -210,11 +210,11 @@ end
 
 -- With Shortest Path Forever installed, its own Shift- and Alt-click plan a journey of its own (its
 -- Journey/JourneyInput.lua) whichever addon hears the click first: one click planned in both, and once its journey
--- ended Polestar's arrow stayed on the clicked spot instead of going back to the guide. So with it installed, `fn`
--- (Polestar's plan) waits a frame and is dropped when the click started a journey there (Nav/Handoff.lua
--- ClickTaken); with its journeys off it plans nothing, and Polestar's plan goes ahead. A click it took is watched for
+-- ended HopHopQuest's arrow stayed on the clicked spot instead of going back to the guide. So with it installed, `fn`
+-- (HopHopQuest's plan) waits a frame and is dropped when the click started a journey there (Nav/Handoff.lua
+-- ClickTaken); with its journeys off it plans nothing, and HopHopQuest's plan goes ahead. A click it took is watched for
 -- CLICK_WATCH seconds: when its search finds no way there, it keeps the journey on its map but guides nothing
--- (Handoff.ClickUnguided), and Polestar's plan goes ahead then (#2028, 0.4.0.1: the journey drawn, Polestar's arrow
+-- (Handoff.ClickUnguided), and HopHopQuest's plan goes ahead then (#2028, 0.4.0.1: the journey drawn, HopHopQuest's arrow
 -- still on the guide's objective); a journey the player clears there, or one it guides, plans nothing. -> true when
 -- it waits.
 local CLICK_WATCH, CLICK_EVERY = 20, 0.5
@@ -245,9 +245,9 @@ local function foci()
 	return { GetMouseFocus and GetMouseFocus() }
 end
 
--- The world map pin under the cursor: "own" for one of Polestar's clickable
+-- The world map pin under the cursor: "own" for one of HopHopQuest's clickable
 -- pins (they keep their clicks), else its name (or nil) and position (0-1).
--- Polestar's are its own frames (Pins.WorldPinOf), Blizzard's the map's pins.
+-- HopHopQuest's are its own frames (Pins.WorldPinOf), Blizzard's the map's pins.
 local function hoveredPin(map)
 	local P = ns.Pins
 	for _, f in ipairs(foci()) do
@@ -283,7 +283,7 @@ local function onCanvasClick(canvas, button)
 end
 
 -- Shift-click on the target's own pin (which takes the click) lets it go
--- (Pins.OnWorldClick: Polestar's pins are its own frames, not the map's).
+-- (Pins.OnWorldClick: HopHopQuest's pins are its own frames, not the map's).
 local function onOwnPinClick(_, layer, button)
 	if button ~= "LeftButton" or not (layer and layer.name == "nav.target") or not planning()
 		or not IsShiftKeyDown() or IsAltKeyDown() or chatOpen() or not Nav.IsOverride() then
@@ -363,7 +363,7 @@ ns.OnLogin(function()
 end)
 
 ---------------------------------------------------------------------------
--- Public API (Polestar.Nav.API)
+-- Public API (HopHopQuest.Nav.API)
 ---------------------------------------------------------------------------
 
 local API = { version = 1 }
@@ -419,7 +419,7 @@ function API.Active()
 end
 
 -- Minor 1: Target, Follow, Unfollow and Dismiss, for an addon that shows
--- Polestar's target itself (a world pin, a bar with its name and distance).
+-- HopHopQuest's target itself (a world pin, a bar with its name and distance).
 API.minor = 1
 
 -- A point in 0-1 of `map`'s live frame (as C_Map takes it), from a route
@@ -433,7 +433,7 @@ local function onMap(map, c, wx, wy)
 end
 
 -- The end of the leg the arrow is on, while it is not the last leg (a walk
--- to the flight master, the flight, a boat): what Polestar's arrow points at.
+-- to the flight master, the flight, a boat): what HopHopQuest's arrow points at.
 -- A walk to a point on the way (`via`: a path node, nothing to do there) is
 -- not a stop: the leg after it is, so a follower's pin does not hop between
 -- path nodes as the route is planned again.
@@ -453,7 +453,7 @@ local function stopAhead(t)
 	return nil
 end
 
--- Polestar's target in C_Map's terms; a new table each call, nil without one.
+-- HopHopQuest's target in C_Map's terms; a new table each call, nil without one.
 function API.Target()
 	local t = Nav.GetTarget()
 	local map, x, y = Nav.LiveCoords(t)
@@ -470,7 +470,7 @@ function API.Target()
 end
 
 -- Followers: owner -> { fn, pin, shows }. `pin`: the follower sets the game's
--- own waypoint, so Polestar's "Blizzard waypoint" steps aside; `shows`: it
+-- own waypoint, so HopHopQuest's "Blizzard waypoint" steps aside; `shows`: it
 -- shows the target on screen, so the arrow may step aside (nav.arrowToFollower).
 local followers = {}
 local told = false
@@ -549,7 +549,7 @@ function API.Unfollow(owner)
 end
 
 -- The player let go of the target in the follower (its Clear button): as
--- Polestar's own clear, the guide's goal stays hidden until the guide moves on.
+-- HopHopQuest's own clear, the guide's goal stays hidden until the guide moves on.
 function API.Dismiss(owner)
 	if not (followers[owner] and Nav.GetTarget()) then return false end
 	Nav.ClearTarget()
@@ -560,9 +560,9 @@ Nav.RegisterModule({ OnTarget = function()
 	updateSampler()
 	queue()
 end })
--- The lines switched on or off, a map's pins or route, hiding Polestar.
+-- The lines switched on or off, a map's pins or route, hiding HopHopQuest.
 ns.On("SETTING_CHANGED", updateSampler)
-ns.On("POLESTAR_HIDDEN", updateSampler)
+ns.On("HOPHOPQUEST_HIDDEN", updateSampler)
 ns.On("ROUTE_CHANGED", queue)
 ns.On("ROUTE_ADVANCED", queue)
 
@@ -589,7 +589,7 @@ end
 -- The waypoint and the target start together: a refused target leaves no
 -- waypoint for the caller to remove.
 local function start(map, x, y, title, opts)
-	if not shimActive or type(opts) == "table" and (opts.from == "Polestar" or opts.corpse) then return nil end
+	if not shimActive or type(opts) == "table" and (opts.from == "HopHopQuest" or opts.corpse) then return nil end
 	if type(title) ~= "string" then title = nil end
 	if not API.Navigate(OWNER, map, x, y, title) then return nil end
 	local uid = { map, x, y, title = title }
@@ -687,7 +687,7 @@ local function tomtomInstalled()
 end
 
 -- The global is taken at login, once every addon has loaded: an addon that
--- brings its own TomTom-compatible global, loading before or after Polestar,
+-- brings its own TomTom-compatible global, loading before or after HopHopQuest,
 -- keeps it, and the stand-in stays out. Callers set waypoints in response to
 -- the player, after login, so none of them misses it.
 function Journey.RefreshTomTom()
@@ -719,7 +719,7 @@ end
 -- left), and ClearWaypoint whenever one goes (RemoveWaypoint, "Remove all
 -- waypoints", /way reset all and a profile change). Both are hooked on
 -- TomTom's own table. TomTom's corpse arrow is left to the death helper, and
--- Polestar's own mirror (Nav/Bridges.lua, from = "Polestar") is never followed.
+-- HopHopQuest's own mirror (Nav/Bridges.lua, from = "HopHopQuest") is never followed.
 -- TomTom restores its saved waypoints at login, pointing the arrow at each:
 -- nothing is followed until a frame after PLAYER_ENTERING_WORLD, then the
 -- one the arrow was left on, unless something else is guided to already.
@@ -732,7 +732,7 @@ local live = false
 local fromTomTom = false -- true while a followed waypoint is being set as the target
 
 local function follow(uid)
-	if type(uid) ~= "table" or uid.corpse or uid.from == "Polestar" then return end
+	if type(uid) ~= "table" or uid.corpse or uid.from == "HopHopQuest" then return end
 	if not live then
 		restored = uid
 		return
@@ -890,7 +890,7 @@ end
 
 function Journey.Way(message)
 	if not ns.Get("nav.answerTomTom") then
-		ns.Print(L["/way is off: turn on Let other addons set waypoints in Polestar's settings."])
+		ns.Print(L["/way is off: turn on Let other addons set waypoints in HopHopQuest's settings."])
 		return
 	end
 	local word = lower((message or ""):match("^%s*(%S*)") or "")
@@ -911,7 +911,7 @@ local function wayTaken()
 	if ns.Compat.AddOnPresent("TomTom") then return "TomTom" end
 	for key, value in pairs(_G) do
 		if type(value) == "string" and type(key) == "string" and key:find("^SLASH_") and lower(value) == "/way"
-			and key ~= "SLASH_POLESTARWAY1" then
+			and key ~= "SLASH_HOPHOPQUESTWAY1" then
 			return key
 		end
 	end
@@ -921,14 +921,14 @@ end
 -- Every addon has loaded by login, so whoever owns /way is there to be seen.
 -- No slash command with the gamepad interface (Core/Init.lua).
 local function claimWay()
-	if SLASH_POLESTARWAY1 or ns.GamepadUI() or not ns.Get("nav.answerTomTom") or Nav.HandedOff() then return end
+	if SLASH_HOPHOPQUESTWAY1 or ns.GamepadUI() or not ns.Get("nav.answerTomTom") or Nav.HandedOff() then return end
 	local owner = wayTaken()
 	if owner then
 		ns.AddonLog.Note("/way", "command", "left to " .. owner .. ", which owns it")
 		return
 	end
-	SLASH_POLESTARWAY1 = "/way"
-	SlashCmdList.POLESTARWAY = Journey.Way
+	SLASH_HOPHOPQUESTWAY1 = "/way"
+	SlashCmdList.HOPHOPQUESTWAY = Journey.Way
 	ns.AddonLog.Note("/way", "command", "no other addon has it: this addon answers it")
 end
 

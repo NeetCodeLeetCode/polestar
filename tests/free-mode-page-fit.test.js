@@ -12,12 +12,12 @@ const { svg, measure, TextureCache } = require('../tools/preview/render');
 
 const fonts = P.loadFonts();
 const prelude = P.metricsLua(fonts);
-const textures = new TextureCache(path.join(__dirname, '..', 'addon', 'Polestar', 'Media', 'UI'));
+const textures = new TextureCache(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'Media', 'UI'));
 const scene = P.SCENES.find((s) => s.file === 'free-mode.svg');
 // Panel 3: Your quests with Free mode on, in the Balanced order: only it says "N hand-ins at one stop" (our default,
 // Nearest, names no such reason, so the line under test would never show).
-const ON = { ...scene.panels[3], script: scene.panels[3].script.replace('Polestar.UI.ShowFreeMode("quests")', 'Polestar.Set("free.pick", "balanced"); Polestar.UI.ShowFreeMode("quests")') };
-const NARROW = 'function UIParent:GetWidth() return 892 end\nPolestar.UI.ShowPicker()';
+const ON = { ...scene.panels[3], script: scene.panels[3].script.replace('HopHopQuest.UI.ShowFreeMode("quests")', 'HopHopQuest.Set("free.pick", "balanced"); HopHopQuest.UI.ShowFreeMode("quests")') };
+const NARROW = 'function UIParent:GetWidth() return 892 end\nHopHopQuest.UI.ShowPicker()';
 const TITLES = ['Gnoll Trouble', 'Gnoll Bounty', 'Boar Hunt', 'Lurkers in the Marsh', "Merrow's Errand"];
 
 function layout(panel) {
@@ -38,7 +38,7 @@ function strings(dump, pic) {
 }
 
 test('Your quests at the narrowest window: no title runs under its progress, the zone moves to the why line', () => {
-	const { dump, pic } = layout({ ...ON, script: ON.script.replace('Polestar.UI.ShowPicker()', NARROW) });
+	const { dump, pic } = layout({ ...ON, script: ON.script.replace('HopHopQuest.UI.ShowPicker()', NARROW) });
 	const all = strings(dump, pic);
 	const over = [];
 	let rows = 0;

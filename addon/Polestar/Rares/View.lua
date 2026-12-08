@@ -1,6 +1,6 @@
 -- The Rares section of the hub (the guide menu's shell): every rare NPC and
 -- treasure the Codex knows, by zone, and the ones this realm has seen. Data:
--- Polestar.Rares over the Codex pack (loaded on first show); its signature
+-- HopHopQuest.Rares over the Codex pack (loaded on first show); its signature
 -- drop from Codex.Loot, places from Lookup (Lookup.Sources for the rare's
 -- spawns, Lookup.Guide on Alt-click).
 --
@@ -710,7 +710,7 @@ end
 local function renderSeen(entry, w, now)
 	w.head(L["Seen"])
 	if not entry or not entry.t then
-		w.note(L["Not met on this realm yet. Polestar notes every rare and treasure you meet."])
+		w.note(L["Not met on this realm yet. HopHopQuest notes every rare and treasure you meet."])
 		return
 	end
 	local how = { vignette = L["on the minimap"], nameplate = L["by its nameplate"], target = L["as your target"], mouseover = L["under the cursor"] }

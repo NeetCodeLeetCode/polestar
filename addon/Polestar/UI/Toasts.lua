@@ -1,9 +1,9 @@
--- Alerts & toasts: how each of Polestar's toasts looks and moves. The
+-- Alerts & toasts: how each of HopHopQuest's toasts looks and moves. The
 -- options page and its previews are in the settings window's addon
--- (Polestar_Options, UI/Looks/Toasts.lua: Options > Look > Alerts & toasts).
+-- (HopHopQuest_Options, UI/Looks/Toasts.lua: Options > Look > Alerts & toasts).
 --
 -- The toasts: the rare alert (Rares/Toast.lua), the transport banner and
--- Polestar's notices in it (Nav/Alerts.lua), the "While you're here" toast
+-- HopHopQuest's notices in it (Nav/Alerts.lua), the "While you're here" toast
 -- (UI/WhileHere.lua), the heads-up card on the guide window for a class
 -- quest or a dungeon (UI/ClassToast.lua, UI/DungeonToast.lua), and the class
 -- quest card inside the guide window (UI/ClassCard.lua). Each builds its
@@ -28,7 +28,7 @@
 --   UI.Toasts.Stacked(kind), .StackAnchor(), .Line()
 --   UI.Toasts.PaintGround(frame, get)      a ground, border at get("bgAlpha" | "bg" | "border" | "borderSize")
 --
--- The previews (Polestar_Options) draw the toasts' own builders in a sandbox
+-- The previews (HopHopQuest_Options) draw the toasts' own builders in a sandbox
 -- (TS.Attach with `sandbox`): a sandbox toast is repainted when it shows.
 
 local _, ns = ...
@@ -156,7 +156,7 @@ end
 local CARDS = { headsup = true, classcard = true }
 
 -- What a skin's hook gets of a toast (made the first time one hooks it):
--- the strings Polestar sizes as titles and bodies, and the regions it
+-- the strings HopHopQuest sizes as titles and bodies, and the regions it
 -- colours in the accent.
 local function skinParts(t)
 	local p = t.parts
@@ -191,7 +191,7 @@ function TS.ApplyLook(frame, relayout)
 		if frame:IsShown() and not Anim.IsRunning(frame, "alpha") then frame:SetAlpha(TS.Alpha(kind)) end
 	end
 	if relayout and t.relayout then t.relayout(frame) end
-	-- The skin in use's own touch, over Polestar's look (its card or toast hook).
+	-- The skin in use's own touch, over HopHopQuest's look (its card or toast hook).
 	local hook = CARDS[kind] and "card" or "toast"
 	if Theme.SkinHooks and Theme.SkinHooks(hook) then Theme.SkinHook(hook, frame, kind, skinParts(t)) end
 end
@@ -225,7 +225,7 @@ end
 -- The line's place: an empty frame the toasts hang from (the movers move it).
 function TS.StackAnchor()
 	if not anchor then
-		anchor = CreateFrame("Frame", "PolestarToastLine", ns.UIParent)
+		anchor = CreateFrame("Frame", "HopHopQuestToastLine", ns.UIParent)
 		anchor:SetSize(320, 8)
 		placeAnchor()
 	end

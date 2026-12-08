@@ -17,7 +17,7 @@ w.level = 20
 // 1 accept 101 · 2 a trip · 3 accept 102 (never taken) · 4 hand-ins · 5 and 6 trips on. With 101 handed in, placement starts
 // at step 5: it passes the trip to the farm and the quest 102, listed as skipped earlier.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/low", pack = "test", title = "Low", faction = "Alliance", minLevel = 1, maxLevel = 30, steps = {
+HopHopQuest.RegisterGuide({ id = "test/low", pack = "test", title = "Low", faction = "Alliance", minLevel = 1, maxLevel = 30, steps = {
 	{ goals = { { t = "accept", quest = 101, title = "Grey done", qlvl = 5 } } },
 	{ goals = { { t = "goto", map = 1429, x = 10, y = 10, label = "Farm" } } },
 	{ goals = { { t = "accept", quest = 102, title = "Grey not done", qlvl = 6 } } },
@@ -28,7 +28,7 @@ Polestar.RegisterGuide({ id = "test/low", pack = "test", title = "Low", faction 
 "#;
 
 const SETUP: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 -- Saved marks of the guide, as their keys in one string.
 function keys(t)
@@ -37,9 +37,9 @@ function keys(t)
 	table.sort(out)
 	return table.concat(out, " ")
 end
-function marks(field) return keys(Polestar.CharState()[field]["test/low"]) end
+function marks(field) return keys(HopHopQuest.CharState()[field]["test/low"]) end
 function recorded(field)
-	local rec = Polestar.CharState().placementUndo["test/low"]
+	local rec = HopHopQuest.CharState().placementUndo["test/low"]
 	return keys(rec and rec.put and rec.put[field])
 end
 function snapshot()
@@ -50,14 +50,14 @@ stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
 "#;
 
 // No catch-up and no guide picked at login: placement alone moves the player.
-const SAVED: &str = r#"PolestarDB = { schema = 1, settings = { behavior = { skipGrey = false, autoSelectGuide = false } } }; PolestarCharDB = nil"#;
+const SAVED: &str = r#"HopHopQuestDB = { schema = 1, settings = { behavior = { skipGrey = false, autoSelectGuide = false } } }; HopHopQuestCharDB = nil"#;
 
 fn run(done: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nstub.world.complete({{ {done} }})"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), SAVED.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), SAVED.into())],
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\n{GUIDE}\n{SETUP}{script}"),
 		..Default::default()
 	})
@@ -145,7 +145,7 @@ fn sync_places_a_guide_whose_placement_was_undone_and_the_undo_still_works() {
 		local undone = snapshot()
 		E.SyncPlacement(); flush()
 		local synced = snapshot()
-		local rec = Polestar.CharState().placementUndo["test/low"]
+		local rec = HopHopQuest.CharState().placementUndo["test/low"]
 		emit({ undone = undone, synced = synced, undoneFlag = rec and rec.undone or false, undoAgain = E.UndoPlacement() })"#,
 	);
 	assert_eq!(out["undone"]["at"], 2, "{out}");
@@ -180,13 +180,13 @@ fn run_window(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nstub.world.complete({{ 101 }})"),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), SAVED.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), SAVED.into())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			GUIDE,
-			r#"E = Polestar.Engine; GF = Polestar.UI.GuideFrame; W = Polestar.Widgets; function flush() stub.advance(0.5) end"#,
+			r#"E = HopHopQuest.Engine; GF = HopHopQuest.UI.GuideFrame; W = HopHopQuest.Widgets; function flush() stub.advance(0.5) end"#,
 			"stub.login()",
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
 			script,
@@ -226,7 +226,7 @@ fn the_sync_command_prints_what_it_marked() {
 		E.SetGuide("test/low"); stub.advance(3)
 		E.UndoPlacement(); flush()
 		local from = #stub.messages
-		SlashCmdList.POLESTAR("sync"); flush()
+		SlashCmdList.HOPHOPQUEST("sync"); flush()
 		emit({ printed = table.concat(stub.messages, "\n", from + 1), at = E.GetStepIndex() })"#,
 	);
 	let printed = out["printed"].as_str().unwrap_or("");

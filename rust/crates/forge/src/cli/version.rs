@@ -1,6 +1,6 @@
 //! `forge release version`: the release version, kept in package.json, in our guides' pack manifest
-//! (guides/pack.json: compile writes its version into Polestar_Guides.toc) and Polestar's own extra packs'
-//! (experimental/pack.json, into Polestar/Experimental/Pack.lua), and in the `## Version` line of every addon
+//! (guides/pack.json: compile writes its version into HopHopQuest_Guides.toc) and HopHopQuest's own extra packs'
+//! (experimental/pack.json, into HopHopQuest/Experimental/Pack.lua), and in the `## Version` line of every addon
 //! TOC. Without an argument it prints the version and any file that disagrees; with one it sets them all.
 
 use super::release::{checkout, opt, positional};

@@ -29,11 +29,11 @@ fn run(faction: &str, race: &str, level: u32, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nstub.world.faction, stub.world.race = \"{faction}\", \"{race}\"\nstub.world.level = {level}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: format!(
-			"{TEST_PACK}\n{TEST_SOURCE}\nPolestar.RegisterGuide({})\n{}\nE = Polestar.Engine\nfunction flush() stub.advance(0.25) end\nstub.login()\n{script}",
+			"{TEST_PACK}\n{TEST_SOURCE}\nHopHopQuest.RegisterGuide({})\n{}\nE = HopHopQuest.Engine\nfunction flush() stub.advance(0.25) end\nstub.login()\n{script}",
 			lua_value(&g),
-			r#"Polestar.RegisterGuide({ id = "test/feralas", pack = "test", title = "Feralas", faction = "Horde", minLevel = 44, maxLevel = 47, zone = 1444, steps = { { goals = { { t = "level", level = 60 } } } } })"#
+			r#"HopHopQuest.RegisterGuide({ id = "test/feralas", pack = "test", title = "Feralas", faction = "Horde", minLevel = 44, maxLevel = 47, zone = 1444, steps = { { goals = { { t = "level", level = 60 } } } } })"#
 		),
 		..Default::default()
 	})
@@ -47,7 +47,7 @@ fn the_compiled_guide_carries_each_sides_range_and_guides_levels_reads_the_playe
 		"Orc",
 		47,
 		r#"
-		local G = Polestar.Guides
+		local G = HopHopQuest.Guides
 		local g = G.Get("test/shendralas")
 		emit({ mine = { G.Levels(g) }, alliance = { G.Levels(g, "Alliance") }, horde = { G.Levels(g, "Horde") }, span = { g.minLevel, g.maxLevel } })"#,
 	);
@@ -61,8 +61,8 @@ fn a_horde_character_at_47_to_49_is_not_told_shendralas_is_outgrown_an_alliance_
 	let script = r#"
 		local fired = {}
 		-- The outgrown notice, not Skip grey quests' catch-up passing the guide (Engine's mayPass).
-		Polestar.Set("behavior.skipGrey", false)
-		Polestar.On("GUIDE_OUTLEVELED", function(id) fired[#fired + 1] = id end)
+		HopHopQuest.Set("behavior.skipGrey", false)
+		HopHopQuest.On("GUIDE_OUTLEVELED", function(id) fired[#fired + 1] = id end)
 		E.SetGuide("test/shendralas"); flush()
 		local at = {}
 		for _, l in ipairs(LEVELS) do stub.world.setLevel(l); flush(); at[#at + 1] = #fired end
@@ -77,12 +77,12 @@ fn a_horde_character_at_47_to_49_is_not_told_shendralas_is_outgrown_an_alliance_
 // at 47 Shen'dralas fits. An Alliance character at 45 is suggested it.
 #[test]
 fn suggest_offers_shendralas_to_horde_from_47_and_to_alliance_from_45() {
-	let horde = |level: u32| run("Horde", "Orc", level, "emit(Polestar.Guides.Suggestions())");
+	let horde = |level: u32| run("Horde", "Orc", level, "emit(HopHopQuest.Guides.Suggestions())");
 	assert_eq!(horde(43), json!(["test/feralas"]), "level 43: not yet");
 	assert_eq!(horde(45), json!(["test/feralas"]), "level 45 is the Alliance's arrival, not the Horde's");
 	assert_eq!(horde(46), json!(["test/feralas"]));
 	assert!(horde(47).as_array().unwrap().contains(&json!("test/shendralas")), "level 47: the Horde's arrival");
-	assert_eq!(run("Alliance", "Human", 45, "emit(Polestar.Guides.Suggestions())"), json!(["test/shendralas"]));
+	assert_eq!(run("Alliance", "Human", 45, "emit(HopHopQuest.Guides.Suggestions())"), json!(["test/shendralas"]));
 }
 
 // The guide menu, the guide window's meta line and a guide label show the player's side's range.
@@ -92,7 +92,7 @@ fn the_guide_menu_shows_each_side_its_own_range() {
 	let shown = |faction: &str| {
 		emitted(&RunAddon {
 			stubs: vec!["stub_ui.lua"],
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])],
+			addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])],
 			script: format!(
 				r#"uistub.install()
 				stub.login()
@@ -100,9 +100,9 @@ fn the_guide_menu_shows_each_side_its_own_range() {
 				local g = {}
 				uistub.guides[g.id] = g
 				table.insert(uistub.order, g.id)
-				local UI = Polestar.UI
+				local UI = HopHopQuest.UI
 				UI.ShowPicker()
-				Polestar.UI.Picker.SetQuery("dralas")
+				HopHopQuest.UI.Picker.SetQuery("dralas")
 				local range
 				for _, f in ipairs(stub.frames) do
 					if type(f.psGuide) == "table" and f.psGuide.id == g.id and rawget(f, "Range") and f:IsShown() then range = f.Range:GetText() end

@@ -4,7 +4,7 @@
 -- itself is chosen per character in the Talents section. Part of the
 -- settings' addon: none of it is in memory before the settings open.
 
-local ns = Polestar
+local ns = HopHopQuest
 local T = ns.Talents
 local L = ns.L
 

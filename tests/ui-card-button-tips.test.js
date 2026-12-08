@@ -12,10 +12,10 @@ const { runAddon } = require('./helpers/lua');
 function run(script) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
+		addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'] }],
 		script: `uistub.install()
 stub.login()
-local CT = Polestar.UI.ClassToast
+local CT = HopHopQuest.UI.ClassToast
 -- The lines of the tooltip a hover of button b shows (the title first), or nil
 local function hover(b)
 	GameTooltip:Hide()
@@ -60,7 +60,7 @@ test('a card painted again for a model with no tips clears the tips of the one b
 // The Next stop card and the Route advice card build their entries in one place each: every entry names a tip.
 for (const [file, names] of [['NextStopCard.lua', ['act', 'later', 'off']], ['RouteAdviceCard.lua', ['abandon', 'stay', 'take', 'leave']]]) {
 	test(`${file}: every button entry carries a tip`, () => {
-		const src = fs.readFileSync(path.join(__dirname, '..', 'addon', 'Polestar', 'UI', file), 'utf8');
+		const src = fs.readFileSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'UI', file), 'utf8');
 		const entries = [...src.matchAll(/(?:m\.(?:act|later|off)|local (?:abandon|stay|take|leave)) = \{ label = L\["([^"]+)"\](.*)/g)];
 		assert.ok(entries.length >= names.length, `found ${entries.length} entries in ${file}`);
 		// "Got it" and the first-login card's choices are plain words that need no tip.
@@ -74,7 +74,7 @@ for (const [file, names] of [['NextStopCard.lua', ['act', 'later', 'off']], ['Ro
 // The "Turn these off" button of the other cards says what it stops and where it comes back.
 for (const file of ['SpellCards.lua', 'DungeonToast.lua', 'AuctionBuys.lua', 'LiminalCard.lua']) {
 	test(`${file}: every "Turn these off" button carries a tip`, () => {
-		const src = fs.readFileSync(path.join(__dirname, '..', 'addon', 'Polestar', 'UI', file), 'utf8');
+		const src = fs.readFileSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'UI', file), 'utf8');
 		const entries = [...src.matchAll(/m\.off = \{ label = L\["Turn these off"\](.*)/g)];
 		assert.ok(entries.length >= 1, `found a Turn these off entry in ${file}`);
 		for (const [, rest] of entries) assert.ok(/^, tip = L\["Stops the /.test(rest), `${file}: ${rest}`);

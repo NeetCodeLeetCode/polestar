@@ -42,9 +42,9 @@
 -- Textures are touched only while the arrow turns. Hidden states (no
 -- target, taxi, instance) are re-checked by Nav's once-a-second ticker. It
 -- goes with the guide window only with nav.hideArrowWithGuide on, and never
--- on the way back to your corpse (Nav.HiddenWithGuide). Hiding Polestar
+-- on the way back to your corpse (Nav.HiddenWithGuide). Hiding HopHopQuest
 -- takes it unless "Keep the arrow when hidden" is on (ns.ArrowHidden): it
--- stays on UIParent, outside Polestar's layer, so it can be kept.
+-- stays on UIParent, outside HopHopQuest's layer, so it can be kept.
 --
 -- The look (glow, arrival ring and pulse, text size, face, outline, colours
 -- and position, opacity in combat, the faint ring with no goal) is the
@@ -99,7 +99,7 @@ ns.RegisterDefaults("nav", {
 	arrowTurn = "smooth",     -- TURN
 	arrowDistance = true,     -- the distance on the way
 	arrowDistSize = 1, arrowLabelSize = 1, arrowEtaSize = 1,
-	arrowFont = "theme",      -- "theme": Polestar's text font; else a family (Theme.FacePath)
+	arrowFont = "theme",      -- "theme": HopHopQuest's text font; else a family (Theme.FacePath)
 	arrowOutline = "OUTLINE",
 	arrowTextPos = "below",   -- "below" | "above" the dial
 	arrowLabelLines = 2,      -- 0 hides the label
@@ -112,7 +112,7 @@ ns.RegisterDefaults("nav", {
 })
 
 -- The style a skin's arrow takes ("skin" in nav.arrowStyle).
-local SKIN_ARROW = { polestar = "3d", halo = "halo", hearth = "hearth", forever = "hearth", blizzard = "hearth", classic = "hearth" }
+local SKIN_ARROW = { hophopquest = "3d", halo = "halo", hearth = "hearth", forever = "hearth", blizzard = "hearth", classic = "hearth" }
 local DART = 54          -- the skins' dart, in the 64-unit dial
 local DART_NEAR = 43.7   -- 40 m, in yards: the skins' darts turn to the arrival colour
 local SKIN_RING = 48     -- the skins' arrival ring
@@ -419,7 +419,7 @@ end
 -- The skin in use's own dart and its edge (media.dart, media.dartEdge:
 -- Skin API 2) and its glow (the glow token: the light under the flat
 -- arrow, behind the arrival ring and a travel instruction's sign), read on
--- each change of theme (OnTheme); nil for Polestar's. A game look's dart is
+-- each change of theme (OnTheme); nil for HopHopQuest's. A game look's dart is
 -- the client's art (media.dartArt): in its own colours, with no edge, drawn
 -- media.dartScale times the dart's square (the art's own margin). A game
 -- look's edge may take a colour of its own (media.dartEdgeTint: r, g, b).
@@ -487,7 +487,7 @@ local function dialTint(d, r, g, b, lk)
 	local s = d.style
 	if isSkin(s) then
 		-- A dart in its art's own colours while far, unless the player picked
-		-- their own arrow colour: a game look's own (dartArt), else Polestar's
+		-- their own arrow colour: a game look's own (dartArt), else HopHopQuest's
 		-- baked gold for Hearth's design away from Hearth. Every other dart
 		-- (Hearth's, Halo's, a skin's own), and every dart up close, is tinted.
 		local own = type(ns.Get("nav.arrowColor")) == "table"
@@ -581,7 +581,7 @@ end
 
 -- HUD text: a face at a size chosen for reading over the 3D world, outlined
 -- (nav.arrowOutline) so it survives bright terrain; the shadow stays dark.
--- nav.arrowFont "theme" takes Polestar's text font for the role.
+-- nav.arrowFont "theme" takes HopHopQuest's text font for the role.
 local function hudFont(fs, role, weight, size, lk)
 	local T = ns.Theme
 	local path
@@ -675,7 +675,7 @@ end
 -- The live arrow
 ---------------------------------------------------------------------------
 
-local frame = CreateFrame("Frame", "PolestarNavArrow", UIParent)
+local frame = CreateFrame("Frame", "HopHopQuestNavArrow", UIParent)
 frame:SetSize(WIDTH, DIAL + TEXT_H)
 frame:SetFrameStrata("MEDIUM")
 frame:SetClampedToScreen(true)
@@ -1347,7 +1347,7 @@ end
 
 -- Shortest Path Forever's own arrow guides while the target is handed to it (Nav/Handoff.lua),
 -- TomTom's while it is used and can point at the target (Nav.TomTomArrowGuides). Hiding
--- Polestar takes it unless the arrow is kept (ns.ArrowHidden). With nav.arrowToFollower, an
+-- HopHopQuest takes it unless the arrow is kept (ns.ArrowHidden). With nav.arrowToFollower, an
 -- addon that shows the target itself (Nav.API.Follow with `shows`) does.
 local function shouldShow()
 	return ns.Get("nav.arrow") and not ns.ArrowHidden() and not Nav.HiddenWithGuide() and Nav.GetTarget() ~= nil
@@ -1663,7 +1663,7 @@ end })
 frame:SetScript("OnEnter", function(self)
 	mover:SetShown(not ns.DragLocked())
 	GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-	GameTooltip:SetText(L["Polestar arrow"])
+	GameTooltip:SetText(L["HopHopQuest arrow"])
 	GameTooltip:AddLine(ns.Get("ui.lockHud") and L["Shift-drag to move."] or L["Drag to move."], Nav.RGB("text"))
 	local target = Nav.GetTarget()
 	if target and target.spots then GameTooltip:AddLine(L["Click for the next spot."], Nav.RGB("text")) end
@@ -1714,7 +1714,7 @@ function Arrow.StyleFor(v)
 		-- A registered skin's own pick first (docs/SKINS-API.md), else the look it extends.
 		local own = Theme and Theme.SkinArrowStyle and Theme.SkinArrowStyle()
 		if own then return own end
-		return SKIN_ARROW[Theme and Theme.SkinKey and Theme.SkinKey() or "polestar"] or "3d"
+		return SKIN_ARROW[Theme and Theme.SkinKey and Theme.SkinKey() or "hophopquest"] or "3d"
 	end
 	if v == "flat" or v == "halo" or v == "hearth" then return v end
 	return "3d"

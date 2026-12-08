@@ -19,7 +19,7 @@
 -- and laid out again on PROFILES_CHANGED and on setting changes, only while
 -- it is on screen.
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, Theme, W = ns.UI, ns.Theme, ns.Widgets
 local L = ns.L
 local SH = W.SHELL
@@ -244,7 +244,7 @@ local function keyRefusal(key)
 		return L["The game's gamepad setup holds the gamepad's buttons: press a keyboard key."]
 	end
 	local action = GetBindingAction and GetBindingAction(key, true) or ""
-	if type(action) == "string" and action ~= "" and not action:find("^CLICK PolestarProfileKey") then
+	if type(action) == "string" and action ~= "" and not action:find("^CLICK HopHopQuestProfileKey") then
 		local who = G and G.WhoUses and G.WhoUses(nil, key)
 		local by = who and who.name or action
 		return (L["%s is taken (%s): press another key, or Escape."]):format(keyName(key), by)
@@ -311,7 +311,7 @@ function PV.Export()
 end
 
 -- Every category, ticked when ids is nil or names it (none where core's
--- profiles are not loaded: a part of Polestar on its own).
+-- profiles are not loaded: a part of HopHopQuest on its own).
 local function picked(ids)
 	local t, P = {}, Profiles()
 	for _, c in ipairs(P and P.CATEGORIES or {}) do t[c.id] = ids == nil or ids[c.id] == true end
@@ -553,7 +553,7 @@ local function paintWindow(art, values, w, h)
 	local pal
 	with(values, function()
 		local skin = ns.Get("ui.skin")
-		if not (type(skin) == "string" and Theme.PaletteFor and Theme.PaletteFor(skin)) then skin = "polestar" end
+		if not (type(skin) == "string" and Theme.PaletteFor and Theme.PaletteFor(skin)) then skin = "hophopquest" end
 		pal = Theme.PaletteFor and Theme.PaletteFor(skin)
 		if UI.SkinWindow then UI.SkinWindow(win, skin) end
 	end)
@@ -1096,7 +1096,7 @@ local function buildShare(v)
 	v.ImportNameLabel:SetText(L["Name"])
 	v.ImportName = field(v, function() PV.ImportNew() end)
 	v.ImportNew = W.Button(v, L["Import as new"], function() PV.ImportNew() end, { primary = true, height = 24 })
-	v.ImportNew.psTip = L["A new profile with the string's settings in the parts ticked, every other setting at its default. Polestar switches to it."]
+	v.ImportNew.psTip = L["A new profile with the string's settings in the parts ticked, every other setting at its default. HopHopQuest switches to it."]
 	v.ImportHere = W.Button(v, L["Apply to current"], function() PV.ImportHere() end, { height = 24 })
 	v.ImportHere.psTip = L["The string's settings in the parts ticked into the profile in use; everything else stays as it is. Asks first."]
 	v.ImportCancel = W.Button(v, L["Clear"], function() PV.ClearImport() end, { ghost = true, height = 24 })
@@ -1672,7 +1672,7 @@ local function layoutImport(v, P, x, y, width)
 		if #preview.dropped > 0 then
 			local names = {}
 			for i = 1, min(8, #preview.dropped) do names[i] = preview.dropped[i] end
-			dropped = (L["Left out, as this Polestar has no such setting or the value does not fit: %s"]):format(table.concat(names, ", "))
+			dropped = (L["Left out, as this HopHopQuest has no such setting or the value does not fit: %s"]):format(table.concat(names, ", "))
 			if #preview.dropped > #names then dropped = dropped .. ", " .. (L["and %d more"]):format(#preview.dropped - #names) end
 		end
 		y = line(v, v.Dropped, dropped, width, x, y)

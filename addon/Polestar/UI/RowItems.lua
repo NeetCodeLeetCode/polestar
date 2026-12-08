@@ -203,7 +203,7 @@ local function cover(hit)
 			if not f:IsShown() then b = f; break end
 		end
 		if not b then
-			b = newButton("PolestarRowItem" .. (#RowItems.buttons + 1))
+			b = newButton("HopHopQuestRowItem" .. (#RowItems.buttons + 1))
 			RowItems.buttons[#RowItems.buttons + 1] = b
 		end
 	end
@@ -422,8 +422,8 @@ ns.RegisterEvent("BAG_UPDATE_DELAYED", function()
 	if flipped and GF and GF.Update then GF.Update() end
 end)
 
--- Hiding Polestar out of combat takes the buttons with the window.
-ns.On("POLESTAR_HIDDEN", function()
+-- Hiding HopHopQuest out of combat takes the buttons with the window.
+ns.On("HOPHOPQUEST_HIDDEN", function()
 	if locked() then return end
 	for _, b in ipairs(RowItems.buttons) do
 		if b:IsShown() and not usable(b.psHit) then RowItems.Release(b) end
@@ -444,8 +444,8 @@ function RowItems.PadButton(row, peek)
 	if ns.GamepadUI() or locked() then return nil end
 	local hit = rawget(row, "ItemHit")
 	if not usable(hit) then return nil end
-	if peek then return "PolestarRowItemPad" end
-	padButton = padButton or newButton("PolestarRowItemPad")
+	if peek then return "HopHopQuestRowItemPad" end
+	padButton = padButton or newButton("HopHopQuestRowItemPad")
 	assign(padButton, hit)
-	return "PolestarRowItemPad"
+	return "HopHopQuestRowItemPad"
 end

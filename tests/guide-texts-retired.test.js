@@ -10,7 +10,7 @@ const { tmpdir } = require('./helpers/tmp');
 const RETIRED = '-- No longer in the guide (its English changed or it went away): reuse or delete.';
 
 function retired(lines) {
-	const dir = tmpdir('polestar-retired-texts-');
+	const dir = tmpdir('hophopquest-retired-texts-');
 	const file = path.join(dir, 'locales/frFR/guides/main.lua');
 	fs.mkdirSync(path.dirname(file), { recursive: true });
 	fs.writeFileSync(file, `return { ["Current"] = "Actuel" }\n${RETIRED}\n${lines}\n`);

@@ -1,4 +1,4 @@
-//! Quest work a later guide hands in (the compiled `carriedTo`, addon/Polestar/Core/Engine.lua): the step view
+//! Quest work a later guide hands in (the compiled `carriedTo`, addon/HopHopQuest/Core/Engine.lua): the step view
 //! carries it once per quest and step, for goals that are this character's, and UI.CarriedLine says to keep it;
 //! Engine.CarriedQuests lists the quests of a guide still in the log that a later guide hands in, for the
 //! guide-end window and "Continue automatically". Real Core + Theme + UI manifests, stub world (a level 1 Human
@@ -17,7 +17,7 @@ w.titles[60] = "Kobold Candles"
 "#;
 
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/carry", pack = "test", title = "Carry", minLevel = 1, maxLevel = 10, next = "test/later",
 	steps = {
 		{ title = "Kobolds", goals = {
@@ -29,7 +29,7 @@ Polestar.RegisterGuide({
 		{ title = "Done", goals = { { t = "level", level = 10 } } },
 	},
 })
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/later", pack = "test", title = "Westfall", minLevel = 10, maxLevel = 12,
 	steps = { { title = "Hand in", goals = { { t = "turnin", quest = 7, title = "Kobold Camp Cleanup", npc = 197, map = 1429, x = 48, y = 42 } } } },
 })
@@ -39,13 +39,13 @@ fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/carry" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/carry" }"#.into())],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {GUIDE}
-E, UI = Polestar.Engine, Polestar.UI
+E, UI = HopHopQuest.Engine, HopHopQuest.UI
 w = stub.world
 function flush() stub.advance(1.1) end
 stub.login(); stub.fire("QUEST_LOG_UPDATE"); flush()
@@ -71,9 +71,9 @@ fn quest_work_a_later_guide_hands_in_says_keep_it_once_per_step_and_the_guide_li
 		end
 		local function titles(list) local out = {} for i, c in ipairs(list) do out[i] = c.title .. " > " .. c.guideId end return out end
 		-- The guide window at its default width: each row's subline as shown.
-		PolestarGuideFrame:Show(); stub.advance(1.1)
+		HopHopQuestGuideFrame:Show(); stub.advance(1.1)
 		local shown = {}
-		for _, r in ipairs(Polestar.UI.GuideFrame.rows) do
+		for _, r in ipairs(HopHopQuest.UI.GuideFrame.rows) do
 			if r:IsShown() and r.Sub:IsShown() then shown[#shown + 1] = { r.Sub:GetText(), r.Sub:GetWidth() == r.Text:GetWidth(), r.Sub:GetStringHeight() } end
 		end
 		local before = titles(E.CarriedQuests("test/carry"))

@@ -15,15 +15,15 @@ end
 return {
 	setup = function()
 		local w = stub.world
-		E = Polestar.Engine
+		E = HopHopQuest.Engine
 		w.setLevel(10)
 		w.learnSkill(197, "Tailoring", 1, 75)
-		local db = PolestarDB
+		local db = HopHopQuestDB
 		db.alts = db.alts or {}
 		db.alts.chars = db.alts.chars or {}
 		db.alts.chars["Kaelia-Test Realm"] = { key = "Kaelia-Test Realm", name = "Kaelia", realm = "Test Realm", faction = "Alliance", level = 30, seen = 1, mats = { [2589] = 30 } }
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/tailoring", pack = "test", title = "Tailoring 1-75", category = "Professions", minLevel = 1, maxLevel = 60,
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/tailoring", pack = "test", title = "Tailoring 1-75", category = "Professions", minLevel = 1, maxLevel = 60,
 			sections = { { skill = "Tailoring", skillLine = 197, from = 1, to = 75 } },
 			steps = {
 				{ title = "Auction House", section = 1, goals = { { t = "auction", item = 2589, itemName = "Linen Cloth", count = 40 } } },

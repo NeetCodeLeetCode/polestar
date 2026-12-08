@@ -62,7 +62,7 @@ test('Guides.Validate refuses an `upto` that is no number', () => {
 	const [out] = playGuide(['step One', '  task "A"'], `local function def(upto)
 			return { id = "test/v", title = "V", steps = { { goals = { { t = "kill", target = "Kobold Vermin", npc = 6, quest = 7, oi = 1, count = 10, upto = upto } } } } }
 		end
-		emit({ ok = Polestar.Guides.Validate(def(4)) == nil, bad = Polestar.Guides.Validate(def("four")) })`);
+		emit({ ok = HopHopQuest.Guides.Validate(def(4)) == nil, bad = HopHopQuest.Guides.Validate(def("four")) })`);
 	assert.equal(out.ok, true);
 	assert.match(out.bad, /bad upto/);
 });

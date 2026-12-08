@@ -25,7 +25,7 @@ local function blizzard(plate)
 	uf.name:SetText("Kobold Vermin")
 	uf.PlayerLevelDiffFrame = frame("Frame", uf, "level", 15, 15)
 end
--- A Kobold Vermin's nameplate comes into view: Polestar's icon on it, and where.
+-- A Kobold Vermin's nameplate comes into view: HopHopQuest's icon on it, and where.
 local function plate()
 	sq.removePlate("nameplate1")
 	sq.addPlate("nameplate1", 6, false, blizzard)
@@ -48,7 +48,7 @@ local function mark()
 end
 -- At a merchant, the eight Large Candles Kobold Candles needs are sold: the buy-back question, or none.
 local function sale()
-	local C = Polestar.QoL.Client
+	local C = HopHopQuest.QoL.Client
 	local real = { C.NumBags, C.NumSlots, C.SlotInfo }
 	local bag = { { itemID = 772, stackCount = 8 } }
 	C.NumBags, C.NumSlots, C.SlotInfo = function() return 0 end, function() return #bag end, function(_, slot) return bag[slot] end
@@ -59,7 +59,7 @@ local function sale()
 	Q.CheckSold()
 	stub.advance(0.5)
 	local asked = 0
-	for i = before + 1, #stub.popups do if stub.popups[i].which == "POLESTAR_QUEST_BUYBACK" then asked = asked + 1 end end
+	for i = before + 1, #stub.popups do if stub.popups[i].which == "HOPHOPQUEST_QUEST_BUYBACK" then asked = asked + 1 end end
 	Q.SellWarningOpen(false)
 	buyback = {}
 	C.NumBags, C.NumSlots, C.SlotInfo = real[1], real[2], real[3]
@@ -67,7 +67,7 @@ local function sale()
 end
 return {
 	setup = function()
-		w, sq, ql, Q = stub.world, stub.quests, stub.questlog, Polestar.QuestDB
+		w, sq, ql, Q = stub.world, stub.quests, stub.questlog, HopHopQuest.QuestDB
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.moveTo(1429, 47.6, 45.1)
 		w.setLevel(5)
@@ -87,13 +87,13 @@ return {
 		ql.quests[7] = { title = "Kobold Camp Cleanup", level = 12 }
 		ql.log = { 7 }
 		-- A timed delivery on its guide (quests-timed.rs): ten minutes.
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/timed", pack = "test", title = "Timed", minLevel = 1, maxLevel = 10, steps = {
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/timed", pack = "test", title = "Timed", minLevel = 1, maxLevel = 10, steps = {
 			{ title = "Nori", goals = { { t = "accept", quest = 3364, title = "Scalding Mornbrew Delivery", npc = 12738, npcName = "Nori Pridedrift",
 				minLevel = 4, qlvl = 5, limit = 600, map = 1429, x = 47.6, y = 45.1 } } },
 			{ title = "Durnan", goals = { { t = "turnin", quest = 3364, title = "Scalding Mornbrew Delivery", npc = 836, npcName = "Durnan Furcutter", map = 1429, x = 20.0, y = 60.0 } } },
 		} })
-		Polestar.Engine.SetGuide("test/timed")
+		HopHopQuest.Engine.SetGuide("test/timed")
 		C_QuestLog.GetTimeAllowed = nil
 		C_QuestLog.IsFailed = function(q) return w.log[q] and w.log[q].failed or false end
 		stub.advance(0.5)
@@ -124,17 +124,17 @@ return {
 		-- tooltip of the quest gets (counted on a stand-in tooltip), or none.
 		["qol.questGuides"] = {
 			prepare = function()
-				Polestar.RegisterPack({ addon = "Polestar_QG", id = "qgtest", format = 1, title = "QG", author = "Test", version = "1", license = "MIT" })
-				Polestar.RegisterGuide({ id = "qgtest/elwynn", pack = "qgtest", title = "Elwynn", minLevel = 1, maxLevel = 10,
+				HopHopQuest.RegisterPack({ addon = "HopHopQuest_QG", id = "qgtest", format = 1, title = "QG", author = "Test", version = "1", license = "MIT" })
+				HopHopQuest.RegisterGuide({ id = "qgtest/elwynn", pack = "qgtest", title = "Elwynn", minLevel = 1, maxLevel = 10,
 					steps = { { goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup" } } } } })
 				stub.advance(0.6)
-				Polestar.QuestGuides.BuildNow()
+				HopHopQuest.QuestGuides.BuildNow()
 			end,
 			probe = function()
 				local tip = { n = 0 }
 				function tip:AddLine() self.n = self.n + 1 end
 				function tip:AddDoubleLine() self.n = self.n + 1 end
-				Polestar.QuestGuides.AddLines(tip, 7)
+				HopHopQuest.QuestGuides.AddLines(tip, 7)
 				return tip.n
 			end },
 		-- The delivery taken, five minutes on: a chat line (and a sound) with five minutes left.
@@ -151,9 +151,9 @@ return {
 		-- The auction house list opened (UI/AuctionBuys.lua): the line under its title, what the quests need from
 		-- an auction house (nothing: a vendor sells the candles) or that the buys are off.
 		["qol.auctionBuys"] = function()
-			Polestar.UI.ShowAuctionBuys()
-			local text = PolestarAuctionBuys.Hint:GetText()
-			PolestarAuctionBuys:Hide()
+			HopHopQuest.UI.ShowAuctionBuys()
+			local text = HopHopQuestAuctionBuys.Hint:GetText()
+			HopHopQuestAuctionBuys:Hide()
 			return text
 		end,
 	},

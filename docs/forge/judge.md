@@ -117,7 +117,7 @@ hands in on the spot (`turnin <id> direct`) never enters the log: R3 takes its
 objective items as obtainable without it (from the guide's line when the data
 names no source), and the hand-in gives its reward items.
 
-`--legacy` uses the Node playtest's R1-R5 rules (`polestar playtest --honest`):
+`--legacy` uses the Node playtest's R1-R5 rules (`hophopquest playtest --honest`):
 one row per persona, with the old rule quirks. The report uses legacy mode.
 Both modes sample classes and header races from the whole chain and respect
 each guide's headers, so finding counts can differ from earlier runs.
@@ -330,7 +330,7 @@ forge judge check out/guides --start Orc --json
 The fast check of a build's written guides, independent of the search and the
 writer. It reads the build's files beside the guides folder (`../routes`,
 `../.forge/root`, `../.forge/sim`, `../fixes.json`) and the deliberate orders
-in the route fixes (`--route-fixes`, else `$POLESTAR_ROUTE_FIXES`, else this
+in the route fixes (`--route-fixes`, else `$HOPHOPQUEST_ROUTE_FIXES`, else this
 checkout's `data/route-fixes.json`). It prints one line per broken rule:
 
 ```
@@ -425,7 +425,7 @@ inputs. An issue can carry a fenced `route-override` JSON block, read as
 given. Specs the reader does not understand are listed as manual, and issues
 no feedback row cites as untriaged; neither is guessed. `--out` is
 `data/route-fixes.json` with those overrides added; point the sim at it with
-`POLESTAR_ROUTE_FIXES`.
+`HOPHOPQUEST_ROUTE_FIXES`.
 
 ### Dungeon runs against their floors: `forge judge doors`
 
@@ -571,4 +571,4 @@ cd rust && cargo test --release -p forge-judge -- --test-threads=2
 
 Parity tests compare against saved JavaScript references and skip, with a note,
 when their inputs are absent. The seeded-defect test accepts
-`POLESTAR_SEEDED_N=<sites per class>` and `POLESTAR_SEEDED_ONLY=<class,...>`.
+`HOPHOPQUEST_SEEDED_N=<sites per class>` and `HOPHOPQUEST_SEEDED_ONLY=<class,...>`.

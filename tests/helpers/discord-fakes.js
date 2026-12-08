@@ -112,14 +112,14 @@ function fakeDiscord() {
 		},
 		async send(channel, content, users = [], roles = [], files = []) {
 			sent.push({ channel, content, users, roles, ...(files.length && { files }) });
-			const msg = { id: String(nextId++), channel_id: channel, content, attachments: [], mentions: [], author: { id: BOT, username: 'Polestar Bot', bot: true } };
+			const msg = { id: String(nextId++), channel_id: channel, content, attachments: [], mentions: [], author: { id: BOT, username: 'HopHopQuest Bot', bot: true } };
 			if (messages.has(channel)) messages.get(channel).push(msg);
 			return msg;
 		},
 		// A reply to message `id`: recorded in `sent` with `replyTo`.
 		async reply(channel, id, content, users = []) {
 			sent.push({ channel, content, users, replyTo: id });
-			const msg = { id: String(nextId++), channel_id: channel, content, attachments: [], mentions: [], author: { id: BOT, username: 'Polestar Bot', bot: true } };
+			const msg = { id: String(nextId++), channel_id: channel, content, attachments: [], mentions: [], author: { id: BOT, username: 'HopHopQuest Bot', bot: true } };
 			if (messages.has(channel)) messages.get(channel).push(msg);
 			return msg;
 		},
@@ -128,7 +128,7 @@ function fakeDiscord() {
 			if (this.refuseFiles && files.length) throw httpError(400);
 			const id = String(nextId++);
 			channels.set(id, { id, parent_id: forum, guild_id: GUILD, owner_id: BOT, name, applied_tags, thread_metadata: {} });
-			const msg = { id, channel_id: id, content, attachments: files.map((f, i) => ({ id: `f${i}`, filename: f.name })), mentions: [], author: { id: BOT, username: 'Polestar Bot', bot: true } };
+			const msg = { id, channel_id: id, content, attachments: files.map((f, i) => ({ id: `f${i}`, filename: f.name })), mentions: [], author: { id: BOT, username: 'HopHopQuest Bot', bot: true } };
 			messages.set(id, [msg]);
 			posts.push({ id, forum, name, content, users, applied_tags, files, embeds });
 			return structuredClone(channels.get(id));
@@ -147,7 +147,7 @@ function fakeDiscord() {
 			return structuredClone(m);
 		},
 		async me() {
-			return { id: BOT, username: 'Polestar Bot', bot: true };
+			return { id: BOT, username: 'HopHopQuest Bot', bot: true };
 		},
 		async deleteMessage(channel, id) {
 			const list = messages.get(channel) || [];

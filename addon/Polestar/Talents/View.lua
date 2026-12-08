@@ -114,7 +114,7 @@ function TV.Build(parent, shell)
 	d.Follow = W.Button(d.Foot, L["Follow this plan"], function() TV.Follow() end, { primary = true, height = 28, icon = "icon-learn" })
 	d.Follow:SetPoint("BOTTOMRIGHT", d.Foot, "BOTTOMRIGHT", -FOOT_PAD, FOOT_PAD)
 	d.Auto = W.Button(d.Foot, L["Follow my spec"], function() TV.FollowSpec() end, { height = 28 })
-	d.Auto.psTip = L["Pick the plan for the spec Polestar's gear advice uses."]
+	d.Auto.psTip = L["Pick the plan for the spec HopHopQuest's gear advice uses."]
 	d.Scroll = W.Scroll(d)
 	d.Scroll:SetPoint("TOPLEFT", d, "TOPLEFT", 0, -1)
 	d.Scroll:SetPoint("BOTTOMRIGHT", d.Foot, "TOPRIGHT", -4, 4)
@@ -122,7 +122,7 @@ function TV.Build(parent, shell)
 	d.Title = W.Text(d.Body, "display", "text")
 	d.Sub = W.Text(d.Body, "small", "textDim")
 
-	-- Coming soon (T.SOON): the Polestar emblem in its soft glow (as on the
+	-- Coming soon (T.SOON): the HopHopQuest emblem in its soft glow (as on the
 	-- options' About page), the heading, why, and what still follows the
 	-- player's own talents, centred on the panel.
 	soon = CreateFrame("Frame", nil, root)
@@ -145,7 +145,7 @@ function TV.Build(parent, shell)
 	soon.Text:SetSpacing(3)
 	soon.Text:SetWidth(420)
 	soon.Text:SetPoint("TOP", soon.Title, "BOTTOM", 0, -12)
-	soon.Text:SetText(L["Talent plans for every class are on their way. We're taking the time to get every pick right before Polestar suggests one."])
+	soon.Text:SetText(L["Talent plans for every class are on their way. We're taking the time to get every pick right before HopHopQuest suggests one."])
 	soon.Foot = W.Text(soon, "small", "textMuted")
 	soon.Foot:SetJustifyH("CENTER")
 	soon.Foot:SetWidth(420)
@@ -338,7 +338,7 @@ function TV.Render()
 	w.title(format(L["%s plan"], build.specName), build.split .. DOT .. format(L["%d picks, in order"], #build.picks))
 	shown.spec, shown.followed, shown.mine = build.specName, followed.specName, mine
 	if reason == "stale" then
-		w.note(format(L["This plan no longer matches the game's talent tree (missing: %s). It is shown as written, without marks on the talent frame, until Polestar is updated."], table.concat(c.valid.missing, ", ")), "warning")
+		w.note(format(L["This plan no longer matches the game's talent tree (missing: %s). It is shown as written, without marks on the talent frame, until HopHopQuest is updated."], table.concat(c.valid.missing, ", ")), "warning")
 		shown.status = "stale"
 	elseif not mine then
 		w.note(format(L["You are following the %s plan."], followed.specName))
@@ -360,7 +360,7 @@ function TV.Render()
 	table.sort(lvs)
 	for _, lv in ipairs(lvs) do w.note(format(L["Around level %d: %s"], lv, build.notes[lv]), "text") end
 	w.head(L["Source"])
-	w.note(format(L["Picks from %s (%s), checked against the game's talent tree; notes in Polestar's words."], data.source, data.url))
+	w.note(format(L["Picks from %s (%s), checked against the game's talent tree; notes in HopHopQuest's words."], data.source, data.url))
 	local choice = T.Choice()
 	actions(not mine or choice == "auto", choice ~= "auto")
 	if mine and choice == "auto" then W.SetButtonText(detail.Follow, L["Keep this plan"]) else W.SetButtonText(detail.Follow, L["Follow this plan"]) end

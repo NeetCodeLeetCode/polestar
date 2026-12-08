@@ -1,4 +1,4 @@
--- Spanish (Spain) (esES): Polestar Recorder's interface strings.
+-- Spanish (Spain) (esES): HopHopQuest Recorder's interface strings.
 -- Keys are the English strings exactly as the code writes them; a key
 -- missing here, or commented out, shows in English. Grouped by the file that
 -- first uses each key. docs/TRANSLATING.md explains the rest.
@@ -40,7 +40,7 @@ L["trail stopped after %d min: %s, %d points"] = "rastro detenido tras %d min: %
 -- Panel.lua
 L["spot done: %s"] = "punto hecho: %s"
 L["Close"] = "Cerrar"
-L["Polestar Recorder"] = "Polestar Recorder"
+L["HopHopQuest Recorder"] = "HopHopQuest Recorder"
 L["Start recording"] = "Empezar a grabar"
 L["Trail"] = "Rastro"
 L["Start trail"] = "Iniciar rastro"

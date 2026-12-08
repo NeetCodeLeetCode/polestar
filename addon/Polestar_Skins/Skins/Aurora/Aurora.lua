@@ -1,5 +1,5 @@
--- Aurora: the northern lights over Polestar, through its Skin API
--- (docs/skins in the Polestar repository). An aurora hangs in the guide
+-- Aurora: the northern lights over HopHopQuest, through its Skin API
+-- (docs/skins in the HopHopQuest repository). An aurora hangs in the guide
 -- window's band: green-teal ribbons whose rays turn violet as they climb
 -- (Media/curtain.tga, drawn in light over the band's night sky); every other
 -- window, card and toast catches the same light along its top edge
@@ -10,7 +10,7 @@
 -- window's progress runs from teal into violet. Inter, the 3D arrow and the
 -- map pins, all in the accent.
 --
--- What this example shows, beyond Moonlit (addon/Polestar_Skin_Example):
+-- What this example shows, beyond Moonlit (addon/HopHopQuest_Skin_Example):
 --   * textures of the skin's own drawn in LIGHT (blend mode "ADD", in their
 --     own colours) over the house ground, so the player's ground colour and
 --     opacity still read through;
@@ -26,18 +26,18 @@
 --     or another skin, hides them with everything else. Every guide window
 --     runs these hooks (the settings preview draws a copy of the window), so
 --     each finds the window it dresses from the frames it is handed.
--- Nothing here touches Polestar's own files.
+-- Nothing here touches HopHopQuest's own files.
 
-local ADDON = "Polestar" -- one of Polestar's own skins: Polestar_Skins/Skins/Aurora/ (#3507)
+local ADDON = "HopHopQuest" -- one of HopHopQuest's own skins: HopHopQuest_Skins/Skins/Aurora/ (#3507)
 
-local Theme = Polestar and Polestar.Theme
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterSkin and Theme.SkinBuilder and (Theme.API_VERSION or 0) >= 2) then return end
 
 -- Built the first time this skin is wanted (Theme.SkinBuilder, #3881):
 -- loading the folder builds none of its ten skins.
 Theme.SkinBuilder("aurora", function()
 
-local MEDIA = "Interface\\AddOns\\Polestar_Skins\\Skins\\Aurora\\Media\\"
+local MEDIA = "Interface\\AddOns\\HopHopQuest_Skins\\Skins\\Aurora\\Media\\"
 
 local function check(what, ok, message)
 	if not ok then
@@ -59,7 +59,7 @@ local VIOLET = { 0.62, 0.45, 1 }    -- #9E73FF
 local ACCENT = "#45f2c7"
 
 check("scheme aurora", Theme.RegisterScheme("aurora", {
-	api = 2, name = "Aurora", addon = ADDON, author = "Polestar",
+	api = 2, name = "Aurora", addon = ADDON, author = "HopHopQuest",
 	desc = "A deep night with teal and violet light.",
 	tokens = {
 		bg = "#090c1cf7", panel = "#0d1127fa", panelAlt = "#151a37", sidebar = "#05070f", footer = "#070916", sky = "#100f33",
@@ -86,7 +86,7 @@ local TOKENS = {
 
 ---------------------------------------------------------------------------
 -- Paint. Everything a painter or hook makes lives in a store
--- (kit.store(frame)): Polestar hides it when another skin paints the frame.
+-- (kit.store(frame)): HopHopQuest hides it when another skin paints the frame.
 ---------------------------------------------------------------------------
 
 local function clamp(x) return x < 0 and 0 or x > 1 and 1 or x end
@@ -245,7 +245,7 @@ local PAINT = {
 -- The aurora hangs toward the step: upside down when the bars sit at the
 -- window's foot (ui.growUp with ui.barsBottom).
 local function hang(curtain)
-	local flip = Polestar.Get("ui.growUp") and Polestar.Get("ui.barsBottom")
+	local flip = HopHopQuest.Get("ui.growUp") and HopHopQuest.Get("ui.barsBottom")
 	curtain:SetTexCoord(0, 1, flip and 1 or 0, flip and 0 or 1)
 end
 
@@ -333,7 +333,7 @@ local HOOKS = {
 ---------------------------------------------------------------------------
 -- The layout: the band's light and the halo on, the shadow a little
 -- stronger, the route on the map a line of violet light. Offered on the
--- Theme page where this Polestar has presets.
+-- Theme page where this HopHopQuest has presets.
 ---------------------------------------------------------------------------
 
 local PRESET = {
@@ -346,16 +346,16 @@ check("skin aurora", Theme.RegisterSkin("aurora", {
 	api = 2,
 	name = "Aurora",
 	addon = ADDON,
-	author = "Polestar",
-	desc = "The northern lights over Polestar: teal and violet light in the band and on every window's edge, a deep night, Inter.",
-	base = "polestar",
+	author = "HopHopQuest",
+	desc = "The northern lights over HopHopQuest: teal and violet light in the band and on every window's edge, a deep night, Inter.",
+	base = "hophopquest",
 	scheme = "aurora",
 	tokens = TOKENS,
 	font = "inter",
 	-- The drop shadow as a violet glow round each window.
 	shadow = { size = 16, drop = 0, alpha = 0.5, color = "#7a5cff" },
 	arrow = "3d",
-	mapIcons = "polestar",
+	mapIcons = "hophopquest",
 	paint = PAINT,
 	hooks = HOOKS,
 	preset = PRESET,

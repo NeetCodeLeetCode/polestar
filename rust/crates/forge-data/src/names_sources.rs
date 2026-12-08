@@ -1,4 +1,4 @@
-//! The sources of `forge data names` (names.rs) beside Polestar's own data, each read into id -> name maps
+//! The sources of `forge data names` (names.rs) beside HopHopQuest's own data, each read into id -> name maps
 //! per kind (ports of tools/lib/i18n/names.js's DingDB part, names-wago.js, names-web.js and
 //! tools/lib/data/pfquest.js's loadPfQuestNames):
 //! - DingDB (Ding/DB/Locales/<locale>.lua of Ding! by Yendi, GPL-3.0, used with his permission:
@@ -197,7 +197,7 @@ end
 local function read(file, locale)
   GetLocale = function() return locale end
   local Ding = {{ DB = {{ names = {{ quests = {{}}, npcs = {{}}, objects = {{}}, items = {{}} }} }} }}
-  local ok, err = __polestar_loaddata(file, "Ding", Ding)
+  local ok, err = __hophopquest_loaddata(file, "Ding", Ding)
   if not ok then error(err, 0) end
   local n = Ding.DB.names
   out[locale] = {{ quest = list(n.quests), npc = list(n.npcs), object = list(n.objects), item = list(n.items) }}
@@ -665,7 +665,7 @@ pub fn load_web_names(sources: &Path, locale: &str) -> Result<WebNames, String> 
 // ---------------------------------------------------------------- names the client showed
 
 /// Where a seen name was read: the client's cache of what the server sent it (`client-wdb`), or a name
-/// the client gave a unit in play (`client-learning`, Polestar's Names.Learn).
+/// the client gave a unit in play (`client-learning`, HopHopQuest's Names.Learn).
 pub const OBSERVED_SOURCES: [&str; 2] = ["client-wdb", "client-learning"];
 
 /// One language's names the Forever client showed players, per kind (quest, npc, object, item), and the

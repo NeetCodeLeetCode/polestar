@@ -3,7 +3,7 @@
 //! of the active tab (and queue every tab behind it) and rebuild the "While you're here" lines: looting, selling or
 //! moving an item no step asks about cost a Tailoring and Enchanting player about 6 ms of the harness's time each
 //! time, and the probes saw 22-30 ms evaluations in the game for every bag change at the Auction House or the bank.
-//! Now every item count and worn state Polestar has read is kept as read, and a bag change that leaves all of them as
+//! Now every item count and worn state HopHopQuest has read is kept as read, and a bag change that leaves all of them as
 //! they were leaves the guide's answers as they were too: no evaluation.
 //!
 //!   - Parity: through a leveling guide, a guide with a dungeon's steps, a profession guide and a paired one (a
@@ -33,8 +33,8 @@ fn run(script: &str) -> Value {
 	let world = "local w = stub.world\nw.faction, w.race, w.raceName = \"Horde\", \"Orc\", \"Orc\"\nw.level = 30\n";
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua", "profile.lua"],
-		before: format!("{}{world}", pack("Polestar_Guides_Horde")),
-		addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Guides")],
+		before: format!("{}{world}", pack("HopHopQuest_Guides_Horde")),
+		addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Guides")],
 		login: true,
 		script: format!("{SETUP}\n{script}"),
 		..Default::default()
@@ -44,14 +44,14 @@ fn run(script: &str) -> Value {
 
 // Skills for the profession guides, some Silk Cloth, and what the tests read: the guide's answers as one text.
 const SETUP: &str = r#"
-E, w = Polestar.Engine, stub.world
+E, w = HopHopQuest.Engine, stub.world
 w.learnSkill(197, "Tailoring", 105, 150)
 w.learnSkill(333, "Enchanting", 90, 150)
 w.learnSkill(186, "Mining", 80, 150)
 w.learnSkill(164, "Blacksmithing", 75, 150)
 w.addItem(4306, 40)
 stub.advance(1)
-if PolestarWelcome and PolestarWelcome:IsShown() then PolestarWelcome:Hide() end
+if HopHopQuestWelcome and HopHopQuestWelcome:IsShown() then HopHopQuestWelcome:Hide() end
 UNRELATED = 190001 -- no guide reads it
 local function ser(v, depth, seen)
 	local t = type(v)
@@ -148,7 +148,7 @@ const BUDGET: &str = r#"
 local P = stub.profile
 -- The reference handler (perf-guide-switch.rs's, its REF_BASELINE): a busier machine scales the budget.
 local refFrame = CreateFrame("Frame")
-refFrame:RegisterEvent("POLESTAR_TEST_REFERENCE")
+refFrame:RegisterEvent("HOPHOPQUEST_TEST_REFERENCE")
 local refText = { "Kobold Vermin slain: 3/10", "Gold Dust: 1/5", "Tough Wolf Meat: 4/8", "Plainstrider Beak: 0/7",
 	"Bring the meat to Grull Hawkwind", "Speak with Thrall in Orgrimmar", "Zhevra Hooves: 2/4", "Explore the Crossroads" }
 refFrame:SetScript("OnEvent", function(_, _, i)
@@ -176,7 +176,7 @@ end
 P.start()
 collectgarbage("collect")
 local t = P.total()
-for i = 1, 5000 do stub.fire("POLESTAR_TEST_REFERENCE", i) end
+for i = 1, 5000 do stub.fire("HOPHOPQUEST_TEST_REFERENCE", i) end
 out.reference = (P.total() - t) / 10
 P.reset()
 local g0 = evaluations()

@@ -1,5 +1,5 @@
 -- The Free mode section of the main window (under Guides; its door is
--- Polestar/UI/FreeMode.lua, which loads this folder when the section first
+-- HopHopQuest/UI/FreeMode.lua, which loads this folder when the section first
 -- shows). Three pages, the sidebar's three entries, the same whether Free
 -- mode is on or off (P.Nav, P.Open):
 --
@@ -26,7 +26,7 @@
 --
 -- A row's tick leaves it out, its flag pins it first (Free.Pin); a click on
 -- the row pins it too. Hovering a row, or a gamepad's focus on it, shows the
--- game's quest tooltip with Polestar's lines (where, why, the objectives).
+-- game's quest tooltip with HopHopQuest's lines (where, why, the objectives).
 --
 -- A gamepad: the D-pad moves between rows, A pins the row (a left-out row:
 -- brings it back), X leaves it out (UI/Picker.lua hands X to psPadX).
@@ -36,7 +36,7 @@
 --   Free.Page.SetPage(page) ; Free.Page.Current() -> page   -- without a draw
 --   Free.Page.Shown() -> what the page shows (the tests read it)
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, Theme, W, L = ns.UI, ns.Theme, ns.Widgets, ns.L
 local Free = ns.Free
 -- The folder also loads where there is no interface (the hand-in guide's tests): no page then.

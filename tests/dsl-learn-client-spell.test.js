@@ -32,7 +32,7 @@ const SPELL_NAME = ['ID,Name_lang', '113,"Chains of Ice"', '116,Frostbolt', '133
 // meta naming client build 1.60.1.1, whose tables are cached in
 // <root>/sources/wago/1.60.1.1.
 function pinnedData(drop = []) {
-	const root = tmpdir('polestar-learn-');
+	const root = tmpdir('hophopquest-learn-');
 	const dir = path.join(root, 'forever');
 	fs.cpSync(DATA_DIR, dir, { recursive: true });
 	for (const file of drop) fs.rmSync(path.join(dir, file));

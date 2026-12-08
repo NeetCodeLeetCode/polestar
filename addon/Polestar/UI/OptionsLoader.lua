@@ -1,20 +1,20 @@
 -- The settings window's door in core. The window itself (UI/Options.lua),
 -- its Look pages, their previews and the Profiles page are their own addon,
--- Polestar_Options (load on demand, like the walking routes): nothing of it
+-- HopHopQuest_Options (load on demand, like the walking routes): nothing of it
 -- is in memory until the player first opens the settings. This file is what
 -- stays resident:
 --
 --   UI.ShowOptions(section, ask)   opens the window (with a question
---                             `ask` in its search box: /polestar ask), loading
---                             Polestar_Options the first time
---                             (Polestar_Options/UI/Options.lua then puts the
+--                             `ask` in its search box: /hophopquest ask), loading
+--                             HopHopQuest_Options the first time
+--                             (HopHopQuest_Options/UI/Options.lua then puts the
 --                             real UI.ShowOptions in its place)
 --   UI.ShowSetting(key)       opens it on that setting's row, scrolled to and
 --                             lit (What's New's notes)
 --   UI.LoadOptions() -> true when the window's addon is loaded (loads it now
 --                       if it can; profiles need its pages' controls)
 --   the ui.optionsSize default (a saved setting before the window exists)
---   the Blizzard Settings category ("Polestar" under AddOns) and its button
+--   the Blizzard Settings category ("HopHopQuest" under AddOns) and its button
 --
 -- Addons load nowhere near a fight (ns.Data.Pack refuses in combat): asked
 -- then, it says so in chat once and opens the window when the fight ends.
@@ -23,12 +23,12 @@ local _, ns = ...
 local UI, W = ns.UI, ns.Widgets
 local L = ns.L
 
-local PACK = "Polestar_Options"
+local PACK = "HopHopQuest_Options"
 
 ns.RegisterDefaults("ui", { optionsSize = false })
 
 -- A fresh install has every setting there is: none of them is new to it. Its
--- seen record (PolestarDB.optionsSeen, Polestar_Options/UI/Options.lua) starts
+-- seen record (HopHopQuestDB.optionsSeen, HopHopQuest_Options/UI/Options.lua) starts
 -- marked, and the window takes the mark as its newest settings seen when it
 -- first opens, in this session or a later one.
 ns.OnInit(function()
@@ -65,13 +65,13 @@ stub = function(section, ask)
 	if ok and UI.ShowOptions ~= stub then return UI.ShowOptions(section, ask) end
 	if why == "combat" then
 		if not waiting then
-			ns.Print(L["Polestar's settings open when combat ends."])
+			ns.Print(L["HopHopQuest's settings open when combat ends."])
 			ns.RegisterEvent("PLAYER_REGEN_ENABLED", afterCombat)
 		end
 		waiting, waitingAsk = section or true, ask
 		return
 	end
-	ns.Print(string.format(L["Polestar's settings could not be loaded (%s): is the Polestar_Options folder installed and enabled?"], tostring(why or "error")))
+	ns.Print(string.format(L["HopHopQuest's settings could not be loaded (%s): is the HopHopQuest_Options folder installed and enabled?"], tostring(why or "error")))
 	if UI.Packs and UI.Packs.AskNeeded then UI.Packs.AskNeeded() end
 end
 UI.ShowOptions = stub
@@ -83,7 +83,7 @@ function UI.ShowSetting(key)
 end
 
 ---------------------------------------------------------------------------
--- Blizzard Settings: a "Polestar" entry under AddOns that opens our window.
+-- Blizzard Settings: a "HopHopQuest" entry under AddOns that opens our window.
 ---------------------------------------------------------------------------
 
 local function registerSettingsCategory()
@@ -106,17 +106,17 @@ local function registerSettingsCategory()
 	local sub = W.Text(canvas, "note", "textDim")
 	sub:SetText(L["Leveling guides for World of Warcraft: Forever."])
 	sub:SetPoint("TOPLEFT", canvas, "TOPLEFT", 16, -80)
-	local open = W.Button(canvas, L["Open Polestar settings"], function()
+	local open = W.Button(canvas, L["Open HopHopQuest settings"], function()
 		-- Closing the game's Settings panel is protected in combat: from addon
-		-- code it would fail and blame Polestar. Leave it open then, and with
+		-- code it would fail and blame HopHopQuest. Leave it open then, and with
 		-- the gamepad interface, whose focus a panel closed from addon code
 		-- leaves blocked (ns.GamepadUI): B closes it.
 		local panel = SettingsPanel
 		if panel and panel.IsShown and panel:IsShown() and HideUIPanel then
 			if ns.GamepadUI() then
-				ns.Print(L["Close the game menu to see Polestar's settings."])
+				ns.Print(L["Close the game menu to see HopHopQuest's settings."])
 			elseif InCombatLockdown and InCombatLockdown() then
-				ns.Print(L["Close the game menu to see Polestar's settings (it cannot be closed for you in combat)."])
+				ns.Print(L["Close the game menu to see HopHopQuest's settings (it cannot be closed for you in combat)."])
 			else
 				HideUIPanel(panel)
 			end

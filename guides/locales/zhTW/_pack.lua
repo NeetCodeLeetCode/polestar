@@ -7,8 +7,8 @@
 -- The comments are rewritten by sync.
 return {
 	-- Pack
-	["Polestar Guides"] = "Polestar 指南",
-	["Leveling, profession, reputation and collectible guides for Polestar."] = "Polestar 的升級、專業、聲望與收藏品指南。",
+	["HopHopQuest Guides"] = "HopHopQuest 指南",
+	["Leveling, profession, reputation and collectible guides for HopHopQuest."] = "HopHopQuest 的升級、專業、聲望與收藏品指南。",
 
 	-- Folders
 	["Companion pets · Drops"] = "寵物 · 掉落",

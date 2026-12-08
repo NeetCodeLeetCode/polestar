@@ -1,4 +1,4 @@
--- Atlas: a layout for Polestar's guide window (Skin API 2, Theme.RegisterLayout).
+-- Atlas: a layout for HopHopQuest's guide window (Skin API 2, Theme.RegisterLayout).
 -- The step is a node on a timeline: its title and area, its goals with their
 -- action icons and quests, the tip under them; Up next is a rail that fades
 -- ahead. Nothing else sits in the window: banner notices, While you're here,
@@ -10,15 +10,15 @@
 --
 -- A layout is structure only: it has no tokens and no colours. Every colour
 -- here is a token of the skin in use (Theme.Color, Theme.Accent), so any skin
--- colours it; the Atlas skin (Polestar_Skins/Skins/Atlas) is the look's own.
+-- colours it; the Atlas skin (HopHopQuest_Skins/Skins/Atlas) is the look's own.
 --
 -- Hooks use only the parts they are handed (the settings' preview calls them
--- on a copy of the window). Every hook is offered only where this Polestar
+-- on a copy of the window). Every hook is offered only where this HopHopQuest
 -- has it (capability "surfaces.<hook>"), so on an older one the part it would
--- change stays Polestar's own.
+-- change stays HopHopQuest's own.
 
-local ADDON = "Polestar" -- Polestar's own layout: Polestar_Skins/Layouts/Atlas/ (#3507)
-local Theme = Polestar and Polestar.Theme
+local ADDON = "HopHopQuest" -- HopHopQuest's own layout: HopHopQuest_Skins/Layouts/Atlas/ (#3507)
+local Theme = HopHopQuest and HopHopQuest.Theme
 if not (Theme and Theme.RegisterLayout and (Theme.API_VERSION or 0) >= 2) then return end
 
 local function check(what, ok, message)
@@ -29,25 +29,25 @@ local function check(what, ok, message)
 	end
 end
 
--- Whether this Polestar hands hook `name` to a layout.
+-- Whether this HopHopQuest hands hook `name` to a layout.
 local function has(name)
 	return Theme.HasCapability ~= nil and Theme.HasCapability("surfaces." .. name) == true
 end
 
 ---------------------------------------------------------------------------
--- Core reads. Everything Atlas needs from Polestar that the Skin API does not
+-- Core reads. Everything Atlas needs from HopHopQuest that the Skin API does not
 -- hand over yet, each behind one function here and nowhere else. Each answers
 -- nil (or does nothing) when the internal it reads is missing, and the part
--- it feeds then stays Polestar's own. Each is a read the Skin API should
+-- it feeds then stays HopHopQuest's own. Each is a read the Skin API should
 -- offer; the names say which.
 ---------------------------------------------------------------------------
 
-local P = Polestar
+local P = HopHopQuest
 local Core = {}
 local function ui() return P.UI end
 local function frame() local u = P.UI; return u and u.GuideFrame end
 
--- Settings: a value by path (Polestar.Get).
+-- Settings: a value by path (HopHopQuest.Get).
 function Core.setting(path) return P.Get and P.Get(path) end
 -- A guide-window toggle (guideWindow.<key>, on unless set false) and a
 -- size scale (guideWindow.<key>, 1 when unset).
@@ -61,9 +61,9 @@ function Core.gap(key, px)
 	if v and v >= 0 then return math.floor(v + 0.5) end
 	return px
 end
--- Polestar's own strings (its locale table), English when it has none.
+-- HopHopQuest's own strings (its locale table), English when it has none.
 function Core.tr(s) local L = P.L; return (L and L[s]) or s end
--- Capitals as the client's language writes them (Polestar.Upper): Lua's
+-- Capitals as the client's language writes them (HopHopQuest.Upper): Lua's
 -- upper() knows ASCII alone, so "Fällig" would read "FäLLIG".
 function Core.upper(s) return (P.Upper and P.Upper(s)) or string.upper(s or "") end
 
@@ -88,7 +88,7 @@ function Core.mapName(map) local u = ui(); return u and u.MapName and u.MapName(
 function Core.placeName(p) local u = ui(); return u and u.PlaceName and (u.PlaceName(p)) or (p and Core.mapName(p.map)) end
 function Core.stepSummary(view) local u = ui(); return u and u.StepSummary and u.StepSummary(view) or nil end
 -- An area objective's spots line (UI.AreaLine: "Rockjaw Troggs all over
--- this area: 12 spots"), the line Polestar puts under such a goal.
+-- this area: 12 spots"), the line HopHopQuest puts under such a goal.
 function Core.areaLine(goal) local u = ui(); return u and u.AreaLine and u.AreaLine(goal) or nil end
 function Core.distanceText(yards) return P.FormatDistance and P.FormatDistance(yards, { round = 5 }) or nil end
 
@@ -115,7 +115,7 @@ end
 function Core.canSkip() local E = P.Engine; return E ~= nil and E.SkipGoal ~= nil end
 function Core.skipGoal(step, index) local E = P.Engine; if E and E.SkipGoal and step then E.SkipGoal(step, index) end end
 -- A row of the On the way list (fork): its line says how the route meets the work ("On your way, 12 s more"),
--- which is the list's point, so the row keeps it. Polestar's own rows carry no `waySub`.
+-- which is the list's point, so the row keeps it. HopHopQuest's own rows carry no `waySub`.
 function Core.wayLine(row)
 	local v = rawget(row, "psView")
 	if type(v) ~= "table" then return false end
@@ -164,11 +164,11 @@ function Core.alongGoals()
 	return out
 end
 
--- XP-to-next read: Polestar's own line on the XP row ("about 9 min to 5").
+-- XP-to-next read: HopHopQuest's own line on the XP row ("about 9 min to 5").
 function Core.xpLine(xp) return xp and xp.psLine or nil end
 
 -- Tip pager read: the step's tips, one per page (a list of strings), and
--- whether the tip is opened; nil while this Polestar keeps one tip.
+-- whether the tip is opened; nil while this HopHopQuest keeps one tip.
 function Core.tipPages(tip)
 	local list = tip and tip.psTips
 	return type(list) == "table" and #list > 1 and list or nil
@@ -182,7 +182,7 @@ end
 ---------------------------------------------------------------------------
 -- Atlas's own pieces on a frame: one table per frame, hidden all at once
 -- when the layout leaves (onLeave). A key starting with "_" holds what is
--- not Atlas's own (Polestar's frames, a part's look before Atlas changed it)
+-- not Atlas's own (HopHopQuest's frames, a part's look before Atlas changed it)
 -- and is never hidden.
 ---------------------------------------------------------------------------
 
@@ -307,7 +307,7 @@ on("guideTitle", function(nav, parts)
 end)
 
 -- The header's buttons between the menu and Skip, from the menu leftwards:
--- Polestar's list (nav.psButtons), else its older fixed set.
+-- HopHopQuest's list (nav.psButtons), else its older fixed set.
 local function buttons(nav)
 	return nav.psButtons or { nav.Lookup, nav.Report, nav.Nearby, nav.AllSteps }
 end
@@ -316,7 +316,7 @@ end
 -- a look ahead Skip also covers, goes first when the row is short of room.
 local function stepsMode(nav, own, mode)
 	local count = nav.Steps.Count
-	-- The count's own anchor (Polestar's ‹ button in it): "_", never hidden
+	-- The count's own anchor (HopHopQuest's ‹ button in it): "_", never hidden
 	-- when the layout leaves (hideAll), or the ‹ went with it (#4184).
 	if not own._countPts then own._countPts = { count:GetPoint(1) } end
 	nav.Prev:SetShown(true)
@@ -338,7 +338,7 @@ local function navBack(nav)
 	Theme.Font(nav.Steps.Count, "number")
 	nav.Steps:ClearAllPoints()
 	nav.Steps:SetPoint("LEFT", nav, "LEFT", 8, 0)
-	-- Polestar's own order right of the count (nav.psButtons): Skip, then the
+	-- HopHopQuest's own order right of the count (nav.psButtons): Skip, then the
 	-- buttons shown, the menu last.
 	if nav.Skip.Label then
 		nav.Skip.Label:Show()
@@ -391,7 +391,7 @@ end)
 -- them, Skip (its glyph alone), then the step count.
 local SKIP_W = 7 + 11 + 7
 -- The room the row has, shrinking in this order: the step count loses its Next arrow (Previous stays), then it shows the number alone
--- (a profession guide's "75-150 · 3/12", Polestar's short form of "Tailoring 75-150 · 3 of 12", to its "3/12"),
+-- (a profession guide's "75-150 · 3/12", HopHopQuest's short form of "Tailoring 75-150 · 3 of 12", to its "3/12"),
 -- while that keeps the title whole (up to 200 wide: "Mining + Blacksmithing 1-300", never "Mining + Blac…"); past
 -- that the title is cut short ("...") down to TITLE_MIN with the count as roomy as it can be, and only then does the
 -- title go. (One local: the main chunk is at Lua's limit.)
@@ -500,7 +500,7 @@ local function header(parts)
 	own.emblem:ClearAllPoints()
 	own.emblem:SetPoint("LEFT", nav, "LEFT", 10, 0)
 	own.emblem:Show()
-	-- A Polestar without the Lookup switch: Lookup is in the menu.
+	-- A HopHopQuest without the Lookup switch: Lookup is in the menu.
 	if not nav.psButtons then nav.Lookup:Hide() end
 	-- The step count at the title's size, beside it, at the player's size
 	-- for it (guideWindow.stepNumberSize, Atlas's default 75%); at least 40
@@ -590,7 +590,7 @@ end
 
 ---------------------------------------------------------------------------
 -- The Journey's styles (guideWindow.journeyStyle; Atlas's default "folded", open):
--- "inside" (Polestar's own, under the step), "joined" (a card joined under
+-- "inside" (HopHopQuest's own, under the step), "joined" (a card joined under
 -- the window's foot), "folded" (joined, its header the leg you are on with
 -- a progress bar while collapsed), "rail" (inside, its legs as nodes on the
 -- timeline) and "foot" (one chip per leg in the XP line's place, or in a
@@ -855,9 +855,9 @@ local function dress(card, window)
 	end
 end
 
--- A card hung off the live window moves it (fork.dragAnywhere, Polestar's GF.DragZone): a frame of its
+-- A card hung off the live window moves it (fork.dragAnywhere, HopHopQuest's GF.DragZone): a frame of its
 -- own, so a press on it never reached the window. A copy (the settings' preview) stays still; an older
--- Polestar without the rule leaves the card as it was.
+-- HopHopQuest without the rule leaves the card as it was.
 function Core.movesWindow(card, window)
 	local GF = frame()
 	if GF and GF.DragZone and GF.live and window == GF.frame then GF.DragZone(card) end
@@ -868,7 +868,7 @@ local function stackFrame(window)
 	local own = store(window)
 	if not own.stack then
 		-- A window of its own for what stands above the guide window (as the
-		-- heads-up card is): the live window's is PolestarGuideFrameCards, so
+		-- heads-up card is): the live window's is HopHopQuestGuideFrameCards, so
 		-- the cards are measured against their own edges, not the window's.
 		local name = window.GetName and window:GetName()
 		own.stack = CreateFrame("Frame", name and not _G[name .. "Cards"] and name .. "Cards" or nil, window)
@@ -1132,7 +1132,7 @@ function Core.wayHead(label)
 end
 
 -- While you're here: on its card, its label in caps as the other cards'.
--- Its panel, edge and the house look's hairline are Polestar's own (no hook
+-- Its panel, edge and the house look's hairline are HopHopQuest's own (no hook
 -- hands them over), out of sight while Atlas holds the part: the hairline,
 -- inset in the card, drew a second box inside it.
 local function hereLook(here, on)
@@ -1187,7 +1187,7 @@ local function hereRows(here, height)
 			own._sub = nil
 		end
 		if r:IsShown() and r.Text and r.Sub and r.Close and r.Dist and not r.psOff then
-			-- Unseen rather than hidden: Polestar shows the line again at each
+			-- Unseen rather than hidden: HopHopQuest shows the line again at each
 			-- refresh of the distances, between two layouts.
 			local wayLine = Core.wayLine(r) and r.Sub:IsShown()
 			r.Sub:SetAlpha(wayLine and 1 or 0)
@@ -1212,7 +1212,7 @@ local function hereRows(here, height)
 			end
 			r.Dist:ClearAllPoints()
 			r.Dist:SetPoint("RIGHT", r, "TOPRIGHT", -OPT_PAD, mid)
-			-- From Polestar's own line (UI.SetCounted keeps it), so a second
+			-- From HopHopQuest's own line (UI.SetCounted keeps it), so a second
 			-- layout finds the count it took out at the first.
 			local text = type(r.Text.psCounted) == "string" and r.Text.psCounted or r.Text:GetText() or ""
 			local count = text:match(HERE_COUNT) or text:match("%s(%d+/%d+)%s*$")
@@ -1264,7 +1264,7 @@ local function hereRows(here, height)
 	return cardFoot(y)
 end
 
--- Its rows back as Polestar laid them out.
+-- Its rows back as HopHopQuest laid them out.
 local function hereRowsBack(here)
 	for _, r in ipairs(rawget(here, "Rows") or {}) do
 		local own = stores[r]
@@ -1286,11 +1286,11 @@ onLeave(function(parts)
 end)
 
 -- Along the way: the open goals of along steps the route has passed (and
--- pinned quests'), Polestar's own part on a card of its own, its heading in
+-- pinned quests'), HopHopQuest's own part on a card of its own, its heading in
 -- caps as the other cards' ("ALONG THE WAY", "ALONG THE WAY, UNTIL STEP 30",
 -- "STILL TO DO"), no rule over it. Its rows as While you're here's: the
 -- count beside the distance ("6/10  ·  80 yd"), the "optional" tag kept in
--- the line; a click points the arrow (Polestar's own row does it).
+-- the line; a click points the arrow (HopHopQuest's own row does it).
 -- Atlas's Still to do, On the way and Optional cards have a × that holds (UI.CloseHold); the Standard window has none, so it never hushes.
 if P.UI and P.UI.CloseHold then P.UI.CloseHold.closes.atlas = true end
 local ALONG_EVERY = 0.25
@@ -1302,7 +1302,7 @@ local function alongLook(along, on)
 	local label = along.Label
 	if not label then return end
 	if on then
-		-- Polestar sets the heading at each render; a layout again finds it upper.
+		-- HopHopQuest sets the heading at each render; a layout again finds it upper.
 		local text = label:GetText() or ""
 		if text ~= own._upper then own._label = text end
 		capsLabel(label)
@@ -1400,7 +1400,7 @@ local function alongRows(along, height)
 		local m = alongMeta(r)
 		local _, rel, _, rx, ry = r:GetPoint(1)
 		if not y then y = labelShown and cardHead(along, label) or ry or 0 end
-		-- From Polestar's own line (UI.SetCounted keeps it), so a second
+		-- From HopHopQuest's own line (UI.SetCounted keeps it), so a second
 		-- layout finds the count it took out at the first.
 		local text = type(r.Text.psCounted) == "string" and r.Text.psCounted or r.Text:GetText() or ""
 		local count = text:match(HERE_COUNT)
@@ -1525,12 +1525,12 @@ onLeave(function(parts)
 end)
 
 -- A banner notice (Looking ahead, the tab just closed and its Reopen, a quest
--- left, a step skipped, the bags, a newer Polestar...) as a heads-up card on
--- top of the stack ("card"): Polestar's own banner, its text, its action link,
+-- left, a step skipped, the bags, a newer HopHopQuest...) as a heads-up card on
+-- top of the stack ("card"): HopHopQuest's own banner, its text, its action link,
 -- Later and its × as they are; the card's ground in place of its tint and
 -- rule. One kept in the window ("strip", the bags and Looking back or ahead) reads as a dark strip
 -- tinted by its kind (no tint in a transparent window), with a 3px edge and icon in that colour; its action
--- sits by the × (guideWindow.bannerLinks "right"). nil: Polestar's own look.
+-- sits by the × (guideWindow.bannerLinks "right"). nil: HopHopQuest's own look.
 -- Shown or hidden, never SetAlpha: a texture's alpha is its colour's.
 local BANNER_ROLE = { bags = "warning", away = "npc", train = "npc", riding = "npc", skipped = "textMuted", questSkip = "textMuted" }
 local function bannerLook(banner, mode)
@@ -1580,7 +1580,7 @@ onLeave(function()
 end)
 
 -- The party's place on this guide (and "Go on without them") on a card:
--- Polestar's own line under a "PARTY" label, no rule over it.
+-- HopHopQuest's own line under a "PARTY" label, no rule over it.
 local seenParty = setmetatable({}, { __mode = "k" })
 local function partyLook(party, on)
 	if on then seenParty[party] = true end
@@ -1732,7 +1732,7 @@ local function optRow(c, i)
 	r = CreateFrame("Button", nil, c)
 	r:EnableMouse(true)
 	r:RegisterForClicks("LeftButtonUp")
-	-- The left button only: the item icon (Polestar's UI/RowItems.lua) hands the row its other clicks too.
+	-- The left button only: the item icon (HopHopQuest's UI/RowItems.lua) hands the row its other clicks too.
 	r:SetScript("OnClick", function(self, mouse)
 		if mouse and mouse ~= "LeftButton" then return end
 		local goal = self._goal
@@ -1853,7 +1853,7 @@ local function layoutOptional(stack, window, step)
 		r:SetPoint("TOPRIGHT", c, "TOPRIGHT", 0, -lh)
 		r:SetHeight(OPT_ROW)
 		-- The item a Use or collect goal names wears its own icon, greyed while not in the bags, with its tooltip, link
-		-- and (on the live window) its use on the icon: Polestar's UI/RowItems.lua, as on the goal rows.
+		-- and (on the live window) its use on the icon: HopHopQuest's UI/RowItems.lua, as on the goal rows.
 		local RI = P.UI and P.UI.RowItems
 		local art = not (done or dismissed) and RI and RI.Art(goal)
 		if art then
@@ -1867,7 +1867,7 @@ local function layoutOptional(stack, window, step)
 			elseif dismissed then r.Icon:SetVertexColor(Theme.Color("textMuted"))
 			else r.Icon:SetVertexColor(Theme.Accent()) end
 		end
-		if RI then RI.Dress(r, goal, window == rawget(_G, "PolestarGuideFrame")) end
+		if RI then RI.Dress(r, goal, window == rawget(_G, "HopHopQuestGuideFrame")) end
 		rowFont(r.Text)
 		r.Text:SetText((done or dismissed) and Core.plainGoalText(goal) or Core.goalText(goal))
 		r.Text:SetTextColor(Theme.Color((done or dismissed) and "textMuted" or "text"))
@@ -1916,7 +1916,7 @@ local function classHeadsUp(n)
 	return shown
 end
 
--- The class quest card (in the window under Polestar's own layout) as a
+-- The class quest card (in the window under HopHopQuest's own layout) as a
 -- card above it, its × putting the chain away for the session.
 local classShut = {}
 
@@ -1959,7 +1959,7 @@ end
 on("guidePlace", function(name, part, width, height)
 	if name == "here" then
 		hereLook(part, true)
-		-- The caps heading is muted like the other cards'; the On the way block's colour is Polestar's (UI.WayFx.PaintLabel).
+		-- The caps heading is muted like the other cards'; the On the way block's colour is HopHopQuest's (UI.WayFx.PaintLabel).
 		local Fx = P.UI and P.UI.WayFx
 		if Fx and Fx.PaintLabel then Fx.PaintLabel(part) end
 		local h = math.max(1, hereRows(part, height))
@@ -1999,7 +1999,7 @@ on("guidePlace", function(name, part, width, height)
 		local style = journeyStyle()
 		journeyFrames[part] = true
 		journeyRowsLook(style == "rail", part)
-		-- Inside and on the rail: Polestar stacks it under the step. Clear any
+		-- Inside and on the rail: HopHopQuest stacks it under the step. Clear any
 		-- folded-card header left by "folded" before returning control.
 		if style == "inside" or style == "rail" then
 			foldedHead(false, part)
@@ -2081,7 +2081,7 @@ on("guidePlace", function(name, part, width, height)
 end)
 
 -- The arrow's target on While you're here's and Along the way's rows (their
--- clicks are Polestar's own), looked at a few times a second while shown.
+-- clicks are HopHopQuest's own), looked at a few times a second while shown.
 local MARK_EVERY = 0.2
 local function markRows(stack)
 	local t = Core.target()
@@ -2351,7 +2351,7 @@ local function layoutBottom(parts, journey, foot)
 end
 
 -- The window's resize grip (16 a side, 1 in from the bottom right corner)
--- over the last part's foot: Atlas leaves 14 under it, not Polestar's
+-- over the last part's foot: Atlas leaves 14 under it, not HopHopQuest's
 -- progress bar, so the grip takes the mouse over the corner 13 a side (its
 -- glyph, 10, is drawn as it was); back to its own when Atlas leaves.
 local gripWas
@@ -2438,7 +2438,7 @@ local function headerBack(person)
 	person.Where:ClearAllPoints()
 	person.Where:SetPoint(unpack(was.where))
 	person.Where:SetJustifyH(was.justify)
-	-- Polestar's own role for it (UI/GuideFrame.lua), so a later repaint
+	-- HopHopQuest's own role for it (UI/GuideFrame.lua), so a later repaint
 	-- keeps it: Theme.Font above gave the string the goal role.
 	Theme.Font(person.Where, "small")
 	person.Where:SetTextColor(Theme.Color("textDim"))
@@ -2485,7 +2485,7 @@ local function stepHeader(person, width)
 			person.Where:SetWidth(whereW)
 			person.Where:SetJustifyH("RIGHT")
 		else
-			-- Under the title, in the window's own small type for a line under a title (Polestar's where line).
+			-- Under the title, in the window's own small type for a line under a title (HopHopQuest's where line).
 			below = true
 			Theme.Font(person.Where, "small")
 			person.Where:SetTextColor(Theme.Color("textMuted"))
@@ -2540,10 +2540,10 @@ local function underline(person)
 end
 on("guideRender", function(view, parts) underline(parts.person) end)
 
--- A goal row (guideRow; Polestar paints the row again at every fill, so a
+-- A goal row (guideRow; HopHopQuest paints the row again at every fill, so a
 -- row keeps Atlas's look only while Atlas is the layout). The row's font
 -- before Atlas is kept under _font, and the one Atlas gave it under _set: it
--- goes back only while the row still wears Atlas's (a font Polestar gave it
+-- goes back only while the row still wears Atlas's (a font HopHopQuest gave it
 -- since, a text size changed, stays).
 local function rowBack(row)
 	local own = stores[row]
@@ -2616,7 +2616,7 @@ local function goalRow(row, goal, info)
 	local path, size, flags = row.Text:GetFont()
 	if live and path and size then
 		own._font = { path, size, flags }
-		-- The step's title row (Polestar's info.title: a profession guide's task): the step title's size.
+		-- The step's title row (HopHopQuest's info.title: a profession guide's task): the step title's size.
 		if info.title then size = math.floor((size + TITLE_UP) * Core.scale("titleSize") + 0.5) end
 		own._set = { semibold() or path, size }
 		row.Text:SetFont(own._set[1], size, flags)
@@ -2670,7 +2670,7 @@ local function countColumn(row, goal, info)
 		if text == row.Text:GetText() then text = text:gsub("%s+%d+/%d+%s*$", "", 1) end
 		row.Text:SetText(text)
 	else
-		-- A row whose count Polestar keeps out of its text (r.psCountText: a profession guide's counted rows): this one.
+		-- A row whose count HopHopQuest keeps out of its text (r.psCountText: a profession guide's counted rows): this one.
 		count = (not info.skipped and row.psCountText) or oneCount(goal, info)
 		if row.psCountText and row.psCountCol then row.psCountCol:Hide() end
 		if not count then return end
@@ -2686,7 +2686,7 @@ local function countColumn(row, goal, info)
 	local cur, max = count:match("^(%d+)/(%d+)$")
 	local met = not info.skipped and (info.done or (cur and tonumber(cur) >= tonumber(max)))
 	own.count:SetTextColor(Theme.Color(met and "success" or (info.skipped and "textMuted" or "textDim")))
-	-- On the text's first line, at the edge; Polestar's row layout (GF.MeasureRow) moves it left of a region's
+	-- On the text's first line, at the edge; HopHopQuest's row layout (GF.MeasureRow) moves it left of a region's
 	-- button there (Guide me, Buy list) and wraps the text clear of it.
 	local right = 14
 	own.count:ClearAllPoints()
@@ -2733,7 +2733,7 @@ on("guideLayout", function(parts)
 end)
 
 -- The top bar fills as the guide goes: a soft wash in the accent, a 2px
--- accent edge along its foot, in place of Polestar's bar under the window
+-- accent edge along its foot, in place of HopHopQuest's bar under the window
 -- (GF.Shows "progressFoot"); the progress bar setting turns it off. The
 -- transparent window has no bar to fill.
 on("guideProgress", function(foot, frac)
@@ -2784,7 +2784,7 @@ end)
 -- The card and Up next are set in from it (guideInset); each Up next row is
 -- its first goal on one line with its zone on the right (guideUpRow). The
 -- "after" line is not shown: the rail shows the next step already. Only
--- where Polestar sets parts in (guideInset). In compact mode Polestar leaves
+-- where HopHopQuest sets parts in (guideInset). In compact mode HopHopQuest leaves
 -- out the steps before and Up next, so the rail is the current step's node.
 ---------------------------------------------------------------------------
 
@@ -2800,7 +2800,7 @@ on("guideInset", function(name)
 end)
 
 -- Done goals stay in place; in compact mode, or with Fold finished goals on
--- (guideWindow.foldDone, #4450), they fold into "✓ N done", as Polestar's
+-- (guideWindow.foldDone, #4450), they fold into "✓ N done", as HopHopQuest's
 -- own. On the rail Up next shows its heading only while folded
 -- (ui.upcomingOpen off), as the handle that opens it; open, its rows stand
 -- on the rail without one.
@@ -2843,7 +2843,7 @@ local function stepLine(v)
 	return first and Core.goalText(first) or Core.stepSummary(v) or "", place
 end
 
--- An Up next row (guideUpRow; Polestar sets the row again at every fill).
+-- An Up next row (guideUpRow; HopHopQuest sets the row again at every fill).
 on("guideUpRow", function(row, v)
 	if type(rawget(row, "Text")) ~= "table" then return end
 	local own = store(row)
@@ -2866,12 +2866,12 @@ on("guideUpRow", function(row, v)
 	own.zone:ClearAllPoints()
 	own.zone:SetPoint("RIGHT", row, "RIGHT", -14, 0) -- on its one line's middle
 	own.zone:SetShown(place ~= nil)
-	-- Shown or not as Polestar left it: hidden while Up next is folded.
+	-- Shown or not as HopHopQuest left it: hidden while Up next is folded.
 end)
 
 -- Up next's rows fade ahead; each text stops short of its zone. A row not
 -- yet laid out (no width) takes Up next's width (`width`, from guidePlace);
--- with neither, its text keeps Polestar's width.
+-- with neither, its text keeps HopHopQuest's width.
 local function upFit(frame, width)
 	local rows = upRows(frame)
 	for i, r in ipairs(rows) do
@@ -2880,7 +2880,7 @@ local function upFit(frame, width)
 			local zone = stores[r] and stores[r].zone
 			local zw = (zone and zone:IsShown()) and math.min(zone:GetStringWidth() + 1, 110) or 0
 			if zone then zone:SetWidth(zw) end
-			local left = 59 -- Polestar's text column in the row
+			local left = 59 -- HopHopQuest's text column in the row
 			local rw = r:GetWidth()
 			if not (type(rw) == "number" and rw > 0) then rw = tonumber(width) end
 			if rw and rw > 0 then r.Text:SetWidth(math.max(40, rw - left - 14 - (zw > 0 and zw + 8 or 0))) end
@@ -2963,12 +2963,12 @@ local function paintPast(n, status)
 	end
 end
 
--- The steps before (parts.last, guideWindow.lastSteps: Polestar fills its
+-- The steps before (parts.last, guideWindow.lastSteps: HopHopQuest fills its
 -- Rows, oldest first, from the window's own step, and leaves them out in
 -- compact mode and where no step comes before): on the rail, each row's
 -- number, icon and text in Up next's columns, its first goal in the goal's
--- words, "skipped" after a skipped step. Polestar places them again at
--- every layout. `title`: the step's title row (Polestar's GF.TitleRow), if
+-- words, "skipped" after a skipped step. HopHopQuest places them again at
+-- every layout. `title`: the step's title row (HopHopQuest's GF.TitleRow), if
 -- any. -> the rows shown
 local function lastLines(last, person, title)
 	local rows = {}
@@ -3133,11 +3133,11 @@ end)
 -- A row's step number on the rail: its column ends 2 px short of the node's
 -- disc (8 wide, RAIL - UP_X from the row's left), the number right-aligned in
 -- it, so a three-digit step shrinks (GuideFrame.FitNum) instead of reaching
--- the dot. Off the rail the column is Polestar's own again.
+-- the dot. Off the rail the column is HopHopQuest's own again.
 local function numColumn(r, on)
 	local num, G = rawget(r, "Num"), frame()
 	if not (num and G and G.FitNum) then return end
-	-- The number is anchored by its left edge (Polestar's: PAD - 10 in, a
+	-- The number is anchored by its left edge (HopHopQuest's: PAD - 10 in, a
 	-- 22 px column): on the rail that edge moves clear of the disc and the
 	-- column keeps its 22 px, its right edge moving into the gap before the
 	-- row's glyph (kept 3 px clear of it). A narrower column cut two digits
@@ -3177,7 +3177,7 @@ local function rail(parts)
 	local layer = own.rail
 	layer:SetFrameLevel(window:GetFrameLevel() + 8)
 	local parent = person and person:GetParent()
-	-- With the step's header aside, its title row (a profession guide's task, Polestar's GF.TitleRow) takes the node.
+	-- With the step's header aside, its title row (a profession guide's task, HopHopQuest's GF.TitleRow) takes the node.
 	local G = frame()
 	local title = G and G.TitleRow and G.TitleRow() or nil
 	local head = person and not person:IsShown() and title or nil
@@ -3189,7 +3189,7 @@ local function rail(parts)
 		return
 	end
 	layer:Show()
-	-- The regions that head the card (Polestar's PlacedRegions, fourth field: a profession guide's skill line) stand
+	-- The regions that head the card (HopHopQuest's PlacedRegions, fourth field: a profession guide's skill line) stand
 	-- out of the card's inset, their glyph on the rail's column: the window's heading, not a step's line.
 	for _, p in ipairs(G and G.PlacedRegions and G.PlacedRegions() or {}) do
 		local f, pt, rel, rp, x, y = p[2], p[2]:GetPoint(1)
@@ -3287,7 +3287,7 @@ on("guideLayout", function(parts) if parts.window then rail(parts) end end)
 ---------------------------------------------------------------------------
 -- The tip: a faint line over it and an "i" for its toggle, its text on one
 -- line until opened. A step with more than one tip gets a pager on the
--- right ("1/2 ›"), where Polestar hands the tips over (Core.tipPages).
+-- right ("1/2 ›"), where HopHopQuest hands the tips over (Core.tipPages).
 ---------------------------------------------------------------------------
 
 local tipPage = setmetatable({}, { __mode = "k" }) -- tip -> { list, at }
@@ -3295,7 +3295,7 @@ local tipPage = setmetatable({}, { __mode = "k" }) -- tip -> { list, at }
 local function pager(tip)
 	local own = store(tip)
 	local pages = Core.tipPages(tip)
-	-- Polestar's own pager, where it has one, stays.
+	-- HopHopQuest's own pager, where it has one, stays.
 	if not pages or rawget(tip, "Pager") then
 		if own.pager then own.pager:Hide() end
 		tipPage[tip] = nil
@@ -3361,7 +3361,7 @@ on("guidePlace", function(name, part)
 end)
 
 ---------------------------------------------------------------------------
--- The XP row: "Level 4 · 62% · " before Polestar's own line (its pace and
+-- The XP row: "Level 4 · 62% · " before HopHopQuest's own line (its pace and
 -- the time to the next level), a star in the accent for its icon.
 ---------------------------------------------------------------------------
 
@@ -3389,7 +3389,7 @@ local function xpLook(xp)
 	local head = {}
 	-- The level and its percent are the XP tracker's: not while it is off,
 	-- nor while the XP line is (guideWindow.xpLine, #3304).
-	local Q = Polestar.QoL
+	local Q = HopHopQuest.QoL
 	if Core.on("xpLine") and Q and Q.GetXPStats and Q.GetXPStats() then
 		local level = UnitLevel and UnitLevel("player")
 		local cur, max = UnitXP and UnitXP("player"), UnitXPMax and UnitXPMax("player")
@@ -3405,7 +3405,7 @@ local function xpLook(xp)
 	-- step's title (stepHeader's inset in the card).
 	if has("guideInset") then
 		local own = store(xp)
-		-- Polestar's anchors (the row and its icon in them): "_", never hidden.
+		-- HopHopQuest's anchors (the row and its icon in them): "_", never hidden.
 		if not own._points then
 			local text = {}
 			for i = 1, xp.Text:GetNumPoints() do text[i] = { xp.Text:GetPoint(i) } end
@@ -3448,8 +3448,8 @@ end)
 -- further under the goals; the title's air is the step header's) and the XP
 -- row holds its lines with no room to spare: Atlas's defaults for the
 -- player's gaps (spec.defaults: guideWindow.tipSpace, tipPadding,
--- xpRowHeight), which Polestar takes out of compact mode only. The rail
--- rows, the gap under Up next and the Journey keep Polestar's own.
+-- xpRowHeight), which HopHopQuest takes out of compact mode only. The rail
+-- rows, the gap under Up next and the Journey keep HopHopQuest's own.
 ---------------------------------------------------------------------------
 
 -- The XP line's room on the rail (xpLook: from the card's text column to the
@@ -3466,7 +3466,7 @@ on("guideSpace", function(name, px, width)
 end)
 
 ---------------------------------------------------------------------------
--- Compact mode: the current step only. Polestar's own compact mode drops Up
+-- Compact mode: the current step only. HopHopQuest's own compact mode drops Up
 -- next, the steps before, the tip, Along the way (Still to do with it), the
 -- XP row and the Journey; Atlas keeps the rail's one node, the tip (its strip
 -- at the card's foot), the cards above the window, the XP row and the
@@ -3542,15 +3542,15 @@ local function join(name, list)
 end
 
 -- The hooks a layout may set (docs/skins/reference.md, "Layouts"). The
--- title bar, the goal rows and the progress came later: a Polestar that
+-- title bar, the goal rows and the progress came later: a HopHopQuest that
 -- refuses them gets the layout without them.
 local LAYOUT_HOOKS = { guideLayout = true, guideRender = true, guidePlace = true, guideAnchor = true, guideTakes = true,
 	guidePerson = true, guideInset = true, guideUpRow = true, guideShows = true }
 local LATER_HOOKS = { guideTitle = true, guideRow = true, guideProgress = true }
--- The gaps came later still: a Polestar without them keeps its own.
+-- The gaps came later still: a HopHopQuest without them keeps its own.
 local SPACE = Theme.HasCapability("surfaces.guideSpace")
 -- The guide kinds' hooks (the regions' rows and meter, the dungeon tracker's
--- cards) came with the kinds: offered only where this Polestar has them.
+-- cards) came with the kinds: offered only where this HopHopQuest has them.
 local KIND_HOOKS = { guideKindRow = true, guideMeter = true, trackerPlace = true }
 
 local function hooksOf(withLater)
@@ -3596,15 +3596,15 @@ local function spec(hooks)
 			["guideWindow.tipPadding"] = 8,
 			["guideWindow.xpRowHeight"] = 26,
 		},
-		-- Its card in the guide window's Presets, beside Polestar's own:
+		-- Its card in the guide window's Presets, beside HopHopQuest's own:
 		-- picking it chooses this layout only; the skin stays the player's.
-		-- A Polestar without layout presets gets the layout without it.
+		-- A HopHopQuest without layout presets gets the layout without it.
 		preset = Theme.HasCapability("layouts.preset") and {
 			label = "Atlas",
 			help = "The step on a timeline, Up next on a rail, cards above the window.",
 			set = {},
 		} or nil,
-		-- Under another layout: Polestar's own parts get their look back; the
+		-- Under another layout: HopHopQuest's own parts get their look back; the
 		-- pieces Atlas made itself hide.
 		-- Called once for each guide window Atlas dressed (the live one, then
 		-- each copy drawing with the layout in use), with that window's

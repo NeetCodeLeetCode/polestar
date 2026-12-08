@@ -1,4 +1,4 @@
-//! `forge guide legacy-steps`: addon/Polestar/Core/LegacySteps.lua, for each leveling guide the steps
+//! `forge guide legacy-steps`: addon/HopHopQuest/Core/LegacySteps.lua, for each leveling guide the steps
 //! earlier releases had that the current guides no longer have, as the Engine names a step
 //! (Own.stepParts: "turnin:783,accept:7"), keyed by the hash a character's save stores for it
 //! (CharState().stepKeys, Own.hash). An update that changes a step loses the check-offs, skips and saved
@@ -6,7 +6,7 @@
 //! the step of the new guide that has the same goal (Own.remap, #1353). Run at a release whose leveling
 //! guides changed, with the addon folder of each earlier release players may update from (docs/RELEASING.md).
 //!
-//! An earlier release's steps are read from the guides it shipped (its `Polestar_Guides*/Guides.lua`), never
+//! An earlier release's steps are read from the guides it shipped (its `HopHopQuest_Guides*/Guides.lua`), never
 //! recompiled from its sources: a save holds the keys of the steps as they shipped, and a later compiler or
 //! data could name some of them differently, leaving the save's key out of the table.
 //!
@@ -15,7 +15,7 @@
 //! played that route may have done them before reaching this guide, so the Engine's placement does not take
 //! their progress as a sign of where the player is in it (anchorStep). Per guide, `titles`: its title in
 //! each earlier release whose title differs from today's, by that release's guides version (its
-//! Polestar_Guides/Pack.lua): a tab an update moved to another guide is named in chat as the player knew
+//! HopHopQuest_Guides/Pack.lua): a tab an update moved to another guide is named in chat as the player knew
 //! it (#3440).
 
 use forge_guide::data::Data;
@@ -68,11 +68,11 @@ fn leveling(dir: &Path, data: &Data) -> Result<Vec<V>, String> {
 	Ok(guides.into_iter().filter(leveling_guide).collect())
 }
 
-/// Runs a release's shipped guide files with a `Polestar` that keeps what they register.
+/// Runs a release's shipped guide files with a `HopHopQuest` that keeps what they register.
 const SHIPPED_STUB: &str = r#"
 local guides, noop = {}, function() end
 __legacy_guides = guides
-Polestar = setmetatable({
+HopHopQuest = setmetatable({
 	RegisterGuide = function(def) guides[#guides + 1] = def end,
 	RegisterPack = function(p) if type(p) == "table" and p.id == "guides" then __legacy_version = p.version end end,
 }, { __index = function() return noop end })
@@ -108,19 +108,19 @@ fn from_lua(v: &mlua::Value) -> V {
 }
 
 /// A release's leveling guides as it shipped them, and its guides version: `addon` is the release's addon
-/// folder (`git archive <tag> addon`), whose `Polestar_Guides*/Guides.lua` hold its compiled guides and
-/// `Polestar_Guides/Pack.lua` its version. A title as its author wrote it, as the current guides' are: a
+/// folder (`git archive <tag> addon`), whose `HopHopQuest_Guides*/Guides.lua` hold its compiled guides and
+/// `HopHopQuest_Guides/Pack.lua` its version. A title as its author wrote it, as the current guides' are: a
 /// shipped one names places by token ("{zone:1436}"), with the guide's `written` and `names` for English.
 fn shipped(addon: &Path) -> Result<(Vec<V>, V), String> {
 	let mut folders: Vec<_> = std::fs::read_dir(addon)
 		.map_err(|e| format!("{}: {e}", addon.display()))?
 		.filter_map(Result::ok)
 		.map(|e| e.path())
-		.filter(|p| p.is_dir() && p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("Polestar_Guides")))
+		.filter(|p| p.is_dir() && p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("HopHopQuest_Guides")))
 		.collect();
 	folders.sort();
 	if !folders.iter().any(|d| d.join("Guides.lua").is_file()) {
-		return Err(format!("{}: no Polestar_Guides*/Guides.lua: pass a release's addon folder (git archive <tag> addon)", addon.display()));
+		return Err(format!("{}: no HopHopQuest_Guides*/Guides.lua: pass a release's addon folder (git archive <tag> addon)", addon.display()));
 	}
 	let lua = mlua::Lua::new();
 	lua.load(SHIPPED_STUB).exec().map_err(|e| e.to_string())?;

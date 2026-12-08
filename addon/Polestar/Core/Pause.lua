@@ -1,6 +1,6 @@
 -- Pause's watcher, chat lines and commands (docs/ARCHITECTURE.md, "Pause";
 -- the state and what it takes away: Core/Init.lua). Pause stops what
--- Polestar shows and steers with, not the Engine, which keeps following the
+-- HopHopQuest shows and steers with, not the Engine, which keeps following the
 -- quest log.
 --
 -- Paused outside, it is "armed" and waits for the way in; in a dungeon,
@@ -141,8 +141,8 @@ local function timeArmed()
 end
 
 -- Armed now, or loaded armed with the character (Core/Init.lua's load fires
--- no POLESTAR_PAUSED; ns.OnInit runs right after it).
-ns.On("POLESTAR_PAUSED", function(state)
+-- no HOPHOPQUEST_PAUSED; ns.OnInit runs right after it).
+ns.On("HOPHOPQUEST_PAUSED", function(state)
 	if state == "armed" then timeArmed() end
 end)
 ns.OnInit(timeArmed)
@@ -166,44 +166,44 @@ end)
 
 -- How to resume by hand: the key binding (when bound, named as the client
 -- names it), else the minimap button's menu (when the button is on), else
--- /polestar resume (never with the gamepad interface, which has no slash
+-- /hophopquest resume (never with the gamepad interface, which has no slash
 -- commands). Asking for the guide window resumes too.
 function ns.PauseHowToEnd()
-	local key = GetBindingKey and GetBindingKey("POLESTAR_PAUSE")
+	local key = GetBindingKey and GetBindingKey("HOPHOPQUEST_PAUSE")
 	if key == "" then key = nil end
 	local named = key and GetBindingText and GetBindingText(key)
 	if type(named) == "string" and named ~= "" then key = named end
 	if key then return L["Press %s to resume, or open the guide window."]:format(key) end
 	if ns.Get("maps.minimapButton") then return L["Right-click the minimap button and pick Pause to resume, or open the guide window."] end
 	if ns.GamepadUI() then return L["Open the guide window to resume."] end
-	return L["Type /polestar resume, or open the guide window."]
+	return L["Type /hophopquest resume, or open the guide window."]
 end
 
 -- One chat line for every change but the way in (and a notice at the top of
 -- the screen as it is paused by hand, saying how to resume).
-ns.On("POLESTAR_PAUSED", function(state, why)
+ns.On("HOPHOPQUEST_PAUSED", function(state, why)
 	if state then
 		if why ~= "hand" then return end
 		local howTo = ns.PauseHowToEnd()
-		ns.Print(L["Polestar is paused: the arrow and the guide window step aside. It resumes by itself when you leave the dungeon alive."] .. " " .. howTo)
+		ns.Print(L["HopHopQuest is paused: the arrow and the guide window step aside. It resumes by itself when you leave the dungeon alive."] .. " " .. howTo)
 		local alerts = ns.Nav and ns.Nav.alerts
-		if alerts and alerts.ShowNotice then alerts.ShowNotice(L["Polestar is paused"], howTo, 10) end
+		if alerts and alerts.ShowNotice then alerts.ShowNotice(L["HopHopQuest is paused"], howTo, 10) end
 		return
 	end
-	-- "Back" only when the guide is: hidden Polestar, the window off, or an
+	-- "Back" only when the guide is: hidden HopHopQuest, the window off, or an
 	-- instance it waits out keep it away (ns.GuideShown), and the line says less.
 	local back = ns.GuideShown()
 	if why == "expired" then
-		ns.Print(L["Paused for %s without a dungeon: Polestar resumed."]:format(lasts()[2]))
+		ns.Print(L["Paused for %s without a dungeon: HopHopQuest resumed."]:format(lasts()[2]))
 	elseif why == "window" and not ns.Hidden() then
 		-- The window was asked for, and shows (UI/UI.lua, GuideFrame's APPLY).
-		ns.Print(L["Polestar resumed: the guide window is back."])
+		ns.Print(L["HopHopQuest resumed: the guide window is back."])
 	elseif not back then
-		ns.Print(L["Polestar resumed."])
+		ns.Print(L["HopHopQuest resumed."])
 	elseif why == "left" then
-		ns.Print(L["Polestar resumed: you are back out of the dungeon."])
+		ns.Print(L["HopHopQuest resumed: you are back out of the dungeon."])
 	else
-		ns.Print(L["Polestar resumed: the arrow and the guide window are back."])
+		ns.Print(L["HopHopQuest resumed: the arrow and the guide window are back."])
 	end
 	-- A notice saying how to resume goes with it.
 	local alerts = ns.Nav and ns.Nav.alerts
@@ -211,25 +211,25 @@ ns.On("POLESTAR_PAUSED", function(state, why)
 end)
 
 ---------------------------------------------------------------------------
--- The commands: /polestar pause toggles, `on` and `off` set; /polestar
+-- The commands: /hophopquest pause toggles, `on` and `off` set; /hophopquest
 -- resume resumes. Quiet (Init.lua's RegisterCommand): they leave hiding as
 -- it is.
 ---------------------------------------------------------------------------
 
-local function notPaused() ns.Print(L["Polestar is not paused."]) end
+local function notPaused() ns.Print(L["HopHopQuest is not paused."]) end
 
 ns.RegisterCommand("pause", function(rest)
 	local arg = ((rest or ""):match("^%s*(%S*)") or ""):lower()
 	if arg == "" then
 		ns.TogglePaused("hand")
 	elseif arg == "on" then
-		if ns.Paused() then return ns.Print(L["Polestar is already paused."]) end
+		if ns.Paused() then return ns.Print(L["HopHopQuest is already paused."]) end
 		ns.SetPaused(true, "hand")
 	elseif arg == "off" then
 		if not ns.Paused() then return notPaused() end
 		ns.SetPaused(false, "hand")
 	else
-		ns.Print(L["Usage: /polestar pause [on | off]"])
+		ns.Print(L["Usage: /hophopquest pause [on | off]"])
 	end
 end, L["Pause the guide: the arrow and the guide window step aside, and it resumes by itself when you leave the dungeon alive (on, off)"], true)
 

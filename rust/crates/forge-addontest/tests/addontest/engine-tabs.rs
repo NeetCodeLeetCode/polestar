@@ -13,36 +13,36 @@ w.moveTo(1429, 20, 80)
 // A leveling guide (suggested for a level-1 Human), a warrior class guide, a profession guide, and filler
 // guides for the cap.
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({ id = "test/lvl", pack = "test", title = "Northshire", faction = "Alliance", minLevel = 1, maxLevel = 6, next = "test/lvl2", steps = {
+HopHopQuest.RegisterGuide({ id = "test/lvl", pack = "test", title = "Northshire", faction = "Alliance", minLevel = 1, maxLevel = 6, next = "test/lvl2", steps = {
 	{ goals = { { t = "accept", quest = 783, title = "A Threat Within", map = 1429, x = 48, y = 42 } } },
 	{ goals = { { t = "turnin", quest = 783, title = "A Threat Within", map = 1429, x = 49, y = 41 } } },
 } })
-Polestar.RegisterGuide({ id = "test/lvl2", pack = "test", title = "Elwynn", faction = "Alliance", minLevel = 6, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/lvl2", pack = "test", title = "Elwynn", faction = "Alliance", minLevel = 6, maxLevel = 10, steps = {
 	{ goals = { { t = "level", level = 10 } } },
 } })
-Polestar.RegisterGuide({ id = "test/warrior", pack = "test", title = "Warrior skills", category = "Class", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/warrior", pack = "test", title = "Warrior skills", category = "Class", minLevel = 1, maxLevel = 10, steps = {
 	{ goals = { { t = "accept", quest = 1684, title = "Elanaria", map = 1429, x = 60, y = 60 } } },
 	{ goals = { { t = "turnin", quest = 1684, title = "Elanaria" } } },
 } })
-Polestar.RegisterGuide({ id = "test/cook", pack = "test", title = "Cooking", category = "Professions", minLevel = 1, maxLevel = 60, next = "test/cook2", steps = {
+HopHopQuest.RegisterGuide({ id = "test/cook", pack = "test", title = "Cooking", category = "Professions", minLevel = 1, maxLevel = 60, next = "test/cook2", steps = {
 	{ goals = { { t = "buy", item = 159, itemName = "Spring Water", count = 2 } } },
 } })
-Polestar.RegisterGuide({ id = "test/cook2", pack = "test", title = "Cooking 2", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/cook2", pack = "test", title = "Cooking 2", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = { { t = "level", level = 50 } } },
 } })
 for i = 1, 6 do
-	Polestar.RegisterGuide({ id = "test/f" .. i, pack = "test", title = "Filler " .. i, category = "Exploration", minLevel = 1, maxLevel = 60, steps = {
+	HopHopQuest.RegisterGuide({ id = "test/f" .. i, pack = "test", title = "Filler " .. i, category = "Exploration", minLevel = 1, maxLevel = 60, steps = {
 		{ goals = { { t = "level", level = 60 } } },
 	} })
 end
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25) end
 LOG = {}
 for _, m in ipairs({ "GUIDE_CHANGED", "STEP_CHANGED", "WAYPOINT_CHANGED", "GUIDE_COMPLETED", "TABS_CHANGED" }) do
-	Polestar.On(m, function(a, b)
+	HopHopQuest.On(m, function(a, b)
 		local v = a
 		if m == "WAYPOINT_CHANGED" then v = a and (a.stepIndex .. ":" .. a.goalIndex) or "nil" end
 		if m == "TABS_CHANGED" then
@@ -66,8 +66,8 @@ fn run(before: &str, saved: Option<&str>, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		script: [TEST_PACK, TEST_SOURCE, GUIDES, HELPERS, "stub.login()", script].join("\n"),
 		..Default::default()
 	})
@@ -96,7 +96,7 @@ fn open_select_move_and_close_tabs_the_active_tab_and_its_guide_persist() {
 			r.afterCloseActive = { ids(), E.GetGuide().id }
 			E.CloseTab(1)
 			r.afterCloseOther = ids()
-			r.saved = { tabs = PolestarCharDB.tabs, activeTab = PolestarCharDB.activeTab, guide = PolestarCharDB.guide }
+			r.saved = { tabs = HopHopQuestCharDB.tabs, activeTab = HopHopQuestCharDB.activeTab, guide = HopHopQuestCharDB.guide }
 			emit(r)
 		"#,
 	);
@@ -119,13 +119,13 @@ fn open_select_move_and_close_tabs_the_active_tab_and_its_guide_persist() {
 fn saved_tabs_reopen_at_login_with_their_own_step_state_a_guide_not_registered_stays_saved_after_the_open_tabs() {
 	let out = run(
 		"stub.world.onQuest(783, {})",
-		Some(r#"PolestarCharDB = { schema = 1, tabs = { "test/warrior", "gone", "test/lvl" }, activeTab = 3, guide = "test/lvl" }"#),
+		Some(r#"HopHopQuestCharDB = { schema = 1, tabs = { "test/warrior", "gone", "test/lvl" }, activeTab = 3, guide = "test/lvl" }"#),
 		r#"
 			local list, active = E.GetTabs(true)
 			emit({ ids = ids(), guide = E.GetGuide().id, step = E.GetStepIndex(),
 				tabs = { { list[1].guideId, list[1].stepIndex, list[1].done, list[1].total, list[1].complete },
 					{ list[2].guideId, list[2].stepIndex, list[2].done, list[2].total, list[2].complete } },
-				saved = PolestarCharDB.tabs })
+				saved = HopHopQuestCharDB.tabs })
 		"#,
 	);
 	assert_eq!(
@@ -196,7 +196,7 @@ fn autonextguide_replaces_a_finished_guide_within_its_own_tab() {
 			E.OpenTab("test/cook", false)
 			takeLog()
 			stub.world.addItem(159, 2); flush()
-			emit({ ids = ids(), active = E.GetGuide().id, log = takeLog(), saved = PolestarCharDB.tabs })
+			emit({ ids = ids(), active = E.GetGuide().id, log = takeLog(), saved = HopHopQuestCharDB.tabs })
 		"#,
 	);
 	assert_eq!(
@@ -212,7 +212,7 @@ fn autonextguide_replaces_a_finished_guide_within_its_own_tab() {
 
 #[test]
 fn nil_savedvariables_reopen_one_suggested_tab() {
-	let out = run("", Some("PolestarDB = nil; PolestarCharDB = nil"), "emit({ ids = ids(), saved = PolestarCharDB.tabs, log = takeLog() })");
+	let out = run("", Some("HopHopQuestDB = nil; HopHopQuestCharDB = nil"), "emit({ ids = ids(), saved = HopHopQuestCharDB.tabs, log = takeLog() })");
 	assert_eq!(out["ids"], json!({ "tabs": ["test/lvl"], "active": 1 }));
 	assert_eq!(out["saved"], json!(["test/lvl"]));
 }
@@ -248,11 +248,11 @@ fn slash_commands_list_switch_and_close_tabs_guide_state_for_the_picker() {
 		r#"
 			E.OpenTab("test/warrior", false)
 			stub.messages = {}
-			SlashCmdList.POLESTAR("tabs")
+			SlashCmdList.HOPHOPQUEST("tabs")
 			local listed = stub.messages
-			SlashCmdList.POLESTAR("tab 2")
+			SlashCmdList.HOPHOPQUEST("tab 2")
 			local switched = E.GetGuide().id
-			SlashCmdList.POLESTAR("close")
+			SlashCmdList.HOPHOPQUEST("close")
 			local states = { E.GetGuideState("test/lvl"), E.GetGuideState("test/warrior"), E.GetGuideState("test/cook") }
 			emit({ listed = listed, switched = switched, after = ids(), states = states })
 		"#,
@@ -271,7 +271,7 @@ fn a_class_chain_finished_in_its_own_tab_passes_the_leveling_route_s_class_step(
 		"",
 		None,
 		r#"
-			Polestar.RegisterGuide({ id = "test/lvl-class", pack = "test", title = "Elwynn with Elanaria", faction = "Alliance", minLevel = 1, maxLevel = 10, steps = {
+			HopHopQuest.RegisterGuide({ id = "test/lvl-class", pack = "test", title = "Elwynn with Elanaria", faction = "Alliance", minLevel = 1, maxLevel = 10, steps = {
 				{ goals = { { t = "accept", quest = 783, title = "A Threat Within", map = 1429, x = 48, y = 42 } } },
 				{ goals = { { t = "accept", quest = 1684, title = "Elanaria", map = 1429, x = 60, y = 60 } } },
 				{ goals = { { t = "turnin", quest = 1684, title = "Elanaria", map = 1429, x = 60, y = 60 } } },
@@ -301,10 +301,10 @@ fn a_class_chain_finished_in_its_own_tab_passes_the_leveling_route_s_class_step(
 // says so. The same steps, its own guide holding the log's quests, or the other guide open already: it stays.
 const REWORKED: &str = r#"
 local function hand(id) return { goals = { { t = "turnin", quest = id, title = "Quest " .. id, map = 1429, x = 50, y = 50 } } } end
-Polestar.RegisterGuide({ id = "test/zone05", pack = "test", title = "Ashenvale & Silverpine Forest", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/zone05", pack = "test", title = "Ashenvale & Silverpine Forest", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = { { t = "accept", quest = 216, title = "Quest 216", map = 1429, x = 40, y = 40 } } }, hand(216), hand(6462),
 } })
-Polestar.RegisterGuide({ id = "test/zone04", pack = "test", title = "The Barrens & Stonetalon Mountains", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/zone04", pack = "test", title = "The Barrens & Stonetalon Mountains", minLevel = 1, maxLevel = 60, steps = {
 	hand(1087), hand(6282), hand(6393),
 } })
 "#;
@@ -314,8 +314,8 @@ fn run_reworked(log: &[u32], saved: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{quests}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved.to_string())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved.to_string())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -327,7 +327,7 @@ fn run_reworked(log: &[u32], saved: &str) -> Value {
 			stub.fire("QUEST_LOG_UPDATE"); flush()
 			local said = {}
 			for _, m in ipairs(stub.messages) do if m:find("changed in this update", 1, true) then said[#said + 1] = m:gsub("^.-|r: ", "") end end
-			emit({ login = at.tabs, tabs = ids().tabs, active = ids().active, saved = PolestarCharDB.tabs, said = table.concat(said, "\n"), keys = PolestarCharDB.stepKeys["test/zone05"] })"#,
+			emit({ login = at.tabs, tabs = ids().tabs, active = ids().active, saved = HopHopQuestCharDB.tabs, said = table.concat(said, "\n"), keys = HopHopQuestCharDB.stepKeys["test/zone05"] })"#,
 		]
 		.join("\n"),
 		..Default::default()
@@ -336,7 +336,7 @@ fn run_reworked(log: &[u32], saved: &str) -> Value {
 }
 
 fn saved_tabs(tabs: &str, keys: &str) -> String {
-	format!(r#"PolestarCharDB = {{ schema = 1, tabs = {{ {tabs} }}, activeTab = 1, shapes = {{ ["test/zone05"] = "4-1" }}, stepKeys = {{ ["test/zone05"] = {keys} }} }}"#)
+	format!(r#"HopHopQuestCharDB = {{ schema = 1, tabs = {{ {tabs} }}, activeTab = 1, shapes = {{ ["test/zone05"] = "4-1" }}, stepKeys = {{ ["test/zone05"] = {keys} }} }}"#)
 }
 
 #[test]
@@ -379,12 +379,12 @@ fn a_reload_with_no_update_never_moves_a_tab_however_its_planned_steps_differ() 
 // #3440 tabs: a save's steps as planned for the character (Own.feederPlan's left-out quests taken out of them)
 // against the guide as released, and an update that reworked a guide for real.
 fn run_update(guides: &str, log: &str, saved: &str, legacy: &str) -> Value {
-	let legacy = format!("Polestar.LegacyStepsLoad = function() return {legacy} end");
+	let legacy = format!("HopHopQuest.LegacyStepsLoad = function() return {legacy} end");
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{log}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), saved.to_string())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".to_string(), saved.to_string())],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -413,18 +413,18 @@ const H: &str = r#"local function h(s) local x = 5381 for i = 1, #s do x = (x * 
 fn a_save_s_steps_planned_without_a_quest_are_the_guide_s_own_and_never_read_as_reworked() {
 	let guides = r#"
 local function g(t, q, extra) local x = { t = t, quest = q, title = "Quest " .. q, map = 1429, x = 50, y = 50 } for k, v in pairs(extra or {}) do x[k] = v end return x end
-Polestar.RegisterGuide({ id = "test/plan", pack = "test", title = "Ashenvale", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/plan", pack = "test", title = "Ashenvale", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = { g("accept", 216), g("accept", 400) } },
 	{ goals = { g("kill", 216, { target = "Wolf", npc = 299, count = 5, oi = 1 }), g("kill", 400, { target = "Bear", npc = 298, count = 5, oi = 1 }) } },
 	{ goals = { g("turnin", 216), g("turnin", 400) } },
 	{ goals = { g("turnin", 6462) } },
 } })
-Polestar.RegisterGuide({ id = "test/zone04", pack = "test", title = "The Barrens & Stonetalon Mountains", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/zone04", pack = "test", title = "The Barrens & Stonetalon Mountains", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = { g("turnin", 1087) } }, { goals = { g("turnin", 6282) } }, { goals = { g("turnin", 6393) } },
 } })"#;
 	let saved = format!(
 		r#"{H}
-PolestarCharDB = {{ schema = 1, tabs = {{ "test/plan" }}, activeTab = 1, shapes = {{ ["test/plan"] = "4-1" }},
+HopHopQuestCharDB = {{ schema = 1, tabs = {{ "test/plan" }}, activeTab = 1, shapes = {{ ["test/plan"] = "4-1" }},
 	stepKeys = {{ ["test/plan"] = {{ h("accept:216"), h("kill:216"), h("turnin:216"), h("turnin:6462") }} }} }}"#
 	);
 	let log = "stub.world.onQuest(1087, { 1 })\nstub.world.onQuest(6282, { 1 })\nstub.world.onQuest(216, { 1 })\n";
@@ -441,17 +441,17 @@ PolestarCharDB = {{ schema = 1, tabs = {{ "test/plan" }}, activeTab = 1, shapes 
 fn a_tab_an_update_moved_names_the_guide_the_player_had_and_opens_at_the_log_s_work() {
 	let guides = r#"
 local function g(t, q, extra) local x = { t = t, quest = q, title = "Quest " .. q, map = 1429, x = 50, y = 50 } for k, v in pairs(extra or {}) do x[k] = v end return x end
-Polestar.RegisterGuide({ id = "test/rw", pack = "test", title = "Ashenvale & Silverpine Forest", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/rw", pack = "test", title = "Ashenvale & Silverpine Forest", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = { g("accept", 216, { x = 40, y = 40 }) } }, { goals = { g("turnin", 216) } }, { goals = { g("turnin", 6462) } },
 } })
-Polestar.RegisterGuide({ id = "test/to", pack = "test", title = "The Barrens & Stonetalon Mountains", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/to", pack = "test", title = "The Barrens & Stonetalon Mountains", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = { g("accept", 300, { x = 30, y = 30 }) } },
 	{ goals = { { t = "goto", map = 1429, x = 60, y = 60 } } },
 	{ goals = { g("kill", 1087, { target = "Wolf", npc = 299, count = 5, oi = 1, x = 70, y = 70 }) } },
 	{ goals = { g("turnin", 1087) } },
 	{ goals = { g("turnin", 6282) } },
 } })"#;
-	let saved = r#"PolestarCharDB = { schema = 1, tabs = { "test/rw" }, activeTab = 1, shapes = { ["test/rw"] = "4-1" },
+	let saved = r#"HopHopQuestCharDB = { schema = 1, tabs = { "test/rw" }, activeTab = 1, shapes = { ["test/rw"] = "4-1" },
 	shapeVersions = { ["test/rw"] = "0.9" }, stepKeys = { ["test/rw"] = { 1, 2, 3, 4 } } }"#;
 	let log = "stub.world.onQuest(1087, { { required = 5, fulfilled = 2 } })\nstub.world.onQuest(6282, { 1 })\nstub.world.onQuest(216, { 1 })\n";
 	let out = run_update(guides, log, saved, r#"{ ["test/rw"] = { titles = { ["0.9"] = "Stonetalon Mountains & Ashenvale" } } }"#);
@@ -475,7 +475,7 @@ fn a_guide_finished_in_play_stays_done_in_the_guide_list_after_a_reload() {
 			E.SetGuide("test/lvl"); flush()
 			stub.world.accept(783, {}, "A Threat Within"); flush()
 			stub.world.turnIn(783); flush()
-			local r = { open = E.GetGuideState("test/lvl"), done = PolestarCharDB.guideDone["test/lvl"] or false }
+			local r = { open = E.GetGuideState("test/lvl"), done = HopHopQuestCharDB.guideDone["test/lvl"] or false }
 			E.CloseTab(1); flush()
 			r.closed = E.GetGuideState("test/lvl")
 			emit(r)
@@ -483,7 +483,7 @@ fn a_guide_finished_in_play_stays_done_in_the_guide_list_after_a_reload() {
 	);
 	assert_eq!(first, json!({ "open": "done", "done": true, "closed": "done" }));
 
-	let saved = r#"PolestarCharDB = { schema = 1, tabs = { "test/cook" }, activeTab = 1, guideDone = { ["test/lvl"] = true }, flags = { started = { ["test/lvl"] = true } } }"#;
+	let saved = r#"HopHopQuestCharDB = { schema = 1, tabs = { "test/cook" }, activeTab = 1, guideDone = { ["test/lvl"] = true }, flags = { started = { ["test/lvl"] = true } } }"#;
 	let reload = run("", Some(saved), r#"flush(); emit({ state = E.GetGuideState("test/lvl"), tabs = ids() })"#);
 	assert_eq!(reload["state"], "done", "the check survives a reload: {reload}");
 	assert_eq!(reload["tabs"], json!({ "tabs": ["test/cook"], "active": 1 }));
@@ -499,7 +499,7 @@ fn a_class_guide_finished_in_play_stays_done_after_a_reload() {
 			E.SetGuide("test/warrior"); flush()
 			stub.world.accept(1684, {}, "Elanaria"); flush()
 			stub.world.turnIn(1684); flush()
-			local r = { open = E.GetGuideState("test/warrior"), done = PolestarCharDB.guideDone["test/warrior"] or false }
+			local r = { open = E.GetGuideState("test/warrior"), done = HopHopQuestCharDB.guideDone["test/warrior"] or false }
 			E.CloseTab(1); flush()
 			r.closed = E.GetGuideState("test/warrior")
 			emit(r)
@@ -507,7 +507,7 @@ fn a_class_guide_finished_in_play_stays_done_after_a_reload() {
 	);
 	assert_eq!(first, json!({ "open": "done", "done": true, "closed": "done" }));
 
-	let saved = r#"PolestarCharDB = { schema = 1, tabs = { "test/cook" }, activeTab = 1, guideDone = { ["test/warrior"] = true }, flags = { started = { ["test/warrior"] = true } } }"#;
+	let saved = r#"HopHopQuestCharDB = { schema = 1, tabs = { "test/cook" }, activeTab = 1, guideDone = { ["test/warrior"] = true }, flags = { started = { ["test/warrior"] = true } } }"#;
 	let reload = run("", Some(saved), r#"flush(); emit(E.GetGuideState("test/warrior"))"#);
 	assert_eq!(reload, "done", "the check survives a reload: {reload}");
 }
@@ -522,9 +522,9 @@ fn reset_guide_progress_forgets_the_saved_finish() {
 			E.SetGuide("test/lvl"); flush()
 			stub.world.accept(783, {}, "A Threat Within"); flush()
 			stub.world.turnIn(783); flush()
-			local r = { before = PolestarCharDB.guideDone["test/lvl"] or false }
+			local r = { before = HopHopQuestCharDB.guideDone["test/lvl"] or false }
 			E.ResetProgress(); flush()
-			r.after = PolestarCharDB.guideDone["test/lvl"] or false
+			r.after = HopHopQuestCharDB.guideDone["test/lvl"] or false
 			emit(r)
 		"#,
 	);
@@ -535,8 +535,8 @@ fn reset_guide_progress_forgets_the_saved_finish() {
 // so the guide list checks it after a reload without it being opened again.
 #[test]
 fn a_leveling_guide_with_a_saved_end_is_done_after_a_reload() {
-	let saved = r#"PolestarCharDB = { schema = 1, tabs = { "test/cook" }, activeTab = 1, guideEndsV = 2, guideEnds = { ["test/lvl"] = true } }"#;
-	let out = run("", Some(saved), r#"flush(); emit({ state = E.GetGuideState("test/lvl"), done = PolestarCharDB.guideDone["test/lvl"] or false })"#);
+	let saved = r#"HopHopQuestCharDB = { schema = 1, tabs = { "test/cook" }, activeTab = 1, guideEndsV = 2, guideEnds = { ["test/lvl"] = true } }"#;
+	let out = run("", Some(saved), r#"flush(); emit({ state = E.GetGuideState("test/lvl"), done = HopHopQuestCharDB.guideDone["test/lvl"] or false })"#);
 	assert_eq!(out, json!({ "state": "done", "done": false }));
 }
 
@@ -549,18 +549,18 @@ fn switching_tabs_retargets_the_arrow_at_once_and_never_back_to_the_other_tab_s_
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nstub.world.addMap(1433, {{ name = \"Redridge Mountains\", c = 0, left = -1500, right = -4500, top = 500, bottom = -1500 }})\n"),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
 			GUIDES,
-			r#"Polestar.RegisterGuide({ id = "test/far", pack = "test", title = "Redridge", category = "Exploration", minLevel = 1, maxLevel = 60, steps = {
+			r#"HopHopQuest.RegisterGuide({ id = "test/far", pack = "test", title = "Redridge", category = "Exploration", minLevel = 1, maxLevel = 60, steps = {
 	{ goals = { { t = "goto", label = "Lakeshire", map = 1433, x = 30, y = 60 } } },
 } })"#,
 			HELPERS,
 			"stub.login()",
 			r#"
-			local N = Polestar.Nav
+			local N = HopHopQuest.Nav
 			local function target() local t = N.GetTarget(); return t and t.map or false end
 			flush()
 			local r = { one = target() }

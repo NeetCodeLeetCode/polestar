@@ -1,8 +1,8 @@
 'use strict';
 // The skills for coding agents in skills/ (agentskills.io format) keep up
 // with the tools: each one's front matter follows the format's rules, every
-// file it links exists, and every `polestar <command> --option` it names
-// exists. polestar-guide-pack, the pack authors' skill, also has its
+// file it links exists, and every `hophopquest <command> --option` it names
+// exists. hophopquest-guide-pack, the pack authors' skill, also has its
 // guide-format reference name every header key, step line, verb, modifier
 // and condition the parser accepts (and nothing else), and its example guide
 // lint clean and play to the end against data/forever (skipped without it).
@@ -16,13 +16,13 @@ const { spawnSync } = require('node:child_process');
 const { VERBS, MODS, MOD_WORDS, HEADER_KEYS, STEP_KEYS } = require('../tools/lib/dsl/parse');
 const { FACTIONS } = require('../tools/lib/dsl/conditions');
 const { CLASSES, RACES } = require('../tools/lib/game/races');
-const { load } = require('../tools/polestar');
+const { load } = require('../tools/hophopquest');
 const { tmpdir } = require('./helpers/tmp');
 const { needs } = require('./helpers/data');
 const cli = require('./helpers/cli');
 
 const SKILLS = path.join(__dirname, '..', 'skills');
-const SKILL = path.join(SKILLS, 'polestar-guide-pack');
+const SKILL = path.join(SKILLS, 'hophopquest-guide-pack');
 const read = (rel) => fs.readFileSync(path.join(SKILL, rel), 'utf8');
 const MAIN = read('SKILL.md');
 const REF = read('references/guide-format.md');
@@ -73,7 +73,7 @@ function table(text, heading) {
 const firstWords = (rows) => rows.flatMap((r) => spans(r[0])).map((s) => s.split(/[\s<]/)[0].toLowerCase());
 
 test('every SKILL.md front matter follows the agentskills.io format', () => {
-	assert.ok(ALL.includes('polestar-guide-pack'));
+	assert.ok(ALL.includes('hophopquest-guide-pack'));
 	for (const name of ALL) {
 		const main = skillText(name);
 		const m = /^---\n([\s\S]*?)\n---\n/.exec(main);
@@ -116,15 +116,15 @@ test('every file a SKILL.md links and every repository file it names exists', ()
 test('the Claude Code and Codex plugins carry every skill', () => {
 	const root = path.join(__dirname, '..');
 	const json = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
-	const claude = json('.claude-plugin/marketplace.json').plugins.find((p) => p.name === 'polestar');
+	const claude = json('.claude-plugin/marketplace.json').plugins.find((p) => p.name === 'hophopquest');
 	assert.equal(path.join(root, claude.source, ...claude.skills), SKILLS + path.sep);
-	const codex = json('.agents/plugins/marketplace.json').plugins.find((p) => p.name === 'polestar');
+	const codex = json('.agents/plugins/marketplace.json').plugins.find((p) => p.name === 'hophopquest');
 	assert.equal(path.join(root, codex.source.path), SKILLS);
 	const manifest = json('skills/.codex-plugin/plugin.json');
 	assert.deepEqual(manifest.skills.map((s) => path.basename(s)).sort(), ALL);
 });
 
-// Every `polestar <command> ...` the skill writes, from code spans and code
+// Every `hophopquest <command> ...` the skill writes, from code spans and code
 // blocks (a `# comment` dropped): [{ cmd, args }].
 function invocations(texts) {
 	const lines = [];
@@ -134,24 +134,24 @@ function invocations(texts) {
 	}
 	const out = [];
 	for (const line of lines) {
-		for (const m of line.matchAll(/(?<![<\/.\w-])polestar ([a-z](?:[a-z0-9-]*[a-z0-9])?)((?: [^\s|]+| "[^"]*")*)/g)) out.push({ cmd: m[1], args: m[2].trim(), line });
+		for (const m of line.matchAll(/(?<![<\/.\w-])hophopquest ([a-z](?:[a-z0-9-]*[a-z0-9])?)((?: [^\s|]+| "[^"]*")*)/g)) out.push({ cmd: m[1], args: m[2].trim(), line });
 	}
 	return out;
 }
 
-test('every polestar command and option a skill names exists', () => {
+test('every hophopquest command and option a skill names exists', () => {
 	const used = new Set(invocations([MAIN, REF]).map((c) => c.cmd));
-	for (const cmd of ['new', 'find', 'playtest', 'play', 'dev', 'doctor']) assert.ok(used.has(cmd), `the skill names polestar ${cmd}`);
+	for (const cmd of ['new', 'find', 'playtest', 'play', 'dev', 'doctor']) assert.ok(used.has(cmd), `the skill names hophopquest ${cmd}`);
 	assert.ok(`${MAIN}\n${REF}`.includes('forge guide lint'), 'the skill names forge guide lint');
 	assert.ok(`${MAIN}\n${REF}`.includes('forge release pack'), 'the skill names forge release pack');
 	const kinds = /--kind <k>\s+only ([a-z, ]+)/.exec(COMMANDS.get('find').usage)[1].split(/,\s*/);
 	for (const name of ALL) {
-		const texts = name === 'polestar-guide-pack' ? [MAIN, REF] : [skillText(name)];
+		const texts = name === 'hophopquest-guide-pack' ? [MAIN, REF] : [skillText(name)];
 		for (const { cmd, args, line } of invocations(texts)) {
 			if (cmd === 'help') continue;
 			assert.ok(COMMANDS.has(cmd), `${name}: unknown command in: ${line}`);
 			const usage = COMMANDS.get(cmd).usage;
-			for (const opt of args.match(/--[a-z][a-z-]*/g) || []) assert.match(usage, new RegExp(`${opt}(?![a-z-])`), `${name}: polestar ${cmd} --help has no ${opt}: ${line}`);
+			for (const opt of args.match(/--[a-z][a-z-]*/g) || []) assert.match(usage, new RegExp(`${opt}(?![a-z-])`), `${name}: hophopquest ${cmd} --help has no ${opt}: ${line}`);
 			const kind = /--kind (\S+)/.exec(args);
 			if (kind && !kind[1].startsWith('<')) assert.ok(kinds.includes(kind[1]), `${name}: find --kind ${kind[1]}: ${line}`);
 		}
@@ -221,7 +221,7 @@ function examplePack() {
 	const guide = blocks(MAIN).find((b) => b.text.startsWith('guide '));
 	assert.ok(guide, 'SKILL.md has an example guide');
 	const id = /^guide ([a-z0-9-]+)\//.exec(guide.text)[1];
-	const dir = tmpdir('polestar-skill-');
+	const dir = tmpdir('hophopquest-skill-');
 	fs.writeFileSync(path.join(dir, 'pack.json'), JSON.stringify({ id, title: 'Skill Example', author: 'Joe', version: '1.0.0', license: 'CC0-1.0' }));
 	fs.mkdirSync(path.join(dir, 'guides'));
 	fs.writeFileSync(path.join(dir, 'guides', 'example.guide'), guide.text);
@@ -236,7 +236,7 @@ test('the example guide lints clean against the reference data', { skip: needs('
 });
 
 test('the example guide plays to the end', { skip: needs('quests.json', 'npcs.json', 'zones.json', 'races.json') || (!process.env.LUA && !hasLua() && 'no Lua 5.1') }, () => {
-	const r = cli.polestar(['playtest', examplePack()]);
+	const r = cli.hophopquest(['playtest', examplePack()]);
 	assert.equal(r.status, 0, r.stdout + r.stderr);
 	assert.match(r.stdout, /^ok {2}/m);
 	assert.doesNotMatch(r.stdout, /^(stuck|fail)/m);

@@ -1,12 +1,12 @@
--- Trackers: the options page for how Polestar's small always-there panels
+-- Trackers: the options page for how HopHopQuest's small always-there panels
 -- look and when they show (Options > Look > Trackers, key `trackers`), and
--- its pinned previews. The trackers' look itself is core (Polestar/UI/Trackers.lua,
+-- its pinned previews. The trackers' look itself is core (HopHopQuest/UI/Trackers.lua,
 -- UI.Trackers); this file is part of the settings window's addon.
 --
 --   UI.Trackers.Preview(view, tab)   the options' pinned preview, a band (UI.Preview.Band):
 --                                    sandbox trackers with made-up values, at their real size
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, Theme, W, Anim = ns.UI, ns.Theme, ns.Widgets, ns.Anim
 local L = ns.L
 
@@ -438,7 +438,7 @@ local function panelPage(tab, kind, what, spec, opts)
 			help = format(L["How solid the %s is, text and all."], what),
 			search = "opacity, transparency, alpha, see through, faint, " .. what },
 		{ kind = "slider", key = k .. "bgAlpha", label = L["Background"], min = 0, max = 1, step = 0.05, format = pct, new = NEW,
-			help = L["Its background's opacity against every Polestar window's (Theme), and its own colour (the swatch). 0 leaves the text on the world."],
+			help = L["Its background's opacity against every HopHopQuest window's (Theme), and its own colour (the swatch). 0 leaves the text on the world."],
 			search = "background, backing, ground, transparent, see through, opacity, colour, tint, " .. what,
 			extras = {
 				{ kind = "color", key = k .. "bg", label = L["Background colour"], new = NEW,
@@ -482,11 +482,11 @@ local function panelPage(tab, kind, what, spec, opts)
 	if opts.format then titleMore[#titleMore + 1] = opts.format end
 	for _, c in ipairs({
 		{ kind = "slider", key = k .. "titleSize", label = opts.titleLabel or L["Title size"], min = 0.7, max = 1.8, step = 0.05, format = pct, new = NEW,
-			help = (opts.titleHelp or L["The size of its main line against Polestar's text size."]) .. " " .. (opts.format and L["Its outline and what the time shows: the cog."] or L["Its outline: the cog."]),
+			help = (opts.titleHelp or L["The size of its main line against HopHopQuest's text size."]) .. " " .. (opts.format and L["Its outline and what the time shows: the cog."] or L["Its outline: the cog."]),
 			search = "font size, number, bigger text, smaller text, readability, outline, " .. (opts.format and "format, percent, time left, " or "") .. what,
 			more = titleMore },
 		{ kind = "slider", key = k .. "bodySize", label = L["Text size"], min = 0.7, max = 1.8, step = 0.05, format = pct, new = NEW,
-			help = L["The size of its other lines against Polestar's text size."],
+			help = L["The size of its other lines against HopHopQuest's text size."],
 			search = "font size, bigger text, smaller text, readability, " .. what },
 	}) do controls[#controls + 1] = c end
 	if not opts.noRules then
@@ -510,7 +510,7 @@ panelPage(TRAVEL, "flight", L["flight timer"], {
 	section = L["Flight timer"], preview = function(view) return TR.Preview(view, "flight") end, move = "flightTimer",
 	subtitle = L["The flight timer, the journey, the instance tracker, the guide's mark on the XP bar and the party panel: their size, look and when they show."],
 	toggle = Ref("toggle", "maps.flightTimer", { label = L["Flight timer"], needs = function() return ns.Maps end }),
-}, { bar = true, noRules = true, titleLabel = L["Time size"], titleHelp = L["The size of the time against Polestar's text size."],
+}, { bar = true, noRules = true, titleLabel = L["Time size"], titleHelp = L["The size of the time against HopHopQuest's text size."],
 	format = { kind = "dropdown", key = "trackers.flight.format", label = L["Time shows"], new = NEW,
 		help = string.format(L["The time left (with %s while it is an estimate), how far along the flight is, or both."], Theme.Approx()),
 		search = "format, percent, time left, countdown, display, numbers, flight",
@@ -536,7 +536,7 @@ panelPage(INST, "instances", L["instance tracker"], {
 	controls = {
 		Ref("toggle", "maps.instanceDisplay", { needs = function() return ns.Maps end }),
 	},
-}, { titleLabel = L["Count size"], titleHelp = L["The size of the instance count against Polestar's text size."] })
+}, { titleLabel = L["Count size"], titleHelp = L["The size of the instance count against HopHopQuest's text size."] })
 local function labelOff() return TR.Get("xp", "label") == false end
 local function markOff() return not ns.Get("qol.xpTargetMark") end
 register({ tab = INST, section = L["Level mark"],
@@ -572,7 +572,7 @@ panelPage(PARTY, "party", L["party panel"], {
 	section = L["Party panel"], preview = function(view) return TR.Preview(view, "party") end, move = "party",
 	toggle = Ref("toggle", "party.panel", { label = L["Party panel"], needs = function() return ns.Party end }),
 }, { minW = 200, maxW = 460, guideRule = true, titleLabel = L["Name size"],
-	titleHelp = L["The size of the members' names and the panel's title against Polestar's text size."] })
+	titleHelp = L["The size of the members' names and the panel's title against HopHopQuest's text size."] })
 
 -- Dungeon tracker (UI/DungeonTracker.lua): inside a dungeon or raid where
 -- you hold its quests; docked in the guide window when that is shown there.
@@ -588,7 +588,7 @@ panelPage(DUNGEON, "dungeon", L["dungeon tracker"], {
 			help = L["Only the objectives still open."],
 			search = "compact, small, short, objectives, dungeon tracker" },
 	},
-}, { minW = 220, maxW = 460, titleLabel = L["Heading size"], titleHelp = L["The size of the dungeon's name and the headings against Polestar's text size."] })
+}, { minW = 220, maxW = 460, titleLabel = L["Heading size"], titleHelp = L["The size of the dungeon's name and the headings against HopHopQuest's text size."] })
 
 ---------------------------------------------------------------------------
 -- Essentials (the page's lead tab): three sizes of the trackers as picture
@@ -633,7 +633,7 @@ if O and O.PresetCards and O.Ref then
 		large["trackers." .. p .. ".scale"], large["trackers." .. p .. ".titleSize"], large["trackers." .. p .. ".bodySize"] = 1.25, 1.2, 1.15
 	end
 	local PRESETS = {
-		{ value = "polestar", label = L["Polestar"], set = {}, draw = drawTrackerCard },
+		{ value = "hophopquest", label = L["HopHopQuest"], set = {}, draw = drawTrackerCard },
 		{ value = "compact", label = L["Compact"], set = compact, draw = drawTrackerCard,
 			help = L["Every tracker smaller, the flight timer without its bar."] },
 		{ value = "large", label = L["Large"], set = large, draw = drawTrackerCard,

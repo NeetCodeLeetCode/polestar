@@ -100,9 +100,9 @@ test('a log that ends early diverges where it ends', () => {
 });
 
 test('a what-if setting becomes Lua with the right literal', () => {
-	assert.equal(cli.setLua('behavior.whileHereAim=true'), 'Polestar.Set("behavior.whileHereAim", true); stub.advance(0.6)');
-	assert.equal(cli.setLua('behavior.whileHereRadius=100'), 'Polestar.Set("behavior.whileHereRadius", 100); stub.advance(0.6)');
-	assert.equal(cli.setLua('nav.routeStyle=fast'), 'Polestar.Set("nav.routeStyle", "fast"); stub.advance(0.6)');
+	assert.equal(cli.setLua('behavior.whileHereAim=true'), 'HopHopQuest.Set("behavior.whileHereAim", true); stub.advance(0.6)');
+	assert.equal(cli.setLua('behavior.whileHereRadius=100'), 'HopHopQuest.Set("behavior.whileHereRadius", 100); stub.advance(0.6)');
+	assert.equal(cli.setLua('nav.routeStyle=fast'), 'HopHopQuest.Set("nav.routeStyle", "fast"); stub.advance(0.6)');
 	assert.throws(() => cli.setLua('nonsense'), /key=value/);
 });
 

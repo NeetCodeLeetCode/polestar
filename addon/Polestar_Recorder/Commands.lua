@@ -151,10 +151,10 @@ commands.clear = function(rest)
 	ns.Print(L["this deletes every recording not yet uploaded. Type |cffffd100/psrec clear confirm|r within %d seconds to proceed."]:format(CLEAR_WINDOW))
 end
 
--- Polestar's Recorder page calls PolestarRecorder_Command. /psrec is not
+-- HopHopQuest's Recorder page calls HopHopQuestRecorder_Command. /psrec is not
 -- registered with Forever's gamepad interface on: the chat box calls a
 -- command and then closes itself in the command's taint, which blocks the
--- gamepad's actions until a reload (Polestar's Core/Init.lua, ns.GamepadUI).
+-- gamepad's actions until a reload (HopHopQuest's Core/Init.lua, ns.GamepadUI).
 -- The API is the answer; the CVar can stay "1" with the keyboard and mouse.
 local function gamepadUI()
 	local E = Enum and Enum.InputDeviceInterfaceType
@@ -167,7 +167,7 @@ end
 
 ns.GamepadUI = gamepadUI
 
-function PolestarRecorder_Command(msg)
+function HopHopQuestRecorder_Command(msg)
 	local name, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
 	name = (name or ""):lower()
 	if name == "" then name = "status" end
@@ -180,7 +180,7 @@ function PolestarRecorder_Command(msg)
 	fn(rest or "")
 end
 if not gamepadUI() then
-	SLASH_POLESTARREC1 = "/psrec"
-	SLASH_POLESTARREC2 = "/polestarrec"
-	SlashCmdList.POLESTARREC = PolestarRecorder_Command
+	SLASH_HOPHOPQUESTREC1 = "/psrec"
+	SLASH_HOPHOPQUESTREC2 = "/hophopquestrec"
+	SlashCmdList.HOPHOPQUESTREC = HopHopQuestRecorder_Command
 end

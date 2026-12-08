@@ -52,14 +52,14 @@ function run(codex, script, setup = '') {
 	const maps = Object.entries(codex.frames).map(([id, frame]) => `w.addMap(${id}, ${luaValue({ name: codex.zones[id].name, ...frame })})`).join('\n');
 	// These are runtime tests. Apply the synthetic source requirements to
 	// decoded records; the pack's new field has separate round-trip tests.
-	const requirements = codex.items[ITEM].sources.map((src, index) => src.requiresQuests ? `Polestar.Codex.Item(${ITEM}).sources[${index + 1}].requiresQuests = ${luaValue(src.requiresQuests)}` : '').join('\n');
+	const requirements = codex.items[ITEM].sources.map((src, index) => src.requiresQuests ? `HopHopQuest.Codex.Item(${ITEM}).sources[${index + 1}].requiresQuests = ${luaValue(src.requiresQuests)}` : '').join('\n');
 	try {
 		return runAddon({
 			stubs: ['stub_world.lua'],
 			before: `${pack.stubLua}\nlocal w = stub.world\n${maps}\nw.level = 20\nw.race, w.raceName, w.faction = "Human", "Human", "Alliance"\nw.class, w.className = "WARRIOR", "Warrior"\nw.moveTo(9001, 50, 50)\n${setup}`,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] }],
+			addons: [{ name: 'HopHopQuest', files: ['Core/Core.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml'] }],
 			login: true,
-			script: `assert(Polestar.Codex.Load())\n${requirements}\nlocal L = Polestar.Lookup\n${DESCRIBE}\n${script}`,
+			script: `assert(HopHopQuest.Codex.Load())\n${requirements}\nlocal L = HopHopQuest.Lookup\n${DESCRIBE}\n${script}`,
 		}).emitted;
 	} finally {
 		pack.cleanup();
@@ -156,7 +156,7 @@ const dungeon = { name: 'Ashen Crypt', minLevel: 18, maxLevel: 26, entrance: { m
 const page = { quests: [{ id: STARTED, title: 'Read the Note', faction: 'A', level: 18, minLevel: 10, startItem: ITEM, start: { kind: 'item', id: ITEM }, bosses: [] }], chain: {} };
 function registerPage(value = page) {
 	return `
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Register("meta", { schema = 1 })
 D.Register("dungeon", { ashen_crypt = ${luaValue(dungeon)} }, { ashen_crypt = ${JSON.stringify(`return ${luaValue(value)}`)} })
 `;
@@ -208,7 +208,7 @@ test('abandoning the enabling quest on the farm step offers a return to its give
 	const [r] = run(fixture(), `
 local id, reason = L.Guide("item", ${ITEM})
 assert(id, reason)
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 stub.advance(0.6)
 local acceptStep = E.GetLiveStep()
 stub.world.accept(${UNLOCK}, { 5 }, "Enable the Drop")
@@ -297,7 +297,7 @@ test('a pickup rebuild without a position preserves the gated errand route and d
 	const [r] = run(f.codex, `${registerPage(f.page)}
 local before, reason = D.PickupGuide("ashen_crypt")
 assert(before, reason)
-Polestar.PlayerPoint = function() return nil end
+HopHopQuest.PlayerPoint = function() return nil end
 local after, err = D.PickupGuide("ashen_crypt")
 emit({ before = built(before), after = built(after, err) })`);
 	assertUnlockBeforeFarm(r.after);
@@ -324,7 +324,7 @@ test('a reachable preAny alternative keeps the drop source obtainable when the f
 
 test('direct tooltip source lookup never routes the enabling quest or its ordinary prerequisites', () => {
 	const [r] = run(fixture(), `
-Polestar.TravelCost = function() error("tooltip source lookup called the route planner") end
+HopHopQuest.TravelCost = function() error("tooltip source lookup called the route planner") end
 local rows = L.Sources("item", ${ITEM}, true)
 emit({ available = rows[1].available, guideable = rows[1].guideable })`);
 	assert.equal(r.available, true);
@@ -339,7 +339,7 @@ for (const [kind, open] of [
 		const [r] = run(fixture(), `
 ${open}
 assert(id, reason)
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 stub.advance(0.6)
 local goals = goalsOf(E.GetGuide())
 local before = E.GetLiveStep()

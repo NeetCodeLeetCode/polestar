@@ -1,7 +1,7 @@
 -- Zone art: a zone's world map painting, drawn from the player's own client
 -- the way the world map draws it (C_Map.GetMapArtLayers and
 -- GetMapArtLayerTextures), with every overlay laid over it so the zone shows
--- whole, without fog of war, framed around a place. Polestar ships none of the
+-- whole, without fog of war, framed around a place. HopHopQuest ships none of the
 -- art, only file IDs (UI/ZoneArtOverlays.lua). Without it (an unknown map, a
 -- client without the API) the night band stands in. Used by the route choice
 -- cards and the guide menu's details pane.

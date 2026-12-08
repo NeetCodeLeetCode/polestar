@@ -16,13 +16,13 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const MANIFEST = 'Polestar_Nav/PACK.json';
-const SIDECARS = ['Polestar_Nav/Nav/TerminalGround.lua', 'Polestar_Nav_EK/TerminalGround.lua', 'Polestar_Nav_Kalimdor/TerminalGround.lua'];
-// The folders that hold nothing but the packed maps (Polestar_Nav's own code lives beside Nav/).
-const PACK_DIRS = ['Polestar_Nav/Nav', 'Polestar_Nav_EK', 'Polestar_Nav_Kalimdor'];
+const MANIFEST = 'HopHopQuest_Nav/PACK.json';
+const SIDECARS = ['HopHopQuest_Nav/Nav/TerminalGround.lua', 'HopHopQuest_Nav_EK/TerminalGround.lua', 'HopHopQuest_Nav_Kalimdor/TerminalGround.lua'];
+// The folders that hold nothing but the packed maps (HopHopQuest_Nav's own code lives beside Nav/).
+const PACK_DIRS = ['HopHopQuest_Nav/Nav', 'HopHopQuest_Nav_EK', 'HopHopQuest_Nav_Kalimdor'];
 
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
-const full = (key) => (key.startsWith('Nav/') ? `Polestar_Nav/${key}` : key);
+const full = (key) => (key.startsWith('Nav/') ? `HopHopQuest_Nav/${key}` : key);
 const manifestOf = (dir) => JSON.parse(fs.readFileSync(path.join(dir, MANIFEST), 'utf8'));
 
 // A file of a pack, checked against that pack's manifest.

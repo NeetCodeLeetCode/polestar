@@ -173,12 +173,12 @@ fn the_fixture_database_keeps_quest_related_entities_only_in_the_documented_layo
 	assert_eq!(db.items[&772], vals(json!(["Large Candle", 2, 6, 40, 40, 20.5, 1, 77, 100, 253])));
 	assert_eq!(db.npcs[&197], vals(json!(["Marshal McBride", 1429, 0, 1, 48.9, 41.6, 0])));
 	let frames = file(&out, "MapFrames.lua");
-	assert!(frames.contains("Polestar.RegisterMapFrames({ era = {"), "{frames}");
+	assert!(frames.contains("HopHopQuest.RegisterMapFrames({ era = {"), "{frames}");
 	assert!(frames.contains("[1429] = {bottom=-1500,c=0,left=1500,right=-1500,top=500},"), "{frames}");
 	assert!(file(&out, "LICENSE-DATA.txt").contains("Fixture notice."));
 }
 
-// A timed quest's `limit` (seconds, the server's TimeAllowed) is the record's 20th field, so Polestar can count it
+// A timed quest's `limit` (seconds, the server's TimeAllowed) is the record's 20th field, so HopHopQuest can count it
 // down from the accept when the client reports no timer (0.3.7: Apothecary Zamah, 2700 s, never
 // reported one in 24 recorded accepts). No limit, or 0, stays nil and costs nothing (trailing nils are dropped).
 #[test]
@@ -341,7 +341,7 @@ fn every_known_spawn_of_an_entity_lies_in_one_of_its_clusters_no_cap_and_the_poi
 }
 
 #[test]
-fn builds_are_byte_identical_and_the_toc_is_a_load_on_demand_polestar_addon() {
+fn builds_are_byte_identical_and_the_toc_is_a_load_on_demand_hophopquest_addon() {
 	let base = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("questdb");
 	let (a, b) = (base.join("identical-a"), base.join("identical-b"));
 	for d in [&a, &b] {
@@ -357,8 +357,8 @@ fn builds_are_byte_identical_and_the_toc_is_a_load_on_demand_polestar_addon() {
 	for n in names(&a) {
 		assert_eq!(std::fs::read(a.join(&n)).unwrap(), std::fs::read(b.join(&n)).unwrap(), "{n}");
 	}
-	let toc = std::fs::read_to_string(a.join("Polestar_QuestDB.toc")).unwrap();
-	for line in ["## Interface: 16001", "## LoadOnDemand: 1", "## Dependencies: Polestar"] {
+	let toc = std::fs::read_to_string(a.join("HopHopQuest_QuestDB.toc")).unwrap();
+	for line in ["## Interface: 16001", "## LoadOnDemand: 1", "## Dependencies: HopHopQuest"] {
 		assert!(toc.lines().any(|l| l == line), "{line}\n{toc}");
 	}
 	// A stale data file from an older layout is removed on rebuild.
@@ -406,7 +406,7 @@ fn quest_database_markers_on_a_forever_only_map_are_clustered_in_that_map_s_own_
 }
 
 // #4492: a prerequisite no NPC, object or item starts (Somber News, from inside Alcaz Island's prison) stays in the
-// pack's `pre`, so Polestar.QuestDB.FollowUps(Somber News) holds Shaw Needs To Know. A quest exclusive with the one
+// pack's `pre`, so HopHopQuest.QuestDB.FollowUps(Somber News) holds Shaw Needs To Know. A quest exclusive with the one
 // that lists it still never blocks.
 #[test]
 fn a_prerequisite_no_one_starts_stays_in_the_pack_s_pre_4492() {

@@ -13,7 +13,7 @@
 
 const skins = require('./skins');
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null] };
+const LOOKS = { hophopquest: ['hophopquest', null], halo: ['halo', null] };
 for (const [name, look] of Object.entries(skins.SKINS)) if (!look[2]) LOOKS[name] = look;
 
 const SCALES = ['0.64', '1.0', '1.5'];
@@ -24,10 +24,10 @@ function UIParent:GetWidth() return 1920 / s end
 function UIParent:GetHeight() return 1080 / s end`;
 
 // The guide and the character's professions, bags and a price seen at the Auction House.
-const SETUP = `Polestar.RegisterPack({ addon = "Polestar_Studio", id = "studio", format = 1, title = "Studio", author = "Polestar", version = "1", license = "MIT" })
+const SETUP = `HopHopQuest.RegisterPack({ addon = "HopHopQuest_Studio", id = "studio", format = 1, title = "Studio", author = "HopHopQuest", version = "1", license = "MIT" })
 local ah = { { npc = 8719, npcName = "Auctioneer Fitch", map = 1453, x = 61.2, y = 70.6, faction = "A" } }
 local function sec(n, from, to) return { skill = "Tailoring", skillLine = 197, from = from, to = to } end
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "studio/tailoring", pack = "studio", title = "Tailoring 1-300", category = "Professions", minLevel = 5, maxLevel = 60,
 	sections = { sec(1, 75, 150), sec(2, 150, 225), sec(3, 225, 300) },
 	steps = {
@@ -50,13 +50,13 @@ local w = stub.world
 w.learnSkill(197, "Tailoring", 112, 150)
 w.learnSkill(182, "Herbalism", 70, 150)
 w.addItem(2592, 140)
-Polestar.Materials.NoteSearch(4306, { { price = 2000, quantity = 150 }, { price = 2500, quantity = 300 } })
-Polestar.Engine.SetGuide("studio/tailoring")
+HopHopQuest.Materials.NoteSearch(4306, { { price = 2000, quantity = 150 }, { price = 2500, quantity = 300 } })
+HopHopQuest.Engine.SetGuide("studio/tailoring")
 stub.advance(3)`;
 
 // At the Auction House: the game's window (no art of its own here) with the list beside it.
 const SHOP = `${SETUP}
-if PolestarNavArrow then PolestarNavArrow:Hide() end
+if HopHopQuestNavArrow then HopHopQuestNavArrow:Hide() end
 AuctionHouseFrame = AuctionHouseFrame or CreateFrame("Frame", "AuctionHouseFrame", UIParent)
 AuctionHouseFrame:SetSize(800, 538)
 AuctionHouseFrame:ClearAllPoints()
@@ -67,7 +67,7 @@ C_AuctionHouse.MakeItemKey = C_AuctionHouse.MakeItemKey or function(id) return {
 AuctionHouseFrame:Show()
 stub.fire("AUCTION_HOUSE_SHOW")
 stub.advance(0.5)
-return PolestarAuctionBuys and PolestarAuctionBuys:IsShown()`;
+return HopHopQuestAuctionBuys and HopHopQuestAuctionBuys:IsShown()`;
 
 // A Briarthorn spot 40 yd off, Find Herbs on: the While you're here line with its chip.
 const GATHER = `${SETUP}
@@ -80,21 +80,21 @@ local function enc(v)
 	local a, b = math.floor(n / 60), n % 60
 	return B:sub(a + 1, a + 1) .. B:sub(b + 1, b + 1)
 end
-local map, x, y = Polestar.Compat.GetPlayerMapPosition()
-Polestar.Gather.Register({ kinds = { { "Briarthorn", 182, 70, 1621 } }, maps = { [map] = "e;1:" .. enc(x + 1.2) .. enc(y) } })
+local map, x, y = HopHopQuest.Compat.GetPlayerMapPosition()
+HopHopQuest.Gather.Register({ kinds = { { "Briarthorn", 182, 70, 1621 } }, maps = { [map] = "e;1:" .. enc(x + 1.2) .. enc(y) } })
 stub.fire("SKILL_LINES_CHANGED")
 -- While you're here reads the quest log once the client has filled it (QUEST_LOG_UPDATE after login).
 stub.fire("QUEST_LOG_UPDATE")
-Polestar.Set("behavior.whileHereGather", true)
+HopHopQuest.Set("behavior.whileHereGather", true)
 stub.advance(1.5)
-Polestar.UI.GuideFrame.Layout()
+HopHopQuest.UI.GuideFrame.Layout()
 stub.advance(0.5)
-local v = Polestar.Engine.GetWhileHereList()[1]
-return v and v.hereText or ("none: " .. tostring(Polestar.Engine.WhileHereState().why))`;
+local v = HopHopQuest.Engine.GetWhileHereList()[1]
+return v and v.hereText or ("none: " .. tostring(HopHopQuest.Engine.WhileHereState().why))`;
 
 // The Guide page's Professions tab.
-const OPTIONS = `Polestar.UI.ShowOptions("guide")
-Polestar.UI.Options.Select("guide", "Professions")
+const OPTIONS = `HopHopQuest.UI.ShowOptions("guide")
+HopHopQuest.UI.Options.Select("guide", "Professions")
 stub.advance(0.5)
 return true`;
 
@@ -103,9 +103,9 @@ for (const [name, [id, folder, variant]] of Object.entries(LOOKS)) {
 	const base = skins.pick(id, folder, variant);
 	for (const scale of SCALES) {
 		const at = `${name} at UI scale ${scale}`;
-		shots[`${name}-shop-${scale}`] = { title: `${at}: the shopping list at the Auction House`, capture: ['PolestarAuctionBuys'], lua: `${base}\n${SCALE(scale)}\n${SHOP}` };
-		shots[`${name}-gather-${scale}`] = { title: `${at}: a gathering spot line`, capture: ['PolestarGuideFrame'], lua: `${base}\n${SCALE(scale)}\n${GATHER}` };
-		shots[`${name}-options-${scale}`] = { title: `${at}: Guide > Professions`, capture: ['PolestarOptions'], lua: `${base}\n${SCALE(scale)}\n${OPTIONS}` };
+		shots[`${name}-shop-${scale}`] = { title: `${at}: the shopping list at the Auction House`, capture: ['HopHopQuestAuctionBuys'], lua: `${base}\n${SCALE(scale)}\n${SHOP}` };
+		shots[`${name}-gather-${scale}`] = { title: `${at}: a gathering spot line`, capture: ['HopHopQuestGuideFrame'], lua: `${base}\n${SCALE(scale)}\n${GATHER}` };
+		shots[`${name}-options-${scale}`] = { title: `${at}: Guide > Professions`, capture: ['HopHopQuestOptions'], lua: `${base}\n${SCALE(scale)}\n${OPTIONS}` };
 	}
 }
 
@@ -119,7 +119,7 @@ module.exports = {
 	window: [1440, 690],
 	// skins.js's: the client's map tree (a skin may read the continent) and Waymark's pictures.
 	art: skins.art,
-	capture: ['PolestarGuideFrame'],
+	capture: ['HopHopQuestGuideFrame'],
 	LOOKS,
 	shots,
 };

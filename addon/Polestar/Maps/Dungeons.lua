@@ -1,6 +1,6 @@
--- Dungeon entrances on the world map, through Polestar.Pins: one pin per entrance with the
+-- Dungeon entrances on the world map, through HopHopQuest.Pins: one pin per entrance with the
 -- dungeon's level range in its tooltip. A click opens the dungeon's page in
--- the hub (Polestar.Dungeons.Open), or sets a waypoint when the Dungeons
+-- the hub (HopHopQuest.Dungeons.Open), or sets a waypoint when the Dungeons
 -- module is off; Shift-click always sets the waypoint.
 --
 -- Entrances come from the Codex pack's instances (data/forever/dungeons.json

@@ -1,4 +1,4 @@
--- German (deDE): Polestar Recorder's interface strings.
+-- German (deDE): HopHopQuest Recorder's interface strings.
 -- Keys are the English strings exactly as the code writes them; a key
 -- missing here, or commented out, shows in English. Grouped by the file that
 -- first uses each key. docs/TRANSLATING.md explains the rest.
@@ -40,7 +40,7 @@ L["trail stopped after %d min: %s, %d points"] = "Spur nach %d Min. beendet: %s,
 -- Panel.lua
 L["spot done: %s"] = "Ort erledigt: %s"
 L["Close"] = "Schließen"
-L["Polestar Recorder"] = "Polestar Recorder"
+L["HopHopQuest Recorder"] = "HopHopQuest Recorder"
 L["Start recording"] = "Aufzeichnung starten"
 L["Trail"] = "Spur"
 L["Start trail"] = "Spur starten"

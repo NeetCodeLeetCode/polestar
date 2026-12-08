@@ -20,7 +20,7 @@ w.onQuest(7, { { text = "Bear Heart: 0/8", type = "item", required = 8, fulfille
 // A: the player at (47.6, 45). B: the wolves 800 yd south. Then kobolds far east, then the guide's own bear step, then
 // the hand-ins. The bears live in four camps beside the way from A to B, two each.
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({ id = "test/walk", pack = "test", title = "Walk", minLevel = 1, maxLevel = 10, steps = {
+HopHopQuest.RegisterGuide({ id = "test/walk", pack = "test", title = "Walk", minLevel = 1, maxLevel = 10, steps = {
 	{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 47.6, y = 85 } } },
 	{ title = "Kobolds", goals = { { t = "kill", target = "Kobold", npc = 6, count = 8, quest = 60, oi = 1, map = 1429, x = 90, y = 85 } } },
 	{ title = "Bears", goals = { { t = "collect", item = 900, itemName = "Bear Heart", count = 8, quest = 7, oi = 1, map = 1429, x = 49, y = 52,
@@ -34,7 +34,7 @@ BEARS = { { x = 49, y = 52, n = 2 }, { x = 46.5, y = 60, n = 2 }, { x = 49, y = 
 // Walk where the arrow leads; a bear camp within 35 yd costs 8 s and gives one heart. Returns the arrow's targets in
 // order with the second each began, the hearts at B, the seconds to B and the flips (A, B, A within 30 s).
 const WALK: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 XP = { [7] = 400, [33] = 400, [60] = 400 }; GetQuestLogRewardXP = function(id) return XP[id] end
 DEBUG = nil
@@ -88,15 +88,15 @@ fn walk(setup: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/walk" }"#.into())],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/walk" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, setup, WALK].join("\n"),
 		..Default::default()
 	})
 	.remove(0)
 }
 
-const AUTOPILOT: &str = r#"Polestar.Set("behavior.fastestXp", true); stub.advance(1.2)"#;
+const AUTOPILOT: &str = r#"HopHopQuest.Set("behavior.fastestXp", true); stub.advance(1.2)"#;
 
 // The bear spots the arrow led to before the player first stood at B, as their y (south is larger).
 fn bear_spots_before_b(out: &Value) -> Vec<f64> {

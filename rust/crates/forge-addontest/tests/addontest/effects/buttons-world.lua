@@ -1,6 +1,6 @@
 -- env: world
 -- The Buttons page's floating and minimap buttons, its presets and the Hearthstone's two buttons
--- (Polestar_Options/QoL/ButtonsOptions.lua; UI/Launcher.lua, Maps/MinimapButton.lua, QoL/Buttons.lua,
+-- (HopHopQuest_Options/QoL/ButtonsOptions.lua; UI/Launcher.lua, Maps/MinimapButton.lua, QoL/Buttons.lua,
 -- Nav/Prompts.lua) on the whole addon: the live floating button (turned on for its looks), the minimap button, the
 -- action button set and the travel button on the arrow's dial.
 local function rgba(t) local r, g, b, a = t:GetVertexColor(); return { r, g, b, a } end
@@ -14,7 +14,7 @@ local LAUNCHER = { ["ui.launcher"] = true }
 local LEG = { kind = "item", item = 18149, label = "Use the Recall Rune", from = { c = 0, wx = 0, wy = 800 }, to = { c = 0, wx = 900, wy = 0 } }
 local WALK = { kind = "walk", label = "Walk", to = { c = 0, wx = 950, wy = 0 } }
 local function pair(own)
-	local N, Q = Polestar.Nav, Polestar.QoL
+	local N, Q = HopHopQuest.Nav, HopHopQuest.QoL
 	local w = stub.world
 	if (w.items[6948] or 0) == 0 then w.addItem(6948) end
 	if (w.items[18149] or 0) == 0 then w.addItem(18149) end
@@ -26,13 +26,13 @@ local function pair(own)
 	N.arrow.GetMode = function() return "instruction" end
 	Q.CurrentStep = function() return view, raw end
 	Q.Buttons.Refresh()
-	Polestar.Fire("ROUTE_CHANGED", { LEG, WALK })
+	HopHopQuest.Fire("ROUTE_CHANGED", { LEG, WALK })
 	stub.advance(0.2)
-	local hearth = PolestarHearthButton:IsShown() and true or false
-	local travel = _G.PolestarTravelButton ~= nil and PolestarTravelButton:IsShown() and true or false
+	local hearth = HopHopQuestHearthButton:IsShown() and true or false
+	local travel = _G.HopHopQuestTravelButton ~= nil and HopHopQuestTravelButton:IsShown() and true or false
 	N.GetRoute, N.travel.Active, Q.CurrentStep, N.arrow.GetMode = getRoute, active, step, mode
 	Q.Buttons.Refresh()
-	Polestar.Fire("ROUTE_CHANGED", N.GetRoute())
+	HopHopQuest.Fire("ROUTE_CHANGED", N.GetRoute())
 	stub.advance(0.2)
 	if own == "hearth" then
 		if not travel then error("the travel button went with the Hearthstone in the set") end
@@ -43,16 +43,16 @@ local function pair(own)
 end
 return {
 	probes = {
-		["ui.launcherSize"] = { with = LAUNCHER, probe = function() return PolestarLauncher:GetWidth() end },
-		["ui.launcherAlpha"] = { with = LAUNCHER, probe = function() return PolestarLauncher:GetAlpha() end },
-		["ui.launcherIcon"] = { with = LAUNCHER, probe = function() return icon(PolestarLauncher) end },
-		["ui.launcherBack"] = { with = LAUNCHER, probe = function() return PolestarLauncher.Back:IsShown() and true or false end },
-		["maps.minimapButtonSize"] = function() return PolestarMinimapButton:GetWidth() end,
-		["maps.minimapButtonIcon"] = function() return icon(PolestarMinimapButton) end,
+		["ui.launcherSize"] = { with = LAUNCHER, probe = function() return HopHopQuestLauncher:GetWidth() end },
+		["ui.launcherAlpha"] = { with = LAUNCHER, probe = function() return HopHopQuestLauncher:GetAlpha() end },
+		["ui.launcherIcon"] = { with = LAUNCHER, probe = function() return icon(HopHopQuestLauncher) end },
+		["ui.launcherBack"] = { with = LAUNCHER, probe = function() return HopHopQuestLauncher.Back:IsShown() and true or false end },
+		["maps.minimapButtonSize"] = function() return HopHopQuestMinimapButton:GetWidth() end,
+		["maps.minimapButtonIcon"] = function() return icon(HopHopQuestMinimapButton) end,
 		-- A preset card: the set's scale, its line-up and its opacity out of combat.
 		["Buttons:Presets"] = function()
-			local B = Polestar.QoL.Buttons
-			return { B.Holder():GetScale(), pt(PolestarHearthButton), PolestarQuestItemButton:GetAlpha() }
+			local B = HopHopQuest.QoL.Buttons
+			return { B.Holder():GetScale(), pt(HopHopQuestHearthButton), HopHopQuestQuestItemButton:GetAlpha() }
 		end,
 		-- The Hearthstone's two buttons: each switch hides its own, never the other.
 		["qol.hearthButton"] = function() return pair("hearth") end,

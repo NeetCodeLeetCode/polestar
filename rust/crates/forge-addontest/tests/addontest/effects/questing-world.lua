@@ -15,17 +15,17 @@ local function counted(name, open)
 	return n
 end
 local function options()
-	local O = Polestar.UI.Options
-	return { shown = PolestarOptions ~= nil and PolestarOptions:IsShown() or false, page = O.page and O.page.key or false }
+	local O = HopHopQuest.UI.Options
+	return { shown = HopHopQuestOptions ~= nil and HopHopQuestOptions:IsShown() or false, page = O.page and O.page.key or false }
 end
-local function hideOptions() if PolestarOptions then PolestarOptions:Hide() end end
+local function hideOptions() if HopHopQuestOptions then HopHopQuestOptions:Hide() end end
 return {
 	setup = function()
 		w = stub.world
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.moveTo(1429, 48, 42)
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/questing", pack = "test", title = "Questing", minLevel = 1, maxLevel = 10, steps = {
+		HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		HopHopQuest.RegisterGuide({ id = "test/questing", pack = "test", title = "Questing", minLevel = 1, maxLevel = 10, steps = {
 			{ goals = { { t = "accept", quest = 783, title = "A Threat Within", npc = 823, npcName = "Deputy Willem", map = 1429, x = 48.2, y = 42.0 } } },
 			{ goals = {
 				{ t = "turnin", quest = 783, title = "A Threat Within", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 },
@@ -34,11 +34,11 @@ return {
 			} },
 		} })
 		w.onQuest(783, { { required = 1, fulfilled = 1 } })
-		Polestar.Engine.SetGuide("test/questing")
+		HopHopQuest.Engine.SetGuide("test/questing")
 		-- The client's secure state driver (the objective clicks' holder hides in combat by it).
 		RegisterStateDriver = RegisterStateDriver or function() end
 		-- The client has it from the start: the objective clicks look again now that it is here.
-		Polestar.UI.NameTargets.Refresh()
+		HopHopQuest.UI.NameTargets.Refresh()
 		stub.advance(0.5)
 	end,
 	probes = {
@@ -47,13 +47,13 @@ return {
 		-- The guide window's objective rows: a secure click target over each.
 		["qol.guideNameTarget"] = function()
 			local n = 0
-			for _, b in ipairs(Polestar.UI.NameTargets.buttons) do if b:IsShown() then n = n + 1 end end
+			for _, b in ipairs(HopHopQuest.UI.NameTargets.buttons) do if b:IsShown() then n = n + 1 end end
 			return n
 		end,
 		["Questing:Button look"] = { press = true, prepare = hideOptions, probe = options, cleanup = hideOptions },
 		["Questing:Clean up quest log"] = { press = true,
-			prepare = function() if PolestarQuestRoom then PolestarQuestRoom:Hide() end end,
-			probe = function() return PolestarQuestRoom ~= nil and PolestarQuestRoom:IsShown() and true or false end,
-			cleanup = function() if PolestarQuestRoom then PolestarQuestRoom:Hide() end end },
+			prepare = function() if HopHopQuestQuestRoom then HopHopQuestQuestRoom:Hide() end end,
+			probe = function() return HopHopQuestQuestRoom ~= nil and HopHopQuestQuestRoom:IsShown() and true or false end,
+			cleanup = function() if HopHopQuestQuestRoom then HopHopQuestQuestRoom:Hide() end end },
 	},
 }

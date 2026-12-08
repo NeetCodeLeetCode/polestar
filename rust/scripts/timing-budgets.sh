@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The timing budgets, enforced: every forge-addontest test holding a figure read off a clock to a budget
 # (assert_timing!, crates/forge-addontest/src/timing.rs) and the Node tests doing the same (assertTiming,
-# tests/helpers/timing.js), one at a time. CI only warns on them (POLESTAR_TIMING_BUDGETS=warn: GitHub's shared
+# tests/helpers/timing.js), one at a time. CI only warns on them (HOPHOPQUEST_TIMING_BUDGETS=warn: GitHub's shared
 # runners are neither quiet nor alike); the release gate runs this with nothing else on the machine
 # (docs/RELEASING.md, step 3). The tests are found by their assert_timing!/assertTiming calls: a call in a #[test]
 # function runs that test, a call in a helper runs its whole file.
@@ -35,7 +35,7 @@ if [ "${1:-}" = --list ]; then
 	exit 0
 fi
 
-unset POLESTAR_TIMING_BUDGETS
+unset HOPHOPQUEST_TIMING_BUDGETS
 # Both parts run, whichever fails: a failure fails the script at the end.
 status=0
 # The filters are read here, at the top: inside `cd rust` their paths would find no file, and no filter runs every test.

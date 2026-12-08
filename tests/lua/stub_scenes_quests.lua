@@ -1,5 +1,5 @@
 -- The quest scenes (rust/crates/forge-addontest/tests/scenes: questlog, automation, firstrun, update): a
--- character placed partway through the guide Polestar loaded for it, NPCs to talk to, the client pieces the
+-- character placed partway through the guide HopHopQuest loaded for it, NPCs to talk to, the client pieces the
 -- shared stubs leave out (bags, repair, invitations: below), and saved variables written out as the client
 -- writes them at logout. Loaded after stub_world.lua.
 --
@@ -14,7 +14,7 @@
 --   ScenesQ.talk(npc, "gossip"|"greeting")     opens the NPC's window with the log's quests it ends, again after
 --                                        each automatic action; -> the busiest open's CPU ms
 --   ScenesQ.serialize(value)             a value as Lua source
---   ScenesQ.saved({ "PolestarDB", ... }) "PolestarDB = {...}\n...": those globals, as the client saves them
+--   ScenesQ.saved({ "HopHopQuestDB", ... }) "HopHopQuestDB = {...}\n...": those globals, as the client saves them
 
 local w = stub.world
 ScenesQ = {}
@@ -35,7 +35,7 @@ function ScenesQ.wetlands()
 end
 
 local function guide()
-	local E = Polestar and Polestar.Engine
+	local E = HopHopQuest and HopHopQuest.Engine
 	return E and E.GetGuide and E.GetGuide()
 end
 
@@ -111,9 +111,9 @@ end
 function ScenesQ.walked(at)
 	local g = guide()
 	if not (g and at) then return end
-	PolestarCharDB.manual = PolestarCharDB.manual or {}
-	local m = PolestarCharDB.manual[g.id] or {}
-	PolestarCharDB.manual[g.id] = m
+	HopHopQuestCharDB.manual = HopHopQuestCharDB.manual or {}
+	local m = HopHopQuestCharDB.manual[g.id] or {}
+	HopHopQuestCharDB.manual[g.id] = m
 	for s = 1, at.step - 1 do
 		for i, goal in ipairs(g.steps[s].goals) do
 			if not goal.quest then m[s .. ":" .. i] = true end
@@ -397,7 +397,7 @@ end
 GetQuestLogItemLink = GetQuestItemLink
 
 -- The reward window's choice buttons (QuestInfoRewardsFrame.RewardButtons), shown while a reward window is open
--- (Polestar marks the best choice on them).
+-- (HopHopQuest marks the best choice on them).
 QuestInfoFrame = QuestInfoFrame or CreateFrame("Frame", "QuestInfoFrame", UIParent)
 QuestInfoFrame.rewardsFrame = QuestInfoFrame.rewardsFrame or CreateFrame("Frame", "QuestInfoRewardsFrame", QuestInfoFrame)
 QuestInfoRewardsFrame = QuestInfoFrame.rewardsFrame

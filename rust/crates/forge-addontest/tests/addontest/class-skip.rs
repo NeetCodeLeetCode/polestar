@@ -28,7 +28,7 @@ local function brine(t, q, extra)
 	for k, v in pairs(extra or {}) do g[k] = v end
 	return g
 end
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/class/call-of-water", pack = "test", title = "Call of Water (Horde)", category = "Class", classes = { "SHAMAN" },
 	faction = "Horde", minLevel = 20, maxLevel = 23,
 	steps = {
@@ -53,9 +53,9 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
-GF = Polestar.UI.GuideFrame
-CC = Polestar.UI.ClassCard
+E = HopHopQuest.Engine
+GF = HopHopQuest.UI.GuideFrame
+CC = HopHopQuest.UI.ClassCard
 w = stub.world
 function flush() stub.advance(0.5) end
 function plain(t) return t and (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) or nil end
@@ -81,7 +81,7 @@ fn run(script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -89,7 +89,7 @@ fn run(script: &str) -> Vec<Value> {
 			HELPERS,
 			"stub.login()",
 			r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#,
-			r#"Polestar.Set("behavior.autoAccept", false); Polestar.Set("behavior.autoTurnin", false)"#,
+			r#"HopHopQuest.Set("behavior.autoAccept", false); HopHopQuest.Set("behavior.autoTurnin", false)"#,
 			r#"E.SetGuide("test/class/call-of-water"); stub.advance(3)"#,
 			script,
 		]
@@ -130,13 +130,13 @@ fn a_hand_tick_on_the_next_call_of_water_says_the_one_in_the_log_is_another_ques
 fn skipping_the_step_the_rest_follows_from_says_so_and_offers_the_undo_instead_of_guide_complete() {
 	let out = run(r#"
 		local completed = 0
-		Polestar.On("GUIDE_COMPLETED", function() completed = completed + 1 end)
+		HopHopQuest.On("GUIDE_COMPLETED", function() completed = completed + 1 end)
 		GF.SkipStep(); flush()
 		local sn = snap()
 		sn.completed, sn.state = completed, E.GetGuideState("test/class/call-of-water")
 		emit(sn)
 		local before = #stub.messages
-		SlashCmdList.POLESTAR("skip")
+		SlashCmdList.HOPHOPQUEST("skip")
 		emit({ printed = table.concat(stub.messages, "\n", before + 1) })
 		GF.parts.empty.Primary.psAction(); flush()
 		emit(snap())"#);
@@ -148,7 +148,7 @@ fn skipping_the_step_the_rest_follows_from_says_so_and_offers_the_undo_instead_o
 	// Not a completion: no GUIDE_COMPLETED (no hand-off), and the guide list keeps it started.
 	assert_eq!(skipped["completed"], 0, "{skipped}");
 	assert_eq!(skipped["state"], "started", "{skipped}");
-	// /polestar skip with no step open says so instead of doing nothing.
+	// /hophopquest skip with no step open says so instead of doing nothing.
 	assert!(out[1]["printed"].as_str().unwrap_or("").ends_with("Nothing to skip: the guide has no step open."), "{}", out[1]);
 	// The undo brings Brine back as the live step.
 	assert_eq!(out[2]["live"], 2, "{}", out[2]);
@@ -171,7 +171,7 @@ fn a_skip_that_leaves_nothing_else_out_still_completes_the_guide() {
 // and a Tauren Shaman holding Thunder Bluff's (1529, exclusive with it, handed in to Islen too): Islen's next
 // part stays open, not "Requires Call of Water first" with Call of Water in the log (Own.coming).
 const LETTERS: &str = r#"
-Polestar.RegisterGuide({
+HopHopQuest.RegisterGuide({
 	id = "test/barrens", pack = "test", title = "The Barrens", minLevel = 20, maxLevel = 25, faction = "Horde",
 	steps = {
 		{ title = "Searn Firewarder", goals = {
@@ -192,7 +192,7 @@ fn letters(codex: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}\nw.race, w.raceName = \"Tauren\", \"Tauren\"\nw.complete({{}}); w.log[1530] = nil\nw.onQuest(1529, {{}}, \"Call of Water\")\nw.completed[1528] = nil"),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: [
 			TEST_PACK,
 			TEST_SOURCE,
@@ -218,7 +218,7 @@ fn a_letter_from_another_giver_in_the_log_keeps_the_next_call_of_water_open() {
 	assert_eq!(out["accept"], "active", "{out}");
 	// With the Codex saying Islen Waterseer takes Thunder Bluff's letter in: the guide stands at her (a held
 	// prerequisite counts as coming only where the route hands it in).
-	let islen = letters(r#"Polestar.Codex.Quest = function(id) return { id = id, title = "Call of Water", faction = "H", ["end"] = id == 1529 and { npc = { 5901 } } or nil } end"#);
+	let islen = letters(r#"HopHopQuest.Codex.Quest = function(id) return { id = id, title = "Call of Water", faction = "H", ["end"] = id == 1529 and { npc = { 5901 } } or nil } end"#);
 	assert_eq!(islen["live"], 2, "{islen}");
 	assert_eq!(islen["accept"], "active", "{islen}");
 }
@@ -226,7 +226,7 @@ fn a_letter_from_another_giver_in_the_log_keeps_the_next_call_of_water_open() {
 #[test]
 fn a_leveling_guide_skipped_to_its_end_still_finishes_as_before() {
 	let out = run(r#"
-		local g = Polestar.Guides.Get("test/class/call-of-water")
+		local g = HopHopQuest.Guides.Get("test/class/call-of-water")
 		g.category = nil
 		E.SetGuide(nil); E.SetGuide("test/class/call-of-water"); stub.advance(3)
 		E.Goto(2); flush()
@@ -238,28 +238,28 @@ fn a_leveling_guide_skipped_to_its_end_still_finishes_as_before() {
 
 // A skin may keep the class quest card to the chain's first step in the guide (Skin API 2, guideShows
 // "classCardLater" false): step 1 carries the chain, so step 2 shows no card and folds nothing into it. Back on
-// Polestar's own look, the card is on step 2 again.
+// HopHopQuest's own look, the card is on step 2 again.
 #[test]
 fn a_skin_keeps_the_class_card_to_the_chain_s_first_step() {
 	let out = run(r#"
-		local T = Polestar.Theme
+		local T = HopHopQuest.Theme
 		local asked = false
-		T.RegisterSkin("once", { api = 2, name = "Once", addon = "Test_Once", base = "polestar",
+		T.RegisterSkin("once", { api = 2, name = "Once", addon = "Test_Once", base = "hophopquest",
 			hooks = { guideShows = function(name, default)
 				if name == "classCardLater" then asked = true; return false end
 				return default
 			end } })
-		Polestar.Set("ui.skin", "once")
+		HopHopQuest.Set("ui.skin", "once")
 		GF.Render(); flush()
 		local once = snap()
 		once.asked = asked
 		emit(once)
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		GF.Render(); flush()
 		emit(snap())"#);
 	assert_eq!(out[0]["step"], 2, "{}", out[0]);
 	assert_eq!(out[0]["asked"], true, "{}", out[0]);
 	assert_eq!(out[0]["card"], false, "step 1 carries the chain: no card again on step 2: {}", out[0]);
 	assert_eq!(out[0]["fold"], false, "no card, nothing folded into it: {}", out[0]);
-	assert_eq!(out[1]["card"], 1530, "Polestar's own look: the card on every step of the chain: {}", out[1]);
+	assert_eq!(out[1]["card"], 1530, "HopHopQuest's own look: the card on every step of the chain: {}", out[1]);
 }

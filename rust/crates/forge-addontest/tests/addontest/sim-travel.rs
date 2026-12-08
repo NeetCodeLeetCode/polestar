@@ -10,7 +10,7 @@ use serde_json::Value;
 /// A guide of `stops` ({ map, x, y } each) as `test/trip`, one goto step a stop.
 fn trip(stops: &[(u32, f64, f64)]) -> String {
 	let steps: Vec<String> = stops.iter().map(|(m, x, y)| format!("{{ title = \"Stop\", goals = {{ {{ t = \"goto\", map = {m}, x = {x}, y = {y}, text = \"Stop\" }} }} }}")).collect();
-	format!("{TEST_PACK}\nPolestar.RegisterGuide({{ id = \"test/trip\", pack = \"test\", title = \"Trip\", minLevel = 1, maxLevel = 60, steps = {{ {} }} }})\n", steps.join(", "))
+	format!("{TEST_PACK}\nHopHopQuest.RegisterGuide({{ id = \"test/trip\", pack = \"test\", title = \"Trip\", minLevel = 1, maxLevel = 60, steps = {{ {} }} }})\n", steps.join(", "))
 }
 
 const ORGRIMMAR: (u32, f64, f64) = (1454, 50.0, 60.0);
@@ -92,7 +92,7 @@ fn a_shaman_recalls_once_and_walks_while_astral_recall_cools_down() {
 
 #[test]
 fn a_character_that_knows_the_flight_paths_flies_and_one_that_knows_none_walks() {
-	let all = "ALLNODES = {}\nfor _, n in ipairs(Polestar.Nav.GetTravelData().taxi) do if n.c == 1 and (n.mask == nil or n.mask == 3 or n.mask == 2) then ALLNODES[#ALLNODES + 1] = n.id end end\n";
+	let all = "ALLNODES = {}\nfor _, n in ipairs(HopHopQuest.Nav.GetTravelData().taxi) do if n.c == 1 and (n.mask == nil or n.mask == 3 or n.mask == 2) then ALLNODES[#ALLNODES + 1] = n.id end end\n";
 	let flies = go("WARRIOR", 30, &[ORGRIMMAR, RATCHET], "known = ALLNODES,", all);
 	assert!(count(&flies, "flights") >= 1, "{flies}");
 	assert!(bucket(&flies, "flight") > 0.0);
@@ -108,12 +108,12 @@ fn a_ride_that_outlasts_the_stuck_limit_is_progress() {
 	let lua = r#"
 ALLNODES = {}
 local from, to
-for _, n in ipairs(Polestar.Nav.GetTravelData().taxi) do
+for _, n in ipairs(HopHopQuest.Nav.GetTravelData().taxi) do
 	if n.c == 1 and (n.mask == nil or n.mask == 3 or n.mask == 2) then ALLNODES[#ALLNODES + 1] = n.id end
 	if n.map == 1454 then from = from or n end
 	if n.map == 1413 then to = to or n end
 end
-Polestar.RegisterGuide({ id = "test/flight", pack = "test", title = "Flight", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/flight", pack = "test", title = "Flight", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "From", goals = { { t = "goto", map = from.map, x = from.x, y = from.y, text = "From" } } },
 	{ title = "To", goals = { { t = "goto", map = to.map, x = to.x + 3, y = to.y, text = "To" } } } } })
 "#;

@@ -1,7 +1,7 @@
 -- What the simulated arrow player (tests/lua/arrow_player.lua) knows of the world's travel, from the shipped travel
--- data (addon/Polestar/Nav/TravelData.lua) read as data only, and what a character carries: its spell book and its
+-- data (addon/HopHopQuest/Nav/TravelData.lua) read as data only, and what a character carries: its spell book and its
 -- cooldowns. The ways themselves (walk, flight, boat, zeppelin, Hearthstone, class teleport) are the addon's own
--- travel planner's (Polestar.Nav, Nav/Travel.lua): the player asks it for the route to the arrow's place and rides what
+-- travel planner's (HopHopQuest.Nav, Nav/Travel.lua): the player asks it for the route to the arrow's place and rides what
 -- it leads, so the sim has no copy of its rules.
 --
 --   SIM_TRAVEL.load(path)               -> true when the data was read
@@ -42,7 +42,7 @@ function T.load(path)
 	-- Every Nav.Register* call of the file is kept by its name (RegisterTravelData, RegisterCrossings, ...).
 	local calls = {}
 	local nav = setmetatable({}, { __index = function(_, k) return function(t) calls[k] = t end end })
-	pcall(chunk, "Polestar", { Nav = nav })
+	pcall(chunk, "HopHopQuest", { Nav = nav })
 	local got = calls.RegisterTravelData
 	if type(got) ~= "table" then return false end
 	got.zones = calls.RegisterCrossings and calls.RegisterCrossings.zones

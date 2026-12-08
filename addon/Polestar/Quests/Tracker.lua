@@ -1,6 +1,6 @@
 -- Quest intel on the map: objective markers for every quest in the log,
 -- turn-in markers once a quest is ready, and markers on quest givers with
--- quests this character can take now. Markers go through Polestar.Pins.
+-- quests this character can take now. Markers go through HopHopQuest.Pins.
 --
 -- Work is event-driven and coalesced: quest log, level and setting events
 -- only mark state dirty; one flush per THROTTLE seconds re-reads the log and
@@ -14,7 +14,7 @@
 --
 -- Look is applied when a layer is published (stylePin): an objective's
 -- spots close together draw as one soft area with one marker at its centre
--- (qol.objectiveSpots, "Objective spots" below); while a Polestar guide runs,
+-- (qol.objectiveSpots, "Objective spots" below); while a HopHopQuest guide runs,
 -- the quests of its current step are enlarged and haloed (qol.guideHighlight)
 -- and, with qol.guideDim, every other marker fades. qol.questMarkerSize
 -- scales every quest marker.
@@ -141,7 +141,7 @@ Q.stats = stats
 ---------------------------------------------------------------------------
 
 -- The name an objective's client line is matched on: the client's language
--- where Polestar.Names has it (a French line says "Vermine kobold tuée"),
+-- where HopHopQuest.Names has it (a French line says "Vermine kobold tuée"),
 -- else the database's English.
 local function entityName(kind, id)
 	local N = ns.Names
@@ -623,7 +623,7 @@ local function spawnPins(layer, kind, style, entity, ref, byKey)
 end
 
 ---------------------------------------------------------------------------
--- Guide focus: the active Polestar guide step's quests stand out
+-- Guide focus: the active HopHopQuest guide step's quests stand out
 ---------------------------------------------------------------------------
 
 local guideQuests, nextGuideQuests = {}, {}
@@ -744,7 +744,7 @@ end
 ---------------------------------------------------------------------------
 
 -- Each objective's spread spots (its mobs', drop sources' and objects'
--- spawn clusters) are grouped into regions by Polestar.Regions
+-- spawn clusters) are grouped into regions by HopHopQuest.Regions
 -- (Nav/Regions.lua, as the guide's spawn regions). qol.objectiveSpots picks
 -- how they draw:
 --   "groups" (default): a region of GROUP_MIN or more spots is one soft area
@@ -1198,7 +1198,7 @@ function Q.WhyUnavailable(q)
 end
 
 ---------------------------------------------------------------------------
--- Publishing to Polestar.Pins
+-- Publishing to HopHopQuest.Pins
 ---------------------------------------------------------------------------
 
 -- World map: each layer's own toggle. Minimap: qol.minimapObjectives for the
@@ -1460,7 +1460,7 @@ end
 
 function Q.IsRunning() return running end
 
--- Run a pending update now (tests, /polestar commands).
+-- Run a pending update now (tests, /hophopquest commands).
 function Q.Flush()
 	if pending or dirtyLog or dirtyAvailable or dirtyPublish then flush() end
 end

@@ -1,11 +1,11 @@
-//! The game's Options search and Polestar's key bindings (#1996, #1997, #2207). Every keystroke in the search
+//! The game's Options search and HopHopQuest's key bindings (#1996, #1997, #2207). Every keystroke in the search
 //! reads a hidden category of every key binding, which the game builds after login with each binding's
 //! Bindings.xml search tags through C_KeyBindings.GetSearchTagsForAction, outside securecallfunction
 //! (Blizzard_SettingsDefinitions_Frame/Keybindings.lua, CreateSearchableSettings, 1.60.1). A tag whose global an
 //! addon wrote taints that build and so every search, whose Discord sign-in row then calls C_Discord.IsUserOAuthed,
 //! a function with restrictions: the game blocks it and names the addon. 0.3.7 tagged every binding with
-//! BINDING_TAG_POLESTAR, which Polestar set and the Recorder set again (it loads after Polestar, so the global was
-//! its): "18x blocked in Polestar: IsUserOAuthed()" without the Recorder, "9x blocked in Polestar_Recorder:
+//! BINDING_TAG_HOPHOPQUEST, which HopHopQuest set and the Recorder set again (it loads after HopHopQuest, so the global was
+//! its): "18x blocked in HopHopQuest: IsUserOAuthed()" without the Recorder, "9x blocked in HopHopQuest_Recorder:
 //! IsUserOAuthed()" with it. Runs the real addons against tests/lua/stub_options_search.lua (that path, from the
 //! 1.60.1 interface code).
 
@@ -13,7 +13,7 @@ use forge_addontest::run::{addons_dir, lua_string};
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::json;
 
-const ADDONS: [&str; 2] = ["Polestar", "Polestar_Recorder"];
+const ADDONS: [&str; 2] = ["HopHopQuest", "HopHopQuest_Recorder"];
 
 /// Every binding of both Bindings.xml files as a Lua list for stub.optionsSearch.watch (its action and the tokens
 /// of its searchTags), and how many there are.
@@ -31,7 +31,7 @@ fn bindings() -> (String, usize) {
 	(format!("{{ {} }}", list.join(", ")), list.len())
 }
 
-/// The Author line of an addon's TOC (the stub's GetAddOnMetadata): Polestar counts a blocked call as its own
+/// The Author line of an addon's TOC (the stub's GetAddOnMetadata): HopHopQuest counts a blocked call as its own
 /// only for its own addons.
 fn author(addon: &str) -> String {
 	let toc = std::fs::read_to_string(addons_dir().join(addon).join(format!("{addon}.toc"))).unwrap();
@@ -43,17 +43,17 @@ local S = stub.optionsSearch
 local taint = S.build()
 local blamed = S.search()
 local blocked = {}
-for _, b in ipairs(Polestar.Blocked()) do blocked[#blocked + 1] = b.count .. "x " .. b.addon .. ": " .. b.fn end
+for _, b in ipairs(HopHopQuest.Blocked()) do blocked[#blocked + 1] = b.count .. "x " .. b.addon .. ": " .. b.fn end
 emit({ taint = taint or false, blamed = blamed or false, blocked = table.concat(blocked, "; ") })
 "#;
 
 #[test]
-fn a_search_in_the_games_options_blames_neither_polestar_nor_the_recorder_for_the_discord_row() {
+fn a_search_in_the_games_options_blames_neither_hophopquest_nor_the_recorder_for_the_discord_row() {
 	let (list, count) = bindings();
 	assert!(count >= 20, "both Bindings.xml files read: {count} bindings");
 	let meta: Vec<String> = ADDONS.iter().map(|a| format!("stub.addonMeta[{}] = {{ Author = {} }}", lua_string(a), lua_string(&author(a)))).collect();
 	let before = format!("{}\nstub.optionsSearch.watch({list})", meta.join("\n"));
-	// As #1996's player (Polestar alone) and #2207's (with the Recorder).
+	// As #1996's player (HopHopQuest alone) and #2207's (with the Recorder).
 	let runs: Vec<_> = [&ADDONS[..1], &ADDONS[..]]
 		.iter()
 		.map(|addons| {
@@ -70,5 +70,5 @@ fn a_search_in_the_games_options_blames_neither_polestar_nor_the_recorder_for_th
 		})
 		.collect();
 	let clean = json!({ "taint": false, "blamed": false, "blocked": "" });
-	assert_eq!(runs, vec![json!({ "addons": ["Polestar"], "out": clean }), json!({ "addons": ADDONS, "out": clean })]);
+	assert_eq!(runs, vec![json!({ "addons": ["HopHopQuest"], "out": clean }), json!({ "addons": ADDONS, "out": clean })]);
 }

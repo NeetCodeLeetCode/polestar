@@ -20,9 +20,9 @@
 --   visit (CharState().auctionVisit holds the town's map until the character
 --   is seen out of every auctioneer's reach). Never in combat (it waits for
 --   the fight to end), in an instance, while the step's escort runs, while
---   Polestar or the guide window is hidden. The Codex is loaded for it only in
+--   HopHopQuest or the guide window is hidden. The Codex is loaded for it only in
 --   a rest area (a town or an inn) with something to buy.
--- * The list window (PolestarAuctionBuys): each item with its icon (the game's
+-- * The list window (HopHopQuestAuctionBuys): each item with its icon (the game's
 --   tooltip, Shift-click links it), the count still needed, the quests it is
 --   for, why it is listed and what the bags and the bank hold, and "Show me
 --   the auction house". Under them, the running profession guide's materials
@@ -30,7 +30,7 @@
 --   bank and mail), each with its range and price. Opened from the cards, the
 --   guide window's menu ("Auction house buys (N)", and "Shopping list" while a
 --   profession guide with materials runs), the profession step's shopping list
---   line, Settings (Profession guides) and /polestar ah; at the Auction House it opens
+--   line, Settings (Profession guides) and /hophopquest ah; at the Auction House it opens
 --   beside the game's window while either group has something to buy and goes
 --   with it. When supported, Search opens the native buy view or Auctionator
 --   with the count filled in (Materials.Search). One search is out at a time:
@@ -276,7 +276,7 @@ end
 local F
 
 local function build()
-	F = CreateFrame("Frame", "PolestarAuctionBuys", ns.UIParent)
+	F = CreateFrame("Frame", "HopHopQuestAuctionBuys", ns.UIParent)
 	F:SetFrameStrata("LOW")
 	F:SetToplevel(true)
 	F:SetClampedToScreen(true)
@@ -336,7 +336,7 @@ local function build()
 
 	F.rows, F.mrows = {}, {}
 	F:SetScript("OnShow", function(self) Anim.To(self, "alpha", 0, 1, Anim.FAST, "out") end)
-	ns.CloseOnEscape("PolestarAuctionBuys")
+	ns.CloseOnEscape("HopHopQuestAuctionBuys")
 	if ns.Gamepad and ns.Gamepad.Register then ns.Gamepad.Register(F, {}) end
 end
 
@@ -510,7 +510,7 @@ function AU.Layout()
 	F.Scroll:SetShown(view > 0)
 	W.SetScrollContent(F.Scroll, y, view)
 	y = top + view
-	-- The materials' total, from the prices Polestar has seen (Materials.Price: the searches made through this
+	-- The materials' total, from the prices HopHopQuest has seen (Materials.Price: the searches made through this
 	-- list, or Auctionator's): every one priced, "about" the sum; some not yet, the sum of those priced and how
 	-- many they are. A material priced for only part of its count (`short`) counts as not priced. None: no line.
 	local matCost, matPriced = 0, 0

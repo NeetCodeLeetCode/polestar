@@ -323,9 +323,9 @@ function studio.hover(f)
 end
 
 function studio.clearHeadsUps()
-	local CT = Polestar.UI.ClassToast
+	local CT = HopHopQuest.UI.ClassToast
 	if CT and CT.current then CT.Hide() end
-	local GF = Polestar.UI.GuideFrame
+	local GF = HopHopQuest.UI.GuideFrame
 	-- GF.BannerNotice where the checkout has it; else as many dismissals as
 	-- there are kinds of banner (one with none on screen only lays out again).
 	for _ = 1, 8 do
@@ -336,7 +336,7 @@ function studio.clearHeadsUps()
 end
 
 function studio.cardUntil(kind)
-	local CT = Polestar.UI.ClassToast
+	local CT = HopHopQuest.UI.ClassToast
 	for _ = 1, 6 do
 		local cur = CT and CT.current
 		if not cur or cur.kind == kind then break end

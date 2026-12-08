@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const FILE = path.join(__dirname, 'stations.json');
-const ABOUT = 'Spell-focus objects per crafting station (the world database\'s gameobject_template type 8 by Data0, named by the client\'s SpellFocusObject table). Rewritten by `node tools/polestar.js profession stations`; read by tools/lib/professions/route.js.';
+const ABOUT = 'Spell-focus objects per crafting station (the world database\'s gameobject_template type 8 by Data0, named by the client\'s SpellFocusObject table). Rewritten by `node tools/hophopquest.js profession stations`; read by tools/lib/professions/route.js.';
 
 // The client's SpellFocusObject table (ID,Name_lang CSV) -> Map(id -> name).
 function focusNames(csvFile) {

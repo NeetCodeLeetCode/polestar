@@ -1,6 +1,6 @@
 -- Free mode's door (#3701): the character's own quest log as a guide, in a
 -- tab of its own (docs/ARCHITECTURE.md, "Free mode"). The mode itself is the
--- folder Polestar_FreeMode, loaded on demand: the first time Free mode starts,
+-- folder HopHopQuest_FreeMode, loaded on demand: the first time Free mode starts,
 -- or at ADDON_LOADED when a saved Free mode tab comes back (its planner kind,
 -- below). Here: its settings, its command, the planner kind and what the guide
 -- window asks before it is loaded; its own functions take these places as it
@@ -18,11 +18,11 @@
 --   Free.Pinned() ; Free.Pin(q, on)                   -- the quest Free mode takes first (the world map's click)
 --   Free.Say(reason)                                  -- why it could not start, in chat
 --   Free.State() -> CharState().free                  -- { pin, out = { [questID] = true }, from = guideId }
---   Free.IsBackTarget(guideId) -> bool                -- a guide of a pack, not one Polestar builds
+--   Free.IsBackTarget(guideId) -> bool                -- a guide of a pack, not one HopHopQuest builds
 --
 -- The way back: while any tab is active, the last guide of a pack the player
 -- had in front is CharState().free.from, so turning Free mode off never goes
--- back to (or names) a tab Polestar built (the hand-in route, a dungeon's
+-- back to (or names) a tab HopHopQuest built (the hand-in route, a dungeon's
 -- pick-up run, a Lookup "Guide me").
 
 local ADDON, ns = ...
@@ -33,7 +33,7 @@ ns.Free = Free
 
 ns.RegisterDefaults("free", {
 	-- "near": the nearest quest first; "xp": the most XP a minute first. Upstream's third order, "balanced"
-	-- (Polestar_FreeMode/Order.lua), is not in the settings list; the Free mode page still shows it and /polestar free balanced sets it.
+	-- (HopHopQuest_FreeMode/Order.lua), is not in the settings list; the Free mode page still shows it and /hophopquest free balanced sets it.
 	pick = "near",
 	hints = true, -- with no quest near, the zone with the most quests for your level first
 	details = true, -- the XP of each hand-in and a collect's low drop rate on its line
@@ -43,7 +43,7 @@ ns.RegisterDefaults("free", {
 Free.ORDERS = { "near", "xp" }
 local ORDER_AT = { near = 1, xp = 2 }
 
-Free.ADDON = "Polestar_FreeMode"
+Free.ADDON = "HopHopQuest_FreeMode"
 Free.GUIDE = Lookup.GuideId("free", "log")
 
 function Free.IsGuide(id) return id == Free.GUIDE end
@@ -61,7 +61,7 @@ function Free.State()
 end
 
 -- A guide of a pack (a leveling route, a class guide, an imported one), not
--- one Polestar builds as it goes (Lookup's "lookup/<kind>/<id>").
+-- one HopHopQuest builds as it goes (Lookup's "lookup/<kind>/<id>").
 function Free.IsBackTarget(id)
 	return type(id) == "string" and Lookup.ParseGuideId(id) == nil
 end
@@ -89,7 +89,7 @@ end
 function Free.Say(why)
 	ns.Print((why == "combat" and L["Free mode starts after combat."])
 		or (why == "tabs" and L["Six tabs is the limit. Close one to open another."])
-		or L["Free mode can't start: its folder Polestar_FreeMode or the Codex is missing or turned off."])
+		or L["Free mode can't start: its folder HopHopQuest_FreeMode or the Codex is missing or turned off."])
 end
 
 -- Loads the folder, then runs its function `name`.
@@ -116,7 +116,7 @@ function door.Pin(q, on) return via("Pin", q, on) end
 function door.RowItems() return nil end
 function door.Why() return nil end
 function door.MenuItems()
-	return { { text = L["Turn on Free mode"], icon = "icon-freemode", tip = L["Your own quests, planned for you: pick up what you like, Polestar orders them and the arrow leads."],
+	return { { text = L["Turn on Free mode"], icon = "icon-freemode", tip = L["Your own quests, planned for you: pick up what you like, HopHopQuest orders them and the arrow leads."],
 		onClick = function() Free.Toggle() end } }
 end
 for k, fn in pairs(door) do Free[k] = fn end

@@ -1,30 +1,30 @@
 ## Interface: 16001
-## Title: Polestar Quest Database
-## Notes: Quest, NPC, object and item data for Polestar's quest markers and tooltips. Loaded on demand.
-## Title-deDE: Polestar Quest-Datenbank
-## Notes-deDE: Quest-, NPC-, Objekt- und Gegenstandsdaten für Polestars Questmarkierungen und Tooltips. Wird bei Bedarf geladen.
-## Title-esES: Polestar: base de datos de misiones
-## Notes-esES: Datos de misiones, PNJ y objetos para los marcadores de misión y las descripciones emergentes de Polestar. Se carga bajo demanda.
-## Title-esMX: Polestar: base de datos de misiones
-## Notes-esMX: Datos de misiones, PNJ y objetos para los marcadores de misión y las descripciones emergentes de Polestar. Se carga bajo demanda.
-## Title-frFR: Polestar : base de données des quêtes
-## Notes-frFR: Données des quêtes, PNJ et objets pour les marqueurs de quête et les infobulles de Polestar. Chargé à la demande.
-## Title-koKR: Polestar 퀘스트 데이터베이스
-## Notes-koKR: Polestar 퀘스트 표시와 툴팁에 쓰는 퀘스트, NPC, 물체, 아이템 데이터. 필요할 때 불러옵니다.
-## Title-ptBR: Polestar: banco de dados de missões
-## Notes-ptBR: Dados de missões, PNJs, objetos e itens para os marcadores de missão e as dicas do Polestar. Carregado sob demanda.
-## Title-ruRU: Polestar: база заданий
-## Notes-ruRU: Данные заданий, NPC, объектов и предметов для меток заданий и подсказок Polestar. Загружается по требованию.
-## Title-zhCN: Polestar 任务数据库
-## Notes-zhCN: Polestar 任务标记和鼠标提示所用的任务、NPC、物体和物品数据。按需加载。
-## Title-zhTW: Polestar 任務資料庫
-## Notes-zhTW: Polestar 任務標記與滑鼠提示所用的任務、NPC、物件與物品資料。按需載入。
-## Author: Polestar
+## Title: HopHopQuest Quest Database
+## Notes: Quest, NPC, object and item data for HopHopQuest's quest markers and tooltips. Loaded on demand.
+## Title-deDE: HopHopQuest Quest-Datenbank
+## Notes-deDE: Quest-, NPC-, Objekt- und Gegenstandsdaten für HopHopQuests Questmarkierungen und Tooltips. Wird bei Bedarf geladen.
+## Title-esES: HopHopQuest: base de datos de misiones
+## Notes-esES: Datos de misiones, PNJ y objetos para los marcadores de misión y las descripciones emergentes de HopHopQuest. Se carga bajo demanda.
+## Title-esMX: HopHopQuest: base de datos de misiones
+## Notes-esMX: Datos de misiones, PNJ y objetos para los marcadores de misión y las descripciones emergentes de HopHopQuest. Se carga bajo demanda.
+## Title-frFR: HopHopQuest : base de données des quêtes
+## Notes-frFR: Données des quêtes, PNJ et objets pour les marqueurs de quête et les infobulles de HopHopQuest. Chargé à la demande.
+## Title-koKR: HopHopQuest 퀘스트 데이터베이스
+## Notes-koKR: HopHopQuest 퀘스트 표시와 툴팁에 쓰는 퀘스트, NPC, 물체, 아이템 데이터. 필요할 때 불러옵니다.
+## Title-ptBR: HopHopQuest: banco de dados de missões
+## Notes-ptBR: Dados de missões, PNJs, objetos e itens para os marcadores de missão e as dicas do HopHopQuest. Carregado sob demanda.
+## Title-ruRU: HopHopQuest: база заданий
+## Notes-ruRU: Данные заданий, NPC, объектов и предметов для меток заданий и подсказок HopHopQuest. Загружается по требованию.
+## Title-zhCN: HopHopQuest 任务数据库
+## Notes-zhCN: HopHopQuest 任务标记和鼠标提示所用的任务、NPC、物体和物品数据。按需加载。
+## Title-zhTW: HopHopQuest 任務資料庫
+## Notes-zhTW: HopHopQuest 任務標記與滑鼠提示所用的任務、NPC、物件與物品資料。按需載入。
+## Author: HopHopQuest
 ## Version: 0.2.6
-## Category: Polestar
-## Group: Polestar
+## Category: HopHopQuest
+## Group: HopHopQuest
 ## LoadOnDemand: 1
-## Dependencies: Polestar
+## Dependencies: HopHopQuest
 
 MapFrames.lua
 Quests.lua

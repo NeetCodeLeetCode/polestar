@@ -53,7 +53,7 @@ fn check_only(s: &str) -> bool {
 
 fn label(s: &str) -> &str {
 	match s {
-		"correction" => "Polestar corrections",
+		"correction" => "HopHopQuest corrections",
 		"tdb" => "Forever TrinityCore world DB, sniffed rows",
 		"page" => "web quest-database pages",
 		"foreverdb.seen" => "ForeverDB: players seen data",
@@ -76,7 +76,7 @@ fn label(s: &str) -> &str {
 		"eg" => "EG Link output: players game caches (server quest answers)",
 		"eg.observed" => "EG Link output: observed turn-in XP",
 		"forevervo.seen" => "forever-vo in-game dialog captures",
-		"recorder.gap" => "Polestar recordings: a gap one player filled",
+		"recorder.gap" => "HopHopQuest recordings: a gap one player filled",
 		o => o,
 	}
 }
@@ -3616,9 +3616,9 @@ create table correction_origin(kind text, id integer, field text, origin text, k
 
 pub fn mechanics_source() -> V {
 	let o = Obj::new();
-	o.set("name", "Polestar quest mechanics: kinds, parameters and steps (facts in our own words), checked against the Forever TrinityCore world DB");
+	o.set("name", "HopHopQuest quest mechanics: kinds, parameters and steps (facts in our own words), checked against the Forever TrinityCore world DB");
 	o.set("url", V::Null);
-	o.set("license", "Polestar original work; structured facts from CMaNGOS classic-db (GPL-3.0) and the Forever TrinityCore world DB (GPL-2.0) used as facts");
+	o.set("license", "HopHopQuest original work; structured facts from CMaNGOS classic-db (GPL-3.0) and the Forever TrinityCore world DB (GPL-2.0) used as facts");
 	o.set("copyright", "TrinityCore and the advocaite/TrinityCore `forever` branch; CMaNGOS (https://github.com/cmangos/classic-db)");
 	V::Obj(o)
 }
@@ -3827,7 +3827,7 @@ mod tests {
 		// TDB's count, which the text backs, wins over QuestieDB's.
 		let text = "Collect 10 Al'Aketh Cultist's Ears.";
 		let world = parse_json(&format!(
-			r#"{{ "93165": {{ "id": 93165, "objectiveText": "{text}", "objectives": [{{ "type": "item", "id": 258771, "count": 5 }}], "source": ["questie-forever", "polestar-correction"] }},
+			r#"{{ "93165": {{ "id": 93165, "objectiveText": "{text}", "objectives": [{{ "type": "item", "id": 258771, "count": 5 }}], "source": ["questie-forever", "hophopquest-correction"] }},
 			"900001": {{ "id": 900001, "objectiveText": "{text}", "objectives": [{{ "type": "item", "id": 258771, "count": 5 }}], "source": ["questie-forever"] }} }}"#
 		))
 		.unwrap();

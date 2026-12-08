@@ -1,6 +1,6 @@
 -- Dungeon quests only (qol.instanceTrack, on by default): inside a dungeon or
--- raid that Polestar.Dungeons knows, the game's quest watch list holds only
--- that instance's quests, and Polestar's quest markers (Quests/Tracker.lua,
+-- raid that HopHopQuest.Dungeons knows, the game's quest watch list holds only
+-- that instance's quests, and HopHopQuest's quest markers (Quests/Tracker.lua,
 -- QuestDB.SetTracked) show only theirs. Leaving gives back exactly the watch
 -- list from before, in its order. Nothing changes anywhere else.
 --
@@ -16,7 +16,7 @@
 -- goes (C_QuestLog.RemoveQuestWatch) and the instance's quests in the log are
 -- watched (C_QuestLog.AddQuestWatch). That happens once per instance and
 -- session: a quest watched by hand inside stays until the way out, when the
--- watch list is set back to the kept one. Inside an instance Polestar can't
+-- watch list is set back to the kept one. Inside an instance HopHopQuest can't
 -- name (the data pack refused in combat, a hidden map), nothing changes until
 -- it can; one whose page lists no quests is left alone. The kept list is
 -- given back only once the quest log has loaded.
@@ -56,7 +56,7 @@ local function logLoaded()
 	return Q and Q.GetNumQuestLogEntries and (readable(Q.GetNumQuestLogEntries()) or 0) > 0 or false
 end
 
--- Polestar's markers for these quests only (nil: all again); a marker
+-- HopHopQuest's markers for these quests only (nil: all again); a marker
 -- rebuild only when that changes.
 local trackedKey
 local function setTracked(key, set)

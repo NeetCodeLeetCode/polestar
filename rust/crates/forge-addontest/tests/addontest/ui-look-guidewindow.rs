@@ -1,4 +1,4 @@
-//! The guide window's own look (addon/Polestar/UI/GuideFrame.lua, GF.LOOK and GF.ApplyLook; the settings window's
+//! The guide window's own look (addon/HopHopQuest/UI/GuideFrame.lua, GF.LOOK and GF.ApplyLook; the settings window's
 //! Guide window page and its preview, UI/Looks/GuideWindow.lua): every guideWindow.* setting left at its default
 //! keeps the window exactly as the skin draws it; each one changed reaches the live window at once (sizes,
 //! padding, spacing, parts shown, colours, ground, border, outline, fading); the preview is a copy of the window
@@ -42,8 +42,8 @@ end
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
-		script: format!("uistub.install()\nstub.login()\nPolestar.UI.LoadOptions()\nlocal GF = Polestar.UI.GuideFrame\nlocal F = PolestarGuideFrame\n{HELPERS}\n{script}"),
+		addons: vec![Addon::files("HopHopQuest", &FILES)],
+		script: format!("uistub.install()\nstub.login()\nHopHopQuest.UI.LoadOptions()\nlocal GF = HopHopQuest.UI.GuideFrame\nlocal F = HopHopQuestGuideFrame\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -53,15 +53,15 @@ fn run(script: &str) -> Value {
 fn at_their_defaults_the_look_settings_leave_the_window_as_the_skin_draws_it() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		local stored = Polestar.DB().settings.guideWindow
+		local stored = HopHopQuest.DB().settings.guideWindow
 		local M = GF.Metrics()
 		local before = snapshot()
 		-- Every setting set to its own default changes nothing and stores nothing.
-		for k, v in pairs(GF.LOOK) do Polestar.Set("guideWindow." .. k, v) end
+		for k, v in pairs(GF.LOOK) do HopHopQuest.Set("guideWindow." .. k, v) end
 		emit({ metrics = { pad = M.pad, tabH = M.tabH, navH = M.navH, progH = M.progH, icon = M.icon, textX = M.textX, check = M.check,
 				rowPad = M.rowPad, upRow = M.upRow, upToggle = M.upToggle, glyphY = M.glyphY },
-			before = before, after = snapshot(), stored = stored == nil and next(Polestar.DB().settings.guideWindow or {}) == nil,
-			accent = { Polestar.Theme.Color("accent") }, mark = { firstRow().Mark:GetVertexColor() }, fill = { P.line.Fill:GetVertexColor() } })"#);
+			before = before, after = snapshot(), stored = stored == nil and next(HopHopQuest.DB().settings.guideWindow or {}) == nil,
+			accent = { HopHopQuest.Theme.Color("accent") }, mark = { firstRow().Mark:GetVertexColor() }, fill = { P.line.Fill:GetVertexColor() } })"#);
 	assert_eq!(
 		out["metrics"],
 		json!({ "pad": 14, "tabH": 28, "navH": 34, "progH": 26, "icon": 15, "textX": 39, "check": 18, "rowPad": 0, "upRow": 24, "upToggle": 30, "glyphY": 12 }),
@@ -100,9 +100,9 @@ fn sizes_text_and_spacing_apply_to_the_live_window_at_once() {
 		uistub.openTabs(TABS, 1)
 		local base = snapshot()
 		local function with(key, value)
-			Polestar.Set("guideWindow." .. key, value)
+			HopHopQuest.Set("guideWindow." .. key, value)
 			local s = snapshot()
-			Polestar.Set("guideWindow." .. key, nil)
+			HopHopQuest.Set("guideWindow." .. key, nil)
 			return s
 		end
 		emit({ base = base,
@@ -136,29 +136,29 @@ fn parts_colours_ground_and_border_follow_their_settings() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
 		local base = snapshot()
-		Polestar.Set("guideWindow.tabs", false)
-		Polestar.Set("guideWindow.stepCount", false)
-		Polestar.Set("guideWindow.skipButton", false)
-		Polestar.Set("guideWindow.reportButton", false)
-		Polestar.Set("guideWindow.progress", false)
+		HopHopQuest.Set("guideWindow.tabs", false)
+		HopHopQuest.Set("guideWindow.stepCount", false)
+		HopHopQuest.Set("guideWindow.skipButton", false)
+		HopHopQuest.Set("guideWindow.reportButton", false)
+		HopHopQuest.Set("guideWindow.progress", false)
 		local hidden = snapshot()
 		hidden.title = P.nav.Title:IsShown()
-		Polestar.Set("guideWindow.progress", true)
-		Polestar.Set("guideWindow.progressPct", false)
+		HopHopQuest.Set("guideWindow.progress", true)
+		HopHopQuest.Set("guideWindow.progressPct", false)
 		local noPct = snapshot()
-		Polestar.Set("guideWindow.targetBarColor", { 1, 0, 0 })
-		Polestar.Set("guideWindow.targetBarWidth", 4)
-		Polestar.Set("guideWindow.progressColor", { 0, 0, 1 })
+		HopHopQuest.Set("guideWindow.targetBarColor", { 1, 0, 0 })
+		HopHopQuest.Set("guideWindow.targetBarWidth", 4)
+		HopHopQuest.Set("guideWindow.progressColor", { 0, 0, 1 })
 		local painted = snapshot()
 		painted.markColor = { firstRow().Mark:GetVertexColor() }
 		painted.fill = { P.line.Fill:GetVertexColor() }
-		Polestar.Set("guideWindow.targetBar", false)
+		HopHopQuest.Set("guideWindow.targetBar", false)
 		local noMark = snapshot()
-		Polestar.Set("guideWindow.bgColor", { 0.2, 0.1, 0.3 })
-		Polestar.Set("guideWindow.bgOpacity", 0.5)
-		Polestar.Set("guideWindow.border", false)
+		HopHopQuest.Set("guideWindow.bgColor", { 0.2, 0.1, 0.3 })
+		HopHopQuest.Set("guideWindow.bgOpacity", 0.5)
+		HopHopQuest.Set("guideWindow.border", false)
 		local ground = snapshot()
-		Polestar.Set("guideWindow.rules", false)
+		HopHopQuest.Set("guideWindow.rules", false)
 		local rules = { strip = P.strip.Rule:IsShown(), after = P.after.Rule:IsShown() }
 		emit({ base = base, hidden = hidden, noPct = noPct, painted = painted, noMark = noMark, ground = ground, rules = rules,
 			vertex = { F.psSkin.bg:GetVertexColor() } })"#);
@@ -192,25 +192,25 @@ fn transparent_outline_backing_strength_idle_fade_and_hiding_on_a_flight() {
 		local onTaxi = false
 		UnitOnTaxi = function() return onTaxi end
 		uistub.openTabs(TABS, 1)
-		Polestar.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.style", "transparent")
 		local thin = flags(firstRow().Text)
-		Polestar.Set("guideWindow.outline", "thick")
+		HopHopQuest.Set("guideWindow.outline", "thick")
 		local thick = flags(firstRow().Text)
-		Polestar.Set("guideWindow.outline", "shadow")
+		HopHopQuest.Set("guideWindow.outline", "shadow")
 		local shadow = flags(firstRow().Text)
-		Polestar.Set("ui.backing", "dark")
-		Polestar.Set("guideWindow.veil", 0.9)
+		HopHopQuest.Set("ui.backing", "dark")
+		HopHopQuest.Set("guideWindow.veil", 0.9)
 		local veil = { GF.veil.parts[1]:GetVertexColor() }
-		Polestar.Set("ui.style", "standard")
+		HopHopQuest.Set("ui.style", "standard")
 		local standard = flags(firstRow().Text)
-		Polestar.Set("guideWindow.idleAlpha", 0.4)
+		HopHopQuest.Set("guideWindow.idleAlpha", 0.4)
 		local away = F:GetAlpha()
 		GF.HoverIn()
 		GF.ApplyAlpha(false)
 		local over = F:GetAlpha()
-		Polestar.Set("guideWindow.hideTaxi", true)
+		HopHopQuest.Set("guideWindow.hideTaxi", true)
 		onTaxi = true
-		Polestar.Fire("SETTING_CHANGED", "guideWindow.hideTaxi")
+		HopHopQuest.Fire("SETTING_CHANGED", "guideWindow.hideTaxi")
 		local flying = F:IsShown()
 		onTaxi = false
 		GF.ApplyVisibility()
@@ -233,7 +233,7 @@ fn the_preview_draws_a_copy_of_the_window_by_its_settings_without_touching_the_l
 		uistub.openTabs(TABS, 1)
 		local live = snapshot()
 		local rows = #GF.rows
-		local f = Polestar.UI.GuideWindowPreview(UIParent)
+		local f = HopHopQuest.UI.GuideWindowPreview(UIParent)
 		f:Show()
 		-- A band with the room for 160 of the window: the window, more than 1/0.6 as tall, is cut there (a window
 		-- less than that taller is scaled down to fit instead, to 60%).
@@ -249,19 +249,19 @@ fn the_preview_draws_a_copy_of_the_window_by_its_settings_without_touching_the_l
 		end
 		local before = card()
 		-- At its own size the window is taller than the band: a change scrolls to its part.
-		Polestar.Set("guideWindow.progressHeight", 6)
+		HopHopQuest.Set("guideWindow.progressHeight", 6)
 		local footScroll = g.psScroll
-		Polestar.Set("guideWindow.tabHeight", 1.1)
+		HopHopQuest.Set("guideWindow.tabHeight", 1.1)
 		local topScroll = g.psScroll
-		Polestar.Set("guideWindow.progressHeight", nil)
-		Polestar.Set("guideWindow.tabHeight", nil)
-		Polestar.Set("guideWindow.goalSize", 1.5)
-		Polestar.Set("guideWindow.titleSize", 1.4)
-		Polestar.Set("guideWindow.padding", 6)
-		Polestar.Set("guideWindow.targetBarWidth", 5)
-		Polestar.Set("guideWindow.tabs", false)
-		Polestar.Set("guideWindow.progress", false)
-		Polestar.Set("ui.width", 420)
+		HopHopQuest.Set("guideWindow.progressHeight", nil)
+		HopHopQuest.Set("guideWindow.tabHeight", nil)
+		HopHopQuest.Set("guideWindow.goalSize", 1.5)
+		HopHopQuest.Set("guideWindow.titleSize", 1.4)
+		HopHopQuest.Set("guideWindow.padding", 6)
+		HopHopQuest.Set("guideWindow.targetBarWidth", 5)
+		HopHopQuest.Set("guideWindow.tabs", false)
+		HopHopQuest.Set("guideWindow.progress", false)
+		HopHopQuest.Set("ui.width", 420)
 		local after = card()
 		local liveRow = firstRow()
 		emit({ h = h, before = before, after = after, rows = #GF.rows == rows, liveText = size(liveRow.Text),
@@ -300,16 +300,16 @@ fn the_preview_draws_a_copy_of_the_window_by_its_settings_without_touching_the_l
 fn the_preview_s_window_follows_the_guide_text_size_and_not_the_general_one() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		local f = Polestar.UI.GuideWindowPreview(UIParent)
+		local f = HopHopQuest.UI.GuideWindowPreview(UIParent)
 		f:Show()
 		f:Layout(900, 305)
 		local C = f.Scene.Copy
 		local function sizes() return { copy = size(C.rows[1].Text), live = size(firstRow().Text) } end
 		local base = sizes()
-		Polestar.Set("ui.guideTextSize", 1.4)
+		HopHopQuest.Set("ui.guideTextSize", 1.4)
 		local guide = sizes()
-		Polestar.Set("ui.guideTextSize", nil)
-		Polestar.Set("ui.textSize", 1.4)
+		HopHopQuest.Set("ui.guideTextSize", nil)
+		HopHopQuest.Set("ui.textSize", 1.4)
 		local general = sizes()
 		emit({ base = base, guide = guide, general = general })"#);
 	assert_eq!(out["base"]["copy"], 14);
@@ -326,25 +326,25 @@ fn the_preview_s_window_follows_the_guide_text_size_and_not_the_general_one() {
 fn the_preview_shows_up_next_only_while_it_is_on() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
-		local f = Polestar.UI.GuideWindowPreview(UIParent)
+		local f = HopHopQuest.UI.GuideWindowPreview(UIParent)
 		f:Layout(900)
 		local up = f.Scene.Copy.parts.upnext
 		local off = up:IsShown()
-		Polestar.Set("ui.upcoming", 3)
+		HopHopQuest.Set("ui.upcoming", 3)
 		local on = up:IsShown()
-		Polestar.Set("ui.compact", true)
+		HopHopQuest.Set("ui.compact", true)
 		local compact = up:IsShown()
-		emit({ default = Polestar.Get("ui.upcoming") == 3 and "set" or "?", off = off, on = on, compact = compact })"#);
+		emit({ default = HopHopQuest.Get("ui.upcoming") == 3 and "set" or "?", off = off, on = on, compact = compact })"#);
 	assert_eq!(out, json!({ "default": "set", "off": false, "on": true, "compact": false }));
 }
 
 #[test]
 fn the_settings_window_lays_the_page_out_by_element_with_inline_switches_swatches_and_cogs() {
 	let out = run(r#"
-		Polestar.Set("ui.style", "transparent") -- the backing and its cog are for the transparent style
-		Polestar.UI.ShowOptions("guidewindow")
-		Polestar.UI.Options.Select("guidewindow", "Window")
-		local O = Polestar.UI.Options
+		HopHopQuest.Set("ui.style", "transparent") -- the backing and its cog are for the transparent style
+		HopHopQuest.UI.ShowOptions("guidewindow")
+		HopHopQuest.UI.Options.Select("guidewindow", "Window")
+		local O = HopHopQuest.UI.Options
 		local page
 		for _, p in ipairs(O.Pages()) do if p.key == "guidewindow" then page = p end end
 		local function keysOf(c)
@@ -397,23 +397,23 @@ fn the_settings_window_lays_the_page_out_by_element_with_inline_switches_swatche
 }
 
 // #4317 (thirtydaysofnight, WoW Forever): the game's looks draw the game's status bar for the guide's progress, not
-// Polestar's line, so its Thickness and Percent rows changed nothing there. In those looks they are off and say why;
+// HopHopQuest's line, so its Thickness and Percent rows changed nothing there. In those looks they are off and say why;
 // the Progress bar switch itself stays on.
 #[test]
 fn the_progress_line_s_rows_are_off_in_looks_that_draw_the_game_s_bar_4317() {
 	let out = run(r#"
-		local O, W = Polestar.UI.Options, Polestar.Widgets
+		local O, W = HopHopQuest.UI.Options, HopHopQuest.Widgets
 		local KEYS = { "guideWindow.progressHeight", "guideWindow.progressPct", "guideWindow.progress" }
 		local function rows(skin)
-			Polestar.Set("ui.skin", skin)
-			Polestar.UI.ShowOptions("guidewindow")
+			HopHopQuest.Set("ui.skin", skin)
+			HopHopQuest.UI.ShowOptions("guidewindow")
 			O.Select("guidewindow", "Parts")
 			local c, out = O.Controls("guidewindow", "Parts"), {}
 			for _, k in ipairs(KEYS) do out[#out + 1] = c[k] ~= nil and W.Enabled(c[k]) or false end
 			return out
 		end
-		emit({ own = rows("polestar"), game = rows("forever") })"#);
-	assert_eq!(out["own"], json!([true, true, true]), "Polestar's look draws the line: {out}");
+		emit({ own = rows("hophopquest"), game = rows("forever") })"#);
+	assert_eq!(out["own"], json!([true, true, true]), "HopHopQuest's look draws the line: {out}");
 	assert_eq!(out["game"], json!([false, false, true]), "WoW Forever draws the game's bar: only the switch is on: {out}");
 }
 
@@ -423,8 +423,8 @@ fn the_progress_line_s_rows_are_off_in_looks_that_draw_the_game_s_bar_4317() {
 #[test]
 fn a_registered_skin_s_guide_title_hook_dresses_the_navigator() {
 	let out = run(r##"
-		local T = Polestar.Theme
-		local ok, why = T.RegisterSkin("titled", { name = "Titled", addon = "Test_Titled", base = "polestar",
+		local T = HopHopQuest.Theme
+		local ok, why = T.RegisterSkin("titled", { name = "Titled", addon = "Test_Titled", base = "hophopquest",
 			tokens = { titleLine = "#43331E", closeFill = "#9C211D" },
 			hooks = { guideTitle = function(nav, parts)
 				parts.bar:Show()
@@ -440,20 +440,20 @@ fn a_registered_skin_s_guide_title_hook_dresses_the_navigator() {
 				rule = string.format("%02x%02x%02x", r * 255 + 0.5, g * 255 + 0.5, b * 255 + 0.5) }
 		end
 		local house = title()
-		Polestar.Set("ui.skin", "titled")
+		HopHopQuest.Set("ui.skin", "titled")
 		local titled = title()
-		local before, wasShown = #stub.messages, Polestar.Get("ui.shown")
+		local before, wasShown = #stub.messages, HopHopQuest.Get("ui.shown")
 		P.nav.Close:Click()
-		titled.closed = { was = wasShown, shown = Polestar.Get("ui.shown"), printed = table.concat(stub.messages, "\n", before + 1) }
-		Polestar.Set("ui.shown", true)
-		local f = Polestar.UI.GuideWindowPreview(UIParent)
+		titled.closed = { was = wasShown, shown = HopHopQuest.Get("ui.shown"), printed = table.concat(stub.messages, "\n", before + 1) }
+		HopHopQuest.Set("ui.shown", true)
+		local f = HopHopQuest.UI.GuideWindowPreview(UIParent)
 		f:Layout(900)
 		local nav = f.Scene.Copy.parts.nav
 		titled.previewBar, titled.previewClose = nav.TitleBar:IsShown(), nav.Close:IsShown()
-		Polestar.Set("ui.style", "transparent")
+		HopHopQuest.Set("ui.style", "transparent")
 		local clear = title()
-		Polestar.Set("ui.style", "standard")
-		Polestar.Set("ui.skin", "polestar")
+		HopHopQuest.Set("ui.style", "standard")
+		HopHopQuest.Set("ui.skin", "hophopquest")
 		emit({ ok = ok, why = why or false, house = house, titled = titled, clear = clear, back = title() })"##);
 	assert_eq!(out["ok"], true, "registered: {}", out["why"]);
 	let h = &out["house"];
@@ -463,7 +463,7 @@ fn a_registered_skin_s_guide_title_hook_dresses_the_navigator() {
 	assert_eq!(t["rule"], "43331e", "the rule under a title bar in titleLine");
 	let x = &t["closed"];
 	assert_eq!((x["was"].clone(), x["shown"].clone()), (json!(true), json!(false)), "the close square hides the window: {x}");
-	assert!(x["printed"].as_str().unwrap_or("").contains("Type /polestar to bring it back."), "and says how to bring it back: {x}");
+	assert!(x["printed"].as_str().unwrap_or("").contains("Type /hophopquest to bring it back."), "and says how to bring it back: {x}");
 	assert_eq!((t["previewBar"].clone(), t["previewClose"].clone()), (json!(true), json!(true)), "the Looks preview runs the same hook");
 	let c = &out["clear"];
 	assert_eq!((c["bar"].clone(), c["close"].clone(), c["band"].clone()), (json!(false), json!(false), json!(false)), "the transparent window draws no title: {c}");

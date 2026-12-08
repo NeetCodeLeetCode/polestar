@@ -1,8 +1,8 @@
 -- The Dungeons section of the hub: a quest journal per dungeon and raid, laid
 -- out the way DungeonJournal lays its pages out (every quest with where it
 -- starts and ends, its objective, chain and rewards; the bosses with the
--- quests tied to them and their known drops; the entrance), in Polestar's world.
--- Data: Polestar.Dungeons (Dungeons/Dungeons.lua) over the Codex pack, loaded
+-- quests tied to them and their known drops; the entrance), in HopHopQuest's world.
+-- Data: HopHopQuest.Dungeons (Dungeons/Dungeons.lua) over the Codex pack, loaded
 -- on first show; one dungeon page decoded at a time.
 --
 -- Home: the dungeons as cards in level order (the zone painting centred on
@@ -1995,7 +1995,7 @@ local function renderBosses(key, f, plevel)
 	hidePool(bossRows, #bosses + 1)
 	hidePool(ties, nt + 1)
 	if #bosses == 0 then
-		y = emptyPage(L["No bosses known yet"], L["The sources Polestar reads list no bosses for this dungeon."], 28)
+		y = emptyPage(L["No bosses known yet"], L["The sources HopHopQuest reads list no bosses for this dungeon."], 28)
 	end
 	shown.bosses, shown.ties, shown.lootBoss = #bosses, nt, lootBoss
 	return y + 16
@@ -2282,7 +2282,7 @@ local function renderAttune(key, f, plevel)
 	hidePool(atts, #list_ + 1)
 	hidePool(attSteps, nr + 1)
 	if #list_ == 0 then
-		y = emptyPage(L["Nothing to unlock"], L["Nothing the sources Polestar reads names opens this dungeon's way in or its doors."], 28)
+		y = emptyPage(L["Nothing to unlock"], L["Nothing the sources HopHopQuest reads names opens this dungeon's way in or its doors."], 28)
 	end
 	return y + 16
 end
@@ -2358,9 +2358,9 @@ end
 ---------------------------------------------------------------------------
 
 local REASON = {
-	nodata = L["The Polestar_Codex addon is older than this Polestar: reinstall Polestar, then /reload."],
-	missing = L["The Polestar_Codex addon is not installed. Get Polestar from CurseForge or the GitHub Releases page (the Polestar zip under Assets, not \"Source code\"), install it and restart the game."],
-	disabled = L["The Polestar_Codex addon is turned off: enable it in the AddOns list, then /reload."],
+	nodata = L["The HopHopQuest_Codex addon is older than this HopHopQuest: reinstall HopHopQuest, then /reload."],
+	missing = L["The HopHopQuest_Codex addon is not installed. Get HopHopQuest from CurseForge or the GitHub Releases page (the HopHopQuest zip under Assets, not \"Source code\"), install it and restart the game."],
+	disabled = L["The HopHopQuest_Codex addon is turned off: enable it in the AddOns list, then /reload."],
 }
 
 local function renderEmpty(reason)
@@ -2592,7 +2592,7 @@ function DS.Show(key, tabKey)
 	tab = tabKey or "quests"
 	setFilter("")
 	local P = UI.Picker
-	local win = PolestarPicker
+	local win = HopHopQuestPicker
 	local was = win and win:IsShown()
 	if win and win.Search then win.Search:SetText("") end
 	if P and P.ShowSection then P.ShowSection("Dungeons") end

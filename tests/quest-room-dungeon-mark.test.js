@@ -14,18 +14,18 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 function run(script) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
+		addons: [{ name: 'HopHopQuest', files: FILES }],
 		script: `uistub.install()
 stub.login()
-Polestar.Dungeons = {
+HopHopQuest.Dungeons = {
 	QuestMark = function(q) if q == 2 then return { key = "gnomeregan" } end end,
 	MarkTooltip = function(q) if q == 2 then return "Part of the Gnomeregan quests" end end,
 	Open = function(key) opened = key; return true end,
 }
-Polestar.RoutePlan = Polestar.RoutePlan or {}
-Polestar.RoutePlan.OffRoute = function() return { { quest = 1, title = "Crawler Mucus" }, { quest = 2, title = "Gnogaine" } } end
-Polestar.UI.ShowQuestRoom("offroute", "x")
-local plain, dungeon = PolestarQuestRoom.rows[1], PolestarQuestRoom.rows[2]
+HopHopQuest.RoutePlan = HopHopQuest.RoutePlan or {}
+HopHopQuest.RoutePlan.OffRoute = function() return { { quest = 1, title = "Crawler Mucus" }, { quest = 2, title = "Gnogaine" } } end
+HopHopQuest.UI.ShowQuestRoom("offroute", "x")
+local plain, dungeon = HopHopQuestQuestRoom.rows[1], HopHopQuestQuestRoom.rows[2]
 ${script}`,
 	}).emitted[0];
 }

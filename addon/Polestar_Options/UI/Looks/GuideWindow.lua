@@ -19,7 +19,7 @@
 -- the parts it changes; the copy itself takes no click. It is built the first
 -- time a tab shows, and drawn again only while shown.
 
-local ns = Polestar
+local ns = HopHopQuest
 local UI, Theme, W = ns.UI, ns.Theme, ns.Widgets
 local L = ns.L
 local floor, max, min, ipairs = math.floor, math.max, math.min, ipairs
@@ -93,7 +93,7 @@ PART_OF["ui.showNotes"], PART_OF["ui.upcoming"], PART_OF["ui.upcomingOpen"] = "t
 local SAMPLE
 do
 	local MAP = 1429 -- Elwynn Forest
-	local GUIDE = { id = "polestar:sample", title = ns.Names.Or("area", 12, "Elwynn Forest"), category = "Leveling", minLevel = 1, maxLevel = 10, stepCount = 29 }
+	local GUIDE = { id = "hophopquest:sample", title = ns.Names.Or("area", 12, "Elwynn Forest"), category = "Leveling", minLevel = 1, maxLevel = 10, stepCount = 29 }
 	local TABS = { { guideId = GUIDE.id, title = GUIDE.title, category = GUIDE.category, minLevel = 1, maxLevel = 10,
 		stepIndex = 8, stepCount = 29, done = 11, total = 29 } }
 	-- A goal as the Engine's step view gives one (UI.GoalLine draws it).
@@ -474,7 +474,7 @@ end
 
 local function accentNow() return Theme.Color("accent") end
 local function accentSource() return L["Accent"] end
--- Polestar's own progress line, which the game's looks (Theme.GameSkin) swap for the game's status bar: its
+-- HopHopQuest's own progress line, which the game's looks (Theme.GameSkin) swap for the game's status bar: its
 -- thickness, colour and percent are off there, and say why (#4317: Thickness did nothing in WoW Forever).
 local function gameBar() return Theme.GameSkin() and true or false end
 local function gameBarWhy() return L["The game's looks keep their own bar."] end
@@ -485,8 +485,8 @@ local function gameBarWhy() return L["The game's looks keep their own bar."] end
 local function offKey(key) return function() return look(key) == false end end
 
 local SPECS = {
-	-- Window: the frame as a whole, how it behaves, showing and hiding Polestar, where it sits, then its ground.
-	-- Every setting of the guide window lives on this page; its first row links to what Polestar does while you
+	-- Window: the frame as a whole, how it behaves, showing and hiding HopHopQuest, where it sits, then its ground.
+	-- Every setting of the guide window lives on this page; its first row links to what HopHopQuest does while you
 	-- play (Guide). The first Look page: players size the window before they reskin.
 	{ page = PAGE, key = "guidewindow", icon = "window", order = 20, group = "look", tab = L["Window"], section = L["Window"],
 		preview = buildPreview,
@@ -494,7 +494,7 @@ local SPECS = {
 		link = { text = L["Dynamic Questing and pause:"], page = "guide", tab = L["While you play"],
 			to = L["Guiding"] .. " \226\128\186 " .. L["Guide"] },
 		controls = {
-		{ kind = "toggle", key = "ui.shown", label = L["Show the window"], help = L["Also /polestar, or the key binding."],
+		{ kind = "toggle", key = "ui.shown", label = L["Show the window"], help = L["Also /hophopquest, or the key binding."],
 			search = "show guide, hide guide, toggle window, open window, visibility" },
 		{ kind = "dropdown", key = "ui.style", label = L["Style"], search = "transparent, standard, background, see through, minimal, style",
 			help = L["Transparent drops every background and border; text is outlined and the controls appear when you hover the window."],
@@ -525,7 +525,7 @@ local SPECS = {
 			help = L["The whole guide window, text and all."],
 			search = "size, bigger, smaller, zoom, scale, huge, tiny, window scale" },
 		{ kind = "slider", key = "ui.guideTextSize", label = L["Text size"], min = 0.8, max = 1.4, step = 0.05, format = percent, new = NEW,
-			help = L["The size of the guide window's text, apart from its scale and the rest of Polestar's text (Theme > Text). The class quest card keeps that general size. Changes at once. Right-click to reset."],
+			help = L["The size of the guide window's text, apart from its scale and the rest of HopHopQuest's text (Theme > Text). The class quest card keeps that general size. Changes at once. Right-click to reset."],
 			search = "text size, font size, bigger text, smaller text, readability, larger, huge, tiny, guide text" },
 		{ kind = "slider", key = "ui.width", label = L["Width"], min = 260, max = 560, step = 10, format = "%d",
 			help = L["How wide the guide window is. You can also drag its bottom-right corner."],
@@ -558,7 +558,7 @@ local SPECS = {
 			} },
 		-- "hidden in dungeons" names it whole, ahead of the heads-up card's Where it shows (show, hidden's opposite).
 		{ kind = "dropdown", key = "ui.instance", label = L["In dungeons and battlegrounds"],
-			help = L["What the window, its buttons and alerts do in dungeons, raids, battlegrounds and arenas. Guide window in the minimap button's menu, the key binding or /polestar opens it there until you leave."],
+			help = L["What the window, its buttons and alerts do in dungeons, raids, battlegrounds and arenas. Guide window in the minimap button's menu, the key binding or /hophopquest opens it there until you leave."],
 			search = "dungeon, raid, battleground, arena, instance, hide, pvp, healer, visibility, hidden in dungeons",
 			choices = { { value = "show", label = L["Keep visible"] }, { value = "hide", label = L["Hide"] } } },
 		{ kind = "toggle", key = "guideWindow.hideTaxi", label = L["Hide on flights"], new = NEW,
@@ -583,30 +583,30 @@ local SPECS = {
 			help = L["A goal you finish shuts like a drawer into the done line. Off: it fades and goes."],
 			search = "fold, collapse, animation, done goals, finished, motion" },
 	} },
-	-- The ways to show and hide Polestar without typing: UI/Launcher.lua's
+	-- The ways to show and hide HopHopQuest without typing: UI/Launcher.lua's
 	-- floating button and the minimap button (Maps/MinimapButton.lua; their
-	-- references on the Buttons page), which hide everything Polestar shows
+	-- references on the Buttons page), which hide everything HopHopQuest shows
 	-- (0.3.7: the arrow may stay), the game menu's button, and the lock on the
 	-- arrow and buttons: next to when the window shows and where it sits.
 	{ page = PAGE, tab = L["Window"], section = L["Show and hide"], controls = {
 		{ kind = "toggle", key = "ui.launcher", label = L["Floating button"], move = "launcher",
-			help = L["A small Polestar button you can put anywhere on the screen. Click to hide or show Polestar, right-click for a menu, drag to move it. It hides with the window in combat and in dungeons when those are set to Hide."],
-			search = "launcher, floating icon, floating button, show, hide, toggle, open polestar, quick" },
+			help = L["A small HopHopQuest button you can put anywhere on the screen. Click to hide or show HopHopQuest, right-click for a menu, drag to move it. It hides with the window in combat and in dungeons when those are set to Hide."],
+			search = "launcher, floating icon, floating button, show, hide, toggle, open hophopquest, quick" },
 		{ kind = "toggle", key = "maps.minimapButton", label = L["Minimap button"],
-			help = L["A Polestar button on the edge of the minimap. Click to hide or show Polestar, right-click for a menu, drag to move it."],
+			help = L["A HopHopQuest button on the edge of the minimap. Click to hide or show HopHopQuest, right-click for a menu, drag to move it."],
 			search = "minimap icon, minimap button, hide button, launcher" },
 		{ kind = "toggle", key = "ui.gameMenuButton", label = L["Game menu button"],
-			help = L["A Polestar button in the game menu (Esc) that opens the guide menu."],
-			search = "game menu, escape, esc, main menu, button, open polestar, frames, theme" },
+			help = L["A HopHopQuest button in the game menu (Esc) that opens the guide menu."],
+			search = "game menu, escape, esc, main menu, button, open hophopquest, frames, theme" },
 		{ kind = "toggle", label = L["Keep the arrow when hidden"],
-			help = L["Hiding Polestar leaves the arrow, its travel button and its arrival sound. This character only."],
-			search = "hide polestar, hidden, arrow only, keep arrow, minimap button, hide all",
+			help = L["Hiding HopHopQuest leaves the arrow, its travel button and its arrival sound. This character only."],
+			search = "hide hophopquest, hidden, arrow only, keep arrow, minimap button, hide all",
 			needs = function() return ns.SetHideKeepsArrow ~= nil end,
 			get = function() return ns.HideKeepsArrow() end, set = function(on) ns.SetHideKeepsArrow(on) end },
 		{ kind = "toggle", key = "ui.lockHud", label = L["Lock arrow and buttons"],
 			help = L["Stops stray drags on the arrow, the action buttons and the flight and instance timers. Shift-drag still moves them."] },
 		{ kind = "toggle", key = "ui.chatMessages", label = L["Chat messages"],
-			help = L["Lines in chat about what Polestar did for you, such as \"Choose a reward to finish the turn-in\" or upgraded action buttons. Errors and command replies always show."],
+			help = L["Lines in chat about what HopHopQuest did for you, such as \"Choose a reward to finish the turn-in\" or upgraded action buttons. Errors and command replies always show."],
 			search = "chat, messages, quiet, silence, spam, print, chat lines, notices" },
 	} },
 	-- The window's lock and place; UI/Movers.lua adds Move frames, its grid and the reset of every frame's place.
@@ -619,13 +619,13 @@ local SPECS = {
 
 	{ page = PAGE, tab = L["Window"], section = L["Background"], controls = {
 		{ kind = "slider", key = "guideWindow.bgOpacity", label = L["Background"], min = 0, max = 1, step = 0.05, format = percent, new = NEW, disabled = transparent,
-			help = L["This window's own background opacity: how much of the world shows through. Its own colour is the swatch. Unset, both follow every Polestar window's."],
+			help = L["This window's own background opacity: how much of the world shows through. Its own colour is the swatch. Unset, both follow every HopHopQuest window's."],
 			search = "transparency, alpha, see through, translucent, background opacity, background colour",
 			get = function() return tonumber(look("bgOpacity")) or Theme.GroundAlpha() end,
 			set = function(v) ns.Set("guideWindow.bgOpacity", v) end,
 			extras = {
 				{ kind = "color", key = "guideWindow.bgColor", label = L["Background colour"], new = NEW, disabled = transparent,
-					help = L["This window's own background colour. Unset, it follows every Polestar window's."],
+					help = L["This window's own background colour. Unset, it follows every HopHopQuest window's."],
 					search = "background, ground, colour, color, tint, backdrop, fill",
 					shown = function() return Theme.Color("bg") end, source = function() return L["Every window's"] end },
 			} },
@@ -729,7 +729,7 @@ local SPECS = {
 				local info = id and T.LayoutInfo and T.LayoutInfo(id)
 				return not (info and info.defaults and info.defaults["guideWindow.foldDone"] ~= nil)
 			end,
-			offWhy = L["Polestar's layout always folds finished goals into one line. Pick a layout that keeps them, such as Atlas, in Presets."],
+			offWhy = L["HopHopQuest's layout always folds finished goals into one line. Pick a layout that keeps them, such as Atlas, in Presets."],
 			help = L["Finished goals fold into one \"✓ N done\" line, as in compact mode, instead of staying in place."],
 			search = "fold, done goals, finished goals, completed objectives, compact, collapse, hide done, atlas" },
 		{ kind = "slider", key = "guideWindow.lastSteps", label = L["Steps before"], min = 0, max = 5, step = 1, format = "%d", new = NEW,
@@ -800,7 +800,7 @@ local SPECS = {
 				local info = id and T.LayoutInfo and T.LayoutInfo(id)
 				return not (info and info.defaults and info.defaults["guideWindow.journeyStyle"])
 			end,
-			offWhy = L["Polestar's layout draws the Journey under the step. Pick a layout with more Journey styles, such as Atlas, in Presets."],
+			offWhy = L["HopHopQuest's layout draws the Journey under the step. Pick a layout with more Journey styles, such as Atlas, in Presets."],
 			help = L["Where the travel route shows while you travel: under the step, in a card under the window, folded to the leg you are on, as nodes on the timeline, or as chips in the window's foot."],
 			search = "journey, travel, route, legs, flight, boat, folded, chips, timeline, under the window",
 			choices = {
@@ -968,7 +968,7 @@ if O and O.PresetCards and O.Ref then
 		end
 		return up
 	end
-	-- Polestar's own layout (p.layout false): a copy with no layout's hooks, as a built-in preset's card draws it.
+	-- HopHopQuest's own layout (p.layout false): a copy with no layout's hooks, as a built-in preset's card draws it.
 	local OWN_LAYOUT = { defaults = {}, preset = nil }
 	-- extra.way: the sample has its On the way block filled; extra.fit: the whole window shrunk to the card, never cropped
 	-- (Install's layout page: it is the block's place the cards compare). UI.DrawLayoutCard is the one door for both.
@@ -1030,7 +1030,7 @@ if O and O.PresetCards and O.Ref then
 		F:SetPoint("TOPLEFT", art, "TOPLEFT", (cw / k - w) / 2, -8 / k)
 		F:Show()
 	end
-	-- A layout's picture for another window (Install's layout page, UI/WelcomeLayout.lua): layout `id` (false: Polestar's
+	-- A layout's picture for another window (Install's layout page, UI/WelcomeLayout.lua): layout `id` (false: HopHopQuest's
 	-- own) drawn on `art` as the Presets row draws its card, with the On the way block filled and the whole window shown.
 	function UI.DrawLayoutCard(art, id, label)
 		drawLayoutCard(art, { layout = id, label = label or "" }, nil, { way = true, fit = true })

@@ -1,5 +1,5 @@
 'use strict';
-// Where the settings window keeps a setting (addon/Polestar_Options/UI/Options.lua,
+// Where the settings window keeps a setting (addon/HopHopQuest_Options/UI/Options.lua,
 // UI/Looks/GuideWindow.lua): each setting has one home, the page a player
 // looks for it on. Against the real addon's modules and the fakes of
 // tests/lua/stub_ui.lua.
@@ -16,11 +16,11 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function run(script) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local UI, O = Polestar.UI, Polestar.UI.Options
+			local UI, O = HopHopQuest.UI, HopHopQuest.UI.Options
 			UI.ShowOptions()
 			local function homes(key)
 				local out = {}
@@ -53,7 +53,7 @@ test('every guide-window setting has one home, on Look > Guide window', () => {
 	const out = run(`local out = {}
 		for _, k in ipairs({ ${WINDOW_KEYS.map((k) => JSON.stringify(k)).join(', ')} }) do out[k] = homes(k) end
 		local reset
-		for _, c in ipairs(O.AllControls()) do if c.label == Polestar.L["Reset position"] then reset = c.page.key .. " > " .. c.tab .. " > " .. c.section end end
+		for _, c in ipairs(O.AllControls()) do if c.label == HopHopQuest.L["Reset position"] then reset = c.page.key .. " > " .. c.tab .. " > " .. c.section end end
 		emit({ homes = out, reset = reset })`);
 	for (const k of WINDOW_KEYS) {
 		assert.equal(out.homes[k].length, 1, `${k} has one home: ${out.homes[k].join(', ')}`);

@@ -141,7 +141,7 @@ local function bannerLine(add)
 end
 
 -- One arrow log entry without its time: "<owner> · <label> · <place> · step 4 goal 1 · because ... · set by ...". The
--- arrow changes block and the session log (Polestar_SessionLog) write an entry with it.
+-- arrow changes block and the session log (HopHopQuest_SessionLog) write an entry with it.
 function RR.ArrowChangeText(e)
 	local parts = { e.text or e.source }
 	if e.source ~= "none" and e.label then parts[#parts + 1] = tostring(e.label) end

@@ -1,9 +1,9 @@
 'use strict';
 // A button made plain and marked primary afterwards (W.Modal's action,
-// addon/Polestar/Theme/Widgets.lua: psPrimary, then W.RepaintButton) wears
+// addon/HopHopQuest/Theme/Widgets.lua: psPrimary, then W.RepaintButton) wears
 // the same paint as one made primary: the skin's primary ground (Hearth's
-// flat accent plank, addon/Polestar/Theme/Looks/Hearth.lua; Lanterns' accent
-// pill, addon/Polestar_Skins/Skins/Lanterns) and its label colour, in every look.
+// flat accent plank, addon/HopHopQuest/Theme/Looks/Hearth.lua; Lanterns' accent
+// pill, addon/HopHopQuest_Skins/Skins/Lanterns) and its label colour, in every look.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -12,11 +12,11 @@ const { runAddon } = require('./helpers/lua');
 function run(skin, addons) {
 	return runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', ...addons],
+		addons: ['HopHopQuest', ...addons],
 		script: `stub.login()
-local Theme, W = Polestar.Theme, Polestar.Widgets
+local Theme, W = HopHopQuest.Theme, HopHopQuest.Widgets
 if Theme.LoadInstalledSkins then Theme.LoadInstalledSkins() end
-Polestar.Set("ui.skin", ${JSON.stringify(skin)})
+HopHopQuest.Set("ui.skin", ${JSON.stringify(skin)})
 stub.advance(0.5)
 assert(Theme.SkinId() == ${JSON.stringify(skin)}, "skin: " .. tostring(Theme.SkinId()))
 local function r2(v) return v and math.floor(v * 100 + 0.5) / 100 or -1 end
@@ -42,7 +42,7 @@ emit({ made = look(made), later = look(later) })`,
 	}).emitted[0];
 }
 
-for (const [skin, addons] of [['hearth', []], ['lanterns', [{ name: 'Polestar_Skins', files: ['Skins/Lanterns/Lanterns.lua'] }]], ['polestar', []]]) {
+for (const [skin, addons] of [['hearth', []], ['lanterns', [{ name: 'HopHopQuest_Skins', files: ['Skins/Lanterns/Lanterns.lua'] }]], ['hophopquest', []]]) {
 	test(`${skin}: a button marked primary after it was made wears the primary paint`, () => {
 		const out = run(skin, addons);
 		assert.equal(out.later, out.made);

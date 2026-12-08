@@ -34,8 +34,8 @@ fn spread(v: &Value) -> f64 {
 }
 
 fn run(script: &str, skins: bool) -> Value {
-	let addons = if skins { with_skins() } else { vec![Addon::name("Polestar")] };
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons, login: true, script: format!("local T, W = Polestar.Theme, Polestar.Widgets\n{script}"), ..Default::default() }).remove(0)
+	let addons = if skins { with_skins() } else { vec![Addon::name("HopHopQuest")] };
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons, login: true, script: format!("local T, W = HopHopQuest.Theme, HopHopQuest.Widgets\n{script}"), ..Default::default() }).remove(0)
 }
 
 // The switch as a player sees it, in every look the house switch is drawn in (the house look in each colour
@@ -64,23 +64,23 @@ local function take(key)
 		onHover = T.SwitchColors(true, true, true), offHover = T.SwitchColors(false, true, true) }}
 end
 for _, s in ipairs(T.SCHEME_ORDER) do
-	Polestar.Set("ui.skin", "polestar")
-	Polestar.Set("ui.scheme", s)
-	take("polestar/" .. s)
+	HopHopQuest.Set("ui.skin", "hophopquest")
+	HopHopQuest.Set("ui.scheme", s)
+	take("hophopquest/" .. s)
 end
 -- A player's own pale accent: the knob's shadow deepens to hold its edge.
-Polestar.Set("ui.accent", {{ 1, 0.95, 0.6 }})
-take("polestar/pale accent")
-Polestar.Set("ui.accent", false)
+HopHopQuest.Set("ui.accent", {{ 1, 0.95, 0.6 }})
+take("hophopquest/pale accent")
+HopHopQuest.Set("ui.accent", false)
 for _, id in ipairs({{ "halo", "hearth" }}) do
-	Polestar.Set("ui.skin", id)
+	HopHopQuest.Set("ui.skin", id)
 	take(id)
 end
 for _, s in ipairs({{ {list} }}) do
 	local runs = #s.variants > 0 and s.variants or {{ false }}
 	for _, v in ipairs(runs) do
-		if v then Polestar.Set("ui.skinVariants." .. s.id, v) end
-		Polestar.Set("ui.skin", s.id)
+		if v then HopHopQuest.Set("ui.skinVariants." .. s.id, v) end
+		HopHopQuest.Set("ui.skin", s.id)
 		take(s.id .. (v and ("/" .. v) or ""))
 	end
 end
@@ -126,11 +126,11 @@ emit(out)"#
 fn a_disabled_switch_that_is_on_is_grey_never_a_darkened_accent() {
 	let out = run(
 		r#"
-Polestar.Set("ui.skin", "polestar")
-Polestar.Set("ui.accent", { 0.91, 0.65, 0.44 })
-local host = Polestar.UI.GuideFrame.frame
+HopHopQuest.Set("ui.skin", "hophopquest")
+HopHopQuest.Set("ui.accent", { 0.91, 0.65, 0.44 })
+local host = HopHopQuest.UI.GuideFrame.frame
 host:SetSize(400, 40)
-Polestar.Set("ui.shadow", true)
+HopHopQuest.Set("ui.shadow", true)
 local t = W.Toggle(host, "Switch", "ui.shadow", "desc")
 local function fill() local r, g, b = t.Track.Fill:GetVertexColor() return { r, g, b } end
 local function knob() local r, g, b = t.Knob.parts[1]:GetVertexColor() return { r, g, b } end
@@ -158,11 +158,11 @@ emit(out)"#,
 fn hover_lightens_press_widens_focus_rings_and_a_flip_slides_with_its_colours_or_lands_with_reduced_motion() {
 	let out = run(
 		r#"
-Polestar.Set("ui.skin", "polestar")
-Polestar.Set("ui.reduceMotion", false)
-local host = Polestar.UI.GuideFrame.frame
+HopHopQuest.Set("ui.skin", "hophopquest")
+HopHopQuest.Set("ui.reduceMotion", false)
+local host = HopHopQuest.UI.GuideFrame.frame
 host:SetSize(400, 40)
-Polestar.Set("ui.shadow", false)
+HopHopQuest.Set("ui.shadow", false)
 local t = W.Toggle(host, "Switch", "ui.shadow", "desc")
 local T_ = T
 local function lum() local r, g, b = t.Track.Fill:GetVertexColor() return T_.Luminance(r, g, b) end
@@ -181,15 +181,15 @@ t.psOnPadFocus(t, true)
 out.focus = t.Track.Focus:IsShown()
 t.psOnPadFocus(t, false)
 out.unfocus = t.Track.Focus:IsShown()
-Polestar.Set("ui.shadow", true)
+HopHopQuest.Set("ui.shadow", true)
 stub.advance(0.05)
 out.midX = knobX()
 stub.advance(0.3)
 out.endX = knobX()
 local r, g, b = t.Track.Fill:GetVertexColor()
 out.onFill, out.accent = { r, g, b }, { T.Accent() }
-Polestar.Set("ui.reduceMotion", true)
-Polestar.Set("ui.shadow", false)
+HopHopQuest.Set("ui.reduceMotion", true)
+HopHopQuest.Set("ui.shadow", false)
 out.reducedX = knobX()
 emit(out)"#,
 		false,

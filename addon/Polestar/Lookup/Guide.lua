@@ -1,4 +1,4 @@
--- Polestar.Lookup guides: open the curated guide that collects an item, or
+-- HopHopQuest.Lookup guides: open the curated guide that collects an item, or
 -- build one on the spot from a ranked source, in the same guide table shape
 -- the Engine runs for compiled guides (docs/ARCHITECTURE.md, "Guide data").
 --
@@ -1548,7 +1548,7 @@ local function plannedGuide(kind, id)
 	def.id = Lookup.GuideId(kind, id)
 	def.pack, def.tier = "lookup", "free"
 	def.category = def.category or "Lookup"
-	def.author, def.version = "Polestar", 1
+	def.author, def.version = "HopHopQuest", 1
 	def.lookup = { kind = kind, id = id }
 	return placeGuide(def)
 end
@@ -1580,7 +1580,7 @@ function Lookup.BuildGuide(kind, id, ranked)
 		pack = "lookup",
 		title = name,
 		category = "Lookup",
-		author = "Polestar", version = 1,
+		author = "HopHopQuest", version = 1,
 		steps = steps,
 		lookup = { kind = kind, id = id, source = row.type },
 	})
@@ -1590,8 +1590,8 @@ end
 -- Registering and opening
 ---------------------------------------------------------------------------
 
--- Polestar's own internal pack, held from the moment Polestar's files load:
--- packs load after Polestar (their Dependencies), so a later claim on
+-- HopHopQuest's own internal pack, held from the moment HopHopQuest's files load:
+-- packs load after HopHopQuest (their Dependencies), so a later claim on
 -- `lookup` is refused like any other and listed on the Community guides page.
 ns.RegisterPack({ id = "lookup", title = L["Lookup"], internal = true })
 

@@ -1,8 +1,8 @@
 'use strict';
-// The new settings page's header, "Search first" (addon/Polestar_Options/UI/
-// Grouped.lua, addon/Polestar/Theme/Widgets.lua): a breadcrumb line, then a
+// The new settings page's header, "Search first" (addon/HopHopQuest_Options/UI/
+// Grouped.lua, addon/HopHopQuest/Theme/Widgets.lua): a breadcrumb line, then a
 // wide search with the switch, Peek, Fold, Reload UI and the ··· menu; close
-// in the window's top-right corner, as in every Polestar window;
+// in the window's top-right corner, as in every HopHopQuest window;
 // the resets in ··· (each naming its scope), Undo inline beside the title and
 // on the reset rows, and no footer. The current page keeps its own header and
 // footer. Against the real addon's modules and the fakes of
@@ -19,15 +19,15 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function run(script, saved) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: saved || 'PolestarDB = { settings = {}, optionsLayout = "grouped" }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { HopHopQuest: saved || 'HopHopQuestDB = { settings = {}, optionsLayout = "grouped" }' },
+		addons: [{ name: 'HopHopQuest', files: ALL }],
+		script: `HopHopQuest.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = HopHopQuest.UI.Options
 			local G = O.Grouped
-			local L = Polestar.L
-			local W = Polestar.Widgets
+			local L = HopHopQuest.L
+			local W = HopHopQuest.Widgets
 			-- The dialogs opened, as asked for (the last one).
 			local modal
 			local realModal = W.Modal
@@ -38,7 +38,7 @@ function run(script, saved) {
 
 test('the new page has a breadcrumb line and a search row, and no footer', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("qualityoflife")
 		local f = O.frame
 		-- Line two, right to left from the main column's pad: each tool anchored RIGHT to the one on its right.
@@ -73,7 +73,7 @@ test('the new page has a breadcrumb line and a search row, and no footer', () =>
 
 test('··· holds Settings scale, Move frames and the two resets, each naming its scope', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("qualityoflife")
 		local items = {}
 		for _, it in ipairs(G.MenuItems()) do items[#items + 1] = it.text end
@@ -86,7 +86,7 @@ test('··· holds Settings scale, Move frames and the two resets, each naming i
 		modal = nil
 		G.MenuItems()[3].onClick()
 		local menuText = modal and modal.text
-		Polestar.Set("nav.arrowScale", 1.3)
+		HopHopQuest.Set("nav.arrowScale", 1.3)
 		O.AskResetAll()
 		local allText = modal and modal.text
 		-- The ··· button opens them as a menu.
@@ -107,7 +107,7 @@ test('··· holds Settings scale, Move frames and the two resets, each naming i
 
 test('the header\'s icon tools are one box and one glyph, on one line at one gap from the pad', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("b:guiding")
 		local f = O.frame
 		local chain = {}
@@ -136,23 +136,23 @@ test('the header\'s icon tools are one box and one glyph, on one line at one gap
 
 test('Reset all on a profile with no changes says "Nothing to reset" and offers no reset', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("b:guiding")
 		-- A profile with nothing changed (a first login stores a route line's look).
-		for k in pairs(PolestarDB.settings) do PolestarDB.settings[k] = nil end
+		for k in pairs(HopHopQuestDB.settings) do HopHopQuestDB.settings[k] = nil end
 		O.AskResetAll()
-		emit({ modal = { text = modal.text, action = modal.action } })`, 'PolestarDB = { optionsLayout = "grouped" }');
+		emit({ modal = { text = modal.text, action = modal.action } })`, 'HopHopQuestDB = { optionsLayout = "grouped" }');
 	// emit drops a nil field: no action reads as null.
 	assert.deepEqual({ text: out.modal.text, action: out.modal.action ?? null }, { text: 'Nothing to reset', action: null });
 });
 
 test('a profile whose only stored value equals its default has nothing to reset', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("b:guiding")
-		for k in pairs(PolestarDB.settings) do PolestarDB.settings[k] = nil end
+		for k in pairs(HopHopQuestDB.settings) do HopHopQuestDB.settings[k] = nil end
 		-- Stored as it is by default (written past ns.Set, which drops a default).
-		PolestarDB.settings.nav = { arrowScale = Polestar.GetDefault("nav.arrowScale") }
+		HopHopQuestDB.settings.nav = { arrowScale = HopHopQuest.GetDefault("nav.arrowScale") }
 		O.AskResetAll()
 		emit({ text = modal.text, action = modal.action or false })`);
 	assert.deepEqual(out, { text: 'Nothing to reset', action: false });
@@ -160,7 +160,7 @@ test('a profile whose only stored value equals its default has nothing to reset'
 
 test('Menu scale is a slider in ··· itself: a drag writes ui.menuScale when it ends and leaves the menu open; the rows carry glyphs on one text edge', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("b:guiding")
 		local b = O.frame.HeaderMenu
 		b:Click()
@@ -170,15 +170,15 @@ test('Menu scale is a slider in ··· itself: a drag writes ui.menuScale when i
 			shown = f ~= nil and f:IsShown(), key = f and f.psSpec.key, kind = f and f.psKind }
 		local lo, hi = f.Slider:GetMinMaxValues()
 		res.range = { lo, hi, f.psStep }
-		local before = Polestar.Get("ui.menuScale")
+		local before = HopHopQuest.Get("ui.menuScale")
 		local v = (before == 1.2) and 0.9 or 1.2
 		stub.RunScript(f.Slider, "OnMouseDown")
 		f.Slider.value = v
 		stub.RunScript(f.Slider, "OnValueChanged", v, true)
-		res.during = Polestar.Get("ui.menuScale") == before
+		res.during = HopHopQuest.Get("ui.menuScale") == before
 		stub.RunScript(f.Slider, "OnMouseUp")
-		res.after = math.abs((Polestar.Get("ui.menuScale") or 0) - v) < 1e-6
-		res.got = Polestar.Get("ui.menuScale")
+		res.after = math.abs((HopHopQuest.Get("ui.menuScale") or 0) - v) < 1e-6
+		res.got = HopHopQuest.Get("ui.menuScale")
 		res.stillOpen = W.MenuShown(b) and f:IsShown()
 		res.value = f.Value:GetText()
 		-- The rows under it: a glyph each, their text on the slider label's edge.
@@ -218,7 +218,7 @@ test('Menu scale is a slider in ··· itself: a drag writes ui.menuScale when i
 
 test('search with no hits says "No settings match" and offers Clear', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("b:guiding")
 		O.SetQuery("zzqqxx")
 		local v = O.Kit.searchView()
@@ -235,7 +235,7 @@ test('search with no hits says "No settings match" and offers Clear', () => {
 
 test('search hits name "page › tab"', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("b:guiding")
 		O.SetQuery("flight")
 		local titles = {}
@@ -248,18 +248,18 @@ test('search hits name "page › tab"', () => {
 
 test('reset-all keeps the other profile and the account-wide window state', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("b:guiding")
-		local P = Polestar.Profiles
+		local P = HopHopQuest.Profiles
 		P.New("Raid")
 		P.Switch("Raid")
-		Polestar.Set("nav.arrowScale", 1.3)
+		HopHopQuest.Set("nav.arrowScale", 1.3)
 		P.Switch("Default")
-		Polestar.Set("nav.arrowScale", 1.2)
+		HopHopQuest.Set("nav.arrowScale", 1.2)
 		G.Pin("nav.arrowScale", true)
 		local held = O.ResetAll()
-		emit({ otherKept = PolestarDB.profiles.Raid.nav.arrowScale, active = Polestar.Get("nav.arrowScale"), held = #held,
-			db = { layout = PolestarDB.optionsLayout, pins = PolestarDB.optionsPins } })`);
+		emit({ otherKept = HopHopQuestDB.profiles.Raid.nav.arrowScale, active = HopHopQuest.Get("nav.arrowScale"), held = #held,
+			db = { layout = HopHopQuestDB.optionsLayout, pins = HopHopQuestDB.optionsPins } })`);
 	assert.equal(out.otherKept, 1.3);
 	assert.equal(out.active, 1);
 	assert.ok(out.held >= 1, 'what it reset is held for Undo');
@@ -268,11 +268,11 @@ test('reset-all keeps the other profile and the account-wide window state', () =
 
 test('inline Undo restores a page reset, then leaves after 10 s', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("qualityoflife", L["Travel"])
 		local f = O.frame
-		Polestar.Set("maps.flightTimer", false)
-		Polestar.Set("qol.sellJunk", false)
+		HopHopQuest.Set("maps.flightTimer", false)
+		HopHopQuest.Set("qol.sellJunk", false)
 		O.ResetPage(O.page)
 		local chip = f.UndoChip
 		local rowUndo = false
@@ -281,9 +281,9 @@ test('inline Undo restores a page reset, then leaves after 10 s', () => {
 		end
 		local chipParent = chip:GetParent() == f.Header and "Header" or chip:GetParent() == f.Footer and "Footer" or "?"
 		local beside = select(2, chip:GetPoint(1)) == f.Title
-		local reset = { Polestar.Get("maps.flightTimer"), Polestar.Get("qol.sellJunk") }
+		local reset = { HopHopQuest.Get("maps.flightTimer"), HopHopQuest.Get("qol.sellJunk") }
 		O.Undo()
-		local restored = { Polestar.Get("maps.flightTimer"), Polestar.Get("qol.sellJunk") }
+		local restored = { HopHopQuest.Get("maps.flightTimer"), HopHopQuest.Get("qol.sellJunk") }
 		local rowAfterUndo = false
 		for c, w in pairs(O.view.cache) do if rawget(w, "UndoB") and w.UndoB:IsShown() then rowAfterUndo = true end end
 		O.ResetPage(O.page)
@@ -306,10 +306,10 @@ test('inline Undo restores a page reset, then leaves after 10 s', () => {
 
 test('a row\'s Undo link stands after its (i), not on it', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
-		Polestar.Set("nav.upcomingPins", true)
+		HopHopQuest.UI.ShowOptions()
+		HopHopQuest.Set("nav.upcomingPins", true)
 		O.Select("mappins", L["Pins"])
-		Polestar.Set("nav.stepFadeTo", 0.6)
+		HopHopQuest.Set("nav.stepFadeTo", 0.6)
 		O.ResetPage(O.page)
 		local found, after = false, false
 		for c, w in pairs(O.view.cache) do
@@ -325,12 +325,12 @@ test('a row\'s Undo link stands after its (i), not on it', () => {
 
 test('the current page keeps its footer and builds no ···', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions("guide")
+		HopHopQuest.UI.ShowOptions("guide")
 		local f = O.frame
 		local foot = {}
 		for _, b in ipairs(f.footerButtons.left) do if b:IsShown() then foot[#foot + 1] = b.Label:GetText() end end
 		emit({ footer = f.Footer:IsShown(), menu = rawget(f, "HeaderMenu") ~= nil, scale = f.HeaderTools:IsShown(),
-			move = f.MoveButton:IsShown(), foot = foot })`, 'PolestarDB = { settings = {} }');
+			move = f.MoveButton:IsShown(), foot = foot })`, 'HopHopQuestDB = { settings = {} }');
 	assert.equal(out.footer, true);
 	assert.equal(out.menu, false);
 	assert.equal(out.scale, true);
@@ -340,7 +340,7 @@ test('the current page keeps its footer and builds no ···', () => {
 
 test('switched off, the footer, the scale and Move frames come back; the new tools go', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		O.Select("b:guiding")
 		local f = O.frame
 		G.SetOn(false)
@@ -355,11 +355,11 @@ test('switched off, the footer, the scale and Move frames come back; the new too
 // of it there, and LB / RB step on from that page's tab.
 test('in the Changed view, Reset this page… is off and LB / RB step on from the page it was opened from', () => {
 	const [out] = run(`
-		Polestar.UI.ShowOptions()
+		HopHopQuest.UI.ShowOptions()
 		-- The tab by name: another tab may stand first on the page.
 		O.Select("questing", "Quests")
 		local onPage = G.MenuItems()[3].disabled or false
-		Polestar.Set("nav.arrowScale", 1.3)
+		HopHopQuest.Set("nav.arrowScale", 1.3)
 		G.Filter("changed")
 		local item = G.MenuItems()[3]
 		local inView = { text = item.text, disabled = item.disabled or false }

@@ -40,7 +40,7 @@
 --
 -- The clock is the client's (Compat.QuestTimers), else, for a quest taken
 -- with a `limit` (the active guide's accept, else the quest database's,
--- Polestar_QuestDB: QuestDB.TimeLimit, so a timed quest no guide takes counts
+-- HopHopQuest_QuestDB: QuestDB.TimeLimit, so a timed quest no guide takes counts
 -- down too), the accept's time plus that limit (fromData). A quest's deadline
 -- is kept from its first reading on and only ever moves earlier, so a client
 -- whose elapsed time stands still between quest log updates does not stretch

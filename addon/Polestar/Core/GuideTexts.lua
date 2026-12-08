@@ -1,4 +1,4 @@
--- Guide texts in the language Polestar shows (Polestar.Names.Language: the
+-- Guide texts in the language HopHopQuest shows (HopHopQuest.Names.Language: the
 -- client's unless the Language setting chose another). Contract:
 -- docs/ARCHITECTURE.md, "Guide texts".
 --
@@ -10,11 +10,11 @@
 -- here before escaping it, and each text is then shown as:
 --   1. the guide pack's translation into that language, when its
 --      texts addon (<pack addon>_<locale>, load on demand, compiled from the
---      pack's locales/<locale>/ files; for our own pack, Polestar_Guides, the
---      language folder Polestar_<locale> it shares with Polestar.Names) has
+--      pack's locales/<locale>/ files; for our own pack, HopHopQuest_Guides, the
+--      language folder HopHopQuest_<locale> it shares with HopHopQuest.Names) has
 --      one; else the English;
 --   2. with every token filled by the game's name in that language
---      (Polestar.Names for quests, NPCs, objects, items, spells, factions
+--      (HopHopQuest.Names for quests, NPCs, objects, items, spells, factions
 --      and areas; the client's map name for a zone; L for a profession),
 --      else by its English.
 -- In English, a text the guide's `written` holds (one that
@@ -34,10 +34,10 @@
 --     in combat, GuideTexts.Pending() lists it until it is tried again;
 --     nil: none (not installed, or English)
 --   GuideTexts.TextsAddon(addon) -> "<addon>_<locale>" (our pack's:
---     "Polestar_<locale>") | nil (English, or a pack inside Polestar itself)
+--     "HopHopQuest_<locale>") | nil (English, or a pack inside HopHopQuest itself)
 --   GuideTexts.PackText(packId, text) -> translation or text
 --   GuideTexts.GUIDE_FIELDS   -- the guide-level fields it rewrites
---   Polestar.RegisterGuideTexts(locale, packId, { pack = {...}, guides = {
+--   HopHopQuest.RegisterGuideTexts(locale, packId, { pack = {...}, guides = {
 --     [guideId] = {...} } })   -- a texts addon's one call; each table maps
 --     the English (with its tokens) to the translation; ignored unless
 --     locale is the language shown
@@ -252,15 +252,15 @@ function GuideTexts.Refresh(def)
 end
 
 -- Our pack's texts are in the language folder, beside the game's names. A
--- pack inside Polestar itself (its experimental guides, #3507) has no texts
--- addon: "Polestar_<locale>" is the language folder, which Polestar loads
+-- pack inside HopHopQuest itself (its experimental guides, #3507) has no texts
+-- addon: "HopHopQuest_<locale>" is the language folder, which HopHopQuest loads
 -- on its own (Core/Locale.lua), and asking for it as the pack registers,
--- while Polestar loads, would settle Data.Pack's answer for it too early.
-local OWN = "Polestar_Guides"
+-- while HopHopQuest loads, would settle Data.Pack's answer for it too early.
+local OWN = "HopHopQuest_Guides"
 
 function GuideTexts.TextsAddon(addon)
 	if english or not valid(addon) or addon == ADDON then return nil end
-	if addon == OWN then return "Polestar_" .. locale end
+	if addon == OWN then return "HopHopQuest_" .. locale end
 	return addon .. "_" .. locale
 end
 

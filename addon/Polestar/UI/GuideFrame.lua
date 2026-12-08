@@ -53,7 +53,7 @@
 -- host's provider of the whole interface (copy.content).
 --
 -- Styles (ui.style): "standard" draws the night ground (Theme.GroundAlpha,
--- ui.bgOpacity, like every Polestar window), hairline border and the
+-- ui.bgOpacity, like every HopHopQuest window), hairline border and the
 -- night-sky band behind the tabs and navigator. "transparent" draws no fills
 -- or borders; every string is outlined and (ui.backing) sits on a light
 -- feathered shade of its own ("soft", GF.PaintShades) or on a dark scrim with
@@ -76,7 +76,7 @@
 --
 -- Rows are pooled and filled in place, so STEP_UPDATED (a kill, a loot)
 -- repaints existing rows instead of rebuilding anything. Nothing runs per
--- frame except a short tween (Polestar.Anim), a goal folding away (one
+-- frame except a short tween (HopHopQuest.Anim), a goal folding away (one
 -- driver for every fold, stopped when none is left), an active drag-resize,
 -- the name-target hitbox position watch, or the hover watch while the cursor
 -- is on a transparent window or one that fades when it leaves
@@ -115,7 +115,7 @@ end
 
 -- The layout's and the skin's hooks for this window (Theme.SkinHookFor):
 -- GF.layoutChoice is the layout it draws with, nil the one in use (the live
--- window, the settings' preview), false Polestar's own (a built-in preset's
+-- window, the settings' preview), false HopHopQuest's own (a built-in preset's
 -- card), an id that layout's (a layout's preset card). The hooks get this
 -- window's parts. With the layout in use they go through Theme.SkinHook and
 -- Theme.SkinHookValue, as every other surface's do.
@@ -129,7 +129,7 @@ GF.Part(function(GF)
 		if GF.layoutChoice == nil then return Theme.SkinHookValue(surface, ...) end
 		return Theme.SkinHookValueFor(GF.layoutChoice, surface, ...)
 	end
-	-- A gap or height in the window's layout, `px` by Polestar's own, as the
+	-- A gap or height in the window's layout, `px` by HopHopQuest's own, as the
 	-- skin or layout sets it (Skin API 2, hooks.guideSpace(name, px)): its
 	-- answer, a number of 0 or more, else px. `...`: what the hook is also
 	-- handed for that name ("xpRoom": the window's width).
@@ -347,16 +347,16 @@ GF.Part(function(GF)
 		bgColor = false, bgOpacity = false, border = true, idleAlpha = 1, combatAlpha = 0.35, veil = 0.68, shade = 0.2,
 		stepAnim = true, animSpeed = 1, foldAnim = true, rules = true, hideTaxi = false, leftOut = true, lastSteps = 0,
 		-- The step card's gaps, each its whole size in px (GF.Gap); false: the
-		-- look's own (Polestar's: 10 over the step's title, 8 under it, 2 over
+		-- look's own (HopHopQuest's: 10 over the step's title, 8 under it, 2 over
 		-- the tip, 6 round its text, the skin's Up next row for Up next and the
 		-- steps before, a 28 px XP row).
 		stepSpace = false, titleSpace = false, tipSpace = false, tipPadding = false, upRowHeight = false, lastRowHeight = false, xpRowHeight = false,
 		-- Where the Journey goes: "inside" (under the step); a layout may offer
-		-- more ("joined", "folded", "rail", "foot": Polestar_Skins/Layouts/Atlas).
+		-- more ("joined", "folded", "rail", "foot": HopHopQuest_Skins/Layouts/Atlas).
 		journeyStyle = "inside",
 		-- A layout that keeps finished goals in place may fold them into
 		-- "✓ N done" out of compact mode too (offered by a layout that names
-		-- it in its defaults: Atlas); Polestar's own always folds them.
+		-- it in its defaults: Atlas); HopHopQuest's own always folds them.
 		foldDone = false,
 		-- The banner's action: "under" the text, or "right" on its line, by
 		-- the × (only a notice with one action; two stay under).
@@ -929,7 +929,7 @@ GF.Part(function(GF)
 		W.Painter(r.Hover, function(t) t:SetVertexColor(Theme.Wash("hover")) end)
 		r.Hover:Hide()
 		-- The arrow's current target: a 2px accent rule at the row's edge (the
-		-- selection bar used across Polestar).
+		-- selection bar used across HopHopQuest).
 		r.Mark = r:CreateTexture(nil, "ARTWORK")
 		r.Mark:SetTexture(Theme.Media("white"))
 		r.Mark:SetWidth(2)
@@ -2169,7 +2169,7 @@ GF.Part(function(GF)
 
 	-- Whether the window shows part `name` its way (Skin API 2,
 	-- hooks.guideShows(name, default)): the skin in use's answer when it is a
-	-- boolean, else `default`, Polestar's own choice. Names: "tip" (the step's
+	-- boolean, else `default`, HopHopQuest's own choice. Names: "tip" (the step's
 	-- tip, default off in compact mode), "done" (finished goals kept in place
 	-- as rows, default off: folded into one line), "upnextHead" (Up next's
 	-- heading, default on; without it the rows always show), "goalScroll" (the
@@ -2442,8 +2442,8 @@ GF.Part(function(GF)
 			-- Our own guides switched off on the Community guides page: one
 			-- click turns them back on.
 			empty.Title:SetText(L["No guides shown"])
-			empty.Text:SetText(L["Polestar's own guides are switched off on the Community guides page (/polestar packs)."])
-			W.SetButtonText(empty.Primary, L["Show Polestar's guides"])
+			empty.Text:SetText(L["HopHopQuest's own guides are switched off on the Community guides page (/hophopquest packs)."])
+			W.SetButtonText(empty.Primary, L["Show HopHopQuest's guides"])
 			empty.Primary.psAction = function()
 				if G and G.SetPackShown then G.SetPackShown("guides", true) end
 			end
@@ -2452,24 +2452,24 @@ GF.Part(function(GF)
 			empty.Secondary.psAction = function() UI.ShowOptions("guidepacks") end
 			empty.Secondary:Show()
 		elseif kind == "noguides" and UI.Packs and UI.Packs.OwnGuidesOff() then
-			-- Polestar Guides installed but unticked in the AddOns list: one
+			-- HopHopQuest Guides installed but unticked in the AddOns list: one
 			-- click turns it on (with its parts) and reloads.
-			empty.Title:SetText(L["Polestar Guides is turned off"])
-			empty.Text:SetText(L["It is installed but unticked in the game's AddOns list, so Polestar has no guides to show."])
-			W.SetButtonText(empty.Primary, L["Turn on Polestar Guides and reload"])
+			empty.Title:SetText(L["HopHopQuest Guides is turned off"])
+			empty.Text:SetText(L["It is installed but unticked in the game's AddOns list, so HopHopQuest has no guides to show."])
+			W.SetButtonText(empty.Primary, L["Turn on HopHopQuest Guides and reload"])
 			empty.Primary:SetWidth(math.max(168, math.floor(empty.Primary.Label:GetStringWidth() + 32.5)))
 			empty.Primary.psAction = function() UI.Packs.TurnOnOwnGuides() end
 			empty.Primary:Show()
 		elseif kind == "noguides" and UI.Packs and UI.Packs.AnySwitchedOff() then
 			-- Installed but switched off on the Community guides page.
 			empty.Title:SetText(L["No guides shown"])
-			empty.Text:SetText(L["The community addons are switched off. Turn one on under Settings, Community guides (/polestar packs)."])
+			empty.Text:SetText(L["The community addons are switched off. Turn one on under Settings, Community guides (/hophopquest packs)."])
 			W.SetButtonText(empty.Primary, L["Community guides"])
 			empty.Primary.psAction = function() UI.ShowOptions("guidepacks") end
 			empty.Primary:Show()
 		elseif kind == "noguides" then
 			empty.Title:SetText(L["No guides installed"])
-			empty.Text:SetText(L["Enable Polestar Guides or a community addon in the AddOns list on the character screen, then reload."])
+			empty.Text:SetText(L["Enable HopHopQuest Guides or a community addon in the AddOns list on the character screen, then reload."])
 		elseif kind == "noguide" then
 			local id = E and E.StartingGuide and E.StartingGuide() or (G and G.Suggest and G.Suggest())
 			local suggested = id and G.Get(id)
@@ -2495,7 +2495,7 @@ GF.Part(function(GF)
 			if ns.Free then
 				if not rawget(empty, "FreeLink") then
 					empty.FreeLink = W.Link(empty, "", empty.act, { role = "note" })
-					empty.FreeLink.psTip = L["Your own quests, planned for you: pick up what you like, Polestar orders them and the arrow leads."]
+					empty.FreeLink.psTip = L["Your own quests, planned for you: pick up what you like, HopHopQuest orders them and the arrow leads."]
 				end
 				W.SetLinkText(empty.FreeLink, L["Or follow your own quests: Free mode"])
 				empty.FreeLink.psAction = function() ns.Free.Toggle() end
@@ -2525,7 +2525,7 @@ GF.Part(function(GF)
 			empty.Primary:Show()
 		elseif kind == "away" then
 			-- Another race's starting zone the player has not reached
-			-- (Engine.AwayStart): Polestar does not lead them there; the guide
+			-- (Engine.AwayStart): HopHopQuest does not lead them there; the guide
 			-- picks up when they arrive. Its class steps are the guide race's
 			-- classes', so the trainer may be elsewhere.
 			glyph = "icon-goto"
@@ -2533,7 +2533,7 @@ GF.Part(function(GF)
 			local away = guide and E.AwayStart and E.AwayStart(guide.id) or {}
 			local zone = (away.zone and UI.MapName(away.zone)) or away.zoneName or ""
 			empty.Title:SetText(L["Another race's starting zone"])
-			empty.Text:SetText(string.format(L["This is the %s starting zone. Polestar won't guide you there: make your own way to %s, and the guide picks up when you arrive."],
+			empty.Text:SetText(string.format(L["This is the %s starting zone. HopHopQuest won't guide you there: make your own way to %s, and the guide picks up when you arrive."],
 				UI.RaceList(away.races) or "", zone) .. "\n" .. L["Your class trainer may be elsewhere (check your capital)."])
 			W.SetButtonText(empty.Primary, L["Choose a guide"])
 			empty.Primary.psAction = function() UI.ShowPicker() end
@@ -2711,7 +2711,7 @@ GF.Part(function(GF)
 			nav.psExperimental = ns.Guides.IsExperimental and ns.Guides.IsExperimental(guide) or nil
 		else
 			nav.Steps.Count:SetText("")
-			nav.Title:SetText(L["Polestar"])
+			nav.Title:SetText(L["HopHopQuest"])
 			nav.psMeta, nav.psExperimental = nil, nil
 		end
 		W.SetIconState(nav.Prev, false, guide ~= nil)
@@ -4017,7 +4017,7 @@ GF.Part(function(GF)
 	local function build()
 		readMetrics()
 		handOver()
-		F = CreateFrame("Frame", GF.live and "PolestarGuideFrame" or nil, GF.live and ns.UIParent or GF.parent)
+		F = CreateFrame("Frame", GF.live and "HopHopQuestGuideFrame" or nil, GF.live and ns.UIParent or GF.parent)
 		-- Its text follows the guide window's own size (Guide window > Window),
 		-- the live window's and every copy's (the settings' preview).
 		Theme.TextScope(F, "ui.guideTextSize")
@@ -4120,7 +4120,7 @@ GF.Part(function(GF)
 		nav.Close:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
 		nav.Close:SetScript("OnClick", function()
 			ns.Set("ui.shown", false)
-			ns.Print(L["Guide window hidden. Type /polestar to bring it back."])
+			ns.Print(L["Guide window hidden. Type /hophopquest to bring it back."])
 		end)
 		nav.Close:Hide()
 		nav.Steps = CreateFrame("Frame", nil, nav)

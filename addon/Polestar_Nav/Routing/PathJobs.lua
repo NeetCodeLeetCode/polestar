@@ -1,6 +1,6 @@
--- Polestar's walking router. Started from Shortest Path Forever v1.16.0 (b1ad5bd) by Cillian Berragan (GPL-3.0-or-later); modified for Polestar since 2026-10-16.
--- Routing/PathJobs.lua: Copyright (C) 2026 Cillian Berragan (https://github.com/cjber/shortest-path-forever); Polestar's
--- changes Copyright (c) 2026 The Polestar authors. This program is free software: you can redistribute it and/or modify
+-- HopHopQuest's walking router. Started from Shortest Path Forever v1.16.0 (b1ad5bd) by Cillian Berragan (GPL-3.0-or-later); modified for HopHopQuest since 2026-10-16.
+-- Routing/PathJobs.lua: Copyright (C) 2026 Cillian Berragan (https://github.com/cjber/shortest-path-forever); HopHopQuest's
+-- changes Copyright (c) 2026 The HopHopQuest authors. This program is free software: you can redistribute it and/or modify
 -- it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3
 -- of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see the GNU General
 -- Public License in this folder's LICENSE.
@@ -96,7 +96,7 @@ local function foreground(job)
 end
 
 -- The queue index of the next job to slice: an answer's callback first (it searches nothing), then an urgent job
--- (job.urgent, set by the caller on a handle: the walk the arrow is on, Polestar's Nav/Walk.lua) with the whole
+-- (job.urgent, set by the caller on a handle: the walk the arrow is on, HopHopQuest's Nav/Walk.lua) with the whole
 -- budget, an urgent sketch (Path.FindCoarse: the arrow's walk's shape, over the entrance graph alone) before the
 -- urgent search, so the shape is drawn in the first slice and the path replaces it; then the first foreground one,
 -- else the first; and whether another job of the same class stays queued (it then gets half the budget, the rest
@@ -162,7 +162,7 @@ if CreateFrame then
 		calmUntil = (GetTime and GetTime() or 0) + Path.calmSeconds
 	end)
 end
--- A new goal the arrow has no path for yet (Path.Rush(true), Polestar's Nav/Walk.lua: a new target, spot or route
+-- A new goal the arrow has no path for yet (Path.Rush(true), HopHopQuest's Nav/Walk.lua: a new target, spot or route
 -- leg) takes Path.rushBudget a frame for up to Path.rushSeconds, until its first path is in (Path.Rush(false)): the
 -- "Finding a walking route" wait after a step change is that much shorter, and a moment of slower frames then is
 -- what the player is waiting through anyway. The seconds count from the first frame a search runs: a goal set in a
@@ -184,7 +184,7 @@ end
 -- Frame headroom (#3640): a slice is cut to what the game's own frame leaves of the display's period, so a search
 -- never turns a frame that fits into one that misses. The pump runs once a frame at the same point of it, so the
 -- clock between two pumps (debugprofilestop) is the whole last frame; less the last slice, it is the game's own
--- (everything else: the game, other addons, Polestar's other handlers). The slice is the period (Path.frameMs, a 60
+-- (everything else: the game, other addons, HopHopQuest's other handlers). The slice is the period (Path.frameMs, a 60
 -- Hz display's) less that and Path.headroomMargin, at most the budget above (rush, calm or the usual one) and at least
 -- Path.sliceMin: on a loaded machine there are shorter slices, never none. Fitz's 0.4.2.2 report (15.67 ms game
 -- frames, 4.5 ms slices) turned each such frame into a 20 ms one. Two cases the clock can't price so:
@@ -441,11 +441,11 @@ function Path.Busy()
 	return busy
 end
 
--- Next-frame scheduling; tests replace it. On a frame of Polestar_Nav's own, made as it loads, not C_Timer.After: the
+-- Next-frame scheduling; tests replace it. On a frame of HopHopQuest_Nav's own, made as it loads, not C_Timer.After: the
 -- game's addon profiler blames a timer on the addon whose code path made it, so each pump, arming the next, passed
--- the blame of whatever first asked for a search (Polestar's handler, or a skin's OnUpdate) on to every slice after
--- it, and Polestar_Nav's own figure stayed 0 while its slices ran (Fitz's 0.4.4 probes: 3.7 s of slices in 5
--- minutes counted to Polestar_Skins and Polestar). A frame's OnUpdate is blamed on the addon that made the frame.
+-- the blame of whatever first asked for a search (HopHopQuest's handler, or a skin's OnUpdate) on to every slice after
+-- it, and HopHopQuest_Nav's own figure stayed 0 while its slices ran (Fitz's 0.4.4 probes: 3.7 s of slices in 5
+-- minutes counted to HopHopQuest_Skins and HopHopQuest). A frame's OnUpdate is blamed on the addon that made the frame.
 -- The callbacks run once each, the next frame, in the order asked.
 local due, spare = {}, {}
 local ticker

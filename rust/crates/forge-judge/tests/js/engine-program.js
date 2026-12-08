@@ -25,7 +25,7 @@ helpers.runAddon = (opts) => {
 	fs.rmSync(outDir, { recursive: true, force: true });
 	fs.mkdirSync(outDir, { recursive: true });
 	let program = helpers.buildProgram(opts);
-	const tmp = program.match(/"([^"]*polestar-sim-[^"/]+)/)[1];
+	const tmp = program.match(/"([^"]*hophopquest-sim-[^"/]+)/)[1];
 	fs.cpSync(tmp, packDir, { recursive: true });
 	program = program.split(tmp).join(packDir);
 	const at = program.lastIndexOf('emit({ trace = TRACE');

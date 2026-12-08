@@ -1,6 +1,6 @@
 'use strict';
 // The `train` and `learn` steps of the crafting profession guides, as the
-// committed Polestar_Guides ships them, point only at the trainers who teach
+// committed HopHopQuest_Guides ships them, point only at the trainers who teach
 // that rank on Forever, at the skill the step is taken at. Expected lists: the
 // Forever TrinityCore world DB (data/local/forever-tdb/world.sqlite,
 // 2026-11-10): the creatures whose trainer list (creature_trainer ->
@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const GUIDES = path.join(__dirname, '..', 'addon', 'Polestar_Guides', 'Guides.lua');
+const GUIDES = path.join(__dirname, '..', 'addon', 'HopHopQuest_Guides', 'Guides.lua');
 
 // skill -> rank -> npc ids. Left out on purpose: Annora (Expert Enchanting),
 // inside Uldaman with no spawn in the reference data, and Meilosh (Expert and

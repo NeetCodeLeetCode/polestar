@@ -1,4 +1,4 @@
--- Rares on zone maps and the minimap, through Polestar.Pins (Nav): one
+-- Rares on zone maps and the minimap, through HopHopQuest.Pins (Nav): one
 -- layer per kind ("rares.rare", "rares.treasure"), each on the world map's
 -- zone views and/or the minimap by its own setting (rares.worldRares,
 -- worldTreasures, minimapRares, minimapTreasures). The layers are dense

@@ -1,14 +1,14 @@
--- Polestar Session Log (fork; switch fork.sessionLog, off by default, and it needs fork.routingReport). It keeps a
+-- HopHopQuest Session Log (fork; switch fork.sessionLog, off by default, and it needs fork.routingReport). It keeps a
 -- whole play session for the offline tools: a timeline of every arrow, guide and step change, each Next stop card,
 -- level, quest, death, zone, flight and mark, and the full routing report (UI/RoutingReport.lua) at times that matter.
--- Polestar loads this folder on demand when the switch is on (UI/RoutingReportSession.lua).
+-- HopHopQuest loads this folder on demand when the switch is on (UI/RoutingReportSession.lua).
 --
--- The game gives addons no files but their saved variables, and Polestar's own file holds the names of the account's
+-- The game gives addons no files but their saved variables, and HopHopQuest's own file holds the names of the account's
 -- characters. So this folder has a saved file of its own, which holds only what the routing report holds: race,
--- class, level, zones, ids and Polestar's own words. Every line goes through RR.Scrub before it is kept. The game writes
--- the file, WTF\Account\<account>\SavedVariables\Polestar_SessionLog.lua, when the player logs out or types /reload.
+-- class, level, zones, ids and HopHopQuest's own words. Every line goes through RR.Scrub before it is kept. The game writes
+-- the file, WTF\Account\<account>\SavedVariables\HopHopQuest_SessionLog.lua, when the player logs out or types /reload.
 --
---   PolestarSessionLogDB = { format = 1, sessions = { session, ... } }   oldest session first
+--   HopHopQuestSessionLogDB = { format = 1, sessions = { session, ... } }   oldest session first
 --   session = { started, ended?, build, version, who, level, bytes, events = { line, ... },
 --               snapshots = { { at, clock, why, ms, text }, ... }, dropped = { events, snapshots } }
 --   line = "<time()>\t<HH:MM:SS>\t<kind>\t<text>"   kind: arrow, guide, step, nextstop, level, quest, died, zone,
@@ -20,7 +20,7 @@
 -- When a snapshot is taken:
 --   every SNAPSHOT_EVERY seconds; on a guide change, a Next stop card, a level, a death, and when the arrow turns
 --   back to a target it left less than FLIP_SECS ago (at most one each SNAPSHOT_GAP seconds; a request in the gap
---   waits for its end); right away on /polestar mark (at most one each MARK_GAP seconds); and at logout or /reload.
+--   waits for its end); right away on /hophopquest mark (at most one each MARK_GAP seconds); and at logout or /reload.
 --   Never in combat: a snapshot asked for in combat waits for its end. Each snapshot's cost goes to the Planner cost
 --   rows (Course.Stats, "session log snapshot") and to its own `ms`.
 --
@@ -28,17 +28,17 @@
 -- MAX_SESSIONS sessions, and MAX_BYTES for the whole file (the oldest sessions go first). A /reload within
 -- CONTINUE_SECS by the same race, class and level or higher goes on with the same session.
 --
---   SessionLog.Start()          begin a session, or go on with the last one (Polestar calls it when the switch turns on)
+--   SessionLog.Start()          begin a session, or go on with the last one (HopHopQuest calls it when the switch turns on)
 --   SessionLog.On() -> bool      both switches are on and the saved table is there
 --   SessionLog.Event(kind, text) one timeline line
 --   SessionLog.Ask(why)          a snapshot soon (see above)
 --   SessionLog.Snapshot(why, spread)  a snapshot now (not in combat), spread: one stage of the report a frame -> the snapshot or nil
---   SessionLog.Mark(note)        /polestar mark: a mark line and a snapshot
+--   SessionLog.Mark(note)        /hophopquest mark: a mark line and a snapshot
 --   SessionLog.Current() -> session | nil
 --   SessionLog.Bytes() -> n      what the whole file holds, counted by its strings
 
 local ADDON = ...
-local P = Polestar
+local P = HopHopQuest
 local RR = P and P.UI and P.UI.RoutingReport
 if not RR then return end
 
@@ -268,8 +268,8 @@ end
 local function stamp()
 	local A = C_AddOns or {}
 	local get = A.GetAddOnMetadata or GetAddOnMetadata
-	local v = get and get("Polestar", "X-Build")
-	local version = get and get("Polestar", "Version")
+	local v = get and get("HopHopQuest", "X-Build")
+	local version = get and get("HopHopQuest", "Version")
 	return type(v) == "string" and v ~= "" and (v:gsub("[^%w%.%-_+]", "")) or "unknown", type(version) == "string" and version or "unknown"
 end
 
@@ -292,10 +292,10 @@ local function tick()
 end
 
 function SL.Start()
-	if type(PolestarSessionLogDB) ~= "table" or PolestarSessionLogDB.format ~= SL.FORMAT then
-		PolestarSessionLogDB = { format = SL.FORMAT, sessions = {} }
+	if type(HopHopQuestSessionLogDB) ~= "table" or HopHopQuestSessionLogDB.format ~= SL.FORMAT then
+		HopHopQuestSessionLogDB = { format = SL.FORMAT, sessions = {} }
 	end
-	db = PolestarSessionLogDB
+	db = HopHopQuestSessionLogDB
 	if not SL.On() then return end
 	local build, version = stamp()
 	local race, level = who()
@@ -311,7 +311,7 @@ function SL.Start()
 		session = { started = wall(), build = build, version = version, who = race, level = level, bytes = 0,
 			events = {}, snapshots = {}, dropped = { events = 0, snapshots = 0 } }
 		db.sessions[#db.sessions + 1] = session
-		SL.Event("session", ("started · build %s · Polestar %s · %s · level %d"):format(build, version, race, level))
+		SL.Event("session", ("started · build %s · HopHopQuest %s · %s · level %d"):format(build, version, race, level))
 		-- What Core/AddonLog.lua noted at the login, before this session began: one line each.
 		local AL = P.AddonLog
 		for _, st in ipairs(AL and AL.States() or {}) do SL.Event("addon", RR.AddonEntryText(st) .. " (noted before the log began)") end
@@ -360,7 +360,7 @@ P.On("ROUTING_LOGGED", function(kind, e)
 	elseif kind == "player" then
 		SL.Event("player", RR.PlayerActionText(e))
 	elseif kind == "addon" then
-		-- How Polestar meets another addon, and a call or hook that failed with one (Core/AddonLog.lua).
+		-- How HopHopQuest meets another addon, and a call or hook that failed with one (Core/AddonLog.lua).
 		SL.Event("addon", RR.AddonEntryText(e))
 	elseif kind == "nextstop" then
 		SL.Event("nextstop", ("card shown · %s · %s"):format(placeName(e), tostring(e.why or "")))
@@ -418,7 +418,7 @@ for event, fn in pairs(EVENTS) do
 	P.RegisterEvent(event, function(_, ...) fn(...) end)
 end
 
-P.RegisterCommand("mark", function(rest) SL.Mark(rest) end, "Note this moment in the session log, with a routing report: /polestar mark <what you saw>")
+P.RegisterCommand("mark", function(rest) SL.Mark(rest) end, "Note this moment in the session log, with a routing report: /hophopquest mark <what you saw>")
 
 -- The saved table is there once the game has read the file: right after this folder's files ran.
 local function loaded(_, name)

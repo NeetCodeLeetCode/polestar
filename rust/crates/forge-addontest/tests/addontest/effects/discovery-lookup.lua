@@ -12,7 +12,7 @@ local function itemTip()
 	return table.concat(GameTooltip.lines, " / ")
 end
 local function tabOf(id)
-	for i, t in ipairs(Polestar.Engine.GetTabs()) do if t.guideId == id then return i end end
+	for i, t in ipairs(HopHopQuest.Engine.GetTabs()) do if t.guideId == id then return i end end
 end
 return {
 	setup = function()
@@ -36,7 +36,7 @@ return {
 			stub.keys.alt = false
 			stub.advance(0.1)
 			local i = tabOf("lookup/item/8004")
-			if i then Polestar.Engine.CloseTab(i, true) end
+			if i then HopHopQuest.Engine.CloseTab(i, true) end
 			return i ~= nil
 		end,
 		-- Hovering the mounted player: the mount and where it comes from.

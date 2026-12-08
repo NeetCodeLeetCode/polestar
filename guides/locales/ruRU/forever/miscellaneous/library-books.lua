@@ -182,13 +182,13 @@ return {
 	-- {npc:5497} Jennea Cannon
 	["The level 60 books: {npc:5497}"] = "Книги для 60-го уровня: {npc:5497}",
 	-- {npc:5497} Jennea Cannon · {npc:211033} Garion Wendell · {item:228132} Undead Potatoes · {item:228138} The Knight and the Lady · {item:228140} Scourge: Undead Menace or Misunderstood?
-	["{npc:5497}, the mage trainer beside {npc:211033} in the Wizard's Sanctum, takes the level 60 books: she offers each book's quest while the book is in your bags. Hand in {item:228132}, {item:228138} and {item:228140} the same way (their quests are not in Polestar's data yet)."] = "{npc:5497}, учитель магии рядом с {npc:211033} в Обители Волшебника, принимает книги для 60-го уровня: она предлагает задание каждой книги, пока книга в вашей сумке. {item:228132}, {item:228138} и {item:228140} сдавайте так же (их задания пока не в данных Polestar).",
+	["{npc:5497}, the mage trainer beside {npc:211033} in the Wizard's Sanctum, takes the level 60 books: she offers each book's quest while the book is in your bags. Hand in {item:228132}, {item:228138} and {item:228140} the same way (their quests are not in HopHopQuest's data yet)."] = "{npc:5497}, учитель магии рядом с {npc:211033} в Обители Волшебника, принимает книги для 60-го уровня: она предлагает задание каждой книги, пока книга в вашей сумке. {item:228132}, {item:228138} и {item:228140} сдавайте так же (их задания пока не в данных HopHopQuest).",
 
 	-- Step 43: The level 60 books: Oran Snakewrithe
 	-- {npc:7825} Oran Snakewrithe
 	["The level 60 books: {npc:7825}"] = "Книги для 60-го уровня: {npc:7825}",
 	-- {npc:7825} Oran Snakewrithe · {npc:211022} Owen Thadd · {object:36082} Magic Quarter
-	["{npc:7825}, beside {npc:211022} in the {object:36082}, takes the level 60 books: each book's quest is offered while the book is in your bags. Take and hand them in one at a time (Polestar cannot track these quests for the Horde yet)."] = "{npc:7825}, рядом с {npc:211022} в {object:36082}, принимает книги для 60-го уровня: задание каждой книги предлагается, пока книга в вашей сумке. Берите и сдавайте их по одной (Polestar пока не может отслеживать эти задания для Орды).",
+	["{npc:7825}, beside {npc:211022} in the {object:36082}, takes the level 60 books: each book's quest is offered while the book is in your bags. Take and hand them in one at a time (HopHopQuest cannot track these quests for the Horde yet)."] = "{npc:7825}, рядом с {npc:211022} в {object:36082}, принимает книги для 60-го уровня: задание каждой книги предлагается, пока книга в вашей сумке. Берите и сдавайте их по одной (HopHopQuest пока не может отслеживать эти задания для Орды).",
 
 	-- No longer in the guide (its English changed or it went away): reuse or delete.
 	-- ["Lost books and scrolls all over the world: each pays experience at the library, and enough of them earn a {quest:78150} reward."] = "По всему миру разбросаны книги и свитки. За них библиотека даёт опыт, а за достаточное количество — награду {quest:78150}.",

@@ -1,6 +1,6 @@
 -- The talent settings on the Questing options page's Talents tab
 -- (docs/ARCHITECTURE.md, "Options registry"; the rows are the settings'
--- addon's, Polestar_Options/Talents/Options.lua): a change repaints the plan.
+-- addon's, HopHopQuest_Options/Talents/Options.lua): a change repaints the plan.
 -- talents.enabled switches the module off: no plan, no marks on the talent
 -- frame, no reminders.
 

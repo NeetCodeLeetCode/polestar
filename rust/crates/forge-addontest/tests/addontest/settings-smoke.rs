@@ -1,8 +1,8 @@
-//! No setting breaks Polestar, whatever else is going on: every control of the settings window through every
+//! No setting breaks HopHopQuest, whatever else is going on: every control of the settings window through every
 //! value it takes (both states of a switch, a slider's ends and middle, every choice, colours; a button pressed, a
 //! key bound and cleared), then back at its default, with no Lua error (the client stub's error handler raises
-//! whatever a handler throws) and nothing caught by Polestar's own error log: with no guide loaded, in combat (and
-//! after it ends), with the guide window off and Polestar hidden, paused, on the gamepad interface, and with the
+//! whatever a handler throws) and nothing caught by HopHopQuest's own error log: with no guide loaded, in combat (and
+//! after it ends), with the guide window off and HopHopQuest hidden, paused, on the gamepad interface, and with the
 //! settings window open on each control's own page; in every look (the game looks, Hearth and the skins in the
 //! download, each variant), each Look page's controls. Then a seeded random walk of 2,000 changes of any control to
 //! any of its values, between guide actions (a step forward or back, a skip, another guide, dungeons and group
@@ -22,14 +22,14 @@ const GAMEPAD_UI: &str = "Enum.InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1
 
 // Every control through every value, in CONTEXT: "no guide", "combat", "hidden", "paused", "gamepad" or "window"
 // (the settings window open on each control's page: there one other value and the default, its previews and
-// rows repainting on each). -> emit({ n = changes, caught = Polestar's own error log })
+// rows repainting on each). -> emit({ n = changes, caught = HopHopQuest's own error log })
 const SWEEP: &str = r#"
 if CONTEXT == "combat" then stub.inCombat = true; stub.fire("PLAYER_REGEN_DISABLED") end
-if CONTEXT == "hidden" then Polestar.Set("ui.shown", false); Polestar.SetHidden(true) end
-if CONTEXT == "paused" then Polestar.SetPaused(true, "hand") end
+if CONTEXT == "hidden" then HopHopQuest.Set("ui.shown", false); HopHopQuest.SetHidden(true) end
+if CONTEXT == "paused" then HopHopQuest.SetPaused(true, "hand") end
 if CONTEXT == "window" then UI.ShowOptions("guide") end
 stub.advance(0.2)
-local M = Polestar.Movers
+local M = HopHopQuest.Movers
 local pinned = { ["ui.shown"] = CONTEXT == "hidden" }
 local n, lastPage, lastTab = 0, nil, nil
 for _, c in ipairs(O.AllControls()) do
@@ -44,7 +44,7 @@ for _, c in ipairs(O.AllControls()) do
 			if M and M.IsUnlocked and M.IsUnlocked() then M.Lock() end
 			n = n + 1
 		elseif c.kind == "binding" then
-			local G = Polestar.Gamepad
+			local G = HopHopQuest.Gamepad
 			if G and G.Bind then G.Bind(c.action, "F9"); G.Unbind(c.action); n = n + 1 end
 		else
 			local list = CONTEXT == "window" and { other(c) } or values(c)
@@ -57,7 +57,7 @@ end
 if CONTEXT == "combat" then stub.inCombat = false; stub.fire("PLAYER_REGEN_ENABLED") end
 stub.advance(2)
 local caught = {}
-for _, e in ipairs(Polestar.Errors()) do caught[#caught + 1] = e.msg .. " (" .. e.count .. "x)" end
+for _, e in ipairs(HopHopQuest.Errors()) do caught[#caught + 1] = e.msg .. " (" .. e.count .. "x)" end
 emit({ n = n, caught = caught })
 "#;
 
@@ -66,7 +66,7 @@ fn sweep(context: &str) {
 	let out = emitted(&RunAddon {
 		stubs: if gamepad { vec!["stub_world.lua", "stub_gamepad.lua"] } else { vec!["stub_world.lua"] },
 		before: if gamepad { format!("{BEFORE}{GAMEPAD_UI}") } else { BEFORE.into() },
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: format!("CONTEXT = \"{context}\"\nNOGUIDE = CONTEXT == \"no guide\"\n{ENV}\n{HELPERS}\n{SWEEP}"),
 		..Default::default()
@@ -75,7 +75,7 @@ fn sweep(context: &str) {
 	// The open window changes each control once (one other value), the other contexts every value.
 	let least = if context == "window" { 600.0 } else { 700.0 };
 	assert!(out["n"].as_f64().unwrap() >= least, "{context}: every control's values: {}", out["n"]);
-	assert_eq!(out["caught"], serde_json::json!({}), "{context}: errors Polestar caught");
+	assert_eq!(out["caught"], serde_json::json!({}), "{context}: errors HopHopQuest caught");
 }
 
 #[test]
@@ -89,7 +89,7 @@ fn every_control_through_every_value_in_combat_and_after_it() {
 }
 
 #[test]
-fn every_control_through_every_value_with_the_guide_window_off_and_polestar_hidden() {
+fn every_control_through_every_value_with_the_guide_window_off_and_hophopquest_hidden() {
 	sweep("hidden");
 }
 
@@ -110,10 +110,10 @@ fn every_control_changed_on_its_own_page_of_the_open_settings_window() {
 
 // Every look (the game looks and Hearth, each skin in the download, each variant): every control of the Look pages to
 // another value and back, the guide window, the arrow, an alert and the settings window on the Theme page shown. Our
-// skins are one folder (Polestar_Skins, since 0.4.3).
+// skins are one folder (HopHopQuest_Skins, since 0.4.3).
 #[test]
 fn every_look_page_control_in_every_look_and_variant() {
-	let addons = vec![Addon::name("Polestar"), Addon::name("Polestar_Skins")];
+	let addons = vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Skins")];
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: BEFORE.into(),
@@ -122,7 +122,7 @@ fn every_look_page_control_in_every_look_and_variant() {
 		script: format!(
 			r#"{ENV}
 {HELPERS}
-local T = Polestar.Theme
+local T = HopHopQuest.Theme
 local looks = {{}}
 for _, c in ipairs(T.SkinChoices()) do
 	local variants = T.SkinVariants and T.SkinVariants(c.value) or nil
@@ -138,12 +138,12 @@ for _, c in ipairs(settingControls()) do
 end
 local n = 0
 for _, look in ipairs(looks) do
-	if look[2] then Polestar.Set("ui.skinVariants." .. look[1], look[2]) end
-	Polestar.Set("ui.skin", look[1])
+	if look[2] then HopHopQuest.Set("ui.skinVariants." .. look[1], look[2]) end
+	HopHopQuest.Set("ui.skin", look[1])
 	UI.ShowOptions("theme")
-	if Polestar.Nav and Polestar.Nav.alerts and Polestar.Nav.alerts.ShowSample then Polestar.Nav.alerts.ShowSample() end
+	if HopHopQuest.Nav and HopHopQuest.Nav.alerts and HopHopQuest.Nav.alerts.ShowSample then HopHopQuest.Nav.alerts.ShowSample() end
 	stub.advance(0.5)
-	PolestarOptions:Hide()
+	HopHopQuestOptions:Hide()
 	for i, c in ipairs(list) do
 		write(c, other(c))
 		write(c, nil)
@@ -153,14 +153,14 @@ for _, look in ipairs(looks) do
 	stub.advance(0.5)
 end
 local caught = {{}}
-for _, e in ipairs(Polestar.Errors()) do caught[#caught + 1] = e.msg .. " (" .. e.count .. "x)" end
+for _, e in ipairs(HopHopQuest.Errors()) do caught[#caught + 1] = e.msg .. " (" .. e.count .. "x)" end
 emit({{ looks = #looks, n = n, caught = caught }})"#
 		),
 		..Default::default()
 	})
 	.remove(0);
 	assert!(out["looks"].as_f64().unwrap() >= 15.0, "the game looks, Hearth and every skin of the download: {}", out["looks"]);
-	assert_eq!(out["caught"], serde_json::json!({}), "errors Polestar caught");
+	assert_eq!(out["caught"], serde_json::json!({}), "errors HopHopQuest caught");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -174,7 +174,7 @@ local function rand(n)
 end
 local controls = {}
 for _, c in ipairs(O.AllControls()) do controls[#controls + 1] = c end
-local E, w, M = Polestar.Engine, stub.world, Polestar.Movers
+local E, w, M = HopHopQuest.Engine, stub.world, HopHopQuest.Movers
 local recent = {}
 local function note(s)
 	recent[#recent + 1] = STEP .. " " .. s
@@ -187,9 +187,9 @@ local ACTIONS = {
 	{ "skip", function() E.Skip() end },
 	{ "other guide", function() E.SetGuide(E.GetGuide() and E.GetGuide().id == "test/audit" and "test/second" or "test/audit") end },
 	{ "dungeon", function() local a = ({ true, false, nil })[rand(3)]; E.ChooseDungeon(36, a) end },
-	{ "dungeons", function() Polestar.Set("behavior.dungeons", ({ "run", "skip", "ask" })[rand(3)]) end },
+	{ "dungeons", function() HopHopQuest.Set("behavior.dungeons", ({ "run", "skip", "ask" })[rand(3)]) end },
 	{ "group quest", function() E.AnswerGroup(176, ({ "do", "skip", nil })[rand(3)]) end },
-	{ "route choice", function() Polestar.Set("behavior.routeChoice", ({ "ask", "recommended" })[rand(2)]) end },
+	{ "route choice", function() HopHopQuest.Set("behavior.routeChoice", ({ "ask", "recommended" })[rand(2)]) end },
 	{ "flight", function()
 		w.taxi(352, "Stormwind, Elwynn", { "Lakeshire, Redridge" })
 		w.close()
@@ -211,8 +211,8 @@ local ACTIONS = {
 		UI.ShowOptions(p.key)
 		if #p.tabs > 0 then O.Select(p.key, p.tabs[rand(#p.tabs)]) end
 	end },
-	{ "close settings", function() if PolestarOptions then PolestarOptions:Hide() end end },
-	{ "hide", function() Polestar.ToggleHidden() end },
+	{ "close settings", function() if HopHopQuestOptions then HopHopQuestOptions:Hide() end end },
+	{ "hide", function() HopHopQuest.ToggleHidden() end },
 }
 local function settingStep()
 	local c = controls[rand(#controls)]
@@ -221,7 +221,7 @@ local function settingStep()
 		c.onClick()
 		if M and M.IsUnlocked and M.IsUnlocked() then M.Lock() end
 	elseif c.kind == "binding" then
-		local G = Polestar.Gamepad
+		local G = HopHopQuest.Gamepad
 		if G and G.Bind then
 			note("bind " .. idOf(c))
 			if rand(2) == 1 then G.Bind(c.action, "F" .. rand(12)) else G.Unbind(c.action) end
@@ -261,12 +261,12 @@ end
 local reload = walk()
 stub.advance(1)
 local caught = {}
-for _, e in ipairs(Polestar.Errors()) do caught[#caught + 1] = e.msg .. " (" .. e.count .. "x)" end
+for _, e in ipairs(HopHopQuest.Errors()) do caught[#caught + 1] = e.msg .. " (" .. e.count .. "x)" end
 -- Every setting as it stands, for the next session to read back.
 local keep = {}
 for _, c in ipairs(settingControls()) do if not GAME[idOf(c)] then keep[idOf(c)] = { v = current(c) } end end
 emit({ step = STEP, rng = RNG, reload = reload, caught = caught, recent = recent,
-	saved = "PolestarDB = " .. ser(PolestarDB) .. "\nPolestarCharDB = " .. ser(PolestarCharDB) .. "\nKEEP = " .. ser(keep) })
+	saved = "HopHopQuestDB = " .. ser(HopHopQuestDB) .. "\nHopHopQuestCharDB = " .. ser(HopHopQuestCharDB) .. "\nKEEP = " .. ser(keep) })
 "#;
 
 // After a reload: every setting reads what it read before it.
@@ -289,14 +289,14 @@ fn a_seeded_random_walk_of_2000_changes_between_guide_actions_and_reloads() {
 		let out = run_addon(&RunAddon {
 			stubs: vec!["stub_world.lua", "stub_encoding.lua", "stub_gamepad.lua"],
 			before: BEFORE.into(),
-			addons: vec![Addon::name("Polestar")],
-			saved: saved.clone().map(|s| ("Polestar".to_string(), s)).into_iter().collect(),
+			addons: vec![Addon::name("HopHopQuest")],
+			saved: saved.clone().map(|s| ("HopHopQuest".to_string(), s)).into_iter().collect(),
 			login: true,
 			script,
 		})
 		.unwrap_or_else(|e| panic!("the walk from step {step} (seed 20261114, {reloads} reloads):\n{e}"))
 		.remove(0);
-		assert_eq!(out["caught"], serde_json::json!({}), "errors Polestar caught by step {}: last steps {}", out["step"], out["recent"]);
+		assert_eq!(out["caught"], serde_json::json!({}), "errors HopHopQuest caught by step {}: last steps {}", out["step"], out["recent"]);
 		step = out["step"].as_u64().unwrap();
 		rng = out["rng"].as_u64().unwrap();
 		if out["reload"] == Value::Bool(true) {
@@ -360,14 +360,14 @@ fn the_40_switches_that_work_together_most_each_pair_in_its_four_combinations_an
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_gamepad.lua"],
 		before: BEFORE.into(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		login: true,
 		script: format!(
 			r#"{ENV}
 {HELPERS}
 local KEYS = {{ {keys} }}
-local E, w = Polestar.Engine, stub.world
-for _, k in ipairs(KEYS) do assert(type(Polestar.GetDefault(k)) == "boolean", k .. " is a switch") end
+local E, w = HopHopQuest.Engine, stub.world
+for _, k in ipairs(KEYS) do assert(type(HopHopQuest.GetDefault(k)) == "boolean", k .. " is a switch") end
 -- A guide action after each combination, in turn.
 local ACTIONS = {{
 	function() if not w.log[7] then w.accept(7, {{ 10 }}, "Kobold Camp Cleanup") end end,
@@ -388,40 +388,40 @@ local function act()
 	stub.advance(0.05)
 end
 local function check(k, v)
-	if Polestar.Get(k) ~= v then bad[#bad + 1] = k .. " reads " .. tostring(Polestar.Get(k)) .. " set to " .. tostring(v) end
+	if HopHopQuest.Get(k) ~= v then bad[#bad + 1] = k .. " reads " .. tostring(HopHopQuest.Get(k)) .. " set to " .. tostring(v) end
 end
 for i = 1, #KEYS do
 	for j = i + 1, #KEYS do
 		local a, b = KEYS[i], KEYS[j]
 		for _, va in ipairs({{ true, false }}) do
 			for _, vb in ipairs({{ true, false }}) do
-				Polestar.Set(a, va)
-				Polestar.Set(b, vb)
+				HopHopQuest.Set(a, va)
+				HopHopQuest.Set(b, vb)
 				check(a, va)
 				check(b, vb)
 				act()
 				combos = combos + 1
 			end
 		end
-		Polestar.Set(a, nil)
-		Polestar.Set(b, nil)
+		HopHopQuest.Set(a, nil)
+		HopHopQuest.Set(b, nil)
 	end
 	-- Each switch with every answer for the dungeons in the route.
 	for _, d in ipairs({{ "skip", "ask", "run" }}) do
 		for _, v in ipairs({{ true, false }}) do
-			Polestar.Set("behavior.dungeons", d)
-			Polestar.Set(KEYS[i], v)
+			HopHopQuest.Set("behavior.dungeons", d)
+			HopHopQuest.Set(KEYS[i], v)
 			check(KEYS[i], v)
 			act()
 			combos = combos + 1
 		end
 	end
-	Polestar.Set(KEYS[i], nil)
-	Polestar.Set("behavior.dungeons", nil)
+	HopHopQuest.Set(KEYS[i], nil)
+	HopHopQuest.Set("behavior.dungeons", nil)
 end
 stub.advance(1)
 local caught = {{}}
-for _, e in ipairs(Polestar.Errors()) do caught[#caught + 1] = e.msg .. " (" .. e.count .. "x)" end
+for _, e in ipairs(HopHopQuest.Errors()) do caught[#caught + 1] = e.msg .. " (" .. e.count .. "x)" end
 emit({{ combos = combos, bad = bad, caught = caught }})"#
 		),
 		..Default::default()
@@ -429,5 +429,5 @@ emit({{ combos = combos, bad = bad, caught = caught }})"#
 	.remove(0);
 	assert_eq!(out["combos"], 40 * 39 / 2 * 4 + 40 * 6, "every pair in its four combinations, and with every dungeon answer");
 	assert_eq!(out["bad"], serde_json::json!({}), "switches that do not read back");
-	assert_eq!(out["caught"], serde_json::json!({}), "errors Polestar caught");
+	assert_eq!(out["caught"], serde_json::json!({}), "errors HopHopQuest caught");
 }

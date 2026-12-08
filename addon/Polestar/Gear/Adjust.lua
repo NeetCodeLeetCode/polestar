@@ -1,6 +1,6 @@
 -- The player's own changes to the built-in stat weights (#1529).
 --
--- A player who thinks one stat is worth more or less than Polestar says
+-- A player who thinks one stat is worth more or less than HopHopQuest says
 -- changes just that stat, and keeps everything else, including any later
 -- update to the defaults (Gear.WeightsFor). An edit is kept as a multiple of
 -- the default it was made against, so "Stamina 0.75" at a default of 0.5 is
@@ -8,7 +8,7 @@
 -- a stat the spec has no weight for (or a weight of 0) is kept as the plain
 -- value typed.
 --
---   PolestarDB.gearAdjust[CLASS][specKey][stat] = { x = multiple } | { v = value }
+--   HopHopQuestDB.gearAdjust[CLASS][specKey][stat] = { x = multiple } | { v = value }
 --       Outside the settings, like the Pawn scales (Pawn.lua), so a settings
 --       reset does not wipe them; Revert does.
 --
@@ -17,7 +17,7 @@
 --   Gear.Adjust.Set(class, spec, key, value[, level]) -> true | false, err
 --       The weight the player wants at `level` (default: theirs). A value
 --       equal to the default clears the edit. err: "class" (no such spec),
---       "stat" (not a Polestar stat key), "number" (not a finite number).
+--       "stat" (not a HopHopQuest stat key), "number" (not a finite number).
 --   Gear.Adjust.Clear(class, spec, key) -> bool: that stat back to its default
 --   Gear.Adjust.Revert(class, spec) -> how many edits it cleared
 --   Gear.Adjust.Apply(weights, class, spec) -> weights: the built-in weights

@@ -28,17 +28,17 @@ local function acc(q, title, x, y, min) return { t = "accept", quest = q, title 
 local function hand(q, title, x, y) return { t = "turnin", quest = q, title = title, map = A, x = x, y = y } end
 local function kill(q, x, y) return { t = "kill", target = "Wildkin", count = 3, quest = q, oi = 1, map = A, x = x, y = y } end
 local erelas = { t = "accept", quest = 20, title = "Moontouched Wildkin", minLevel = 12, qlvl = 12, map = GIVER[1], x = GIVER[2], y = GIVER[3] }
-Polestar.RegisterGuide({ id = "test/one", pack = "test", title = "First Zone", faction = "Horde", minLevel = 10, maxLevel = 12, next = "test/two", steps = {
+HopHopQuest.RegisterGuide({ id = "test/one", pack = "test", title = "First Zone", faction = "Horde", minLevel = 10, maxLevel = 12, next = "test/two", steps = {
 	{ title = "Camp", goals = { acc(10, "Camp Work", 40, 40) } },
 	{ title = "Erelas", goals = { hand(10, "Camp Work", 60, 60), erelas } },
 } })
-Polestar.RegisterGuide({ id = "test/two", pack = "test", title = "Second Zone", faction = "Horde", minLevel = 11, maxLevel = 14, steps = {
+HopHopQuest.RegisterGuide({ id = "test/two", pack = "test", title = "Second Zone", faction = "Horde", minLevel = 11, maxLevel = 14, steps = {
 	{ title = "Flight master", goals = { { t = "goto", map = A, x = 60.5, y = 60.5, text = "Flight master" } } },
 	{ title = "Far camp", goals = { acc(30, "Far Away", 20, 20) } },
 	{ title = "Wildkin", goals = { kill(20, 25, 25) } },
 	{ title = "Far camp", goals = { hand(30, "Far Away", 20, 20), hand(20, "Moontouched Wildkin", 20, 21) } },
 } })
-Polestar.RegisterGuide({ id = "test/three", pack = "test", title = "Third Zone", faction = "Horde", minLevel = 10, maxLevel = 14, steps = {
+HopHopQuest.RegisterGuide({ id = "test/three", pack = "test", title = "Third Zone", faction = "Horde", minLevel = 10, maxLevel = 14, steps = {
 	{ title = "Krom'Grul", goals = { acc(40, "Krom'Grul", 40, 40, 12) } },
 	{ title = "Krom'Grul's den", when = { { k = "onquest", q = { 40 } } }, goals = { kill(40, 42, 42) } },
 	{ title = "Hunter", goals = { acc(50, "Elite Hunt", 44, 44) } },
@@ -50,11 +50,11 @@ Polestar.RegisterGuide({ id = "test/three", pack = "test", title = "Third Zone",
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
 function flush() stub.advance(0.25) end
 SKIPS = {}
-Polestar.On("STEP_SKIPPED", function(_, _, skips)
+HopHopQuest.On("STEP_SKIPPED", function(_, _, skips)
 	for _, k in ipairs(skips) do SKIPS[#SKIPS + 1] = k.title .. ": " .. tostring(k.text) end
 end)
 -- Each step: its title, where it comes from, its goals.
@@ -69,13 +69,13 @@ function shape()
 end
 function waits()
 	local out = {}
-	for q, v in pairs(PolestarCharDB.levelWaits or {}) do out[#out + 1] = q .. "@" .. v.level .. " " .. v.guide end
+	for q, v in pairs(HopHopQuestCharDB.levelWaits or {}) do out[#out + 1] = q .. "@" .. v.level .. " " .. v.guide end
 	table.sort(out)
 	return out
 end
 stub.login()
-Polestar.Set("behavior.autoAccept", false)
-Polestar.Set("behavior.guideEnd", "continue")
+HopHopQuest.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.guideEnd", "continue")
 stub.fire("QUEST_LOG_UPDATE"); flush()
 "#;
 
@@ -87,8 +87,8 @@ fn run_guides(guides: &str, giver: &str, saved: Option<&str>, script: &str) -> V
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: saved.map(|s| ("HopHopQuest".to_string(), s.to_string())).into_iter().collect(),
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\nGIVER = {{ {giver} }}\n{guides}\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
@@ -153,7 +153,7 @@ emit(r)"#
 // character who has the level by then takes it on the way: it is the guide's first step.
 #[test]
 fn a_waiting_accept_survives_a_reload_and_the_next_guide_opened_later_still_takes_it() {
-	let saved = r#"PolestarCharDB = { schema = 1, levelWaits = { [20] = { level = 12, guide = "test/one" } } }"#;
+	let saved = r#"HopHopQuestCharDB = { schema = 1, levelWaits = { [20] = { level = 12, guide = "test/one" } } }"#;
 	let out = run(NEAR, Some(saved), r#"E.SetGuide("test/two"); flush(); emit({ shape = shape(), waits = waits() })"#);
 	assert_eq!(out["shape"][0], "Erelas <test/one 2> accept:20", "{out}");
 	assert_eq!(out["waits"], json!(["20@12 test/two"]), "passed at 11 there, waiting on: {out}");
@@ -161,7 +161,7 @@ fn a_waiting_accept_survives_a_reload_and_the_next_guide_opened_later_still_take
 	assert_eq!(at12["shape"][0], "Erelas <test/one 2> accept:20", "{at12}");
 	assert_eq!(at12["live"], 1, "at 12 on arrival: Erelas is the live step: {at12}");
 	// Passed in Second Zone at 11 (saved), then a reload at 12: the route still never goes back for it.
-	let passed = r#"PolestarCharDB = { schema = 1, levelWaits = { [20] = { level = 12, guide = "test/two", passed = "test/two" } } }"#;
+	let passed = r#"HopHopQuestCharDB = { schema = 1, levelWaits = { [20] = { level = 12, guide = "test/two", passed = "test/two" } } }"#;
 	let back = run(NEAR, Some(passed), r#"w.setLevel(12); flush(); E.SetGuide("test/two"); flush(); emit({ live = E.GetLiveStep(), waits = waits() })"#);
 	assert_eq!(back["live"], 2, "{back}");
 	assert_eq!(back["waits"], json!(["20@12 test/two"]), "{back}");
@@ -216,7 +216,7 @@ w.setLevel(12); flush()
 r.back = E.GetLiveStep()
 w.accept(40, { 1 }); flush()
 r.den = E.GetLiveStep()
-r.skipped = PolestarCharDB.skipped["test/three"] and PolestarCharDB.skipped["test/three"][2] or false
+r.skipped = HopHopQuestCharDB.skipped["test/three"] and HopHopQuestCharDB.skipped["test/three"][2] or false
 emit(r)"#,
 	);
 	assert_eq!(out["live"], 3, "at 11: Krom'Grul and his den passed: {out}");
@@ -238,13 +238,13 @@ w.accept(50, { 3 }); flush()
 w.accept(51, {}); flush()
 local r = { live = E.GetLiveStep() }
 -- Krom'Grul's accept is the guide's own level wait: the player skipped it, so the level-up brings nothing else back.
-PolestarCharDB.skipped["test/three"] = PolestarCharDB.skipped["test/three"] or {}
-PolestarCharDB.skipped["test/three"][1] = true
+HopHopQuestCharDB.skipped["test/three"] = HopHopQuestCharDB.skipped["test/three"] or {}
+HopHopQuestCharDB.skipped["test/three"][1] = true
 w.setLevel(12); flush()
 local behind = {}
 for _, b in ipairs(E.GetBehind()) do behind[#behind + 1] = b.quest .. "@" .. b.step end
 r.after, r.behind = E.GetLiveStep(), behind
-r.skipped = PolestarCharDB.skipped["test/three"][4] or false
+r.skipped = HopHopQuestCharDB.skipped["test/three"][4] or false
 emit(r)"#,
 	);
 	assert_eq!(out["live"], 6, "{out}");
@@ -272,18 +272,18 @@ w.complete({ 3764, 162, 2944 })
 w.onQuest(3661, {})"#
 			.to_string(),
 		addons: vec![
-			Addon::files("Polestar", &["Core/Core.xml"]),
-			Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")),
-			Addon::dir("Polestar_Guides_Alliance", dir.join("Polestar_Guides_Alliance")),
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", dir.join("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Alliance", dir.join("HopHopQuest_Guides_Alliance")),
 		],
 		script: format!(
 			r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 w = stub.world
-for id, b in pairs(Polestar.MapFrames.era) do w.addMap(id, b) end
+for id, b in pairs(HopHopQuest.MapFrames.era) do w.addMap(id, b) end
 w.moveTo(1438, 55.5, 92.0)
 stub.login(); stub.advance(0.25)
-Polestar.Set("behavior.autoAccept", false)
+HopHopQuest.Set("behavior.autoAccept", false)
 E.SetGuide("{FW}"); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(11)
 local g = E.GetGuide()
@@ -293,12 +293,12 @@ for i, step in ipairs(g.steps) do
 end
 local sk = {{}}
 for i = 1, at - 1 do sk[i] = true end
-Polestar.CharState().skipped["{FW}"] = sk
+HopHopQuest.CharState().skipped["{FW}"] = sk
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(1)
 local r = {{ at = E.GetLiveStep() == at }}
 w.turnIn(3661); stub.advance(1)
 r.moved = E.GetLiveStep() ~= at
-local wt = (PolestarCharDB.levelWaits or {{}})[978]
+local wt = (HopHopQuestCharDB.levelWaits or {{}})[978]
 r.waits = wt and (wt.level .. " " .. wt.guide) or false
 local ends = {{}}
 for _, q in ipairs(E.WaitingQuests(g.id)) do ends[#ends + 1] = q.quest end
@@ -323,7 +323,7 @@ r.back = E.GetLiveStep()
 r.backGuide = E.GetGuide().id
 r.backHas978 = false
 for _, goal in ipairs(E.GetGuide().steps[r.back].goals) do if goal.quest == 978 then r.backHas978 = true end end
-wt = (PolestarCharDB.levelWaits or {{}})[978]
+wt = (HopHopQuestCharDB.levelWaits or {{}})[978]
 r.still = wt and wt.level or false
 emit(r)"#
 		),

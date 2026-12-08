@@ -214,7 +214,7 @@ local function say(done)
 	if #done == 0 then
 		ns.Print(L["Autopilot is on. Every setting it sets already had its value."])
 	else
-		ns.Print((L["Autopilot is on. It changed %d settings. /polestar autopilot lists them."]):format(#done))
+		ns.Print((L["Autopilot is on. It changed %d settings. /hophopquest autopilot lists them."]):format(#done))
 	end
 	if hardcore() then
 		ns.Print(L["Hardcore character: Autopilot leaves Take nearby objectives, Use deathskips and Route advice as they are."])
@@ -245,7 +245,7 @@ end
 function FX.Status()
 	local state = FX.State()
 	if state == "off" then
-		ns.Print(L["Autopilot is off. /polestar autopilot on sets the leveling settings to their fastest values."])
+		ns.Print(L["Autopilot is off. /hophopquest autopilot on sets the leveling settings to their fastest values."])
 		return
 	end
 	if state == "on" then
@@ -256,7 +256,7 @@ function FX.Status()
 	end
 	ns.Print((L["Autopilot is on, with %d settings you changed:"]):format(#FX.Changed()))
 	listLevers()
-	ns.Print(L["/polestar autopilot restore puts them back."])
+	ns.Print(L["/hophopquest autopilot restore puts them back."])
 	FX.SayScope()
 end
 
@@ -300,7 +300,7 @@ local function command(rest)
 	end
 end
 ns.RegisterCommand("autopilot", command, L["Autopilot: on, off, restore, or no word for its state"], true)
-ns.RegisterCommand("fast", command, L["Same as /polestar autopilot"], true) -- the name it had before it was Autopilot
+ns.RegisterCommand("fast", command, L["Same as /hophopquest autopilot"], true) -- the name it had before it was Autopilot
 
 -- Best settings (the button on My features): every lever at its value in one click. Autopilot off: it turns on and
 -- writes them, saving what they replace. Autopilot on: it writes them again over a change by hand, keeping the saved

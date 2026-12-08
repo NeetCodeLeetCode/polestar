@@ -4,7 +4,7 @@
 -- and their tabs and sections are declared in UI/Options.lua. Part of the
 -- settings' addon: nothing of it is in memory before the settings open.
 
-local ns = Polestar
+local ns = HopHopQuest
 local L = ns.L
 local QoL = ns.QoL
 
@@ -107,7 +107,7 @@ function C.questLoot()
 end
 function C.instanceTrack()
 	return { kind = "toggle", key = "qol.instanceTrack", label = L["Track only dungeon quests in dungeons"],
-		help = L["Inside a dungeon or raid, the game's quest tracker and Polestar's quest markers show only that instance's quests. The quests you were tracking come back when you leave, even after a reload inside."],
+		help = L["Inside a dungeon or raid, the game's quest tracker and HopHopQuest's quest markers show only that instance's quests. The quests you were tracking come back when you leave, even after a reload inside."],
 		search = "dungeon, instance, tracker, objectives, quest watch, raid" }
 end
 function C.stepInteract()
@@ -149,7 +149,7 @@ actionRows[#actionRows + 1] = { kind = "toggle", key = "qol.bagGlow", label = L[
 	search = "bags, glow, quest item, inventory" }
 for _, c in ipairs({
 	{ kind = "toggle", key = "qol.rareButton", label = L["Rare button"],
-		help = L["Shows a button that targets a rare Polestar spotted nearby, until it dies or is out of sight. Bindable."], search = "rare elite, target rare, keybind, hotkey, rare button, show, hide" },
+		help = L["Shows a button that targets a rare HopHopQuest spotted nearby, until it dies or is out of sight. Bindable."], search = "rare elite, target rare, keybind, hotkey, rare button, show, hide" },
 	{ kind = "toggle", key = "qol.hideButtonsWithGuide", label = L["Hide the buttons with the guide"],
 		help = L["When the guide window is hidden, hide the quest item, target, Hearthstone, rare and bag buttons too. Turn it off to keep them while the window is closed, or while the guide waits out a dungeon."],
 		search = "hide with guide, keep buttons, guide window closed, dungeon, instance, bag button, clean up, target button, action buttons" },
@@ -211,10 +211,10 @@ register(QUESTING, L["Buttons"], L["Targeting"], {
 		help = L["On, the target button's left click and the step key also ping the mob or NPC they target, so your group sees it behind rocks and buildings. Never in a raid unless you lead or assist. A right-click on the target button or on a name in its list always pings, and so do the key bindings \"Target and ping\" and \"Step button and ping\" below. The rare buttons always ping."],
 		search = "ping, pings, pinging, ping target, ping mob, ping npc, ping quest, group ping, party ping, point out, callout, show my group, right click ping" },
 	-- The right click's ping as keys (Bindings.xml): unbound until the player picks one.
-	{ kind = "binding", action = "CLICK PolestarTargetButton:RightButton", label = L["Target and ping"],
+	{ kind = "binding", action = "CLICK HopHopQuestTargetButton:RightButton", label = L["Target and ping"],
 		help = L["A key that targets what the target button finds and pings it for your group, as a right-click on the button does."],
 		search = "ping, keybind, key binding, hotkey" },
-	{ kind = "binding", action = "CLICK PolestarStepButton:RightButton", label = L["Step button and ping"],
+	{ kind = "binding", action = "CLICK HopHopQuestStepButton:RightButton", label = L["Step button and ping"],
 		help = L["A key that does what the step key does and pings the mob or NPC it targets for your group."],
 		search = "ping, keybind, key binding, hotkey" },
 })
@@ -340,7 +340,7 @@ if QoL.Restock then
 		restockSlider("food", L["Food"], 5, L["Keeps this much food in your bags. The merchant's best one for your level is bought."]),
 		restockSlider("ammo", L["Ammunition"], 100, L["Keeps this many arrows or shot for the bow, crossbow or gun you wear."]),
 	}, { kind = "toggle", key = "qol.restock", label = L["Restock button"],
-		help = L["At a merchant that sells what you are short of, a Restock button under its window buys up to the amounts below (this character's). Nothing is bought until you press it. Other items, such as reagents: /polestar restock <item> <amount>."],
+		help = L["At a merchant that sells what you are short of, a Restock button under its window buys up to the amounts below (this character's). Nothing is bought until you press it. Other items, such as reagents: /hophopquest restock <item> <amount>."],
 		search = "restock, food, water, drink, ammo, arrows, bullets, reagents, auto buy, vendor" })
 end
 
@@ -356,7 +356,7 @@ register(QOL, L["Vendors"], L["Bags"], {
 		search = "bags, equip bag, spare bag, empty bag slot, free slots" },
 	{ kind = "toggle", key = "qol.itemMarks", label = L["Junk and keep marks"],
 		help = L["Ctrl+Alt-click an item in your bags to mark it as junk, again to keep it, and again to clear it. Junk is sold with the grey items; a kept item is never sold or deleted."]
-			.. " " .. L["Or bind keys for it in Key Bindings, Polestar: Mark as junk and Mark to keep mark the item under the cursor, and take that mark off again."],
+			.. " " .. L["Or bind keys for it in Key Bindings, HopHopQuest: Mark as junk and Mark to keep mark the item under the cursor, and take that mark off again."],
 		search = "bags, junk, mark junk, keep item, protect item, sell list, keybind, key binding, hotkey" },
 	{ kind = "toggle", key = "qol.itemMarksClick", label = L["Ctrl+Alt-click cycles"], child = true, disabled = function() return not QoL.On("itemMarks") end,
 		help = L["Ctrl+Alt-click an item to mark it as junk, again to keep it, and again to clear it. Turn it off to mark items only with the Mark as junk and Mark to keep keys."],
@@ -425,7 +425,7 @@ register(QOL, XP, L["XP tracker"], {
 
 -- The game's own sharpening of its resampled image (the client CVar
 -- ResampleAlwaysSharpen; most visible with Render Scale under 100%). No
--- Polestar setting holds it: the row reads the game's value and writes it
+-- HopHopQuest setting holds it: the row reads the game's value and writes it
 -- only when the player clicks it, and the client keeps it. Nothing writes it
 -- at login, on a profile load, a reset or an import (set(nil), which a reset
 -- and a right-click send, does nothing). In combat the write waits for the

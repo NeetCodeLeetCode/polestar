@@ -21,27 +21,27 @@ use forge_addontest::{emitted, is_match, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const SCRIPT: &str = r#"
-Polestar.Set("nav.answerTomTom", true)              -- /way, when nothing else owns it
-Polestar.Fire("TOGGLE_FRAME")
-Polestar.UI.ShowOptions()
+HopHopQuest.Set("nav.answerTomTom", true)              -- /way, when nothing else owns it
+HopHopQuest.Fire("TOGGLE_FRAME")
+HopHopQuest.UI.ShowOptions()
 stub.advance(0.5)
 local special = {}
 for _, name in ipairs(UISpecialFrames) do
-	if type(name) == "string" and name:find("^Polestar") then special[#special + 1] = name end
+	if type(name) == "string" and name:find("^HopHopQuest") then special[#special + 1] = name end
 end
 emit({
-	gamepad = Polestar.GamepadUI(),
-	padActive = Polestar.Gamepad.IsActive(),
-	slash = SlashCmdList.POLESTAR ~= nil and SLASH_POLESTAR1 ~= nil,
-	rl = SlashCmdList.POLESTAR_RL ~= nil and SLASH_POLESTAR_RL1 ~= nil,
-	way = SLASH_POLESTARWAY1 ~= nil,
-	recorderSlash = SlashCmdList.POLESTARREC ~= nil,
-	recorderCommand = type(PolestarRecorder_Command),
-	commandBox = type(Polestar.UI.ShowCommandBox),
+	gamepad = HopHopQuest.GamepadUI(),
+	padActive = HopHopQuest.Gamepad.IsActive(),
+	slash = SlashCmdList.HOPHOPQUEST ~= nil and SLASH_HOPHOPQUEST1 ~= nil,
+	rl = SlashCmdList.HOPHOPQUEST_RL ~= nil and SLASH_HOPHOPQUEST_RL1 ~= nil,
+	way = SLASH_HOPHOPQUESTWAY1 ~= nil,
+	recorderSlash = SlashCmdList.HOPHOPQUESTREC ~= nil,
+	recorderCommand = type(HopHopQuestRecorder_Command),
+	commandBox = type(HopHopQuest.UI.ShowCommandBox),
 	menus = #__menus,
 	special = #special,
-	openMap = Polestar.Compat.CanOpenWorldMap(),
-	minimapButton = Polestar.Get("maps.minimapButton"),
+	openMap = HopHopQuest.Compat.CanOpenWorldMap(),
+	minimapButton = HopHopQuest.Get("maps.minimapButton"),
 })
 "#;
 
@@ -64,12 +64,12 @@ fn load(gamepad: bool, cvar: Option<&str>) -> Value {
 		+ " end }\n"
 		+ &cvar_lua
 		+ "\n__menus = {}\nMenu = { ModifyMenu = function(tag) __menus[#__menus + 1] = tag end }\nC_Map.OpenWorldMap = function() end\n";
-	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Recorder")], login: true, script: SCRIPT.into(), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Recorder")], login: true, script: SCRIPT.into(), ..Default::default() })
 		.remove(0)
 }
 
 #[test]
-fn with_the_keyboard_and_mouse_polestar_registers_its_slash_commands_menu_entries_and_escape_closable_windows() {
+fn with_the_keyboard_and_mouse_hophopquest_registers_its_slash_commands_menu_entries_and_escape_closable_windows() {
 	let r = load(false, None);
 	assert_eq!(r["gamepad"], false);
 	assert_eq!(
@@ -92,7 +92,7 @@ fn the_keyboard_and_mouse_interface_wins_over_a_style_cvar_left_at_gamepad() {
 }
 
 #[test]
-fn with_the_gamepad_interface_polestar_keeps_to_its_own_windows_and_its_minimap_button_is_the_way_in() {
+fn with_the_gamepad_interface_hophopquest_keeps_to_its_own_windows_and_its_minimap_button_is_the_way_in() {
 	let r = load(true, None);
 	assert_eq!(r["gamepad"], true);
 	assert_eq!(
@@ -138,33 +138,33 @@ const REACHES: &[&str] = &[
 
 // file -> lines that reach, why it is safe with the gamepad interface
 const ALLOWED: &[(&str, usize, &str)] = &[
-	("Polestar/Core/Init.lua", 12, "ns.CloseOnEscape (and taking HopHopQuest's windows out of the list while HopHopQuest is hidden) and the /polestar (/polestar, /pole, /ps, /hophopquest, /hhq) and /rl registrations, none with the gamepad interface"),
-	("Polestar/Core/Profiles.lua", 1, "a profile's key (P.ApplyKeys): override bindings on HopHopQuest's own hidden button, never in a fight; a gamepad button is left out while the game's gamepad interface holds the buttons"),
-	("Polestar/Core/OtherAutomation.lua", 1, "another addon's slash command, run to open its window from the clash card; the button is left out with the gamepad interface (OtherAutomation.List)"),
-	("Polestar/Core/Compat.lua", 6, "Compat.OpenWorldMap and Compat.OpenQuestLog (both through C_Map.OpenWorldMap) open nothing with the gamepad interface; Compat.AskAbandonQuest shows the game's abandon dialog only without it"),
-	("Polestar/Dungeons/Dungeons.lua", 1, "through Compat.OpenWorldMap"),
-	("Polestar/Nav/Journey.lua", 8, "the map's canvas click handler and /way, neither with the gamepad interface, and the same handler on the maps MapCanvas.Add hands over; wayTaken only reads"),
-	("Polestar/Nav/Nearby.lua", 3, "the tracking menus, not with the gamepad interface"),
-	("Polestar/Maps/Services.lua", 3, "the service tracking menus, not with the gamepad interface"),
-	("Polestar/UI/QuestLinks.lua", 5, "the quest menus and quest details button, not with the gamepad interface"),
-	("Polestar/UI/GuideFrameMenu.lua", 2, "the quest log menu's pin entry, not with the gamepad interface"),
-	("Polestar/UI/GuideFrameBanner.lua", 3, "the question before skipping a grind that leaves you behind (GF.SkipStep, #4948), a popup only without the gamepad interface (with it, chat and a second skip)"),
-	("Polestar/QoL/QoL.lua", 2, "dialogs closed for the player (QoL.ClosePopup), never with the gamepad interface (its focus owns them)"),
-	("Polestar/Quests/DeleteWarning.lua", 2, "a line added to the delete dialog, never with the gamepad interface (its focus owns the dialogs)"),
-	("Polestar/Quests/SellWarning.lua", 4, "the buyback question, never with the gamepad interface (its focus owns the dialogs)"),
-	("Polestar/Quests/Party.lua", 4, "the party's sync-to-my-guide prompt, never with the gamepad interface (its focus owns the dialogs; chat says so instead)"),
-	("Polestar/UI/Picker.lua", 3, "the guide menu's leave-the-route's-hand-ins question, never with the gamepad interface (its focus owns the dialogs; chat says so instead and the guide loads)"),
-	("Polestar/UI/Packs.lua", 3, "the turn-Polestar-Guides-on question at login, never with the gamepad interface (its focus owns the dialogs; the guide window's button stays)"),
-	("Polestar/QoL/Toggles.lua", 3, "the error-message setting, which does nothing with the gamepad interface"),
-	("Polestar/Maps/Arcade.lua", 2, "the standalone Freedoom Arcade's command, run to open it while its window is hidden and named after a landing; never with the gamepad interface (the game plays with the keyboard: no copy of it is offered then)"),
-	("Polestar/UI/AdviceLink.lua", 1, "through Compat.OpenWorldMap"),
-	("Polestar/UI/GameMenu.lua", 1, "the game menu's HopHopQuest button closes the menu (HideUIPanel); never with the gamepad interface, which gets no button"),
-	("Polestar/UI/OptionsLoader.lua", 2, "closing the game's Settings panel, never with the gamepad interface or in combat"),
-	("Polestar/UI/Gamepad.lua", 3, "a window's override bindings, only with the keyboard and mouse interface; the gamepad interface's focused window only read (a field, never a call)"),
-	("Polestar/QoL/Buttons.lua", 5, "the step key's interact stage binds its keys over, never with the gamepad interface; Buttons.PingLine and Buttons.MarkCommand only read the client's /ping and target marker words (SLASH_PING1, SLASH_TARGET_MARKER1-4, strings) for a macro the player's own click runs"),
-	("Polestar_Recorder/Commands.lua", 3, "/psrec, not with the gamepad interface"),
-	("Polestar_Recorder/Panel.lua", 1, "the Recorder window's Escape entry, not with the gamepad interface"),
-	("Polestar_Diagnostics/Diagnostics.lua", 2, "/psdiag, not with the gamepad interface"),
+	("HopHopQuest/Core/Init.lua", 12, "ns.CloseOnEscape (and taking HopHopQuest's windows out of the list while HopHopQuest is hidden) and the /hophopquest (/hophopquest, /pole, /ps, /hophopquest, /hhq) and /rl registrations, none with the gamepad interface"),
+	("HopHopQuest/Core/Profiles.lua", 1, "a profile's key (P.ApplyKeys): override bindings on HopHopQuest's own hidden button, never in a fight; a gamepad button is left out while the game's gamepad interface holds the buttons"),
+	("HopHopQuest/Core/OtherAutomation.lua", 1, "another addon's slash command, run to open its window from the clash card; the button is left out with the gamepad interface (OtherAutomation.List)"),
+	("HopHopQuest/Core/Compat.lua", 6, "Compat.OpenWorldMap and Compat.OpenQuestLog (both through C_Map.OpenWorldMap) open nothing with the gamepad interface; Compat.AskAbandonQuest shows the game's abandon dialog only without it"),
+	("HopHopQuest/Dungeons/Dungeons.lua", 1, "through Compat.OpenWorldMap"),
+	("HopHopQuest/Nav/Journey.lua", 8, "the map's canvas click handler and /way, neither with the gamepad interface, and the same handler on the maps MapCanvas.Add hands over; wayTaken only reads"),
+	("HopHopQuest/Nav/Nearby.lua", 3, "the tracking menus, not with the gamepad interface"),
+	("HopHopQuest/Maps/Services.lua", 3, "the service tracking menus, not with the gamepad interface"),
+	("HopHopQuest/UI/QuestLinks.lua", 5, "the quest menus and quest details button, not with the gamepad interface"),
+	("HopHopQuest/UI/GuideFrameMenu.lua", 2, "the quest log menu's pin entry, not with the gamepad interface"),
+	("HopHopQuest/UI/GuideFrameBanner.lua", 3, "the question before skipping a grind that leaves you behind (GF.SkipStep, #4948), a popup only without the gamepad interface (with it, chat and a second skip)"),
+	("HopHopQuest/QoL/QoL.lua", 2, "dialogs closed for the player (QoL.ClosePopup), never with the gamepad interface (its focus owns them)"),
+	("HopHopQuest/Quests/DeleteWarning.lua", 2, "a line added to the delete dialog, never with the gamepad interface (its focus owns the dialogs)"),
+	("HopHopQuest/Quests/SellWarning.lua", 4, "the buyback question, never with the gamepad interface (its focus owns the dialogs)"),
+	("HopHopQuest/Quests/Party.lua", 4, "the party's sync-to-my-guide prompt, never with the gamepad interface (its focus owns the dialogs; chat says so instead)"),
+	("HopHopQuest/UI/Picker.lua", 3, "the guide menu's leave-the-route's-hand-ins question, never with the gamepad interface (its focus owns the dialogs; chat says so instead and the guide loads)"),
+	("HopHopQuest/UI/Packs.lua", 3, "the turn-HopHopQuest-Guides-on question at login, never with the gamepad interface (its focus owns the dialogs; the guide window's button stays)"),
+	("HopHopQuest/QoL/Toggles.lua", 3, "the error-message setting, which does nothing with the gamepad interface"),
+	("HopHopQuest/Maps/Arcade.lua", 2, "the standalone Freedoom Arcade's command, run to open it while its window is hidden and named after a landing; never with the gamepad interface (the game plays with the keyboard: no copy of it is offered then)"),
+	("HopHopQuest/UI/AdviceLink.lua", 1, "through Compat.OpenWorldMap"),
+	("HopHopQuest/UI/GameMenu.lua", 1, "the game menu's HopHopQuest button closes the menu (HideUIPanel); never with the gamepad interface, which gets no button"),
+	("HopHopQuest/UI/OptionsLoader.lua", 2, "closing the game's Settings panel, never with the gamepad interface or in combat"),
+	("HopHopQuest/UI/Gamepad.lua", 3, "a window's override bindings, only with the keyboard and mouse interface; the gamepad interface's focused window only read (a field, never a call)"),
+	("HopHopQuest/QoL/Buttons.lua", 5, "the step key's interact stage binds its keys over, never with the gamepad interface; Buttons.PingLine and Buttons.MarkCommand only read the client's /ping and target marker words (SLASH_PING1, SLASH_TARGET_MARKER1-4, strings) for a macro the player's own click runs"),
+	("HopHopQuest_Recorder/Commands.lua", 3, "/psrec, not with the gamepad interface"),
+	("HopHopQuest_Recorder/Panel.lua", 1, "the Recorder window's Escape entry, not with the gamepad interface"),
+	("HopHopQuest_Diagnostics/Diagnostics.lua", 2, "/psdiag, not with the gamepad interface"),
 ];
 
 fn lua_files(dir: &Path) -> Vec<PathBuf> {
@@ -188,14 +188,14 @@ fn lua_files(dir: &Path) -> Vec<PathBuf> {
 fn every_reach_into_the_game_s_ui_is_guarded_for_the_gamepad_interface_and_listed() {
 	let reaches = regex::Regex::new(&format!(r"\b({})\b", REACHES.join("|"))).unwrap();
 	let comment = regex::Regex::new(r"(^|\s)--.*$").unwrap();
-	// Polestar_Arcade is Freedoom Arcade, a program of its own with its own commands: with the gamepad interface on
+	// HopHopQuest_Arcade is Freedoom Arcade, a program of its own with its own commands: with the gamepad interface on
 	// HopHopQuest loads it for Tetris alone (Maps/Arcade.lua) and it registers none of them (src/main.lua; tests/gamepad-arcade.test.js).
-	let skip = regex::Regex::new(r"^Polestar_(Names_|Guides|Arcade$)").unwrap();
+	let skip = regex::Regex::new(r"^HopHopQuest_(Names_|Guides|Arcade$)").unwrap();
 	let addons = addons_dir();
 	let mut found: BTreeMap<String, usize> = BTreeMap::new();
 	for entry in std::fs::read_dir(&addons).unwrap() {
 		let name = entry.unwrap().file_name().to_string_lossy().into_owned();
-		if !name.starts_with("Polestar") || skip.is_match(&name) {
+		if !name.starts_with("HopHopQuest") || skip.is_match(&name) {
 			continue;
 		}
 		for file in lua_files(&addons.join(&name)) {

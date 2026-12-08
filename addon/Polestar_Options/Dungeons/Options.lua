@@ -5,7 +5,7 @@
 -- character's guides. Part of the settings' addon: none of it is in memory
 -- before the settings open.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Dungeons = ns.Dungeons
 local L = ns.L
 

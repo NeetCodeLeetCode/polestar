@@ -4,7 +4,7 @@
 -- left for those quests and what to loot. Nothing for a quest here, no
 -- tracker. Its model: Dungeons.Run.Model() (Dungeons/Run.lua).
 --
--- It floats (PolestarDungeonTracker, one of UI/Trackers.lua's panels, kind
+-- It floats (HopHopQuestDungeonTracker, one of UI/Trackers.lua's panels, kind
 -- "dungeon": trackers.dungeon.enabled, scale, width, opacity, type sizes,
 -- ground, combat show/fade/hide, its place) whatever guide is
 -- open, and even while the guide window waits out the dungeon (ui.instance
@@ -15,7 +15,7 @@
 --
 -- Its two parts (loot, quests) are each a frame a layout may place
 -- itself (Skin API 2, trackerPlace(name, frame, width, height); Atlas's cards:
--- Polestar_Skins/Layouts/Atlas/AtlasDungeon.lua), floating and docked alike.
+-- HopHopQuest_Skins/Layouts/Atlas/AtlasDungeon.lua), floating and docked alike.
 --
 --   UI.DungeonTracker.Refresh()
 --   UI.DungeonTracker.ShowSample([docked]) / HideSample()   a made-up run (the skins sweep, the preview), floating or docked
@@ -370,7 +370,7 @@ local deferred = false
 
 -- Whether the guide window is shown now (then the tracker docks there).
 local function windowShown()
-	local F = rawget(_G, "PolestarGuideFrame")
+	local F = rawget(_G, "HopHopQuestGuideFrame")
 	return F and F:IsShown() and true or false
 end
 
@@ -402,7 +402,7 @@ end
 
 local function buildFrame()
 	if frame or not (ns.Maps and ns.Maps.CompactFrame) then return end
-	frame = ns.Maps.CompactFrame("PolestarDungeonTracker", "trackers.dungeon.pos", "TOPRIGHT", -220, -290)
+	frame = ns.Maps.CompactFrame("HopHopQuestDungeonTracker", "trackers.dungeon.pos", "TOPRIGHT", -220, -290)
 	frame:SetSize(300, HEAD)
 	fv = DT.Build(frame, 10, frame)
 	if TR() then
@@ -487,7 +487,7 @@ end
 ns.On("DUNGEON_RUN_CHANGED", soon)
 ns.On("GUIDE_VISIBILITY", soon)
 ns.On("GUIDE_SHOWN", soon)
-ns.On("POLESTAR_HIDDEN", soon)
+ns.On("HOPHOPQUEST_HIDDEN", soon)
 ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
 	if deferred then
 		deferred = false

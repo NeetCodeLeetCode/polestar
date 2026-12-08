@@ -5,7 +5,7 @@
 -- off: no events, no pins, no alerts. Part of the settings' addon: nothing
 -- of it is in memory before the settings open.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Rares = ns.Rares
 local L = ns.L
 
@@ -67,7 +67,7 @@ register({
 					search = "sound, audio, chime, ding, alert sound, which sound",
 					help = L["Played through the Master channel."] },
 			} },
-		{ kind = "toggle", key = "rares.founder", label = L["Say when Polestar's founder is nearby"], disabled = off,
+		{ kind = "toggle", key = "rares.founder", label = L["Say when HopHopQuest's founder is nearby"], disabled = off,
 			search = "founder, fitz, wave, hello, say hi",
 			help = string.format(L["When %s comes into sight, a card says so and the rare button targets him and waves. At most once a day, never in combat or instances."], Rares.FOUNDER) },
 		{ kind = "button", button = L["Show"], label = L["Show a sample alert"], disabled = off,

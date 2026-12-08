@@ -1,8 +1,8 @@
 -- The floating button (setting ui.launcher, off by default): a small
--- Polestar button the player puts anywhere on the screen, for hiding and
--- showing Polestar without typing. It works as the minimap button does
--- (Maps/MinimapButton.lua): click hides or shows everything Polestar shows
--- (Polestar.ToggleHidden), right-click opens Polestar's menu
+-- HopHopQuest button the player puts anywhere on the screen, for hiding and
+-- showing HopHopQuest without typing. It works as the minimap button does
+-- (Maps/MinimapButton.lua): click hides or shows everything HopHopQuest shows
+-- (HopHopQuest.ToggleHidden), right-click opens HopHopQuest's menu
 -- (Maps.ShowMenu), drag moves it (with ui.lockHud on, only a Shift-drag:
 -- ns.DragLocked). Where it stands is ui.launcherPos, its centre from the
 -- screen's bottom-left corner.
@@ -11,7 +11,7 @@
 -- fight when the window does (ui.combat "hide") and in a dungeon or
 -- battleground the window waits out (ui.instance "hide"), and comes back
 -- with the window there. It stays when the player hides the window or
--- Polestar (its logo greyed and dimmed then, Maps.PaintHidden): it is the
+-- HopHopQuest (its logo greyed and dimmed then, Maps.PaintHidden): it is the
 -- way back.
 --
 -- Its look (the Buttons page, QoL/ButtonsOptions.lua): ui.launcherSize,
@@ -45,7 +45,7 @@ local DEFAULT_X, DEFAULT_Y = -440, -256
 
 local button
 
--- A Polestar mark in `mode`: "accent" or "white" the one-colour emblem,
+-- A HopHopQuest mark in `mode`: "accent" or "white" the one-colour emblem,
 -- else the full-colour logo. Also the minimap button's (MinimapButton.lua).
 function Launcher.PaintIcon(tex, mode)
 	local W = ns.Widgets
@@ -129,7 +129,7 @@ local function build()
 	if button then return button end
 	local W = ns.Widgets
 	if not (W and W.Tex and UIParent) then return nil end
-	button = CreateFrame("Button", "PolestarLauncher", UIParent)
+	button = CreateFrame("Button", "HopHopQuestLauncher", UIParent)
 	button:SetFrameStrata("MEDIUM")
 	button:SetMovable(true)
 	button:SetClampedToScreen(true)
@@ -184,7 +184,7 @@ ns.On("GUIDE_VISIBILITY", function()
 	if ns.IsLoggedIn() and (button or ns.Get("ui.launcher")) then Launcher.Refresh() end
 end)
 
-ns.On("POLESTAR_HIDDEN", paintHidden)
+ns.On("HOPHOPQUEST_HIDDEN", paintHidden)
 
 ns.On("SETTING_CHANGED", function(path)
 	if not ns.IsLoggedIn() then return end

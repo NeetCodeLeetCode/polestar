@@ -26,15 +26,15 @@ local function trackerQuest()
 	end
 end
 
--- No Polestar entry while Polestar is hidden.
+-- No HopHopQuest entry while HopHopQuest is hidden.
 local function add(root, id)
 	if not id or ns.Hidden() then return end
 	root:QueueDivider()
-	root:CreateButton(L["Polestar"] .. ": " .. L["Show in Guides"], function()
+	root:CreateButton(L["HopHopQuest"] .. ": " .. L["Show in Guides"], function()
 		UI.Picker.ShowQuest(id)
 	end)
 	if ns.Get("lookup.enabled") then
-		root:CreateButton(L["Polestar"] .. ": " .. L["Start quest guide"], function()
+		root:CreateButton(L["HopHopQuest"] .. ": " .. L["Start quest guide"], function()
 			local guide, reason = ns.Lookup.Guide("quest", id)
 			if guide then return end
 			if reason == "tabs" then ns.Print(L["Six tabs is the limit. Close one to open another."]) end
@@ -70,7 +70,7 @@ local function setupDetails()
 	end
 	button:HookScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-		GameTooltip:SetText(L["Polestar"])
+		GameTooltip:SetText(L["HopHopQuest"])
 		GameTooltip:AddLine(L["Click to show quest guide actions."], 1, 1, 1)
 		if ns.Theme then ns.Theme.TipDots(GameTooltip) end
 		GameTooltip:Show()
@@ -93,7 +93,7 @@ local function setupDetails()
 	details:HookScript("OnShow", function()
 		ns.After(0, refresh)
 	end)
-	ns.On("POLESTAR_HIDDEN", refresh)
+	ns.On("HOPHOPQUEST_HIDDEN", refresh)
 	refresh()
 end
 

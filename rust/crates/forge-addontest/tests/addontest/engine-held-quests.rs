@@ -21,11 +21,11 @@ w.titles[600] = "Venture Company Mining"
 // test/a takes 600 at Baron Revilgaz in Booty Bay and goes on; test/b, after it, kills the miners on the Wild Shore
 // and hands 600 in at Booty Bay.
 const GUIDES: &str = r#"
-Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "First", minLevel = 1, maxLevel = 60, next = "test/b", steps = {
+HopHopQuest.RegisterGuide({ id = "test/a", pack = "test", title = "First", minLevel = 1, maxLevel = 60, next = "test/b", steps = {
 	{ title = "Booty Bay", goals = { { t = "accept", quest = 600, title = "Venture Company Mining", npc = 2496, npcName = "Baron Revilgaz", map = 1434, x = 27, y = 77 } } },
 	{ title = "On", goals = { { t = "goto", map = 1434, x = 40, y = 40, text = "On" } } },
 } })
-Polestar.RegisterGuide({ id = "test/b", pack = "test", title = "Second", minLevel = 1, maxLevel = 60, steps = {
+HopHopQuest.RegisterGuide({ id = "test/b", pack = "test", title = "Second", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Wild Shore", goals = { { t = "kill", npc = 674, target = "Venture Co. Strip Miner", count = 15, quest = 600, oi = 1, map = 1434, x = 30, y = 80 } } },
 	{ title = "Booty Bay", goals = { { t = "turnin", quest = 600, title = "Venture Company Mining", npc = 2496, npcName = "Baron Revilgaz", map = 1434, x = 27, y = 77 } } },
 	{ title = "Later", goals = { { t = "goto", map = 1434, x = 50, y = 50, text = "Later" } } },
@@ -33,7 +33,7 @@ Polestar.RegisterGuide({ id = "test/b", pack = "test", title = "Second", minLeve
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = HopHopQuest.Engine
 function flush() stub.advance(0.25); stub.advance(0.6) end
 function state()
 	local q, title = E.LostQuestion()
@@ -48,8 +48,8 @@ fn run(world: &str, saved: &str, script: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{world}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), format!(r#"PolestarCharDB = {{ schema = 1, guide = "test/b" }}{saved}"#))],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
+		saved: vec![("HopHopQuest".into(), format!(r#"HopHopQuestCharDB = {{ schema = 1, guide = "test/b" }}{saved}"#))],
 		script: [TEST_PACK, TEST_SOURCE, GUIDES, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	})
@@ -117,7 +117,7 @@ fn the_lost_quests_setting_answers_at_once_and_says_so() {
 		CARRIED,
 		"",
 		r#"
-		Polestar.Set("behavior.lostQuests", "back"); flush()
+		HopHopQuest.Set("behavior.lostQuests", "back"); flush()
 		stub.world.abandon(600); flush(); flush()
 		local said = {}
 		for _, m in ipairs(stub.messages) do
@@ -174,8 +174,8 @@ local ql = stub.questlog
 ql.quests[600] = {{ title = "Ore", level = 40 }}; ql.quests[601] = {{ title = "Other", level = 40 }}; ql.log = {{ 600, 601 }}
 "#
 		),
-		addons: vec![Addon::name("Polestar")],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/a" }"#.into())],
+		addons: vec![Addon::name("HopHopQuest")],
+		saved: vec![("HopHopQuest".into(), r#"HopHopQuestCharDB = { schema = 1, guide = "test/a" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, &guides, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, "ql = stub.questlog", script].join("\n"),
 		..Default::default()
 	})
@@ -186,14 +186,14 @@ fn the_quest_log_and_tracker_say_a_carried_quest_is_kept_for_the_guide_that_hand
 	let out = run_labels(
 		r#"
 		-- The guides' own lines (qol.questGuides, Quests/QuestGuides.lua) left out: this reads Kept for alone.
-		Polestar.Set("qol.questGuides", false)
+		HopHopQuest.Set("qol.questGuides", false)
 		-- The route icons (fork.questPath, tests/quest-path.test.js) take Kept for's place when on: off, this reads Kept for alone.
-		Polestar.Set("fork.questPath", false)
+		HopHopQuest.Set("fork.questPath", false)
 		ql.updateLog(); ql.updateTracker(600); ql.updateTracker(601)
 		emit({ log = { ql.logText(600), ql.logText(601) }, tracker = { ql.trackerText(600), ql.trackerText(601) },
 			tip = ql.hoverLog(600), other = ql.hoverLog(601) })
 		ql.updateLog(); emit(ql.logText(600))
-		Polestar.SetHidden(true); emit(ql.logText(600))
+		HopHopQuest.SetHidden(true); emit(ql.logText(600))
 	"#,
 	);
 	let dim = "|cffc3cadd";
@@ -208,7 +208,7 @@ fn the_quest_log_and_tracker_say_a_carried_quest_is_kept_for_the_guide_that_hand
 // A line of the loaded guide's step (UI.StepNo numbers it as the window does).
 #[test]
 fn a_while_here_line_of_a_kept_quest_says_so_after_its_step() {
-	let out = run_labels(r#"local UI = Polestar.UI; emit({ UI.HereStep({ step = 2, keptFor = "B" }), UI.HereStep({ step = 2 }), "Step " .. UI.StepNo(2) })"#);
+	let out = run_labels(r#"local UI = HopHopQuest.UI; emit({ UI.HereStep({ step = 2, keptFor = "B" }), UI.HereStep({ step = 2 }), "Step " .. UI.StepNo(2) })"#);
 	let step = out[0][2].as_str().unwrap();
 	assert_eq!(out[0], json!([format!("{step} · kept for B"), step, step]));
 }

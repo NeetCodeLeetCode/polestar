@@ -1,4 +1,4 @@
--- Every setting Polestar 0.3.6 has (next before the settings window), its default and a value a
+-- Every setting HopHopQuest 0.3.6 has (next before the settings window), its default and a value a
 -- player could have saved (another choice, the other end of a slider, the other state of a
 -- switch, a colour), written by tools from next's own registrations and Options controls.
 -- nav.minimapRouteSize is not here: 0.3.6 moves it into the per-style sizes at every login.
@@ -263,7 +263,7 @@ return {
 	["ui.shadow"] = { default = true, value = false, kind = "toggle" },
 	["ui.showNotes"] = { default = true, value = false, kind = "toggle" },
 	["ui.shown"] = { default = true, value = false, kind = "toggle" },
-	["ui.skin"] = { default = "polestar", value = "classic", kind = "dropdown" },
+	["ui.skin"] = { default = "hophopquest", value = "classic", kind = "dropdown" },
 	["ui.style"] = { default = "standard", value = "transparent", kind = "dropdown" },
 	["ui.textSize"] = { default = 1, value = 1.4, kind = "slider" },
 	["ui.upcoming"] = { default = 0, value = 6, kind = "slider" },

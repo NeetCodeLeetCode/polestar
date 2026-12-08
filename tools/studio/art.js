@@ -2,8 +2,8 @@
 // The studio's local client art cache: Blizzard art read from the Forever
 // client's files for local renders only, never committed, never uploaded.
 //
-// The folder ($POLESTAR_STUDIO_ART, else $XDG_CACHE_HOME/polestar-art, else
-// ~/.cache/polestar-art) holds, as tools/preview's TextureCache and
+// The folder ($HOPHOPQUEST_STUDIO_ART, else $XDG_CACHE_HOME/hophopquest-art, else
+// ~/.cache/hophopquest-art) holds, as tools/preview's TextureCache and
 // tools/play's Session read them:
 //   <fileID>.tga       decoded textures (icons, UI sheets, map tiles)
 //   maps.json          { [uiMapID]: { artID, layer, textures } } (zone art; {} when none)
@@ -17,7 +17,7 @@
 //   art.dir() -> the folder (created, with an empty maps.json)
 //   await art.pull([fid | atlas element | interface path, ...], { offline }) -> { got, missing }
 //   art.addMaps({ [uiMapID]: { artID, layer, textures } }) -> [uiMapID, ...] written into maps.json
-//   art.importDir(dir) -> counts      (an older cache: tools/preview's POLESTAR_CLIENT_ART, ...)
+//   art.importDir(dir) -> counts      (an older cache: tools/preview's HOPHOPQUEST_CLIENT_ART, ...)
 //   art.status() -> { dir, textures, atlases, files, maps, fonts }
 
 const fs = require('node:fs');
@@ -30,8 +30,8 @@ const BUILD = '1.60.1.70532';
 const PRODUCT = 'wow_classic_beta';
 
 function dir() {
-	const d = process.env.POLESTAR_STUDIO_ART
-		|| path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'polestar-art');
+	const d = process.env.HOPHOPQUEST_STUDIO_ART
+		|| path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'hophopquest-art');
 	fs.mkdirSync(path.join(d, 'fonts'), { recursive: true });
 	if (!fs.existsSync(path.join(d, 'maps.json'))) fs.writeFileSync(path.join(d, 'maps.json'), '{}');
 	if (path.resolve(d).startsWith(path.resolve(ROOT) + path.sep) && !path.resolve(d).startsWith(path.join(path.resolve(ROOT), 'data', 'local') + path.sep)) {

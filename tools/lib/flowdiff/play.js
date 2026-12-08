@@ -8,7 +8,7 @@
 //   node tools/lib/flowdiff/play.js <job.json>
 //
 // job: { tree, data, out, guides: [text] | null, skipQuests: [ids], cls, levelOffset, workers, cache, label }
-//   tree     the checkout (guides/, addon/Polestar, tools/, tests/lua with data/forever beside them)
+//   tree     the checkout (guides/, addon/HopHopQuest, tools/, tests/lua with data/forever beside them)
 //   data     the reference data (data/forever) every play reads
 //   guides   play each start's route only up to its last guide whose id contains one of these
 //            (null: every leveling guide on the default routes)
@@ -53,7 +53,7 @@ function traced(simulate, skipQuests) {
 	if (skipQuests.length) {
 		if (sim.split(OPEN).length !== 2) throw new Error("this tree's playtest SIMULATE has no single open-goal test: flow-diff can't skip quests in it");
 		sim = sim.replace(OPEN, `${OPEN} and g.status ~= "skipped"`);
-		skip = `for _, q in ipairs({ ${skipQuests.join(', ')} }) do Polestar.Engine.SkipQuest(q) end\nstub.advance(0.6)\n`;
+		skip = `for _, q in ipairs({ ${skipQuests.join(', ')} }) do HopHopQuest.Engine.SkipQuest(q) end\nstub.advance(0.6)\n`;
 	}
 	return TRACE_PRELUDE + skip + sim + '\nemit(FLOW)\n';
 }
@@ -91,7 +91,7 @@ function filesUnder(dir) {
 function engineKey(tree, data) {
 	const h = crypto.createHash('sha256');
 	const files = [
-		...filesUnder(path.join(tree, 'addon', 'Polestar')),
+		...filesUnder(path.join(tree, 'addon', 'HopHopQuest')),
 		...filesUnder(path.join(tree, 'tests', 'lua')),
 		path.join(tree, 'tests', 'helpers', 'lua.js'),
 		path.join(tree, 'tools', 'lib', 'playtest.js'),
@@ -113,7 +113,7 @@ function branchesOf(guides) {
 	const starts = guides.filter((g) => Array.isArray(g.races) && g.races.length && g.category === 'Leveling');
 	const pointed = new Set(starts.map((g) => g.next).filter(Boolean));
 	const out = [];
-	const nextOf = (g) => g.next || (g.nextChoices || []).find((id) => !String(id).startsWith('polestar-experimental/')) || null;
+	const nextOf = (g) => g.next || (g.nextChoices || []).find((id) => !String(id).startsWith('hophopquest-experimental/')) || null;
 	for (const s of starts) {
 		if (pointed.has(s.id)) continue;
 		const factions = s.faction ? [s.faction] : ['Horde', 'Alliance'];

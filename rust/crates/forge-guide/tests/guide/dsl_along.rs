@@ -74,7 +74,7 @@ fn labels_are_guide_wide_a_duplicate_an_unknown_or_an_earlier_until_target_is_an
 }
 
 #[test]
-fn a_goal_polestar_checks_off_only_on_the_routes_own_step_warns_in_an_along_step() {
+fn a_goal_hophopquest_checks_off_only_on_the_routes_own_step_warns_in_an_along_step() {
 	let text = guide_text(&[
 		"step McBride",
 		"  accept 7",
@@ -178,5 +178,5 @@ fn a_pack_using_label_or_along_is_written_in_format_4_one_without_stays_in_forma
 	assert_eq!(format_for(&pack(&["step One", "  accept 783"]).0), FORMAT);
 	let files = pack(&["step One", "  along", "  kill 6", "step Two", "  accept 783"]).1;
 	assert_match(&files["Pack.lua"], r"format = 4,");
-	assert!(file_ending(&files, ".toc").contains(&format!("## X-Polestar-Format: 4\n## X-Polestar-Needs: {}\n", needs(WHEN_FORMAT).unwrap())));
+	assert!(file_ending(&files, ".toc").contains(&format!("## X-HopHopQuest-Format: 4\n## X-HopHopQuest-Needs: {}\n", needs(WHEN_FORMAT).unwrap())));
 }

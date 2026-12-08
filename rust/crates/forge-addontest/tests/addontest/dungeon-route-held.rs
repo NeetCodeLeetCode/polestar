@@ -46,10 +46,10 @@ fn solo_text(text: &str) -> String {
 
 /// Per guide id opened: { total, live, steps = { "<n>|<title>|<goals>|<status>", ... } } as the character sees it.
 const READ: &str = r#"
-local E, w = Polestar.Engine, stub.world
+local E, w = HopHopQuest.Engine, stub.world
 local out = {}
 for _, id in ipairs(HELD_IDS) do
-	local g = Polestar.Guides.Get(id)
+	local g = HopHopQuest.Guides.Get(id)
 	if g then
 		w.setLevel(tonumber(g.minLevel) or 1)
 		E.SetGuide(id)
@@ -73,7 +73,7 @@ emit(out)
 "#;
 
 fn loads(pack: &TestPack) -> String {
-	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"HopHopQuest_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	format!("do local ns = {{}}\n{}\nend", lines.join("\n"))
 }
 
@@ -120,8 +120,8 @@ fn held_back_every_leveling_guide_with_dungeon_steps_is_the_solo_route_whatever_
 	let solo_pack = write_test_pack(&solo.guides, &data, &our_manifest());
 	let answers: serde_json::Map<String, Value> = maps.iter().map(|m| (m.to_string(), Value::Bool(true))).collect();
 	let saved_run = vec![(
-		"Polestar".to_string(),
-		format!("PolestarCharDB = {}\nPolestarDB = {{ schema = 1, settings = {{ behavior = {{ dungeons = \"run\" }} }} }}", lua_value(&json!({ "schema": 1, "dungeons": answers }))),
+		"HopHopQuest".to_string(),
+		format!("HopHopQuestCharDB = {}\nHopHopQuestDB = {{ schema = 1, settings = {{ behavior = {{ dungeons = \"run\" }} }} }}", lua_value(&json!({ "schema": 1, "dungeons": answers }))),
 	)];
 	let (mut seen, mut diffs) = (0, Vec::new());
 	for (race, class, faction) in [("Human", "WARRIOR", "Alliance"), ("Orc", "WARRIOR", "Horde")] {
@@ -133,7 +133,7 @@ fn held_back_every_leveling_guide_with_dungeon_steps_is_the_solo_route_whatever_
 			emitted(&RunAddon {
 				stubs: vec!["stub_world.lua"],
 				before: before.clone(),
-				addons: vec![Addon::name("Polestar")],
+				addons: vec![Addon::name("HopHopQuest")],
 				saved,
 				script: [loads(pack), list.clone(), switch.into(), "stub.login()".into(), READ.into()].join("\n"),
 				..Default::default()
@@ -141,7 +141,7 @@ fn held_back_every_leveling_guide_with_dungeon_steps_is_the_solo_route_whatever_
 			.remove(0)
 		};
 		let held = play(&real_pack, saved_run.clone(), "");
-		let skip = play(&real_pack, Vec::new(), "Polestar.dungeonRoute = true");
+		let skip = play(&real_pack, Vec::new(), "HopHopQuest.dungeonRoute = true");
 		let solo = play(&solo_pack, Vec::new(), "");
 		assert_eq!(held, skip, "{faction}: held back with Run them saved, every guide is what Skip them gives with dungeons on");
 		let (held, solo) = (held.as_object().cloned().unwrap_or_default(), solo.as_object().cloned().unwrap_or_default());

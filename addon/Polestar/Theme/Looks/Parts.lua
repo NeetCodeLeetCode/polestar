@@ -6,7 +6,7 @@
 -- arrow and pin parts, the skin's media: Theme.SkinMedia): one lookup of the
 -- skin in use's parts, nothing keyed by look in their code.
 
-local ns = Polestar
+local ns = HopHopQuest
 local Theme = ns and ns.Theme
 local I = ns and ns.ThemeInternal
 if not (Theme and I and Theme.METRICS) then return end
@@ -49,17 +49,17 @@ METRICS.classic = setmetatable({ guideTabCloseRest = 1 }, { __index = GAME_METRI
 -- the client's own art ("atlas:<name>": an atlas as the client draws it,
 -- Theme.SetArt). A dart of the client's (dartArt) shows in the art's own
 -- colours while far, tinted up close and when the player picks an arrow
--- colour, with no Polestar edge round it. WoW Forever: its quest arrow and
+-- colour, with no HopHopQuest edge round it. WoW Forever: its quest arrow and
 -- the campaign quest's shield. Classic: the world map's arrow (the vanilla
 -- silver arrow, at 64 px the client's sharpest) and the minimap's dark
--- disc. Blizzard: Polestar's own dart in the accent, the damage meter's
+-- disc. Blizzard: HopHopQuest's own dart in the accent, the damage meter's
 -- light grey (the client has no crisp neutral arrow; its navigation arrow
 -- is 22 by 18), edged in the meter's black (dartEdgeTint) in place of
 -- Hearth's brown, and the quest marker. Every dart is square art
--- pointing straight up, as Polestar's: it turns about its centre by
+-- pointing straight up, as HopHopQuest's: it turns about its centre by
 -- the heading alone. The client's art sits in a margin of its own (its
 -- outline and shadow, which read as ground), so a part is drawn dartScale
--- or medallionScale times its square: what shows of it is then Polestar's
+-- or medallionScale times its square: what shows of it is then HopHopQuest's
 -- size (a dart's picture is 0.82 of its square tall, a medallion the whole
 -- of it).
 local PARTS = {

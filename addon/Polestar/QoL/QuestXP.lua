@@ -272,7 +272,7 @@ QoL.WhileOn(key, "QUEST_ACCEPTED", function(_, id)
 	relist()
 end)
 ns.OnLogin(relist)
-ns.On("POLESTAR_HIDDEN", function(hidden)
+ns.On("HOPHOPQUEST_HIDDEN", function(hidden)
 	if hidden then draw() else schedule() end
 end)
 ns.On("SETTING_CHANGED", function(path)

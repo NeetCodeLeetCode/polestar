@@ -38,7 +38,7 @@ test('chain: each edited guide and the next three of its chain, each once', () =
 	assert.deepEqual(inside(head, () => chain(base, ['guides/forever/horde/a.guide', 'guides/forever/horde/c.guide', 'guides/locales/deDE/forever/horde/a.lua'])), [
 		'forever/horde/a', 'forever/horde/b', 'forever/horde/c', 'forever/horde/d', 'forever/horde/e',
 	]);
-	assert.deepEqual(inside(head, () => chain(base, ['addon/Polestar/Core/Core.lua'])), []);
+	assert.deepEqual(inside(head, () => chain(base, ['addon/HopHopQuest/Core/Core.lua'])), []);
 });
 
 test('removals: a goal the edited guide lost, with the quest\'s new place or gone from the route', () => {

@@ -2,12 +2,12 @@
 //! it uses: tokenize, unescapeLua; and of tools/lib/lua.js: luaToJson).
 //!
 //! The interface's translation files, Interface.lua in each language folder
-//! addon/Polestar_<locale> (the Recorder's: addon/Polestar_Recorder/Locales/<locale>.lua),
+//! addon/HopHopQuest_<locale> (the Recorder's: addon/HopHopQuest_Recorder/Locales/<locale>.lua),
 //! in the layout their translators write:
 //!
 //!   -- German (deDE). ...                <- the file's own header comments
 //!
-//!   local ns = Polestar                  <- the Recorder's: local _, ns = ...
+//!   local ns = HopHopQuest                  <- the Recorder's: local _, ns = ...
 //!   if not (ns and ns.Names and ns.Names.Language and ns.Names.Language() == "deDE") then return end
 //!                                        <- the Recorder's: if not (GetLocale and GetLocale() == "deDE") ...
 //!   local L = ns.L
@@ -17,7 +17,7 @@
 //!   -- L["Next step"] = ""               <- not translated yet: shows in English
 //!
 //! One entry per line. Values are read by the real Lua 5.1 (a file the game
-//! cannot load fails here too), with GetLocale and Polestar.Names.Language
+//! cannot load fails here too), with GetLocale and HopHopQuest.Names.Language
 //! answering the file's locale.
 //! `i18n sync` edits a file in place and never rewrites a line that holds a
 //! translation: it adds the keys the code gained, commented out, at the end of
@@ -55,12 +55,12 @@ pub fn lua_string(s: &str) -> String {
 	out
 }
 
-/// The translation file of `locale` for the addon at `addon_dir`: Polestar's is Interface.lua in the
-/// language folder Polestar_<locale> beside it (Core/Locale.lua loads that folder on its client only,
+/// The translation file of `locale` for the addon at `addon_dir`: HopHopQuest's is Interface.lua in the
+/// language folder HopHopQuest_<locale> beside it (Core/Locale.lua loads that folder on its client only,
 /// docs/ARCHITECTURE.md "Localisation"); another addon's (the Recorder's) is its own Locales/<locale>.lua.
 #[cfg(feature = "native")]
 pub fn locale_file(addon_dir: &std::path::Path, locale: &str) -> std::path::PathBuf {
-	if addon_dir.file_name().is_some_and(|n| n == "Polestar") {
+	if addon_dir.file_name().is_some_and(|n| n == "HopHopQuest") {
 		return addon_dir.with_file_name(crate::toc::language_addon(locale)).join(crate::toc::INTERFACE_FILE);
 	}
 	addon_dir.join("Locales").join(format!("{locale}.lua"))
@@ -128,7 +128,7 @@ local function encode(v, seen, buf)
     buf[#buf+1] = "null"
   end
 end
-function __polestar_json(v)
+function __hophopquest_json(v)
   local buf = {}
   encode(v, {}, buf)
   return table.concat(buf)
@@ -188,7 +188,7 @@ local function __split(src)
   if group > 0 then out[#out + 1] = "} for k, v in pairs(g) do t[k] = v end end)(__t);" end
   return table.concat(out, "\n")
 end
-function __polestar_loaddata(path, ...)
+function __hophopquest_loaddata(path, ...)
   local f, err = __rawopen(path, "rb")
   if not f then return false, err end
   local src = f:read("*a")
@@ -239,9 +239,9 @@ fn lua_to_json_within(expr: &str, time: std::time::Duration, memory: usize) -> R
 		Ok(mlua::VmState::Continue)
 	})
 	.map_err(|e| format!("Lua failed: {e}"))?;
-	let body = format!("{ENCODER}\n{SANDBOX}\nlocal __value = (function() {expr} end)()\n__polestar_out = __polestar_json(__value)\n");
-	lua.load(&body).set_name("=polestar-lua").exec().map_err(|e| format!("Lua failed: {e}"))?;
-	let out: mlua::String = lua.globals().get("__polestar_out").map_err(|e| format!("Lua failed: {e}"))?;
+	let body = format!("{ENCODER}\n{SANDBOX}\nlocal __value = (function() {expr} end)()\n__hophopquest_out = __hophopquest_json(__value)\n");
+	lua.load(&body).set_name("=hophopquest-lua").exec().map_err(|e| format!("Lua failed: {e}"))?;
+	let out: mlua::String = lua.globals().get("__hophopquest_out").map_err(|e| format!("Lua failed: {e}"))?;
 	crate::js::parse_json(&String::from_utf8_lossy(&out.as_bytes()))
 }
 
@@ -258,12 +258,12 @@ pub struct LocaleFile {
 	pub twice: Vec<String>,
 }
 
-/// Loads translation files in one Lua run, each with GetLocale() and Polestar.Names.Language()
-/// answering its locale and ns = { L, locale, Names, AddTranslations }. Reads Polestar's layout
+/// Loads translation files in one Lua run, each with GetLocale() and HopHopQuest.Names.Language()
+/// answering its locale and ns = { L, locale, Names, AddTranslations }. Reads HopHopQuest's layout
 /// (assignments to ns.L), Ding!'s (ns.AddTranslations(locale, t)) and a file
 /// that returns a table. entries: (file, locale). -> one LocaleFile per entry, in order.
 /// Read in batches of LOCALE_BATCH files, one Lua state each, so the LUA_MEMORY cap holds per batch however many guides
-/// a pack translates (Polestar's own pack: 2,394 files, over 50 MB of Lua, past the cap in one state).
+/// a pack translates (HopHopQuest's own pack: 2,394 files, over 50 MB of Lua, past the cap in one state).
 #[cfg(feature = "native")]
 pub fn read_locale_files(entries: &[(String, String)]) -> Result<Vec<LocaleFile>, String> {
 	let mut out = Vec::with_capacity(entries.len());
@@ -300,8 +300,8 @@ for i, e in ipairs(list) do
 	}})
 	local ns = {{ L = L, locale = e.locale, Names = {{ Language = GetLocale }} }}
 	function ns.AddTranslations(locale, t) got = t end
-	Polestar = ns
-	local ok, ret = __polestar_loaddata(e.path, "Polestar", ns)
+	HopHopQuest = ns
+	local ok, ret = __hophopquest_loaddata(e.path, "HopHopQuest", ns)
 	local r = {{ ok = ok }}
 	if not ok then
 		r.error = tostring(ret)
@@ -820,15 +820,15 @@ pub fn update_locale_text(text: &str, file: &str, keys: &[(String, Vec<String>)]
 
 /// A new locale file: its header, then every key grouped under the file that
 /// first uses it in load order, translated from `fill` or commented out.
-/// `title`: the JS default is "Polestar's interface strings". `language_folder`: the file is
-/// Interface.lua in Polestar_<locale>, an addon of its own, so it reaches Polestar's namespace through
-/// the global `Polestar` rather than `...`, and fills L when Polestar shows its language
-/// (Polestar.Names.Language: the client's, or the one the Language setting chose); the Recorder's
+/// `title`: the JS default is "HopHopQuest's interface strings". `language_folder`: the file is
+/// Interface.lua in HopHopQuest_<locale>, an addon of its own, so it reaches HopHopQuest's namespace through
+/// the global `HopHopQuest` rather than `...`, and fills L when HopHopQuest shows its language
+/// (HopHopQuest.Names.Language: the client's, or the one the Language setting chose); the Recorder's
 /// when the client is in its language.
 pub fn new_locale_text(locale: &str, keys: &[(String, Vec<String>)], fill: &V, retire: &V, title: &str, language_folder: bool) -> Result<LocaleUpdate, String> {
 	let language = locales::locale(locale).map_or(locale, |m| m.language);
 	let (ns, guard) = if language_folder {
-		("local ns = Polestar", format!("if not (ns and ns.Names and ns.Names.Language and ns.Names.Language() == {}) then return end", lua_string(locale)))
+		("local ns = HopHopQuest", format!("if not (ns and ns.Names and ns.Names.Language and ns.Names.Language() == {}) then return end", lua_string(locale)))
 	} else {
 		("local _, ns = ...", format!("if not (GetLocale and GetLocale() == {}) then return end", lua_string(locale)))
 	};
@@ -863,7 +863,7 @@ mod tests {
 	/// Loads `src` as a locale file within `time` and `memory`, on a thread so a hook that never
 	/// fires fails the test instead of hanging it. -> (whether the chunk ran clean, its error or the run's).
 	fn load(name: &str, src: &str, time: Duration, memory: usize) -> (bool, String) {
-		let expr = format!("local ok, err = __polestar_loaddata({}) return {{ ok = ok, err = tostring(err) }}", lua_string(&hostile(name, src)));
+		let expr = format!("local ok, err = __hophopquest_loaddata({}) return {{ ok = ok, err = tostring(err) }}", lua_string(&hostile(name, src)));
 		let (tx, rx) = std::sync::mpsc::channel();
 		std::thread::spawn(move || {
 			let _ = tx.send(lua_to_json_within(&expr, time, memory).map(|v| (v.get("ok").truthy(), v.get("err").to_js_string())));

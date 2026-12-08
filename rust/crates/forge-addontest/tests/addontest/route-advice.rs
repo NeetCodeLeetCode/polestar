@@ -1,4 +1,4 @@
-//! ns.RouteAdvice (addon/Polestar/Core/RouteAdvice.lua): the judge of the route advice cards. Plain numbers: a log
+//! ns.RouteAdvice (addon/HopHopQuest/Core/RouteAdvice.lua): the judge of the route advice cards. Plain numbers: a log
 //! quest off the route is told to be abandoned when it adds more than 240 seconds (120 with a log of 36), a missed
 //! pickup is taken when near (60 seconds) and gets no card when it is not, a quest of the hand-written list is
 //! told once, and a held, kept, finished, mostly done or fresh quest is left alone. Real Core manifest, stub world.
@@ -7,7 +7,7 @@ use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
 
 const HELPERS: &str = r#"
-RA = Polestar.RouteAdvice
+RA = HopHopQuest.RouteAdvice
 function off(q, seconds, extra)
 	local e = { kind = "off", quest = q, title = "Q" .. q, seconds = seconds, ready = false, progress = 0, age = 3600 }
 	for k, v in pairs(extra or {}) do e[k] = v end
@@ -33,7 +33,7 @@ end
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: [TEST_PACK, TEST_SOURCE, HELPERS, "stub.login()", script].join("\n"),
 		..Default::default()
 	})

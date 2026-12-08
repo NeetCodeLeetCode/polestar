@@ -6,22 +6,22 @@ const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
 test('the off-route line closes with its × and comes back with more quests off the route', () => {
-	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: `
+	const [out] = runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({ id = "test/off", pack = "test", title = "Off", minLevel = 1, maxLevel = 20,
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({ id = "test/off", pack = "test", title = "Off", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride" } } },
 		{ goals = { { t = "accept", quest = 33, title = "Wolves Across the Border" } } } } })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
+HopHopQuest.Set("ui.shown", true)
 local off = { { quest = 101, title = "A" }, { quest = 102, title = "B" }, { quest = 103, title = "C" } }
-Polestar.RoutePlan.OffRoute = function() return off end
-local GF = Polestar.UI.GuideFrame
-local F = _G.PolestarGuideFrame
+HopHopQuest.RoutePlan.OffRoute = function() return off end
+local GF = HopHopQuest.UI.GuideFrame
+local F = _G.HopHopQuestGuideFrame
 local function line()
 	local found
 	local function walk(f)

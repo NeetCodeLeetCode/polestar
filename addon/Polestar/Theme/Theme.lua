@@ -1,8 +1,8 @@
--- Polestar.Theme: colours, fonts, media and frame skins for the UI and Nav.
+-- HopHopQuest.Theme: colours, fonts, media and frame skins for the UI and Nav.
 -- Contract: docs/ARCHITECTURE.md, "Theme". Direction:
 -- docs/DESIGN.md ("The Guiding-Star Instrument").
 --
--- One world, always Polestar's own: night grounds under a starlit band, 1px
+-- One world, always HopHopQuest's own: night grounds under a starlit band, 1px
 -- hairlines, a white text ladder, the game's own font for the UI by default
 -- (Inter or EllesmereUI's on request) and the engraved wordmark for the
 -- identity. The user picks how deep the night runs (a colour
@@ -15,7 +15,7 @@
 -- reads (tests/theme.test.js holds every scheme to it).
 -- EllesmereUI is read only through its documented skinning API (accent,
 -- panel colour, font; repainted on S.OnLooksChanged); its frame primitives
--- are deliberately not applied: its shell art would replace Polestar's
+-- are deliberately not applied: its shell art would replace HopHopQuest's
 -- composition.
 
 local ADDON, ns = ...
@@ -31,13 +31,13 @@ local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 -- Palette data
 ---------------------------------------------------------------------------
 
--- The house look's data (Theme/House.lua, loaded first): Polestar gold, the
+-- The house look's data (Theme/House.lua, loaded first): HopHopQuest gold, the
 -- status and subject colours every look starts from, the colour schemes and
 -- the type ladder; its painters below (HOUSE_PAINT).
 local DEFAULT_ACCENT, SHARED = ns.House.DEFAULT_ACCENT, ns.House.SHARED
 
 -- Tints laid on the game's own art (the world map), and light laid over
--- a Polestar ground (the night header's haze), never under text: the same
+-- a HopHopQuest ground (the night header's haze), never under text: the same
 -- in every scheme and outside the legibility guard.
 local ART = {
 	mapUnexplored = { 0.6, 0.66, 0.9, 1 }, -- multiplied onto unexplored map overlays
@@ -45,7 +45,7 @@ local ART = {
 }
 
 -- Another brand's colour, for its mark only: Discord's Blurple, as its
--- brand guidelines give it, on the Discord logo wherever Polestar links its
+-- brand guidelines give it, on the Discord logo wherever HopHopQuest links its
 -- Discord (UI/Report.lua: the report window, the invite's copy window, the
 -- sidebars' link). A logo, never text, so it sits outside the legibility
 -- guard, the same in every scheme.
@@ -68,14 +68,14 @@ local function hex(s, a)
 end
 Theme.HexColor = hex
 
--- Skins (ui.skin): "polestar", the house style above (the default), the
+-- Skins (ui.skin): "hophopquest", the house style above (the default), the
 -- two directions of the design handoff, and the game's own looks
 -- (docs/ARCHITECTURE.md, "Skins"):
 --   "halo"      Forever · Halo: no frame, a dark veil with soft edges under
 --               the text, an off-white ladder, the game's gold, Fira Sans
 --   "hearth"    Forever · Hearth: an inn by the fire. Walnut grounds lit
 --               from above, parchment text, copper hairlines and an ember
---               accent, drawn in Polestar's own art (no client textures)
+--               accent, drawn in HopHopQuest's own art (no client textures)
 --   "forever", "blizzard", "classic"   the client's own art: WoW Forever's,
 --               the retail art (Blizzard Style) and the vanilla files
 --               (Theme/Looks/GameSkins.lua draws them)
@@ -219,7 +219,7 @@ SKIN_PALETTES.classic = gamePalette({
 	control = hex("000000", 0.4), inputBg = hex("000000", 0.6), chip = hex("000000", 0.5),
 })
 Theme.SKIN_PALETTES = SKIN_PALETTES
-Theme.SKIN_ORDER = { "polestar", "halo", "hearth", "forever", "blizzard", "classic" }
+Theme.SKIN_ORDER = { "hophopquest", "halo", "hearth", "forever", "blizzard", "classic" }
 -- Skins hidden from the picker while their issues are fixed. A saved value
 -- naming a hidden skin resolves to the house style at load; the raw saved
 -- value is left alone so the player's choice restores when the skin returns.
@@ -549,7 +549,7 @@ end
 local S -- EllesmereUI's (or ErgoBars') primitive table, once its callback ran
 local provider -- "EllesmereUI" or "ErgoBars": whose skinning API registered us
 
--- The name of the UI suite whose skinning contract Polestar registered with
+-- The name of the UI suite whose skinning contract HopHopQuest registered with
 -- (both offer the same one), or nil: known from the load on, before its
 -- callback hands the primitives over at login, so a settings page built
 -- early names it too.
@@ -767,7 +767,7 @@ end
 
 local P -- the resolved palette; rebuilt on the next read after a change
 -- A skin drawn on a picker card while another is in use (the settings'
--- Polestar_Options/Theme/SkinPicker.lua): its id and palette answer for the
+-- HopHopQuest_Options/Theme/SkinPicker.lua): its id and palette answer for the
 -- live ones while the card is painted; nothing is switched, saved or
 -- repainted.
 local drawing = {}
@@ -786,7 +786,7 @@ function Theme.SkinId()
 	if drawing.id then return drawing.id end
 	if skinMemo and skinMemo.id then return skinMemo.id end
 	local k = get("ui.skin")
-	local id = "polestar"
+	local id = "hophopquest"
 	if SKINS[k] and not FAILED[k] and (Theme._testShowHidden or not HIDDEN_SKINS[k]) then id = k end
 	if skinMemo then skinMemo.id = id end
 	return id
@@ -825,7 +825,7 @@ local HOUSE_EXTRA = {
 	detour = "faction",
 	-- A close square a skin shows on the guide window's title (the guideTitle hook).
 	closeFill = "danger", closeEdge = "border", closeGlyph = "text",
-	-- Polestar's experimental guides' chip: a scheme or skin without its own
+	-- HopHopQuest's experimental guides' chip: a scheme or skin without its own
 	-- shows it in its dungeon violet.
 	experimental = "dungeon",
 }
@@ -835,7 +835,7 @@ local SKIN_EXTRA = { "closeFill", "closeEdge", "closeGlyph", "experimental", "de
 -- Menus and popups open over other frames (a panel marked psMenu: the
 -- dropdown menus, a setting's cog, Quick settings; the tooltip too): their
 -- ground, menuBg, is never see-through, so the text under them stays out of
--- sight. On the Polestar base it is the panel colour at full opacity
+-- sight. On the HopHopQuest base it is the panel colour at full opacity
 -- whatever the panels' own; a look's or a skin's own is held at MENU_ALPHA
 -- at least.
 local function solidMenu(out, own)
@@ -878,7 +878,7 @@ function Theme.SkinKey()
 	local m = not drawing.id and skinMemo
 	if m and m.key then return m.key end
 	local s = SKINS[Theme.SkinId()]
-	local key = s and baseOf(s) or "polestar"
+	local key = s and baseOf(s) or "hophopquest"
 	if m then m.key = key end
 	return key
 end
@@ -917,7 +917,7 @@ local function contextFor(s)
 		elvui = type(ElvUI) == "table" and type(ElvUI[1]) == "table" and ElvUI[1] or nil }
 end
 
--- A resolver's font as a font key: one of Polestar's, or the files it gave
+-- A resolver's font as a font key: one of HopHopQuest's, or the files it gave
 -- (kept as the skin's resolved family). -> key | nil
 local resolvedFont = {} -- skin id -> font key from its resolver, for this palette
 
@@ -1064,9 +1064,9 @@ end
 local function resolve(id, schemeKey)
 	id = id or Theme.SkinId()
 	local s = SKINS[id]
-	if s and baseOf(s) ~= "polestar" then
+	if s and baseOf(s) ~= "hophopquest" then
 		-- A resolver that failed: the house style for the rest of the session.
-		return resolveSkin(id) or resolve("polestar", schemeKey)
+		return resolveSkin(id) or resolve("hophopquest", schemeKey)
 	end
 	-- A skin on the house style may bring its own scheme (spec.scheme).
 	local own = s and not s.builtin and field(s, "scheme")
@@ -1080,12 +1080,12 @@ local function resolve(id, schemeKey)
 	if HOUSE_SCHEME[src] then out.experimental = copy(EXPERIMENTAL) end
 	-- A registered skin's own tokens (with its variant and resolver) over the
 	-- scheme, under the player's own colours; its accent stands in for
-	-- Polestar gold.
+	-- HopHopQuest gold.
 	local skinAccent, stoks
 	if s and not s.builtin then
 		local _media, failed
 		stoks, _media, failed = effective(s)
-		if failed then return resolve("polestar", schemeKey) end
+		if failed then return resolve("hophopquest", schemeKey) end
 		givenBy[out] = stoks
 		for name, c in pairs(stoks or {}) do
 			if name == "accent" then skinAccent = c else out[name] = copy(c) end
@@ -1176,7 +1176,7 @@ local function resolve(id, schemeKey)
 	out.arrowGlow = copy(stoks and stoks.glow or out.arrowNear)
 	out.detour = Theme.DetourFor(out.detour, out.arrow, out.bg)
 	Theme.kindColours(out)
-	out.skin, out.skinId = "polestar", id
+	out.skin, out.skinId = "hophopquest", id
 	return out
 end
 
@@ -1230,7 +1230,7 @@ end
 
 -- The game's tooltip keeps its own dark ground in every look (the client's
 -- TOOLTIP_DEFAULT_BACKGROUND_COLOR), so a palette colour may not read there:
--- a light look's ink (Vellum's) all but vanishes on it. Polestar's lines on
+-- a light look's ink (Vellum's) all but vanishes on it. HopHopQuest's lines on
 -- the game's tooltip (W.Tooltip's, Gear's) take this: the palette's colour
 -- where it reads at 4.5:1 on that ground, else moved toward the look's paper
 -- (a light look's panel, a dark look's text) until it does, as Nav's lines
@@ -1364,12 +1364,12 @@ function Theme.ShowsBand()
 	return get("ui.band") ~= false
 end
 
--- Whether the accent rim and its thrown light top Polestar's windows (ui.rim).
+-- Whether the accent rim and its thrown light top HopHopQuest's windows (ui.rim).
 function Theme.ShowsRim()
 	return get("ui.rim") ~= false
 end
 
--- The window ground's opacity (ui.bgOpacity, every Polestar window).
+-- The window ground's opacity (ui.bgOpacity, every HopHopQuest window).
 function Theme.GroundAlpha()
 	local a = get("ui.bgOpacity")
 	if type(a) ~= "number" then a = 0.94 end
@@ -1417,11 +1417,11 @@ do
 	end
 end
 
--- A texture the skin in use brings in place of Polestar's (its media, or
+-- A texture the skin in use brings in place of HopHopQuest's (its media, or
 -- its variant's: "band", "bandStars", "medallion", the arrow's and the
--- pins' parts), or nil for Polestar's own. The game's looks bring their
+-- pins' parts), or nil for HopHopQuest's own. The game's looks bring their
 -- arrow and map pins from the client's own art (Theme/Looks/Parts.lua;
--- their "dartArt": the dart in its own colours, without Polestar's edge).
+-- their "dartArt": the dart in its own colours, without HopHopQuest's edge).
 function Theme.SkinMedia(name)
 	local s = SKINS[Theme.SkinId()]
 	if not s then return nil end
@@ -1440,7 +1440,7 @@ function Theme.SetArt(t, art)
 end
 
 -- A colour token the skin in use gives itself (its tokens, its variant's or
--- its resolver's), or nil when it leaves it to Polestar (a module's own
+-- its resolver's), or nil when it leaves it to HopHopQuest (a module's own
 -- default, e.g. the pins' rim: pinRing, pinFill; the arrow's glow). The
 -- colour is the palette's, as resolved. -> r, g, b, a | nil
 function Theme.SkinToken(name)
@@ -1574,7 +1574,7 @@ end
 
 -- The font a skin starts with (ui.font "skin", the default): the house
 -- style and the others use the game's, Halo uses Fira Sans.
-local SKIN_FONT = { polestar = "game", halo = "fira", hearth = "game", forever = "game", blizzard = "game", classic = "game" }
+local SKIN_FONT = { hophopquest = "game", halo = "fira", hearth = "game", forever = "game", blizzard = "game", classic = "game" }
 
 -- A skin's own sizes, where they differ from the ladder above (the handoff's
 -- typography: DIRECTION_B_HALO.md §2, the same in DIRECTION_A_BLIZZARD.md §2).
@@ -1615,7 +1615,7 @@ local METRICS = {
 	},
 }
 -- The game's looks bring their own sizes and type ladder with their part
--- (Theme/Looks/Parts.lua), which loads with Polestar.
+-- (Theme/Looks/Parts.lua), which loads with HopHopQuest.
 Theme.METRICS = METRICS
 
 function Theme.Metric(key, house)
@@ -1681,7 +1681,7 @@ end
 
 -- The size setting a string follows: its scoped window's, else nil. Found
 -- from the scoped windows down (their own child frames), never by walking up
--- from the string: Polestar's strings on the world map would read the map's
+-- from the string: HopHopQuest's strings on the world map would read the map's
 -- frames (Nav/MapCanvas reads only what it must there). A parent seen
 -- outside every scope stays outside: the guide window reparents nothing.
 do
@@ -1729,7 +1729,7 @@ local function nudge(key)
 	return math.max(0.7, math.min(1.6, v))
 end
 
--- The outline every Polestar string is drawn with (ui.fontOutline: "none",
+-- The outline every HopHopQuest string is drawn with (ui.fontOutline: "none",
 -- "outline", "thick") as font flags: "" | "OUTLINE" | "THICKOUTLINE".
 do
 	local OUTLINE_FLAGS = { outline = "OUTLINE", thick = "THICKOUTLINE" }
@@ -1801,7 +1801,7 @@ function Theme.FontSpec(role, scale)
 	return facePath(face, spec[1]), size, outline
 end
 
--- Polestar's faces, and a Latin or Cyrillic client's own font, have no
+-- HopHopQuest's faces, and a Latin or Cyrillic client's own font, have no
 -- Hangul, kana or Chinese characters, and a font set by its file keeps none
 -- of the game's per-script fallback, so a Chinese name came out as boxes
 -- (#353). Text with them takes the client's font for that script, as the
@@ -1827,7 +1827,7 @@ end
 -- The sign for "about" before a time or count (#1906): "≈" where the face
 -- has it, else "~". The game font draws "~" level with the digits' tops
 -- ("Stormwind ~0:38"); its "≈" sits mid-height. Precomputed from each file's
--- cmap: Polestar's faces and the bundled skins' (tests/approx-sign.test.js
+-- cmap: HopHopQuest's faces and the bundled skins' (tests/approx-sign.test.js
 -- checks them), and the client fonts that have it. The ruRU, zhTW and koKR
 -- client fonts have no "≈", nor does a face another addon brings: "~".
 local APPROX_FACES = {}
@@ -1841,7 +1841,7 @@ for _, file in ipairs({
 }) do APPROX_FACES[file] = true end
 Theme.APPROX_FACES = APPROX_FACES
 
--- -> "≈" | "~" for the font file `face` (a path; nil: the face Polestar's text
+-- -> "≈" | "~" for the font file `face` (a path; nil: the face HopHopQuest's text
 -- is drawn in now).
 function Theme.Approx(face)
 	if face == nil then face = Theme.FontSpec("body") end
@@ -1849,13 +1849,13 @@ function Theme.Approx(face)
 	return file and APPROX_FACES[file:lower()] and "\226\137\136" or "~"
 end
 
--- The middle dot "·" (U+00B7) joins Polestar's text everywhere ("3/10 · 1/8",
+-- The middle dot "·" (U+00B7) joins HopHopQuest's text everywhere ("3/10 · 1/8",
 -- "Level 14  ·  New spells"), in its own strings, the translations and the
 -- guide texts. A face without it draws a box (#4015): the ruRU client font
--- (FRIZQT___CYR), and on a Russian client a face Polestar does not know (a
+-- (FRIZQT___CYR), and on a Russian client a face HopHopQuest does not know (a
 -- picked or EllesmereUI's font is often the client's own there). Such a face
 -- gets "-" in its place, which every font has. Precomputed from each file's
--- cmap: Polestar's faces and the bundled skins' (tests/separator-glyph.test.js
+-- cmap: HopHopQuest's faces and the bundled skins' (tests/separator-glyph.test.js
 -- checks them), the enUS client font, and the Chinese and Korean client fonts
 -- (their character sets, GB2312, Big5 and KS X 1001, all have the dot).
 -- (One table: the file's main chunk is near Lua's limit of locals.)
@@ -1876,7 +1876,7 @@ for _, file in ipairs({
 }) do Dot.FACES[file] = true end
 Theme.DOT_FACES = Dot.FACES
 
--- Whether the font file `face` (a path; nil: the face Polestar's text is
+-- Whether the font file `face` (a path; nil: the face HopHopQuest's text is
 -- drawn in now) has "·".
 function Theme.HasDot(face)
 	if face == nil then face = Theme.FontSpec("body") end
@@ -1887,7 +1887,7 @@ function Theme.HasDot(face)
 	return not (GetLocale and GetLocale() == "ruRU")
 end
 
--- -> "·" | "-": the separator for text drawn in `face` (nil: Polestar's).
+-- -> "·" | "-": the separator for text drawn in `face` (nil: HopHopQuest's).
 function Theme.Dot(face)
 	return Theme.HasDot(face) and Dot.CHAR or "-"
 end
@@ -1906,7 +1906,7 @@ end
 -- copy). The faces that have each glyph are listed from their cmaps (the
 -- bundled ones: tests/glyph-safe.test.js checks them); every other face, the
 -- game's and another addon's, gets the ASCII form, which every font has.
--- Polestar's own text takes the arrow from Theme.Arrow, never a literal.
+-- HopHopQuest's own text takes the arrow from Theme.Arrow, never a literal.
 Dot.GLYPHS = {
 	{ char = "\226\134\146", ascii = "->", faces = {
 		"inter-regular.ttf", "inter-medium.ttf", "inter-semibold.ttf",
@@ -1944,7 +1944,7 @@ function Dot.faceFile(face)
 	return file and file:lower()
 end
 
--- `text` as drawn in `face` (nil: Polestar's): each arrow the face lacks as ASCII.
+-- `text` as drawn in `face` (nil: HopHopQuest's): each arrow the face lacks as ASCII.
 function Theme.GlyphText(text, face)
 	if type(text) ~= "string" or not text:find("\226", 1, true) then return text end
 	local file = Dot.faceFile(face)
@@ -1954,18 +1954,18 @@ function Theme.GlyphText(text, face)
 	return text
 end
 
--- -> "→" | "->": the arrow for text drawn in `face` (nil: Polestar's).
+-- -> "→" | "->": the arrow for text drawn in `face` (nil: HopHopQuest's).
 function Theme.Arrow(face)
 	return Theme.GlyphText(Theme.ARROW_CHAR, face)
 end
 
--- -> "✓" | "OK": the tick for text drawn in `face` (nil: Polestar's).
+-- -> "✓" | "OK": the tick for text drawn in `face` (nil: HopHopQuest's).
 function Theme.Tick(face)
 	return Theme.GlyphText(Theme.TICK_CHAR, face)
 end
 
 -- `text` as the game's tooltip font draws it (Theme.DotText), for a line
--- Polestar adds to a game tooltip. -> text (nil and non-strings as given)
+-- HopHopQuest adds to a game tooltip. -> text (nil and non-strings as given)
 function Theme.TipText(text)
 	if type(text) ~= "string" or not text:find(Dot.CHAR, 1, true) then return text end
 	local face = GameTooltipText and GameTooltipText.GetFont and (GameTooltipText:GetFont()) or STANDARD_TEXT_FONT
@@ -1973,7 +1973,7 @@ function Theme.TipText(text)
 end
 
 -- The game tooltip's lines (or another tooltip of the game's kind) as their
--- face draws them (Theme.DotText): Polestar's tooltips take it before they
+-- face draws them (Theme.DotText): HopHopQuest's tooltips take it before they
 -- show. The game's tooltip font on a Russian client has no "·".
 function Theme.TipDots(tip)
 	local name = tip and tip.NumLines and tip.GetName and tip:GetName()
@@ -1994,7 +1994,7 @@ end
 
 -- An edit box made without a template draws with a font object it shares
 -- (the chat box's, as #1896's report has it), and its font calls can write
--- through to that object: Polestar's text size then sized the text being
+-- through to that object: HopHopQuest's text size then sized the text being
 -- typed in chat. Each box first gets a font object of its own, a copy of
 -- the one it draws with, so its face, size, colour and shadow stay its own.
 -- Theme.SetFace and W.Color do it before their first call on a box; a box's
@@ -2004,7 +2004,7 @@ local ownFontCount = 0
 function Theme.OwnFont(region)
 	if ownFonts[region] or not region.SetTextInsets or region:GetObjectType() ~= "EditBox" or not CreateFont then return end
 	ownFontCount = ownFontCount + 1
-	local font = CreateFont("PolestarBoxFont" .. ownFontCount)
+	local font = CreateFont("HopHopQuestBoxFont" .. ownFontCount)
 	local shared = region:GetFontObject()
 	if shared then
 		font:CopyFontObject(shared)
@@ -2029,7 +2029,7 @@ local function textAgain(fs)
 	end
 end
 
--- A face shipped in an addon's folder (Polestar's own, a skin's, EllesmereUI's)
+-- A face shipped in an addon's folder (HopHopQuest's own, a skin's, EllesmereUI's)
 -- may not be loaded yet where the first string takes it, at the first login
 -- of a session: the text set in it stays blank until it is set again (#4560).
 -- So the strings that take such a face before its first frame is out set
@@ -2115,7 +2115,7 @@ local function memoNow()
 end
 
 -- ui.textShadow: "skin" (the default: the skin's own), "soft", "hard" or
--- "none" for every Polestar string. -> mode, r, g, b (the shade), own
+-- "none" for every HopHopQuest string. -> mode, r, g, b (the shade), own
 -- ({ x, y, alpha } or nil: the soft one in the shade)
 local function shadowSpec()
 	local m = memoNow()
@@ -3062,7 +3062,7 @@ failSkin = function(id, err, deferred)
 	local who = s.addon or "?"
 	if ns.NoteError then ns.NoteError(format("skin %s (%s): %s", id, who, tostring(err))) end
 	if ns.Print and ns.L then
-		ns.Print(format(ns.L["The skin %s (from %s) ran into an error, so Polestar's own look stands in until you reload. Its addon may need an update."], s.name or id, who))
+		ns.Print(format(ns.L["The skin %s (from %s) ran into an error, so HopHopQuest's own look stands in until you reload. Its addon may need an update."], s.name or id, who))
 	end
 	if refreshing then
 		refreshAgain = true
@@ -3129,14 +3129,14 @@ local function paint(frame, kind)
 	frame.psSkin = frame.psSkin or {}
 	local id = Theme.SkinId()
 	local s = SKINS[id]
-	local base = s and baseOf(s) or "polestar"
+	local base = s and baseOf(s) or "hophopquest"
 	-- A skin, and the look it is drawn from (a variant may change it).
 	local look = id == base and id or (id .. "/" .. base)
 	if frame.psSkin.skin ~= look then
 		if frame.psSkin.skin then
 			clearSkin(frame)
 			-- A frame painted but not skinned (a picker card's miniature,
-			-- Polestar_Options/Theme/SkinPicker.lua) keeps its kit pieces in
+			-- HopHopQuest_Options/Theme/SkinPicker.lua) keeps its kit pieces in
 			-- hookKits: the look drawn before takes them off too.
 			if hookKits[frame] then hideAll(hookKits[frame]) end
 		end
@@ -3516,7 +3516,7 @@ if ns.RegisterDefaults then
 	local colors = {}
 	for _, name in ipairs(Theme.SUBJECTS) do colors[name] = false end
 	ns.RegisterDefaults("ui", {
-		fontOutline = "none", -- "none" | "outline" | "thick": every Polestar string (Theme.OutlineFlags)
+		fontOutline = "none", -- "none" | "outline" | "thick": every HopHopQuest string (Theme.OutlineFlags)
 		textShadow = "skin", -- "skin" (the skin's own) | "soft" | "hard" | "none"
 		headingFont = "body", -- "body" (the body's face) | "skin" | "opensans" | "game" | "inter" | "fira": hero, display, title, heading
 		headingSize = 1, -- 0.7..1.6 on top of textSize: the heading roles
@@ -3529,7 +3529,7 @@ if ns.RegisterDefaults then
 		starAlpha = 1, -- 0..1: the starlit band's stars
 		haze = true, -- the blue haze under a night header
 		rim = true, -- the accent rim and its light on the top edge of windows (Theme.ShowsRim)
-		animSpeed = 1, -- 0.5..2: every Polestar.Anim tween runs this much faster
+		animSpeed = 1, -- 0.5..2: every HopHopQuest.Anim tween runs this much faster
 		skinVariants = {}, -- skin id -> the variant picked (Theme.SkinVariants); none: the skin's default
 	})
 end
@@ -3599,7 +3599,7 @@ if ns.RegisterEvent then
 	ns.RegisterEvent("ZONE_CHANGED_NEW_AREA", moved)
 end
 
--- Settings from before colour schemes: a stored accent equal to Polestar
+-- Settings from before colour schemes: a stored accent equal to HopHopQuest
 -- gold was the old default written back, not a choice; any other stored
 -- accent is the user's own and stays.
 local function migrate()
@@ -3664,7 +3664,7 @@ if ns.OnLogin then ns.OnLogin(function() if get("ui.classAccent") then Theme.Ref
 
 ---------------------------------------------------------------------------
 -- EllesmereUI. Registering is free: when the user turned third-party
--- skinning off for us, the callback never runs and Polestar's own accent
+-- skinning off for us, the callback never runs and HopHopQuest's own accent
 -- and font stay.
 ---------------------------------------------------------------------------
 

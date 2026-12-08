@@ -8,7 +8,7 @@
 --   Busy.Why() -> reason | nil     why a suggestion waits now ("dead", "instance", "timed quest", "escort", "hearthing"),
 --                                  nil when it can show (or the switch is off)
 --   Busy.RETRY                     seconds a card with no ticker of its own waits before it looks again
---   Busy.CardWaits(kind) -> reason | nil   the one rule for "may a heads-up card show now": Polestar hidden or paused,
+--   Busy.CardWaits(kind) -> reason | nil   the one rule for "may a heads-up card show now": HopHopQuest hidden or paused,
 --                                  combat (Compat.InCombat), a flight (FlightHold.Aloft), Busy.Why, or another card up
 --                                  ("card"; a card of the same `kind` is the caller's own and does not count)
 --   Busy.Later(key, fn)            run fn once the cards may show again (one wait per key; the latest fn wins)

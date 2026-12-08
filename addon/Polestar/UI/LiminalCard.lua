@@ -8,7 +8,7 @@
 --   AuctioneerHere), with "Show me the auctioneer" (the arrow to the nearest one, Nearby.Go).
 --
 -- Each is told once: a "use" line once per member and target, a "need" line once per visit to a town (the visit ends
--- when the character is out of every auctioneer's reach). Never in combat, while Polestar or the guide window is
+-- when the character is out of every auctioneer's reach). Never in combat, while HopHopQuest or the guide window is
 -- hidden, nor while another heads-up is on the card: the next look at the offer (Nav/LiminalScroll.lua repeats it
 -- every few seconds) tries again. "Turn these off" sets nav.liminalScroll off.
 --

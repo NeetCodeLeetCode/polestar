@@ -1,6 +1,6 @@
 //! `forge release pack` on the compiler's fixtures (tests/fixtures/dsl, tests/fixtures/packs) and fake addon
 //! folders: our release's two zips and SHA256SUMS, reproducible, with the GPL and the players' README in
-//! Polestar/, the built data addons in and the others named, the Codex refused unless release-safe; another
+//! HopHopQuest/, the built data addons in and the others named, the Codex refused unless release-safe; another
 //! pack's zip with exactly its built files; the missing-data, invalid-pack and foreign-folder refusals.
 
 use forge_release::zip::read_zip;
@@ -40,7 +40,7 @@ fn forge(cwd: &Path, args: &[&str]) -> Run {
 }
 
 const VERSION: &str = "0.1.0";
-const RELEASE: [&str; 7] = ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Recorder", "Polestar_Codex"];
+const RELEASE: [&str; 7] = ["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Recorder", "HopHopQuest_Codex"];
 
 /// Addon folders as the release reads them (tests/helpers/cli.js fakeAddons): a TOC with the version, a
 /// Main.lua, a hidden file never shipped, and a release-safe Codex.
@@ -48,16 +48,16 @@ fn fake_addons(dir: &Path, names: &[&str]) {
 	for n in names {
 		let d = dir.join(n);
 		std::fs::create_dir_all(&d).unwrap();
-		let files = if *n == "Polestar_Guides" { format!("{}\n\nPack.lua\nMapFrames.lua\nGuides.lua", forge_guide::format::toc_marker()) } else { "\nMain.lua".into() };
+		let files = if *n == "HopHopQuest_Guides" { format!("{}\n\nPack.lua\nMapFrames.lua\nGuides.lua", forge_guide::format::toc_marker()) } else { "\nMain.lua".into() };
 		std::fs::write(d.join(format!("{n}.toc")), format!("## Interface: 16001\n## Title: {n}\n## Version: {VERSION}\n{files}\n")).unwrap();
-		if *n != "Polestar_Guides" {
+		if *n != "HopHopQuest_Guides" {
 			std::fs::write(d.join("Main.lua"), format!("local ADDON, ns = ...\n-- {n}\n")).unwrap();
 		}
-		if *n == "Polestar_Codex" {
+		if *n == "HopHopQuest_Codex" {
 			std::fs::write(d.join("Meta.lua"), "C.Register(\"meta\", {\n\tlocalExtras = false,\n\tsources = {\n\t\t{\n\t\t\tname = \"pfQuest\",\n\t\t},\n\t},\n})\n").unwrap();
-			std::fs::write(d.join("LICENSE-DATA.txt"), "Polestar Codex: third-party notices\n").unwrap();
+			std::fs::write(d.join("LICENSE-DATA.txt"), "HopHopQuest Codex: third-party notices\n").unwrap();
 		}
-		if *n == "Polestar_QuestDB" || *n == "Polestar_ItemDB" || forge_guide::locales::LOCALE_CODES.iter().any(|l| *n == forge_guide::toc::language_addon(l)) {
+		if *n == "HopHopQuest_QuestDB" || *n == "HopHopQuest_ItemDB" || forge_guide::locales::LOCALE_CODES.iter().any(|l| *n == forge_guide::toc::language_addon(l)) {
 			std::fs::write(d.join("LICENSE-DATA.txt"), format!("{n}: third-party notices\n")).unwrap();
 		}
 		std::fs::write(d.join(".hidden"), "not shipped\n").unwrap();
@@ -67,9 +67,9 @@ fn fake_addons(dir: &Path, names: &[&str]) {
 /// A checkout of our release: package.json, guides/pack.json, LICENSE and addon/ with `addons`.
 fn checkout(name: &str, addons: &[&str]) -> PathBuf {
 	let root = tmp(name);
-	std::fs::write(root.join("package.json"), format!("{{\n  \"name\": \"polestar\",\n  \"version\": \"{VERSION}\",\n  \"private\": true\n}}\n")).unwrap();
+	std::fs::write(root.join("package.json"), format!("{{\n  \"name\": \"hophopquest\",\n  \"version\": \"{VERSION}\",\n  \"private\": true\n}}\n")).unwrap();
 	std::fs::create_dir_all(root.join("guides")).unwrap();
-	std::fs::write(root.join("guides/pack.json"), format!("{{\n\t\"id\": \"guides\",\n\t\"title\": \"Polestar Guides\",\n\t\"author\": \"Polestar\",\n\t\"version\": \"{VERSION}\",\n\t\"license\": \"GPL-3.0-only\",\n\t\"folder\": \"Polestar_Guides\"\n}}\n")).unwrap();
+	std::fs::write(root.join("guides/pack.json"), format!("{{\n\t\"id\": \"guides\",\n\t\"title\": \"HopHopQuest Guides\",\n\t\"author\": \"HopHopQuest\",\n\t\"version\": \"{VERSION}\",\n\t\"license\": \"GPL-3.0-only\",\n\t\"folder\": \"HopHopQuest_Guides\"\n}}\n")).unwrap();
 	std::fs::copy(repo().join("LICENSE"), root.join("LICENSE")).unwrap();
 	fake_addons(&root.join("addon"), addons);
 	root
@@ -96,56 +96,56 @@ fn python_ok(args: &[&str]) -> Option<bool> {
 }
 
 #[test]
-fn pack_zips_polestar_guides_nav_and_codex_and_the_recorder_separately_reproducibly() {
+fn pack_zips_hophopquest_guides_nav_and_codex_and_the_recorder_separately_reproducibly() {
 	let root = checkout("ours", &RELEASE);
 	let dists = [root.join("dist1"), root.join("dist2")];
 	for d in &dists {
 		let r = pack_ours(&root, d);
 		assert_eq!(r.status, 0, "{}", r.out());
-		assert_eq!(list(d), [format!("Polestar-{VERSION}.zip"), format!("Polestar_Recorder-{VERSION}.zip"), "SHA256SUMS".into()]);
+		assert_eq!(list(d), [format!("HopHopQuest-{VERSION}.zip"), format!("HopHopQuest_Recorder-{VERSION}.zip"), "SHA256SUMS".into()]);
 	}
-	for f in [format!("Polestar-{VERSION}.zip"), format!("Polestar_Recorder-{VERSION}.zip"), "SHA256SUMS".into()] {
+	for f in [format!("HopHopQuest-{VERSION}.zip"), format!("HopHopQuest_Recorder-{VERSION}.zip"), "SHA256SUMS".into()] {
 		assert_eq!(std::fs::read(dists[0].join(&f)).unwrap(), std::fs::read(dists[1].join(&f)).unwrap(), "{f} differs between runs");
 	}
-	let zip = dists[0].join(format!("Polestar-{VERSION}.zip"));
+	let zip = dists[0].join(format!("HopHopQuest-{VERSION}.zip"));
 	assert_eq!(
 		names(&zip),
 		[
-			"Polestar/",
-			"Polestar/LICENSE",
-			"Polestar/README.txt",
-			"Polestar/Main.lua",
-			"Polestar/Polestar.toc",
-			"Polestar_Guides/",
-			"Polestar_Guides/Guides.lua",
-			"Polestar_Guides/LICENSE-DATA.txt",
-			"Polestar_Guides/MapFrames.lua",
-			"Polestar_Guides/Pack.lua",
-			"Polestar_Guides/Polestar_Guides.toc",
-			"Polestar_Nav/",
-			"Polestar_Nav/Main.lua",
-			"Polestar_Nav/Polestar_Nav.toc",
-			"Polestar_FreeMode/",
-			"Polestar_FreeMode/Main.lua",
-			"Polestar_FreeMode/Polestar_FreeMode.toc",
-			"Polestar_Options/",
-			"Polestar_Options/Main.lua",
-			"Polestar_Options/Polestar_Options.toc",
+			"HopHopQuest/",
+			"HopHopQuest/LICENSE",
+			"HopHopQuest/README.txt",
+			"HopHopQuest/Main.lua",
+			"HopHopQuest/HopHopQuest.toc",
+			"HopHopQuest_Guides/",
+			"HopHopQuest_Guides/Guides.lua",
+			"HopHopQuest_Guides/LICENSE-DATA.txt",
+			"HopHopQuest_Guides/MapFrames.lua",
+			"HopHopQuest_Guides/Pack.lua",
+			"HopHopQuest_Guides/HopHopQuest_Guides.toc",
+			"HopHopQuest_Nav/",
+			"HopHopQuest_Nav/Main.lua",
+			"HopHopQuest_Nav/HopHopQuest_Nav.toc",
+			"HopHopQuest_FreeMode/",
+			"HopHopQuest_FreeMode/Main.lua",
+			"HopHopQuest_FreeMode/HopHopQuest_FreeMode.toc",
+			"HopHopQuest_Options/",
+			"HopHopQuest_Options/Main.lua",
+			"HopHopQuest_Options/HopHopQuest_Options.toc",
 			// The fixture guides are Alliance guides: our pack's Alliance part, built by the pack (format 8).
-			"Polestar_Guides_Alliance/",
-			"Polestar_Guides_Alliance/Guides.lua",
-			"Polestar_Guides_Alliance/LICENSE-DATA.txt",
-			"Polestar_Guides_Alliance/Polestar_Guides_Alliance.toc",
-			"Polestar_Codex/",
-			"Polestar_Codex/LICENSE-DATA.txt",
-			"Polestar_Codex/Main.lua",
-			"Polestar_Codex/Meta.lua",
-			"Polestar_Codex/Polestar_Codex.toc",
+			"HopHopQuest_Guides_Alliance/",
+			"HopHopQuest_Guides_Alliance/Guides.lua",
+			"HopHopQuest_Guides_Alliance/LICENSE-DATA.txt",
+			"HopHopQuest_Guides_Alliance/HopHopQuest_Guides_Alliance.toc",
+			"HopHopQuest_Codex/",
+			"HopHopQuest_Codex/LICENSE-DATA.txt",
+			"HopHopQuest_Codex/Main.lua",
+			"HopHopQuest_Codex/Meta.lua",
+			"HopHopQuest_Codex/HopHopQuest_Codex.toc",
 		]
 	);
 	assert_eq!(
-		names(&dists[0].join(format!("Polestar_Recorder-{VERSION}.zip"))),
-		["Polestar_Recorder/", "Polestar_Recorder/LICENSE", "Polestar_Recorder/Main.lua", "Polestar_Recorder/Polestar_Recorder.toc"]
+		names(&dists[0].join(format!("HopHopQuest_Recorder-{VERSION}.zip"))),
+		["HopHopQuest_Recorder/", "HopHopQuest_Recorder/LICENSE", "HopHopQuest_Recorder/Main.lua", "HopHopQuest_Recorder/HopHopQuest_Recorder.toc"]
 	);
 	// Another implementation reads them too, when there is one.
 	if python_ok(&["--help"]).is_some() {
@@ -154,23 +154,23 @@ fn pack_zips_polestar_guides_nav_and_codex_and_the_recorder_separately_reproduci
 }
 
 #[test]
-fn the_polestar_folder_carries_the_gpl_and_install_steps_naming_every_folder_shipped() {
+fn the_hophopquest_folder_carries_the_gpl_and_install_steps_naming_every_folder_shipped() {
 	let mut addons = RELEASE.to_vec();
-	addons.extend(["Polestar_QuestDB", "Polestar_ItemDB"]);
+	addons.extend(["HopHopQuest_QuestDB", "HopHopQuest_ItemDB"]);
 	let root = checkout("readme", &addons);
 	let r = pack_ours(&root, &root.join("dist"));
 	assert_eq!(r.status, 0, "{}", r.out());
-	let files = read_zip(&std::fs::read(root.join(format!("dist/Polestar-{VERSION}.zip"))).unwrap(), u64::MAX).unwrap();
+	let files = read_zip(&std::fs::read(root.join(format!("dist/HopHopQuest-{VERSION}.zip"))).unwrap(), u64::MAX).unwrap();
 	let get = |n: &str| files.iter().find(|e| e.name == n).unwrap().data.clone();
-	assert_eq!(get("Polestar/LICENSE"), std::fs::read(repo().join("LICENSE")).unwrap());
-	let readme = String::from_utf8(get("Polestar/README.txt")).unwrap();
-	assert!(readme.starts_with(&format!("Polestar {VERSION}\r\n")));
-	for n in ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_QuestDB", "Polestar_ItemDB", "Polestar_Codex"] {
+	assert_eq!(get("HopHopQuest/LICENSE"), std::fs::read(repo().join("LICENSE")).unwrap());
+	let readme = String::from_utf8(get("HopHopQuest/README.txt")).unwrap();
+	assert!(readme.starts_with(&format!("HopHopQuest {VERSION}\r\n")));
+	for n in ["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_QuestDB", "HopHopQuest_ItemDB", "HopHopQuest_Codex"] {
 		assert!(readme.contains(&format!("\r\n     {n}\r\n")), "{n}");
 	}
-	assert!(!readme.contains("     Polestar_Recorder\r\n"));
-	// The adapted GPL-3.0-or-later code inside Polestar/ is named where it ships.
-	assert!(String::from_utf8(get("Polestar/LICENSE")).unwrap().contains("\nPortions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever,\n"));
+	assert!(!readme.contains("     HopHopQuest_Recorder\r\n"));
+	// The adapted GPL-3.0-or-later code inside HopHopQuest/ is named where it ships.
+	assert!(String::from_utf8(get("HopHopQuest/LICENSE")).unwrap().contains("\nPortions Copyright (C) 2026 Cillian Berragan (Shortest Path Forever,\n"));
 }
 
 #[test]
@@ -178,7 +178,7 @@ fn pack_writes_sha256sums_for_the_zips_it_wrote() {
 	let root = checkout("sums", &RELEASE);
 	let dist = root.join("dist");
 	assert_eq!(pack_ours(&root, &dist).status, 0);
-	let want: String = [format!("Polestar-{VERSION}.zip"), format!("Polestar_Recorder-{VERSION}.zip")]
+	let want: String = [format!("HopHopQuest-{VERSION}.zip"), format!("HopHopQuest_Recorder-{VERSION}.zip")]
 		.iter()
 		.map(|f| format!("{}  {f}\n", forge_release::pack::sha256_hex(&std::fs::read(dist.join(f)).unwrap())))
 		.collect();
@@ -191,12 +191,12 @@ fn pack_writes_sha256sums_for_the_zips_it_wrote() {
 #[test]
 fn the_release_zip_includes_the_built_data_addons_and_leaves_out_ones_not_built() {
 	let mut addons = RELEASE.to_vec();
-	addons.push("Polestar_QuestDB");
+	addons.push("HopHopQuest_QuestDB");
 	let root = checkout("data-addons", &addons);
 	let dist = root.join("dist");
 	let r = pack_ours(&root, &dist);
 	assert_eq!(r.status, 0, "{}", r.out());
-	assert!(r.stdout.contains("note: Polestar_ItemDB not built"), "{}", r.out());
+	assert!(r.stdout.contains("note: HopHopQuest_ItemDB not built"), "{}", r.out());
 	let tops = |zip: &Path| {
 		let mut t: Vec<String> = Vec::new();
 		for n in names(zip) {
@@ -207,45 +207,45 @@ fn the_release_zip_includes_the_built_data_addons_and_leaves_out_ones_not_built(
 		}
 		t
 	};
-	let zip = dist.join(format!("Polestar-{VERSION}.zip"));
-	assert_eq!(tops(&zip), ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Guides_Alliance", "Polestar_QuestDB", "Polestar_Codex"]);
-	fake_addons(&root.join("addon"), &["Polestar_ItemDB"]);
+	let zip = dist.join(format!("HopHopQuest-{VERSION}.zip"));
+	assert_eq!(tops(&zip), ["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Guides_Alliance", "HopHopQuest_QuestDB", "HopHopQuest_Codex"]);
+	fake_addons(&root.join("addon"), &["HopHopQuest_ItemDB"]);
 	assert_eq!(pack_ours(&root, &dist).status, 0);
 	assert_eq!(
 		tops(&zip),
-		["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Guides_Alliance", "Polestar_QuestDB", "Polestar_ItemDB", "Polestar_Codex"]
+		["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Guides_Alliance", "HopHopQuest_QuestDB", "HopHopQuest_ItemDB", "HopHopQuest_Codex"]
 	);
 	// The language folders last; the folders they replaced are named, never shipped, and so are the ones 0.4.3
 	// folded into others (#3507).
-	fake_addons(&root.join("addon"), &["Polestar_frFR", "Polestar_Guides_deDE", "Polestar_Names_deDE", "Polestar_Looks", "Polestar_Guides_Orc", "Polestar_Skin_Vellum"]);
+	fake_addons(&root.join("addon"), &["HopHopQuest_frFR", "HopHopQuest_Guides_deDE", "HopHopQuest_Names_deDE", "HopHopQuest_Looks", "HopHopQuest_Guides_Orc", "HopHopQuest_Skin_Vellum"]);
 	let r = pack_ours(&root, &dist);
 	assert_eq!(r.status, 0, "{}", r.out());
 	assert_eq!(
 		tops(&zip),
-		["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Guides_Alliance", "Polestar_QuestDB", "Polestar_ItemDB", "Polestar_Codex", "Polestar_frFR"]
+		["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Guides_Alliance", "HopHopQuest_QuestDB", "HopHopQuest_ItemDB", "HopHopQuest_Codex", "HopHopQuest_frFR"]
 	);
-	for old in ["Polestar_Guides_deDE", "Polestar_Names_deDE"] {
+	for old in ["HopHopQuest_Guides_deDE", "HopHopQuest_Names_deDE"] {
 		assert!(r.stdout.contains(&format!("note: {old} is left from before 0.3.0")), "{}", r.out());
 	}
-	for old in ["Polestar_Looks", "Polestar_Guides_Orc", "Polestar_Skin_Vellum"] {
+	for old in ["HopHopQuest_Looks", "HopHopQuest_Guides_Orc", "HopHopQuest_Skin_Vellum"] {
 		assert!(r.stdout.contains(&format!("note: {old} is left from before 0.4.3")), "{}", r.out());
 	}
 }
 
 #[test]
 fn pack_refuses_a_release_without_the_codex_or_with_a_local_one_and_writes_no_zip() {
-	let none = checkout("no-codex", &["Polestar", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Recorder"]);
+	let none = checkout("no-codex", &["HopHopQuest", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Recorder"]);
 	let r = pack_ours(&none, &none.join("dist"));
 	assert_eq!(r.status, 1, "{}", r.out());
-	assert!(r.stderr.contains("forge release pack: Polestar_Codex not built (run `forge data codex`)"), "{}", r.out());
+	assert!(r.stderr.contains("forge release pack: HopHopQuest_Codex not built (run `forge data codex`)"), "{}", r.out());
 	assert!(!none.join("dist").exists());
 
 	let local = checkout("local-codex", &RELEASE);
-	let meta = local.join("addon/Polestar_Codex/Meta.lua");
+	let meta = local.join("addon/HopHopQuest_Codex/Meta.lua");
 	std::fs::write(&meta, std::fs::read_to_string(&meta).unwrap().replace("localExtras = false", "localExtras = true")).unwrap();
 	let r = pack_ours(&local, &local.join("dist"));
 	assert_eq!(r.status, 1);
-	assert!(r.stderr.contains("Polestar_Codex it is a --local-extras build"), "{}", r.out());
+	assert!(r.stderr.contains("HopHopQuest_Codex it is a --local-extras build"), "{}", r.out());
 	assert!(!local.join("dist").exists());
 }
 
@@ -296,8 +296,8 @@ fn inside_a_pack_pack_writes_its_zip_with_exactly_its_five_files_reproducibly() 
 	let zip = dir.join("dist/PolestarPack_MiniPack-0.3.0.zip");
 	let bytes = std::fs::read(&zip).unwrap();
 	let entries = read_zip(&bytes, u64::MAX).unwrap();
-	let want: Vec<String> = std::iter::once("PolestarPack_MiniPack/".to_string())
-		.chain(["Guides.lua", "LICENSE-DATA.txt", "MapFrames.lua", "Pack.lua", "PolestarPack_MiniPack.toc"].iter().map(|f| format!("PolestarPack_MiniPack/{f}")))
+	let want: Vec<String> = std::iter::once("HopHopQuestPack_MiniPack/".to_string())
+		.chain(["Guides.lua", "LICENSE-DATA.txt", "MapFrames.lua", "Pack.lua", "HopHopQuestPack_MiniPack.toc"].iter().map(|f| format!("HopHopQuestPack_MiniPack/{f}")))
 		.collect();
 	assert_eq!(entries.iter().map(|e| e.name.clone()).collect::<Vec<_>>(), want);
 	assert!(String::from_utf8_lossy(&entries.iter().find(|e| e.name.ends_with(".toc")).unwrap().data).contains("## Version: 0.3.0"));
@@ -315,7 +315,7 @@ fn a_packs_license_ships_as_license_txt_byte_for_byte() {
 	let r = forge(&repo(), &["--pack", &dir.to_string_lossy(), "--data", &d, "--context", &c, "--context-data", &d]);
 	assert_eq!(r.status, 0, "{}", r.out());
 	let entries = read_zip(&std::fs::read(dir.join("dist/PolestarPack_MiniPack-0.3.0.zip")).unwrap(), u64::MAX).unwrap();
-	assert_eq!(entries.iter().find(|e| e.name == "PolestarPack_MiniPack/LICENSE.txt").unwrap().data, text.as_bytes());
+	assert_eq!(entries.iter().find(|e| e.name == "HopHopQuestPack_MiniPack/LICENSE.txt").unwrap().data, text.as_bytes());
 }
 
 #[test]
@@ -349,28 +349,28 @@ fn pack_without_reference_data_stops_with_one_error_and_no_data_is_for_a_pack_on
 
 #[test]
 fn our_guide_folder_is_generated_before_its_toc_is_checked_and_a_foreign_one_is_refused() {
-	let root = checkout("generated", &["Polestar", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Recorder", "Polestar_Codex"]);
+	let root = checkout("generated", &["HopHopQuest", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Recorder", "HopHopQuest_Codex"]);
 	let ok = pack_ours(&root, &root.join("dist"));
 	assert_eq!(ok.status, 0, "{}", ok.out());
-	assert!(!ok.stderr.contains("Polestar_Guides.toc says version"));
-	assert!(root.join("addon/Polestar_Guides/Polestar_Guides.toc").exists());
+	assert!(!ok.stderr.contains("HopHopQuest_Guides.toc says version"));
+	assert!(root.join("addon/HopHopQuest_Guides/HopHopQuest_Guides.toc").exists());
 
-	let foreign = checkout("foreign", &["Polestar", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Recorder", "Polestar_Codex"]);
-	std::fs::create_dir_all(foreign.join("addon/Polestar_Guides")).unwrap();
-	std::fs::write(foreign.join("addon/Polestar_Guides/mine.txt"), "mine\n").unwrap();
+	let foreign = checkout("foreign", &["HopHopQuest", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Recorder", "HopHopQuest_Codex"]);
+	std::fs::create_dir_all(foreign.join("addon/HopHopQuest_Guides")).unwrap();
+	std::fs::write(foreign.join("addon/HopHopQuest_Guides/mine.txt"), "mine\n").unwrap();
 	let bad = pack_ours(&foreign, &foreign.join("dist"));
 	assert_eq!(bad.status, 1, "{}", bad.out());
-	assert!(bad.stderr.contains("forge release pack: refusing to write into ") && bad.stderr.contains("Polestar_Guides"), "{}", bad.out());
+	assert!(bad.stderr.contains("forge release pack: refusing to write into ") && bad.stderr.contains("HopHopQuest_Guides"), "{}", bad.out());
 	assert!(!foreign.join("dist").exists());
 }
 
 #[test]
-fn a_polestar_toc_without_an_interface_line_is_a_clear_error() {
-	let root = checkout("no-interface", &["Polestar", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Recorder", "Polestar_Codex"]);
-	std::fs::write(root.join("addon/Polestar/Polestar.toc"), "## Title: Polestar\n## Version: 0.1.0\nMain.lua\n").unwrap();
+fn a_hophopquest_toc_without_an_interface_line_is_a_clear_error() {
+	let root = checkout("no-interface", &["HopHopQuest", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Recorder", "HopHopQuest_Codex"]);
+	std::fs::write(root.join("addon/HopHopQuest/HopHopQuest.toc"), "## Title: HopHopQuest\n## Version: 0.1.0\nMain.lua\n").unwrap();
 	let r = pack_ours(&root, &root.join("dist"));
 	assert_eq!(r.status, 1, "{}", r.out());
-	assert!(r.stderr.lines().any(|l| l.starts_with("forge release pack: ") && l.ends_with("Polestar.toc has no ## Interface line")), "{}", r.out());
+	assert!(r.stderr.lines().any(|l| l.starts_with("forge release pack: ") && l.ends_with("HopHopQuest.toc has no ## Interface line")), "{}", r.out());
 }
 
 #[test]
@@ -384,19 +384,19 @@ fn a_guides_pack_json_with_another_version_is_a_warning_and_the_zips_are_still_w
 	assert!(r.stdout.contains("SHA256SUMS"));
 }
 
-/// Polestar's experimental pack in the checkout: experimental/pack.json (`manifest_extra` appended to it) and
+/// HopHopQuest's experimental pack in the checkout: experimental/pack.json (`manifest_extra` appended to it) and
 /// one guide the fixture data knows.
 fn with_experimental(root: &Path, manifest_extra: &str) {
 	let dir = root.join("experimental/guides");
 	std::fs::create_dir_all(&dir).unwrap();
 	std::fs::write(
 		root.join("experimental/pack.json"),
-		format!("{{\n\t\"id\": \"polestar-experimental\",\n\t\"title\": \"Polestar Experimental\",\n\t\"author\": \"Polestar\",\n\t\"version\": \"{VERSION}\",\n\t\"license\": \"GPL-3.0-only\",\n\t\"notes\": \"Experimental guides.\"{manifest_extra}\n}}\n"),
+		format!("{{\n\t\"id\": \"hophopquest-experimental\",\n\t\"title\": \"HopHopQuest Experimental\",\n\t\"author\": \"HopHopQuest\",\n\t\"version\": \"{VERSION}\",\n\t\"license\": \"GPL-3.0-only\",\n\t\"notes\": \"Experimental guides.\"{manifest_extra}\n}}\n"),
 	)
 	.unwrap();
 	std::fs::write(
 		dir.join("elwynn.guide"),
-		"guide polestar-experimental/elwynn\ntitle Elwynn preview\nfaction Alliance\nlevels 1-6\nzone Elwynn Forest\n\nstep Kobold camp\n  goto 47.6,35.1 \"Kobold camp\"\n",
+		"guide hophopquest-experimental/elwynn\ntitle Elwynn preview\nfaction Alliance\nlevels 1-6\nzone Elwynn Forest\n\nstep Kobold camp\n  goto 47.6,35.1 \"Kobold camp\"\n",
 	)
 	.unwrap();
 }
@@ -413,48 +413,48 @@ fn tops(zip: &Path) -> Vec<String> {
 }
 
 #[test]
-fn pack_builds_the_experimental_pack_from_experimental_into_polestar_and_ships_it_there() {
+fn pack_builds_the_experimental_pack_from_experimental_into_hophopquest_and_ships_it_there() {
 	let root = checkout("experimental", &RELEASE);
 	with_experimental(&root, "");
 	let dists = [root.join("dist1"), root.join("dist2")];
 	for d in &dists {
 		let r = pack_ours(&root, d);
 		assert_eq!(r.status, 0, "{}", r.out());
-		assert!(r.stdout.contains("Polestar/Experimental: 1 guide"), "{}", r.out());
+		assert!(r.stdout.contains("HopHopQuest/Experimental: 1 guide"), "{}", r.out());
 	}
-	let file = format!("Polestar-{VERSION}.zip");
+	let file = format!("HopHopQuest-{VERSION}.zip");
 	assert_eq!(std::fs::read(dists[0].join(&file)).unwrap(), std::fs::read(dists[1].join(&file)).unwrap(), "reproducible");
 	let zip = dists[0].join(&file);
-	// Inside Polestar (#3507): no folder of its own.
-	assert_eq!(tops(&zip), ["Polestar", "Polestar_Guides", "Polestar_Nav", "Polestar_FreeMode", "Polestar_Options", "Polestar_Guides_Alliance", "Polestar_Codex"]);
+	// Inside HopHopQuest (#3507): no folder of its own.
+	assert_eq!(tops(&zip), ["HopHopQuest", "HopHopQuest_Guides", "HopHopQuest_Nav", "HopHopQuest_FreeMode", "HopHopQuest_Options", "HopHopQuest_Guides_Alliance", "HopHopQuest_Codex"]);
 	let files = read_zip(&std::fs::read(&zip).unwrap(), u64::MAX).unwrap();
-	let mine: Vec<&str> = files.iter().map(|e| e.name.as_str()).filter(|n| n.starts_with("Polestar/Experimental/")).collect();
-	assert_eq!(mine, ["Polestar/Experimental/", "Polestar/Experimental/Guides.lua", "Polestar/Experimental/LICENSE-DATA.txt", "Polestar/Experimental/MapFrames.lua", "Polestar/Experimental/Pack.lua"]);
+	let mine: Vec<&str> = files.iter().map(|e| e.name.as_str()).filter(|n| n.starts_with("HopHopQuest/Experimental/")).collect();
+	assert_eq!(mine, ["HopHopQuest/Experimental/", "HopHopQuest/Experimental/Guides.lua", "HopHopQuest/Experimental/LICENSE-DATA.txt", "HopHopQuest/Experimental/MapFrames.lua", "HopHopQuest/Experimental/Pack.lua"]);
 	let get = |n: &str| String::from_utf8(files.iter().find(|e| e.name == n).unwrap().data.clone()).unwrap();
-	let pack = get("Polestar/Experimental/Pack.lua");
-	for field in ["id = \"polestar-experimental\"", "title = \"Polestar Experimental\"", "author = \"Polestar\"", &format!("version = \"{VERSION}\""), "notes = \"Experimental guides.\""] {
+	let pack = get("HopHopQuest/Experimental/Pack.lua");
+	for field in ["id = \"hophopquest-experimental\"", "title = \"HopHopQuest Experimental\"", "author = \"HopHopQuest\"", &format!("version = \"{VERSION}\""), "notes = \"Experimental guides.\""] {
 		assert!(pack.contains(field), "{field} in\n{pack}");
 	}
-	let guides = get("Polestar/Experimental/Guides.lua");
-	assert!(guides.contains("\nPolestar.DeferGuides(\"polestar-experimental\", function()\n") && guides.contains("id = \"polestar-experimental/elwynn\""), "{guides}");
+	let guides = get("HopHopQuest/Experimental/Guides.lua");
+	assert!(guides.contains("\nHopHopQuest.DeferGuides(\"hophopquest-experimental\", function()\n") && guides.contains("id = \"hophopquest-experimental/elwynn\""), "{guides}");
 	// Written into the checkout too, as our guides are.
-	assert_eq!(std::fs::read_to_string(root.join("addon/Polestar/Experimental/Pack.lua")).unwrap(), pack);
+	assert_eq!(std::fs::read_to_string(root.join("addon/HopHopQuest/Experimental/Pack.lua")).unwrap(), pack);
 }
 
 #[test]
 fn the_experimental_pack_json_is_checked_as_a_community_pack_s_its_errors_stop_the_release_and_it_never_ships_alone() {
-	// A Polestar_ folder in its pack.json: the community rule holds for it too.
+	// A HopHopQuest_ folder in its pack.json: the community rule holds for it too.
 	let folder = checkout("experimental-folder", &RELEASE);
-	with_experimental(&folder, ",\n\t\"folder\": \"Polestar_Experimental\"");
+	with_experimental(&folder, ",\n\t\"folder\": \"HopHopQuest_Experimental\"");
 	let r = pack_ours(&folder, &folder.join("dist"));
 	assert_eq!(r.status, 1, "{}", r.out());
-	assert!(r.stderr.contains("folder \"Polestar_Experimental\" looks like one of Polestar's own addons"), "{}", r.out());
+	assert!(r.stderr.contains("folder \"HopHopQuest_Experimental\" looks like one of HopHopQuest's own addons"), "{}", r.out());
 	assert!(!folder.join("dist").exists());
-	// Not Polestar's.
+	// Not HopHopQuest's.
 	let author = checkout("experimental-author", &RELEASE);
 	with_experimental(&author, "");
 	let file = author.join("experimental/pack.json");
-	std::fs::write(&file, std::fs::read_to_string(&file).unwrap().replace("\"author\": \"Polestar\"", "\"author\": \"Joe\"")).unwrap();
+	std::fs::write(&file, std::fs::read_to_string(&file).unwrap().replace("\"author\": \"HopHopQuest\"", "\"author\": \"Joe\"")).unwrap();
 	let r = pack_ours(&author, &author.join("dist"));
 	assert_eq!(r.status, 1, "{}", r.out());
 	assert!(r.stderr.contains("experimental/pack.json: author is \"Joe\""), "{}", r.out());
@@ -466,20 +466,20 @@ fn the_experimental_pack_json_is_checked_as_a_community_pack_s_its_errors_stop_t
 	assert_eq!(r.status, 1, "{}", r.out());
 	assert!(r.stderr.contains("1 error in experimental (forge guide lint experimental for details)"), "{}", r.out());
 	assert!(!broken.join("dist").exists());
-	assert!(!broken.join("addon/Polestar/Experimental").exists());
-	// Without experimental/ Polestar ships without it, saying so.
+	assert!(!broken.join("addon/HopHopQuest/Experimental").exists());
+	// Without experimental/ HopHopQuest ships without it, saying so.
 	let none = checkout("no-experimental", &RELEASE);
 	let r = pack_ours(&none, &none.join("dist"));
 	assert_eq!(r.status, 0, "{}", r.out());
-	assert!(r.stdout.contains("note: no experimental/pack.json; Polestar ships without addon/Polestar/Experimental"), "{}", r.out());
-	assert!(!names(&none.join(format!("dist/Polestar-{VERSION}.zip"))).iter().any(|n| n.starts_with("Polestar/Experimental/")));
+	assert!(r.stdout.contains("note: no experimental/pack.json; HopHopQuest ships without addon/HopHopQuest/Experimental"), "{}", r.out());
+	assert!(!names(&none.join(format!("dist/HopHopQuest-{VERSION}.zip"))).iter().any(|n| n.starts_with("HopHopQuest/Experimental/")));
 	// Never a zip of its own: it ships inside ours.
 	let root = checkout("experimental-alone", &RELEASE);
 	with_experimental(&root, "");
 	let d = fixture("tests/fixtures/dsl/data");
 	let alone = forge(&root.join("experimental"), &["--root", &root.to_string_lossy(), "--data", &d]);
 	assert_eq!(alone.status, 1, "{}", alone.out());
-	assert!(alone.stderr.contains("is Polestar's own pack, shipped inside our release"), "{}", alone.out());
+	assert!(alone.stderr.contains("is HopHopQuest's own pack, shipped inside our release"), "{}", alone.out());
 	assert!(!root.join("experimental/dist").exists());
 }
 
@@ -578,7 +578,7 @@ fn pack_refuses_guides_whose_legs_are_stale_naming_each_and_writes_no_zip() {
 }
 
 // Since 0.4.3 (#3507) our pack's legs ship in the faction part, one file per race (the fixture guides are
-// Alliance's: Human's in Polestar_Guides_Alliance), and no race part does.
+// Alliance's: Human's in HopHopQuest_Guides_Alliance), and no race part does.
 #[test]
 fn pack_ships_current_legs_in_the_faction_part() {
 	let root = checkout("fresh-legs", &RELEASE);
@@ -587,9 +587,9 @@ fn pack_ships_current_legs_in_the_faction_part() {
 	let d = fixture("tests/fixtures/dsl/data");
 	let r = forge(&root, &["--root", &root.to_string_lossy(), "--guides", &guides.to_string_lossy(), "--data", &d, "--dist", &dist.to_string_lossy()]);
 	assert_eq!(r.status, 0, "{}", r.out());
-	let names = names(&dist.join(format!("Polestar-{VERSION}.zip")));
-	assert!(names.iter().any(|n| n == "Polestar_Guides_Alliance/Legs_Human.lua"), "{names:?}");
-	assert!(!names.iter().any(|n| n.ends_with("/Legs.lua") || n.starts_with("Polestar_Guides_Human/")), "{names:?}");
+	let names = names(&dist.join(format!("HopHopQuest-{VERSION}.zip")));
+	assert!(names.iter().any(|n| n == "HopHopQuest_Guides_Alliance/Legs_Human.lua"), "{names:?}");
+	assert!(!names.iter().any(|n| n.ends_with("/Legs.lua") || n.starts_with("HopHopQuest_Guides_Human/")), "{names:?}");
 }
 
 #[test]

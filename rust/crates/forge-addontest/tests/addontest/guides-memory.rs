@@ -1,8 +1,8 @@
-//! What Polestar's own guide pack costs in memory (issues #60, #693): addon/Polestar_Guides loaded the way the
-//! client loads it, with Polestar reading it (Core/Guides.lua) for one Alliance (Human) and one Horde (Orc)
+//! What HopHopQuest's own guide pack costs in memory (issues #60, #693): addon/HopHopQuest_Guides loaded the way the
+//! client loads it, with HopHopQuest reading it (Core/Guides.lua) for one Alliance (Human) and one Horde (Orc)
 //! character, under Lua 5.1 as the client counts it (collectgarbage("count")). The pack is format 8
 //! (docs/PACK_FORMAT.md, "Format 8"): each faction's guides in a load-on-demand part
-//! (Polestar_Guides_Alliance, _Horde) of which only the player's faction's loads, a goal's spawn spots as
+//! (HopHopQuest_Guides_Alliance, _Horde) of which only the player's faction's loads, a goal's spawn spots as
 //! one string, built into tables on the goal's first read of `spots`, and the side shelves (every guide that
 //! is not a leveling guide) with their steps as one source string, read in when the guide is opened. Each
 //! figure fails the test when it grows past its budget: the figure measured at the release's code freeze plus
@@ -39,7 +39,7 @@ fn pack_files(name: &str) -> String {
 /// KiB (Lua 5.1, 64-bit), measured here on the committed pack on 2026-10-24 (222 guides, 3,937 steps,
 /// 12,280 goals, 25,233 spots; 155 registered for the Alliance character, 152 for the Horde one): Alliance
 /// resident 10,499, peak 22,119, read 15,833; Horde resident 10,249, peak 21,665, read 16,146. The format-4
-/// pack (every guide in Polestar_Guides, spots as tables) cost 24,378 resident and 47,362 at the peak for
+/// pack (every guide in HopHopQuest_Guides, spots as tables) cost 24,378 resident and 47,362 at the peak for
 /// either faction (the same harness, the same runtime).
 /// The 1-60 routes and their baked legs grew the pack; 0.4.3's side shelves (#1863) took about 5,700 KiB a faction
 /// back. Measured on next f5bd74406e (2026-11-26, #4143; three runs reading the same): Alliance
@@ -59,17 +59,17 @@ const BUDGET: [(&str, &str, [(&str, f64); 3]); 2] =
 fn the_guide_pack_stays_within_its_memory_budget_for_each_faction_693() {
 	let mut over = vec![];
 	for (faction, race, budget) in BUDGET {
-		let main = forge_addontest::run::dir_files(&part("Polestar_Guides")).unwrap_or_else(|e| panic!("{e}"));
+		let main = forge_addontest::run::dir_files(&part("HopHopQuest_Guides")).unwrap_or_else(|e| panic!("{e}"));
 		let files: Vec<String> = main.iter().map(|f| lua_string(&f.to_string_lossy())).collect();
 		let script = format!(
 			r#"
-local G = Polestar.Guides
+local G = HopHopQuest.Guides
 local function full() collectgarbage("collect"); collectgarbage("collect"); return collectgarbage("count") end
 local base = full()
 collectgarbage("stop")
 local ns = {{}}
-for _, f in ipairs({{ {files} }}) do assert(loadfile(f))("Polestar_Guides", ns) end
-stub.addonLoaded("Polestar_Guides")
+for _, f in ipairs({{ {files} }}) do assert(loadfile(f))("HopHopQuest_Guides", ns) end
+stub.addonLoaded("HopHopQuest_Guides")
 local peak = collectgarbage("count") - base
 collectgarbage("restart")
 local resident = full() - base
@@ -94,7 +94,7 @@ end
 local read = full() - base
 emit({{ resident = resident, peak = peak, read = read, guides = guides, other = other, spots = spots,
 	shelves = shelves, readIn = readIn, slowest = slowest, slowestId = slowestId,
-	alliance = stub.packLoads.Polestar_Guides_Alliance or 0, horde = stub.packLoads.Polestar_Guides_Horde or 0 }})"#,
+	alliance = stub.packLoads.HopHopQuest_Guides_Alliance or 0, horde = stub.packLoads.HopHopQuest_Guides_Horde or 0 }})"#,
 			files = files.join(", "),
 			faction = lua_string(faction),
 		);
@@ -102,13 +102,13 @@ emit({{ resident = resident, peak = peak, read = read, guides = guides, other = 
 			stubs: vec!["stub_world.lua", "stub_packs.lua"],
 			before: format!(
 				"{}\n{}\nlocal w = stub.world\nw.faction, w.race, w.raceName = {}, {}, {}",
-				pack_files("Polestar_Guides_Alliance"),
-				pack_files("Polestar_Guides_Horde"),
+				pack_files("HopHopQuest_Guides_Alliance"),
+				pack_files("HopHopQuest_Guides_Horde"),
 				lua_string(faction),
 				lua_string(race),
 				lua_string(race)
 			),
-			addons: vec![Addon::name("Polestar")],
+			addons: vec![Addon::name("HopHopQuest")],
 			script,
 			..Default::default()
 		});
@@ -150,27 +150,27 @@ fn the_other_faction_s_part_stays_out_unless_a_saved_tab_needs_it() {
 	let run = |saved: &str, script: &str| {
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua", "stub_packs.lua"],
-			before: format!("{}\n{}\nlocal w = stub.world\nw.faction, w.race, w.raceName = \"Horde\", \"Orc\", \"Orc\"", pack_files("Polestar_Guides_Alliance"), pack_files("Polestar_Guides_Horde")),
-			addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Guides")],
-			saved: vec![("Polestar".into(), format!("PolestarCharDB = {saved}"))],
+			before: format!("{}\n{}\nlocal w = stub.world\nw.faction, w.race, w.raceName = \"Horde\", \"Orc\", \"Orc\"", pack_files("HopHopQuest_Guides_Alliance"), pack_files("HopHopQuest_Guides_Horde")),
+			addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Guides")],
+			saved: vec![("HopHopQuest".into(), format!("HopHopQuestCharDB = {saved}"))],
 			login: true,
 			script: script.into(),
 		})
 	};
 	let fresh = run(
 		"nil",
-		r#"emit({ guide = Polestar.Guides.Get("forever/alliance/02-westfall") ~= nil, loads = stub.packLoads.Polestar_Guides_Alliance or 0,
-	loadFaction = Polestar.Guides.LoadFaction ~= nil })"#,
+		r#"emit({ guide = HopHopQuest.Guides.Get("forever/alliance/02-westfall") ~= nil, loads = stub.packLoads.HopHopQuest_Guides_Alliance or 0,
+	loadFaction = HopHopQuest.Guides.LoadFaction ~= nil })"#,
 	);
 	assert_eq!(fresh[0], serde_json::json!({ "guide": false, "loads": 0, "loadFaction": false }));
 	let saved = run(
 		r#"{ schema = 1, tabs = { "forever/alliance/02-westfall" }, activeTab = 1 }"#,
-		r#"emit({ loads = stub.packLoads.Polestar_Guides_Alliance or 0, guide = Polestar.Engine.GetGuide() and Polestar.Engine.GetGuide().id or false })"#,
+		r#"emit({ loads = stub.packLoads.HopHopQuest_Guides_Alliance or 0, guide = HopHopQuest.Engine.GetGuide() and HopHopQuest.Engine.GetGuide().id or false })"#,
 	);
 	assert_eq!(saved[0], serde_json::json!({ "loads": 1, "guide": "forever/alliance/02-westfall" }), "the saved tab of an Alliance guide comes back on a Horde character");
 }
 
-// #3924: a saved tab of a guide no part has (renamed or taken out of Polestar) loaded both faction parts at every
+// #3924: a saved tab of a guide no part has (renamed or taken out of HopHopQuest) loaded both faction parts at every
 // login, so an Alliance character carried the Horde part and the other way round. The other faction's part comes
 // in only for a guide it has (the pack's PartGuides index); a tab of a guide no part has loads nothing, and a
 // retired one opens the guide it became, of the character's own faction.
@@ -181,17 +181,17 @@ fn a_saved_tab_of_a_guide_no_part_has_never_loads_the_other_faction_s_part_3924(
 			stubs: vec!["stub_world.lua", "stub_packs.lua"],
 			before: format!(
 				"{}\n{}\nlocal w = stub.world\nw.faction, w.race, w.raceName = {}, {}, {}",
-				pack_files("Polestar_Guides_Alliance"),
-				pack_files("Polestar_Guides_Horde"),
+				pack_files("HopHopQuest_Guides_Alliance"),
+				pack_files("HopHopQuest_Guides_Horde"),
 				lua_string(faction),
 				lua_string(race),
 				lua_string(race)
 			),
-			addons: vec![Addon::name("Polestar"), Addon::name("Polestar_Guides")],
-			saved: vec![("Polestar".into(), format!("PolestarCharDB = {{ schema = 1, tabs = {{ {tabs} }}, activeTab = 1 }}"))],
+			addons: vec![Addon::name("HopHopQuest"), Addon::name("HopHopQuest_Guides")],
+			saved: vec![("HopHopQuest".into(), format!("HopHopQuestCharDB = {{ schema = 1, tabs = {{ {tabs} }}, activeTab = 1 }}"))],
 			login: true,
-			script: r#"local g = Polestar.Engine.GetGuide()
-emit({ alliance = stub.packLoads.Polestar_Guides_Alliance or 0, horde = stub.packLoads.Polestar_Guides_Horde or 0, guide = g and g.id or false })"#
+			script: r#"local g = HopHopQuest.Engine.GetGuide()
+emit({ alliance = stub.packLoads.HopHopQuest_Guides_Alliance or 0, horde = stub.packLoads.HopHopQuest_Guides_Horde or 0, guide = g and g.id or false })"#
 				.into(),
 		})[0]
 			.clone()
@@ -213,9 +213,9 @@ emit({ alliance = stub.packLoads.Polestar_Guides_Alliance or 0, horde = stub.pac
 	assert_eq!(other_race["horde"], 0, "{other_race}");
 }
 
-// Baked legs in Polestar's own pack (formats 7 and 8, #3507): an Alliance zone guide ships in the faction part,
+// Baked legs in HopHopQuest's own pack (formats 7 and 8, #3507): an Alliance zone guide ships in the faction part,
 // and so do its legs, one Legs_<race>.lua per Alliance race, each returning at once for a player of another race.
-// The faction part's guides load before its races' files, so Polestar.RegisterLegs finds the guide registered and
+// The faction part's guides load before its races' files, so HopHopQuest.RegisterLegs finds the guide registered and
 // keeps its legs; no race part loads, not even one left installed from before 0.4.3.
 #[test]
 fn the_faction_part_carries_its_races_legs_and_no_race_part_loads() {
@@ -233,30 +233,30 @@ fn the_faction_part_carries_its_races_legs_and_no_race_part_loads() {
 	r.guides[0].set_hidden("_legs", forge_guide::js::parse_json(r#"{ "1": "CgA" }"#).unwrap());
 	r.guides[0].set_hidden("_legsGrid", "test");
 	let pack = forge_addontest::dsl::write_our_test_pack(&r.guides);
-	let toc = pack.text("../Polestar_Guides_Alliance/Polestar_Guides_Alliance.toc");
+	let toc = pack.text("../HopHopQuest_Guides_Alliance/HopHopQuest_Guides_Alliance.toc");
 	assert_eq!(toc.rsplit("\n\n").next(), Some("Guides.lua\nLegs_Dwarf.lua\nLegs_Gnome.lua\nLegs_Human.lua\nLegs_NightElf.lua\nLegs_Skyborne.lua\n"));
-	assert!(pack.text("../Polestar_Guides_Alliance/Legs_Dwarf.lua").contains("\nif not Polestar.IsPlayerRace(\"Dwarf\") then return end\n"));
+	assert!(pack.text("../HopHopQuest_Guides_Alliance/Legs_Dwarf.lua").contains("\nif not HopHopQuest.IsPlayerRace(\"Dwarf\") then return end\n"));
 	let parent = pack.dir.parent().unwrap().to_path_buf();
-	assert!(!parent.join("Polestar_Guides_Human").exists(), "no race part of our pack");
+	assert!(!parent.join("HopHopQuest_Guides_Human").exists(), "no race part of our pack");
 	let lua_list = |files: Vec<PathBuf>| files.iter().map(|f| lua_string(&f.to_string_lossy())).collect::<Vec<_>>().join(", ");
 	let entries = |dir: PathBuf| lua_list(forge_addontest::run::toc_entries(&dir).unwrap_or_else(|e| panic!("{e}")).iter().map(|f| dir.join(f)).collect());
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
 		before: format!(
-			"stub.packs.Polestar_Guides_Alliance = {{ {} }}\nstub.packs.Polestar_Guides_Human = {{}}\nlocal w = stub.world\nw.faction, w.race, w.raceName = \"Alliance\", \"Human\", \"Human\"",
-			entries(parent.join("Polestar_Guides_Alliance")),
+			"stub.packs.HopHopQuest_Guides_Alliance = {{ {} }}\nstub.packs.HopHopQuest_Guides_Human = {{}}\nlocal w = stub.world\nw.faction, w.race, w.raceName = \"Alliance\", \"Human\", \"Human\"",
+			entries(parent.join("HopHopQuest_Guides_Alliance")),
 		),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: format!(
 			r#"
 local ns = {{}}
-for _, f in ipairs({{ {} }}) do assert(loadfile(f))("Polestar_Guides", ns) end
-stub.addonLoaded("Polestar_Guides")
+for _, f in ipairs({{ {} }}) do assert(loadfile(f))("HopHopQuest_Guides", ns) end
+stub.addonLoaded("HopHopQuest_Guides")
 stub.login()
-local legs = Polestar.Guides.Legs("forever/alliance/t-legs")
-emit({{ guide = Polestar.Guides.Get("forever/alliance/t-legs") ~= nil, leg = legs and legs[1] or false,
-	alliance = stub.packLoads.Polestar_Guides_Alliance or 0, human = stub.packLoads.Polestar_Guides_Human or 0,
-	dwarf = Polestar.IsPlayerRace("Dwarf"), mine = Polestar.IsPlayerRace("Human") }})"#,
+local legs = HopHopQuest.Guides.Legs("forever/alliance/t-legs")
+emit({{ guide = HopHopQuest.Guides.Get("forever/alliance/t-legs") ~= nil, leg = legs and legs[1] or false,
+	alliance = stub.packLoads.HopHopQuest_Guides_Alliance or 0, human = stub.packLoads.HopHopQuest_Guides_Human or 0,
+	dwarf = HopHopQuest.IsPlayerRace("Dwarf"), mine = HopHopQuest.IsPlayerRace("Human") }})"#,
 			entries(pack.dir.clone())
 		),
 		..Default::default()
@@ -286,24 +286,24 @@ fn a_side_shelf_guide_s_steps_load_when_it_is_opened_and_go_when_its_tab_closes(
 	assert_eq!(r.errors, Vec::<String>::new());
 	let pack = forge_addontest::dsl::write_our_test_pack(&r.guides);
 	assert!(pack.text("Guides.lua").contains("stepsSrc = "), "the class guide ships its steps as source");
-	assert!(pack.text("../Polestar_Guides_Alliance/Guides.lua").contains("stepsSrc = "), "so does the Alliance part's profession guide");
+	assert!(pack.text("../HopHopQuest_Guides_Alliance/Guides.lua").contains("stepsSrc = "), "so does the Alliance part's profession guide");
 	let lua_list = |files: Vec<PathBuf>| files.iter().map(|f| lua_string(&f.to_string_lossy())).collect::<Vec<_>>().join(", ");
 	let entries = |dir: PathBuf| lua_list(forge_addontest::run::toc_entries(&dir).unwrap_or_else(|e| panic!("{e}")).iter().map(|f| dir.join(f)).collect());
 	let parent = pack.dir.parent().unwrap().to_path_buf();
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
 		before: format!(
-			"stub.packs.Polestar_Guides_Alliance = {{ {} }}\nlocal w = stub.world\nw.faction, w.race, w.raceName = \"Alliance\", \"NightElf\", \"Night Elf\"\nw.class, w.className, w.classID = \"DRUID\", \"Druid\", 11",
-			entries(parent.join("Polestar_Guides_Alliance"))
+			"stub.packs.HopHopQuest_Guides_Alliance = {{ {} }}\nlocal w = stub.world\nw.faction, w.race, w.raceName = \"Alliance\", \"NightElf\", \"Night Elf\"\nw.class, w.className, w.classID = \"DRUID\", \"Druid\", 11",
+			entries(parent.join("HopHopQuest_Guides_Alliance"))
 		),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: format!(
 			r#"
 local ns = {{}}
-for _, f in ipairs({{ {} }}) do assert(loadfile(f))("Polestar_Guides", ns) end
-stub.addonLoaded("Polestar_Guides")
+for _, f in ipairs({{ {} }}) do assert(loadfile(f))("HopHopQuest_Guides", ns) end
+stub.addonLoaded("HopHopQuest_Guides")
 stub.login()
-local G, E = Polestar.Guides, Polestar.Engine
+local G, E = HopHopQuest.Guides, HopHopQuest.Engine
 local function state(id)
 	local def = G.Get(id)
 	local h
@@ -314,7 +314,7 @@ local ids = {{ "forever/class/druid/t-shelf", "forever/professions/t-shelf" }}
 local out = {{}}
 for _, id in ipairs(ids) do
 	local s = {{ registered = state(id) }}
-	Polestar.Unlocks.For(7)
+	HopHopQuest.Unlocks.For(7)
 	s.looked = state(id)
 	E.SetGuide(id)
 	local g = E.GetGuide()
@@ -389,11 +389,11 @@ fn a_side_shelf_guide_reads_in_as_its_inline_steps_and_its_saved_tab_comes_back_
 		emitted(&RunAddon {
 			stubs: vec!["stub_world.lua", "stub_packs.lua"],
 			before: "local w = stub.world\nw.faction, w.race, w.raceName = \"Alliance\", \"NightElf\", \"Night Elf\"\nw.class, w.className, w.classID = \"DRUID\", \"Druid\", 11".into(),
-			addons: vec![Addon::name("Polestar"), Addon::dir("Polestar_Guides", pack.dir.clone())],
-			saved: vec![("Polestar".into(), format!("PolestarCharDB = {{ schema = 1, tabs = {{ {0} }}, activeTab = 1, pins = {{ [{0}] = {{ step = 2, done = false }} }} }}", lua_string(id)))],
+			addons: vec![Addon::name("HopHopQuest"), Addon::dir("HopHopQuest_Guides", pack.dir.clone())],
+			saved: vec![("HopHopQuest".into(), format!("HopHopQuestCharDB = {{ schema = 1, tabs = {{ {0} }}, activeTab = 1, pins = {{ [{0}] = {{ step = 2, done = false }} }} }}", lua_string(id)))],
 			login: true,
 			script: format!(
-				r#"local G, E = Polestar.Guides, Polestar.Engine
+				r#"local G, E = HopHopQuest.Guides, HopHopQuest.Engine
 local def, g = G.Get({0}), E.GetGuide()
 local out = {{ guide = g and g.id or false, inn = rawget(def, "steps") ~= nil, step = E.GetStepIndex() or false, steps = def.steps }}
 E.SetGuide(nil)
@@ -442,10 +442,10 @@ fn a_side_shelf_guide_opened_again_answers_from_its_new_steps() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
 		before: "local w = stub.world\nw.faction, w.race, w.raceName = \"Alliance\", \"NightElf\", \"Night Elf\"\nw.class, w.className, w.classID = \"DRUID\", \"Druid\", 11".into(),
-		addons: vec![Addon::name("Polestar"), Addon::dir("Polestar_Guides", pack.dir.clone())],
+		addons: vec![Addon::name("HopHopQuest"), Addon::dir("HopHopQuest_Guides", pack.dir.clone())],
 		login: true,
 		script: format!(
-			r#"local G, E = Polestar.Guides, Polestar.Engine
+			r#"local G, E = HopHopQuest.Guides, HopHopQuest.Engine
 E.SetGuide({0})
 local first = E.Applies(2, 1)
 E.SetGuide(nil)
@@ -472,7 +472,7 @@ fn a_community_pack_loading_on_demand_brings_the_player_s_faction_and_reads_step
 	let r = forge_addontest::dsl::compile_with(&[("guides/elwynn.guide", &a), ("guides/durotar.guide", &h)], &forge_addontest::dsl::fixture_data(), Some("joe-routes"));
 	assert_eq!(r.errors, Vec::<String>::new());
 	let manifest = forge_guide::js::parse_json(
-		r#"{ "id": "joe-routes", "title": "Joe's Routes", "author": "Joe", "version": "1.0.0", "license": "CC-BY-4.0", "folder": "PolestarPack_JoesRoutes", "load": "on-demand" }"#,
+		r#"{ "id": "joe-routes", "title": "Joe's Routes", "author": "Joe", "version": "1.0.0", "license": "CC-BY-4.0", "folder": "HopHopQuestPack_JoesRoutes", "load": "on-demand" }"#,
 	)
 	.unwrap();
 	let pack = forge_addontest::dsl::write_test_pack(&r.guides, &forge_addontest::dsl::fixture_data(), &manifest);
@@ -482,31 +482,31 @@ fn a_community_pack_loading_on_demand_brings_the_player_s_faction_and_reads_step
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
 		before: format!(
-			"stub.packs.PolestarPack_JoesRoutes_Alliance = {{ {} }}\nstub.packs.PolestarPack_JoesRoutes_Horde = {{ {} }}\nlocal w = stub.world\nw.faction, w.race, w.raceName = \"Horde\", \"Orc\", \"Orc\"",
-			entries(parent.join("PolestarPack_JoesRoutes_Alliance")),
-			entries(parent.join("PolestarPack_JoesRoutes_Horde"))
+			"stub.packs.HopHopQuestPack_JoesRoutes_Alliance = {{ {} }}\nstub.packs.HopHopQuestPack_JoesRoutes_Horde = {{ {} }}\nlocal w = stub.world\nw.faction, w.race, w.raceName = \"Horde\", \"Orc\", \"Orc\"",
+			entries(parent.join("HopHopQuestPack_JoesRoutes_Alliance")),
+			entries(parent.join("HopHopQuestPack_JoesRoutes_Horde"))
 		),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("HopHopQuest")],
 		script: format!(
 			r#"
 local ns = {{}}
-for _, f in ipairs({{ {} }}) do assert(loadfile(f))("PolestarPack_JoesRoutes", ns) end
-stub.addonLoaded("PolestarPack_JoesRoutes")
+for _, f in ipairs({{ {} }}) do assert(loadfile(f))("HopHopQuestPack_JoesRoutes", ns) end
+stub.addonLoaded("HopHopQuestPack_JoesRoutes")
 stub.login()
-local G = Polestar.Guides
+local G = HopHopQuest.Guides
 local def = G.Get("joe-routes/durotar")
 local deferred = def ~= nil and rawget(def, "steps") == nil and G.StepsDeferred(def)
 local reads, read = 0, G.Steps
 G.Steps = function(d) if d == def then reads = reads + 1 end return read(d) end
-Polestar.Unlocks.For(7)
-Polestar.Closes.For(7)
+HopHopQuest.Unlocks.For(7)
+HopHopQuest.Closes.For(7)
 G.Steps = read
 local released = reads > 0 and rawget(def, "steps") == nil
 local steps = def and G.Steps(def)
 local other = G.Get("joe-routes/elwynn") ~= nil
 emit({{ horde = def ~= nil, deferred = deferred, released = released, steps = steps and #steps or 0, goal = steps and steps[1].goals[1].t or false,
 	alliance = other,
-	loads = {{ stub.packLoads.PolestarPack_JoesRoutes_Horde or 0, stub.packLoads.PolestarPack_JoesRoutes_Alliance or 0 }} }})"#,
+	loads = {{ stub.packLoads.HopHopQuestPack_JoesRoutes_Horde or 0, stub.packLoads.HopHopQuestPack_JoesRoutes_Alliance or 0 }} }})"#,
 			entries(pack.dir.clone())
 		),
 		..Default::default()
@@ -520,13 +520,13 @@ emit({{ horde = def ~= nil, deferred = deferred, released = released, steps = st
 #[test]
 fn packed_spots_read_back_as_the_compiler_s_tables_and_a_bad_string_refuses_the_guide() {
 	let out = emitted(&RunAddon {
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: r#"
-local G = Polestar.Guides
-assert(Polestar.RegisterPack({ addon = "JoeAddon", id = "joe", format = 8, title = "Joe", author = "Joe", version = "1", license = "MIT" }))
+local G = HopHopQuest.Guides
+assert(HopHopQuest.RegisterPack({ addon = "JoeAddon", id = "joe", format = 8, title = "Joe", author = "Joe", version = "1", license = "MIT" }))
 local function guide(id, goal)
 	goal.t, goal.target, goal.npc, goal.map, goal.x, goal.y = "kill", "Young Wolf", 299, 1429, 43.5, 9.2
-	local ok, err = Polestar.RegisterGuide({ id = id, pack = "joe", title = id, steps = { { goals = { goal } } } })
+	local ok, err = HopHopQuest.RegisterGuide({ id = id, pack = "joe", title = id, steps = { { goals = { goal } } } })
 	return ok and true or err
 end
 local res = {
@@ -563,13 +563,13 @@ emit({ res = res, before = before, spots = spots, same = goal.spots == spots, ke
 #[test]
 fn packed_exact_points_read_back_by_name_in_about_half_a_spot_s_memory_1944() {
 	let out = emitted(&RunAddon {
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script: r#"
-local G = Polestar.Guides
-assert(Polestar.RegisterPack({ addon = "JoeAddon", id = "joe", format = 8, title = "Joe", author = "Joe", version = "1", license = "MIT" }))
+local G = HopHopQuest.Guides
+assert(HopHopQuest.RegisterPack({ addon = "JoeAddon", id = "joe", format = 8, title = "Joe", author = "Joe", version = "1", license = "MIT" }))
 local function guide(id, packed)
 	local goal = { t = "collect", item = 5, itemName = "Trapped Game", map = 1429, x = 43.41, y = 14.62, spotsPacked = packed }
-	assert(Polestar.RegisterGuide({ id = id, pack = "joe", title = id, steps = { { goals = { goal } } } }))
+	assert(HopHopQuest.RegisterGuide({ id = id, pack = "joe", title = id, steps = { { goals = { goal } } } }))
 	return G.Get(id).steps[1].goals[1]
 end
 local goal = guide("joe/points", "43.41,14.62,,0;45.1,16.1,12.5,0;42.7,21.2,,0,,1,14")
@@ -591,7 +591,7 @@ local function cost(id, rec)
 	return (collectgarbage("count") - before) * 1024 / n
 end
 local camp = guide("joe/camp", "43.5,9.2,,110,19;47.4,9.7,,40,3")
-emit({ read = read, exact = { Polestar.Engine.SpotsExact(goal), Polestar.Engine.SpotsExact(camp) },
+emit({ read = read, exact = { HopHopQuest.Engine.SpotsExact(goal), HopHopQuest.Engine.SpotsExact(camp) },
 	point = cost("joe/many-points", "%d.25,%d.5,,0"), spot = cost("joe/many-spots", "%d.25,%d.5,,40,3"),
 	valid = G.Validate(G.Get("joe/points")) or true })
 "#
@@ -630,15 +630,15 @@ fn validating_the_registered_guides_allocates_almost_nothing_per_goal() {
 		// The pack and its parts by their TOCs, the way the client loads them, so a file added to one is
 		// measured.
 		addons: vec![
-			Addon::files("Polestar", &["Core/Core.xml"]),
-			Addon::dir("Polestar_Guides", part("Polestar_Guides")),
-			Addon::dir("Polestar_Guides_Alliance", part("Polestar_Guides_Alliance")),
-			Addon::dir("Polestar_Guides_Horde", part("Polestar_Guides_Horde")),
+			Addon::files("HopHopQuest", &["Core/Core.xml"]),
+			Addon::dir("HopHopQuest_Guides", part("HopHopQuest_Guides")),
+			Addon::dir("HopHopQuest_Guides_Alliance", part("HopHopQuest_Guides_Alliance")),
+			Addon::dir("HopHopQuest_Guides_Horde", part("HopHopQuest_Guides_Horde")),
 		],
 		script: r#"
 			local defs, goals = {}, 0
-			for _, header in ipairs(Polestar.Guides.List()) do
-				local g = Polestar.Guides.Get(header.id)
+			for _, header in ipairs(HopHopQuest.Guides.List()) do
+				local g = HopHopQuest.Guides.Get(header.id)
 				if g then
 					defs[#defs + 1] = g
 					for _, step in ipairs(g.steps) do goals = goals + #step.goals end
@@ -649,7 +649,7 @@ fn validating_the_registered_guides_allocates_almost_nothing_per_goal() {
 			collectgarbage("collect"); collectgarbage("collect")
 			collectgarbage("stop")
 			local base = collectgarbage("count")
-			for i = 1, #defs do assert(Polestar.Guides.Validate(defs[i]) == nil) end
+			for i = 1, #defs do assert(HopHopQuest.Guides.Validate(defs[i]) == nil) end
 			local allocated = collectgarbage("count") - base
 			collectgarbage("restart")
 			emit({ kib = allocated, guides = #defs, goals = goals })

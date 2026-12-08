@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ROOT } = require('../tools/lib/paths');
 
-const src = fs.readFileSync(path.join(ROOT, 'addon', 'Polestar', 'Core', 'Engine.lua'), 'utf8');
+const src = fs.readFileSync(path.join(ROOT, 'addon', 'HopHopQuest', 'Core', 'Engine.lua'), 'utf8');
 const lines = src.split('\n');
 const where = (re) => lines.flatMap((l, i) => (re.test(l) && !/^\s*--/.test(l) ? [i + 1] : []));
 

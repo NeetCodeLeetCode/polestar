@@ -75,7 +75,7 @@ test('ClassRewards.lua: no class-quest heads-up comes before its class guide\'s 
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const { classGuides } = require('../tools/commands/classrewards');
-	const lua = fs.readFileSync(path.join(__dirname, '..', 'addon', 'Polestar', 'UI', 'ClassRewards.lua'), 'utf8');
+	const lua = fs.readFileSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'UI', 'ClassRewards.lua'), 'utf8');
 	const starts = {};
 	for (const m of lua.slice(lua.indexOf('starts = {')).matchAll(/\[(\d+)\] = \{ (\d+), g/g)) starts[m[1]] = Number(m[2]);
 	const held = {};

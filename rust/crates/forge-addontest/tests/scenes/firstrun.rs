@@ -1,5 +1,5 @@
 //! The first run: no saved variables at all, a new level-1 character logs in. Install (the frame
-//! PolestarWelcome) opens by itself shortly after login; the player clicks Next through every page (the Targeting
+//! HopHopQuestWelcome) opens by itself shortly after login; the player clicks Next through every page (the Targeting
 //! page whose preview could not paint itself in 0.4.0, #2592) and Finish. No Lua error, nothing in chat, no sound
 //! or alert, nothing done for the player; each page opens in bounded work; what was chosen is saved, and the next
 //! login keeps it and does not show Install again.
@@ -15,7 +15,7 @@ local atLogin = Scene.since(Scene.atLogin)
 local s = Scene.snap()
 -- #2592: a control bound to a setting (Widgets.Bind) paints itself at once, so it needs its Refresh first.
 local unpainted = {}
-local W = Polestar.Widgets
+local W = HopHopQuest.Widgets
 local bind = W and W.Bind
 if bind then
 	W.Bind = function(control, path, ...)
@@ -24,15 +24,15 @@ if bind then
 	end
 end
 local wait = Scene.work(function() stub.advance(5) end)
-local F = PolestarWelcome
+local F = HopHopQuestWelcome
 local shown = F ~= nil and F:IsShown()
 local pages, picked, betaNote = {}, nil, nil
 if shown then
 	for _ = 1, 15 do
-		local key, at, count, title = Polestar.UI.Welcome.Page()
+		local key, at, count, title = HopHopQuest.UI.Welcome.Page()
 		if key == "route" and F.Styles and F.Styles[3] then
 			F.Styles[3]:Click()
-			picked = Polestar.Get("nav.routeStyle")
+			picked = HopHopQuest.Get("nav.routeStyle")
 		end
 		local last = not F.Next:IsShown()
 		-- The last page's beta note (0.4.2.1: the routes are out of beta).
@@ -51,9 +51,9 @@ stub.fire("PLAYER_LOGOUT")
 emit({ shown = shown, open = F ~= nil and F:IsShown(), pages = pages, picked = picked or false, unpainted = unpainted, betaNote = betaNote,
 	waitMs = wait.ms, loginMs = ScenesQ.loginMs(), loginLines = atLogin.lines,
 	lines = d.lines, sounds = d.soundIds, alerts = d.alerts, actions = d.actions,
-	account = PolestarDB.welcomeSeen or false, char = PolestarCharDB.welcomeSeen or false,
-	layoutCard = PolestarLayoutCard ~= nil and PolestarLayoutCard:IsShown(), layoutCardSeen = PolestarDB.layoutCardSeen or false,
-	saved = ScenesQ.saved({ "PolestarDB", "PolestarCharDB" }) })
+	account = HopHopQuestDB.welcomeSeen or false, char = HopHopQuestCharDB.welcomeSeen or false,
+	layoutCard = HopHopQuestLayoutCard ~= nil and HopHopQuestLayoutCard:IsShown(), layoutCardSeen = HopHopQuestDB.layoutCardSeen or false,
+	saved = ScenesQ.saved({ "HopHopQuestDB", "HopHopQuestCharDB" }) })
 "#;
 
 fn new_character(saved: Vec<(String, String)>, script: &str) -> Value {
@@ -95,7 +95,7 @@ fn a_new_character_gets_install_and_every_page_through_finish_works_2592() {
 	);
 	let picked = out["picked"].as_str().map(str::to_string);
 	if let Some(p) = &picked {
-		assert!(saved.contains(&format!("routeStyle=\"{p}\"")), "the route style chosen in Install ({p}) is not in the saved PolestarDB: {saved}");
+		assert!(saved.contains(&format!("routeStyle=\"{p}\"")), "the route style chosen in Install ({p}) is not in the saved HopHopQuestDB: {saved}");
 	}
 	for p in &pages {
 		let ms = p["ms"].as_f64().unwrap_or(f64::NAN);
@@ -107,8 +107,8 @@ fn a_new_character_gets_install_and_every_page_through_finish_works_2592() {
 
 	// The next login, with what the first one saved: Install stays closed, the choice is kept.
 	let again = new_character(
-		vec![("Polestar".into(), saved)],
-		"stub.advance(10)\nemit({ open = PolestarWelcome ~= nil and PolestarWelcome:IsShown(), style = Polestar.Get('nav.routeStyle'), lines = Scene.since(Scene.atLogin).lines })",
+		vec![("HopHopQuest".into(), saved)],
+		"stub.advance(10)\nemit({ open = HopHopQuestWelcome ~= nil and HopHopQuestWelcome:IsShown(), style = HopHopQuest.Get('nav.routeStyle'), lines = Scene.since(Scene.atLogin).lines })",
 	);
 	assert_eq!(again["open"], false, "Install opened again at the next login: {again}");
 	if let Some(p) = picked {

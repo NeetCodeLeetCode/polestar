@@ -3,7 +3,7 @@
 -- business, so the arrow, Take nearby objectives, the On the way list and its areas leave its work alone, unless the
 -- live step's own kills do all of that work anyway (Own.hereCovered: a Shadowstalker scalp while the goal kills
 -- Shadowstalkers). Only a quest
--- the plan can say nothing about, or one Polestar chose itself, is left as it was. One rule for every reader.
+-- the plan can say nothing about, or one HopHopQuest chose itself, is left as it was. One rule for every reader.
 --
 --   OffGuide.Ignores(q) -> true, why | false   Autopilot ignores the work of quest q
 --   OffGuide.List() -> { q, ... }              the quests in the log it ignores now (the routing report)
@@ -13,7 +13,7 @@
 -- cannot say: a choice still to make, a guide not loaded, no guide; those quests stay as they are). The route is the open
 -- guide, the other open tabs and, with a lookup, class, profession or dungeon guide open, the guide for the character's
 -- level and the guides after it (RoutePlan.Home). Never ignored: a quest the plan lists as passed or skipped (the route did
--- plan it), one the player pinned, a dungeon's quest, and one Polestar offered and auto-accept took (a Next stop trip's
+-- plan it), one the player pinned, a dungeon's quest, and one HopHopQuest offered and auto-accept took (a Next stop trip's
 -- pick-up, a follow-up: AcceptAllow.Offered).
 --
 -- Off when the player ticks "Include quests I picked up by hand" (behavior.handPicked), with Autopilot off (the lines are
@@ -51,9 +51,9 @@ local function ownPick(q)
 	local E, D, AA = ns.Engine, ns.Dungeons, ns.AcceptAllow
 	if E and E.IsPinned and E.IsPinned(q) then return "you pinned it" end
 	if D and D.QuestMark and D.QuestMark(q) then return "a dungeon's quest" end
-	if ns.FollowUps and ns.FollowUps.Took(q) then return "a follow-up Polestar took" end
+	if ns.FollowUps and ns.FollowUps.Took(q) then return "a follow-up HopHopQuest took" end
 	local by = AA and AA.Offered(q)
-	if by then return "Polestar offered it (" .. by .. ")" end
+	if by then return "HopHopQuest offered it (" .. by .. ")" end
 	return nil
 end
 

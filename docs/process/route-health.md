@@ -1,6 +1,6 @@
 # Route health: recurrence from players' recordings
 
-Generated from players' in-game recordings (Polestar Recorder uploads) for each triage round, as #3654 asks: per release and guide step, the share of people who got stuck on a step, skipped it or abandoned a quest on it, against the release before, and every closed issue whose step climbs again. The triage round reads this page first.
+Generated from players' in-game recordings (HopHopQuest Recorder uploads) for each triage round, as #3654 asks: per release and guide step, the share of people who got stuck on a step, skipped it or abandoned a quest on it, against the release before, and every closed issue whose step climbs again. The triage round reads this page first.
 
 How it is counted: a person is one player (characters and installs that belong together count once); excluded and suspect contributors are left out. A step is the guide's step by title, so a step keeps its row when a release renumbers the guide. **Stuck**: 20 minutes or more on the step (AFK time left out) and never left by the step completing or by Next. **Skipped**: left with Skip. **Abandoned**: a quest abandoned while on the step. A rate is people with that outcome out of the people who reached the step.
 

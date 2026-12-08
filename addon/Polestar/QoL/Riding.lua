@@ -44,7 +44,7 @@
 --   Human 72 · NightElf 69 · Dwarf 47 · Gnome 54
 --   Skyborne Alliance (High Order) 2779 · Skyborne Horde (Windshapers) 2778
 --
--- Per-character state in PolestarCharDB.flags:
+-- Per-character state in HopHopQuestCharDB.flags:
 --   ridingReminder40 / ridingReminder60 — RIDING_DUE fired for tier
 --   ridingArrow40    / ridingArrow60    — resolved (OnResolve called) for tier
 --

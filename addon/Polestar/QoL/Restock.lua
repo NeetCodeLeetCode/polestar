@@ -4,7 +4,7 @@
 -- button under the merchant window. Nothing is bought without that press.
 --
 -- The amounts: Drinks, Food and Ammunition on the options page (Quality of
--- Life > Vendors > Restock), and any item with `/polestar restock <item>
+-- Life > Vendors > Restock), and any item with `/hophopquest restock <item>
 -- <amount>` (0 forgets it). Drinks, food and ammunition go by kind, so they
 -- keep up with your level: everything of that kind in the bags counts
 -- towards the amount, and the merchant's best one you can use now is bought
@@ -235,7 +235,7 @@ local function makeButton()
 end
 
 -- Shown while the merchant sells something short of its amount, not while
--- Polestar is hidden.
+-- HopHopQuest is hidden.
 function Restock.Update()
 	if not open or ns.Hidden() then
 		if button then button:Hide() end
@@ -271,10 +271,10 @@ ns.On("RESTOCK_CHANGED", function() if open then updateSoon() end end)
 ns.On("SETTING_CHANGED", function(path)
 	if open and (path == "" or path == "qol" or path == "qol.restock") then updateSoon() end
 end)
-ns.On("POLESTAR_HIDDEN", function() if open then updateSoon() end end)
+ns.On("HOPHOPQUEST_HIDDEN", function() if open then updateSoon() end end)
 
 ---------------------------------------------------------------------------
--- /polestar restock [drink|food|ammo|<item>] [amount]
+-- /hophopquest restock [drink|food|ammo|<item>] [amount]
 ---------------------------------------------------------------------------
 
 local WORDS = { drink = "drink", drinks = "drink", water = "drink", food = "food", ammo = "ammo", ammunition = "ammo", arrows = "ammo", shot = "ammo" }
@@ -300,13 +300,13 @@ function Restock.Command(rest)
 			ns.Print(format(L["Restock: %s to %d"], link, v))
 			any = true
 		end
-		if not any then ns.Print(L["Nothing to restock. Set amounts on the settings page, or: /polestar restock <item> <amount>."]) end
+		if not any then ns.Print(L["Nothing to restock. Set amounts on the settings page, or: /hophopquest restock <item> <amount>."]) end
 		return
 	end
 	local kind = WORDS[what:lower()]
 	local id = not kind and (Client.ItemIDFromLink(what) or tonumber(what))
 	if not (kind or id) or not n then
-		ns.Print(L["Usage: /polestar restock [drink|food|ammo|<item>] <amount>"])
+		ns.Print(L["Usage: /hophopquest restock [drink|food|ammo|<item>] <amount>"])
 		return
 	end
 	if kind then

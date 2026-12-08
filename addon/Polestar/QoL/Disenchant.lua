@@ -115,7 +115,7 @@ function QoL.DisenchantLoot(classID, quality, itemLevel)
 	return nil
 end
 
--- The client's name for it (its language), else Polestar's name pack's, else the English one; an item the
+-- The client's name for it (its language), else HopHopQuest's name pack's, else the English one; an item the
 -- client has not cached is asked for, so the next tooltip has it.
 local function itemName(id)
 	local C, N = ns.Compat, ns.Names
@@ -156,7 +156,7 @@ function QoL.DisenchantLine(itemID, link)
 end
 
 -- A palette colour as it reads on the game's tooltip, a dark ground in every look (Theme.TipColor: a light look's
--- ink lifted toward its paper), as Polestar's other tooltip lines take it.
+-- ink lifted toward its paper), as HopHopQuest's other tooltip lines take it.
 local function color(name, r, g, b)
 	local T = ns.Theme
 	local cr, cg, cb

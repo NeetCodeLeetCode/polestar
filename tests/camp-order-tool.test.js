@@ -9,7 +9,7 @@ const { loadCompiled } = require('../tools/lib/guide-audit/compiled');
 
 test('Core/CampOrderData.lua is what the tool writes', () => {
 	const text = render(build(loadCompiled()));
-	assert.strictEqual(fs.readFileSync(path.join(__dirname, '..', 'addon', 'Polestar', 'Core', 'CampOrderData.lua'), 'utf8'), text);
+	assert.strictEqual(fs.readFileSync(path.join(__dirname, '..', 'addon', 'HopHopQuest', 'Core', 'CampOrderData.lua'), 'utf8'), text);
 });
 
 test('the guard hash is the one Core/CampOrder.lua computes', () => {

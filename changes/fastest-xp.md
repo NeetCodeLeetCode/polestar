@@ -1,7 +1,7 @@
 ---
 section: players
 ---
-- New setting "Fastest XP" (Guide, Automation, first in Quick settings, `/polestar fast`),
+- New setting "Fastest XP" (Guide, Automation, first in Quick settings, `/hophopquest fast`),
   off by default: one switch that sets the leveling settings to their fastest values
   (Dynamic Questing, Take nearby objectives, Reorder the next steps, Skip grey and slow
   quests, rare-drop quests hidden, deathskips, travel planning and auto accept and turn-in).

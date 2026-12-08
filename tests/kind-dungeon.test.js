@@ -20,7 +20,7 @@ w.addMap(1413, { name = "The Barrens", c = 1, left = 1000, right = -1000, top = 
 w.addMap(1456, { name = "Thunder Bluff", c = 1, left = 1000, right = -1000, top = 1000, bottom = -1000 })
 w.moveTo(1413, 52, 30)
 local Z = { [1413] = "bar", [1456] = "tb" }
-Polestar.TravelCost = function(a, b)
+HopHopQuest.TravelCost = function(a, b)
 	local za, zb = Z[a.map], Z[b.map]
 	if not (za and zb) then return nil end
 	if za == zb then return 5 + 4 * (math.abs(a.x - b.x) + math.abs(a.y - b.y)) end
@@ -64,7 +64,7 @@ local BOSSES = {
 	{ order = 4, name = "Mutanus the Devourer", npc = 3654, encounter = 593, quests = { { id = 6981, how = "starts", item = 10441, itemName = "Glowing Shard" } } },
 	{ order = 5, name = "Deviate Faerie Dragon", npc = 5912, role = "rare" },
 }
-local C = Polestar.Codex
+local C = HopHopQuest.Codex
 C.Ready = function() return true end
 C.Load = function() return true end
 C.Quest = function(id) return QUESTS[id] end
@@ -73,7 +73,7 @@ C.Object = function() return nil end
 C.Item = function() return nil end
 local BY_ID = {}
 for _, q in ipairs(PAGE.quests) do BY_ID[q.id] = q end
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 D.Load = function() return true end
 D.Get = function(key) return key == PAGE.key and PAGE or nil end
 D.List = function() return { PAGE } end
@@ -87,7 +87,7 @@ D.Entrance = function() return 1413, 46.0, 36.0 end
 D.Attunements = function() return ATTUNE or {} end
 D.AttunementState = function(a) return { done = a.done } end
 -- Inside: the stub's IsInInstance, and the instance's map.
-Polestar.Compat.GetInstanceMapID = function() return w.inInstance and 43 or nil end
+HopHopQuest.Compat.GetInstanceMapID = function() return w.inInstance and 43 or nil end
 function enter()
 	w.inInstance = true
 	stub.fire("PLAYER_ENTERING_WORLD", false, false)
@@ -100,13 +100,13 @@ function leave()
 end
 `;
 
-const run = (script, opts = {}) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], login: true, script: WORLD + script, ...opts }).emitted;
+const run = (script, opts = {}) => runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], login: true, script: WORLD + script, ...opts }).emitted;
 
 test('inside: a boss with an encounter id dies, its gem is a loot reminder until the gem is in the bags', () => {
 	const [m0, m1, m2] = run(`
 w.onQuest(914, { { text = "Gem of Cobrahn: 0/1", type = "item", required = 1 }, { text = "Gem of Anacondra: 0/1", type = "item", required = 1 } }, "Leaders of the Fang")
 enter()
-local R = Polestar.Dungeons.Run
+local R = HopHopQuest.Dungeons.Run
 local function pick(m)
 	local loot = {}
 	for _, e in ipairs(m.loot) do loot[#loot + 1] = e.itemName .. " from " .. e.boss .. " for " .. e.questTitle end
@@ -133,7 +133,7 @@ test('inside: the reminder goes after three minutes, or when the next boss is pu
 w.onQuest(914, { { text = "Gem of Cobrahn: 0/1", type = "item", required = 1 }, { text = "Gem of Anacondra: 0/1", type = "item", required = 1 } }, "Leaders of the Fang")
 w.onQuest(7001, { { text = "Skum slain: 0/1", type = "monster", required = 1 } }, "Skum's Fin")
 enter()
-local R = Polestar.Dungeons.Run
+local R = HopHopQuest.Dungeons.Run
 stub.fire("ENCOUNTER_END", 586, "Lord Cobrahn", 1, 5, 1)
 stub.advance(181)
 emit(#R.Model().loot)
@@ -142,7 +142,7 @@ local before = #R.Model().loot
 stub.fire("ENCOUNTER_START", 593, "Mutanus the Devourer", 1, 5)
 emit({ before = before, after = #R.Model().loot })
 stub.fire("UNIT_DIED", "Creature-0-1-43-1-3674-000000AB")
-local dead = Polestar.CharState().dungeonRun.dead
+local dead = HopHopQuest.CharState().dungeonRun.dead
 emit({ skum = dead[3] or false, anacondra = dead[1] or false })
 `);
 	assert.equal(timed, 0);
@@ -150,7 +150,7 @@ emit({ skum = dead[3] or false, anacondra = dead[1] or false })
 	assert.deepEqual(skum, { skum: true, anacondra: true });
 });
 
-// Forever closes the combat log to addons: registering COMBAT_LOG_EVENT_UNFILTERED drew the game's "Polestar has
+// Forever closes the combat log to addons: registering COMBAT_LOG_EVENT_UNFILTERED drew the game's "HopHopQuest has
 // been blocked from an action only available to the Blizzard UI" on entering Uldaman (0.4.4: a boss without an
 // encounter id listened for its death there), with or without a quest held.
 test('entering a dungeon with a boss without an encounter id registers no event the game forbids', () => {
@@ -170,13 +170,13 @@ emit(table.concat(stub.forbidden, ", "))
 test('inside: no quest held for the instance, no tracker; the kills are kept over a reload of the same run', () => {
 	const out = run(`
 enter()
-local R = Polestar.Dungeons.Run
+local R = HopHopQuest.Dungeons.Run
 emit(R.Model() == nil)
 w.onQuest(914, { { text = "Gem of Cobrahn: 0/1", type = "item", required = 1 }, { text = "Gem of Anacondra: 0/1", type = "item", required = 1 } }, "Leaders of the Fang")
 stub.fire("ENCOUNTER_END", 585, "Lady Anacondra", 1, 5, 1)
 stub.fire("PLAYER_ENTERING_WORLD", false, true)
 stub.advance(0.3)
-emit(Polestar.CharState().dungeonRun.dead[1] or false)
+emit(HopHopQuest.CharState().dungeonRun.dead[1] or false)
 `);
 	assert.deepEqual(out, [true, true]);
 });
@@ -186,29 +186,29 @@ emit(Polestar.CharState().dungeonRun.dead[1] or false)
 // information: its reminder alone shows the tracker, with no quests part.
 test('inside with no quest held: no tracker, floating or docked; a "starts a quest" loot reminder alone shows it', () => {
 	const [none, docked, starts] = run(`
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", minLevel = 17, maxLevel = 21,
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", minLevel = 17, maxLevel = 21,
 	steps = { { goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride" } } } } })
-Polestar.Engine.SetGuide("test/barrens")
-Polestar.Set("trackers.dungeon.bossesAlone", true)
-Polestar.Set("ui.shown", false)
+HopHopQuest.Engine.SetGuide("test/barrens")
+HopHopQuest.Set("trackers.dungeon.bossesAlone", true)
+HopHopQuest.Set("ui.shown", false)
 enter()
 stub.advance(0.5)
-local GF = Polestar.UI.GuideFrame
-local function shown() local T = _G.PolestarDungeonTracker; return T ~= nil and T:IsShown() end
-emit({ model = Polestar.Dungeons.Run.Model() ~= nil, tracker = shown() })
-Polestar.Set("ui.shown", true)
+local GF = HopHopQuest.UI.GuideFrame
+local function shown() local T = _G.HopHopQuestDungeonTracker; return T ~= nil and T:IsShown() end
+emit({ model = HopHopQuest.Dungeons.Run.Model() ~= nil, tracker = shown() })
+HopHopQuest.Set("ui.shown", true)
 stub.advance(0.5)
 GF.Render()
 emit({ docked = GF.RegionShown("tracker") and true or false })
-Polestar.Set("ui.shown", false)
+HopHopQuest.Set("ui.shown", false)
 stub.advance(0.3)
 -- Mutanus drops the Glowing Shard, which starts a quest not held or done.
 stub.fire("ENCOUNTER_END", 593, "Mutanus the Devourer", 1, 5, 1)
 stub.advance(0.5)
-local m = Polestar.Dungeons.Run.Model()
+local m = HopHopQuest.Dungeons.Run.Model()
 local view
-for _, c in ipairs({ _G.PolestarDungeonTracker:GetChildren() }) do if rawget(c, "Label") then view = c end end
+for _, c in ipairs({ _G.HopHopQuestDungeonTracker:GetChildren() }) do if rawget(c, "Label") then view = c end end
 emit({ loot = m and #m.loot or 0, quests = m and #m.quests or -1, tracker = shown(), questsPart = view ~= nil and view:IsShown() })
 `);
 	assert.deepEqual(none, { model: false, tracker: false });
@@ -219,17 +219,17 @@ emit({ loot = m and #m.loot or 0, quests = m and #m.quests or -1, tracker = show
 test('the tracker shows inside while the guide window waits out the dungeon, docks into the window when it is shown, and hides on leaving', () => {
 	const out = run(`
 w.onQuest(914, { { text = "Gem of Cobrahn: 0/1", type = "item", required = 1 }, { text = "Gem of Anacondra: 0/1", type = "item", required = 1 } }, "Leaders of the Fang")
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", minLevel = 17, maxLevel = 21,
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", minLevel = 17, maxLevel = 21,
 	steps = { { goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride" } } } } })
-Polestar.Engine.SetGuide("test/barrens")
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.instance", "hide")
+HopHopQuest.Engine.SetGuide("test/barrens")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.instance", "hide")
 enter()
 stub.advance(0.5)
-local T = _G.PolestarDungeonTracker
-local GF = Polestar.UI.GuideFrame
-local F = _G.PolestarGuideFrame
+local T = _G.HopHopQuestDungeonTracker
+local GF = HopHopQuest.UI.GuideFrame
+local F = _G.HopHopQuestGuideFrame
 emit({ tracker = T and T:IsShown() or false, window = F and F:IsShown() or false })
 GF.ToggleInside()
 stub.advance(0.5)
@@ -249,12 +249,12 @@ test('inside, the guide window hidden: a quest here used with an item in the bag
 QUESTS[7001].objectives[1].useItem = 5000
 w.items[5000] = 1
 w.onQuest(7001, { { text = "Skum slain: 0/1", type = "monster", required = 1 } }, "Skum's Fin")
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.instance", "hide")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.instance", "hide")
 enter()
 stub.advance(1)
-local b = _G.PolestarQuestItemButton
-emit({ item = Polestar.UI.DungeonTracker.UseItem(), shown = b and b:IsShown() or false, button = b and b.itemID or false })
+local b = _G.HopHopQuestQuestItemButton
+emit({ item = HopHopQuest.UI.DungeonTracker.UseItem(), shown = b and b:IsShown() or false, button = b and b.itemID or false })
 `);
 	assert.deepEqual(out, { item: 5000, shown: true, button: 5000 });
 });
@@ -262,10 +262,10 @@ emit({ item = Polestar.UI.DungeonTracker.UseItem(), shown = b and b:IsShown() or
 test('in a fight the counts update but the tracker keeps its height until the fight ends', () => {
 	const [out] = run(`
 w.onQuest(914, { { text = "Gem of Cobrahn: 0/1", type = "item", required = 1 }, { text = "Gem of Anacondra: 0/1", type = "item", required = 1 } }, "Leaders of the Fang")
-Polestar.Set("ui.shown", false)
+HopHopQuest.Set("ui.shown", false)
 enter()
 stub.advance(0.5)
-local T = _G.PolestarDungeonTracker
+local T = _G.HopHopQuestDungeonTracker
 local before = T:GetHeight()
 stub.inCombat = true
 stub.fire("PLAYER_REGEN_DISABLED")
@@ -275,7 +275,7 @@ w.progress(914, 2, 1)
 stub.advance(0.5)
 local during = T:GetHeight()
 local texts = {}
-for _, r in ipairs(Polestar.UI.DungeonTracker.Model().quests) do texts[#texts + 1] = tostring(r.done) end
+for _, r in ipairs(HopHopQuest.UI.DungeonTracker.Model().quests) do texts[#texts + 1] = tostring(r.done) end
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
 stub.advance(0.5)
@@ -287,16 +287,16 @@ emit({ before = before, during = during, after = T:GetHeight(), done = table.con
 });
 
 const OUTSIDE = `
-local E = Polestar.Engine
+local E = HopHopQuest.Engine
 local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 `;
 
 test('outside: the pick-up guide is a dungeon guide of the picture and name and the step: no range chip, group row, "Quests for the run" or entrance region', () => {
 	const [out] = run(OUTSIDE + `
-Polestar.Set("ui.shown", true)
-Polestar.Dungeons.PickUp("wailing-caverns")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Dungeons.PickUp("wailing-caverns")
 stub.advance(0.5)
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 GF.Render() GF.Layout()
 local function look()
 	local shown = {}
@@ -315,7 +315,7 @@ end
 local standard = look()
 local brief = GF.RegionFrame("brief")
 local chip = { range = rawget(brief, "Range") ~= nil, facts = rawget(brief, "Facts") ~= nil }
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("ui.compact", true)
 GF.Render() GF.Layout()
 emit({ kind = E.GuideKind(), standard = standard, compact = look(), chip = chip, rows = rows,
 	hasPickups = GF.RegionFrame("pickups") ~= nil, hasEntrance = GF.RegionFrame("entrance") ~= nil,
@@ -335,10 +335,10 @@ emit({ kind = E.GuideKind(), standard = standard, compact = look(), chip = chip,
 
 test('outside: no ready row at or above the floor; under it, one line "Level 15: come back at 17" in Standard and Compact', () => {
 	const [at, under, atFloor] = run(OUTSIDE + `
-Polestar.Set("ui.shown", true)
-Polestar.Dungeons.PickUp("wailing-caverns")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Dungeons.PickUp("wailing-caverns")
 stub.advance(0.5)
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 local function ready()
 	GF.Render() GF.Layout()
 	local f = GF.RegionFrame("ready")
@@ -348,7 +348,7 @@ end
 emit(ready())
 w.level = 15
 local standard = ready()
-Polestar.Set("ui.compact", true)
+HopHopQuest.Set("ui.compact", true)
 local compact = ready()
 w.level = 17
 emit({ standard = standard, compact = compact })
@@ -368,10 +368,10 @@ emit(ready())
 test('outside: a floor inside a level (17.4) is "come back at 18" under it, and no line from 18', () => {
 	const [under, below, at] = run(OUTSIDE + `
 PAGE.floor = 17.4
-Polestar.Set("ui.shown", true)
-Polestar.Dungeons.PickUp("wailing-caverns")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Dungeons.PickUp("wailing-caverns")
 stub.advance(0.5)
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 local function ready()
 	GF.Render() GF.Layout()
 	local f = GF.RegionFrame("ready")
@@ -391,30 +391,30 @@ emit(ready())
 
 test('outside, Atlas: the steps before stand 3 into the room over the step\'s title under the picture and name, as on a leveling step', () => {
 	const [out] = run(OUTSIDE + `
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.layout", "atlas")
-Polestar.Dungeons.PickUp("wailing-caverns")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Set("ui.layout", "atlas")
+HopHopQuest.Dungeons.PickUp("wailing-caverns")
 stub.advance(0.5)
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 E.Goto(#E.GetGuide().steps); stub.advance(0.5)
 GF.Render() GF.Layout(); stub.advance(1); GF.Layout()
-local last = Polestar.Theme.GuideParts().last
+local last = HopHopQuest.Theme.GuideParts().last
 local _, rel, _, _, drop = last:GetPoint(1)
 emit({ last = last:IsShown(), brief = GF.RegionShown("brief"), person = GF.parts.person:IsShown(), under = rel == GF.RegionFrame("brief"), drop = drop })
-`, { addons: ['Polestar', { name: 'Polestar_Skins', files: ['Layouts/Atlas/Atlas.lua'] }] });
+`, { addons: ['HopHopQuest', { name: 'HopHopQuest_Skins', files: ['Layouts/Atlas/Atlas.lua'] }] });
 	assert.deepEqual(out, { last: true, brief: true, person: true, under: true, drop: -3 });
 });
 
 test('outside: the way in is the last step\'s row; its sub-line says the instance count only at 4 of 5 and 5 of 5', () => {
 	const [out] = run(OUTSIDE + `
-Polestar.Set("ui.shown", true)
-Polestar.Dungeons.PickUp("wailing-caverns")
+HopHopQuest.Set("ui.shown", true)
+HopHopQuest.Dungeons.PickUp("wailing-caverns")
 stub.advance(0.5)
-local GF = Polestar.UI.GuideFrame
+local GF = HopHopQuest.UI.GuideFrame
 E.Goto(E.GetStepCount())
 stub.advance(0.6)
 local function way(used)
-	Polestar.Maps.GetInstanceStatus = function() return { inHour = used, perHour = 5 } end
+	HopHopQuest.Maps.GetInstanceStatus = function() return { inHour = used, perHour = 5 } end
 	GF.Render() GF.Layout()
 	for _, r in ipairs(GF.rows) do
 		if r:IsShown() and r.psGoal and r.psGoal.t == "goto" then
@@ -438,7 +438,7 @@ test('outside: a key still missing is a step of its own before the way in; none 
 	const [missing, withSteps, owned] = run(OUTSIDE + `
 local function steps(attune)
 	ATTUNE = attune
-	local def = Polestar.Dungeons.PickupGuide("wailing-caverns")
+	local def = HopHopQuest.Dungeons.PickupGuide("wailing-caverns")
 	local out = {}
 	for i, s in ipairs(def.steps) do
 		local kinds = {}
@@ -449,10 +449,10 @@ local function steps(attune)
 end
 local KEY = { kind = "key", name = "Prison Cell Key", item = { name = "Prison Cell Key" }, done = false }
 -- The page lists no steps for it (the attunement guide builds none): one step naming it.
-Polestar.Dungeons.AttuneGuide = function() return nil, "nothing" end
+HopHopQuest.Dungeons.AttuneGuide = function() return nil, "nothing" end
 emit(steps({ KEY }))
 -- The attunement guide's steps, less its closing way in: the steps come before this guide's own.
-Polestar.Dungeons.AttuneGuide = function()
+HopHopQuest.Dungeons.AttuneGuide = function()
 	return { steps = { { title = "Cell Keeper", goals = { { t = "accept", quest = 7001 } } },
 		{ title = "Wailing Caverns", goals = { { t = "note", text = "Not open yet." }, { t = "goto", entrance = true, map = 1413, x = 46, y = 36 } } } } }
 end
@@ -470,7 +470,7 @@ emit(steps({ KEY }))
 
 test('outside: a dungeon with no pick-ups and a missing key still gets a guide: the key step, then the way in; with the key owned it is "nothing"', () => {
 	const [missing, owned, hub] = run(OUTSIDE + `
-local D = Polestar.Dungeons
+local D = HopHopQuest.Dungeons
 -- Every quest is in the log: nothing to take.
 for _, q in ipairs({ 1486, 914, 1491 }) do w.accept(q, {}, "q") end
 local KEY = { kind = "key", name = "Prison Cell Key", item = { name = "Prison Cell Key" }, done = false }
@@ -504,13 +504,13 @@ emit(E.KindModel("ready", { guide = { dungeon = "wailing-caverns" } }, "dungeon"
 
 test('docked: the head names the dungeon unless the open guide is its own; no boss list, no boss count', () => {
 	const [other, own] = run(`
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", minLevel = 17, maxLevel = 21,
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.RegisterGuide({ id = "test/barrens", pack = "test", title = "The Barrens", minLevel = 17, maxLevel = 21,
 	steps = { { goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride" } } } } })
-Polestar.Engine.SetGuide("test/barrens")
-Polestar.Set("ui.shown", true)
-local GF = Polestar.UI.GuideFrame
-Polestar.UI.DungeonTracker.ShowSample(true)
+HopHopQuest.Engine.SetGuide("test/barrens")
+HopHopQuest.Set("ui.shown", true)
+local GF = HopHopQuest.UI.GuideFrame
+HopHopQuest.UI.DungeonTracker.ShowSample(true)
 stub.advance(0.5)
 GF.Render()
 local function plain(s) return ((s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
@@ -530,7 +530,7 @@ local function look()
 	return { head = v.Head:IsShown(), name = v.Head.Name:GetText(), bosses = v.Bosses ~= nil, texts = table.concat(texts, " | ") }
 end
 emit(look())
-Polestar.Dungeons.PickUp("wailing-caverns")
+HopHopQuest.Dungeons.PickUp("wailing-caverns")
 stub.advance(0.5)
 GF.Render()
 emit(look())
@@ -550,19 +550,19 @@ emit(look())
 test('a skin whose trackerPlace still handles "bosses" is never asked for it', () => {
 	const [out] = run(`
 local asked = {}
-local T = Polestar.Theme
-local ok = T.RegisterSkin("oldboss", { name = "Old boss", addon = "Test_OldBoss", api = 2, base = "polestar",
+local T = HopHopQuest.Theme
+local ok = T.RegisterSkin("oldboss", { name = "Old boss", addon = "Test_OldBoss", api = 2, base = "hophopquest",
 	hooks = { trackerPlace = function(name, frame)
 		asked[#asked + 1] = name
 		if name == "bosses" then error("asked for the boss list") end
 	end } })
-Polestar.Set("ui.skin", "oldboss")
+HopHopQuest.Set("ui.skin", "oldboss")
 stub.advance(0.3)
-Polestar.Set("ui.shown", false)
-Polestar.UI.DungeonTracker.ShowSample()
+HopHopQuest.Set("ui.shown", false)
+HopHopQuest.UI.DungeonTracker.ShowSample()
 stub.advance(0.5)
-local T2 = _G.PolestarDungeonTracker
-emit({ registered = ok and true or false, asked = table.concat(asked, ","), shown = T2 ~= nil and T2:IsShown(), failed = Polestar.Theme.SkinInfo("oldboss").failed or false })
+local T2 = _G.HopHopQuestDungeonTracker
+emit({ registered = ok and true or false, asked = table.concat(asked, ","), shown = T2 ~= nil and T2:IsShown(), failed = HopHopQuest.Theme.SkinInfo("oldboss").failed or false })
 `);
 	assert.equal(out.registered, true);
 	assert.ok(out.asked.length > 0, 'the skin was asked for its parts');

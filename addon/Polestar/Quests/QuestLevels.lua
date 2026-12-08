@@ -1,6 +1,6 @@
 -- Quest levels before quest titles ("[12] Kobold Camp Cleanup", "[24+] ..."
 -- for elite quests) wherever the client draws a quest title without one.
--- Setting qol.questLevels; turning it off puts back the text Polestar
+-- Setting qol.questLevels; turning it off puts back the text HopHopQuest
 -- changed and nothing else: a prefix the client drew itself stays.
 --
 -- What the camelot client (WoW: Forever 1.60.1.70338) already shows, from
@@ -20,7 +20,7 @@
 --     there find the level already drawn and change nothing; they stay for
 --     clients that do not prefix.
 --   * Gossip quest lists, the quest giver greeting and quest detail titles
---     carry no level: Polestar adds it.
+--     carry no level: HopHopQuest adds it.
 --
 -- Hooks (all post-hooks: hooksecurefunc / HookScript run after Blizzard's
 -- code and never taint it; every write is SetText/SetHeight on unprotected
@@ -51,7 +51,7 @@
 --     when template.elements holds QuestInfo_ShowTitle; QuestInfoTitleHeader;
 --     quest from C_QuestLog.GetSelectedQuest() (template.questLog) or
 --     GetQuestID() (QuestInfo_GetQuestID). Later elements anchor below it.
---   Frames missing when Polestar initializes are hooked on ADDON_LOADED.
+--   Frames missing when HopHopQuest initializes are hooked on ADDON_LOADED.
 --
 -- Level: the surface's own (log difficultyLevel, gossip questLevel), else
 -- C_QuestLog.GetQuestDifficultyLevel (what Blizzard prefixes with), else the
@@ -81,8 +81,8 @@ local weak = { __mode = "k" }
 local questOf = setmetatable({}, weak) -- obj -> questID of the title Blizzard drew last
 local levelOf = setmetatable({}, weak) -- obj -> level the surface gave, or false
 local kindOf = setmetatable({}, weak) -- obj -> KIND_*; every object ever seen
-local origText = setmetatable({}, weak) -- obj -> text before Polestar's prefix
-local ourText = setmetatable({}, weak) -- obj -> text Polestar set
+local origText = setmetatable({}, weak) -- obj -> text before HopHopQuest's prefix
+local ourText = setmetatable({}, weak) -- obj -> text HopHopQuest set
 
 -- "[12]" / "[12+]" (to recognise a drawn level) and "[12] " / "[12+] " (to add).
 local TAG, TAG_ELITE, PREFIX, PREFIX_ELITE = {}, {}, {}, {}
@@ -322,8 +322,8 @@ end
 -- Setting
 ---------------------------------------------------------------------------
 
--- On with the setting, off while Polestar is hidden: off puts back the text
--- Polestar changed.
+-- On with the setting, off while HopHopQuest is hidden: off puts back the text
+-- HopHopQuest changed.
 local function wanted()
 	return ns.Get("qol.questLevels") and not ns.Hidden() and true or false
 end
@@ -343,11 +343,11 @@ end
 ns.On("SETTING_CHANGED", function(path)
 	if path == "qol.questLevels" or path == "qol" or path == "" then sync() end
 end)
-ns.On("POLESTAR_HIDDEN", sync)
+ns.On("HOPHOPQUEST_HIDDEN", sync)
 
 -- Not with the gamepad interface (ns.GamepadUI): every surface is a window
 -- its navigation manages, and these hooks resize the game's buttons there
--- from Polestar's code. A list that lays itself out again then rebuilds the
+-- from HopHopQuest's code. A list that lays itself out again then rebuilds the
 -- gamepad's buttons in that code (ScrollBoxListView.lua RefreshSmartNav),
 -- and the window's next close is blocked.
 ns.OnInit(function()

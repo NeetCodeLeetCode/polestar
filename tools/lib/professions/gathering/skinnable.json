@@ -1,5 +1,5 @@
 {
-	"about": "The creatures of npcs.json the Forever TrinityCore world database lets a player skin: creature_template type 1 (Beast), or a SkinLootID in creature_template_difficulty (difficulty 0). Written by `node tools/polestar.js profession gathering skinnable`; read by the Skinning loops (tools/lib/professions/gathering/skinning.js).",
+	"about": "The creatures of npcs.json the Forever TrinityCore world database lets a player skin: creature_template type 1 (Beast), or a SkinLootID in creature_template_difficulty (difficulty 0). Written by `node tools/hophopquest.js profession gathering skinnable`; read by the Skinning loops (tools/lib/professions/gathering/skinning.js).",
 	"ids": [
 		30, 43, 69, 106, 107, 113, 118, 119, 120, 154, 157, 193, 199, 205, 206, 213, 217, 284, 299, 303,
 		305, 306, 307, 308, 330, 335, 345, 356, 358, 359, 365, 390, 393, 428, 441, 442, 454, 462, 471, 505,

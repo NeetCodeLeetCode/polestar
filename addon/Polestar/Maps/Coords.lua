@@ -44,7 +44,7 @@ local function build()
 	if frame then return frame end
 	local W, T = ns.Widgets, ns.Theme
 	if not (W and W.Text and Minimap) then return nil end
-	frame = ns.CreateFrameUnder("Frame", "PolestarMinimapCoords", Minimap)
+	frame = ns.CreateFrameUnder("Frame", "HopHopQuestMinimapCoords", Minimap)
 	frame:SetSize(72, 14)
 	frame:SetPoint("BOTTOM", Minimap, "BOTTOM", 0, 10)
 	frame:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 5)
@@ -62,7 +62,7 @@ local function build()
 	return frame
 end
 
--- Off while Polestar is hidden: the frame hides, which stops the tick.
+-- Off while HopHopQuest is hidden: the frame hides, which stops the tick.
 function Maps.RefreshMinimapCoords()
 	if ns.Get("maps.minimapCoords") and not ns.Hidden() then
 		if not build() then return end
@@ -77,7 +77,7 @@ ns.On("SETTING_CHANGED", function(path)
 	if not ns.IsLoggedIn() then return end
 	if path == "maps.minimapCoords" or path == "maps" or path == "" then Maps.RefreshMinimapCoords() end
 end)
-ns.On("POLESTAR_HIDDEN", function()
+ns.On("HOPHOPQUEST_HIDDEN", function()
 	if ns.IsLoggedIn() then Maps.RefreshMinimapCoords() end
 end)
 

@@ -4,7 +4,7 @@
 -- breadcrumbs; Maps/RouteLines.lua paints both. Nothing here touches a frame
 -- or the client, so tests run it as plain Lua.
 --
--- Ported from Forever Sparkle Trail (Trail.lua, 0.1.1), written for Polestar's
+-- Ported from Forever Sparkle Trail (Trail.lua, 0.1.1), written for HopHopQuest's
 -- route on 2026-10-17: loot-gold glints drifting toward the goal, spaced
 -- evenly on screen at any zoom, each with its own steady twinkle.
 --

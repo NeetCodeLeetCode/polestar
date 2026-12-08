@@ -19,10 +19,10 @@ const ADDON = path.join(ROOT, 'addon');
 const ARROW = '→';
 const BOTH = '↔';
 const GAME = 'Fonts\\\\FRIZQT__.TTF';
-const FIRA = 'Interface\\\\AddOns\\\\Polestar\\\\Media\\\\Fonts\\\\FiraSans-Medium.ttf';
-const INTER = 'Interface\\\\AddOns\\\\Polestar\\\\Media\\\\Fonts\\\\Inter-Medium.ttf';
+const FIRA = 'Interface\\\\AddOns\\\\HopHopQuest\\\\Media\\\\Fonts\\\\FiraSans-Medium.ttf';
+const INTER = 'Interface\\\\AddOns\\\\HopHopQuest\\\\Media\\\\Fonts\\\\Inter-Medium.ttf';
 
-const lua = (script) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], login: true, script }).emitted;
+const lua = (script) => runAddon({ stubs: ['stub_world.lua'], addons: ['HopHopQuest'], login: true, script }).emitted;
 
 function bundledFonts() {
 	const out = [];
@@ -39,7 +39,7 @@ function bundledFonts() {
 }
 
 test('Theme.Arrow: "→" in Inter and Fira Sans, "->" in the game font, an unknown face and with no face named', () => {
-	const [r] = lua(`local T = Polestar.Theme
+	const [r] = lua(`local T = HopHopQuest.Theme
 emit({
 	game = T.Arrow("${GAME}"), fira = T.Arrow("${FIRA}"), inter = T.Arrow("${INTER}"),
 	cyr = T.Arrow("Fonts\\\\FRIZQT___CYR.TTF"), other = T.Arrow("Interface\\\\AddOns\\\\EllesmereUI\\\\media\\\\fonts\\\\Expressway.ttf"),
@@ -56,7 +56,7 @@ test('the faces Theme lists have the glyph, and no other bundled face has it (re
 	const fonts = bundledFonts();
 	assert.ok(fonts.length >= 11, `bundled fonts found: ${fonts.length}`);
 	const [listed] = lua(`local out = {}
-for _, g in ipairs(Polestar.Theme.GLYPHS) do local t = {}; for k in pairs(g.has) do t[#t + 1] = k end; table.sort(t); out[#out + 1] = { char = g.char, faces = t } end
+for _, g in ipairs(HopHopQuest.Theme.GLYPHS) do local t = {}; for k in pairs(g.has) do t[#t + 1] = k end; table.sort(t); out[#out + 1] = { char = g.char, faces = t } end
 emit(out)`);
 	assert.equal(listed.length, 4);
 	for (const g of listed) {
@@ -69,9 +69,9 @@ emit(out)`);
 	}
 });
 
-// A Polestar string (Theme.Font) and an edit box, each drawn in a face, set to a text with arrows.
+// A HopHopQuest string (Theme.Font) and an edit box, each drawn in a face, set to a text with arrows.
 const STRINGS = (face) => `local fs = UIParent:CreateFontString(nil, "OVERLAY")
-Polestar.Theme.Font(fs, "small")
+HopHopQuest.Theme.Font(fs, "small")
 fs:SetFont("${face}", 12)
 fs:SetText("A ${ARROW} B")
 local a = fs:GetText()
@@ -79,7 +79,7 @@ fs:SetFormattedText("%s  \\194\\183  %s", "C ${BOTH} D", "E ${ARROW} F")
 emit({ one = a, two = fs:GetText() })`;
 
 test('a Theme.Font string drawn in a face without the arrow shows the ASCII form, whoever set the text', () => {
-	const [game] = lua(`Polestar.Set("ui.font", "game")\n${STRINGS(GAME)}`);
+	const [game] = lua(`HopHopQuest.Set("ui.font", "game")\n${STRINGS(GAME)}`);
 	assert.equal(game.one, 'A -> B');
 	assert.equal(game.two, 'C <-> D  ·  E -> F');
 	const [fira] = lua(STRINGS(FIRA));
@@ -89,7 +89,7 @@ test('a Theme.Font string drawn in a face without the arrow shows the ASCII form
 
 test('an edit box keeps the text it was given, arrows and all (the player\'s, or one they copy)', () => {
 	const [r] = lua(`local eb = CreateFrame("EditBox", nil, UIParent)
-Polestar.Theme.Font(eb, "body")
+HopHopQuest.Theme.Font(eb, "body")
 eb:SetFont("${GAME}", 12)
 eb:SetText("A ${ARROW} B")
 emit({ text = eb:GetText() })`);
@@ -97,10 +97,10 @@ emit({ text = eb:GetText() })`);
 });
 
 test('the On the way heading names its goal with the arrow of the face it is drawn in', () => {
-	const [r] = lua(`local E = Polestar.Engine
+	const [r] = lua(`local E = HopHopQuest.Engine
 E.WayTo = function() return "Witchwing Talon" end
 local strip = function(t) return (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
-emit({ head = strip(Polestar.UI.WayHead("On the way")) })`);
+emit({ head = strip(HopHopQuest.UI.WayHead("On the way")) })`);
 	assert.match(r.head, /^On the way {2}· {2}(->|→) Witchwing Talon$/);
 });
 
@@ -114,13 +114,13 @@ const CP1252 = new Set([...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–
 
 // A symbol the source spells for a reason: the file and the code points it may hold, with the reason.
 const KNOWN = {
-	'addon/Polestar/Theme/Theme.lua': { cps: [0x2248, 0x2192, 0x2194, 0x2713, 0x221e], why: '"≈" is chosen per face by Theme.Approx; the arrows, tick and infinity are the table Theme.GlyphText reads' },
-	'addon/Polestar/UI/UI.lua': { cps: [0x202f], why: 'a list of spaces to match around a quote, never drawn' },
-	'addon/Polestar_Options/UI/Looks/GuideWindow.lua': { cps: [0x2713], why: 'a help line quoting the "✓ N done" fold line: drawn by a Theme.Font string, so a face without "✓" shows "OK"' },
-	'addon/Polestar/UI/WhatsNew.lua': { cps: [0x221e], why: 'the "∞" of the Forever mark in a What\'s new line: drawn by a Theme.Font string, so a face without it shows "inf"' },
+	'addon/HopHopQuest/Theme/Theme.lua': { cps: [0x2248, 0x2192, 0x2194, 0x2713, 0x221e], why: '"≈" is chosen per face by Theme.Approx; the arrows, tick and infinity are the table Theme.GlyphText reads' },
+	'addon/HopHopQuest/UI/UI.lua': { cps: [0x202f], why: 'a list of spaces to match around a quote, never drawn' },
+	'addon/HopHopQuest_Options/UI/Looks/GuideWindow.lua': { cps: [0x2713], why: 'a help line quoting the "✓ N done" fold line: drawn by a Theme.Font string, so a face without "✓" shows "OK"' },
+	'addon/HopHopQuest/UI/WhatsNew.lua': { cps: [0x221e], why: 'the "∞" of the Forever mark in a What\'s new line: drawn by a Theme.Font string, so a face without it shows "inf"' },
 };
 const SKIP_DIRS = new Set(['Libs', 'Locales', 'locales']);
-const SKIP_ADDONS = /^Polestar_(deDE|frFR|esES|esMX|ptBR|ruRU|koKR|zhCN|zhTW|Guides|Guides_Alliance|Guides_Horde|ItemDB|Nav|Nav_EK|Nav_Kalimdor)$/;
+const SKIP_ADDONS = /^HopHopQuest_(deDE|frFR|esES|esMX|ptBR|ruRU|koKR|zhCN|zhTW|Guides|Guides_Alliance|Guides_Horde|ItemDB|Nav|Nav_EK|Nav_Kalimdor)$/;
 
 function luaFiles(dir, out = []) {
 	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -168,7 +168,7 @@ test('every KNOWN entry still holds its symbol (a stale entry hides a new one)',
 });
 
 test('Theme.Tick and a Theme.Font string: "✓" in Inter, "OK" in the game font; "∞" is "inf" there and kept in Fira Sans', () => {
-	const [r] = lua(`local T = Polestar.Theme
+	const [r] = lua(`local T = HopHopQuest.Theme
 local function drawn(face, text)
 	local fs = UIParent:CreateFontString(nil, "OVERLAY")
 	T.Font(fs, "small")

@@ -32,8 +32,8 @@ fn emitted_repeated_candidates_share_data_but_keep_selection_local_to_each_goal(
 	});
 	let script = [TEST_PACK, TEST_SOURCE, &emit(&[guide])].join("\n")
 		+ r#"
-			stub.login(); local E=Polestar.Engine; E.SetGuide("test/shared-candidates")
-			local g=Polestar.Guides.Get("test/shared-candidates")
+			stub.login(); local E=HopHopQuest.Engine; E.SetGuide("test/shared-candidates")
+			local g=HopHopQuest.Guides.Get("test/shared-candidates")
 			local a,b,c=g.steps[1].goals[1],g.steps[2].goals[1],g.steps[3].goals[1]
 			local result={shared=a.candidates==b.candidates,different=a.candidates~=c.candidates,distinctGoals=a~=b,
 				sharedRecord=a.candidates[2]==c.candidates[2],differentRecord=a.candidates[1]~=c.candidates[1]}
@@ -48,7 +48,7 @@ fn emitted_repeated_candidates_share_data_but_keep_selection_local_to_each_goal(
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: r#"local w=stub.world; w.addMap(1429,{name="Elwynn Forest",c=0,left=1000,right=-1000,top=1000,bottom=-1000}); w.moveTo(1429,10,10)"#.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])],
 		script,
 		..Default::default()
 	})
@@ -87,10 +87,10 @@ fn candidate_sharing_stays_inside_one_guide_and_leaves_spawn_visitation_separate
 		+ &[TEST_PACK, TEST_SOURCE, &emit(&[make("test/horde", "Horde"), make("test/alliance", "Alliance")])].join("\n")
 		+ r#"
 			stub.login()
-			local a,b=Polestar.Guides.Get('test/horde'),Polestar.Guides.Get('test/alliance')
+			local a,b=HopHopQuest.Guides.Get('test/horde'),HopHopQuest.Guides.Get('test/alliance')
 			emit({inside=a.steps[1].goals[1].candidates==a.steps[2].goals[1].candidates,
 				separate=a.steps[1].goals[1].candidates[1]~=b.steps[1].goals[1].candidates[1],
 				visits=a.steps[1].goals[2].spots[1]~=a.steps[2].goals[2].spots[1]})"#;
-	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::files("Polestar", &["Core/Core.xml"])], script, ..Default::default() }).remove(0);
+	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons: vec![Addon::files("HopHopQuest", &["Core/Core.xml"])], script, ..Default::default() }).remove(0);
 	assert_eq!(out, json!({ "inside": true, "separate": true, "visits": true }));
 }

@@ -10,31 +10,31 @@ const { runAddon } = require('./helpers/lua');
 // first). 93 is handed in at a `when dungeon` step of A.
 function run(extra = '', inspect = '', stubs = ['stub_world.lua']) {
 	return runAddon({
-		stubs, addons: ['Polestar'],
+		stubs, addons: ['HopHopQuest'],
 		script: `
 local w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
 w.setLevel(19)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({ id = "test/a", pack = "test", title = "Alpha", category = "Leveling", minLevel = 1, maxLevel = 20, next = "test/b",
+HopHopQuest.RegisterPack({ addon = "HopHopQuest_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+HopHopQuest.Set("behavior.suggestFrom", "test")
+HopHopQuest.RegisterGuide({ id = "test/a", pack = "test", title = "Alpha", category = "Leveling", minLevel = 1, maxLevel = 20, next = "test/b",
 	steps = {
 		{ goals = { { t = "note", text = "Here" } } },
 		{ goals = { { t = "turnin", quest = 70, title = "Ahead" } } },
 		{ when = { { k = "dungeon", map = 36, name = "Deadmines" } }, goals = { { t = "turnin", quest = 93, title = "Dungeon hand-in" } } },
 		{ goals = { { t = "accept", quest = 99, title = "Needs 94", pre = { 94 } } } },
 	} })
-Polestar.RegisterGuide({ id = "test/b", pack = "test", title = "Beta", category = "Leveling", minLevel = 1, maxLevel = 30,
+HopHopQuest.RegisterGuide({ id = "test/b", pack = "test", title = "Beta", category = "Leveling", minLevel = 1, maxLevel = 30,
 	steps = { { goals = { { t = "turnin", quest = 80, title = "Later" } } } } })
 for _, q in ipairs({ 70, 80, 90, 91, 92, 93, 94 }) do
 	w.accept(q, { { type = "monster", text = "Kill", need = 1 } }, "Quest " .. q)
 end
-Polestar.Compat.GetQuestLevel = function(q) return q == 91 and 5 or 19 end
-Polestar.Dungeons.QuestMark = function(q) if q == 92 then return { key = "deadmines" } end end
+HopHopQuest.Compat.GetQuestLevel = function(q) return q == 91 and 5 or 19 end
+HopHopQuest.Dungeons.QuestMark = function(q) if q == 92 then return { key = "deadmines" } end end
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-local E, P, QP = Polestar.Engine, Polestar.RoutePlan, Polestar.QuestPath
+local E, P, QP = HopHopQuest.Engine, HopHopQuest.RoutePlan, HopHopQuest.QuestPath
 E.OpenTab("test/a", true)
 stub.advance(0.6)
 ${extra}
@@ -76,17 +76,17 @@ test('a poor quest the route leaves is skip: its reason is the Quest Room’s ow
 
 test('a worthwhile quest the route leaves is off route and says what it pays', () => {
 	const out = run(`P.Worth = function(q) if q == 90 then return "good", "Good XP: worth keeping", 1200 end end
-Polestar.Levels.LEVEL_XP = Polestar.Levels.LEVEL_XP or {}
-Polestar.Levels.LEVEL_XP[19] = 10000`, 'result.hover = QP.Hover(QP.State(90), 90); result.pct = QP.State(90).pct');
+HopHopQuest.Levels.LEVEL_XP = HopHopQuest.Levels.LEVEL_XP or {}
+HopHopQuest.Levels.LEVEL_XP[19] = 10000`, 'result.hover = QP.Hover(QP.State(90), 90); result.pct = QP.State(90).pct');
 	assert.equal(out.s90, 'off:unplanned');
 	assert.equal(out.pct, 12);
 	assert.match(out.hover[1], /It pays 12% of a level/);
 });
 
 test('the dungeon hand-in is on route once the dungeon route is on and the player runs the dungeon', () => {
-	const out = run('Polestar.dungeonRoute = true; Polestar.CharState().dungeons[36] = true');
+	const out = run('HopHopQuest.dungeonRoute = true; HopHopQuest.CharState().dungeons[36] = true');
 	assert.match(out.s93, /^on:/);
-	const skipped = run('Polestar.dungeonRoute = true; Polestar.CharState().dungeons[36] = false');
+	const skipped = run('HopHopQuest.dungeonRoute = true; HopHopQuest.CharState().dungeons[36] = false');
 	assert.equal(skipped.s93, 'dungeon:held');
 });
 
@@ -108,9 +108,9 @@ result.left = left`);
 
 test('a route that cannot say shows nothing, and the switch turns the icons off', () => {
 	const out = run('', `
-Polestar.Set("fork.questPath", false)
+HopHopQuest.Set("fork.questPath", false)
 result.off = QP.Owns(70)
-Polestar.Set("fork.questPath", true)
+HopHopQuest.Set("fork.questPath", true)
 result.on = QP.Owns(70)
 P.GetTurnIn = function() return { status = "choice" } end
 QP.Invalidate()
@@ -125,7 +125,7 @@ result.ownsUnknown = QP.Owns(70)`);
 test('a reroute only ever gives off route; skip depends on the quest alone', () => {
 	const out = run('', `
 -- Guide C is unrelated; Alpha stays open in its tab, so 70 reads later, not skip.
-Polestar.RegisterGuide({ id = "test/c", pack = "test", title = "Gamma", category = "Leveling", minLevel = 1, maxLevel = 20,
+HopHopQuest.RegisterGuide({ id = "test/c", pack = "test", title = "Gamma", category = "Leveling", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "note", text = "Elsewhere" } } } } })
 E.OpenTab("test/c", true)
 stub.advance(0.6)
@@ -149,9 +149,9 @@ local ql = stub.questlog
 ql.updateLog()
 result.log70, result.log91 = ql.logText(70), ql.logText(91)
 result.hover = ql.hoverLog(70)
-result.bookOwned = Polestar.QuestGuides.MarkFor(70, true) == nil
-result.bookGossip = Polestar.QuestGuides.MarkFor(70, false) ~= nil or Polestar.QuestGuides.For(70) == nil
-Polestar.Set("fork.questPath", false)
+result.bookOwned = HopHopQuest.QuestGuides.MarkFor(70, true) == nil
+result.bookGossip = HopHopQuest.QuestGuides.MarkFor(70, false) ~= nil or HopHopQuest.QuestGuides.For(70) == nil
+HopHopQuest.Set("fork.questPath", false)
 ql.updateLog()
 result.offLog = ql.logText(91)`, ['stub_world.lua', 'stub_questlog.lua']);
 	assert.match(out.log70, /Ahead .*check.*on route/, out.log70);

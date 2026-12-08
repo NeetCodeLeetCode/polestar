@@ -1,6 +1,6 @@
--- Polestar's walking router. Started from Shortest Path Forever v1.16.0 (b1ad5bd) by Cillian Berragan (GPL-3.0-or-later); modified for Polestar since 2026-10-16.
--- Routing/Path.lua: Copyright (C) 2026 Cillian Berragan (https://github.com/cjber/shortest-path-forever); Polestar's
--- changes Copyright (c) 2026 The Polestar authors. This program is free software: you can redistribute it and/or modify
+-- HopHopQuest's walking router. Started from Shortest Path Forever v1.16.0 (b1ad5bd) by Cillian Berragan (GPL-3.0-or-later); modified for HopHopQuest since 2026-10-16.
+-- Routing/Path.lua: Copyright (C) 2026 Cillian Berragan (https://github.com/cjber/shortest-path-forever); HopHopQuest's
+-- changes Copyright (c) 2026 The HopHopQuest authors. This program is free software: you can redistribute it and/or modify
 -- it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3
 -- of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see the GNU General
 -- Public License in this folder's LICENSE.
@@ -136,7 +136,7 @@ end
 -- policy checks inside grid expansion; a continent's ordinary abstract A* stays cheap.
 local Safe = { refusal = "no safe walking route" }
 function Safe.setup(job)
-	local d = Polestar and Polestar.Nav and Polestar.Nav.danger
+	local d = HopHopQuest and HopHopQuest.Nav and HopHopQuest.Nav.danger
 	local profile = job.report or job.profile
 	if not Costs.Profile(profile) then return "unknown faction" end
 	if not d or type(d.Blocked) ~= "function" then return "missing danger policy" end
@@ -214,7 +214,7 @@ function Safe.departure(st, P, from, b)
 	if b and from.z and b.z
 		and (Path.FinalDrySight(st.map, from.x, from.y, from.z, b.x, b.y, b.z)
 			or Path.FootprintDrySight(st.map, from.x, from.y, from.z, b.x, b.y, b.z)) then return true end
-	local T = Polestar and Polestar.Nav and Polestar.Nav.travel
+	local T = HopHopQuest and HopHopQuest.Nav and HopHopQuest.Nav.travel
 	if T and T.CuratedEnd and T.CuratedEnd(st.map, from.x, from.y) then return true end
 	local kb = c.kind and byte(c.kind, n + 1)
 	local cls = kb and CLS[kb] % 8
@@ -1013,7 +1013,7 @@ local function keptDry(st, swim, mult, k, node)
 	end
 end
 
--- A point without a height (a map click, or the player while Polestar's walking floor is unknown: UnitPosition's
+-- A point without a height (a map click, or the player while HopHopQuest's walking floor is unknown: UnitPosition's
 -- height is a placeholder 0, so Nav/Walk.lua usually sends the floor it follows under the player, Path.SurfacesAt)
 -- could stand on any surface at its spot, so it starts from each one within a cell of it at a distinct height and the
 -- search keeps the cheapest: a street beside or over a canal is not walked from the canal bed, but a rock top or roof
@@ -1163,7 +1163,7 @@ local function connectWithin(st, swim, mult, k, nodes, R, h, rescue)
 end
 
 -- Lifts: the walking grid has no links between a lift's landings (the car moves, the ground does not), so the
--- searches join them here. The pack's lift chokepoints (PolestarNavChokepoints[map], Nav/Chokepoints.lua: kind
+-- searches join them here. The pack's lift chokepoints (HopHopQuestNavChokepoints[map], Nav/Chokepoints.lua: kind
 -- "lift", liftEnd "bottom" with pair, the index of its "top" landing, each with its height) give each lift's
 -- landings; a ride between a bottom landing and its top, either way, costs its seconds at run speed (the landing's
 -- `ride`: the ride and the average wait for the car, from the client's lift animation: the Undercity's 7.6 s, Thunder
@@ -1194,7 +1194,7 @@ local function liftsOf(st, map)
 		return L
 	end
 	L = { byCluster = {}, joined = liftJoined }
-	local list = type(PolestarNavChokepoints) == "table" and PolestarNavChokepoints[map]
+	local list = type(HopHopQuestNavChokepoints) == "table" and HopHopQuestNavChokepoints[map]
 	if type(list) == "table" then
 		local index = {}
 		local function landing(e)
@@ -2611,7 +2611,7 @@ end
 ---@return number
 function Path.LowerBound(map, from, to, style)
 	---@type SPFNavData?
-	local D = PolestarPathData and PolestarPathData[map]
+	local D = HopHopQuestPathData and HopHopQuestPathData[map]
 	-- Unloaded maps need no synchronous addon load just to publish an admissible preview.
 	if not D then
 		return 0
@@ -2830,7 +2830,7 @@ end
 ---@param profile? string
 ---@return string?, string?
 function Path.HubAt(map, x, y, profile)
-	local D = PolestarPathData and PolestarPathData[map]
+	local D = HopHopQuestPathData and HopHopQuestPathData[map]
 	profile = Costs.Profile(profile)
 	if not (D and D.hubs and profile and x and y) then
 		return nil
@@ -2926,7 +2926,7 @@ end
 ---@param map number
 ---@return number?
 function Path.AreaFormat(map)
-	local D = PolestarPathData and PolestarPathData[map]
+	local D = HopHopQuestPathData and HopHopQuestPathData[map]
 	return D and (D.area ~= nil or (D.packed ~= nil and D.packed.area ~= nil)) and 3 or nil
 end
 
@@ -2935,12 +2935,12 @@ end
 ---@param id number
 ---@return string?
 function Path.AreaName(map, id)
-	local D = PolestarPathData and PolestarPathData[map]
+	local D = HopHopQuestPathData and HopHopQuestPathData[map]
 	local name = D and D.areaNames and D.areaNames[id]
 	return name ~= "" and name or nil
 end
 
--- The capitals' trail layer (Trails/Trails.lua, written by `node tools/polestar.js nav city trails` from players'
+-- The capitals' trail layer (Trails/Trails.lua, written by `node tools/hophopquest.js nav city trails` from players'
 -- recordings, only counts of 3+ distinct people): per ADT tile of a map the levels people walk, by cell of 4.17 yd
 -- (128 per tile). A tile's string (ns.PathTrails[map]["<col>_<row>"]) is decoded once, on its first read, into
 -- the cells' first entry and count and flat heights and weights (1 = 3-9 people, 2 = 10-49, 3 = 50+).
@@ -3596,7 +3596,7 @@ function Safe.many(job)
 	local function open(i)
 		return job.costs[i] == nil and not (floors and floors[i]) and not job.unjoined and not job.capped
 	end
-	local D = PolestarPathData and PolestarPathData[job.map]
+	local D = HopHopQuestPathData and HopHopQuestPathData[job.map]
 	local cheapest = D and Grid.Classed(D) and math.min(Costs.MIN, Costs.Min(job.style)) or 1
 	local function beyond(target)
 		if not bound or target.first then return false end

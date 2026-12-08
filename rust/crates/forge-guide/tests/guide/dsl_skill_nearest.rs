@@ -1,7 +1,7 @@
 //! `skill <Profession> <N> nearest` (docs/GUIDE_FORMAT.md, "Smart targets"; #2529): the step's `goto` points are
 //! the places to raise the skill, each for the characters its `only` (and the step's, else the guide's faction)
 //! names. They become the goal's `candidates`, as for `train … nearest`, so the arrow leads to the one nearest the
-//! player; the gotos leave the step. The runtime keys are ones every Polestar reads: no pack format change.
+//! player; the gotos leave the step. The runtime keys are ones every HopHopQuest reads: no pack format change.
 //! The JS twin is tests/dsl-skill-nearest.test.js; the engine side tests/engine-skill-nearest.test.js.
 
 use crate::common;
