@@ -63,6 +63,17 @@ SCN.rule("reorder-view-holds",
 		return ("the reorder says it shows step %d, and step %d is on screen (the live step is %d)"):format(f.reorder.shown, f.step, f.live or 0)
 	end)
 
+-- The report of 2026-12-08 (Desolace, build 96e5f0cce4): the player pressed back to the live step while the reorder showed
+-- the satyr step, then worked the satyrs. The arrow went to the guide's far goal between kills, for 92 s at the last one:
+-- the reorder owned the step's lines (the arrow never starts a path to a stop the reorder owns) and rested the step (it
+-- shows nothing of it), so nobody led them.
+SCN.rule("reorder-owns-only-what-it-shows",
+	"a step the step reorder rests is not the reorder's: the arrow does not hold back a line of it as the reorder's own",
+	function(f)
+		local h = f.heldBack and f.heldBack[1]
+		if h then return ("the arrow held back quest %d as the reorder's own while the reorder rests step %d"):format(h.quest, h.step) end
+	end)
+
 SCN.rule("no-flip-flop",
 	"the arrow does not go to A, then B, then back to A within a short time unless work ended in between",
 	function(f, h, S)

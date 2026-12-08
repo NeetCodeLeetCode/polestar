@@ -221,6 +221,28 @@ local function sample(S)
 			end
 		end
 	end
+	-- The lines the arrow's last weigh held back as the step reorder's own (Plan.Owned), by quest, with the steps the player went
+	-- back from by hand (the Course's rests "reorder:<guide>:<step>:hand"): a quest of such a step that is held back has nobody
+	-- to lead it.
+	f.heldBack = {}
+	local aimLast = E.RoutingState and E.RoutingState().aim
+	aimLast = aimLast and aimLast.last
+	local rested = {}
+	for _, r in ipairs(Polestar.Course and Polestar.Course.Rests and Polestar.Course.Rests() or {}) do
+		local s = r.id:match("^reorder:.+:(%d+):hand$")
+		if s then rested[tonumber(s)] = true end
+	end
+	f.handRest = next(rested) ~= nil
+	local gd = E.GetGuide and E.GetGuide()
+	for _, l in ipairs(aimLast and aimLast.lines or {}) do
+		if l.owned and l.quest then
+			for s in pairs(rested) do
+				for _, goal in ipairs(gd and gd.steps[s] and gd.steps[s].goals or {}) do
+					if goal.quest == l.quest then f.heldBack[#f.heldBack + 1] = { quest = l.quest, step = s } end
+				end
+			end
+		end
+	end
 	-- The strip as the window shows it (UI/RouteStrip.lua): its text, or false while hidden.
 	local RS = Polestar.UI and Polestar.UI.RouteStrip
 	local frame = RS and RS.Frame and RS.Frame()
@@ -709,6 +731,7 @@ function SCN.play(o)
 		-- The On the way list's answers for the held line, by kind ("now", "later", "off", "none").
 		if f.held then stats.ways[f.held.way or "none"] = (stats.ways[f.held.way or "none"] or 0) + 1 end
 		if f.reorder and f.reorder.shown then stats.reorder = (stats.reorder or 0) + 1 end
+		if f.handRest then stats.handRest = true end
 		if f.strip then stats.strip = stats.strip + 1 end
 		if f.combat then stats.combat = stats.combat + 1 end
 		if f.card then stats.cards = stats.cards + 1 end
