@@ -1,0 +1,37 @@
+{
+  "note": "Rename map for the full rename to HopHopQuest. Edit this file to change what the rename script does; the code holds no names. The file is skipped by the script itself.",
+  "case": [
+    { "from": "Polestar", "to": "HopHopQuest" },
+    { "from": "POLESTAR", "to": "HOPHOPQUEST" },
+    { "from": "polestar", "to": "hophopquest" }
+  ],
+  "pathScope": "paths",
+  "protect": [
+    { "id": "upstream-repo", "pattern": "fitzforge/polestar", "note": "the maintainer repository: issue, release and raw file links" },
+    { "id": "fork-repo", "pattern": "NeetCodeLeetCode/polestar", "note": "this fork's repository slug until its owner renames it" },
+    { "id": "upstream-site", "pattern": "(?:[a-z0-9-]+\\.)*polestar\\.guide", "note": "the maintainer web site and data host" },
+    { "id": "upstream-discord", "pattern": "discord\\.gg/polestar", "note": "the maintainer Discord invite" },
+    { "id": "upstream-curseforge", "pattern": "curseforge\\.com/wow/addons/polestar", "note": "the CurseForge page of the original addon" },
+    { "id": "runner-labels", "pattern": "polestar-(?:gates|data)(?![A-Za-z0-9_-])", "note": "self-hosted runner labels set on the maintainer machines" },
+    { "id": "historic-assets", "pattern": "(?:Polestar|Polestar_Recorder|PolestarPack_[A-Za-z0-9]+)-\\d[A-Za-z0-9._-]*\\.zip|Polestar\\.Client_[A-Za-z0-9._-]+", "note": "names of release files the maintainer already published" },
+    { "id": "upstream-products", "pattern": "Polestar(?: Client|-Client| Forge| Discord|-Discord| on Discord|'s Discord| folder)", "note": "the maintainer's other products, as Brand.Text already keeps them" }
+  ],
+  "scopes": [
+    { "id": "outer", "kinds": ["glued"], "paths": ["**"] },
+    { "id": "namespace", "kinds": ["namespace"], "paths": ["**"] },
+    { "id": "prose", "kinds": ["prose"], "paths": ["**"] }
+  ],
+  "skip": [
+    ".git/**",
+    "**/node_modules/**",
+    "**/target/**",
+    "legacy/**",
+    "tools/rename/**",
+    "tools/lib/rename/**",
+    "tools/commands/rename.js",
+    "tests/rename-tool.test.js",
+    "tests/fixtures/rename/**",
+    "docs/RENAME.md"
+  ],
+  "binaryExt": ["png", "jpg", "jpeg", "gif", "webp", "ico", "tga", "blp", "ogg", "mp3", "wav", "ttf", "otf", "woff", "woff2", "zip", "gz", "tgz", "wasm", "pdf", "bin", "dll", "exe", "dmg", "msi"]
+}
