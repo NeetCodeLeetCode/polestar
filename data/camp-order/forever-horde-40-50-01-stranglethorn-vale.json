@@ -2,6 +2,6 @@
   "guide": "forever/horde/40-50/01-stranglethorn-vale",
   "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
   "goals": [
-    {"step":22,"t":"kill","quest":192,"oi":1,"name":"Shadowmaw Panther","primary":[[40.2,37.7],[38.5,37.4]],"stepSeconds":[858,806]}
+    {"step": 24,"t":"kill","quest":192,"oi":1,"name":"Shadowmaw Panther","primary":[[40.2,37.7],[38.5,37.4]],"stepSeconds":[858,806]}
   ]
 }

@@ -132,6 +132,7 @@ GL.MOVERS = {
 	{ name = "SkipUpTo", kind = "act", verb = "skipped ahead to a step" },
 	{ name = "SkipHeldLine", kind = "act", verb = "skipped the line the arrow held" },
 	{ name = "Unskip", kind = "act", verb = "unskipped a step" },
+	{ name = "UnskipAll", kind = "act", verb = "unskipped every skipped step" },
 	{ name = "Recalibrate", kind = "act", verb = "recalibrated the guide to your quest log" },
 	{ name = "SyncPlacement", kind = "act", verb = "placed the guide again" },
 	{ name = "UndoPlacement", kind = "act", verb = "undid the placement" },

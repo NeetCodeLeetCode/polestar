@@ -284,7 +284,8 @@ test('More opens a page: Back first, groups apart, the extras before the resets,
 	assert.equal(p[1], '-');
 	for (let i = 1; i < p.length; i++) assert.ok(!(p[i] === '-' && p[i - 1] === '-'), `doubled separator: ${p}`);
 	assert.notEqual(p[p.length - 1], '-');
-	for (const t of ['Quest log is clean', 'Reset window size', 'Copy routing report', 'Clear routing report', 'Reset from here', 'Reset everything']) {
+	// The quest log rows show only with something to do and Reset window size only once the size changed (upstream 0.4.5).
+	for (const t of ['Copy routing report', 'Clear routing report', 'Reset from here', 'Reset everything']) {
 		assert.ok(p.includes(t), `${t} is on the page: ${p}`);
 	}
 	const at = (t) => p.indexOf(t);

@@ -2,12 +2,12 @@
   "guide": "forever/alliance/50-60/03-winterspring",
   "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
   "goals": [
-    {"step":6,"t":"kill","quest":5082,"oi":2,"name":"Winterfall Den Watcher","primary":[[66.5,34.9],[67.6,35.9],[68.3,34.7]],"stepSeconds":[1586,1395]},
-    {"step":6,"t":"kill","quest":5082,"oi":3,"name":"Winterfall Totemic","primary":[[39.9,43],[39.6,44.3]],"stepSeconds":[1586,1395]},
-    {"step":25,"t":"kill","quest":4501,"oi":1,"name":"Pterrordax","primary":[[56.8,11.7],[57.2,8.5]],"stepSeconds":[2578,1670]},
-    {"step":25,"t":"kill","quest":4501,"oi":2,"name":"Frenzied Pterrordax","primary":[[21.3,40.2],[24.5,39.8]],"stepSeconds":[2578,1670]},
-    {"step":41,"t":"collect","quest":4496,"oi":2,"name":"Un'Goro Soil","primary":[[48.1,76],[49.1,81.4]],"stepSeconds":[2192,869]},
-    {"step":41,"t":"collect","quest":4502,"oi":1,"name":"Un'Goro Ash","primary":"all","stepSeconds":[2192,869]},
-    {"step":83,"t":"collect","quest":3783,"oi":1,"name":"Thick Yeti Fur","primary":[[46.4,43.5],[65.36,41.16]],"stepSeconds":[5053,4350]}
+    {"step": 6,"t":"kill","quest":5082,"oi":2,"name":"Winterfall Den Watcher","primary":[[66.5,34.9],[67.6,35.9],[68.3,34.7]],"stepSeconds":[1586,1395]},
+    {"step": 6,"t":"kill","quest":5082,"oi":3,"name":"Winterfall Totemic","primary":[[39.9,43],[39.6,44.3]],"stepSeconds":[1586,1395]},
+    {"step": 25,"t":"kill","quest":4501,"oi":1,"name":"Pterrordax","primary":[[56.8,11.7],[57.2,8.5]],"stepSeconds":[2578,1670]},
+    {"step": 25,"t":"kill","quest":4501,"oi":2,"name":"Frenzied Pterrordax","primary":[[21.3,40.2],[24.5,39.8]],"stepSeconds":[2578,1670]},
+    {"step": 43,"t":"collect","quest":4496,"oi":2,"name":"Un'Goro Soil","primary":[[48.1,76],[49.1,81.4]],"stepSeconds":[2192,869]},
+    {"step": 43,"t":"collect","quest":4502,"oi":1,"name":"Un'Goro Ash","primary":"all","stepSeconds":[2192,869]},
+    {"step": 85,"t":"collect","quest":3783,"oi":1,"name":"Thick Yeti Fur","primary":[[46.4,43.5],[65.36,41.16]],"stepSeconds":[5053,4350]}
   ]
 }

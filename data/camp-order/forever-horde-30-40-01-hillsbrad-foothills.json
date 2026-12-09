@@ -2,7 +2,7 @@
   "guide": "forever/horde/30-40/01-hillsbrad-foothills",
   "proof": "Camp sim (tools/camp-sim/optimize.js) with respawns, calibrated on a report (102 s a Tumbled Crystal). Per goal: today's camps, every spot open, the alternatives alone, the dense camps and the two densest. A step's mix is picked on seeds 1-4, confirmed on seeds 51-54, and tested on fresh seeds 201-216 at respawn 180, 300 and 420 s in calm, jungle and busy worlds and with others crowding today's densest camp and the pick's. Ships only with at least 2 percent less step time and no world over 2 percent slower, then again on seeds 301-308 and 401-408: no step slower in total, no world over 5 percent slower. The camp release and the worn-camp hop limit run in both arms. stepSeconds: the whole step, today and with the picks.",
   "goals": [
-    {"step":36,"t":"collect","quest":546,"oi":1,"name":"Hillsbrad Human Skull","primary":[[34.9,45.9],[35.2,40.8],[35.1,38],[32.8,35.3],[75.7,41.1],[79.2,40.9],[82.3,41],[81.1,45.5],[78.2,45.4],[30.8,37.7]],"stepSeconds":[1412,1261]},
-    {"step":44,"t":"kill","quest":541,"oi":1,"name":"Dun Garok Mountaineer","primary":[[72.3,80.7]],"stepSeconds":[709,684]}
+    {"step": 40,"t":"collect","quest":546,"oi":1,"name":"Hillsbrad Human Skull","primary":[[34.9,45.9],[35.2,40.8],[35.1,38],[32.8,35.3],[75.7,41.1],[79.2,40.9],[82.3,41],[81.1,45.5],[78.2,45.4],[30.8,37.7]],"stepSeconds":[1412,1261]},
+    {"step": 51,"t":"kill","quest":541,"oi":1,"name":"Dun Garok Mountaineer","primary":[[72.3,80.7]],"stepSeconds":[709,684]}
   ]
 }

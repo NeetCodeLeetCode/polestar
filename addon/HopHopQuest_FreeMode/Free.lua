@@ -802,7 +802,8 @@ function Free.Steps(from)
 	fillWorth(rows, skipped)
 	local rule = pick()
 	rows = Order.Sort(rows, rule, f.pin, lastFirst, direct)
-	if rule == "xp" and ns.FreeTour then rows = ns.FreeTour.Sort(rows, from, lastFirst, f.pin) end -- the fork's look-ahead (Tour.lua)
+	-- The fork's look-ahead (Tour.lua) weighs XP: at the level cap the order is the rewards' (Free.Maxed), so it stays out.
+	if rule == "xp" and ns.FreeTour and not Free.Maxed() then rows = ns.FreeTour.Sort(rows, from, lastFirst, f.pin) end
 	-- Quests done at one place, one stop (#5078); the first quest stays first.
 	local stops
 	rows, stops = Order.Stops(rows, direct)

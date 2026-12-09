@@ -59,7 +59,7 @@ function luaFiles(dir, out = []) {
 // Not scanned: language folders (their values go through L's store and the guide text renderer), generated guide and pack
 // files (author fields; the texts go through the renderer), and the addons with a face of their own: the Recorder and
 // the Arcade have their own L, and the skin example is a template for authors.
-const SKIPPED = /^(HopHopQuest_(deDE|esES|esMX|frFR|koKR|ptBR|ruRU|zhCN|zhTW|Recorder|Arcade|Skin_Example)\/|.*\/(Guides|Pack)\.lua$)/;
+const SKIPPED = /^(HopHopQuest_(deDE|esES|esMX|frFR|koKR|ptBR|ruRU|zhCN|zhTW|trTR|Recorder|Arcade|Skin_Example)\/|.*\/(Guides|Pack)\.lua$)/;
 const VISIBLE = /(^|[^\w/\\.-]|\|c[0-9a-fA-F]{8})HopHopQuest(?![\w])(?! (Client|Forge|Discord|folder)|-(Client|Discord)| on Discord|'s Discord)/;
 const LITERAL = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g;
 

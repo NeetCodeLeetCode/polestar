@@ -141,7 +141,7 @@ test('the report fits a Discord message, and the link fits what GitHub accepts',
 	assert.ok(url.length <= LINK_MAX, `${url.length}`);
 	assert.match(url, /^https:\/\/github\.com\/fitzforge\/polestar\/issues\/new\?template=bug-report\.yml&title=Bug%3A%20Client%3A%20/);
 	const query = new URL(url).searchParams;
-	assert.equal(query.get('version'), 'HopHopQuest 0.4.2 · Polestar Client 0.1.9');
+	assert.equal(query.get('version'), 'Polestar 0.4.2 · Polestar Client 0.1.9'); // rename:keep (apps/client is the maintainer's product, not renamed)
 	assert.match(query.get('steps'), /^The upload stops halfway\./);
 });
 

@@ -20,6 +20,8 @@
 	"HopHopQuest/Theme/SkinCheck.lua": 10,
 	"HopHopQuest/UI/Report.lua": 2,
 	"HopHopQuest_Diagnostics/Diagnostics.lua": 3,
+	"HopHopQuest_GroundTrail/Render.lua": 5,
+	"HopHopQuest_GroundTrail/Terrain.lua": 1,
 	"HopHopQuest_Options/UI/Controls.lua": 1,
 	"HopHopQuest_SessionLog/SessionLog.lua": 3,
 	"HopHopQuest_Skins/Layouts/Atlas/Atlas.lua": 1,

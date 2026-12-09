@@ -88,7 +88,9 @@ local function quests(w, d)
 		local id, rec, giver, first, held
 		for _, r in ipairs(t.pre or {}) do
 			if ns.Compat.IsOnQuest(r.id) then
-				if not ns.Compat.IsQuestReadyForTurnIn(r.id) then held = true end
+				-- Fork: ready or not, a quest of the chain in the log holds it. The offer rule asks for the
+				-- prerequisites handed in (Lookup.OfferBlock); the hand-in comes first, then the pick-up.
+				held = true
 			elseif open(r.id) then
 				first = r
 				break
